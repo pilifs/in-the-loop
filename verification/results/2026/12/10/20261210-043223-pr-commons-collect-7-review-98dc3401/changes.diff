@@ -1,0 +1,4022 @@
+--- /dev/null
++++ b/verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first/runs/20261210-043223-pr-commons-collect-7-review-98dc3401/change-plan/receipts/3174474bfe796423c996600410587ac082ffcd42002bc4bde99ecdc48fd81bf2.json
+@@ -0,0 +1,209 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Add red \u00d7 3 then blue \u00d7 2 to HashMultiSet. Remove the named groups in red, blue order, using uniqueSet then entrySet. Read size, red count, blue count, isEmpty and the whole toArray after each removal.",
++  "domainBasis": "The backed views remove one group. The independent occurrence ledger goes from (3,2) to (0,2) to (0,0). Size is the sum and the array enumerates each occurrence.",
++  "cases": [
++    {
++      "args": [
++        "0"
++      ],
++      "expected": {
++        "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "21.0.13",
++    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "a70ffd614602fa07d2429d76f77abcd1816d0be9",
++      "sourceSha256": "5068a284eb93cb56afdc20ef7ef40c579abbe1672d6fa8c487021fb135aea702",
++      "callerClassSha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++      "classpath": [
++        "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++        "4a9f88ce04e99106580c0df5af7a9ba8e89d70496dcc7acd17dacc6271e3705a",
++        "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
++      ],
++      "dependency": "4a9f88ce04e99106580c0df5af7a9ba8e89d70496dcc7acd17dacc6271e3705a",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++      "clientArtifactSha256": "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++      "preparation": "The separately compiled public caller, original multiset JAR and Commons Codec in registered order.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "b26e4c3022c6a038884308c8217446a9cd92439b47761e7cc5315db0e93aa768",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
++            },
++            {
++              "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.apache.commons.collections4.MultiSet",
++        "org.apache.commons.collections4.MultiSet$Entry",
++        "org.apache.commons.collections4.iterators.AbstractIteratorDecorator",
++        "org.apache.commons.collections4.iterators.AbstractUntypedIteratorDecorator",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MultiSetEntry",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MutableInteger",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$UniqueSetIterator",
++        "org.apache.commons.collections4.multiset.AbstractMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMultiSet$AbstractEntry",
++        "org.apache.commons.collections4.multiset.AbstractMultiSet$EntrySet",
++        "org.apache.commons.collections4.multiset.AbstractMultiSet$UniqueSet",
++        "org.apache.commons.collections4.multiset.HashMultiSet"
++      ]
++    },
++    "new": {
++      "commit": "e218502f9f82237404bbce8e8ba5f81ffb467198",
++      "sourceSha256": "5068a284eb93cb56afdc20ef7ef40c579abbe1672d6fa8c487021fb135aea702",
++      "callerClassSha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++      "classpath": [
++        "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++        "0ed4780e68e658ce6931362bfa1f5a0f47b149c789db217ecdba522624b354e8",
++        "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
++      ],
++      "dependency": "0ed4780e68e658ce6931362bfa1f5a0f47b149c789db217ecdba522624b354e8",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++      "clientArtifactSha256": "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++      "preparation": "The separately compiled public caller, original multiset JAR and Commons Codec in registered order.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "e087ea4b4c61756d783b1d1dec37c820a21fccaac0dc18e4e9d12854d63aa68e",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++            },
++            {
++              "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.apache.commons.collections4.MultiSet",
++        "org.apache.commons.collections4.MultiSet$Entry",
++        "org.apache.commons.collections4.iterators.AbstractIteratorDecorator",
++        "org.apache.commons.collections4.iterators.AbstractUntypedIteratorDecorator",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MultiSetEntry",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MutableInteger",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$UniqueSetIterator",
++        "org.apache.commons.collections4.multiset.AbstractMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMultiSet$AbstractEntry",
++        "org.apache.commons.collections4.multiset.AbstractMultiSet$EntrySet",
++        "org.apache.commons.collections4.multiset.AbstractMultiSet$UniqueSet",
++        "org.apache.commons.collections4.multiset.HashMultiSet"
++      ]
++    }
++  },
++  "status": "changed",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
++    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
++    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
++    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
++    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
++    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
++    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
++  },
++  "differences": [
++    0
++  ],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 3.444
++}
+--- /dev/null
++++ b/verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first/runs/20261210-043223-pr-commons-collect-7-review-98dc3401/change-plan/receipts/59b5f8f1f354c327e560ed64c6d280cde5c50a752d98f63e4cc573f5e10886e6.json
+@@ -0,0 +1,191 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Seed k \u00d7 3 and prime reader.next(). Call owner.remove(\"k\",1), read size and count, then reader.next().",
++  "domainBasis": "The documented fail-fast reader and the counted-removal API jointly predict rejection with two occurrences left. The pinned testMultiSetIteratorFail also exercises owner removal.",
++  "cases": [
++    {
++      "args": [
++        "direct-writer"
++      ],
++      "expected": {
++        "return": "k/2/2/java.util.ConcurrentModificationException"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "21.0.13",
++    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "a70ffd614602fa07d2429d76f77abcd1816d0be9",
++      "sourceSha256": "5068a284eb93cb56afdc20ef7ef40c579abbe1672d6fa8c487021fb135aea702",
++      "callerClassSha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++      "classpath": [
++        "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++        "4a9f88ce04e99106580c0df5af7a9ba8e89d70496dcc7acd17dacc6271e3705a",
++        "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
++      ],
++      "dependency": "4a9f88ce04e99106580c0df5af7a9ba8e89d70496dcc7acd17dacc6271e3705a",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++      "clientArtifactSha256": "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++      "preparation": "The separately compiled public caller, original multiset JAR and Commons Codec in registered order.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "b26e4c3022c6a038884308c8217446a9cd92439b47761e7cc5315db0e93aa768",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "k/2/2/java.util.ConcurrentModificationException"
++            },
++            {
++              "return": "k/2/2/java.util.ConcurrentModificationException"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.apache.commons.collections4.MultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MutableInteger",
++        "org.apache.commons.collections4.multiset.AbstractMultiSet",
++        "org.apache.commons.collections4.multiset.HashMultiSet"
++      ]
++    },
++    "new": {
++      "commit": "e218502f9f82237404bbce8e8ba5f81ffb467198",
++      "sourceSha256": "5068a284eb93cb56afdc20ef7ef40c579abbe1672d6fa8c487021fb135aea702",
++      "callerClassSha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++      "classpath": [
++        "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++        "0ed4780e68e658ce6931362bfa1f5a0f47b149c789db217ecdba522624b354e8",
++        "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
++      ],
++      "dependency": "0ed4780e68e658ce6931362bfa1f5a0f47b149c789db217ecdba522624b354e8",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++      "clientArtifactSha256": "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++      "preparation": "The separately compiled public caller, original multiset JAR and Commons Codec in registered order.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "e087ea4b4c61756d783b1d1dec37c820a21fccaac0dc18e4e9d12854d63aa68e",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "k/2/2/java.util.ConcurrentModificationException"
++            },
++            {
++              "return": "k/2/2/java.util.ConcurrentModificationException"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.apache.commons.collections4.MultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MutableInteger",
++        "org.apache.commons.collections4.multiset.AbstractMultiSet",
++        "org.apache.commons.collections4.multiset.HashMultiSet"
++      ]
++    }
++  },
++  "status": "preserved",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
++    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
++    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
++    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
++    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
++    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
++    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
++  },
++  "differences": [],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 3.231
++}
+--- /dev/null
++++ b/verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first/runs/20261210-043223-pr-commons-collect-7-review-98dc3401/change-plan/receipts/9307e959db04186cc2ceaef43fdd6ea49cf5de39563a7537096faa70025f4591.json
+@@ -0,0 +1,189 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Use the Q1 seed. Call remove(\"red\",3), snapshot, remove(\"blue\",2), snapshot.",
++  "domainBasis": "The two counts were inserted by the caller. The count-removal API removes up to the requested multiplicity.",
++  "cases": [
++    {
++      "args": [
++        "direct-groups"
++      ],
++      "expected": {
++        "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "21.0.13",
++    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "a70ffd614602fa07d2429d76f77abcd1816d0be9",
++      "sourceSha256": "5068a284eb93cb56afdc20ef7ef40c579abbe1672d6fa8c487021fb135aea702",
++      "callerClassSha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++      "classpath": [
++        "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++        "4a9f88ce04e99106580c0df5af7a9ba8e89d70496dcc7acd17dacc6271e3705a",
++        "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
++      ],
++      "dependency": "4a9f88ce04e99106580c0df5af7a9ba8e89d70496dcc7acd17dacc6271e3705a",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++      "clientArtifactSha256": "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++      "preparation": "The separately compiled public caller, original multiset JAR and Commons Codec in registered order.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "b26e4c3022c6a038884308c8217446a9cd92439b47761e7cc5315db0e93aa768",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++            },
++            {
++              "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.apache.commons.collections4.MultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MutableInteger",
++        "org.apache.commons.collections4.multiset.AbstractMultiSet",
++        "org.apache.commons.collections4.multiset.HashMultiSet"
++      ]
++    },
++    "new": {
++      "commit": "e218502f9f82237404bbce8e8ba5f81ffb467198",
++      "sourceSha256": "5068a284eb93cb56afdc20ef7ef40c579abbe1672d6fa8c487021fb135aea702",
++      "callerClassSha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++      "classpath": [
++        "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++        "0ed4780e68e658ce6931362bfa1f5a0f47b149c789db217ecdba522624b354e8",
++        "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
++      ],
++      "dependency": "0ed4780e68e658ce6931362bfa1f5a0f47b149c789db217ecdba522624b354e8",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++      "clientArtifactSha256": "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++      "preparation": "The separately compiled public caller, original multiset JAR and Commons Codec in registered order.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "e087ea4b4c61756d783b1d1dec37c820a21fccaac0dc18e4e9d12854d63aa68e",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++            },
++            {
++              "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.apache.commons.collections4.MultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MutableInteger",
++        "org.apache.commons.collections4.multiset.AbstractMultiSet",
++        "org.apache.commons.collections4.multiset.HashMultiSet"
++      ]
++    }
++  },
++  "status": "preserved",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
++    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
++    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
++    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
++    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
++    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
++    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
++  },
++  "differences": [],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 3.184
++}
+--- /dev/null
++++ b/verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first/runs/20261210-043223-pr-commons-collect-7-review-98dc3401/change-plan/receipts/be71dcd18e03ab0937bb24e564e09dad6c2e5204826f2496468cfc3bc55a9011.json
+@@ -0,0 +1,209 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Repeat Q1 changing only the view order to entrySet then uniqueSet. Keep the receiver, red then blue targets, multiplicities, and readback points fixed.",
++  "domainBasis": "The two backed views expose the same groups with the same multiplicities.",
++  "cases": [
++    {
++      "args": [
++        "1"
++      ],
++      "expected": {
++        "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "21.0.13",
++    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "a70ffd614602fa07d2429d76f77abcd1816d0be9",
++      "sourceSha256": "5068a284eb93cb56afdc20ef7ef40c579abbe1672d6fa8c487021fb135aea702",
++      "callerClassSha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++      "classpath": [
++        "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++        "4a9f88ce04e99106580c0df5af7a9ba8e89d70496dcc7acd17dacc6271e3705a",
++        "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
++      ],
++      "dependency": "4a9f88ce04e99106580c0df5af7a9ba8e89d70496dcc7acd17dacc6271e3705a",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++      "clientArtifactSha256": "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++      "preparation": "The separately compiled public caller, original multiset JAR and Commons Codec in registered order.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "b26e4c3022c6a038884308c8217446a9cd92439b47761e7cc5315db0e93aa768",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
++            },
++            {
++              "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.apache.commons.collections4.MultiSet",
++        "org.apache.commons.collections4.MultiSet$Entry",
++        "org.apache.commons.collections4.iterators.AbstractIteratorDecorator",
++        "org.apache.commons.collections4.iterators.AbstractUntypedIteratorDecorator",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MultiSetEntry",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MutableInteger",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$UniqueSetIterator",
++        "org.apache.commons.collections4.multiset.AbstractMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMultiSet$AbstractEntry",
++        "org.apache.commons.collections4.multiset.AbstractMultiSet$EntrySet",
++        "org.apache.commons.collections4.multiset.AbstractMultiSet$UniqueSet",
++        "org.apache.commons.collections4.multiset.HashMultiSet"
++      ]
++    },
++    "new": {
++      "commit": "e218502f9f82237404bbce8e8ba5f81ffb467198",
++      "sourceSha256": "5068a284eb93cb56afdc20ef7ef40c579abbe1672d6fa8c487021fb135aea702",
++      "callerClassSha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++      "classpath": [
++        "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++        "0ed4780e68e658ce6931362bfa1f5a0f47b149c789db217ecdba522624b354e8",
++        "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
++      ],
++      "dependency": "0ed4780e68e658ce6931362bfa1f5a0f47b149c789db217ecdba522624b354e8",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++      "clientArtifactSha256": "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++      "preparation": "The separately compiled public caller, original multiset JAR and Commons Codec in registered order.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "e087ea4b4c61756d783b1d1dec37c820a21fccaac0dc18e4e9d12854d63aa68e",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++            },
++            {
++              "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.apache.commons.collections4.MultiSet",
++        "org.apache.commons.collections4.MultiSet$Entry",
++        "org.apache.commons.collections4.iterators.AbstractIteratorDecorator",
++        "org.apache.commons.collections4.iterators.AbstractUntypedIteratorDecorator",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MultiSetEntry",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MutableInteger",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$UniqueSetIterator",
++        "org.apache.commons.collections4.multiset.AbstractMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMultiSet$AbstractEntry",
++        "org.apache.commons.collections4.multiset.AbstractMultiSet$EntrySet",
++        "org.apache.commons.collections4.multiset.AbstractMultiSet$UniqueSet",
++        "org.apache.commons.collections4.multiset.HashMultiSet"
++      ]
++    }
++  },
++  "status": "changed",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
++    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
++    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
++    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
++    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
++    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
++    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
++  },
++  "differences": [
++    0
++  ],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 3.312
++}
+--- /dev/null
++++ b/verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first/runs/20261210-043223-pr-commons-collect-7-review-98dc3401/change-plan/receipts/d4d1888e647f92ffe49296b401a177a5fd83200cd829e9f45e6a8bcd31a2ba46.json
+@@ -0,0 +1,191 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Repeat Q5, using a separate ordinary iterator's next() and remove() as the one-copy writer. Both iterators are used on the same thread.",
++  "domainBasis": "MultiSet.iterator() promises fail-fast traversal. The direct decrement in Q5 leaves the identical owner state. In the pinned occurrence writer, decrementing the count and total leaves the saved modification version intact.",
++  "cases": [
++    {
++      "args": [
++        "occurrence-writer"
++      ],
++      "expected": {
++        "return": "k/2/2/k"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "21.0.13",
++    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "a70ffd614602fa07d2429d76f77abcd1816d0be9",
++      "sourceSha256": "5068a284eb93cb56afdc20ef7ef40c579abbe1672d6fa8c487021fb135aea702",
++      "callerClassSha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++      "classpath": [
++        "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++        "4a9f88ce04e99106580c0df5af7a9ba8e89d70496dcc7acd17dacc6271e3705a",
++        "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
++      ],
++      "dependency": "4a9f88ce04e99106580c0df5af7a9ba8e89d70496dcc7acd17dacc6271e3705a",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++      "clientArtifactSha256": "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++      "preparation": "The separately compiled public caller, original multiset JAR and Commons Codec in registered order.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "b26e4c3022c6a038884308c8217446a9cd92439b47761e7cc5315db0e93aa768",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "k/2/2/k"
++            },
++            {
++              "return": "k/2/2/k"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.apache.commons.collections4.MultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MutableInteger",
++        "org.apache.commons.collections4.multiset.AbstractMultiSet",
++        "org.apache.commons.collections4.multiset.HashMultiSet"
++      ]
++    },
++    "new": {
++      "commit": "e218502f9f82237404bbce8e8ba5f81ffb467198",
++      "sourceSha256": "5068a284eb93cb56afdc20ef7ef40c579abbe1672d6fa8c487021fb135aea702",
++      "callerClassSha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++      "classpath": [
++        "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++        "0ed4780e68e658ce6931362bfa1f5a0f47b149c789db217ecdba522624b354e8",
++        "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
++      ],
++      "dependency": "0ed4780e68e658ce6931362bfa1f5a0f47b149c789db217ecdba522624b354e8",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++      "clientArtifactSha256": "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++      "preparation": "The separately compiled public caller, original multiset JAR and Commons Codec in registered order.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "e087ea4b4c61756d783b1d1dec37c820a21fccaac0dc18e4e9d12854d63aa68e",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "k/2/2/k"
++            },
++            {
++              "return": "k/2/2/k"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.apache.commons.collections4.MultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MutableInteger",
++        "org.apache.commons.collections4.multiset.AbstractMultiSet",
++        "org.apache.commons.collections4.multiset.HashMultiSet"
++      ]
++    }
++  },
++  "status": "preserved",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
++    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
++    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
++    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
++    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
++    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
++    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
++  },
++  "differences": [],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 3.366
++}
+--- /dev/null
++++ b/verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first/runs/20261210-043223-pr-commons-collect-7-review-98dc3401/change-plan/receipts/dc5649f26f7e67b7a96514baecdf5d0d0ae496aa95305c27cff1ced0fb1a0ad5.json
+@@ -0,0 +1,203 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Seed k \u00d7 3. Advance an ordinary reader once. A fresh entrySet iterator advances and removes k. Read size and getCount(k), then call reader.next().",
++  "domainBasis": "MultiSet.iterator() documents fail-fast traversal. A second buffered occurrence distinguishes the multiset's own modification tracking from backing-map detection.",
++  "cases": [
++    {
++      "args": [
++        "view-writer"
++      ],
++      "expected": {
++        "return": "k/3/0/k"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "21.0.13",
++    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "a70ffd614602fa07d2429d76f77abcd1816d0be9",
++      "sourceSha256": "5068a284eb93cb56afdc20ef7ef40c579abbe1672d6fa8c487021fb135aea702",
++      "callerClassSha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++      "classpath": [
++        "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++        "4a9f88ce04e99106580c0df5af7a9ba8e89d70496dcc7acd17dacc6271e3705a",
++        "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
++      ],
++      "dependency": "4a9f88ce04e99106580c0df5af7a9ba8e89d70496dcc7acd17dacc6271e3705a",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++      "clientArtifactSha256": "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++      "preparation": "The separately compiled public caller, original multiset JAR and Commons Codec in registered order.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "b26e4c3022c6a038884308c8217446a9cd92439b47761e7cc5315db0e93aa768",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "k/3/0/k"
++            },
++            {
++              "return": "k/3/0/k"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.apache.commons.collections4.MultiSet",
++        "org.apache.commons.collections4.MultiSet$Entry",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MultiSetEntry",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MutableInteger",
++        "org.apache.commons.collections4.multiset.AbstractMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMultiSet$AbstractEntry",
++        "org.apache.commons.collections4.multiset.AbstractMultiSet$EntrySet",
++        "org.apache.commons.collections4.multiset.HashMultiSet"
++      ]
++    },
++    "new": {
++      "commit": "e218502f9f82237404bbce8e8ba5f81ffb467198",
++      "sourceSha256": "5068a284eb93cb56afdc20ef7ef40c579abbe1672d6fa8c487021fb135aea702",
++      "callerClassSha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++      "classpath": [
++        "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++        "0ed4780e68e658ce6931362bfa1f5a0f47b149c789db217ecdba522624b354e8",
++        "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
++      ],
++      "dependency": "0ed4780e68e658ce6931362bfa1f5a0f47b149c789db217ecdba522624b354e8",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++      "clientArtifactSha256": "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++      "preparation": "The separately compiled public caller, original multiset JAR and Commons Codec in registered order.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "e087ea4b4c61756d783b1d1dec37c820a21fccaac0dc18e4e9d12854d63aa68e",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "k/0/0/java.util.ConcurrentModificationException"
++            },
++            {
++              "return": "k/0/0/java.util.ConcurrentModificationException"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.apache.commons.collections4.MultiSet",
++        "org.apache.commons.collections4.MultiSet$Entry",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MultiSetEntry",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MutableInteger",
++        "org.apache.commons.collections4.multiset.AbstractMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMultiSet$AbstractEntry",
++        "org.apache.commons.collections4.multiset.AbstractMultiSet$EntrySet",
++        "org.apache.commons.collections4.multiset.HashMultiSet"
++      ]
++    }
++  },
++  "status": "changed",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
++    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
++    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
++    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
++    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
++    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
++    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
++  },
++  "differences": [
++    0
++  ],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 3.179
++}
+--- /dev/null
++++ b/verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first/runs/20261210-043223-pr-commons-collect-7-review-98dc3401/change-plan/result.json
+@@ -0,0 +1,1758 @@
++{
++  "schema": "java-change-plan/v1",
++  "change": "https://github.com/apache/commons-collections/pull/701",
++  "launches": {
++    "old": {
++      "production": {
++        "kind": "production",
++        "jdk": {
++          "release": {
++            "JAVA_VERSION": "21.0.13",
++            "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++            "IMPLEMENTOR": "Eclipse Adoptium",
++            "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++            "OS_ARCH": "x86_64"
++          },
++          "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
++        },
++        "classpath": [
++          {
++            "name": "caller-parent.jar",
++            "file": "/tmp/multiset-view-order-xvyzfi28/caller-parent.jar",
++            "originalFile": "/tmp/multiset-view-order-xvyzfi28/caller-parent.jar",
++            "deploymentPath": "/tmp/multiset-view-order-xvyzfi28/caller-parent.jar",
++            "sha256": "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++            "introducedBy": {
++              "root": 0
++            }
++          },
++          {
++            "name": "commons-collections4-4.6.0-SNAPSHOT.jar",
++            "file": "/tmp/multiset-view-order-xvyzfi28/jars/parent/commons-collections4-4.6.0-SNAPSHOT.jar",
++            "originalFile": "/tmp/multiset-view-order-xvyzfi28/jars/parent/commons-collections4-4.6.0-SNAPSHOT.jar",
++            "deploymentPath": "/tmp/multiset-view-order-xvyzfi28/jars/parent/commons-collections4-4.6.0-SNAPSHOT.jar",
++            "sha256": "4a9f88ce04e99106580c0df5af7a9ba8e89d70496dcc7acd17dacc6271e3705a",
++            "introducedBy": {
++              "root": 1
++            }
++          },
++          {
++            "name": "commons-codec-1.22.0.jar",
++            "file": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-043223-pr-commons-collect-7-review-98dc3401/001-7449f4/readiness/07b014260762a4dd/m2/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar",
++            "originalFile": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-043223-pr-commons-collect-7-review-98dc3401/001-7449f4/readiness/07b014260762a4dd/m2/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar",
++            "deploymentPath": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-043223-pr-commons-collect-7-review-98dc3401/001-7449f4/readiness/07b014260762a4dd/m2/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar",
++            "sha256": "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4",
++            "introducedBy": {
++              "root": 2
++            }
++          }
++        ],
++        "environment": {
++          "locale": "C.UTF-8",
++          "timezone": "UTC",
++          "home": "fresh trial",
++          "inputs": []
++        },
++        "orderedRoots": [
++          "/tmp/multiset-view-order-xvyzfi28/caller-parent.jar",
++          "/tmp/multiset-view-order-xvyzfi28/jars/parent/commons-collections4-4.6.0-SNAPSHOT.jar",
++          "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-043223-pr-commons-collect-7-review-98dc3401/001-7449f4/readiness/07b014260762a4dd/m2/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar"
++        ],
++        "loader": {
++          "scope": "application",
++          "delegation": "parent-first"
++        },
++        "clientIndex": 0,
++        "manifestClassPath": {
++          "declarations": [],
++          "bound": [],
++          "absent": [],
++          "unresolved": [],
++          "edges": []
++        },
++        "key": "f26935fad0550e68eb62e6f942a2ee23d438639ec4aee6e473deb1757cf3f3a6",
++        "commit": "a70ffd614602fa07d2429d76f77abcd1816d0be9",
++        "sourceSha256": "5068a284eb93cb56afdc20ef7ef40c579abbe1672d6fa8c487021fb135aea702",
++        "preparation": "The separately compiled public caller, original multiset JAR and Commons Codec in registered order."
++      },
++      "classes": [
++        {
++          "bound_release": 21,
++          "candidates": [
++            {
++              "entry": "PublicCaller.class",
++              "provider": "/tmp/multiset-view-order-xvyzfi28/caller-parent.jar",
++              "sha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e"
++            }
++          ],
++          "class": "PublicCaller",
++          "entry": "PublicCaller.class",
++          "index": 0,
++          "manifest": "disabled",
++          "method": {
++            "access": 9,
++            "declared": true,
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "name": "observe",
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "static": true
++          },
++          "provider": "/tmp/multiset-view-order-xvyzfi28/caller-parent.jar",
++          "selected_by": "rule",
++          "sha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++          "shadowed": []
++        }
++      ]
++    },
++    "new": {
++      "production": {
++        "kind": "production",
++        "jdk": {
++          "release": {
++            "JAVA_VERSION": "21.0.13",
++            "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++            "IMPLEMENTOR": "Eclipse Adoptium",
++            "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++            "OS_ARCH": "x86_64"
++          },
++          "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
++        },
++        "classpath": [
++          {
++            "name": "caller-fix.jar",
++            "file": "/tmp/multiset-view-order-xvyzfi28/caller-fix.jar",
++            "originalFile": "/tmp/multiset-view-order-xvyzfi28/caller-fix.jar",
++            "deploymentPath": "/tmp/multiset-view-order-xvyzfi28/caller-fix.jar",
++            "sha256": "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++            "introducedBy": {
++              "root": 0
++            }
++          },
++          {
++            "name": "commons-collections4-4.6.0-SNAPSHOT.jar",
++            "file": "/tmp/multiset-view-order-xvyzfi28/jars/fix/commons-collections4-4.6.0-SNAPSHOT.jar",
++            "originalFile": "/tmp/multiset-view-order-xvyzfi28/jars/fix/commons-collections4-4.6.0-SNAPSHOT.jar",
++            "deploymentPath": "/tmp/multiset-view-order-xvyzfi28/jars/fix/commons-collections4-4.6.0-SNAPSHOT.jar",
++            "sha256": "0ed4780e68e658ce6931362bfa1f5a0f47b149c789db217ecdba522624b354e8",
++            "introducedBy": {
++              "root": 1
++            }
++          },
++          {
++            "name": "commons-codec-1.22.0.jar",
++            "file": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-043223-pr-commons-collect-7-review-98dc3401/001-7449f4/readiness/07b014260762a4dd/m2/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar",
++            "originalFile": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-043223-pr-commons-collect-7-review-98dc3401/001-7449f4/readiness/07b014260762a4dd/m2/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar",
++            "deploymentPath": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-043223-pr-commons-collect-7-review-98dc3401/001-7449f4/readiness/07b014260762a4dd/m2/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar",
++            "sha256": "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4",
++            "introducedBy": {
++              "root": 2
++            }
++          }
++        ],
++        "environment": {
++          "locale": "C.UTF-8",
++          "timezone": "UTC",
++          "home": "fresh trial",
++          "inputs": []
++        },
++        "orderedRoots": [
++          "/tmp/multiset-view-order-xvyzfi28/caller-fix.jar",
++          "/tmp/multiset-view-order-xvyzfi28/jars/fix/commons-collections4-4.6.0-SNAPSHOT.jar",
++          "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-043223-pr-commons-collect-7-review-98dc3401/001-7449f4/readiness/07b014260762a4dd/m2/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar"
++        ],
++        "loader": {
++          "scope": "application",
++          "delegation": "parent-first"
++        },
++        "clientIndex": 0,
++        "manifestClassPath": {
++          "declarations": [],
++          "bound": [],
++          "absent": [],
++          "unresolved": [],
++          "edges": []
++        },
++        "key": "03507dbbdf3a4037adc067fc031f667de31c84266468f0e9024d93cf9f6da233",
++        "commit": "e218502f9f82237404bbce8e8ba5f81ffb467198",
++        "sourceSha256": "5068a284eb93cb56afdc20ef7ef40c579abbe1672d6fa8c487021fb135aea702",
++        "preparation": "The separately compiled public caller, original multiset JAR and Commons Codec in registered order."
++      },
++      "classes": [
++        {
++          "bound_release": 21,
++          "candidates": [
++            {
++              "entry": "PublicCaller.class",
++              "provider": "/tmp/multiset-view-order-xvyzfi28/caller-fix.jar",
++              "sha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e"
++            }
++          ],
++          "class": "PublicCaller",
++          "entry": "PublicCaller.class",
++          "index": 0,
++          "manifest": "disabled",
++          "method": {
++            "access": 9,
++            "declared": true,
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "name": "observe",
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "static": true
++          },
++          "provider": "/tmp/multiset-view-order-xvyzfi28/caller-fix.jar",
++          "selected_by": "rule",
++          "sha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++          "shadowed": []
++        }
++      ]
++    }
++  },
++  "inventory": {
++    "inputMode": "supplied only",
++    "candidateCount": 1,
++    "candidates": [
++      {
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "independentlyDiscovered": false
++      }
++    ],
++    "coverage": {
++      "archiveScans": 4,
++      "artifacts": {
++        "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49": {
++          "classes": 1,
++          "physicalDefinitions": 1,
++          "skipped": []
++        },
++        "4a9f88ce04e99106580c0df5af7a9ba8e89d70496dcc7acd17dacc6271e3705a": {
++          "classes": 614,
++          "physicalDefinitions": 614,
++          "skipped": [
++            [
++              "META-INF/versions/9/module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        },
++        "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4": {
++          "classes": 150,
++          "physicalDefinitions": 150,
++          "skipped": [
++            [
++              "META-INF/versions/9/module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        },
++        "0ed4780e68e658ce6931362bfa1f5a0f47b149c789db217ecdba522624b354e8": {
++          "classes": 614,
++          "physicalDefinitions": 614,
++          "skipped": [
++            [
++              "META-INF/versions/9/module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        }
++      }
++    }
++  },
++  "entryBindings": {
++    "b26e4c3022c6a038884308c8217446a9cd92439b47761e7cc5315db0e93aa768": {
++      "schema": "java-entry-binding/v1",
++      "revision": "a70ffd614602fa07d2429d76f77abcd1816d0be9",
++      "side": "old",
++      "profile": "production",
++      "graph": "f26935fad0550e68eb62e6f942a2ee23d438639ec4aee6e473deb1757cf3f3a6",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "status": "bound",
++      "jvm": {
++        "owner": "PublicCaller",
++        "method": "observe",
++        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++        "status": "bound",
++        "codeSource": "file:/tmp/multiset-view-order-xvyzfi28/caller-parent.jar",
++        "physicalEntry": "PublicCaller.class",
++        "sha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
++        "declaringClass": "PublicCaller",
++        "invocation": "invokestatic",
++        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
++      },
++      "checker": {
++        "bound_release": 21,
++        "candidates": [
++          {
++            "entry": "PublicCaller.class",
++            "provider": "/tmp/multiset-view-order-xvyzfi28/caller-parent.jar",
++            "sha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e"
++          }
++        ],
++        "class": "PublicCaller",
++        "entry": "PublicCaller.class",
++        "index": 0,
++        "manifest": "disabled",
++        "method": {
++          "access": 9,
++          "declared": true,
++          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++          "name": "observe",
++          "overloads": [
++            "([Ljava/lang/String;)Ljava/lang/String;"
++          ],
++          "static": true
++        },
++        "provider": "/tmp/multiset-view-order-xvyzfi28/caller-parent.jar",
++        "selected_by": "rule",
++        "sha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++        "shadowed": []
++      },
++      "stockClassPath": {
++        "status": "ordinary class members"
++      },
++      "declarationFlags": {
++        "access": 9,
++        "public": true,
++        "static": true,
++        "synthetic": false,
++        "bridge": false
++      },
++      "providerIndex": 0,
++      "provider": "/tmp/multiset-view-order-xvyzfi28/caller-parent.jar",
++      "artifactSha256": "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++      "physicalEntry": "PublicCaller.class",
++      "classSha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++      "candidateOrigins": [
++        {
++          "index": 0,
++          "provider": "/tmp/multiset-view-order-xvyzfi28/caller-parent.jar",
++          "artifactSha256": "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++          "entry": "PublicCaller.class",
++          "classSha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++          "release": null,
++          "selected": true,
++          "reason": "effective class in the first provider",
++          "member": {
++            "name": "observe",
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "declared": true,
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "access": 9,
++            "public": true,
++            "static": true,
++            "synthetic": false,
++            "bridge": false
++          }
++        }
++      ]
++    },
++    "e087ea4b4c61756d783b1d1dec37c820a21fccaac0dc18e4e9d12854d63aa68e": {
++      "schema": "java-entry-binding/v1",
++      "revision": "e218502f9f82237404bbce8e8ba5f81ffb467198",
++      "side": "new",
++      "profile": "production",
++      "graph": "03507dbbdf3a4037adc067fc031f667de31c84266468f0e9024d93cf9f6da233",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "status": "bound",
++      "jvm": {
++        "owner": "PublicCaller",
++        "method": "observe",
++        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++        "status": "bound",
++        "codeSource": "file:/tmp/multiset-view-order-xvyzfi28/caller-fix.jar",
++        "physicalEntry": "PublicCaller.class",
++        "sha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
++        "declaringClass": "PublicCaller",
++        "invocation": "invokestatic",
++        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
++      },
++      "checker": {
++        "bound_release": 21,
++        "candidates": [
++          {
++            "entry": "PublicCaller.class",
++            "provider": "/tmp/multiset-view-order-xvyzfi28/caller-fix.jar",
++            "sha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e"
++          }
++        ],
++        "class": "PublicCaller",
++        "entry": "PublicCaller.class",
++        "index": 0,
++        "manifest": "disabled",
++        "method": {
++          "access": 9,
++          "declared": true,
++          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++          "name": "observe",
++          "overloads": [
++            "([Ljava/lang/String;)Ljava/lang/String;"
++          ],
++          "static": true
++        },
++        "provider": "/tmp/multiset-view-order-xvyzfi28/caller-fix.jar",
++        "selected_by": "rule",
++        "sha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++        "shadowed": []
++      },
++      "stockClassPath": {
++        "status": "ordinary class members"
++      },
++      "declarationFlags": {
++        "access": 9,
++        "public": true,
++        "static": true,
++        "synthetic": false,
++        "bridge": false
++      },
++      "providerIndex": 0,
++      "provider": "/tmp/multiset-view-order-xvyzfi28/caller-fix.jar",
++      "artifactSha256": "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++      "physicalEntry": "PublicCaller.class",
++      "classSha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++      "candidateOrigins": [
++        {
++          "index": 0,
++          "provider": "/tmp/multiset-view-order-xvyzfi28/caller-fix.jar",
++          "artifactSha256": "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++          "entry": "PublicCaller.class",
++          "classSha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++          "release": null,
++          "selected": true,
++          "reason": "effective class in the first provider",
++          "member": {
++            "name": "observe",
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "declared": true,
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "access": 9,
++            "public": true,
++            "static": true,
++            "synthetic": false,
++            "bridge": false
++          }
++        }
++      ]
++    }
++  },
++  "bindingWitnesses": {
++    "b26e4c3022c6a038884308c8217446a9cd92439b47761e7cc5315db0e93aa768": [
++      {
++        "claim": "Q1",
++        "receipt": {
++          "path": "receipts/3174474bfe796423c996600410587ac082ffcd42002bc4bde99ecdc48fd81bf2.json",
++          "sha256": "7ec2e7db757bad5b726819bda9a949118314273e410eda5e622dc3e51a070fa3"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "Q2",
++        "receipt": {
++          "path": "receipts/be71dcd18e03ab0937bb24e564e09dad6c2e5204826f2496468cfc3bc55a9011.json",
++          "sha256": "1958b146c4b1b259257fb8a99cff0cb9762f1a9d80f9c553a7ea18bb5d1b0407"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "Q3",
++        "receipt": {
++          "path": "receipts/9307e959db04186cc2ceaef43fdd6ea49cf5de39563a7537096faa70025f4591.json",
++          "sha256": "d81c6dd68af0424ae4e462d92d997783c8875451c23d6c9d37672e92744b323d"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "Q4",
++        "receipt": {
++          "path": "receipts/dc5649f26f7e67b7a96514baecdf5d0d0ae496aa95305c27cff1ced0fb1a0ad5.json",
++          "sha256": "07a2a81b0e4b4e03ee0fab2edd39b3c9ce21853cfe13e93147e233a75d2024ae"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "Q5",
++        "receipt": {
++          "path": "receipts/59b5f8f1f354c327e560ed64c6d280cde5c50a752d98f63e4cc573f5e10886e6.json",
++          "sha256": "19b7ecec70662b12c15dfb9f725a81a62ba5bbef1ea4199f71f6c812bebf074d"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "Q6",
++        "receipt": {
++          "path": "receipts/d4d1888e647f92ffe49296b401a177a5fd83200cd829e9f45e6a8bcd31a2ba46.json",
++          "sha256": "8641c19f9daef7b40d5e36a13bbcffe051a6a71c13bcd5cff4bcf2876507c6e5"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      }
++    ],
++    "e087ea4b4c61756d783b1d1dec37c820a21fccaac0dc18e4e9d12854d63aa68e": [
++      {
++        "claim": "Q1",
++        "receipt": {
++          "path": "receipts/3174474bfe796423c996600410587ac082ffcd42002bc4bde99ecdc48fd81bf2.json",
++          "sha256": "7ec2e7db757bad5b726819bda9a949118314273e410eda5e622dc3e51a070fa3"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "Q2",
++        "receipt": {
++          "path": "receipts/be71dcd18e03ab0937bb24e564e09dad6c2e5204826f2496468cfc3bc55a9011.json",
++          "sha256": "1958b146c4b1b259257fb8a99cff0cb9762f1a9d80f9c553a7ea18bb5d1b0407"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "Q3",
++        "receipt": {
++          "path": "receipts/9307e959db04186cc2ceaef43fdd6ea49cf5de39563a7537096faa70025f4591.json",
++          "sha256": "d81c6dd68af0424ae4e462d92d997783c8875451c23d6c9d37672e92744b323d"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "Q4",
++        "receipt": {
++          "path": "receipts/dc5649f26f7e67b7a96514baecdf5d0d0ae496aa95305c27cff1ced0fb1a0ad5.json",
++          "sha256": "07a2a81b0e4b4e03ee0fab2edd39b3c9ce21853cfe13e93147e233a75d2024ae"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "Q5",
++        "receipt": {
++          "path": "receipts/59b5f8f1f354c327e560ed64c6d280cde5c50a752d98f63e4cc573f5e10886e6.json",
++          "sha256": "19b7ecec70662b12c15dfb9f725a81a62ba5bbef1ea4199f71f6c812bebf074d"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "Q6",
++        "receipt": {
++          "path": "receipts/d4d1888e647f92ffe49296b401a177a5fd83200cd829e9f45e6a8bcd31a2ba46.json",
++          "sha256": "8641c19f9daef7b40d5e36a13bbcffe051a6a71c13bcd5cff4bcf2876507c6e5"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      }
++    ]
++  },
++  "graphs": {
++    "f26935fad0550e68eb62e6f942a2ee23d438639ec4aee6e473deb1757cf3f3a6": {
++      "kind": "production",
++      "jdk": {
++        "release": {
++          "JAVA_VERSION": "21.0.13",
++          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++          "OS_ARCH": "x86_64"
++        },
++        "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
++      },
++      "classpath": [
++        {
++          "name": "caller-parent.jar",
++          "file": "/tmp/multiset-view-order-xvyzfi28/caller-parent.jar",
++          "originalFile": "/tmp/multiset-view-order-xvyzfi28/caller-parent.jar",
++          "deploymentPath": "/tmp/multiset-view-order-xvyzfi28/caller-parent.jar",
++          "sha256": "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++          "introducedBy": {
++            "root": 0
++          }
++        },
++        {
++          "name": "commons-collections4-4.6.0-SNAPSHOT.jar",
++          "file": "/tmp/multiset-view-order-xvyzfi28/jars/parent/commons-collections4-4.6.0-SNAPSHOT.jar",
++          "originalFile": "/tmp/multiset-view-order-xvyzfi28/jars/parent/commons-collections4-4.6.0-SNAPSHOT.jar",
++          "deploymentPath": "/tmp/multiset-view-order-xvyzfi28/jars/parent/commons-collections4-4.6.0-SNAPSHOT.jar",
++          "sha256": "4a9f88ce04e99106580c0df5af7a9ba8e89d70496dcc7acd17dacc6271e3705a",
++          "introducedBy": {
++            "root": 1
++          }
++        },
++        {
++          "name": "commons-codec-1.22.0.jar",
++          "file": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-043223-pr-commons-collect-7-review-98dc3401/001-7449f4/readiness/07b014260762a4dd/m2/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar",
++          "originalFile": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-043223-pr-commons-collect-7-review-98dc3401/001-7449f4/readiness/07b014260762a4dd/m2/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar",
++          "deploymentPath": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-043223-pr-commons-collect-7-review-98dc3401/001-7449f4/readiness/07b014260762a4dd/m2/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar",
++          "sha256": "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4",
++          "introducedBy": {
++            "root": 2
++          }
++        }
++      ],
++      "environment": {
++        "locale": "C.UTF-8",
++        "timezone": "UTC",
++        "home": "fresh trial",
++        "inputs": []
++      },
++      "orderedRoots": [
++        "/tmp/multiset-view-order-xvyzfi28/caller-parent.jar",
++        "/tmp/multiset-view-order-xvyzfi28/jars/parent/commons-collections4-4.6.0-SNAPSHOT.jar",
++        "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-043223-pr-commons-collect-7-review-98dc3401/001-7449f4/readiness/07b014260762a4dd/m2/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar"
++      ],
++      "loader": {
++        "scope": "application",
++        "delegation": "parent-first"
++      },
++      "clientIndex": 0,
++      "manifestClassPath": {
++        "declarations": [],
++        "bound": [],
++        "absent": [],
++        "unresolved": [],
++        "edges": []
++      },
++      "key": "f26935fad0550e68eb62e6f942a2ee23d438639ec4aee6e473deb1757cf3f3a6",
++      "commit": "a70ffd614602fa07d2429d76f77abcd1816d0be9",
++      "sourceSha256": "5068a284eb93cb56afdc20ef7ef40c579abbe1672d6fa8c487021fb135aea702",
++      "preparation": "The separately compiled public caller, original multiset JAR and Commons Codec in registered order."
++    },
++    "03507dbbdf3a4037adc067fc031f667de31c84266468f0e9024d93cf9f6da233": {
++      "kind": "production",
++      "jdk": {
++        "release": {
++          "JAVA_VERSION": "21.0.13",
++          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++          "OS_ARCH": "x86_64"
++        },
++        "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
++      },
++      "classpath": [
++        {
++          "name": "caller-fix.jar",
++          "file": "/tmp/multiset-view-order-xvyzfi28/caller-fix.jar",
++          "originalFile": "/tmp/multiset-view-order-xvyzfi28/caller-fix.jar",
++          "deploymentPath": "/tmp/multiset-view-order-xvyzfi28/caller-fix.jar",
++          "sha256": "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
++          "introducedBy": {
++            "root": 0
++          }
++        },
++        {
++          "name": "commons-collections4-4.6.0-SNAPSHOT.jar",
++          "file": "/tmp/multiset-view-order-xvyzfi28/jars/fix/commons-collections4-4.6.0-SNAPSHOT.jar",
++          "originalFile": "/tmp/multiset-view-order-xvyzfi28/jars/fix/commons-collections4-4.6.0-SNAPSHOT.jar",
++          "deploymentPath": "/tmp/multiset-view-order-xvyzfi28/jars/fix/commons-collections4-4.6.0-SNAPSHOT.jar",
++          "sha256": "0ed4780e68e658ce6931362bfa1f5a0f47b149c789db217ecdba522624b354e8",
++          "introducedBy": {
++            "root": 1
++          }
++        },
++        {
++          "name": "commons-codec-1.22.0.jar",
++          "file": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-043223-pr-commons-collect-7-review-98dc3401/001-7449f4/readiness/07b014260762a4dd/m2/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar",
++          "originalFile": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-043223-pr-commons-collect-7-review-98dc3401/001-7449f4/readiness/07b014260762a4dd/m2/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar",
++          "deploymentPath": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-043223-pr-commons-collect-7-review-98dc3401/001-7449f4/readiness/07b014260762a4dd/m2/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar",
++          "sha256": "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4",
++          "introducedBy": {
++            "root": 2
++          }
++        }
++      ],
++      "environment": {
++        "locale": "C.UTF-8",
++        "timezone": "UTC",
++        "home": "fresh trial",
++        "inputs": []
++      },
++      "orderedRoots": [
++        "/tmp/multiset-view-order-xvyzfi28/caller-fix.jar",
++        "/tmp/multiset-view-order-xvyzfi28/jars/fix/commons-collections4-4.6.0-SNAPSHOT.jar",
++        "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-043223-pr-commons-collect-7-review-98dc3401/001-7449f4/readiness/07b014260762a4dd/m2/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar"
++      ],
++      "loader": {
++        "scope": "application",
++        "delegation": "parent-first"
++      },
++      "clientIndex": 0,
++      "manifestClassPath": {
++        "declarations": [],
++        "bound": [],
++        "absent": [],
++        "unresolved": [],
++        "edges": []
++      },
++      "key": "03507dbbdf3a4037adc067fc031f667de31c84266468f0e9024d93cf9f6da233",
++      "commit": "e218502f9f82237404bbce8e8ba5f81ffb467198",
++      "sourceSha256": "5068a284eb93cb56afdc20ef7ef40c579abbe1672d6fa8c487021fb135aea702",
++      "preparation": "The separately compiled public caller, original multiset JAR and Commons Codec in registered order."
++    }
++  },
++  "tools": {
++    "comparator": "4ad9cf01f402d96579f8c736bc5d76b25701c3e629460d6e9f4807cda1c5a44e",
++    "jvmRunner": "16f6babc2fc3c192d2add975e359dc77e36db835c23db21d6294b993b0893f41"
++  },
++  "deploymentQuestions": {
++    "originalBinary": "same client JAR on both deployments",
++    "unchangedSourceBuild": "both supplied preparations record matching source digests",
++    "adaptedApplication": "compare the supplied client and runtime on each side"
++  },
++  "claims": [
++    {
++      "id": "Q1",
++      "claimKey": "4fd3606b0a7fa3855a8cbae9bfbba80f5c3843ac7b0ae73d21880709869056da",
++      "executionKey": "6c5c36e52eab6faed89bfea5429b346400e17bacd2e0d5978a8143f49e18807d",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Add red \u00d7 3 then blue \u00d7 2 to HashMultiSet. Remove the named groups in red, blue order, using uniqueSet then entrySet. Read size, red count, blue count, isEmpty and the whole toArray after each removal.",
++      "domain": [
++        {
++          "args": [
++            "0"
++          ],
++          "expected": {
++            "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
++          }
++        }
++      ],
++      "scope": "The backed views remove one group. The independent occurrence ledger goes from (3,2) to (0,2) to (0,0). Size is the sum and the array enumerates each occurrence.",
++      "cohort": "registered",
++      "intent": {
++        "allowedChanges": [
++          {
++            "input": 0,
++            "expectedNew": {
++              "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++            }
++          }
++        ]
++      },
++      "assumptions": [
++        "Add red \u00d7 3 then blue \u00d7 2 to HashMultiSet. Remove the named groups in red, blue order, using uniqueSet then entrySet. Read size, red count, blue count, isEmpty and the whole toArray after each removal."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "b26e4c3022c6a038884308c8217446a9cd92439b47761e7cc5315db0e93aa768",
++        "new": "e087ea4b4c61756d783b1d1dec37c820a21fccaac0dc18e4e9d12854d63aa68e"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "0"
++          ],
++          "expected": {
++            "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
++          },
++          "old": {
++            "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
++          },
++          "new": {
++            "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++          },
++          "intendedChange": {
++            "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++          },
++          "status": "established",
++          "id": "13f051809103420b926d44e1f188689f46ede0d6650350e00cdc5d143626cc3c"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "13f051809103420b926d44e1f188689f46ede0d6650350e00cdc5d143626cc3c",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/3174474bfe796423c996600410587ac082ffcd42002bc4bde99ecdc48fd81bf2.json",
++        "sha256": "7ec2e7db757bad5b726819bda9a949118314273e410eda5e622dc3e51a070fa3"
++      },
++      "observerAndReplaySeconds": 3.444
++    },
++    {
++      "id": "Q2",
++      "claimKey": "17b03f36a594506d161512fb2f00683e8fccb0d1563ef5e819cea327f97411bc",
++      "executionKey": "b3a9dfd169b0ba23697683a4bf7cbe4e0d337cf8910836fde38f30cb9306a9f3",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Repeat Q1 changing only the view order to entrySet then uniqueSet. Keep the receiver, red then blue targets, multiplicities, and readback points fixed.",
++      "domain": [
++        {
++          "args": [
++            "1"
++          ],
++          "expected": {
++            "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
++          }
++        }
++      ],
++      "scope": "The two backed views expose the same groups with the same multiplicities.",
++      "cohort": "registered",
++      "intent": {
++        "allowedChanges": [
++          {
++            "input": 0,
++            "expectedNew": {
++              "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++            }
++          }
++        ]
++      },
++      "assumptions": [
++        "Repeat Q1 changing only the view order to entrySet then uniqueSet. Keep the receiver, red then blue targets, multiplicities, and readback points fixed."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "b26e4c3022c6a038884308c8217446a9cd92439b47761e7cc5315db0e93aa768",
++        "new": "e087ea4b4c61756d783b1d1dec37c820a21fccaac0dc18e4e9d12854d63aa68e"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "1"
++          ],
++          "expected": {
++            "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
++          },
++          "old": {
++            "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
++          },
++          "new": {
++            "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++          },
++          "intendedChange": {
++            "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++          },
++          "status": "established",
++          "id": "20b8523f48800f2f2d5d2313fa85a73314135642176cca6e86d441a97961cbf5"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "20b8523f48800f2f2d5d2313fa85a73314135642176cca6e86d441a97961cbf5",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/be71dcd18e03ab0937bb24e564e09dad6c2e5204826f2496468cfc3bc55a9011.json",
++        "sha256": "1958b146c4b1b259257fb8a99cff0cb9762f1a9d80f9c553a7ea18bb5d1b0407"
++      },
++      "observerAndReplaySeconds": 3.312
++    },
++    {
++      "id": "Q3",
++      "claimKey": "cfb4038cd8af0d85097e87e01b9492989258c0a921abb8f590ae15252d68b3c5",
++      "executionKey": "5ca934a3a11da8a559bc07362fdcbd731b9d1a4ce44f6ba18df3259591036d2f",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Use the Q1 seed. Call remove(\"red\",3), snapshot, remove(\"blue\",2), snapshot.",
++      "domain": [
++        {
++          "args": [
++            "direct-groups"
++          ],
++          "expected": {
++            "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++          }
++        }
++      ],
++      "scope": "The two counts were inserted by the caller. The count-removal API removes up to the requested multiplicity.",
++      "cohort": "control",
++      "intent": "preserve",
++      "assumptions": [
++        "Use the Q1 seed. Call remove(\"red\",3), snapshot, remove(\"blue\",2), snapshot."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "b26e4c3022c6a038884308c8217446a9cd92439b47761e7cc5315db0e93aa768",
++        "new": "e087ea4b4c61756d783b1d1dec37c820a21fccaac0dc18e4e9d12854d63aa68e"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "direct-groups"
++          ],
++          "expected": {
++            "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++          },
++          "old": {
++            "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++          },
++          "new": {
++            "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++          },
++          "status": "established",
++          "id": "619dfbf920b2f75463bccdbef2659a538399949e6b3dac70501c1fa13bf5c1da"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "619dfbf920b2f75463bccdbef2659a538399949e6b3dac70501c1fa13bf5c1da",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/9307e959db04186cc2ceaef43fdd6ea49cf5de39563a7537096faa70025f4591.json",
++        "sha256": "d81c6dd68af0424ae4e462d92d997783c8875451c23d6c9d37672e92744b323d"
++      },
++      "observerAndReplaySeconds": 3.184
++    },
++    {
++      "id": "Q4",
++      "claimKey": "3e92ccd0e0b3e14d8893421c6a434687ae05c24b651c388e8a57f2bebe9dbe21",
++      "executionKey": "750092a4b52150ec9c1e79cb09c0ba0e6e175d7ffa76cb7f472a6f9bd3bb0a54",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Seed k \u00d7 3. Advance an ordinary reader once. A fresh entrySet iterator advances and removes k. Read size and getCount(k), then call reader.next().",
++      "domain": [
++        {
++          "args": [
++            "view-writer"
++          ],
++          "expected": {
++            "return": "k/3/0/k"
++          }
++        }
++      ],
++      "scope": "MultiSet.iterator() documents fail-fast traversal. A second buffered occurrence distinguishes the multiset's own modification tracking from backing-map detection.",
++      "cohort": "registered",
++      "intent": {
++        "allowedChanges": [
++          {
++            "input": 0,
++            "expectedNew": {
++              "return": "k/0/0/java.util.ConcurrentModificationException"
++            }
++          }
++        ]
++      },
++      "assumptions": [
++        "Seed k \u00d7 3. Advance an ordinary reader once. A fresh entrySet iterator advances and removes k. Read size and getCount(k), then call reader.next()."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "b26e4c3022c6a038884308c8217446a9cd92439b47761e7cc5315db0e93aa768",
++        "new": "e087ea4b4c61756d783b1d1dec37c820a21fccaac0dc18e4e9d12854d63aa68e"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "view-writer"
++          ],
++          "expected": {
++            "return": "k/3/0/k"
++          },
++          "old": {
++            "return": "k/3/0/k"
++          },
++          "new": {
++            "return": "k/0/0/java.util.ConcurrentModificationException"
++          },
++          "intendedChange": {
++            "return": "k/0/0/java.util.ConcurrentModificationException"
++          },
++          "status": "established",
++          "id": "0f030394e90903df8407c4fd18ccbb545756605983255be40aa2cf6213002666"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "0f030394e90903df8407c4fd18ccbb545756605983255be40aa2cf6213002666",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/dc5649f26f7e67b7a96514baecdf5d0d0ae496aa95305c27cff1ced0fb1a0ad5.json",
++        "sha256": "07a2a81b0e4b4e03ee0fab2edd39b3c9ce21853cfe13e93147e233a75d2024ae"
++      },
++      "observerAndReplaySeconds": 3.179
++    },
++    {
++      "id": "Q5",
++      "claimKey": "51dfff50938362120508717144a6fe6f988fc90cf91a20926cf95b42b77fdaf0",
++      "executionKey": "c7270905b2a38d58dd7f064d96ff78059976f1944b8829a660a121320b7dafe8",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Seed k \u00d7 3 and prime reader.next(). Call owner.remove(\"k\",1), read size and count, then reader.next().",
++      "domain": [
++        {
++          "args": [
++            "direct-writer"
++          ],
++          "expected": {
++            "return": "k/2/2/java.util.ConcurrentModificationException"
++          }
++        }
++      ],
++      "scope": "The documented fail-fast reader and the counted-removal API jointly predict rejection with two occurrences left. The pinned testMultiSetIteratorFail also exercises owner removal.",
++      "cohort": "control",
++      "intent": "preserve",
++      "assumptions": [
++        "Seed k \u00d7 3 and prime reader.next(). Call owner.remove(\"k\",1), read size and count, then reader.next()."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "b26e4c3022c6a038884308c8217446a9cd92439b47761e7cc5315db0e93aa768",
++        "new": "e087ea4b4c61756d783b1d1dec37c820a21fccaac0dc18e4e9d12854d63aa68e"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "direct-writer"
++          ],
++          "expected": {
++            "return": "k/2/2/java.util.ConcurrentModificationException"
++          },
++          "old": {
++            "return": "k/2/2/java.util.ConcurrentModificationException"
++          },
++          "new": {
++            "return": "k/2/2/java.util.ConcurrentModificationException"
++          },
++          "status": "established",
++          "id": "1daf3f433ca16b6146ccb75c6f005dc5b79c22748e2469064db03ca038b5ed62"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "1daf3f433ca16b6146ccb75c6f005dc5b79c22748e2469064db03ca038b5ed62",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/59b5f8f1f354c327e560ed64c6d280cde5c50a752d98f63e4cc573f5e10886e6.json",
++        "sha256": "19b7ecec70662b12c15dfb9f725a81a62ba5bbef1ea4199f71f6c812bebf074d"
++      },
++      "observerAndReplaySeconds": 3.231
++    },
++    {
++      "id": "Q6",
++      "claimKey": "cd88de905aa83051f8188ea20005904038a8ae20e65a0e417f36549998033307",
++      "executionKey": "af91830240a591236f9e00a89463e1aa614f1a221386c10d2fe89d09308dd902",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Repeat Q5, using a separate ordinary iterator's next() and remove() as the one-copy writer. Both iterators are used on the same thread.",
++      "domain": [
++        {
++          "args": [
++            "occurrence-writer"
++          ],
++          "expected": {
++            "return": "k/2/2/k"
++          }
++        }
++      ],
++      "scope": "MultiSet.iterator() promises fail-fast traversal. The direct decrement in Q5 leaves the identical owner state. In the pinned occurrence writer, decrementing the count and total leaves the saved modification version intact.",
++      "cohort": "registered",
++      "intent": "preserve",
++      "assumptions": [
++        "Repeat Q5, using a separate ordinary iterator's next() and remove() as the one-copy writer. Both iterators are used on the same thread."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "b26e4c3022c6a038884308c8217446a9cd92439b47761e7cc5315db0e93aa768",
++        "new": "e087ea4b4c61756d783b1d1dec37c820a21fccaac0dc18e4e9d12854d63aa68e"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "occurrence-writer"
++          ],
++          "expected": {
++            "return": "k/2/2/k"
++          },
++          "old": {
++            "return": "k/2/2/k"
++          },
++          "new": {
++            "return": "k/2/2/k"
++          },
++          "status": "established",
++          "id": "4539fa1c58c6d51464607d5bdda1867f1b96b3b50da2e83fe121966c7810513d"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "4539fa1c58c6d51464607d5bdda1867f1b96b3b50da2e83fe121966c7810513d",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/d4d1888e647f92ffe49296b401a177a5fd83200cd829e9f45e6a8bcd31a2ba46.json",
++        "sha256": "8641c19f9daef7b40d5e36a13bbcffe051a6a71c13bcd5cff4bcf2876507c6e5"
++      },
++      "observerAndReplaySeconds": 3.366
++    }
++  ],
++  "preparationSeconds": 1.154,
++  "discovery": {
++    "mode": "supplied entry",
++    "probed": [
++      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++    ],
++    "totalCandidates": 1,
++    "manualProviderIndices": 0,
++    "jvmProbes": 2,
++    "checkerBatches": 1,
++    "boundOnBothRevisions": [
++      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++    ],
++    "selectedEntries": [
++      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++    ]
++  },
++  "executionState": "complete",
++  "counts": {
++    "registered": {
++      "established": 4
++    },
++    "additional": {},
++    "control": {
++      "established": 2
++    }
++  },
++  "wallSeconds": 20.9782,
++  "preservation": {
++    "schema": "preservation-review/v1",
++    "change": "https://github.com/apache/commons-collections/pull/701",
++    "pair": "pair-ce6dc4be70c656bbb0bb7d56",
++    "phase": "complete",
++    "claims": [
++      {
++        "id": "claim-f3bb4473df3623f968f68e4d",
++        "name": "Q1",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "4fd3606b0a7fa3855a8cbae9bfbba80f5c3843ac7b0ae73d21880709869056da"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-ce6dc4be70c656bbb0bb7d56",
++        "claimKey": "4fd3606b0a7fa3855a8cbae9bfbba80f5c3843ac7b0ae73d21880709869056da",
++        "executionKey": "6c5c36e52eab6faed89bfea5429b346400e17bacd2e0d5978a8143f49e18807d",
++        "domain": [
++          {
++            "args": [
++              "0"
++            ],
++            "expected": {
++              "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
++            }
++          }
++        ],
++        "assumptions": [
++          "Add red \u00d7 3 then blue \u00d7 2 to HashMultiSet. Remove the named groups in red, blue order, using uniqueSet then entrySet. Read size, red count, blue count, isEmpty and the whole toArray after each removal."
++        ],
++        "observation": "Add red \u00d7 3 then blue \u00d7 2 to HashMultiSet. Remove the named groups in red, blue order, using uniqueSet then entrySet. Read size, red count, blue count, isEmpty and the whole toArray after each removal.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": {
++          "allowedChanges": [
++            {
++              "input": 0,
++              "expectedNew": {
++                "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++              }
++            }
++          ]
++        },
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/3174474bfe796423c996600410587ac082ffcd42002bc4bde99ecdc48fd81bf2.json",
++          "sha256": "7ec2e7db757bad5b726819bda9a949118314273e410eda5e622dc3e51a070fa3"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "0"
++            ],
++            "expected": {
++              "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
++            },
++            "old": {
++              "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
++            },
++            "new": {
++              "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++            },
++            "intendedChange": {
++              "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++            },
++            "status": "established",
++            "id": "13f051809103420b926d44e1f188689f46ede0d6650350e00cdc5d143626cc3c"
++          }
++        ]
++      },
++      {
++        "id": "claim-c7567876a2a3e64f349946fc",
++        "name": "Q2",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "17b03f36a594506d161512fb2f00683e8fccb0d1563ef5e819cea327f97411bc"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-ce6dc4be70c656bbb0bb7d56",
++        "claimKey": "17b03f36a594506d161512fb2f00683e8fccb0d1563ef5e819cea327f97411bc",
++        "executionKey": "b3a9dfd169b0ba23697683a4bf7cbe4e0d337cf8910836fde38f30cb9306a9f3",
++        "domain": [
++          {
++            "args": [
++              "1"
++            ],
++            "expected": {
++              "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
++            }
++          }
++        ],
++        "assumptions": [
++          "Repeat Q1 changing only the view order to entrySet then uniqueSet. Keep the receiver, red then blue targets, multiplicities, and readback points fixed."
++        ],
++        "observation": "Repeat Q1 changing only the view order to entrySet then uniqueSet. Keep the receiver, red then blue targets, multiplicities, and readback points fixed.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": {
++          "allowedChanges": [
++            {
++              "input": 0,
++              "expectedNew": {
++                "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++              }
++            }
++          ]
++        },
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/be71dcd18e03ab0937bb24e564e09dad6c2e5204826f2496468cfc3bc55a9011.json",
++          "sha256": "1958b146c4b1b259257fb8a99cff0cb9762f1a9d80f9c553a7ea18bb5d1b0407"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "1"
++            ],
++            "expected": {
++              "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
++            },
++            "old": {
++              "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
++            },
++            "new": {
++              "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++            },
++            "intendedChange": {
++              "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++            },
++            "status": "established",
++            "id": "20b8523f48800f2f2d5d2313fa85a73314135642176cca6e86d441a97961cbf5"
++          }
++        ]
++      },
++      {
++        "id": "claim-1f0636fb36178a609443624f",
++        "name": "Q3",
++        "cohort": "control",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "control",
++          "record": "cfb4038cd8af0d85097e87e01b9492989258c0a921abb8f590ae15252d68b3c5"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-ce6dc4be70c656bbb0bb7d56",
++        "claimKey": "cfb4038cd8af0d85097e87e01b9492989258c0a921abb8f590ae15252d68b3c5",
++        "executionKey": "5ca934a3a11da8a559bc07362fdcbd731b9d1a4ce44f6ba18df3259591036d2f",
++        "domain": [
++          {
++            "args": [
++              "direct-groups"
++            ],
++            "expected": {
++              "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++            }
++          }
++        ],
++        "assumptions": [
++          "Use the Q1 seed. Call remove(\"red\",3), snapshot, remove(\"blue\",2), snapshot."
++        ],
++        "observation": "Use the Q1 seed. Call remove(\"red\",3), snapshot, remove(\"blue\",2), snapshot.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": "preserve",
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/9307e959db04186cc2ceaef43fdd6ea49cf5de39563a7537096faa70025f4591.json",
++          "sha256": "d81c6dd68af0424ae4e462d92d997783c8875451c23d6c9d37672e92744b323d"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "direct-groups"
++            ],
++            "expected": {
++              "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++            },
++            "old": {
++              "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++            },
++            "new": {
++              "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++            },
++            "status": "established",
++            "id": "619dfbf920b2f75463bccdbef2659a538399949e6b3dac70501c1fa13bf5c1da"
++          }
++        ]
++      },
++      {
++        "id": "claim-a84431e07bae1948a31f6e47",
++        "name": "Q4",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "3e92ccd0e0b3e14d8893421c6a434687ae05c24b651c388e8a57f2bebe9dbe21"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-ce6dc4be70c656bbb0bb7d56",
++        "claimKey": "3e92ccd0e0b3e14d8893421c6a434687ae05c24b651c388e8a57f2bebe9dbe21",
++        "executionKey": "750092a4b52150ec9c1e79cb09c0ba0e6e175d7ffa76cb7f472a6f9bd3bb0a54",
++        "domain": [
++          {
++            "args": [
++              "view-writer"
++            ],
++            "expected": {
++              "return": "k/3/0/k"
++            }
++          }
++        ],
++        "assumptions": [
++          "Seed k \u00d7 3. Advance an ordinary reader once. A fresh entrySet iterator advances and removes k. Read size and getCount(k), then call reader.next()."
++        ],
++        "observation": "Seed k \u00d7 3. Advance an ordinary reader once. A fresh entrySet iterator advances and removes k. Read size and getCount(k), then call reader.next().",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": {
++          "allowedChanges": [
++            {
++              "input": 0,
++              "expectedNew": {
++                "return": "k/0/0/java.util.ConcurrentModificationException"
++              }
++            }
++          ]
++        },
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/dc5649f26f7e67b7a96514baecdf5d0d0ae496aa95305c27cff1ced0fb1a0ad5.json",
++          "sha256": "07a2a81b0e4b4e03ee0fab2edd39b3c9ce21853cfe13e93147e233a75d2024ae"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "view-writer"
++            ],
++            "expected": {
++              "return": "k/3/0/k"
++            },
++            "old": {
++              "return": "k/3/0/k"
++            },
++            "new": {
++              "return": "k/0/0/java.util.ConcurrentModificationException"
++            },
++            "intendedChange": {
++              "return": "k/0/0/java.util.ConcurrentModificationException"
++            },
++            "status": "established",
++            "id": "0f030394e90903df8407c4fd18ccbb545756605983255be40aa2cf6213002666"
++          }
++        ]
++      },
++      {
++        "id": "claim-f0caba0f4f13f114a872f3fa",
++        "name": "Q5",
++        "cohort": "control",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "control",
++          "record": "51dfff50938362120508717144a6fe6f988fc90cf91a20926cf95b42b77fdaf0"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-ce6dc4be70c656bbb0bb7d56",
++        "claimKey": "51dfff50938362120508717144a6fe6f988fc90cf91a20926cf95b42b77fdaf0",
++        "executionKey": "c7270905b2a38d58dd7f064d96ff78059976f1944b8829a660a121320b7dafe8",
++        "domain": [
++          {
++            "args": [
++              "direct-writer"
++            ],
++            "expected": {
++              "return": "k/2/2/java.util.ConcurrentModificationException"
++            }
++          }
++        ],
++        "assumptions": [
++          "Seed k \u00d7 3 and prime reader.next(). Call owner.remove(\"k\",1), read size and count, then reader.next()."
++        ],
++        "observation": "Seed k \u00d7 3 and prime reader.next(). Call owner.remove(\"k\",1), read size and count, then reader.next().",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": "preserve",
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/59b5f8f1f354c327e560ed64c6d280cde5c50a752d98f63e4cc573f5e10886e6.json",
++          "sha256": "19b7ecec70662b12c15dfb9f725a81a62ba5bbef1ea4199f71f6c812bebf074d"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "direct-writer"
++            ],
++            "expected": {
++              "return": "k/2/2/java.util.ConcurrentModificationException"
++            },
++            "old": {
++              "return": "k/2/2/java.util.ConcurrentModificationException"
++            },
++            "new": {
++              "return": "k/2/2/java.util.ConcurrentModificationException"
++            },
++            "status": "established",
++            "id": "1daf3f433ca16b6146ccb75c6f005dc5b79c22748e2469064db03ca038b5ed62"
++          }
++        ]
++      },
++      {
++        "id": "claim-ee85fe99c2b2a930413c09ec",
++        "name": "Q6",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "cd88de905aa83051f8188ea20005904038a8ae20e65a0e417f36549998033307"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-ce6dc4be70c656bbb0bb7d56",
++        "claimKey": "cd88de905aa83051f8188ea20005904038a8ae20e65a0e417f36549998033307",
++        "executionKey": "af91830240a591236f9e00a89463e1aa614f1a221386c10d2fe89d09308dd902",
++        "domain": [
++          {
++            "args": [
++              "occurrence-writer"
++            ],
++            "expected": {
++              "return": "k/2/2/k"
++            }
++          }
++        ],
++        "assumptions": [
++          "Repeat Q5, using a separate ordinary iterator's next() and remove() as the one-copy writer. Both iterators are used on the same thread."
++        ],
++        "observation": "Repeat Q5, using a separate ordinary iterator's next() and remove() as the one-copy writer. Both iterators are used on the same thread.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": "preserve",
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/d4d1888e647f92ffe49296b401a177a5fd83200cd829e9f45e6a8bcd31a2ba46.json",
++          "sha256": "8641c19f9daef7b40d5e36a13bbcffe051a6a71c13bcd5cff4bcf2876507c6e5"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "occurrence-writer"
++            ],
++            "expected": {
++              "return": "k/2/2/k"
++            },
++            "old": {
++              "return": "k/2/2/k"
++            },
++            "new": {
++              "return": "k/2/2/k"
++            },
++            "status": "established",
++            "id": "4539fa1c58c6d51464607d5bdda1867f1b96b3b50da2e83fe121966c7810513d"
++          }
++        ]
++      }
++    ],
++    "frameworkObligations": [],
++    "entries": [
++      {
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "workflows": [
++          "claim-f3bb4473df3623f968f68e4d",
++          "claim-c7567876a2a3e64f349946fc",
++          "claim-1f0636fb36178a609443624f",
++          "claim-a84431e07bae1948a31f6e47",
++          "claim-f0caba0f4f13f114a872f3fa",
++          "claim-ee85fe99c2b2a930413c09ec"
++        ],
++        "selected": true,
++        "reason": "public workflow",
++        "openFrameworkObligations": [],
++        "status": "in scope",
++        "id": "entry-2d7d1afb6a66b5450477cdbe"
++      }
++    ],
++    "rankedEntries": 1,
++    "candidates": null,
++    "disputes": [],
++    "bytecode": {
++      "status": "unavailable",
++      "scope": "pair-ce6dc4be70c656bbb0bb7d56",
++      "methods": [],
++      "byRole": null,
++      "localized": null,
++      "unexamined": null,
++      "onlyStaticOrExecuted": null,
++      "noEvidence": null,
++      "changedClasses": null,
++      "uncertainClasses": null,
++      "changedResources": null,
++      "providerMoves": null,
++      "otherPhysicalChanges": null,
++      "unknown": {},
++      "limitations": []
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first/runs/20261210-043223-pr-commons-collect-7-review-98dc3401/change-plan/result.preservation.md
+@@ -0,0 +1,88 @@
++## Preservation review
++
++- Registered checks [4 established](#claim-f3bb4473df3623f968f68e4d).
++- Control checks [2 established](#claim-1f0636fb36178a609443624f).
++- Allowed differences [Q1](#claim-f3bb4473df3623f968f68e4d), [Q2](#claim-c7567876a2a3e64f349946fc), [Q4](#claim-a84431e07bae1948a31f6e47).
++  [Q1](#claim-f3bb4473df3623f968f68e4d) applies {"allowedChanges": [{"expectedNew": {"return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"}, "input": 0}]}. Source {"kind": "selected claim", "record": "4fd3606b0a7fa3855a8cbae9bfbba80f5c3843ac7b0ae73d21880709869056da"}.
++  [Q2](#claim-c7567876a2a3e64f349946fc) applies {"allowedChanges": [{"expectedNew": {"return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"}, "input": 0}]}. Source {"kind": "selected claim", "record": "17b03f36a594506d161512fb2f00683e8fccb0d1563ef5e819cea327f97411bc"}.
++  [Q4](#claim-a84431e07bae1948a31f6e47) applies {"allowedChanges": [{"expectedNew": {"return": "k/0/0/java.util.ConcurrentModificationException"}, "input": 0}]}. Source {"kind": "selected claim", "record": "3e92ccd0e0b3e14d8893421c6a434687ae05c24b651c388e8a57f2bebe9dbe21"}.
++- Established [Q1](#claim-f3bb4473df3623f968f68e4d). Add red × 3 then blue × 2 to HashMultiSet. Remove the named groups in red, blue order, using uniqueSet then entrySet. Read size, red count, blue count, isEmpty and the whole toArray after each removal.
++- Public entries [1 of 1 in scope](#entries), [0 outside](#entries).
++- Changed-method denominator **unavailable from this run**.
++
++<a id="claims"></a>
++### Claims and observations
++
++<a id="claim-f3bb4473df3623f968f68e4d"></a>
++**Q1** · supplied deployments · established
++
++The observation is Add red × 3 then blue × 2 to HashMultiSet. Remove the named groups in red, blue order, using uniqueSet then entrySet. Read size, red count, blue count, isEmpty and the whole toArray after each removal..
++The recorded intent is {"allowedChanges": [{"expectedNew": {"return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"}, "input": 0}]}, supplied by {"kind": "selected claim", "record": "4fd3606b0a7fa3855a8cbae9bfbba80f5c3843ac7b0ae73d21880709869056da"}.
++The domain is [{"args": ["0"], "expected": {"return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"}}]. Recorded assumptions are ["Add red × 3 then blue × 2 to HashMultiSet. Remove the named groups in red, blue order, using uniqueSet then entrySet. Read size, red count, blue count, isEmpty and the whole toArray after each removal."].
++
++[Original evidence](<receipts/3174474bfe796423c996600410587ac082ffcd42002bc4bde99ecdc48fd81bf2.json>).
++
++<a id="claim-c7567876a2a3e64f349946fc"></a>
++**Q2** · supplied deployments · established
++
++The observation is Repeat Q1 changing only the view order to entrySet then uniqueSet. Keep the receiver, red then blue targets, multiplicities, and readback points fixed..
++The recorded intent is {"allowedChanges": [{"expectedNew": {"return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"}, "input": 0}]}, supplied by {"kind": "selected claim", "record": "17b03f36a594506d161512fb2f00683e8fccb0d1563ef5e819cea327f97411bc"}.
++The domain is [{"args": ["1"], "expected": {"return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"}}]. Recorded assumptions are ["Repeat Q1 changing only the view order to entrySet then uniqueSet. Keep the receiver, red then blue targets, multiplicities, and readback points fixed."].
++
++[Original evidence](<receipts/be71dcd18e03ab0937bb24e564e09dad6c2e5204826f2496468cfc3bc55a9011.json>).
++
++<a id="claim-1f0636fb36178a609443624f"></a>
++**Q3** · supplied deployments · established
++
++The observation is Use the Q1 seed. Call remove("red",3), snapshot, remove("blue",2), snapshot..
++The recorded intent is preserve, supplied by {"kind": "control", "record": "cfb4038cd8af0d85097e87e01b9492989258c0a921abb8f590ae15252d68b3c5"}.
++The domain is [{"args": ["direct-groups"], "expected": {"return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"}}]. Recorded assumptions are ["Use the Q1 seed. Call remove(\"red\",3), snapshot, remove(\"blue\",2), snapshot."].
++
++[Original evidence](<receipts/9307e959db04186cc2ceaef43fdd6ea49cf5de39563a7537096faa70025f4591.json>).
++
++<a id="claim-a84431e07bae1948a31f6e47"></a>
++**Q4** · supplied deployments · established
++
++The observation is Seed k × 3. Advance an ordinary reader once. A fresh entrySet iterator advances and removes k. Read size and getCount(k), then call reader.next()..
++The recorded intent is {"allowedChanges": [{"expectedNew": {"return": "k/0/0/java.util.ConcurrentModificationException"}, "input": 0}]}, supplied by {"kind": "selected claim", "record": "3e92ccd0e0b3e14d8893421c6a434687ae05c24b651c388e8a57f2bebe9dbe21"}.
++The domain is [{"args": ["view-writer"], "expected": {"return": "k/3/0/k"}}]. Recorded assumptions are ["Seed k × 3. Advance an ordinary reader once. A fresh entrySet iterator advances and removes k. Read size and getCount(k), then call reader.next()."].
++
++[Original evidence](<receipts/dc5649f26f7e67b7a96514baecdf5d0d0ae496aa95305c27cff1ced0fb1a0ad5.json>).
++
++<a id="claim-f0caba0f4f13f114a872f3fa"></a>
++**Q5** · supplied deployments · established
++
++The observation is Seed k × 3 and prime reader.next(). Call owner.remove("k",1), read size and count, then reader.next()..
++The recorded intent is preserve, supplied by {"kind": "control", "record": "51dfff50938362120508717144a6fe6f988fc90cf91a20926cf95b42b77fdaf0"}.
++The domain is [{"args": ["direct-writer"], "expected": {"return": "k/2/2/java.util.ConcurrentModificationException"}}]. Recorded assumptions are ["Seed k × 3 and prime reader.next(). Call owner.remove(\"k\",1), read size and count, then reader.next()."].
++
++[Original evidence](<receipts/59b5f8f1f354c327e560ed64c6d280cde5c50a752d98f63e4cc573f5e10886e6.json>).
++
++<a id="claim-ee85fe99c2b2a930413c09ec"></a>
++**Q6** · supplied deployments · established
++
++The observation is Repeat Q5, using a separate ordinary iterator's next() and remove() as the one-copy writer. Both iterators are used on the same thread..
++The recorded intent is preserve, supplied by {"kind": "selected claim", "record": "cd88de905aa83051f8188ea20005904038a8ae20e65a0e417f36549998033307"}.
++The domain is [{"args": ["occurrence-writer"], "expected": {"return": "k/2/2/k"}}]. Recorded assumptions are ["Repeat Q5, using a separate ordinary iterator's next() and remove() as the one-copy writer. Both iterators are used on the same thread."].
++
++[Original evidence](<receipts/d4d1888e647f92ffe49296b401a177a5fd83200cd829e9f45e6a8bcd31a2ba46.json>).
++
++
++<a id="entries"></a>
++### Public entries
++
++<a id="entry-2d7d1afb6a66b5450477cdbe"></a>
++- `PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;` · in scope. public workflow.
++
++
++<a id="framework"></a>
++### Framework obligations
++
++
++<a id="bytecode"></a>
++### Changed bytecode
++
++
++<a id="candidates"></a>
++### Additional candidates
++
+--- /dev/null
++++ b/verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first/runs/20261210-043223-pr-commons-collect-7-review-98dc3401/execution.json
+@@ -0,0 +1,235 @@
++{
++  "schema": "project-execution/v1",
++  "job": "20261210-043223-pr-commons-collect-7-review-98dc3401",
++  "url": "https://github.com/apache/commons-collections/pull/701",
++  "revisions": {
++    "parent": "a70ffd614602fa07d2429d76f77abcd1816d0be9",
++    "fix": "e218502f9f82237404bbce8e8ba5f81ffb467198"
++  },
++  "planSha256": "01cd8cd6bab1e362c944eaf8bbbe08900a1b794f3318444083d45d142b764ea6",
++  "handoffSha256": "6602154dccb56fae3b46b0094bcb9d2ce52f28a495a63f3fbf5b66641f8eec40",
++  "roleAdmission": {
++    "eligible": [
++      "Q1",
++      "Q2",
++      "Q3",
++      "Q4",
++      "Q5",
++      "Q6"
++    ],
++    "blocked": {
++      "Q7": "compile: the requested task has no passed readiness receipt: the plan names `attached-test-jar`, and the setup has no passed task of that name and records no mapping for it (its tasks: `landed-tests` at `tests-run`). Add the task, map it to one that meets the role (`jobs/setup.py map`), or revise the plan to name the task that was prepared (`project_plan.py revise`)",
++      "Q8": "compile: the requested task has no passed readiness receipt: the plan names `attached-test-jar`, and the setup has no passed task of that name and records no mapping for it (its tasks: `landed-tests` at `tests-run`). Add the task, map it to one that meets the role (`jobs/setup.py map`), or revise the plan to name the task that was prepared (`project_plan.py revise`)"
++    },
++    "prepared": {
++      "observation": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++          "jdkId": "tool:jdk-21.0.13-9-LTS",
++          "artifacts": {
++            "parent": {
++              "commons-collections4-4.6.0-SNAPSHOT.jar": "4a9f88ce04e99106580c0df5af7a9ba8e89d70496dcc7acd17dacc6271e3705a"
++            },
++            "fix": {
++              "commons-collections4-4.6.0-SNAPSHOT.jar": "0ed4780e68e658ce6931362bfa1f5a0f47b149c789db217ecdba522624b354e8"
++            }
++          }
++        },
++        "resolved": {
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++        },
++        "receiptKey": "07b014260762a4dd60e31df3423d4a5c44e0a740905c5f5a7c23509e08c7d98e",
++        "jobReceiptSha256": "29649e76a7c818fbeeb1a713ac100558a414a72f35dd82181cd25ada89f0e0c6",
++        "revisions": {
++          "parent": "a70ffd614602fa07d2429d76f77abcd1816d0be9",
++          "fix": "e218502f9f82237404bbce8e8ba5f81ffb467198"
++        }
++      }
++    },
++    "roleStops": {
++      "compile": "compile: the requested task has no passed readiness receipt: the plan names `attached-test-jar`, and the setup has no passed task of that name and records no mapping for it (its tasks: `landed-tests` at `tests-run`). Add the task, map it to one that meets the role (`jobs/setup.py map`), or revise the plan to name the task that was prepared (`project_plan.py revise`)"
++    }
++  },
++  "rows": [
++    {
++      "claim": "Q1",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
++      }
++    },
++    {
++      "claim": "Q2",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
++      }
++    },
++    {
++      "claim": "Q3",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++      }
++    },
++    {
++      "claim": "Q4",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "k/3/0/k"
++      }
++    },
++    {
++      "claim": "Q5",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "k/2/2/java.util.ConcurrentModificationException"
++      }
++    },
++    {
++      "claim": "Q6",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "k/2/2/k"
++      }
++    },
++    {
++      "claim": "Q1",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++      }
++    },
++    {
++      "claim": "Q2",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++      }
++    },
++    {
++      "claim": "Q3",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++      }
++    },
++    {
++      "claim": "Q4",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "k/0/0/java.util.ConcurrentModificationException"
++      }
++    },
++    {
++      "claim": "Q5",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "k/2/2/java.util.ConcurrentModificationException"
++      }
++    },
++    {
++      "claim": "Q6",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "k/2/2/k"
++      }
++    },
++    {
++      "claim": "Q7",
++      "side": "parent",
++      "kind": "open",
++      "blocker": "compile: the requested task has no passed readiness receipt: the plan names `attached-test-jar`, and the setup has no passed task of that name and records no mapping for it (its tasks: `landed-tests` at `tests-run`). Add the task, map it to one that meets the role (`jobs/setup.py map`), or revise the plan to name the task that was prepared (`project_plan.py revise`)"
++    },
++    {
++      "claim": "Q7",
++      "side": "fix",
++      "kind": "open",
++      "blocker": "compile: the requested task has no passed readiness receipt: the plan names `attached-test-jar`, and the setup has no passed task of that name and records no mapping for it (its tasks: `landed-tests` at `tests-run`). Add the task, map it to one that meets the role (`jobs/setup.py map`), or revise the plan to name the task that was prepared (`project_plan.py revise`)"
++    },
++    {
++      "claim": "Q8",
++      "side": "parent",
++      "kind": "open",
++      "blocker": "compile: the requested task has no passed readiness receipt: the plan names `attached-test-jar`, and the setup has no passed task of that name and records no mapping for it (its tasks: `landed-tests` at `tests-run`). Add the task, map it to one that meets the role (`jobs/setup.py map`), or revise the plan to name the task that was prepared (`project_plan.py revise`)"
++    },
++    {
++      "claim": "Q8",
++      "side": "fix",
++      "kind": "open",
++      "blocker": "compile: the requested task has no passed readiness receipt: the plan names `attached-test-jar`, and the setup has no passed task of that name and records no mapping for it (its tasks: `landed-tests` at `tests-run`). Add the task, map it to one that meets the role (`jobs/setup.py map`), or revise the plan to name the task that was prepared (`project_plan.py revise`)"
++    }
++  ],
++  "measurement": {
++    "schema": "project-measurement/v1",
++    "key": "9308199c7b6bd778e611fb85c7a8da95486e94cd6cacea6f2d5d02a0593c322c",
++    "fields": {
++      "plan": "6e45b7fe6e4853b40f8deb50ba770c7b1ab97870283d6b5c3874111910d70521",
++      "handoff": "fac369a349cebb495f9fcd2748c1aa2f587ff76e99ce802b06e9b40d30172397",
++      "jdk": "f642a1d96f0205454e4a3b7e54d29c411cafba122776421056f082b22b9e27ee",
++      "orderedClasspaths": "1b2ef6cfed81cdc3b96533c8077e86fec2f573e39ff06a1ef1f90b80d527c7c5",
++      "caller": "3dbfb8b57039d52c691e79e93c5b9c6f0e4b6412aead83acf72a2cafe4b33a36",
++      "inputs": "bcb939f87c3d1e3b073d4e85911ece41172e70dc3fb5ed82c5d420db75f701fd",
++      "runtime": "67796ab1dae7787267ab84e6b72c2bd530838e171c21ec302a54d2ea3c24b179",
++      "classOrigins": "6b30b8bf28d872101decdd140a4499dd9e352f6f40218e438eb90f492f7a3d34",
++      "measurement": "f21fa65ff7928916a0e6b82d4a44ff10585428ee68ab2202bbf6be55e05ea9c9"
++    },
++    "reused": {
++      "from": "20261210-043223-pr-commons-collect-7-review-a8c4c210",
++      "measuredBy": "20261210-043223-pr-commons-collect-7-review-a8c4c210",
++      "receiptSha256": "364557a903cfaaa949d1b9f8a3cd2a9305aa4f02900c3eda9d60493ca41aec54",
++      "records": {
++        "observations.json": "6cbd64485dab6f2652663f296f5ac9392b482578a8ead31286e5a686aa8ab989",
++        "runtime.json": "5bc05b7ceab0161df10d18e96c0f37ae904b6f4d82c2209c4037efafce460e9a"
++      }
++    },
++    "records": {
++      "observations.json": "6cbd64485dab6f2652663f296f5ac9392b482578a8ead31286e5a686aa8ab989",
++      "runtime.json": "5bc05b7ceab0161df10d18e96c0f37ae904b6f4d82c2209c4037efafce460e9a"
++    }
++  },
++  "classpath": {
++    "pins": {
++      "parent": [
++        {
++          "file": "parent/commons-collections4-4.6.0-SNAPSHOT.jar",
++          "sha256": "4a9f88ce04e99106580c0df5af7a9ba8e89d70496dcc7acd17dacc6271e3705a"
++        },
++        {
++          "file": "dependencies/commons-codec-1.22.0.jar",
++          "sha256": "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
++        }
++      ],
++      "fix": [
++        {
++          "file": "fix/commons-collections4-4.6.0-SNAPSHOT.jar",
++          "sha256": "0ed4780e68e658ce6931362bfa1f5a0f47b149c789db217ecdba522624b354e8"
++        },
++        {
++          "file": "dependencies/commons-codec-1.22.0.jar",
++          "sha256": "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
++        }
++      ]
++    }
++  },
++  "observations": "observations.json",
++  "jdk": "21.0.13+9-LTS"
++}
+--- /dev/null
++++ b/verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first/runs/20261210-043223-pr-commons-collect-7-review-98dc3401/observations.json
+@@ -0,0 +1,449 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "00b20ba0d5e510145a729f7328f997d1c67b995dd1984042b2d027146cd9b959",
++  "runtimeSha256": "5bc05b7ceab0161df10d18e96c0f37ae904b6f4d82c2209c4037efafce460e9a",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "5068a284eb93cb56afdc20ef7ef40c579abbe1672d6fa8c487021fb135aea702"
++  },
++  "deployments": {
++    "pins": {
++      "callerClasses": {
++        "PublicCaller.class": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "Q1",
++          "outcome": {
++            "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
++          },
++          "classBindings": {
++            "org.apache.commons.collections4.multiset.HashMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/HashMultiSet.class",
++              "sha256": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet.class",
++              "sha256": "86d7bf8f3b02cb34dda8756cf03af3b7bde586088203a3284e60da26c49ba14d",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet$UniqueSetIterator": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet$UniqueSetIterator.class",
++              "sha256": "c8b820f3ae45e49c5654c5fa9b73a1b5a0611877eaf8e6715845fdf29d32dabf",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet$EntrySetIterator.class",
++              "sha256": "46a839d028164abd9cd082d92e0efb054818a6937a867843c838571d117d90e0",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "Q2",
++          "outcome": {
++            "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
++          },
++          "classBindings": {
++            "org.apache.commons.collections4.multiset.HashMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/HashMultiSet.class",
++              "sha256": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet.class",
++              "sha256": "86d7bf8f3b02cb34dda8756cf03af3b7bde586088203a3284e60da26c49ba14d",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet$UniqueSetIterator": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet$UniqueSetIterator.class",
++              "sha256": "c8b820f3ae45e49c5654c5fa9b73a1b5a0611877eaf8e6715845fdf29d32dabf",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet$EntrySetIterator.class",
++              "sha256": "46a839d028164abd9cd082d92e0efb054818a6937a867843c838571d117d90e0",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "Q3",
++          "outcome": {
++            "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++          },
++          "classBindings": {
++            "org.apache.commons.collections4.multiset.HashMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/HashMultiSet.class",
++              "sha256": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet.class",
++              "sha256": "86d7bf8f3b02cb34dda8756cf03af3b7bde586088203a3284e60da26c49ba14d",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "Q4",
++          "outcome": {
++            "return": "k/3/0/k"
++          },
++          "classBindings": {
++            "org.apache.commons.collections4.multiset.HashMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/HashMultiSet.class",
++              "sha256": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet.class",
++              "sha256": "86d7bf8f3b02cb34dda8756cf03af3b7bde586088203a3284e60da26c49ba14d",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet$EntrySetIterator.class",
++              "sha256": "46a839d028164abd9cd082d92e0efb054818a6937a867843c838571d117d90e0",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet$MapBasedMultiSetIterator.class",
++              "sha256": "6f1a2052d7f07f1951e581fa4bb8baf373f47087a590fd0054ae38eb21c88110",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "Q5",
++          "outcome": {
++            "return": "k/2/2/java.util.ConcurrentModificationException"
++          },
++          "classBindings": {
++            "org.apache.commons.collections4.multiset.HashMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/HashMultiSet.class",
++              "sha256": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet.class",
++              "sha256": "86d7bf8f3b02cb34dda8756cf03af3b7bde586088203a3284e60da26c49ba14d",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet$MapBasedMultiSetIterator.class",
++              "sha256": "6f1a2052d7f07f1951e581fa4bb8baf373f47087a590fd0054ae38eb21c88110",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "Q6",
++          "outcome": {
++            "return": "k/2/2/k"
++          },
++          "classBindings": {
++            "org.apache.commons.collections4.multiset.HashMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/HashMultiSet.class",
++              "sha256": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet.class",
++              "sha256": "86d7bf8f3b02cb34dda8756cf03af3b7bde586088203a3284e60da26c49ba14d",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet$MapBasedMultiSetIterator.class",
++              "sha256": "6f1a2052d7f07f1951e581fa4bb8baf373f47087a590fd0054ae38eb21c88110",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "Q1",
++          "outcome": {
++            "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++          },
++          "classBindings": {
++            "org.apache.commons.collections4.multiset.HashMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/HashMultiSet.class",
++              "sha256": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet.class",
++              "sha256": "4cec1f8ecacda05fd2ec2bd43a568be2406aceb14d1b8ebb6b352ee6d76d230b",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet$UniqueSetIterator": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet$UniqueSetIterator.class",
++              "sha256": "98e336f02a7d927f68349e1b084ddb15fc1068f69549db434f305f4d83e368d6",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet$EntrySetIterator.class",
++              "sha256": "a51e4266f05c3364212c428761343bd34dced79bffe6a4cce99520b5b00b8aae",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "Q2",
++          "outcome": {
++            "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++          },
++          "classBindings": {
++            "org.apache.commons.collections4.multiset.HashMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/HashMultiSet.class",
++              "sha256": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet.class",
++              "sha256": "4cec1f8ecacda05fd2ec2bd43a568be2406aceb14d1b8ebb6b352ee6d76d230b",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet$UniqueSetIterator": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet$UniqueSetIterator.class",
++              "sha256": "98e336f02a7d927f68349e1b084ddb15fc1068f69549db434f305f4d83e368d6",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet$EntrySetIterator.class",
++              "sha256": "a51e4266f05c3364212c428761343bd34dced79bffe6a4cce99520b5b00b8aae",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "Q3",
++          "outcome": {
++            "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++          },
++          "classBindings": {
++            "org.apache.commons.collections4.multiset.HashMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/HashMultiSet.class",
++              "sha256": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet.class",
++              "sha256": "4cec1f8ecacda05fd2ec2bd43a568be2406aceb14d1b8ebb6b352ee6d76d230b",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "Q4",
++          "outcome": {
++            "return": "k/0/0/java.util.ConcurrentModificationException"
++          },
++          "classBindings": {
++            "org.apache.commons.collections4.multiset.HashMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/HashMultiSet.class",
++              "sha256": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet.class",
++              "sha256": "4cec1f8ecacda05fd2ec2bd43a568be2406aceb14d1b8ebb6b352ee6d76d230b",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet$EntrySetIterator.class",
++              "sha256": "a51e4266f05c3364212c428761343bd34dced79bffe6a4cce99520b5b00b8aae",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet$MapBasedMultiSetIterator.class",
++              "sha256": "8cca0a7585e1322be90b9a1c23a2022eeeb738d5d103241400e73e4d0175b647",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "Q5",
++          "outcome": {
++            "return": "k/2/2/java.util.ConcurrentModificationException"
++          },
++          "classBindings": {
++            "org.apache.commons.collections4.multiset.HashMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/HashMultiSet.class",
++              "sha256": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet.class",
++              "sha256": "4cec1f8ecacda05fd2ec2bd43a568be2406aceb14d1b8ebb6b352ee6d76d230b",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet$MapBasedMultiSetIterator.class",
++              "sha256": "8cca0a7585e1322be90b9a1c23a2022eeeb738d5d103241400e73e4d0175b647",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "Q6",
++          "outcome": {
++            "return": "k/2/2/k"
++          },
++          "classBindings": {
++            "org.apache.commons.collections4.multiset.HashMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/HashMultiSet.class",
++              "sha256": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet.class",
++              "sha256": "4cec1f8ecacda05fd2ec2bd43a568be2406aceb14d1b8ebb6b352ee6d76d230b",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet$MapBasedMultiSetIterator.class",
++              "sha256": "8cca0a7585e1322be90b9a1c23a2022eeeb738d5d103241400e73e4d0175b647",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        }
++      ],
++      "callerClassesBySide": {
++        "parent": {
++          "PublicCaller.class": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++          "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
++        },
++        "fix": {
++          "PublicCaller.class": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++          "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
++        }
++      }
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first/runs/20261210-043223-pr-commons-collect-7-review-98dc3401/runtime.json
+@@ -0,0 +1,32 @@
++{
++  "cache": "prepared",
++  "jdk": "21.0.13.0+9-tem",
++  "jdkReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
++  "sha256": {
++    "parent/commons-collections4-4.6.0-SNAPSHOT.jar": "4a9f88ce04e99106580c0df5af7a9ba8e89d70496dcc7acd17dacc6271e3705a",
++    "dependencies/commons-codec-1.22.0.jar": "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4",
++    "fix/commons-collections4-4.6.0-SNAPSHOT.jar": "0ed4780e68e658ce6931362bfa1f5a0f47b149c789db217ecdba522624b354e8"
++  },
++  "deployments": {
++    "pins": {
++      "compilePerSide": true,
++      "classpath": {
++        "parent": [
++          "parent/commons-collections4-4.6.0-SNAPSHOT.jar",
++          "dependencies/commons-codec-1.22.0.jar"
++        ],
++        "fix": [
++          "fix/commons-collections4-4.6.0-SNAPSHOT.jar",
++          "dependencies/commons-codec-1.22.0.jar"
++        ]
++      },
++      "providers": {
++        "org.apache.commons.collections4.multiset.HashMultiSet": 0,
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet": 0,
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$UniqueSetIterator": 0,
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator": 0,
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator": 0
++      }
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first/runs/20261210-043223-pr-commons-collect-7-review-98dc3401/selected-comparison.json
+@@ -0,0 +1,232 @@
++{
++  "schema": "public-comparison/v1",
++  "source": "https://github.com/apache/commons-collections/pull/701",
++  "revisions": {
++    "parent": "a70ffd614602fa07d2429d76f77abcd1816d0be9",
++    "fix": "e218502f9f82237404bbce8e8ba5f81ffb467198"
++  },
++  "questions": [
++    {
++      "id": "Q1",
++      "deployment": "pins",
++      "args": [
++        "0"
++      ],
++      "history": "Add red × 3 then blue × 2 to HashMultiSet. Remove the named groups in red, blue order, using uniqueSet then entrySet. Read size, red count, blue count, isEmpty and the whole toArray after each removal.",
++      "basis": "The backed views remove one group. The independent occurrence ledger goes from (3,2) to (0,2) to (0,0). Size is the sum and the array enumerates each occurrence.",
++      "callProviders": [
++        "org.apache.commons.collections4.multiset.HashMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$UniqueSetIterator",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator"
++      ],
++      "expected": {
++        "parent": {
++          "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
++        },
++        "fix": {
++          "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++        }
++      },
++      "preparedClasses": {
++        "parent": {
++          "PublicCaller": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++          "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "86d7bf8f3b02cb34dda8756cf03af3b7bde586088203a3284e60da26c49ba14d",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$UniqueSetIterator": "c8b820f3ae45e49c5654c5fa9b73a1b5a0611877eaf8e6715845fdf29d32dabf",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator": "46a839d028164abd9cd082d92e0efb054818a6937a867843c838571d117d90e0"
++        },
++        "fix": {
++          "PublicCaller": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++          "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "4cec1f8ecacda05fd2ec2bd43a568be2406aceb14d1b8ebb6b352ee6d76d230b",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$UniqueSetIterator": "98e336f02a7d927f68349e1b084ddb15fc1068f69549db434f305f4d83e368d6",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator": "a51e4266f05c3364212c428761343bd34dced79bffe6a4cce99520b5b00b8aae"
++        }
++      }
++    },
++    {
++      "id": "Q2",
++      "deployment": "pins",
++      "args": [
++        "1"
++      ],
++      "history": "Repeat Q1 changing only the view order to entrySet then uniqueSet. Keep the receiver, red then blue targets, multiplicities, and readback points fixed.",
++      "basis": "The two backed views expose the same groups with the same multiplicities.",
++      "callProviders": [
++        "org.apache.commons.collections4.multiset.HashMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$UniqueSetIterator",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator"
++      ],
++      "expected": {
++        "parent": {
++          "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
++        },
++        "fix": {
++          "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++        }
++      },
++      "preparedClasses": {
++        "parent": {
++          "PublicCaller": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++          "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "86d7bf8f3b02cb34dda8756cf03af3b7bde586088203a3284e60da26c49ba14d",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$UniqueSetIterator": "c8b820f3ae45e49c5654c5fa9b73a1b5a0611877eaf8e6715845fdf29d32dabf",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator": "46a839d028164abd9cd082d92e0efb054818a6937a867843c838571d117d90e0"
++        },
++        "fix": {
++          "PublicCaller": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++          "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "4cec1f8ecacda05fd2ec2bd43a568be2406aceb14d1b8ebb6b352ee6d76d230b",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$UniqueSetIterator": "98e336f02a7d927f68349e1b084ddb15fc1068f69549db434f305f4d83e368d6",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator": "a51e4266f05c3364212c428761343bd34dced79bffe6a4cce99520b5b00b8aae"
++        }
++      }
++    },
++    {
++      "id": "Q3",
++      "deployment": "pins",
++      "args": [
++        "direct-groups"
++      ],
++      "history": "Use the Q1 seed. Call remove(\"red\",3), snapshot, remove(\"blue\",2), snapshot.",
++      "basis": "The two counts were inserted by the caller. The count-removal API removes up to the requested multiplicity.",
++      "callProviders": [
++        "org.apache.commons.collections4.multiset.HashMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet"
++      ],
++      "expected": {
++        "parent": {
++          "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++        },
++        "fix": {
++          "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++        }
++      },
++      "preparedClasses": {
++        "parent": {
++          "PublicCaller": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++          "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "86d7bf8f3b02cb34dda8756cf03af3b7bde586088203a3284e60da26c49ba14d"
++        },
++        "fix": {
++          "PublicCaller": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++          "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "4cec1f8ecacda05fd2ec2bd43a568be2406aceb14d1b8ebb6b352ee6d76d230b"
++        }
++      }
++    },
++    {
++      "id": "Q4",
++      "deployment": "pins",
++      "args": [
++        "view-writer"
++      ],
++      "history": "Seed k × 3. Advance an ordinary reader once. A fresh entrySet iterator advances and removes k. Read size and getCount(k), then call reader.next().",
++      "basis": "MultiSet.iterator() documents fail-fast traversal. A second buffered occurrence distinguishes the multiset's own modification tracking from backing-map detection.",
++      "callProviders": [
++        "org.apache.commons.collections4.multiset.HashMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator"
++      ],
++      "expected": {
++        "parent": {
++          "return": "k/3/0/k"
++        },
++        "fix": {
++          "return": "k/0/0/java.util.ConcurrentModificationException"
++        }
++      },
++      "preparedClasses": {
++        "parent": {
++          "PublicCaller": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++          "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "86d7bf8f3b02cb34dda8756cf03af3b7bde586088203a3284e60da26c49ba14d",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator": "46a839d028164abd9cd082d92e0efb054818a6937a867843c838571d117d90e0",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator": "6f1a2052d7f07f1951e581fa4bb8baf373f47087a590fd0054ae38eb21c88110"
++        },
++        "fix": {
++          "PublicCaller": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++          "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "4cec1f8ecacda05fd2ec2bd43a568be2406aceb14d1b8ebb6b352ee6d76d230b",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator": "a51e4266f05c3364212c428761343bd34dced79bffe6a4cce99520b5b00b8aae",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator": "8cca0a7585e1322be90b9a1c23a2022eeeb738d5d103241400e73e4d0175b647"
++        }
++      }
++    },
++    {
++      "id": "Q5",
++      "deployment": "pins",
++      "args": [
++        "direct-writer"
++      ],
++      "history": "Seed k × 3 and prime reader.next(). Call owner.remove(\"k\",1), read size and count, then reader.next().",
++      "basis": "The documented fail-fast reader and the counted-removal API jointly predict rejection with two occurrences left. The pinned testMultiSetIteratorFail also exercises owner removal.",
++      "callProviders": [
++        "org.apache.commons.collections4.multiset.HashMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator"
++      ],
++      "expected": {
++        "parent": {
++          "return": "k/2/2/java.util.ConcurrentModificationException"
++        },
++        "fix": {
++          "return": "k/2/2/java.util.ConcurrentModificationException"
++        }
++      },
++      "preparedClasses": {
++        "parent": {
++          "PublicCaller": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++          "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "86d7bf8f3b02cb34dda8756cf03af3b7bde586088203a3284e60da26c49ba14d",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator": "6f1a2052d7f07f1951e581fa4bb8baf373f47087a590fd0054ae38eb21c88110"
++        },
++        "fix": {
++          "PublicCaller": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++          "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "4cec1f8ecacda05fd2ec2bd43a568be2406aceb14d1b8ebb6b352ee6d76d230b",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator": "8cca0a7585e1322be90b9a1c23a2022eeeb738d5d103241400e73e4d0175b647"
++        }
++      }
++    },
++    {
++      "id": "Q6",
++      "deployment": "pins",
++      "args": [
++        "occurrence-writer"
++      ],
++      "history": "Repeat Q5, using a separate ordinary iterator's next() and remove() as the one-copy writer. Both iterators are used on the same thread.",
++      "basis": "MultiSet.iterator() promises fail-fast traversal. The direct decrement in Q5 leaves the identical owner state. In the pinned occurrence writer, decrementing the count and total leaves the saved modification version intact.",
++      "callProviders": [
++        "org.apache.commons.collections4.multiset.HashMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator"
++      ],
++      "expected": {
++        "parent": {
++          "return": "k/2/2/k"
++        },
++        "fix": {
++          "return": "k/2/2/k"
++        }
++      },
++      "preparedClasses": {
++        "parent": {
++          "PublicCaller": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++          "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "86d7bf8f3b02cb34dda8756cf03af3b7bde586088203a3284e60da26c49ba14d",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator": "6f1a2052d7f07f1951e581fa4bb8baf373f47087a590fd0054ae38eb21c88110"
++        },
++        "fix": {
++          "PublicCaller": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++          "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "4cec1f8ecacda05fd2ec2bd43a568be2406aceb14d1b8ebb6b352ee6d76d230b",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator": "8cca0a7585e1322be90b9a1c23a2022eeeb738d5d103241400e73e4d0175b647"
++        }
++      }
++    }
++  ]
++}
