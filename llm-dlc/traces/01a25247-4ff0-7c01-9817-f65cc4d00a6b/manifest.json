@@ -12,27 +12,27 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-10T18:41:43.480Z",
-  "duration_seconds": 251368,
+  "ended": "2026-12-10T18:50:12.932Z",
+  "duration_seconds": 251877,
   "stats": {
     "turns": 28,
-    "api_calls": 3916,
-    "tool_calls": 9593,
+    "api_calls": 3948,
+    "tool_calls": 9653,
     "tool_errors": 271,
     "compactions": 19,
     "peak_context_tokens": 550751,
     "usage": {
-      "input_tokens": 5195766,
-      "output_tokens": 2236619,
-      "cache_read_input_tokens": 1029336448,
+      "input_tokens": 5206040,
+      "output_tokens": 2247421,
+      "cache_read_input_tokens": 1038750208,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 5241,
-    "exec": 3772,
-    "apply_patch": 481,
-    "wait": 94,
+    "Bash": 5266,
+    "exec": 3800,
+    "apply_patch": 484,
+    "wait": 98,
     "send_message_to_user_async": 4,
     "sleep": 1
   },
@@ -231,6 +231,7 @@
     "verification/storage/two-drives/service.py",
     "verification/storage/two-drives/spring.py",
     "~/.cache/in-the-loop/agent-tmp/abaf5e8b-2258-41fb-b177-52fb6a14dcb7/commissioning_publication.py",
+    "~/.cache/in-the-loop/agent-tmp/abaf5e8b-2258-41fb-b177-52fb6a14dcb7/effort_readback.py",
     "~/.cache/in-the-loop/agent-tmp/abaf5e8b-2258-41fb-b177-52fb6a14dcb7/event-writer-cursor/llm-dlc/tools/commit_writer.py",
     "~/.cache/in-the-loop/agent-tmp/abaf5e8b-2258-41fb-b177-52fb6a14dcb7/event-writer-cursor/llm-dlc/tools/sync_commands/writer.py",
     "~/.cache/in-the-loop/agent-tmp/abaf5e8b-2258-41fb-b177-52fb6a14dcb7/event-writer-cursor/llm-dlc/tools/test_commit_writer.py",
@@ -509,24 +510,24 @@
     {
       "index": 19,
       "started": "2026-12-10T17:37:29.413Z",
-      "ended": "2026-12-10T18:41:43.480Z",
+      "ended": "2026-12-10T18:50:12.932Z",
       "turns": 2,
-      "api_calls": 104,
+      "api_calls": 136,
       "usage": {
-        "input_tokens": 221995,
-        "output_tokens": 60059,
-        "cache_read_input_tokens": 20632320,
+        "input_tokens": 232269,
+        "output_tokens": 70861,
+        "cache_read_input_tokens": 30046080,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 284202
+      "peak_context_tokens": 302549
     }
   ],
   "log": {
-    "sha256": "d2057dfa13e5f90aa4957e8129b30f8b00a7c2c42979d2a3da98cc3ed1a87cdf",
-    "bytes": 70756657,
-    "lines": 33535,
-    "gzip_bytes": 13937354,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/d2057dfa13e5f90aa4957e8129b30f8b00a7c2c42979d2a3da98cc3ed1a87cdf.jsonl.gz"
+    "sha256": "b4f33bb2e08f27c4ff05f01dd5e77cec43da9160f138356fef8930d588e5f2ac",
+    "bytes": 70998605,
+    "lines": 33795,
+    "gzip_bytes": 13971022,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/b4f33bb2e08f27c4ff05f01dd5e77cec43da9160f138356fef8930d588e5f2ac.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -1601,6 +1602,46 @@
       "summary": "Check intake publication on the proof host (verification pending)",
       "body": "Job 20261210-184046-reopen-pending-and-published-jackson-rev-a0366d7e00ec uses the original 1775 and 1847 collector receipts. It isolates the canonical writer, renders the pending comparison, publishes its ready peer, and checks the final duplicate against Git, the writer receipt and the original proof attempt census. Its first failing boundary is retained if an operation stops.\n\nBoth original collector receipts and all six output files passed digest readback. The harness compiled, six focused writer and view regressions passed, and no additional tests were selected for this job-only change. A new checkout and empty reader home reproduced both complete project views byte for byte at fc118c65556f. Read the operational job together with the separate source-membership reassessments before deciding the remaining publication gate.",
       "log_sha256": "d2057dfa13e5f90aa4957e8129b30f8b00a7c2c42979d2a3da98cc3ed1a87cdf"
+    },
+    {
+      "change_id": "msxxxmwtswktlwvwuyzuwxpywsmokvow",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "6f6a359e61ef561773eb1d2cd6c1b3a7260b47b9090fd220e94bf618f77d173f"
+    },
+    {
+      "change_id": "tyynultsrywwlktzqqovrsnvnptnkvul",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stage round 2 of in-the-loop-continuous-merged-pr-verific",
+      "body": "The brief in-the-loop-continuous-merged-pr-verific declared its round 2 (3 position(s), 3 membership(s), plan 2d02349e52e7). It is staged: nothing of it is released until the brief's phase has landed with the declaration.",
+      "log_sha256": "6f6a359e61ef561773eb1d2cd6c1b3a7260b47b9090fd220e94bf618f77d173f"
+    },
+    {
+      "change_id": "vxmqrmwksooksoqysrurmrxnqlwsunup",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261210-184046-reopen-pending-and-published-jackson-rev-a0366d7e00ec: passed: 1 passed step(s) in 7.2s, peak 265.1 MiB (estimated 2m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-continuous-merged-pr-verific run, which keeps the queue while the run is under way.",
+      "log_sha256": "e39746656be29b529fd1bd4b0e561062c7e562a104df75e10b535390c112cfbb"
+    },
+    {
+      "change_id": "svsvvutkvyoxtskwuouyrvvynxokwtlk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stage round 2 of in-the-loop-continuous-merged-pr-verific",
+      "body": "The brief in-the-loop-continuous-merged-pr-verific declared its round 2 (3 position(s), 3 membership(s), plan 2d02349e52e7). It is staged: nothing of it is released until the brief's phase has landed with the declaration.",
+      "log_sha256": "e39746656be29b529fd1bd4b0e561062c7e562a104df75e10b535390c112cfbb"
+    },
+    {
+      "change_id": "rnosyttozmlxqotxkwksssswwxxxsqss",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stage three zero-cost source reassessments and retain writer evidence",
+      "body": "Round 2 now waits on the watcher. Command ec84bbd8da1c45d55a6a588229adddb476ac2ff6eace197b32a6b2fc5486aa6a staged plan 2d02349e52e7f94e5a028af8bc83bcde0301148a68b5f46751ef97024af33c25. Each disclosed source question names its own refused round-1 slot and a separate assessment. All four shares are zero. Reopen the three resulting source handoffs, verify the count of paid starts, and fold both seals into the same 141 census rows before the final 08 and 09 handoff.\n\nProof-host job 20261210-184046-reopen-pending-and-published-jackson-rev-a0366d7e00ec.001.87d355 passed at collector 2f61f69afde317ca47591639aad09fd84f14f888, receipt fa8f6e8168583019a33cb98eb9acb375d8ee80b542f7f07544fd73b7e138baae. The ordinary pending review and isolated canonical writer reproduced both original deployments with one publication effect each and zero new proof starts. The 1847 low-to-high decision and its initial setup stop reproduced, and two offers of the same evidence withheld another escalation. The three original source handoffs, stage pins and report links verified. All 468 affected tests across 19 groups passed with zero skips.",
+      "log_sha256": "b4f33bb2e08f27c4ff05f01dd5e77cec43da9160f138356fef8930d588e5f2ac"
     }
   ],
   "logs": {
@@ -1952,6 +1993,12 @@
       "gzip_bytes": 12703605,
       "url": null
     },
+    "6f6a359e61ef561773eb1d2cd6c1b3a7260b47b9090fd220e94bf618f77d173f": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "7077cc1004aea76c428d55eaf656bc1e4b4d1e675ab9feedb3de9f98aeb57af8": {
       "bytes": 38241091,
       "lines": 19262,
@@ -2084,6 +2131,12 @@
       "gzip_bytes": 9162906,
       "url": null
     },
+    "b4f33bb2e08f27c4ff05f01dd5e77cec43da9160f138356fef8930d588e5f2ac": {
+      "bytes": 70998605,
+      "lines": 33795,
+      "gzip_bytes": 13971022,
+      "url": null
+    },
     "b76903b66616172e0c416ee8ba47011538715a2085722804655ed977028af006": {
       "bytes": 20919344,
       "lines": 11625,
@@ -2184,6 +2237,12 @@
       "bytes": 34936245,
       "lines": 17891,
       "gzip_bytes": 6808923,
+      "url": null
+    },
+    "e39746656be29b529fd1bd4b0e561062c7e562a104df75e10b535390c112cfbb": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "e428855ef25104b5fd80799d598603e8164bd05b8d78f4f9f5f2cda1a6a96aec": {

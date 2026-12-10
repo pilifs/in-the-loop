@@ -1,0 +1,134 @@
+{
+  "schema": "merge-intake/v1",
+  "stateName": "jackson-discovery",
+  "parent": "in-the-loop-continuous-merged-pr-verific",
+  "watermark": "2026-12-10T09:01:50Z",
+  "historyRevision": "7fe537ab83e342446af9cb63da56074c0318af4c",
+  "evaluationWindow": "Brief 09 starts a fresh watermark after commissioning. The commissioning population has prior census exposure.",
+  "policy": {
+    "budget": "seal"
+  },
+  "round": "2",
+  "at": "2026-12-10T18:39:01Z",
+  "requires": [
+    "1"
+  ],
+  "sources": {
+    "core": {
+      "directory": "verification/experiments/merged-pr-discovery/core",
+      "digest": "882cfa5444807a139bf729c578f8fa8e5857c7b72d6dd882211603d6ff9dbdd1",
+      "actions": [
+        {
+          "action": "resume",
+          "after": "4db3f40daa3510f2b5bf51221e5d12f44ac979c0c1d312400c691a8e71aef775",
+          "aggregate": "github:3037907",
+          "at": "2026-12-10T09:59:58Z",
+          "cause": "1749ee19508da0e7e2c13fbc4ddca97fbc808d21c3ef12271ca807f5ad622326",
+          "end": null,
+          "id": "f1bfcef82f9d60606d3de539399dd2398bdcaa56d639f4aa212a5c8d039c5697",
+          "kind": "MergeOperatorAction",
+          "reads": {
+            "poll": "efd5b4c9d0cf456b96ec6b93d760598bd8bf1efd7420bc6d03df40b674e13d40",
+            "reconcile": "4db3f40daa3510f2b5bf51221e5d12f44ac979c0c1d312400c691a8e71aef775"
+          },
+          "reason": "Brief 07 admits only frozen commissioning registrations through the bounded manual proof queue. The historical population is disclosed. Brief 09 chooses its prospective activation after commissioning.",
+          "repository": "github:3037907",
+          "schema": "itl-writer-event/v1",
+          "start": null
+        }
+      ],
+      "tape": {
+        "path": "verification/experiments/merged-pr-discovery/sources/core-poll.json",
+        "sha256": "75fedfbe94b678c6bb98bb8c629d67edb5e620c07a74480288ec3303ce2ca95d"
+      }
+    }
+  },
+  "allowanceCents": {
+    "catch-up": 0,
+    "incoming": 0,
+    "evaluation": 0,
+    "novel": 0
+  },
+  "decision": "Can each of the three named source reassessments publish through the ordinary watcher, retain its original queue owner and exact landed review, and finish with zero paid starts?",
+  "accepts": "One separate pinned-source review per original refusal under its new assessment key, matched to its landed Git digest, same merge row, zero phase executions and zero charge in all four pools. Preserve the first attempts and the JUnit packaging limit.",
+  "positions": [
+    {
+      "position": "readme-coordinate",
+      "number": 1823,
+      "repository": "core",
+      "pool": "catch-up",
+      "scope": "Pinned README, zero behavioral claims.",
+      "question": "Which Maven version does the reader of the README see?",
+      "control": "Check that the group, artifact and other document text agree.",
+      "members": [
+        {
+          "assessment": "intake-07-source-handoff",
+          "operation": "delegate",
+          "attempt": "reassessment",
+          "of": {
+            "round": "1",
+            "slot": "readme-coordinate--original"
+          },
+          "reason": "The original source review was committed during manual submission and the round subsequently refused to move the completed entry into its family. Verify the repaired receipt handoff on these same pinned sources.",
+          "changedInputs": [
+            "Source handoff repair 492aeb5ab4ef checks the completed source registration and its landed digest on first and duplicate delivery.",
+            "A named assessment retains a separate review, with zero paid allowance."
+          ],
+          "repairInformed": true
+        }
+      ]
+    },
+    {
+      "position": "workflow-references",
+      "number": 1810,
+      "repository": "core",
+      "pool": "catch-up",
+      "scope": "Workflow configuration only.",
+      "question": "Which action versions do the three changed workflows select?",
+      "control": "Check the unchanged action names and remaining workflow configuration.",
+      "members": [
+        {
+          "assessment": "intake-07-source-handoff",
+          "operation": "delegate",
+          "attempt": "reassessment",
+          "of": {
+            "round": "1",
+            "slot": "workflow-references--original"
+          },
+          "reason": "The original source review was committed during manual submission and the round subsequently refused to move the completed entry into its family. Verify the repaired receipt handoff on these same pinned sources.",
+          "changedInputs": [
+            "Source handoff repair 492aeb5ab4ef checks the completed source registration and its landed digest on first and duplicate delivery.",
+            "A named assessment retains a separate review, with zero paid allowance."
+          ],
+          "repairInformed": true
+        }
+      ]
+    },
+    {
+      "position": "junit-discovery",
+      "number": 1807,
+      "repository": "core",
+      "pool": "catch-up",
+      "scope": "Test discovery at source. The published test tooling needs evidence of attachment.",
+      "question": "Which three JUnit 5 methods gained discovery annotations?",
+      "control": "Check unchanged method bodies and both Maven packaging declarations.",
+      "members": [
+        {
+          "assessment": "intake-07-source-handoff",
+          "operation": "delegate",
+          "attempt": "reassessment",
+          "of": {
+            "round": "1",
+            "slot": "junit-discovery--original"
+          },
+          "reason": "The original source review was committed during manual submission and the round subsequently refused to move the completed entry into its family. Verify the repaired receipt handoff on these same pinned sources.",
+          "changedInputs": [
+            "Source handoff repair 492aeb5ab4ef checks the completed source registration and its landed digest on first and duplicate delivery.",
+            "A named assessment retains a separate review, with zero paid allowance."
+          ],
+          "repairInformed": true
+        }
+      ]
+    }
+  ]
+}
