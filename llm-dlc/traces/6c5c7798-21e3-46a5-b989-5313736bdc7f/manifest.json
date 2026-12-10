@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-10T05:49:07.786Z",
-  "duration_seconds": 2118101,
+  "ended": "2026-12-10T05:50:12.646Z",
+  "duration_seconds": 2118166,
   "stats": {
     "turns": 3661,
-    "api_calls": 15893,
-    "tool_calls": 13831,
+    "api_calls": 15894,
+    "tool_calls": 13832,
     "tool_errors": 140,
     "compactions": 37,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 39518,
-      "output_tokens": 6394193,
-      "cache_read_input_tokens": 5060455528,
-      "cache_creation_input_tokens": 21729795
+      "input_tokens": 39520,
+      "output_tokens": 6394572,
+      "cache_read_input_tokens": 5060755462,
+      "cache_creation_input_tokens": 21730622
     }
   },
   "tools": {
-    "Bash": 13257,
+    "Bash": 13258,
     "SendMessage": 294,
     "Edit": 80,
     "ToolSearch": 45,
@@ -623,24 +623,24 @@
     {
       "index": 37,
       "started": "2026-12-09T22:55:01.672Z",
-      "ended": "2026-12-10T05:49:07.786Z",
+      "ended": "2026-12-10T05:50:12.646Z",
       "turns": 59,
-      "api_calls": 274,
+      "api_calls": 275,
       "usage": {
-        "input_tokens": 660,
-        "output_tokens": 104727,
-        "cache_read_input_tokens": 55360843,
-        "cache_creation_input_tokens": 285996
+        "input_tokens": 662,
+        "output_tokens": 105106,
+        "cache_read_input_tokens": 55660777,
+        "cache_creation_input_tokens": 286823
       },
-      "peak_context_tokens": 299936
+      "peak_context_tokens": 300763
     }
   ],
   "log": {
-    "sha256": "5d3bbfa421db8d761f32aa353c82b66cd387a5e3e0fb23bfd97f613ce48c6286",
-    "bytes": 249614164,
-    "lines": 146038,
-    "gzip_bytes": 39595494,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/5d3bbfa421db8d761f32aa353c82b66cd387a5e3e0fb23bfd97f613ce48c6286.jsonl.gz"
+    "sha256": "a4943e8a71f0ef6dc6999ece4a769383ccedd8fd2c97f7b739a6513f886c282a",
+    "bytes": 249637041,
+    "lines": 146044,
+    "gzip_bytes": 39599904,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/a4943e8a71f0ef6dc6999ece4a769383ccedd8fd2c97f7b739a6513f886c282a.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -43795,6 +43795,14 @@
       "summary": "Release pr-commons-collect-701-3c0a3c64defd-brief from its hold in the dead-letter list",
       "body": "`brief_queue.py release pr-commons-collect-701-3c0a3c64defd-brief`: it returns to the brief queue at its place, at the line's 7924adcc7bcb.",
       "log_sha256": "5d3bbfa421db8d761f32aa353c82b66cd387a5e3e0fb23bfd97f613ce48c6286"
+    },
+    {
+      "change_id": "usklnryyyulursxsluumoxqvlypvkmyr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the script inventory up to the landed scripts",
+      "body": "The landing of the workspace proof-line-0365f043e72ab47fd1 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first/public/adapter/qualify_view_removal.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
+      "log_sha256": "a4943e8a71f0ef6dc6999ece4a769383ccedd8fd2c97f7b739a6513f886c282a"
     }
   ],
   "logs": {
@@ -53746,6 +53754,12 @@
       "lines": 97780,
       "gzip_bytes": 25411492,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/a4865d55f46d1cdb5d09779d377843e40721d4becd483cfd73f39fee95ae50c7.jsonl.gz"
+    },
+    "a4943e8a71f0ef6dc6999ece4a769383ccedd8fd2c97f7b739a6513f886c282a": {
+      "bytes": 249637041,
+      "lines": 146044,
+      "gzip_bytes": 39599904,
+      "url": null
     },
     "a4d9585bf6c53ef5b1fe33bac10e988b0e2ce97003fbb841efcb7f7af3997f85": {
       "bytes": 197911210,
