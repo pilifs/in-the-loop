@@ -82,6 +82,40 @@ class WaveView(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "does not match"):
             view.publication(Path("."), "cut", m, outcome, case, origin)
 
+    def test_live_refusal_preserves_the_published_review_and_the_failed_membership(self):
+        pins = {"parent": "a"*40, "fix": "b"*40}
+        link = {"merge": "merge", "observation": "observation", "enrollment": "enrollment", "comparison": "comparison"}
+        member = {"slot": "docs", "operation": "delegate", "mergeIntake": link, "revisions": pins, "assessment": None,
+                  "url": "https://github.com/example/sample/pull/1"}
+        wave = {"parent": "sample", "round": "1", "watermark": "mark"}
+        plan = {"planSha256": "plan"}
+        record = {"planSha256": "plan", "slot": "docs", "mergeIntake": link, "admitted": {"at": "2026-12-10T15:00:00Z"},
+                  "refused": {"why": "the completed entry keeps its original family"}}
+        row = {"identity": "merge", "comparison": "comparison", "observation": "observation", "enrollment": "enrollment",
+               "pin": list(pins.values()), "operatingState": "waiting for capacity"}
+        state = {"waves": [], "watermark": "mark", "repositories": {"project": {"rows": [row]}}}
+        origin = {**link, "wave": ["sample", "1"], "slot": "docs"}
+        files = {"wave.json": wave, "declaration.json": plan, "docs.json": record, "comparison.json": {"mergeIntake": origin},
+                 "review.json": {"state": "reported", "assessment": None, "revisions": pins, "url": member["url"]}}
+        def git(root, command, *args):
+            if command == "ls-tree":
+                return b"" if Path(args[-1]).name == "results" else b"known"
+            return {"rev-parse": b"cut", "merge-base": b"", "show": b"2026-12-10T15:00:00Z",
+                    "log": b"published 2026-12-10T14:00:00Z"}[command]
+        self.enterContext(patch.object(view, "git", side_effect=git))
+        self.enterContext(patch.object(view, "blob", side_effect=lambda root, rev, path: json.dumps(files[Path(path).name]).encode()))
+        self.enterContext(patch.object(view, "committed", return_value=wave))
+        self.enterContext(patch.object(view.merge_intake, "declaration", return_value=plan))
+        self.enterContext(patch.object(view.rounds, "memberships", return_value=[member]))
+        view.active_round(Path("."), state, Path("wave.json"), "cut", "sample")
+        self.assertEqual((row["operatingState"], row["activeMembership"]["disposition"]), ("published", "refused"))
+        self.assertEqual(row["publication"][0]["sha256"], view.stamp(json.dumps(files["review.json"]).encode()))
+        other = {**row, "publication": None}
+        state["repositories"]["project"]["rows"] = [other]
+        files["comparison.json"] = {"mergeIntake": {**origin, "slot": "other"}}
+        view.active_round(Path("."), state, Path("wave.json"), "cut", "sample")
+        self.assertEqual((other["operatingState"], other["publication"]), ("blocked", None))
+
     def test_shadow_estimate_prices_the_last_comparable_operation_and_keeps_unmatched_cost_unknown(self):
         def row(identity, disposition, method, total=0):
             return {"identity": identity, "disposition": disposition, "assessment": {"complete": True}, "imports": [],

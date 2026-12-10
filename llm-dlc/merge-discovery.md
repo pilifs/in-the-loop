@@ -78,7 +78,7 @@ python3 llm-dlc/tools/merge_project.py "$campaign/commissioning.json" \
   --watcher-revision f7e528860415fb315ff6896a71e4ed45def12514 --output "$TMPDIR/active-project"
 ```
 
-The earlier cut `65732d00c2636b3e57651ff40a81e04d7521a685` shows the same cases waiting for capacity. For a currently active run, `brief_queue.py rounds PARENT --json` reports live queue problems and `python3 jobs/pipeline.py status JOB` reports the runner's first stop. After settlement, supply the returned receipt to the project reader. The history, delay distributions and dated backlog share the original merge identities. The machine view lists the observed sample and unpriced routes in every shadow cost projection.
+The earlier cut `65732d00c2636b3e57651ff40a81e04d7521a685` shows the same cases waiting for capacity. A release refusal appears under that membership. If the ordinary submission already published the exact assessment for that slot, its merge row also links the review. For a currently active run, `brief_queue.py rounds PARENT --json` reports live queue problems and `python3 jobs/pipeline.py status JOB` reports the runner's first stop. After settlement, supply the returned receipt to the project reader. The history, delay distributions and dated backlog share the original merge identities. The machine view lists the observed sample and unpriced routes in every shadow cost projection.
 
 ## Change an enrollment's mode
 

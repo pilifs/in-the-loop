@@ -470,8 +470,20 @@ def active_round(root, view, registration, revision, parent):
             raise ValueError("the active membership belongs to another plan")
         row["activeMembership"] = {"round": wave["round"], "slot": member["slot"], "record": str(path), "at": record["admitted"]["at"]}
         if refused := record.get("refused"):
+            row["activeMembership"].update(disposition="refused", reason=refused["why"])
             row.update(operatingState="blocked", firstBlocker={"stage": "release", "reason": refused["why"]},
                        nextAction="Inspect the watcher refusal and retain this membership for settlement.")
+            origin = {**source, "wave": [parent, wave["round"]], "slot": member["slot"]}
+            pair = {"url": member["url"], "kind": "landed", "before": row["pin"][0], "after": row["pin"][1]}
+            if member["assessment"]:
+                pair["assessment"] = member["assessment"]
+            for variant in (None, "landed"):
+                case = project_pr.folder({**pair, "variant": variant})
+                result = publication(root, line, member, {"state": "refused", **refused}, case, origin)
+                if result:
+                    row.update(operatingState="published", publication=[{k: result[k] for k in ("path", "revision", "sha256")}],
+                               nextAction=result["limitations"] or "Read the existing project review.")
+                    break
             continue
         if member["operation"] == "observe":
             continue
