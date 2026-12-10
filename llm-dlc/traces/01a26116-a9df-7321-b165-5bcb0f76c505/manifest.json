@@ -1,0 +1,81 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a26116-a9df-7321-b165-5bcb0f76c505",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Complete the Proof Workflow for `~/code/in-the-loop/verification/projects/fasterxml/jackson-core/1775/df87d1349465a6da36d6e4c8865188436e8010b3-4841eca40fcce70900cd67a87c33d103183a894c/pr-jackson-core-",
+  "client": {
+    "tool": "codex",
+    "version": "0.174.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-10T17:53:25.814Z",
+  "ended": "2026-12-10T17:57:20.998Z",
+  "duration_seconds": 235,
+  "stats": {
+    "turns": 1,
+    "api_calls": 26,
+    "tool_calls": 71,
+    "tool_errors": 2,
+    "compactions": 0,
+    "peak_context_tokens": 94995,
+    "usage": {
+      "input_tokens": 78330,
+      "output_tokens": 6076,
+      "cache_read_input_tokens": 1924992,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 45,
+    "exec": 26
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-10T17:53:25.814Z",
+      "ended": "2026-12-10T17:57:20.998Z",
+      "turns": 1,
+      "api_calls": 26,
+      "usage": {
+        "input_tokens": 78330,
+        "output_tokens": 6076,
+        "cache_read_input_tokens": 1924992,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 94995
+    }
+  ],
+  "log": {
+    "sha256": "bfd6519a3ac063c5e9de4b9164a5213406a3f547a3b0ca150054b7ba8af82eb0",
+    "bytes": 910172,
+    "lines": 200,
+    "gzip_bytes": 204418,
+    "path": "llm-dlc/traces/01a26116-a9df-7321-b165-5bcb0f76c505/logs/bfd6519a3ac063c5e9de4b9164a5213406a3f547a3b0ca150054b7ba8af82eb0.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "tzmltosrklwqzryqnrqrtlxllxwypyzr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check Jackson’s UTF-8 copy threshold (verification pending)",
+      "body": "Register seven exact root scalar observations on the parent and landed Jackson Core #1775 builds, with independent controls and receipt-derived ordered classpaths. Job 20261210-104856-pr-jackson-core-1775-review-55a2f924 measures the same caller on both pins. The seven byte oracles were checked against independently constructed UTF-8 documents. The changed-test selection passed all 182 tests.",
+      "log_sha256": "bfd6519a3ac063c5e9de4b9164a5213406a3f547a3b0ca150054b7ba8af82eb0"
+    }
+  ],
+  "logs": {
+    "bfd6519a3ac063c5e9de4b9164a5213406a3f547a3b0ca150054b7ba8af82eb0": {
+      "bytes": 910172,
+      "lines": 200,
+      "gzip_bytes": 204418,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-27c919370d15d9358c"
+}

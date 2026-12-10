@@ -14,7 +14,8 @@
     "asset": "verification/projects/fasterxml/jackson-core/1775/df87d1349465a6da36d6e4c8865188436e8010b3-4841eca40fcce70900cd67a87c33d103183a894c/public",
     "module": ".",
     "provider": "tools.jackson.core.json.JsonFactory",
-    "setupTask": "caller-runtime"
+    "setupTask": "caller-runtime",
+    "runtimeSha256": "7dc30d989e6b0ac9e3538ece1cdde9087951d3c0db44c376ab050c708bf025c2"
   },
   "environments": {
     "compile": {
@@ -273,5 +274,9 @@
       "method": "pinned-source",
       "scope": "The landed regression compares Writer output to UTF-8 output decoded as text, across positions, buffer boundaries and settings. A test pass needs an actual test report."
     }
+  ],
+  "priorWork": "Q1–Q7 reuse the byte sink, empty write context and generator close from verification/projects/fasterxml/jackson-core/1838/d5111cba1d2869cd1add583da3ddee1c83617d0c-2d37cb842e1dd2d02c76b8ed2f2266874891d1fb/public/caller/PublicCaller.java for upstream fix 2d37cb842e1dd2d02c76b8ed2f2266874891d1fb. This caller reads the closed sink directly and registers ordinary root scalar inputs.",
+  "limitations": [
+    "The seven exact root scalars cover these two deployments. Other lengths, settings, buffer boundaries and throughput remain open. Packaging the standalone JMH archive and verifying its embedded core and benchmark index are separate outstanding operations."
   ]
 }
