@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-10T08:13:05.676Z",
-  "duration_seconds": 2126739,
+  "ended": "2026-12-10T08:15:00.861Z",
+  "duration_seconds": 2126854,
   "stats": {
     "turns": 3676,
-    "api_calls": 15995,
-    "tool_calls": 13926,
+    "api_calls": 15997,
+    "tool_calls": 13928,
     "tool_errors": 141,
     "compactions": 37,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 39752,
-      "output_tokens": 6440294,
-      "cache_read_input_tokens": 5095830532,
-      "cache_creation_input_tokens": 21818175
+      "input_tokens": 39756,
+      "output_tokens": 6441660,
+      "cache_read_input_tokens": 5096608010,
+      "cache_creation_input_tokens": 21820136
     }
   },
   "tools": {
-    "Bash": 13348,
+    "Bash": 13350,
     "SendMessage": 294,
     "Edit": 83,
     "ToolSearch": 45,
@@ -624,24 +624,24 @@
     {
       "index": 37,
       "started": "2026-12-09T22:55:01.672Z",
-      "ended": "2026-12-10T08:13:05.676Z",
+      "ended": "2026-12-10T08:15:00.861Z",
       "turns": 74,
-      "api_calls": 376,
+      "api_calls": 378,
       "usage": {
-        "input_tokens": 894,
-        "output_tokens": 150828,
-        "cache_read_input_tokens": 90735847,
-        "cache_creation_input_tokens": 374376
+        "input_tokens": 898,
+        "output_tokens": 152194,
+        "cache_read_input_tokens": 91513325,
+        "cache_creation_input_tokens": 376337
       },
-      "peak_context_tokens": 388316
+      "peak_context_tokens": 390277
     }
   ],
   "log": {
-    "sha256": "b7579c8a186cfa2a4e8fea67c073414ea78a7d4a4b5b3e020c288a757dca5ae8",
-    "bytes": 251021463,
-    "lines": 147088,
-    "gzip_bytes": 39769016,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/b7579c8a186cfa2a4e8fea67c073414ea78a7d4a4b5b3e020c288a757dca5ae8.jsonl.gz"
+    "sha256": "6eff473edb1657b985847788e15a04b3c4c7705e283fe9f1043a513d27d21f12",
+    "bytes": 251073547,
+    "lines": 147113,
+    "gzip_bytes": 39777800,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/6eff473edb1657b985847788e15a04b3c4c7705e283fe9f1043a513d27d21f12.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -44303,19 +44303,27 @@
     },
     {
       "change_id": "mmvymwklyumsopxzsnpwzsqmssrrwvum",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f704ececfe318bd87cbf48bdfcaa300f4318604a",
+      "immutable": true,
       "summary": "Seal round 2 of first-attempt-evidence-hardening",
       "body": "Every membership of round 2 of the brief first-attempt-evidence-hardening has a landed report or a recorded disposition (1 held-by-policy, 1 reported). The results receipt llm-dlc/loops/rounds/first-attempt-evidence-hardening/2/results/9fac0c5f161508561d35ffa2c5ca1dfb833ad3f752e1036784485dc867a0fb42.json is the round's one record of them, and llm-dlc/loops/rounds/first-attempt-evidence-hardening/2/results/9fac0c5f161508561d35ffa2c5ca1dfb833ad3f752e1036784485dc867a0fb42.md is what the brief's next phase is given.",
       "log_sha256": "b7579c8a186cfa2a4e8fea67c073414ea78a7d4a4b5b3e020c288a757dca5ae8"
     },
     {
       "change_id": "ywrkuovxwlwnoksrszmmmwwxttwvyoxq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3ca368d62a0f07a8f7fe15ba680b24ec29288e9f",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "b7579c8a186cfa2a4e8fea67c073414ea78a7d4a4b5b3e020c288a757dca5ae8"
+    },
+    {
+      "change_id": "vpozvuqoumztzvtkxnysmqozwyurxtql",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-guava-8850-5390c08885b0",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/google/guava/8850/1b402e477ebdc9b032cd1761882480a93d75224b-d0eedd30a2c4f3ac140aefff77444cd2a4beae1c/assessments/commission05-certificate/pr-guava-8850-5390c08885b0-urls.md is copied unchanged to verification/projects/google/guava/8850/1b402e477ebdc9b032cd1761882480a93d75224b-d0eedd30a2c4f3ac140aefff77444cd2a4beae1c/assessments/commission05-certificate/pr-guava-8850-5390c08885b0-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-guava-8850-5390c08885b0-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "6eff473edb1657b985847788e15a04b3c4c7705e283fe9f1043a513d27d21f12"
     }
   ],
   "logs": {
@@ -51217,6 +51225,12 @@
       "lines": 36044,
       "gzip_bytes": 10791702,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/6efd0d60383c5bd4c9df4ef9d9a25fa33b1271063946a245d066cddcb84c8656.jsonl.gz"
+    },
+    "6eff473edb1657b985847788e15a04b3c4c7705e283fe9f1043a513d27d21f12": {
+      "bytes": 251073547,
+      "lines": 147113,
+      "gzip_bytes": 39777800,
+      "url": null
     },
     "6f0b0d6656e1e9473227896f0255d9efcb74d6350b2a4fd157f4f262eae0ff55": {
       "bytes": 59731715,
