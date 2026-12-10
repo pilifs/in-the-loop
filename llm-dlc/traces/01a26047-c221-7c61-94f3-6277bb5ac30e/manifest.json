@@ -1,0 +1,81 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a26047-c221-7c61-94f3-6277bb5ac30e",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/fasterxml/jackson-core/1775/df87d1349465a6da36d6e4c8865188436e8010b3-4841eca40fcce70900cd67a87c33d103183a894c/pr-jackson",
+  "client": {
+    "tool": "codex",
+    "version": "0.174.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-10T14:07:25.780Z",
+  "ended": "2026-12-10T14:12:30.491Z",
+  "duration_seconds": 305,
+  "stats": {
+    "turns": 1,
+    "api_calls": 26,
+    "tool_calls": 46,
+    "tool_errors": 2,
+    "compactions": 0,
+    "peak_context_tokens": 83559,
+    "usage": {
+      "input_tokens": 71549,
+      "output_tokens": 7745,
+      "cache_read_input_tokens": 1741696,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 26,
+    "Bash": 20
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-10T14:07:25.780Z",
+      "ended": "2026-12-10T14:12:30.491Z",
+      "turns": 1,
+      "api_calls": 26,
+      "usage": {
+        "input_tokens": 71549,
+        "output_tokens": 7745,
+        "cache_read_input_tokens": 1741696,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 83559
+    }
+  ],
+  "log": {
+    "sha256": "1f6f1b7ac8215fccdd66d32feb55fa7e911f2dccf0edd49aefb6415a8a290783",
+    "bytes": 787801,
+    "lines": 168,
+    "gzip_bytes": 169622,
+    "path": "llm-dlc/traces/01a26047-c221-7c61-94f3-6277bb5ac30e/logs/1f6f1b7ac8215fccdd66d32feb55fa7e911f2dccf0edd49aefb6415a8a290783.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "okkukrzusnmmoxpxslrrluotpywmrwqm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register exact UTF-8 output predictions for Jackson Core #1775",
+      "body": "Classify all seven changed paths and adapt the earlier byte-stream caller for seven finite scalar histories. The frozen plan specifies both revisions' output before execution. The plan validator, independent byte oracle, local links, case-material check and all 182 selected repository tests passed.",
+      "log_sha256": "1f6f1b7ac8215fccdd66d32feb55fa7e911f2dccf0edd49aefb6415a8a290783"
+    }
+  ],
+  "logs": {
+    "1f6f1b7ac8215fccdd66d32feb55fa7e911f2dccf0edd49aefb6415a8a290783": {
+      "bytes": 787801,
+      "lines": 168,
+      "gzip_bytes": 169622,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-27c919370d15d9358c"
+}
