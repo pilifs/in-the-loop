@@ -1,0 +1,82 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a26049-de75-74b0-88f2-2686f5910591",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/fasterxml/jackson-core/1847/e596bb432b9ad2b3527783030ab8720f0219a75f-270c08b82c722458aae5fc6d2a47085872044e42/pr-jackson",
+  "client": {
+    "tool": "codex",
+    "version": "0.174.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-10T14:09:44.285Z",
+  "ended": "2026-12-10T14:14:17.035Z",
+  "duration_seconds": 273,
+  "stats": {
+    "turns": 1,
+    "api_calls": 27,
+    "tool_calls": 43,
+    "tool_errors": 2,
+    "compactions": 0,
+    "peak_context_tokens": 55177,
+    "usage": {
+      "input_tokens": 39325,
+      "output_tokens": 5043,
+      "cache_read_input_tokens": 1247232,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 26,
+    "Bash": 16,
+    "wait": 1
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-10T14:09:44.285Z",
+      "ended": "2026-12-10T14:14:17.035Z",
+      "turns": 1,
+      "api_calls": 27,
+      "usage": {
+        "input_tokens": 39325,
+        "output_tokens": 5043,
+        "cache_read_input_tokens": 1247232,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 55177
+    }
+  ],
+  "log": {
+    "sha256": "6a6a2651a9e2cca0eebc268eeaa2a3751915c147265223d682194140e4027f06",
+    "bytes": 516493,
+    "lines": 167,
+    "gzip_bytes": 100780,
+    "path": "llm-dlc/traces/01a26049-de75-74b0-88f2-2686f5910591/logs/6a6a2651a9e2cca0eebc268eeaa2a3751915c147265223d682194140e4027f06.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "vyoxxwlqmvnopsltsxxlvpqqukwytoql",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Specify Jackson 2.x filtered field-name readback for PR 1847",
+      "body": "Freeze the four-file routing decision and reuse the 3.1 fixture for four independently observable 2.x histories. The routed plan validates, the brief material check is clear, and all 182 selected repository tests passed.",
+      "log_sha256": "6a6a2651a9e2cca0eebc268eeaa2a3751915c147265223d682194140e4027f06"
+    }
+  ],
+  "logs": {
+    "6a6a2651a9e2cca0eebc268eeaa2a3751915c147265223d682194140e4027f06": {
+      "bytes": 516493,
+      "lines": 167,
+      "gzip_bytes": 100780,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-9d9783b2004cbc161f"
+}
