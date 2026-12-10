@@ -166,6 +166,10 @@ def admission(root, pair, plan, handoff):
     subjects = {row["id"]: row for row in routing["rows"]} if routing else {}
     environments = plan.get("environments", {})
     prepared, stops = {}, {}
+    if plan.get("callPath"):
+        from project_call_path import first_blocker
+        if reason := first_blocker(root, pair, plan):
+            stops["callPath"] = reason
     for role, requirement in environments.items():
         try:
             prepared.update(qualify(root, pair, {"environments":{role:requirement}, "route":plan.get("route")}, handoff, runtime=runtime))
@@ -195,7 +199,7 @@ def admission(root, pair, plan, handoff):
                 raise project_pr.Problem(f"{q['id']}: register the environments used by the executable route")
             roles = list(dict.fromkeys([*roles, *required]))
         scope = project_routing.behavioral_stop(routing, subjects.get(q.get("subjectId"))) if routing else None
-        why = scope or next((stops[r] for r in roles if r in stops), None) or stops.get("route")
+        why = scope or next((stops[r] for r in roles if r in stops), None) or stops.get("route") or stops.get("callPath")
         if why:
             blocked[q["id"]] = why
     blocked = with_control_stops(plan["claims"], blocked)

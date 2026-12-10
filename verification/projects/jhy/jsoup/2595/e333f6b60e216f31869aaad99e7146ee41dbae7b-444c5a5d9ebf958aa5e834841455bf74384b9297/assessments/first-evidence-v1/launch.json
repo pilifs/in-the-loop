@@ -1,0 +1,142 @@
+{
+  "schema": "project-caller-launch/v1",
+  "revisions": {
+    "parent": "e333f6b60e216f31869aaad99e7146ee41dbae7b",
+    "fix": "444c5a5d9ebf958aa5e834841455bf74384b9297"
+  },
+  "task": {
+    "path": "verification/experiments/java-pr-proof-transfer-20/tasks/conventional/07.json",
+    "sha256": "2ae0d1ce3986d7f791a55c6e940f372cd828975b9785b5a9ef9474470e579cdd"
+  },
+  "class": "P07",
+  "callerClasses": {
+    "P07.class": "bc2d9d3aba581e962aaf186edb94797cdddec5b557b538c5f63ab1d81d48faa3"
+  },
+  "jdk": {
+    "id": "jdk-21.0.13-9-LTS",
+    "lockTree": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+    "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
+  },
+  "lock": {
+    "path": "verification/setups/pr-jsoup-2595-a2efbe9387fa/input-lock.json",
+    "sha256": "cc9ccc6c604030ce7cfd6e20485f0260ca4743715b85cdfdface6b0f6e0a0e00"
+  },
+  "roles": {
+    "compile": {
+      "receipt": "verification/readiness/receipts/80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4.json",
+      "sha256": "d3110a3d3553fa4141dc973d38dc623cddbe314ab1243aded1f09bf83e2a515e",
+      "key": "80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4",
+      "task": "landed-tests",
+      "level": "builds"
+    },
+    "observation": {
+      "receipt": "verification/readiness/receipts/80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4.json",
+      "sha256": "d3110a3d3553fa4141dc973d38dc623cddbe314ab1243aded1f09bf83e2a515e",
+      "key": "80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4",
+      "task": "landed-tests",
+      "level": "builds"
+    }
+  },
+  "deployments": {
+    "parent": [
+      {
+        "file": "jsoup-1.24.1-SNAPSHOT.jar",
+        "sha256": "643b65216131a9b6e39c9ea965b60c580258768396ad4730c14d0f44dbf39ef1",
+        "receipt": "80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4",
+        "kind": "own"
+      },
+      {
+        "file": "re2j-1.8.jar",
+        "sha256": "7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7",
+        "receipt": "80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4",
+        "kind": "module"
+      }
+    ],
+    "fix": [
+      {
+        "file": "jsoup-1.24.1-SNAPSHOT.jar",
+        "sha256": "1a31fd9c46792586fd11fe7c15dae67bdb0875bd33d0fc05df36676ecc75136c",
+        "receipt": "80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4",
+        "kind": "own"
+      },
+      {
+        "file": "re2j-1.8.jar",
+        "sha256": "7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7",
+        "receipt": "80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4",
+        "kind": "module"
+      }
+    ]
+  },
+  "providers": {
+    "parent": {
+      "org.jsoup.Jsoup": {
+        "index": 0,
+        "archive": "643b65216131a9b6e39c9ea965b60c580258768396ad4730c14d0f44dbf39ef1",
+        "sha256": "39687db85faef3a051039716ae168b6cc9e48cb6b0254e89f5e674da6f44fbd6"
+      },
+      "org.jsoup.nodes.Element": {
+        "index": 0,
+        "archive": "643b65216131a9b6e39c9ea965b60c580258768396ad4730c14d0f44dbf39ef1",
+        "sha256": "bc09ae5e640452bb95dfa7129bf7bfb5935bbd1426279064b8b1833bb0f130b5"
+      },
+      "org.jsoup.parser.Parser": {
+        "index": 0,
+        "archive": "643b65216131a9b6e39c9ea965b60c580258768396ad4730c14d0f44dbf39ef1",
+        "sha256": "04821817de5043c08b71cbc7a78a0f669ca3bb524c68c4ffe4096c9158d70305"
+      }
+    },
+    "fix": {
+      "org.jsoup.Jsoup": {
+        "index": 0,
+        "archive": "1a31fd9c46792586fd11fe7c15dae67bdb0875bd33d0fc05df36676ecc75136c",
+        "sha256": "39687db85faef3a051039716ae168b6cc9e48cb6b0254e89f5e674da6f44fbd6"
+      },
+      "org.jsoup.nodes.Element": {
+        "index": 0,
+        "archive": "1a31fd9c46792586fd11fe7c15dae67bdb0875bd33d0fc05df36676ecc75136c",
+        "sha256": "54684a4eb238d7a0fd6ead3bf5ac6e95d810df800e28dec8d04c75ed1e9ff409"
+      },
+      "org.jsoup.parser.Parser": {
+        "index": 0,
+        "archive": "1a31fd9c46792586fd11fe7c15dae67bdb0875bd33d0fc05df36676ecc75136c",
+        "sha256": "04821817de5043c08b71cbc7a78a0f669ca3bb524c68c4ffe4096c9158d70305"
+      }
+    }
+  },
+  "previous": {
+    "job": "20261205-020000-java-pr-proof-transf-conventional-07-2e2ac559",
+    "source": "9bd17e405082e9756526b41d000cfdb9e75d6b41",
+    "receiptSha256": "860e89d3f0fc8ab6ad0a8f90c3de22af7090b97d5896c63ecc11c4b6d1db384a",
+    "commands": [
+      "python3 verification/experiments/java-pr-proof-transfer-20/execute.py verification/experiments/java-pr-proof-transfer-20/tasks/conventional/07.json 2ae0d1ce3986d7f791a55c6e940f372cd828975b9785b5a9ef9474470e579cdd"
+    ],
+    "output": "verification/experiments/java-pr-proof-transfer-20/measurements/conventional/07/20261205-020000-java-pr-proof-transf-conventional-07-2e2ac559/result.json",
+    "outputSha256": "a2802f01f12253bf41b08a88d83c72cc6cc0dab448ad577eec2607b901783559"
+  },
+  "fields": [
+    "dom_names",
+    "upper_lookup",
+    "lower_lookup"
+  ],
+  "controls": [
+    "control_ascii"
+  ],
+  "originalPlan": {
+    "path": "verification/projects/jhy/jsoup/2595/e333f6b60e216f31869aaad99e7146ee41dbae7b-444c5a5d9ebf958aa5e834841455bf74384b9297/plan.json",
+    "sha256": "56e8388646b100e47e3bd15faa4c6b980e753ea00622b5d40d7788f53deaedc6"
+  },
+  "predictions": {
+    "parent": {
+      "dom_names": "x-ä,x-ä",
+      "upper_lookup": "upper lower",
+      "lower_lookup": "upper lower",
+      "control_ascii": "x-blue,blue"
+    },
+    "fix": {
+      "dom_names": "x-Ä,x-ä",
+      "upper_lookup": "upper",
+      "lower_lookup": "lower",
+      "control_ascii": "x-blue,blue"
+    }
+  }
+}

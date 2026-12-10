@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-10T01:20:47.614Z",
-  "duration_seconds": 188912,
+  "ended": "2026-12-10T01:27:58.082Z",
+  "duration_seconds": 189342,
   "stats": {
     "turns": 16,
-    "api_calls": 2563,
-    "tool_calls": 6214,
-    "tool_errors": 198,
+    "api_calls": 2590,
+    "tool_calls": 6275,
+    "tool_errors": 199,
     "compactions": 10,
     "peak_context_tokens": 550751,
     "usage": {
-      "input_tokens": 3407774,
-      "output_tokens": 1433997,
-      "cache_read_input_tokens": 710631424,
+      "input_tokens": 3431179,
+      "output_tokens": 1450886,
+      "cache_read_input_tokens": 719819648,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3337,
-    "exec": 2491,
-    "apply_patch": 339,
+    "Bash": 3361,
+    "exec": 2519,
+    "apply_patch": 348,
     "wait": 42,
     "send_message_to_user_async": 4,
     "sleep": 1
@@ -43,13 +43,16 @@
     "jobs/README.md",
     "jobs/batch.py",
     "jobs/disk.py",
+    "jobs/evidence.py",
     "jobs/job_attention.py",
     "jobs/pipeline.py",
     "jobs/project_inputs.py",
+    "jobs/readiness.py",
     "jobs/replay_storage.py",
     "jobs/sandbox.py",
     "jobs/schema/job-format.json",
     "jobs/schema/job.schema.json",
+    "jobs/setup.py",
     "jobs/storage.md",
     "jobs/storage.py",
     "jobs/storage_capacity.py",
@@ -89,6 +92,8 @@
     "llm-dlc/tools/git_objects.py",
     "llm-dlc/tools/landing.py",
     "llm-dlc/tools/operation_events.py",
+    "llm-dlc/tools/project_call_path.py",
+    "llm-dlc/tools/project_environment.py",
     "llm-dlc/tools/project_evidence.py",
     "llm-dlc/tools/project_first_evidence.py",
     "llm-dlc/tools/project_qualifiers.py",
@@ -157,7 +162,9 @@
     "verification/experiments/event-driven-commits-hardening/settlement.py",
     "verification/experiments/event-driven-commits-hardening/staging.py",
     "verification/experiments/event-driven-commits/rehearse.py",
+    "verification/experiments/pr-first-attempt-evidence/caller_launch.py",
     "verification/experiments/pr-first-attempt-evidence/jsoup_launch.py",
+    "verification/experiments/pr-first-attempt-evidence/prepare_launches.py",
     "verification/experiments/pr-first-attempt-evidence/register.py",
     "verification/experiments/run-operations-recovery/baseline.py",
     "verification/experiments/run-operations-recovery/handoff.md",
@@ -325,24 +332,24 @@
     {
       "index": 10,
       "started": "2026-12-10T00:52:35.844Z",
-      "ended": "2026-12-10T01:20:47.614Z",
+      "ended": "2026-12-10T01:27:58.082Z",
       "turns": 2,
-      "api_calls": 97,
+      "api_calls": 124,
       "usage": {
-        "input_tokens": 599086,
-        "output_tokens": 56059,
-        "cache_read_input_tokens": 18955136,
+        "input_tokens": 622491,
+        "output_tokens": 72948,
+        "cache_read_input_tokens": 28143360,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 309306
+      "peak_context_tokens": 346647
     }
   ],
   "log": {
-    "sha256": "9ddacd3a7a51b5a415fd229c02e19123ddc7d9e60401f1d64dc5d697e66d8e46",
-    "bytes": 44482323,
-    "lines": 21829,
-    "gzip_bytes": 8737432,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/9ddacd3a7a51b5a415fd229c02e19123ddc7d9e60401f1d64dc5d697e66d8e46.jsonl.gz"
+    "sha256": "0f3ff9be60bf29880577682046779ab26efa8c70fdb6e16cb7ec8c2077a03f28",
+    "bytes": 44944741,
+    "lines": 22050,
+    "gzip_bytes": 8825023,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/0f3ff9be60bf29880577682046779ab26efa8c70fdb6e16cb7ec8c2077a03f28.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -1105,6 +1112,14 @@
       "summary": "Check registered project inputs before allocating a job attempt",
       "body": "The generated job records each consumed input and its existing ordered worker key. Runner admission and the queue view authenticate the frozen Git tree and identify a changed adapter or missing file. The worker independently checks its exported checkout. The real runner on a disposable repository admitted the unchanged registration once across two deliveries and allocated zero attempts for both altered registrations.\n\nThe selected regression run passed 111 of 114 suites initially. The format compatibility assertion and two fixtures that replace the worker key exposed integration errors. Both format and runner regressions, all 11 case-helper tests and all 15 routing tests passed after correction. The next check is to qualify the eight archived selector registrations through the ordinary review.",
       "log_sha256": "9ddacd3a7a51b5a415fd229c02e19123ddc7d9e60401f1d64dc5d697e66d8e46"
+    },
+    {
+      "change_id": "kspwmxwqxsvxyxovpqykpqzzunuqnltx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Admit three original consumer deployments (verification pending)",
+      "body": "Bind the selected setup tasks, JDK, ordered archive and relevant provider identities to each original caller. Spring 37234, jsoup 2595 and Resilience4j 2510 each passed preflight. Removing the observation receipt or the required provider stopped each case before dispatch. Existing test receipts reached the requested build level. The new work measures class-load evidence missing from the historical calls.\n\nBatch first-evidence-original-callers contains 20261210-010252-first-evidence-origi-case-01-815f7a52, 20261210-010252-first-evidence-origi-case-07-afce4d43 and 20261210-010252-first-evidence-origi-case-10-0f343fd1. Next compare their public readbacks and unchanged controls with the registered historical measurements, recording the first blocker if any.",
+      "log_sha256": "0f3ff9be60bf29880577682046779ab26efa8c70fdb6e16cb7ec8c2077a03f28"
     }
   ],
   "logs": {
@@ -1130,6 +1145,12 @@
       "bytes": 40570278,
       "lines": 20479,
       "gzip_bytes": 7912547,
+      "url": null
+    },
+    "0f3ff9be60bf29880577682046779ab26efa8c70fdb6e16cb7ec8c2077a03f28": {
+      "bytes": 44944741,
+      "lines": 22050,
+      "gzip_bytes": 8825023,
       "url": null
     },
     "10d59629163d4a03cae5517bf8fc2b9a2a4fa352d94e0dc6b11f847ec5efa1ee": {
