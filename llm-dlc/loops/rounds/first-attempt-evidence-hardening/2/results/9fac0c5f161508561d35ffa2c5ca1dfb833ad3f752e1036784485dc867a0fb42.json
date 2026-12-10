@@ -1,0 +1,266 @@
+{
+ "accepts": "The evaluator checks the collected finite keys and their three negative controls, the actual returned groups and their sizes, the independent unchanged controls and the two original classpaths. The sealed independent score is 0/2.",
+ "blockers": [],
+ "costs": {
+  "executions": [
+   {
+    "actualUsd": 4.155474,
+    "basis": "the run's turns",
+    "for": "pr-commons-codec-434-6273afdee9af",
+    "phase": "generate",
+    "run": "pr-commons-codec-434-6273afdee9af-generate",
+    "turns": 3,
+    "unknownTurns": 0
+   },
+   {
+    "actualUsd": 1.473077,
+    "basis": "the run's turns",
+    "for": "pr-commons-codec-434-6273afdee9af-brief",
+    "phase": "setup",
+    "run": "pr-commons-codec-434-6273afdee9af-brief-setup",
+    "turns": 3,
+    "unknownTurns": 0
+   },
+   {
+    "actualUsd": 14.164893,
+    "basis": "the run's turns",
+    "for": "pr-commons-codec-434-6273afdee9af-brief",
+    "phase": "domain",
+    "run": "pr-commons-codec-434-6273afdee9af-brief",
+    "turns": 3,
+    "unknownTurns": 0
+   },
+   {
+    "actualUsd": 1.836531,
+    "basis": "the run's turns",
+    "for": "pr-commons-collect-701-4f03d5048b78",
+    "phase": "generate",
+    "reservedUsd": 10.16,
+    "run": "pr-commons-collect-701-4f03d5048b78-generate",
+    "turns": 1,
+    "unknownTurns": 0
+   }
+  ],
+  "note": "each execution once, by its run; a turn that reported no cost and an execution with no cost record are counted and not priced",
+  "totals": {
+   "actualUsd": 21.629975,
+   "estimatedUsd": 0.0,
+   "executions": 4,
+   "referenced": 0,
+   "reservedUsd": 10.16,
+   "starts": 4,
+   "turns": 10,
+   "unknownTurns": 0,
+   "unpricedExecutions": 0
+  }
+ },
+ "decision": "Do the directed ASCII-only Codec round trip and both Collections view removals with an untouched traversal satisfy the missing functional checks on their original deployments?",
+ "denominator": {
+  "byOutcome": {
+   "held-by-policy": 1,
+   "reported": 1
+  },
+  "members": 2,
+  "positions": 2
+ },
+ "exposures": [],
+ "family": "first-attempt-evidence-hardening",
+ "heldByPolicy": [
+  {
+   "effective": {
+    "checkout": "whole",
+    "checkoutWhy": "its view does not narrow: a view hides nothing unless it asks to (`narrow: true`)",
+    "generation": "36a8da044a2fedda4cf1faddf1e6ff7b06b113f245a564e9bb21f00c77ab8539",
+    "mode": "assisted-assets",
+    "requestedMode": "assisted-assets",
+    "runs": {
+     "generate": {
+      "client": "codex",
+      "legs": 1,
+      "model": "gpt-6.2-astra",
+      "run": "pr-commons-collect-701-4f03d5048b78-generate",
+      "session": "c81a6924-a939-413a-9cc7-8e3f98c3b9d2"
+     }
+    },
+    "toolRevision": "eaf983412eaa92b7548a813f2daf9c1b79c4b6fa",
+    "viewSha256": "5bd147aeedd9a47a52c9b4c6386b076f9035117182b73009cb1cbb0d6a756259"
+   },
+   "entry": "pr-commons-collect-701-4f03d5048b78",
+   "given": [
+    {
+     "bytes": 593,
+     "lines": 7,
+     "named": {},
+     "path": "verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-view-traversal/pr-commons-collect-701-4f03d5048b78-urls.md",
+     "sha256": "7fadab36fc801778d330a8cdaa7bb188690a27452c016933394ad41a3988b2be"
+    },
+    {
+     "bytes": 2692,
+     "lines": 12,
+     "named": {},
+     "path": "verification/experiments/first-attempt-evidence-hardening/collections-view-traversal.md",
+     "sha256": "e3201b9200a23fdef0f2e5527df641beea9cbc94924c71643b29b074c43926f5"
+    },
+    {
+     "bytes": 3115,
+     "lines": 62,
+     "named": {},
+     "path": "verification/experiments/first-attempt-evidence-hardening/inputs/collections-701.json",
+     "sha256": "e05df1fd410d0b9190f0774494138d0ec7daeacbbb50227b111dca65fc6b7288"
+    }
+   ],
+   "note": "the case is neither retried nor rerouted to another model or client (the user's policy; VF-061): replace the position, or work without it",
+   "policy": "provider-filter-stop",
+   "slot": "collections-701--commission05-view-traversal",
+   "stage": "generate",
+   "state": "held-by-policy",
+   "url": "https://github.com/apache/commons-collections/pull/701",
+   "why": "held by policy after a provider filter stop: Its generate run (pr-commons-collect-701-4f03d5048b78-generate, Codex Astra 6.2 ultra, session c81a6924-a939-413a-9cc7-8e3f98c3b9d2, round 2 position collections-701--commission05-view-traversal of first-attempt-evidence-hardening) was stopped at 2026-12-10 06:55:44 UTC by the provider's filter: 'This content was flagged for possible cybersecurity risk' (error_during_execution, 73 steps, 5.0 min, $1.84), while writing the brief for the directed view-traversal reassessment of Commons Collections #701. Per the user's policy (VF-061) it is neither retried nor rerouted to another model or client; the round seals without it."
+  }
+ ],
+ "line": "169a4d200a814b78497a70f731018fe0bcc2274a",
+ "members": [
+  {
+   "arm": "directed-functional",
+   "assessment": "commission05-roundtrip",
+   "attempt": "reassessment",
+   "case": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip",
+   "entry": "pr-commons-codec-434-6273afdee9af",
+   "label": "assisted",
+   "operation": "delegate",
+   "outcome": {
+    "effective": {
+     "checkout": "whole",
+     "checkoutWhy": "its view does not narrow: a view hides nothing unless it asks to (`narrow: true`)",
+     "generation": "2d106d642ff0730206c74018398b0329ae14f270800977189ece563cca35d67c",
+     "landed": {
+      "pr-commons-codec-434-6273afdee9af-brief": "suwyormx Merge the single-agent run pr-commons-codec-434-6273afdee9af-brief in...",
+      "pr-commons-codec-434-6273afdee9af-brief-setup": "tnkmsqtw Merge the single-agent run pr-commons-codec-434-6273afdee9af-brief-se..."
+     },
+     "mode": "assisted-assets",
+     "requestedMode": "assisted-assets",
+     "runs": {
+      "domain": {
+       "client": "codex",
+       "legs": 1,
+       "model": "gpt-6.2-astra",
+       "run": "pr-commons-codec-434-6273afdee9af-brief",
+       "session": "cf1f90f2-397e-424b-bcbb-e1d205431576"
+      },
+      "generate": {
+       "client": "codex",
+       "legs": 1,
+       "model": "gpt-6.2-astra",
+       "run": "pr-commons-codec-434-6273afdee9af-generate",
+       "session": "f1a30a4d-e976-467f-ba50-7822e40b2d89"
+      },
+      "setup": {
+       "client": "claude",
+       "legs": 1,
+       "model": "claude-opus-5-5",
+       "run": "pr-commons-codec-434-6273afdee9af-brief-setup",
+       "session": "8dfe0c65-d4e3-4256-8a40-f8cd69f3d02c"
+      }
+     },
+     "toolRevision": "eaf983412eaa92b7548a813f2daf9c1b79c4b6fa",
+     "viewSha256": "04398d5d92b5dda83fbd2eff48b8abf7ca280778c1b7ed6ca65cb1c3074cf6c5"
+    },
+    "entry": "pr-commons-codec-434-6273afdee9af-brief",
+    "evidence": {
+     "commit": "169a4d200a814b78497a70f731018fe0bcc2274a",
+     "review": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/review.json",
+     "reviewSha256": "ce82f81720ca6f94f4888c6696f928d530bf2f82bba037dba7bfb57c3a81971e"
+    },
+    "note": "reported; a reported review may still hold open proof obligations",
+    "state": "reported"
+   },
+   "position": "codec-434",
+   "requested": {
+    "mode": "assisted-assets",
+    "session": "fresh",
+    "view": "codec-434-directed"
+   },
+   "slot": "codec-434--commission05-roundtrip",
+   "url": "https://github.com/apache/commons-codec/pull/434",
+   "workType": "proof-case"
+  },
+  {
+   "arm": "directed-functional",
+   "assessment": "commission05-view-traversal",
+   "attempt": "reassessment",
+   "case": "verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-view-traversal",
+   "entry": "pr-commons-collect-701-4f03d5048b78",
+   "label": "assisted",
+   "operation": "delegate",
+   "outcome": {
+    "effective": {
+     "checkout": "whole",
+     "checkoutWhy": "its view does not narrow: a view hides nothing unless it asks to (`narrow: true`)",
+     "generation": "36a8da044a2fedda4cf1faddf1e6ff7b06b113f245a564e9bb21f00c77ab8539",
+     "mode": "assisted-assets",
+     "requestedMode": "assisted-assets",
+     "runs": {
+      "generate": {
+       "client": "codex",
+       "legs": 1,
+       "model": "gpt-6.2-astra",
+       "run": "pr-commons-collect-701-4f03d5048b78-generate",
+       "session": "c81a6924-a939-413a-9cc7-8e3f98c3b9d2"
+      }
+     },
+     "toolRevision": "eaf983412eaa92b7548a813f2daf9c1b79c4b6fa",
+     "viewSha256": "5bd147aeedd9a47a52c9b4c6386b076f9035117182b73009cb1cbb0d6a756259"
+    },
+    "entry": "pr-commons-collect-701-4f03d5048b78",
+    "given": [
+     {
+      "bytes": 593,
+      "lines": 7,
+      "named": {},
+      "path": "verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-view-traversal/pr-commons-collect-701-4f03d5048b78-urls.md",
+      "sha256": "7fadab36fc801778d330a8cdaa7bb188690a27452c016933394ad41a3988b2be"
+     },
+     {
+      "bytes": 2692,
+      "lines": 12,
+      "named": {},
+      "path": "verification/experiments/first-attempt-evidence-hardening/collections-view-traversal.md",
+      "sha256": "e3201b9200a23fdef0f2e5527df641beea9cbc94924c71643b29b074c43926f5"
+     },
+     {
+      "bytes": 3115,
+      "lines": 62,
+      "named": {},
+      "path": "verification/experiments/first-attempt-evidence-hardening/inputs/collections-701.json",
+      "sha256": "e05df1fd410d0b9190f0774494138d0ec7daeacbbb50227b111dca65fc6b7288"
+     }
+    ],
+    "note": "the case is neither retried nor rerouted to another model or client (the user's policy; VF-061): replace the position, or work without it",
+    "policy": "provider-filter-stop",
+    "stage": "generate",
+    "state": "held-by-policy",
+    "why": "held by policy after a provider filter stop: Its generate run (pr-commons-collect-701-4f03d5048b78-generate, Codex Astra 6.2 ultra, session c81a6924-a939-413a-9cc7-8e3f98c3b9d2, round 2 position collections-701--commission05-view-traversal of first-attempt-evidence-hardening) was stopped at 2026-12-10 06:55:44 UTC by the provider's filter: 'This content was flagged for possible cybersecurity risk' (error_during_execution, 73 steps, 5.0 min, $1.84), while writing the brief for the directed view-traversal reassessment of Commons Collections #701. Per the user's policy (VF-061) it is neither retried nor rerouted to another model or client; the round seals without it."
+   },
+   "position": "collections-701",
+   "requested": {
+    "mode": "assisted-assets",
+    "session": "fresh",
+    "view": "collections-701-directed"
+   },
+   "slot": "collections-701--commission05-view-traversal",
+   "url": "https://github.com/apache/commons-collections/pull/701",
+   "workType": "proof-case"
+  }
+ ],
+ "pairs": [],
+ "parent": "first-attempt-evidence-hardening",
+ "planSha256": "eee24fb9cc97b942ac11a30a2a7e3295792cab83843efde55356150bf8aadb4a",
+ "round": "2",
+ "schema": "round-results/v1",
+ "sealSha256": "9fac0c5f161508561d35ffa2c5ca1dfb833ad3f752e1036784485dc867a0fb42",
+ "sealedAt": "2026-12-10T08:13:06Z",
+ "waited": {
+  "since": "2026-12-10T06:47:28Z",
+  "until": "2026-12-10T08:13:06Z"
+ }
+}
