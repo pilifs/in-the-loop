@@ -1,0 +1,111 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1807",
+  "revisions": {
+    "parent": "1a69c6414766fbfbf667c56e4a6e19cf3b8e7b4d",
+    "fix": "681737f17ab15cce2c28f07d037ba35dc811f36c"
+  },
+  "trees": {
+    "parent": "587014135409baddbff85a5736efb6d8ac476b0e",
+    "fix": "a035285aee9404108d66198e3b87a38830f741a3"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-ce32392dd550",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/test/java/tools/jackson/core/unittest/json/async/AsyncParserNamesTest.java",
+          "blob": "04802b12a617c93997a31676e83b2b9d6fce5d11",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "d9a0db3ef98e93351cf207edb2488447cc71100d"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/test/java/tools/jackson/core/unittest/json/async/AsyncParserNamesTest.java",
+          "blob": "16c881285c14ad48db67632a7e8d9b0889e0e8d0",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "d9a0db3ef98e93351cf207edb2488447cc71100d"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "src/test/java/tools/jackson/core/unittest/sym/BinaryNameHashTest.java",
+          "blob": "6f56810f18fe5c6ea21b39bf9b19361cf3b72df2",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "d9a0db3ef98e93351cf207edb2488447cc71100d"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/test/java/tools/jackson/core/unittest/sym/BinaryNameHashTest.java",
+          "blob": "bb32db999439ac104aadca48778093faf7fec58c",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "d9a0db3ef98e93351cf207edb2488447cc71100d"
+          }
+        }
+      ],
+      "sourceChecks": [
+        {
+          "observation": "JUnit Jupiter discovery annotations added",
+          "methods": [
+            "testSymbolTableWithIntern"
+          ],
+          "path": "src/test/java/tools/jackson/core/unittest/json/async/AsyncParserNamesTest.java",
+          "control": "the method bodies and all other source lines agree",
+          "declaringPom": "d9a0db3ef98e93351cf207edb2488447cc71100d",
+          "packaging": "the declaring module has no active test archive for this source; verify inherited or external attachments"
+        },
+        {
+          "observation": "JUnit Jupiter discovery annotations added",
+          "methods": [
+            "testMisc5",
+            "testMisc2"
+          ],
+          "path": "src/test/java/tools/jackson/core/unittest/sym/BinaryNameHashTest.java",
+          "control": "the method bodies and all other source lines agree",
+          "declaringPom": "d9a0db3ef98e93351cf207edb2488447cc71100d",
+          "packaging": "the declaring module has no active test archive for this source; verify inherited or external attachments"
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "scope",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

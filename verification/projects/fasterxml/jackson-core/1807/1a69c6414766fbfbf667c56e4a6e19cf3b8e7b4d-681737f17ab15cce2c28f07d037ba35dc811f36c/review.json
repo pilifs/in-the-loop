@@ -1,0 +1,160 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1807",
+  "kind": "landed",
+  "state": "reported",
+  "summary": "Add missing `@Test` annotations to 3 tests JUnit 5 does not collect",
+  "revisions": {
+    "parent": "1a69c6414766fbfbf667c56e4a6e19cf3b8e7b4d",
+    "fix": "681737f17ab15cce2c28f07d037ba35dc811f36c"
+  },
+  "compare": "https://github.com/fasterxml/jackson-core/compare/1a69c6414766fbfbf667c56e4a6e19cf3b8e7b4d...681737f17ab15cce2c28f07d037ba35dc811f36c",
+  "assessment": null,
+  "previousReport": null,
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/fasterxml/jackson-core/pull/1807",
+    "revisions": {
+      "parent": "1a69c6414766fbfbf667c56e4a6e19cf3b8e7b4d",
+      "fix": "681737f17ab15cce2c28f07d037ba35dc811f36c"
+    },
+    "trees": {
+      "parent": "587014135409baddbff85a5736efb6d8ac476b0e",
+      "fix": "a035285aee9404108d66198e3b87a38830f741a3"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-ce32392dd550",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/test/java/tools/jackson/core/unittest/json/async/AsyncParserNamesTest.java",
+            "blob": "04802b12a617c93997a31676e83b2b9d6fce5d11",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "d9a0db3ef98e93351cf207edb2488447cc71100d"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/test/java/tools/jackson/core/unittest/json/async/AsyncParserNamesTest.java",
+            "blob": "16c881285c14ad48db67632a7e8d9b0889e0e8d0",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "d9a0db3ef98e93351cf207edb2488447cc71100d"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "src/test/java/tools/jackson/core/unittest/sym/BinaryNameHashTest.java",
+            "blob": "6f56810f18fe5c6ea21b39bf9b19361cf3b72df2",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "d9a0db3ef98e93351cf207edb2488447cc71100d"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/test/java/tools/jackson/core/unittest/sym/BinaryNameHashTest.java",
+            "blob": "bb32db999439ac104aadca48778093faf7fec58c",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "d9a0db3ef98e93351cf207edb2488447cc71100d"
+            }
+          }
+        ],
+        "sourceChecks": [
+          {
+            "observation": "JUnit Jupiter discovery annotations added",
+            "methods": [
+              "testSymbolTableWithIntern"
+            ],
+            "path": "src/test/java/tools/jackson/core/unittest/json/async/AsyncParserNamesTest.java",
+            "control": "the method bodies and all other source lines agree",
+            "declaringPom": "d9a0db3ef98e93351cf207edb2488447cc71100d",
+            "packaging": "the declaring module has no active test archive for this source; verify inherited or external attachments"
+          },
+          {
+            "observation": "JUnit Jupiter discovery annotations added",
+            "methods": [
+              "testMisc5",
+              "testMisc2"
+            ],
+            "path": "src/test/java/tools/jackson/core/unittest/sym/BinaryNameHashTest.java",
+            "control": "the method bodies and all other source lines agree",
+            "declaringPom": "d9a0db3ef98e93351cf207edb2488447cc71100d",
+            "packaging": "the declaring module has no active test archive for this source; verify inherited or external attachments"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "scope",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "sourceEvidence": {
+    "assessment": null,
+    "revisions": {
+      "fix": "681737f17ab15cce2c28f07d037ba35dc811f36c",
+      "parent": "1a69c6414766fbfbf667c56e4a6e19cf3b8e7b4d"
+    },
+    "routingSha256": "bc2791643dc54e96bf33b195f56cc80b71c80c43859866b20ec132ffebf0ab5c",
+    "schema": "project-source-handoff/v1",
+    "tasks": [],
+    "trees": {
+      "fix": "a035285aee9404108d66198e3b87a38830f741a3",
+      "parent": "587014135409baddbff85a5736efb6d8ac476b0e"
+    },
+    "url": "https://github.com/fasterxml/jackson-core/pull/1807"
+  },
+  "claims": [],
+  "attempts": [],
+  "setup": null,
+  "metrics": {
+    "scopedSources": 1,
+    "behavioralClaims": 0,
+    "proofAdmissions": 0,
+    "newSetupTasks": 0,
+    "maintainerQuestions": 0,
+    "pairedProductProofs": 0
+  },
+  "primaryOutcome": "source scope established",
+  "evidenceClass": "pinned-source",
+  "limitation": "Behavior on deployed artifacts remains unmeasured in this assessment.",
+  "preservation": {
+    "changedMethodDenominator": null
+  },
+  "planSha256": "ce4c202eac4aa1c5b08a244f1f6bc069e90c5ed143874e42268dc0fc63011e94",
+  "findings": []
+}
