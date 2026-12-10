@@ -1,0 +1,206 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1775",
+  "revisions": {
+    "parent": "df87d1349465a6da36d6e4c8865188436e8010b3",
+    "fix": "4841eca40fcce70900cd67a87c33d103183a894c"
+  },
+  "trees": {
+    "parent": "a04cc9608d340aea58b67a388442007ddecb232f",
+    "fix": "8c649329c95a56810a1c0e895d27c8e4ea0cdb91"
+  },
+  "changedFiles": 7,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-3971d0ae8fcb",
+      "subject": "repository-metadata",
+      "consumer": "Git users of the checkout",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "changed repository metadata",
+      "rationale": [
+        "Git reads this checkout's ignore patterns."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": ".gitignore",
+          "blob": "533b23a348fcc580162755ff3a3b6907a0e1067e",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": ".gitignore",
+          "blob": "422c5a706bc92a8fd96f22c937d2e9d3ba17ff38",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    },
+    {
+      "id": "subject-4ad396ecf24c",
+      "subject": "documentation",
+      "consumer": "API readers",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "changed source blobs",
+      "rationale": [
+        "The changed document is read as project documentation.",
+        "The changed release note or changelog is read as project documentation."
+      ],
+      "files": [
+        {
+          "side": "fix",
+          "path": "jmh/README.md",
+          "blob": "8eed4417778a4ad5234032e19faae020ace325af",
+          "mode": "100644",
+          "change": "A"
+        },
+        {
+          "side": "parent",
+          "path": "release-notes/VERSION",
+          "blob": "6615adaf56283841eaca8bf2be3c155f295f2bb7",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "release-notes/VERSION",
+          "blob": "1b996f10f23d576e2cf7e88d4469d83c44f21cbe",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    },
+    {
+      "id": "subject-f534c12bd008",
+      "subject": "ci-build",
+      "consumer": "build and CI users",
+      "relation": "intent",
+      "method": "artifact-check",
+      "decision": "build-proof",
+      "minimumInput": "resolved build configuration and packaged artifact for each changed module",
+      "rationale": [
+        "The changed input is consumed by a workflow or build system."
+      ],
+      "files": [
+        {
+          "side": "fix",
+          "path": "jmh/pom.xml",
+          "blob": "ce29accc0f8582a71935c5bdc227eb62e8aa74b9",
+          "mode": "100644",
+          "change": "A"
+        }
+      ],
+      "question": "What does the change to ci-build mean for build and CI users?"
+    },
+    {
+      "id": "subject-2355bb38dd9a",
+      "subject": "benchmark",
+      "consumer": "JMH benchmark runner",
+      "relation": "intent",
+      "method": "benchmark",
+      "decision": "focused",
+      "minimumInput": "both benchmark profiles, original library and a registered measurement protocol",
+      "rationale": [
+        "The declaring module depends on JMH and this class declares a JMH benchmark."
+      ],
+      "files": [
+        {
+          "side": "fix",
+          "path": "jmh/src/main/java/tools/jackson/core/jmh/StringWriteBench.java",
+          "blob": "0e506bad62bec1d3de1153240e620cd02fb6c205",
+          "mode": "100644",
+          "change": "A",
+          "module": {
+            "id": "jackson-core-jmh",
+            "type": "jar",
+            "path": "jmh/pom.xml",
+            "blob": "ce29accc0f8582a71935c5bdc227eb62e8aa74b9"
+          }
+        }
+      ],
+      "question": "What does the change to benchmark mean for JMH benchmark runner?"
+    },
+    {
+      "id": "subject-717b9bb83eab",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/main/java/tools/jackson/core/json/UTF8JsonGenerator.java",
+          "blob": "1ded158b9e82558c175855252a2031241bd752f1",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "d9a0db3ef98e93351cf207edb2488447cc71100d"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/tools/jackson/core/json/UTF8JsonGenerator.java",
+          "blob": "50cd8848ee0d627b79cec1ecb374517223467338",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "d9a0db3ef98e93351cf207edb2488447cc71100d"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-ce32392dd550",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "fix",
+          "path": "src/test/java/tools/jackson/core/unittest/write/StringBulkCopy1680Test.java",
+          "blob": "65707ad770abcb979d1a328587a2a426e61010b3",
+          "mode": "100644",
+          "change": "A",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "d9a0db3ef98e93351cf207edb2488447cc71100d"
+          }
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}
