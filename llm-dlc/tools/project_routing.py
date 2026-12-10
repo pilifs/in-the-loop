@@ -212,11 +212,19 @@ def subject(item, both_comments, packaging, component=None):
     prose = name.endswith((".md", ".rst", ".adoc"))
     named_document = name.split(".", 1)[0] in ("readme", "changes", "changelog") and (
         "." not in name or prose or name.endswith(".txt"))
-    if named_document or prose and ("docs" in parts or len(parts) == 1):
+    release_note = (
+        ("release-notes" in parts[:-1] and (name == "credits" or name == "version" or name.startswith(("credits-", "version-"))))
+        or (len(parts) >= 3 and parts[-3:] == ["src", "changes", "changes.xml"])
+        or (len(parts) >= 3 and any(parts[i:i+2] == ["src", "changelog"] for i in range(len(parts) - 2)) and name.endswith(".xml"))
+        or (len(parts) >= 3 and parts[-3:] == ["docsrc", "html", "changelog.html"])
+    )
+    if named_document or release_note or prose and ("docs" in parts or len(parts) == 1):
         if item["mode"] == "100755" or item["text"].startswith("#!"):
             return "unresolved", "Check how the executable document is invoked before concluding source-only scope."
         return "documentation", ("The changed top-level document is read as project documentation."
-                                 if len(parts) == 1 and not named_document else "The changed document is read as project documentation.")
+                                 if len(parts) == 1 and not named_document and not release_note
+                                 else "The changed release note or changelog is read as project documentation." if release_note
+                                 else "The changed document is read as project documentation.")
     if name.endswith(".java") and "src" in parts:
         if packaging and packaging["type"] in ("jar", "bundle") and re.search(r"(?:^|-)(?:testlib|testkit|test-kit)(?:-|$)", packaging["id"]):
             return "published-test-tooling", "The declaring Maven module packages these main sources as a test library."

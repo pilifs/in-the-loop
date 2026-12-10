@@ -12,24 +12,24 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-10T00:00:56Z",
-  "duration_seconds": 3827,
+  "ended": "2026-12-10T00:01:53Z",
+  "duration_seconds": 3884,
   "stats": {
     "turns": 2,
-    "api_calls": 192,
-    "tool_calls": 396,
+    "api_calls": 194,
+    "tool_calls": 397,
     "tool_errors": 22,
     "compactions": 1,
     "peak_context_tokens": 510225,
     "usage": {
-      "input_tokens": 1079029,
-      "output_tokens": 179911,
-      "cache_read_input_tokens": 49809069,
+      "input_tokens": 1084725,
+      "output_tokens": 180636,
+      "cache_read_input_tokens": 50620743,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 177,
+    "Bash": 178,
     "Read": 152,
     "Edit": 50,
     "update_steps": 7,
@@ -99,24 +99,24 @@
     {
       "index": 1,
       "started": "2026-12-09T23:36:00Z",
-      "ended": "2026-12-10T00:00:56Z",
+      "ended": "2026-12-10T00:01:53Z",
       "turns": 0,
-      "api_calls": 118,
+      "api_calls": 120,
       "usage": {
-        "input_tokens": 535937,
-        "output_tokens": 73864,
-        "cache_read_input_tokens": 26253812,
+        "input_tokens": 541633,
+        "output_tokens": 74589,
+        "cache_read_input_tokens": 27065486,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 404805
+      "peak_context_tokens": 410500
     }
   ],
   "log": {
-    "sha256": "1b3b71b3882f8bf72e112c223c140b2e61a88e4316f0fb58ece70d498209b137",
-    "bytes": 2720780,
-    "lines": 617,
-    "gzip_bytes": 759987,
-    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/1b3b71b3882f8bf72e112c223c140b2e61a88e4316f0fb58ece70d498209b137.jsonl.gz"
+    "sha256": "9441b4738967344d7230bd47782ad7f9371628b7b211ba2a1aeddd165e8ec88e",
+    "bytes": 2735744,
+    "lines": 621,
+    "gzip_bytes": 761142,
+    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/9441b4738967344d7230bd47782ad7f9371628b7b211ba2a1aeddd165e8ec88e.jsonl.gz"
   },
   "subagents": [
     {
@@ -425,6 +425,14 @@
       "summary": "Speed up inventory/finding scans, align client guards, and harden landing and setup records",
       "body": "Use git grep -o/-I/-F candidate pre-filtering in jobs/script_inventory.py (inventory() cut from ~130s to ~19s with 0 diff across 300 scripts) and exclude KEPT paths in git grep for finding_numbers.py survey/at_landing (test_finding_numbers.py cut from 26s+ to 3s). Fall back to the first turn_context model for pre-prompt Codex compaction usage records in codex_rollout.py so compaction calls do not record model=None. Sync .claude/settings.json and .codex/rules/llm-dlc.rules with agy_guard.py person-only and secret guards. Add --at REV and stray top-level directory warnings (VF-125) to sync_commands/check.py, and guard landing.py against failing unrelated merge landings on pre-existing trace-input check errors (also combining stdout+stderr so jj banners do not hide ERROR lines). Add --case/--all-cases scoping to jobs/setup.py record so single-PR reuse of multi-case batch requests does not overwrite the shared batch record, and update ARCHITECTURE.md. Verified with test_script_inventory.py, test_finding_numbers.py, test_codex.py, test_agy.py, test_landing.py (43 passed), test_setup.py, test_architecture.py (6 passed), and test_performance.py -k check (15 passed).",
       "log_sha256": "1b3b71b3882f8bf72e112c223c140b2e61a88e4316f0fb58ece70d498209b137"
+    },
+    {
+      "change_id": "ymkozuknmlmokomslukpqotvrwvnvutu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add project worker held-tree fallback, routing/profile fixes, and native checker BMC quick wins",
+      "body": "Fix VF-111 in project_pr.public_reason() so reason=None formats cleanly for queued jobs. Apply the Vert.x held-tree proposal in jobs/classpath.py (lay --held) and project_worker.py (held_trees) so rebuilt inputs with bundle=null resolve from operation.door.held by digest. Classify non-executable release-notes, changes.xml, and changelog files as documentation in project_routing.py. Add the Resilience4j Gradle/JDK 21 build profile (jobs/profiles/resilience4j/resilience4j.json). In the native checker and concrete replay interpreter, support non-assumed application subclasses of ArrayList (super constructors, super/inherited methods, private helpers, field hiding, iterators, and add(int, Object)), top-level non-array Class.getCanonicalName() (matching JDK getCanonicalName0 interning), and java.time.Duration via state_image_class. Verified with test_project_routing.py (23 passed), test_project_classpath.py (3 passed), jobs/test_classpath.py (8 passed), cargo test --lib bmc/classpath/interp (51 passed), and cargo test --test claims (5 targeted tests passed including QuickWins on real JVM, concrete interpreter, symbolic BMC, and refuted false siblings).",
+      "log_sha256": "9441b4738967344d7230bd47782ad7f9371628b7b211ba2a1aeddd165e8ec88e"
     }
   ],
   "logs": {
@@ -486,6 +494,12 @@
       "bytes": 832096,
       "lines": 101,
       "gzip_bytes": 256244,
+      "url": null
+    },
+    "9441b4738967344d7230bd47782ad7f9371628b7b211ba2a1aeddd165e8ec88e": {
+      "bytes": 2735744,
+      "lines": 621,
+      "gzip_bytes": 761142,
       "url": null
     },
     "99c6c73670a1a74c0e73a11724510a875eca76085d10d1f2fa3468fa0c7f95e8": {

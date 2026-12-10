@@ -2006,7 +2006,8 @@ impl ClassPath {
             | ("java/util/ArrayList", "set", "(ILjava/lang/Object;)Ljava/lang/Object;")
             | ("java/util/ArrayList", "contains", "(Ljava/lang/Object;)Z") | ("java/util/ArrayList", "indexOf", "(Ljava/lang/Object;)I")
             | ("java/util/ArrayList", "indexOfRange", "(Ljava/lang/Object;II)I")
-            | ("java/util/ArrayList", "add", "(Ljava/lang/Object;)Z" | "(Ljava/lang/Object;[Ljava/lang/Object;I)V")
+            | ("java/util/ArrayList", "add", "(Ljava/lang/Object;)Z" | "(ILjava/lang/Object;)V" | "(Ljava/lang/Object;[Ljava/lang/Object;I)V")
+            | ("java/util/ArrayList", "outOfBoundsMsg", "(I)Ljava/lang/String;")
             | ("java/util/ArrayList", "addAll", "(Ljava/util/Collection;)Z")
             | ("java/util/ArrayList", "grow", "()[Ljava/lang/Object;" | "(I)[Ljava/lang/Object;")
             | ("java/util/ArrayList", "toArray", "()[Ljava/lang/Object;" | "([Ljava/lang/Object;)[Ljava/lang/Object;")
@@ -2256,7 +2257,7 @@ impl ClassPath {
             let Loaded { class, origin: Origin::Jdk } = self.load(name).ok()?? else { return None };
             return Some(class);
         }
-        if !matches!(name, "java/math/MathContext" | "java/math/RoundingMode"
+        if !matches!(name, "java/math/MathContext" | "java/math/RoundingMode" | "java/time/Duration"
             | "jdk/internal/math/FloatToDecimal" | "jdk/internal/math/DoubleToDecimal" | "jdk/internal/math/MathUtils"
             | "java/io/Reader" | "java/io/StringReader" | "java/io/Reader$2" | "java/io/BufferedReader" | "java/io/ObjectStreamField"
             | "java/io/Writer" | "java/io/StringWriter" | "java/io/PrintWriter" | "java/lang/StringBuffer"

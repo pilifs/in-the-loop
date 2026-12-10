@@ -484,6 +484,8 @@ pub fn new_jdk_object(m: &mut Machine, class: &str) -> Exec<Value> {
     let native = match class {
         _ if crate::classpath::ClassPath::big_number(class) => return m.new_instance(class),
         "java/util/ArrayDeque" | "java/util/ArrayDeque$DeqIterator" => return m.new_instance(class),
+        "java/util/ArrayList$Itr" | "java/util/ArrayList$ListItr" | "java/util/ArrayList$SubList" | "java/util/ArrayList$SubList$1"
+            if !m.cp.runs_model("java/util/ArrayList") => return m.new_instance(class),
         "java/util/Properties" if m.cp.properties_method(class, class, "<init>", "()V", true).is_some() => return m.new_instance(class),
         crate::models::CONCURRENT_MAP if m.cp.concurrent_map_method("<init>", "()V").is_some() => return m.new_instance(class),
         "java/lang/StringBuilder" | "java/lang/StringBuffer" => Native::StringBuilder(JStr::new()),
@@ -1107,7 +1109,20 @@ pub fn invoke_native_virtual(m: &mut Machine, r: Ref, _owner: &str, name: &str, 
                 };
                 Ok(Some(m.new_string(simple)))
             }
-            "getCanonicalName" => Ok(Some(m.new_string(type_name(m, &t).replace('$', ".")))),
+            "getCanonicalName" => {
+                let top_level = match &t {
+                    Type::Object(n) => m.cp.load(n).ok().flatten().is_some_and(|l| {
+                        l.class.attribute("EnclosingMethod").is_none()
+                            && l.class.inner_classes().is_ok_and(|inner| !inner.iter().any(|i| i.inner == l.class.name))
+                    }),
+                    _ => false,
+                };
+                if top_level {
+                    Ok(Some(m.intern(&class_name(m, &t))))
+                } else {
+                    Ok(Some(m.new_string(type_name(m, &t).replace('$', "."))))
+                }
+            }
             "getComponentType" => Ok(Some(match &t { Type::Array(element) => m.class_object(element), _ => Value::Null })),
             "getClassLoader" if !t.is_reference() => Ok(Some(Value::Null)),
             "isAssignableFrom" => {
