@@ -70,6 +70,15 @@
       "additionalProperties": false,
       "properties": {"revision": {"type": "string", "minLength": 4}}
     },
+    "projectWork": {
+      "description": "The frozen project files and ordered work key checked before a generated project job may start.",
+      "type": "object", "required": ["directory", "key", "inputs"], "additionalProperties": false,
+      "properties": {
+        "directory": {"type": "string", "minLength": 1},
+        "key": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "inputs": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+      }
+    },
     "needs": {
       "description": "What must be there before the job is scheduled. `job`: that job, or one that supersedes it, has a fulfilled result. `readiness`: a readiness receipt with that key is valid on the runner (jobs/readiness.py). A job whose prerequisite is not finished waits; one whose prerequisite ended unfulfilled is blocked, with the reason, and consumes no attempt.",
       "type": "array",

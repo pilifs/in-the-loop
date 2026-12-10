@@ -107,6 +107,7 @@ import storage
 import storage_cli
 import storage_review
 import storage_capacity
+import project_inputs
 
 assembly_capacity = records.load("assembly_capacity", Path(__file__).resolve().parent / "assembly_capacity.py")
 # Which families of the brief queue are parked: a queued job that names one waits (the queue admits one family at a time).
@@ -994,6 +995,18 @@ def show_many(commit, paths):
             found[path] = None
             at = end + 1 if end >= 0 else len(out)
     return found
+
+
+def project_problems(job, source):
+    def list_files(rev, paths):
+        raw = git("--literal-pathspecs", "ls-tree", "-rz", "--full-tree", rev, "--", *paths, binary=True).stdout
+        for item in raw.split(b"\0"):
+            if item:
+                header, name = item.split(b"\t", 1)
+                if header.split()[0] not in (b"100644", b"100755"):
+                    raise ValueError(f"project input is not a regular file: {os.fsdecode(name)}")
+                yield os.fsdecode(name)
+    return project_inputs.admission(job, source, show_many, list_files)
 
 
 def committed_jobs(rev, needs_source=None, diagnostics=None, held=None):
@@ -3527,7 +3540,7 @@ def cmd_run(args):
                 queue.remove((job, path, source))
                 wants_landed = wants_landed or bool(landed and needed <= job_format()["level"])
                 continue
-            problems = validate(job, "job.schema.json")
+            problems = validate(job, "job.schema.json") or project_problems(job, source)
             if problems and any("Additional properties are not allowed" in problem for problem in problems):
                 problems.append("a word this runner's job format does not know: where the job was written on a newer line it needs a runner of that "
                                 "line, and `resubmit --drop FIELD` asks for it again without the word")
@@ -3846,7 +3859,7 @@ def lifecycle_view(config, revs, full=()):
                                              f"with the collect made there",
                        result={"where": "staged-elsewhere", "root": where, **staged_away[job_id]})
         else:
-            problems = validate({k: v for k, v in job.items()}, "job.schema.json")
+            problems = validate({k: v for k, v in job.items()}, "job.schema.json") or project_problems(job, source)
             try:
                 p = None if problems else plan(job, config)
             except ValueError as e:

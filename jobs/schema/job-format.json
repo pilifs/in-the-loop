@@ -1,18 +1,20 @@
 {
   "schema": "itl-job-format/v1",
   "about": "The level of the job format a checkout's pipeline reads. A field added to a job's schema (jobs/schema/job.schema.json, verification/schema/job.schema.json) is added here with the level it came with, and `level` is raised to it: a runner whose code reads a lower level does not run a job that uses the field. From the level the word `format` came with, a job states the level it needs; a job that needs less is known by its words alone, so that the runners of those earlier lines still read it. jobs/test_view.py holds every schema property to this list. `operation` lists the words of a readiness operation (jobs/readiness.py) that the runner's own code must know, since the runner itself makes the view and the door a job's steps run behind: a job that needs a readiness whose operation uses one is stamped with that level when it is submitted, and a runner of an earlier line then leaves it for a runner of this one instead of failing it.",
-  "level": 5,
+  "level": 6,
   "levels": {
     "1": "both formats as they were when no level was stated (every field of 2026-12-02 and before)",
     "2": "resources.disk: what a job reserves against the free-disk floor (VF-097 item 1, 2026-12-03)",
     "3": "format: the level a job needs, stated by the job (VF-097 item 17, 2026-12-03)",
     "4": "a job on a readiness whose operation's door names pins, an Ivy repository, a repository's content or a prepared tree beside its base (door.pins, door.ivy, door.content, door.held[].read), with Gradle's init script sending the settings script's own class path to the door; and a step's promise of tests read from this repository's own test runner's lines (in-the-loop-proof-campaign-fast-follow, 2026-12-04: three task jobs failed on a runner of the line before for want of these)",
-    "5": "A test promise may require the repository test-file summary reader and its separate file and case counts."
+    "5": "A test promise may require the repository test-file summary reader and its separate file and case counts.",
+    "6": "Generated project jobs register their input digests and work key for admission on the frozen source tree."
   },
   "introduced": {
     "resources.disk": 2,
     "format": 3,
-    "steps.promises.tests.reader": 5
+    "steps.promises.tests.reader": 5,
+    "projectWork": 6
   },
   "readers": {
     "repository-test-runner": 4

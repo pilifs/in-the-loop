@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-10T01:18:46.985Z",
-  "duration_seconds": 188791,
+  "ended": "2026-12-10T01:20:47.614Z",
+  "duration_seconds": 188912,
   "stats": {
     "turns": 16,
-    "api_calls": 2553,
-    "tool_calls": 6188,
-    "tool_errors": 197,
+    "api_calls": 2563,
+    "tool_calls": 6214,
+    "tool_errors": 198,
     "compactions": 10,
     "peak_context_tokens": 550751,
     "usage": {
-      "input_tokens": 3395095,
-      "output_tokens": 1430205,
-      "cache_read_input_tokens": 707617536,
+      "input_tokens": 3407774,
+      "output_tokens": 1433997,
+      "cache_read_input_tokens": 710631424,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3322,
-    "exec": 2481,
-    "apply_patch": 338,
+    "Bash": 3337,
+    "exec": 2491,
+    "apply_patch": 339,
     "wait": 42,
     "send_message_to_user_async": 4,
     "sleep": 1
@@ -166,6 +166,7 @@
     "verification/experiments/run-operations-recovery/reviews.py",
     "verification/experiments/run-operations-recovery/search.py",
     "verification/jobs/2026/12/09/20261209-095332-account-for-the-mounted-spring-project-a-c22db379ea41.json",
+    "verification/schema/job.schema.json",
     "verification/storage/two-drives/faults.py",
     "verification/storage/two-drives/inventory.py",
     "verification/storage/two-drives/migrate.py",
@@ -324,24 +325,24 @@
     {
       "index": 10,
       "started": "2026-12-10T00:52:35.844Z",
-      "ended": "2026-12-10T01:18:46.985Z",
+      "ended": "2026-12-10T01:20:47.614Z",
       "turns": 2,
-      "api_calls": 87,
+      "api_calls": 97,
       "usage": {
-        "input_tokens": 586407,
-        "output_tokens": 52267,
-        "cache_read_input_tokens": 15941248,
+        "input_tokens": 599086,
+        "output_tokens": 56059,
+        "cache_read_input_tokens": 18955136,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 293605
+      "peak_context_tokens": 309306
     }
   ],
   "log": {
-    "sha256": "16b2588be0166b37d5d3a1ba4be2c55b6a085236f6420265e6a9dc4be8fa650f",
-    "bytes": 44289437,
-    "lines": 21739,
-    "gzip_bytes": 8702010,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/16b2588be0166b37d5d3a1ba4be2c55b6a085236f6420265e6a9dc4be8fa650f.jsonl.gz"
+    "sha256": "9ddacd3a7a51b5a415fd229c02e19123ddc7d9e60401f1d64dc5d697e66d8e46",
+    "bytes": 44482323,
+    "lines": 21829,
+    "gzip_bytes": 8737432,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/9ddacd3a7a51b5a415fd229c02e19123ddc7d9e60401f1d64dc5d697e66d8e46.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -1096,6 +1097,14 @@
       "summary": "Bind each public call to its loaded classes (verification pending)",
       "body": "The ordinary JVM observer checks the classes reached by each registered call against prepared providers, class bytes and the separately compiled caller. Two targeted tests passed, including a different provider ahead in the classpath and a different same-name caller that both return the expected value.\n\nJob 20261210-010252-first-evidence-call-direct-parser-0603aa59 checks the original jsoup 2615 direct-parser and clean-close histories, with the original facade mistake as a negative control on each revision. The next decision compares that receipt with the archived selector census and independent controls.",
       "log_sha256": "16b2588be0166b37d5d3a1ba4be2c55b6a085236f6420265e6a9dc4be8fa650f"
+    },
+    {
+      "change_id": "qtsvxyvsrvrtqnuqzlqkrlnlmvvyxqtp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check registered project inputs before allocating a job attempt",
+      "body": "The generated job records each consumed input and its existing ordered worker key. Runner admission and the queue view authenticate the frozen Git tree and identify a changed adapter or missing file. The worker independently checks its exported checkout. The real runner on a disposable repository admitted the unchanged registration once across two deliveries and allocated zero attempts for both altered registrations.\n\nThe selected regression run passed 111 of 114 suites initially. The format compatibility assertion and two fixtures that replace the worker key exposed integration errors. Both format and runner regressions, all 11 case-helper tests and all 15 routing tests passed after correction. The next check is to qualify the eight archived selector registrations through the ordinary review.",
+      "log_sha256": "9ddacd3a7a51b5a415fd229c02e19123ddc7d9e60401f1d64dc5d697e66d8e46"
     }
   ],
   "logs": {
@@ -1385,6 +1394,12 @@
       "bytes": 26127800,
       "lines": 13745,
       "gzip_bytes": 5017313,
+      "url": null
+    },
+    "9ddacd3a7a51b5a415fd229c02e19123ddc7d9e60401f1d64dc5d697e66d8e46": {
+      "bytes": 44482323,
+      "lines": 21829,
+      "gzip_bytes": 8737432,
       "url": null
     },
     "9e4d4631ab631b57be61d27b831a332e3479d3a1f518de021a1bd188e5023d7e": {
