@@ -1,0 +1,395 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/jhy/jsoup/pull/2615",
+  "revisions": {
+    "parent": "6d8d487efc573b132df4e12b94f0f0eea1d31451",
+    "fix": "1eb02ea3948ea7bc2aaac4019f615736f266828f"
+  },
+  "entry": "org.jsoup.parser.Parser",
+  "questions": [
+    {
+      "id": "q6",
+      "role": "Intent",
+      "deployment": "pins",
+      "args": [
+        "document-eof",
+        "<template><template>"
+      ],
+      "history": "Parse <template><template> to EOF with error tracking. Read the document tree, then the error count.",
+      "prediction": "At EOF with two open templates, the parent leaves the document without a body and reports one error. The fix preserves the nesting, appends an empty body after head and reports two errors.",
+      "basis": "The WPT nested-template tree and two template EOF errors fix the shell and recovery count. The jsoup count excludes WPT’s missing-doctype diagnostic on this fixture.",
+      "refutation": "On the fix the inner template is a sibling, the body is absent, or the count differs from two.",
+      "control": "q9",
+      "expected": {
+        "parent": {
+          "return": "html(head(template(template))) errors=1"
+        },
+        "fix": {
+          "return": "html(head(template(template)),body) errors=2"
+        }
+      },
+      "callProviders": [
+        "org.jsoup.parser.Parser",
+        "org.jsoup.parser.HtmlTreeBuilder"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "5153c14bae47dbdebc289a924ee11315b27289433df1dc6c7e8999f8646b163e",
+          "org.jsoup.parser.Parser": "db01639fae2fdc0d1b029a1bd01d5f3c4424f37afe11d23a1de62a05c67808c3",
+          "org.jsoup.parser.HtmlTreeBuilder": "8a073411290fc6b342fe9381025869c558ae95c949e20def4983c601747c6cb1"
+        },
+        "fix": {
+          "PublicCaller": "5153c14bae47dbdebc289a924ee11315b27289433df1dc6c7e8999f8646b163e",
+          "org.jsoup.parser.Parser": "db01639fae2fdc0d1b029a1bd01d5f3c4424f37afe11d23a1de62a05c67808c3",
+          "org.jsoup.parser.HtmlTreeBuilder": "96dce9ee99426497e21899b6770baba4bcadccee0003015a2bd47428fca75d0e"
+        }
+      }
+    },
+    {
+      "id": "q9",
+      "role": "Control",
+      "deployment": "pins",
+      "args": [
+        "document-eof",
+        "<template><table></table></template>"
+      ],
+      "history": "Parse <template><table></table></template> with the same EOF observer.",
+      "prediction": "With the table and template explicitly closed, both revisions retain the table under the template, append an empty body after head and record zero errors.",
+      "basis": "The end tags close the table and then its only enclosing template. No template remains open at EOF.",
+      "refutation": "Either pin adds an error, omits the empty body, or changes the tree.",
+      "control": "q9",
+      "expected": {
+        "parent": {
+          "return": "html(head(template(table)),body) errors=0"
+        },
+        "fix": {
+          "return": "html(head(template(table)),body) errors=0"
+        }
+      },
+      "callProviders": [
+        "org.jsoup.parser.Parser",
+        "org.jsoup.parser.HtmlTreeBuilder"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "5153c14bae47dbdebc289a924ee11315b27289433df1dc6c7e8999f8646b163e",
+          "org.jsoup.parser.Parser": "db01639fae2fdc0d1b029a1bd01d5f3c4424f37afe11d23a1de62a05c67808c3",
+          "org.jsoup.parser.HtmlTreeBuilder": "8a073411290fc6b342fe9381025869c558ae95c949e20def4983c601747c6cb1"
+        },
+        "fix": {
+          "PublicCaller": "5153c14bae47dbdebc289a924ee11315b27289433df1dc6c7e8999f8646b163e",
+          "org.jsoup.parser.Parser": "db01639fae2fdc0d1b029a1bd01d5f3c4424f37afe11d23a1de62a05c67808c3",
+          "org.jsoup.parser.HtmlTreeBuilder": "96dce9ee99426497e21899b6770baba4bcadccee0003015a2bd47428fca75d0e"
+        }
+      }
+    },
+    {
+      "id": "q7",
+      "role": "Variation",
+      "deployment": "pins",
+      "args": [
+        "document-eof",
+        "<template><table>"
+      ],
+      "history": "Parse <template><table> to EOF with the same observer.",
+      "prediction": "Changing only the inner start-tag name to table leaves the parent without a body or a diagnostic. The fix retains the table, appends an empty body and reports one error.",
+      "basis": "EOF in table mode still has one outstanding template. The pinned table-mode test specifies the resulting tree, and the earlier q7 readback records jsoup’s counts.",
+      "refutation": "The fix keeps the table but omits the empty body or the single diagnostic.",
+      "control": "q9",
+      "expected": {
+        "parent": {
+          "return": "html(head(template(table))) errors=0"
+        },
+        "fix": {
+          "return": "html(head(template(table)),body) errors=1"
+        }
+      },
+      "callProviders": [
+        "org.jsoup.parser.Parser",
+        "org.jsoup.parser.HtmlTreeBuilder"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "5153c14bae47dbdebc289a924ee11315b27289433df1dc6c7e8999f8646b163e",
+          "org.jsoup.parser.Parser": "db01639fae2fdc0d1b029a1bd01d5f3c4424f37afe11d23a1de62a05c67808c3",
+          "org.jsoup.parser.HtmlTreeBuilder": "8a073411290fc6b342fe9381025869c558ae95c949e20def4983c601747c6cb1"
+        },
+        "fix": {
+          "PublicCaller": "5153c14bae47dbdebc289a924ee11315b27289433df1dc6c7e8999f8646b163e",
+          "org.jsoup.parser.Parser": "db01639fae2fdc0d1b029a1bd01d5f3c4424f37afe11d23a1de62a05c67808c3",
+          "org.jsoup.parser.HtmlTreeBuilder": "96dce9ee99426497e21899b6770baba4bcadccee0003015a2bd47428fca75d0e"
+        }
+      }
+    },
+    {
+      "id": "q6-closed-sibling",
+      "role": "Challenge",
+      "deployment": "pins",
+      "args": [
+        "document-eof",
+        "<template id=closed></template><template><template>"
+      ],
+      "history": "Prepend one completed, labelled sibling to q6. Keep the two open templates, empty base URI, error limit and observer fixed.",
+      "prediction": "Both revisions keep the closed sibling first under head. Only the fix appends an empty body and reports two errors for the still-open pair. The parent reports one error and leaves html with only head.",
+      "basis": "An explicitly closed sibling consumes its end tag before the next template starts. It adds an ordered node and zero outstanding templates at EOF.",
+      "refutation": "A missing or reordered sibling, a different shell or a changed error count on either side refutes the prediction.",
+      "control": "q9",
+      "expected": {
+        "parent": {
+          "return": "html(head(template#closed,template(template))) errors=1"
+        },
+        "fix": {
+          "return": "html(head(template#closed,template(template)),body) errors=2"
+        }
+      },
+      "callProviders": [
+        "org.jsoup.parser.Parser",
+        "org.jsoup.parser.HtmlTreeBuilder"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "5153c14bae47dbdebc289a924ee11315b27289433df1dc6c7e8999f8646b163e",
+          "org.jsoup.parser.Parser": "db01639fae2fdc0d1b029a1bd01d5f3c4424f37afe11d23a1de62a05c67808c3",
+          "org.jsoup.parser.HtmlTreeBuilder": "8a073411290fc6b342fe9381025869c558ae95c949e20def4983c601747c6cb1"
+        },
+        "fix": {
+          "PublicCaller": "5153c14bae47dbdebc289a924ee11315b27289433df1dc6c7e8999f8646b163e",
+          "org.jsoup.parser.Parser": "db01639fae2fdc0d1b029a1bd01d5f3c4424f37afe11d23a1de62a05c67808c3",
+          "org.jsoup.parser.HtmlTreeBuilder": "96dce9ee99426497e21899b6770baba4bcadccee0003015a2bd47428fca75d0e"
+        }
+      }
+    },
+    {
+      "id": "q1",
+      "role": "Intent",
+      "deployment": "pins",
+      "args": [
+        "fragment-tree",
+        "template",
+        "<form id=a><form id=b>"
+      ],
+      "history": "Set the empty template’s html to <form id=a><form id=b>. Read its element tree.",
+      "prediction": "In a template fragment the parent drops the second form start. The fix keeps the second form as the sole child of the first.",
+      "basis": "The WPT template fragment constructs two nested form elements. The start-tag order determines which one encloses the other.",
+      "refutation": "The fix drops b, places it beside a, or gives it a child.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "form#a"
+        },
+        "fix": {
+          "return": "form#a(form#b)"
+        }
+      },
+      "callProviders": [
+        "org.jsoup.parser.Parser",
+        "org.jsoup.parser.HtmlTreeBuilder"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "5153c14bae47dbdebc289a924ee11315b27289433df1dc6c7e8999f8646b163e",
+          "org.jsoup.parser.Parser": "db01639fae2fdc0d1b029a1bd01d5f3c4424f37afe11d23a1de62a05c67808c3",
+          "org.jsoup.parser.HtmlTreeBuilder": "8a073411290fc6b342fe9381025869c558ae95c949e20def4983c601747c6cb1"
+        },
+        "fix": {
+          "PublicCaller": "5153c14bae47dbdebc289a924ee11315b27289433df1dc6c7e8999f8646b163e",
+          "org.jsoup.parser.Parser": "db01639fae2fdc0d1b029a1bd01d5f3c4424f37afe11d23a1de62a05c67808c3",
+          "org.jsoup.parser.HtmlTreeBuilder": "96dce9ee99426497e21899b6770baba4bcadccee0003015a2bd47428fca75d0e"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "deployment": "pins",
+      "args": [
+        "fragment-tree",
+        "template",
+        "<form id=b><form id=a>"
+      ],
+      "history": "Reverse only the two start tags to <form id=b><form id=a>. Use the same fresh template and tree read.",
+      "prediction": "Reversing only the two start tags makes b the parent’s sole form. The fix makes b outermost with a its sole child.",
+      "basis": "Reversing the start tags swaps the identities occupying the two nesting positions.",
+      "refutation": "The fix keeps a outermost or loses either ID. On the parent, the sole form must now be b.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "form#b"
+        },
+        "fix": {
+          "return": "form#b(form#a)"
+        }
+      },
+      "callProviders": [
+        "org.jsoup.parser.Parser",
+        "org.jsoup.parser.HtmlTreeBuilder"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "5153c14bae47dbdebc289a924ee11315b27289433df1dc6c7e8999f8646b163e",
+          "org.jsoup.parser.Parser": "db01639fae2fdc0d1b029a1bd01d5f3c4424f37afe11d23a1de62a05c67808c3",
+          "org.jsoup.parser.HtmlTreeBuilder": "8a073411290fc6b342fe9381025869c558ae95c949e20def4983c601747c6cb1"
+        },
+        "fix": {
+          "PublicCaller": "5153c14bae47dbdebc289a924ee11315b27289433df1dc6c7e8999f8646b163e",
+          "org.jsoup.parser.Parser": "db01639fae2fdc0d1b029a1bd01d5f3c4424f37afe11d23a1de62a05c67808c3",
+          "org.jsoup.parser.HtmlTreeBuilder": "96dce9ee99426497e21899b6770baba4bcadccee0003015a2bd47428fca75d0e"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "deployment": "pins",
+      "args": [
+        "fragment-tree",
+        "div",
+        "<form id=a><form id=b>"
+      ],
+      "history": "Set an empty ordinary div receiver’s html to the first row’s <form id=a><form id=b>.",
+      "prediction": "In an ordinary div fragment both revisions keep only the first form, a.",
+      "basis": "An already-open form suppresses a second form start in an ordinary div fragment.",
+      "refutation": "Either revision returns a second form, drops a or changes its ID.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "form#a"
+        },
+        "fix": {
+          "return": "form#a"
+        }
+      },
+      "callProviders": [
+        "org.jsoup.parser.Parser",
+        "org.jsoup.parser.HtmlTreeBuilder"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "5153c14bae47dbdebc289a924ee11315b27289433df1dc6c7e8999f8646b163e",
+          "org.jsoup.parser.Parser": "db01639fae2fdc0d1b029a1bd01d5f3c4424f37afe11d23a1de62a05c67808c3",
+          "org.jsoup.parser.HtmlTreeBuilder": "8a073411290fc6b342fe9381025869c558ae95c949e20def4983c601747c6cb1"
+        },
+        "fix": {
+          "PublicCaller": "5153c14bae47dbdebc289a924ee11315b27289433df1dc6c7e8999f8646b163e",
+          "org.jsoup.parser.Parser": "db01639fae2fdc0d1b029a1bd01d5f3c4424f37afe11d23a1de62a05c67808c3",
+          "org.jsoup.parser.HtmlTreeBuilder": "96dce9ee99426497e21899b6770baba4bcadccee0003015a2bd47428fca75d0e"
+        }
+      }
+    },
+    {
+      "id": "q10",
+      "role": "Control",
+      "deployment": "pins",
+      "args": [
+        "document-owners",
+        "<table><form id=o></table><input id=c>"
+      ],
+      "history": "Parse <table><form id=o></table><input id=c> as a document. Read the body children and the IDs from o.elements().",
+      "prediction": "Both revisions associate the disjoint input c with the table form in the ordinary document. The form’s sole control is the same c that follows the table.",
+      "basis": "In this full document the HTML form pointer associates the later disjoint input. The unchanged disjoint-form test exercises this association.",
+      "refutation": "c is a child of o, the form is missing, or the membership list differs from [c].",
+      "control": "q10",
+      "expected": {
+        "parent": {
+          "return": "table(form#o),input#c o=[c]"
+        },
+        "fix": {
+          "return": "table(form#o),input#c o=[c]"
+        }
+      },
+      "callProviders": [
+        "org.jsoup.parser.Parser",
+        "org.jsoup.parser.HtmlTreeBuilder"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "5153c14bae47dbdebc289a924ee11315b27289433df1dc6c7e8999f8646b163e",
+          "org.jsoup.parser.Parser": "db01639fae2fdc0d1b029a1bd01d5f3c4424f37afe11d23a1de62a05c67808c3",
+          "org.jsoup.parser.HtmlTreeBuilder": "8a073411290fc6b342fe9381025869c558ae95c949e20def4983c601747c6cb1"
+        },
+        "fix": {
+          "PublicCaller": "5153c14bae47dbdebc289a924ee11315b27289433df1dc6c7e8999f8646b163e",
+          "org.jsoup.parser.Parser": "db01639fae2fdc0d1b029a1bd01d5f3c4424f37afe11d23a1de62a05c67808c3",
+          "org.jsoup.parser.HtmlTreeBuilder": "96dce9ee99426497e21899b6770baba4bcadccee0003015a2bd47428fca75d0e"
+        }
+      }
+    },
+    {
+      "id": "q11",
+      "role": "Remaining defect",
+      "deployment": "pins",
+      "args": [
+        "document-owners",
+        "<table><form id=o></table><template><form id=i><input id=b></form></template><input id=c>"
+      ],
+      "history": "In row 10’s input string, insert <template><form id=i><input id=b></form></template> immediately before <input id=c>, then parse the whole document once. Read both forms’ control IDs.",
+      "prediction": "Both revisions lack exclusive ownership of the template’s input. Outer o returns b then c, and inner i returns b. The intended outer list is [c], and the intended inner list is [b].",
+      "basis": "A stored document form pointer may associate c outside the template. Inside template contents that pointer must not also attach b to o. The insertion code still adds controls to an existing pointer.",
+      "refutation": "With the stated tree, a landed o=[c] and i=[b] refute the predicted leak. A different tree or membership order also refutes the exact prediction.",
+      "control": "q10",
+      "expected": {
+        "parent": {
+          "return": "table(form#o),template(form#i(input#b)),input#c o=[b,c] i=[b]"
+        },
+        "fix": {
+          "return": "table(form#o),template(form#i(input#b)),input#c o=[b,c] i=[b]"
+        }
+      },
+      "callProviders": [
+        "org.jsoup.parser.Parser",
+        "org.jsoup.parser.HtmlTreeBuilder"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "5153c14bae47dbdebc289a924ee11315b27289433df1dc6c7e8999f8646b163e",
+          "org.jsoup.parser.Parser": "db01639fae2fdc0d1b029a1bd01d5f3c4424f37afe11d23a1de62a05c67808c3",
+          "org.jsoup.parser.HtmlTreeBuilder": "8a073411290fc6b342fe9381025869c558ae95c949e20def4983c601747c6cb1"
+        },
+        "fix": {
+          "PublicCaller": "5153c14bae47dbdebc289a924ee11315b27289433df1dc6c7e8999f8646b163e",
+          "org.jsoup.parser.Parser": "db01639fae2fdc0d1b029a1bd01d5f3c4424f37afe11d23a1de62a05c67808c3",
+          "org.jsoup.parser.HtmlTreeBuilder": "96dce9ee99426497e21899b6770baba4bcadccee0003015a2bd47428fca75d0e"
+        }
+      }
+    },
+    {
+      "id": "q12",
+      "role": "Remaining defect",
+      "deployment": "pins",
+      "args": [
+        "fragment-owners",
+        "div",
+        "<table><form id=o></table><input id=c>"
+      ],
+      "history": "Pass row 10’s identical table/form/input string to html(String) on an empty ordinary div. Read its children and o.elements().",
+      "prediction": "Both revisions lack fragment isolation for disjoint c. In a div fragment o returns [c] although this form has no descendants and its conforming list is empty.",
+      "basis": "Parser-assigned disjoint ownership requires a null fragment context. Here Element.html(String) supplies a div as the context.",
+      "refutation": "On the fix, the same two root children with o=[] refute the predicted fragment defect.",
+      "control": "q10",
+      "expected": {
+        "parent": {
+          "return": "table(form#o),input#c o=[c]"
+        },
+        "fix": {
+          "return": "table(form#o),input#c o=[c]"
+        }
+      },
+      "callProviders": [
+        "org.jsoup.parser.Parser",
+        "org.jsoup.parser.HtmlTreeBuilder"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "5153c14bae47dbdebc289a924ee11315b27289433df1dc6c7e8999f8646b163e",
+          "org.jsoup.parser.Parser": "db01639fae2fdc0d1b029a1bd01d5f3c4424f37afe11d23a1de62a05c67808c3",
+          "org.jsoup.parser.HtmlTreeBuilder": "8a073411290fc6b342fe9381025869c558ae95c949e20def4983c601747c6cb1"
+        },
+        "fix": {
+          "PublicCaller": "5153c14bae47dbdebc289a924ee11315b27289433df1dc6c7e8999f8646b163e",
+          "org.jsoup.parser.Parser": "db01639fae2fdc0d1b029a1bd01d5f3c4424f37afe11d23a1de62a05c67808c3",
+          "org.jsoup.parser.HtmlTreeBuilder": "96dce9ee99426497e21899b6770baba4bcadccee0003015a2bd47428fca75d0e"
+        }
+      }
+    }
+  ]
+}
