@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "ended",
+  "status": "open",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-10T06:19:40.377Z",
-  "duration_seconds": 2119934,
+  "ended": "2026-12-10T06:45:20.125Z",
+  "duration_seconds": 2121473,
   "stats": {
-    "turns": 3662,
-    "api_calls": 15917,
-    "tool_calls": 13855,
+    "turns": 3664,
+    "api_calls": 15923,
+    "tool_calls": 13860,
     "tool_errors": 140,
     "compactions": 37,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 39568,
-      "output_tokens": 6407710,
-      "cache_read_input_tokens": 5067951964,
-      "cache_creation_input_tokens": 21756563
+      "input_tokens": 39584,
+      "output_tokens": 6410401,
+      "cache_read_input_tokens": 5069926483,
+      "cache_creation_input_tokens": 21761267
     }
   },
   "tools": {
-    "Bash": 13280,
+    "Bash": 13285,
     "SendMessage": 294,
     "Edit": 80,
     "ToolSearch": 45,
@@ -623,24 +623,24 @@
     {
       "index": 37,
       "started": "2026-12-09T22:55:01.672Z",
-      "ended": "2026-12-10T06:19:40.377Z",
-      "turns": 60,
-      "api_calls": 298,
+      "ended": "2026-12-10T06:45:20.125Z",
+      "turns": 62,
+      "api_calls": 304,
       "usage": {
-        "input_tokens": 710,
-        "output_tokens": 118244,
-        "cache_read_input_tokens": 62857279,
-        "cache_creation_input_tokens": 312764
+        "input_tokens": 726,
+        "output_tokens": 120935,
+        "cache_read_input_tokens": 64831798,
+        "cache_creation_input_tokens": 317468
       },
-      "peak_context_tokens": 326704
+      "peak_context_tokens": 331408
     }
   ],
   "log": {
-    "sha256": "f92697600a56715356bc8df38f570822d5a12cb49d1655eed45e338f61bfe741",
-    "bytes": 250007139,
-    "lines": 146297,
-    "gzip_bytes": 39645373,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/f92697600a56715356bc8df38f570822d5a12cb49d1655eed45e338f61bfe741.jsonl.gz"
+    "sha256": "9959823cacb151204d85b3219de159438101ddf85e47df5f4b218035659f277d",
+    "bytes": 250079378,
+    "lines": 146355,
+    "gzip_bytes": 39655314,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/9959823cacb151204d85b3219de159438101ddf85e47df5f4b218035659f277d.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -43995,6 +43995,22 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "16ce7c4762bc7f9940f394f7a38b84713fb2361ea4930949ec624d7bce35f01c"
+    },
+    {
+      "change_id": "olvstvqvpnrxlnnzxqknltunvzzoxqqw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stage round 2 of first-attempt-evidence-hardening",
+      "body": "The brief first-attempt-evidence-hardening declared its round 2 (2 position(s), 2 membership(s), plan eee24fb9cc97). It is staged: nothing of it is released until the brief's phase has landed with the declaration.",
+      "log_sha256": "9959823cacb151204d85b3219de159438101ddf85e47df5f4b218035659f277d"
+    },
+    {
+      "change_id": "yrqlwmwxszptmtrvpkupulouxrtvpspr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for first-attempt-evidence-hardening",
+      "body": "Record the watcher’s progress on the single-agent run first-attempt-evidence-hardening before landing its work.",
+      "log_sha256": "9959823cacb151204d85b3219de159438101ddf85e47df5f4b218035659f277d"
     }
   ],
   "logs": {
@@ -53360,6 +53376,12 @@
       "gzip_bytes": 13110192,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/98f9e4085e21649341500963da94b1c8e604ff0fd1fec5527a772a542ee412d6.jsonl.gz"
     },
+    "9959823cacb151204d85b3219de159438101ddf85e47df5f4b218035659f277d": {
+      "bytes": 250079378,
+      "lines": 146355,
+      "gzip_bytes": 39655314,
+      "url": null
+    },
     "9998ab8f0c960bd3bcd745d40dfbb1c5aa68e2344f2bf5aa9000520cf6853ad0": {
       "bytes": 110880854,
       "lines": 64734,
@@ -59249,12 +59271,6 @@
       "lines": 52699,
       "gzip_bytes": 15052552,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/f913ddcfca8a32dfe97b1d2e5fe5b912a907ffee1b07196ad22f795ff9cdb1a6.jsonl.gz"
-    },
-    "f92697600a56715356bc8df38f570822d5a12cb49d1655eed45e338f61bfe741": {
-      "bytes": 250007139,
-      "lines": 146297,
-      "gzip_bytes": 39645373,
-      "url": null
     },
     "f941a0c62f3a6018417f6f0c24a436b91dc35654b14bbb734fabf066254ea65a": {
       "bytes": 44975065,
