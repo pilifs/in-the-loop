@@ -158,17 +158,42 @@ def retain_collector(directory, reader, data):
         immutable.publish(directory / name, raw)
 
 
+def stopped_run(result):
+    stopped = result.get("execution", {}).get("stopped") or {}
+    reason = stopped.get("reason")
+    status = result.get("execution", {}).get("status", result.get("status"))
+    if reason in {"timeout", "ceiling", "stalled"} or status == "timeout":
+        return "timeout"
+    if status in {"out-of-memory", "cancelled", "error"} or reason in {"signal", "memory-limit", "machine-memory", "cancelled", "not-run", "preparation"}:
+        return "interrupted"
+    return "completed"
+
+
+def incomplete_view(review, registration, recipe, latest):
+    """A new attempt may use an old model only through an explicit, validated reuse receipt."""
+    reason = latest.get("firstBlocker") or "awaiting a collected model and Java bindings"
+    review.pop("model", None)
+    review.update(run=latest["run"], control={"status":"unreached"},
+                  declarations=[{**d, "status":"unresolved proof", "dependencies":None, "diagnosis":reason}
+                                for d in recipe["declarations"]],
+                  sides={name:{"revision":row["revision"], "domain":row["domain"], "status":"open", "firstBlocker":reason}
+                         for name,row in registration["sides"].items()})
+    return reason
+
+
 def prepare(root, pair, plan, view):
     case = folder(pair)
     directory = root / case
     reg = plan["route"]["lean"]
-    selection = plan["verificationBatch"]
+    selection = plan.get("verificationBatch", {"name":pair["entry"]+"-proof","row":"review"})
     path = root / "verification/batches" / (selection["name"] + ".json")
     history = load(path)["rows"][selection["row"]]["history"] if path.is_file() else []
     states = {r["id"]: r for r in view["jobs"]}
     review = {"schema":"project-pr-review/v1", "evidenceKind":"lean-kernel/v1", "kind":pair["kind"], "workflow":"Proof Workflow","url":pair["url"],
               "assessment":pair["assessment"],"revisions":plan["revisions"],"recipe":reg["recipeId"],
-              "previous":reg["previous"],"attempts":[],"state":"waiting for jobs","metrics":{}}
+              "attempts":[],"state":"waiting for jobs","metrics":{}}
+    if reg.get("previous"):
+        review["previous"] = reg["previous"]
     for generation in history:
         job = generation["job"]
         location = states.get(job, {}).get("result")
@@ -179,16 +204,19 @@ def prepare(root, pair, plan, view):
         except Problem:
             if location:
                 raise
-            review["attempts"].append({"job":job,"run":"awaiting collection"})
+            state = states.get(job, {})
+            entry = {"job":job, "run":"awaiting collection", "queueState":state.get("state")}
+            if state.get("state") in {"held", "waiting", "blocked", "unschedulable", "invalid"}:
+                entry["firstBlocker"] = state.get("why") or "waiting on the registered inputs"
+                if any(word in entry["firstBlocker"].lower() for word in ("readiness", "missing", "input", "toolchain")):
+                    entry["run"] = "missing inputs"
+            review["attempts"].append(entry)
             continue
         rec = reader.receipt
         entry = {"job":job,"attempt":rec["attempt"]["id"],"source":rec["sourceCommit"],"collectorSha256":digest(reader.raw),
                  "collector":str(reader.directory/"result.json"),"startedAt":rec["startedAt"],"finishedAt":rec["finishedAt"]}
         if rec["status"] != "passed":
-            stop = (rec.get("execution") or {}).get("stopped") or {}
-            why = stop.get("reason") if isinstance(stop,dict) else str(stop)
-            entry.update(run="timeout" if why == "timeout" else "interrupted" if rec["status"] in ("cancelled","oom","timeout")
-                         else "unresolved", firstBlocker=rec["summary"])
+            entry.update(run=stopped_run(rec), firstBlocker=rec["summary"])
             review["attempts"].append(entry)
             continue
         model, both, data = validate_attempt(root, pair, plan, reader)
@@ -211,13 +239,17 @@ def prepare(root, pair, plan, view):
                       declarations=model["declarations"], control=model["control"],
                       sides={s:{**refs[s], **{k:a[k] for k in ("applicationId","revision","domain","status","firstBlocker")}}
                              for s,a in both["sides"].items()})
-    if history and review["attempts"][-1]["run"] != "awaiting collection":
+    latest = review["attempts"][-1] if review["attempts"] else {"run":"awaiting collection"}
+    if "raw" not in latest:
+        registered = kernel.load(kernel.checked(root / reg["recipe"], reg["recipeSha256"]))
+        incomplete_view(review, reg, registered, latest)
+    if history and latest.get("attempt"):
         review["state"] = "reported"
     review["metrics"] = {"attempts":len(review["attempts"]), "declarations":len(review.get("declarations",[])),
                          "checked":sum(r["status"] == "checked" for r in review.get("declarations",[])),
                          "qualifiedSides":sum(s["status"] == "qualified" for s in review.get("sides",{}).values())}
     review["firstBlocker"] = next((s["firstBlocker"] for s in review.get("sides",{}).values() if s["firstBlocker"]),
-                                  next((a["firstBlocker"] for a in review["attempts"] if a.get("firstBlocker")),None))
+                                  latest.get("firstBlocker"))
     review["claims"], review["qualifiedQuestions"] = [], []
     for claim in plan["claims"]:
         sides = {name:s for name,s in review.get("sides",{}).items() if reg["sides"][name]["claim"] == claim["id"]}
@@ -233,20 +265,21 @@ def prepare(root, pair, plan, view):
 
 def summary(review):
     metrics = review["metrics"]
-    latest = next((a for a in reversed(review["attempts"]) if "raw" in a), {})
+    latest = review["attempts"][-1] if review["attempts"] else {}
     lines = [f"Model        {review['recipe']} · {metrics['checked']}/{metrics['declarations']} checked · " +
              review.get("model",{}).get("path",review["state"])]
     for name, side in review.get("sides",{}).items():
-        lines.append(f"Application  {name} {side['revision'][:12]} · {side['status']} · {side['path']}")
+        lines.append(f"Application  {name} {side['revision'][:12]} · {side['status']} · {side.get('path') or 'awaiting qualified evidence'}")
     lines.append("Next         " + (review["firstBlocker"] or "No unmet premise in the registered domain") +
-                 (" · " + latest["raw"] if latest else ""))
+                 (" · " + latest["raw"] if latest.get("raw") else ""))
     return "\n".join(lines)
 
 
 def render(review):
     lines = ["# " + review["recipe"], "", "```text", summary(review), "```", ""]
     for name, s in review.get("sides", {}).items():
-        lines.extend([f"**{name.capitalize()}**. {s['domain']} [{s['status']} application]({s['path']})", ""])
+        readback = f"[{s['status']} application]({s['path']})" if s.get("path") else s["firstBlocker"]
+        lines.extend([f"**{name.capitalize()}**. {s['domain']} {readback}", ""])
     if review.get("declarations"):
         lines.extend(["| Declaration | Qualification | Transitive dependencies |","|---|---|---|"])
         for r in review["declarations"]:
@@ -294,7 +327,7 @@ def reopen(root, path):
             require(both["modelSha256"] == kernel.sha(raw) and both["sides"] == {n:documents[n] for n in ("parent","fix")},
                     "reopened Java receipts differ from the collected applications")
             latest = documents, a["receipts"]
-    if latest:
+    if latest and "raw" in review["attempts"][-1]:
         documents, references = latest
         require(review["declarations"] == documents["model"]["declarations"]
                 and review["model"] == {**references["model"], "id":documents["model"]["modelId"]},
@@ -303,4 +336,7 @@ def reopen(root, path):
             require(all(side.get(k) == v for k,v in references[name].items()) and
                     all(side[k] == documents[name][k] for k in ("applicationId","revision","domain","status","firstBlocker")),
                     "visible application differs from its immutable receipt")
+    else:
+        require(not review.get("model") and all(s["status"] == "open" for s in review.get("sides",{}).values()),
+                "an unfinished attempt cannot publish a qualified model or application")
     return review

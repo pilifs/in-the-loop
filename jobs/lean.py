@@ -16,7 +16,15 @@ import lean_kernel as kernel
 
 
 def plan_at(path):
+    import project_pr
     plan = kernel.load(path)
+    pair = kernel.load(path.with_name("comparison.json"))
+    revisions = {"parent":pair["before"],"fix":pair["after"]}
+    if (plan.get("url") != pair["url"] or plan.get("revisions") != revisions or
+            path.parent != ROOT / project_pr.folder(pair) or plan.get("entry", pair["entry"]) != pair["entry"]):
+        raise ValueError("the Lean plan must identify its registered project and both original revisions")
+    plan = {**plan, "entry":pair["entry"],
+            "verificationBatch":plan.get("verificationBatch", {"name":pair["entry"]+"-proof","row":"review"})}
     route = plan["route"]
     if route["kind"] != "lean-kernel":
         raise ValueError("select a lean-kernel project plan")
@@ -58,7 +66,7 @@ def manifest(path, replica=False):
            "steps": [{"name": "Check the registered model and original deployments", "phase": "proof", "run": command}],
            "outputs": [str(out)]}
     return {"schema": "itl-job-batch/v1", "batch": selection["name"] + ("-replica" if replica else ""),
-            "title": plan["summary"], "created": reg["registeredAt"], "template": {}, "rows": [{"row": label, "override": job}]}
+            "title": plan["summary"], "created": reg.get("registeredAt") or kernel.load(path.with_name("comparison.json"))["submittedAt"], "template": {}, "rows": [{"row": label, "override": job}]}
 
 
 def worker(path, expected, row):

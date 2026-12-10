@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import project_lean
 import project_pr
@@ -59,6 +61,43 @@ class LeanReview(unittest.TestCase):
     def test_missing_worker_and_unknown_previous_qualifier_cannot_give_credit(self):
         with self.assertRaisesRegex(project_pr.Problem,"another qualifier"):
             replay("changed",ROOT,{}, {}, {}, {})
+        side = {"revision":"same-revision","domain":"all signed longs"}
+        prior = {"model":{"id":"earlier model"},"sides":{"parent":{"status":"qualified"}}}
+        history = {"job":"retry","run":"interrupted","firstBlocker":"worker exceeded its memory limit"}
+        project_lean.incomplete_view(prior,{"sides":{"parent":side,"fix":side}},{"declarations":[{"name":"Old.result"}]},history)
+        self.assertNotIn("model",prior)
+        self.assertEqual(prior["declarations"][0]["status"],"unresolved proof")
+        self.assertEqual([s["status"] for s in prior["sides"].values()],["open","open"])
+        self.assertEqual(project_lean.stopped_run({"execution":{"status":"out-of-memory","stopped":{"reason":"memory-limit"}}}),"interrupted")
+        self.assertEqual(project_lean.stopped_run({"execution":{"status":"failed","stopped":{"reason":"ceiling"}}}),"timeout")
+        # Exercise the same projection the normal publisher calls with two collected generations.
+        original, = ROOT.glob("verification/projects/threeten/threetenbp/releases/*/assessments/lean-threeten-first-use")
+        pair = project_lean.load(original/"comparison.json")
+        plan = project_lean.load(original/"plan.json")
+        prior = project_lean.load(original/"review.json")
+        valid = project_lean.load(original/prior["model"]["path"])
+        sides = {name:project_lean.load(original/s["path"]) for name,s in prior["sides"].items()}
+        with tempfile.TemporaryDirectory() as tmp:
+            stage = Path(tmp)
+            recipe = Path(plan["route"]["lean"]["recipe"])
+            (stage/recipe).parent.mkdir(parents=True)
+            (stage/recipe).write_bytes((ROOT/recipe).read_bytes())
+            bucket = stage/"verification/batches"
+            bucket.mkdir(parents=True)
+            (bucket/(plan["verificationBatch"]["name"]+".json")).write_text(json.dumps(
+                {"rows":{"first":{"history":[{"job":"original"},{"job":"interrupted"}]}}}))
+            def reader(root, job, location):
+                receipt = {"status":"passed" if job == "original" else "out-of-memory","sourceCommit":"source",
+                           "startedAt":"start","finishedAt":"end","attempt":{"id":job},"summary":"memory limit"}
+                return SimpleNamespace(receipt=receipt, raw=b"{}", directory=Path(job))
+            with patch.object(project_lean,"JobOutput",side_effect=reader), patch.object(
+                    project_lean,"validate_attempt",return_value=(valid,{"sides":sides},{})):
+                rendered = project_lean.prepare(stage,pair,plan,{"jobs":[]})
+            self.assertEqual(rendered["run"],"interrupted")
+            self.assertEqual(rendered["metrics"]["qualifiedSides"],0)
+            self.assertIn("model",rendered["attempts"][0]["receipts"])
+            self.assertEqual(rendered["firstBlocker"],"memory limit")
+            self.assertIn("memory limit",project_lean.render(rendered))
         registration = {"run":"interrupted","control":{"status":"unreached"},"declarations":[{"status":"unresolved proof"}]}
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp)/"model.json"
