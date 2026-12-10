@@ -1,0 +1,68 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261210-105006-pr-jackson-core-1825-review-369715b2",
+  "title": "Qualify serial return to the owning Jackson deque on both revisions",
+  "description": "Replay the seven pre-registered histories through the paired change plan, compare each result with the independent original JVM and verify the separately compiled client and loaded classes. Preserve the earlier strict driver receipt and the original-JVM attempt.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ],
+    "proof-line": [
+      "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle"
+    ],
+    "proof-generation": [
+      "558cbe962f6e9857cc5ec15f818826cb619643bd0e35e258f13befbfef362f76"
+    ],
+    "proof-producer": [
+      "pr-jackson-core-1825-10df6e5d680b-brief"
+    ],
+    "proof-family": [
+      "in-the-loop-continuous-merged-pr-verific"
+    ]
+  },
+  "expected": "Individual change-plan receipts for the registered serial histories, their original-JVM observations, loaded definitions and the full-driver boundary.",
+  "case": "pr-jackson-core-1825-10df6e5d680b",
+  "batch": {
+    "id": "pr-jackson-core-1825-10df6e5d680b-proof",
+    "row": "review",
+    "work": "369715b2ef8e139138ba52f499918ea2b3d3b49760fe02a84dc0b90019ef3950"
+  },
+  "submitted": {
+    "at": "2026-12-10T10:50:06.111152+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "df090069cb9c78ff6caca490734b3ef39b751486376cce9ac3d3f071cd2eede3"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "4m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Qualify deque ownership, live borrower identity and occupied-link exception precedence",
+      "phase": "proof",
+      "run": "python3 verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle/public/adapter/qualify_serial_reborrow.py c60d864951aa95f9e145cd1952b6f31bfc4fac8e660d725c906ff3ca44fe7b0d"
+    }
+  ],
+  "outputs": [
+    "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle/runs"
+  ],
+  "supersedes": "20261210-105006-pr-jackson-core-1825-review-d07f5f37",
+  "format": 4
+}

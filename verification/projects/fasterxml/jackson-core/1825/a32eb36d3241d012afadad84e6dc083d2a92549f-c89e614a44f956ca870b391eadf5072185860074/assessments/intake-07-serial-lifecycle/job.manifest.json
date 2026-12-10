@@ -1,0 +1,74 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-jackson-core-1825-10df6e5d680b-proof",
+  "created": "2026-12-10T10:50:06.111152+00:00",
+  "title": "Serial recycler ownership and exception handling on Jackson Core #1825",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Observe serial recycler return, exclusive reborrow and occupied-link handlers",
+        "description": "Run the five registered deque histories and the two occupied-link histories on the parent and landed Jackson Core archives. Check the independently compiled caller, loaded original classes, counts, links, identity and catch clause on the exact setup runtime.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-jackson-core-1825-10df6e5d680b",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "df090069cb9c78ff6caca490734b3ef39b751486376cce9ac3d3f071cd2eede3"
+          }
+        ],
+        "projectWork": {
+          "directory": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle",
+          "key": "384b4749e5459cd3ba790d7d40965db37a2892e95abddc63154f16c5beea1556",
+          "inputs": {
+            "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle/comparison.json": "39543af8ad27c79a3d1b639f848cf6d91f6f83ce63b149b1a8fae23922c34f42",
+            "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle/plan.json": "e0985c3a7d8eceb4c0d58cbd133eb816e8f85cccccc9f16ba0ca135f12906a89",
+            "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle/handoff.json": "f792874f5e1558ec947246e44bea91274ddb1c30b2aaf1c7300f85b7cd86f9ba",
+            "llm-dlc/tools/project_worker.py": "23cad888baed9d42b33009cc401bda4352fb91521be3beb2db2d78792f8fcc5f",
+            "llm-dlc/tools/project_evidence.py": "28ce7e4c1ab09cdf8adaea8cc15f356b649185ec20f307532f327ef4773b18fd",
+            "llm-dlc/tools/project_reuse.py": "8da3a71c381596a7deffad01c251285be8a219511f4113c2bf4c7ad2145a252e",
+            "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+            "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+            "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+            "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+            "llm-dlc/tools/project_environment.py": "4aed8d286ab3fcfcbf35d9774e36d3aaeb1468d94d288c8d4f1bda2fd24342a1",
+            "llm-dlc/tools/project_routing.py": "177c29e569a3caf4564af7af3c1034d7a3c12163f2282ea90a513f104f9e3ff6",
+            "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle/public/comparison.json": "aaefab9cda94a7483b36a1a1802d962dafde60f2884993a222187547df449ebe",
+            "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle/public/runtime.json": "97f319045a15c07482dec9c76b70c148748398840fd01adad6a770ace5f86c72",
+            "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle/public/caller/PublicCaller.java": "e3954bc90d09b8dd150211739c3258700e6262de7324a4cc9ee1cdb106be3358"
+          }
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "3G",
+          "duration": "3m",
+          "timeout": "9m"
+        },
+        "steps": [
+          {
+            "name": "Observe who receives the released recycler on both original JVMs",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle 384b4749e5459cd3ba790d7d40965db37a2892e95abddc63154f16c5beea1556",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle/runs"
+        ],
+        "expected": "The collector retains a typed return or exception and loaded provider bindings for every registered execution on each pin."
+      }
+    }
+  ]
+}

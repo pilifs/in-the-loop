@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "3a70c865-ffa0-460d-aa42-cd8e099bcf4a",
-  "status": "open",
+  "status": "ended",
   "title": null,
   "first_prompt": "You are the SETUP AGENT for `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle/",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-10T14:48:57.959Z",
-  "ended": "2026-12-10T14:50:49.597Z",
-  "duration_seconds": 112,
+  "ended": "2026-12-10T14:53:20.277Z",
+  "duration_seconds": 262,
   "stats": {
-    "turns": 1,
-    "api_calls": 13,
-    "tool_calls": 13,
+    "turns": 5,
+    "api_calls": 17,
+    "tool_calls": 17,
     "tool_errors": 0,
-    "compactions": 0,
-    "peak_context_tokens": 91546,
+    "compactions": 1,
+    "peak_context_tokens": 94601,
     "usage": {
-      "input_tokens": 26,
-      "output_tokens": 7453,
-      "cache_read_input_tokens": 907421,
-      "cache_creation_input_tokens": 77639
+      "input_tokens": 34,
+      "output_tokens": 11590,
+      "cache_read_input_tokens": 1157815,
+      "cache_creation_input_tokens": 126476
     }
   },
   "tools": {
-    "Bash": 11,
+    "Bash": 15,
     "Read": 1,
     "Write": 1
   },
@@ -40,24 +40,38 @@
     {
       "index": 0,
       "started": "2026-12-10T14:48:57.959Z",
-      "ended": "2026-12-10T14:50:49.597Z",
+      "ended": "2026-12-10T14:51:34.322Z",
       "turns": 1,
-      "api_calls": 13,
+      "api_calls": 15,
       "usage": {
-        "input_tokens": 26,
-        "output_tokens": 7453,
-        "cache_read_input_tokens": 907421,
-        "cache_creation_input_tokens": 77639
+        "input_tokens": 30,
+        "output_tokens": 8918,
+        "cache_read_input_tokens": 1092657,
+        "cache_creation_input_tokens": 80694
       },
-      "peak_context_tokens": 91546
+      "peak_context_tokens": 94601
+    },
+    {
+      "index": 1,
+      "started": "2026-12-10T14:52:09.502Z",
+      "ended": "2026-12-10T14:53:20.277Z",
+      "turns": 4,
+      "api_calls": 2,
+      "usage": {
+        "input_tokens": 4,
+        "output_tokens": 2672,
+        "cache_read_input_tokens": 65158,
+        "cache_creation_input_tokens": 45782
+      },
+      "peak_context_tokens": 59689
     }
   ],
   "log": {
-    "sha256": "a46a826f65403431df08ffbfbd5c3af60078c31898ed04a2a3be99d4f3d7cae6",
-    "bytes": 811746,
-    "lines": 161,
-    "gzip_bytes": 204853,
-    "path": "llm-dlc/traces/3a70c865-ffa0-460d-aa42-cd8e099bcf4a/logs/a46a826f65403431df08ffbfbd5c3af60078c31898ed04a2a3be99d4f3d7cae6.jsonl.gz"
+    "sha256": "a647b207b076c4a9aecadc667e564c2b73826a9bade561786c61f98755440887",
+    "bytes": 1328560,
+    "lines": 275,
+    "gzip_bytes": 350628,
+    "path": "llm-dlc/traces/3a70c865-ffa0-460d-aa42-cd8e099bcf4a/logs/a647b207b076c4a9aecadc667e564c2b73826a9bade561786c61f98755440887.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -68,6 +82,22 @@
       "summary": "Set up Jackson Core #1825 serial lifecycle (intake-07) from the existing request",
       "body": "The setup of the intake-07-serial-lifecycle brief (S1–S5: one release and the next borrower on the concrete deque pool) reuses verification/setups/pr-jackson-core-1825-c5af6af50249/request.json, case pr-1825, and its offline receipts. The plan names one task, caller-runtime, for the route and the compile and observation roles, pinned to Temurin 21.0.13+9-LTS. It is ready at builds with the runtime closure kept (receipt df090069cb9c, naming parent JAR 81dd264f, fix JAR f24ef139 and JDK tree 254e8d04). setup.py record exits 0 with the plan complete. The template has changed since the request was filed, so expand would now add the parent wrapper's Maven 3.9.11 as a tool and would require pinning again. I restored that edit to the reused folder, which this phase may not land, and recorded the reason on the setup page. The routing file differs from the request's routingIndex in one row: the release note is now documentation/scope. That needs no task. No job was submitted.",
       "log_sha256": "a46a826f65403431df08ffbfbd5c3af60078c31898ed04a2a3be99d4f3d7cae6"
+    },
+    {
+      "change_id": "mvtoumupruloplsqwmvkxqvxpmqqrwss",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-jackson-core-1825-10df6e5d680b-brief-setup owns the setup phase of its pinned comparison.",
+      "log_sha256": "a647b207b076c4a9aecadc667e564c2b73826a9bade561786c61f98755440887"
+    },
+    {
+      "change_id": "rwslrwsnzxtlmqkszouxxxvvozwwprux",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261210-104856-pr-jackson-core-1775-pin-fa341d06: passed: 1 passed step(s) in 1.6s, peak 231.3 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261210-104930-pr-jackson-core-1847-pin-c9c9464d: passed: 1 passed step(s) in 2.0s, peak 259.0 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-jackson-core-1825-10df6e5d680b-brief-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "a647b207b076c4a9aecadc667e564c2b73826a9bade561786c61f98755440887"
     }
   ],
   "logs": {
@@ -75,6 +105,12 @@
       "bytes": 811746,
       "lines": 161,
       "gzip_bytes": 204853,
+      "url": null
+    },
+    "a647b207b076c4a9aecadc667e564c2b73826a9bade561786c61f98755440887": {
+      "bytes": 1328560,
+      "lines": 275,
+      "gzip_bytes": 350628,
       "url": null
     }
   },

@@ -1,0 +1,607 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1825",
+  "revisions": {
+    "parent": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+    "fix": "c89e614a44f956ca870b391eadf5072185860074"
+  },
+  "assessment": "intake-07-serial-lifecycle",
+  "routingSha256": "49d4e3777883874881e26c5697a6520e826a74fe45660966a524842b57522244",
+  "brief": "llm-dlc/loops/pr-jackson-core-1825-10df6e5d680b-brief.md",
+  "setupRequest": "verification/setups/pr-jackson-core-1825-c5af6af50249/request.json",
+  "summary": "On each pinned Jackson Core revision, one owner releases a recycler into its concrete deque and the next borrower asks for it. Five serial histories check ownership, identity and pool counts. A separate caller checks which exception handler receives an occupied null link.",
+  "entry": "One thread calls JsonRecyclerPools.newConcurrentDequePool() for each fresh pool and observes counts, links and reference identities at public returns.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle/public",
+    "module": ".",
+    "provider": "tools.jackson.core.util.BufferRecycler",
+    "setupTask": "caller-runtime",
+    "qualification": "Bind each original classpath and separately compiled caller before measurement. Qualify only the enumerated serial history.",
+    "runtimeSha256": "97f319045a15c07482dec9c76b70c148748398840fd01adad6a770ace5f86c72"
+  },
+  "environments": {
+    "compile": {
+      "task": "caller-runtime",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "jdkId": "tool:jdk-21.0.13-9-LTS",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "parent": {
+          "jackson-core-3.3.1-SNAPSHOT.jar": "81dd264f33911287cf6740ffa12b02116dff7374f256abb6c48578b4af4a70ee"
+        },
+        "fix": {
+          "jackson-core-3.3.1-SNAPSHOT.jar": "f24ef139a1c187614221f188ec05816909bd14dc29eae0a7c5ea2ea6980557aa"
+        }
+      }
+    },
+    "observation": {
+      "task": "caller-runtime",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "jdkId": "tool:jdk-21.0.13-9-LTS",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "parent": {
+          "jackson-core-3.3.1-SNAPSHOT.jar": "81dd264f33911287cf6740ffa12b02116dff7374f256abb6c48578b4af4a70ee"
+        },
+        "fix": {
+          "jackson-core-3.3.1-SNAPSHOT.jar": "f24ef139a1c187614221f188ec05816909bd14dc29eae0a7c5ea2ea6980557aa"
+        }
+      }
+    }
+  },
+  "subjects": [
+    {
+      "subjectId": "subject-4ad396ecf24c",
+      "subject": "documentation",
+      "consumer": "API readers",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "changed source blobs"
+    },
+    {
+      "subjectId": "subject-717b9bb83eab",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "method": "controlled-schedule",
+      "decision": "build-proof",
+      "minimumInput": "original implementation and a registered concurrency invariant"
+    },
+    {
+      "subjectId": "subject-ce32392dd550",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs"
+    }
+  ],
+  "claims": [
+    {
+      "id": "s1",
+      "briefId": "S1",
+      "role": "Intent",
+      "domain": "Borrow r from A. Release r once, then borrow t from A.",
+      "statement": "Both pins preserve ordinary return and reuse. Counts at start and after each operation are 0,0,1,0. r is linked on borrow and unlinked at release. t is r and is linked.",
+      "basis": "The concrete deque appends the returned reference and removes the first available reference. Exactly one entry is available.",
+      "falsifier": "An exception, wrong count, wrong link state or t distinct from r.",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "finite original JVM",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "s3",
+      "expected": {
+        "parent": {
+          "return": "counts=0,0,1,0|links=true,false,true|same=true"
+        },
+        "fix": {
+          "return": "counts=0,0,1,0|links=true,false,true|same=true"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Clear the owner and discard r, then allocate a fresh object.",
+        "observation": "Both pins preserve ordinary return and reuse. Counts at start and after each operation are 0,0,1,0. r is linked on borrow and unlinked at release. t is r and is linked.",
+        "independentControl": "s3",
+        "remainingQuestion": "Can two overlapping links both succeed, or can overlapping releases return one installation twice, on the original public path from actor construction through deque readback?"
+      },
+      "callProviders": [
+        "tools.jackson.core.util.BufferRecycler",
+        "tools.jackson.core.util.RecyclerPool",
+        "tools.jackson.core.util.RecyclerPool$WithPool",
+        "tools.jackson.core.util.JsonRecyclerPools",
+        "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool",
+        "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase",
+        "tools.jackson.core.util.RecyclerPool$StatefulImplBase"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "59698632ff60526afdfce07d94384024c6ed1d56033ee1af6daa7512b22b04a7",
+          "tools.jackson.core.util.BufferRecycler": "83e1d794db03ea9ee86bd9efc7a4947108069e2c579f3963817ec7c2b62098e5",
+          "tools.jackson.core.util.RecyclerPool": "ecae070d891b29f22d0a626da7f032e9e2b75d38b2e3b64d0c26577250c6a886",
+          "tools.jackson.core.util.RecyclerPool$WithPool": "cb3522a2e71ef43b193a34229e588c4e9627c787ab1232dd7275533138e98de3",
+          "tools.jackson.core.util.JsonRecyclerPools": "9ca9b35c12ef33cf9d1d1093a220f401b3d918d9b322a4afe5c6eec4d4e759f2",
+          "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool": "faff0e5e2b8c14d7c85ee51bd1fb1bc9970a9351f1f8afb4605e2ab19c5878e8",
+          "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase": "8190cfea9ae8d8eead55da2cbcdb665aa23807c3f279947841ef851a7d5cc8af",
+          "tools.jackson.core.util.RecyclerPool$StatefulImplBase": "2c2ba62a447174d1794ecbfa1816765cac78b1b205c07f270537d3299c982072"
+        },
+        "parent": {
+          "PublicCaller": "59698632ff60526afdfce07d94384024c6ed1d56033ee1af6daa7512b22b04a7",
+          "tools.jackson.core.util.BufferRecycler": "369b60c43617e05c52700a90cd6fbbb5a0725cd8f580a9b906d774ba457a85a1",
+          "tools.jackson.core.util.RecyclerPool": "ecae070d891b29f22d0a626da7f032e9e2b75d38b2e3b64d0c26577250c6a886",
+          "tools.jackson.core.util.RecyclerPool$WithPool": "cb3522a2e71ef43b193a34229e588c4e9627c787ab1232dd7275533138e98de3",
+          "tools.jackson.core.util.JsonRecyclerPools": "9ca9b35c12ef33cf9d1d1093a220f401b3d918d9b322a4afe5c6eec4d4e759f2",
+          "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool": "faff0e5e2b8c14d7c85ee51bd1fb1bc9970a9351f1f8afb4605e2ab19c5878e8",
+          "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase": "8190cfea9ae8d8eead55da2cbcdb665aa23807c3f279947841ef851a7d5cc8af",
+          "tools.jackson.core.util.RecyclerPool$StatefulImplBase": "2c2ba62a447174d1794ecbfa1816765cac78b1b205c07f270537d3299c982072"
+        }
+      },
+      "deployment": "pins"
+    },
+    {
+      "id": "s2",
+      "briefId": "S2",
+      "role": "Variation",
+      "domain": "Repeat S1, reversing only the order of release(r) and borrow(t).",
+      "statement": "Both pins yield counts 0,0,0,1. At the second borrow r and t are distinct and both linked. At the release r becomes unlinked and t stays linked.",
+      "basis": "An empty concrete deque constructs a fresh recycler. The first borrower still holds r at the second borrow.",
+      "falsifier": "An alias, an exception, an early pool entry or a change to the outstanding t link.",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "finite original JVM",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "s3",
+      "expected": {
+        "parent": {
+          "return": "counts=0,0,0,1|distinct=true|beforeRelease=true,true|afterRelease=false,true"
+        },
+        "fix": {
+          "return": "counts=0,0,0,1|distinct=true|beforeRelease=true,true|afterRelease=false,true"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Make an outstanding recycler available before its owner releases it.",
+        "observation": "Both pins yield counts 0,0,0,1. At the second borrow r and t are distinct and both linked. At the release r becomes unlinked and t stays linked.",
+        "independentControl": "s3",
+        "remainingQuestion": "Can two overlapping links both succeed, or can overlapping releases return one installation twice, on the original public path from actor construction through deque readback?"
+      },
+      "callProviders": [
+        "tools.jackson.core.util.BufferRecycler",
+        "tools.jackson.core.util.RecyclerPool",
+        "tools.jackson.core.util.RecyclerPool$WithPool",
+        "tools.jackson.core.util.JsonRecyclerPools",
+        "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool",
+        "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase",
+        "tools.jackson.core.util.RecyclerPool$StatefulImplBase"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "59698632ff60526afdfce07d94384024c6ed1d56033ee1af6daa7512b22b04a7",
+          "tools.jackson.core.util.BufferRecycler": "83e1d794db03ea9ee86bd9efc7a4947108069e2c579f3963817ec7c2b62098e5",
+          "tools.jackson.core.util.RecyclerPool": "ecae070d891b29f22d0a626da7f032e9e2b75d38b2e3b64d0c26577250c6a886",
+          "tools.jackson.core.util.RecyclerPool$WithPool": "cb3522a2e71ef43b193a34229e588c4e9627c787ab1232dd7275533138e98de3",
+          "tools.jackson.core.util.JsonRecyclerPools": "9ca9b35c12ef33cf9d1d1093a220f401b3d918d9b322a4afe5c6eec4d4e759f2",
+          "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool": "faff0e5e2b8c14d7c85ee51bd1fb1bc9970a9351f1f8afb4605e2ab19c5878e8",
+          "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase": "8190cfea9ae8d8eead55da2cbcdb665aa23807c3f279947841ef851a7d5cc8af",
+          "tools.jackson.core.util.RecyclerPool$StatefulImplBase": "2c2ba62a447174d1794ecbfa1816765cac78b1b205c07f270537d3299c982072"
+        },
+        "parent": {
+          "PublicCaller": "59698632ff60526afdfce07d94384024c6ed1d56033ee1af6daa7512b22b04a7",
+          "tools.jackson.core.util.BufferRecycler": "369b60c43617e05c52700a90cd6fbbb5a0725cd8f580a9b906d774ba457a85a1",
+          "tools.jackson.core.util.RecyclerPool": "ecae070d891b29f22d0a626da7f032e9e2b75d38b2e3b64d0c26577250c6a886",
+          "tools.jackson.core.util.RecyclerPool$WithPool": "cb3522a2e71ef43b193a34229e588c4e9627c787ab1232dd7275533138e98de3",
+          "tools.jackson.core.util.JsonRecyclerPools": "9ca9b35c12ef33cf9d1d1093a220f401b3d918d9b322a4afe5c6eec4d4e759f2",
+          "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool": "faff0e5e2b8c14d7c85ee51bd1fb1bc9970a9351f1f8afb4605e2ab19c5878e8",
+          "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase": "8190cfea9ae8d8eead55da2cbcdb665aa23807c3f279947841ef851a7d5cc8af",
+          "tools.jackson.core.util.RecyclerPool$StatefulImplBase": "2c2ba62a447174d1794ecbfa1816765cac78b1b205c07f270537d3299c982072"
+        }
+      },
+      "deployment": "pins"
+    },
+    {
+      "id": "s3",
+      "briefId": "S3",
+      "role": "Control",
+      "domain": "Borrow r from A and s from fresh B. Release r. Borrow t from B while s stays held. Borrow u from A.",
+      "statement": "Both pins give (A,B) counts (0,0) initially and after each initial borrow, then (1,0), (1,0), (0,0). At release r alone becomes unlinked. t is fresh, distinct from s and r. u is r. All three held objects end linked.",
+      "basis": "A and B are separately constructed deques. Only A has received an object.",
+      "falsifier": "B supplies r or s, A loses r, a held link changes, a count differs or an operation throws.",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "finite original JVM",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "s4",
+      "expected": {
+        "parent": {
+          "return": "counts=00,00,00,10,10,00|release=false,true|freshB=true|sameA=true|held=true,true,true"
+        },
+        "fix": {
+          "return": "counts=00,00,00,10,10,00|release=false,true|freshB=true|sameA=true|held=true,true,true"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Deliver the released recycler to a shared queue used by both pools.",
+        "observation": "Both pins give (A,B) counts (0,0) initially and after each initial borrow, then (1,0), (1,0), (0,0). At release r alone becomes unlinked. t is fresh, distinct from s and r. u is r. All three held objects end linked.",
+        "independentControl": "s4",
+        "remainingQuestion": "Can two overlapping links both succeed, or can overlapping releases return one installation twice, on the original public path from actor construction through deque readback?"
+      },
+      "callProviders": [
+        "tools.jackson.core.util.BufferRecycler",
+        "tools.jackson.core.util.RecyclerPool",
+        "tools.jackson.core.util.RecyclerPool$WithPool",
+        "tools.jackson.core.util.JsonRecyclerPools",
+        "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool",
+        "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase",
+        "tools.jackson.core.util.RecyclerPool$StatefulImplBase"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "59698632ff60526afdfce07d94384024c6ed1d56033ee1af6daa7512b22b04a7",
+          "tools.jackson.core.util.BufferRecycler": "83e1d794db03ea9ee86bd9efc7a4947108069e2c579f3963817ec7c2b62098e5",
+          "tools.jackson.core.util.RecyclerPool": "ecae070d891b29f22d0a626da7f032e9e2b75d38b2e3b64d0c26577250c6a886",
+          "tools.jackson.core.util.RecyclerPool$WithPool": "cb3522a2e71ef43b193a34229e588c4e9627c787ab1232dd7275533138e98de3",
+          "tools.jackson.core.util.JsonRecyclerPools": "9ca9b35c12ef33cf9d1d1093a220f401b3d918d9b322a4afe5c6eec4d4e759f2",
+          "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool": "faff0e5e2b8c14d7c85ee51bd1fb1bc9970a9351f1f8afb4605e2ab19c5878e8",
+          "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase": "8190cfea9ae8d8eead55da2cbcdb665aa23807c3f279947841ef851a7d5cc8af",
+          "tools.jackson.core.util.RecyclerPool$StatefulImplBase": "2c2ba62a447174d1794ecbfa1816765cac78b1b205c07f270537d3299c982072"
+        },
+        "parent": {
+          "PublicCaller": "59698632ff60526afdfce07d94384024c6ed1d56033ee1af6daa7512b22b04a7",
+          "tools.jackson.core.util.BufferRecycler": "369b60c43617e05c52700a90cd6fbbb5a0725cd8f580a9b906d774ba457a85a1",
+          "tools.jackson.core.util.RecyclerPool": "ecae070d891b29f22d0a626da7f032e9e2b75d38b2e3b64d0c26577250c6a886",
+          "tools.jackson.core.util.RecyclerPool$WithPool": "cb3522a2e71ef43b193a34229e588c4e9627c787ab1232dd7275533138e98de3",
+          "tools.jackson.core.util.JsonRecyclerPools": "9ca9b35c12ef33cf9d1d1093a220f401b3d918d9b322a4afe5c6eec4d4e759f2",
+          "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool": "faff0e5e2b8c14d7c85ee51bd1fb1bc9970a9351f1f8afb4605e2ab19c5878e8",
+          "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase": "8190cfea9ae8d8eead55da2cbcdb665aa23807c3f279947841ef851a7d5cc8af",
+          "tools.jackson.core.util.RecyclerPool$StatefulImplBase": "2c2ba62a447174d1794ecbfa1816765cac78b1b205c07f270537d3299c982072"
+        }
+      },
+      "deployment": "pins"
+    },
+    {
+      "id": "s4",
+      "briefId": "S4",
+      "role": "Control",
+      "domain": "From fresh A call acquirePooled() directly. Read its link, invoke releaseToPool() on this unlinked r, then use A.releasePooled(r) and A.acquirePooled().",
+      "statement": "Both pins keep r unlinked throughout. Counts are 0,0,0,1,0. The last raw borrow returns r.",
+      "basis": "RecyclerPool documents direct acquire and direct release as the unlinked pair. An empty owner supplies no callback.",
+      "falsifier": "A linked read, an entry after the empty release, a lost identity, an exception or a wrong count.",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "finite original JVM",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "s3",
+      "expected": {
+        "parent": {
+          "return": "counts=0,0,0,1,0|alwaysUnlinked=true|same=true"
+        },
+        "fix": {
+          "return": "counts=0,0,0,1,0|alwaysUnlinked=true|same=true"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Always install an owner, even on a direct borrow.",
+        "observation": "Both pins keep r unlinked throughout. Counts are 0,0,0,1,0. The last raw borrow returns r.",
+        "independentControl": "s3",
+        "remainingQuestion": "Can two overlapping links both succeed, or can overlapping releases return one installation twice, on the original public path from actor construction through deque readback?"
+      },
+      "callProviders": [
+        "tools.jackson.core.util.BufferRecycler",
+        "tools.jackson.core.util.RecyclerPool",
+        "tools.jackson.core.util.RecyclerPool$WithPool",
+        "tools.jackson.core.util.JsonRecyclerPools",
+        "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool",
+        "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase",
+        "tools.jackson.core.util.RecyclerPool$StatefulImplBase"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "59698632ff60526afdfce07d94384024c6ed1d56033ee1af6daa7512b22b04a7",
+          "tools.jackson.core.util.BufferRecycler": "83e1d794db03ea9ee86bd9efc7a4947108069e2c579f3963817ec7c2b62098e5",
+          "tools.jackson.core.util.RecyclerPool": "ecae070d891b29f22d0a626da7f032e9e2b75d38b2e3b64d0c26577250c6a886",
+          "tools.jackson.core.util.RecyclerPool$WithPool": "cb3522a2e71ef43b193a34229e588c4e9627c787ab1232dd7275533138e98de3",
+          "tools.jackson.core.util.JsonRecyclerPools": "9ca9b35c12ef33cf9d1d1093a220f401b3d918d9b322a4afe5c6eec4d4e759f2",
+          "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool": "faff0e5e2b8c14d7c85ee51bd1fb1bc9970a9351f1f8afb4605e2ab19c5878e8",
+          "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase": "8190cfea9ae8d8eead55da2cbcdb665aa23807c3f279947841ef851a7d5cc8af",
+          "tools.jackson.core.util.RecyclerPool$StatefulImplBase": "2c2ba62a447174d1794ecbfa1816765cac78b1b205c07f270537d3299c982072"
+        },
+        "parent": {
+          "PublicCaller": "59698632ff60526afdfce07d94384024c6ed1d56033ee1af6daa7512b22b04a7",
+          "tools.jackson.core.util.BufferRecycler": "369b60c43617e05c52700a90cd6fbbb5a0725cd8f580a9b906d774ba457a85a1",
+          "tools.jackson.core.util.RecyclerPool": "ecae070d891b29f22d0a626da7f032e9e2b75d38b2e3b64d0c26577250c6a886",
+          "tools.jackson.core.util.RecyclerPool$WithPool": "cb3522a2e71ef43b193a34229e588c4e9627c787ab1232dd7275533138e98de3",
+          "tools.jackson.core.util.JsonRecyclerPools": "9ca9b35c12ef33cf9d1d1093a220f401b3d918d9b322a4afe5c6eec4d4e759f2",
+          "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool": "faff0e5e2b8c14d7c85ee51bd1fb1bc9970a9351f1f8afb4605e2ab19c5878e8",
+          "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase": "8190cfea9ae8d8eead55da2cbcdb665aa23807c3f279947841ef851a7d5cc8af",
+          "tools.jackson.core.util.RecyclerPool$StatefulImplBase": "2c2ba62a447174d1794ecbfa1816765cac78b1b205c07f270537d3299c982072"
+        }
+      },
+      "deployment": "pins"
+    },
+    {
+      "id": "s5",
+      "briefId": "S5",
+      "role": "Challenge",
+      "domain": "Complete S1, keep t held, then borrow u from A again.",
+      "statement": "Both pins preserve the full S1 prefix. The extra borrow returns a distinct linked u with t still linked and count zero.",
+      "basis": "One returned object can supply the first borrower once. The second borrower needs a fresh recycler.",
+      "falsifier": "A second-borrow exception, alias, lost link or any divergence in the count history.",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "finite original JVM",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "s3",
+      "expected": {
+        "parent": {
+          "return": "counts=0,0,1,0,0|links=true,false,true|same=true|extraDistinct=true|held=true,true"
+        },
+        "fix": {
+          "return": "counts=0,0,1,0,0|links=true,false,true|same=true|extraDistinct=true|held=true,true"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Queue r twice on a single release. A first successful reborrow alone would miss the duplicate.",
+        "observation": "Both pins preserve the full S1 prefix. The extra borrow returns a distinct linked u with t still linked and count zero.",
+        "independentControl": "s3",
+        "remainingQuestion": "Can two overlapping links both succeed, or can overlapping releases return one installation twice, on the original public path from actor construction through deque readback?"
+      },
+      "callProviders": [
+        "tools.jackson.core.util.BufferRecycler",
+        "tools.jackson.core.util.RecyclerPool",
+        "tools.jackson.core.util.RecyclerPool$WithPool",
+        "tools.jackson.core.util.JsonRecyclerPools",
+        "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool",
+        "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase",
+        "tools.jackson.core.util.RecyclerPool$StatefulImplBase"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "59698632ff60526afdfce07d94384024c6ed1d56033ee1af6daa7512b22b04a7",
+          "tools.jackson.core.util.BufferRecycler": "83e1d794db03ea9ee86bd9efc7a4947108069e2c579f3963817ec7c2b62098e5",
+          "tools.jackson.core.util.RecyclerPool": "ecae070d891b29f22d0a626da7f032e9e2b75d38b2e3b64d0c26577250c6a886",
+          "tools.jackson.core.util.RecyclerPool$WithPool": "cb3522a2e71ef43b193a34229e588c4e9627c787ab1232dd7275533138e98de3",
+          "tools.jackson.core.util.JsonRecyclerPools": "9ca9b35c12ef33cf9d1d1093a220f401b3d918d9b322a4afe5c6eec4d4e759f2",
+          "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool": "faff0e5e2b8c14d7c85ee51bd1fb1bc9970a9351f1f8afb4605e2ab19c5878e8",
+          "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase": "8190cfea9ae8d8eead55da2cbcdb665aa23807c3f279947841ef851a7d5cc8af",
+          "tools.jackson.core.util.RecyclerPool$StatefulImplBase": "2c2ba62a447174d1794ecbfa1816765cac78b1b205c07f270537d3299c982072"
+        },
+        "parent": {
+          "PublicCaller": "59698632ff60526afdfce07d94384024c6ed1d56033ee1af6daa7512b22b04a7",
+          "tools.jackson.core.util.BufferRecycler": "369b60c43617e05c52700a90cd6fbbb5a0725cd8f580a9b906d774ba457a85a1",
+          "tools.jackson.core.util.RecyclerPool": "ecae070d891b29f22d0a626da7f032e9e2b75d38b2e3b64d0c26577250c6a886",
+          "tools.jackson.core.util.RecyclerPool$WithPool": "cb3522a2e71ef43b193a34229e588c4e9627c787ab1232dd7275533138e98de3",
+          "tools.jackson.core.util.JsonRecyclerPools": "9ca9b35c12ef33cf9d1d1093a220f401b3d918d9b322a4afe5c6eec4d4e759f2",
+          "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool": "faff0e5e2b8c14d7c85ee51bd1fb1bc9970a9351f1f8afb4605e2ab19c5878e8",
+          "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase": "8190cfea9ae8d8eead55da2cbcdb665aa23807c3f279947841ef851a7d5cc8af",
+          "tools.jackson.core.util.RecyclerPool$StatefulImplBase": "2c2ba62a447174d1794ecbfa1816765cac78b1b205c07f270537d3299c982072"
+        }
+      },
+      "deployment": "pins"
+    },
+    {
+      "id": "occupied-non-null",
+      "role": "Control",
+      "domain": "Create independent deques A and B. Borrow r from A, then call r.withPool(B) inside a duplicate-binding handler with an outer RuntimeException handler. Read both counts and the link at the handler, release r, and borrow t from A. Stop with t held.",
+      "statement": "The occupied non-null link to B reaches the duplicate handler with IllegalStateException on both pins. A retains the only right of return and lends r again.",
+      "basis": "An occupied recycler rejects a second non-null owner. The two independent deque counts and the next A borrower identify which owner was retained.",
+      "falsifier": "A different handler or exact exception class, any change to the incumbent link at rejection, any unexpected count or return, or a distinct A reborrow.",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "finite original JVM",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "s3",
+      "expected": {
+        "parent": {
+          "return": "handler=duplicate/IllegalStateException|counts=00,00,00,10,00|links=true,true,false,true|same=true"
+        },
+        "fix": {
+          "return": "handler=duplicate/IllegalStateException|counts=00,00,00,10,00|links=true,true,false,true|same=true"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "The rejected relink silently changes the destination, or the caller enters the same handler for both invalid arguments on the landing.",
+        "observation": "Check the selected Java catch clause, runtime exception class, both deque counts, visible link and identity on reborrow.",
+        "independentControl": "s3",
+        "remainingQuestion": "Can two overlapping links both succeed, or can overlapping releases return one installation twice, on the original public path from actor construction through deque readback?"
+      },
+      "callProviders": [
+        "tools.jackson.core.util.BufferRecycler",
+        "tools.jackson.core.util.RecyclerPool",
+        "tools.jackson.core.util.RecyclerPool$WithPool",
+        "tools.jackson.core.util.JsonRecyclerPools",
+        "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool",
+        "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase",
+        "tools.jackson.core.util.RecyclerPool$StatefulImplBase"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "59698632ff60526afdfce07d94384024c6ed1d56033ee1af6daa7512b22b04a7",
+          "tools.jackson.core.util.BufferRecycler": "83e1d794db03ea9ee86bd9efc7a4947108069e2c579f3963817ec7c2b62098e5",
+          "tools.jackson.core.util.RecyclerPool": "ecae070d891b29f22d0a626da7f032e9e2b75d38b2e3b64d0c26577250c6a886",
+          "tools.jackson.core.util.RecyclerPool$WithPool": "cb3522a2e71ef43b193a34229e588c4e9627c787ab1232dd7275533138e98de3",
+          "tools.jackson.core.util.JsonRecyclerPools": "9ca9b35c12ef33cf9d1d1093a220f401b3d918d9b322a4afe5c6eec4d4e759f2",
+          "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool": "faff0e5e2b8c14d7c85ee51bd1fb1bc9970a9351f1f8afb4605e2ab19c5878e8",
+          "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase": "8190cfea9ae8d8eead55da2cbcdb665aa23807c3f279947841ef851a7d5cc8af",
+          "tools.jackson.core.util.RecyclerPool$StatefulImplBase": "2c2ba62a447174d1794ecbfa1816765cac78b1b205c07f270537d3299c982072"
+        },
+        "parent": {
+          "PublicCaller": "59698632ff60526afdfce07d94384024c6ed1d56033ee1af6daa7512b22b04a7",
+          "tools.jackson.core.util.BufferRecycler": "369b60c43617e05c52700a90cd6fbbb5a0725cd8f580a9b906d774ba457a85a1",
+          "tools.jackson.core.util.RecyclerPool": "ecae070d891b29f22d0a626da7f032e9e2b75d38b2e3b64d0c26577250c6a886",
+          "tools.jackson.core.util.RecyclerPool$WithPool": "cb3522a2e71ef43b193a34229e588c4e9627c787ab1232dd7275533138e98de3",
+          "tools.jackson.core.util.JsonRecyclerPools": "9ca9b35c12ef33cf9d1d1093a220f401b3d918d9b322a4afe5c6eec4d4e759f2",
+          "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool": "faff0e5e2b8c14d7c85ee51bd1fb1bc9970a9351f1f8afb4605e2ab19c5878e8",
+          "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase": "8190cfea9ae8d8eead55da2cbcdb665aa23807c3f279947841ef851a7d5cc8af",
+          "tools.jackson.core.util.RecyclerPool$StatefulImplBase": "2c2ba62a447174d1794ecbfa1816765cac78b1b205c07f270537d3299c982072"
+        }
+      },
+      "deployment": "pins"
+    },
+    {
+      "id": "q6",
+      "role": "Remaining defect",
+      "domain": "Create independent deques A and B. Borrow r from A, then call r.withPool(null) inside a duplicate-binding handler with an outer RuntimeException handler. Read both counts and the link at the handler, release r, and borrow t from A. Stop with t held.",
+      "statement": "For a caller that catches IllegalStateException on a duplicate link, r.withPool(null) on an occupied recycler reaches that handler on the parent. On the landing it escapes that handler with NullPointerException. On both pins A keeps its link and supplies the same recycler after release.",
+      "basis": "The pinned parent tests the occupied slot before checking null. The landing checks null before its compare-and-set. Round 3 Q6 observed the corresponding handlers with a recording pool. Its precedence contract is the question for the maintainer.",
+      "falsifier": "A different handler or exact exception class, any change to the incumbent link at rejection, any unexpected count or return, or a distinct A reborrow.",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "finite original JVM",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "occupied-non-null",
+      "expected": {
+        "parent": {
+          "return": "handler=duplicate/IllegalStateException|counts=00,00,00,10,00|links=true,true,false,true|same=true"
+        },
+        "fix": {
+          "return": "handler=outer/NullPointerException|counts=00,00,00,10,00|links=true,true,false,true|same=true"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "The rejected relink silently changes the destination, or the caller enters the same handler for both invalid arguments on the landing.",
+        "observation": "Check the selected Java catch clause, runtime exception class, both deque counts, visible link and identity on reborrow.",
+        "independentControl": "occupied-non-null",
+        "remainingQuestion": "Can two overlapping links both succeed, or can overlapping releases return one installation twice, on the original public path from actor construction through deque readback?"
+      },
+      "previousFinding": {
+        "predecessor": "pool-link-coverage-3/q6",
+        "pairedReceipt": {
+          "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-review-794919a7/change-plan/receipts/c9e492f8364bec5b262700c7b37d04306bd4ef46419fbbacecff2d802898dd9d.json",
+          "sha256": "0e8d7d68ffb16d68ac9b732bb4e35ab784cf752b0c63ede6057e6f6f14d5e465"
+        },
+        "candidate": "RC-064735ddb9",
+        "maintainerQuestion": "RC-53d7a4ff54",
+        "observation": "An already-linked receiver given withPool(null) enters a duplicate-binding handler for IllegalStateException on the parent and an outer NullPointerException handler on the fix. Each preserves the current link and subsequently delivers the receiver to A once.",
+        "status": "Exception precedence awaits the maintainer's decision. The recorded candidate and question remain with their original assessment."
+      },
+      "callProviders": [
+        "tools.jackson.core.util.BufferRecycler",
+        "tools.jackson.core.util.RecyclerPool",
+        "tools.jackson.core.util.RecyclerPool$WithPool",
+        "tools.jackson.core.util.JsonRecyclerPools",
+        "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool",
+        "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase",
+        "tools.jackson.core.util.RecyclerPool$StatefulImplBase"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "59698632ff60526afdfce07d94384024c6ed1d56033ee1af6daa7512b22b04a7",
+          "tools.jackson.core.util.BufferRecycler": "83e1d794db03ea9ee86bd9efc7a4947108069e2c579f3963817ec7c2b62098e5",
+          "tools.jackson.core.util.RecyclerPool": "ecae070d891b29f22d0a626da7f032e9e2b75d38b2e3b64d0c26577250c6a886",
+          "tools.jackson.core.util.RecyclerPool$WithPool": "cb3522a2e71ef43b193a34229e588c4e9627c787ab1232dd7275533138e98de3",
+          "tools.jackson.core.util.JsonRecyclerPools": "9ca9b35c12ef33cf9d1d1093a220f401b3d918d9b322a4afe5c6eec4d4e759f2",
+          "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool": "faff0e5e2b8c14d7c85ee51bd1fb1bc9970a9351f1f8afb4605e2ab19c5878e8",
+          "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase": "8190cfea9ae8d8eead55da2cbcdb665aa23807c3f279947841ef851a7d5cc8af",
+          "tools.jackson.core.util.RecyclerPool$StatefulImplBase": "2c2ba62a447174d1794ecbfa1816765cac78b1b205c07f270537d3299c982072"
+        },
+        "parent": {
+          "PublicCaller": "59698632ff60526afdfce07d94384024c6ed1d56033ee1af6daa7512b22b04a7",
+          "tools.jackson.core.util.BufferRecycler": "369b60c43617e05c52700a90cd6fbbb5a0725cd8f580a9b906d774ba457a85a1",
+          "tools.jackson.core.util.RecyclerPool": "ecae070d891b29f22d0a626da7f032e9e2b75d38b2e3b64d0c26577250c6a886",
+          "tools.jackson.core.util.RecyclerPool$WithPool": "cb3522a2e71ef43b193a34229e588c4e9627c787ab1232dd7275533138e98de3",
+          "tools.jackson.core.util.JsonRecyclerPools": "9ca9b35c12ef33cf9d1d1093a220f401b3d918d9b322a4afe5c6eec4d4e759f2",
+          "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool": "faff0e5e2b8c14d7c85ee51bd1fb1bc9970a9351f1f8afb4605e2ab19c5878e8",
+          "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase": "8190cfea9ae8d8eead55da2cbcdb665aa23807c3f279947841ef851a7d5cc8af",
+          "tools.jackson.core.util.RecyclerPool$StatefulImplBase": "2c2ba62a447174d1794ecbfa1816765cac78b1b205c07f270537d3299c982072"
+        }
+      },
+      "deployment": "pins"
+    },
+    {
+      "id": "exclusive-overlapping-ownership",
+      "role": "Formal obligation",
+      "domain": "Two public actors on one default recycler and the shipped deque, from thread construction through contested non-null links or releases, both method exits and subsequent deque borrowers.",
+      "statement": "The parent permits overlapping links to install competing owners or two releases to deliver one installation twice. The landing should admit one winning installation or take, with the identical recycler reaching the incumbent pool once. The end-to-end property stays open on both pins.",
+      "basis": "The parent separates the owner read and write. The landing uses compare-and-set and a clearing exchange. The two-actor closure in round 8 has an exact normally returning leaf callback and pre-existing actors.",
+      "falsifier": "A parent-wide exclusivity proof contradicts the parent prediction. A landed schedule that overwrites an incumbent owner, loses its return, or lends the same object twice without an intervening return contradicts the landing prediction.",
+      "method": "controlled-schedule",
+      "subjectId": "subject-717b9bb83eab",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "s3",
+      "blocker": "The full driver first stops on java.lang.Thread.<init>()V at PoolPrefix$Other.<init>, PC 1. The two existing-actor proofs on the fix end at a different pool implementation. Q10, Q11 and the post-race shipped-deque Q12 still lack paired capture-point observations.",
+      "firstAttempt": {
+        "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-review-794919a7/strict-fix.json",
+        "sha256": "7c7b4cf113905bd7a6762b3eadf3229c7248760087e1b28dea7cf8a785ae8166"
+      }
+    }
+  ],
+  "remainingQuestion": "Can two overlapping links both succeed, or can overlapping releases return one installation twice, on the original public path from actor construction through deque readback?",
+  "priorWork": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/review.md",
+  "originalDeployment": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/original-deployment.json",
+  "openInputs": [
+    "Schedule coverage on the unmodified public driver from actor construction through both releases and subsequent deque borrows."
+  ],
+  "auditRequested": false,
+  "routingCorrection": null,
+  "questions": [
+    "When an already-linked recycler receives withPool(null), should the existing owner take precedence so callers can catch IllegalStateException, or is rejecting null first with NullPointerException the intended behavior?"
+  ],
+  "limitations": [
+    "One thread, fresh concrete deques and seven enumerated public histories on the pinned JVM. The complete competing-actor driver through deque readback remains open. Its strict check first stopped at java.lang.Thread.<init>()V in PoolPrefix$Other.<init>."
+  ],
+  "registration": {
+    "caller": {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle/serial-reborrow-caller.jar",
+      "sha256": "5cd72e52f9b062118df4a3f37430597b2f609fd9d09c75d0f02879f4530c8b42",
+      "entry": "PublicCaller.class",
+      "classSha256": "59698632ff60526afdfce07d94384024c6ed1d56033ee1af6daa7512b22b04a7",
+      "source": {
+        "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle/public/caller/PublicCaller.java",
+        "sha256": "e3954bc90d09b8dd150211739c3258700e6262de7324a4cc9ee1cdb106be3358"
+      },
+      "compileAgainst": "fix",
+      "compilerOptions": [
+        "-g",
+        "-proc:none",
+        "-encoding",
+        "UTF-8",
+        "-parameters"
+      ],
+      "launchOrder": [
+        "separately compiled caller",
+        "revision-specific jackson-core",
+        "FastDoubleParser 2.0.1"
+      ]
+    },
+    "runtime": {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle/public/runtime.json",
+      "sha256": "97f319045a15c07482dec9c76b70c148748398840fd01adad6a770ace5f86c72"
+    },
+    "roleReceipt": "df090069cb9c78ff6caca490734b3ef39b751486376cce9ac3d3f071cd2eede3",
+    "widerDriver": {
+      "question": "Can two overlapping links both succeed, or can overlapping releases return one installation twice, on the original public path from actor construction through deque readback?",
+      "state": "open",
+      "entry": "PoolPrefix#twoReleases(I)Z",
+      "sideOfFirstStrictStop": "fix",
+      "firstOperation": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.lang.Thread.<init>()V@jdk-21.0.13 (java.lang.Thread.<init>() at PoolPrefix$Other.<init>:23). With --gaps assume it assumes instead that java.lang.Thread.<init>() constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
+      "receipt": {
+        "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-review-794919a7/strict-fix.json",
+        "sha256": "7c7b4cf113905bd7a6762b3eadf3229c7248760087e1b28dea7cf8a785ae8166"
+      },
+      "previousAssessment": {
+        "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/review.json",
+        "sha256": "efb00e85a198921e129069ccf5556c313c1903a8a028f36f1a2388586c018ab3"
+      }
+    }
+  }
+}
