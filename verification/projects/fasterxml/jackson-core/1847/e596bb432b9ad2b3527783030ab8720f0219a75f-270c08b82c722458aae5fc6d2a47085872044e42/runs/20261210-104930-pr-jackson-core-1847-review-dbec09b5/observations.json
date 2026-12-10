@@ -1,0 +1,116 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "dbff5b0b30bab6f9dee35142144b8a21be72d87ba9735bd1aaad8c68818566a0",
+  "runtimeSha256": "cb8b36e5104c95ec056546b1d008055b85c6795e4491910ed32da8b2287f4206",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "8f467588c7c7d5f456d17f032b0c9fbca5336d8d2c168da9c55cff916e84d809"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$1.class": "ae632b574250bb99c4609270a657edbd53650fd83fcfe2e3898f63b81c7b1c46",
+        "PublicCaller.class": "43ddc63fe7bf0a440bc93cae66d4d54806ce56505c2e86a426421746e516c4db",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "START_OBJECT, VALUE_NUMBER_INT(2), END_OBJECT, EOF"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "START_OBJECT, FIELD_NAME(b), VALUE_NUMBER_INT(2), END_OBJECT, EOF"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "START_OBJECT, FIELD_NAME(a), VALUE_NUMBER_INT(1), FIELD_NAME(b), VALUE_NUMBER_INT(2), END_OBJECT, EOF"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "copyCurrentEvent rejected VALUE_NUMBER_INT(2) in object expecting field name"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q5",
+          "outcome": {
+            "return": "START_OBJECT, FIELD_NAME(b,text=b,written=2,count=1), VALUE_NUMBER_INT(2), END_OBJECT, EOF"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q6",
+          "outcome": {
+            "return": "START_OBJECT, FIELD_NAME(b,text=b,written=b,count=1), VALUE_NUMBER_INT(2), FIELD_NAME(a), VALUE_NUMBER_INT(1), END_OBJECT, EOF"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "START_OBJECT, FIELD_NAME(b), VALUE_NUMBER_INT(2), END_OBJECT, EOF"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "START_OBJECT, FIELD_NAME(b), VALUE_NUMBER_INT(2), END_OBJECT, EOF"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "START_OBJECT, FIELD_NAME(a), VALUE_NUMBER_INT(1), FIELD_NAME(b), VALUE_NUMBER_INT(2), END_OBJECT, EOF"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "START_OBJECT, FIELD_NAME(b), VALUE_NUMBER_INT(2), END_OBJECT, EOF"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q5",
+          "outcome": {
+            "return": "START_OBJECT, FIELD_NAME(b,text=b,written=2,count=1), VALUE_NUMBER_INT(2), END_OBJECT, EOF"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q6",
+          "outcome": {
+            "return": "START_OBJECT, FIELD_NAME(b,text=b,written=b,count=1), VALUE_NUMBER_INT(2), FIELD_NAME(a), VALUE_NUMBER_INT(1), END_OBJECT, EOF"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

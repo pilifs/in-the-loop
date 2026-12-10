@@ -1,0 +1,27 @@
+{
+  "cache": "prepared",
+  "jdk": "21.0.13.0+9-tem",
+  "jdkReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
+  "sha256": {
+    "dependencies/fastdoubleparser-2.0.1.jar": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1",
+    "parent/jackson-core-2.24.0-SNAPSHOT.jar": "db80886d66760e76a35f2bd01e74d9eafb16a55374e38dfbcc6a295d1668cc31",
+    "fix/jackson-core-2.24.0-SNAPSHOT.jar": "0479973e1f9dd5a4b38f123f2ed566fe8708e5cdd3c8f37c4a977a17a0eab38c"
+  },
+  "deployments": {
+    "pins": {
+      "classpath": {
+        "parent": [
+          "parent/jackson-core-2.24.0-SNAPSHOT.jar",
+          "dependencies/fastdoubleparser-2.0.1.jar"
+        ],
+        "fix": [
+          "fix/jackson-core-2.24.0-SNAPSHOT.jar",
+          "dependencies/fastdoubleparser-2.0.1.jar"
+        ]
+      },
+      "providers": {
+        "com.fasterxml.jackson.core.filter.FilteringParserDelegate": 0
+      }
+    }
+  }
+}
