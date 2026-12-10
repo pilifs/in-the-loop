@@ -1,0 +1,642 @@
+{
+ "schema": "itl-earlier-work/v1",
+ "pullRequests": 1,
+ "repositories": [
+  {
+   "repository": "apache/commons-collections",
+   "cases": [
+    {
+     "case": "apache/commons-collections#701",
+     "repository": "apache/commons-collections",
+     "number": 701,
+     "url": "https://github.com/apache/commons-collections/pull/701",
+     "before": "a70ffd614602fa07d2429d76f77abcd1816d0be9",
+     "after": "e218502f9f82237404bbce8e8ba5f81ffb467198",
+     "pinsFrom": "given",
+     "mirror": "commons-collections.git",
+     "changed": {
+      "production": [
+       "src/main/java/org/apache/commons/collections4/multiset/AbstractMapMultiSet.java"
+      ],
+      "tests": [
+       "src/test/java/org/apache/commons/collections4/multiset/AbstractMultiSetTest.java"
+      ],
+      "other": 0
+     },
+     "notCompared": null
+    }
+   ],
+   "examples": [
+    {
+     "example": "340",
+     "folder": "examples/340-treelist-rejected-edit",
+     "title": "A TreeList iterator survives a refused indexed edit",
+     "symbol": "org.apache.commons.collections4.list.TreeList#add(ILjava/lang/Object;)V",
+     "url": "https://github.com/apache/commons-collections/commit/fe8eb4989392cb436438978b151aa800b70195b9",
+     "revisions": null,
+     "tags": [
+      "external-target",
+      "open-source-libraries",
+      "own-checker",
+      "side-effecting-read"
+     ],
+     "bearsOn": []
+    },
+    {
+     "example": "539",
+     "folder": "examples/539-indexed-collection-rejection",
+     "title": "A rejected unique key leaves both collection views intact",
+     "symbol": "IndexedCollection.add",
+     "url": "https://github.com/apache/commons-collections/pull/688",
+     "revisions": {
+      "parent": "dad2ff61e516a601da8179708959263e38af8d68",
+      "fix": "ca83f8699e10403be6987b92fb1a877743df8262"
+     },
+     "tags": [
+      "dual-write",
+      "open-source-libraries",
+      "pull-request-review"
+     ],
+     "bearsOn": []
+    }
+   ],
+   "projects": [
+    {
+     "pullRequest": "apache/commons-collections#692",
+     "number": 692,
+     "folder": "verification/projects/apache/commons-collections/692/e776a1cc9ac10a968c34fac26417fe95435c3ed0-eca074f6e218df3a1da6da24e302f6d50914870b",
+     "title": "Retain the minimum multiplicity and report whether the receiver changed",
+     "before": "e776a1cc9ac10a968c34fac26417fe95435c3ed0",
+     "after": "eca074f6e218df3a1da6da24e302f6d50914870b",
+     "stoppedAt": null,
+     "review": "verification/projects/apache/commons-collections/692/e776a1cc9ac10a968c34fac26417fe95435c3ed0-eca074f6e218df3a1da6da24e302f6d50914870b/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/java-pr-fast-follow/request.json",
+      "case": "commons-collections-692",
+      "record": "verification/setups/java-pr-fast-follow/setup-record.json"
+     },
+     "entry": "Create two mutable HashBag<String> instances, A with two copies of \"p\" and B with five. Hold them through the public Bag interface. Read the retainAll return, receiver count and size, and the unchanged argument count after each call on fresh bags.",
+     "asset": "verification/projects/apache/commons-collections/692/e776a1cc9ac10a968c34fac26417fe95435c3ed0-eca074f6e218df3a1da6da24e302f6d50914870b/public",
+     "runs": [
+      "20261201-074000-java-pr-fast-follow-commons-collections-54329b19",
+      "20261201-074000-java-pr-fast-follow-commons-collections-cef1b07c"
+     ],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "apache/commons-collections#696",
+     "number": 696,
+     "folder": "verification/projects/apache/commons-collections/696/970c4da2ad02562d82a6047088e1828e13413ca0-95283b08ea1ec83b09b4bb8ae0c8004da5476b8d",
+     "title": "Preserve the switch map and its first-match priority",
+     "before": "970c4da2ad02562d82a6047088e1828e13413ca0",
+     "after": "95283b08ea1ec83b09b4bb8ae0c8004da5476b8d",
+     "stoppedAt": null,
+     "review": "verification/projects/apache/commons-collections/696/970c4da2ad02562d82a6047088e1828e13413ca0-95283b08ea1ec83b09b4bb8ae0c8004da5476b8d/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/java-pr-fast-follow/request.json",
+      "case": "commons-collections-696",
+      "record": "verification/setups/java-pr-fast-follow/setup-record.json"
+     },
+     "entry": "Create a LinkedHashMap with two distinguishable predicates A and B that both match \"x\" and transformers returning their labels. Insert the null default returning \"D\". Call SwitchTransformer.switchTransformer(map), transform \"x\" and a nonmatch, then read the original map in iteration order.",
+     "asset": "verification/projects/apache/commons-collections/696/970c4da2ad02562d82a6047088e1828e13413ca0-95283b08ea1ec83b09b4bb8ae0c8004da5476b8d/public",
+     "runs": [
+      "20261201-074000-java-pr-fast-follow-commons-collections-41af706f"
+     ],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "apache/commons-collections#701",
+     "number": 701,
+     "folder": "verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198",
+     "title": "Fix stale size in AbstractMapMultiSet view iterator remove",
+     "before": "a70ffd614602fa07d2429d76f77abcd1816d0be9",
+     "after": "e218502f9f82237404bbce8e8ba5f81ffb467198",
+     "stoppedAt": null,
+     "review": null,
+     "hints": null,
+     "setup": null,
+     "entry": null,
+     "asset": null,
+     "runs": [],
+     "assessments": [
+      "commission05-first"
+     ],
+     "inInput": true
+    },
+    {
+     "pullRequest": "apache/commons-collections#702",
+     "number": 702,
+     "folder": "verification/projects/apache/commons-collections/702/4db4327796f9679b9e57f6788d1d7bb2e8459360-751a9868cb995423355ffe2d76c90109df20a7bf",
+     "title": "Keep insertion-ordered property views consistent after null remapping",
+     "before": "4db4327796f9679b9e57f6788d1d7bb2e8459360",
+     "after": "751a9868cb995423355ffe2d76c90109df20a7bf",
+     "stoppedAt": null,
+     "review": "verification/projects/apache/commons-collections/702/4db4327796f9679b9e57f6788d1d7bb2e8459360-751a9868cb995423355ffe2d76c90109df20a7bf/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/java-pr-fast-follow/request.json",
+      "case": "commons-collections-702",
+      "record": "verification/setups/java-pr-fast-follow/setup-record.json"
+     },
+     "entry": "Create OrderedProperties, insert a first, b second, and compute a with a remapper returning null. Inspect the operation's return, get(\"a\"), size(), and Collections.list(keys()). Reinsert a and observe its position again.",
+     "asset": "verification/projects/apache/commons-collections/702/4db4327796f9679b9e57f6788d1d7bb2e8459360-751a9868cb995423355ffe2d76c90109df20a7bf/public",
+     "runs": [
+      "20261201-074000-java-pr-fast-follow-commons-collections-592ba80c"
+     ],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "apache/commons-collections#704",
+     "number": 704,
+     "folder": "verification/projects/apache/commons-collections/704/b219ccbe7b95250abd3ba3143edf340b7fad1943-6171ecbb1dc89f3e2d3bae659b6364995fbc6027",
+     "title": "Return all 32 bits of the integer chosen by MapUtils",
+     "before": "b219ccbe7b95250abd3ba3143edf340b7fad1943",
+     "after": "6171ecbb1dc89f3e2d3bae659b6364995fbc6027",
+     "stoppedAt": null,
+     "review": "verification/projects/apache/commons-collections/704/b219ccbe7b95250abd3ba3143edf340b7fad1943-6171ecbb1dc89f3e2d3bae659b6364995fbc6027/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/java-pr-fast-follow/request.json",
+      "case": "commons-collections-704",
+      "record": "verification/setups/java-pr-fast-follow/setup-record.json"
+     },
+     "entry": "Call the Function overload of `MapUtils.getIntValue(map, \"k\", fallback)`. Use an Integer-valued map and a recording fallback that returns Integer.MAX_VALUE. Observe the primitive int and the list of keys passed to the fallback.",
+     "asset": "verification/projects/apache/commons-collections/704/b219ccbe7b95250abd3ba3143edf340b7fad1943-6171ecbb1dc89f3e2d3bae659b6364995fbc6027/public",
+     "runs": [
+      "20261201-074000-java-pr-fast-follow-commons-collections-9d92a478",
+      "20261201-074000-java-pr-fast-follow-commons-collections-fadf4c27"
+     ],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "apache/commons-collections#716",
+     "number": 716,
+     "folder": "verification/projects/apache/commons-collections/716/dc4d1c92c2c68d1e7b74d20e73991f751eec64f1-fe8eb4989392cb436438978b151aa800b70195b9",
+     "title": "Increment modCount after the bounds check in TreeList add and remove",
+     "before": "dc4d1c92c2c68d1e7b74d20e73991f751eec64f1",
+     "after": "fe8eb4989392cb436438978b151aa800b70195b9",
+     "stoppedAt": null,
+     "review": "verification/projects/apache/commons-collections/716/dc4d1c92c2c68d1e7b74d20e73991f751eec64f1-fe8eb4989392cb436438978b151aa800b70195b9/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/java-pr-proof-transfer-20/request.json",
+      "case": "p14-collections-716",
+      "record": "verification/setups/java-pr-proof-transfer-20/setup-record.json"
+     },
+     "entry": null,
+     "asset": null,
+     "runs": [],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "apache/commons-collections#731",
+     "number": 731,
+     "folder": "verification/projects/apache/commons-collections/731/b76ec29cbf3b5659de244fe643b4875726a8fa49-b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb",
+     "title": "Fix putAll(K, Iterable) NPE for null value transformer",
+     "before": "b76ec29cbf3b5659de244fe643b4875726a8fa49",
+     "after": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb",
+     "stoppedAt": null,
+     "review": "verification/projects/apache/commons-collections/731/b76ec29cbf3b5659de244fe643b4875726a8fa49-b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/pr-commons-collect-731-1393bc51f5f3/request.json",
+      "case": "pr-731",
+      "record": "verification/setups/pr-commons-collect-731-1393bc51f5f3/setup-record.json"
+     },
+     "entry": "Seed a fresh ArrayListValuedHashMap<String,String> with k -> seed and retain base.get(\"k\"). Use TransformedMultiValuedMap.transformingMap(base,null,null), except where a subclass or nested decorator is specified. Insert through the public MultiValuedMap interface. A scalar comparison uses a fresh identically configured receiver. After success or a caught exception read the retained list, then map.get(\"k\"), then base.size().",
+     "asset": "verification/projects/apache/commons-collections/731/b76ec29cbf3b5659de244fe643b4875726a8fa49-b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb/public",
+     "runs": [
+      "20261203-224012-pr-commons-collect-7-review-389b922a"
+     ],
+     "assessments": [
+      "first-evidence-v1"
+     ],
+     "inInput": false
+    },
+    {
+     "pullRequest": "apache/commons-collections#742",
+     "number": 742,
+     "folder": "verification/projects/apache/commons-collections/742/a350e2c73bf61230afad1bf6f3dc770b2ddb36ee-237cc935eb769417d2f09bb8e05a77776400f6a0",
+     "title": "Bump org.apache.commons:commons-lang3 from 3.20.0 to 3.21.0",
+     "before": "a350e2c73bf61230afad1bf6f3dc770b2ddb36ee",
+     "after": "237cc935eb769417d2f09bb8e05a77776400f6a0",
+     "stoppedAt": null,
+     "review": "verification/projects/apache/commons-collections/742/a350e2c73bf61230afad1bf6f3dc770b2ddb36ee-237cc935eb769417d2f09bb8e05a77776400f6a0/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/pr-commons-collect-742-22b415755218/request.json",
+      "case": "pr-742",
+      "record": "verification/setups/pr-commons-collect-742-22b415755218/setup-record.json"
+     },
+     "entry": "Capture the dependency plugin's ordered classpaths. In each view use a fresh URLClassLoader parented by the platform class loader, enumerate the class resource, then use Class.forName(name, false, loader). Match the defining JAR's SHA-256 to the resolved Maven coordinate. For the package challenge first load CollectionUtils from the original main JAR and call size(Object).",
+     "asset": "verification/projects/apache/commons-collections/742/a350e2c73bf61230afad1bf6f3dc770b2ddb36ee-237cc935eb769417d2f09bb8e05a77776400f6a0/public",
+     "runs": [
+      "20261203-224057-pr-commons-collect-7-review-57e1b001",
+      "20261203-224057-pr-commons-collect-7-review-7e003de0"
+     ],
+     "assessments": [],
+     "inInput": false
+    }
+   ],
+   "hints": [],
+   "setups": [
+    {
+     "batch": "first-attempt-evidence-hardening",
+     "request": "verification/setups/first-attempt-evidence-hardening/request.json",
+     "record": "verification/setups/first-attempt-evidence-hardening/setup-record.json",
+     "title": "05 \u00b7 First-attempt evidence hardening: both pins of jsoup #2615, Commons Codec #434, Commons Collections #701 and Guava #8850 verified; Codec and Collections built with their runtime closures and lan\u2026",
+     "cases": [
+      {
+       "case": "collections-701",
+       "pullRequest": "apache/commons-collections#701",
+       "inInput": true,
+       "revisions": {
+        "parent": "a70ffd614602fa07d2429d76f77abcd1816d0be9",
+        "fix": "e218502f9f82237404bbce8e8ba5f81ffb467198"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/07b014260762a4dd60e31df3423d4a5c44e0a740905c5f5a7c23509e08c7d98e.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        3,
+        5
+       ]
+      }
+     ],
+     "judgments": [
+      {
+       "n": 3,
+       "what": "Commons Codec #434 and Commons Collections #701 each take one template task, landed-tests at tests-run with the runtime closure kept (runtime: true), on Maven 3.10.0 and Temurin 21.0.13+9 as expand read the pins. That one receipt keeps the inputs of a public caller (artifacts-SIDE.json and the reso\u2026",
+       "cases": [
+        "collections-701"
+       ]
+      },
+      {
+       "n": 5,
+       "what": "Codec #434 and Collections #701 have no comparison record and no plan yet, so the request names no comparison for them and expand wrote no plan task. A comparison the domain work submits names this request and its case (setup.created false, request verification/setups/first-attempt-evidence-hardeni\u2026",
+       "cases": [
+        "collections-701"
+       ]
+      }
+     ]
+    },
+    {
+     "batch": "java-pr-fast-follow",
+     "request": "verification/setups/java-pr-fast-follow/request.json",
+     "record": "verification/setups/java-pr-fast-follow/setup-record.json",
+     "title": "Setup for the Java fast-follow brief: 50 merged pull requests across 14 repositories, both pins of each, built with their landed tests run at the fix and at the parent",
+     "cases": [
+      {
+       "case": "commons-collections-696",
+       "pullRequest": "apache/commons-collections#696",
+       "inInput": false,
+       "revisions": {
+        "fix": "95283b08ea1ec83b09b4bb8ae0c8004da5476b8d",
+        "parent": "970c4da2ad02562d82a6047088e1828e13413ca0"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/8184957b945550c3af0b7493b90b57aa9e7d6cec09aa44fe80dcec9a7a051dcf.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      },
+      {
+       "case": "commons-collections-692",
+       "pullRequest": "apache/commons-collections#692",
+       "inInput": false,
+       "revisions": {
+        "fix": "eca074f6e218df3a1da6da24e302f6d50914870b",
+        "parent": "e776a1cc9ac10a968c34fac26417fe95435c3ed0"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/70755baf481b1252fbc568c6588a1e6349e3d064a08634e7d0189f8aea651a1c.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      },
+      {
+       "case": "commons-collections-702",
+       "pullRequest": "apache/commons-collections#702",
+       "inInput": false,
+       "revisions": {
+        "fix": "751a9868cb995423355ffe2d76c90109df20a7bf",
+        "parent": "4db4327796f9679b9e57f6788d1d7bb2e8459360"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/a663ece1ff52dbe0bca84b0f34e7279cc981e64ab39fa155450d9289bd959cc3.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      },
+      {
+       "case": "commons-collections-704",
+       "pullRequest": "apache/commons-collections#704",
+       "inInput": false,
+       "revisions": {
+        "fix": "6171ecbb1dc89f3e2d3bae659b6364995fbc6027",
+        "parent": "b219ccbe7b95250abd3ba3143edf340b7fad1943"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/ef024dcb9c62827ebcee3ecbc34d175d530e3b788428bfd055f6de8d870f4b88.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      }
+     ],
+     "judgments": [
+      {
+       "n": 9,
+       "what": "A landed test class that is abstract (Vavr's AbstractSeqTest, Commons Collections' AbstractBagTest, AssertJ's UriAssertBaseTest and UrisBaseTest) is run through its concrete subclasses in the same test tree, found by extends, transitively",
+       "cases": []
+      }
+     ]
+    },
+    {
+     "batch": "java-pr-proof-transfer-20",
+     "request": "verification/setups/java-pr-proof-transfer-20/request.json",
+     "record": "verification/setups/java-pr-proof-transfer-20/setup-record.json",
+     "title": "Java PR proof transfer (20): pinned pairs and landed tests for position 2 and the guided cases 13-20",
+     "cases": [
+      {
+       "case": "p14-collections-716",
+       "pullRequest": "apache/commons-collections#716",
+       "inInput": false,
+       "revisions": {
+        "parent": "dc4d1c92c2c68d1e7b74d20e73991f751eec64f1",
+        "fix": "fe8eb4989392cb436438978b151aa800b70195b9"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/c3401ad1617f432c7d10e1a3da9dfd9447d64d0c2f77d7c631633e757ebfd48b.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      }
+     ],
+     "judgments": []
+    },
+    {
+     "batch": "pr-commons-collect-731-1393bc51f5f3",
+     "request": "verification/setups/pr-commons-collect-731-1393bc51f5f3/request.json",
+     "record": "verification/setups/pr-commons-collect-731-1393bc51f5f3/setup-record.json",
+     "title": "Fix putAll(K, Iterable) NPE for null value transformer",
+     "cases": [
+      {
+       "case": "pr-731",
+       "pullRequest": "apache/commons-collections#731",
+       "inInput": false,
+       "revisions": {
+        "parent": "b76ec29cbf3b5659de244fe643b4875726a8fa49",
+        "fix": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47.json"
+        },
+        {
+         "task": "caller-runtime",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/083778389cdb677ebaac9570c404e02eba31a095ea8e87834fb6f81e7607a8de.json"
+        },
+        {
+         "task": "attached-test-jar",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/245177b3fa44f1b0165797a47dce3f46cc164b33462be47f308bbf521f9bcdc4.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ]
+      }
+     ],
+     "judgments": [
+      {
+       "n": 1,
+       "what": "Keep the Proof Workflow's request and immutable pair (parent b76ec29cbf3b, fix b0ce37f0d62f) and point its source at this machine's existing bare mirror ~/.cache/in-the-loop/git-mirrors/commons-collections.git in place of ~/.cache/in-the-loop/git-mirrors/apache/commons-collections.git.",
+       "cases": [
+        "pr-731"
+       ]
+      },
+      {
+       "n": 2,
+       "what": "Three tasks: landed-tests at tests-run (the task template, with the runtime closure kept), caller-runtime at builds (the same template step on the same spec, under the registered plan's observation setupTask name, routing subject subject-723e8c871630), and attached-test-jar at builds with its own s\u2026",
+       "cases": [
+        "pr-731"
+       ]
+      },
+      {
+       "n": 3,
+       "what": "Build configuration: Maven 3.10.0 (sdkman tree) on Temurin JDK 21.0.13 for every task and both pins, the POM's own Java 8 source and target, the project's checks left on; attached-test-jar runs mvn -B -e --no-transfer-progress -DskipTests package, maven-help-plugin 3.5.1:effective-pom and maven-dep\u2026",
+       "cases": [
+        "pr-731"
+       ]
+      },
+      {
+       "n": 4,
+       "what": "No earlier receipt or fixture reused for setup.",
+       "cases": [
+        "pr-731"
+       ]
+      },
+      {
+       "n": 5,
+       "what": "Each of the three receipts is enough for the claims it serves, and setup stops here: landed-tests at tests-run (receipt e03e03dc5a52) for the build and the landed regressions; caller-runtime at builds (083778389cdb) for Q1-Q5, each pin's original main JAR and ordered runtime scope on JDK 21.0.13; a\u2026",
+       "cases": [
+        "pr-731"
+       ]
+      }
+     ]
+    },
+    {
+     "batch": "pr-commons-collect-742-22b415755218",
+     "request": "verification/setups/pr-commons-collect-742-22b415755218/request.json",
+     "record": "verification/setups/pr-commons-collect-742-22b415755218/setup-record.json",
+     "title": "Bump org.apache.commons:commons-lang3 from 3.20.0 to 3.21.0",
+     "cases": [
+      {
+       "case": "pr-742",
+       "pullRequest": "apache/commons-collections#742",
+       "inInput": false,
+       "revisions": {
+        "parent": "a350e2c73bf61230afad1bf6f3dc770b2ddb36ee",
+        "fix": "237cc935eb769417d2f09bb8e05a77776400f6a0"
+       },
+       "ready": [
+        {
+         "task": "scope-and-package",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/af5ac8d9b0f44c1474cc83e86c9987bbcb188da850aabc69eea66a4063694353.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ]
+      }
+     ],
+     "judgments": [
+      {
+       "n": 1,
+       "what": "Keep the request's immutable pair (parent a350e2c73bf6, fix 237cc935eb76) and point its source at this machine's existing bare mirror ~/.cache/in-the-loop/git-mirrors/commons-collections.git in place of ~/.cache/in-the-loop/git-mirrors/apache/commons-collections.git.",
+       "cases": [
+        "pr-742"
+       ]
+      },
+      {
+       "n": 2,
+       "what": "Write one task, scope-and-package (the registered plan's setupTask for both environments), with its own step verification/setups/pr-commons-collect-742-22b415755218/scope_and_package.py, rather than the task template landed-tests.",
+       "cases": [
+        "pr-742"
+       ]
+      },
+      {
+       "n": 3,
+       "what": "Ask for scope-and-package at the level builds, not tests-run.",
+       "cases": [
+        "pr-742"
+       ]
+      },
+      {
+       "n": 4,
+       "what": "Build configuration: Maven 3.10.0 (sdkman tree) on Temurin JDK 21.0.13, the same for both pins, with nothing but -B -e --no-transfer-progress and -DskipTests on the package run. The project's own checks are not turned off. Use maven-help-plugin 3.5.1 for the effective POM and active profiles. Resol\u2026",
+       "cases": [
+        "pr-742"
+       ]
+      },
+      {
+       "n": 5,
+       "what": "Take receipt af5ac8d9b0f4 (scope-and-package, ready at builds) as enough for the brief's four claims and stop setup here, with no second task and no released-input fallback.",
+       "cases": [
+        "pr-742"
+       ]
+      }
+     ]
+    },
+    {
+     "batch": "preservation-bytecode",
+     "request": "verification/setups/preservation-bytecode/request.json",
+     "record": "verification/setups/preservation-bytecode/setup-record.json",
+     "title": "Setup for the preservation and unexamined bytecode brief: the landed regressions of its five real-world cases at both pins, and the Wire and Log4j pins",
+     "cases": [
+      {
+       "case": "539",
+       "pullRequest": "apache/commons-collections#688",
+       "inInput": false,
+       "revisions": {
+        "fix": "ca83f8699e10403be6987b92fb1a877743df8262",
+        "parent": "dad2ff61e516a601da8179708959263e38af8d68"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/d9150ed9847a326281d40c67c39ce8ed1818a203af5c2e927cad841ddd11d1f2.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        1,
+        8,
+        10,
+        11
+       ]
+      }
+     ],
+     "judgments": [
+      {
+       "n": 1,
+       "what": "Ask for tests-run tasks only for the five real-world cases (451, 457, 538, 539, 551): the fix's landed test class at the fix, and the fix's changed test files laid over the parent, with the parent's expected failures named in tests.failing",
+       "cases": [
+        "539"
+       ]
+      },
+      {
+       "n": 8,
+       "what": "Do not pin the real-world deployments again in the lock",
+       "cases": [
+        "539"
+       ]
+      },
+      {
+       "n": 10,
+       "what": "Put right the fault that withheld all five landed-test readinesses (8f5a7287 538, d9150ed9 539, 99db8b01 551, 23afc523 451, c6e24085 457) and have them resolved again with the same operations, not new tasks",
+       "cases": [
+        "539"
+       ]
+      },
+      {
+       "n": 11,
+       "what": "Give each landed-test task a job of its own (the task's consumer) that holds each side to its own tests: the fix step to half the task's minimum with no failure, and the parent step to half the minimum with the task's named failures, each reading its reports under the task's output folder, and runn\u2026",
+       "cases": [
+        "539"
+       ]
+      }
+     ]
+    }
+   ],
+   "profile": null,
+   "results": [
+    {
+     "page": "llm-dlc/loops/java-pr-fast-follow-brief-results.md",
+     "pullRequests": [
+      692,
+      696,
+      702,
+      704
+     ],
+     "inInput": []
+    }
+   ],
+   "other": [],
+   "sharedFixtures": [],
+   "found": true
+  }
+ ],
+ "registry": {
+  "path": "verification/projects/earlier-evidence.json",
+  "problems": []
+ },
+ "askTheRunToRecord": "For each case, record in the results page what earlier evidence or fixture the run reused, from which path and at which revision, or that it reused none."
+}
