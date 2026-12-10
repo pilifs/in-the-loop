@@ -6,7 +6,7 @@ A candidate is something a review found beyond the pull request's own question: 
 
 To record what a candidate is: `python3 llm-dlc/tools/review_candidates.py classify ID --as KIND --why TEXT [--evidence LINK] [--entry N]`, where KIND is one of `regression` (a regression introduced by the change), `left-in-place` (a defect the pull request left in place), `artefact` (a harness or fixture artefact), `intended` (intended behaviour), `question` (a question for the maintainers), and `--entry N` names the entry of VF-065 that holds it. An entry of VF-065 that cites a candidate's id is recognised without the command.
 
-**123 candidates** from 68 reviews of 62 pull requests: 33 regression candidate(s) on a merged revision, 71 more to classify, 4 classified, 9 in the register, 6 registered prediction(s) that nothing observed.
+**124 candidates** from 69 reviews of 63 pull requests: 33 regression candidate(s) on a merged revision, 72 more to classify, 4 classified, 9 in the register, 6 registered prediction(s) that nothing observed.
 
 ## Regression candidates on a merged revision
 
@@ -151,7 +151,7 @@ The merge changed each of these. One classified a regression is ready to be conf
 
 Nobody has decided what these are.
 
-### The same on both revisions (45)
+### The same on both revisions (46)
 
 - <a id="rc-c7fd1b8a57"></a>**`RC-c7fd1b8a57`** · [apache/commons-codec #434](https://github.com/apache/commons-codec/pull/434) · `B16.10` (Remaining defect) · registered as a defect; the same on both revisions
   Distinct one-byte values lack a lossless String representation through this codec on both revisions for the binary symbols in T.
@@ -265,6 +265,10 @@ Nobody has decided what these are.
   On both pins each returns START_ARRAY, then throws JsonParseException. Predict the Reader quotes trué. The async token contains t,r,u,U+FFC3,U+FFA9, in that order.
   Parent `e7acd64cc99b` returned `async=START_ARRAY,JsonParseException(U+0074 U+0072 U+0075 U+FFC3 U+FFA9) / Reader=START_ARRAY,JsonParseException(U+0074 U+0072 U+0075 U+00E9)`. Merge `211cf2c5d91a` returned `async=START_ARRAY,JsonParseException(U+0074 U+0072 U+0075 U+FFC3 U+FFA9) / Reader=START_ARRAY,JsonParseException(U+0074 U+0072 U+0075 U+00E9)`.
   [Review](projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3/review.md#remaining-defect--q7) · [Evidence](projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3/runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/observations.json) · not in the [newest review](projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3/assessments/first-evidence-v1/review.md) of this pair of revisions
+- <a id="rc-65f293b4b9"></a>**`RC-65f293b4b9`** · [fasterxml/jackson-core #1847](https://github.com/fasterxml/jackson-core/pull/1847) · `q5` (Remaining defect) · registered as a defect; the same on both revisions
+  On both revisions the filtered field name reads as b from getText(), but getText(Writer) writes the scalar text 2 and returns 1.
+  Parent `e596bb432b9a` returned `START_OBJECT, FIELD_NAME(b,text=b,written=2,count=1), VALUE_NUMBER_INT(2), END_OBJECT, EOF`. Merge `270c08b82c72` returned `START_OBJECT, FIELD_NAME(b,text=b,written=2,count=1), VALUE_NUMBER_INT(2), END_OBJECT, EOF`.
+  [Review](projects/fasterxml/jackson-core/1847/e596bb432b9ad2b3527783030ab8720f0219a75f-270c08b82c722458aae5fc6d2a47085872044e42/review.md#remaining-defect--q5) · [Evidence](projects/fasterxml/jackson-core/1847/e596bb432b9ad2b3527783030ab8720f0219a75f-270c08b82c722458aae5fc6d2a47085872044e42/runs/20261210-104930-pr-jackson-core-1847-review-dbec09b5/observations.json)
 - <a id="rc-c92d0807fa"></a>**`RC-c92d0807fa`** · [google/gson #3035](https://github.com/google/gson/pull/3035) · `q5` (Remaining defect) · registered as a defect; the same on both revisions
   Predict both revisions accept the finite numeric literal on the text path and reject it on the tree path.
   Parent `c22b2dcf2a28` returned `rejected,true`. Merge `fdb93ae603b2` returned `rejected,true`.

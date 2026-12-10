@@ -45702,6 +45702,14 @@
       "summary": "Bring the script inventory up to the landed scripts",
       "body": "The landing of the workspace foundation-domain-streams left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/experiments/continuous-merged-pr-verification/commissioning_publication.py, verification/experiments/continuous-merged-pr-verification/effort_readback.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
       "log_sha256": "952d32f8db8436463990eb61ccd1308737677dc7e9da88f4df9b88a2fb8c94c8"
+    },
+    {
+      "change_id": "tlyskzntnxxsxromvnywkpvrpmmkplrz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the review candidates up to the landed reviews",
+      "body": "The landing brought reviews whose findings verification/review-candidates.md did not list yet, or no longer lists as they are: review_candidates.py rendered it again from every published review (1 candidate(s) new to the page). The page is generated; what was decided about a candidate is in verification/review-candidates.json.",
+      "log_sha256": "952d32f8db8436463990eb61ccd1308737677dc7e9da88f4df9b88a2fb8c94c8"
     }
   ],
   "logs": {
