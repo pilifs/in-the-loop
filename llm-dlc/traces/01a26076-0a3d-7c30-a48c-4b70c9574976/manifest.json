@@ -12,52 +12,54 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-10T14:57:59.281Z",
-  "ended": "2026-12-10T15:09:57.640Z",
-  "duration_seconds": 718,
+  "ended": "2026-12-10T15:19:47.475Z",
+  "duration_seconds": 1308,
   "stats": {
     "turns": 1,
-    "api_calls": 48,
-    "tool_calls": 217,
-    "tool_errors": 6,
+    "api_calls": 86,
+    "tool_calls": 323,
+    "tool_errors": 9,
     "compactions": 0,
-    "peak_context_tokens": 185784,
+    "peak_context_tokens": 239918,
     "usage": {
-      "input_tokens": 153065,
-      "output_tokens": 24571,
-      "cache_read_input_tokens": 6349184,
+      "input_tokens": 191739,
+      "output_tokens": 43504,
+      "cache_read_input_tokens": 14582912,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 169,
-    "exec": 47,
-    "apply_patch": 1
+    "Bash": 234,
+    "exec": 85,
+    "apply_patch": 4
   },
   "files_touched": [
+    "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle/evidence-notes.md",
+    "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle/public/adapter/qualify_serial_reborrow.py",
     "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle/public/caller/PublicCaller.java"
   ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-10T14:57:59.281Z",
-      "ended": "2026-12-10T15:09:57.640Z",
+      "ended": "2026-12-10T15:19:47.475Z",
       "turns": 1,
-      "api_calls": 48,
+      "api_calls": 86,
       "usage": {
-        "input_tokens": 153065,
-        "output_tokens": 24571,
-        "cache_read_input_tokens": 6349184,
+        "input_tokens": 191739,
+        "output_tokens": 43504,
+        "cache_read_input_tokens": 14582912,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 185784
+      "peak_context_tokens": 239918
     }
   ],
   "log": {
-    "sha256": "8126ae2b2f39ee2887270ec1804e67c8b47ecb10fe8e977891b47b2ee8c26908",
-    "bytes": 1911739,
-    "lines": 485,
-    "gzip_bytes": 415245,
-    "path": "llm-dlc/traces/01a26076-0a3d-7c30-a48c-4b70c9574976/logs/8126ae2b2f39ee2887270ec1804e67c8b47ecb10fe8e977891b47b2ee8c26908.jsonl.gz"
+    "sha256": "c7e3a59484563d7368c1ad0fb4b080954a1023a562856e2f15fa0d9a01afc3ee",
+    "bytes": 2453466,
+    "lines": 835,
+    "gzip_bytes": 512832,
+    "path": "llm-dlc/traces/01a26076-0a3d-7c30-a48c-4b70c9574976/logs/c7e3a59484563d7368c1ad0fb4b080954a1023a562856e2f15fa0d9a01afc3ee.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -68,6 +70,14 @@
       "summary": "Register Jackson recycler return and exclusive reborrow (verification pending)",
       "body": "Job 20261210-105006-pr-jackson-core-1825-review-d07f5f37 runs seven serial histories on the parent a32eb36d3241 and landing c89e614a44f9. The registration preserves the original five predictions, binds the compiled caller and seven original classes, and separates occupied-null exception precedence from ordinary reuse and full schedule coverage. The caller compiled against the receipt-bound fix on Temurin 21 and all 185 selected tests passed.",
       "log_sha256": "8126ae2b2f39ee2887270ec1804e67c8b47ecb10fe8e977891b47b2ee8c26908"
+    },
+    {
+      "change_id": "nruumpxrtkxvtpnpxsuwstnkvxpmoskz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Retain Jackson serial observations and qualify reborrow identity (verification pending)",
+      "body": "All fourteen JVM readbacks in job 20261210-105006-pr-jackson-core-1825-review-d07f5f37 matched their registered predictions and class origins. The two revisions agreed on ownership and reuse and selected different catch clauses for an occupied null link. Job 20261210-105006-pr-jackson-core-1825-review-369715b2 qualifies each history through the application change plan and retains its original-driver boundary. All 245 selected repository tests passed.",
+      "log_sha256": "c7e3a59484563d7368c1ad0fb4b080954a1023a562856e2f15fa0d9a01afc3ee"
     }
   ],
   "logs": {
@@ -75,6 +85,12 @@
       "bytes": 1911739,
       "lines": 485,
       "gzip_bytes": 415245,
+      "url": null
+    },
+    "c7e3a59484563d7368c1ad0fb4b080954a1023a562856e2f15fa0d9a01afc3ee": {
+      "bytes": 2453466,
+      "lines": 835,
+      "gzip_bytes": 512832,
       "url": null
     }
   },
