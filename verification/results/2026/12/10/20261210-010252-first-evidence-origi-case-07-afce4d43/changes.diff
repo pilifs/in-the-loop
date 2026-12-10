@@ -1,0 +1,123 @@
+--- /dev/null
++++ b/verification/projects/jhy/jsoup/2595/e333f6b60e216f31869aaad99e7146ee41dbae7b-444c5a5d9ebf958aa5e834841455bf74384b9297/assessments/first-evidence-v1/runs/20261210-010252-first-evidence-origi-case-07-afce4d43/launch.json
+@@ -0,0 +1,120 @@
++{
++  "schema": "bound-caller-observation/v1",
++  "job": "20261210-010252-first-evidence-origi-case-07-afce4d43",
++  "registrationSha256": "15f1fed8638f3af1e30223d92d07733010c4dacfc954cb9141cfe903959962b6",
++  "admission": {
++    "admitted": true,
++    "roles": {
++      "compile": "80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4",
++      "observation": "80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4"
++    },
++    "jdk": {
++      "id": "jdk-21.0.13-9-LTS",
++      "lockTree": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++      "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
++    },
++    "revisions": {
++      "parent": "e333f6b60e216f31869aaad99e7146ee41dbae7b",
++      "fix": "444c5a5d9ebf958aa5e834841455bf74384b9297"
++    }
++  },
++  "callerStarted": true,
++  "sides": {
++    "parent": {
++      "revision": "e333f6b60e216f31869aaad99e7146ee41dbae7b",
++      "fields": {
++        "dom_names": "x-\u00e4,x-\u00e4",
++        "upper_lookup": "upper lower",
++        "lower_lookup": "upper lower",
++        "control_ascii": "x-blue,blue"
++      },
++      "bindings": {
++        "org.jsoup.Jsoup": {
++          "entry": "org/jsoup/Jsoup.class",
++          "sha256": "39687db85faef3a051039716ae168b6cc9e48cb6b0254e89f5e674da6f44fbd6",
++          "provider": "jsoup-1.24.1-SNAPSHOT.jar"
++        },
++        "org.jsoup.nodes.Element": {
++          "entry": "org/jsoup/nodes/Element.class",
++          "sha256": "bc09ae5e640452bb95dfa7129bf7bfb5935bbd1426279064b8b1833bb0f130b5",
++          "provider": "jsoup-1.24.1-SNAPSHOT.jar"
++        },
++        "org.jsoup.parser.Parser": {
++          "entry": "org/jsoup/parser/Parser.class",
++          "sha256": "04821817de5043c08b71cbc7a78a0f669ca3bb524c68c4ffe4096c9158d70305",
++          "provider": "jsoup-1.24.1-SNAPSHOT.jar"
++        },
++        "P07": {
++          "entry": "P07.class",
++          "sha256": "bc2d9d3aba581e962aaf186edb94797cdddec5b557b538c5f63ab1d81d48faa3",
++          "provider": "caller"
++        }
++      },
++      "deployment": [
++        {
++          "file": "jsoup-1.24.1-SNAPSHOT.jar",
++          "sha256": "643b65216131a9b6e39c9ea965b60c580258768396ad4730c14d0f44dbf39ef1",
++          "receipt": "80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4",
++          "kind": "own"
++        },
++        {
++          "file": "re2j-1.8.jar",
++          "sha256": "7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7",
++          "receipt": "80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4",
++          "kind": "module"
++        }
++      ],
++      "callerClasses": {
++        "P07.class": "bc2d9d3aba581e962aaf186edb94797cdddec5b557b538c5f63ab1d81d48faa3"
++      }
++    },
++    "fix": {
++      "revision": "444c5a5d9ebf958aa5e834841455bf74384b9297",
++      "fields": {
++        "dom_names": "x-\u00c4,x-\u00e4",
++        "upper_lookup": "upper",
++        "lower_lookup": "lower",
++        "control_ascii": "x-blue,blue"
++      },
++      "bindings": {
++        "org.jsoup.Jsoup": {
++          "entry": "org/jsoup/Jsoup.class",
++          "sha256": "39687db85faef3a051039716ae168b6cc9e48cb6b0254e89f5e674da6f44fbd6",
++          "provider": "jsoup-1.24.1-SNAPSHOT.jar"
++        },
++        "org.jsoup.nodes.Element": {
++          "entry": "org/jsoup/nodes/Element.class",
++          "sha256": "54684a4eb238d7a0fd6ead3bf5ac6e95d810df800e28dec8d04c75ed1e9ff409",
++          "provider": "jsoup-1.24.1-SNAPSHOT.jar"
++        },
++        "org.jsoup.parser.Parser": {
++          "entry": "org/jsoup/parser/Parser.class",
++          "sha256": "04821817de5043c08b71cbc7a78a0f669ca3bb524c68c4ffe4096c9158d70305",
++          "provider": "jsoup-1.24.1-SNAPSHOT.jar"
++        },
++        "P07": {
++          "entry": "P07.class",
++          "sha256": "bc2d9d3aba581e962aaf186edb94797cdddec5b557b538c5f63ab1d81d48faa3",
++          "provider": "caller"
++        }
++      },
++      "deployment": [
++        {
++          "file": "jsoup-1.24.1-SNAPSHOT.jar",
++          "sha256": "1a31fd9c46792586fd11fe7c15dae67bdb0875bd33d0fc05df36676ecc75136c",
++          "receipt": "80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4",
++          "kind": "own"
++        },
++        {
++          "file": "re2j-1.8.jar",
++          "sha256": "7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7",
++          "receipt": "80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4",
++          "kind": "module"
++        }
++      ],
++      "callerClasses": {
++        "P07.class": "bc2d9d3aba581e962aaf186edb94797cdddec5b557b538c5f63ab1d81d48faa3"
++      }
++    }
++  }
++}
