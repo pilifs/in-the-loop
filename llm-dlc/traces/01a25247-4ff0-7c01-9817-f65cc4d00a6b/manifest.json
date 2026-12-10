@@ -12,27 +12,27 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-10T09:38:04.616Z",
-  "duration_seconds": 218749,
+  "ended": "2026-12-10T10:10:22.895Z",
+  "duration_seconds": 220687,
   "stats": {
-    "turns": 22,
-    "api_calls": 3277,
-    "tool_calls": 7976,
-    "tool_errors": 236,
-    "compactions": 15,
+    "turns": 24,
+    "api_calls": 3370,
+    "tool_calls": 8247,
+    "tool_errors": 239,
+    "compactions": 16,
     "peak_context_tokens": 550751,
     "usage": {
-      "input_tokens": 4332101,
-      "output_tokens": 1861196,
-      "cache_read_input_tokens": 885415808,
+      "input_tokens": 4551792,
+      "output_tokens": 1920781,
+      "cache_read_input_tokens": 901390848,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 4313,
-    "exec": 3158,
-    "apply_patch": 421,
-    "wait": 79,
+    "Bash": 4478,
+    "exec": 3246,
+    "apply_patch": 438,
+    "wait": 80,
     "send_message_to_user_async": 4,
     "sleep": 1
   },
@@ -97,9 +97,12 @@
     "llm-dlc/tools/checkpoint.py",
     "llm-dlc/tools/commit_writer.py",
     "llm-dlc/tools/detections.py",
+    "llm-dlc/tools/earlier_work.py",
     "llm-dlc/tools/git_objects.py",
     "llm-dlc/tools/landing.py",
     "llm-dlc/tools/merge_discovery.py",
+    "llm-dlc/tools/merge_intake.py",
+    "llm-dlc/tools/merge_project.py",
     "llm-dlc/tools/merge_provider.py",
     "llm-dlc/tools/operation_events.py",
     "llm-dlc/tools/project_call_path.py",
@@ -109,7 +112,9 @@
     "llm-dlc/tools/project_pr.py",
     "llm-dlc/tools/project_qualifiers.py",
     "llm-dlc/tools/project_review.py",
+    "llm-dlc/tools/project_routing.py",
     "llm-dlc/tools/project_selector_domain.py",
+    "llm-dlc/tools/project_submission.py",
     "llm-dlc/tools/promotion.py",
     "llm-dlc/tools/proof_line.py",
     "llm-dlc/tools/queue.schema.json",
@@ -119,6 +124,8 @@
     "llm-dlc/tools/redactor.py",
     "llm-dlc/tools/review_candidates.py",
     "llm-dlc/tools/review_preparation.py",
+    "llm-dlc/tools/round_handoff.py",
+    "llm-dlc/tools/rounds.py",
     "llm-dlc/tools/single_run.py",
     "llm-dlc/tools/sync.py",
     "llm-dlc/tools/sync_commands/commit.py",
@@ -137,6 +144,7 @@
     "llm-dlc/tools/test_first_evidence.py",
     "llm-dlc/tools/test_forked_proving.py",
     "llm-dlc/tools/test_merge_discovery.py",
+    "llm-dlc/tools/test_merge_intake.py",
     "llm-dlc/tools/test_performance.py",
     "llm-dlc/tools/test_project_selector_domain.py",
     "llm-dlc/tools/test_redact_by_default.py",
@@ -173,6 +181,10 @@
     "llm-dlc/tools/writer_trace.py",
     "llm-dlc/tools/writer_workspace.py",
     "verification/README.md",
+    "verification/experiments/continuous-merged-pr-verification/commissioning.json",
+    "verification/experiments/continuous-merged-pr-verification/filter-tokens.md",
+    "verification/experiments/continuous-merged-pr-verification/pool-lifecycle.md",
+    "verification/experiments/continuous-merged-pr-verification/string-output.md",
     "verification/experiments/event-driven-commits-hardening/inputs.py",
     "verification/experiments/event-driven-commits-hardening/junit-checkpoint.md",
     "verification/experiments/event-driven-commits-hardening/settlement.py",
@@ -429,24 +441,38 @@
     {
       "index": 15,
       "started": "2026-12-10T08:42:53.058Z",
-      "ended": "2026-12-10T09:38:04.616Z",
+      "ended": "2026-12-10T09:40:51.603Z",
       "turns": 2,
-      "api_calls": 113,
+      "api_calls": 117,
       "usage": {
-        "input_tokens": 136761,
-        "output_tokens": 96756,
-        "cache_read_input_tokens": 19131520,
+        "input_tokens": 173513,
+        "output_tokens": 101048,
+        "cache_read_input_tokens": 20039424,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 234749
+      "peak_context_tokens": 237184
+    },
+    {
+      "index": 16,
+      "started": "2026-12-10T09:40:51.609Z",
+      "ended": "2026-12-10T10:10:22.895Z",
+      "turns": 2,
+      "api_calls": 89,
+      "usage": {
+        "input_tokens": 182939,
+        "output_tokens": 55293,
+        "cache_read_input_tokens": 15067136,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 242115
     }
   ],
   "log": {
-    "sha256": "955dcce848de14f6301721f5866e7e68501e2268b6fb70cbc38c2800807e29fa",
-    "bytes": 58338974,
-    "lines": 27979,
-    "gzip_bytes": 11472616,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/955dcce848de14f6301721f5866e7e68501e2268b6fb70cbc38c2800807e29fa.jsonl.gz"
+    "sha256": "d99292f99d213566e414ff03d25c1d3d42cac4ad18b25c6d1400f918b2ec4197",
+    "bytes": 60907644,
+    "lines": 28771,
+    "gzip_bytes": 12045367,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/d99292f99d213566e414ff03d25c1d3d42cac4ad18b25c6d1400f918b2ec4197.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -1340,19 +1366,27 @@
     },
     {
       "change_id": "vwqntzsorqwnwroxunskxswqunmlpqzu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4e0d9e7c43a797560710c84328c7ede52ab7ec0d",
+      "immutable": true,
       "summary": "Collect merged pull requests with independent coverage receipts",
       "body": "Enroll once by numeric GitHub repository ID. The private writer ledger stores each reread and any superseding pin before exposing a row. A successful inclusive update pass and a separately enumerated merge-time interval own distinct cursors. Closed-page ordering faults, incomplete searches and provider backoff preserve the open work. The operator can poll due enrollments, pause and resume admission, reserve an interval, or transfer a digest-verified snapshot without dispatching any paid work.\n\nThe existing project resolver reviews exact file aggregates through a compact replayable reader. The real pilot found an ordering inversion on Core and reconciled 33 Core and 66 Databind November identities. Negative pagination, patch and restore controls passed. All 1,567 affected tests passed with zero skips in run b0114968c9964ef5b814dee3d47019dd. The next decision is to verify both frozen exports from empty private state and re-read the next interval for Brief 07. This brief submits zero proof jobs.",
       "log_sha256": "7e62d32e9a043e650f8efd281cb2f82e2a78db5b3be66abc347dec51bb2896e5"
     },
     {
       "change_id": "qoxxrzlupktkluumowvoznklwynzlvrl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7d1a72da5883eafa700b97d50499c2f61341688b",
+      "immutable": true,
       "summary": "Reconcile both Jackson rosters and freeze the Brief 07 handoff",
       "body": "The collector and the December 4 inventory agree on the identities and merge times of all 33 Core and 66 Databind November merges. A fresh independent search agrees on both November sets and on all 42 December catch-up merges through 2026-12-10T09:01:50Z. Core has all 47 pairs in the two intervals. Five Databind aggregates remain open with their original read evidence and retry criteria. The ten study review pairs matched. Later reviews and public commissioning exposure remain dated separately.\n\nThe two portable snapshots bind the collector at 8293048c68d3, the 142 per-PR records, both clocks and their source evidence. A cold restore admitted zero duplicate events on second delivery and continued both live feeds beyond activation without a gap. Offline replay reproduced both complete journals and rosters. The identical reconciliation command advanced a confirmed empty interval and withheld two failed or truncated zero-row controls. Restart, rename, pin correction, backoff, equal-count identity mismatch and preservation of a reserved interval passed. The carrier began zero paid legs and submitted zero proof jobs.\n\nAll 1,802 affected tests passed with zero skips in run b0294b57a89847079479f6f63c632b81. The independent audit and all 35 local report links passed. The earlier product run covered 1,567 tests. Brief 06 has reached its stopping point. Core remains paused for Brief 07 and Databind remains in shadow.",
       "log_sha256": "955dcce848de14f6301721f5866e7e68501e2268b6fb70cbc38c2800807e29fa"
+    },
+    {
+      "change_id": "qkomtkoutuoklznqpmxrrosppqoqupwm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover the missing December merge inventory trees (verification pending)",
+      "body": "The November sites have complete local trees for all 33 Core and 63 pinned Databind comparisons. Eleven pinned December Core comparisons and eighteen pinned Databind comparisons lack at least one local Git tree. Source-preparation job 20261210-100235-merged-pr-intake-tre-pin-42f4e4a8 requests those 29 exact pairs from the two upstream repositories. It requests zero builds and zero model starts. The setup validator accepted the request and a repeated manifest submission produced the same single job.\n\nOn return, compose the input lock and reclassify from the original Git objects. The independent commissioning wave can proceed on the prepared November pairs.",
+      "log_sha256": "d99292f99d213566e414ff03d25c1d3d42cac4ad18b25c6d1400f918b2ec4197"
     }
   ],
   "logs": {
@@ -1810,6 +1844,12 @@
       "bytes": 16090208,
       "lines": 7954,
       "gzip_bytes": 3102691,
+      "url": null
+    },
+    "d99292f99d213566e414ff03d25c1d3d42cac4ad18b25c6d1400f918b2ec4197": {
+      "bytes": 60907644,
+      "lines": 28771,
+      "gzip_bytes": 12045367,
       "url": null
     },
     "dc966b5bac803a13a500902154c0a48d3d4a9eb3d650906b3f9d1c9d54b941a8": {
