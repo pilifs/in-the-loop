@@ -474,32 +474,32 @@
     },
     {
       "change_id": "xppmqxllrossupmtsvmosvnsoyrkuspo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "47777f43cce3a405cd9624f92e4755833a076098",
+      "immutable": true,
       "summary": "Freeze the intake effort and its evidence before the phase",
       "body": "pr-jackson-core-1775-0c856beed399-generate",
       "log_sha256": "9eb97f2d59e9489da95325749a0ab01a6cd35609fbb7b2528c6ec6e82de436e4"
     },
     {
       "change_id": "ztzpmqryktwynwovzlmtopouurkvrzll",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3e48f6371cc7260c2ad07547192dd815b1e319cd",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-jackson-core-1775-0c856beed399-generate owns the generate phase of its pinned comparison.",
       "log_sha256": "9eb97f2d59e9489da95325749a0ab01a6cd35609fbb7b2528c6ec6e82de436e4"
     },
     {
       "change_id": "xqxmkvvywrmpukruytlqonuulyxqnrzx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ac12d53dfbf9d135cd5d3531ff4a365813ed18b6",
+      "immutable": true,
       "summary": "Grant writable agent sandboxes access to the shared proof drive",
       "body": "Grant Codex automatic turns, including resumes, and writable Antigravity turns access to /srv/in-the-loop. Keep read-only modes and existing grants intact. Changed tests and actual offline Cargo tests with disposable drive build directories verified the launcher settings and host Codex configuration.",
       "log_sha256": "9eb97f2d59e9489da95325749a0ab01a6cd35609fbb7b2528c6ec6e82de436e4"
     },
     {
       "change_id": "komyzvkyvpzmstynyylvlwkyvzwplwyr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "fa609042dc38ae1ff074df82d59ce0bfe3735942",
+      "immutable": true,
       "summary": "Allow configured external Cargo build dirs in Codex/Agy sandboxes and pipeline builds",
       "body": "Parse external [build].build-dir / target-dir roots from $CARGO_HOME/config.toml and env (stripping Cargo template suffixes such as {workspace-path-hash}) so Codex (writable_roots) and Antigravity (write_file) sandboxes permit Cargo writes when build artifacts live on a second volume. Route jobs/workloads/verification.py build_jvmcontract through a single shared <root>/pipeline CARGO_BUILD_BUILD_DIR when an external build-dir is configured, avoiding orphaned per-attempt hashes while keeping final binaries in runner.state/cargo-target. Verified with test_costs.py run --changed (82/82 Python suites, 1,572 tests passed, 0 skipped) and test_costs.py lint (0 problems).",
       "log_sha256": "03f363dc666bc6994a88d8b4aa42a3ef83743ab49ec68b54f683717e3fdd36f5"

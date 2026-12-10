@@ -6912,74 +6912,82 @@
     },
     {
       "change_id": "xppmqxllrossupmtsvmosvnsoyrkuspo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "47777f43cce3a405cd9624f92e4755833a076098",
+      "immutable": true,
       "summary": "Freeze the intake effort and its evidence before the phase",
       "body": "pr-jackson-core-1775-0c856beed399-generate",
       "log_sha256": "e4f1891b4e54377cbe182233aac45c85846b015cb9dec282c78d216933be0a49"
     },
     {
       "change_id": "ztzpmqryktwynwovzlmtopouurkvrzll",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3e48f6371cc7260c2ad07547192dd815b1e319cd",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-jackson-core-1775-0c856beed399-generate owns the generate phase of its pinned comparison.",
       "log_sha256": "471f070410f84840845070f6b2acfdc93add790cc8873145484e0a2e2ac901f9"
     },
     {
       "change_id": "nstrpssqzqvmpklwvrouppzuksrrqurz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "174539e0d2c6fff7abec8eb5dad5a1ef91d28817",
+      "immutable": true,
       "summary": "Freeze the intake effort and its evidence before the phase",
       "body": "pr-jackson-core-1847-d9781829fdf3-generate",
       "log_sha256": "03d7a9f1194b36486d6e82951114c0eb631964f1c4835eaa1b5576971391c4a9"
     },
     {
       "change_id": "txzyooovwlokktunrmzpvtyqxksrnzvw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "944ac94c05d5311e25bf1cb1bd63eca7633e2035",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-jackson-core-1847-d9781829fdf3-generate owns the generate phase of its pinned comparison.",
       "log_sha256": "531ebdb9f33942152197f0ce8d3f16d2cf07ab987e6534501b59448aae200f68"
     },
     {
       "change_id": "kuklmmyknwulkrtrllmvvzqkytyuqynp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "5cafd65dc096208bc4106473b19d7460b5b4e40e",
+      "immutable": true,
       "summary": "Freeze the intake effort and its evidence before the phase",
       "body": "pr-jackson-core-1825-10df6e5d680b-generate",
       "log_sha256": "531ebdb9f33942152197f0ce8d3f16d2cf07ab987e6534501b59448aae200f68"
     },
     {
       "change_id": "lmvqtxzlwwmnktpkkunorsyrukmrzlmz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "43e858eb7452de68d5309b82d239312f347d8d37",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-jackson-core-1825-10df6e5d680b-generate owns the generate phase of its pinned comparison.",
       "log_sha256": "531ebdb9f33942152197f0ce8d3f16d2cf07ab987e6534501b59448aae200f68"
     },
     {
       "change_id": "xqxmkvvywrmpukruytlqonuulyxqnrzx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ac12d53dfbf9d135cd5d3531ff4a365813ed18b6",
+      "immutable": true,
       "summary": "Grant writable agent sandboxes access to the shared proof drive",
       "body": "Grant Codex automatic turns, including resumes, and writable Antigravity turns access to /srv/in-the-loop. Keep read-only modes and existing grants intact. Changed tests and actual offline Cargo tests with disposable drive build directories verified the launcher settings and host Codex configuration.",
       "log_sha256": "471f070410f84840845070f6b2acfdc93add790cc8873145484e0a2e2ac901f9"
     },
     {
       "change_id": "slqlwnypnxswvpklskomssymwxuzylll",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7113676100cd57a7400d19d1f454515afd02dd46",
+      "immutable": true,
       "summary": "Land main:4's grant of the shared proof drive to writable Codex and Antigravity turns",
       "body": "Merges xqxmkvvywrmp (382c3e2957b9) from the agent-drive-write workspace: writable Codex turns (fresh and resumed) and writable Antigravity turns now name /srv/in-the-loop among their writable roots, read-only roles still get none, and ARCHITECTURE.md and the operating notes say so. It goes first in the rollout the Codex session gave: the launchers grant the drive before the global Cargo build directory is switched on.\n\nThe one conflict, a generated trace manifest, was settled by merge_resolution.py (regenerated as the union of both sides). The tests the merge reaches passed: 85 of 85 changed-path targets, 1,599 tests, no skips.",
       "log_sha256": "9a018885fbac468c980f0b430abd76dd85a19442043a1bd394cfe8a37bfe95f2"
     },
     {
       "change_id": "komyzvkyvpzmstynyylvlwkyvzwplwyr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "fa609042dc38ae1ff074df82d59ce0bfe3735942",
+      "immutable": true,
       "summary": "Allow configured external Cargo build dirs in Codex/Agy sandboxes and pipeline builds",
       "body": "Parse external [build].build-dir / target-dir roots from $CARGO_HOME/config.toml and env (stripping Cargo template suffixes such as {workspace-path-hash}) so Codex (writable_roots) and Antigravity (write_file) sandboxes permit Cargo writes when build artifacts live on a second volume. Route jobs/workloads/verification.py build_jvmcontract through a single shared <root>/pipeline CARGO_BUILD_BUILD_DIR when an external build-dir is configured, avoiding orphaned per-attempt hashes while keeping final binaries in runner.state/cargo-target. Verified with test_costs.py run --changed (82/82 Python suites, 1,572 tests passed, 0 skipped) and test_costs.py lint (0 problems).",
+      "log_sha256": "9a018885fbac468c980f0b430abd76dd85a19442043a1bd394cfe8a37bfe95f2"
+    },
+    {
+      "change_id": "okkukrzusnmmoxpxslrrluotpywmrwqm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register exact UTF-8 output predictions for Jackson Core #1775",
+      "body": "Classify all seven changed paths and adapt the earlier byte-stream caller for seven finite scalar histories. The frozen plan specifies both revisions' output before execution. The plan validator, independent byte oracle, local links, case-material check and all 182 selected repository tests passed.",
       "log_sha256": "9a018885fbac468c980f0b430abd76dd85a19442043a1bd394cfe8a37bfe95f2"
     }
   ],
