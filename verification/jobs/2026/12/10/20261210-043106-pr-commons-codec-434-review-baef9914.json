@@ -1,0 +1,86 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261210-043106-pr-commons-codec-434-review-baef9914",
+  "title": "Measure the configured Base16 inverse, builder and String controls on both pinned JARs",
+  "description": "Does a fresh Base16 reader recover the byte named by an independently supplied pair of symbols in a custom 16-byte alphabet?",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ],
+    "proof-line": [
+      "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first"
+    ],
+    "proof-generation": [
+      "1c2651fa4ebb1b1eeffe98d33bc6c1d0acf0b86f1bf94a9a0df6ae34ed55c8a8"
+    ],
+    "proof-producer": [
+      "pr-commons-codec-434-99cdfaf1f632-brief"
+    ],
+    "proof-family": [
+      "first-attempt-evidence-hardening"
+    ]
+  },
+  "expected": "All ten finite histories with the caller and loaded provider bindings on each pin, including both unchanged controls and the binary-to-text readback.",
+  "case": "pr-commons-codec-434-99cdfaf1f632",
+  "batch": {
+    "id": "pr-commons-codec-434-99cdfaf1f632-proof",
+    "row": "review",
+    "work": "baef991443f5cf0dd4e381b97256f00f7f4af8ce16417564c4c475210e4c17d8"
+  },
+  "submitted": {
+    "at": "2026-12-10T04:31:06.111923+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "6f034b839b32a8d40411d55db99f7b8ed5fbbf63b63a9dbd0d3a7535d245a6aa"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Read the ten registered Base16 histories on the parent and landed JARs",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first 2afc371ce339e0c967d43995dcf10aa0eb6ddc2db68502e903399cb6fa12c2b4",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/runs"
+  ],
+  "projectWork": {
+    "directory": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first",
+    "key": "2afc371ce339e0c967d43995dcf10aa0eb6ddc2db68502e903399cb6fa12c2b4",
+    "inputs": {
+      "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/comparison.json": "5c2a1d1bae37661817504f285d1d398345604e7ae113c4e7ed85ef7bd21a30b8",
+      "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/plan.json": "2747ed802b0136a19d985f27ebe04fb52108c49cfab9f3a592cdcc09c1b3492a",
+      "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/handoff.json": "8e8b3957cb4782baddcd6c121dd4086ca25024373537c133fd43efa36c3b3028",
+      "llm-dlc/tools/project_worker.py": "23cad888baed9d42b33009cc401bda4352fb91521be3beb2db2d78792f8fcc5f",
+      "llm-dlc/tools/project_evidence.py": "28ce7e4c1ab09cdf8adaea8cc15f356b649185ec20f307532f327ef4773b18fd",
+      "llm-dlc/tools/project_reuse.py": "8da3a71c381596a7deffad01c251285be8a219511f4113c2bf4c7ad2145a252e",
+      "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+      "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+      "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+      "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+      "llm-dlc/tools/project_environment.py": "4aed8d286ab3fcfcbf35d9774e36d3aaeb1468d94d288c8d4f1bda2fd24342a1",
+      "llm-dlc/tools/project_routing.py": "5693ad98a61b06090de802a9201c5dff65f98799c1e8da997ce22a97a5ab71b1",
+      "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/public/comparison.json": "32b6ee4c1210e2be637d199d6391bd430a2df6f05faa1d608c89aebb10ccd484",
+      "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/public/runtime.json": "62280cd87be0615c93b60070ad52d4e01e7326af0277e2e60c486e4d531ba2d1",
+      "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/public/caller/PublicCaller.java": "76699431004077bb4b0d2209957008bc7df6dcc6ab115f2d648743947efdaead",
+      "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/public/adapter/qualify_base16.py": "81c33fdcc59ae6e3f695b1ef6956b218c8e293341a716412eb100ee21c8331cf"
+    }
+  },
+  "format": 6
+}

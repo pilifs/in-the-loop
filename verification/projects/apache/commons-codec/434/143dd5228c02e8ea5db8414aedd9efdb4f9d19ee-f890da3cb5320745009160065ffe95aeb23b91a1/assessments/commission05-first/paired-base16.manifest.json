@@ -1,0 +1,56 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-commons-codec-434-99cdfaf1f632-proof",
+  "created": "2026-12-10T04:31:06.111923+00:00",
+  "template": {},
+  "title": "Qualify the configured Base16 inverse and its text boundary",
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Qualify the configured Base16 inverse and its text boundary",
+        "case": "pr-commons-codec-434-99cdfaf1f632",
+        "purpose": "verify",
+        "workload": "verification",
+        "description": "Qualify the ten previously registered parent and landed Base16 histories through the application change plan. Compare the complete ordered byte population with an independent positional oracle and retain the two transcripts.",
+        "labels": {
+          "capability": [
+            "public:jvm",
+            "target:change-plan"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "git",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "readiness": "6f034b839b32a8d40411d55db99f7b8ed5fbbf63b63a9dbd0d3a7535d245a6aa"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "6m",
+          "timeout": "20m"
+        },
+        "steps": [
+          {
+            "name": "Qualify the Base16 wire, builder and String properties and check all 256 byte pairs",
+            "phase": "proof",
+            "run": "python3 verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/public/adapter/qualify_base16.py 2afc371ce339e0c967d43995dcf10aa0eb6ddc2db68502e903399cb6fa12c2b4"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/runs"
+        ],
+        "expected": "One paired receipt per history, two ordered population transcripts, their per-input oracle checks, or the specific first operation that prevented qualification."
+      }
+    }
+  ]
+}
