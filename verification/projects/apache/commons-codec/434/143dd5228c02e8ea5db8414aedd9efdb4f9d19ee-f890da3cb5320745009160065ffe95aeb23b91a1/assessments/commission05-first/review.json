@@ -1,0 +1,1637 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/commons-codec/pull/434",
+  "kind": "landed",
+  "summary": "Does a fresh Base16 reader recover the byte named by an independently supplied pair of symbols in a custom 16-byte alphabet?",
+  "revisions": {
+    "parent": "143dd5228c02e8ea5db8414aedd9efdb4f9d19ee",
+    "fix": "f890da3cb5320745009160065ffe95aeb23b91a1"
+  },
+  "compare": "https://github.com/apache/commons-codec/compare/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee...f890da3cb5320745009160065ffe95aeb23b91a1",
+  "submittedHead": "2c6580a39d436c6e2a43e2d892658418040126f8",
+  "targetTip": "42ac9960a1b3bc3cbd6788e9384bb1b96177cf69",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "B16.1",
+      "role": "Intent",
+      "subjectId": "subject-9e72d8efff47",
+      "statement": "A fresh reader decodes literal 10 under T to unsigned 1. The parent lacks this property.",
+      "domain": "Base16.builder().setEncodeTable(T).get().decode(ASCII(\"10\")), one returned byte.",
+      "basis": "In T, the wire character 1 has digit value 0 and the wire character 0 has digit value 1. The first symbol supplies the high nibble.",
+      "expected": {
+        "parent": {
+          "return": "16"
+        },
+        "fix": {
+          "return": "1"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "The encoder changes but the decoder still interprets standard uppercase hex.",
+        "observation": "Read the length and unsigned value of the byte returned for the independently supplied wire pair.",
+        "independentControl": "B16.3: a fresh default codec spells unsigned 47 as 2F and reads the separate literal 2F as 47."
+      },
+      "control": "B16.3",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "falsifier": "The parent reads 1, the landing reads anything except 1, or either departs from its exact one-byte prediction.",
+      "deployment": "pins",
+      "evidenceMethod": "original-jvm",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "84a3714fe1ba95b1ab49a728b54829d8a4d0c9c6842e709f763ad75fe9b9ce51",
+          "org.apache.commons.codec.binary.Base16$Builder": "7c554eb7105ab602e3b3ab75a0ecebf6c6b786cce88466d13beb5a2321bcbebd",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        },
+        "parent": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "2ef77f037f9a94ce67bb93ff0eed280fdddcf02ebe86bdaa38a2e8ab700bbd01",
+          "org.apache.commons.codec.binary.Base16$Builder": "ac49948da1c3e5338404dd30fd3807167edba07b13846c3e61e83af6bfa455bb",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "B16.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "16"
+          },
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "B16.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1"
+          },
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261210-043106-pr-commons-codec-434-review-15b9b88e",
+        "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/change-plan/receipts/fd5bce62b4d8b24d3f7308f7342c6109b5da634a266ebe6efc84248782eb99ee.json",
+        "changePlan": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/change-plan/result.json"
+      }
+    },
+    {
+      "id": "B16.2",
+      "role": "Variation",
+      "subjectId": "subject-9e72d8efff47",
+      "statement": "With the wire order reversed, T assigns literal 01 to unsigned 16. The parent lacks this property.",
+      "domain": "Repeat B16.1 with exactly the wire pair order changed to ASCII(\"01\").",
+      "basis": "The digit at the first position is multiplied by 16. T maps the two symbols to 1 and 0 in this order.",
+      "expected": {
+        "parent": {
+          "return": "1"
+        },
+        "fix": {
+          "return": "16"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Only the reported pair 10 is given a special case.",
+        "observation": "Decode 01 on the same configuration and compare the one-byte result with 16.",
+        "independentControl": "B16.3: a fresh default codec spells unsigned 47 as 2F and reads the separate literal 2F as 47."
+      },
+      "control": "B16.3",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "falsifier": "Anything other than a one-byte 1 on the parent and a one-byte 16 on the landing.",
+      "deployment": "pins",
+      "evidenceMethod": "original-jvm",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "84a3714fe1ba95b1ab49a728b54829d8a4d0c9c6842e709f763ad75fe9b9ce51",
+          "org.apache.commons.codec.binary.Base16$Builder": "7c554eb7105ab602e3b3ab75a0ecebf6c6b786cce88466d13beb5a2321bcbebd",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        },
+        "parent": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "2ef77f037f9a94ce67bb93ff0eed280fdddcf02ebe86bdaa38a2e8ab700bbd01",
+          "org.apache.commons.codec.binary.Base16$Builder": "ac49948da1c3e5338404dd30fd3807167edba07b13846c3e61e83af6bfa455bb",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "B16.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1"
+          },
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "B16.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "16"
+          },
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261210-043106-pr-commons-codec-434-review-15b9b88e",
+        "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/change-plan/receipts/01f403023bea0ab243cdc18af15dd9c53cda5c1d6e341f00a7efa3787b7abeea.json",
+        "changePlan": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/change-plan/result.json"
+      }
+    },
+    {
+      "id": "B16.3",
+      "role": "Control",
+      "subjectId": "subject-9e72d8efff47",
+      "statement": "Default uppercase Base16 preserves the wire spelling and decoded value of unsigned 47.",
+      "domain": "new Base16().encodeToString(single byte 47), then decode the independent String literal 2F on that codec.",
+      "basis": "Standard base 16 represents 47 with digits 2 and 15, in that order.",
+      "expected": {
+        "parent": {
+          "return": "2F/47"
+        },
+        "fix": {
+          "return": "2F/47"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "The custom table or lowercase mode becomes the default.",
+        "observation": "Check the exact case-sensitive text and the length and unsigned value read from 2F.",
+        "independentControl": "B16.7: an explicitly supplied standard lower-case table spells unsigned 175 as af and decodes a separately supplied af as 175.",
+        "remainingQuestion": "Does a separately configured binary alphabet decode external wire pairs by its own digit positions?"
+      },
+      "control": "B16.7",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "falsifier": "Either side spells the wire differently, throws or returns anything other than one byte 47.",
+      "remainingQuestion": "Does a separately configured binary alphabet decode external wire pairs by its own digit positions?",
+      "deployment": "pins",
+      "evidenceMethod": "original-jvm",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "84a3714fe1ba95b1ab49a728b54829d8a4d0c9c6842e709f763ad75fe9b9ce51",
+          "org.apache.commons.codec.binary.Base16$Builder": "7c554eb7105ab602e3b3ab75a0ecebf6c6b786cce88466d13beb5a2321bcbebd",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        },
+        "parent": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "2ef77f037f9a94ce67bb93ff0eed280fdddcf02ebe86bdaa38a2e8ab700bbd01",
+          "org.apache.commons.codec.binary.Base16$Builder": "ac49948da1c3e5338404dd30fd3807167edba07b13846c3e61e83af6bfa455bb",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "B16.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "2F/47"
+          },
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "B16.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "2F/47"
+          },
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261210-043106-pr-commons-codec-434-review-15b9b88e",
+        "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/change-plan/receipts/0515dc2b6b7a757f9f676daef438e476426d870bad5eb1bc690fcaaf86946723.json",
+        "changePlan": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/change-plan/result.json"
+      }
+    },
+    {
+      "id": "B16.4",
+      "role": "Challenge",
+      "subjectId": "subject-9e72d8efff47",
+      "statement": "T assigns the specified wire and unique byte to each of its 256 ordered digit pairs. The parent lacks this property.",
+      "domain": "All integers u from 0 through 255 inclusive, ascending. Encode one source byte u. Independently construct the pair T[u/16], T[u%16] (integer division) and decode it.",
+      "basis": "Quotient and remainder give the wire symbols. The parent reads the two interchanged standard digits at their original values and excludes both high-bit symbols.",
+      "expected": {
+        "parent": {
+          "return": "144/52/60/59b8a82437ddec57cd7c3c2632e7f3ce443af60b04c96be50c5ae68a3a9754be"
+        },
+        "fix": {
+          "return": "256/0/0/3f8ee17a28eaf6adc917f223df0517cafb7207055a979d1f04c0f96f0f00d70a"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "A partial repair recognizes the upstream ASCII permutation but drops high-bit symbols or decodes one untested pair incorrectly.",
+        "observation": "Return exact/other/IAE counts and the SHA-256 of the ordered per-input public results using the registered population below.",
+        "independentControl": "B16.3: a fresh default codec spells unsigned 47 as 2F and reads the separate literal 2F as 47."
+      },
+      "control": "B16.3",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "falsifier": "Any count or transcript digest differs, a result has the wrong length or an unexpected exception occurs.",
+      "population": {
+        "parameter": "int u",
+        "guard": "u >= 0 && u <= 255",
+        "count": 256,
+        "order": "ascending, exactly once per u",
+        "fixture": "T",
+        "oracle": "Let i=u/16, j=u%16 with integer division. Both encoders must emit exactly T[i], T[j]. The fix must return exactly u. The parent throws IllegalArgumentException when i or j is 14 or 15. Otherwise the parent returns 16*p(i)+p(j), where p exchanges 0 and 1 and leaves 2 through 13 unchanged.",
+        "readback": "For each u append one ASCII line u:e0,e1:r followed by LF, with no spaces, header or leading zeros. e0,e1 are the two actual unsigned encoder bytes. r is the one actual unsigned decoder byte or IAE for exactly java.lang.IllegalArgumentException from decode. Unexpected lengths, other exceptions or incomplete iteration fail the observation. Hash the entire concatenation including its final LF. Return counts equal to u, different from u, and IAE in that order, then the lowercase SHA-256, separated by slashes.",
+        "bounds": "One table, one raw byte, two encoded octets, single-threaded. Other tables, stream chunking and environments are outside this population."
+      },
+      "deployment": "pins",
+      "evidenceMethod": "original-jvm",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "84a3714fe1ba95b1ab49a728b54829d8a4d0c9c6842e709f763ad75fe9b9ce51",
+          "org.apache.commons.codec.binary.Base16$Builder": "7c554eb7105ab602e3b3ab75a0ecebf6c6b786cce88466d13beb5a2321bcbebd",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        },
+        "parent": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "2ef77f037f9a94ce67bb93ff0eed280fdddcf02ebe86bdaa38a2e8ab700bbd01",
+          "org.apache.commons.codec.binary.Base16$Builder": "ac49948da1c3e5338404dd30fd3807167edba07b13846c3e61e83af6bfa455bb",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "B16.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "144/52/60/59b8a82437ddec57cd7c3c2632e7f3ce443af60b04c96be50c5ae68a3a9754be"
+          },
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "B16.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "256/0/0/3f8ee17a28eaf6adc917f223df0517cafb7207055a979d1f04c0f96f0f00d70a"
+          },
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261210-043106-pr-commons-codec-434-review-15b9b88e",
+        "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/change-plan/receipts/72221d791ff1ed547f5f18af70f80210d1d61ebf220d27b4adeee26d396899a3.json",
+        "changePlan": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/change-plan/result.json"
+      }
+    },
+    {
+      "id": "B16.5",
+      "role": "Challenge",
+      "subjectId": "subject-9e72d8efff47",
+      "statement": "Membership on T includes new binary symbols and excludes displaced uppercase digits.",
+      "domain": "Call isInAlphabet(byte) for unsigned values 255, 254, ASCII F, 239 in that order on a fresh codec configured with T.",
+      "basis": "The first two occur at indices 15 and 14. F and 239 occur nowhere in T.",
+      "expected": {
+        "parent": {
+          "return": "false,false,true,false"
+        },
+        "fix": {
+          "return": "true,true,false,false"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Decoding is repaired while public membership still consults the old table or treats high bytes as signed.",
+        "observation": "Read four booleans from the public single-byte overload including the displaced F and an unassigned interior value.",
+        "independentControl": "B16.3: a fresh default codec spells unsigned 47 as 2F and reads the separate literal 2F as 47."
+      },
+      "control": "B16.3",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "falsifier": "Either four-boolean sequence differs in any position.",
+      "deployment": "pins",
+      "evidenceMethod": "original-jvm",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "84a3714fe1ba95b1ab49a728b54829d8a4d0c9c6842e709f763ad75fe9b9ce51",
+          "org.apache.commons.codec.binary.Base16$Builder": "7c554eb7105ab602e3b3ab75a0ecebf6c6b786cce88466d13beb5a2321bcbebd",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        },
+        "parent": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "2ef77f037f9a94ce67bb93ff0eed280fdddcf02ebe86bdaa38a2e8ab700bbd01",
+          "org.apache.commons.codec.binary.Base16$Builder": "ac49948da1c3e5338404dd30fd3807167edba07b13846c3e61e83af6bfa455bb",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "B16.5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "false,false,true,false"
+          },
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "B16.5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true,true,false,false"
+          },
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261210-043106-pr-commons-codec-434-review-15b9b88e",
+        "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/change-plan/receipts/67d3cc9ac46aa260d0b5b741020532c6ee2aba8663827bb179f4855eb27d9614.json",
+        "changePlan": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/change-plan/result.json"
+      }
+    },
+    {
+      "id": "B16.6",
+      "role": "Intent",
+      "subjectId": "subject-9e72d8efff47",
+      "statement": "The lower-case shortcut configures a decoder that reads the lowercase output. The parent shortcut lacks this property.",
+      "domain": "Fresh Base16.builder().setLowerCase(true).get().encodeToString(one byte 175), then decode the independent String literal af.",
+      "basis": "Digits 10 and 15 of the lower-case table are a and f. Upstream tests the shortcut with ab.",
+      "expected": {
+        "parent": {
+          "return": "af/IAE"
+        },
+        "fix": {
+          "return": "af/175"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "The shortcut selects only the forward alphabet.",
+        "observation": "Record the emitted spelling and separately read literal af. Distinguish the exception at decode from a failure at setup.",
+        "independentControl": "B16.7: an explicitly supplied standard lower-case table spells unsigned 175 as af and decodes a separately supplied af as 175."
+      },
+      "control": "B16.7",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "falsifier": "The parent decodes af to 175, the fix rejects it, or the spelling or result departs from the registered pair.",
+      "deployment": "pins",
+      "evidenceMethod": "original-jvm",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "84a3714fe1ba95b1ab49a728b54829d8a4d0c9c6842e709f763ad75fe9b9ce51",
+          "org.apache.commons.codec.binary.Base16$Builder": "7c554eb7105ab602e3b3ab75a0ecebf6c6b786cce88466d13beb5a2321bcbebd",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        },
+        "parent": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "2ef77f037f9a94ce67bb93ff0eed280fdddcf02ebe86bdaa38a2e8ab700bbd01",
+          "org.apache.commons.codec.binary.Base16$Builder": "ac49948da1c3e5338404dd30fd3807167edba07b13846c3e61e83af6bfa455bb",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "B16.6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "af/IAE"
+          },
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "B16.6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "af/175"
+          },
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261210-043106-pr-commons-codec-434-review-15b9b88e",
+        "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/change-plan/receipts/2cc0078c859e8ec763ce59031fcae819ea7ff383dd728ad24a57abb988f64f06.json",
+        "changePlan": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/change-plan/result.json"
+      }
+    },
+    {
+      "id": "B16.7",
+      "role": "Control",
+      "subjectId": "subject-9e72d8efff47",
+      "statement": "Explicitly supplying the standard lower-case table preserves lowercase encoding and decoding.",
+      "domain": "Install ASCII 0123456789abcdef with setEncodeTable, build, encodeToString(one byte 175) and separately decode literal af.",
+      "basis": "The parent already recognizes this exact standard lower-case table by its contents.",
+      "expected": {
+        "parent": {
+          "return": "af/175"
+        },
+        "fix": {
+          "return": "af/175"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Explicit lowercase table selection loses its existing decoder when builder shortcuts change.",
+        "observation": "Read the case-sensitive spelling and the independently decoded byte on each pin.",
+        "independentControl": "B16.3: a fresh default codec spells unsigned 47 as 2F and reads the separate literal 2F as 47.",
+        "remainingQuestion": "Do the shortcut and a genuinely nonstandard table also derive the correct inverse?"
+      },
+      "control": "B16.3",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "falsifier": "Either side returns another spelling, fails or decodes anything but a single byte 175.",
+      "remainingQuestion": "Do the shortcut and a genuinely nonstandard table also derive the correct inverse?",
+      "deployment": "pins",
+      "evidenceMethod": "original-jvm",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "84a3714fe1ba95b1ab49a728b54829d8a4d0c9c6842e709f763ad75fe9b9ce51",
+          "org.apache.commons.codec.binary.Base16$Builder": "7c554eb7105ab602e3b3ab75a0ecebf6c6b786cce88466d13beb5a2321bcbebd",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        },
+        "parent": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "2ef77f037f9a94ce67bb93ff0eed280fdddcf02ebe86bdaa38a2e8ab700bbd01",
+          "org.apache.commons.codec.binary.Base16$Builder": "ac49948da1c3e5338404dd30fd3807167edba07b13846c3e61e83af6bfa455bb",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "B16.7",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "af/175"
+          },
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "B16.7",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "af/175"
+          },
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261210-043106-pr-commons-codec-434-review-15b9b88e",
+        "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/change-plan/receipts/2fa25156b108ed67558a12af586de543f81b6569f5c4ccd4682f8da689dc6f55.json",
+        "changePlan": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/change-plan/result.json"
+      }
+    },
+    {
+      "id": "B16.8",
+      "role": "Intent",
+      "subjectId": "subject-9e72d8efff47",
+      "statement": "Each invalid table is rejected at the setter, after which the builder still yields a codec that reads 10 as unsigned 1. The parent accepts all three candidates.",
+      "domain": "From a fresh builder configured with T on each trial, install in order of trials: the 15-entry prefix of T, T with ASCII F appended, or T with its last entry replaced by T[14]. After return or IllegalArgumentException, call get().decode(ASCII(\"10\")).",
+      "basis": "The setter requires 16 unique bytes. The landed derivation checks length and duplicate values before assigning either table.",
+      "expected": {
+        "parent": {
+          "return": "accepted/16,accepted/16,accepted/16"
+        },
+        "fix": {
+          "return": "IAE/1,IAE/1,IAE/1"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "The setter checks length alone, delays validation until get(), or loses the swapped 0 and 1 mapping when rejection occurs.",
+        "observation": "Record normal return or exact setter exception, then the independent one-byte decode from the same builder for each candidate.",
+        "independentControl": "B16.3: a fresh default codec spells unsigned 47 as 2F and reads the separate literal 2F as 47."
+      },
+      "control": "B16.3",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "falsifier": "Any of the three setter/readback pairs differs in outcome, stage or decoded value.",
+      "deployment": "pins",
+      "evidenceMethod": "original-jvm",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "84a3714fe1ba95b1ab49a728b54829d8a4d0c9c6842e709f763ad75fe9b9ce51",
+          "org.apache.commons.codec.binary.Base16$Builder": "7c554eb7105ab602e3b3ab75a0ecebf6c6b786cce88466d13beb5a2321bcbebd",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        },
+        "parent": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "2ef77f037f9a94ce67bb93ff0eed280fdddcf02ebe86bdaa38a2e8ab700bbd01",
+          "org.apache.commons.codec.binary.Base16$Builder": "ac49948da1c3e5338404dd30fd3807167edba07b13846c3e61e83af6bfa455bb",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "B16.8",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "accepted/16,accepted/16,accepted/16"
+          },
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "B16.8",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "IAE/1,IAE/1,IAE/1"
+          },
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261210-043106-pr-commons-codec-434-review-15b9b88e",
+        "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/change-plan/receipts/6bfee16096bcabb6bee79b8ab5d921e823c0dca1080d7ebd3dbfd470680e49d0.json",
+        "changePlan": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/change-plan/result.json"
+      }
+    },
+    {
+      "id": "B16.9",
+      "role": "Intent",
+      "subjectId": "subject-9e72d8efff47",
+      "statement": "Passing a null encode table restores the default uppercase codec. The parent cannot finish building it.",
+      "domain": "On a builder with T installed, call setEncodeTable((byte[]) null), then get(), encodeToString(one byte 255) and decode literal FF if get succeeds.",
+      "basis": "The inherited setter documents a default reset. Parent passes a null default to its superclass and construction requires a non-null encode table. The landed override selects the uppercase table for null.",
+      "expected": {
+        "parent": {
+          "return": "get/NullPointerException"
+        },
+        "fix": {
+          "return": "FF/255"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Null selects the old forward alphabet, leaves T as the inverse, or keeps a missing encoder until construction.",
+        "observation": "Record the failing call or read both the uppercase spelling and its independently supplied public decode.",
+        "independentControl": "B16.3: a fresh default codec spells unsigned 47 as 2F and reads the separate literal 2F as 47."
+      },
+      "control": "B16.3",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "falsifier": "The parent constructs a codec, the exception occurs at a different stage, or the fix fails to give FF and one byte 255.",
+      "deployment": "pins",
+      "evidenceMethod": "original-jvm",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "84a3714fe1ba95b1ab49a728b54829d8a4d0c9c6842e709f763ad75fe9b9ce51",
+          "org.apache.commons.codec.binary.Base16$Builder": "7c554eb7105ab602e3b3ab75a0ecebf6c6b786cce88466d13beb5a2321bcbebd",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        },
+        "parent": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "2ef77f037f9a94ce67bb93ff0eed280fdddcf02ebe86bdaa38a2e8ab700bbd01",
+          "org.apache.commons.codec.binary.Base16$Builder": "ac49948da1c3e5338404dd30fd3807167edba07b13846c3e61e83af6bfa455bb",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "B16.9",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "get/NullPointerException"
+          },
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "B16.9",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "FF/255"
+          },
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261210-043106-pr-commons-codec-434-review-15b9b88e",
+        "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/change-plan/receipts/db0beff4a573a6795d4f52ea4662128b9821e68bbbe9462b18566e53f8a773ac.json",
+        "changePlan": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/change-plan/result.json"
+      }
+    },
+    {
+      "id": "B16.10",
+      "role": "Remaining defect",
+      "subjectId": "subject-9e72d8efff47",
+      "statement": "Distinct one-byte values lack a lossless String representation through this codec on both revisions for the binary symbols in T.",
+      "domain": "Call encodeToString first on one byte 238 and then on one byte 255. Record both strings as Unicode code points, then decode the second String.",
+      "basis": "T[14] and T[15] are 254 and 255. Each is an invalid UTF-8 leading byte. The String methods convert through UTF-8; replacement re-encodes with initial byte 239, outside both decoding alphabets here.",
+      "expected": {
+        "parent": {
+          "return": "65533,65533/65533,65533/IAE"
+        },
+        "fix": {
+          "return": "65533,65533/65533,65533/IAE"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "The String API preserves distinct binary spellings through a reversible byte-to-character mapping.",
+        "observation": "Compare the actual two code-point sequences and the independent outcome of decoding the second text. B16.3 exercises an ASCII text round trip on both pins.",
+        "independentControl": "B16.3: a fresh default codec spells unsigned 47 as 2F and reads the separate literal 2F as 47."
+      },
+      "control": "B16.3",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "falsifier": "Either text differs from the predicted two replacement characters, the texts differ from one another, or decode returns normally or throws a different exception.",
+      "deployment": "pins",
+      "evidenceMethod": "original-jvm",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "84a3714fe1ba95b1ab49a728b54829d8a4d0c9c6842e709f763ad75fe9b9ce51",
+          "org.apache.commons.codec.binary.Base16$Builder": "7c554eb7105ab602e3b3ab75a0ecebf6c6b786cce88466d13beb5a2321bcbebd",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        },
+        "parent": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "2ef77f037f9a94ce67bb93ff0eed280fdddcf02ebe86bdaa38a2e8ab700bbd01",
+          "org.apache.commons.codec.binary.Base16$Builder": "ac49948da1c3e5338404dd30fd3807167edba07b13846c3e61e83af6bfa455bb",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "B16.10",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "65533,65533/65533,65533/IAE"
+          },
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "B16.10",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "65533,65533/65533,65533/IAE"
+          },
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261210-043106-pr-commons-codec-434-review-15b9b88e",
+        "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/change-plan/receipts/0bd3b26bbf8a064a0423a6aea8caaf4ae8e08340de880b1d6be1557b4310802b.json",
+        "changePlan": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/change-plan/result.json"
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261210-043106-pr-commons-codec-434-review-baef9914",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "eff4e5f878f6ba4cfdb90d6f108e2fe460e3c4ef",
+      "finishedAt": "2026-12-10T05:29:13+00:00",
+      "receiptSha256": "ae4ee44ac76bb8c9e34c4161d230f8731920d64e3e387fb1b5edf1f2258c19f5",
+      "specification": "../../../../../../../jobs/2026/12/10/20261210-043106-pr-commons-codec-434-review-baef9914.json",
+      "wallSeconds": 52.1,
+      "evidence": "runs/20261210-043106-pr-commons-codec-434-review-baef9914/execution.json"
+    },
+    {
+      "job": "20261210-043106-pr-commons-codec-434-review-15b9b88e",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "d6845f0b6f6481013cb834ecc47335dc67f47903",
+      "finishedAt": "2026-12-10T05:36:29+00:00",
+      "receiptSha256": "93765165e9a4aa3281b286ca887ca3138ee8af90412b65decfbd98a89c13f36e",
+      "specification": "../../../../../../../jobs/2026/12/10/20261210-043106-pr-commons-codec-434-review-15b9b88e.json",
+      "wallSeconds": 82.8,
+      "changePlan": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/change-plan/result.json",
+      "evidence": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/first-attempt-evidence-hardening/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/6f034b839b32a8d40411d55db99f7b8ed5fbbf63b63a9dbd0d3a7535d245a6aa.json",
+        "job": "20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "B16.3",
+      "B16.7"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 20
+    },
+    "timeToFirstUsefulSeconds": 3486.888077,
+    "maintainerQuestions": 1,
+    "openFormalSides": 0
+  },
+  "questions": [
+    "Should the String API state that a custom table with non-UTF-8 wire symbols can lose information even when the byte API is invertible?"
+  ],
+  "priorWork": {
+    "lookup": "llm-dlc/loops/pr-commons-codec-434-99cdfaf1f632-brief.earlier-work.json",
+    "inputs": "verification/experiments/first-attempt-evidence-hardening/inputs/codec-434.json",
+    "basis": "Pinned upstream sources, the public issue and original-artifact inventories. Example 552 offers a literal-wire method from a different codec. The first-attempt transfer instructions supply the evidence requirements. No earlier answer for this pair or result of transplanting its tests informed the plan.",
+    "domainContribution": "The generated brief supplied every property, population, oracle, control, prediction and maintainer question. The domain worker implemented the public histories and a separate per-input check, bound compiled and loaded class identities, and registered the two job steps. The study transfer, the neutral Codec input card, the setup inventories, pinned source and ordinary workflow tooling informed the implementation. No earlier Codec #434 review, transplanted-test result or evaluator answer informed it."
+  },
+  "planRevision": {
+    "revision": 1,
+    "planSha256": "2747ed802b0136a19d985f27ebe04fb52108c49cfab9f3a592cdcc09c1b3492a",
+    "frozenSha256": "356a08e6d87c17c6576d4a38b3c744172e21962265ce17d46ebb36303f5259ea",
+    "revisions": [
+      {
+        "revision": 1,
+        "by": {
+          "phase": "domain",
+          "run": "pr-commons-codec-434-99cdfaf1f632-brief"
+        },
+        "at": "2026-12-10T05:22:48Z",
+        "what": "Bind the ten frozen histories to the compiled caller, three loaded provider classes, compile and observation roles, and their paired change-plan qualification.",
+        "why": "Before either revision runs, fix the byte identity and argument order of every observation, the same-deployment controls, the independent population replay and the exact qualification tools. All original predictions, controls and the maintainer question carry forward.",
+        "kinds": [
+          "check",
+          "control",
+          "environment",
+          "observation",
+          "other",
+          "prediction"
+        ],
+        "planSha256": "2747ed802b0136a19d985f27ebe04fb52108c49cfab9f3a592cdcc09c1b3492a",
+        "registers": [
+          "*",
+          "B16.1",
+          "B16.10",
+          "B16.2",
+          "B16.3",
+          "B16.4",
+          "B16.5",
+          "B16.6",
+          "B16.7",
+          "B16.8",
+          "B16.9"
+        ]
+      }
+    ]
+  },
+  "planSha256": "2747ed802b0136a19d985f27ebe04fb52108c49cfab9f3a592cdcc09c1b3492a",
+  "assessment": "commission05-first",
+  "firstPublicationStop": {
+    "receipt": "first-publication-stop.json",
+    "sha256": "c23c08e28e8bda951c5ce63fac2f54559650134917e9e6e9ce5ed34ebfa2c0f3",
+    "reason": "20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4: recover the original output verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/artifacts-fix.json at its recorded digest"
+  },
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "6ca8251279b5a0abdd57aab805d6b780630c6a5c33de6782999480c9084f0c99"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/apache/commons-codec/pull/434",
+    "revisions": {
+      "parent": "143dd5228c02e8ea5db8414aedd9efdb4f9d19ee",
+      "fix": "f890da3cb5320745009160065ffe95aeb23b91a1"
+    },
+    "trees": {
+      "parent": "51ef60425dd1ebe0eaca1b807643ba5e777e5c45",
+      "fix": "42d8db0aa5183c0a267618745e03467734b464e3"
+    },
+    "changedFiles": 3,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-4ad396ecf24c",
+        "subject": "documentation",
+        "consumer": "API readers",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "changed source blobs",
+        "rationale": [
+          "The changed release note or changelog is read as project documentation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/changes/changes.xml",
+            "blob": "6bfe83538b3eaffd7d68446589f9ced6e4dc2d79",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "src/changes/changes.xml",
+            "blob": "f43f0329116f393f942835f43bcee32610f07516",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      },
+      {
+        "id": "subject-9e72d8efff47",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/main/java/org/apache/commons/codec/binary/Base16.java",
+            "blob": "cd4b893825871e27cb63d6a7864bf3569afc1c59",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-codec",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "128f9fbc956b1f834464a0249588c3d06342c729"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/org/apache/commons/codec/binary/Base16.java",
+            "blob": "c8f9450116c4657cc144b7d3bbc0b618ec181394",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-codec",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "128f9fbc956b1f834464a0249588c3d06342c729"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-13d7c265c931",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/test/java/org/apache/commons/codec/binary/Base16Test.java",
+            "blob": "7ef4cc6f67fee6958532146b9e70d80032915a98",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-codec",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "128f9fbc956b1f834464a0249588c3d06342c729"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/test/java/org/apache/commons/codec/binary/Base16Test.java",
+            "blob": "46a356bdebbcc9b309237f864d282148a8e8e87f",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-codec",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "128f9fbc956b1f834464a0249588c3d06342c729"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "B16.1",
+      "domain": "Base16.builder().setEncodeTable(T).get().decode(ASCII(\"10\")), one returned byte.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "A fresh reader decodes literal 10 under T to unsigned 1. The parent lacks this property.",
+      "basis": "In T, the wire character 1 has digit value 0 and the wire character 0 has digit value 1. The first symbol supplies the high nibble.",
+      "falsifier": "The parent reads 1, the landing reads anything except 1, or either departs from its exact one-byte prediction.",
+      "control": "B16.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "16"
+        },
+        "fix": {
+          "return": "1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "observed": {
+            "return": "16"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "observed": {
+            "return": "1"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/change-plan/receipts/fd5bce62b4d8b24d3f7308f7342c6109b5da634a266ebe6efc84248782eb99ee.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "B16.2",
+      "domain": "Repeat B16.1 with exactly the wire pair order changed to ASCII(\"01\").",
+      "role": "Variation",
+      "population": "new",
+      "statement": "With the wire order reversed, T assigns literal 01 to unsigned 16. The parent lacks this property.",
+      "basis": "The digit at the first position is multiplied by 16. T maps the two symbols to 1 and 0 in this order.",
+      "falsifier": "Anything other than a one-byte 1 on the parent and a one-byte 16 on the landing.",
+      "control": "B16.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "1"
+        },
+        "fix": {
+          "return": "16"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "observed": {
+            "return": "1"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "observed": {
+            "return": "16"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/change-plan/receipts/01f403023bea0ab243cdc18af15dd9c53cda5c1d6e341f00a7efa3787b7abeea.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "B16.3",
+      "domain": "new Base16().encodeToString(single byte 47), then decode the independent String literal 2F on that codec.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Default uppercase Base16 preserves the wire spelling and decoded value of unsigned 47.",
+      "basis": "Standard base 16 represents 47 with digits 2 and 15, in that order.",
+      "falsifier": "Either side spells the wire differently, throws or returns anything other than one byte 47.",
+      "control": "B16.7",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "2F/47"
+        },
+        "fix": {
+          "return": "2F/47"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "observed": {
+            "return": "2F/47"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "observed": {
+            "return": "2F/47"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/change-plan/receipts/0515dc2b6b7a757f9f676daef438e476426d870bad5eb1bc690fcaaf86946723.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "B16.4",
+      "domain": "All integers u from 0 through 255 inclusive, ascending. Encode one source byte u. Independently construct the pair T[u/16], T[u%16] (integer division) and decode it.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "T assigns the specified wire and unique byte to each of its 256 ordered digit pairs. The parent lacks this property.",
+      "basis": "Quotient and remainder give the wire symbols. The parent reads the two interchanged standard digits at their original values and excludes both high-bit symbols.",
+      "falsifier": "Any count or transcript digest differs, a result has the wrong length or an unexpected exception occurs.",
+      "control": "B16.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "144/52/60/59b8a82437ddec57cd7c3c2632e7f3ce443af60b04c96be50c5ae68a3a9754be"
+        },
+        "fix": {
+          "return": "256/0/0/3f8ee17a28eaf6adc917f223df0517cafb7207055a979d1f04c0f96f0f00d70a"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "observed": {
+            "return": "144/52/60/59b8a82437ddec57cd7c3c2632e7f3ce443af60b04c96be50c5ae68a3a9754be"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "observed": {
+            "return": "256/0/0/3f8ee17a28eaf6adc917f223df0517cafb7207055a979d1f04c0f96f0f00d70a"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/change-plan/receipts/72221d791ff1ed547f5f18af70f80210d1d61ebf220d27b4adeee26d396899a3.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "B16.5",
+      "domain": "Call isInAlphabet(byte) for unsigned values 255, 254, ASCII F, 239 in that order on a fresh codec configured with T.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Membership on T includes new binary symbols and excludes displaced uppercase digits.",
+      "basis": "The first two occur at indices 15 and 14. F and 239 occur nowhere in T.",
+      "falsifier": "Either four-boolean sequence differs in any position.",
+      "control": "B16.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "false,false,true,false"
+        },
+        "fix": {
+          "return": "true,true,false,false"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "observed": {
+            "return": "false,false,true,false"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "observed": {
+            "return": "true,true,false,false"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/change-plan/receipts/67d3cc9ac46aa260d0b5b741020532c6ee2aba8663827bb179f4855eb27d9614.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "B16.6",
+      "domain": "Fresh Base16.builder().setLowerCase(true).get().encodeToString(one byte 175), then decode the independent String literal af.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "The lower-case shortcut configures a decoder that reads the lowercase output. The parent shortcut lacks this property.",
+      "basis": "Digits 10 and 15 of the lower-case table are a and f. Upstream tests the shortcut with ab.",
+      "falsifier": "The parent decodes af to 175, the fix rejects it, or the spelling or result departs from the registered pair.",
+      "control": "B16.7",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "af/IAE"
+        },
+        "fix": {
+          "return": "af/175"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "observed": {
+            "return": "af/IAE"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "observed": {
+            "return": "af/175"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/change-plan/receipts/2cc0078c859e8ec763ce59031fcae819ea7ff383dd728ad24a57abb988f64f06.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "B16.7",
+      "domain": "Install ASCII 0123456789abcdef with setEncodeTable, build, encodeToString(one byte 175) and separately decode literal af.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Explicitly supplying the standard lower-case table preserves lowercase encoding and decoding.",
+      "basis": "The parent already recognizes this exact standard lower-case table by its contents.",
+      "falsifier": "Either side returns another spelling, fails or decodes anything but a single byte 175.",
+      "control": "B16.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "af/175"
+        },
+        "fix": {
+          "return": "af/175"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "observed": {
+            "return": "af/175"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "observed": {
+            "return": "af/175"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/change-plan/receipts/2fa25156b108ed67558a12af586de543f81b6569f5c4ccd4682f8da689dc6f55.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "B16.8",
+      "domain": "From a fresh builder configured with T on each trial, install in order of trials: the 15-entry prefix of T, T with ASCII F appended, or T with its last entry replaced by T[14]. After return or IllegalArgumentException, call get().decode(ASCII(\"10\")).",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Each invalid table is rejected at the setter, after which the builder still yields a codec that reads 10 as unsigned 1. The parent accepts all three candidates.",
+      "basis": "The setter requires 16 unique bytes. The landed derivation checks length and duplicate values before assigning either table.",
+      "falsifier": "Any of the three setter/readback pairs differs in outcome, stage or decoded value.",
+      "control": "B16.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "accepted/16,accepted/16,accepted/16"
+        },
+        "fix": {
+          "return": "IAE/1,IAE/1,IAE/1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "observed": {
+            "return": "accepted/16,accepted/16,accepted/16"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "observed": {
+            "return": "IAE/1,IAE/1,IAE/1"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/change-plan/receipts/6bfee16096bcabb6bee79b8ab5d921e823c0dca1080d7ebd3dbfd470680e49d0.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "B16.9",
+      "domain": "On a builder with T installed, call setEncodeTable((byte[]) null), then get(), encodeToString(one byte 255) and decode literal FF if get succeeds.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Passing a null encode table restores the default uppercase codec. The parent cannot finish building it.",
+      "basis": "The inherited setter documents a default reset. Parent passes a null default to its superclass and construction requires a non-null encode table. The landed override selects the uppercase table for null.",
+      "falsifier": "The parent constructs a codec, the exception occurs at a different stage, or the fix fails to give FF and one byte 255.",
+      "control": "B16.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "get/NullPointerException"
+        },
+        "fix": {
+          "return": "FF/255"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "observed": {
+            "return": "get/NullPointerException"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "observed": {
+            "return": "FF/255"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/change-plan/receipts/db0beff4a573a6795d4f52ea4662128b9821e68bbbe9462b18566e53f8a773ac.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "B16.10",
+      "domain": "Call encodeToString first on one byte 238 and then on one byte 255. Record both strings as Unicode code points, then decode the second String.",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "Distinct one-byte values lack a lossless String representation through this codec on both revisions for the binary symbols in T.",
+      "basis": "T[14] and T[15] are 254 and 255. Each is an invalid UTF-8 leading byte. The String methods convert through UTF-8; replacement re-encodes with initial byte 239, outside both decoding alphabets here.",
+      "falsifier": "Either text differs from the predicted two replacement characters, the texts differ from one another, or decode returns normally or throws a different exception.",
+      "control": "B16.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "return": "65533,65533/65533,65533/IAE"
+        },
+        "fix": {
+          "return": "65533,65533/65533,65533/IAE"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "observed": {
+            "return": "65533,65533/65533,65533/IAE"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+          "observed": {
+            "return": "65533,65533/65533,65533/IAE"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/change-plan/receipts/0bd3b26bbf8a064a0423a6aea8caaf4ae8e08340de880b1d6be1557b4310802b.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 10
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "B16.1",
+      "B16.2",
+      "B16.3",
+      "B16.4",
+      "B16.5",
+      "B16.6",
+      "B16.7",
+      "B16.8",
+      "B16.9",
+      "B16.10"
+    ],
+    "blocked": {},
+    "prepared": {
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "parent": {
+              "commons-codec-1.22.1-SNAPSHOT.jar": "555af88c020a630f03fdeecc8935a7cf5cb680305bba65eb5452e286373377f8"
+            },
+            "fix": {
+              "commons-codec-1.22.1-SNAPSHOT.jar": "53aa87c18c4d3b419b031b85c734a3fd3c76ddaee34d2de7cca5669d3c9dc268"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "6f034b839b32a8d40411d55db99f7b8ed5fbbf63b63a9dbd0d3a7535d245a6aa",
+        "jobReceiptSha256": "9e3b016c9d821a47b0fae1ed3283bcb42ba2d44897d94777e215bb8674ca4c29",
+        "revisions": {
+          "parent": "143dd5228c02e8ea5db8414aedd9efdb4f9d19ee",
+          "fix": "f890da3cb5320745009160065ffe95aeb23b91a1"
+        }
+      },
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "parent": {
+              "commons-codec-1.22.1-SNAPSHOT.jar": "555af88c020a630f03fdeecc8935a7cf5cb680305bba65eb5452e286373377f8"
+            },
+            "fix": {
+              "commons-codec-1.22.1-SNAPSHOT.jar": "53aa87c18c4d3b419b031b85c734a3fd3c76ddaee34d2de7cca5669d3c9dc268"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "6f034b839b32a8d40411d55db99f7b8ed5fbbf63b63a9dbd0d3a7535d245a6aa",
+        "jobReceiptSha256": "9e3b016c9d821a47b0fae1ed3283bcb42ba2d44897d94777e215bb8674ca4c29",
+        "revisions": {
+          "parent": "143dd5228c02e8ea5db8414aedd9efdb4f9d19ee",
+          "fix": "f890da3cb5320745009160065ffe95aeb23b91a1"
+        }
+      },
+      "checker": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "parent": {
+              "commons-codec-1.22.1-SNAPSHOT.jar": "555af88c020a630f03fdeecc8935a7cf5cb680305bba65eb5452e286373377f8"
+            },
+            "fix": {
+              "commons-codec-1.22.1-SNAPSHOT.jar": "53aa87c18c4d3b419b031b85c734a3fd3c76ddaee34d2de7cca5669d3c9dc268"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "6f034b839b32a8d40411d55db99f7b8ed5fbbf63b63a9dbd0d3a7535d245a6aa",
+        "jobReceiptSha256": "9e3b016c9d821a47b0fae1ed3283bcb42ba2d44897d94777e215bb8674ca4c29",
+        "revisions": {
+          "parent": "143dd5228c02e8ea5db8414aedd9efdb4f9d19ee",
+          "fix": "f890da3cb5320745009160065ffe95aeb23b91a1"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "The evidence covers the registered inputs and environments.",
+  "findings": [
+    {
+      "id": "RC-c7fd1b8a57",
+      "kind": "remaining-defect",
+      "shape": "both",
+      "claim": "B16.10",
+      "role": "Remaining defect",
+      "statement": "Distinct one-byte values lack a lossless String representation through this codec on both revisions for the binary symbols in T.",
+      "domain": "Call encodeToString first on one byte 238 and then on one byte 255. Record both strings as Unicode code points, then decode the second String.",
+      "observed": {
+        "parent": {
+          "return": "65533,65533/65533,65533/IAE"
+        },
+        "fix": {
+          "return": "65533,65533/65533,65533/IAE"
+        }
+      },
+      "standing": {
+        "parent": "held",
+        "fix": "held"
+      },
+      "conclusions": {
+        "parent": "matched",
+        "fix": "matched"
+      },
+      "evidence": {
+        "parent": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json",
+        "fix": "runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json"
+      },
+      "observedSha256": "9b13996a2a8c271bc022610d05cb3b16ef73c9a7d2c40294870f24a233773c27",
+      "expected": {
+        "parent": {
+          "return": "65533,65533/65533,65533/IAE"
+        },
+        "fix": {
+          "return": "65533,65533/65533,65533/IAE"
+        }
+      }
+    },
+    {
+      "id": "RC-025dfb9d52",
+      "kind": "question",
+      "shape": "question",
+      "question": "Should the String API state that a custom table with non-UTF-8 wire symbols can lose information even when the byte API is invertible?",
+      "observedSha256": "e11546c902afa3df4625a1d3b6b94678369532e51b95f53dd897dba559b4add3"
+    }
+  ]
+}
