@@ -14,6 +14,8 @@ On parent `a32eb36d3241` and landing `c89e614a44f9`, one release put the origina
 
 S3 controls for pool ownership independently of the one-pool histories. S4 tests the raw, unlinked API as S3’s control. Q6 changes only the rejected argument in its non-null control. Its compatibility consequence depends on which exception a caller may rely on when both preconditions fail. The candidate and the maintainer question retain their identifiers across assessments. [Registered questions, controls and falsifiers](plan.json) · [Earlier Q6 comparison](../pool-link-coverage-3/review.md)
 
+The first job recorded all fourteen JVM outcomes. The paired job measured them again because its isolated checkout could not access the first collector receipt. The results agreed. The change plan then invoked each history twice per revision, for 28 traced readbacks, and established all seven comparisons. Its client JAR matched the separately prepared archive byte for byte. The class-loading records identify all seven Jackson definitions reached on each pin. [First execution](runs/20261210-105006-pr-jackson-core-1825-review-d07f5f37/execution.json) · [Paired execution](runs/20261210-105006-pr-jackson-core-1825-review-369715b2/execution.json) · [Change-plan receipts](runs/20261210-105006-pr-jackson-core-1825-review-369715b2/change-plan/result.json) · [Loaded classes and digests](runs/20261210-105006-pr-jackson-core-1825-review-369715b2/serial-ownership-bindings.json)
+
 ## Evidence reused
 
 - All seven histories use the ordered recording pattern in Jackson Core #1695’s `PublicCaller.java`, repository revision `e998e90c8943`, upstream fix `05ad83b681e6`. Here the two live deques, their counts and Java reference comparisons supply the observations. [Earlier recording fixture](../../../../1695/bed91e176ec56a132c08bf55e8377954fdd79670-05ad83b681e60f5724c1a72094065d28a2069f74/public/caller/PublicCaller.java)
@@ -21,6 +23,8 @@ S3 controls for pool ownership independently of the one-pool histories. S4 tests
 - The occupied-link pair adapts round 3’s Q3 and Q6 at repository revision `aefdd5ae4a2f`. The earlier recording pool identified callback delivery. This caller observes which deque can actually lend the recycler back after rejection. [Earlier Q6 paired receipt](../pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-review-794919a7/change-plan/receipts/c9e492f8364bec5b262700c7b37d04306bd4ef46419fbbacecff2d802898dd9d.json)
 
 ## What the concurrency evidence covers
+
+The first publication of the paired results stopped when the parent driver receipt pointed outside this assessment. The receipt-only job places the verified parent scope and a byte-identical copy of the strict landed receipt under this case. The two measurement jobs retain all their original outputs. [Original paired execution](runs/20261210-105006-pr-jackson-core-1825-review-369715b2/execution.json) · [Parent scope](runs/20261210-105006-pr-jackson-core-1825-review-acf96544/full-driver-parent-scope.json) · [Landed first stop](runs/20261210-105006-pr-jackson-core-1825-review-acf96544/strict-full-driver-fix.json)
 
 | Ownership obligation | Evidence on this pair | Boundary |
 |---|---|---|

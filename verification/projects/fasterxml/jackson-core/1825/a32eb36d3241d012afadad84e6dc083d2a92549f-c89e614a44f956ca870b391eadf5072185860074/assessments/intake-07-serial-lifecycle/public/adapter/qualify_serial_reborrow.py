@@ -1,4 +1,5 @@
-"""Qualify the registered deque readbacks with the repository's paired change-plan worker."""
+"""Qualify the deque readbacks, or deliver only their historical full-driver boundary."""
+import argparse
 import os
 from pathlib import Path
 import sys
@@ -61,7 +62,35 @@ def loaded_originals(report, archive, runtime, cache, task, caller):
     return {"caller": caller, "providers": providers, "loadedPerHistory": histories}
 
 
-def main(key):
+def driver_rows(plan, out):
+    """Attach case-owned receipts for the two open sides without executing the historical driver."""
+    wider = plan["registration"]["widerDriver"]
+    strict = check_file(wider["receipt"])
+    first = load(strict)
+    if first["entry"] != wider["entry"] or first["firstOperation"] != wider["firstOperation"]:
+        raise ValueError("the first stop differs from the original strict receipt")
+    local_strict = out / "strict-full-driver-fix.json"
+    local_strict.write_bytes(strict.read_bytes())
+
+    previous = load(check_file(wider["previousAssessment"]))
+    original = {c["id"]: c for c in previous["claims"]}
+    if previous["revisions"] != plan["revisions"]:
+        raise ValueError("historical scope belongs to other revisions")
+    unresolved = {q: original[q]["sides"]["parent"] for q in ("q10", "q11", "q12")}
+    if any(row["kind"] != "open" for row in unresolved.values()):
+        raise ValueError("the previous review changed its parent-side scope")
+    local_scope = out / "full-driver-parent-scope.json"
+    write(local_scope, {"revisions": plan["revisions"], "sourceReview": wider["previousAssessment"],
+                        "parentClaims": unresolved, "firstStrictOperationOnFix": first["firstOperation"],
+                        "originalStrictReceipt": wider["receipt"]})
+    return [{"claim": "exclusive-overlapping-ownership", "kind": "open", "side": side,
+             "blocker": reason, "receipt": str(path.relative_to(CASE))}
+            for side, path, reason in (
+                ("parent", local_scope, "Q10, Q11 and the subsequent deque borrows in Q12 lack a parent schedule cover. The strict landed driver first stopped at java.lang.Thread.<init>()V."),
+                ("fix", local_strict, "The landed full-driver check stopped at java.lang.Thread.<init>()V in PoolPrefix$Other.<init>, PC 1."))]
+
+
+def main(key, driver_only):
     if key != work_key(ROOT, CASE):
         raise ValueError("the registered caller, plan, handoff or worker changed")
     pair = load(CASE / "comparison.json")
@@ -84,14 +113,13 @@ def main(key):
               "roleAdmission": gate, "rows": []}
     operation = "Bind the registered caller and the original full-driver first stop"
     try:
+        boundaries = driver_rows(plan, out)
+        if driver_only:
+            result["rows"] = boundaries
+            return
         caller = plan["registration"]["caller"]
         check_file(caller)
         check_file(caller["source"])
-        wider = plan["registration"]["widerDriver"]
-        first = check_file(wider["receipt"])
-        strict = load(first)
-        if strict["entry"] != wider["entry"] or strict["firstOperation"] != wider["firstOperation"]:
-            raise ValueError("the first stop differs from the original strict receipt")
         with tempfile.TemporaryDirectory(prefix="jackson-serial-return-") as temp:
             work = Path(temp)
             operation = "Bind the serial JVM readbacks to their original ordered runtime"
@@ -110,13 +138,7 @@ def main(key):
             operation = "Bind all Jackson classes reached by the paired histories"
             bindings = loaded_originals(load(report), report.parent, runtime, work / "classpath", task, caller)
             write(out / "serial-ownership-bindings.json", bindings)
-
-        for side in plan["revisions"]:
-            reason = ("The parent has no full schedule cover through the original deque readback."
-                      if side == "parent" else "The landed full-driver check stopped at java.lang.Thread.<init>()V in PoolPrefix$Other.<init>, PC 1.")
-            result["rows"].append({"claim": "exclusive-overlapping-ownership", "kind": "open", "side": side,
-                                   "blocker": reason, "receipt": os.path.relpath(first, CASE) if side == "fix"
-                                   else os.path.relpath(ROOT / wider["previousAssessment"]["path"], CASE)})
+        result["rows"].extend(boundaries)
     except Exception as exc:
         result["blocker"] = f"{operation}: {exc}"
         write(out / "first-stop.json", {"operation": operation, "reason": str(exc)})
@@ -126,4 +148,8 @@ def main(key):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("work_key")
+    parser.add_argument("--driver-receipts-only", action="store_true")
+    args = parser.parse_args()
+    main(args.work_key, args.driver_receipts_only)
