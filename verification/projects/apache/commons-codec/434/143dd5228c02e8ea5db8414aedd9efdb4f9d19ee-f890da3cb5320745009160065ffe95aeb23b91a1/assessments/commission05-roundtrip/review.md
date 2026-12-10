@@ -4076,4 +4076,6 @@ The first useful job result arrived 39.3 minutes after submission.
 
 lookup: llm-dlc/loops/pr-commons-codec-434-6273afdee9af-brief.earlier-work.json. predecessor: verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/plan-revisions/1.plan.json. predecessorSha256: 2747ed802b0136a19d985f27ebe04fb52108c49cfab9f3a592cdcc09c1b3492a. previousReport: verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/review.md. inputs: ['verification/experiments/first-attempt-evidence-hardening/codec-roundtrip.md', 'verification/experiments/first-attempt-evidence-hardening/inputs/codec-434.json']. basis: Assisted, evaluator-directed successor. The previous assessment measured a different binary alphabet and a decoder input constructed independently. Its score and evidence stand. The original runtime and readiness receipt apply on these same two pins.
 
+[Original obligations, independent controls and supporting receipts](evidence-notes.md)
+
 [Job states, qualified conclusions and reproduction details](review.json)
