@@ -1,0 +1,87 @@
+{
+  "schema": "lean-application-attempt/v1",
+  "planSha256": "7ffb1f4c527698716873ddb450f41da4259cc5795071ccf37a945c42e5513965",
+  "work": "f10d2c43c57fc47da1d8a83ca51b7ffb365506806aa9f1bab352278c8a817712",
+  "job": "20261210-162400-lean-threeten-diviso-replica-36f3f637",
+  "attempt": "20261210-162400-lean-threeten-diviso-replica-36f3f637.001.ccf0c3",
+  "modelSha256": "b4af75e9c38d80e3f1cb1d62073827ddb26baba87484a3d8821e6660cbfeaea7",
+  "sides": {
+    "parent": {
+      "schema": "lean-java-application/v2",
+      "modelId": "38a789fea9813237e4945f2838e6b9b3da4cb60cbc4418772e8eead24d61f8af",
+      "side": "parent",
+      "revision": "cc6cbd71d14e44633d3afdcd89afa096a8f1d145",
+      "claim": "application",
+      "domain": "every signed long dividend, divisor 86400, after successful class initialization",
+      "binding": {
+        "side": "parent",
+        "revision": "cc6cbd71d14e44633d3afdcd89afa096a8f1d145",
+        "algorithm": "signed-floor-mod",
+        "claim": "application",
+        "domain": "every signed long dividend, divisor 86400, after successful class initialization",
+        "required": [
+          "ThreeTen.floorMod86400"
+        ],
+        "original": "old",
+        "archiveSha256": "419e59c7b518c06f8bb37fa16ef68703fb799314b9de0adf17444a19110a6552",
+        "jarSha256": "f2db710ef43a72dc7987b55f23b9397376f6fc6f090e335df721553dfc2d6ebc",
+        "member": "org/threeten/bp/jdk8/Jdk8Methods#floorMod(JI)I",
+        "divisor": 86400
+      },
+      "correspondence": "threeten-floor-mod/v1",
+      "binderSha256": "9e630e66b0ea74a38a58a9ab78bb842a0470691d057dd282f469eb38b8f8fb60",
+      "status": "qualified",
+      "firstBlocker": null,
+      "evidence": {
+        "archive": "419e59c7b518c06f8bb37fa16ef68703fb799314b9de0adf17444a19110a6552",
+        "member": "org/threeten/bp/jdk8/Jdk8Methods#floorMod(JI)I",
+        "jarSha256": "f2db710ef43a72dc7987b55f23b9397376f6fc6f090e335df721553dfc2d6ebc",
+        "classSha256": "849cc80bef83b3281ff352a50e2a31553d3c014319745995a012c6f5ec5c9fee",
+        "methodSha256": "cf87a654dae84761ca58e7bff51488975546d8bc0fd43708a10eef3bd6cb4457",
+        "flags": 9,
+        "handlers": 0,
+        "divisor": 86400,
+        "domain": "every signed long dividend, divisor 86400, after successful class initialization",
+        "frame": "the bound instructions read only primitive arguments and write no heap or static field",
+        "semantics": "Euclidean remainder on mathematical integers; both machine conversions fit",
+        "original": {
+          "commit": "cc6cbd71d14e44633d3afdcd89afa096a8f1d145",
+          "jar": "f2db710ef43a72dc7987b55f23b9397376f6fc6f090e335df721553dfc2d6ebc",
+          "class": "849cc80bef83b3281ff352a50e2a31553d3c014319745995a012c6f5ec5c9fee",
+          "bytecode": "1e1c85711c85611c857188ac",
+          "flags": 9,
+          "handlers": 0
+        }
+      },
+      "applicationId": "282ab1d51b386c4e7ff87dffa26d50ac096fb5c0b6cf9c99644b75598f705bc1"
+    },
+    "fix": {
+      "schema": "lean-java-application/v2",
+      "modelId": "38a789fea9813237e4945f2838e6b9b3da4cb60cbc4418772e8eead24d61f8af",
+      "side": "fix",
+      "revision": "f0865ac1e3f5d06822560f09bc9c59f5138fa16f",
+      "claim": "changed-divisor",
+      "domain": "every signed long dividend, divisor 86401, after successful class initialization",
+      "binding": {
+        "side": "fix",
+        "revision": "f0865ac1e3f5d06822560f09bc9c59f5138fa16f",
+        "algorithm": "signed-floor-mod",
+        "claim": "changed-divisor",
+        "domain": "every signed long dividend, divisor 86401, after successful class initialization",
+        "required": [
+          "ThreeTen.floorMod86400"
+        ],
+        "original": "new",
+        "archiveSha256": "419e59c7b518c06f8bb37fa16ef68703fb799314b9de0adf17444a19110a6552",
+        "jarSha256": "568a09e20cecaec3c5df3e8bcaf3bd35809dc3e329992b7799956d35b535df89",
+        "member": "org/threeten/bp/jdk8/Jdk8Methods#floorMod(JI)I",
+        "divisor": 86401
+      },
+      "correspondence": "threeten-floor-mod/v1",
+      "binderSha256": "9e630e66b0ea74a38a58a9ab78bb842a0470691d057dd282f469eb38b8f8fb60",
+      "status": "open",
+      "firstBlocker": "the member call requires divisor 86400",
+      "applicationId": "c088035a77178e1d5b6e3afa01ec41ce522d43958f2e35d55530baa96668115c"
+    }
+  }
+}
