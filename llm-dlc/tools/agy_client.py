@@ -134,7 +134,7 @@ def agy_settings(cwd: Path, session: str | None, sandbox: str, *, root_of, trace
         if tool_dir.exists():
             allow.append(f"read_file({tool_dir})")
     if sandbox != "read-only":
-        write_dirs = [home / ".config" / "jj", trace_state, *_jj_backing_dirs(root)]
+        write_dirs = [home / ".config" / "jj", trace_state, Path("/srv/in-the-loop"), *_jj_backing_dirs(root)]
         if session:
             write_dirs.append(tmp_of(session))
         for d in write_dirs:
