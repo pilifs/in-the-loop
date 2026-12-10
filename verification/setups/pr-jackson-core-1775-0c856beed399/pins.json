@@ -1,0 +1,156 @@
+{
+  "schema": "itl-input-pins/v1",
+  "batch": "pr-jackson-core-1775-0c856beed399",
+  "state": "pinned",
+  "pinnedAt": "2026-12-10T14:51:44+00:00",
+  "sourceHistoryVersion": 1,
+  "job": "20261210-104856-pr-jackson-core-1775-pin-fa341d06",
+  "inputs": "664e45543528093915bd9712ab55c9acbbec82e1dd4fc18c1bcfe817449cf407",
+  "keys": null,
+  "entries": [
+    {
+      "id": "source:jackson-core",
+      "kind": "git-mirror",
+      "name": "jackson-core",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
+      "url": "https://github.com/FasterXML/jackson-core.git",
+      "how": "held"
+    },
+    {
+      "id": "revision:jackson-core@df87d1349465a6da36d6e4c8865188436e8010b3",
+      "kind": "revision",
+      "source": "jackson-core",
+      "commit": "df87d1349465a6da36d6e4c8865188436e8010b3",
+      "cases": [
+        {
+          "case": "pr-1775",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "a04cc9608d340aea58b67a388442007ddecb232f",
+      "mavenWrapper": {
+        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.11/apache-maven-3.9.11-bin.zip",
+        "buildPins": false,
+        "pinnedAs": "tool:maven-wrapper-3.9.11-0a8e45f9de5adff0"
+      },
+      "signature": {
+        "state": "missing"
+      }
+    },
+    {
+      "id": "revision:jackson-core@4841eca40fcce70900cd67a87c33d103183a894c",
+      "kind": "revision",
+      "source": "jackson-core",
+      "commit": "4841eca40fcce70900cd67a87c33d103183a894c",
+      "cases": [
+        {
+          "case": "pr-1775",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "8c649329c95a56810a1c0e895d27c8e4ea0cdb91",
+      "mavenWrapper": {
+        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.11/apache-maven-3.9.11-bin.zip",
+        "buildPins": false,
+        "pinnedAs": "tool:maven-wrapper-3.9.11-0a8e45f9de5adff0"
+      },
+      "signature": {
+        "state": "not-checked",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "why": "its key is not among the batch's keys, and no key is looked up outside"
+      }
+    },
+    {
+      "id": "source:jackson-bom",
+      "kind": "git-mirror",
+      "name": "jackson-bom",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-bom.git",
+      "url": "https://github.com/FasterXML/jackson-bom.git",
+      "how": "held"
+    },
+    {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "tree": {
+        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+        "files": 454,
+        "bytes": 361757417
+      },
+      "release": {
+        "JAVA_VERSION": "21.0.13",
+        "IMPLEMENTOR": "Eclipse Adoptium",
+        "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS"
+      }
+    },
+    {
+      "id": "tool:maven-wrapper-3.9.11-0a8e45f9de5adff0",
+      "kind": "maven-distribution",
+      "version": "3.9.11",
+      "wrapperOf": {
+        "source": "jackson-core",
+        "revision": "df87d1349465a6da36d6e4c8865188436e8010b3",
+        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.11/apache-maven-3.9.11-bin.zip",
+        "buildPins": false
+      },
+      "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.11/apache-maven-3.9.11-bin.zip",
+      "sha512": "03e2d65d4483a3396980629f260e25cac0d8b6f7f2791e4dc20bc83f9514db8d0f05b0479e699a5f34679250c49c8e52e961262ded468a20de0be254d8207076",
+      "pinnedBy": [
+        "the publisher's checksum at https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.11/apache-maven-3.9.11-bin.zip.sha512"
+      ],
+      "as": "downloads/maven-wrapper-3.9.11-0a8e45f9de5adff0/apache-maven-3.9.11-bin.zip"
+    },
+    {
+      "id": "tool:maven-3.10.0",
+      "kind": "tree",
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "tree": {
+        "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+        "files": 113,
+        "bytes": 11784219
+      }
+    },
+    {
+      "id": "revision:jackson-bom@9136ddb498610f197f4aaf0eaf61c891ad05dc8e",
+      "kind": "revision",
+      "source": "jackson-bom",
+      "commit": "9136ddb498610f197f4aaf0eaf61c891ad05dc8e",
+      "cases": [
+        {
+          "case": "pr-1775",
+          "as": "rebuild:jackson-bom"
+        }
+      ],
+      "inMirror": true,
+      "tree": "b58f455d59481858cebce05abebec79158b8b843",
+      "mavenWrapper": {
+        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.zip",
+        "buildPins": false,
+        "pinnedAs": null
+      },
+      "signature": {
+        "state": "not-checked",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "why": "its key is not among the batch's keys, and no key is looked up outside"
+      },
+      "chosen": [
+        {
+          "for": "pr-1775",
+          "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+          "branch": "3.3",
+          "branchHead": "e03f4552f3fdb2f53ebe8b741f481b444424f296",
+          "version": "3.3.0-SNAPSHOT",
+          "at": "2026-11-05T03:28:52+00:00",
+          "atCommit": "4841eca40fcce70900cd67a87c33d103183a894c",
+          "commitTime": "2026-11-03T01:03:50+00:00",
+          "walked": 0
+        }
+      ]
+    }
+  ],
+  "problems": []
+}
