@@ -1,0 +1,252 @@
+--- /dev/null
++++ b/verification/setups/first-attempt-evidence-hardening/originals/jsoup-2615-entries.txt
+@@ -0,0 +1,6 @@
++acac9f076c1a: 4 archive(s) recorded; 4 list(s) of entries in the receipt, 0 named by digest
++  artifacts-fix.json: jsoup-1.24.1-SNAPSHOT-examples.jar  5275009aebca  342 entries (7c1349e0337b)  [receipt: read]
++  artifacts-fix.json: jsoup-1.24.1-SNAPSHOT.jar  5099abdb8292  349 entries (33454794699b)  [receipt: read]
++  artifacts-parent.json: jsoup-1.24.1-SNAPSHOT-examples.jar  93fe960e232a  342 entries (97b912a92e00)  [receipt: read]
++  artifacts-parent.json: jsoup-1.24.1-SNAPSHOT.jar  364cded82bae  349 entries (b2721dad2f2f)  [receipt: read]
++  read in full: 4 archive(s), 1,382 entries, each list as its digest says; digest of all of it ab6e669b5fb328fa285a8beae2fbab5ed41170ee0097dad2f311a77789fd90be
+--- /dev/null
++++ b/verification/setups/first-attempt-evidence-hardening/originals/guava-8850-entries.txt
+@@ -0,0 +1,4 @@
++cfe8f2b5fe3c: 2 archive(s) recorded; 0 list(s) of entries in the receipt, 2 named by digest
++  artifacts-fix.json: guava-999.0.0-HEAD-jre-SNAPSHOT.jar  542c679bc96f  2,024 entries (de5df9d538af)  [record: read]
++  artifacts-parent.json: guava-999.0.0-HEAD-jre-SNAPSHOT.jar  ca47ebf92bde  2,024 entries (15de77330bfb)  [record: read]
++  read in full: 2 archive(s), 4,048 entries, each list as its digest says; digest of all of it 602077171df5fe894fa7102986f0ad414e792d86798d18fecc37a2871841e40c
+--- /dev/null
++++ b/verification/setups/first-attempt-evidence-hardening/originals/jsoup-2615-classpath-parent.json
+@@ -0,0 +1,38 @@
++{
++ "bundle": "34233ab2b8a41639ee64651f5e612f87e21857e9d80f242274f3587db6a73371",
++ "classpath": {
++  "parent": [
++   "parent/jsoup-1.24.1-SNAPSHOT.jar",
++   "dependencies/re2j-1.8.jar"
++  ]
++ },
++ "exceptions": [],
++ "from": "the receipt's resolved runtime scope",
++ "module": ".",
++ "receipt": "acac9f076c1a663c3f46aac3eda095c7add1f4dfb1921af7db2ee1dc6e5feb84",
++ "schema": "itl-caller-classpath/v1",
++ "sha256": {
++  "dependencies/re2j-1.8.jar": "7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7",
++  "parent/jsoup-1.24.1-SNAPSHOT.jar": "364cded82bae1ab4d1e11899b3b795e7c67eae1a42c40f3985692e28ed226eac"
++ },
++ "sides": {
++  "parent": [
++   {
++    "entries": {
++     "count": 349,
++     "sha256": "b2721dad2f2fd78603a1c1df91e2ca92a421a574901e2985d0fc842ca589a8f9"
++    },
++    "file": "parent/jsoup-1.24.1-SNAPSHOT.jar",
++    "kind": "own",
++    "sha256": "364cded82bae1ab4d1e11899b3b795e7c67eae1a42c40f3985692e28ed226eac"
++   },
++   {
++    "bundle": "m2/com/google/re2j/re2j/1.8/re2j-1.8.jar",
++    "coordinates": "com.google.re2j:re2j:1.8",
++    "file": "dependencies/re2j-1.8.jar",
++    "kind": "module",
++    "sha256": "7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7"
++   }
++  ]
++ }
++}
+--- /dev/null
++++ b/verification/setups/first-attempt-evidence-hardening/originals/jsoup-2615-classpath-fix.json
+@@ -0,0 +1,38 @@
++{
++ "bundle": "34233ab2b8a41639ee64651f5e612f87e21857e9d80f242274f3587db6a73371",
++ "classpath": {
++  "fix": [
++   "fix/jsoup-1.24.1-SNAPSHOT.jar",
++   "dependencies/re2j-1.8.jar"
++  ]
++ },
++ "exceptions": [],
++ "from": "the receipt's resolved runtime scope",
++ "module": ".",
++ "receipt": "acac9f076c1a663c3f46aac3eda095c7add1f4dfb1921af7db2ee1dc6e5feb84",
++ "schema": "itl-caller-classpath/v1",
++ "sha256": {
++  "dependencies/re2j-1.8.jar": "7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7",
++  "fix/jsoup-1.24.1-SNAPSHOT.jar": "5099abdb829265d10213d330c22361ad52948d538eee7b4fcc337f78db70b437"
++ },
++ "sides": {
++  "fix": [
++   {
++    "entries": {
++     "count": 349,
++     "sha256": "33454794699b9b8651ce311531f31aefd73c978d7118854dbfa987809d55beb2"
++    },
++    "file": "fix/jsoup-1.24.1-SNAPSHOT.jar",
++    "kind": "own",
++    "sha256": "5099abdb829265d10213d330c22361ad52948d538eee7b4fcc337f78db70b437"
++   },
++   {
++    "bundle": "m2/com/google/re2j/re2j/1.8/re2j-1.8.jar",
++    "coordinates": "com.google.re2j:re2j:1.8",
++    "file": "dependencies/re2j-1.8.jar",
++    "kind": "module",
++    "sha256": "7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7"
++   }
++  ]
++ }
++}
+--- /dev/null
++++ b/verification/setups/first-attempt-evidence-hardening/originals/guava-8850-classpath-parent.json
+@@ -0,0 +1,74 @@
++{
++ "bundle": "bc011532bcd699b37fd31a8fa014f8ef6f5896dc4950ba86bdd132c6bc49de79",
++ "classpath": {
++  "parent": [
++   "parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++   "dependencies/failureaccess-1.0.3.jar",
++   "dependencies/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
++   "dependencies/jspecify-1.0.1.jar",
++   "dependencies/error_prone_annotations-2.52.0.jar",
++   "dependencies/j2objc-annotations-3.1.jar"
++  ]
++ },
++ "exceptions": [],
++ "from": "the receipt's resolved runtime scope",
++ "module": "guava",
++ "receipt": "cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba",
++ "schema": "itl-caller-classpath/v1",
++ "sha256": {
++  "dependencies/error_prone_annotations-2.52.0.jar": "24822b246a2da324006fc5a1c940b1d2cf9cd716e530155c39fea695d5ab01c4",
++  "dependencies/failureaccess-1.0.3.jar": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb",
++  "dependencies/j2objc-annotations-3.1.jar": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b",
++  "dependencies/jspecify-1.0.1.jar": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66",
++  "dependencies/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99",
++  "parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar": "ca47ebf92bde3a1fe4e4d0f70af8ae5628cc19047ee16f628489d1063761c3ec"
++ },
++ "sides": {
++  "parent": [
++   {
++    "entries": {
++     "count": 2024,
++     "sha256": "15de77330bfb616b49e4472dcb46d4c21310cf2fdae4ced11626c6e41e878e76"
++    },
++    "file": "parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++    "kind": "own",
++    "sha256": "ca47ebf92bde3a1fe4e4d0f70af8ae5628cc19047ee16f628489d1063761c3ec"
++   },
++   {
++    "bundle": "m2/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar",
++    "coordinates": "com.google.guava:failureaccess:1.0.3",
++    "file": "dependencies/failureaccess-1.0.3.jar",
++    "kind": "module",
++    "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb"
++   },
++   {
++    "bundle": "m2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
++    "coordinates": "com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava",
++    "file": "dependencies/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
++    "kind": "module",
++    "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99"
++   },
++   {
++    "bundle": "m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar",
++    "coordinates": "org.jspecify:jspecify:1.0.1",
++    "file": "dependencies/jspecify-1.0.1.jar",
++    "kind": "module",
++    "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
++   },
++   {
++    "bundle": "m2/com/google/errorprone/error_prone_annotations/2.52.0/error_prone_annotations-2.52.0.jar",
++    "coordinates": "com.google.errorprone:error_prone_annotations:2.52.0",
++    "file": "dependencies/error_prone_annotations-2.52.0.jar",
++    "kind": "module",
++    "sha256": "24822b246a2da324006fc5a1c940b1d2cf9cd716e530155c39fea695d5ab01c4"
++   },
++   {
++    "bundle": "m2/com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1.jar",
++    "coordinates": "com.google.j2objc:j2objc-annotations:3.1",
++    "file": "dependencies/j2objc-annotations-3.1.jar",
++    "kind": "module",
++    "sha256": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b"
++   }
++  ]
++ }
++}
+--- /dev/null
++++ b/verification/setups/first-attempt-evidence-hardening/originals/guava-8850-classpath-fix.json
+@@ -0,0 +1,74 @@
++{
++ "bundle": "bc011532bcd699b37fd31a8fa014f8ef6f5896dc4950ba86bdd132c6bc49de79",
++ "classpath": {
++  "fix": [
++   "fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++   "dependencies/failureaccess-1.0.3.jar",
++   "dependencies/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
++   "dependencies/jspecify-1.0.1.jar",
++   "dependencies/error_prone_annotations-2.52.0.jar",
++   "dependencies/j2objc-annotations-3.1.jar"
++  ]
++ },
++ "exceptions": [],
++ "from": "the receipt's resolved runtime scope",
++ "module": "guava",
++ "receipt": "cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba",
++ "schema": "itl-caller-classpath/v1",
++ "sha256": {
++  "dependencies/error_prone_annotations-2.52.0.jar": "24822b246a2da324006fc5a1c940b1d2cf9cd716e530155c39fea695d5ab01c4",
++  "dependencies/failureaccess-1.0.3.jar": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb",
++  "dependencies/j2objc-annotations-3.1.jar": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b",
++  "dependencies/jspecify-1.0.1.jar": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66",
++  "dependencies/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99",
++  "fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar": "542c679bc96fc102e618143c1900bdea7e8d493a041b492844125cb85a1f2d36"
++ },
++ "sides": {
++  "fix": [
++   {
++    "entries": {
++     "count": 2024,
++     "sha256": "de5df9d538af8ad5cc8ed13cd71fa8da92ebe4382083511a8030a369d08dbc70"
++    },
++    "file": "fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++    "kind": "own",
++    "sha256": "542c679bc96fc102e618143c1900bdea7e8d493a041b492844125cb85a1f2d36"
++   },
++   {
++    "bundle": "m2/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar",
++    "coordinates": "com.google.guava:failureaccess:1.0.3",
++    "file": "dependencies/failureaccess-1.0.3.jar",
++    "kind": "module",
++    "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb"
++   },
++   {
++    "bundle": "m2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
++    "coordinates": "com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava",
++    "file": "dependencies/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
++    "kind": "module",
++    "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99"
++   },
++   {
++    "bundle": "m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar",
++    "coordinates": "org.jspecify:jspecify:1.0.1",
++    "file": "dependencies/jspecify-1.0.1.jar",
++    "kind": "module",
++    "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
++   },
++   {
++    "bundle": "m2/com/google/errorprone/error_prone_annotations/2.52.0/error_prone_annotations-2.52.0.jar",
++    "coordinates": "com.google.errorprone:error_prone_annotations:2.52.0",
++    "file": "dependencies/error_prone_annotations-2.52.0.jar",
++    "kind": "module",
++    "sha256": "24822b246a2da324006fc5a1c940b1d2cf9cd716e530155c39fea695d5ab01c4"
++   },
++   {
++    "bundle": "m2/com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1.jar",
++    "coordinates": "com.google.j2objc:j2objc-annotations:3.1",
++    "file": "dependencies/j2objc-annotations-3.1.jar",
++    "kind": "module",
++    "sha256": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b"
++   }
++  ]
++ }
++}

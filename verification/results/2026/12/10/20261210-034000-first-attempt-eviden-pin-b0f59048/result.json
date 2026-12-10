@@ -1,0 +1,309 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261210-034000-first-attempt-eviden-pin-b0f59048",
+  "title": "Pin the inputs of the setup first-attempt-evidence-hardening",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1.2s, peak 380.1 MiB (estimated 30m00s, 3.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/10/20261210-034000-first-attempt-eviden-pin-b0f59048.json",
+    "sha256": "dc50ff8c8c1edd8c5b560005115b27b19cad7a245968fdeefdfccb998b1e721f",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261210-034000-first-attempt-eviden-pin-b0f59048",
+      "title": "Pin the inputs of the setup first-attempt-evidence-hardening",
+      "description": "The pin job of the setup request verification/setups/first-attempt-evidence-hardening/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "first-attempt-evidence-hardening"
+        ]
+      },
+      "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+      "case": "pin",
+      "batch": {
+        "id": "first-attempt-evidence-hardening-pin",
+        "row": "pin",
+        "work": "b0f59048a870571a3ee64e5bc3cd22a25da44fa55610a50e885fbce851482adc"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/05-first-attempt-evidence-hardening.md (Claude Opus 5.5, effort high), following the /run-setup skill",
+        "at": "2026-12-10T03:40:00+00:00"
+      },
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "3G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "pin",
+          "phase": "fetch",
+          "run": "python3 jobs/setup.py pin verification/setups/first-attempt-evidence-hardening/request.json --run --out verification/setups/first-attempt-evidence-hardening/pins.json --inputs 67a7f49fdf8a9331f85f49d08cce3656c923c7fef43839e40fe2cc3f5ab68967"
+        }
+      ],
+      "outputs": [
+        "verification/setups/first-attempt-evidence-hardening/pins.json"
+      ]
+    }
+  },
+  "sourceCommit": "79bca7895a5942ea6266430faeab2c7a24cc7869",
+  "runnerRoles": {
+    "source": "79bca7895a5942ea6266430faeab2c7a24cc7869",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "4422181509bc8f613fa59e58a0aaf97d00a74e15",
+        "digest": "11959b2bac0e2e8311e666a1c13bbda14835764fead76908248c8c9b188eeb96",
+        "formatLevel": 7
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "4422181509bc8f613fa59e58a0aaf97d00a74e15",
+        "digest": "11959b2bac0e2e8311e666a1c13bbda14835764fead76908248c8c9b188eeb96",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-10T03:27:28+00:00",
+  "finishedAt": "2026-12-10T03:27:43+00:00",
+  "wallSeconds": 15.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 271181,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "11959b2bac0e2e8311e666a1c13bbda14835764fead76908248c8c9b188eeb96",
+      "commit": "4422181509bc8f613fa59e58a0aaf97d00a74e15",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 398585856,
+    "wallSeconds": 1.2,
+    "cpuSeconds": 0.9,
+    "memoryOfEstimate": 0.12,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "pin",
+      "run": "python3 jobs/setup.py pin verification/setups/first-attempt-evidence-hardening/request.json --run --out verification/setups/first-attempt-evidence-hardening/pins.json --inputs 67a7f49fdf8a9331f85f49d08cce3656c923c7fef43839e40fe2cc3f5ab68967",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 1.203,
+      "cpuSeconds": 0.88,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 398585856,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-pin.log",
+        "lines": 1,
+        "bytes": 19,
+        "sha256": "577a15c9a6c65b593287d13b3fa68e12554886f4c58945d847bf1400c5ed3954",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pinned: 14 entries"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "fetch",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/first-attempt-evidence-hardening/pins.json",
+      "change": "added",
+      "bytes": 7346,
+      "sha256": "6ab659cf1b10119aac7b5e05141ce948b56d3e576474537f8ca2481523aa9b2e",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-10T03:28:47+00:00",
+    "applied": [
+      "verification/setups/first-attempt-evidence-hardening/pins.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "abec4f5e4f6ce0f4a5c8fe9f3e7bb96a1c2bfdf951fb67e1b80ab665d0e96656",
+    "disk": {
+      "resultBytes": 32768,
+      "retainedBytes": 77824
+    }
+  },
+  "attempt": {
+    "id": "20261210-034000-first-attempt-eviden-pin-b0f59048.001.e70659",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-034000-first-attempt-eviden-pin-b0f59048/001-e70659",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 14.2,
+  "declared": [
+    {
+      "path": "verification/setups/first-attempt-evidence-hardening/pins.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261210-034000-first-attempt-eviden-pin-b0f59048.001.e70659"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": null,
+      "state": "unknown"
+    },
+    "elapsed": {
+      "seconds": 15.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 14.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "fetch": 1.2
+    },
+    "queue": {
+      "writtenAt": "2026-12-10T03:20:34+00:00",
+      "announcedAt": "2026-12-10T03:26:35+00:00",
+      "seenAt": "2026-12-10T03:27:27+00:00",
+      "admittedAt": "2026-12-10T03:27:28+00:00",
+      "startedAt": "2026-12-10T03:27:28+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 361.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 52.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 414.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261210T032743Z-80459457996a6dbd",
+      "outputs": "20261210T032743Z-848825d408de38fd",
+      "diff": "20261210T032743Z-882136606741d5c8"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 138985803776,
+    "peakBytes": 3234320384,
+    "endBytes": 3234320384,
+    "retainedBytes": 65536,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
