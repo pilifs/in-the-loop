@@ -1,0 +1,817 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "aaefab9cda94a7483b36a1a1802d962dafde60f2884993a222187547df449ebe",
+  "runtimeSha256": "97f319045a15c07482dec9c76b70c148748398840fd01adad6a770ace5f86c72",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "e3954bc90d09b8dd150211739c3258700e6262de7324a4cc9ee1cdb106be3358"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "59698632ff60526afdfce07d94384024c6ed1d56033ee1af6daa7512b22b04a7",
+        "UpgradeObservation.class": "b9167bbf6140e144571e7571e78c8ab4db2a51413576ac60031d552959488670"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "s1",
+          "outcome": {
+            "return": "counts=0,0,1,0|links=true,false,true|same=true"
+          },
+          "classBindings": {
+            "tools.jackson.core.util.BufferRecycler": {
+              "entry": "tools/jackson/core/util/BufferRecycler.class",
+              "sha256": "369b60c43617e05c52700a90cd6fbbb5a0725cd8f580a9b906d774ba457a85a1",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool": {
+              "entry": "tools/jackson/core/util/RecyclerPool.class",
+              "sha256": "ecae070d891b29f22d0a626da7f032e9e2b75d38b2e3b64d0c26577250c6a886",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$WithPool": {
+              "entry": "tools/jackson/core/util/RecyclerPool$WithPool.class",
+              "sha256": "cb3522a2e71ef43b193a34229e588c4e9627c787ab1232dd7275533138e98de3",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.JsonRecyclerPools": {
+              "entry": "tools/jackson/core/util/JsonRecyclerPools.class",
+              "sha256": "9ca9b35c12ef33cf9d1d1093a220f401b3d918d9b322a4afe5c6eec4d4e759f2",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool": {
+              "entry": "tools/jackson/core/util/JsonRecyclerPools$ConcurrentDequePool.class",
+              "sha256": "faff0e5e2b8c14d7c85ee51bd1fb1bc9970a9351f1f8afb4605e2ab19c5878e8",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase": {
+              "entry": "tools/jackson/core/util/RecyclerPool$ConcurrentDequePoolBase.class",
+              "sha256": "8190cfea9ae8d8eead55da2cbcdb665aa23807c3f279947841ef851a7d5cc8af",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$StatefulImplBase": {
+              "entry": "tools/jackson/core/util/RecyclerPool$StatefulImplBase.class",
+              "sha256": "2c2ba62a447174d1794ecbfa1816765cac78b1b205c07f270537d3299c982072",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "59698632ff60526afdfce07d94384024c6ed1d56033ee1af6daa7512b22b04a7",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "s2",
+          "outcome": {
+            "return": "counts=0,0,0,1|distinct=true|beforeRelease=true,true|afterRelease=false,true"
+          },
+          "classBindings": {
+            "tools.jackson.core.util.BufferRecycler": {
+              "entry": "tools/jackson/core/util/BufferRecycler.class",
+              "sha256": "369b60c43617e05c52700a90cd6fbbb5a0725cd8f580a9b906d774ba457a85a1",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool": {
+              "entry": "tools/jackson/core/util/RecyclerPool.class",
+              "sha256": "ecae070d891b29f22d0a626da7f032e9e2b75d38b2e3b64d0c26577250c6a886",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$WithPool": {
+              "entry": "tools/jackson/core/util/RecyclerPool$WithPool.class",
+              "sha256": "cb3522a2e71ef43b193a34229e588c4e9627c787ab1232dd7275533138e98de3",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.JsonRecyclerPools": {
+              "entry": "tools/jackson/core/util/JsonRecyclerPools.class",
+              "sha256": "9ca9b35c12ef33cf9d1d1093a220f401b3d918d9b322a4afe5c6eec4d4e759f2",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool": {
+              "entry": "tools/jackson/core/util/JsonRecyclerPools$ConcurrentDequePool.class",
+              "sha256": "faff0e5e2b8c14d7c85ee51bd1fb1bc9970a9351f1f8afb4605e2ab19c5878e8",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase": {
+              "entry": "tools/jackson/core/util/RecyclerPool$ConcurrentDequePoolBase.class",
+              "sha256": "8190cfea9ae8d8eead55da2cbcdb665aa23807c3f279947841ef851a7d5cc8af",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$StatefulImplBase": {
+              "entry": "tools/jackson/core/util/RecyclerPool$StatefulImplBase.class",
+              "sha256": "2c2ba62a447174d1794ecbfa1816765cac78b1b205c07f270537d3299c982072",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "59698632ff60526afdfce07d94384024c6ed1d56033ee1af6daa7512b22b04a7",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "s3",
+          "outcome": {
+            "return": "counts=00,00,00,10,10,00|release=false,true|freshB=true|sameA=true|held=true,true,true"
+          },
+          "classBindings": {
+            "tools.jackson.core.util.BufferRecycler": {
+              "entry": "tools/jackson/core/util/BufferRecycler.class",
+              "sha256": "369b60c43617e05c52700a90cd6fbbb5a0725cd8f580a9b906d774ba457a85a1",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool": {
+              "entry": "tools/jackson/core/util/RecyclerPool.class",
+              "sha256": "ecae070d891b29f22d0a626da7f032e9e2b75d38b2e3b64d0c26577250c6a886",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$WithPool": {
+              "entry": "tools/jackson/core/util/RecyclerPool$WithPool.class",
+              "sha256": "cb3522a2e71ef43b193a34229e588c4e9627c787ab1232dd7275533138e98de3",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.JsonRecyclerPools": {
+              "entry": "tools/jackson/core/util/JsonRecyclerPools.class",
+              "sha256": "9ca9b35c12ef33cf9d1d1093a220f401b3d918d9b322a4afe5c6eec4d4e759f2",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool": {
+              "entry": "tools/jackson/core/util/JsonRecyclerPools$ConcurrentDequePool.class",
+              "sha256": "faff0e5e2b8c14d7c85ee51bd1fb1bc9970a9351f1f8afb4605e2ab19c5878e8",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase": {
+              "entry": "tools/jackson/core/util/RecyclerPool$ConcurrentDequePoolBase.class",
+              "sha256": "8190cfea9ae8d8eead55da2cbcdb665aa23807c3f279947841ef851a7d5cc8af",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$StatefulImplBase": {
+              "entry": "tools/jackson/core/util/RecyclerPool$StatefulImplBase.class",
+              "sha256": "2c2ba62a447174d1794ecbfa1816765cac78b1b205c07f270537d3299c982072",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "59698632ff60526afdfce07d94384024c6ed1d56033ee1af6daa7512b22b04a7",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "s4",
+          "outcome": {
+            "return": "counts=0,0,0,1,0|alwaysUnlinked=true|same=true"
+          },
+          "classBindings": {
+            "tools.jackson.core.util.BufferRecycler": {
+              "entry": "tools/jackson/core/util/BufferRecycler.class",
+              "sha256": "369b60c43617e05c52700a90cd6fbbb5a0725cd8f580a9b906d774ba457a85a1",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool": {
+              "entry": "tools/jackson/core/util/RecyclerPool.class",
+              "sha256": "ecae070d891b29f22d0a626da7f032e9e2b75d38b2e3b64d0c26577250c6a886",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$WithPool": {
+              "entry": "tools/jackson/core/util/RecyclerPool$WithPool.class",
+              "sha256": "cb3522a2e71ef43b193a34229e588c4e9627c787ab1232dd7275533138e98de3",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.JsonRecyclerPools": {
+              "entry": "tools/jackson/core/util/JsonRecyclerPools.class",
+              "sha256": "9ca9b35c12ef33cf9d1d1093a220f401b3d918d9b322a4afe5c6eec4d4e759f2",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool": {
+              "entry": "tools/jackson/core/util/JsonRecyclerPools$ConcurrentDequePool.class",
+              "sha256": "faff0e5e2b8c14d7c85ee51bd1fb1bc9970a9351f1f8afb4605e2ab19c5878e8",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase": {
+              "entry": "tools/jackson/core/util/RecyclerPool$ConcurrentDequePoolBase.class",
+              "sha256": "8190cfea9ae8d8eead55da2cbcdb665aa23807c3f279947841ef851a7d5cc8af",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$StatefulImplBase": {
+              "entry": "tools/jackson/core/util/RecyclerPool$StatefulImplBase.class",
+              "sha256": "2c2ba62a447174d1794ecbfa1816765cac78b1b205c07f270537d3299c982072",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "59698632ff60526afdfce07d94384024c6ed1d56033ee1af6daa7512b22b04a7",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "s5",
+          "outcome": {
+            "return": "counts=0,0,1,0,0|links=true,false,true|same=true|extraDistinct=true|held=true,true"
+          },
+          "classBindings": {
+            "tools.jackson.core.util.BufferRecycler": {
+              "entry": "tools/jackson/core/util/BufferRecycler.class",
+              "sha256": "369b60c43617e05c52700a90cd6fbbb5a0725cd8f580a9b906d774ba457a85a1",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool": {
+              "entry": "tools/jackson/core/util/RecyclerPool.class",
+              "sha256": "ecae070d891b29f22d0a626da7f032e9e2b75d38b2e3b64d0c26577250c6a886",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$WithPool": {
+              "entry": "tools/jackson/core/util/RecyclerPool$WithPool.class",
+              "sha256": "cb3522a2e71ef43b193a34229e588c4e9627c787ab1232dd7275533138e98de3",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.JsonRecyclerPools": {
+              "entry": "tools/jackson/core/util/JsonRecyclerPools.class",
+              "sha256": "9ca9b35c12ef33cf9d1d1093a220f401b3d918d9b322a4afe5c6eec4d4e759f2",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool": {
+              "entry": "tools/jackson/core/util/JsonRecyclerPools$ConcurrentDequePool.class",
+              "sha256": "faff0e5e2b8c14d7c85ee51bd1fb1bc9970a9351f1f8afb4605e2ab19c5878e8",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase": {
+              "entry": "tools/jackson/core/util/RecyclerPool$ConcurrentDequePoolBase.class",
+              "sha256": "8190cfea9ae8d8eead55da2cbcdb665aa23807c3f279947841ef851a7d5cc8af",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$StatefulImplBase": {
+              "entry": "tools/jackson/core/util/RecyclerPool$StatefulImplBase.class",
+              "sha256": "2c2ba62a447174d1794ecbfa1816765cac78b1b205c07f270537d3299c982072",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "59698632ff60526afdfce07d94384024c6ed1d56033ee1af6daa7512b22b04a7",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "occupied-non-null",
+          "outcome": {
+            "return": "handler=duplicate/IllegalStateException|counts=00,00,00,10,00|links=true,true,false,true|same=true"
+          },
+          "classBindings": {
+            "tools.jackson.core.util.BufferRecycler": {
+              "entry": "tools/jackson/core/util/BufferRecycler.class",
+              "sha256": "369b60c43617e05c52700a90cd6fbbb5a0725cd8f580a9b906d774ba457a85a1",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool": {
+              "entry": "tools/jackson/core/util/RecyclerPool.class",
+              "sha256": "ecae070d891b29f22d0a626da7f032e9e2b75d38b2e3b64d0c26577250c6a886",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$WithPool": {
+              "entry": "tools/jackson/core/util/RecyclerPool$WithPool.class",
+              "sha256": "cb3522a2e71ef43b193a34229e588c4e9627c787ab1232dd7275533138e98de3",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.JsonRecyclerPools": {
+              "entry": "tools/jackson/core/util/JsonRecyclerPools.class",
+              "sha256": "9ca9b35c12ef33cf9d1d1093a220f401b3d918d9b322a4afe5c6eec4d4e759f2",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool": {
+              "entry": "tools/jackson/core/util/JsonRecyclerPools$ConcurrentDequePool.class",
+              "sha256": "faff0e5e2b8c14d7c85ee51bd1fb1bc9970a9351f1f8afb4605e2ab19c5878e8",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase": {
+              "entry": "tools/jackson/core/util/RecyclerPool$ConcurrentDequePoolBase.class",
+              "sha256": "8190cfea9ae8d8eead55da2cbcdb665aa23807c3f279947841ef851a7d5cc8af",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$StatefulImplBase": {
+              "entry": "tools/jackson/core/util/RecyclerPool$StatefulImplBase.class",
+              "sha256": "2c2ba62a447174d1794ecbfa1816765cac78b1b205c07f270537d3299c982072",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "59698632ff60526afdfce07d94384024c6ed1d56033ee1af6daa7512b22b04a7",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q6",
+          "outcome": {
+            "return": "handler=duplicate/IllegalStateException|counts=00,00,00,10,00|links=true,true,false,true|same=true"
+          },
+          "classBindings": {
+            "tools.jackson.core.util.BufferRecycler": {
+              "entry": "tools/jackson/core/util/BufferRecycler.class",
+              "sha256": "369b60c43617e05c52700a90cd6fbbb5a0725cd8f580a9b906d774ba457a85a1",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool": {
+              "entry": "tools/jackson/core/util/RecyclerPool.class",
+              "sha256": "ecae070d891b29f22d0a626da7f032e9e2b75d38b2e3b64d0c26577250c6a886",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$WithPool": {
+              "entry": "tools/jackson/core/util/RecyclerPool$WithPool.class",
+              "sha256": "cb3522a2e71ef43b193a34229e588c4e9627c787ab1232dd7275533138e98de3",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.JsonRecyclerPools": {
+              "entry": "tools/jackson/core/util/JsonRecyclerPools.class",
+              "sha256": "9ca9b35c12ef33cf9d1d1093a220f401b3d918d9b322a4afe5c6eec4d4e759f2",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool": {
+              "entry": "tools/jackson/core/util/JsonRecyclerPools$ConcurrentDequePool.class",
+              "sha256": "faff0e5e2b8c14d7c85ee51bd1fb1bc9970a9351f1f8afb4605e2ab19c5878e8",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase": {
+              "entry": "tools/jackson/core/util/RecyclerPool$ConcurrentDequePoolBase.class",
+              "sha256": "8190cfea9ae8d8eead55da2cbcdb665aa23807c3f279947841ef851a7d5cc8af",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$StatefulImplBase": {
+              "entry": "tools/jackson/core/util/RecyclerPool$StatefulImplBase.class",
+              "sha256": "2c2ba62a447174d1794ecbfa1816765cac78b1b205c07f270537d3299c982072",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "parent/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "59698632ff60526afdfce07d94384024c6ed1d56033ee1af6daa7512b22b04a7",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "s1",
+          "outcome": {
+            "return": "counts=0,0,1,0|links=true,false,true|same=true"
+          },
+          "classBindings": {
+            "tools.jackson.core.util.BufferRecycler": {
+              "entry": "tools/jackson/core/util/BufferRecycler.class",
+              "sha256": "83e1d794db03ea9ee86bd9efc7a4947108069e2c579f3963817ec7c2b62098e5",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool": {
+              "entry": "tools/jackson/core/util/RecyclerPool.class",
+              "sha256": "ecae070d891b29f22d0a626da7f032e9e2b75d38b2e3b64d0c26577250c6a886",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$WithPool": {
+              "entry": "tools/jackson/core/util/RecyclerPool$WithPool.class",
+              "sha256": "cb3522a2e71ef43b193a34229e588c4e9627c787ab1232dd7275533138e98de3",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.JsonRecyclerPools": {
+              "entry": "tools/jackson/core/util/JsonRecyclerPools.class",
+              "sha256": "9ca9b35c12ef33cf9d1d1093a220f401b3d918d9b322a4afe5c6eec4d4e759f2",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool": {
+              "entry": "tools/jackson/core/util/JsonRecyclerPools$ConcurrentDequePool.class",
+              "sha256": "faff0e5e2b8c14d7c85ee51bd1fb1bc9970a9351f1f8afb4605e2ab19c5878e8",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase": {
+              "entry": "tools/jackson/core/util/RecyclerPool$ConcurrentDequePoolBase.class",
+              "sha256": "8190cfea9ae8d8eead55da2cbcdb665aa23807c3f279947841ef851a7d5cc8af",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$StatefulImplBase": {
+              "entry": "tools/jackson/core/util/RecyclerPool$StatefulImplBase.class",
+              "sha256": "2c2ba62a447174d1794ecbfa1816765cac78b1b205c07f270537d3299c982072",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "59698632ff60526afdfce07d94384024c6ed1d56033ee1af6daa7512b22b04a7",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "s2",
+          "outcome": {
+            "return": "counts=0,0,0,1|distinct=true|beforeRelease=true,true|afterRelease=false,true"
+          },
+          "classBindings": {
+            "tools.jackson.core.util.BufferRecycler": {
+              "entry": "tools/jackson/core/util/BufferRecycler.class",
+              "sha256": "83e1d794db03ea9ee86bd9efc7a4947108069e2c579f3963817ec7c2b62098e5",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool": {
+              "entry": "tools/jackson/core/util/RecyclerPool.class",
+              "sha256": "ecae070d891b29f22d0a626da7f032e9e2b75d38b2e3b64d0c26577250c6a886",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$WithPool": {
+              "entry": "tools/jackson/core/util/RecyclerPool$WithPool.class",
+              "sha256": "cb3522a2e71ef43b193a34229e588c4e9627c787ab1232dd7275533138e98de3",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.JsonRecyclerPools": {
+              "entry": "tools/jackson/core/util/JsonRecyclerPools.class",
+              "sha256": "9ca9b35c12ef33cf9d1d1093a220f401b3d918d9b322a4afe5c6eec4d4e759f2",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool": {
+              "entry": "tools/jackson/core/util/JsonRecyclerPools$ConcurrentDequePool.class",
+              "sha256": "faff0e5e2b8c14d7c85ee51bd1fb1bc9970a9351f1f8afb4605e2ab19c5878e8",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase": {
+              "entry": "tools/jackson/core/util/RecyclerPool$ConcurrentDequePoolBase.class",
+              "sha256": "8190cfea9ae8d8eead55da2cbcdb665aa23807c3f279947841ef851a7d5cc8af",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$StatefulImplBase": {
+              "entry": "tools/jackson/core/util/RecyclerPool$StatefulImplBase.class",
+              "sha256": "2c2ba62a447174d1794ecbfa1816765cac78b1b205c07f270537d3299c982072",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "59698632ff60526afdfce07d94384024c6ed1d56033ee1af6daa7512b22b04a7",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "s3",
+          "outcome": {
+            "return": "counts=00,00,00,10,10,00|release=false,true|freshB=true|sameA=true|held=true,true,true"
+          },
+          "classBindings": {
+            "tools.jackson.core.util.BufferRecycler": {
+              "entry": "tools/jackson/core/util/BufferRecycler.class",
+              "sha256": "83e1d794db03ea9ee86bd9efc7a4947108069e2c579f3963817ec7c2b62098e5",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool": {
+              "entry": "tools/jackson/core/util/RecyclerPool.class",
+              "sha256": "ecae070d891b29f22d0a626da7f032e9e2b75d38b2e3b64d0c26577250c6a886",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$WithPool": {
+              "entry": "tools/jackson/core/util/RecyclerPool$WithPool.class",
+              "sha256": "cb3522a2e71ef43b193a34229e588c4e9627c787ab1232dd7275533138e98de3",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.JsonRecyclerPools": {
+              "entry": "tools/jackson/core/util/JsonRecyclerPools.class",
+              "sha256": "9ca9b35c12ef33cf9d1d1093a220f401b3d918d9b322a4afe5c6eec4d4e759f2",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool": {
+              "entry": "tools/jackson/core/util/JsonRecyclerPools$ConcurrentDequePool.class",
+              "sha256": "faff0e5e2b8c14d7c85ee51bd1fb1bc9970a9351f1f8afb4605e2ab19c5878e8",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase": {
+              "entry": "tools/jackson/core/util/RecyclerPool$ConcurrentDequePoolBase.class",
+              "sha256": "8190cfea9ae8d8eead55da2cbcdb665aa23807c3f279947841ef851a7d5cc8af",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$StatefulImplBase": {
+              "entry": "tools/jackson/core/util/RecyclerPool$StatefulImplBase.class",
+              "sha256": "2c2ba62a447174d1794ecbfa1816765cac78b1b205c07f270537d3299c982072",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "59698632ff60526afdfce07d94384024c6ed1d56033ee1af6daa7512b22b04a7",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "s4",
+          "outcome": {
+            "return": "counts=0,0,0,1,0|alwaysUnlinked=true|same=true"
+          },
+          "classBindings": {
+            "tools.jackson.core.util.BufferRecycler": {
+              "entry": "tools/jackson/core/util/BufferRecycler.class",
+              "sha256": "83e1d794db03ea9ee86bd9efc7a4947108069e2c579f3963817ec7c2b62098e5",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool": {
+              "entry": "tools/jackson/core/util/RecyclerPool.class",
+              "sha256": "ecae070d891b29f22d0a626da7f032e9e2b75d38b2e3b64d0c26577250c6a886",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$WithPool": {
+              "entry": "tools/jackson/core/util/RecyclerPool$WithPool.class",
+              "sha256": "cb3522a2e71ef43b193a34229e588c4e9627c787ab1232dd7275533138e98de3",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.JsonRecyclerPools": {
+              "entry": "tools/jackson/core/util/JsonRecyclerPools.class",
+              "sha256": "9ca9b35c12ef33cf9d1d1093a220f401b3d918d9b322a4afe5c6eec4d4e759f2",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool": {
+              "entry": "tools/jackson/core/util/JsonRecyclerPools$ConcurrentDequePool.class",
+              "sha256": "faff0e5e2b8c14d7c85ee51bd1fb1bc9970a9351f1f8afb4605e2ab19c5878e8",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase": {
+              "entry": "tools/jackson/core/util/RecyclerPool$ConcurrentDequePoolBase.class",
+              "sha256": "8190cfea9ae8d8eead55da2cbcdb665aa23807c3f279947841ef851a7d5cc8af",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$StatefulImplBase": {
+              "entry": "tools/jackson/core/util/RecyclerPool$StatefulImplBase.class",
+              "sha256": "2c2ba62a447174d1794ecbfa1816765cac78b1b205c07f270537d3299c982072",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "59698632ff60526afdfce07d94384024c6ed1d56033ee1af6daa7512b22b04a7",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "s5",
+          "outcome": {
+            "return": "counts=0,0,1,0,0|links=true,false,true|same=true|extraDistinct=true|held=true,true"
+          },
+          "classBindings": {
+            "tools.jackson.core.util.BufferRecycler": {
+              "entry": "tools/jackson/core/util/BufferRecycler.class",
+              "sha256": "83e1d794db03ea9ee86bd9efc7a4947108069e2c579f3963817ec7c2b62098e5",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool": {
+              "entry": "tools/jackson/core/util/RecyclerPool.class",
+              "sha256": "ecae070d891b29f22d0a626da7f032e9e2b75d38b2e3b64d0c26577250c6a886",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$WithPool": {
+              "entry": "tools/jackson/core/util/RecyclerPool$WithPool.class",
+              "sha256": "cb3522a2e71ef43b193a34229e588c4e9627c787ab1232dd7275533138e98de3",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.JsonRecyclerPools": {
+              "entry": "tools/jackson/core/util/JsonRecyclerPools.class",
+              "sha256": "9ca9b35c12ef33cf9d1d1093a220f401b3d918d9b322a4afe5c6eec4d4e759f2",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool": {
+              "entry": "tools/jackson/core/util/JsonRecyclerPools$ConcurrentDequePool.class",
+              "sha256": "faff0e5e2b8c14d7c85ee51bd1fb1bc9970a9351f1f8afb4605e2ab19c5878e8",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase": {
+              "entry": "tools/jackson/core/util/RecyclerPool$ConcurrentDequePoolBase.class",
+              "sha256": "8190cfea9ae8d8eead55da2cbcdb665aa23807c3f279947841ef851a7d5cc8af",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$StatefulImplBase": {
+              "entry": "tools/jackson/core/util/RecyclerPool$StatefulImplBase.class",
+              "sha256": "2c2ba62a447174d1794ecbfa1816765cac78b1b205c07f270537d3299c982072",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "59698632ff60526afdfce07d94384024c6ed1d56033ee1af6daa7512b22b04a7",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "occupied-non-null",
+          "outcome": {
+            "return": "handler=duplicate/IllegalStateException|counts=00,00,00,10,00|links=true,true,false,true|same=true"
+          },
+          "classBindings": {
+            "tools.jackson.core.util.BufferRecycler": {
+              "entry": "tools/jackson/core/util/BufferRecycler.class",
+              "sha256": "83e1d794db03ea9ee86bd9efc7a4947108069e2c579f3963817ec7c2b62098e5",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool": {
+              "entry": "tools/jackson/core/util/RecyclerPool.class",
+              "sha256": "ecae070d891b29f22d0a626da7f032e9e2b75d38b2e3b64d0c26577250c6a886",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$WithPool": {
+              "entry": "tools/jackson/core/util/RecyclerPool$WithPool.class",
+              "sha256": "cb3522a2e71ef43b193a34229e588c4e9627c787ab1232dd7275533138e98de3",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.JsonRecyclerPools": {
+              "entry": "tools/jackson/core/util/JsonRecyclerPools.class",
+              "sha256": "9ca9b35c12ef33cf9d1d1093a220f401b3d918d9b322a4afe5c6eec4d4e759f2",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool": {
+              "entry": "tools/jackson/core/util/JsonRecyclerPools$ConcurrentDequePool.class",
+              "sha256": "faff0e5e2b8c14d7c85ee51bd1fb1bc9970a9351f1f8afb4605e2ab19c5878e8",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase": {
+              "entry": "tools/jackson/core/util/RecyclerPool$ConcurrentDequePoolBase.class",
+              "sha256": "8190cfea9ae8d8eead55da2cbcdb665aa23807c3f279947841ef851a7d5cc8af",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$StatefulImplBase": {
+              "entry": "tools/jackson/core/util/RecyclerPool$StatefulImplBase.class",
+              "sha256": "2c2ba62a447174d1794ecbfa1816765cac78b1b205c07f270537d3299c982072",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "59698632ff60526afdfce07d94384024c6ed1d56033ee1af6daa7512b22b04a7",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q6",
+          "outcome": {
+            "return": "handler=outer/NullPointerException|counts=00,00,00,10,00|links=true,true,false,true|same=true"
+          },
+          "classBindings": {
+            "tools.jackson.core.util.BufferRecycler": {
+              "entry": "tools/jackson/core/util/BufferRecycler.class",
+              "sha256": "83e1d794db03ea9ee86bd9efc7a4947108069e2c579f3963817ec7c2b62098e5",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool": {
+              "entry": "tools/jackson/core/util/RecyclerPool.class",
+              "sha256": "ecae070d891b29f22d0a626da7f032e9e2b75d38b2e3b64d0c26577250c6a886",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$WithPool": {
+              "entry": "tools/jackson/core/util/RecyclerPool$WithPool.class",
+              "sha256": "cb3522a2e71ef43b193a34229e588c4e9627c787ab1232dd7275533138e98de3",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.JsonRecyclerPools": {
+              "entry": "tools/jackson/core/util/JsonRecyclerPools.class",
+              "sha256": "9ca9b35c12ef33cf9d1d1093a220f401b3d918d9b322a4afe5c6eec4d4e759f2",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool": {
+              "entry": "tools/jackson/core/util/JsonRecyclerPools$ConcurrentDequePool.class",
+              "sha256": "faff0e5e2b8c14d7c85ee51bd1fb1bc9970a9351f1f8afb4605e2ab19c5878e8",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase": {
+              "entry": "tools/jackson/core/util/RecyclerPool$ConcurrentDequePoolBase.class",
+              "sha256": "8190cfea9ae8d8eead55da2cbcdb665aa23807c3f279947841ef851a7d5cc8af",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "tools.jackson.core.util.RecyclerPool$StatefulImplBase": {
+              "entry": "tools/jackson/core/util/RecyclerPool$StatefulImplBase.class",
+              "sha256": "2c2ba62a447174d1794ecbfa1816765cac78b1b205c07f270537d3299c982072",
+              "provider": "jackson-core-3.3.1-SNAPSHOT.jar",
+              "classpathEntry": "fix/jackson-core-3.3.1-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "59698632ff60526afdfce07d94384024c6ed1d56033ee1af6daa7512b22b04a7",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
