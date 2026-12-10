@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-10T15:29:08.209Z",
-  "duration_seconds": 1997485,
+  "ended": "2026-12-10T16:02:27.368Z",
+  "duration_seconds": 1999484,
   "stats": {
     "turns": 818,
-    "api_calls": 8864,
-    "tool_calls": 7729,
+    "api_calls": 8875,
+    "tool_calls": 7740,
     "tool_errors": 71,
     "compactions": 32,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 120739,
-      "output_tokens": 6025036,
-      "cache_read_input_tokens": 2854947923,
-      "cache_creation_input_tokens": 17289084
+      "input_tokens": 120763,
+      "output_tokens": 6032855,
+      "cache_read_input_tokens": 2856903757,
+      "cache_creation_input_tokens": 17308113
     }
   },
   "tools": {
-    "Bash": 6935,
+    "Bash": 6946,
     "SendMessage": 281,
     "Edit": 130,
     "Read": 101,
@@ -632,24 +632,24 @@
     {
       "index": 32,
       "started": "2026-12-10T13:59:38.512Z",
-      "ended": "2026-12-10T15:29:08.209Z",
+      "ended": "2026-12-10T16:02:27.368Z",
       "turns": 7,
-      "api_calls": 84,
+      "api_calls": 95,
       "usage": {
-        "input_tokens": 182,
-        "output_tokens": 48160,
-        "cache_read_input_tokens": 9987286,
-        "cache_creation_input_tokens": 153297
+        "input_tokens": 206,
+        "output_tokens": 55979,
+        "cache_read_input_tokens": 11943120,
+        "cache_creation_input_tokens": 172326
       },
-      "peak_context_tokens": 167892
+      "peak_context_tokens": 186921
     }
   ],
   "log": {
-    "sha256": "9488e5c540da3ab9da4c86784253a24c0fb6c8a87c78b690f99b68ea9a8d432b",
-    "bytes": 162905241,
-    "lines": 78954,
-    "gzip_bytes": 28233370,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/9488e5c540da3ab9da4c86784253a24c0fb6c8a87c78b690f99b68ea9a8d432b.jsonl.gz"
+    "sha256": "d7a5263bb9a73a2aafad3308638af8c71432778b6bb2a392f776b648bde7b5a8",
+    "bytes": 163056565,
+    "lines": 79053,
+    "gzip_bytes": 28255636,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/d7a5263bb9a73a2aafad3308638af8c71432778b6bb2a392f776b648bde7b5a8.jsonl.gz"
   },
   "subagents": [
     {
@@ -39485,6 +39485,46 @@
       "summary": "Reconcile the Jackson proof workspace with its trace manifests",
       "body": "The proof workspace inherited fourteen references to two session logs from the integration line. Bring in the first committed integration revision containing both manifests. Its changed paths are disjoint from the worker's work. All 33 worker paths passed the scoped landing check and the combined tree passed the trace check with zero errors.",
       "log_sha256": "9488e5c540da3ab9da4c86784253a24c0fb6c8a87c78b690f99b68ea9a8d432b"
+    },
+    {
+      "change_id": "svlnkqrpswwuquqxqopqnxpwkqvoruql",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "d7a5263bb9a73a2aafad3308638af8c71432778b6bb2a392f776b648bde7b5a8"
+    },
+    {
+      "change_id": "usqzttqkuxquppnzrrolvqyuolzzmuku",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Release pr-jackson-core-1847-d9781829fdf3-brief from its hold in the dead-letter list",
+      "body": "`brief_queue.py release pr-jackson-core-1847-d9781829fdf3-brief`: it returns to the brief queue at its place, at the line's 7bbd958c9ea0.",
+      "log_sha256": "d7a5263bb9a73a2aafad3308638af8c71432778b6bb2a392f776b648bde7b5a8"
+    },
+    {
+      "change_id": "qmqyostttzvtzxolnxutznvsrzvmxmny",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261210-104856-pr-jackson-core-1775-pr-1775-caller-runti-71ea1a14: passed: 2 passed step(s) in 2m31s, peak 901.9 MiB (estimated 30m00s, 4.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261210-104856-pr-jackson-core-1775-pr-1775-landed-tests-4656eecf: passed: 3 passed step(s) in 3m40s, peak 966.3 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the pr-jackson-core-1775-0c856beed399-brief-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "d7a5263bb9a73a2aafad3308638af8c71432778b6bb2a392f776b648bde7b5a8"
+    },
+    {
+      "change_id": "msvwpvztmwoklxmzxnpoksmsvtrzywxt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261210-155509-lean-threeten-inputs-pin-9fa83a38: passed: 1 passed step(s) in 9.0s, peak 1.5 GiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-jackson-core-1775-0c856beed399-brief-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "d7a5263bb9a73a2aafad3308638af8c71432778b6bb2a392f776b648bde7b5a8"
+    },
+    {
+      "change_id": "tnxstqtwzuolnswmyqxlvoouwztvusrv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
+      "body": "",
+      "log_sha256": "d7a5263bb9a73a2aafad3308638af8c71432778b6bb2a392f776b648bde7b5a8"
     }
   ],
   "logs": {
@@ -45680,6 +45720,12 @@
       "lines": 18477,
       "gzip_bytes": 7149349,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/d767ca1a9fad21806233650678d6cf6a3c07cfcfde973983a777854e6da452df.jsonl.gz"
+    },
+    "d7a5263bb9a73a2aafad3308638af8c71432778b6bb2a392f776b648bde7b5a8": {
+      "bytes": 163056565,
+      "lines": 79053,
+      "gzip_bytes": 28255636,
+      "url": null
     },
     "d7bb920724f7bea2957ba4b50ad30de5a8c67fd1e433fc9f2c34305962a4b3cd": {
       "bytes": 110753233,
