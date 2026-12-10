@@ -134,14 +134,65 @@ def adjudicate():
             'independentGate': load(HERE / 'round-one.json')['independentGate']}
 
 
+def check_closeout(directed):
+    import project_review
+
+    result = load(HERE / 'results.json')
+    qa = result['publicationQA']
+    for pin in [*result['evidence'], qa['collector'], qa['output']]:
+        require(digest((ROOT / pin['path']).read_bytes()) == pin['sha256'], 'a final evidence handle changed')
+    job = qa['job']
+    dated = ROOT / 'verification/results' / job[:4] / job[4:6] / job[6:8] / job / 'result.json'
+    location = None if dated.exists() else {'where': 'other-head', 'commit': qa['collectionCommit']}
+    reader = JobOutput(ROOT, job, location)
+    require(reader.raw == (ROOT / qa['collector']['path']).read_bytes() and reader.receipt['status'] == 'passed'
+            and reader.receipt['fulfillment']['state'] == 'fulfilled' and reader.receipt['job']['spec']['purpose'] == 'test'
+            and reader.output(qa['output']['path']) == (ROOT / qa['output']['path']).read_bytes(),
+            'saved publication evidence differs from the fulfilled QA job')
+    replay = load(ROOT / qa['output']['path'])
+    require((replay['job'], replay['source']) == (job, reader.receipt['sourceCommit']), 'different QA revision')
+    for delivery in (replay['authentic'], replay['privateSuccessor']):
+        require(delivery['settled'] == delivery['afterRedelivery'] and delivery['deliveries'] == 2
+                and delivery['newProofJobs'] == delivery['newProofStarts'] == 0, 'publication created proof work or changed generations')
+    for publication in replay['authentic']['cases']:
+        case = Path(publication['case'])
+        raw, page = (ROOT / case / 'review.json').read_bytes(), (ROOT / case / 'review.md').read_bytes()
+        require((digest(raw), digest(page)) == (publication['reviewJson'], publication['reviewMarkdown'])
+                and project_review.render(json.loads(raw), case).encode() == page, 'published pair differs from the selected Git generation')
+    authentic, = [c for c in replay['authentic']['cases'] if 'checkedMethods' in c]
+    private, = replay['privateSuccessor']['cases']
+    require(authentic['grade'] == 'established' and private['grade'] == 'open' and
+            private['sides']['parent'] == authentic['sides']['parent'] and 'fix' not in private['checkedMethods']
+            and 'checked loop differs' in private['sides']['fix']['firstOperation'], 'incorrect scalar or array grade')
+    for path, sha in replay['scalarControl']['originals'].items():
+        require(digest((ROOT / path).read_bytes()) == sha, 'original assurance evidence changed')
+    first = load(HERE / 'round-one.json')
+    by_case = {r['case']: r for r in result['cases']}
+    live = [by_case[c['position']] for c in first['cases'] if c['arm'] != 'retained-certificate']
+    require(len(by_case) == len(result['cases']) == 4 and len(live) == 3
+            and sum(r['functional'] == 'witnessed' for r in live) == result['functionalGate']['liveComplete'] == 2
+            and by_case['collections-701']['directedDisposition'] == directed['collections']['state'] == 'held-by-policy'
+            and by_case['collections-701']['resume'] is None and result['functionalGate']['verdict'] == 'open'
+            and result['independentGate'] == first['independentGate'] == directed['independentGate'], 'sealed denominator or gate differs')
+    for original in first['cases']:
+        row = by_case[original['position']]
+        require(row['pins'] == original['originalRevisions'] and row['originalReview'] == original['review']
+                and all(row['firstFunnel'][k] == original[k] for k in row.get('firstFunnel', {})), 'first case evidence changed')
+    print('Four final case rows, the positive and private grades, both renders and the publication collector verified.')
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write', action='store_true')
+    parser.add_argument('--final', action='store_true', help='also reopen the publication job and check the final case rows')
+    args = parser.parse_args()
     data = adjudicate()
     path = HERE / 'round-two.json'
-    if parser.parse_args().write:
+    if args.write:
         with path.open('x') as target:
             target.write(json.dumps(data, indent=2, ensure_ascii=False) + '\n')
     else:
         require(load(path) == data, 'saved round-two findings differ')
+    if args.final:
+        check_closeout(data)
     print('Round 2 seal, three collectors, 526 JVM calls, two selector transcripts and four population grades verified.')

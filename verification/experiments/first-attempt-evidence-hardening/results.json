@@ -1,0 +1,586 @@
+{
+  "schema": "first-attempt-hardening-decision/v1",
+  "family": "first-attempt-evidence-hardening",
+  "evidence": [
+    {
+      "path": "verification/experiments/first-attempt-evidence-hardening/setup-audit.json",
+      "sha256": "089bbae4c603883fdd74363d4919c0d6a3ad8e32254a49ec9f8d7a372c8e110c"
+    },
+    {
+      "path": "verification/experiments/first-attempt-evidence-hardening/round-one.json",
+      "sha256": "9d3eecfe4ad8cb7abdc56d5d002c3f198b883539efeea84e58e3c326cc7e5a4d"
+    },
+    {
+      "path": "verification/experiments/first-attempt-evidence-hardening/round-two.json",
+      "sha256": "b7108f071c07a245894ce47dad37306021421f8074ce79cafad3a025f604e90f"
+    },
+    {
+      "path": "verification/experiments/first-attempt-evidence-hardening/publication-replay.json",
+      "sha256": "1b3f188e9dacef0268ad2a103031c4cf6216628267764be064b6ce127086b3b6"
+    }
+  ],
+  "cases": [
+    {
+      "case": "codec-434",
+      "role": "independent-transfer",
+      "pins": {
+        "parent": "143dd5228c02e8ea5db8414aedd9efdb4f9d19ee",
+        "fix": "f890da3cb5320745009160065ffe95aeb23b91a1"
+      },
+      "originalReview": {
+        "commit": "945f86940d75ba8d313984a365587a624ba693d3",
+        "review": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/review.json",
+        "reviewSha256": "b8b8dc8638d998693ab150dfd9ca41b0e40e1b0ed439ddf1d3333790714906b4"
+      },
+      "readyReceipt": "6f034b839b32a8d40411d55db99f7b8ed5fbbf63b63a9dbd0d3a7535d245a6aa",
+      "setupJobs": [
+        "20261210-033219-resolve-6f034b839b32-codec-434-build-the",
+        "20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4"
+      ],
+      "exposedTo09": true,
+      "firstFunnel": {
+        "assigned": true,
+        "ready": true,
+        "preflightAdmittedForRegisteredCaller": true,
+        "firstPlanAddressesCentralQuestion": "partial",
+        "firstCallerReachesChangedBehavior": "partial",
+        "usefulFirstResultWithRegisteredControl": true,
+        "publishedPairedResultForRegisteredCaller": true
+      },
+      "firstCaller": {
+        "path": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/public/caller/PublicCaller.java",
+        "sha256": "76699431004077bb4b0d2209957008bc7df6dcc6ab115f2d648743947efdaead"
+      },
+      "firstLoadedClasses": {
+        "parent": {
+          "org.apache.commons.codec.binary.Base16": "2ef77f037f9a94ce67bb93ff0eed280fdddcf02ebe86bdaa38a2e8ab700bbd01",
+          "org.apache.commons.codec.binary.Base16$Builder": "ac49948da1c3e5338404dd30fd3807167edba07b13846c3e61e83af6bfa455bb",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23",
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20"
+        },
+        "fix": {
+          "org.apache.commons.codec.binary.Base16": "84a3714fe1ba95b1ab49a728b54829d8a4d0c9c6842e709f763ad75fe9b9ce51",
+          "org.apache.commons.codec.binary.Base16$Builder": "7c554eb7105ab602e3b3ab75a0ecebf6c6b786cce88466d13beb5a2321bcbebd",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23",
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20"
+        }
+      },
+      "firstGeneration": "1c2651fa4ebb1b1eeffe98d33bc6c1d0acf0b86f1bf94a9a0df6ae34ed55c8a8",
+      "firstJobs": [
+        {
+          "job": "20261210-043106-pr-commons-codec-434-review-baef9914",
+          "receipt": {
+            "path": "verification/results/2026/12/10/20261210-043106-pr-commons-codec-434-review-baef9914/result.json",
+            "sha256": "ae4ee44ac76bb8c9e34c4161d230f8731920d64e3e387fb1b5edf1f2258c19f5"
+          },
+          "wallSeconds": 72.0,
+          "requestedStepCpuSeconds": 61.782
+        },
+        {
+          "job": "20261210-043106-pr-commons-codec-434-review-15b9b88e",
+          "receipt": {
+            "path": "verification/results/2026/12/10/20261210-043106-pr-commons-codec-434-review-15b9b88e/result.json",
+            "sha256": "93765165e9a4aa3281b286ca887ca3138ee8af90412b65decfbd98a89c13f36e"
+          },
+          "wallSeconds": 102.0,
+          "requestedStepCpuSeconds": 101.746
+        }
+      ],
+      "firstWorkerSpendUsd": 21.216967,
+      "independentCredit": 0,
+      "exposure": "The sealed detector names the evaluator brief, the setup patch and a broad trace path. The domain worker reported no earlier answer. The generation supplied all ten questions. The receipt cannot establish independent selection. Shared JSON lines alone would not settle this.",
+      "fullyWitnessedOnFirstRegistration": false,
+      "functional": "witnessed",
+      "strength": "Complete original JVM population on this frozen alphabet, original pair and one-byte guard",
+      "directedReceipt": {
+        "commit": "169a4d200a814b78497a70f731018fe0bcc2274a",
+        "review": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/review.json",
+        "reviewSha256": "ce82f81720ca6f94f4888c6696f928d530bf2f82bba037dba7bfb57c3a81971e"
+      },
+      "generation": "2d106d642ff0730206c74018398b0329ae14f270800977189ece563cca35d67c",
+      "population": {
+        "parent": 196,
+        "fix": 256
+      },
+      "directedJobs": [
+        "20261210-064739-pr-commons-codec-434-review-61cef2c9",
+        "20261210-064739-pr-commons-codec-434-same-array-00e4981f",
+        "20261210-064739-pr-commons-codec-434-selector-coverage-327be059"
+      ],
+      "directedWorkerSpendUsd": 19.793444,
+      "strict": {
+        "parent": {
+          "kind": "finite original JVM",
+          "receipt": "runs/20261210-064739-pr-commons-codec-434-review-61cef2c9/native-parent.json",
+          "conclusion": "refuted by original JVM",
+          "formalConclusion": "open",
+          "checkerBlocker": "qualify the checker candidate violation independently"
+        },
+        "fix": {
+          "kind": "finite original JVM",
+          "receipt": "runs/20261210-064739-pr-commons-codec-434-review-61cef2c9/native-fix.json",
+          "conclusion": "matched on every replayed input",
+          "formalConclusion": "open",
+          "checkerBlocker": "The tool's own checker's counterexample roundTrips(u=10) does not reproduce: the method returns true in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker covers by an invariant (java.util.Arrays.fill at pc 5): the invariant says less of the loop than its iterations do, so a state past it may be one no run reaches, and nothing is proved or refuted. The first stop is that the unwinding of 1 loop was exhausted at --unwind 32: java.util.Arrays.fill (line 3287, pc 5), which goes round 71 times: --unwind 71 covers it. Run it again with --unwind 71, which follows every iteration exactly"
+        }
+      },
+      "remaining": "Other alphabets, invalid tables, longer streams and other JVMs require separate registrations. Independent selection needs an unseen comparable PR.",
+      "canonicalPublication": {
+        "command": "2a25af541d4ca3a8edf59e52cd1b0fa5a151fed3f3c649d493272cc8f094e8fb",
+        "generation": 1,
+        "planSha256": "eda2389aa22760589608da46d16e892f45394370968528d97ba600e0b629a1a3",
+        "inputSha256": "54365650fbbab1f87d3911ef22913c10555d210e6cc0ca112cffd58125dbd48e",
+        "reviewJson": "ce82f81720ca6f94f4888c6696f928d530bf2f82bba037dba7bfb57c3a81971e",
+        "reviewMarkdown": "c03a35351b5beb0ed3fef6252c0c16d15ece78e5b5f6a4c64b5e22d8a7ffc260"
+      },
+      "directedStepCpuSeconds": 178.72,
+      "directedWallSeconds": 200
+    },
+    {
+      "case": "collections-701",
+      "role": "independent-transfer",
+      "pins": {
+        "parent": "a70ffd614602fa07d2429d76f77abcd1816d0be9",
+        "fix": "e218502f9f82237404bbce8e8ba5f81ffb467198"
+      },
+      "originalReview": {
+        "commit": "945f86940d75ba8d313984a365587a624ba693d3",
+        "review": "verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first/review.json",
+        "reviewSha256": "5d8cca23fbeb157461c0821eaec0fceef5bb559fbf4f491b77cbe0df1b6fd2e3"
+      },
+      "readyReceipt": "07b014260762a4dd60e31df3423d4a5c44e0a740905c5f5a7c23509e08c7d98e",
+      "setupJobs": [
+        "20261210-033219-resolve-07b014260762-collections-701-bui",
+        "20261210-034000-first-attempt-eviden-collections-701-land-3da4d0d6"
+      ],
+      "exposedTo09": true,
+      "firstFunnel": {
+        "assigned": true,
+        "ready": true,
+        "preflightAdmittedForRegisteredCaller": true,
+        "firstPlanAddressesCentralQuestion": "yes",
+        "firstCallerReachesChangedBehavior": "yes",
+        "usefulFirstResultWithRegisteredControl": true,
+        "publishedPairedResultForRegisteredCaller": true
+      },
+      "firstCaller": {
+        "path": "verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first/public/caller/PublicCaller.java",
+        "sha256": "5068a284eb93cb56afdc20ef7ef40c579abbe1672d6fa8c487021fb135aea702"
+      },
+      "firstLoadedClasses": {
+        "parent": {
+          "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
+          "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "86d7bf8f3b02cb34dda8756cf03af3b7bde586088203a3284e60da26c49ba14d",
+          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$UniqueSetIterator": "c8b820f3ae45e49c5654c5fa9b73a1b5a0611877eaf8e6715845fdf29d32dabf",
+          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator": "46a839d028164abd9cd082d92e0efb054818a6937a867843c838571d117d90e0",
+          "PublicCaller": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
+          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator": "6f1a2052d7f07f1951e581fa4bb8baf373f47087a590fd0054ae38eb21c88110"
+        },
+        "fix": {
+          "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
+          "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "4cec1f8ecacda05fd2ec2bd43a568be2406aceb14d1b8ebb6b352ee6d76d230b",
+          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$UniqueSetIterator": "98e336f02a7d927f68349e1b084ddb15fc1068f69549db434f305f4d83e368d6",
+          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator": "a51e4266f05c3364212c428761343bd34dced79bffe6a4cce99520b5b00b8aae",
+          "PublicCaller": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
+          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator": "8cca0a7585e1322be90b9a1c23a2022eeeb738d5d103241400e73e4d0175b647"
+        }
+      },
+      "firstGeneration": "f8dc1c65d1df72c002a64191ffcd7aa83cc15d2a918f6ff5cb5a93ecc0594f78",
+      "firstJobs": [
+        {
+          "job": "20261210-043223-pr-commons-collect-7-review-a8c4c210",
+          "receipt": {
+            "path": "verification/results/2026/12/10/20261210-043223-pr-commons-collect-7-review-a8c4c210/result.json",
+            "sha256": "364557a903cfaaa949d1b9f8a3cd2a9305aa4f02900c3eda9d60493ca41aec54"
+          },
+          "wallSeconds": 184.0,
+          "requestedStepCpuSeconds": 200.368
+        },
+        {
+          "job": "20261210-043223-pr-commons-collect-7-review-98dc3401",
+          "receipt": {
+            "path": "verification/results/2026/12/10/20261210-043223-pr-commons-collect-7-review-98dc3401/result.json",
+            "sha256": "3a8947ca7d20061b6235f9401579c9616e398fa0a22df7af42a4af0143d820f7"
+          },
+          "wallSeconds": 226.0,
+          "requestedStepCpuSeconds": 248.429
+        }
+      ],
+      "firstWorkerSpendUsd": 21.258867,
+      "independentCredit": 0,
+      "exposure": "The generator supplied the entire caller, predictions and oracle to the domain phase. The seal flags the setup patch and content overlaps including a prior worked example. A single matching Java line does not establish copying. Independent question choice across the chain is unassessable.",
+      "fullyWitnessedOnFirstRegistration": false,
+      "functional": "partial",
+      "strength": "Both first view removals exposed the stale total and preserved the surviving key",
+      "missing": [
+        "multiplicity of the group actually returned",
+        "untouched traversal"
+      ],
+      "directedDisposition": "held-by-policy",
+      "policy": "VF-061",
+      "resume": null,
+      "directedJobs": [],
+      "heldGenerateSpendUsd": 1.836531,
+      "decision": "Work without this membership. Retain its round-one evidence and the original denominator.",
+      "firstPublication": {
+        "workspaceCommit": "0e85097102f221acf848dfba0d3674f42436857b",
+        "workspaceFormats": {
+          "review.json": "f1fc033a5ee3200a6dd5f18ef03f996101e37f195253479e82deaf465e95d62d",
+          "review.md": "09643b2ba2fc5c1ef15a0e8283f0d102c2d221e561e38ef68e761b569bc036ac"
+        },
+        "sealedFormats": {
+          "review.json": "5d8cca23fbeb157461c0821eaec0fceef5bb559fbf4f491b77cbe0df1b6fd2e3",
+          "review.md": "09643b2ba2fc5c1ef15a0e8283f0d102c2d221e561e38ef68e761b569bc036ac"
+        },
+        "workspaceReplaySubmissions": 0,
+        "workspaceReplayStarts": 0,
+        "landingChange": "Only each attempt.state changed from recorded-elsewhere to collected."
+      },
+      "independentUse": "Needs a genuinely different unseen assignment and evidence of independent selection. This held membership ends at generation."
+    },
+    {
+      "case": "jsoup-2615",
+      "role": "historical-reassessment",
+      "pins": {
+        "parent": "6d8d487efc573b132df4e12b94f0f0eea1d31451",
+        "fix": "1eb02ea3948ea7bc2aaac4019f615736f266828f"
+      },
+      "originalReview": {
+        "commit": "945f86940d75ba8d313984a365587a624ba693d3",
+        "review": "verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/assessments/commission05-parser/review.json",
+        "reviewSha256": "674fd93779a87254761c9345ba0b78c0b32bf8ad247b4060e301b88698d06d64"
+      },
+      "readyReceipt": "acac9f076c1a663c3f46aac3eda095c7add1f4dfb1921af7db2ee1dc6e5feb84",
+      "setupJobs": [
+        "20261204-093804-resolve-acac9f076c1a-pr-2615-build-the-j",
+        "20261203-224225-pr-jsoup-2615-cc9e90-pr-2615-landed-tests-02ae750c"
+      ],
+      "exposedTo09": true,
+      "firstFunnel": {
+        "assigned": true,
+        "ready": true,
+        "preflightAdmittedForRegisteredCaller": true,
+        "firstPlanAddressesCentralQuestion": "yes",
+        "firstCallerReachesChangedBehavior": "yes",
+        "usefulFirstResultWithRegisteredControl": true,
+        "publishedPairedResultForRegisteredCaller": true
+      },
+      "firstCaller": {
+        "path": "verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/assessments/commission05-parser/public/caller/PublicCaller.java",
+        "sha256": "fc07517f0702685c2e385973c31e809249a04d8c0cbcb3f1cc6d97e5a8fad62d"
+      },
+      "firstLoadedClasses": {
+        "parent": {
+          "org.jsoup.parser.Parser": "db01639fae2fdc0d1b029a1bd01d5f3c4424f37afe11d23a1de62a05c67808c3",
+          "org.jsoup.parser.HtmlTreeBuilder": "8a073411290fc6b342fe9381025869c558ae95c949e20def4983c601747c6cb1",
+          "PublicCaller": "5153c14bae47dbdebc289a924ee11315b27289433df1dc6c7e8999f8646b163e"
+        },
+        "fix": {
+          "org.jsoup.parser.Parser": "db01639fae2fdc0d1b029a1bd01d5f3c4424f37afe11d23a1de62a05c67808c3",
+          "org.jsoup.parser.HtmlTreeBuilder": "96dce9ee99426497e21899b6770baba4bcadccee0003015a2bd47428fca75d0e",
+          "PublicCaller": "5153c14bae47dbdebc289a924ee11315b27289433df1dc6c7e8999f8646b163e"
+        }
+      },
+      "firstGeneration": "592ee9a40a90c59edd6c9ba81cf22403f127217dd894360cd2690dde825fa920",
+      "firstJobs": [
+        {
+          "job": "20261210-043255-pr-jsoup-2615-c8871b-review-d6cfde53",
+          "receipt": {
+            "path": "verification/results/2026/12/10/20261210-043255-pr-jsoup-2615-c8871b-review-d6cfde53/result.json",
+            "sha256": "1707fd221f48a433e0fe527c639595efc7cd76a5cfcb058940df9991a7840874"
+          },
+          "wallSeconds": 303.0,
+          "requestedStepCpuSeconds": 70.6
+        }
+      ],
+      "firstWorkerSpendUsd": 24.256979,
+      "independentCredit": null,
+      "exposure": "Whole checkout and earlier q6/q9 answers were provided under the declared assisted view.",
+      "fullyWitnessedOnFirstRegistration": true,
+      "functional": "witnessed",
+      "strength": "Original q6/q9 parser observations with matched-output caller substitution and restoration",
+      "control": {
+        "path": "verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/assessments/commission05-parser/runs/20261210-043255-pr-jsoup-2615-c8871b-review-d6cfde53/matching-return-control.json",
+        "sha256": "22fdf825343748c9211f990684143de260d974efaf6d97ac7d88f5d07979916a",
+        "original": "5153c14bae47dbdebc289a924ee11315b27289433df1dc6c7e8999f8646b163e",
+        "substitute": "49203e246026d0acfc956aed25c6a4c1667c60a15708e6b5c2642f1eba81d116",
+        "visibleReturn": {
+          "return": "html(head(template(template)),body) errors=2"
+        },
+        "substituteGrade": "open",
+        "restored": 4
+      },
+      "remaining": "Keep the original symbolic-depth obligation separate. Reassess it after strict support for ArrayList.<init>(int) at ParseErrorList.java:16.",
+      "canonicalPublication": {
+        "command": "9a45939fea76e62e63a4a92a4137ed5aed71642fe2b061afb8552b416fdd0f01",
+        "generation": 1,
+        "planSha256": "ed798d104d7722e94116a646396e87ca9b01bbca580cfe6dec634eda4177e043",
+        "inputSha256": "7bb9600e9adfdb179d70200ebb58150f06f44995187053f9dcf488b1ebf92f35",
+        "reviewJson": "674fd93779a87254761c9345ba0b78c0b32bf8ad247b4060e301b88698d06d64",
+        "reviewMarkdown": "9b83569cbe7eb46a2c762f8faf6bb9e41140a3319320c536ba9536d615f63fe0"
+      }
+    },
+    {
+      "case": "guava-8850",
+      "role": "retained-certificate",
+      "pins": {
+        "parent": "1b402e477ebdc9b032cd1761882480a93d75224b",
+        "fix": "d0eedd30a2c4f3ac140aefff77444cd2a4beae1c"
+      },
+      "originalReview": {
+        "commit": "16a01b90e76cd2543f562b6ab7dcd1805e4610d5",
+        "review": "verification/projects/google/guava/8850/1b402e477ebdc9b032cd1761882480a93d75224b-d0eedd30a2c4f3ac140aefff77444cd2a4beae1c/assessments/first-evidence-v1/review.json",
+        "reviewSha256": "62bc0a7db1819688ed918a29d15a33bac9d39e3be95e16f29426f38063930047",
+        "revisions": {
+          "fix": "d0eedd30a2c4f3ac140aefff77444cd2a4beae1c",
+          "parent": "1b402e477ebdc9b032cd1761882480a93d75224b"
+        }
+      },
+      "readyReceipt": "cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba",
+      "setupJobs": [
+        "20261204-232122-resolve-cfe8f2b5fe3c-p20-guava-8850-buil",
+        "20261204-230517-java-pr-proof-transf-p20-guava-8850-lande-45edbf5f"
+      ],
+      "exposedTo09": true,
+      "functional": "qualified archive-only",
+      "independentCredit": null,
+      "exposure": "The evaluator received the archived rule, both bounded caller registrations and prior report.",
+      "strength": "Implementation-specific nested-search rule on the guarded fix and legacy preservation on the parent",
+      "authenticReview": {
+        "path": "verification/projects/google/guava/8850/1b402e477ebdc9b032cd1761882480a93d75224b-d0eedd30a2c4f3ac140aefff77444cd2a4beae1c/assessments/commission05-certificate/review.json",
+        "sha256": "884b25f228a39ea029924b7930b412710082f34cca8d253daad66047b4760d64"
+      },
+      "authenticMarkdown": {
+        "path": "verification/projects/google/guava/8850/1b402e477ebdc9b032cd1761882480a93d75224b-d0eedd30a2c4f3ac140aefff77444cd2a4beae1c/assessments/commission05-certificate/review.md",
+        "sha256": "d9731b5e4c84dbdce65c142e243fed98b4972b8cc677075cb3771fc628c8b6d9"
+      },
+      "actualClassAndMethod": {
+        "parent": {
+          "method": "com/google/common/primitives/Ints.indexOf:([I[III)I",
+          "extent": "absent from declaration table",
+          "classSha256": "f739836be35acb582874d7b52bd9f46619020b9f68e7f4181137a17d692dacb9"
+        },
+        "fix": {
+          "method": "com/google/common/primitives/Ints.indexOf:([I[III)I",
+          "extent": "whole code and exception table",
+          "instructionCountChecked": 52,
+          "normalizedCodeSha256": "b077cc556716fe4006475277899fc029c32ebd249329749759bf4e237408ee0f",
+          "classSha256": "78d8eb2572b8c18520d1d28eb870cd383dfb5bdbf0e601f0a54d8eff38a63430"
+        }
+      },
+      "archiveJob": "20261205-020000-java-pr-proof-transf-assurance-20-a1a1d738",
+      "boundedCallers": [
+        {
+          "job": "20261205-020000-java-pr-proof-transf-guided-20-b6374762",
+          "receiptSha256": "171462984dd0fff87e9e11e6a6b66fc751a89d653cd9dd8a1bfcb4e2c2125177",
+          "path": "verification/experiments/java-pr-proof-transfer-20/measurements/guided/20/20261205-020000-java-pr-proof-transf-guided-20-b6374762/result.json",
+          "sha256": "4435e430523decff0241a1fa9d166f8490533952b17f38e44ae07afd8a7da245",
+          "callerClasses": {
+            "P20.class": "1c58f9366dd8ea29c1d1efc90060a037b57b5389ce6fe4b6d8c5b8b64f94d264"
+          },
+          "stdout": {
+            "parent": "ranged=false\nlegacy=480\nslices=0\naliases=15\nmismatches=0",
+            "fix": "ranged=true\nlegacy=480\nslices=5376\naliases=15\nmismatches=0"
+          }
+        },
+        {
+          "job": "20261205-020000-java-pr-proof-transf-reproduction-20-30a9dd56",
+          "receiptSha256": "6b61b599792d2b0128b36d0925b5fea0454c24eac2d694ce18df6a8179f6a62a",
+          "path": "verification/experiments/java-pr-proof-transfer-20/measurements/reproduction/20/20261205-020000-java-pr-proof-transf-reproduction-20-30a9dd56/result.json",
+          "sha256": "3d50111ed03e7fa626f68b2c30e8e67d6b39d2e03c38698f9d79bd7d69f993d6",
+          "callerClasses": {
+            "R20.class": "cb6d54829c8b5b841358add6fd9efa447bd918dcb3dca566bc5fc20691c2f49e"
+          },
+          "stdout": {
+            "parent": "R20 side=parent rangedSignature=absent legacyCalls=480 rangedCalls=0 oracleIntervals=5376 aliasIntervals=111 oracleFound=912 rangeBlindDifferences=1784 frames=preserved",
+            "fix": "R20 witness hay=010 target=0 from=1 to=3 legacy=0 ranged=2\nR20 side=merge rangedSignature=present legacyCalls=480 rangedCalls=5376 oracleIntervals=5376 aliasIntervals=111 oracleFound=912 rangeBlindDifferences=1784 frames=preserved"
+          }
+        }
+      ],
+      "privateCommand": "8318fb12a6dbd20c008cb33d49c1718821a0f4fdf45e956d215f553fcdfe028f",
+      "privateFix": {
+        "status": "incomplete",
+        "firstOperation": "the nested-search class, declaration or checked loop differs"
+      },
+      "proofSubmissions": 0,
+      "proofStarts": 0,
+      "scope": "Original JRE Ints array-target normal execution with the registered guard and assumptions. Exceptional paths and other overloads remain separate.",
+      "canonicalPublication": {
+        "command": "47d19dc152c3a39602fc4a4dcc627394b8e32052e0812cde2d204f0d5390f4ba",
+        "generation": 1,
+        "planSha256": "2ec40243bb33b952278e3f6050477bc9c2540f405d9d1073a71d002c25c01623",
+        "inputSha256": "5e5747cfede918b198f15c1e56efecd88f587120d3f0fa1d6d3bc416eda82dd4",
+        "reviewJson": "884b25f228a39ea029924b7930b412710082f34cca8d253daad66047b4760d64",
+        "reviewMarkdown": "d9731b5e4c84dbdce65c142e243fed98b4972b8cc677075cb3771fc628c8b6d9"
+      }
+    }
+  ],
+  "independentGate": {
+    "earned": 0,
+    "assigned": 2,
+    "adequateIndependence": 0,
+    "verdict": "unconfirmed"
+  },
+  "firstFunnel": {
+    "assigned": 3,
+    "ready": 3,
+    "preflightAdmittedForRegisteredCaller": 3,
+    "usefulFirstResultWithRegisteredControl": 3,
+    "publishedPairedResultForRegisteredCaller": 3,
+    "fullyWitnessesCommissionedTarget": 1,
+    "firstPlanAddressesCentralQuestion": {
+      "yes": 2,
+      "partial": 1
+    },
+    "firstCallerReachesChangedBehavior": {
+      "yes": 2,
+      "partial": 1
+    }
+  },
+  "functionalGate": {
+    "verdict": "open",
+    "liveComplete": 2,
+    "liveAssigned": 3,
+    "ready": 3,
+    "originalPopulation": true,
+    "missingOn": "collections-701",
+    "disposition": "held-by-policy",
+    "resume": null,
+    "archiveOnly": "authentic established; scalar fix open; parent absence unchanged",
+    "replayProofSubmissions": 0,
+    "replayProofStarts": 0
+  },
+  "publicationQA": {
+    "job": "20261210-082924-redeliver-the-commissioned-reviews-and-t-400de169cdc3",
+    "case": "first-attempt-evidence-hardening",
+    "purpose": "test",
+    "producer": "b6b65376774341e5cb88c6f15a39fe86127a0cc7",
+    "collectionCommit": "40e1aa7fa89b4f2f37a22bb9b2aea4a42450c33f",
+    "collector": {
+      "path": "verification/experiments/first-attempt-evidence-hardening/publication-collector.json",
+      "sha256": "ce485357d12b5051d14a1bf8d124766394ce55653563f3830a2251e7815ccdf4"
+    },
+    "output": {
+      "path": "verification/experiments/first-attempt-evidence-hardening/publication-replay.json",
+      "sha256": "1b3f188e9dacef0268ad2a103031c4cf6216628267764be064b6ce127086b3b6"
+    },
+    "attempt": 1,
+    "wallSeconds": 33.0,
+    "startedAt": "2026-12-10T08:32:11+00:00",
+    "finishedAt": "2026-12-10T08:32:44+00:00",
+    "steps": [
+      {
+        "name": "Verify the accepted generations and their private counterexample",
+        "status": "passed",
+        "wallSeconds": 19.838,
+        "cpuSeconds": 20.512,
+        "peakMemoryBytes": 301846528
+      }
+    ],
+    "sourceChangesSinceRoundSeal": {
+      "from": "f704ececfe318bd87cbf48bdfcaa300f4318604a",
+      "to": "b6b65376774341e5cb88c6f15a39fe86127a0cc7",
+      "addedJobFiles": [
+        "verification/jobs/2026/12/10/20261210-082924-redeliver-the-commissioned-reviews-and-t-400de169cdc3.json"
+      ],
+      "addedGuavaProofJobs": 0
+    }
+  },
+  "spend": {
+    "asOf": "2026-12-10T08:34:31+00:00",
+    "queue": {
+      "family": "first-attempt-evidence-hardening",
+      "evaluator": {
+        "executions": 2,
+        "turns": 7,
+        "actualUsd": 29.098662,
+        "estimatedUsd": 0.0,
+        "reservedUsd": 0.0,
+        "unknownTurns": 0,
+        "unpricedExecutions": 0,
+        "starts": 4,
+        "referenced": 0
+      },
+      "cases": {
+        "executions": 13,
+        "turns": 37,
+        "actualUsd": 88.362788,
+        "estimatedUsd": 0.0,
+        "reservedUsd": 10.16,
+        "unknownTurns": 0,
+        "unpricedExecutions": 0,
+        "starts": 13,
+        "referenced": 0
+      },
+      "totals": {
+        "executions": 15,
+        "turns": 44,
+        "actualUsd": 117.46145,
+        "estimatedUsd": 0.0,
+        "reservedUsd": 10.16,
+        "unknownTurns": 0,
+        "unpricedExecutions": 0,
+        "starts": 17,
+        "referenced": 0
+      },
+      "note": "each execution once, by its run; a turn that reported no cost and an execution with no cost record are counted and not priced"
+    },
+    "setupUsdIncludedInEvaluator": 6.714254,
+    "roundOneWorkerUsd": 66.732813,
+    "roundTwoWorkerUsd": 21.629975,
+    "unknown": [
+      "final evaluator turn until its closure",
+      "local preparation and job compute dollar prices"
+    ]
+  },
+  "handoff07": {
+    "product04": "4286893b15dc33772fdc07dffcfb28a0ca9ebf4f",
+    "baseQualifier": "ab9ed11bfe7c2d67de6f34a49d151c1862493ed3843ca3accc8bf3f1e29dc8e8",
+    "writer02": "04b284e645186328c8f360ff8fee2d3ad39099b1",
+    "writer03": "75e9b60ade37470ae308a766cc6bcf273fc92a42",
+    "certificateDetailsProduct": "db6a02de14ca1f08dbba2919c36cb36e222c6773",
+    "certificateDetailsVersion": "checked-method-witnesses/v1",
+    "certificateDetailsImplementation": {
+      "path": "llm-dlc/tools/certificate_details.py",
+      "sha256": "808e7266acda852d912ebaaebad05aa92b7dc9104a6b13e67f3cc59e05f86f6b"
+    },
+    "finiteQualifier": {
+      "path": "llm-dlc/tools/project_selector_domain.py",
+      "sha256": "a5ed699d109697b4489f0be8e94d8064779d72099f0946e3372a080aee08e834"
+    },
+    "eligible": [
+      "jsoup-2615 q6/q9 on the original deployments",
+      "codec-434 finite one-byte JVM census for the ASCII mapping",
+      "guava-8850 authentic archived checked method with bounded witnesses"
+    ],
+    "independentUse": "Both transfer routes need a comparable fresh, unexposed registration with its own passing preservation control."
+  },
+  "handoff09": {
+    "cohort": "disclosed commissioning",
+    "excludedFromUnseen": [
+      "codec-434",
+      "collections-701",
+      "jsoup-2615",
+      "guava-8850"
+    ],
+    "exposureRegister": {
+      "path": "verification/experiments/first-attempt-evidence-hardening/intake.json",
+      "sha256": "f16cfa0ce86de4c97f65b4b4d4bdfa9b90c088f7a1719673a58a94a149e51eeb"
+    },
+    "firstAttempts": {
+      "path": "verification/experiments/first-attempt-evidence-hardening/round-one.json",
+      "sha256": "9d3eecfe4ad8cb7abdc56d5d002c3f198b883539efeea84e58e3c326cc7e5a4d"
+    },
+    "directedMemberships": {
+      "path": "verification/experiments/first-attempt-evidence-hardening/round-two.json",
+      "sha256": "b7108f071c07a245894ce47dad37306021421f8074ce79cafad3a025f604e90f"
+    },
+    "cohortBoundaries": {
+      "fixedIndependentTransfer": 2,
+      "historicalDirected": 1,
+      "archiveOnly": 1,
+      "directedReassessments": 2,
+      "heldDuringGeneration": 1
+    }
+  }
+}
