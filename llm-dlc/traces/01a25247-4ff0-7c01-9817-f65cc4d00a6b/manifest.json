@@ -12,32 +12,34 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-10T01:08:31.601Z",
-  "duration_seconds": 188176,
+  "ended": "2026-12-10T01:18:46.985Z",
+  "duration_seconds": 188791,
   "stats": {
     "turns": 16,
-    "api_calls": 2516,
-    "tool_calls": 6101,
-    "tool_errors": 194,
+    "api_calls": 2553,
+    "tool_calls": 6188,
+    "tool_errors": 197,
     "compactions": 10,
     "peak_context_tokens": 550751,
     "usage": {
-      "input_tokens": 3347314,
-      "output_tokens": 1406066,
-      "cache_read_input_tokens": 698028032,
+      "input_tokens": 3395095,
+      "output_tokens": 1430205,
+      "cache_read_input_tokens": 707617536,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3279,
-    "exec": 2445,
-    "apply_patch": 330,
+    "Bash": 3322,
+    "exec": 2481,
+    "apply_patch": 338,
     "wait": 42,
     "send_message_to_user_async": 4,
     "sleep": 1
   },
   "files_touched": [
     "ARCHITECTURE.md",
+    "examples/tools/targets/public_comparison.py",
+    "examples/tools/targets/test_upgrade_review.py",
     "jobs/README.md",
     "jobs/batch.py",
     "jobs/disk.py",
@@ -77,6 +79,7 @@
     "llm-dlc/specification.md",
     "llm-dlc/tools/agy_client.py",
     "llm-dlc/tools/agy_guard.py",
+    "llm-dlc/tools/assessment_evidence.py",
     "llm-dlc/tools/brief_queue.py",
     "llm-dlc/tools/cache_files.py",
     "llm-dlc/tools/capture_store.py",
@@ -87,6 +90,8 @@
     "llm-dlc/tools/landing.py",
     "llm-dlc/tools/operation_events.py",
     "llm-dlc/tools/project_evidence.py",
+    "llm-dlc/tools/project_first_evidence.py",
+    "llm-dlc/tools/project_qualifiers.py",
     "llm-dlc/tools/project_review.py",
     "llm-dlc/tools/promotion.py",
     "llm-dlc/tools/proof_line.py",
@@ -152,6 +157,8 @@
     "verification/experiments/event-driven-commits-hardening/settlement.py",
     "verification/experiments/event-driven-commits-hardening/staging.py",
     "verification/experiments/event-driven-commits/rehearse.py",
+    "verification/experiments/pr-first-attempt-evidence/jsoup_launch.py",
+    "verification/experiments/pr-first-attempt-evidence/register.py",
     "verification/experiments/run-operations-recovery/baseline.py",
     "verification/experiments/run-operations-recovery/handoff.md",
     "verification/experiments/run-operations-recovery/incidents.py",
@@ -317,24 +324,24 @@
     {
       "index": 10,
       "started": "2026-12-10T00:52:35.844Z",
-      "ended": "2026-12-10T01:08:31.601Z",
+      "ended": "2026-12-10T01:18:46.985Z",
       "turns": 2,
-      "api_calls": 50,
+      "api_calls": 87,
       "usage": {
-        "input_tokens": 538626,
-        "output_tokens": 28128,
-        "cache_read_input_tokens": 6351744,
+        "input_tokens": 586407,
+        "output_tokens": 52267,
+        "cache_read_input_tokens": 15941248,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 225269
+      "peak_context_tokens": 293605
     }
   ],
   "log": {
-    "sha256": "2bbf65e357d0724804ef9a63d5a606678ecba39c38f6093259bc6532d2947ee3",
-    "bytes": 43574282,
-    "lines": 21452,
-    "gzip_bytes": 8564034,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/2bbf65e357d0724804ef9a63d5a606678ecba39c38f6093259bc6532d2947ee3.jsonl.gz"
+    "sha256": "16b2588be0166b37d5d3a1ba4be2c55b6a085236f6420265e6a9dc4be8fa650f",
+    "bytes": 44289437,
+    "lines": 21739,
+    "gzip_bytes": 8702010,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/16b2588be0166b37d5d3a1ba4be2c55b6a085236f6420265e6a9dc4be8fa650f.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -1081,6 +1088,14 @@
       "summary": "Register twelve disclosed PRs for first-attempt evidence",
       "body": "The parent owns twelve named first-evidence-v1 comparisons on the original Transfer-20 pins. The ordinary proof intake returned submission f6f712047cb4. The fixed study audit reopened all 20 positions, 52 measurements and 307 links and rejected eight changed outputs. The next decision is which registered calls can reuse a matching deployment and which need one fresh observation.",
       "log_sha256": "2bbf65e357d0724804ef9a63d5a606678ecba39c38f6093259bc6532d2947ee3"
+    },
+    {
+      "change_id": "uwotkpuvtmrxyqtsqnqlwxuxvzoruvks",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind each public call to its loaded classes (verification pending)",
+      "body": "The ordinary JVM observer checks the classes reached by each registered call against prepared providers, class bytes and the separately compiled caller. Two targeted tests passed, including a different provider ahead in the classpath and a different same-name caller that both return the expected value.\n\nJob 20261210-010252-first-evidence-call-direct-parser-0603aa59 checks the original jsoup 2615 direct-parser and clean-close histories, with the original facade mistake as a negative control on each revision. The next decision compares that receipt with the archived selector census and independent controls.",
+      "log_sha256": "16b2588be0166b37d5d3a1ba4be2c55b6a085236f6420265e6a9dc4be8fa650f"
     }
   ],
   "logs": {
@@ -1124,6 +1139,12 @@
       "bytes": 24851550,
       "lines": 13070,
       "gzip_bytes": 4774203,
+      "url": null
+    },
+    "16b2588be0166b37d5d3a1ba4be2c55b6a085236f6420265e6a9dc4be8fa650f": {
+      "bytes": 44289437,
+      "lines": 21739,
+      "gzip_bytes": 8702010,
       "url": null
     },
     "1c0cf8e36376e3e8a1b9974ed9c87aa8e167407fd8768f390684e78707ea2fcd": {

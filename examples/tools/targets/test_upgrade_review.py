@@ -20,6 +20,43 @@ from cost_tier import cost  # noqa: E402
 
 
 class UpgradeReviewTest(unittest.TestCase):
+    @cost("tool")
+    def test_same_return_requires_the_prepared_caller_and_first_provider(self):
+        home = runtime_jdk.home("21") or runtime_jdk.home("8")
+        if not home:
+            self.skipTest("requires JDK 8 or 21")
+        jdk = Path(home)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            client = "public static String observe(String[] args) { return dep.Number.value(); }"
+            api = 'public static String value() { return "ok"; }'
+            self.prepared_pair(root, jdk, client, {"base":api, "other":api + " public static int extra() {return 2;}"})
+            provider, caller = root / "base/Number.jar", root / "base/Real.jar"
+            pins = {"dep.Number":(provider, upgrade_replay.sha(root / "base/dep/Number.class")),
+                    "app.Real":(caller, upgrade_replay.sha(root / "base/app/Real.class"))}
+            launcher = root / "launcher"
+            public_comparison.compile_java(jdk, str(provider), launcher, [upgrade_replay.LAUNCHER])
+            substitute = root / "another-caller"
+            source = root / "Real.java"
+            source.write_text("package app; public class Real { " + client + " public static int marker() {return 3;} }")
+            public_comparison.compile_java(jdk, str(provider), substitute, [source])
+            for name, order, mismatch in (("correct", [caller,provider], None),
+                                          ("shadowed", [caller,root/"other/Number.jar",provider], "dep.Number"),
+                                          ("caller", [substitute,caller,provider], "app.Real")):
+                trial = root / ("trial-" + name)
+                trial.mkdir()
+                records = {}
+                def run():
+                    return public_comparison.observe(jdk, os.pathsep.join(map(str,[launcher,*order])), trial,
+                            "app.Real", ["read"], {"dep.Number":provider}, label=name, prepared=pins, bindings=records)
+                if mismatch:
+                    with self.assertRaisesRegex(ValueError, mismatch):
+                        run()
+                else:
+                    self.assertEqual(run(), {"return":"ok"})
+                    self.assertEqual(set(records), set(pins))
+                self.assertEqual(upgrade_replay.typed_outcome((trial/"observed").read_text().splitlines()), {"return":"ok"})
+
     def prepared_pair(self, root, jdk, client, versions):
         client_source = root / "Real.java"
         client_source.write_text("package app; public class Real { " + client + " }")

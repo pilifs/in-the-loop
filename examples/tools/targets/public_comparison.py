@@ -13,7 +13,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from targets import runtime_jdk, upgrade_claims, upgrade_replay
+from targets import class_binding, runtime_jdk, upgrade_claims, upgrade_replay
 
 EXAMPLES = Path(__file__).resolve().parents[2]
 SIDES = ("parent", "fix")
@@ -100,6 +100,10 @@ def comparison_plan(folder):
             raise ValueError(f"{row['id']}: select a registered deployment")
         if not row["basis"] or not row["args"] or not row.get("expected"):
             raise ValueError(f"incomplete question {row['id']}")
+        if "callProviders" in row:
+            for name, deploy in runtime["deployments"].items():
+                if row.get("deployment", name) == name:
+                    call_providers(row, deploy)
         for side, outcome in row["expected"].items():
             if side not in SIDES or not isinstance(outcome, dict):
                 raise ValueError(f"invalid {side} prediction in {row['id']}")
@@ -162,7 +166,36 @@ def classpath(cache, runtime, deployment, side, work):
     return os.pathsep.join(map(str, files))
 
 
-def observe(jdk, classpath, trial, caller, args, providers, *, label, service_env=None, open_modules=(), expected=None):
+def call_providers(row, deployment):
+    known = deployment["providers"]
+    names = row.get("callProviders", list(known))
+    if not isinstance(names, list) or not names or len(set(names)) != len(names) or any(n not in known for n in names):
+        raise ValueError(f"{row['id']}: identify each provider reached by this public call in its deployment")
+    return {name: known[name] for name in names}
+
+
+def reached_classes(loaded, prepared):
+    """Bind the already executed call. Looking up extra classes would change the evidence of which path ran."""
+    result = {}
+    for cls, (provider, expected) in prepared.items():
+        sources = loaded.get(cls, set())
+        if len(sources) != 1:
+            raise ValueError(f"{cls}: expected one loaded origin for this public call, observed {len(sources)}")
+        source = next(iter(sources))
+        entry = cls.replace(".", "/")
+        data = class_binding.read(source, entry)
+        if data is None:
+            raise ValueError(f"{cls}: missing class bytes in loaded provider {source.name}")
+        binding = {"provider":str(source), "sha256":hashlib.sha256(data).hexdigest(),
+                   "entry":entry + ".class", "selected_by":"original JVM class load"}
+        if reason := class_binding.disagreement(cls, binding, str(provider.resolve()), expected):
+            raise ValueError(reason)
+        result[cls] = {"entry":binding["entry"], "sha256":binding["sha256"], "provider":provider.name}
+    return result
+
+
+def observe(jdk, classpath, trial, caller, args, providers, *, label, service_env=None, open_modules=(), expected=None,
+            prepared=None, bindings=None):
     """Run one public history and check which artifact actually supplied each original class."""
     obs = trial / "observed"
     log = trial / "loaded"
@@ -188,6 +221,10 @@ def observe(jdk, classpath, trial, caller, args, providers, *, label, service_en
     outcome = upgrade_replay.typed_outcome(records)
     origins = proc.stdout.decode(errors="replace") if legacy and not split_log else log.read_text(errors="replace")
     loaded = upgrade_replay.class_origins(origins)
+    if prepared is not None:
+        if caller not in prepared or not set(providers) <= prepared.keys():
+            raise ValueError(f"{label}: the caller and each required provider need a prepared class digest")
+        bindings.update(reached_classes(loaded, prepared))
     if "stdoutBytes" in expected:
         outcome["stdoutBytes"] = base64.b64encode(proc.stdout).decode("ascii")
     if "files" in expected:
@@ -386,12 +423,19 @@ def replay(folder, record=False, *, authored=False):
                     classes[side] = dest
             runs = []
             for side in SIDES:
-                providers = {cls: cache / deploy["classpath"][side][index] for cls, index in deploy["providers"].items()}
-                if slices:
-                    providers[deploy["sourceSlice"]["class"]] = slices[side]
                 for row in questions:
                     if side in row.get("omit", {}):
                         continue
+                    providers = {cls: cache / deploy["classpath"][side][i] for cls, i in call_providers(row, deploy).items()}
+                    if slices:
+                        providers[deploy["sourceSlice"]["class"]] = slices[side]
+                    prepared, bindings = None, {}
+                    if "preparedClasses" in row:
+                        pins = row["preparedClasses"][side]
+                        paths = {**providers, "PublicCaller":classes[side]}
+                        if set(paths) != set(pins):
+                            raise ValueError(f"{row['id']} {side}: pin the separately compiled caller and each call provider")
+                        prepared = {cls:(path, pins[cls]) for cls,path in paths.items()}
                     with tempfile.TemporaryDirectory(dir=work) as trial_path:
                         trial = Path(trial_path)
                         if fixtures:
@@ -400,10 +444,12 @@ def replay(folder, record=False, *, authored=False):
                         expected = row["expected"].get(side)
                         actual = observe(jdk, os.pathsep.join(caller_path), trial, "PublicCaller",
                                          row["args"], providers, label=f"{folder.name} {side} {row['id']}",
-                                         service_env=service_env, open_modules=deploy.get("openModules", ()), expected=expected)
+                                         service_env=service_env, open_modules=deploy.get("openModules", ()), expected=expected,
+                                         prepared=prepared, bindings=bindings)
                         print(f"{name} {side} {row['id']} {actual}", flush=True)
                         context = exception_context((trial / "observed").read_text().splitlines(), actual) if "throws" in actual else {}
                         runs.append({"side": side, "id": row["id"], "outcome": actual,
+                                     **({"classBindings":bindings} if prepared is not None else {}),
                                      **({"exceptionContext": context} if context else {}),
                                      "prediction": "observed only" if expected is None else
                                      ("matched" if agrees(expected, actual) else "refuted")})
