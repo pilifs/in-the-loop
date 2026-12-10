@@ -1,0 +1,86 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a25eb7-6a99-7023-84bf-926603997222",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/c",
+  "client": {
+    "tool": "codex",
+    "version": "0.174.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-10T06:50:08.957Z",
+  "ended": "2026-12-10T07:00:17.666Z",
+  "duration_seconds": 609,
+  "stats": {
+    "turns": 1,
+    "api_calls": 35,
+    "tool_calls": 95,
+    "tool_errors": 3,
+    "compactions": 0,
+    "peak_context_tokens": 130620,
+    "usage": {
+      "input_tokens": 99645,
+      "output_tokens": 21743,
+      "cache_read_input_tokens": 3305088,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 59,
+    "exec": 30,
+    "apply_patch": 3,
+    "spawn_agent": 3
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-commons-codec-434-6273afdee9af-brief-generation.md",
+    "llm-dlc/loops/pr-commons-codec-434-6273afdee9af-brief.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-10T06:50:08.957Z",
+      "ended": "2026-12-10T07:00:17.666Z",
+      "turns": 1,
+      "api_calls": 35,
+      "usage": {
+        "input_tokens": 99645,
+        "output_tokens": 21743,
+        "cache_read_input_tokens": 3305088,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 130620
+    }
+  ],
+  "log": {
+    "sha256": "dc469ee985c5f05008e105fe28eb67486a779a0321013b78c3eff2dc109495b3",
+    "bytes": 1183656,
+    "lines": 313,
+    "gzip_bytes": 254887,
+    "path": "llm-dlc/traces/01a25eb7-6a99-7023-84bf-926603997222/logs/dc469ee985c5f05008e105fe28eb67486a779a0321013b78c3eff2dc109495b3.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "ktnotktkyrwsmxtpnnmztxylowsrylmn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the Commons Codec 434 same-array round-trip assessment",
+      "body": "The earlier assessment passed independently constructed symbols to the decoder. This directed successor follows the actual encoder output on both original JARs, fixes the alphabet and all 256 one-byte predictions, and gives the exact per-input observations a grade separate from the universal predicate and strict checker.\n\nThe complete pinned patch matches the submitted change. The generation gate, material checks and runtime registration passed, a second positional calculation checked all 512 expected tuples, and all 174 selected repository tests passed.",
+      "log_sha256": "dc469ee985c5f05008e105fe28eb67486a779a0321013b78c3eff2dc109495b3"
+    }
+  ],
+  "logs": {
+    "dc469ee985c5f05008e105fe28eb67486a779a0321013b78c3eff2dc109495b3": {
+      "bytes": 1183656,
+      "lines": 313,
+      "gzip_bytes": 254887,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-933af78c37ef3b169a"
+}
