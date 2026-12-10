@@ -12,26 +12,26 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-10T19:59:04.421Z",
-  "duration_seconds": 2169098,
+  "ended": "2026-12-10T19:59:57.307Z",
+  "duration_seconds": 2169151,
   "stats": {
     "turns": 3760,
-    "api_calls": 16382,
-    "tool_calls": 14253,
+    "api_calls": 16384,
+    "tool_calls": 14256,
     "tool_errors": 143,
     "compactions": 38,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 40702,
-      "output_tokens": 6626071,
-      "cache_read_input_tokens": 5213488633,
-      "cache_creation_input_tokens": 22713825
+      "input_tokens": 40706,
+      "output_tokens": 6627679,
+      "cache_read_input_tokens": 5214278592,
+      "cache_creation_input_tokens": 22715800
     }
   },
   "tools": {
-    "Bash": 13660,
+    "Bash": 13662,
     "SendMessage": 295,
-    "Edit": 89,
+    "Edit": 90,
     "ToolSearch": 47,
     "Read": 43,
     "TaskStop": 34,
@@ -642,24 +642,24 @@
     {
       "index": 38,
       "started": "2026-12-10T13:51:15.776Z",
-      "ended": "2026-12-10T19:59:04.421Z",
+      "ended": "2026-12-10T19:59:57.307Z",
       "turns": 67,
-      "api_calls": 304,
+      "api_calls": 306,
       "usage": {
-        "input_tokens": 748,
-        "output_tokens": 141208,
-        "cache_read_input_tokens": 83198704,
-        "cache_creation_input_tokens": 379805
+        "input_tokens": 752,
+        "output_tokens": 142816,
+        "cache_read_input_tokens": 83988663,
+        "cache_creation_input_tokens": 381780
       },
-      "peak_context_tokens": 394329
+      "peak_context_tokens": 396304
     }
   ],
   "log": {
-    "sha256": "fc19512efabebff1e7839d2db90a367dab088ddc558c1da1be9e73670725e7a6",
-    "bytes": 257690956,
-    "lines": 151126,
-    "gzip_bytes": 40846723,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/fc19512efabebff1e7839d2db90a367dab088ddc558c1da1be9e73670725e7a6.jsonl.gz"
+    "sha256": "093f01d283a64bec41638f257e8339868f4bb78cf8c34dab5b029c5bbc4a25e5",
+    "bytes": 257741053,
+    "lines": 151151,
+    "gzip_bytes": 40853053,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/093f01d283a64bec41638f257e8339868f4bb78cf8c34dab5b029c5bbc4a25e5.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -45886,6 +45886,14 @@
       "summary": "Hold merged-pr-effort-and-live-evaluation in the dead-letter list",
       "body": "merged-pr-effort-and-live-evaluation stays in the brief queue's dead-letter list whatever the line does: Its parent's first turn (Codex Astra 6.2 max, shared product session abaf5e8b) was stopped at 2026-12-10 19:57:37 UTC by the provider's filter, 'This content was flagged for possible cybersecurity risk' (error_during_execution), 11 seconds in, three minutes after turn 08's stop in the same session. Per the user's policy (VF-061) it is neither retried nor rerouted; recorded under VF-061.. `brief_queue.py release merged-pr-effort-and-live-evaluation` ends the hold.",
       "log_sha256": "fc19512efabebff1e7839d2db90a367dab088ddc558c1da1be9e73670725e7a6"
+    },
+    {
+      "change_id": "xqoqpyupzvsllmyzuorwsoqpulwoqqop",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record that the shared product session now trips the filter on resume",
+      "body": "Turn 09, merged-pr-effort-and-live-evaluation, resumed the shared Codex product session abaf5e8b three minutes after turn 08's filter stop and was stopped after 0 steps and 0 tokens with the same 'possible cybersecurity risk' message, so the session's history itself now trips the provider's filter. The watcher held turn 09 under the provider-filter-stop policy and held the whole queue, since every remaining parent resumes the same session; VF-061 records both stops and that the routing of the remaining parents is the user's decision.",
+      "log_sha256": "093f01d283a64bec41638f257e8339868f4bb78cf8c34dab5b029c5bbc4a25e5"
     }
   ],
   "logs": {
@@ -46568,6 +46576,12 @@
       "bytes": 257032443,
       "lines": 150596,
       "gzip_bytes": 40768704,
+      "url": null
+    },
+    "093f01d283a64bec41638f257e8339868f4bb78cf8c34dab5b029c5bbc4a25e5": {
+      "bytes": 257741053,
+      "lines": 151151,
+      "gzip_bytes": 40853053,
       "url": null
     },
     "094f2676061c3cc093d0b0744a056c8a20f98cbdca8ef61ba7874ee8892e45cd": {
