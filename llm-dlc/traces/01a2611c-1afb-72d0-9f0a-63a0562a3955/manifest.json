@@ -1,0 +1,82 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2611c-1afb-72d0-9f0a-63a0562a3955",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Complete the Proof Workflow for `~/code/in-the-loop/verification/projects/fasterxml/jackson-core/1847/e596bb432b9ad2b3527783030ab8720f0219a75f-270c08b82c722458aae5fc6d2a47085872044e42/pr-jackson-core-",
+  "client": {
+    "tool": "codex",
+    "version": "0.174.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-10T17:59:22.155Z",
+  "ended": "2026-12-10T18:05:13.520Z",
+  "duration_seconds": 351,
+  "stats": {
+    "turns": 1,
+    "api_calls": 33,
+    "tool_calls": 102,
+    "tool_errors": 7,
+    "compactions": 0,
+    "peak_context_tokens": 94400,
+    "usage": {
+      "input_tokens": 75997,
+      "output_tokens": 8389,
+      "cache_read_input_tokens": 2511872,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 69,
+    "exec": 32,
+    "wait": 1
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-10T17:59:22.155Z",
+      "ended": "2026-12-10T18:05:13.520Z",
+      "turns": 1,
+      "api_calls": 33,
+      "usage": {
+        "input_tokens": 75997,
+        "output_tokens": 8389,
+        "cache_read_input_tokens": 2511872,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 94400
+    }
+  ],
+  "log": {
+    "sha256": "b42f34d4511de7208a80ec808cb26e6118ab58bbcd2ceb23fac86f610be2acef",
+    "bytes": 955340,
+    "lines": 268,
+    "gzip_bytes": 199181,
+    "path": "llm-dlc/traces/01a2611c-1afb-72d0-9f0a-63a0562a3955/logs/b42f34d4511de7208a80ec808cb26e6118ab58bbcd2ceb23fac86f610be2acef.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "rlqnwwlottupvkwzzkxzmpnrmowlmmxr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check Jackson 2.x filtered field names (verification pending)",
+      "body": "Register six original-JVM histories for Jackson Core #1847, including copying and reparsing the selected integer and comparing the two text overloads on a buffered field name. Job 20261210-104930-pr-jackson-core-1847-review-dbec09b5 uses the exact parent and landing, receipt-derived classpaths and the setup JDK. The five selected test suites passed all 182 tests.",
+      "log_sha256": "b42f34d4511de7208a80ec808cb26e6118ab58bbcd2ceb23fac86f610be2acef"
+    }
+  ],
+  "logs": {
+    "b42f34d4511de7208a80ec808cb26e6118ab58bbcd2ceb23fac86f610be2acef": {
+      "bytes": 955340,
+      "lines": 268,
+      "gzip_bytes": 199181,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-9d9783b2004cbc161f"
+}

@@ -1,0 +1,73 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-jackson-core-1847-d9781829fdf3-proof",
+  "created": "2026-12-10T10:49:30.897665+00:00",
+  "title": "Review https://github.com/fasterxml/jackson-core/pull/1847 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/fasterxml/jackson-core/pull/1847 on the pinned landed change",
+        "description": "Does the selected integer retain its field name after an excluded sibling?",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-jackson-core-1847-d9781829fdf3",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "78d4a7e4dadd723def7cf646a320a3875034e0d6ce34a6546d7ddc19d345646d"
+          }
+        ],
+        "projectWork": {
+          "directory": "verification/projects/fasterxml/jackson-core/1847/e596bb432b9ad2b3527783030ab8720f0219a75f-270c08b82c722458aae5fc6d2a47085872044e42",
+          "key": "ab80bb63d88ed26545ade7b744c9744d16056d2bb4bc53521c261aa6fb264658",
+          "inputs": {
+            "verification/projects/fasterxml/jackson-core/1847/e596bb432b9ad2b3527783030ab8720f0219a75f-270c08b82c722458aae5fc6d2a47085872044e42/comparison.json": "18787a8a6336d4611f8cb82071e6c6874da9fa8703896a2c043247f5f6191485",
+            "verification/projects/fasterxml/jackson-core/1847/e596bb432b9ad2b3527783030ab8720f0219a75f-270c08b82c722458aae5fc6d2a47085872044e42/plan.json": "1d267b1b879d9e5eb2ed16bf2d7a681ceb29a7332c44fda69825fb7316358536",
+            "verification/projects/fasterxml/jackson-core/1847/e596bb432b9ad2b3527783030ab8720f0219a75f-270c08b82c722458aae5fc6d2a47085872044e42/handoff.json": "b825d34853782a367741eb99a9de8c31576398f78c43d05cd31a0f7a71caaba3",
+            "llm-dlc/tools/project_worker.py": "23cad888baed9d42b33009cc401bda4352fb91521be3beb2db2d78792f8fcc5f",
+            "llm-dlc/tools/project_evidence.py": "50948cebdf98f355b6bbd60d5cd96ae00f096c09eaab2098b54329566457e068",
+            "llm-dlc/tools/project_reuse.py": "8da3a71c381596a7deffad01c251285be8a219511f4113c2bf4c7ad2145a252e",
+            "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+            "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+            "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+            "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+            "llm-dlc/tools/project_environment.py": "4aed8d286ab3fcfcbf35d9774e36d3aaeb1468d94d288c8d4f1bda2fd24342a1",
+            "llm-dlc/tools/project_routing.py": "177c29e569a3caf4564af7af3c1034d7a3c12163f2282ea90a513f104f9e3ff6",
+            "verification/projects/fasterxml/jackson-core/1847/e596bb432b9ad2b3527783030ab8720f0219a75f-270c08b82c722458aae5fc6d2a47085872044e42/public/comparison.json": "dbff5b0b30bab6f9dee35142144b8a21be72d87ba9735bd1aaad8c68818566a0",
+            "verification/projects/fasterxml/jackson-core/1847/e596bb432b9ad2b3527783030ab8720f0219a75f-270c08b82c722458aae5fc6d2a47085872044e42/public/runtime.json": "cb8b36e5104c95ec056546b1d008055b85c6795e4491910ed32da8b2287f4206",
+            "verification/projects/fasterxml/jackson-core/1847/e596bb432b9ad2b3527783030ab8720f0219a75f-270c08b82c722458aae5fc6d2a47085872044e42/public/caller/PublicCaller.java": "8f467588c7c7d5f456d17f032b0c9fbca5336d8d2c168da9c55cff916e84d809"
+          }
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "10m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/fasterxml/jackson-core/1847/e596bb432b9ad2b3527783030ab8720f0219a75f-270c08b82c722458aae5fc6d2a47085872044e42 ab80bb63d88ed26545ade7b744c9744d16056d2bb4bc53521c261aa6fb264658",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/fasterxml/jackson-core/1847/e596bb432b9ad2b3527783030ab8720f0219a75f-270c08b82c722458aae5fc6d2a47085872044e42/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    }
+  ]
+}

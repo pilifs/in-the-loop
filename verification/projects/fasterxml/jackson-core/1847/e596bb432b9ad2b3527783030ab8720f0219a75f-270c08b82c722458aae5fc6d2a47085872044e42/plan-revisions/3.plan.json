@@ -1,0 +1,231 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1847",
+  "revisions": {
+    "parent": "e596bb432b9ad2b3527783030ab8720f0219a75f",
+    "fix": "270c08b82c722458aae5fc6d2a47085872044e42"
+  },
+  "routingSha256": "cea8f242dbe34bf5e6ef8442031e29fe07ec77b73b2e69cac070a03bea78db70",
+  "summary": "Does the selected integer retain its field name after an excluded sibling?",
+  "entry": "Create a fresh JsonFactory and call createParser(String) on `{\"a\":1,\"b\":2}`. Wrap the result in com.fasterxml.jackson.core.filter.FilteringParserDelegate with a TokenFilter overriding includeProperty(name) to return TokenFilter.INCLUDE_ALL for b and null otherwise, TokenFilter.Inclusion.INCLUDE_NON_NULL, and allowMultipleMatches=true. Call nextToken() through null (EOF), reading currentName() at FIELD_NAME and getIntValue() at VALUE_NUMBER_INT. B = START_OBJECT, FIELD_NAME(b), VALUE_NUMBER_INT(2), END_OBJECT, EOF. M = START_OBJECT, VALUE_NUMBER_INT(2), END_OBJECT, EOF. AB = START_OBJECT, FIELD_NAME(a), VALUE_NUMBER_INT(1), FIELD_NAME(b), VALUE_NUMBER_INT(2), END_OBJECT, EOF.",
+  "claims": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "subjectId": "subject-717b9bb83eab",
+      "domain": "Filter the original document, skipping a before selecting b.",
+      "statement": "After skipping a, the parent emits integer 2 with no field name. The merge exposes FIELD_NAME(b) immediately before integer 2.",
+      "expected": {
+        "parent": {
+          "return": "START_OBJECT, VALUE_NUMBER_INT(2), END_OBJECT, EOF"
+        },
+        "fix": {
+          "return": "START_OBJECT, FIELD_NAME(b), VALUE_NUMBER_INT(2), END_OBJECT, EOF"
+        }
+      },
+      "basis": "Removing a leaves one named member. An integer in an object requires a preceding field name.",
+      "falsifier": "The parent supplies the name, or the fix drops, duplicates or mislabels any token.",
+      "control": "q3",
+      "observerChallenge": {
+        "alternative": "Return the selected integer and silently omit its field name.",
+        "observation": "Filter the original document, skipping a before selecting b. Check every ordered event and payload. Parent: M. Fix: B.",
+        "independentControl": "Unfiltered traversal of the literal input yields AB on both pins. For the raw-reader control independently project the literal by hand and compare the reversed filtered history with B."
+      },
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "deployment": "pins"
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "subjectId": "subject-717b9bb83eab",
+      "domain": "Reverse only the input member order to {\"b\":2,\"a\":1}.",
+      "statement": "With b first, both revisions emit only the named integer b=2 through EOF.",
+      "expected": {
+        "parent": {
+          "return": "START_OBJECT, FIELD_NAME(b), VALUE_NUMBER_INT(2), END_OBJECT, EOF"
+        },
+        "fix": {
+          "return": "START_OBJECT, FIELD_NAME(b), VALUE_NUMBER_INT(2), END_OBJECT, EOF"
+        }
+      },
+      "basis": "The first field matches on the ordinary token path on both pins. Skipping a later sibling should preserve the emitted pair.",
+      "falsifier": "Either revision loses b or emits the trailing sibling.",
+      "control": "q3",
+      "observerChallenge": {
+        "alternative": "Emit b again when scanning past the excluded trailing member.",
+        "observation": "Reverse only the input member order to {\"b\":2,\"a\":1}. Check every ordered event and payload. Parent: B. Fix: B.",
+        "independentControl": "Unfiltered traversal of the literal input yields AB on both pins. For the raw-reader control independently project the literal by hand and compare the reversed filtered history with B."
+      },
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "deployment": "pins"
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "subjectId": "subject-717b9bb83eab",
+      "domain": "Traverse the original document directly with the factory parser.",
+      "statement": "Both unfiltered parsers retain a=1 and b=2 in encounter order through EOF.",
+      "expected": {
+        "parent": {
+          "return": "START_OBJECT, FIELD_NAME(a), VALUE_NUMBER_INT(1), FIELD_NAME(b), VALUE_NUMBER_INT(2), END_OBJECT, EOF"
+        },
+        "fix": {
+          "return": "START_OBJECT, FIELD_NAME(a), VALUE_NUMBER_INT(1), FIELD_NAME(b), VALUE_NUMBER_INT(2), END_OBJECT, EOF"
+        }
+      },
+      "basis": "The literal input fixes both field names, integer values and their encounter order.",
+      "falsifier": "Either revision omits a member or changes a name, value, position or termination.",
+      "control": "q6",
+      "observerChallenge": {
+        "alternative": "Apply the projection even to the unwrapped reader.",
+        "observation": "Traverse the original document directly with the factory parser. Check every ordered event and payload. Parent: AB. Fix: AB.",
+        "independentControl": "Unfiltered traversal of the literal input yields AB on both pins. For the raw-reader control independently project the literal by hand and compare the reversed filtered history with B."
+      },
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "deployment": "pins"
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "subjectId": "subject-717b9bb83eab",
+      "domain": "Repeat the intent history with a fresh delegate. For each nextToken() call returning a token, copyCurrentEvent(parser) to a JsonGenerator over a StringWriter. Close the generator and reparse completed output with a fresh factory parser.",
+      "statement": "The parent generator rejects integer 2 in the open object while expecting a field name. After the merge, the completed generator output reparses to the single member b=2.",
+      "expected": {
+        "parent": {
+          "return": "copyCurrentEvent rejected VALUE_NUMBER_INT(2) in object expecting field name"
+        },
+        "fix": {
+          "return": "START_OBJECT, FIELD_NAME(b), VALUE_NUMBER_INT(2), END_OBJECT, EOF"
+        }
+      },
+      "basis": "The generator enforces object grammar. Reparse identifies the surviving member independently of output spacing.",
+      "falsifier": "The parent copies successfully or the fix rejects the stream or reparses to anything except B.",
+      "control": "q3",
+      "observerChallenge": {
+        "alternative": "Supply a syntactically valid field with the excluded sibling’s name.",
+        "observation": "Repeat the intent history with a fresh delegate. For each nextToken() call returning a token, copyCurrentEvent(parser) to a JsonGenerator over a StringWriter. Close the generator and reparse completed output with a fresh factory parser. Check every ordered event and payload. Parent: Writer rejects integer 2 inside the object while expecting a field name.. Fix: B on independent reparse.",
+        "independentControl": "Unfiltered traversal of the literal input yields AB on both pins. For the raw-reader control independently project the literal by hand and compare the reversed filtered history with B."
+      },
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "deployment": "pins"
+    },
+    {
+      "id": "q5",
+      "role": "Remaining defect",
+      "control": "q6",
+      "domain": "Select b on the reversed document. At FIELD_NAME(b) read currentName(), getText() and getText(StringWriter), then finish the token history.",
+      "statement": "On both revisions the filtered field name reads as b from getText(), but getText(Writer) writes the scalar text 2 and returns 1.",
+      "basis": "The JsonParser writer overload promises the same token text. Buffered name handling overrides getText(); the inherited writer overload delegates to the underlying parser positioned at integer 2.",
+      "falsifier": "The writer receives b, or the observed count, token history or either text differs from the prediction.",
+      "subjectId": "subject-717b9bb83eab",
+      "expected": {
+        "parent": {
+          "return": "START_OBJECT, FIELD_NAME(b,text=b,written=2,count=1), VALUE_NUMBER_INT(2), END_OBJECT, EOF"
+        },
+        "fix": {
+          "return": "START_OBJECT, FIELD_NAME(b,text=b,written=2,count=1), VALUE_NUMBER_INT(2), END_OBJECT, EOF"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Both overloads report the buffered field name.",
+        "observation": "On both revisions the filtered field name reads as b from getText(), but getText(Writer) writes the scalar text 2 and returns 1.",
+        "independentControl": "The unfiltered reversed literal gives b to both accessors; q3 independently checks both original member/value pairs."
+      },
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "deployment": "pins"
+    },
+    {
+      "id": "q6",
+      "role": "Control",
+      "control": "q3",
+      "domain": "Traverse the reversed document directly. At FIELD_NAME(b) compare both text accessors and the returned character count; continue to EOF.",
+      "statement": "On both revisions the unfiltered parser reports b from both overloads and writes one character; a=1 follows b=2.",
+      "basis": "The first key in the literal is the one-character string b. The raw reader has consumed only that field name.",
+      "falsifier": "A different name, count, value, order, or EOF on either revision.",
+      "subjectId": "subject-717b9bb83eab",
+      "expected": {
+        "parent": {
+          "return": "START_OBJECT, FIELD_NAME(b,text=b,written=b,count=1), VALUE_NUMBER_INT(2), FIELD_NAME(a), VALUE_NUMBER_INT(1), END_OBJECT, EOF"
+        },
+        "fix": {
+          "return": "START_OBJECT, FIELD_NAME(b,text=b,written=b,count=1), VALUE_NUMBER_INT(2), FIELD_NAME(a), VALUE_NUMBER_INT(1), END_OBJECT, EOF"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "The overload mismatch also occurs without the filter.",
+        "observation": "On both revisions the unfiltered parser reports b from both overloads and writes one character; a=1 follows b=2.",
+        "independentControl": "The unfiltered reversed literal gives b to both accessors; q3 independently checks both original member/value pairs."
+      },
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "deployment": "pins"
+    }
+  ],
+  "brief": "llm-dlc/loops/pr-jackson-core-1847-d9781829fdf3-brief.md",
+  "route": {
+    "kind": "public-comparison",
+    "module": ".",
+    "asset": "verification/projects/fasterxml/jackson-core/1847/e596bb432b9ad2b3527783030ab8720f0219a75f-270c08b82c722458aae5fc6d2a47085872044e42/public",
+    "setupTask": "caller-runtime",
+    "provider": "com.fasterxml.jackson.core.filter.FilteringParserDelegate",
+    "runtimeSha256": "cb8b36e5104c95ec056546b1d008055b85c6795e4491910ed32da8b2287f4206"
+  },
+  "environments": {
+    "observation": {
+      "task": "caller-runtime",
+      "prerequisite": "Original 2.x module JAR for each pin, ordered runtime dependencies and identified observation JVM.",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "compile": {
+      "task": "caller-runtime",
+      "prerequisite": "Compatible JDK and public API of the original 2.x module for the separately compiled caller.",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  },
+  "questions": [],
+  "sourceEvidence": [
+    {
+      "subjectId": "subject-4ad396ecf24c",
+      "method": "pinned-source",
+      "scope": "The landed 2.x credits and version notes attribute #1846 and identify the dropped name under INCLUDE_NON_NULL."
+    },
+    {
+      "subjectId": "subject-ce32392dd550",
+      "method": "pinned-source",
+      "scope": "Three added BasicParserFilteringTest methods check copied output, named integer tokens, and an excluded nested object before two selected members. The DataInput branch skips the EOF assertion."
+    }
+  ],
+  "limitations": [
+    "The change-plan verdict covers these in-memory String histories. Arbitrary object shapes, parser backends, filters, inclusion policies and match limits remain open."
+  ],
+  "priorWork": "EW-1 adapts the two member orders, selector, and generator/reparse challenge from [the 3.1 plan](../../1846/2c6141a9916040d9013e0490d0d7859b63c11f76-7083c4c1f292bd285a083f493739ee3f4e42a006/plan.json) for upstream 2c6141a99160 → 7083c4c1f292. This 2.x caller uses com.fasterxml.jackson.core and introduces direct parser controls and field-text overload readbacks. Each revision has a fresh build and its own observations."
+}

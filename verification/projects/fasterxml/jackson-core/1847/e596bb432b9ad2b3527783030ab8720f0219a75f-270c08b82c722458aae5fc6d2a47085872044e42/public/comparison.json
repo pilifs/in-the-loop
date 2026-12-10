@@ -1,0 +1,137 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/fasterxml/jackson-core/pull/1847",
+  "revisions": {
+    "parent": "e596bb432b9ad2b3527783030ab8720f0219a75f",
+    "fix": "270c08b82c722458aae5fc6d2a47085872044e42"
+  },
+  "entry": "Create a fresh JsonFactory and call createParser(String) on `{\"a\":1,\"b\":2}`. Wrap the result in com.fasterxml.jackson.core.filter.FilteringParserDelegate with a TokenFilter overriding includeProperty(name) to return TokenFilter.INCLUDE_ALL for b and null otherwise, TokenFilter.Inclusion.INCLUDE_NON_NULL, and allowMultipleMatches=true. Call nextToken() through null (EOF), reading currentName() at FIELD_NAME and getIntValue() at VALUE_NUMBER_INT. B = START_OBJECT, FIELD_NAME(b), VALUE_NUMBER_INT(2), END_OBJECT, EOF. M = START_OBJECT, VALUE_NUMBER_INT(2), END_OBJECT, EOF. AB = START_OBJECT, FIELD_NAME(a), VALUE_NUMBER_INT(1), FIELD_NAME(b), VALUE_NUMBER_INT(2), END_OBJECT, EOF.",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "q1"
+      ],
+      "deployment": "pins",
+      "history": "Filter the original document, skipping a before selecting b.",
+      "prediction": "After skipping a, the parent emits integer 2 with no field name. The merge exposes FIELD_NAME(b) immediately before integer 2.",
+      "basis": "Removing a leaves one named member. An integer in an object requires a preceding field name.",
+      "refutation": "The parent supplies the name, or the fix drops, duplicates or mislabels any token.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "START_OBJECT, VALUE_NUMBER_INT(2), END_OBJECT, EOF"
+        },
+        "fix": {
+          "return": "START_OBJECT, FIELD_NAME(b), VALUE_NUMBER_INT(2), END_OBJECT, EOF"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "q2"
+      ],
+      "deployment": "pins",
+      "history": "Reverse only the input member order to {\"b\":2,\"a\":1}.",
+      "prediction": "With b first, both revisions emit only the named integer b=2 through EOF.",
+      "basis": "The first field matches on the ordinary token path on both pins. Skipping a later sibling should preserve the emitted pair.",
+      "refutation": "Either revision loses b or emits the trailing sibling.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "START_OBJECT, FIELD_NAME(b), VALUE_NUMBER_INT(2), END_OBJECT, EOF"
+        },
+        "fix": {
+          "return": "START_OBJECT, FIELD_NAME(b), VALUE_NUMBER_INT(2), END_OBJECT, EOF"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "q3"
+      ],
+      "deployment": "pins",
+      "history": "Traverse the original document directly with the factory parser.",
+      "prediction": "Both unfiltered parsers retain a=1 and b=2 in encounter order through EOF.",
+      "basis": "The literal input fixes both field names, integer values and their encounter order.",
+      "refutation": "Either revision omits a member or changes a name, value, position or termination.",
+      "control": "q6",
+      "expected": {
+        "parent": {
+          "return": "START_OBJECT, FIELD_NAME(a), VALUE_NUMBER_INT(1), FIELD_NAME(b), VALUE_NUMBER_INT(2), END_OBJECT, EOF"
+        },
+        "fix": {
+          "return": "START_OBJECT, FIELD_NAME(a), VALUE_NUMBER_INT(1), FIELD_NAME(b), VALUE_NUMBER_INT(2), END_OBJECT, EOF"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "q4"
+      ],
+      "deployment": "pins",
+      "history": "Repeat the intent history with a fresh delegate. For each nextToken() call returning a token, copyCurrentEvent(parser) to a JsonGenerator over a StringWriter. Close the generator and reparse completed output with a fresh factory parser.",
+      "prediction": "The parent generator rejects integer 2 in the open object while expecting a field name. After the merge, the completed generator output reparses to the single member b=2.",
+      "basis": "The generator enforces object grammar. Reparse identifies the surviving member independently of output spacing.",
+      "refutation": "The parent copies successfully or the fix rejects the stream or reparses to anything except B.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "copyCurrentEvent rejected VALUE_NUMBER_INT(2) in object expecting field name"
+        },
+        "fix": {
+          "return": "START_OBJECT, FIELD_NAME(b), VALUE_NUMBER_INT(2), END_OBJECT, EOF"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Remaining defect",
+      "args": [
+        "q5"
+      ],
+      "deployment": "pins",
+      "history": "Select b on the reversed document. At FIELD_NAME(b) read currentName(), getText() and getText(StringWriter), then finish the token history.",
+      "prediction": "On both revisions the filtered field name reads as b from getText(), but getText(Writer) writes the scalar text 2 and returns 1.",
+      "basis": "The JsonParser writer overload promises the same token text. Buffered name handling overrides getText(); the inherited writer overload delegates to the underlying parser positioned at integer 2.",
+      "refutation": "The writer receives b, or the observed count, token history or either text differs from the prediction.",
+      "control": "q6",
+      "expected": {
+        "parent": {
+          "return": "START_OBJECT, FIELD_NAME(b,text=b,written=2,count=1), VALUE_NUMBER_INT(2), END_OBJECT, EOF"
+        },
+        "fix": {
+          "return": "START_OBJECT, FIELD_NAME(b,text=b,written=2,count=1), VALUE_NUMBER_INT(2), END_OBJECT, EOF"
+        }
+      }
+    },
+    {
+      "id": "q6",
+      "role": "Control",
+      "args": [
+        "q6"
+      ],
+      "deployment": "pins",
+      "history": "Traverse the reversed document directly. At FIELD_NAME(b) compare both text accessors and the returned character count; continue to EOF.",
+      "prediction": "On both revisions the unfiltered parser reports b from both overloads and writes one character; a=1 follows b=2.",
+      "basis": "The first key in the literal is the one-character string b. The raw reader has consumed only that field name.",
+      "refutation": "A different name, count, value, order, or EOF on either revision.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "START_OBJECT, FIELD_NAME(b,text=b,written=b,count=1), VALUE_NUMBER_INT(2), FIELD_NAME(a), VALUE_NUMBER_INT(1), END_OBJECT, EOF"
+        },
+        "fix": {
+          "return": "START_OBJECT, FIELD_NAME(b,text=b,written=b,count=1), VALUE_NUMBER_INT(2), FIELD_NAME(a), VALUE_NUMBER_INT(1), END_OBJECT, EOF"
+        }
+      }
+    }
+  ]
+}
