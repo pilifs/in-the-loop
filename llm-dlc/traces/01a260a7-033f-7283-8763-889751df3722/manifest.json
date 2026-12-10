@@ -1,0 +1,78 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a260a7-033f-7283-8763-889751df3722",
+  "status": "open",
+  "title": null,
+  "first_prompt": null,
+  "client": {
+    "tool": "codex",
+    "version": "0.174.0"
+  },
+  "models": [
+    "codex-auto-review"
+  ],
+  "started": "2026-12-10T15:51:27.831Z",
+  "ended": "2026-12-10T15:55:45.652Z",
+  "duration_seconds": 258,
+  "stats": {
+    "turns": 0,
+    "api_calls": 1,
+    "tool_calls": 0,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 36186,
+    "usage": {
+      "input_tokens": 36186,
+      "output_tokens": 231,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {},
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-10T15:51:27.831Z",
+      "ended": "2026-12-10T15:55:45.652Z",
+      "turns": 0,
+      "api_calls": 1,
+      "usage": {
+        "input_tokens": 36186,
+        "output_tokens": 231,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 36186
+    }
+  ],
+  "log": {
+    "sha256": "799187fb9b4ef997fd1f84836b38961fa19e9e81d5cf760ca7faaf0fa18b2c9f",
+    "bytes": 218895,
+    "lines": 19,
+    "gzip_bytes": 50317,
+    "path": "llm-dlc/traces/01a260a7-033f-7283-8763-889751df3722/logs/799187fb9b4ef997fd1f84836b38961fa19e9e81d5cf760ca7faaf0fa18b2c9f.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "xxovtwnuntpvkxsmppyqppqwrqyvvyzw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the original inputs for the ThreeTen Lean replay (verification pending)",
+      "body": "Both ThreeTen archives and both Codec releases passed digest readback. The existing Codec readiness covers Lean and its release JARs. The ThreeTen worker needs a separate read-only input view. Setup check and Python compilation passed. Pin job 20261210-155509-lean-threeten-inputs-pin-9fa83a38 verifies the named installation and source revisions before that view is made.",
+      "log_sha256": "799187fb9b4ef997fd1f84836b38961fa19e9e81d5cf760ca7faaf0fa18b2c9f"
+    }
+  ],
+  "logs": {
+    "799187fb9b4ef997fd1f84836b38961fa19e9e81d5cf760ca7faaf0fa18b2c9f": {
+      "bytes": 218895,
+      "lines": 19,
+      "gzip_bytes": 50317,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}

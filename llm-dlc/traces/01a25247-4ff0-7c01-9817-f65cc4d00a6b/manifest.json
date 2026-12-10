@@ -12,27 +12,27 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-10T10:38:57.294Z",
-  "duration_seconds": 222401,
+  "ended": "2026-12-10T15:55:52.330Z",
+  "duration_seconds": 241416,
   "stats": {
-    "turns": 24,
-    "api_calls": 3478,
-    "tool_calls": 8464,
-    "tool_errors": 242,
-    "compactions": 16,
+    "turns": 25,
+    "api_calls": 3501,
+    "tool_calls": 8554,
+    "tool_errors": 247,
+    "compactions": 17,
     "peak_context_tokens": 550751,
     "usage": {
-      "input_tokens": 4597461,
-      "output_tokens": 1970645,
-      "cache_read_input_tokens": 933011200,
+      "input_tokens": 4725194,
+      "output_tokens": 1985268,
+      "cache_read_input_tokens": 936086528,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 4566,
-    "exec": 3347,
+    "Bash": 4636,
+    "exec": 3366,
     "apply_patch": 458,
-    "wait": 88,
+    "wait": 89,
     "send_message_to_user_async": 4,
     "sleep": 1
   },
@@ -458,24 +458,38 @@
     {
       "index": 16,
       "started": "2026-12-10T09:40:51.609Z",
-      "ended": "2026-12-10T10:38:57.294Z",
+      "ended": "2026-12-10T10:42:42.897Z",
       "turns": 2,
-      "api_calls": 197,
+      "api_calls": 201,
       "usage": {
-        "input_tokens": 228608,
-        "output_tokens": 105157,
-        "cache_read_input_tokens": 46687488,
+        "input_tokens": 230524,
+        "output_tokens": 110202,
+        "cache_read_input_tokens": 47999616,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 326895
+      "peak_context_tokens": 329514
+    },
+    {
+      "index": 17,
+      "started": "2026-12-10T10:42:42.906Z",
+      "ended": "2026-12-10T15:55:52.330Z",
+      "turns": 1,
+      "api_calls": 19,
+      "usage": {
+        "input_tokens": 125817,
+        "output_tokens": 9578,
+        "cache_read_input_tokens": 1763200,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 146472
     }
   ],
   "log": {
-    "sha256": "4b744bd2213fb1a07820c5c6dc14f29df4f88c786aec6728ca7d7afa512d0547",
-    "bytes": 61960759,
-    "lines": 29659,
-    "gzip_bytes": 12214445,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/4b744bd2213fb1a07820c5c6dc14f29df4f88c786aec6728ca7d7afa512d0547.jsonl.gz"
+    "sha256": "b78b3267c6849351536068a5d01805cc5924cc0e16a5cda5bf311428b2093800",
+    "bytes": 63355317,
+    "lines": 29880,
+    "gzip_bytes": 12592597,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/b78b3267c6849351536068a5d01805cc5924cc0e16a5cda5bf311428b2093800.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -1384,52 +1398,60 @@
       "log_sha256": "955dcce848de14f6301721f5866e7e68501e2268b6fb70cbc38c2800807e29fa"
     },
     {
-      "change_id": "qkomtkoutuoklznqpmxrrosppqoqupwm",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Recover the missing December merge inventory trees (verification pending)",
-      "body": "The November sites have complete local trees for all 33 Core and 63 pinned Databind comparisons. Eleven pinned December Core comparisons and eighteen pinned Databind comparisons lack at least one local Git tree. Source-preparation job 20261210-100235-merged-pr-intake-tre-pin-42f4e4a8 requests those 29 exact pairs from the two upstream repositories. It requests zero builds and zero model starts. The setup validator accepted the request and a repeated manifest submission produced the same single job.\n\nOn return, compose the input lock and reclassify from the original Git objects. The independent commissioning wave can proceed on the prepared November pairs.",
-      "log_sha256": "d99292f99d213566e414ff03d25c1d3d42cac4ad18b25c6d1400f918b2ec4197"
-    },
-    {
       "change_id": "ztmlqtwpqxwkruwlwmmnrnsnquusooxu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "47d953daef58701702b9bc79a854dd3c75d7589d",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261210-100235-merged-pr-intake-tre-pin-42f4e4a8: passed: 1 passed step(s) in 2.0s, peak 76.7 MiB (estimated 3m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-continuous-merged-pr-verific run, which keeps the queue while the run is under way.",
       "log_sha256": "23c16919d722783844aa87d2d6060e874b297ac017ee9b48b2c1bd9d124d0463"
     },
     {
-      "change_id": "ptykkzmsumyplynxwoyvxyutzxxyurzp",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Bind both Jackson inventories to the recovered Git trees",
-      "body": "Job 20261210-100235-merged-pr-intake-tre-pin-42f4e4a8 passed. Its verified pin output 312267bc671c composes a lock for 46 distinct Git revisions and the two mirrors with zero problems. The setup record confirms that no downstream build or model task was requested. The restored trees let the project view inventory every pinned December comparison. The next decision uses these source inventories and the eight registered wave positions to assess actual publications and first stops.",
-      "log_sha256": "3b3d9e564ff597c58f8f0ef5d9c4742f1c0cd06c993ab54c2b4b3227b301e3a5"
-    },
-    {
       "change_id": "nwxsyswyoslvsknpxyylltppxrokyyyz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d5734e59eb5292a98966b0da8b02c1ee664beccb",
+      "immutable": true,
       "summary": "Record the revision pairs and input order of a project submission",
       "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
       "log_sha256": "23c16919d722783844aa87d2d6060e874b297ac017ee9b48b2c1bd9d124d0463"
     },
     {
       "change_id": "zypyzvplslrpzwrxwkrlmqonuwntpkxy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "897d0736cf2865328174ad7aa67789f55786b941",
+      "immutable": true,
       "summary": "Stage round 1 of in-the-loop-continuous-merged-pr-verific",
       "body": "The brief in-the-loop-continuous-merged-pr-verific declared its round 1 (8 position(s), 8 membership(s), plan a4381cc6391f). It is staged: nothing of it is released until the brief's phase has landed with the declaration.",
       "log_sha256": "da0aabcbf7f20c49f2507b2522e03ffbd43315e6e9eaf0a1038eddd239362343"
     },
     {
+      "change_id": "qkomtkoutuoklznqpmxrrosppqoqupwm",
+      "commit_id": "8e18e4ec78ecb1fc24299ec83a4b9dc4f37e975a",
+      "immutable": true,
+      "summary": "Recover the missing December merge inventory trees (verification pending)",
+      "body": "The November sites have complete local trees for all 33 Core and 63 pinned Databind comparisons. Eleven pinned December Core comparisons and eighteen pinned Databind comparisons lack at least one local Git tree. Source-preparation job 20261210-100235-merged-pr-intake-tre-pin-42f4e4a8 requests those 29 exact pairs from the two upstream repositories. It requests zero builds and zero model starts. The setup validator accepted the request and a repeated manifest submission produced the same single job.\n\nOn return, compose the input lock and reclassify from the original Git objects. The independent commissioning wave can proceed on the prepared November pairs.",
+      "log_sha256": "d99292f99d213566e414ff03d25c1d3d42cac4ad18b25c6d1400f918b2ec4197"
+    },
+    {
+      "change_id": "ptykkzmsumyplynxwoyvxyutzxxyurzp",
+      "commit_id": "2df7507b996460170a1df323401445b25d34bcbc",
+      "immutable": true,
+      "summary": "Bind both Jackson inventories to the recovered Git trees",
+      "body": "Job 20261210-100235-merged-pr-intake-tre-pin-42f4e4a8 passed. Its verified pin output 312267bc671c composes a lock for 46 distinct Git revisions and the two mirrors with zero problems. The setup record confirms that no downstream build or model task was requested. The restored trees let the project view inventory every pinned December comparison. The next decision uses these source inventories and the eight registered wave positions to assess actual publications and first stops.",
+      "log_sha256": "3b3d9e564ff597c58f8f0ef5d9c4742f1c0cd06c993ab54c2b4b3227b301e3a5"
+    },
+    {
       "change_id": "skqtztznoqpnpokvxornoswuzmtkzvql",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d9d340b4d3a275090307860087b606c17752e713",
+      "immutable": true,
       "summary": "Bind reconciled merges to the watcher and stage the Jackson commissioning wave",
       "body": "The intake reopens the discovery snapshot and original resolver inputs, associates each child with its enrollment, observation, comparison, scope and spending share, and delivers the bounded declaration through the ordinary queue. Source closures inspect Maven instructions, actual action references and JUnit annotations. JMH has an independent benchmark obligation. Every paid phase freezes its invocation decision and a domain increase needs fresh deployment evidence, with at most two increases per subject.\n\nThe project view accounts for all 47 Core and 94 shadow Databind merges. The passed pin job 20261210-100235-merged-pr-intake-tre-pin-42f4e4a8 recovered the December inventory. Both manual submissions of Core #1818 returned the existing batch and unchanged review with zero new starts. Recovery, budget and scope controls passed. The stable affected run 6d6c85f3e4dd467585bdeaa7c923c58f passed all 1590 tests across 85 suites with no skips. An earlier run passed its 1686 tests but was marked incomplete while evidence was changing.\n\nRound 1 is staged for the existing in-the-loop-continuous-merged-pr-verific family at plan a4381cc6391f, command 58d9830d3103. Its eight positions are two imports, three source checks and three bounded original-artifact registrations. After the seal, verify the actual family invocations, side-specific setup, caller evidence, first stops, publication generations and costs. Brief 09 starts a fresh prospective window after commissioning.",
       "log_sha256": "4b744bd2213fb1a07820c5c6dc14f29df4f88c786aec6728ca7d7afa512d0547"
+    },
+    {
+      "change_id": "xxovtwnuntpvkxsmppyqppqwrqyvvyzw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the original inputs for the ThreeTen Lean replay (verification pending)",
+      "body": "Both ThreeTen archives and both Codec releases passed digest readback. The existing Codec readiness covers Lean and its release JARs. The ThreeTen worker needs a separate read-only input view. Setup check and Python compilation passed. Pin job 20261210-155509-lean-threeten-inputs-pin-9fa83a38 verifies the named installation and source revisions before that view is made.",
+      "log_sha256": "b78b3267c6849351536068a5d01805cc5924cc0e16a5cda5bf311428b2093800"
     }
   ],
   "logs": {
@@ -1857,6 +1879,12 @@
       "bytes": 20919344,
       "lines": 11625,
       "gzip_bytes": 3925118,
+      "url": null
+    },
+    "b78b3267c6849351536068a5d01805cc5924cc0e16a5cda5bf311428b2093800": {
+      "bytes": 63355317,
+      "lines": 29880,
+      "gzip_bytes": 12592597,
       "url": null
     },
     "b9bf79115d74bb1f52e0e1090efe2a641629f5cc6a5c30c76c0b72b2ba0cee39": {
