@@ -1,0 +1,54 @@
+{
+  "schema": "itl-case-task/v1",
+  "case": "pr-1847",
+  "repository": "fasterxml/jackson-core",
+  "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
+  "revisions": {
+    "parent": "e596bb432b9ad2b3527783030ab8720f0219a75f",
+    "fix": "270c08b82c722458aae5fc6d2a47085872044e42"
+  },
+  "tool": "maven",
+  "jdk": "jdk-21.0.13-9-LTS",
+  "jdks": [
+    {
+      "id": "jdk-21.0.13-9-LTS",
+      "feature": 21,
+      "version": "21.0.13+9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    }
+  ],
+  "settings": [
+    {
+      "id": "package-version-template",
+      "set": {
+        "sourceTemplate": {
+          "suffix": ".java.in",
+          "tokens": {
+            "@package@": "{package}",
+            "@projectversion@": "{version}",
+            "@projectgroupid@": "{groupId}",
+            "@projectartifactid@": "{artifactId}"
+          }
+        }
+      },
+      "reason": "Jackson's build writes PackageVersion.java from PackageVersion.java.in with the project's coordinates (the replacer plugin its parent POM configures). An exact-sources build has no parent to read, so the step fills the same tokens from the module's own POM.",
+      "seenAt": [
+        "479765ba7abd52c283e81ed7a47aee0f09ba3032",
+        "0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca"
+      ],
+      "judgment": "java-pr-project-depth-sources J1 (the Proof Workflow's source-runtime task, 2026-12-01)"
+    }
+  ],
+  "viewEnv": "JC1847_VIEW",
+  "runtime": true,
+  "mavenBySide": {
+    "parent": {
+      "archive": "downloads/maven-wrapper-3.9.11-0a8e45f9de5adff0/apache-maven-3.9.11-bin.zip",
+      "version": "3.9.11"
+    },
+    "fix": {
+      "archive": "downloads/maven-wrapper-3.9.11-0a8e45f9de5adff0/apache-maven-3.9.11-bin.zip",
+      "version": "3.9.11"
+    }
+  }
+}

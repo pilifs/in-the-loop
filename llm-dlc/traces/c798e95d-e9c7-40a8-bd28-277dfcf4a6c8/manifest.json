@@ -1,0 +1,83 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "c798e95d-e9c7-40a8-bd28-277dfcf4a6c8",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/fasterxml/jackson-core/1847/e596bb432b9ad2b3527783030ab8720f0219a75f-270c08b82c722458aae5fc6d2a47085872044e42/pr-jackson-core-1847-d9781829fdf3-brief",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.341"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-10T14:48:20.562Z",
+  "ended": "2026-12-10T14:50:22.241Z",
+  "duration_seconds": 122,
+  "stats": {
+    "turns": 1,
+    "api_calls": 20,
+    "tool_calls": 21,
+    "tool_errors": 1,
+    "compactions": 0,
+    "peak_context_tokens": 95343,
+    "usage": {
+      "input_tokens": 40,
+      "output_tokens": 10778,
+      "cache_read_input_tokens": 1511419,
+      "cache_creation_input_tokens": 83477
+    }
+  },
+  "tools": {
+    "Bash": 20,
+    "Write": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-jackson-core-1847-d9781829fdf3-brief-setup.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-10T14:48:20.562Z",
+      "ended": "2026-12-10T14:50:22.241Z",
+      "turns": 1,
+      "api_calls": 20,
+      "usage": {
+        "input_tokens": 40,
+        "output_tokens": 10778,
+        "cache_read_input_tokens": 1511419,
+        "cache_creation_input_tokens": 83477
+      },
+      "peak_context_tokens": 95343
+    }
+  ],
+  "log": {
+    "sha256": "d5ede41c2525ff9d294f5f9a63ce97410969898b52760862ce475069161da0ab",
+    "bytes": 813292,
+    "lines": 204,
+    "gzip_bytes": 177165,
+    "path": "llm-dlc/traces/c798e95d-e9c7-40a8-bd28-277dfcf4a6c8/logs/d5ede41c2525ff9d294f5f9a63ce97410969898b52760862ce475069161da0ab.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "kpuksvpryrnuutormmxqnpsuzqxynyyz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up jackson-core#1847: request, template tasks, pin job (verification pending)",
+      "body": "The setup request for pr-jackson-core-1847-d9781829fdf3 now names this machine's jackson-core mirror (the one it named did not exist), the task template landed-tests with the runtime closure, and a rebuild of the jackson-base 2.24.0-SNAPSHOT parent from jackson-bom's 2.x branch. expand wrote landed-tests (tests-run), rebuilt-inputs and caller-runtime (the plan's task name). Judgment calls J1-J4 are recorded. Pin job 20261210-104930-pr-jackson-core-1847-pin-c9c9464d is submitted (batch pr-jackson-core-1847-d9781829fdf3-pin).",
+      "log_sha256": "d5ede41c2525ff9d294f5f9a63ce97410969898b52760862ce475069161da0ab"
+    }
+  ],
+  "logs": {
+    "d5ede41c2525ff9d294f5f9a63ce97410969898b52760862ce475069161da0ab": {
+      "bytes": 813292,
+      "lines": 204,
+      "gzip_bytes": 177165,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-9d9783b2004cbc161f"
+}
