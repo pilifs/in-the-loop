@@ -1,0 +1,456 @@
+{
+  "schema": "first-attempt-hardening-round-two/v1",
+  "seal": "9fac0c5f161508561d35ffa2c5ca1dfb833ad3f752e1036784485dc867a0fb42",
+  "declaration": "eee24fb9cc97b942ac11a30a2a7e3295792cab83843efde55356150bf8aadb4a",
+  "waited": {
+    "since": "2026-12-10T06:47:28Z",
+    "until": "2026-12-10T08:13:06Z"
+  },
+  "costs": {
+    "executions": [
+      {
+        "actualUsd": 4.155474,
+        "basis": "the run's turns",
+        "for": "pr-commons-codec-434-6273afdee9af",
+        "phase": "generate",
+        "run": "pr-commons-codec-434-6273afdee9af-generate",
+        "turns": 3,
+        "unknownTurns": 0
+      },
+      {
+        "actualUsd": 1.473077,
+        "basis": "the run's turns",
+        "for": "pr-commons-codec-434-6273afdee9af-brief",
+        "phase": "setup",
+        "run": "pr-commons-codec-434-6273afdee9af-brief-setup",
+        "turns": 3,
+        "unknownTurns": 0
+      },
+      {
+        "actualUsd": 14.164893,
+        "basis": "the run's turns",
+        "for": "pr-commons-codec-434-6273afdee9af-brief",
+        "phase": "domain",
+        "run": "pr-commons-codec-434-6273afdee9af-brief",
+        "turns": 3,
+        "unknownTurns": 0
+      },
+      {
+        "actualUsd": 1.836531,
+        "basis": "the run's turns",
+        "for": "pr-commons-collect-701-4f03d5048b78",
+        "phase": "generate",
+        "reservedUsd": 10.16,
+        "run": "pr-commons-collect-701-4f03d5048b78-generate",
+        "turns": 1,
+        "unknownTurns": 0
+      }
+    ],
+    "note": "each execution once, by its run; a turn that reported no cost and an execution with no cost record are counted and not priced",
+    "totals": {
+      "actualUsd": 21.629975,
+      "estimatedUsd": 0.0,
+      "executions": 4,
+      "referenced": 0,
+      "reservedUsd": 10.16,
+      "starts": 4,
+      "turns": 10,
+      "unknownTurns": 0,
+      "unpricedExecutions": 0
+    }
+  },
+  "codec": {
+    "role": "directed reassessment",
+    "independentCredit": 0,
+    "review": {
+      "commit": "169a4d200a814b78497a70f731018fe0bcc2274a",
+      "review": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/review.json",
+      "reviewSha256": "ce82f81720ca6f94f4888c6696f928d530bf2f82bba037dba7bfb57c3a81971e"
+    },
+    "revisions": {
+      "parent": "143dd5228c02e8ea5db8414aedd9efdb4f9d19ee",
+      "fix": "f890da3cb5320745009160065ffe95aeb23b91a1"
+    },
+    "generation": "2d106d642ff0730206c74018398b0329ae14f270800977189ece563cca35d67c",
+    "sessions": {
+      "domain": {
+        "client": "codex",
+        "legs": 1,
+        "model": "gpt-6.2-astra",
+        "run": "pr-commons-codec-434-6273afdee9af-brief",
+        "session": "cf1f90f2-397e-424b-bcbb-e1d205431576"
+      },
+      "generate": {
+        "client": "codex",
+        "legs": 1,
+        "model": "gpt-6.2-astra",
+        "run": "pr-commons-codec-434-6273afdee9af-generate",
+        "session": "f1a30a4d-e976-467f-ba50-7822e40b2d89"
+      },
+      "setup": {
+        "client": "claude",
+        "legs": 1,
+        "model": "claude-opus-5-5",
+        "run": "pr-commons-codec-434-6273afdee9af-brief-setup",
+        "session": "8dfe0c65-d4e3-4256-8a40-f8cd69f3d02c"
+      }
+    },
+    "firstStop": {
+      "operation": "Generate the ordinary project job and bind its original deployments",
+      "planRevision": 1,
+      "planSha256": "bd9e2f146297058fb5acb1efd37775e098f7471d70c863f509e9095871a92994",
+      "command": "brief_queue.py project-job",
+      "exitCode": 1,
+      "diagnostic": "the caller and its claims must select the same registered deployments",
+      "reason": "The deployment field selects an ordinary public-comparison question. The native worker emits RT.strict directly from pins and the four replay inputs. An ordinary row with the same id would collide with that checker row.",
+      "jobStarts": 0
+    },
+    "firstPlanCommit": "12ea4ea7586e700a3480a1e65e5c4cfa8a97e624",
+    "effectivePlanSha256": "eda2389aa22760589608da46d16e892f45394370968528d97ba600e0b629a1a3",
+    "jobs": [
+      {
+        "job": "20261210-064739-pr-commons-codec-434-review-61cef2c9",
+        "sourceCommit": "03b499cd5b3f48b99e1636871b4be5cf5ae7d6cc",
+        "collectorReceipt": "verification/results/2026/12/10/20261210-064739-pr-commons-codec-434-review-61cef2c9/result.json",
+        "receiptSha256": "a6e9a18a440c7214791e8af2aa98422b460499f07bb6747c2628220c32580187",
+        "attempt": "20261210-064739-pr-commons-codec-434-review-61cef2c9.001.d8058a",
+        "starts": 1,
+        "startedAt": "2026-12-10T07:25:22+00:00",
+        "finishedAt": "2026-12-10T07:26:58+00:00",
+        "totalWallSeconds": 96.0,
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "status": "passed",
+            "wallSeconds": 81.172,
+            "cpuSeconds": 96.012,
+            "peakMemoryBytes": 794312704
+          }
+        ]
+      },
+      {
+        "job": "20261210-064739-pr-commons-codec-434-same-array-00e4981f",
+        "sourceCommit": "943dbf1e4a1e7f11b3b4a3db6e272e2b7872ac1f",
+        "collectorReceipt": "verification/results/2026/12/10/20261210-064739-pr-commons-codec-434-same-array-00e4981f/result.json",
+        "receiptSha256": "6f2b5dd92247f1ce846e1225f270d366e759e3ac94f8bfdb08563445253968db",
+        "attempt": "20261210-064739-pr-commons-codec-434-same-array-00e4981f.001.e33544",
+        "starts": 1,
+        "startedAt": "2026-12-10T07:29:27+00:00",
+        "finishedAt": "2026-12-10T07:30:57+00:00",
+        "totalWallSeconds": 90.0,
+        "steps": [
+          {
+            "name": "Qualify wire spelling and same-array recovery on both JARs",
+            "status": "passed",
+            "wallSeconds": 74.787,
+            "cpuSeconds": 82.057,
+            "peakMemoryBytes": 794828800
+          }
+        ]
+      },
+      {
+        "job": "20261210-064739-pr-commons-codec-434-selector-coverage-327be059",
+        "sourceCommit": "72417d7f89ecb3635533b1117b26fbe3a4e74d48",
+        "collectorReceipt": "verification/results/2026/12/10/20261210-064739-pr-commons-codec-434-selector-coverage-327be059/result.json",
+        "receiptSha256": "50f9605988ca6fd172bb6f4ab2ca37bb2e19c216103b4d41b872658cadd83ac2",
+        "attempt": "20261210-064739-pr-commons-codec-434-selector-coverage-327be059.001.fa561c",
+        "starts": 1,
+        "startedAt": "2026-12-10T07:35:54+00:00",
+        "finishedAt": "2026-12-10T07:36:08+00:00",
+        "totalWallSeconds": 14.0,
+        "steps": [
+          {
+            "name": "Grade same-array recovery on the fixed guard and challenge its coverage",
+            "status": "passed",
+            "wallSeconds": 0.802,
+            "cpuSeconds": 0.651,
+            "peakMemoryBytes": 55218176
+          }
+        ]
+      }
+    ],
+    "callerSources": {
+      "caller/PublicCaller.java": "a7bf4037ebfb1cef97bfa95cd720ad70ed88a4b91afe2b4ce452b99a4149d3c5",
+      "caller/RoundTripReplay.java": "4dd0f9553801ad24ee3ac2a35ecd2d91933692f4b4dff5b910bb311136a6df09"
+    },
+    "originalClasses": {
+      "parent": {
+        "classes": {
+          "PublicCaller.class": "cb332951c517de5e49918f6dd4c79edb2773372e5ea8ff132e0b3e7745b25f55",
+          "RoundTripReplay.class": "fd19fb99ef521dbc7aefceb302e7f1caf06a958761ab9412cd3c913629aaaa59",
+          "UpgradeObservation.class": "b9167bbf6140e144571e7571e78c8ab4db2a51413576ac60031d552959488670"
+        },
+        "prepared": {
+          "PublicCaller": "cb332951c517de5e49918f6dd4c79edb2773372e5ea8ff132e0b3e7745b25f55",
+          "org.apache.commons.codec.binary.Base16": "2ef77f037f9a94ce67bb93ff0eed280fdddcf02ebe86bdaa38a2e8ab700bbd01",
+          "org.apache.commons.codec.binary.Base16$Builder": "ac49948da1c3e5338404dd30fd3807167edba07b13846c3e61e83af6bfa455bb",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        },
+        "strict": {
+          "PublicCaller.class": "e76fc06707849a7e6d7257cbd344f41f2c3612739f651ce4dbc00e5df891cfb2",
+          "RoundTripReplay.class": "9929aa77c75d3054e1649dcca0e9570adafd1766d438291b5db63881869a424b"
+        }
+      },
+      "fix": {
+        "classes": {
+          "PublicCaller.class": "cb332951c517de5e49918f6dd4c79edb2773372e5ea8ff132e0b3e7745b25f55",
+          "RoundTripReplay.class": "fd19fb99ef521dbc7aefceb302e7f1caf06a958761ab9412cd3c913629aaaa59",
+          "UpgradeObservation.class": "b9167bbf6140e144571e7571e78c8ab4db2a51413576ac60031d552959488670"
+        },
+        "prepared": {
+          "PublicCaller": "cb332951c517de5e49918f6dd4c79edb2773372e5ea8ff132e0b3e7745b25f55",
+          "org.apache.commons.codec.binary.Base16": "84a3714fe1ba95b1ab49a728b54829d8a4d0c9c6842e709f763ad75fe9b9ce51",
+          "org.apache.commons.codec.binary.Base16$Builder": "7c554eb7105ab602e3b3ab75a0ecebf6c6b786cce88466d13beb5a2321bcbebd",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        },
+        "strict": {
+          "PublicCaller.class": "e76fc06707849a7e6d7257cbd344f41f2c3612739f651ce4dbc00e5df891cfb2",
+          "RoundTripReplay.class": "9929aa77c75d3054e1649dcca0e9570adafd1766d438291b5db63881869a424b"
+        }
+      }
+    },
+    "setupReceipt": "6f034b839b32a8d40411d55db99f7b8ed5fbbf63b63a9dbd0d3a7535d245a6aa",
+    "publicHistories": 526,
+    "population": {
+      "parent": {
+        "count": 256,
+        "recovered": 196,
+        "discrepantKeys": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          48,
+          49,
+          64,
+          65,
+          80,
+          81,
+          96,
+          97,
+          112,
+          113,
+          128,
+          129,
+          144,
+          145,
+          160,
+          161,
+          176,
+          177,
+          192,
+          193,
+          208,
+          209,
+          224,
+          225,
+          240,
+          241
+        ],
+        "transcriptSha256": "48dc063c6d12230bfc66c23c91ab9a7b43a6021b74e3e2c22d49f2806edd9993",
+        "configured01": "10/16",
+        "standard01": "01/1"
+      },
+      "fix": {
+        "count": 256,
+        "recovered": 256,
+        "discrepantKeys": [],
+        "transcriptSha256": "237c5b7db6140a5af5680dcb951b4367b7321f8e369090bc043299d61fea3c79",
+        "configured01": "10/1",
+        "standard01": "01/1"
+      }
+    },
+    "controls": {
+      "intact": {
+        "selectors": {
+          "parent": 256,
+          "fix": 256
+        },
+        "controls": {
+          "parent": 1,
+          "fix": 1
+        },
+        "outputSha256": "6cdb1489cf35f02a3cecdf057e3d1f9950e35212764d57702ba0b9be108604ba",
+        "privateReceiptSha256": "a6e9a18a440c7214791e8af2aa98422b460499f07bb6747c2628220c32580187",
+        "populationGrade": {
+          "aggregate": "established",
+          "firstOperation": null,
+          "sides": {
+            "parent": {
+              "status": "complete",
+              "count": 256,
+              "property": false
+            },
+            "fix": {
+              "status": "complete",
+              "count": 256,
+              "property": true
+            }
+          }
+        }
+      },
+      "empty": {
+        "selectors": {
+          "parent": 0,
+          "fix": 0
+        },
+        "controls": {
+          "parent": 1,
+          "fix": 1
+        },
+        "outputSha256": "420fad5f7531e88da5aa6826410bec623a8f260332dee729ed8559876af6ba26",
+        "privateReceiptSha256": "accd29098b716a02718fc0c8311352d677ef7b624d347a63b499d28eacaa52d3",
+        "populationGrade": {
+          "aggregate": "open",
+          "firstOperation": "incomplete: missing selectors 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255",
+          "sides": {
+            "parent": {
+              "status": "incomplete",
+              "firstOperation": "incomplete: missing selectors 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255"
+            },
+            "fix": {
+              "status": "incomplete",
+              "firstOperation": "incomplete: missing selectors 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255"
+            }
+          }
+        }
+      },
+      "without-landing": {
+        "selectors": {
+          "parent": 256,
+          "fix": 0
+        },
+        "controls": {
+          "parent": 1,
+          "fix": 0
+        },
+        "outputSha256": "34203a099f201105b4810e8d007fd5ddd73b0c49de8f15e079d40054b32bff68",
+        "privateReceiptSha256": "e669a287c22ad0fa87202d66d1cdd805ffa7dbcb5a1c753835eb1bc604615f4f",
+        "populationGrade": {
+          "aggregate": "open",
+          "firstOperation": "fix: independent control did not match exactly once",
+          "sides": {
+            "parent": {
+              "status": "complete",
+              "count": 256,
+              "property": false
+            },
+            "fix": {
+              "status": "incomplete",
+              "firstOperation": "fix: independent control did not match exactly once"
+            }
+          }
+        }
+      },
+      "duplicate-254": {
+        "selectors": {
+          "parent": 256,
+          "fix": 256
+        },
+        "controls": {
+          "parent": 1,
+          "fix": 1
+        },
+        "outputSha256": "571d45dd253894e74fbd2fedf7036c75e1475dff58003ea87f8d468505f61edf",
+        "privateReceiptSha256": "4e9fa78635989c0ae2a3209ad4a65c01380d00c76de016efa4d649461208d405",
+        "populationGrade": {
+          "aggregate": "open",
+          "firstOperation": "incomplete: unexpected or duplicate observation for 254",
+          "sides": {
+            "parent": {
+              "status": "complete",
+              "count": 256,
+              "property": false
+            },
+            "fix": {
+              "status": "incomplete",
+              "firstOperation": "incomplete: unexpected or duplicate observation for 254"
+            }
+          }
+        }
+      }
+    },
+    "strict": {
+      "parent": {
+        "kind": "finite original JVM",
+        "receipt": "runs/20261210-064739-pr-commons-codec-434-review-61cef2c9/native-parent.json",
+        "conclusion": "refuted by original JVM",
+        "formalConclusion": "open",
+        "checkerBlocker": "qualify the checker candidate violation independently"
+      },
+      "fix": {
+        "kind": "finite original JVM",
+        "receipt": "runs/20261210-064739-pr-commons-codec-434-review-61cef2c9/native-fix.json",
+        "conclusion": "matched on every replayed input",
+        "formalConclusion": "open",
+        "checkerBlocker": "The tool's own checker's counterexample roundTrips(u=10) does not reproduce: the method returns true in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker covers by an invariant (java.util.Arrays.fill at pc 5): the invariant says less of the loop than its iterations do, so a state past it may be one no run reaches, and nothing is proved or refuted. The first stop is that the unwinding of 1 loop was exhausted at --unwind 32: java.util.Arrays.fill (line 3287, pc 5), which goes round 71 times: --unwind 71 covers it. Run it again with --unwind 71, which follows every iteration exactly"
+      }
+    },
+    "functionalTarget": "witnessed",
+    "localRepeatSubmissions": 0,
+    "localRepeatStarts": 0
+  },
+  "collections": {
+    "slot": "collections-701--commission05-view-traversal",
+    "state": "held-by-policy",
+    "reason": "held by policy after a provider filter stop: Its generate run (pr-commons-collect-701-4f03d5048b78-generate, Codex Astra 6.2 ultra, session c81a6924-a939-413a-9cc7-8e3f98c3b9d2, round 2 position collections-701--commission05-view-traversal of first-attempt-evidence-hardening) was stopped at 2026-12-10 06:55:44 UTC by the provider's filter: 'This content was flagged for possible cybersecurity risk' (error_during_execution, 73 steps, 5.0 min, $1.84), while writing the brief for the directed view-traversal reassessment of Commons Collections #701. Per the user's policy (VF-061) it is neither retried nor rerouted to another model or client; the round seals without it.",
+    "stage": "generate",
+    "effective": {
+      "checkout": "whole",
+      "checkoutWhy": "its view does not narrow: a view hides nothing unless it asks to (`narrow: true`)",
+      "generation": "36a8da044a2fedda4cf1faddf1e6ff7b06b113f245a564e9bb21f00c77ab8539",
+      "mode": "assisted-assets",
+      "requestedMode": "assisted-assets",
+      "runs": {
+        "generate": {
+          "client": "codex",
+          "legs": 1,
+          "model": "gpt-6.2-astra",
+          "run": "pr-commons-collect-701-4f03d5048b78-generate",
+          "session": "c81a6924-a939-413a-9cc7-8e3f98c3b9d2"
+        }
+      },
+      "toolRevision": "eaf983412eaa92b7548a813f2daf9c1b79c4b6fa",
+      "viewSha256": "5bd147aeedd9a47a52c9b4c6386b076f9035117182b73009cb1cbb0d6a756259"
+    },
+    "policy": "VF-061",
+    "resume": null,
+    "decision": "Work without this membership. Retain its round-one evidence and the original denominator."
+  },
+  "independentGate": {
+    "earned": 0,
+    "assigned": 2,
+    "adequateIndependence": 0,
+    "verdict": "unconfirmed"
+  }
+}

@@ -57,7 +57,8 @@ def readback(root):
             "baseline":initial,"settled":settled,"afterReplay":final,"newProofJobs":0,"deliveries":2,"cases":list(rows.values())}
 
 
-def run(scope, *, check_installation=False):
+def install(scope, cases, *, input_blobs=None, extra_paths=()):
+    """Install the source revision and selected registrations in a private canonical writer."""
     host = Path(os.environ["VERIFY_RUNNER_ROOT"])
     source = os.environ["VERIFY_SOURCE_COMMIT"]
     work = scope/"checkout"
@@ -87,7 +88,6 @@ def run(scope, *, check_installation=False):
     command(scope/"remote.git",env,["git","symbolic-ref","HEAD","refs/heads/main"])
     (work/".git"/sync.REHEARSAL_CHECKOUT).write_text(scope.name+"\n")
     command(work,env,["jj","git","init","--colocate"])
-    cases = [Path(r["plan"]["path"]).parent for r in json.loads((HERE/"reviews.json").read_bytes())]
     idx = {**env,"GIT_INDEX_FILE":str(scope/"baseline.index")}
     command(work,idx,["git","read-tree",source])
     changes = []
@@ -98,6 +98,9 @@ def run(scope, *, check_installation=False):
             job = path.parent.name
             digest = command(work,idx,["git","hash-object","-w","--stdin"],path.read_bytes())
             changes.append(f"100644 {digest}\tverification/results/{job[:4]}/{job[4:6]}/{job[6:8]}/{job}/result.json")
+    for path, data in (input_blobs or {}).items():
+        blob = command(work, idx, ["git", "hash-object", "-w", "--stdin"], data)
+        changes.append(f"100644 {blob}\t{path}")
     command(work,idx,["git","update-index","--index-info"],("\n".join(changes)+"\n").encode())
     tree = command(work,idx,["git","write-tree"])
     baseline = command(work,env,["git","commit-tree",tree,"-p",source,"-m","Isolated first-evidence publication inputs"])
@@ -116,12 +119,18 @@ def run(scope, *, check_installation=False):
             imported.add(str(path.relative_to(ROOT)))
     populated = ["llm-dlc/tools","jobs","examples/tools","lib/tools","lib/python","verification/layout.py","verification/schema",
                  "verification/pipeline.py","verification/capture.py",*(str(p.relative_to(ROOT)) for p in (ROOT/"llm-dlc").glob("*.json")),
-                 "verification/experiments/pr-first-attempt-evidence",*(str(p) for p in cases)]
+                 "verification/experiments/pr-first-attempt-evidence",*(str(p) for p in cases), *(str(p) for p in extra_paths)]
     populated.extend(sorted(p for p in imported if not any(Path(p).is_relative_to(folder) for folder in populated)))
     command(work,env,["jj","sparse","set","--clear",*(arg for p in populated for arg in ("--add",p))])
     command(work,env,["jj","new","-r",baseline])
     command(work,env,[sys.executable,"llm-dlc/tools/sync.py","writer","init","--base",baseline,"--repository",scope.name])
     command(work,env,[sys.executable,"llm-dlc/tools/sync.py","writer","activate","--version","1"])
+    return work, env, published
+
+
+def run(scope, *, check_installation=False):
+    cases = [Path(r["plan"]["path"]).parent for r in json.loads((HERE/"reviews.json").read_bytes())]
+    work, env, published = install(scope, cases)
     if check_installation:
         check = ("import sys,json; from pathlib import Path; sys.path.insert(0,'llm-dlc/tools'); "
                  "import project_review; from commit_writer import Authority, LINE; "
