@@ -38438,6 +38438,22 @@
       "summary": "Bring the script inventory up to the landed scripts",
       "body": "The landing of the workspace proof-line-0365f043e72ab47fd1 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first/setup-draft/attached_test_jar.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
       "log_sha256": "07f46d52431dc2ab484dc29880b7f73f85f747932bcb1862ac53018949c6c7c1"
+    },
+    {
+      "change_id": "wuqssrnlmvmpyptqsmnqnpmklwsnvvsm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up jsoup #2615 commission05-parser from the reused setup request",
+      "body": "The commission05-parser assessment of jhy/jsoup#2615 reuses setup request verification/setups/pr-jsoup-2615-cc9e90192da1 (case pr-2615, setup.created false). Run as this assessment's worker, setup.py expand reports no plan task the request lacks. The plan's one task, landed-tests (route, compile and observation roles, Temurin 21.0.13+9-LTS exact), is ready at tests-run by receipt acac9f07. That receipt carries both plan-pinned jsoup-1.24.1-SNAPSHOT.jar digests and the pinned JDK tree. setup.py record --into wrote the page's Setup record section and the assessment's member-setup record, exit 0, plan complete. No job was submitted and nothing was withheld. Two tooling gaps are noted in the page for the integration writer. First, expand rewrote the reused request's templateSha256; the rewrite was restored, not landed. Second, judge has nowhere to write for a reused request inside this phase's landing scope, so this assessment's calls K1-K3 are page text.",
+      "log_sha256": "07f46d52431dc2ab484dc29880b7f73f85f747932bcb1862ac53018949c6c7c1"
+    },
+    {
+      "change_id": "opsqpkqqnzzrqtmsrkmrzwxtztknvpol",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-jsoup-2615-c8871bdb6e65-brief-setup int...",
+      "body": "The single-agent run pr-jsoup-2615-c8871bdb6e65-brief-setup (session ef5774eb-ec97-4620-8e79-d048035b72d8) worked in the workspace proof-line-f13245ec6f2ca426ab while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "07f46d52431dc2ab484dc29880b7f73f85f747932bcb1862ac53018949c6c7c1"
     }
   ],
   "logs": {
