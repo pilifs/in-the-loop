@@ -1,0 +1,63 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261210-104930-pr-jackson-core-1847-pr-1847-rebuilt-inpu-5a35f52e",
+  "title": "pr-1847: rebuilt-inputs on the prepared inputs",
+  "description": "A task of the setup pr-jackson-core-1847-d9781829fdf3 (request verification/setups/pr-jackson-core-1847-d9781829fdf3/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/36b52fca6af3f70f6041770b8b0abdfb28f0eaf5f0afb11e95c03470e26209e2.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "pr-jackson-core-1847-d9781829fdf3"
+    ],
+    "proof-line": [
+      "verification/projects/fasterxml/jackson-core/1847/e596bb432b9ad2b3527783030ab8720f0219a75f-270c08b82c722458aae5fc6d2a47085872044e42"
+    ],
+    "proof-generation": [
+      "5f988146e1cfcd39dc1faf2be49134053a3cf23a671d2d0cd0ecf3a5564e25ba"
+    ],
+    "proof-producer": [
+      "pr-jackson-core-1847-d9781829fdf3-brief-setup"
+    ],
+    "proof-setup": [
+      "verification/setups/pr-jackson-core-1847-d9781829fdf3"
+    ],
+    "proof-family": [
+      "in-the-loop-continuous-merged-pr-verific"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "pr-1847",
+  "batch": {
+    "id": "pr-jackson-core-1847-d9781829fdf3",
+    "row": "pr-1847-rebuilt-inputs",
+    "work": "5a35f52ea7fdcbb13634436fec3a1afd6a4e615f6b8e387ef57fe5461625b387"
+  },
+  "submitted": {
+    "by": "Proof Workflow",
+    "at": "2026-12-10T10:49:30.897665+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "36b52fca6af3f70f6041770b8b0abdfb28f0eaf5f0afb11e95c03470e26209e2"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "rebuild",
+      "run": "REBUILT_TREE_TO=/tmp/rebuilt python3 jobs/rebuild.py verification/setups/pr-jackson-core-1847-d9781829fdf3/cases/pr-1847.rebuild.json verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/rebuilt-inputs",
+      "phase": "build"
+    }
+  ],
+  "outputs": [
+    "verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/rebuilt-inputs/rebuilt.json"
+  ]
+}

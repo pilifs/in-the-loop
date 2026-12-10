@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-10T14:48:20.562Z",
-  "ended": "2026-12-10T14:50:22.241Z",
-  "duration_seconds": 122,
+  "ended": "2026-12-10T14:54:21.764Z",
+  "duration_seconds": 361,
   "stats": {
     "turns": 1,
-    "api_calls": 20,
-    "tool_calls": 21,
-    "tool_errors": 1,
+    "api_calls": 30,
+    "tool_calls": 31,
+    "tool_errors": 2,
     "compactions": 0,
-    "peak_context_tokens": 95343,
+    "peak_context_tokens": 103295,
     "usage": {
-      "input_tokens": 40,
-      "output_tokens": 10778,
-      "cache_read_input_tokens": 1511419,
-      "cache_creation_input_tokens": 83477
+      "input_tokens": 60,
+      "output_tokens": 13201,
+      "cache_read_input_tokens": 2501147,
+      "cache_creation_input_tokens": 91429
     }
   },
   "tools": {
-    "Bash": 20,
+    "Bash": 30,
     "Write": 1
   },
   "files_touched": [
@@ -39,24 +39,24 @@
     {
       "index": 0,
       "started": "2026-12-10T14:48:20.562Z",
-      "ended": "2026-12-10T14:50:22.241Z",
+      "ended": "2026-12-10T14:54:21.764Z",
       "turns": 1,
-      "api_calls": 20,
+      "api_calls": 30,
       "usage": {
-        "input_tokens": 40,
-        "output_tokens": 10778,
-        "cache_read_input_tokens": 1511419,
-        "cache_creation_input_tokens": 83477
+        "input_tokens": 60,
+        "output_tokens": 13201,
+        "cache_read_input_tokens": 2501147,
+        "cache_creation_input_tokens": 91429
       },
-      "peak_context_tokens": 95343
+      "peak_context_tokens": 103295
     }
   ],
   "log": {
-    "sha256": "d5ede41c2525ff9d294f5f9a63ce97410969898b52760862ce475069161da0ab",
-    "bytes": 813292,
-    "lines": 204,
-    "gzip_bytes": 177165,
-    "path": "llm-dlc/traces/c798e95d-e9c7-40a8-bd28-277dfcf4a6c8/logs/d5ede41c2525ff9d294f5f9a63ce97410969898b52760862ce475069161da0ab.jsonl.gz"
+    "sha256": "3926edd0c805c7c6bbdfa9028c7a288632af5e16ddb067109728f3abb73e75ce",
+    "bytes": 960597,
+    "lines": 286,
+    "gzip_bytes": 197520,
+    "path": "llm-dlc/traces/c798e95d-e9c7-40a8-bd28-277dfcf4a6c8/logs/3926edd0c805c7c6bbdfa9028c7a288632af5e16ddb067109728f3abb73e75ce.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -67,9 +67,23 @@
       "summary": "Set up jackson-core#1847: request, template tasks, pin job (verification pending)",
       "body": "The setup request for pr-jackson-core-1847-d9781829fdf3 now names this machine's jackson-core mirror (the one it named did not exist), the task template landed-tests with the runtime closure, and a rebuild of the jackson-base 2.24.0-SNAPSHOT parent from jackson-bom's 2.x branch. expand wrote landed-tests (tests-run), rebuilt-inputs and caller-runtime (the plan's task name). Judgment calls J1-J4 are recorded. Pin job 20261210-104930-pr-jackson-core-1847-pin-c9c9464d is submitted (batch pr-jackson-core-1847-d9781829fdf3-pin).",
       "log_sha256": "d5ede41c2525ff9d294f5f9a63ce97410969898b52760862ce475069161da0ab"
+    },
+    {
+      "change_id": "wxppzqzumxsklylwtoqrwzyxwsuxooou",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock jackson-core#1847's inputs and queue the jackson-base rebuild (verification pending)",
+      "body": "The pin job 20261210-104930-pr-jackson-core-1847-pin-c9c9464d passed: both jackson-core pins are in the mirror (the fix's signature key is not among the batch's keys, the parent is unsigned), and jackson-bom's 2.x branch gives a85d157e (2026-11-07) as the last commit at or before the fix that states 2.24.0-SNAPSHOT. The readiness operation 36b52fca6af3 rebuilds jackson-base/jackson-bom there; job 20261210-104930-pr-jackson-core-1847-pr-1847-rebuilt-inpu-5a35f52e. landed-tests and caller-runtime wait for it.",
+      "log_sha256": "3926edd0c805c7c6bbdfa9028c7a288632af5e16ddb067109728f3abb73e75ce"
     }
   ],
   "logs": {
+    "3926edd0c805c7c6bbdfa9028c7a288632af5e16ddb067109728f3abb73e75ce": {
+      "bytes": 960597,
+      "lines": 286,
+      "gzip_bytes": 197520,
+      "url": null
+    },
     "d5ede41c2525ff9d294f5f9a63ce97410969898b52760862ce475069161da0ab": {
       "bytes": 813292,
       "lines": 204,
