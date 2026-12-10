@@ -1,0 +1,555 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261210-064739-pr-commons-codec-434-same-array-00e4981f",
+  "title": "Qualify same-array Base16 recovery and its controls on the original JARs",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1m14s, peak 758.0 MiB (estimated 4m00s, 4.0 GiB); 10 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/10/20261210-064739-pr-commons-codec-434-same-array-00e4981f.json",
+    "sha256": "5a1f6f64fe88eb2ab9596dce9548a67f1800e33e04be98da43e6f1419fbd09a0",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261210-064739-pr-commons-codec-434-same-array-00e4981f",
+      "title": "Qualify same-array Base16 recovery and its controls on the original JARs",
+      "description": "Run the seven registered material JVM histories through the application change plan on parent and landing. Keep the independent probe, per-history receipt and its first stop. RT.5 also has a separately registered 256-key qualification in the ordinary review.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "public:jvm",
+          "target:change-plan"
+        ],
+        "proof-line": [
+          "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip"
+        ],
+        "proof-generation": [
+          "2d106d642ff0730206c74018398b0329ae14f270800977189ece563cca35d67c"
+        ],
+        "proof-producer": [
+          "pr-commons-codec-434-6273afdee9af-brief"
+        ],
+        "proof-family": [
+          "first-attempt-evidence-hardening"
+        ]
+      },
+      "expected": "A paired change-plan receipt for each material public history with the original deployment and independent control, or the first failed operation.",
+      "case": "pr-commons-codec-434-6273afdee9af",
+      "batch": {
+        "id": "pr-commons-codec-434-6273afdee9af-paired",
+        "row": "same-array",
+        "work": "00e4981f93a55e48f0eac1e4de8910b2c44994847c8f728a43a284961ddef72a"
+      },
+      "submitted": {
+        "at": "2026-12-10T06:47:39.962332+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "6f034b839b32a8d40411d55db99f7b8ed5fbbf63b63a9dbd0d3a7535d245a6aa"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "git",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "4m",
+        "timeout": "15m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Qualify wire spelling and same-array recovery on both JARs",
+          "phase": "proof",
+          "run": "python3 verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/paired_same_array.py"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/runs"
+      ]
+    }
+  },
+  "sourceCommit": "943dbf1e4a1e7f11b3b4a3db6e272e2b7872ac1f",
+  "runnerRoles": {
+    "source": "943dbf1e4a1e7f11b3b4a3db6e272e2b7872ac1f",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "a551cb97abc98771bf377dba5a86cc5053d7605e",
+        "digest": "11959b2bac0e2e8311e666a1c13bbda14835764fead76908248c8c9b188eeb96",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "6f034b839b32a8d40411d55db99f7b8ed5fbbf63b63a9dbd0d3a7535d245a6aa",
+          "bundleDigest": "7cf9d6397690bd0bdf3d73b168b675da284d53cae0eb97520eccda909cdf426f",
+          "resolvedBy": {
+            "job": "20261210-033219-resolve-6f034b839b32-codec-434-build-the",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "a551cb97abc98771bf377dba5a86cc5053d7605e",
+        "digest": "11959b2bac0e2e8311e666a1c13bbda14835764fead76908248c8c9b188eeb96",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-10T07:29:27+00:00",
+  "finishedAt": "2026-12-10T07:30:57+00:00",
+  "wallSeconds": 90.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2566859,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "11959b2bac0e2e8311e666a1c13bbda14835764fead76908248c8c9b188eeb96",
+      "commit": "a551cb97abc98771bf377dba5a86cc5053d7605e",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 900.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 794828800,
+    "wallSeconds": 74.8,
+    "cpuSeconds": 82.1,
+    "memoryOfEstimate": 0.19,
+    "durationOfEstimate": 0.31
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Qualify wire spelling and same-array recovery on both JARs",
+      "run": "python3 verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/paired_same_array.py",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 900.0,
+      "cancelled": false,
+      "wallSeconds": 74.787,
+      "cpuSeconds": 82.057,
+      "cpuThrottledSeconds": 14.619,
+      "peakMemoryBytes": 794828800,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-qualify-wire-spelling-and-same.log",
+        "lines": 245,
+        "bytes": 19270,
+        "sha256": "d979373f0634b7b22c3a12aed0994bd4144e2754c0a22e8ceb11c9fd1b9aef6f",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] --- jar:3.5.0:jar (default-jar) @ commons-codec ---",
+        "[INFO] Building jar: /tmp/paired-base16-yyuky1ap/build/.build-codec-434-parent-822s06cr/tree/target/commons-codec-1.22.1-SNAPSHOT.jar",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:test-jar (default) @ commons-codec ---",
+        "[INFO] Building jar: /tmp/paired-base16-yyuky1ap/build/.build-codec-434-parent-822s06cr/tree/target/commons-codec-1.22.1-SNAPSHOT-tests.jar",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ commons-codec ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:test-jar-no-fork (attach-sources) @ commons-codec ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.1:makeAggregateBom (build-sbom-cyclonedx) @ commons-codec ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.3:createSPDX (build-sbom-spdx) @ commons-codec ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-codec ---",
+        "[INFO] Running jdeps --generate-module-info /tmp/paired-base16-yyuky1ap/build/.build-codec-434-parent-822s06cr/tree/target/moditect --multi-release=9 /tmp/paired-base16-yyuky1ap/build/.build-codec-434-parent-822s06cr/tree/target/commons-codec-1.22.1-SNAPSHOT.jar",
+        "writing to /tmp/paired-base16-yyuky1ap/build/.build-codec-434-parent-822s06cr/tree/target/moditect/org.apache.commons.codec/versions/9/module-info.java",
+        "[INFO] Created module descriptor at /tmp/paired-base16-yyuky1ap/build/.build-codec-434-parent-822s06cr/tree/target/moditect/generated-sources/org.apache.commons.codec/module-info.java",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-codec ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.10.0:build-classpath (default-cli) @ commons-codec ---",
+        "[INFO] No dependencies found.",
+        "[INFO] Wrote classpath file '/tmp/paired-base16-yyuky1ap/build/.build-codec-434-parent-822s06cr/tree/target/itl-runtime-classpath.txt'.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  7.665 s",
+        "[INFO] Finished at: 2026-12-10T07:30:33Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"codec-434\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LTS\": {",
+        "binding control on commons-codec-1.22.1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/commons/codec/binary/Base16$1.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 3",
+        "change-plan [('RT.1', 'established'), ('RT.2', 'established'), ('RT.3', 'established'), ('RT.4', 'established'), ('RT.5', 'established'), ('RT.keys', 'established'), ('RT.6', 'established')]"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/runs/20261210-064739-pr-commons-codec-434-same-array-00e4981f/change-plan/receipts/053cc9c71fcc8f14f3475e1399697e6fb6b778f18403e6020b481a7f90b5c20f.json",
+      "change": "added",
+      "bytes": 8268,
+      "sha256": "2dc78cab62b0d00cf35caecd00654fc234e0f48f0cb7e8216e61b73e0682ea25",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/runs/20261210-064739-pr-commons-codec-434-same-array-00e4981f/change-plan/receipts/2ca8013023419cc593d958f3af7b13a64b5bddf4dfe9d8e60fdb89c6142b0cc3.json",
+      "change": "added",
+      "bytes": 25485,
+      "sha256": "c1a591d2b8279ed7842130dfe9d8b5b99cf9b9a5206f1d237815ffc2a6466662",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/runs/20261210-064739-pr-commons-codec-434-same-array-00e4981f/change-plan/receipts/55c354f94849042190020ecaec31e0b73eb2adf4b0c7de8836d933ed35d3aa48.json",
+      "change": "added",
+      "bytes": 8261,
+      "sha256": "59de30b11d30e61cd3d0f8d8ef2adbba28592c1731141ca9c6c7de2cd696b43d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/runs/20261210-064739-pr-commons-codec-434-same-array-00e4981f/change-plan/receipts/6bc2ae4ed2f3f465aec7838ba219650ae6c4999529a41d5db4bf3a5faf7f4f4b.json",
+      "change": "added",
+      "bytes": 8455,
+      "sha256": "140e27394365e877d016cb84ab8914f1e4e0b88f3b4294318593ca94e57fbbcc",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/runs/20261210-064739-pr-commons-codec-434-same-array-00e4981f/change-plan/receipts/da12e1fff4053e62d693cf2a986496a6bd8dda76a3b5c2a598acf1fd1c230e1f.json",
+      "change": "added",
+      "bytes": 8309,
+      "sha256": "5efe84f61e413591c46a854700af400bf5638d6794c796aa2d103bc35d1a1a8f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/runs/20261210-064739-pr-commons-codec-434-same-array-00e4981f/change-plan/receipts/e4b9f100729e87085cfe667da1bf66a48909a5ab81d165cc354e89dd3cdc0992.json",
+      "change": "added",
+      "bytes": 8316,
+      "sha256": "f2413e837d7f1e73d04fe45a43955fb9ff87e58196c650bd84af473db23868ec",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/runs/20261210-064739-pr-commons-codec-434-same-array-00e4981f/change-plan/receipts/ead02c3b65c7fa68ba227bfb1cb45cf0976ed54a5a502626818ef47334e68727.json",
+      "change": "added",
+      "bytes": 8333,
+      "sha256": "622b91219d11a83a96606f85d9845bea765ad76513b9a4e972f8c9d4c1c103b9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/runs/20261210-064739-pr-commons-codec-434-same-array-00e4981f/change-plan/result.json",
+      "change": "added",
+      "bytes": 109039,
+      "sha256": "fe0a2dc8058a0f949644e1765dd4167c468ec3452e963864fd6072a6cc6029e3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/runs/20261210-064739-pr-commons-codec-434-same-array-00e4981f/change-plan/result.preservation.md",
+      "change": "added",
+      "bytes": 18915,
+      "sha256": "d21418173a45c0956361dc3ec931270990b9c81b73592274546e3394bbdf612f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/runs/20261210-064739-pr-commons-codec-434-same-array-00e4981f/paired-same-array.json",
+      "change": "added",
+      "bytes": 1012,
+      "sha256": "ada932134a543ea2be2ecffc39caf91d1616027c0f3887300feaf04a8997cced",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-10T07:31:51+00:00",
+    "applied": [
+      "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/runs/20261210-064739-pr-commons-codec-434-same-array-00e4981f/change-plan/receipts/053cc9c71fcc8f14f3475e1399697e6fb6b778f18403e6020b481a7f90b5c20f.json",
+      "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/runs/20261210-064739-pr-commons-codec-434-same-array-00e4981f/change-plan/receipts/2ca8013023419cc593d958f3af7b13a64b5bddf4dfe9d8e60fdb89c6142b0cc3.json",
+      "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/runs/20261210-064739-pr-commons-codec-434-same-array-00e4981f/change-plan/receipts/55c354f94849042190020ecaec31e0b73eb2adf4b0c7de8836d933ed35d3aa48.json",
+      "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/runs/20261210-064739-pr-commons-codec-434-same-array-00e4981f/change-plan/receipts/6bc2ae4ed2f3f465aec7838ba219650ae6c4999529a41d5db4bf3a5faf7f4f4b.json",
+      "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/runs/20261210-064739-pr-commons-codec-434-same-array-00e4981f/change-plan/receipts/da12e1fff4053e62d693cf2a986496a6bd8dda76a3b5c2a598acf1fd1c230e1f.json",
+      "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/runs/20261210-064739-pr-commons-codec-434-same-array-00e4981f/change-plan/receipts/e4b9f100729e87085cfe667da1bf66a48909a5ab81d165cc354e89dd3cdc0992.json",
+      "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/runs/20261210-064739-pr-commons-codec-434-same-array-00e4981f/change-plan/receipts/ead02c3b65c7fa68ba227bfb1cb45cf0976ed54a5a502626818ef47334e68727.json",
+      "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/runs/20261210-064739-pr-commons-codec-434-same-array-00e4981f/change-plan/result.json",
+      "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/runs/20261210-064739-pr-commons-codec-434-same-array-00e4981f/change-plan/result.preservation.md",
+      "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/runs/20261210-064739-pr-commons-codec-434-same-array-00e4981f/paired-same-array.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "6e24358cf65cef21f46370e74e64d2e3459b3b0d1318b2181fcbc985b680e020",
+    "disk": {
+      "resultBytes": 270336,
+      "retainedBytes": 32575488
+    }
+  },
+  "attempt": {
+    "id": "20261210-064739-pr-commons-codec-434-same-array-00e4981f.001.e33544",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-064739-pr-commons-codec-434-same-array-00e4981f/001-e33544",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "6f034b839b32a8d40411d55db99f7b8ed5fbbf63b63a9dbd0d3a7535d245a6aa",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-064739-pr-commons-codec-434-same-array-00e4981f/001-e33544/readiness/6f034b839b32a8d4",
+      "env": "FAEH05_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-064739-pr-commons-codec-434-same-array-00e4981f/001-e33544/readiness/6f034b839b32a8d4/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-064739-pr-commons-codec-434-same-array-00e4981f/001-e33544/readiness/6f034b839b32a8d4/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-064739-pr-commons-codec-434-same-array-00e4981f/001-e33544/readiness/6f034b839b32a8d4/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "7cf9d6397690bd0bdf3d73b168b675da284d53cae0eb97520eccda909cdf426f",
+      "receiptAt": "2026-12-10T03:35:59+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-codec-full.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261210-033219-resolve-6f034b839b32-codec-434-build-the",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "2df8df0c781fee2671f6856b75103ec688ea2106",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/2df8df0c781fee2671f6856b75103ec688ea2106/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 14.5,
+  "declared": [
+    {
+      "path": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 10
+      },
+      "producer": "20261210-064739-pr-commons-codec-434-same-array-00e4981f.001.e33544"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2507.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 90.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 14.5,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 74.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 82.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 74.8
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-10T07:28:08+00:00",
+      "seenAt": "2026-12-10T07:29:27+00:00",
+      "admittedAt": "2026-12-10T07:29:27+00:00",
+      "startedAt": "2026-12-10T07:29:27+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 79.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261210T073057Z-4957767d5a00b4c8",
+      "outputs": "20261210T073057Z-533992df044191f2",
+      "diff": "20261210T073057Z-565316cb439c37e4"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 54470193152,
+    "peakBytes": 3464294400,
+    "endBytes": 3287166976,
+    "retainedBytes": 32550912,
+    "samples": 7,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

@@ -1,0 +1,1942 @@
+{
+  "schema": "java-change-plan/v1",
+  "change": "https://github.com/apache/commons-codec/pull/434",
+  "launches": {
+    "old": {
+      "production": {
+        "kind": "production",
+        "jdk": {
+          "release": {
+            "JAVA_VERSION": "21.0.13",
+            "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+            "OS_ARCH": "x86_64"
+          },
+          "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
+        },
+        "classpath": [
+          {
+            "name": "client.jar",
+            "file": "/tmp/paired-base16-yyuky1ap/change/client.jar",
+            "originalFile": "/tmp/paired-base16-yyuky1ap/change/client.jar",
+            "deploymentPath": "/tmp/paired-base16-yyuky1ap/change/client.jar",
+            "sha256": "fcddcb5518d6de3f8aac300766b84a1cd04c6de15e85c0a56a2ac926d4e7da4e",
+            "introducedBy": {
+              "root": 0
+            }
+          },
+          {
+            "name": "commons-codec-1.22.1-SNAPSHOT.jar",
+            "file": "/tmp/paired-base16-yyuky1ap/jars/parent/commons-codec-1.22.1-SNAPSHOT.jar",
+            "originalFile": "/tmp/paired-base16-yyuky1ap/jars/parent/commons-codec-1.22.1-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/paired-base16-yyuky1ap/jars/parent/commons-codec-1.22.1-SNAPSHOT.jar",
+            "sha256": "555af88c020a630f03fdeecc8935a7cf5cb680305bba65eb5452e286373377f8",
+            "introducedBy": {
+              "root": 1
+            }
+          }
+        ],
+        "environment": {
+          "locale": "C.UTF-8",
+          "timezone": "UTC",
+          "home": "fresh trial",
+          "inputs": []
+        },
+        "orderedRoots": [
+          "/tmp/paired-base16-yyuky1ap/change/client.jar",
+          "/tmp/paired-base16-yyuky1ap/jars/parent/commons-codec-1.22.1-SNAPSHOT.jar"
+        ],
+        "loader": {
+          "scope": "application",
+          "delegation": "parent-first"
+        },
+        "clientIndex": 0,
+        "manifestClassPath": {
+          "declarations": [],
+          "bound": [],
+          "absent": [],
+          "unresolved": [],
+          "edges": []
+        },
+        "key": "87e72b1f01631195cab825dfd59857d970fa78a88ce4365f6e2950072e9244e8",
+        "commit": "143dd5228c02e8ea5db8414aedd9efdb4f9d19ee",
+        "sourceSha256": "2f9e5656f241b2f6fb9e8defd86543e4a61444e09492d029fb37df3823110903",
+        "preparation": "Same compiled project caller and the registered original runtime for this revision."
+      },
+      "classes": [
+        {
+          "bound_release": 21,
+          "candidates": [
+            {
+              "entry": "PublicCaller.class",
+              "provider": "/tmp/paired-base16-yyuky1ap/change/client.jar",
+              "sha256": "cb332951c517de5e49918f6dd4c79edb2773372e5ea8ff132e0b3e7745b25f55"
+            }
+          ],
+          "class": "PublicCaller",
+          "entry": "PublicCaller.class",
+          "index": 0,
+          "manifest": "disabled",
+          "method": {
+            "access": 9,
+            "declared": true,
+            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+            "name": "observe",
+            "overloads": [
+              "([Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            "static": true
+          },
+          "provider": "/tmp/paired-base16-yyuky1ap/change/client.jar",
+          "selected_by": "rule",
+          "sha256": "cb332951c517de5e49918f6dd4c79edb2773372e5ea8ff132e0b3e7745b25f55",
+          "shadowed": []
+        }
+      ]
+    },
+    "new": {
+      "production": {
+        "kind": "production",
+        "jdk": {
+          "release": {
+            "JAVA_VERSION": "21.0.13",
+            "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+            "OS_ARCH": "x86_64"
+          },
+          "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
+        },
+        "classpath": [
+          {
+            "name": "client.jar",
+            "file": "/tmp/paired-base16-yyuky1ap/change/client.jar",
+            "originalFile": "/tmp/paired-base16-yyuky1ap/change/client.jar",
+            "deploymentPath": "/tmp/paired-base16-yyuky1ap/change/client.jar",
+            "sha256": "fcddcb5518d6de3f8aac300766b84a1cd04c6de15e85c0a56a2ac926d4e7da4e",
+            "introducedBy": {
+              "root": 0
+            }
+          },
+          {
+            "name": "commons-codec-1.22.1-SNAPSHOT.jar",
+            "file": "/tmp/paired-base16-yyuky1ap/jars/fix/commons-codec-1.22.1-SNAPSHOT.jar",
+            "originalFile": "/tmp/paired-base16-yyuky1ap/jars/fix/commons-codec-1.22.1-SNAPSHOT.jar",
+            "deploymentPath": "/tmp/paired-base16-yyuky1ap/jars/fix/commons-codec-1.22.1-SNAPSHOT.jar",
+            "sha256": "53aa87c18c4d3b419b031b85c734a3fd3c76ddaee34d2de7cca5669d3c9dc268",
+            "introducedBy": {
+              "root": 1
+            }
+          }
+        ],
+        "environment": {
+          "locale": "C.UTF-8",
+          "timezone": "UTC",
+          "home": "fresh trial",
+          "inputs": []
+        },
+        "orderedRoots": [
+          "/tmp/paired-base16-yyuky1ap/change/client.jar",
+          "/tmp/paired-base16-yyuky1ap/jars/fix/commons-codec-1.22.1-SNAPSHOT.jar"
+        ],
+        "loader": {
+          "scope": "application",
+          "delegation": "parent-first"
+        },
+        "clientIndex": 0,
+        "manifestClassPath": {
+          "declarations": [],
+          "bound": [],
+          "absent": [],
+          "unresolved": [],
+          "edges": []
+        },
+        "key": "42dd76baa8dc802793b73fe06094a1dd3e3ad455f4173544974792f30220e7c7",
+        "commit": "f890da3cb5320745009160065ffe95aeb23b91a1",
+        "sourceSha256": "2f9e5656f241b2f6fb9e8defd86543e4a61444e09492d029fb37df3823110903",
+        "preparation": "Same compiled project caller and the registered original runtime for this revision."
+      },
+      "classes": [
+        {
+          "bound_release": 21,
+          "candidates": [
+            {
+              "entry": "PublicCaller.class",
+              "provider": "/tmp/paired-base16-yyuky1ap/change/client.jar",
+              "sha256": "cb332951c517de5e49918f6dd4c79edb2773372e5ea8ff132e0b3e7745b25f55"
+            }
+          ],
+          "class": "PublicCaller",
+          "entry": "PublicCaller.class",
+          "index": 0,
+          "manifest": "disabled",
+          "method": {
+            "access": 9,
+            "declared": true,
+            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+            "name": "observe",
+            "overloads": [
+              "([Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            "static": true
+          },
+          "provider": "/tmp/paired-base16-yyuky1ap/change/client.jar",
+          "selected_by": "rule",
+          "sha256": "cb332951c517de5e49918f6dd4c79edb2773372e5ea8ff132e0b3e7745b25f55",
+          "shadowed": []
+        }
+      ]
+    }
+  },
+  "inventory": {
+    "inputMode": "supplied only",
+    "candidateCount": 1,
+    "candidates": [
+      {
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "independentlyDiscovered": false
+      }
+    ],
+    "coverage": {
+      "archiveScans": 3,
+      "artifacts": {
+        "fcddcb5518d6de3f8aac300766b84a1cd04c6de15e85c0a56a2ac926d4e7da4e": {
+          "classes": 2,
+          "physicalDefinitions": 2,
+          "skipped": []
+        },
+        "555af88c020a630f03fdeecc8935a7cf5cb680305bba65eb5452e286373377f8": {
+          "classes": 150,
+          "physicalDefinitions": 150,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        },
+        "53aa87c18c4d3b419b031b85c734a3fd3c76ddaee34d2de7cca5669d3c9dc268": {
+          "classes": 150,
+          "physicalDefinitions": 150,
+          "skipped": [
+            [
+              "META-INF/versions/9/module-info.class",
+              "module descriptor or non-loadable class name"
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "entryBindings": {
+    "152d730ecc8ddeece354fb065c1a2ed4c80fda9a69c688a35afa06d4c115bb2e": {
+      "schema": "java-entry-binding/v1",
+      "revision": "143dd5228c02e8ea5db8414aedd9efdb4f9d19ee",
+      "side": "old",
+      "profile": "production",
+      "graph": "87e72b1f01631195cab825dfd59857d970fa78a88ce4365f6e2950072e9244e8",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "status": "bound",
+      "jvm": {
+        "owner": "PublicCaller",
+        "method": "observe",
+        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+        "status": "bound",
+        "codeSource": "file:/tmp/paired-base16-yyuky1ap/change/client.jar",
+        "physicalEntry": "PublicCaller.class",
+        "sha256": "cb332951c517de5e49918f6dd4c79edb2773372e5ea8ff132e0b3e7745b25f55",
+        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
+        "declaringClass": "PublicCaller",
+        "invocation": "invokestatic",
+        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
+      },
+      "checker": {
+        "bound_release": 21,
+        "candidates": [
+          {
+            "entry": "PublicCaller.class",
+            "provider": "/tmp/paired-base16-yyuky1ap/change/client.jar",
+            "sha256": "cb332951c517de5e49918f6dd4c79edb2773372e5ea8ff132e0b3e7745b25f55"
+          }
+        ],
+        "class": "PublicCaller",
+        "entry": "PublicCaller.class",
+        "index": 0,
+        "manifest": "disabled",
+        "method": {
+          "access": 9,
+          "declared": true,
+          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+          "name": "observe",
+          "overloads": [
+            "([Ljava/lang/String;)Ljava/lang/String;"
+          ],
+          "static": true
+        },
+        "provider": "/tmp/paired-base16-yyuky1ap/change/client.jar",
+        "selected_by": "rule",
+        "sha256": "cb332951c517de5e49918f6dd4c79edb2773372e5ea8ff132e0b3e7745b25f55",
+        "shadowed": []
+      },
+      "stockClassPath": {
+        "status": "ordinary class members"
+      },
+      "declarationFlags": {
+        "access": 9,
+        "public": true,
+        "static": true,
+        "synthetic": false,
+        "bridge": false
+      },
+      "providerIndex": 0,
+      "provider": "/tmp/paired-base16-yyuky1ap/change/client.jar",
+      "artifactSha256": "fcddcb5518d6de3f8aac300766b84a1cd04c6de15e85c0a56a2ac926d4e7da4e",
+      "physicalEntry": "PublicCaller.class",
+      "classSha256": "cb332951c517de5e49918f6dd4c79edb2773372e5ea8ff132e0b3e7745b25f55",
+      "candidateOrigins": [
+        {
+          "index": 0,
+          "provider": "/tmp/paired-base16-yyuky1ap/change/client.jar",
+          "artifactSha256": "fcddcb5518d6de3f8aac300766b84a1cd04c6de15e85c0a56a2ac926d4e7da4e",
+          "entry": "PublicCaller.class",
+          "classSha256": "cb332951c517de5e49918f6dd4c79edb2773372e5ea8ff132e0b3e7745b25f55",
+          "release": null,
+          "selected": true,
+          "reason": "effective class in the first provider",
+          "member": {
+            "name": "observe",
+            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+            "declared": true,
+            "overloads": [
+              "([Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            "access": 9,
+            "public": true,
+            "static": true,
+            "synthetic": false,
+            "bridge": false
+          }
+        }
+      ]
+    },
+    "8603f96c713cb336d5dfe676f739a7b3a9955fbf6d349c1e9f90bc5c607899ed": {
+      "schema": "java-entry-binding/v1",
+      "revision": "f890da3cb5320745009160065ffe95aeb23b91a1",
+      "side": "new",
+      "profile": "production",
+      "graph": "42dd76baa8dc802793b73fe06094a1dd3e3ad455f4173544974792f30220e7c7",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "status": "bound",
+      "jvm": {
+        "owner": "PublicCaller",
+        "method": "observe",
+        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+        "status": "bound",
+        "codeSource": "file:/tmp/paired-base16-yyuky1ap/change/client.jar",
+        "physicalEntry": "PublicCaller.class",
+        "sha256": "cb332951c517de5e49918f6dd4c79edb2773372e5ea8ff132e0b3e7745b25f55",
+        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
+        "declaringClass": "PublicCaller",
+        "invocation": "invokestatic",
+        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
+      },
+      "checker": {
+        "bound_release": 21,
+        "candidates": [
+          {
+            "entry": "PublicCaller.class",
+            "provider": "/tmp/paired-base16-yyuky1ap/change/client.jar",
+            "sha256": "cb332951c517de5e49918f6dd4c79edb2773372e5ea8ff132e0b3e7745b25f55"
+          }
+        ],
+        "class": "PublicCaller",
+        "entry": "PublicCaller.class",
+        "index": 0,
+        "manifest": "disabled",
+        "method": {
+          "access": 9,
+          "declared": true,
+          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+          "name": "observe",
+          "overloads": [
+            "([Ljava/lang/String;)Ljava/lang/String;"
+          ],
+          "static": true
+        },
+        "provider": "/tmp/paired-base16-yyuky1ap/change/client.jar",
+        "selected_by": "rule",
+        "sha256": "cb332951c517de5e49918f6dd4c79edb2773372e5ea8ff132e0b3e7745b25f55",
+        "shadowed": []
+      },
+      "stockClassPath": {
+        "status": "ordinary class members"
+      },
+      "declarationFlags": {
+        "access": 9,
+        "public": true,
+        "static": true,
+        "synthetic": false,
+        "bridge": false
+      },
+      "providerIndex": 0,
+      "provider": "/tmp/paired-base16-yyuky1ap/change/client.jar",
+      "artifactSha256": "fcddcb5518d6de3f8aac300766b84a1cd04c6de15e85c0a56a2ac926d4e7da4e",
+      "physicalEntry": "PublicCaller.class",
+      "classSha256": "cb332951c517de5e49918f6dd4c79edb2773372e5ea8ff132e0b3e7745b25f55",
+      "candidateOrigins": [
+        {
+          "index": 0,
+          "provider": "/tmp/paired-base16-yyuky1ap/change/client.jar",
+          "artifactSha256": "fcddcb5518d6de3f8aac300766b84a1cd04c6de15e85c0a56a2ac926d4e7da4e",
+          "entry": "PublicCaller.class",
+          "classSha256": "cb332951c517de5e49918f6dd4c79edb2773372e5ea8ff132e0b3e7745b25f55",
+          "release": null,
+          "selected": true,
+          "reason": "effective class in the first provider",
+          "member": {
+            "name": "observe",
+            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
+            "declared": true,
+            "overloads": [
+              "([Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            "access": 9,
+            "public": true,
+            "static": true,
+            "synthetic": false,
+            "bridge": false
+          }
+        }
+      ]
+    }
+  },
+  "bindingWitnesses": {
+    "152d730ecc8ddeece354fb065c1a2ed4c80fda9a69c688a35afa06d4c115bb2e": [
+      {
+        "claim": "RT.1",
+        "receipt": {
+          "path": "receipts/e4b9f100729e87085cfe667da1bf66a48909a5ab81d165cc354e89dd3cdc0992.json",
+          "sha256": "f2413e837d7f1e73d04fe45a43955fb9ff87e58196c650bd84af473db23868ec"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "RT.2",
+        "receipt": {
+          "path": "receipts/ead02c3b65c7fa68ba227bfb1cb45cf0976ed54a5a502626818ef47334e68727.json",
+          "sha256": "622b91219d11a83a96606f85d9845bea765ad76513b9a4e972f8c9d4c1c103b9"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "RT.3",
+        "receipt": {
+          "path": "receipts/55c354f94849042190020ecaec31e0b73eb2adf4b0c7de8836d933ed35d3aa48.json",
+          "sha256": "59de30b11d30e61cd3d0f8d8ef2adbba28592c1731141ca9c6c7de2cd696b43d"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "RT.4",
+        "receipt": {
+          "path": "receipts/da12e1fff4053e62d693cf2a986496a6bd8dda76a3b5c2a598acf1fd1c230e1f.json",
+          "sha256": "5efe84f61e413591c46a854700af400bf5638d6794c796aa2d103bc35d1a1a8f"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "RT.5",
+        "receipt": {
+          "path": "receipts/6bc2ae4ed2f3f465aec7838ba219650ae6c4999529a41d5db4bf3a5faf7f4f4b.json",
+          "sha256": "140e27394365e877d016cb84ab8914f1e4e0b88f3b4294318593ca94e57fbbcc"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "RT.keys",
+        "receipt": {
+          "path": "receipts/2ca8013023419cc593d958f3af7b13a64b5bddf4dfe9d8e60fdb89c6142b0cc3.json",
+          "sha256": "c1a591d2b8279ed7842130dfe9d8b5b99cf9b9a5206f1d237815ffc2a6466662"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "RT.6",
+        "receipt": {
+          "path": "receipts/053cc9c71fcc8f14f3475e1399697e6fb6b778f18403e6020b481a7f90b5c20f.json",
+          "sha256": "2dc78cab62b0d00cf35caecd00654fc234e0f48f0cb7e8216e61b73e0682ea25"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      }
+    ],
+    "8603f96c713cb336d5dfe676f739a7b3a9955fbf6d349c1e9f90bc5c607899ed": [
+      {
+        "claim": "RT.1",
+        "receipt": {
+          "path": "receipts/e4b9f100729e87085cfe667da1bf66a48909a5ab81d165cc354e89dd3cdc0992.json",
+          "sha256": "f2413e837d7f1e73d04fe45a43955fb9ff87e58196c650bd84af473db23868ec"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "RT.2",
+        "receipt": {
+          "path": "receipts/ead02c3b65c7fa68ba227bfb1cb45cf0976ed54a5a502626818ef47334e68727.json",
+          "sha256": "622b91219d11a83a96606f85d9845bea765ad76513b9a4e972f8c9d4c1c103b9"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "RT.3",
+        "receipt": {
+          "path": "receipts/55c354f94849042190020ecaec31e0b73eb2adf4b0c7de8836d933ed35d3aa48.json",
+          "sha256": "59de30b11d30e61cd3d0f8d8ef2adbba28592c1731141ca9c6c7de2cd696b43d"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "RT.4",
+        "receipt": {
+          "path": "receipts/da12e1fff4053e62d693cf2a986496a6bd8dda76a3b5c2a598acf1fd1c230e1f.json",
+          "sha256": "5efe84f61e413591c46a854700af400bf5638d6794c796aa2d103bc35d1a1a8f"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "RT.5",
+        "receipt": {
+          "path": "receipts/6bc2ae4ed2f3f465aec7838ba219650ae6c4999529a41d5db4bf3a5faf7f4f4b.json",
+          "sha256": "140e27394365e877d016cb84ab8914f1e4e0b88f3b4294318593ca94e57fbbcc"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "RT.keys",
+        "receipt": {
+          "path": "receipts/2ca8013023419cc593d958f3af7b13a64b5bddf4dfe9d8e60fdb89c6142b0cc3.json",
+          "sha256": "c1a591d2b8279ed7842130dfe9d8b5b99cf9b9a5206f1d237815ffc2a6466662"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      },
+      {
+        "claim": "RT.6",
+        "receipt": {
+          "path": "receipts/053cc9c71fcc8f14f3475e1399697e6fb6b778f18403e6020b481a7f90b5c20f.json",
+          "sha256": "2dc78cab62b0d00cf35caecd00654fc234e0f48f0cb7e8216e61b73e0682ea25"
+        },
+        "qualifiedMethodEntries": 2,
+        "changedBodyChains": [
+          [
+            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+          ]
+        ],
+        "dispatchedTo": [
+          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+        ]
+      }
+    ]
+  },
+  "graphs": {
+    "87e72b1f01631195cab825dfd59857d970fa78a88ce4365f6e2950072e9244e8": {
+      "kind": "production",
+      "jdk": {
+        "release": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        },
+        "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
+      },
+      "classpath": [
+        {
+          "name": "client.jar",
+          "file": "/tmp/paired-base16-yyuky1ap/change/client.jar",
+          "originalFile": "/tmp/paired-base16-yyuky1ap/change/client.jar",
+          "deploymentPath": "/tmp/paired-base16-yyuky1ap/change/client.jar",
+          "sha256": "fcddcb5518d6de3f8aac300766b84a1cd04c6de15e85c0a56a2ac926d4e7da4e",
+          "introducedBy": {
+            "root": 0
+          }
+        },
+        {
+          "name": "commons-codec-1.22.1-SNAPSHOT.jar",
+          "file": "/tmp/paired-base16-yyuky1ap/jars/parent/commons-codec-1.22.1-SNAPSHOT.jar",
+          "originalFile": "/tmp/paired-base16-yyuky1ap/jars/parent/commons-codec-1.22.1-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/paired-base16-yyuky1ap/jars/parent/commons-codec-1.22.1-SNAPSHOT.jar",
+          "sha256": "555af88c020a630f03fdeecc8935a7cf5cb680305bba65eb5452e286373377f8",
+          "introducedBy": {
+            "root": 1
+          }
+        }
+      ],
+      "environment": {
+        "locale": "C.UTF-8",
+        "timezone": "UTC",
+        "home": "fresh trial",
+        "inputs": []
+      },
+      "orderedRoots": [
+        "/tmp/paired-base16-yyuky1ap/change/client.jar",
+        "/tmp/paired-base16-yyuky1ap/jars/parent/commons-codec-1.22.1-SNAPSHOT.jar"
+      ],
+      "loader": {
+        "scope": "application",
+        "delegation": "parent-first"
+      },
+      "clientIndex": 0,
+      "manifestClassPath": {
+        "declarations": [],
+        "bound": [],
+        "absent": [],
+        "unresolved": [],
+        "edges": []
+      },
+      "key": "87e72b1f01631195cab825dfd59857d970fa78a88ce4365f6e2950072e9244e8",
+      "commit": "143dd5228c02e8ea5db8414aedd9efdb4f9d19ee",
+      "sourceSha256": "2f9e5656f241b2f6fb9e8defd86543e4a61444e09492d029fb37df3823110903",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision."
+    },
+    "42dd76baa8dc802793b73fe06094a1dd3e3ad455f4173544974792f30220e7c7": {
+      "kind": "production",
+      "jdk": {
+        "release": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        },
+        "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
+      },
+      "classpath": [
+        {
+          "name": "client.jar",
+          "file": "/tmp/paired-base16-yyuky1ap/change/client.jar",
+          "originalFile": "/tmp/paired-base16-yyuky1ap/change/client.jar",
+          "deploymentPath": "/tmp/paired-base16-yyuky1ap/change/client.jar",
+          "sha256": "fcddcb5518d6de3f8aac300766b84a1cd04c6de15e85c0a56a2ac926d4e7da4e",
+          "introducedBy": {
+            "root": 0
+          }
+        },
+        {
+          "name": "commons-codec-1.22.1-SNAPSHOT.jar",
+          "file": "/tmp/paired-base16-yyuky1ap/jars/fix/commons-codec-1.22.1-SNAPSHOT.jar",
+          "originalFile": "/tmp/paired-base16-yyuky1ap/jars/fix/commons-codec-1.22.1-SNAPSHOT.jar",
+          "deploymentPath": "/tmp/paired-base16-yyuky1ap/jars/fix/commons-codec-1.22.1-SNAPSHOT.jar",
+          "sha256": "53aa87c18c4d3b419b031b85c734a3fd3c76ddaee34d2de7cca5669d3c9dc268",
+          "introducedBy": {
+            "root": 1
+          }
+        }
+      ],
+      "environment": {
+        "locale": "C.UTF-8",
+        "timezone": "UTC",
+        "home": "fresh trial",
+        "inputs": []
+      },
+      "orderedRoots": [
+        "/tmp/paired-base16-yyuky1ap/change/client.jar",
+        "/tmp/paired-base16-yyuky1ap/jars/fix/commons-codec-1.22.1-SNAPSHOT.jar"
+      ],
+      "loader": {
+        "scope": "application",
+        "delegation": "parent-first"
+      },
+      "clientIndex": 0,
+      "manifestClassPath": {
+        "declarations": [],
+        "bound": [],
+        "absent": [],
+        "unresolved": [],
+        "edges": []
+      },
+      "key": "42dd76baa8dc802793b73fe06094a1dd3e3ad455f4173544974792f30220e7c7",
+      "commit": "f890da3cb5320745009160065ffe95aeb23b91a1",
+      "sourceSha256": "2f9e5656f241b2f6fb9e8defd86543e4a61444e09492d029fb37df3823110903",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision."
+    }
+  },
+  "tools": {
+    "comparator": "4ad9cf01f402d96579f8c736bc5d76b25701c3e629460d6e9f4807cda1c5a44e",
+    "jvmRunner": "16f6babc2fc3c192d2add975e359dc77e36db835c23db21d6294b993b0893f41"
+  },
+  "deploymentQuestions": {
+    "originalBinary": "same client JAR on both deployments",
+    "unchangedSourceBuild": "both supplied preparations record matching source digests",
+    "adaptedApplication": "compare the supplied client and runtime on each side"
+  },
+  "claims": [
+    {
+      "id": "RT.1",
+      "claimKey": "11972a3af714530d6b00b08982e4d388e82048a89fa4f44851bb9c853502b29a",
+      "executionKey": "7d89e7b5f2d66aef49e02cb9556b75c91949ebbf1d4292dfcf230472e31f9f5d",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "T, input 1, same receiver. Read ordered wire text and unsigned single-byte decode as text/value.",
+      "domain": [
+        {
+          "args": [
+            "same",
+            "1"
+          ],
+          "expected": {
+            "return": "10/16"
+          }
+        }
+      ],
+      "scope": "T assigns digits 0 and 1 to the symbols 1 and 0 respectively. Standard uppercase assigns the opposite values.",
+      "cohort": "registered",
+      "intent": {
+        "allowedChanges": [
+          {
+            "input": 0,
+            "expectedNew": {
+              "return": "10/1"
+            }
+          }
+        ]
+      },
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "T, input 1, same receiver. Read ordered wire text and unsigned single-byte decode as text/value."
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "152d730ecc8ddeece354fb065c1a2ed4c80fda9a69c688a35afa06d4c115bb2e",
+        "new": "8603f96c713cb336d5dfe676f739a7b3a9955fbf6d349c1e9f90bc5c607899ed"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "same",
+            "1"
+          ],
+          "expected": {
+            "return": "10/16"
+          },
+          "old": {
+            "return": "10/16"
+          },
+          "new": {
+            "return": "10/1"
+          },
+          "intendedChange": {
+            "return": "10/1"
+          },
+          "status": "established",
+          "id": "28cd515474e74e57496d5ab293ca6cfc8806deafc831308b30b7988b80957a3a"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "28cd515474e74e57496d5ab293ca6cfc8806deafc831308b30b7988b80957a3a",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/e4b9f100729e87085cfe667da1bf66a48909a5ab81d165cc354e89dd3cdc0992.json",
+        "sha256": "f2413e837d7f1e73d04fe45a43955fb9ff87e58196c650bd84af473db23868ec"
+      },
+      "observerAndReplaySeconds": 3.272
+    },
+    {
+      "id": "RT.2",
+      "claimKey": "edec8de8788a4f1740ed172c28bc7fcf5b31e643f17cae91cd2f12f5718502b2",
+      "executionKey": "a0eb10c6e337854ddc369ecb20a98920b5edc7eb7cc69850230f8a00c053c7fa",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "Repeat RT.1, changing only the input byte from 1 to 16. Alphabet, receiver configuration and call order are fixed.",
+      "domain": [
+        {
+          "args": [
+            "same",
+            "16"
+          ],
+          "expected": {
+            "return": "01/1"
+          }
+        }
+      ],
+      "scope": "Digit 1 precedes digit 0 in this input. Base16 emits the high digit first. A standard reader parses 01 as 1.",
+      "cohort": "registered",
+      "intent": {
+        "allowedChanges": [
+          {
+            "input": 0,
+            "expectedNew": {
+              "return": "01/16"
+            }
+          }
+        ]
+      },
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "Repeat RT.1, changing only the input byte from 1 to 16. Alphabet, receiver configuration and call order are fixed."
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "152d730ecc8ddeece354fb065c1a2ed4c80fda9a69c688a35afa06d4c115bb2e",
+        "new": "8603f96c713cb336d5dfe676f739a7b3a9955fbf6d349c1e9f90bc5c607899ed"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "same",
+            "16"
+          ],
+          "expected": {
+            "return": "01/1"
+          },
+          "old": {
+            "return": "01/1"
+          },
+          "new": {
+            "return": "01/16"
+          },
+          "intendedChange": {
+            "return": "01/16"
+          },
+          "status": "established",
+          "id": "ebafc3c9272aa120f117b270b7450b2f316112ed1a33e62f7ec40751fa6de6be"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "ebafc3c9272aa120f117b270b7450b2f316112ed1a33e62f7ec40751fa6de6be",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/ead02c3b65c7fa68ba227bfb1cb45cf0976ed54a5a502626818ef47334e68727.json",
+        "sha256": "622b91219d11a83a96606f85d9845bea765ad76513b9a4e972f8c9d4c1c103b9"
+      },
+      "observerAndReplaySeconds": 3.132
+    },
+    {
+      "id": "RT.3",
+      "claimKey": "5d000178babd742a57c3b7a497379d241f7427d93147a6ea7b415554d2fc9734",
+      "executionKey": "789e32fa27347fc322f37aebe32215a8c4e3ae6af7d58b42e7b452fd2ff48347",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "Use a fresh Base16.builder().get() with input 1 and the same-array encode/decode history.",
+      "domain": [
+        {
+          "args": [
+            "standard"
+          ],
+          "expected": {
+            "return": "01/1"
+          }
+        }
+      ],
+      "scope": "The untouched standard hexadecimal positions of 0 and 1 encode high digit first.",
+      "cohort": "control",
+      "intent": "preserve",
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "Use a fresh Base16.builder().get() with input 1 and the same-array encode/decode history."
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "152d730ecc8ddeece354fb065c1a2ed4c80fda9a69c688a35afa06d4c115bb2e",
+        "new": "8603f96c713cb336d5dfe676f739a7b3a9955fbf6d349c1e9f90bc5c607899ed"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "standard"
+          ],
+          "expected": {
+            "return": "01/1"
+          },
+          "old": {
+            "return": "01/1"
+          },
+          "new": {
+            "return": "01/1"
+          },
+          "status": "established",
+          "id": "e2d41c7d50fb13378a5c86b8508957a83037b05af543265a47af78579b39bb80"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "e2d41c7d50fb13378a5c86b8508957a83037b05af543265a47af78579b39bb80",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/55c354f94849042190020ecaec31e0b73eb2adf4b0c7de8836d933ed35d3aa48.json",
+        "sha256": "59de30b11d30e61cd3d0f8d8ef2adbba28592c1731141ca9c6c7de2cd696b43d"
+      },
+      "observerAndReplaySeconds": 3.179
+    },
+    {
+      "id": "RT.4",
+      "claimKey": "303c83810dea3dc2b2fe114c57b13d7326affd288bc99b38cd46d362f8814b08",
+      "executionKey": "47f22f4136fee07f119c201e876a8b36d614031c660d881692fa8f7f18283baa",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "Keep the encoder, input 1, T and actual array of RT.1. Construct a second identically configured codec for the decode.",
+      "domain": [
+        {
+          "args": [
+            "newReader"
+          ],
+          "expected": {
+            "return": "10/16"
+          }
+        }
+      ],
+      "scope": "The digit positions depend only on T. The inverse does not need the state of the writer.",
+      "cohort": "registered",
+      "intent": {
+        "allowedChanges": [
+          {
+            "input": 0,
+            "expectedNew": {
+              "return": "10/1"
+            }
+          }
+        ]
+      },
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "Keep the encoder, input 1, T and actual array of RT.1. Construct a second identically configured codec for the decode."
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "152d730ecc8ddeece354fb065c1a2ed4c80fda9a69c688a35afa06d4c115bb2e",
+        "new": "8603f96c713cb336d5dfe676f739a7b3a9955fbf6d349c1e9f90bc5c607899ed"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "newReader"
+          ],
+          "expected": {
+            "return": "10/16"
+          },
+          "old": {
+            "return": "10/16"
+          },
+          "new": {
+            "return": "10/1"
+          },
+          "intendedChange": {
+            "return": "10/1"
+          },
+          "status": "established",
+          "id": "2b25af8c7c9804c23c698d207be1f460df5e37d05c6cae1c715a8f79dedba9fb"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "2b25af8c7c9804c23c698d207be1f460df5e37d05c6cae1c715a8f79dedba9fb",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/da12e1fff4053e62d693cf2a986496a6bd8dda76a3b5c2a598acf1fd1c230e1f.json",
+        "sha256": "5efe84f61e413591c46a854700af400bf5638d6794c796aa2d103bc35d1a1a8f"
+      },
+      "observerAndReplaySeconds": 3.245
+    },
+    {
+      "id": "RT.5",
+      "claimKey": "36503c9c5441398d9eee02ce6f7e645d591cbd95206c7e69d6b7664bffd88595",
+      "executionKey": "ada3d0d6dce4d13976dc2a1283bf16c6090acb581b1ae47c0c6581c2850163de",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "Every int u in [0,255], once per side. RT.5 is the universal conjunction of the registered per-key outcomes, with independent RT.3. RT.keys separately grades all exact measured tuples.",
+      "domain": [
+        {
+          "args": [
+            "allRoundTrip"
+          ],
+          "expected": {
+            "return": "false"
+          }
+        }
+      ],
+      "scope": "For h=floor(u/16), l=u mod 16 the wire is T[h] followed by T[l]. Standard hex swaps the digit values of 0 and 1 in each position; 14 times 14 parent inputs are fixed.",
+      "cohort": "registered",
+      "intent": {
+        "allowedChanges": [
+          {
+            "input": 0,
+            "expectedNew": {
+              "return": "true"
+            }
+          }
+        ]
+      },
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "Every int u in [0,255], once per side. RT.5 is the universal conjunction of the registered per-key outcomes, with independent RT.3. RT.keys separately grades all exact measured tuples."
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "152d730ecc8ddeece354fb065c1a2ed4c80fda9a69c688a35afa06d4c115bb2e",
+        "new": "8603f96c713cb336d5dfe676f739a7b3a9955fbf6d349c1e9f90bc5c607899ed"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "allRoundTrip"
+          ],
+          "expected": {
+            "return": "false"
+          },
+          "old": {
+            "return": "false"
+          },
+          "new": {
+            "return": "true"
+          },
+          "intendedChange": {
+            "return": "true"
+          },
+          "status": "established",
+          "id": "c0c9ef9c8e40d98f9294c7c6de7bb49b5a076195c73b256ee6504f3b95d7981b"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "c0c9ef9c8e40d98f9294c7c6de7bb49b5a076195c73b256ee6504f3b95d7981b",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/6bc2ae4ed2f3f465aec7838ba219650ae6c4999529a41d5db4bf3a5faf7f4f4b.json",
+        "sha256": "140e27394365e877d016cb84ab8914f1e4e0b88f3b4294318593ca94e57fbbcc"
+      },
+      "observerAndReplaySeconds": 3.23
+    },
+    {
+      "id": "RT.keys",
+      "claimKey": "34c0a93e71077df70ab4fec72041a9095338c6260a07be722d78d7bc8a3d4cfb",
+      "executionKey": "a4e492a165793523511f9327e33389809ff2a00a6b49066e3e315c6c996a157a",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "An ordinary public history loops over the same guard in ascending order. For each u call the same one-byte encode-to-decode history, then serialize the measured input, two wire characters and unsigned decoded byte separated by TAB, ending every row with LF. Use distinct diagnostic fields for a wrong length or an exception and keep later keys. Return the full text so the ordinary collector retains the actual rows.",
+      "domain": [
+        {
+          "args": [
+            "keyedReadbacks"
+          ],
+          "expected": {
+            "return": "0\t11\t17\n1\t10\t16\n2\t12\t18\n3\t13\t19\n4\t14\t20\n5\t15\t21\n6\t16\t22\n7\t17\t23\n8\t18\t24\n9\t19\t25\n10\t1A\t26\n11\t1B\t27\n12\t1C\t28\n13\t1D\t29\n14\t1E\t30\n15\t1F\t31\n16\t01\t1\n17\t00\t0\n18\t02\t2\n19\t03\t3\n20\t04\t4\n21\t05\t5\n22\t06\t6\n23\t07\t7\n24\t08\t8\n25\t09\t9\n26\t0A\t10\n27\t0B\t11\n28\t0C\t12\n29\t0D\t13\n30\t0E\t14\n31\t0F\t15\n32\t21\t33\n33\t20\t32\n34\t22\t34\n35\t23\t35\n36\t24\t36\n37\t25\t37\n38\t26\t38\n39\t27\t39\n40\t28\t40\n41\t29\t41\n42\t2A\t42\n43\t2B\t43\n44\t2C\t44\n45\t2D\t45\n46\t2E\t46\n47\t2F\t47\n48\t31\t49\n49\t30\t48\n50\t32\t50\n51\t33\t51\n52\t34\t52\n53\t35\t53\n54\t36\t54\n55\t37\t55\n56\t38\t56\n57\t39\t57\n58\t3A\t58\n59\t3B\t59\n60\t3C\t60\n61\t3D\t61\n62\t3E\t62\n63\t3F\t63\n64\t41\t65\n65\t40\t64\n66\t42\t66\n67\t43\t67\n68\t44\t68\n69\t45\t69\n70\t46\t70\n71\t47\t71\n72\t48\t72\n73\t49\t73\n74\t4A\t74\n75\t4B\t75\n76\t4C\t76\n77\t4D\t77\n78\t4E\t78\n79\t4F\t79\n80\t51\t81\n81\t50\t80\n82\t52\t82\n83\t53\t83\n84\t54\t84\n85\t55\t85\n86\t56\t86\n87\t57\t87\n88\t58\t88\n89\t59\t89\n90\t5A\t90\n91\t5B\t91\n92\t5C\t92\n93\t5D\t93\n94\t5E\t94\n95\t5F\t95\n96\t61\t97\n97\t60\t96\n98\t62\t98\n99\t63\t99\n100\t64\t100\n101\t65\t101\n102\t66\t102\n103\t67\t103\n104\t68\t104\n105\t69\t105\n106\t6A\t106\n107\t6B\t107\n108\t6C\t108\n109\t6D\t109\n110\t6E\t110\n111\t6F\t111\n112\t71\t113\n113\t70\t112\n114\t72\t114\n115\t73\t115\n116\t74\t116\n117\t75\t117\n118\t76\t118\n119\t77\t119\n120\t78\t120\n121\t79\t121\n122\t7A\t122\n123\t7B\t123\n124\t7C\t124\n125\t7D\t125\n126\t7E\t126\n127\t7F\t127\n128\t81\t129\n129\t80\t128\n130\t82\t130\n131\t83\t131\n132\t84\t132\n133\t85\t133\n134\t86\t134\n135\t87\t135\n136\t88\t136\n137\t89\t137\n138\t8A\t138\n139\t8B\t139\n140\t8C\t140\n141\t8D\t141\n142\t8E\t142\n143\t8F\t143\n144\t91\t145\n145\t90\t144\n146\t92\t146\n147\t93\t147\n148\t94\t148\n149\t95\t149\n150\t96\t150\n151\t97\t151\n152\t98\t152\n153\t99\t153\n154\t9A\t154\n155\t9B\t155\n156\t9C\t156\n157\t9D\t157\n158\t9E\t158\n159\t9F\t159\n160\tA1\t161\n161\tA0\t160\n162\tA2\t162\n163\tA3\t163\n164\tA4\t164\n165\tA5\t165\n166\tA6\t166\n167\tA7\t167\n168\tA8\t168\n169\tA9\t169\n170\tAA\t170\n171\tAB\t171\n172\tAC\t172\n173\tAD\t173\n174\tAE\t174\n175\tAF\t175\n176\tB1\t177\n177\tB0\t176\n178\tB2\t178\n179\tB3\t179\n180\tB4\t180\n181\tB5\t181\n182\tB6\t182\n183\tB7\t183\n184\tB8\t184\n185\tB9\t185\n186\tBA\t186\n187\tBB\t187\n188\tBC\t188\n189\tBD\t189\n190\tBE\t190\n191\tBF\t191\n192\tC1\t193\n193\tC0\t192\n194\tC2\t194\n195\tC3\t195\n196\tC4\t196\n197\tC5\t197\n198\tC6\t198\n199\tC7\t199\n200\tC8\t200\n201\tC9\t201\n202\tCA\t202\n203\tCB\t203\n204\tCC\t204\n205\tCD\t205\n206\tCE\t206\n207\tCF\t207\n208\tD1\t209\n209\tD0\t208\n210\tD2\t210\n211\tD3\t211\n212\tD4\t212\n213\tD5\t213\n214\tD6\t214\n215\tD7\t215\n216\tD8\t216\n217\tD9\t217\n218\tDA\t218\n219\tDB\t219\n220\tDC\t220\n221\tDD\t221\n222\tDE\t222\n223\tDF\t223\n224\tE1\t225\n225\tE0\t224\n226\tE2\t226\n227\tE3\t227\n228\tE4\t228\n229\tE5\t229\n230\tE6\t230\n231\tE7\t231\n232\tE8\t232\n233\tE9\t233\n234\tEA\t234\n235\tEB\t235\n236\tEC\t236\n237\tED\t237\n238\tEE\t238\n239\tEF\t239\n240\tF1\t241\n241\tF0\t240\n242\tF2\t242\n243\tF3\t243\n244\tF4\t244\n245\tF5\t245\n246\tF6\t246\n247\tF7\t247\n248\tF8\t248\n249\tF9\t249\n250\tFA\t250\n251\tFB\t251\n252\tFC\t252\n253\tFD\t253\n254\tFE\t254\n255\tFF\t255\n"
+          }
+        }
+      ],
+      "scope": "The independent positional oracle gives a two-character wire for each u, then standard hex gives the parent readback and the inverse of T gives the landed readback.",
+      "cohort": "registered",
+      "intent": {
+        "allowedChanges": [
+          {
+            "input": 0,
+            "expectedNew": {
+              "return": "0\t11\t0\n1\t10\t1\n2\t12\t2\n3\t13\t3\n4\t14\t4\n5\t15\t5\n6\t16\t6\n7\t17\t7\n8\t18\t8\n9\t19\t9\n10\t1A\t10\n11\t1B\t11\n12\t1C\t12\n13\t1D\t13\n14\t1E\t14\n15\t1F\t15\n16\t01\t16\n17\t00\t17\n18\t02\t18\n19\t03\t19\n20\t04\t20\n21\t05\t21\n22\t06\t22\n23\t07\t23\n24\t08\t24\n25\t09\t25\n26\t0A\t26\n27\t0B\t27\n28\t0C\t28\n29\t0D\t29\n30\t0E\t30\n31\t0F\t31\n32\t21\t32\n33\t20\t33\n34\t22\t34\n35\t23\t35\n36\t24\t36\n37\t25\t37\n38\t26\t38\n39\t27\t39\n40\t28\t40\n41\t29\t41\n42\t2A\t42\n43\t2B\t43\n44\t2C\t44\n45\t2D\t45\n46\t2E\t46\n47\t2F\t47\n48\t31\t48\n49\t30\t49\n50\t32\t50\n51\t33\t51\n52\t34\t52\n53\t35\t53\n54\t36\t54\n55\t37\t55\n56\t38\t56\n57\t39\t57\n58\t3A\t58\n59\t3B\t59\n60\t3C\t60\n61\t3D\t61\n62\t3E\t62\n63\t3F\t63\n64\t41\t64\n65\t40\t65\n66\t42\t66\n67\t43\t67\n68\t44\t68\n69\t45\t69\n70\t46\t70\n71\t47\t71\n72\t48\t72\n73\t49\t73\n74\t4A\t74\n75\t4B\t75\n76\t4C\t76\n77\t4D\t77\n78\t4E\t78\n79\t4F\t79\n80\t51\t80\n81\t50\t81\n82\t52\t82\n83\t53\t83\n84\t54\t84\n85\t55\t85\n86\t56\t86\n87\t57\t87\n88\t58\t88\n89\t59\t89\n90\t5A\t90\n91\t5B\t91\n92\t5C\t92\n93\t5D\t93\n94\t5E\t94\n95\t5F\t95\n96\t61\t96\n97\t60\t97\n98\t62\t98\n99\t63\t99\n100\t64\t100\n101\t65\t101\n102\t66\t102\n103\t67\t103\n104\t68\t104\n105\t69\t105\n106\t6A\t106\n107\t6B\t107\n108\t6C\t108\n109\t6D\t109\n110\t6E\t110\n111\t6F\t111\n112\t71\t112\n113\t70\t113\n114\t72\t114\n115\t73\t115\n116\t74\t116\n117\t75\t117\n118\t76\t118\n119\t77\t119\n120\t78\t120\n121\t79\t121\n122\t7A\t122\n123\t7B\t123\n124\t7C\t124\n125\t7D\t125\n126\t7E\t126\n127\t7F\t127\n128\t81\t128\n129\t80\t129\n130\t82\t130\n131\t83\t131\n132\t84\t132\n133\t85\t133\n134\t86\t134\n135\t87\t135\n136\t88\t136\n137\t89\t137\n138\t8A\t138\n139\t8B\t139\n140\t8C\t140\n141\t8D\t141\n142\t8E\t142\n143\t8F\t143\n144\t91\t144\n145\t90\t145\n146\t92\t146\n147\t93\t147\n148\t94\t148\n149\t95\t149\n150\t96\t150\n151\t97\t151\n152\t98\t152\n153\t99\t153\n154\t9A\t154\n155\t9B\t155\n156\t9C\t156\n157\t9D\t157\n158\t9E\t158\n159\t9F\t159\n160\tA1\t160\n161\tA0\t161\n162\tA2\t162\n163\tA3\t163\n164\tA4\t164\n165\tA5\t165\n166\tA6\t166\n167\tA7\t167\n168\tA8\t168\n169\tA9\t169\n170\tAA\t170\n171\tAB\t171\n172\tAC\t172\n173\tAD\t173\n174\tAE\t174\n175\tAF\t175\n176\tB1\t176\n177\tB0\t177\n178\tB2\t178\n179\tB3\t179\n180\tB4\t180\n181\tB5\t181\n182\tB6\t182\n183\tB7\t183\n184\tB8\t184\n185\tB9\t185\n186\tBA\t186\n187\tBB\t187\n188\tBC\t188\n189\tBD\t189\n190\tBE\t190\n191\tBF\t191\n192\tC1\t192\n193\tC0\t193\n194\tC2\t194\n195\tC3\t195\n196\tC4\t196\n197\tC5\t197\n198\tC6\t198\n199\tC7\t199\n200\tC8\t200\n201\tC9\t201\n202\tCA\t202\n203\tCB\t203\n204\tCC\t204\n205\tCD\t205\n206\tCE\t206\n207\tCF\t207\n208\tD1\t208\n209\tD0\t209\n210\tD2\t210\n211\tD3\t211\n212\tD4\t212\n213\tD5\t213\n214\tD6\t214\n215\tD7\t215\n216\tD8\t216\n217\tD9\t217\n218\tDA\t218\n219\tDB\t219\n220\tDC\t220\n221\tDD\t221\n222\tDE\t222\n223\tDF\t223\n224\tE1\t224\n225\tE0\t225\n226\tE2\t226\n227\tE3\t227\n228\tE4\t228\n229\tE5\t229\n230\tE6\t230\n231\tE7\t231\n232\tE8\t232\n233\tE9\t233\n234\tEA\t234\n235\tEB\t235\n236\tEC\t236\n237\tED\t237\n238\tEE\t238\n239\tEF\t239\n240\tF1\t240\n241\tF0\t241\n242\tF2\t242\n243\tF3\t243\n244\tF4\t244\n245\tF5\t245\n246\tF6\t246\n247\tF7\t247\n248\tF8\t248\n249\tF9\t249\n250\tFA\t250\n251\tFB\t251\n252\tFC\t252\n253\tFD\t253\n254\tFE\t254\n255\tFF\t255\n"
+            }
+          }
+        ]
+      },
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "An ordinary public history loops over the same guard in ascending order. For each u call the same one-byte encode-to-decode history, then serialize the measured input, two wire characters and unsigned decoded byte separated by TAB, ending every row with LF. Use distinct diagnostic fields for a wrong length or an exception and keep later keys. Return the full text so the ordinary collector retains the actual rows."
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "152d730ecc8ddeece354fb065c1a2ed4c80fda9a69c688a35afa06d4c115bb2e",
+        "new": "8603f96c713cb336d5dfe676f739a7b3a9955fbf6d349c1e9f90bc5c607899ed"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "keyedReadbacks"
+          ],
+          "expected": {
+            "return": "0\t11\t17\n1\t10\t16\n2\t12\t18\n3\t13\t19\n4\t14\t20\n5\t15\t21\n6\t16\t22\n7\t17\t23\n8\t18\t24\n9\t19\t25\n10\t1A\t26\n11\t1B\t27\n12\t1C\t28\n13\t1D\t29\n14\t1E\t30\n15\t1F\t31\n16\t01\t1\n17\t00\t0\n18\t02\t2\n19\t03\t3\n20\t04\t4\n21\t05\t5\n22\t06\t6\n23\t07\t7\n24\t08\t8\n25\t09\t9\n26\t0A\t10\n27\t0B\t11\n28\t0C\t12\n29\t0D\t13\n30\t0E\t14\n31\t0F\t15\n32\t21\t33\n33\t20\t32\n34\t22\t34\n35\t23\t35\n36\t24\t36\n37\t25\t37\n38\t26\t38\n39\t27\t39\n40\t28\t40\n41\t29\t41\n42\t2A\t42\n43\t2B\t43\n44\t2C\t44\n45\t2D\t45\n46\t2E\t46\n47\t2F\t47\n48\t31\t49\n49\t30\t48\n50\t32\t50\n51\t33\t51\n52\t34\t52\n53\t35\t53\n54\t36\t54\n55\t37\t55\n56\t38\t56\n57\t39\t57\n58\t3A\t58\n59\t3B\t59\n60\t3C\t60\n61\t3D\t61\n62\t3E\t62\n63\t3F\t63\n64\t41\t65\n65\t40\t64\n66\t42\t66\n67\t43\t67\n68\t44\t68\n69\t45\t69\n70\t46\t70\n71\t47\t71\n72\t48\t72\n73\t49\t73\n74\t4A\t74\n75\t4B\t75\n76\t4C\t76\n77\t4D\t77\n78\t4E\t78\n79\t4F\t79\n80\t51\t81\n81\t50\t80\n82\t52\t82\n83\t53\t83\n84\t54\t84\n85\t55\t85\n86\t56\t86\n87\t57\t87\n88\t58\t88\n89\t59\t89\n90\t5A\t90\n91\t5B\t91\n92\t5C\t92\n93\t5D\t93\n94\t5E\t94\n95\t5F\t95\n96\t61\t97\n97\t60\t96\n98\t62\t98\n99\t63\t99\n100\t64\t100\n101\t65\t101\n102\t66\t102\n103\t67\t103\n104\t68\t104\n105\t69\t105\n106\t6A\t106\n107\t6B\t107\n108\t6C\t108\n109\t6D\t109\n110\t6E\t110\n111\t6F\t111\n112\t71\t113\n113\t70\t112\n114\t72\t114\n115\t73\t115\n116\t74\t116\n117\t75\t117\n118\t76\t118\n119\t77\t119\n120\t78\t120\n121\t79\t121\n122\t7A\t122\n123\t7B\t123\n124\t7C\t124\n125\t7D\t125\n126\t7E\t126\n127\t7F\t127\n128\t81\t129\n129\t80\t128\n130\t82\t130\n131\t83\t131\n132\t84\t132\n133\t85\t133\n134\t86\t134\n135\t87\t135\n136\t88\t136\n137\t89\t137\n138\t8A\t138\n139\t8B\t139\n140\t8C\t140\n141\t8D\t141\n142\t8E\t142\n143\t8F\t143\n144\t91\t145\n145\t90\t144\n146\t92\t146\n147\t93\t147\n148\t94\t148\n149\t95\t149\n150\t96\t150\n151\t97\t151\n152\t98\t152\n153\t99\t153\n154\t9A\t154\n155\t9B\t155\n156\t9C\t156\n157\t9D\t157\n158\t9E\t158\n159\t9F\t159\n160\tA1\t161\n161\tA0\t160\n162\tA2\t162\n163\tA3\t163\n164\tA4\t164\n165\tA5\t165\n166\tA6\t166\n167\tA7\t167\n168\tA8\t168\n169\tA9\t169\n170\tAA\t170\n171\tAB\t171\n172\tAC\t172\n173\tAD\t173\n174\tAE\t174\n175\tAF\t175\n176\tB1\t177\n177\tB0\t176\n178\tB2\t178\n179\tB3\t179\n180\tB4\t180\n181\tB5\t181\n182\tB6\t182\n183\tB7\t183\n184\tB8\t184\n185\tB9\t185\n186\tBA\t186\n187\tBB\t187\n188\tBC\t188\n189\tBD\t189\n190\tBE\t190\n191\tBF\t191\n192\tC1\t193\n193\tC0\t192\n194\tC2\t194\n195\tC3\t195\n196\tC4\t196\n197\tC5\t197\n198\tC6\t198\n199\tC7\t199\n200\tC8\t200\n201\tC9\t201\n202\tCA\t202\n203\tCB\t203\n204\tCC\t204\n205\tCD\t205\n206\tCE\t206\n207\tCF\t207\n208\tD1\t209\n209\tD0\t208\n210\tD2\t210\n211\tD3\t211\n212\tD4\t212\n213\tD5\t213\n214\tD6\t214\n215\tD7\t215\n216\tD8\t216\n217\tD9\t217\n218\tDA\t218\n219\tDB\t219\n220\tDC\t220\n221\tDD\t221\n222\tDE\t222\n223\tDF\t223\n224\tE1\t225\n225\tE0\t224\n226\tE2\t226\n227\tE3\t227\n228\tE4\t228\n229\tE5\t229\n230\tE6\t230\n231\tE7\t231\n232\tE8\t232\n233\tE9\t233\n234\tEA\t234\n235\tEB\t235\n236\tEC\t236\n237\tED\t237\n238\tEE\t238\n239\tEF\t239\n240\tF1\t241\n241\tF0\t240\n242\tF2\t242\n243\tF3\t243\n244\tF4\t244\n245\tF5\t245\n246\tF6\t246\n247\tF7\t247\n248\tF8\t248\n249\tF9\t249\n250\tFA\t250\n251\tFB\t251\n252\tFC\t252\n253\tFD\t253\n254\tFE\t254\n255\tFF\t255\n"
+          },
+          "old": {
+            "return": "0\t11\t17\n1\t10\t16\n2\t12\t18\n3\t13\t19\n4\t14\t20\n5\t15\t21\n6\t16\t22\n7\t17\t23\n8\t18\t24\n9\t19\t25\n10\t1A\t26\n11\t1B\t27\n12\t1C\t28\n13\t1D\t29\n14\t1E\t30\n15\t1F\t31\n16\t01\t1\n17\t00\t0\n18\t02\t2\n19\t03\t3\n20\t04\t4\n21\t05\t5\n22\t06\t6\n23\t07\t7\n24\t08\t8\n25\t09\t9\n26\t0A\t10\n27\t0B\t11\n28\t0C\t12\n29\t0D\t13\n30\t0E\t14\n31\t0F\t15\n32\t21\t33\n33\t20\t32\n34\t22\t34\n35\t23\t35\n36\t24\t36\n37\t25\t37\n38\t26\t38\n39\t27\t39\n40\t28\t40\n41\t29\t41\n42\t2A\t42\n43\t2B\t43\n44\t2C\t44\n45\t2D\t45\n46\t2E\t46\n47\t2F\t47\n48\t31\t49\n49\t30\t48\n50\t32\t50\n51\t33\t51\n52\t34\t52\n53\t35\t53\n54\t36\t54\n55\t37\t55\n56\t38\t56\n57\t39\t57\n58\t3A\t58\n59\t3B\t59\n60\t3C\t60\n61\t3D\t61\n62\t3E\t62\n63\t3F\t63\n64\t41\t65\n65\t40\t64\n66\t42\t66\n67\t43\t67\n68\t44\t68\n69\t45\t69\n70\t46\t70\n71\t47\t71\n72\t48\t72\n73\t49\t73\n74\t4A\t74\n75\t4B\t75\n76\t4C\t76\n77\t4D\t77\n78\t4E\t78\n79\t4F\t79\n80\t51\t81\n81\t50\t80\n82\t52\t82\n83\t53\t83\n84\t54\t84\n85\t55\t85\n86\t56\t86\n87\t57\t87\n88\t58\t88\n89\t59\t89\n90\t5A\t90\n91\t5B\t91\n92\t5C\t92\n93\t5D\t93\n94\t5E\t94\n95\t5F\t95\n96\t61\t97\n97\t60\t96\n98\t62\t98\n99\t63\t99\n100\t64\t100\n101\t65\t101\n102\t66\t102\n103\t67\t103\n104\t68\t104\n105\t69\t105\n106\t6A\t106\n107\t6B\t107\n108\t6C\t108\n109\t6D\t109\n110\t6E\t110\n111\t6F\t111\n112\t71\t113\n113\t70\t112\n114\t72\t114\n115\t73\t115\n116\t74\t116\n117\t75\t117\n118\t76\t118\n119\t77\t119\n120\t78\t120\n121\t79\t121\n122\t7A\t122\n123\t7B\t123\n124\t7C\t124\n125\t7D\t125\n126\t7E\t126\n127\t7F\t127\n128\t81\t129\n129\t80\t128\n130\t82\t130\n131\t83\t131\n132\t84\t132\n133\t85\t133\n134\t86\t134\n135\t87\t135\n136\t88\t136\n137\t89\t137\n138\t8A\t138\n139\t8B\t139\n140\t8C\t140\n141\t8D\t141\n142\t8E\t142\n143\t8F\t143\n144\t91\t145\n145\t90\t144\n146\t92\t146\n147\t93\t147\n148\t94\t148\n149\t95\t149\n150\t96\t150\n151\t97\t151\n152\t98\t152\n153\t99\t153\n154\t9A\t154\n155\t9B\t155\n156\t9C\t156\n157\t9D\t157\n158\t9E\t158\n159\t9F\t159\n160\tA1\t161\n161\tA0\t160\n162\tA2\t162\n163\tA3\t163\n164\tA4\t164\n165\tA5\t165\n166\tA6\t166\n167\tA7\t167\n168\tA8\t168\n169\tA9\t169\n170\tAA\t170\n171\tAB\t171\n172\tAC\t172\n173\tAD\t173\n174\tAE\t174\n175\tAF\t175\n176\tB1\t177\n177\tB0\t176\n178\tB2\t178\n179\tB3\t179\n180\tB4\t180\n181\tB5\t181\n182\tB6\t182\n183\tB7\t183\n184\tB8\t184\n185\tB9\t185\n186\tBA\t186\n187\tBB\t187\n188\tBC\t188\n189\tBD\t189\n190\tBE\t190\n191\tBF\t191\n192\tC1\t193\n193\tC0\t192\n194\tC2\t194\n195\tC3\t195\n196\tC4\t196\n197\tC5\t197\n198\tC6\t198\n199\tC7\t199\n200\tC8\t200\n201\tC9\t201\n202\tCA\t202\n203\tCB\t203\n204\tCC\t204\n205\tCD\t205\n206\tCE\t206\n207\tCF\t207\n208\tD1\t209\n209\tD0\t208\n210\tD2\t210\n211\tD3\t211\n212\tD4\t212\n213\tD5\t213\n214\tD6\t214\n215\tD7\t215\n216\tD8\t216\n217\tD9\t217\n218\tDA\t218\n219\tDB\t219\n220\tDC\t220\n221\tDD\t221\n222\tDE\t222\n223\tDF\t223\n224\tE1\t225\n225\tE0\t224\n226\tE2\t226\n227\tE3\t227\n228\tE4\t228\n229\tE5\t229\n230\tE6\t230\n231\tE7\t231\n232\tE8\t232\n233\tE9\t233\n234\tEA\t234\n235\tEB\t235\n236\tEC\t236\n237\tED\t237\n238\tEE\t238\n239\tEF\t239\n240\tF1\t241\n241\tF0\t240\n242\tF2\t242\n243\tF3\t243\n244\tF4\t244\n245\tF5\t245\n246\tF6\t246\n247\tF7\t247\n248\tF8\t248\n249\tF9\t249\n250\tFA\t250\n251\tFB\t251\n252\tFC\t252\n253\tFD\t253\n254\tFE\t254\n255\tFF\t255\n"
+          },
+          "new": {
+            "return": "0\t11\t0\n1\t10\t1\n2\t12\t2\n3\t13\t3\n4\t14\t4\n5\t15\t5\n6\t16\t6\n7\t17\t7\n8\t18\t8\n9\t19\t9\n10\t1A\t10\n11\t1B\t11\n12\t1C\t12\n13\t1D\t13\n14\t1E\t14\n15\t1F\t15\n16\t01\t16\n17\t00\t17\n18\t02\t18\n19\t03\t19\n20\t04\t20\n21\t05\t21\n22\t06\t22\n23\t07\t23\n24\t08\t24\n25\t09\t25\n26\t0A\t26\n27\t0B\t27\n28\t0C\t28\n29\t0D\t29\n30\t0E\t30\n31\t0F\t31\n32\t21\t32\n33\t20\t33\n34\t22\t34\n35\t23\t35\n36\t24\t36\n37\t25\t37\n38\t26\t38\n39\t27\t39\n40\t28\t40\n41\t29\t41\n42\t2A\t42\n43\t2B\t43\n44\t2C\t44\n45\t2D\t45\n46\t2E\t46\n47\t2F\t47\n48\t31\t48\n49\t30\t49\n50\t32\t50\n51\t33\t51\n52\t34\t52\n53\t35\t53\n54\t36\t54\n55\t37\t55\n56\t38\t56\n57\t39\t57\n58\t3A\t58\n59\t3B\t59\n60\t3C\t60\n61\t3D\t61\n62\t3E\t62\n63\t3F\t63\n64\t41\t64\n65\t40\t65\n66\t42\t66\n67\t43\t67\n68\t44\t68\n69\t45\t69\n70\t46\t70\n71\t47\t71\n72\t48\t72\n73\t49\t73\n74\t4A\t74\n75\t4B\t75\n76\t4C\t76\n77\t4D\t77\n78\t4E\t78\n79\t4F\t79\n80\t51\t80\n81\t50\t81\n82\t52\t82\n83\t53\t83\n84\t54\t84\n85\t55\t85\n86\t56\t86\n87\t57\t87\n88\t58\t88\n89\t59\t89\n90\t5A\t90\n91\t5B\t91\n92\t5C\t92\n93\t5D\t93\n94\t5E\t94\n95\t5F\t95\n96\t61\t96\n97\t60\t97\n98\t62\t98\n99\t63\t99\n100\t64\t100\n101\t65\t101\n102\t66\t102\n103\t67\t103\n104\t68\t104\n105\t69\t105\n106\t6A\t106\n107\t6B\t107\n108\t6C\t108\n109\t6D\t109\n110\t6E\t110\n111\t6F\t111\n112\t71\t112\n113\t70\t113\n114\t72\t114\n115\t73\t115\n116\t74\t116\n117\t75\t117\n118\t76\t118\n119\t77\t119\n120\t78\t120\n121\t79\t121\n122\t7A\t122\n123\t7B\t123\n124\t7C\t124\n125\t7D\t125\n126\t7E\t126\n127\t7F\t127\n128\t81\t128\n129\t80\t129\n130\t82\t130\n131\t83\t131\n132\t84\t132\n133\t85\t133\n134\t86\t134\n135\t87\t135\n136\t88\t136\n137\t89\t137\n138\t8A\t138\n139\t8B\t139\n140\t8C\t140\n141\t8D\t141\n142\t8E\t142\n143\t8F\t143\n144\t91\t144\n145\t90\t145\n146\t92\t146\n147\t93\t147\n148\t94\t148\n149\t95\t149\n150\t96\t150\n151\t97\t151\n152\t98\t152\n153\t99\t153\n154\t9A\t154\n155\t9B\t155\n156\t9C\t156\n157\t9D\t157\n158\t9E\t158\n159\t9F\t159\n160\tA1\t160\n161\tA0\t161\n162\tA2\t162\n163\tA3\t163\n164\tA4\t164\n165\tA5\t165\n166\tA6\t166\n167\tA7\t167\n168\tA8\t168\n169\tA9\t169\n170\tAA\t170\n171\tAB\t171\n172\tAC\t172\n173\tAD\t173\n174\tAE\t174\n175\tAF\t175\n176\tB1\t176\n177\tB0\t177\n178\tB2\t178\n179\tB3\t179\n180\tB4\t180\n181\tB5\t181\n182\tB6\t182\n183\tB7\t183\n184\tB8\t184\n185\tB9\t185\n186\tBA\t186\n187\tBB\t187\n188\tBC\t188\n189\tBD\t189\n190\tBE\t190\n191\tBF\t191\n192\tC1\t192\n193\tC0\t193\n194\tC2\t194\n195\tC3\t195\n196\tC4\t196\n197\tC5\t197\n198\tC6\t198\n199\tC7\t199\n200\tC8\t200\n201\tC9\t201\n202\tCA\t202\n203\tCB\t203\n204\tCC\t204\n205\tCD\t205\n206\tCE\t206\n207\tCF\t207\n208\tD1\t208\n209\tD0\t209\n210\tD2\t210\n211\tD3\t211\n212\tD4\t212\n213\tD5\t213\n214\tD6\t214\n215\tD7\t215\n216\tD8\t216\n217\tD9\t217\n218\tDA\t218\n219\tDB\t219\n220\tDC\t220\n221\tDD\t221\n222\tDE\t222\n223\tDF\t223\n224\tE1\t224\n225\tE0\t225\n226\tE2\t226\n227\tE3\t227\n228\tE4\t228\n229\tE5\t229\n230\tE6\t230\n231\tE7\t231\n232\tE8\t232\n233\tE9\t233\n234\tEA\t234\n235\tEB\t235\n236\tEC\t236\n237\tED\t237\n238\tEE\t238\n239\tEF\t239\n240\tF1\t240\n241\tF0\t241\n242\tF2\t242\n243\tF3\t243\n244\tF4\t244\n245\tF5\t245\n246\tF6\t246\n247\tF7\t247\n248\tF8\t248\n249\tF9\t249\n250\tFA\t250\n251\tFB\t251\n252\tFC\t252\n253\tFD\t253\n254\tFE\t254\n255\tFF\t255\n"
+          },
+          "intendedChange": {
+            "return": "0\t11\t0\n1\t10\t1\n2\t12\t2\n3\t13\t3\n4\t14\t4\n5\t15\t5\n6\t16\t6\n7\t17\t7\n8\t18\t8\n9\t19\t9\n10\t1A\t10\n11\t1B\t11\n12\t1C\t12\n13\t1D\t13\n14\t1E\t14\n15\t1F\t15\n16\t01\t16\n17\t00\t17\n18\t02\t18\n19\t03\t19\n20\t04\t20\n21\t05\t21\n22\t06\t22\n23\t07\t23\n24\t08\t24\n25\t09\t25\n26\t0A\t26\n27\t0B\t27\n28\t0C\t28\n29\t0D\t29\n30\t0E\t30\n31\t0F\t31\n32\t21\t32\n33\t20\t33\n34\t22\t34\n35\t23\t35\n36\t24\t36\n37\t25\t37\n38\t26\t38\n39\t27\t39\n40\t28\t40\n41\t29\t41\n42\t2A\t42\n43\t2B\t43\n44\t2C\t44\n45\t2D\t45\n46\t2E\t46\n47\t2F\t47\n48\t31\t48\n49\t30\t49\n50\t32\t50\n51\t33\t51\n52\t34\t52\n53\t35\t53\n54\t36\t54\n55\t37\t55\n56\t38\t56\n57\t39\t57\n58\t3A\t58\n59\t3B\t59\n60\t3C\t60\n61\t3D\t61\n62\t3E\t62\n63\t3F\t63\n64\t41\t64\n65\t40\t65\n66\t42\t66\n67\t43\t67\n68\t44\t68\n69\t45\t69\n70\t46\t70\n71\t47\t71\n72\t48\t72\n73\t49\t73\n74\t4A\t74\n75\t4B\t75\n76\t4C\t76\n77\t4D\t77\n78\t4E\t78\n79\t4F\t79\n80\t51\t80\n81\t50\t81\n82\t52\t82\n83\t53\t83\n84\t54\t84\n85\t55\t85\n86\t56\t86\n87\t57\t87\n88\t58\t88\n89\t59\t89\n90\t5A\t90\n91\t5B\t91\n92\t5C\t92\n93\t5D\t93\n94\t5E\t94\n95\t5F\t95\n96\t61\t96\n97\t60\t97\n98\t62\t98\n99\t63\t99\n100\t64\t100\n101\t65\t101\n102\t66\t102\n103\t67\t103\n104\t68\t104\n105\t69\t105\n106\t6A\t106\n107\t6B\t107\n108\t6C\t108\n109\t6D\t109\n110\t6E\t110\n111\t6F\t111\n112\t71\t112\n113\t70\t113\n114\t72\t114\n115\t73\t115\n116\t74\t116\n117\t75\t117\n118\t76\t118\n119\t77\t119\n120\t78\t120\n121\t79\t121\n122\t7A\t122\n123\t7B\t123\n124\t7C\t124\n125\t7D\t125\n126\t7E\t126\n127\t7F\t127\n128\t81\t128\n129\t80\t129\n130\t82\t130\n131\t83\t131\n132\t84\t132\n133\t85\t133\n134\t86\t134\n135\t87\t135\n136\t88\t136\n137\t89\t137\n138\t8A\t138\n139\t8B\t139\n140\t8C\t140\n141\t8D\t141\n142\t8E\t142\n143\t8F\t143\n144\t91\t144\n145\t90\t145\n146\t92\t146\n147\t93\t147\n148\t94\t148\n149\t95\t149\n150\t96\t150\n151\t97\t151\n152\t98\t152\n153\t99\t153\n154\t9A\t154\n155\t9B\t155\n156\t9C\t156\n157\t9D\t157\n158\t9E\t158\n159\t9F\t159\n160\tA1\t160\n161\tA0\t161\n162\tA2\t162\n163\tA3\t163\n164\tA4\t164\n165\tA5\t165\n166\tA6\t166\n167\tA7\t167\n168\tA8\t168\n169\tA9\t169\n170\tAA\t170\n171\tAB\t171\n172\tAC\t172\n173\tAD\t173\n174\tAE\t174\n175\tAF\t175\n176\tB1\t176\n177\tB0\t177\n178\tB2\t178\n179\tB3\t179\n180\tB4\t180\n181\tB5\t181\n182\tB6\t182\n183\tB7\t183\n184\tB8\t184\n185\tB9\t185\n186\tBA\t186\n187\tBB\t187\n188\tBC\t188\n189\tBD\t189\n190\tBE\t190\n191\tBF\t191\n192\tC1\t192\n193\tC0\t193\n194\tC2\t194\n195\tC3\t195\n196\tC4\t196\n197\tC5\t197\n198\tC6\t198\n199\tC7\t199\n200\tC8\t200\n201\tC9\t201\n202\tCA\t202\n203\tCB\t203\n204\tCC\t204\n205\tCD\t205\n206\tCE\t206\n207\tCF\t207\n208\tD1\t208\n209\tD0\t209\n210\tD2\t210\n211\tD3\t211\n212\tD4\t212\n213\tD5\t213\n214\tD6\t214\n215\tD7\t215\n216\tD8\t216\n217\tD9\t217\n218\tDA\t218\n219\tDB\t219\n220\tDC\t220\n221\tDD\t221\n222\tDE\t222\n223\tDF\t223\n224\tE1\t224\n225\tE0\t225\n226\tE2\t226\n227\tE3\t227\n228\tE4\t228\n229\tE5\t229\n230\tE6\t230\n231\tE7\t231\n232\tE8\t232\n233\tE9\t233\n234\tEA\t234\n235\tEB\t235\n236\tEC\t236\n237\tED\t237\n238\tEE\t238\n239\tEF\t239\n240\tF1\t240\n241\tF0\t241\n242\tF2\t242\n243\tF3\t243\n244\tF4\t244\n245\tF5\t245\n246\tF6\t246\n247\tF7\t247\n248\tF8\t248\n249\tF9\t249\n250\tFA\t250\n251\tFB\t251\n252\tFC\t252\n253\tFD\t253\n254\tFE\t254\n255\tFF\t255\n"
+          },
+          "status": "established",
+          "id": "7c17b0d37be7d5ad531a4ec7db1819f95b789acc8958badda2a67465e8f15253"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "7c17b0d37be7d5ad531a4ec7db1819f95b789acc8958badda2a67465e8f15253",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/2ca8013023419cc593d958f3af7b13a64b5bddf4dfe9d8e60fdb89c6142b0cc3.json",
+        "sha256": "c1a591d2b8279ed7842130dfe9d8b5b99cf9b9a5206f1d237815ffc2a6466662"
+      },
+      "observerAndReplaySeconds": 3.194
+    },
+    {
+      "id": "RT.6",
+      "claimKey": "818966ddcb46d8803b1dc3a17f921a3dea70f8def77d02ce86285f478c975a08",
+      "executionKey": "89b42351ecc8bb7a85e62217a11b635fb4e5d8fbdb60866f8f7f59c45d76472b",
+      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+      "statement": "Base16.builder().get().decode(ASCII(\"2F\")) with no preceding encode. Read result length and unsigned byte.",
+      "domain": [
+        {
+          "args": [
+            "literal"
+          ],
+          "expected": {
+            "return": "47"
+          }
+        }
+      ],
+      "scope": "2 times 16 plus 15 equals 47. The fixture is independent of any encoder output.",
+      "cohort": "control",
+      "intent": "preserve",
+      "assumptions": [
+        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+        "Base16.builder().get().decode(ASCII(\"2F\")) with no preceding encode. Read result length and unsigned byte."
+      ],
+      "status": "established",
+      "firstOpenDependency": null,
+      "traceChangedEntries": [
+        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "observerProvenance": {
+        "kind": "authored"
+      },
+      "traceInput": [],
+      "entryBindings": {
+        "old": "152d730ecc8ddeece354fb065c1a2ed4c80fda9a69c688a35afa06d4c115bb2e",
+        "new": "8603f96c713cb336d5dfe676f739a7b3a9955fbf6d349c1e9f90bc5c607899ed"
+      },
+      "rule": "check both intended observations on the union of all enumerated singleton inputs",
+      "inputs": 1,
+      "covered": 1,
+      "children": [
+        {
+          "input": 0,
+          "arguments": [
+            "literal"
+          ],
+          "expected": {
+            "return": "47"
+          },
+          "old": {
+            "return": "47"
+          },
+          "new": {
+            "return": "47"
+          },
+          "status": "established",
+          "id": "82a4b815f7a50d7373f1b9d2c84333813f60cebd70d7d3725dbab72d5c1fa19e"
+        }
+      ],
+      "witness": null,
+      "dependsOn": [
+        {
+          "id": "82a4b815f7a50d7373f1b9d2c84333813f60cebd70d7d3725dbab72d5c1fa19e",
+          "reason": "original entry on both sides of this admitted input"
+        }
+      ],
+      "execution": {
+        "old": {
+          "action": "executed"
+        },
+        "new": {
+          "action": "executed"
+        }
+      },
+      "receipt": {
+        "path": "receipts/053cc9c71fcc8f14f3475e1399697e6fb6b778f18403e6020b481a7f90b5c20f.json",
+        "sha256": "2dc78cab62b0d00cf35caecd00654fc234e0f48f0cb7e8216e61b73e0682ea25"
+      },
+      "observerAndReplaySeconds": 3.112
+    }
+  ],
+  "preparationSeconds": 0.8473,
+  "discovery": {
+    "mode": "supplied entry",
+    "probed": [
+      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+    ],
+    "totalCandidates": 1,
+    "manualProviderIndices": 0,
+    "jvmProbes": 2,
+    "checkerBatches": 1,
+    "boundOnBothRevisions": [
+      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+    ],
+    "selectedEntries": [
+      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+    ]
+  },
+  "executionState": "complete",
+  "counts": {
+    "registered": {
+      "established": 5
+    },
+    "additional": {},
+    "control": {
+      "established": 2
+    }
+  },
+  "wallSeconds": 23.2569,
+  "preservation": {
+    "schema": "preservation-review/v1",
+    "change": "https://github.com/apache/commons-codec/pull/434",
+    "pair": "pair-4a8d6027b763e7d1612c6a96",
+    "phase": "complete",
+    "claims": [
+      {
+        "id": "claim-6a77bf4d2396be4309025f53",
+        "name": "RT.1",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "11972a3af714530d6b00b08982e4d388e82048a89fa4f44851bb9c853502b29a"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-4a8d6027b763e7d1612c6a96",
+        "claimKey": "11972a3af714530d6b00b08982e4d388e82048a89fa4f44851bb9c853502b29a",
+        "executionKey": "7d89e7b5f2d66aef49e02cb9556b75c91949ebbf1d4292dfcf230472e31f9f5d",
+        "domain": [
+          {
+            "args": [
+              "same",
+              "1"
+            ],
+            "expected": {
+              "return": "10/16"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "T, input 1, same receiver. Read ordered wire text and unsigned single-byte decode as text/value."
+        ],
+        "observation": "T, input 1, same receiver. Read ordered wire text and unsigned single-byte decode as text/value.",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": {
+          "allowedChanges": [
+            {
+              "input": 0,
+              "expectedNew": {
+                "return": "10/1"
+              }
+            }
+          ]
+        },
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/e4b9f100729e87085cfe667da1bf66a48909a5ab81d165cc354e89dd3cdc0992.json",
+          "sha256": "f2413e837d7f1e73d04fe45a43955fb9ff87e58196c650bd84af473db23868ec"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "same",
+              "1"
+            ],
+            "expected": {
+              "return": "10/16"
+            },
+            "old": {
+              "return": "10/16"
+            },
+            "new": {
+              "return": "10/1"
+            },
+            "intendedChange": {
+              "return": "10/1"
+            },
+            "status": "established",
+            "id": "28cd515474e74e57496d5ab293ca6cfc8806deafc831308b30b7988b80957a3a"
+          }
+        ]
+      },
+      {
+        "id": "claim-da72b28009e839a3c470f730",
+        "name": "RT.2",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "edec8de8788a4f1740ed172c28bc7fcf5b31e643f17cae91cd2f12f5718502b2"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-4a8d6027b763e7d1612c6a96",
+        "claimKey": "edec8de8788a4f1740ed172c28bc7fcf5b31e643f17cae91cd2f12f5718502b2",
+        "executionKey": "a0eb10c6e337854ddc369ecb20a98920b5edc7eb7cc69850230f8a00c053c7fa",
+        "domain": [
+          {
+            "args": [
+              "same",
+              "16"
+            ],
+            "expected": {
+              "return": "01/1"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "Repeat RT.1, changing only the input byte from 1 to 16. Alphabet, receiver configuration and call order are fixed."
+        ],
+        "observation": "Repeat RT.1, changing only the input byte from 1 to 16. Alphabet, receiver configuration and call order are fixed.",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": {
+          "allowedChanges": [
+            {
+              "input": 0,
+              "expectedNew": {
+                "return": "01/16"
+              }
+            }
+          ]
+        },
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/ead02c3b65c7fa68ba227bfb1cb45cf0976ed54a5a502626818ef47334e68727.json",
+          "sha256": "622b91219d11a83a96606f85d9845bea765ad76513b9a4e972f8c9d4c1c103b9"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "same",
+              "16"
+            ],
+            "expected": {
+              "return": "01/1"
+            },
+            "old": {
+              "return": "01/1"
+            },
+            "new": {
+              "return": "01/16"
+            },
+            "intendedChange": {
+              "return": "01/16"
+            },
+            "status": "established",
+            "id": "ebafc3c9272aa120f117b270b7450b2f316112ed1a33e62f7ec40751fa6de6be"
+          }
+        ]
+      },
+      {
+        "id": "claim-737790d9739dfb93ca0373fb",
+        "name": "RT.3",
+        "cohort": "control",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "control",
+          "record": "5d000178babd742a57c3b7a497379d241f7427d93147a6ea7b415554d2fc9734"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-4a8d6027b763e7d1612c6a96",
+        "claimKey": "5d000178babd742a57c3b7a497379d241f7427d93147a6ea7b415554d2fc9734",
+        "executionKey": "789e32fa27347fc322f37aebe32215a8c4e3ae6af7d58b42e7b452fd2ff48347",
+        "domain": [
+          {
+            "args": [
+              "standard"
+            ],
+            "expected": {
+              "return": "01/1"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "Use a fresh Base16.builder().get() with input 1 and the same-array encode/decode history."
+        ],
+        "observation": "Use a fresh Base16.builder().get() with input 1 and the same-array encode/decode history.",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": "preserve",
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/55c354f94849042190020ecaec31e0b73eb2adf4b0c7de8836d933ed35d3aa48.json",
+          "sha256": "59de30b11d30e61cd3d0f8d8ef2adbba28592c1731141ca9c6c7de2cd696b43d"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "standard"
+            ],
+            "expected": {
+              "return": "01/1"
+            },
+            "old": {
+              "return": "01/1"
+            },
+            "new": {
+              "return": "01/1"
+            },
+            "status": "established",
+            "id": "e2d41c7d50fb13378a5c86b8508957a83037b05af543265a47af78579b39bb80"
+          }
+        ]
+      },
+      {
+        "id": "claim-38c7d70284da221b20ba7192",
+        "name": "RT.4",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "303c83810dea3dc2b2fe114c57b13d7326affd288bc99b38cd46d362f8814b08"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-4a8d6027b763e7d1612c6a96",
+        "claimKey": "303c83810dea3dc2b2fe114c57b13d7326affd288bc99b38cd46d362f8814b08",
+        "executionKey": "47f22f4136fee07f119c201e876a8b36d614031c660d881692fa8f7f18283baa",
+        "domain": [
+          {
+            "args": [
+              "newReader"
+            ],
+            "expected": {
+              "return": "10/16"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "Keep the encoder, input 1, T and actual array of RT.1. Construct a second identically configured codec for the decode."
+        ],
+        "observation": "Keep the encoder, input 1, T and actual array of RT.1. Construct a second identically configured codec for the decode.",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": {
+          "allowedChanges": [
+            {
+              "input": 0,
+              "expectedNew": {
+                "return": "10/1"
+              }
+            }
+          ]
+        },
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/da12e1fff4053e62d693cf2a986496a6bd8dda76a3b5c2a598acf1fd1c230e1f.json",
+          "sha256": "5efe84f61e413591c46a854700af400bf5638d6794c796aa2d103bc35d1a1a8f"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "newReader"
+            ],
+            "expected": {
+              "return": "10/16"
+            },
+            "old": {
+              "return": "10/16"
+            },
+            "new": {
+              "return": "10/1"
+            },
+            "intendedChange": {
+              "return": "10/1"
+            },
+            "status": "established",
+            "id": "2b25af8c7c9804c23c698d207be1f460df5e37d05c6cae1c715a8f79dedba9fb"
+          }
+        ]
+      },
+      {
+        "id": "claim-9d97efa9a34a02402c0a8aa0",
+        "name": "RT.5",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "36503c9c5441398d9eee02ce6f7e645d591cbd95206c7e69d6b7664bffd88595"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-4a8d6027b763e7d1612c6a96",
+        "claimKey": "36503c9c5441398d9eee02ce6f7e645d591cbd95206c7e69d6b7664bffd88595",
+        "executionKey": "ada3d0d6dce4d13976dc2a1283bf16c6090acb581b1ae47c0c6581c2850163de",
+        "domain": [
+          {
+            "args": [
+              "allRoundTrip"
+            ],
+            "expected": {
+              "return": "false"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "Every int u in [0,255], once per side. RT.5 is the universal conjunction of the registered per-key outcomes, with independent RT.3. RT.keys separately grades all exact measured tuples."
+        ],
+        "observation": "Every int u in [0,255], once per side. RT.5 is the universal conjunction of the registered per-key outcomes, with independent RT.3. RT.keys separately grades all exact measured tuples.",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": {
+          "allowedChanges": [
+            {
+              "input": 0,
+              "expectedNew": {
+                "return": "true"
+              }
+            }
+          ]
+        },
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/6bc2ae4ed2f3f465aec7838ba219650ae6c4999529a41d5db4bf3a5faf7f4f4b.json",
+          "sha256": "140e27394365e877d016cb84ab8914f1e4e0b88f3b4294318593ca94e57fbbcc"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "allRoundTrip"
+            ],
+            "expected": {
+              "return": "false"
+            },
+            "old": {
+              "return": "false"
+            },
+            "new": {
+              "return": "true"
+            },
+            "intendedChange": {
+              "return": "true"
+            },
+            "status": "established",
+            "id": "c0c9ef9c8e40d98f9294c7c6de7bb49b5a076195c73b256ee6504f3b95d7981b"
+          }
+        ]
+      },
+      {
+        "id": "claim-d1ff70a0a60476a406fde664",
+        "name": "RT.keys",
+        "cohort": "registered",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "selected claim",
+          "record": "34c0a93e71077df70ab4fec72041a9095338c6260a07be722d78d7bc8a3d4cfb"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-4a8d6027b763e7d1612c6a96",
+        "claimKey": "34c0a93e71077df70ab4fec72041a9095338c6260a07be722d78d7bc8a3d4cfb",
+        "executionKey": "a4e492a165793523511f9327e33389809ff2a00a6b49066e3e315c6c996a157a",
+        "domain": [
+          {
+            "args": [
+              "keyedReadbacks"
+            ],
+            "expected": {
+              "return": "0\t11\t17\n1\t10\t16\n2\t12\t18\n3\t13\t19\n4\t14\t20\n5\t15\t21\n6\t16\t22\n7\t17\t23\n8\t18\t24\n9\t19\t25\n10\t1A\t26\n11\t1B\t27\n12\t1C\t28\n13\t1D\t29\n14\t1E\t30\n15\t1F\t31\n16\t01\t1\n17\t00\t0\n18\t02\t2\n19\t03\t3\n20\t04\t4\n21\t05\t5\n22\t06\t6\n23\t07\t7\n24\t08\t8\n25\t09\t9\n26\t0A\t10\n27\t0B\t11\n28\t0C\t12\n29\t0D\t13\n30\t0E\t14\n31\t0F\t15\n32\t21\t33\n33\t20\t32\n34\t22\t34\n35\t23\t35\n36\t24\t36\n37\t25\t37\n38\t26\t38\n39\t27\t39\n40\t28\t40\n41\t29\t41\n42\t2A\t42\n43\t2B\t43\n44\t2C\t44\n45\t2D\t45\n46\t2E\t46\n47\t2F\t47\n48\t31\t49\n49\t30\t48\n50\t32\t50\n51\t33\t51\n52\t34\t52\n53\t35\t53\n54\t36\t54\n55\t37\t55\n56\t38\t56\n57\t39\t57\n58\t3A\t58\n59\t3B\t59\n60\t3C\t60\n61\t3D\t61\n62\t3E\t62\n63\t3F\t63\n64\t41\t65\n65\t40\t64\n66\t42\t66\n67\t43\t67\n68\t44\t68\n69\t45\t69\n70\t46\t70\n71\t47\t71\n72\t48\t72\n73\t49\t73\n74\t4A\t74\n75\t4B\t75\n76\t4C\t76\n77\t4D\t77\n78\t4E\t78\n79\t4F\t79\n80\t51\t81\n81\t50\t80\n82\t52\t82\n83\t53\t83\n84\t54\t84\n85\t55\t85\n86\t56\t86\n87\t57\t87\n88\t58\t88\n89\t59\t89\n90\t5A\t90\n91\t5B\t91\n92\t5C\t92\n93\t5D\t93\n94\t5E\t94\n95\t5F\t95\n96\t61\t97\n97\t60\t96\n98\t62\t98\n99\t63\t99\n100\t64\t100\n101\t65\t101\n102\t66\t102\n103\t67\t103\n104\t68\t104\n105\t69\t105\n106\t6A\t106\n107\t6B\t107\n108\t6C\t108\n109\t6D\t109\n110\t6E\t110\n111\t6F\t111\n112\t71\t113\n113\t70\t112\n114\t72\t114\n115\t73\t115\n116\t74\t116\n117\t75\t117\n118\t76\t118\n119\t77\t119\n120\t78\t120\n121\t79\t121\n122\t7A\t122\n123\t7B\t123\n124\t7C\t124\n125\t7D\t125\n126\t7E\t126\n127\t7F\t127\n128\t81\t129\n129\t80\t128\n130\t82\t130\n131\t83\t131\n132\t84\t132\n133\t85\t133\n134\t86\t134\n135\t87\t135\n136\t88\t136\n137\t89\t137\n138\t8A\t138\n139\t8B\t139\n140\t8C\t140\n141\t8D\t141\n142\t8E\t142\n143\t8F\t143\n144\t91\t145\n145\t90\t144\n146\t92\t146\n147\t93\t147\n148\t94\t148\n149\t95\t149\n150\t96\t150\n151\t97\t151\n152\t98\t152\n153\t99\t153\n154\t9A\t154\n155\t9B\t155\n156\t9C\t156\n157\t9D\t157\n158\t9E\t158\n159\t9F\t159\n160\tA1\t161\n161\tA0\t160\n162\tA2\t162\n163\tA3\t163\n164\tA4\t164\n165\tA5\t165\n166\tA6\t166\n167\tA7\t167\n168\tA8\t168\n169\tA9\t169\n170\tAA\t170\n171\tAB\t171\n172\tAC\t172\n173\tAD\t173\n174\tAE\t174\n175\tAF\t175\n176\tB1\t177\n177\tB0\t176\n178\tB2\t178\n179\tB3\t179\n180\tB4\t180\n181\tB5\t181\n182\tB6\t182\n183\tB7\t183\n184\tB8\t184\n185\tB9\t185\n186\tBA\t186\n187\tBB\t187\n188\tBC\t188\n189\tBD\t189\n190\tBE\t190\n191\tBF\t191\n192\tC1\t193\n193\tC0\t192\n194\tC2\t194\n195\tC3\t195\n196\tC4\t196\n197\tC5\t197\n198\tC6\t198\n199\tC7\t199\n200\tC8\t200\n201\tC9\t201\n202\tCA\t202\n203\tCB\t203\n204\tCC\t204\n205\tCD\t205\n206\tCE\t206\n207\tCF\t207\n208\tD1\t209\n209\tD0\t208\n210\tD2\t210\n211\tD3\t211\n212\tD4\t212\n213\tD5\t213\n214\tD6\t214\n215\tD7\t215\n216\tD8\t216\n217\tD9\t217\n218\tDA\t218\n219\tDB\t219\n220\tDC\t220\n221\tDD\t221\n222\tDE\t222\n223\tDF\t223\n224\tE1\t225\n225\tE0\t224\n226\tE2\t226\n227\tE3\t227\n228\tE4\t228\n229\tE5\t229\n230\tE6\t230\n231\tE7\t231\n232\tE8\t232\n233\tE9\t233\n234\tEA\t234\n235\tEB\t235\n236\tEC\t236\n237\tED\t237\n238\tEE\t238\n239\tEF\t239\n240\tF1\t241\n241\tF0\t240\n242\tF2\t242\n243\tF3\t243\n244\tF4\t244\n245\tF5\t245\n246\tF6\t246\n247\tF7\t247\n248\tF8\t248\n249\tF9\t249\n250\tFA\t250\n251\tFB\t251\n252\tFC\t252\n253\tFD\t253\n254\tFE\t254\n255\tFF\t255\n"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "An ordinary public history loops over the same guard in ascending order. For each u call the same one-byte encode-to-decode history, then serialize the measured input, two wire characters and unsigned decoded byte separated by TAB, ending every row with LF. Use distinct diagnostic fields for a wrong length or an exception and keep later keys. Return the full text so the ordinary collector retains the actual rows."
+        ],
+        "observation": "An ordinary public history loops over the same guard in ascending order. For each u call the same one-byte encode-to-decode history, then serialize the measured input, two wire characters and unsigned decoded byte separated by TAB, ending every row with LF. Use distinct diagnostic fields for a wrong length or an exception and keep later keys. Return the full text so the ordinary collector retains the actual rows.",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": {
+          "allowedChanges": [
+            {
+              "input": 0,
+              "expectedNew": {
+                "return": "0\t11\t0\n1\t10\t1\n2\t12\t2\n3\t13\t3\n4\t14\t4\n5\t15\t5\n6\t16\t6\n7\t17\t7\n8\t18\t8\n9\t19\t9\n10\t1A\t10\n11\t1B\t11\n12\t1C\t12\n13\t1D\t13\n14\t1E\t14\n15\t1F\t15\n16\t01\t16\n17\t00\t17\n18\t02\t18\n19\t03\t19\n20\t04\t20\n21\t05\t21\n22\t06\t22\n23\t07\t23\n24\t08\t24\n25\t09\t25\n26\t0A\t26\n27\t0B\t27\n28\t0C\t28\n29\t0D\t29\n30\t0E\t30\n31\t0F\t31\n32\t21\t32\n33\t20\t33\n34\t22\t34\n35\t23\t35\n36\t24\t36\n37\t25\t37\n38\t26\t38\n39\t27\t39\n40\t28\t40\n41\t29\t41\n42\t2A\t42\n43\t2B\t43\n44\t2C\t44\n45\t2D\t45\n46\t2E\t46\n47\t2F\t47\n48\t31\t48\n49\t30\t49\n50\t32\t50\n51\t33\t51\n52\t34\t52\n53\t35\t53\n54\t36\t54\n55\t37\t55\n56\t38\t56\n57\t39\t57\n58\t3A\t58\n59\t3B\t59\n60\t3C\t60\n61\t3D\t61\n62\t3E\t62\n63\t3F\t63\n64\t41\t64\n65\t40\t65\n66\t42\t66\n67\t43\t67\n68\t44\t68\n69\t45\t69\n70\t46\t70\n71\t47\t71\n72\t48\t72\n73\t49\t73\n74\t4A\t74\n75\t4B\t75\n76\t4C\t76\n77\t4D\t77\n78\t4E\t78\n79\t4F\t79\n80\t51\t80\n81\t50\t81\n82\t52\t82\n83\t53\t83\n84\t54\t84\n85\t55\t85\n86\t56\t86\n87\t57\t87\n88\t58\t88\n89\t59\t89\n90\t5A\t90\n91\t5B\t91\n92\t5C\t92\n93\t5D\t93\n94\t5E\t94\n95\t5F\t95\n96\t61\t96\n97\t60\t97\n98\t62\t98\n99\t63\t99\n100\t64\t100\n101\t65\t101\n102\t66\t102\n103\t67\t103\n104\t68\t104\n105\t69\t105\n106\t6A\t106\n107\t6B\t107\n108\t6C\t108\n109\t6D\t109\n110\t6E\t110\n111\t6F\t111\n112\t71\t112\n113\t70\t113\n114\t72\t114\n115\t73\t115\n116\t74\t116\n117\t75\t117\n118\t76\t118\n119\t77\t119\n120\t78\t120\n121\t79\t121\n122\t7A\t122\n123\t7B\t123\n124\t7C\t124\n125\t7D\t125\n126\t7E\t126\n127\t7F\t127\n128\t81\t128\n129\t80\t129\n130\t82\t130\n131\t83\t131\n132\t84\t132\n133\t85\t133\n134\t86\t134\n135\t87\t135\n136\t88\t136\n137\t89\t137\n138\t8A\t138\n139\t8B\t139\n140\t8C\t140\n141\t8D\t141\n142\t8E\t142\n143\t8F\t143\n144\t91\t144\n145\t90\t145\n146\t92\t146\n147\t93\t147\n148\t94\t148\n149\t95\t149\n150\t96\t150\n151\t97\t151\n152\t98\t152\n153\t99\t153\n154\t9A\t154\n155\t9B\t155\n156\t9C\t156\n157\t9D\t157\n158\t9E\t158\n159\t9F\t159\n160\tA1\t160\n161\tA0\t161\n162\tA2\t162\n163\tA3\t163\n164\tA4\t164\n165\tA5\t165\n166\tA6\t166\n167\tA7\t167\n168\tA8\t168\n169\tA9\t169\n170\tAA\t170\n171\tAB\t171\n172\tAC\t172\n173\tAD\t173\n174\tAE\t174\n175\tAF\t175\n176\tB1\t176\n177\tB0\t177\n178\tB2\t178\n179\tB3\t179\n180\tB4\t180\n181\tB5\t181\n182\tB6\t182\n183\tB7\t183\n184\tB8\t184\n185\tB9\t185\n186\tBA\t186\n187\tBB\t187\n188\tBC\t188\n189\tBD\t189\n190\tBE\t190\n191\tBF\t191\n192\tC1\t192\n193\tC0\t193\n194\tC2\t194\n195\tC3\t195\n196\tC4\t196\n197\tC5\t197\n198\tC6\t198\n199\tC7\t199\n200\tC8\t200\n201\tC9\t201\n202\tCA\t202\n203\tCB\t203\n204\tCC\t204\n205\tCD\t205\n206\tCE\t206\n207\tCF\t207\n208\tD1\t208\n209\tD0\t209\n210\tD2\t210\n211\tD3\t211\n212\tD4\t212\n213\tD5\t213\n214\tD6\t214\n215\tD7\t215\n216\tD8\t216\n217\tD9\t217\n218\tDA\t218\n219\tDB\t219\n220\tDC\t220\n221\tDD\t221\n222\tDE\t222\n223\tDF\t223\n224\tE1\t224\n225\tE0\t225\n226\tE2\t226\n227\tE3\t227\n228\tE4\t228\n229\tE5\t229\n230\tE6\t230\n231\tE7\t231\n232\tE8\t232\n233\tE9\t233\n234\tEA\t234\n235\tEB\t235\n236\tEC\t236\n237\tED\t237\n238\tEE\t238\n239\tEF\t239\n240\tF1\t240\n241\tF0\t241\n242\tF2\t242\n243\tF3\t243\n244\tF4\t244\n245\tF5\t245\n246\tF6\t246\n247\tF7\t247\n248\tF8\t248\n249\tF9\t249\n250\tFA\t250\n251\tFB\t251\n252\tFC\t252\n253\tFD\t253\n254\tFE\t254\n255\tFF\t255\n"
+              }
+            }
+          ]
+        },
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/2ca8013023419cc593d958f3af7b13a64b5bddf4dfe9d8e60fdb89c6142b0cc3.json",
+          "sha256": "c1a591d2b8279ed7842130dfe9d8b5b99cf9b9a5206f1d237815ffc2a6466662"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "keyedReadbacks"
+            ],
+            "expected": {
+              "return": "0\t11\t17\n1\t10\t16\n2\t12\t18\n3\t13\t19\n4\t14\t20\n5\t15\t21\n6\t16\t22\n7\t17\t23\n8\t18\t24\n9\t19\t25\n10\t1A\t26\n11\t1B\t27\n12\t1C\t28\n13\t1D\t29\n14\t1E\t30\n15\t1F\t31\n16\t01\t1\n17\t00\t0\n18\t02\t2\n19\t03\t3\n20\t04\t4\n21\t05\t5\n22\t06\t6\n23\t07\t7\n24\t08\t8\n25\t09\t9\n26\t0A\t10\n27\t0B\t11\n28\t0C\t12\n29\t0D\t13\n30\t0E\t14\n31\t0F\t15\n32\t21\t33\n33\t20\t32\n34\t22\t34\n35\t23\t35\n36\t24\t36\n37\t25\t37\n38\t26\t38\n39\t27\t39\n40\t28\t40\n41\t29\t41\n42\t2A\t42\n43\t2B\t43\n44\t2C\t44\n45\t2D\t45\n46\t2E\t46\n47\t2F\t47\n48\t31\t49\n49\t30\t48\n50\t32\t50\n51\t33\t51\n52\t34\t52\n53\t35\t53\n54\t36\t54\n55\t37\t55\n56\t38\t56\n57\t39\t57\n58\t3A\t58\n59\t3B\t59\n60\t3C\t60\n61\t3D\t61\n62\t3E\t62\n63\t3F\t63\n64\t41\t65\n65\t40\t64\n66\t42\t66\n67\t43\t67\n68\t44\t68\n69\t45\t69\n70\t46\t70\n71\t47\t71\n72\t48\t72\n73\t49\t73\n74\t4A\t74\n75\t4B\t75\n76\t4C\t76\n77\t4D\t77\n78\t4E\t78\n79\t4F\t79\n80\t51\t81\n81\t50\t80\n82\t52\t82\n83\t53\t83\n84\t54\t84\n85\t55\t85\n86\t56\t86\n87\t57\t87\n88\t58\t88\n89\t59\t89\n90\t5A\t90\n91\t5B\t91\n92\t5C\t92\n93\t5D\t93\n94\t5E\t94\n95\t5F\t95\n96\t61\t97\n97\t60\t96\n98\t62\t98\n99\t63\t99\n100\t64\t100\n101\t65\t101\n102\t66\t102\n103\t67\t103\n104\t68\t104\n105\t69\t105\n106\t6A\t106\n107\t6B\t107\n108\t6C\t108\n109\t6D\t109\n110\t6E\t110\n111\t6F\t111\n112\t71\t113\n113\t70\t112\n114\t72\t114\n115\t73\t115\n116\t74\t116\n117\t75\t117\n118\t76\t118\n119\t77\t119\n120\t78\t120\n121\t79\t121\n122\t7A\t122\n123\t7B\t123\n124\t7C\t124\n125\t7D\t125\n126\t7E\t126\n127\t7F\t127\n128\t81\t129\n129\t80\t128\n130\t82\t130\n131\t83\t131\n132\t84\t132\n133\t85\t133\n134\t86\t134\n135\t87\t135\n136\t88\t136\n137\t89\t137\n138\t8A\t138\n139\t8B\t139\n140\t8C\t140\n141\t8D\t141\n142\t8E\t142\n143\t8F\t143\n144\t91\t145\n145\t90\t144\n146\t92\t146\n147\t93\t147\n148\t94\t148\n149\t95\t149\n150\t96\t150\n151\t97\t151\n152\t98\t152\n153\t99\t153\n154\t9A\t154\n155\t9B\t155\n156\t9C\t156\n157\t9D\t157\n158\t9E\t158\n159\t9F\t159\n160\tA1\t161\n161\tA0\t160\n162\tA2\t162\n163\tA3\t163\n164\tA4\t164\n165\tA5\t165\n166\tA6\t166\n167\tA7\t167\n168\tA8\t168\n169\tA9\t169\n170\tAA\t170\n171\tAB\t171\n172\tAC\t172\n173\tAD\t173\n174\tAE\t174\n175\tAF\t175\n176\tB1\t177\n177\tB0\t176\n178\tB2\t178\n179\tB3\t179\n180\tB4\t180\n181\tB5\t181\n182\tB6\t182\n183\tB7\t183\n184\tB8\t184\n185\tB9\t185\n186\tBA\t186\n187\tBB\t187\n188\tBC\t188\n189\tBD\t189\n190\tBE\t190\n191\tBF\t191\n192\tC1\t193\n193\tC0\t192\n194\tC2\t194\n195\tC3\t195\n196\tC4\t196\n197\tC5\t197\n198\tC6\t198\n199\tC7\t199\n200\tC8\t200\n201\tC9\t201\n202\tCA\t202\n203\tCB\t203\n204\tCC\t204\n205\tCD\t205\n206\tCE\t206\n207\tCF\t207\n208\tD1\t209\n209\tD0\t208\n210\tD2\t210\n211\tD3\t211\n212\tD4\t212\n213\tD5\t213\n214\tD6\t214\n215\tD7\t215\n216\tD8\t216\n217\tD9\t217\n218\tDA\t218\n219\tDB\t219\n220\tDC\t220\n221\tDD\t221\n222\tDE\t222\n223\tDF\t223\n224\tE1\t225\n225\tE0\t224\n226\tE2\t226\n227\tE3\t227\n228\tE4\t228\n229\tE5\t229\n230\tE6\t230\n231\tE7\t231\n232\tE8\t232\n233\tE9\t233\n234\tEA\t234\n235\tEB\t235\n236\tEC\t236\n237\tED\t237\n238\tEE\t238\n239\tEF\t239\n240\tF1\t241\n241\tF0\t240\n242\tF2\t242\n243\tF3\t243\n244\tF4\t244\n245\tF5\t245\n246\tF6\t246\n247\tF7\t247\n248\tF8\t248\n249\tF9\t249\n250\tFA\t250\n251\tFB\t251\n252\tFC\t252\n253\tFD\t253\n254\tFE\t254\n255\tFF\t255\n"
+            },
+            "old": {
+              "return": "0\t11\t17\n1\t10\t16\n2\t12\t18\n3\t13\t19\n4\t14\t20\n5\t15\t21\n6\t16\t22\n7\t17\t23\n8\t18\t24\n9\t19\t25\n10\t1A\t26\n11\t1B\t27\n12\t1C\t28\n13\t1D\t29\n14\t1E\t30\n15\t1F\t31\n16\t01\t1\n17\t00\t0\n18\t02\t2\n19\t03\t3\n20\t04\t4\n21\t05\t5\n22\t06\t6\n23\t07\t7\n24\t08\t8\n25\t09\t9\n26\t0A\t10\n27\t0B\t11\n28\t0C\t12\n29\t0D\t13\n30\t0E\t14\n31\t0F\t15\n32\t21\t33\n33\t20\t32\n34\t22\t34\n35\t23\t35\n36\t24\t36\n37\t25\t37\n38\t26\t38\n39\t27\t39\n40\t28\t40\n41\t29\t41\n42\t2A\t42\n43\t2B\t43\n44\t2C\t44\n45\t2D\t45\n46\t2E\t46\n47\t2F\t47\n48\t31\t49\n49\t30\t48\n50\t32\t50\n51\t33\t51\n52\t34\t52\n53\t35\t53\n54\t36\t54\n55\t37\t55\n56\t38\t56\n57\t39\t57\n58\t3A\t58\n59\t3B\t59\n60\t3C\t60\n61\t3D\t61\n62\t3E\t62\n63\t3F\t63\n64\t41\t65\n65\t40\t64\n66\t42\t66\n67\t43\t67\n68\t44\t68\n69\t45\t69\n70\t46\t70\n71\t47\t71\n72\t48\t72\n73\t49\t73\n74\t4A\t74\n75\t4B\t75\n76\t4C\t76\n77\t4D\t77\n78\t4E\t78\n79\t4F\t79\n80\t51\t81\n81\t50\t80\n82\t52\t82\n83\t53\t83\n84\t54\t84\n85\t55\t85\n86\t56\t86\n87\t57\t87\n88\t58\t88\n89\t59\t89\n90\t5A\t90\n91\t5B\t91\n92\t5C\t92\n93\t5D\t93\n94\t5E\t94\n95\t5F\t95\n96\t61\t97\n97\t60\t96\n98\t62\t98\n99\t63\t99\n100\t64\t100\n101\t65\t101\n102\t66\t102\n103\t67\t103\n104\t68\t104\n105\t69\t105\n106\t6A\t106\n107\t6B\t107\n108\t6C\t108\n109\t6D\t109\n110\t6E\t110\n111\t6F\t111\n112\t71\t113\n113\t70\t112\n114\t72\t114\n115\t73\t115\n116\t74\t116\n117\t75\t117\n118\t76\t118\n119\t77\t119\n120\t78\t120\n121\t79\t121\n122\t7A\t122\n123\t7B\t123\n124\t7C\t124\n125\t7D\t125\n126\t7E\t126\n127\t7F\t127\n128\t81\t129\n129\t80\t128\n130\t82\t130\n131\t83\t131\n132\t84\t132\n133\t85\t133\n134\t86\t134\n135\t87\t135\n136\t88\t136\n137\t89\t137\n138\t8A\t138\n139\t8B\t139\n140\t8C\t140\n141\t8D\t141\n142\t8E\t142\n143\t8F\t143\n144\t91\t145\n145\t90\t144\n146\t92\t146\n147\t93\t147\n148\t94\t148\n149\t95\t149\n150\t96\t150\n151\t97\t151\n152\t98\t152\n153\t99\t153\n154\t9A\t154\n155\t9B\t155\n156\t9C\t156\n157\t9D\t157\n158\t9E\t158\n159\t9F\t159\n160\tA1\t161\n161\tA0\t160\n162\tA2\t162\n163\tA3\t163\n164\tA4\t164\n165\tA5\t165\n166\tA6\t166\n167\tA7\t167\n168\tA8\t168\n169\tA9\t169\n170\tAA\t170\n171\tAB\t171\n172\tAC\t172\n173\tAD\t173\n174\tAE\t174\n175\tAF\t175\n176\tB1\t177\n177\tB0\t176\n178\tB2\t178\n179\tB3\t179\n180\tB4\t180\n181\tB5\t181\n182\tB6\t182\n183\tB7\t183\n184\tB8\t184\n185\tB9\t185\n186\tBA\t186\n187\tBB\t187\n188\tBC\t188\n189\tBD\t189\n190\tBE\t190\n191\tBF\t191\n192\tC1\t193\n193\tC0\t192\n194\tC2\t194\n195\tC3\t195\n196\tC4\t196\n197\tC5\t197\n198\tC6\t198\n199\tC7\t199\n200\tC8\t200\n201\tC9\t201\n202\tCA\t202\n203\tCB\t203\n204\tCC\t204\n205\tCD\t205\n206\tCE\t206\n207\tCF\t207\n208\tD1\t209\n209\tD0\t208\n210\tD2\t210\n211\tD3\t211\n212\tD4\t212\n213\tD5\t213\n214\tD6\t214\n215\tD7\t215\n216\tD8\t216\n217\tD9\t217\n218\tDA\t218\n219\tDB\t219\n220\tDC\t220\n221\tDD\t221\n222\tDE\t222\n223\tDF\t223\n224\tE1\t225\n225\tE0\t224\n226\tE2\t226\n227\tE3\t227\n228\tE4\t228\n229\tE5\t229\n230\tE6\t230\n231\tE7\t231\n232\tE8\t232\n233\tE9\t233\n234\tEA\t234\n235\tEB\t235\n236\tEC\t236\n237\tED\t237\n238\tEE\t238\n239\tEF\t239\n240\tF1\t241\n241\tF0\t240\n242\tF2\t242\n243\tF3\t243\n244\tF4\t244\n245\tF5\t245\n246\tF6\t246\n247\tF7\t247\n248\tF8\t248\n249\tF9\t249\n250\tFA\t250\n251\tFB\t251\n252\tFC\t252\n253\tFD\t253\n254\tFE\t254\n255\tFF\t255\n"
+            },
+            "new": {
+              "return": "0\t11\t0\n1\t10\t1\n2\t12\t2\n3\t13\t3\n4\t14\t4\n5\t15\t5\n6\t16\t6\n7\t17\t7\n8\t18\t8\n9\t19\t9\n10\t1A\t10\n11\t1B\t11\n12\t1C\t12\n13\t1D\t13\n14\t1E\t14\n15\t1F\t15\n16\t01\t16\n17\t00\t17\n18\t02\t18\n19\t03\t19\n20\t04\t20\n21\t05\t21\n22\t06\t22\n23\t07\t23\n24\t08\t24\n25\t09\t25\n26\t0A\t26\n27\t0B\t27\n28\t0C\t28\n29\t0D\t29\n30\t0E\t30\n31\t0F\t31\n32\t21\t32\n33\t20\t33\n34\t22\t34\n35\t23\t35\n36\t24\t36\n37\t25\t37\n38\t26\t38\n39\t27\t39\n40\t28\t40\n41\t29\t41\n42\t2A\t42\n43\t2B\t43\n44\t2C\t44\n45\t2D\t45\n46\t2E\t46\n47\t2F\t47\n48\t31\t48\n49\t30\t49\n50\t32\t50\n51\t33\t51\n52\t34\t52\n53\t35\t53\n54\t36\t54\n55\t37\t55\n56\t38\t56\n57\t39\t57\n58\t3A\t58\n59\t3B\t59\n60\t3C\t60\n61\t3D\t61\n62\t3E\t62\n63\t3F\t63\n64\t41\t64\n65\t40\t65\n66\t42\t66\n67\t43\t67\n68\t44\t68\n69\t45\t69\n70\t46\t70\n71\t47\t71\n72\t48\t72\n73\t49\t73\n74\t4A\t74\n75\t4B\t75\n76\t4C\t76\n77\t4D\t77\n78\t4E\t78\n79\t4F\t79\n80\t51\t80\n81\t50\t81\n82\t52\t82\n83\t53\t83\n84\t54\t84\n85\t55\t85\n86\t56\t86\n87\t57\t87\n88\t58\t88\n89\t59\t89\n90\t5A\t90\n91\t5B\t91\n92\t5C\t92\n93\t5D\t93\n94\t5E\t94\n95\t5F\t95\n96\t61\t96\n97\t60\t97\n98\t62\t98\n99\t63\t99\n100\t64\t100\n101\t65\t101\n102\t66\t102\n103\t67\t103\n104\t68\t104\n105\t69\t105\n106\t6A\t106\n107\t6B\t107\n108\t6C\t108\n109\t6D\t109\n110\t6E\t110\n111\t6F\t111\n112\t71\t112\n113\t70\t113\n114\t72\t114\n115\t73\t115\n116\t74\t116\n117\t75\t117\n118\t76\t118\n119\t77\t119\n120\t78\t120\n121\t79\t121\n122\t7A\t122\n123\t7B\t123\n124\t7C\t124\n125\t7D\t125\n126\t7E\t126\n127\t7F\t127\n128\t81\t128\n129\t80\t129\n130\t82\t130\n131\t83\t131\n132\t84\t132\n133\t85\t133\n134\t86\t134\n135\t87\t135\n136\t88\t136\n137\t89\t137\n138\t8A\t138\n139\t8B\t139\n140\t8C\t140\n141\t8D\t141\n142\t8E\t142\n143\t8F\t143\n144\t91\t144\n145\t90\t145\n146\t92\t146\n147\t93\t147\n148\t94\t148\n149\t95\t149\n150\t96\t150\n151\t97\t151\n152\t98\t152\n153\t99\t153\n154\t9A\t154\n155\t9B\t155\n156\t9C\t156\n157\t9D\t157\n158\t9E\t158\n159\t9F\t159\n160\tA1\t160\n161\tA0\t161\n162\tA2\t162\n163\tA3\t163\n164\tA4\t164\n165\tA5\t165\n166\tA6\t166\n167\tA7\t167\n168\tA8\t168\n169\tA9\t169\n170\tAA\t170\n171\tAB\t171\n172\tAC\t172\n173\tAD\t173\n174\tAE\t174\n175\tAF\t175\n176\tB1\t176\n177\tB0\t177\n178\tB2\t178\n179\tB3\t179\n180\tB4\t180\n181\tB5\t181\n182\tB6\t182\n183\tB7\t183\n184\tB8\t184\n185\tB9\t185\n186\tBA\t186\n187\tBB\t187\n188\tBC\t188\n189\tBD\t189\n190\tBE\t190\n191\tBF\t191\n192\tC1\t192\n193\tC0\t193\n194\tC2\t194\n195\tC3\t195\n196\tC4\t196\n197\tC5\t197\n198\tC6\t198\n199\tC7\t199\n200\tC8\t200\n201\tC9\t201\n202\tCA\t202\n203\tCB\t203\n204\tCC\t204\n205\tCD\t205\n206\tCE\t206\n207\tCF\t207\n208\tD1\t208\n209\tD0\t209\n210\tD2\t210\n211\tD3\t211\n212\tD4\t212\n213\tD5\t213\n214\tD6\t214\n215\tD7\t215\n216\tD8\t216\n217\tD9\t217\n218\tDA\t218\n219\tDB\t219\n220\tDC\t220\n221\tDD\t221\n222\tDE\t222\n223\tDF\t223\n224\tE1\t224\n225\tE0\t225\n226\tE2\t226\n227\tE3\t227\n228\tE4\t228\n229\tE5\t229\n230\tE6\t230\n231\tE7\t231\n232\tE8\t232\n233\tE9\t233\n234\tEA\t234\n235\tEB\t235\n236\tEC\t236\n237\tED\t237\n238\tEE\t238\n239\tEF\t239\n240\tF1\t240\n241\tF0\t241\n242\tF2\t242\n243\tF3\t243\n244\tF4\t244\n245\tF5\t245\n246\tF6\t246\n247\tF7\t247\n248\tF8\t248\n249\tF9\t249\n250\tFA\t250\n251\tFB\t251\n252\tFC\t252\n253\tFD\t253\n254\tFE\t254\n255\tFF\t255\n"
+            },
+            "intendedChange": {
+              "return": "0\t11\t0\n1\t10\t1\n2\t12\t2\n3\t13\t3\n4\t14\t4\n5\t15\t5\n6\t16\t6\n7\t17\t7\n8\t18\t8\n9\t19\t9\n10\t1A\t10\n11\t1B\t11\n12\t1C\t12\n13\t1D\t13\n14\t1E\t14\n15\t1F\t15\n16\t01\t16\n17\t00\t17\n18\t02\t18\n19\t03\t19\n20\t04\t20\n21\t05\t21\n22\t06\t22\n23\t07\t23\n24\t08\t24\n25\t09\t25\n26\t0A\t26\n27\t0B\t27\n28\t0C\t28\n29\t0D\t29\n30\t0E\t30\n31\t0F\t31\n32\t21\t32\n33\t20\t33\n34\t22\t34\n35\t23\t35\n36\t24\t36\n37\t25\t37\n38\t26\t38\n39\t27\t39\n40\t28\t40\n41\t29\t41\n42\t2A\t42\n43\t2B\t43\n44\t2C\t44\n45\t2D\t45\n46\t2E\t46\n47\t2F\t47\n48\t31\t48\n49\t30\t49\n50\t32\t50\n51\t33\t51\n52\t34\t52\n53\t35\t53\n54\t36\t54\n55\t37\t55\n56\t38\t56\n57\t39\t57\n58\t3A\t58\n59\t3B\t59\n60\t3C\t60\n61\t3D\t61\n62\t3E\t62\n63\t3F\t63\n64\t41\t64\n65\t40\t65\n66\t42\t66\n67\t43\t67\n68\t44\t68\n69\t45\t69\n70\t46\t70\n71\t47\t71\n72\t48\t72\n73\t49\t73\n74\t4A\t74\n75\t4B\t75\n76\t4C\t76\n77\t4D\t77\n78\t4E\t78\n79\t4F\t79\n80\t51\t80\n81\t50\t81\n82\t52\t82\n83\t53\t83\n84\t54\t84\n85\t55\t85\n86\t56\t86\n87\t57\t87\n88\t58\t88\n89\t59\t89\n90\t5A\t90\n91\t5B\t91\n92\t5C\t92\n93\t5D\t93\n94\t5E\t94\n95\t5F\t95\n96\t61\t96\n97\t60\t97\n98\t62\t98\n99\t63\t99\n100\t64\t100\n101\t65\t101\n102\t66\t102\n103\t67\t103\n104\t68\t104\n105\t69\t105\n106\t6A\t106\n107\t6B\t107\n108\t6C\t108\n109\t6D\t109\n110\t6E\t110\n111\t6F\t111\n112\t71\t112\n113\t70\t113\n114\t72\t114\n115\t73\t115\n116\t74\t116\n117\t75\t117\n118\t76\t118\n119\t77\t119\n120\t78\t120\n121\t79\t121\n122\t7A\t122\n123\t7B\t123\n124\t7C\t124\n125\t7D\t125\n126\t7E\t126\n127\t7F\t127\n128\t81\t128\n129\t80\t129\n130\t82\t130\n131\t83\t131\n132\t84\t132\n133\t85\t133\n134\t86\t134\n135\t87\t135\n136\t88\t136\n137\t89\t137\n138\t8A\t138\n139\t8B\t139\n140\t8C\t140\n141\t8D\t141\n142\t8E\t142\n143\t8F\t143\n144\t91\t144\n145\t90\t145\n146\t92\t146\n147\t93\t147\n148\t94\t148\n149\t95\t149\n150\t96\t150\n151\t97\t151\n152\t98\t152\n153\t99\t153\n154\t9A\t154\n155\t9B\t155\n156\t9C\t156\n157\t9D\t157\n158\t9E\t158\n159\t9F\t159\n160\tA1\t160\n161\tA0\t161\n162\tA2\t162\n163\tA3\t163\n164\tA4\t164\n165\tA5\t165\n166\tA6\t166\n167\tA7\t167\n168\tA8\t168\n169\tA9\t169\n170\tAA\t170\n171\tAB\t171\n172\tAC\t172\n173\tAD\t173\n174\tAE\t174\n175\tAF\t175\n176\tB1\t176\n177\tB0\t177\n178\tB2\t178\n179\tB3\t179\n180\tB4\t180\n181\tB5\t181\n182\tB6\t182\n183\tB7\t183\n184\tB8\t184\n185\tB9\t185\n186\tBA\t186\n187\tBB\t187\n188\tBC\t188\n189\tBD\t189\n190\tBE\t190\n191\tBF\t191\n192\tC1\t192\n193\tC0\t193\n194\tC2\t194\n195\tC3\t195\n196\tC4\t196\n197\tC5\t197\n198\tC6\t198\n199\tC7\t199\n200\tC8\t200\n201\tC9\t201\n202\tCA\t202\n203\tCB\t203\n204\tCC\t204\n205\tCD\t205\n206\tCE\t206\n207\tCF\t207\n208\tD1\t208\n209\tD0\t209\n210\tD2\t210\n211\tD3\t211\n212\tD4\t212\n213\tD5\t213\n214\tD6\t214\n215\tD7\t215\n216\tD8\t216\n217\tD9\t217\n218\tDA\t218\n219\tDB\t219\n220\tDC\t220\n221\tDD\t221\n222\tDE\t222\n223\tDF\t223\n224\tE1\t224\n225\tE0\t225\n226\tE2\t226\n227\tE3\t227\n228\tE4\t228\n229\tE5\t229\n230\tE6\t230\n231\tE7\t231\n232\tE8\t232\n233\tE9\t233\n234\tEA\t234\n235\tEB\t235\n236\tEC\t236\n237\tED\t237\n238\tEE\t238\n239\tEF\t239\n240\tF1\t240\n241\tF0\t241\n242\tF2\t242\n243\tF3\t243\n244\tF4\t244\n245\tF5\t245\n246\tF6\t246\n247\tF7\t247\n248\tF8\t248\n249\tF9\t249\n250\tFA\t250\n251\tFB\t251\n252\tFC\t252\n253\tFD\t253\n254\tFE\t254\n255\tFF\t255\n"
+            },
+            "status": "established",
+            "id": "7c17b0d37be7d5ad531a4ec7db1819f95b789acc8958badda2a67465e8f15253"
+          }
+        ]
+      },
+      {
+        "id": "claim-529a73a02afb83ef25d19a1b",
+        "name": "RT.6",
+        "cohort": "control",
+        "profile": "supplied deployments",
+        "source": {
+          "kind": "control",
+          "record": "818966ddcb46d8803b1dc3a17f921a3dea70f8def77d02ce86285f478c975a08"
+        },
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "pair": "pair-4a8d6027b763e7d1612c6a96",
+        "claimKey": "818966ddcb46d8803b1dc3a17f921a3dea70f8def77d02ce86285f478c975a08",
+        "executionKey": "89b42351ecc8bb7a85e62217a11b635fb4e5d8fbdb60866f8f7f59c45d76472b",
+        "domain": [
+          {
+            "args": [
+              "literal"
+            ],
+            "expected": {
+              "return": "47"
+            }
+          }
+        ],
+        "assumptions": [
+          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
+          "Base16.builder().get().decode(ASCII(\"2F\")) with no preceding encode. Read result length and unsigned byte."
+        ],
+        "observation": "Base16.builder().get().decode(ASCII(\"2F\")) with no preceding encode. Read result length and unsigned byte.",
+        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
+        "allowedDifference": "preserve",
+        "status": "established",
+        "recordedStatus": "established",
+        "evidence": {
+          "path": "receipts/053cc9c71fcc8f14f3475e1399697e6fb6b778f18403e6020b481a7f90b5c20f.json",
+          "sha256": "2dc78cab62b0d00cf35caecd00654fc234e0f48f0cb7e8216e61b73e0682ea25"
+        },
+        "witness": null,
+        "firstBlocker": null,
+        "observations": [
+          {
+            "input": 0,
+            "arguments": [
+              "literal"
+            ],
+            "expected": {
+              "return": "47"
+            },
+            "old": {
+              "return": "47"
+            },
+            "new": {
+              "return": "47"
+            },
+            "status": "established",
+            "id": "82a4b815f7a50d7373f1b9d2c84333813f60cebd70d7d3725dbab72d5c1fa19e"
+          }
+        ]
+      }
+    ],
+    "frameworkObligations": [],
+    "entries": [
+      {
+        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+        "workflows": [
+          "claim-6a77bf4d2396be4309025f53",
+          "claim-da72b28009e839a3c470f730",
+          "claim-737790d9739dfb93ca0373fb",
+          "claim-38c7d70284da221b20ba7192",
+          "claim-9d97efa9a34a02402c0a8aa0",
+          "claim-d1ff70a0a60476a406fde664",
+          "claim-529a73a02afb83ef25d19a1b"
+        ],
+        "selected": true,
+        "reason": "public workflow",
+        "openFrameworkObligations": [],
+        "status": "in scope",
+        "id": "entry-5f002362c838ad3ab2a0f5db"
+      }
+    ],
+    "rankedEntries": 1,
+    "candidates": null,
+    "disputes": [],
+    "bytecode": {
+      "status": "unavailable",
+      "scope": "pair-4a8d6027b763e7d1612c6a96",
+      "methods": [],
+      "byRole": null,
+      "localized": null,
+      "unexamined": null,
+      "onlyStaticOrExecuted": null,
+      "noEvidence": null,
+      "changedClasses": null,
+      "uncertainClasses": null,
+      "changedResources": null,
+      "providerMoves": null,
+      "otherPhysicalChanges": null,
+      "unknown": {},
+      "limitations": []
+    }
+  }
+}
