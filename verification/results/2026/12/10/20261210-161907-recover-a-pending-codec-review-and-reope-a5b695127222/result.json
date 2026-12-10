@@ -1,0 +1,347 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261210-161907-recover-a-pending-codec-review-and-reope-a5b695127222",
+  "title": "Recover a pending Codec review and reopen its evidence from a second checkout",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 18.3s, peak 408.4 MiB (estimated 2m00s, 1.0 GiB); not fulfilled: required output verification/experiments/lean-kernel-first-use/writer-replay.json is not there (missing)",
+  "attention": [
+    "declared output verification/experiments/lean-kernel-first-use/writer-replay.json was not produced",
+    "step 1 (python3 verification/experiments/lean-kernel-first-use/publi) exited 1, expected 0",
+    "required output verification/experiments/lean-kernel-first-use/writer-replay.json is not there (missing): the job is not fulfilled without it"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/10/20261210-161907-recover-a-pending-codec-review-and-reope-a5b695127222.json",
+    "sha256": "6a3fd85d21c4e2c8115283433e8550de6e4a5c8ab714095589c5539a50ee753c",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261210-161907-recover-a-pending-codec-review-and-reope-a5b695127222",
+      "title": "Recover a pending Codec review and reopen its evidence from a second checkout",
+      "description": "Use the real watcher collector and original release registrations in an isolated canonical writer on the proof host. Exit after the validated model is durable, publish the separate ThreeTen assessment while Codec waits, redeliver Codec twice, and verify its receipts and diagnostic logs from a fresh Git worktree.",
+      "purpose": "test",
+      "case": "lean-kernel-publication",
+      "submitted": {
+        "at": "2026-12-10T16:19:07+00:00",
+        "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+        "run": "single-in-the-loop-lean-kernel-check"
+      },
+      "requires": [
+        "git",
+        "jj",
+        "python3"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "1G",
+        "duration": "2m",
+        "memoryLimit": "2G",
+        "timeout": "8m",
+        "disk": "650M"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "python3 verification/experiments/lean-kernel-first-use/publi",
+          "run": "python3 verification/experiments/lean-kernel-first-use/publication.py",
+          "cwd": ".",
+          "phase": "test"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/lean-kernel-first-use/writer-replay.json"
+      ]
+    }
+  },
+  "sourceCommit": "5d4643f2258fda94c8ad90eb574a04a16d7730cc",
+  "runnerRoles": {
+    "source": "5d4643f2258fda94c8ad90eb574a04a16d7730cc",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "aa2d5fc0396a997eccc9d8261c118e79f390e50a",
+        "digest": "19f84e35597f7794e16098c1c302efa6f4a39f1f5f70a0f9534996b45930ae88",
+        "formatLevel": 7
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "aa2d5fc0396a997eccc9d8261c118e79f390e50a",
+        "digest": "19f84e35597f7794e16098c1c302efa6f4a39f1f5f70a0f9534996b45930ae88",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-10T16:21:07+00:00",
+  "finishedAt": "2026-12-10T16:21:39+00:00",
+  "wallSeconds": 32.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 4083677,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "19f84e35597f7794e16098c1c302efa6f4a39f1f5f70a0f9534996b45930ae88",
+      "commit": "aa2d5fc0396a997eccc9d8261c118e79f390e50a",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 2147483648,
+    "timeoutSeconds": 480.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 1073741824,
+    "durationSeconds": 120.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 428273664,
+    "wallSeconds": 18.3,
+    "cpuSeconds": 11.3,
+    "memoryOfEstimate": 0.4,
+    "durationOfEstimate": 0.15
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "python3 verification/experiments/lean-kernel-first-use/publi",
+      "run": "python3 verification/experiments/lean-kernel-first-use/publication.py",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 480.0,
+      "cancelled": false,
+      "wallSeconds": 18.251,
+      "cpuSeconds": 11.32,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 428273664,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-python3-verification-experimen.log",
+        "lines": 22,
+        "bytes": 2227,
+        "sha256": "2eb57e171ede6d4b17993be98ae8ffa6cf9e9080b81594f61ce1f531607fbe7c",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "Traceback (most recent call last):",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261210-161907-recover-a-pending-codec-review-and-reope-a5b695127222/001-1ebc79/work/verification/experiments/lean-kernel-first-use/publication.py\", line 151, in <module>",
+        "    result = verify(Path(tmp))",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261210-161907-recover-a-pending-codec-review-and-reope-a5b695127222/001-1ebc79/work/verification/experiments/lean-kernel-first-use/publication.py\", line 119, in verify",
+        "    again = json.loads(command(invoke(\"deliver\",CODEC)))",
+        "                       ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261210-161907-recover-a-pending-codec-review-and-reope-a5b695127222/001-1ebc79/work/verification/experiments/lean-kernel-first-use/publication.py\", line 101, in command",
+        "    return fixture.command(where,env,args)",
+        "           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261210-161907-recover-a-pending-codec-review-and-reope-a5b695127222/001-1ebc79/work/verification/experiments/pr-first-attempt-evidence/writer_replay.py\", line 21, in command",
+        "    raise ValueError(f\"{args[0]} {args[1]}: {result.stderr.decode(errors='replace')[-1800:]}\")",
+        "ValueError: /usr/bin/python3 verification/experiments/lean-kernel-first-use/publication.py: Traceback (most recent call last):",
+        "  File \"/tmp/lean-publication-bhi4lgd6/checkout/verification/experiments/lean-kernel-first-use/publication.py\", line 148, in <module>",
+        "    print(json.dumps(step(*sys.argv[2:])))",
+        "                     ~~~~^^^^^^^^^^^^^^^",
+        "  File \"/tmp/lean-publication-bhi4lgd6/checkout/verification/experiments/lean-kernel-first-use/publication.py\", line 78, in step",
+        "    require(json.loads(data) == report and count == 1, \"canonical readback or logical effect count differs\")",
+        "    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/tmp/lean-publication-bhi4lgd6/checkout/verification/experiments/lean-kernel-first-use/publication.py\", line 39, in require",
+        "    raise ValueError(why)",
+        "ValueError: canonical readback or logical effect count differs",
+        ""
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [],
+  "collected": {
+    "at": "2026-12-10T16:22:46+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [],
+    "why": "not applied: the job failed",
+    "staged": "dea9e0d92e22c6587f8528d204026c0595908eb7491d1e76fd0524882a741d6a",
+    "disk": {
+      "resultBytes": 28672,
+      "retainedBytes": 3288621056
+    }
+  },
+  "attempt": {
+    "id": "20261210-161907-recover-a-pending-codec-review-and-reope-a5b695127222.001.1ebc79",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-161907-recover-a-pending-codec-review-and-reope-a5b695127222/001-1ebc79",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 13.8,
+  "declared": [
+    {
+      "path": "verification/experiments/lean-kernel-first-use/writer-replay.json",
+      "required": true,
+      "state": "missing",
+      "files": {},
+      "producer": "20261210-161907-recover-a-pending-codec-review-and-reope-a5b695127222.001.1ebc79"
+    }
+  ],
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "python3 verification/experiments/lean-kernel-first-use/publi",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      },
+      {
+        "kind": "output",
+        "path": "verification/experiments/lean-kernel-first-use/writer-replay.json",
+        "state": "missing",
+        "why": "required output verification/experiments/lean-kernel-first-use/writer-replay.json is not there (missing)"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 120.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 32.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 18.3,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 11.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 18.3
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-10T16:20:40+00:00",
+      "seenAt": "2026-12-10T16:21:07+00:00",
+      "admittedAt": "2026-12-10T16:21:07+00:00",
+      "startedAt": "2026-12-10T16:21:07+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 27.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261210T162139Z-829179d5d4560046",
+      "outputs": "20261210T162139Z-86734232e5a39786",
+      "workdir": "20261210T162145Z-33261916d60f1bf5"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-161907-recover-a-pending-codec-review-and-reope-a5b695127222/001-1ebc79/work",
+  "disk": {
+    "reservationBytes": 681574400,
+    "freeAtStartBytes": 328959840256,
+    "peakBytes": 3288604672,
+    "endBytes": 3288604672,
+    "retainedBytes": 3288604672,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+Traceback (most recent call last):
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-161907-recover-a-pending-codec-review-and-reope-a5b695127222/001-1ebc79/work/verification/experiments/lean-kernel-first-use/publication.py", line 151, in <module>
+    result = verify(Path(tmp))
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-161907-recover-a-pending-codec-review-and-reope-a5b695127222/001-1ebc79/work/verification/experiments/lean-kernel-first-use/publication.py", line 119, in verify
+    again = json.loads(command(invoke("deliver",CODEC)))
+                       ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-161907-recover-a-pending-codec-review-and-reope-a5b695127222/001-1ebc79/work/verification/experiments/lean-kernel-first-use/publication.py", line 101, in command
+    return fixture.command(where,env,args)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-161907-recover-a-pending-codec-review-and-reope-a5b695127222/001-1ebc79/work/verification/experiments/pr-first-attempt-evidence/writer_replay.py", line 21, in command
+    raise ValueError(f"{args[0]} {args[1]}: {result.stderr.decode(errors='replace')[-1800:]}")
+ValueError: /usr/bin/python3 verification/experiments/lean-kernel-first-use/publication.py: Traceback (most recent call last):
+  File "/tmp/lean-publication-bhi4lgd6/checkout/verification/experiments/lean-kernel-first-use/publication.py", line 148, in <module>
+    print(json.dumps(step(*sys.argv[2:])))
+                     ~~~~^^^^^^^^^^^^^^^
+  File "/tmp/lean-publication-bhi4lgd6/checkout/verification/experiments/lean-kernel-first-use/publication.py", line 78, in step
+    require(json.loads(data) == report and count == 1, "canonical readback or logical effect count differs")
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lean-publication-bhi4lgd6/checkout/verification/experiments/lean-kernel-first-use/publication.py", line 39, in require
+    raise ValueError(why)
+ValueError: canonical readback or logical effect count differs
+
