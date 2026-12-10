@@ -112,12 +112,68 @@ def controls(scores):
     return result
 
 
+def audit_freeze(scores):
+    """Reopen the frozen reports, semantic controls and the canonical writer's actual collector."""
+    quality = evidence.load(HERE / "quality.json")
+    verification = quality["verification"]
+    stored_scores = evidence.load(HERE / "reviews.json")
+    if scores != stored_scores or controls(scores) != evidence.load(HERE / "controls.json"):
+        raise ValueError("a registered report, shared setup record or semantic control differs from the freeze")
+    if quality["qualifierSha256"] != qualifiers.IMPLEMENTATION or quality["semanticControls"] != pin(HERE / "controls.json"):
+        raise ValueError("the qualifier or control file differs from the registered quality version")
+    job = verification["writerJob"]
+    path = ROOT / quality["costs"]["writerCommissioning"][-1]["collector"]
+    location = None if path.is_file() else {"where": "other-head", "commit": verification["writerCollectorRevision"]}
+    producer = evidence.JobOutput(ROOT, job, location)
+    retained = HERE / "writer-collector.json"
+    proof = HERE / "writer-receipt.json"
+    if (producer.raw != retained.read_bytes() or pin(retained) != verification["writerCollector"]
+            or producer.receipt["status"] != "passed" or producer.receipt["fulfillment"]["state"] != "fulfilled"
+            or producer.output(str(proof.relative_to(ROOT))) != proof.read_bytes() or pin(proof) != verification["writerReceipt"]):
+        raise ValueError("the saved writer result differs from its committed collector")
+    replay = evidence.load(proof)
+    if (replay["job"] != job or replay["source"] != producer.receipt["sourceCommit"] or replay["deliveries"] != 2
+            or replay["settled"] != replay["afterReplay"] or replay["newProofJobs"] != 0):
+        raise ValueError("the two writer deliveries differ in generation or submitted jobs")
+    positions = {row["position"]: row for row in quality["positions"]}
+    domains = []
+    if set(positions) != {row["position"] for row in scores}:
+        raise ValueError("the quality record covers different registrations")
+    for row in scores:
+        frozen = positions[row["position"]]
+        if (any(frozen[key] != row[key] for key in ("plan", "review", "markdown"))
+                or frozen["primaryVerdict"] != row["primary"]
+                or frozen["setup"] != pin((ROOT / row["plan"]["path"]).with_name("handoff.json"))):
+            raise ValueError(f"frozen plan, result or setup differs for {row['url']}")
+        review = evidence.load(ROOT / row["review"]["path"])
+        domains.extend(result for result in review["firstEvidence"]["results"] if result["profile"] == "finite-selector/v1")
+    sides = [side for domain in domains for side in domain["sides"].values() if side["status"] == "complete"]
+    census = quality["matched"]
+    if (len(domains), len(sides), sum(side["count"] for side in sides)) != (
+            census["registrations"], census["completeSides"], census["observations"]):
+        raise ValueError("the finite-domain totals differ from the per-side observations")
+    cases = {str(Path(row["plan"]["path"]).parent): row for row in scores}
+    if len(cases) != 12 or len(replay["cases"]) != len(cases) or len({row["command"] for row in replay["cases"]}) != len(cases):
+        raise ValueError("the canonical delivery is missing a registered comparison or reused a command")
+    for item in replay["cases"]:
+        row = cases.pop(item["case"])
+        expected = {"review.md": row["markdown"]["sha256"], "review.json": row["review"]["sha256"]}
+        if item["blobs"] != expected or item["generation"] != 1 or item["qualifier"] != qualifiers.IMPLEMENTATION:
+            raise ValueError(f"canonical generation differs for {row['url']}")
+    print(f"Verified {len(scores)} review generations, {len(scores)*2} published files, two deliveries and zero new jobs.")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--publish",action="store_true")
     parser.add_argument("--record",action="store_true")
+    parser.add_argument("--audit", action="store_true", help="check the frozen generation and control bytes against their collectors")
     args = parser.parse_args()
+    if args.audit and args.record:
+        parser.error("audit the existing freeze before recording new evidence")
     scores = evaluate(evidence.job_setup.queue_view() if args.publish else {},publish=args.publish)
     if args.record:
         evidence.write(HERE/"reviews.json",scores)
         evidence.write(HERE/"controls.json",controls(scores))
+    if args.audit:
+        audit_freeze(scores)

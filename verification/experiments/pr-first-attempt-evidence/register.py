@@ -1,4 +1,5 @@
 """Register disclosed successor claims against the original Transfer-20 materials and collectors."""
+import argparse
 import json
 from pathlib import Path
 import sys
@@ -122,7 +123,7 @@ def fresh(n, view):
     batch = "first-evidence-call-path" if direct else "first-evidence-original-callers"
     row = "direct-parser" if direct else f"case-{n:02}"
     job = load(ROOT/"verification/batches"/(batch+".json"))["rows"][row]["current"]
-    found = next(r for r in view["jobs"] if r["id"] == job)
+    found = next((r for r in view.get("jobs", []) if r["id"] == job), {})
     if not found.get("result") or found["result"].get("where") in ("staged","staged-elsewhere"):
         raise ValueError(f"{job}: awaiting the committed collector receipt")
     read = JobOutput(ROOT,job,found["result"])
@@ -132,8 +133,18 @@ def fresh(n, view):
     binding = {"job":job,"source":read.receipt["sourceCommit"],"receiptSha256":digest(read.raw),
                "commands":[s["run"] for s in read.receipt["job"]["spec"]["steps"]],"output":str(path),
                "outputSha256":read.outputs[str(path)]["sha256"]}
-    if found["result"].get("where") == "other-head":
-        binding["collectionCommit"] = found["result"]["commit"]
+    location = found["result"]
+    commit = location.get("commit") if location.get("where") == "other-head" else None
+    saved = case / "plan.json"
+    if saved.is_file():
+        for rule in load(saved).get("firstEvidence", {}).get("rules", []):
+            previous = rule["collector"]
+            if previous["job"] == job and previous["receiptSha256"] == binding["receiptSha256"]:
+                # The same collector can later land here or be visible on several heads.
+                commit = previous.get("collectionCommit")
+                break
+    if commit:
+        binding["collectionCommit"] = commit
     scopes = {1:"Both public zero-timeout setters allow the calibrated delayed GET to complete on the fixed revision.",
               7:"The original HTML caller distinguishes the two registered non-ASCII DOM names on the fixed revision.",
               8:"The direct parser completes the registered nested-template document and the closed-template control.",
@@ -188,12 +199,20 @@ def plan_for(n, rules):
     need = {"task":task["task"], "match":"exact","version":tool["release"].get("JAVA_RUNTIME_VERSION",tool["release"]["JAVA_VERSION"]),
             "vendor":tool["release"]["IMPLEMENTOR"],"treeSha256":tool["tree"]["sha256"]}
     plan["environments"] = {role:dict(need) for role in ("compile","observation")}
-    write(directory/"plan.json",plan)
+    target = directory / "plan.json"
+    if (directory / "review.json").is_file():
+        if not target.is_file() or load(target) != plan:
+            raise ValueError(f"{pair['url']}: published plan differs; use project_plan.py revise for a successor")
+    else:
+        write(target, plan)
     return directory
 
 
 if __name__ == "__main__":
     from project_evidence import job_setup
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--collected", action="store_true", help="require the four collected original caller jobs")
+    args = parser.parse_args()
     view = job_setup.queue_view()
     for n in (1,3,4,5,7,8,9,10,11,13,19,20):
         rules = []
@@ -203,7 +222,7 @@ if __name__ == "__main__":
             rules.append(bytecode(n))
         if n == 19:
             rules.append(store_reopen())
-        if view and n in (1,7,8,10):
+        if n in (1,7,8,10) and (view or args.collected):
             rules.append(fresh(n,view))
         if rules:
             print(plan_for(n,rules).relative_to(ROOT))
