@@ -1,5 +1,6 @@
 """Pinned inputs, admission decisions and generation-specific publication."""
 import copy
+import hashlib
 import json
 from pathlib import Path
 import tempfile
@@ -567,6 +568,36 @@ class Routes(unittest.TestCase):
             self.assertIsNone(brief_queue.step(home, {}, parent, {}, "checkpoint", False))
         publish.assert_not_called()
         enqueue.assert_not_called()
+
+    def test_intake_links_its_synchronous_source_publication_on_first_and_duplicate_delivery(self):
+        import merge_intake
+        import rounds
+
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (root / brief_queue.LOOPS).mkdir(parents=True)
+        self.enterContext(patch.object(brief_queue, "commit"))
+        self.enterContext(patch.object(routing, "tree_packet", return_value=packet(DOC)))
+        self.enterContext(patch.object(merge_intake, "reopen", return_value=PAIR))
+        declaration = rounds.declared({"parent": "sample", "round": "1", "decision": "Check source delivery",
+                                       "positions": [{"position": "doc", "url": URL, "revisions": packet()["revisions"]}]})
+        member, = rounds.memberships(declaration)
+        member["mergeIntake"] = {"subscription": "github:7"}
+        facts = self.enterContext(patch.object(brief_queue.round_handoff, "Facts")).return_value
+        facts.reported.return_value = None
+        first = brief_queue.submit_member(root, declaration, member)["linked"]
+        outcome = lambda link: rounds.outcome_of({"existingIntake": link}, None, None, facts)
+        self.assertEqual(outcome(first)["state"], "pending")
+        path = Path(first["case"]) / "review.json"
+        facts.reported.return_value = {"review": str(path), "commit": "a" * 40,
+                                       "reviewSha256": hashlib.sha256((root / path).read_bytes()).hexdigest()}
+        self.assertEqual(outcome(first)["state"], "reported")
+        with patch.object(brief_queue, "submit_project", side_effect=AssertionError("duplicate submission")):
+            repeat = brief_queue.submit_member(root, declaration, member)["linked"]
+        self.assertEqual(outcome(repeat), outcome(first))
+        self.assertEqual(outcome(repeat)["newStarts"], 0)
+        self.assertEqual(len(brief_queue.read(root)["entries"]), 1)
+        facts.reported.return_value = {**facts.reported.return_value, "reviewSha256": "b" * 64}
+        self.assertEqual(outcome(first)["state"], "blocked")
 
     def test_source_submission_retry_audit_and_original_lookup(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))

@@ -56,6 +56,8 @@ The runner stamps readiness and explicitly selected test-reader capabilities at 
 
 For a merge-intake case the dispatcher freezes a phase decision before launch. The receipt identifies the subject, question, control, original comparison, selected client/model/effort and the evidence available then. Domain escalation depends on its own verified setup handoff. Two automatic increases consume the subject’s automatic allowance. The watcher’s actual launch and usage receipts remain the source of execution and cost.
 
+When a merge submission publishes a source-only review before the round can assign a worker, the round follows that submission in its original family. It checks the landed review digest against the completed source handoff before reporting the member. Redelivering the same membership reopens that receipt with zero paid starts. [Round settlement](llm-dlc/tools/rounds.py)
+
 ## How a change is proven
 
 Generated project jobs carry the ordered worker key and the digest of each registered input. The runner and queue view reopen those files from the job's selected Git commit before allocating an attempt. A changed adapter, missing input or newly added caller file identifies the stale registration. The proof worker repeats the check in its exported checkout. [Project inputs](jobs/project_inputs.py)

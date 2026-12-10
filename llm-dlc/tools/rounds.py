@@ -729,6 +729,13 @@ def outcome_of(member_record: dict, entry: dict | None, where: str | None, facts
         return {"state": "refused", **member_record["refused"]}
     if linked := member_record.get("existingIntake"):
         seen = linked.get("publication") or facts.reported({"project": linked["case"]})
+        if expected := linked.get("sourceReviewSha256"):
+            if not seen:
+                return {"state": "pending", "why": "the source handoff awaits its landed review", "entry": linked["entry"]}
+            if seen.get("reviewSha256") != expected:
+                return {"state": "blocked", "why": "the landed source review differs from the completed handoff", "entry": linked["entry"]}
+            return {"state": "reported", "evidence": seen, "entry": linked["entry"], "newStarts": 0,
+                    "note": "the manual submission published this wave's pinned-source assessment with zero paid starts"}
         if seen:
             return {"state": "observed", "evidence": seen, "note": "linked the original manual submission with zero new starts"}
         return {"state": "blocked", "why": "the existing manual submission still owns this comparison",

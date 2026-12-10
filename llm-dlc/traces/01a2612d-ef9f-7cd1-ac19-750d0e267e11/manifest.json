@@ -1,0 +1,78 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2612d-ef9f-7cd1-ac19-750d0e267e11",
+  "status": "open",
+  "title": null,
+  "first_prompt": null,
+  "client": {
+    "tool": "codex",
+    "version": "0.174.0"
+  },
+  "models": [
+    "codex-auto-review"
+  ],
+  "started": "2026-12-10T18:18:50.162Z",
+  "ended": "2026-12-10T18:23:16.972Z",
+  "duration_seconds": 267,
+  "stats": {
+    "turns": 0,
+    "api_calls": 1,
+    "tool_calls": 0,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 38869,
+    "usage": {
+      "input_tokens": 27989,
+      "output_tokens": 126,
+      "cache_read_input_tokens": 10880,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {},
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-10T18:18:50.162Z",
+      "ended": "2026-12-10T18:23:16.972Z",
+      "turns": 0,
+      "api_calls": 1,
+      "usage": {
+        "input_tokens": 27989,
+        "output_tokens": 126,
+        "cache_read_input_tokens": 10880,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 38869
+    }
+  ],
+  "log": {
+    "sha256": "6c72da4bd8c7d905bd54f735d4a761d97eda1d29b030cda1979bd81160e87241",
+    "bytes": 235071,
+    "lines": 19,
+    "gzip_bytes": 52668,
+    "path": "llm-dlc/traces/01a2612d-ef9f-7cd1-ac19-750d0e267e11/logs/6c72da4bd8c7d905bd54f735d4a761d97eda1d29b030cda1979bd81160e87241.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "ypsvkovrktlpxqktvrlupmlwznxmwlop",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Settle a synchronous source review in its original queue family",
+      "body": "Three Jackson Core source submissions published in the ordinary manual workflow before round 1 could assign their family. The intake now checks the completed source registration on either side of submission, follows the landed review by digest and records a reported source handoff with zero paid starts. A missing publication remains pending and a conflicting digest blocks that membership. Other submissions retain their original ownership.\n\nThe new regression covers initial delivery, duplicate delivery, delayed readback and a mismatched digest. All 86 affected groups passed, with 1,598 tests and zero skips in run 1ac26209ba0f4c15b08f7abed83091be. The three original refusals remain sealed at 0ba080beaf95. Round 2 will reassess those exact source questions with zero paid allowance.",
+      "log_sha256": "6c72da4bd8c7d905bd54f735d4a761d97eda1d29b030cda1979bd81160e87241"
+    }
+  ],
+  "logs": {
+    "6c72da4bd8c7d905bd54f735d4a761d97eda1d29b030cda1979bd81160e87241": {
+      "bytes": 235071,
+      "lines": 19,
+      "gzip_bytes": 52668,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}

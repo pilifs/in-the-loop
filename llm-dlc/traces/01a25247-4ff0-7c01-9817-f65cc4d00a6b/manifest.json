@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-10T17:33:50.362Z",
-  "duration_seconds": 247295,
+  "ended": "2026-12-10T18:30:17.263Z",
+  "duration_seconds": 250681,
   "stats": {
-    "turns": 26,
-    "api_calls": 3807,
-    "tool_calls": 9276,
-    "tool_errors": 264,
-    "compactions": 18,
+    "turns": 28,
+    "api_calls": 3870,
+    "tool_calls": 9479,
+    "tool_errors": 270,
+    "compactions": 19,
     "peak_context_tokens": 550751,
     "usage": {
-      "input_tokens": 4971996,
-      "output_tokens": 2169735,
-      "cache_read_input_tokens": 1007823232,
+      "input_tokens": 5158497,
+      "output_tokens": 2210463,
+      "cache_read_input_tokens": 1017481088,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 5045,
-    "exec": 3666,
-    "apply_patch": 466,
+    "Bash": 5182,
+    "exec": 3726,
+    "apply_patch": 472,
     "wait": 94,
     "send_message_to_user_async": 4,
     "sleep": 1
@@ -149,6 +149,7 @@
     "llm-dlc/tools/test_merge_discovery.py",
     "llm-dlc/tools/test_merge_intake.py",
     "llm-dlc/tools/test_performance.py",
+    "llm-dlc/tools/test_project_routing.py",
     "llm-dlc/tools/test_project_selector_domain.py",
     "llm-dlc/tools/test_redact_by_default.py",
     "llm-dlc/tools/test_rehearsal.py",
@@ -232,7 +233,8 @@
     "~/.cache/in-the-loop/agent-tmp/abaf5e8b-2258-41fb-b177-52fb6a14dcb7/event-writer-cursor/llm-dlc/tools/test_commit_writer.py",
     "~/.cache/in-the-loop/agent-tmp/abaf5e8b-2258-41fb-b177-52fb6a14dcb7/event-writer-cursor/llm-dlc/tools/test_writer_cutover.py",
     "~/.cache/in-the-loop/agent-tmp/abaf5e8b-2258-41fb-b177-52fb6a14dcb7/event-writer-cursor/llm-dlc/tools/writer_ledger.py",
-    "~/.cache/in-the-loop/agent-tmp/abaf5e8b-2258-41fb-b177-52fb6a14dcb7/event-writer-cursor/llm-dlc/tools/writer_runs.py"
+    "~/.cache/in-the-loop/agent-tmp/abaf5e8b-2258-41fb-b177-52fb6a14dcb7/event-writer-cursor/llm-dlc/tools/writer_runs.py",
+    "~/.cache/in-the-loop/agent-tmp/abaf5e8b-2258-41fb-b177-52fb6a14dcb7/merge_wave_view.py"
   ],
   "context_windows": [
     {
@@ -490,24 +492,38 @@
     {
       "index": 18,
       "started": "2026-12-10T17:13:17.036Z",
-      "ended": "2026-12-10T17:33:50.362Z",
+      "ended": "2026-12-10T17:37:29.407Z",
       "turns": 1,
-      "api_calls": 90,
+      "api_calls": 95,
       "usage": {
-        "input_tokens": 132304,
-        "output_tokens": 38939,
-        "cache_read_input_tokens": 11820544,
+        "input_tokens": 134079,
+        "output_tokens": 45764,
+        "cache_read_input_tokens": 12701440,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 174458
+      "peak_context_tokens": 177936
+    },
+    {
+      "index": 19,
+      "started": "2026-12-10T17:37:29.413Z",
+      "ended": "2026-12-10T18:30:17.263Z",
+      "turns": 2,
+      "api_calls": 58,
+      "usage": {
+        "input_tokens": 184726,
+        "output_tokens": 33903,
+        "cache_read_input_tokens": 8776960,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 225705
     }
   ],
   "log": {
-    "sha256": "6c445468c1cc12a82d67519dea44032ab7d063945d47b7d10aafef4ca8d7d489",
-    "bytes": 67874633,
-    "lines": 32549,
-    "gzip_bytes": 13345885,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/6c445468c1cc12a82d67519dea44032ab7d063945d47b7d10aafef4ca8d7d489.jsonl.gz"
+    "sha256": "fe35f1d7aa736463d5e35cb28a748a46378839f16876979886fe2c0c2bf84f76",
+    "bytes": 70134481,
+    "lines": 33153,
+    "gzip_bytes": 13832873,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/fe35f1d7aa736463d5e35cb28a748a46378839f16876979886fe2c0c2bf84f76.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -1465,91 +1481,107 @@
     },
     {
       "change_id": "xxovtwnuntpvkxsmppyqppqwrqyvvyzw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7ba583776e32c4ce349c4b26c9c27f10ba0f080f",
+      "immutable": true,
       "summary": "Register the original inputs for the ThreeTen Lean replay (verification pending)",
       "body": "Both ThreeTen archives and both Codec releases passed digest readback. The existing Codec readiness covers Lean and its release JARs. The ThreeTen worker needs a separate read-only input view. Setup check and Python compilation passed. Pin job 20261210-155509-lean-threeten-inputs-pin-9fa83a38 verifies the named installation and source revisions before that view is made.",
       "log_sha256": "b78b3267c6849351536068a5d01805cc5924cc0e16a5cda5bf311428b2093800"
     },
     {
       "change_id": "lyxysnyllqswotlyoxzlontuswwqvykx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "96a191b63d6206ca07257fdcc376285b6869c633",
+      "immutable": true,
       "summary": "Bind the original ThreeTen archives to offline readiness (verification pending)",
       "body": "Pin job 20261210-155509-lean-threeten-inputs-pin-9fa83a38 passed for both original revisions and Lean 4.36.0. The generated input lock reports four entries and zero problems. Job 20261210-155509-lean-threeten-inputs-threeten-floor-mod-o-37391357 requests the two original jar and class readbacks from the watcher.",
       "log_sha256": "3255d5f947b1d00882561fa9e5d8b1c452ceb3003b81a2888ef6ee9ffe9fedb9"
     },
     {
       "change_id": "vwxyvwuypxvzlywqqpvpovzzxkkmnvov",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "137621a170962c4f0a392783c8749274c7acc4d3",
+      "immutable": true,
       "summary": "Check registered Lean propositions and both original Java bindings (verification pending)",
       "body": "The shared inspector verifies exact proposition types and transitive axioms on a locked installation and runs an independent negative control. Migrated ThreeTen and Codec preserve their legacy readers. Both plans resolved through the project entry point, fifteen project comparison tests passed, both shell scripts parsed, the trusted inspector compiled and the generated 13,145-byte bridge matched the original archive.\n\nThe watcher owns Codec 20261210-160000-lean-codec-first-use-first-00461451, relocated replay 20261210-160000-lean-codec-first-use-replica-a14d3eeb, ThreeTen 20261210-160000-lean-threeten-first-first-508059c3 and private controls 20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f. Evaluate their original collectors and publish through the existing project writer.",
       "log_sha256": "6ebb7d282737a6dcbb0d5f32b75d6211b5be5854ba9da1d2a60b113af59647c3"
     },
     {
       "change_id": "qloppxzrylvunnmqxlpnpzylmuvupnkr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ecab2d3f6f40f5672d54ba146075d0bd4262c465",
+      "immutable": true,
       "summary": "Publish validated Lean model and application receipts through the project writer (verification pending)",
       "body": "Both ordinary project publications reopened the watcher’s collector at 7d84ee515950. ThreeTen qualified both revisions. Codec qualified five base theorems and kept both Java bindings open on named native dependencies. Portable receipt identities, source-commit verification, three writer tests, five historical first-evidence tests and both digest-checked local review lookups passed.\n\nRecovery job 20261210-161907-recover-a-pending-codec-review-and-reope-a5b695127222 interrupts publication after the model is durable, exercises another ready release and checks an independent checkout. The two release reviews remain separate from that recovery measurement.",
       "log_sha256": "ec3ebada31a01bf455db84ce92a01cbca225fe40b335aa7b32e0aede237d4871"
     },
     {
       "change_id": "oswltnqrolzrmrntmovwqmkstnzopkls",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c218de5fca0a16ba8c9998a8158dcf5d30f516de",
+      "immutable": true,
       "summary": "Preserve the first release assessments and support application-only Lean reuse (verification pending)",
       "body": "The published Codec and ThreeTen reviews now carry their original collector bytes and diagnostic files. All four worker jobs passed. The separate writer trial failed on its last duplicate after an attempt ID changed the selected job set. The failure, source revision and retry condition are retained. The input reader now recognizes attempts belonging to their job. An isolated test covers this case and the historical first-evidence suite passes.\n\nJob 20261210-162400-lean-threeten-diviso-first-ea8f73d8 reopens the existing ThreeTen mathematics and changes the fix-side divisor. The original release jobs and the failed writer recovery proof are not resubmitted. The next checks are the new application collector and a reader in a separate checkout.",
       "log_sha256": "21c9d720b8a4e2e47299b6e2adc36d6ed06164cd0275239b0839ecebd5ce8186"
     },
     {
       "change_id": "qosxqvwysypxxkvommqxpslwzystzprw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "5eeef88e67544ed82d5bee636da1d28b2516f83c",
+      "immutable": true,
       "summary": "Reopen the Lean release evidence and retain the first publication stop",
       "body": "The new CLI and the Proof Workflow reader reopened the Codec and ThreeTen reviews from an independent checkout at 644ec210e216. Codec reproduced both archived compiler streams and all seventeen declaration classifications. Application-only job 20261210-162400-lean-threeten-diviso-first-ea8f73d8 passed with zero compiler executions, the same model and parent application, and a new open fix binding at divisor 86401.\n\nThe measured reader handoffs used 794 and 796 UTF-8 bytes, versus 4,674 and 4,705 for the supplied historical handoffs. The reference inventories the eight original model sources and the generated bridge. Five Lean regression tests, five first-evidence tests, the original writer checks, script inventory checks and cost lint passed. Historical pinned qualifiers run their original verified code. V2 Java binding keys exclude job and workspace provenance.\n\nThe final duplicate in publication job 20261210-161907-recover-a-pending-codec-review-and-reope-a5b695127222 failed. The attempt, blocker and retry criterion are recorded. Hardening waits for a later recovery trial. The next decision uses a stable affected-suite run and a separate checkout of this frozen candidate.",
       "log_sha256": "5025dd0f90235eb7a13b2d193dd486df59f97b432c3f4722208f8181c750016a"
     },
     {
       "change_id": "zlyonptmtsrlwmtpsqrxuvporvnzlkvu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2b125c30adccb74f94763de03a2ebbfc0264bda8",
+      "immutable": true,
       "summary": "Keep an interrupted Lean successor open while retaining its earlier evidence",
       "body": "The review now distinguishes a pending prerequisite, timeout, interruption and completed failing process. An interrupted latest attempt cannot inherit an earlier model or Java verdict. Ordinary project plans obtain the entry and batch from their registered comparison. Five focused tests, three writer tests, the registered-default check and the real collector evaluation passed. The earlier candidate passed all 105 affected groups.\n\nThe original Codec, ThreeTen and application-only attempts retain their identities. The next decision freezes the corrected reader, reopens those three assessments in a separate workspace and checks its affected suites. The failed duplicate-publication proof is reserved for a later assessment.",
       "log_sha256": "133fb74b9ded97e20ea7f5c549d2abfe0fbcc511fdd5da26236db1c0678045f2"
     },
     {
       "change_id": "quuttzxlmwxnsvnkrvmvmwxswwwuonow",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f43e687bdf0563fe37d10caf8c0b5a9bbe15238a",
+      "immutable": true,
       "summary": "Scope Lean recipe discovery to the source checkout",
       "body": "The proof host retains exported job worktrees beneath its private verification state. Those copies can repeat the same recipe identity. The catalog uses Git’s source inventory in a checkout and retains ordinary discovery for a clean offline export. A real Git fixture verified uncommitted and tracked registrations, an ignored duplicate and two genuinely conflicting registrations. The proof-host checkout and the implementation checkout each returned their own registrations. Six release tests, 32 plan-task tests and cost lint passed.\n\nThe previous frozen revision passed all 83 affected groups, 1,575 executed tests and zero skips. The remaining work is final source verification and the read-only three-review handoff. The failed publication proof remains reserved for a later attempt.",
       "log_sha256": "3753e300be991f72cb19992d5f45f005f26dae1489185a8d7d03bfc2a46cabdd"
     },
     {
       "change_id": "xprrkrpkuptmrvtorwzpkrwptvtpzuok",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7081f17e21cba5f08aadd54c46f90adda1ddb728",
+      "immutable": true,
       "summary": "Freeze the Lean first-use handoff with duplicate publication still open",
       "body": "Candidate 39c5affb1296e88aa1619d271316de9f5f16a817 passed all 83 final affected groups, 1,576 tests with zero skips. A clean local clone and fresh reader home reopened the Codec, ThreeTen and changed-divisor reports through the normal lookup and receipt reader. All review and model digests, Git lookups and documentation links were checked.\n\nThe handoff records the original proof attempts, frozen recipe and trust policy, collector, immutable model and Java application identities, reader commands, and the first publication failure. Brief 11 awaits a later live duplicate-delivery receipt. No replacement proof was submitted.",
       "log_sha256": "5a67b4aa7e242c3abdbd9045f4f524e0a236b07a72c5957c1bef68839c17dbe1"
     },
     {
       "change_id": "lmxoznuunqpysxpysnzmokmvxlxwkkov",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e46a29414ca35b3cfaa6a3de2de9843893dd3229",
+      "immutable": true,
       "summary": "Reassess delivery of the retained Lean reviews (verification pending)",
       "body": "Recovery job 20261210-171731-recover-a-pending-codec-review-and-reope explicitly supersedes the failed publication trial 20261210-161907-recover-a-pending-codec-review-and-reope-a5b695127222. It begins with both typed publications absent, records the leased and completed events and their logical effects through duplicate delivery, and checks the accepted Git bytes from a new checkout and reader home. The original trial and both original proof attempts stay addressable.\n\nIndependent application-only job 20261210-162400-lean-threeten-diviso-replica-36f3f637 applies the v2 binding writer to the collected ThreeTen theorem and its existing divisor control. The next decision is whether the recovery receipt proves one Codec review effect and zero additional proof starts, and whether the replica retains the original mathematical identity and side-specific outcomes.\n\nAll 163 affected tests in run 431e6f8dd5e34077aa379d33cd838fd7 passed without skips. Six Lean cases and three writer cases passed separately. A new reader home reopened all three reviews on frozen product 39c5affb1296. The first selection finished its tests but its input tree changed, so only the subsequent stable run counts.",
       "log_sha256": "898e394a979a28aa329da3dd8cd4ff2263ffffecc3e1c7f1832ea980dbd4a7ca"
     },
     {
       "change_id": "szsynsnmmtrvzsttuwumxqxvoxmtkplp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f42fbd079040316432393941f75edd6635fd82e0",
+      "immutable": true,
       "summary": "Clear the Lean publication gate for five-case hardening",
       "body": "The watcher collected passing recovery attempt 20261210-171731-recover-a-pending-codec-review-and-reope.001.45bb1a and binding attempt 20261210-162400-lean-threeten-diviso-replica-36f3f637.001.ccf0c3 in 670d7059e41f. The interrupted Codec event kept its validated model while ThreeTen landed. Resuming and redelivering yielded one Codec review effect, the same writer attempt and revision, and zero additional proof starts. The failed first recovery trial remains recorded.\n\nA fresh reader checked all three reviews and their diagnostics. Independent preparation reproduced both new staging digests. The decoded JSON matched the original first-use reviews in every field. The v2 ThreeTen application packet reused the released mathematical receipt with zero Lean executions, qualified the parent and retained the fix-side divisor refusal.\n\nThe evaluator reproduced the collectors and the saved evaluation, and 33 documentation targets resolved. The verification harness passed 163 affected tests without skips. The runtime trees match frozen product 39c5affb1296. Its evidence is ready for the five-case trial after watcher landing. The twelve native-evaluation obligations on the Codec bridge remain open under the foundational policy.",
       "log_sha256": "6c445468c1cc12a82d67519dea44032ab7d063945d47b7d10aafef4ca8d7d489"
+    },
+    {
+      "change_id": "xukulwouvlzonytkmpukvwvuyvmmlptt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Seal round 1 of in-the-loop-continuous-merged-pr-verific",
+      "body": "Every membership of round 1 of the brief in-the-loop-continuous-merged-pr-verific has a landed report or a recorded disposition (1 blocked, 2 observed, 3 refused, 2 reported). The results receipt llm-dlc/loops/rounds/in-the-loop-continuous-merged-pr-verific/1/results/0ba080beaf95663ab5343bedf10aabbd9c6f1e95b54d33f1b0bb7602ca6b59d5.json is the round's one record of them, and llm-dlc/loops/rounds/in-the-loop-continuous-merged-pr-verific/1/results/0ba080beaf95663ab5343bedf10aabbd9c6f1e95b54d33f1b0bb7602ca6b59d5.md is what the brief's next phase is given.",
+      "log_sha256": "fe35f1d7aa736463d5e35cb28a748a46378839f16876979886fe2c0c2bf84f76"
+    },
+    {
+      "change_id": "ypsvkovrktlpxqktvrlupmlwznxmwlop",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Settle a synchronous source review in its original queue family",
+      "body": "Three Jackson Core source submissions published in the ordinary manual workflow before round 1 could assign their family. The intake now checks the completed source registration on either side of submission, follows the landed review by digest and records a reported source handoff with zero paid starts. A missing publication remains pending and a conflicting digest blocks that membership. Other submissions retain their original ownership.\n\nThe new regression covers initial delivery, duplicate delivery, delayed readback and a mismatched digest. All 86 affected groups passed, with 1,598 tests and zero skips in run 1ac26209ba0f4c15b08f7abed83091be. The three original refusals remain sealed at 0ba080beaf95. Round 2 will reassess those exact source questions with zero paid allowance.",
+      "log_sha256": "fe35f1d7aa736463d5e35cb28a748a46378839f16876979886fe2c0c2bf84f76"
     }
   ],
   "logs": {
@@ -2187,6 +2219,12 @@
       "bytes": 51354178,
       "lines": 25225,
       "gzip_bytes": 10056904,
+      "url": null
+    },
+    "fe35f1d7aa736463d5e35cb28a748a46378839f16876979886fe2c0c2bf84f76": {
+      "bytes": 70134481,
+      "lines": 33153,
+      "gzip_bytes": 13832873,
       "url": null
     }
   },

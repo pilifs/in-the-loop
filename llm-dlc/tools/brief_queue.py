@@ -1187,13 +1187,16 @@ def submit_member(root: Path, declaration: dict, member: dict, get=None) -> dict
     pins = member.get("revisions")
     chosen = {}
     entries = list(dead_letter.everywhere(read(root)))
+    def existing_intake(owners):
+        return merge_intake.existing(root, chosen["resolved"], member.get("assessment"), chosen["merge_origin"], owners,
+                                     lambda case: round_handoff.Facts(sys.modules[__name__], root).reported({"project": case}))
+
     if "mergeIntake" in member:
         import merge_intake
         try:
             chosen["resolved"] = merge_intake.reopen(root, declaration, member)
             chosen["merge_origin"] = {"wave": [declaration["parent"], declaration["round"]], "slot": member["slot"], **member["mergeIntake"]}
-            linked = merge_intake.existing(root, chosen["resolved"], member.get("assessment"), chosen["merge_origin"], entries,
-                                           lambda case: round_handoff.Facts(sys.modules[__name__], root).reported({"project": case}))
+            linked = existing_intake(entries)
             if linked:
                 return {"linked": linked}
         except (KeyError, OSError, TypeError, ValueError, merge_intake.Unavailable) as exc:
@@ -1203,7 +1206,8 @@ def submit_member(root: Path, declaration: dict, member: dict, get=None) -> dict
                           revision=pins["fix"] if pins and member["assessment"] else None, **chosen)
     row = rows[0]
     name = project_pr.run_name(row)
-    entry = next((e for e in dead_letter.everywhere(read(root)) if e["name"] == name and e["state"] != "removed"), None)
+    owners = list(dead_letter.everywhere(read(root)))
+    entry = next((e for e in owners if e["name"] == name and e["state"] != "removed"), None)
     if entry is None:
         if row.get("state") == "reported":
             return {"refused": {"why": f"its question is reported already ({row['report']}): a fresh attempt is never settled from an "
@@ -1219,6 +1223,13 @@ def submit_member(root: Path, declaration: dict, member: dict, get=None) -> dict
                 queue_state.transition(made, "remove", "queue", "submission refused")
                 queue_state.update_entry(made, disposition=f"refused: {why}", ended=now())
         return {"refused": {"why": why}}
+    if "mergeIntake" in member:
+        try:
+            linked = existing_intake(owners)
+        except (KeyError, OSError, TypeError, ValueError) as exc:
+            raise Problem(f"withheld merge intake: {exc}") from exc
+        if linked:
+            return {"linked": linked}
     return {"entry": name, "project": entry.get("project"), "revisions": {"parent": row.get("before"), "fix": row.get("after")},
             "new": name not in before}
 
