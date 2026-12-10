@@ -1,0 +1,111 @@
+{
+  "actualLaunches": {
+    "domain": {
+      "at": "2026-12-10T17:58:55Z",
+      "automaticIncrease": true,
+      "effortReceipt": "verification/projects/fasterxml/jackson-core/1847/e596bb432b9ad2b3527783030ab8720f0219a75f-270c08b82c722458aae5fc6d2a47085872044e42/assembly/5f988146e1cfcd39dc1faf2be49134053a3cf23a671d2d0cd0ecf3a5564e25ba/effort-domain.json",
+      "invocation": {
+        "client": "codex",
+        "effort": "high",
+        "model": "gpt-6.2-astra"
+      },
+      "run": "pr-jackson-core-1847-d9781829fdf3-brief",
+      "startEvent": "verification/projects/fasterxml/jackson-core/1847/e596bb432b9ad2b3527783030ab8720f0219a75f-270c08b82c722458aae5fc6d2a47085872044e42/assembly/5f988146e1cfcd39dc1faf2be49134053a3cf23a671d2d0cd0ecf3a5564e25ba/9ba00c4479b8ac0b5d770204aeffc7e5009873eea2658077890d93c41850ac51.json"
+    },
+    "generate": {
+      "at": "2026-12-10T14:08:27Z",
+      "automaticIncrease": false,
+      "effortReceipt": "verification/projects/fasterxml/jackson-core/1847/e596bb432b9ad2b3527783030ab8720f0219a75f-270c08b82c722458aae5fc6d2a47085872044e42/assembly/5f988146e1cfcd39dc1faf2be49134053a3cf23a671d2d0cd0ecf3a5564e25ba/effort-generate.json",
+      "invocation": {
+        "client": "codex",
+        "effort": "low",
+        "model": "gpt-6.2-astra"
+      },
+      "run": "pr-jackson-core-1847-d9781829fdf3-generate",
+      "startEvent": "verification/projects/fasterxml/jackson-core/1847/e596bb432b9ad2b3527783030ab8720f0219a75f-270c08b82c722458aae5fc6d2a47085872044e42/assembly/5f988146e1cfcd39dc1faf2be49134053a3cf23a671d2d0cd0ecf3a5564e25ba/e5ef5fc1bfab1fda815bc68e1568bc140cbafd4f37bc07af66d3a746d5cc45cf.json"
+    },
+    "setup": {
+      "at": "2026-12-10T14:47:57Z",
+      "automaticIncrease": false,
+      "effortReceipt": "verification/projects/fasterxml/jackson-core/1847/e596bb432b9ad2b3527783030ab8720f0219a75f-270c08b82c722458aae5fc6d2a47085872044e42/assembly/5f988146e1cfcd39dc1faf2be49134053a3cf23a671d2d0cd0ecf3a5564e25ba/effort-setup.json",
+      "invocation": {
+        "client": "claude",
+        "effort": "high",
+        "model": "claude-opus-5-5"
+      },
+      "run": "pr-jackson-core-1847-d9781829fdf3-brief-setup",
+      "startEvent": "verification/projects/fasterxml/jackson-core/1847/e596bb432b9ad2b3527783030ab8720f0219a75f-270c08b82c722458aae5fc6d2a47085872044e42/assembly/5f988146e1cfcd39dc1faf2be49134053a3cf23a671d2d0cd0ecf3a5564e25ba/aeee049087b6bc1f547b5caba3845e6a4373341b4876eae7aae34ed137ae3b8d.json"
+    }
+  },
+  "earliestPlan": {
+    "path": "verification/projects/fasterxml/jackson-core/1847/e596bb432b9ad2b3527783030ab8720f0219a75f-270c08b82c722458aae5fc6d2a47085872044e42/plan.json",
+    "revision": "522316a601c6bcc85efde414c025b226d7a3d18b",
+    "roles": {
+      "compile": {
+        "prerequisite": "Compatible JDK and public API of the original 2.x module for the separately compiled caller.",
+        "task": "caller-runtime"
+      },
+      "observation": {
+        "prerequisite": "Original 2.x module JAR for each pin, ordered runtime dependencies and identified observation JVM.",
+        "task": "caller-runtime"
+      }
+    },
+    "sha256": "b6aa4d5846c06e541ddc56cf79f689b2e93dbeeb89cafad60d83588f9c1ec9a9"
+  },
+  "firstSetupStop": "'match'",
+  "independentLanding": "dcc0d720066d056e0ec571506d9cf2f15dc3fbc8",
+  "newPaidStarts": 0,
+  "refusedEscalations": [
+    "automatic effort increase withheld: the subject needs new deployment evidence and has at most two increases",
+    "automatic effort increase withheld: the subject needs new deployment evidence and has at most two increases"
+  ],
+  "repeatedHandoff": "b825d34853782a367741eb99a9de8c31576398f78c43d05cd31a0f7a71caaba3",
+  "rolesAfterRepair": {
+    "compile": {
+      "jobReceiptSha256": "9bf8abee024b71407c670d969477a6bb483b8c2be8cb7414d7766c660b1e5a3f",
+      "receiptKey": "78d4a7e4dadd723def7cf646a320a3875034e0d6ce34a6546d7ddc19d345646d",
+      "requested": {
+        "match": "exact",
+        "prerequisite": "Compatible JDK and public API of the original 2.x module for the separately compiled caller.",
+        "task": "caller-runtime",
+        "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+        "vendor": "Eclipse Adoptium",
+        "version": "21.0.13+9-LTS"
+      },
+      "resolved": {
+        "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+        "vendor": "Eclipse Adoptium",
+        "version": "21.0.13+9-LTS"
+      },
+      "revisions": {
+        "fix": "270c08b82c722458aae5fc6d2a47085872044e42",
+        "parent": "e596bb432b9ad2b3527783030ab8720f0219a75f"
+      }
+    },
+    "observation": {
+      "jobReceiptSha256": "9bf8abee024b71407c670d969477a6bb483b8c2be8cb7414d7766c660b1e5a3f",
+      "receiptKey": "78d4a7e4dadd723def7cf646a320a3875034e0d6ce34a6546d7ddc19d345646d",
+      "requested": {
+        "match": "exact",
+        "prerequisite": "Original 2.x module JAR for each pin, ordered runtime dependencies and identified observation JVM.",
+        "task": "caller-runtime",
+        "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+        "vendor": "Eclipse Adoptium",
+        "version": "21.0.13+9-LTS"
+      },
+      "resolved": {
+        "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+        "vendor": "Eclipse Adoptium",
+        "version": "21.0.13+9-LTS"
+      },
+      "revisions": {
+        "fix": "270c08b82c722458aae5fc6d2a47085872044e42",
+        "parent": "e596bb432b9ad2b3527783030ab8720f0219a75f"
+      }
+    }
+  },
+  "schema": "merge-intake-effort-readback/v1",
+  "scope": "Historical low-to-high launch and original role failure; duplicate escalation exercised in an isolated input copy.",
+  "seal": "0ba080beaf95663ab5343bedf10aabbd9c6f1e95b54d33f1b0bb7602ca6b59d5",
+  "slot": "backport-readback--original"
+}

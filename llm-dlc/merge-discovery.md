@@ -51,4 +51,17 @@ The same staging command recovers an expired lease after a lost acknowledgment. 
 
 Before a paid phase starts, its case records the selected invocation and the digest of the evidence available at that boundary. The setup choice is independent. A domain increase over generation requires the frozen plan and a new qualified deployment handoff. Two automatic increases exhaust the subject’s allowance. An incomplete handoff returns to setup. The phase’s start receipt links the decision, and the round’s actual execution record supplies the session, turns and usage.
 
+After a round seals, a fresh or resumed checkout of the returned line can reopen the published Git objects and phase usage with the same project-view command. From the checkout root, run
+
+```sh
+campaign=verification/experiments/continuous-merged-pr-verification
+results=llm-dlc/loops/rounds/in-the-loop-continuous-merged-pr-verific/1/results
+python3 llm-dlc/tools/merge_project.py "$campaign/commissioning.json" \
+  --initial-view "$campaign/initial-view.json" \
+  --round-result "$results/0ba080beaf95663ab5343bedf10aabbd9c6f1e95b54d33f1b0bb7602ca6b59d5.json" \
+  --output "$TMPDIR/merged-pr-view"
+```
+
+For another round at that census frontier, append its own `--round-result` in seal order. Each PR keeps one row. The history lists the sealed disposition, the evidence available on the pinned project line, and the invocation and charge for each phase. A synchronous source handoff cites its own review and consumes zero paid starts. The Git checkout needs the collector objects named by the receipts.
+
 For a subsequent wave use an export of the latest complete interval, its SHA-256 digest and its recorded poll tape. When several polls supplied the selected observations the source accepts a `tapes` list of path and SHA-256 pairs. Place each bounded question and its independent control in the new registration. A shadow enrollment supports the project view. The operator’s decision to move that project into an execution enrollment, with qualified inputs and an allowance, belongs to the rollout that activates it. The Core commissioning wave leaves Databind in shadow.

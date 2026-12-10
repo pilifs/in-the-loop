@@ -249,13 +249,20 @@ def existing(root, pair, assessment, origin, entries, publication):
         recorded = json.loads(path.read_bytes())
         if any(recorded.get(k) != request.get(k) for k in ("url", "kind", "before", "after", "assessment")):
             continue
-        if recorded.get("mergeIntake") == origin:
-            return None
         owner = next((e for e in entries if e.get("project") == str(case) and e.get("state") != "removed"), None)
+        source = {}
+        if recorded.get("mergeIntake") == origin:
+            if not owner or owner["state"] != "done" or "source-handoff" not in owner.get("done", []):
+                return None
+            # A source-only submission can publish synchronously, before the round binds a family.
+            import project_review
+            if not project_review.published_scope(path.parent, recorded):
+                raise ValueError("the completed source handoff does not verify against its registration")
+            source["sourceReviewSha256"] = hashlib.sha256((path.parent / "review.json").read_bytes()).hexdigest()
         seen = publication(str(case))
         if owner or seen:
             return {"case": str(case), "entry": (owner or {}).get("name"), "generation": (owner or {}).get("generation"),
-                    "publication": seen, "subscription": origin["subscription"], "newStarts": 0}
+                    "publication": seen, "subscription": origin["subscription"], "newStarts": 0, **source}
     return None
 
 

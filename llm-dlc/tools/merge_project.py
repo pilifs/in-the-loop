@@ -7,6 +7,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 
@@ -174,16 +175,54 @@ def survey(root, request):
             "waveSharesCents": request["allowanceCents"], "repositories": repositories}
 
 
-def markdown(view):
+def wave_table(repo, output):
+    coverage = repo["waveYield"]
+    counts = coverage["claims"]
+    lines = [f"The latest wave assessments have paired formal results for {coverage['pairedFormalPRs']}/{coverage['allMerges']} "
+             f"merges and {coverage['eligiblePairedFormalPRs']}/{coverage['eligibleMerges']} eligible merges. "
+             f"They contain {counts['finiteOnly']} finite-only claims, {counts['boundedFormal']} bounded formal claims, "
+             f"{counts['refuted']} refuted claims and {counts['open']} open claims.", ""]
+    if not any(row.get("waveHistory") for row in repo["rows"]):
+        return lines
+    lines.extend(["| PR | Round disposition | Generation / setup / domain effort | Cited jobs | Evidence | Settled USD |",
+                  "| --- | --- | --- | ---: | --- | ---: |"])
+    for row in repo["rows"]:
+        for item in row.get("waveHistory", []):
+            report = item["publication"]
+            phases = {p["phase"]: p["invocation"]["effort"] for p in item["phases"]}
+            efforts = " / ".join(phases.get(stage, "—") for stage in ("generate", "setup", "domain"))
+            evidence = "awaiting publication"
+            if report:
+                link = os.path.relpath(merge_intake.ROOT / report["path"], output.parent) if output else report["path"]
+                evidence = f"[{report['basis']}]({link})"
+            usd = sum(p["usage"].get("actualUsd", 0) for p in item["phases"] if p["chargedHere"])
+            lines.append(f"| #{row['number']} | {item['round']} · {item['state']} | {efforts} | "
+                         f"{len(report['attempts']) if report else '—'} | {evidence} | {usd:.6f} |")
+    return [*lines, ""]
+
+
+def markdown(view, output=None):
     lines = ["# Merged PR project view", "", f"First assessments completed {view['assessmentFinishedAt']}. Merge coverage through {view['watermark']}.",
              "", view["prospectiveSelection"], ""]
+    if view.get("waves"):
+        lines.extend([f"Publication and spending through {view['asOf']}.", "",
+                      "| Round | Sealed outcomes | Executions | Turns | Settled USD | Outstanding USD |",
+                      "| --- | --- | ---: | ---: | ---: | ---: |"])
+        for wave in view["waves"]:
+            totals = wave["costs"]
+            outcomes = ", ".join(f"{n} {state}" for state, n in wave["denominator"]["byOutcome"].items())
+            lines.append(f"| {wave['round']} | {outcomes} | {totals['executions']} | {totals['turns']} | "
+                         f"{totals['actualUsd']:.6f} | {totals['reservedUsd']:.2f} |")
+        lines.append("")
     for repo in view["repositories"].values():
         lines.extend([f"## {repo['repository']}", "",
                       f"{repo['completeInventories']} complete pinned inventories across {repo['population']} merged pull requests.",
-                      "", "| PR | Branch | Pinned range | State | Subjects | Requested generation / domain | First blocker or next action |",
+                      "", *(wave_table(repo, output) if view.get("waves") else []),
+                      "| PR | Branch | Pinned range | State | Subjects | Requested generation / domain | First blocker or next action |",
                       "| --- | --- | --- | --- | --- | --- | --- |"])
         for row in repo["rows"]:
             reason = (row.get("firstBlocker") or {}).get("reason") or row["nextAction"]
+            reason = " ".join(reason.splitlines())
             kinds = ", ".join(s["kind"] for s in row["subjects"])
             pin = " → ".join(x[:10] for x in row["pin"]) if row["pin"] else "open"
             settings = row["requestedEffort"] or {}
@@ -198,11 +237,21 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("registration", type=Path)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--initial-view", type=Path, help="committed first assessment of the same merge population")
+    parser.add_argument("--round-result", type=Path, action="append", default=[], help="sealed round receipt, earliest first")
     args = parser.parse_args()
-    request = json.loads(args.registration.read_bytes())
-    doc = survey(merge_intake.ROOT, request)
+    if bool(args.initial_view) != bool(args.round_result):
+        parser.error("supply both the initial view and at least one sealed round result")
+    if args.round_result:
+        import merge_wave_view
+        try:
+            doc = merge_wave_view.settled_view(merge_intake.ROOT, args.registration, args.initial_view, args.round_result)
+        except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as exc:
+            parser.exit(2, f"merge project: {exc}\n")
+    else:
+        doc = survey(merge_intake.ROOT, json.loads(args.registration.read_bytes()))
     save(args.output.with_suffix(".json"), doc)
-    project_pr.atomic_text(args.output.with_suffix(".md"), markdown(doc))
+    project_pr.atomic_text(args.output.with_suffix(".md"), markdown(doc, args.output))
     print(json.dumps({name: {k: v for k, v in repo.items() if k != "rows"} for name, repo in doc["repositories"].items()}, indent=2))
 
 

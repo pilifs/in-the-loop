@@ -1,0 +1,337 @@
+"""Read sealed watcher outcomes and their evidence into a frozen merge census."""
+from __future__ import annotations
+
+from collections import Counter
+from datetime import datetime
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+
+import merge_intake
+import project_pr
+import proof_line
+import rounds
+
+
+def git(root, *args):
+    return subprocess.run(["git", "-C", str(root), *map(str, args)], check=True, capture_output=True).stdout
+
+
+def blob(root, rev, path):
+    merge_intake.local(root, path)
+    return git(root, "show", f"{rev}:{path}")
+
+
+def seconds(start, end):
+    return int((datetime.fromisoformat(end) - datetime.fromisoformat(start)).total_seconds())
+
+
+def stamp(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def committed(root, path):
+    raw = merge_intake.local(root, path).read_bytes()
+    if raw != blob(root, "HEAD", path):
+        raise ValueError(f"uncommitted evidence differs from the checkout's revision: {path}")
+    return json.loads(raw)
+
+
+def deployment(root, rev, case, member, review):
+    deploy_path = case / review["originalDeployment"]
+    raw = blob(root, rev, deploy_path)
+    deployed = json.loads(raw)
+    hand_path = case / "handoff.json"
+    hand_raw = blob(root, rev, hand_path)
+    hand = json.loads(hand_raw)
+    if (deployed["revisions"] != member["revisions"] or hand["revisions"] != member["revisions"]
+            or deployed["inputLockSha256"] != hand["lockSha256"]):
+        raise ValueError(f"the original deployments differ from the pinned setup: {case}")
+    tasks = []
+    for task in hand["tasks"]:
+        item = {k: task[k] for k in ("task", "job", "jobReceiptSha256", "receipt", "testsExecuted") if k in task}
+        item["sides"] = {}
+        for out in task.get("outputs", []):
+            contents = out.get("contents", {})
+            side = contents.get("step")
+            if side in ("parent", "fix") and contents.get("revision") == member["revisions"][side]:
+                item["sides"][side] = {"path": out["path"], "sha256": out["sha256"], "revision": contents["revision"]}
+        tasks.append(item)
+    callers = []
+    for attempt in review.get("attempts", []):
+        observation_path = case / "runs" / attempt["job"] / "observations.json"
+        if not git(root, "ls-tree", rev, "--", observation_path):
+            continue
+        observed_raw = blob(root, rev, observation_path)
+        observed = json.loads(observed_raw)
+        for name, evidence in observed.get("deployments", {}).items():
+            callers.append({"deployment": name, "job": attempt["job"], "path": str(observation_path),
+                            "sha256": stamp(observed_raw), "sources": observed["inputs"], "classes": evidence["callerClasses"],
+                            "recordsBySide": dict(Counter(r["side"] for r in evidence["observations"]))})
+    plan_path = case / "plan.json"
+    first = git(root, "log", "--diff-filter=A", "--format=%H", rev, "--", plan_path).decode().splitlines()[-1]
+    plan_raw = blob(root, first, plan_path)
+    earliest = json.loads(plan_raw)
+    return {"originalDeployment": {"path": str(deploy_path), "sha256": stamp(raw),
+                                  "orderedClasspaths": deployed["orderedClasspaths"], "jdk": deployed["jdk"]},
+            "setup": {"path": str(hand_path), "sha256": stamp(hand_raw), "lockSha256": hand["lockSha256"], "tasks": tasks,
+                      "provenance": hand["setup"]},
+            "callerReadbacks": callers, "planSha256": review.get("planSha256"),
+            "earliestPlan": {"path": str(plan_path), "revision": first, "sha256": stamp(plan_raw),
+                             "roles": earliest.get("environments", {})},
+            "qualifiedRoles": review.get("environmentAdmission", {}).get("prepared", {})}
+
+
+def read_seal(root, path, parent):
+    receipt = committed(root, path)
+    name = receipt["round"]
+    directory = rounds.folder(parent, name)
+    if (receipt["schema"] != rounds.RESULTS or receipt["parent"] != parent
+            or path != directory / "results" / (receipt["sealSha256"] + ".json")):
+        raise ValueError("the round receipt belongs to another family or seal")
+    plan = rounds.normalized(committed(root, directory / "declaration.json"))
+    members = rounds.memberships(plan)
+    outcomes = {m["slot"]: m["outcome"] for m in receipt["members"]}
+    if (plan["parent"] != parent or plan["round"] != name or receipt["planSha256"] != plan["planSha256"]
+            or [m["slot"] for m in members] != [m["slot"] for m in receipt["members"]]
+            or rounds.seal_of(plan, outcomes) != receipt["sealSha256"]):
+        raise ValueError("the returned memberships do not reproduce the sealed plan and outcomes")
+    git(root, "merge-base", "--is-ancestor", receipt["line"], "HEAD")
+    return receipt, members
+
+
+def publication(root, line, member, outcome, case, origin):
+    """Keep a failed round disposition even when its exact project review reached Git."""
+    evidence = outcome.get("evidence")
+    path = case / "review.json"
+    if evidence:
+        if evidence["review"] != str(path):
+            raise ValueError(f"the round names a different review for {member['slot']}")
+        rev = evidence["commit"]
+        git(root, "merge-base", "--is-ancestor", rev, line)
+    else:
+        if not (outcome.get("blocker") == "land" or outcome["state"] == "refused"):
+            return None
+        rev = line
+        if not git(root, "ls-tree", rev, "--", path):
+            return None
+        pair = json.loads(blob(root, rev, case / "comparison.json"))
+        if pair.get("mergeIntake") != origin:
+            return None
+    raw = blob(root, rev, path)
+    review = json.loads(raw)
+    if (review.get("state") != "reported" or review.get("revisions") != member["revisions"]
+            or review.get("assessment") != member["assessment"]
+            or project_pr.canonical(review["url"]) != project_pr.canonical(member["url"])
+            or evidence and stamp(raw) != evidence["reviewSha256"]):
+        raise ValueError(f"the retained review does not match {member['slot']}")
+    commit, at = git(root, "log", "-1", "--format=%H %cI", rev, "--", path).decode().strip().split()
+    claims = []
+    qualified = {q["id"]: q for q in review.get("qualifiedQuestions", [])}
+    for claim in review.get("claims", []):
+        sides = {side: claim["sides"].get(side, {}).get("kind", "open") for side in ("parent", "fix")}
+        question = qualified.get(claim["id"], {})
+        claims.append({"id": claim["id"], "sides": sides, "verdict": question.get("verdict"), "role": claim.get("role"),
+                       "formal": question.get("formal", {}) if member["operation"] == "delegate" else {},
+                       "pairedFormal": member["operation"] == "delegate" and bool(question.get("pairedFormal")),
+                       "firstOperation": question.get("firstOperation")})
+    attempts = [{k: a[k] for k in ("job", "receiptSha256", "sourceCommit", "status", "finishedAt", "evidence") if k in a}
+                for a in review.get("attempts", [])]
+    result = {"path": str(path), "revision": rev, "sha256": stamp(raw), "publicationCommit": commit,
+              "publishedAt": at, "basis": "sealed membership" if evidence else "same wave's landed review",
+              "outcome": review.get("primaryOutcome"), "limitations": review.get("limitation"),
+              "claims": claims, "attempts": attempts}
+    if attempts and all(a.get("finishedAt") for a in attempts):
+        finish = max(a["finishedAt"] for a in attempts)
+        result["lastCollectionFinishToPublicationSeconds"] = seconds(finish, at)
+    if review.get("sourceEvidence"):
+        result["sourceEvidence"] = review["sourceEvidence"]
+    if review.get("originalDeployment") and member["operation"] == "delegate":
+        result.update(deployment(root, rev, case, member, review))
+    return result
+
+
+def executions(root, line, case, member, outcome, charges):
+    effective = outcome.get("effective") or {}
+    runs = effective.get("runs", {})
+    if not runs:
+        return []
+    directory = case / "assembly" / effective["generation"]
+    events = {}
+    for path in git(root, "ls-tree", "-r", "--name-only", line, "--", directory).decode().splitlines():
+        if len(Path(path).stem) == 64 and path.endswith(".json"):
+            event = json.loads(blob(root, line, path))
+            if event.get("action") == "start" and event.get("intakeEffortReceipt"):
+                events[event["stage"]] = (path, event)
+    rows = []
+    for stage, run in runs.items():
+        event_path, event = events[stage]
+        decision_path = directory / f"effort-{stage}.json"
+        decision = json.loads(blob(root, line, decision_path))
+        invocation = decision["selectedInvocation"]
+        if (event["intakeEffortReceipt"] != str(decision_path) or event["intakeEffortSha256"] != proof_line.digest(decision)
+                or event["generation"] != effective["generation"] or event["producer"] != run["run"]
+                or decision["revisions"] != member["revisions"] or decision["wave"] != member["mergeIntake"]["sha256"]
+                or any(run[key] != invocation[key] for key in ("client", "model"))):
+            raise ValueError(f"the {stage} launch and its effective invocation disagree: {case}")
+        charge = charges[run["run"]]
+        if charge["phase"] != stage:
+            raise ValueError(f"cost attributed to another phase: {run['run']}")
+        rows.append({**run, "phase": stage, "startEvent": event_path, "effortReceipt": str(decision_path),
+                     "toolRevision": event.get("toolRevision"), "at": decision["at"], "requested": decision["requested"],
+                     "invocation": invocation, "automaticIncrease": decision["automaticIncrease"], "evidence": decision["evidence"],
+                     "reason": decision["reason"], "usage": charge})
+    return sorted(rows, key=lambda r: r["at"])
+
+
+def cost(rows):
+    measurements = {x["run"]: x for x in rows}.values()
+    return {"executions": len(measurements), **{key: round(sum(x.get(key, 0) for x in measurements), 6)
+            for key in ("actualUsd", "estimatedUsd", "reservedUsd", "turns", "unknownTurns")},
+            "unpricedExecutions": sum(bool(x.get("unpriced")) for x in measurements)}
+
+
+def apply_round(root, view, request, path):
+    receipt, members = read_seal(root, path, request["parent"])
+    if any(w["round"] == receipt["round"] for w in view["waves"]):
+        raise ValueError("the project view already includes this round")
+    if view["waves"] and receipt["sealedAt"] < view["asOf"]:
+        raise ValueError("supply the sealed rounds in time order")
+    registrations = {(m["mergeIntake"]["path"], m["mergeIntake"]["sha256"]) for m in members}
+    if len(registrations) != 1:
+        raise ValueError("the round does not share a frozen intake registration")
+    source, sha = registrations.pop()
+    wave = merge_intake.registration(root, {"path": source, "sha256": sha})
+    if (wave["watermark"] != view["watermark"] or
+            merge_intake.declaration(root, source)["planSha256"] != receipt["planSha256"]):
+        raise ValueError("the frozen registration differs from the returned round or its population frontier")
+    by_identity = {r["identity"]: r for repo in view["repositories"].values() for r in repo["rows"]}
+    charges = {c["run"]: c for c in receipt["costs"]["executions"]}
+    assigned = set()
+    pools = {p: [] for p in merge_intake.POOLS}
+    for m, returned in zip(members, receipt["members"], strict=True):
+        link = m["mergeIntake"]
+        row = by_identity[link["merge"]]
+        if (link != returned.get("mergeIntake") or row["observation"] != link["observation"]
+                or row["enrollment"] != link["enrollment"] or row["comparison"] != link["comparison"]
+                or row["pin"] != [m["revisions"]["parent"], m["revisions"]["fix"]]):
+            raise ValueError(f"membership and census describe different merge observations: {m['slot']}")
+        pair = {"url": m["url"], "kind": "landed", "before": row["pin"][0], "after": row["pin"][1]}
+        if m["assessment"]:
+            pair["assessment"] = m["assessment"]
+        case = project_pr.folder(pair)
+        if returned.get("case"):
+            case = Path(returned["case"])
+        elif returned["outcome"].get("evidence"):
+            case = Path(returned["outcome"]["evidence"]["review"]).parent
+        if case not in (project_pr.folder(pair), project_pr.folder({**pair, "variant": "landed"})):
+            raise ValueError(f"the returned case belongs to a different comparison: {case}")
+        outcome = returned["outcome"]
+        origin = {**link, "wave": [request["parent"], receipt["round"]], "slot": m["slot"]}
+        report = publication(root, receipt["line"], m, outcome, case, origin)
+        phases = executions(root, receipt["line"], case, m, outcome, charges)
+        for phase in phases:
+            phase["chargedHere"] = phase["run"] not in assigned
+            if phase["chargedHere"]:
+                pools[link["pool"]].append(phase["usage"])
+                assigned.add(phase["run"])
+        history = row.setdefault("waveHistory", [])
+        item = {"round": receipt["round"], "seal": receipt["sealSha256"], "slot": m["slot"],
+                "attempt": m["attempt"], "assessment": m["assessment"], "operation": m["operation"],
+                "pool": link["pool"], "state": outcome["state"], "why": outcome.get("why"),
+                "phases": phases, "publication": report, **{k: m[k] for k in ("of", "reason", "repairInformed") if k in m}}
+        history.append(item)
+        row["effectiveEffort"] = {p["phase"]: p["invocation"] for p in phases}
+        row["cost"] = cost([p["usage"] for entry in history for p in entry["phases"] if p["chargedHere"]])
+        row["cost"]["settledUsd"] = row["cost"]["actualUsd"]
+        row["requestedEffort"] = m.get("settings")
+        if phases:
+            item["queueToFirstPhaseSeconds"] = seconds(receipt["waited"]["since"], phases[0]["at"])
+        if report:
+            row["operatingState"] = "published"
+            row["publication"] = [{k: report[k] for k in ("path", "sha256", "revision")}]
+            row["attempts"] = list(dict.fromkeys([*row["attempts"], *(a["job"] for a in report["attempts"])]))
+            row["nextAction"] = report["limitations"] or "Read the pinned review and its open obligations."
+            row["firstBlocker"] = None
+        else:
+            row["operatingState"] = "blocked"
+            row["nextAction"] = outcome.get("next") or "Resolve the recorded first blocker before a named reassessment."
+        if outcome.get("why"):
+            row["firstBlocker"] = {"stage": outcome.get("blocker") or outcome["state"], "reason": outcome["why"]}
+    if assigned != set(charges):
+        raise ValueError("the sealed round has executions unaccounted for by its membership")
+    elapsed = seconds(receipt["waited"]["since"], receipt["waited"]["until"])
+    reported = receipt["denominator"]["byOutcome"].get("reported", 0)
+    view["waves"].append({"round": receipt["round"], "seal": receipt["sealSha256"], "receipt": str(path),
+                          "line": receipt["line"], "waited": receipt["waited"], "denominator": receipt["denominator"],
+                          "registration": {"path": source, "sha256": sha}, "allowanceCents": wave["allowanceCents"],
+                          "elapsedSeconds": elapsed, "sealedReportsPerHour": round(3600 * reported / elapsed, 3) if elapsed else None,
+                          "costs": receipt["costs"]["totals"], "byPool": {k: cost(v) for k, v in pools.items()},
+                          "byPhase": {s: cost([c for c in charges.values() if c["phase"] == s]) for s in ("generate", "setup", "domain")}})
+    view["asOf"] = receipt["sealedAt"]
+
+
+def yield_counts(repo, *, include_imports):
+    sides = {s: Counter() for s in ("parent", "fix")}
+    grades = Counter()
+    paired_prs = set()
+    for row in repo["rows"]:
+        history = row.get("waveHistory", [])
+        latest = next((h["publication"] for h in reversed(history) if h["publication"]), None)
+        if latest:
+            claims = latest["claims"]
+        elif include_imports:
+            claims = [c for old in row["imports"] if old["state"] == "imported" for c in old["claims"]]
+        else:
+            continue
+        for claim in claims:
+            for side, counts in sides.items():
+                kind = claim["sides"].get(side, "open")
+                if not latest and kind not in ("open", "finite original JVM"):
+                    kind = "withheld pending recheck"
+                counts[kind] += 1
+            kinds = set(claim["sides"].values())
+            if claim.get("pairedFormal"):
+                if str(claim["role"]).lower() != "control":
+                    paired_prs.add(row["identity"])
+                grades["pairedFormal"] += 1
+            if any(v.get("status") == "established" and v.get("bounds") for v in claim.get("formal", {}).values()):
+                grades["boundedFormal"] += 1
+            if kinds == {"finite original JVM"}:
+                grades["finiteOnly"] += 1
+            if "open" in kinds:
+                grades["open"] += 1
+            if claim.get("verdict") == "refuted":
+                grades["refuted"] += 1
+    eligible_paired = sum(r["identity"] in paired_prs and bool(r.get("behaviorCandidate")) for r in repo["rows"])
+    return {"allMerges": len(repo["rows"]), "eligibleMerges": repo["eligibleCandidates"],
+            "pairedFormalPRs": len(paired_prs), "eligiblePairedFormalPRs": eligible_paired,
+            "sides": sides, "claims": {k: grades[k] for k in ("pairedFormal", "boundedFormal", "finiteOnly", "refuted", "open")},
+            "basis": ("latest available wave review per merge; other merges use their exact imported assessments with strict grades withheld"
+                      if include_imports else "latest available wave review per merge")}
+
+
+def settled_view(root, registration, initial, paths):
+    request = committed(root, registration)
+    view = committed(root, initial)
+    if view["watermark"] != request["watermark"] or view["asOf"] != request["at"] or view.get("waves"):
+        raise ValueError("use the initial assessment of the same registration and watermark")
+    for name, repo in view["repositories"].items():
+        roster = merge_intake.snapshot(root, request["sources"][name], request["at"])
+        if ([(r["identity"], r["observation"], r["pin"]) for r in repo["rows"]] !=
+                [(r["identity"], r["receipt"], r["comparison"]) for r in roster["rows"]]):
+            raise ValueError(f"the initial project rows disagree with the frozen discovery export: {name}")
+    view.update(waves=[], stage="sealed watcher results", initialView=str(initial))
+    for path in paths:
+        apply_round(root, view, request, path)
+    view["usage"] = cost([phase["usage"] for repo in view["repositories"].values() for row in repo["rows"]
+                          for item in row.get("waveHistory", []) for phase in item["phases"]])
+    for repo in view["repositories"].values():
+        rows = repo["rows"]
+        repo["states"] = dict(Counter(r["operatingState"] for r in rows))
+        unfinished = [r for r in rows if r["operatingState"] != "published"]
+        repo["ageOfOldestUnfinishedMergeSeconds"] = max((seconds(r["mergedAt"], view["asOf"]) for r in unfinished), default=None)
+        repo["waveYield"] = yield_counts(repo, include_imports=False)
+        repo["populationYield"] = yield_counts(repo, include_imports=True)
+    return view

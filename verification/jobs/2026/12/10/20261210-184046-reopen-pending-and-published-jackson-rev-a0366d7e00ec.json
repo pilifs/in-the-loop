@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261210-184046-reopen-pending-and-published-jackson-rev-a0366d7e00ec",
+  "title": "Reopen pending and published Jackson reviews on the guarded writer",
+  "description": "Follow the original Jackson Core 1775 and 1847 collector receipts into an isolated canonical staging line. Render the 1847 waiting review, publish 1775 independently, settle 1847 and redeliver it. Compare Git review bytes and all per-side conclusions to the registered original evidence and check the proof attempt census before and after.",
+  "purpose": "test",
+  "labels": {
+    "kind": [
+      "other"
+    ]
+  },
+  "expected": "The pending review names its submitted job. The collected case uses that same comparison, each publication has one effect, duplicate delivery returns the same writer receipt and revision, and neither original proof starts again.",
+  "case": "merged-pr-intake-publication",
+  "submitted": {
+    "at": "2026-12-10T18:40:46+00:00",
+    "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+    "run": "single-in-the-loop-continuous-merged-pr-verific",
+    "phase": "domain"
+  },
+  "requires": [
+    "git",
+    "jj",
+    "python3"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "1G",
+    "duration": "2m",
+    "memoryLimit": "2G",
+    "timeout": "8m",
+    "disk": "1G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "python3 verification/experiments/continuous-merged-pr-verifi",
+      "run": "python3 verification/experiments/continuous-merged-pr-verification/commissioning_publication.py",
+      "cwd": ".",
+      "phase": "test"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/continuous-merged-pr-verification/publication-check.json"
+  ]
+}
