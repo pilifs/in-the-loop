@@ -1,6 +1,8 @@
 """Cheap controls for receipt binding and release admission. Real Lean controls run as jobs."""
 import copy
 import json
+import subprocess
+import sys
 from pathlib import Path
 import tempfile
 import unittest
@@ -10,11 +12,34 @@ from unittest.mock import patch
 import project_lean
 import project_pr
 from pinned_first_evidence import replay
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 class LeanReview(unittest.TestCase):
+    @cost("tool")
+    def test_catalog_excludes_an_attempt_copy_but_keeps_owned_recipes(self):
+        import lean
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            subprocess.run(["git","init","-q",root],check=True)
+            (root/".gitignore").write_text(".state/\n")
+            source = root/"lib/owner/model.lean-recipe.json"
+            old = root/"verification/.state/attempts/old/work/lib/model.lean-recipe.json"
+            for path in (source,old):
+                path.parent.mkdir(parents=True)
+                path.write_text('{"id":"owned/v1"}')
+            self.assertEqual(lean.catalog(root),{"owned/v1":source})
+            subprocess.run(["git","-C",root,"add","lib"],check=True)
+            self.assertEqual(lean.catalog(root),{"owned/v1":source})
+            other = root/"examples/other/model.lean-recipe.json"
+            other.parent.mkdir(parents=True)
+            other.write_bytes(source.read_bytes())
+            with self.assertRaisesRegex(ValueError,"ambiguous Lean recipe"):
+                lean.catalog(root)
+
     def test_release_url_must_identify_both_revisions(self):
         directory, = ROOT.glob("verification/projects/apache/commons-codec/releases/*/assessments/lean-codec-first-use")
         original = json.loads((directory / "comparison.json").read_bytes())

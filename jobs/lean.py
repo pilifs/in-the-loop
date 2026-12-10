@@ -7,12 +7,33 @@ import json
 import os
 from pathlib import Path
 import shlex
+import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "llm-dlc/tools"))
 sys.path.insert(0, str(ROOT / "lib/python"))
 import lean_kernel as kernel
+
+
+def catalog(root=ROOT):
+    """Search the source checkout. An offline export already contains only its selected tree."""
+    if not (root / ".git").exists():
+        return kernel.registry(root)
+    patterns = [":(glob)" + area + "/**/*.lean-recipe.json" for area in ("lib","examples","verification")]
+    files = subprocess.check_output(["git","-C",root,"ls-files","-z","--cached","--others","--exclude-standard",
+                                     "--exclude=.state/","--",*patterns])
+    result = {}
+    for raw in sorted(set(files.split(b"\0")) - {b""}):
+        relative = Path(os.fsdecode(raw))
+        if any(part.startswith(".") for part in relative.parts) or not (root/relative).is_file():
+            continue
+        path = kernel.inside(root,relative)
+        identity = kernel.load(path)["id"]
+        if identity in result:
+            raise ValueError("ambiguous Lean recipe " + identity)
+        result[identity] = path
+    return result
 
 
 def plan_at(path):
@@ -120,7 +141,7 @@ def main():
         return
     if args.command == "find":
         rows = [dict(path=str(p.relative_to(ROOT)), **{k: r[k] for k in ("id","algorithm","property","parameters")})
-                for p in kernel.registry().values() if (r := kernel.load(p))
+                for p in catalog().values() if (r := kernel.load(p))
                 and (not args.algorithm or r["algorithm"] == args.algorithm)
                 and args.property.casefold() in r["property"].casefold()]
         result = {"recipes": rows, "next": "select a registered recipe" if rows else "continue on the caller's existing proof route"}
