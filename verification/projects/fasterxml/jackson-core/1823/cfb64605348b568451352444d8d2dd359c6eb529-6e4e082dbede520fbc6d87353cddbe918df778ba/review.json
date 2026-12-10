@@ -1,0 +1,108 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1823",
+  "kind": "landed",
+  "state": "reported",
+  "summary": "Update README.md Maven version to 3.3.0",
+  "revisions": {
+    "parent": "cfb64605348b568451352444d8d2dd359c6eb529",
+    "fix": "6e4e082dbede520fbc6d87353cddbe918df778ba"
+  },
+  "compare": "https://github.com/fasterxml/jackson-core/compare/cfb64605348b568451352444d8d2dd359c6eb529...6e4e082dbede520fbc6d87353cddbe918df778ba",
+  "assessment": null,
+  "previousReport": null,
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/fasterxml/jackson-core/pull/1823",
+    "revisions": {
+      "parent": "cfb64605348b568451352444d8d2dd359c6eb529",
+      "fix": "6e4e082dbede520fbc6d87353cddbe918df778ba"
+    },
+    "trees": {
+      "parent": "09b4104ebda327021c816b016ea0526d0d7c0dee",
+      "fix": "4765c286e3db0f95e01e8a1054eb4f486a6ac7e0"
+    },
+    "changedFiles": 1,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-4ad396ecf24c",
+        "subject": "documentation",
+        "consumer": "API readers",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "changed source blobs",
+        "rationale": [
+          "The changed document is read as project documentation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "README.md",
+            "blob": "97b54cf72e1b2423ad3aed0231e98b2072cf6cf0",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "README.md",
+            "blob": "56ab34daf1c2625c0d5528e6372f99a27a0c74d1",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "sourceChecks": [
+          {
+            "observation": "Maven version in the published instructions",
+            "path": "README.md",
+            "parent": "3.2.4",
+            "fix": "3.3.0",
+            "control": "all text outside version values agrees"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "scope",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "sourceEvidence": {
+    "assessment": null,
+    "revisions": {
+      "fix": "6e4e082dbede520fbc6d87353cddbe918df778ba",
+      "parent": "cfb64605348b568451352444d8d2dd359c6eb529"
+    },
+    "routingSha256": "f11ebf152973bb16df56d14f760e68be4e0eda50704245e6ed9cbc2548fa15d1",
+    "schema": "project-source-handoff/v1",
+    "tasks": [],
+    "trees": {
+      "fix": "4765c286e3db0f95e01e8a1054eb4f486a6ac7e0",
+      "parent": "09b4104ebda327021c816b016ea0526d0d7c0dee"
+    },
+    "url": "https://github.com/fasterxml/jackson-core/pull/1823"
+  },
+  "claims": [],
+  "attempts": [],
+  "setup": null,
+  "metrics": {
+    "scopedSources": 1,
+    "behavioralClaims": 0,
+    "proofAdmissions": 0,
+    "newSetupTasks": 0,
+    "maintainerQuestions": 0,
+    "pairedProductProofs": 0
+  },
+  "primaryOutcome": "source scope established",
+  "evidenceClass": "pinned-source",
+  "limitation": "Behavior on deployed artifacts remains unmeasured in this assessment.",
+  "preservation": {
+    "changedMethodDenominator": 0
+  },
+  "planSha256": "da7af7b4e0a9cdb486990823ad4a3c9be1b4c8226ef57b43f59da62e03f910f0",
+  "findings": []
+}
