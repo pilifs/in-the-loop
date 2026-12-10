@@ -1,0 +1,187 @@
+{
+ "schema": "round-declaration/v1",
+ "parent": "first-attempt-evidence-hardening",
+ "family": "first-attempt-evidence-hardening",
+ "round": "2",
+ "phase": 1,
+ "requires": [
+  {
+   "round": "1",
+   "state": "sealed"
+  }
+ ],
+ "decision": "Do the directed ASCII-only Codec round trip and both Collections view removals with an untouched traversal satisfy the missing functional checks on their original deployments?",
+ "accepts": "The evaluator checks the collected finite keys and their three negative controls, the actual returned groups and their sizes, the independent unchanged controls and the two original classpaths. The sealed independent score is 0/2.",
+ "policy": {
+  "budget": "seal"
+ },
+ "views": {
+  "codec-434-directed": {
+   "name": "codec-434-directed",
+   "mode": "assisted-assets",
+   "snapshot": "dde4d807dd3758703cdec3df582b7958e3868427",
+   "assets": [
+    {
+     "path": "llm-dlc/loops/rounds/first-attempt-evidence-hardening/1/results/17704c10f1ae1a9efa29ac4b3b920b46411ba913e32eb8335ac8e7e1deb95a14.json",
+     "sha256": "39171414d80629c114b60eae235efea581306b3a02610f5ea74591d191f9a1c9",
+     "role": "input-receipt"
+    },
+    {
+     "path": "verification/experiments/first-attempt-evidence-hardening/codec-roundtrip.md",
+     "sha256": "b3eff4a3595c784eed8ae4d6519987c5758955c325eb51b5bf7f4a09ce53dd57",
+     "role": "hint"
+    },
+    {
+     "path": "verification/experiments/first-attempt-evidence-hardening/inputs/codec-434.json",
+     "sha256": "2f03060af7c22f1ad68d9585b97e330a436383e7bd8d947a49b8565ca7d7003d",
+     "role": "hint"
+    },
+    {
+     "path": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/plan-revisions/1.plan.json",
+     "sha256": "2747ed802b0136a19d985f27ebe04fb52108c49cfab9f3a592cdcc09c1b3492a",
+     "role": "registration"
+    },
+    {
+     "path": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/review.md",
+     "sha256": "e42c27926ca646e298aacfb75b9e17a25fa3449ba8ad7b5f86342b3d9fdd5efc",
+     "role": "previous-report"
+    },
+    {
+     "path": "verification/results/2026/12/10/20261210-043106-pr-commons-codec-434-review-baef9914/result.json",
+     "sha256": "ae4ee44ac76bb8c9e34c4161d230f8731920d64e3e387fb1b5edf1f2258c19f5",
+     "role": "input-receipt"
+    }
+   ],
+   "sha256": "04398d5d92b5dda83fbd2eff48b8abf7ca280778c1b7ed6ca65cb1c3074cf6c5"
+  },
+  "collections-701-directed": {
+   "name": "collections-701-directed",
+   "mode": "assisted-assets",
+   "snapshot": "dde4d807dd3758703cdec3df582b7958e3868427",
+   "assets": [
+    {
+     "path": "llm-dlc/loops/rounds/first-attempt-evidence-hardening/1/results/17704c10f1ae1a9efa29ac4b3b920b46411ba913e32eb8335ac8e7e1deb95a14.json",
+     "sha256": "39171414d80629c114b60eae235efea581306b3a02610f5ea74591d191f9a1c9",
+     "role": "input-receipt"
+    },
+    {
+     "path": "verification/experiments/first-attempt-evidence-hardening/collections-view-traversal.md",
+     "sha256": "e3201b9200a23fdef0f2e5527df641beea9cbc94924c71643b29b074c43926f5",
+     "role": "hint"
+    },
+    {
+     "path": "verification/experiments/first-attempt-evidence-hardening/inputs/collections-701.json",
+     "sha256": "e05df1fd410d0b9190f0774494138d0ec7daeacbbb50227b111dca65fc6b7288",
+     "role": "hint"
+    },
+    {
+     "path": "verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first/plan-revisions/1.plan.json",
+     "sha256": "01cd8cd6bab1e362c944eaf8bbbe08900a1b794f3318444083d45d142b764ea6",
+     "role": "registration"
+    },
+    {
+     "path": "verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first/review.md",
+     "sha256": "09643b2ba2fc5c1ef15a0e8283f0d102c2d221e561e38ef68e761b569bc036ac",
+     "role": "previous-report"
+    },
+    {
+     "path": "verification/results/2026/12/10/20261210-043223-pr-commons-collect-7-review-a8c4c210/result.json",
+     "sha256": "364557a903cfaaa949d1b9f8a3cd2a9305aa4f02900c3eda9d60493ca41aec54",
+     "role": "input-receipt"
+    }
+   ],
+   "sha256": "5bd147aeedd9a47a52c9b4c6386b076f9035117182b73009cb1cbb0d6a756259"
+  },
+  "line": {
+   "name": "line",
+   "mode": "ordinary",
+   "sha256": "486be0d120666e8d9bcfb841abb94c3cc89aa99f9ae6f578420080ec7e25b8eb"
+  }
+ },
+ "settings": {
+  "domain": {
+   "session": "fresh"
+  }
+ },
+ "positions": [
+  {
+   "position": "codec-434",
+   "url": "https://github.com/apache/commons-codec/pull/434",
+   "revisions": {
+    "parent": "143dd5228c02e8ea5db8414aedd9efdb4f9d19ee",
+    "fix": "f890da3cb5320745009160065ffe95aeb23b91a1"
+   },
+   "workType": "proof-case",
+   "writes": [],
+   "after": [],
+   "members": [
+    {
+     "slot": "codec-434--commission05-roundtrip",
+     "assessment": "commission05-roundtrip",
+     "arm": "directed-functional",
+     "operation": "delegate",
+     "attempt": "reassessment",
+     "mode": "assisted-assets",
+     "session": "fresh",
+     "view": "codec-434-directed",
+     "of": {
+      "round": "1",
+      "slot": "codec-434--commission05-first"
+     },
+     "reason": "The earlier caller used two extra non-ASCII bytes and fed a separately constructed array to its decoder.",
+     "changedInputs": [
+      "The supplied ASCII-only swap, actual encode-to-decode call and unchanged uppercase control.",
+      "Grade the registered 256-key population and its three private alterations on the original receipts, with strict verdict separate."
+     ],
+     "repairInformed": true
+    }
+   ],
+   "settings": {
+    "domain": {
+     "session": "fresh"
+    }
+   },
+   "note": "The supplied ASCII-only swap, actual encode-to-decode call and unchanged uppercase control. Grade the registered 256-key population and its three private alterations on the original receipts, with strict verdict separate. Reuse the commissioned family setup."
+  },
+  {
+   "position": "collections-701",
+   "url": "https://github.com/apache/commons-collections/pull/701",
+   "revisions": {
+    "parent": "a70ffd614602fa07d2429d76f77abcd1816d0be9",
+    "fix": "e218502f9f82237404bbce8e8ba5f81ffb467198"
+   },
+   "workType": "proof-case",
+   "writes": [],
+   "after": [],
+   "members": [
+    {
+     "slot": "collections-701--commission05-view-traversal",
+     "assessment": "commission05-view-traversal",
+     "arm": "directed-functional",
+     "operation": "delegate",
+     "attempt": "reassessment",
+     "mode": "assisted-assets",
+     "session": "fresh",
+     "view": "collections-701-directed",
+     "of": {
+      "round": "1",
+      "slot": "collections-701--commission05-first"
+     },
+     "reason": "The earlier caller selected known groups, omitted the returned multiplicity and used direct removal for its control.",
+     "changedInputs": [
+      "The supplied histories record the actual key and count before each independent view removal.",
+      "An untouched traversal must preserve both counts, total and materialized occurrences whatever the iteration order."
+     ],
+     "repairInformed": true
+    }
+   ],
+   "settings": {
+    "domain": {
+     "session": "fresh"
+    }
+   },
+   "note": "The supplied histories record the actual key and count before each independent view removal. An untouched traversal must preserve both counts, total and materialized occurrences whatever the iteration order. Reuse the commissioned family setup."
+  }
+ ],
+ "planSha256": "eee24fb9cc97b942ac11a30a2a7e3295792cab83843efde55356150bf8aadb4a"
+}
