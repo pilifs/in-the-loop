@@ -1,0 +1,83 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "8dfe0c65-d4e3-4256-8a40-f8cd69f3d02c",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/pr-comm",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.341"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-10T07:08:06.027Z",
+  "ended": "2026-12-10T07:09:27.744Z",
+  "duration_seconds": 82,
+  "stats": {
+    "turns": 1,
+    "api_calls": 11,
+    "tool_calls": 12,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 85109,
+    "usage": {
+      "input_tokens": 22,
+      "output_tokens": 5470,
+      "cache_read_input_tokens": 703849,
+      "cache_creation_input_tokens": 73243
+    }
+  },
+  "tools": {
+    "Bash": 11,
+    "Write": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-commons-codec-434-6273afdee9af-brief-setup.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-10T07:08:06.027Z",
+      "ended": "2026-12-10T07:09:27.744Z",
+      "turns": 1,
+      "api_calls": 11,
+      "usage": {
+        "input_tokens": 22,
+        "output_tokens": 5470,
+        "cache_read_input_tokens": 703849,
+        "cache_creation_input_tokens": 73243
+      },
+      "peak_context_tokens": 85109
+    }
+  ],
+  "log": {
+    "sha256": "d96c9a7fbf1ed876b9539c8b3ad0470156c02971745a19c821137e5fe0c75448",
+    "bytes": 741156,
+    "lines": 142,
+    "gzip_bytes": 174009,
+    "path": "llm-dlc/traces/8dfe0c65-d4e3-4256-8a40-f8cd69f3d02c/logs/d96c9a7fbf1ed876b9539c8b3ad0470156c02971745a19c821137e5fe0c75448.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "oxxlrwozxtqwmrkmzwltrqzmsxuuomxp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up Commons Codec #434 commission05-roundtrip from the reused request",
+      "body": "The roundtrip assessment's comparison names the earlier request verification/setups/first-attempt-evidence-hardening/request.json, case codec-434 (setup.created false). Setup reuses it unchanged. expand changed nothing and lacks no plan task. record places the plan's one task, landed-tests (roles route, observation, compile, checker), as ready under its own name, from receipt 6f034b839b32 at tests-run (66 tests offline, both original JARs, Temurin 21.0.13+9 as the plan pins), plan complete. The routing sibling (build-proof, SHA-256 8c823cab...) is recorded on the setup page, because the shared request may not be changed. No job was submitted and nothing was fetched or built.",
+      "log_sha256": "d96c9a7fbf1ed876b9539c8b3ad0470156c02971745a19c821137e5fe0c75448"
+    }
+  ],
+  "logs": {
+    "d96c9a7fbf1ed876b9539c8b3ad0470156c02971745a19c821137e5fe0c75448": {
+      "bytes": 741156,
+      "lines": 142,
+      "gzip_bytes": 174009,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-933af78c37ef3b169a"
+}
