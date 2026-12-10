@@ -1,0 +1,134 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1847",
+  "revisions": {
+    "parent": "e596bb432b9ad2b3527783030ab8720f0219a75f",
+    "fix": "270c08b82c722458aae5fc6d2a47085872044e42"
+  },
+  "routingSha256": "cea8f242dbe34bf5e6ef8442031e29fe07ec77b73b2e69cac070a03bea78db70",
+  "summary": "Does the selected integer retain its field name after an excluded sibling?",
+  "entry": "Create a fresh JsonFactory and call createParser(String) on `{\"a\":1,\"b\":2}`. Wrap the result in com.fasterxml.jackson.core.filter.FilteringParserDelegate with a TokenFilter overriding includeProperty(name) to return TokenFilter.INCLUDE_ALL for b and null otherwise, TokenFilter.Inclusion.INCLUDE_NON_NULL, and allowMultipleMatches=true. Call nextToken() through null (EOF), reading currentName() at FIELD_NAME and getIntValue() at VALUE_NUMBER_INT. B = START_OBJECT, FIELD_NAME(b), VALUE_NUMBER_INT(2), END_OBJECT, EOF. M = START_OBJECT, VALUE_NUMBER_INT(2), END_OBJECT, EOF. AB = START_OBJECT, FIELD_NAME(a), VALUE_NUMBER_INT(1), FIELD_NAME(b), VALUE_NUMBER_INT(2), END_OBJECT, EOF.",
+  "claims": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "subjectId": "subject-717b9bb83eab",
+      "domain": "Filter the original document, skipping a before selecting b.",
+      "statement": "Parent: M. Fix: B.",
+      "expected": {
+        "parent": {
+          "return": "M"
+        },
+        "fix": {
+          "return": "B"
+        }
+      },
+      "basis": "Removing a leaves one named member. An integer in an object requires a preceding field name.",
+      "falsifier": "The parent supplies the name, or the fix drops, duplicates or mislabels any token.",
+      "control": "q3",
+      "observerChallenge": {
+        "alternative": "Return the selected integer and silently omit its field name.",
+        "observation": "Filter the original document, skipping a before selecting b. Check every ordered event and payload. Parent: M. Fix: B.",
+        "independentControl": "Unfiltered traversal of the literal input yields AB on both pins. For the raw-reader control independently project the literal by hand and compare the reversed filtered history with B."
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "subjectId": "subject-717b9bb83eab",
+      "domain": "Reverse only the input member order to {\"b\":2,\"a\":1}.",
+      "statement": "Parent: B. Fix: B.",
+      "expected": {
+        "parent": {
+          "return": "B"
+        },
+        "fix": {
+          "return": "B"
+        }
+      },
+      "basis": "The first field matches on the ordinary token path on both pins. Skipping a later sibling should preserve the emitted pair.",
+      "falsifier": "Either revision loses b or emits the trailing sibling.",
+      "control": "q3",
+      "observerChallenge": {
+        "alternative": "Emit b again when scanning past the excluded trailing member.",
+        "observation": "Reverse only the input member order to {\"b\":2,\"a\":1}. Check every ordered event and payload. Parent: B. Fix: B.",
+        "independentControl": "Unfiltered traversal of the literal input yields AB on both pins. For the raw-reader control independently project the literal by hand and compare the reversed filtered history with B."
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "subjectId": "subject-717b9bb83eab",
+      "domain": "Traverse the original document directly with the factory parser.",
+      "statement": "Parent: AB. Fix: AB.",
+      "expected": {
+        "parent": {
+          "return": "AB"
+        },
+        "fix": {
+          "return": "AB"
+        }
+      },
+      "basis": "The literal input fixes both field names, integer values and their encounter order.",
+      "falsifier": "Either revision omits a member or changes a name, value, position or termination.",
+      "control": "q3",
+      "observerChallenge": {
+        "alternative": "Apply the projection even to the unwrapped reader.",
+        "observation": "Traverse the original document directly with the factory parser. Check every ordered event and payload. Parent: AB. Fix: AB.",
+        "independentControl": "Unfiltered traversal of the literal input yields AB on both pins. For the raw-reader control independently project the literal by hand and compare the reversed filtered history with B."
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "subjectId": "subject-717b9bb83eab",
+      "domain": "Repeat the intent history with a fresh delegate. For each nextToken() call returning a token, copyCurrentEvent(parser) to a JsonGenerator over a StringWriter. Close the generator and reparse completed output with a fresh factory parser.",
+      "statement": "Parent: Writer rejects integer 2 inside the object while expecting a field name.. Fix: B on independent reparse.",
+      "expected": {
+        "parent": {
+          "return": "Writer rejects integer 2 inside the object while expecting a field name."
+        },
+        "fix": {
+          "return": "B on independent reparse"
+        }
+      },
+      "basis": "The generator enforces object grammar. Reparse identifies the surviving member independently of output spacing.",
+      "falsifier": "The parent copies successfully or the fix rejects the stream or reparses to anything except B.",
+      "control": "q3",
+      "observerChallenge": {
+        "alternative": "Supply a syntactically valid field with the excluded sibling’s name.",
+        "observation": "Repeat the intent history with a fresh delegate. For each nextToken() call returning a token, copyCurrentEvent(parser) to a JsonGenerator over a StringWriter. Close the generator and reparse completed output with a fresh factory parser. Check every ordered event and payload. Parent: Writer rejects integer 2 inside the object while expecting a field name.. Fix: B on independent reparse.",
+        "independentControl": "Unfiltered traversal of the literal input yields AB on both pins. For the raw-reader control independently project the literal by hand and compare the reversed filtered history with B."
+      }
+    }
+  ],
+  "brief": "llm-dlc/loops/pr-jackson-core-1847-d9781829fdf3-brief.md",
+  "route": {
+    "kind": "public-comparison",
+    "module": ".",
+    "asset": "verification/projects/fasterxml/jackson-core/1847/e596bb432b9ad2b3527783030ab8720f0219a75f-270c08b82c722458aae5fc6d2a47085872044e42/public",
+    "setupTask": "caller-runtime",
+    "provider": "com.fasterxml.jackson.core.filter.FilteringParserDelegate"
+  },
+  "environments": {
+    "observation": {
+      "task": "caller-runtime",
+      "prerequisite": "Original 2.x module JAR for each pin, ordered runtime dependencies and identified observation JVM.",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "compile": {
+      "task": "caller-runtime",
+      "prerequisite": "Compatible JDK and public API of the original 2.x module for the separately compiled caller.",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  },
+  "questions": [
+    "Which JDK, module bytes and classpath can setup bind on both pins?"
+  ]
+}

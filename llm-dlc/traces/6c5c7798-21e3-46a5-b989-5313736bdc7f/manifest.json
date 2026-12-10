@@ -45470,6 +45470,22 @@
       "summary": "Record the watcher’s decisions and queue log for pr-jackson-core-1847-d9781829fdf3-brief-setup",
       "body": "Record the watcher’s progress on the single-agent run pr-jackson-core-1847-d9781829fdf3-brief-setup before landing its work.",
       "log_sha256": "8dac0976f824dee68a9e983b9ea2482588b11e03699026bad1f5769951169c8b"
+    },
+    {
+      "change_id": "nurpyysokyuwwvrllqpyxxwxsxnuxror",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin jackson-core#1847's observation and compile JDK in its plan so the setup's handoff passes",
+      "body": "The first landing of this setup stopped at its handoff check (setup-stop.json, first blocker 'match'): the frozen plan's observation and compile roles named the task caller-runtime but no JDK, and the environment check needs a match and a version for every role. Plan revision 1 (phase setup, project_plan.py revise) pins both roles exactly to the JDK the setup's receipts were built and run on: 21.0.13+9-LTS, Eclipse Adoptium, tree 254e8d049c51, the input lock's tool:jdk-21.0.13-9-LTS, as #1693 and #1698 pin it. The frozen plan is kept under plan-revisions/. setup.py expand read the pins into the case (planPins) and changed no tool or task, so no job ran again. Judgment J6 records the call; setup.py record --into rewrote the setup page's record. Verified by reading the handoff again with project_evidence.handoff: it is built with no refusal and no role blocked, where before it raised KeyError 'match'.",
+      "log_sha256": "8dac0976f824dee68a9e983b9ea2482588b11e03699026bad1f5769951169c8b"
+    },
+    {
+      "change_id": "nmpmwsstrkxompvrkzulrvoxlvspwlvs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-jackson-core-1847-d9781829fdf3-brief-se...",
+      "body": "The single-agent run pr-jackson-core-1847-d9781829fdf3-brief-setup (session c798e95d-e9c7-40a8-bd28-277dfcf4a6c8) worked in the workspace proof-line-9d9783b2004cbc161f while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "8dac0976f824dee68a9e983b9ea2482588b11e03699026bad1f5769951169c8b"
     }
   ],
   "logs": {

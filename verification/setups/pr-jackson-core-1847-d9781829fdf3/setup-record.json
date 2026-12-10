@@ -58,7 +58,7 @@
       "operation": "verification/readiness/303ac0ad33b581ce6581441191e293a7cf399655dce6dc1156e7dd40d8486ca5.json",
       "job": {
         "id": "20261210-104930-pr-jackson-core-1847-pr-1847-landed-tests-e6600abd",
-        "state": "finished",
+        "state": "collected",
         "status": "passed"
       },
       "receipt": "verification/readiness/receipts/303ac0ad33b581ce6581441191e293a7cf399655dce6dc1156e7dd40d8486ca5.json",
@@ -195,8 +195,8 @@
       "operation": "verification/readiness/36b52fca6af3f70f6041770b8b0abdfb28f0eaf5f0afb11e95c03470e26209e2.json",
       "job": {
         "id": "20261210-104930-pr-jackson-core-1847-pr-1847-rebuilt-inpu-5a35f52e",
-        "state": "recorded-elsewhere",
-        "status": null
+        "state": "collected",
+        "status": "passed"
       },
       "receipt": "verification/readiness/receipts/36b52fca6af3f70f6041770b8b0abdfb28f0eaf5f0afb11e95c03470e26209e2.json",
       "starts": {
@@ -246,8 +246,8 @@
       "operation": "verification/readiness/78d4a7e4dadd723def7cf646a320a3875034e0d6ce34a6546d7ddc19d345646d.json",
       "job": {
         "id": "20261210-104930-pr-jackson-core-1847-pr-1847-caller-runti-fff1d3be",
-        "state": "recorded-elsewhere",
-        "status": null
+        "state": "collected",
+        "status": "passed"
       },
       "receipt": "verification/readiness/receipts/78d4a7e4dadd723def7cf646a320a3875034e0d6ce34a6546d7ddc19d345646d.json",
       "starts": {
@@ -416,6 +416,15 @@
       "case": "pr-1847",
       "at": "2026-12-10T15:22:35+00:00",
       "n": 5
+    },
+    {
+      "by": "the setup agent of llm-dlc/loops/pr-jackson-core-1847-d9781829fdf3-brief.md (Claude Opus 5.5)",
+      "what": "Revised the plan (plan-revisions/1, phase setup) so that its observation and compile roles pin the JDK the setup prepared: exact 21.0.13+9-LTS, Eclipse Adoptium, tree 254e8d049c51 (input lock tool:jdk-21.0.13-9-LTS); expand read the pins into the case (planPins) and changed no tool or task",
+      "why": "The landing's handoff check stopped the setup (setup-stop.json, firstBlocker 'match'): the frozen plan's environments named caller-runtime but no JDK, and project_environment.qualify needs match and version for every role. The brief asks setup to bind the compile and observation JDKs, and both receipts (caller-runtime 78d4a7e4dadd, landed-tests 303ac0ad33b5) were built and run on this one locked JDK, the same exact pin #1693 and #1698 carry. Read again after the revision, the handoff passes with no role blocked. The plan's route, task names, subjects and claims are unchanged",
+      "case": "pr-1847",
+      "rely": "may",
+      "at": "2026-12-10T17:51:26+00:00",
+      "n": 6
     }
   ],
   "rely": {
@@ -433,7 +442,8 @@
       "pr-1847 caller-runtime: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
       "pr-1847 caller-runtime: at the parent, the runtime closure was kept: .: 1 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 78d4a7e4dadd --module MODULE`), not by hand.",
       "pr-1847 caller-runtime: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
-      "pr-1847 caller-runtime: it starts from the build profile of fasterxml/jackson-core (package-version-template); each side's record says which of its settings applied to that tree."
+      "pr-1847 caller-runtime: it starts from the build profile of fasterxml/jackson-core (package-version-template); each side's record says which of its settings applied to that tree.",
+      "pr-1847: Revised the plan (plan-revisions/1, phase setup) so that its observation and compile roles pin the JDK the setup prepared: exact 21.0.13+9-LTS, Eclipse Adoptium, tree 254e8d049c51 (input lock tool:jdk-21.0.13-9-LTS); expand read the pins into the case (planPins) and changed no tool or task (the setup agent of llm-dlc/loops/pr-jackson-core-1847-d9781829fdf3-brief.md (Claude Opus 5.5): The landing's handoff check stopped the setup (setup-stop.json, firstBlocker 'match'): the frozen plan's environments named caller-runtime but no JDK, and project_environment.qualify needs match and version for every role. The brief asks setup to bind the compile and observation JDKs, and both receipts (caller-runtime 78d4a7e4dadd, landed-tests 303ac0ad33b5) were built and run on this one locked JDK, the same exact pin #1693 and #1698 carry. Read again after the revision, the handoff passes with no role blocked. The plan's route, task names, subjects and claims are unchanged)"
     ],
     "mayNot": [
       "pr-1847 landed-tests: an unreleased input is a reconstruction: jackson-bom at a85d157eb179 (2.24.0-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree 8039c2b0acaa. Both sides were built against that one tree. It is not what the project published under that version: a claim that depends on the exact bytes of those inputs rests on the reconstruction, and says so.",
