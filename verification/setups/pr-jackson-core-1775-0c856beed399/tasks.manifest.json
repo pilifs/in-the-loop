@@ -1,0 +1,52 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-jackson-core-1775-0c856beed399",
+  "title": "Fix #1680: scan + bulk-copy fast path for longer String values in UTF8JsonGenerator",
+  "created": "2026-12-10T10:48:56.642320+00:00",
+  "submitted": {
+    "by": "Proof Workflow"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "pr-jackson-core-1775-0c856beed399"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "pr-1775-rebuilt-inputs",
+      "override": {
+        "title": "pr-1775: rebuilt-inputs on the prepared inputs",
+        "case": "pr-1775",
+        "description": "A task of the setup pr-jackson-core-1775-0c856beed399 (request verification/setups/pr-jackson-core-1775-0c856beed399/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/cfa95d3d9eaa2a54eecc20e9bc5341b3b298d9a1305e38006833e1165f2cfaf2.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "cfa95d3d9eaa2a54eecc20e9bc5341b3b298d9a1305e38006833e1165f2cfaf2"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "rebuild",
+            "run": "REBUILT_TREE_TO=/tmp/rebuilt python3 jobs/rebuild.py verification/setups/pr-jackson-core-1775-0c856beed399/cases/pr-1775.rebuild.json verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/rebuilt-inputs",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/rebuilt-inputs/rebuilt.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    }
+  ]
+}
