@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-10T19:56:32.941Z",
-  "duration_seconds": 2168946,
+  "ended": "2026-12-10T19:57:19.730Z",
+  "duration_seconds": 2168993,
   "stats": {
     "turns": 3759,
-    "api_calls": 16377,
-    "tool_calls": 14249,
+    "api_calls": 16379,
+    "tool_calls": 14250,
     "tool_errors": 143,
     "compactions": 38,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 40690,
-      "output_tokens": 6623496,
-      "cache_read_input_tokens": 5211527048,
-      "cache_creation_input_tokens": 22710478
+      "input_tokens": 40694,
+      "output_tokens": 6624361,
+      "cache_read_input_tokens": 5212309657,
+      "cache_creation_input_tokens": 22711917
     }
   },
   "tools": {
-    "Bash": 13656,
+    "Bash": 13657,
     "SendMessage": 295,
     "Edit": 89,
     "ToolSearch": 47,
@@ -642,24 +642,24 @@
     {
       "index": 38,
       "started": "2026-12-10T13:51:15.776Z",
-      "ended": "2026-12-10T19:56:32.941Z",
+      "ended": "2026-12-10T19:57:19.730Z",
       "turns": 66,
-      "api_calls": 299,
+      "api_calls": 301,
       "usage": {
-        "input_tokens": 736,
-        "output_tokens": 138633,
-        "cache_read_input_tokens": 81237119,
-        "cache_creation_input_tokens": 376458
+        "input_tokens": 740,
+        "output_tokens": 139498,
+        "cache_read_input_tokens": 82019728,
+        "cache_creation_input_tokens": 377897
       },
-      "peak_context_tokens": 390982
+      "peak_context_tokens": 392421
     }
   ],
   "log": {
-    "sha256": "7f412254ac065c981e9236c432cf256838f4f3a17c37faf83faeecb35153397f",
-    "bytes": 257626868,
-    "lines": 151072,
-    "gzip_bytes": 40839015,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/7f412254ac065c981e9236c432cf256838f4f3a17c37faf83faeecb35153397f.jsonl.gz"
+    "sha256": "a60ecfed3e2882b28c1eedda6a07af5ebb21c28eaada37af6f6039fa12b6b70d",
+    "bytes": 257656291,
+    "lines": 151097,
+    "gzip_bytes": 40842827,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/a60ecfed3e2882b28c1eedda6a07af5ebb21c28eaada37af6f6039fa12b6b70d.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -45870,6 +45870,14 @@
       "summary": "Record turn 08's filter stop under VF-061",
       "body": "The queue's turn 08, in-the-loop-merge-intake-hardening (Codex Astra 6.2 max, shared product session abaf5e8b), was stopped by the provider's filter at 2026-12-10 19:54:26 UTC, 37 seconds into its first turn, after reading only its brief, llm-dlc/README.md and ARCHITECTURE.md. Per the user's no-fallback policy it is neither retried nor rerouted: the watcher held the entry under the provider-filter-stop policy, and this adds the update to VF-061, noting it is the first stop of a parent's own turn and the first in the shared product session.",
       "log_sha256": "7f412254ac065c981e9236c432cf256838f4f3a17c37faf83faeecb35153397f"
+    },
+    {
+      "change_id": "ypzzqxkkkyzpnxoxwtmxlqrltqsporvt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "a60ecfed3e2882b28c1eedda6a07af5ebb21c28eaada37af6f6039fa12b6b70d"
     }
   ],
   "logs": {
@@ -56204,6 +56212,12 @@
       "bytes": 243871142,
       "lines": 142870,
       "gzip_bytes": 38621575,
+      "url": null
+    },
+    "a60ecfed3e2882b28c1eedda6a07af5ebb21c28eaada37af6f6039fa12b6b70d": {
+      "bytes": 257656291,
+      "lines": 151097,
+      "gzip_bytes": 40842827,
       "url": null
     },
     "a61df2a9dabc4c5ebd2f947721626982c46418c329145b0f3a249439a448c8c3": {
