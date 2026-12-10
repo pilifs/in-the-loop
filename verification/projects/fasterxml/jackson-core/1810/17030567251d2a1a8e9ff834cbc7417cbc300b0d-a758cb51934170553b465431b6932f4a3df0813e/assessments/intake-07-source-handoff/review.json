@@ -1,0 +1,150 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1810",
+  "kind": "landed",
+  "state": "reported",
+  "summary": "Fix deprecation warnings in Actions workflows",
+  "revisions": {
+    "parent": "17030567251d2a1a8e9ff834cbc7417cbc300b0d",
+    "fix": "a758cb51934170553b465431b6932f4a3df0813e"
+  },
+  "compare": "https://github.com/fasterxml/jackson-core/compare/17030567251d2a1a8e9ff834cbc7417cbc300b0d...a758cb51934170553b465431b6932f4a3df0813e",
+  "assessment": "intake-07-source-handoff",
+  "previousReport": "../../review.md",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/fasterxml/jackson-core/pull/1810",
+    "revisions": {
+      "parent": "17030567251d2a1a8e9ff834cbc7417cbc300b0d",
+      "fix": "a758cb51934170553b465431b6932f4a3df0813e"
+    },
+    "trees": {
+      "parent": "6d81ddd0a28d9db346d061e7a7defbb9edc4474c",
+      "fix": "e919cb1760c366b2916a91586cf85c8502822ac1"
+    },
+    "changedFiles": 3,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-6d8d41db9748",
+        "subject": "workflow-reference",
+        "consumer": "GitHub Actions runner",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "workflow blobs and the before and after action references",
+        "rationale": [
+          "Only the versions of the named GitHub Actions changed in the pinned workflow."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": ".github/workflows/main.yml",
+            "blob": "dd67d58cfb20a69f70ac23080b72d8fd02867e48",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": ".github/workflows/main.yml",
+            "blob": "54f80b654ae8838d196cb4b9951ade23efbafd87",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": ".github/workflows/trigger_dep_builds_v2.yml",
+            "blob": "0d25156517ddb0089412d1cc010049345a63ba42",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": ".github/workflows/trigger_dep_builds_v2.yml",
+            "blob": "8a368ad911357998540eab9c2fb088108f4d7d76",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": ".github/workflows/trigger_dep_builds_v3.yml",
+            "blob": "86a75b81cdf39c25b834c84a3641e851108c62f0",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": ".github/workflows/trigger_dep_builds_v3.yml",
+            "blob": "a09aa95c21ae0dbe893b6ab122e0ac07eafa30bd",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "actionReferences": [
+          {
+            "path": ".github/workflows/main.yml",
+            "line": 69,
+            "action": "codecov/codecov-action",
+            "parent": "671740ac38dd9b0130fbe1cec585b89eea48d3de",
+            "fix": "303a32d7a59b442fa8d48b6a1cc6825c09c847a5"
+          },
+          {
+            "path": ".github/workflows/trigger_dep_builds_v2.yml",
+            "line": 26,
+            "action": "peter-evans/repository-dispatch",
+            "parent": "de78ac1a711fc6f29e77338f843065faf5335227",
+            "fix": "28959ce8df70de7be546dd1250a005dd32156697"
+          },
+          {
+            "path": ".github/workflows/trigger_dep_builds_v3.yml",
+            "line": 26,
+            "action": "peter-evans/repository-dispatch",
+            "parent": "de78ac1a711fc6f29e77338f843065faf5335227",
+            "fix": "28959ce8df70de7be546dd1250a005dd32156697"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "scope",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "sourceEvidence": {
+    "assessment": "intake-07-source-handoff",
+    "revisions": {
+      "fix": "a758cb51934170553b465431b6932f4a3df0813e",
+      "parent": "17030567251d2a1a8e9ff834cbc7417cbc300b0d"
+    },
+    "routingSha256": "d265b2bfb35876536ad2df5d216503051ef7a53c36777b090ea9271b083b99c1",
+    "schema": "project-source-handoff/v1",
+    "tasks": [],
+    "trees": {
+      "fix": "e919cb1760c366b2916a91586cf85c8502822ac1",
+      "parent": "6d81ddd0a28d9db346d061e7a7defbb9edc4474c"
+    },
+    "url": "https://github.com/fasterxml/jackson-core/pull/1810"
+  },
+  "claims": [],
+  "attempts": [],
+  "setup": null,
+  "metrics": {
+    "scopedSources": 1,
+    "behavioralClaims": 0,
+    "proofAdmissions": 0,
+    "newSetupTasks": 0,
+    "maintainerQuestions": 0,
+    "pairedProductProofs": 0
+  },
+  "primaryOutcome": "source scope established",
+  "evidenceClass": "pinned-source",
+  "limitation": "Behavior on deployed artifacts remains unmeasured in this assessment.",
+  "preservation": {
+    "changedMethodDenominator": null
+  },
+  "planSha256": "0808ef836bce227295de9b869f4532c3395dcd3cbfa29cca5adefde6dbfc6e60",
+  "findings": []
+}
