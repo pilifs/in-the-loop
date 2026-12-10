@@ -12,26 +12,26 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-10T07:47:09.487Z",
-  "duration_seconds": 2125183,
+  "ended": "2026-12-10T08:07:07.562Z",
+  "duration_seconds": 2126381,
   "stats": {
-    "turns": 3674,
-    "api_calls": 15968,
-    "tool_calls": 13898,
+    "turns": 3676,
+    "api_calls": 15992,
+    "tool_calls": 13923,
     "tool_errors": 141,
     "compactions": 37,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 39694,
-      "output_tokens": 6424162,
-      "cache_read_input_tokens": 5085676568,
-      "cache_creation_input_tokens": 21792017
+      "input_tokens": 39746,
+      "output_tokens": 6438818,
+      "cache_read_input_tokens": 5094669864,
+      "cache_creation_input_tokens": 21815883
     }
   },
   "tools": {
-    "Bash": 13323,
+    "Bash": 13345,
     "SendMessage": 294,
-    "Edit": 80,
+    "Edit": 83,
     "ToolSearch": 45,
     "Read": 38,
     "Write": 34,
@@ -66,6 +66,7 @@
     "llm-dlc/tools/sync.py",
     "llm-dlc/tools/test_brief_queue.py",
     "llm-dlc/tools/test_brief_run.py",
+    "llm-dlc/tools/test_phase_outputs.py",
     "llm-dlc/tools/test_proof_line.py",
     "llm-dlc/tools/test_review.py",
     "llm-dlc/tools/test_single_run.py",
@@ -623,24 +624,24 @@
     {
       "index": 37,
       "started": "2026-12-09T22:55:01.672Z",
-      "ended": "2026-12-10T07:47:09.487Z",
-      "turns": 72,
-      "api_calls": 349,
+      "ended": "2026-12-10T08:07:07.562Z",
+      "turns": 74,
+      "api_calls": 373,
       "usage": {
-        "input_tokens": 836,
-        "output_tokens": 134696,
-        "cache_read_input_tokens": 80581883,
-        "cache_creation_input_tokens": 348218
+        "input_tokens": 888,
+        "output_tokens": 149352,
+        "cache_read_input_tokens": 89575179,
+        "cache_creation_input_tokens": 372084
       },
-      "peak_context_tokens": 362158
+      "peak_context_tokens": 386024
     }
   ],
   "log": {
-    "sha256": "3f02bc4947faad6707371e0d8e6a5e9046b742eb70426f1b45815b42ca7da7f0",
-    "bytes": 250623350,
-    "lines": 146799,
-    "gzip_bytes": 39722426,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/3f02bc4947faad6707371e0d8e6a5e9046b742eb70426f1b45815b42ca7da7f0.jsonl.gz"
+    "sha256": "a010487f8e7e376eef0870c67ab261be6e73c312f36466bc14b65d328702ab0a",
+    "bytes": 250930507,
+    "lines": 147051,
+    "gzip_bytes": 39755523,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/a010487f8e7e376eef0870c67ab261be6e73c312f36466bc14b65d328702ab0a.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -44219,6 +44220,14 @@
       "summary": "Set the blocked entry pr-commons-codec-434-6273afdee9af-brief aside",
       "body": "pr-commons-codec-434-6273afdee9af-brief is blocked at domain-land: single_run.py land pr-commons-codec-434-6273afdee9af-brief: single_run.py: pr-commons-codec-434-6273afdee9af-brief cannot land verification/batches/history/pr-commons-codec-434-6273afdee9af-coverage/5fdbc9be746993831fa29112d8f5f71bb4dec08035412d72e2b16386c6e10b5a.json directly; keep the source patch and base in verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/proposals/. It leaves the brief queue for the dead-letter list, with its state, its records and its place, so that the queue reaches what is behind it. After each landing its blocker is asked again against the landed line.",
       "log_sha256": "3f02bc4947faad6707371e0d8e6a5e9046b742eb70426f1b45815b42ca7da7f0"
+    },
+    {
+      "change_id": "pznswuxzrtxokyxwnwylqynptxsmzpou",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Admit a case's batches named for its entry at its landing",
+      "body": "A Proof Workflow phase is told it may land \"the batches named for this entry or its setup, under verification/batches/\" (jobs/assembly_records.py, PHASE_RULES), but the rule admitted only the two names the tools give, ENTRY and ENTRY-proof (and the setup's). On 2026-12-10 the round-2 case of first-attempt-evidence-hardening for Commons Codec #434 (entry pr-commons-codec-434-6273afdee9af) named its batches by purpose (ENTRY-coverage, ENTRY-paired, beside ENTRY-proof), all three passed, and its landing was refused with \"cannot land verification/batches/history/pr-commons-codec-434-6273afdee9af-coverage/... directly; keep the source patch and base in .../proposals/\", setting the round member aside. The prompt and the rule disagreed; the rule now matches the prompt.\n\n_entry_batch admits a batch manifest verification/batches/ENTRY-NAME.json and its history under verification/batches/history/ENTRY-NAME/, for a non-empty NAME. An entry's name ends in its own digest, so no other entry's batch shares the prefix; a name that only begins like the entry's (ENTRYx-..., ENTRY9) and an empty suffix stay refused, as does everything outside verification/batches/. Every other phase-output rule is unchanged.\n\nTests: llm-dlc/tools/test_phase_outputs.py gains test_a_batch_the_case_named_for_its_entry_lands_and_another_entrys_is_refused (11/11 in the file); test_costs.py run --changed: 111 of 111 files, 2,189 tests, 0 skipped. lib/tests/costs.json rendered again by test_costs.py estimate; lint agrees.",
+      "log_sha256": "a010487f8e7e376eef0870c67ab261be6e73c312f36466bc14b65d328702ab0a"
     }
   ],
   "logs": {
@@ -53993,6 +54002,12 @@
       "lines": 79011,
       "gzip_bytes": 20574787,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/9fecd8c3bf494d0c0fbf4b9382a3b4cb3d9b3038577916a55372e99dc93e37bd.jsonl.gz"
+    },
+    "a010487f8e7e376eef0870c67ab261be6e73c312f36466bc14b65d328702ab0a": {
+      "bytes": 250930507,
+      "lines": 147051,
+      "gzip_bytes": 39755523,
+      "url": null
     },
     "a0392b4eedeae0a06982abf8758a5d51333baa57124ce7313b1e9c3debd97777": {
       "bytes": 125432295,

@@ -430,6 +430,22 @@ def _own_job(phase, path):
     return False
 
 
+def _entry_batch(phase, path):
+    """A batch the phase named for its entry beyond the two the tools name (`ENTRY-NAME`, one per purpose: a paired
+    run, a coverage run): its manifest `verification/batches/ENTRY-NAME.json` and its history under
+    `verification/batches/history/ENTRY-NAME/`. An entry's name ends in its own digest, so no other entry's batch
+    shares the prefix. Until 2026-12-10 only `ENTRY` and `ENTRY-proof` were admitted while the prompt said "the
+    batches named for this entry", and a case that named its batches by purpose was refused at its landing."""
+    parts = PurePosixPath(path).parts
+    if len(parts) == 3 and parts[2].endswith(".json"):
+        name = PurePosixPath(parts[2]).stem
+    elif len(parts) >= 5 and parts[2] == "history":
+        name = parts[3]
+    else:
+        return False
+    return name.startswith(phase.entry + "-") and len(name) > len(phase.entry) + 1
+
+
 def _own_readiness(phase, path):
     if not re.fullmatch(r"verification/readiness/[a-f0-9]{64}\.json", path):
         return False
@@ -461,7 +477,8 @@ PHASE_RULES = (
     ("batches", "the batches named for this entry or its setup, under `verification/batches/`",
      lambda phase, path: path.startswith("verification/batches/") and (
          PurePosixPath(path).stem in phase.sets
-         or any(path.startswith("verification/batches/history/" + name + "/") for name in phase.sets))),
+         or any(path.startswith("verification/batches/history/" + name + "/") for name in phase.sets)
+         or _entry_batch(phase, path))),
     ("readiness", "readiness operations under `verification/readiness/` that describe this pair of revisions",
      _own_readiness),
     ("examples", "the example folders reserved for this comparison (`brief_queue.py assembly --reserve-example`)",

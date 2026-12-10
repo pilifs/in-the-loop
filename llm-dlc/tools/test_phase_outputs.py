@@ -58,6 +58,20 @@ class OneDeclaration(unittest.TestCase):
     def lands(self, *paths: str) -> None:
         records.phase_outputs(self.root, SCOPE, lambda path: None, list(paths))
 
+    def test_a_batch_the_case_named_for_its_entry_lands_and_another_entrys_is_refused(self):
+        """The prompt says "the batches named for this entry": a case that names its batches by purpose
+        (`ENTRY-coverage`, `ENTRY-paired`) lands their manifests and histories, as it does `ENTRY-proof`; a batch of
+        another entry, or one whose name only begins like this entry's, is refused."""
+        self.lands(f"verification/batches/{ENTRY}-proof.json", f"verification/batches/{ENTRY}-coverage.json",
+                   f"verification/batches/history/{ENTRY}-coverage/{'d' * 64}.json",
+                   f"verification/batches/{ENTRY}-paired.json", f"verification/batches/history/{ENTRY}-paired/{'e' * 64}.json")
+        for other in ("verification/batches/pr-made-up-2-ffffffffffff-coverage.json",
+                      f"verification/batches/{ENTRY}x-coverage.json",
+                      f"verification/batches/history/{ENTRY}9/{'d' * 64}.json",
+                      f"verification/batches/{ENTRY}-.json"):
+            with self.subTest(other), self.assertRaisesRegex(ValueError, "cannot land"):
+                self.lands(other)
+
     def test_a_declared_write_lands_from_a_fresh_base_and_a_stale_one_holds_the_whole_landing(self):
         """A case a round delegated with `writes` lands a file inside them when the line has not changed it since the
         phase began. When it has, the landing is refused before anything is applied, with both digests; and what
