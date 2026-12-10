@@ -1,0 +1,84 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "5ac1d8e1-32c4-4b26-bac1-1554276c1679",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/pr-commons-",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.341"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-10T04:58:08.890Z",
+  "ended": "2026-12-10T04:59:42.710Z",
+  "duration_seconds": 94,
+  "stats": {
+    "turns": 1,
+    "api_calls": 14,
+    "tool_calls": 16,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 84382,
+    "usage": {
+      "input_tokens": 28,
+      "output_tokens": 6327,
+      "cache_read_input_tokens": 952984,
+      "cache_creation_input_tokens": 72516
+    }
+  },
+  "tools": {
+    "Bash": 14,
+    "Edit": 1,
+    "Write": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-commons-codec-434-99cdfaf1f632-brief-setup.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-10T04:58:08.890Z",
+      "ended": "2026-12-10T04:59:42.710Z",
+      "turns": 1,
+      "api_calls": 14,
+      "usage": {
+        "input_tokens": 28,
+        "output_tokens": 6327,
+        "cache_read_input_tokens": 952984,
+        "cache_creation_input_tokens": 72516
+      },
+      "peak_context_tokens": 84382
+    }
+  ],
+  "log": {
+    "sha256": "432e8df5bc8791c43ceb20f46d431d7e54508779d93a342d01e637bdd1bfa267",
+    "bytes": 758878,
+    "lines": 170,
+    "gzip_bytes": 172300,
+    "path": "llm-dlc/traces/5ac1d8e1-32c4-4b26-bac1-1554276c1679/logs/432e8df5bc8791c43ceb20f46d431d7e54508779d93a342d01e637bdd1bfa267.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "ymyyzmpzoqvlumwtlwlkwsnoxokvsszt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up codec #434 (commission05-first) from the reused request",
+      "body": "The setup phase of pr-commons-codec-434-99cdfaf1f632 (commission05-first) reuses the earlier request verification/setups/first-attempt-evidence-hardening/request.json, case codec-434, as its comparison record names it (setup.created false). setup.py expand changed nothing and found no plan task missing. setup.py record places the plan's one task, landed-tests (route and observation), as ready under its own name at tests-run, by receipt 6f034b839b32 (66 tests ran offline), with plan.complete true. The receipt holds the plan's pinned parent and fix JAR digests and the Temurin 21.0.13+9-LTS tree digest. Nothing was submitted, fetched or built. No judge call was recorded, because on a reused request it writes into the earlier request's folder, which this phase may not land. The decision is recorded in the setup page.",
+      "log_sha256": "432e8df5bc8791c43ceb20f46d431d7e54508779d93a342d01e637bdd1bfa267"
+    }
+  ],
+  "logs": {
+    "432e8df5bc8791c43ceb20f46d431d7e54508779d93a342d01e637bdd1bfa267": {
+      "bytes": 758878,
+      "lines": 170,
+      "gzip_bytes": 172300,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-2f51930bfdb2eed9e8"
+}
