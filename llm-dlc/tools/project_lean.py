@@ -123,7 +123,11 @@ def validate_attempt(root, pair, plan, reader):
         require(all(r["status"] != "checked" for r in model["declarations"]), "an incomplete check claims a theorem")
     for name, side in reg["sides"].items():
         app = both["sides"][name]
-        require(app["applicationId"] == kernel.key({k:v for k,v in app.items() if k != "applicationId"})
+        from lean_application import application_key
+        require(app["schema"] in {"lean-java-application/v1","lean-java-application/v2"}, "unknown Java application receipt")
+        identity = (application_key(app) if app["schema"] == "lean-java-application/v2" else
+                    kernel.key({k:v for k,v in app.items() if k != "applicationId"}))
+        require(app["applicationId"] == identity
                 and app["side"] == name and app["revision"] == plan["revisions"][name] == side["revision"]
                 and app["binderSha256"] == digest(original("lib/python/lean_application.py"))
                 and app["binding"] == {k:v for k,v in side.items() if k != "prepared"} and app["domain"] == side["domain"]
@@ -240,7 +244,7 @@ def summary(review):
 
 
 def render(review):
-    lines = ["# " + review["recipe"], "", summary(review).replace("\n","  \n"), ""]
+    lines = ["# " + review["recipe"], "", "```text", summary(review), "```", ""]
     for name, s in review.get("sides", {}).items():
         lines.extend([f"**{name.capitalize()}**. {s['domain']} [{s['status']} application]({s['path']})", ""])
     if review.get("declarations"):

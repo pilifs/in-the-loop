@@ -135,7 +135,7 @@ def register(authority, pair, view):
     }
     if plan.get("firstEvidence") or plan.get("finiteDomains"):
         from project_first_evidence import IMPLEMENTATION
-        basis["qualifierSha256"] = IMPLEMENTATION
+        basis["qualifierSha256"] = (plan.get("firstEvidence") or {}).get("implementationSha256", IMPLEMENTATION)
     if any("certificateDetails" in r for r in plan.get("firstEvidence", {}).get("rules", [])):
         import certificate_details
         basis["certificateDetailsSha256"] = certificate_details.IMPLEMENTATION

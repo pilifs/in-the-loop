@@ -7,7 +7,7 @@ import unittest
 
 import project_lean
 import project_pr
-from qualifier_registry import compatible_first_evidence
+from pinned_first_evidence import replay
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -28,6 +28,21 @@ class LeanReview(unittest.TestCase):
         different = job + ".001.999999"
         self.assertEqual(referenced_jobs(json.dumps([{"job":different}, *attempts])), {job, different})
 
+    def test_java_binding_key_survives_relocated_and_redelivered_evidence(self):
+        from lean_application import application_key
+        source = {"job":"first","receiptSha256":"first-collector","archiveSha256":"same-packet"}
+        fact = {"modelId":"model","side":"fix","revision":"fix-revision","claim":"chunks","domain":"eight",
+                "correspondence":"original-bytecode","binderSha256":"binder", "binding":{"transition":source},
+                "evidence":{"transition":source,"setupReceipt":"collector-one",
+                            "classpath":[{"role":"original","path":"/first/a.jar","sha256":"same-jar"}]}}
+        relocated = copy.deepcopy(fact)
+        relocated["binding"]["transition"].update(job="second",receiptSha256="second-collector")
+        relocated["evidence"].update(setupReceipt="collector-two")
+        relocated["evidence"]["classpath"][0]["path"] = "/second/a.jar"
+        self.assertEqual(application_key(fact), application_key(relocated))
+        relocated["evidence"]["classpath"][0]["sha256"] = "different-jar"
+        self.assertNotEqual(application_key(fact), application_key(relocated))
+
     def test_receipt_names_and_dependency_classes_are_explicit(self):
         kernel = project_lean.kernel
         policy = kernel.load(kernel.POLICY)
@@ -42,8 +57,8 @@ class LeanReview(unittest.TestCase):
         self.assertNotEqual(kernel.key(kernel.ident_inputs(recipe,pin)),kernel.key(kernel.ident_inputs(relocated,pin)))
 
     def test_missing_worker_and_unknown_previous_qualifier_cannot_give_credit(self):
-        self.assertFalse(compatible_first_evidence("changed","other"))
-        self.assertTrue(compatible_first_evidence("identical","identical"))
+        with self.assertRaisesRegex(project_pr.Problem,"another qualifier"):
+            replay("changed",ROOT,{}, {}, {}, {})
         registration = {"run":"interrupted","control":{"status":"unreached"},"declarations":[{"status":"unresolved proof"}]}
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp)/"model.json"

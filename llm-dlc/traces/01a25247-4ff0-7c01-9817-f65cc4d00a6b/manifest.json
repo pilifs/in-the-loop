@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-10T16:26:45.116Z",
-  "duration_seconds": 243269,
+  "ended": "2026-12-10T16:41:26.281Z",
+  "duration_seconds": 244150,
   "stats": {
     "turns": 25,
-    "api_calls": 3604,
-    "tool_calls": 8760,
-    "tool_errors": 254,
+    "api_calls": 3645,
+    "tool_calls": 8836,
+    "tool_errors": 255,
     "compactions": 17,
     "peak_context_tokens": 550751,
     "usage": {
-      "input_tokens": 4795879,
-      "output_tokens": 2052161,
-      "cache_read_input_tokens": 958237312,
+      "input_tokens": 4817103,
+      "output_tokens": 2083134,
+      "cache_read_input_tokens": 970449024,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 4738,
-    "exec": 3470,
+    "Bash": 4773,
+    "exec": 3511,
     "apply_patch": 458,
     "wait": 89,
     "send_message_to_user_async": 4,
@@ -472,24 +472,24 @@
     {
       "index": 17,
       "started": "2026-12-10T10:42:42.906Z",
-      "ended": "2026-12-10T16:26:45.116Z",
+      "ended": "2026-12-10T16:41:26.281Z",
       "turns": 1,
-      "api_calls": 122,
+      "api_calls": 163,
       "usage": {
-        "input_tokens": 196502,
-        "output_tokens": 76471,
-        "cache_read_input_tokens": 23913984,
+        "input_tokens": 217726,
+        "output_tokens": 107444,
+        "cache_read_input_tokens": 36125696,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 272981
+      "peak_context_tokens": 321207
     }
   ],
   "log": {
-    "sha256": "21c9d720b8a4e2e47299b6e2adc36d6ed06164cd0275239b0839ecebd5ce8186",
-    "bytes": 64921356,
-    "lines": 30726,
-    "gzip_bytes": 12832262,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/21c9d720b8a4e2e47299b6e2adc36d6ed06164cd0275239b0839ecebd5ce8186.jsonl.gz"
+    "sha256": "5025dd0f90235eb7a13b2d193dd486df59f97b432c3f4722208f8181c750016a",
+    "bytes": 65454093,
+    "lines": 31085,
+    "gzip_bytes": 12909273,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/5025dd0f90235eb7a13b2d193dd486df59f97b432c3f4722208f8181c750016a.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -1484,6 +1484,14 @@
       "summary": "Preserve the first release assessments and support application-only Lean reuse (verification pending)",
       "body": "The published Codec and ThreeTen reviews now carry their original collector bytes and diagnostic files. All four worker jobs passed. The separate writer trial failed on its last duplicate after an attempt ID changed the selected job set. The failure, source revision and retry condition are retained. The input reader now recognizes attempts belonging to their job. An isolated test covers this case and the historical first-evidence suite passes.\n\nJob 20261210-162400-lean-threeten-diviso-first-ea8f73d8 reopens the existing ThreeTen mathematics and changes the fix-side divisor. The original release jobs and the failed writer recovery proof are not resubmitted. The next checks are the new application collector and a reader in a separate checkout.",
       "log_sha256": "21c9d720b8a4e2e47299b6e2adc36d6ed06164cd0275239b0839ecebd5ce8186"
+    },
+    {
+      "change_id": "qosxqvwysypxxkvommqxpslwzystzprw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reopen the Lean release evidence and retain the first publication stop",
+      "body": "The new CLI and the Proof Workflow reader reopened the Codec and ThreeTen reviews from an independent checkout at 644ec210e216. Codec reproduced both archived compiler streams and all seventeen declaration classifications. Application-only job 20261210-162400-lean-threeten-diviso-first-ea8f73d8 passed with zero compiler executions, the same model and parent application, and a new open fix binding at divisor 86401.\n\nThe measured reader handoffs used 794 and 796 UTF-8 bytes, versus 4,674 and 4,705 for the supplied historical handoffs. The reference inventories the eight original model sources and the generated bridge. Five Lean regression tests, five first-evidence tests, the original writer checks, script inventory checks and cost lint passed. Historical pinned qualifiers run their original verified code. V2 Java binding keys exclude job and workspace provenance.\n\nThe final duplicate in publication job 20261210-161907-recover-a-pending-codec-review-and-reope-a5b695127222 failed. The attempt, blocker and retry criterion are recorded. Hardening waits for a later recovery trial. The next decision uses a stable affected-suite run and a separate checkout of this frozen candidate.",
+      "log_sha256": "5025dd0f90235eb7a13b2d193dd486df59f97b432c3f4722208f8181c750016a"
     }
   ],
   "logs": {
@@ -1689,6 +1697,12 @@
       "bytes": 12995813,
       "lines": 6618,
       "gzip_bytes": 2433002,
+      "url": null
+    },
+    "5025dd0f90235eb7a13b2d193dd486df59f97b432c3f4722208f8181c750016a": {
+      "bytes": 65454093,
+      "lines": 31085,
+      "gzip_bytes": 12909273,
       "url": null
     },
     "5032a1f731b299638390e274047722c7bca2307e70d8d1284bb5f61daf96040a": {

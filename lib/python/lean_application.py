@@ -126,8 +126,26 @@ def codec_binding(root, side, recipe):
             "transition": side["transition"], "jvm": side["jvm"]}
 
 
+def application_key(fact):
+    """Address the claim and correspondence evidence. The collector separately seals provenance."""
+    binding = dict(fact["binding"])
+    evidence = dict(fact.get("evidence") or {})
+    for role in ("transition", "jvm"):
+        for section in (binding, evidence):
+            if role in section:
+                section[role] = {"archiveSha256": section[role]["archiveSha256"]}
+    # Ordered archive contents, caller and runtime identities survive a relocation.
+    if "classpath" in evidence:
+        evidence["classpath"] = [{k:a[k] for k in ("role","sha256")} for a in evidence["classpath"]]
+    evidence.pop("setupReceipt",None)
+    return key({"schema":"lean-java-binding/v2","modelId":fact["modelId"],"side":fact["side"],
+                "revision":fact["revision"],"claim":fact["claim"],"domain":fact["domain"],
+                "correspondence":fact["correspondence"],"binderSha256":fact["binderSha256"],
+                "binding":binding,"evidence":evidence})
+
+
 def apply(root, recipe, model, side):
-    fact = {"schema": "lean-java-application/v1", "modelId": model.get("modelId"), "side": side["side"],
+    fact = {"schema": "lean-java-application/v2", "modelId": model.get("modelId"), "side": side["side"],
             "revision": side["revision"], "claim": side["claim"], "domain": side["domain"],
             "binding": {k: v for k, v in side.items() if k != "prepared"}, "correspondence": recipe.get("application"),
             "binderSha256": sha(Path(__file__)), "status": "open", "firstBlocker": None}
@@ -151,5 +169,5 @@ def apply(root, recipe, model, side):
             fact["status"] = "qualified"
     except (ValueError, OSError, KeyError, subprocess.SubprocessError) as exc:
         fact["firstBlocker"] = str(exc)
-    fact["applicationId"] = key(fact)
+    fact["applicationId"] = application_key(fact)
     return fact

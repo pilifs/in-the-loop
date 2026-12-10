@@ -11,7 +11,7 @@ from assessment_evidence import original_bytes, primary_outcome
 from project_consumer import require, SIDES
 from project_evidence import JobOutput, digest, load, within
 from project_pr import Problem, folder
-from qualifier_registry import Qualifier, compatible_first_evidence
+from qualifier_registry import Qualifier
 from review_preparation import git_root
 
 
@@ -437,7 +437,9 @@ def attach(root, pair, review, view):
         return
     require(bindings["version"] == VERSION, "unknown first-evidence qualifier version")
     version = bindings.get("implementationSha256", IMPLEMENTATION)
-    require(compatible_first_evidence(version, IMPLEMENTATION), "the plan pins another qualifier implementation")
+    if version != IMPLEMENTATION:
+        from pinned_first_evidence import replay
+        return replay(version, root, pair, plan, review, view)
     results = []
     questions = {q["id"]: q for q in review["qualifiedQuestions"]}
     claims = {c["id"]: c for c in review["claims"]}
@@ -505,7 +507,7 @@ def attach(root, pair, review, view):
             output["firstOperation"] = str(exc)
         if stop := output.get("firstOperation"):
             questions[ident].update(verdict="open", firstOperation=stop)
-    review["firstEvidence"] = {"version":VERSION,"implementationSha256":version,"results":results}
+    review["firstEvidence"] = {"version":VERSION,"implementationSha256":IMPLEMENTATION,"results":results}
     if registered := plan.get("observerChallenge"):
         from receipt_observers import contrast
         try:

@@ -1,0 +1,569 @@
+{
+  "schema": "lean-first-use-evaluation/v1",
+  "originalSetup": {
+    "job": "20261205-100000-formal-verification-codec-stream-codec-s-15aa41ba",
+    "checks": 5,
+    "passed": 5
+  },
+  "codec": {
+    "original": [
+      {
+        "job": "20261205-071653-formal-stream-clean-kernel-chunks-1-15-5565e9fd",
+        "receiptSha256": "8f5974f96b4236d1592b498432f6eb232af83f520de6c0503640cf355a9e12fd",
+        "archiveSha256": "841d32c3acc07f7c1db89e587a4e2e7299919241ab88dc663ca0dc72101ef184",
+        "trial": "confirm-setup",
+        "pipeline": "passed",
+        "bridge": "open",
+        "sha256": {
+          "Bridge.lean": "e03e15147322444d1aaecf6e1d64e74e4cbaa2557a8c392e90c1b889a49c6fc7",
+          "kernel-model.stdout": "bd7256ddbb2b4ea6a53b3e3bb75898d7e95290176ebb294af43aac1243289b94",
+          "kernel-bridge.stdout": "91f8a9b819e7c45d023272168367eb11eda9e967c294f0ce909254c69ec8b729"
+        }
+      },
+      {
+        "job": "20261205-074448-formal-stream-kernel-kernel-chunks-1-15-22aca63e",
+        "receiptSha256": "4503f317ce1cadbce51ca8dee027352a33499697f3b0a9d0481e581746662812",
+        "archiveSha256": "65595e45a395c77e932f022a8eee7b205e2b5d98fa9cd3b546af31d512156271",
+        "trial": "kernel-identity",
+        "pipeline": "passed",
+        "bridge": "open",
+        "sha256": {
+          "Bridge.lean": "7f8c66b506e3f75f2ce08ae8185c0e0e79ae9da8fecaa5511dc7a5a0b4977918",
+          "kernel-model.stdout": "bd7256ddbb2b4ea6a53b3e3bb75898d7e95290176ebb294af43aac1243289b94",
+          "kernel-bridge.stdout": "a55edb9a996efe5a4c26a7ae5b9fc0a0c622b0703204bf2a5c1cbcd5b208fcc0"
+        }
+      },
+      {
+        "job": "20261205-081430-formal-stream-kernel-kernel-chunks-1-15-af3f598a",
+        "receiptSha256": "26c5e9e876e95a073f7fcd21da1a4c0eb0e95c903b61ae563803417092af44dc",
+        "archiveSha256": "ec7e966462e7ef8f6de60e31e737b675e186d9b9071959ce5e3b3fd323310b13",
+        "trial": "kernel-congruence",
+        "pipeline": "passed",
+        "bridge": "established",
+        "sha256": {
+          "Bridge.lean": "7f0f6237bc5994d746724170b10a077b129e250ab36dd0494650b9e68b750d40",
+          "kernel-model.stdout": "bd7256ddbb2b4ea6a53b3e3bb75898d7e95290176ebb294af43aac1243289b94",
+          "kernel-bridge.stdout": "c8753c41cbfe8b5dffb1b23ee1b635f857711b34deabb890416db6f24d1fff86"
+        }
+      }
+    ],
+    "fresh": {
+      "lean-codec-first-use": {
+        "job": "20261210-160000-lean-codec-first-use-first-00461451",
+        "attempt": "20261210-160000-lean-codec-first-use-first-00461451.001.8ee342",
+        "modelId": "4b97ac4c58e19840d27dc94b19d3a846d450be88c2ef29ee95a36cd4e25e0044",
+        "validatedModelSha256": "85063f73e2e7fc3733193884ebad8519bc50f0ea6f9eb71aec4f3756462d0aa2",
+        "applications": {
+          "parent": "8c8844d41d23199421d722154cd5ab9085cf0a7279a601fa1d8e54cc3fb89dfd",
+          "fix": "cc9ee42edac31dcd884729ed388c5a4edb88d3c91e9921f23683a171e4a07abb"
+        },
+        "portableBindings": {
+          "parent": "eec4ebcd986daf1c758ae01aee60836795262921602a6b4886bfd2e248e6bbac",
+          "fix": "fbb940f9619f7df72810c562672a4c39d13c921d206f2ef1a4f355221e88935f"
+        },
+        "sha256": "d79782cee3aa9118760e2ab7727eaa0dd39c37979cdddca3fae1ffaa35e98951",
+        "elapsedSeconds": 73.0,
+        "stepSeconds": 10.033,
+        "privateHome": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "boundedJava": {
+          "parent": {
+            "domain": "For every non-null byte array of length at most eight, valid offset and length, every admitted split and int seed, two updates agree with one-shot on both end calls and preserve the whole input. Invalid slice or split returns true as in the caller.",
+            "shapes": 495,
+            "equalities": 110,
+            "jvm": {
+              "histories": 990,
+              "failures": 0,
+              "controls": []
+            },
+            "status": "open",
+            "firstBlocker": "ReleasedStream.rot13: additional dependency (ReleasedStream.rot13._native.bv_decide.ax_1_5)"
+          },
+          "fix": {
+            "domain": "For every non-null byte array of length at most eight, valid offset and length, every admitted split and int seed, two updates agree with one-shot on both end calls and preserve the whole input. Invalid slice or split returns true as in the caller.",
+            "shapes": 495,
+            "equalities": 110,
+            "jvm": {
+              "histories": 990,
+              "failures": 0,
+              "controls": []
+            },
+            "status": "open",
+            "firstBlocker": "ReleasedStream.rot13: additional dependency (ReleasedStream.rot13._native.bv_decide.ax_1_5)"
+          }
+        }
+      },
+      "lean-codec-first-use-replica": {
+        "job": "20261210-160000-lean-codec-first-use-replica-a14d3eeb",
+        "attempt": "20261210-160000-lean-codec-first-use-replica-a14d3eeb.001.76a2a5",
+        "modelId": "4b97ac4c58e19840d27dc94b19d3a846d450be88c2ef29ee95a36cd4e25e0044",
+        "validatedModelSha256": "85063f73e2e7fc3733193884ebad8519bc50f0ea6f9eb71aec4f3756462d0aa2",
+        "applications": {
+          "parent": "8c8844d41d23199421d722154cd5ab9085cf0a7279a601fa1d8e54cc3fb89dfd",
+          "fix": "cc9ee42edac31dcd884729ed388c5a4edb88d3c91e9921f23683a171e4a07abb"
+        },
+        "portableBindings": {
+          "parent": "eec4ebcd986daf1c758ae01aee60836795262921602a6b4886bfd2e248e6bbac",
+          "fix": "fbb940f9619f7df72810c562672a4c39d13c921d206f2ef1a4f355221e88935f"
+        },
+        "sha256": "9466efb95ea85d59f3616107971981e3f71eef4301e3d48f8a79276bffed3053",
+        "elapsedSeconds": 73.0,
+        "stepSeconds": 9.823,
+        "privateHome": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "boundedJava": {
+          "parent": {
+            "domain": "For every non-null byte array of length at most eight, valid offset and length, every admitted split and int seed, two updates agree with one-shot on both end calls and preserve the whole input. Invalid slice or split returns true as in the caller.",
+            "shapes": 495,
+            "equalities": 110,
+            "jvm": {
+              "histories": 990,
+              "failures": 0,
+              "controls": []
+            },
+            "status": "open",
+            "firstBlocker": "ReleasedStream.rot13: additional dependency (ReleasedStream.rot13._native.bv_decide.ax_1_5)"
+          },
+          "fix": {
+            "domain": "For every non-null byte array of length at most eight, valid offset and length, every admitted split and int seed, two updates agree with one-shot on both end calls and preserve the whole input. Invalid slice or split returns true as in the caller.",
+            "shapes": 495,
+            "equalities": 110,
+            "jvm": {
+              "histories": 990,
+              "failures": 0,
+              "controls": []
+            },
+            "status": "open",
+            "firstBlocker": "ReleasedStream.rot13: additional dependency (ReleasedStream.rot13._native.bv_decide.ax_1_5)"
+          }
+        }
+      }
+    },
+    "matchedFinalArchivedStdoutAndSource": true,
+    "declarations": [
+      {
+        "name": "StreamHash.fold_blocks",
+        "status": "checked",
+        "dependencies": {
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "StreamHash.all_partitions",
+        "status": "checked",
+        "dependencies": {
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "StreamHash.arbitrary_stream",
+        "status": "checked",
+        "dependencies": {
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "StreamHash.reset_stream",
+        "status": "checked",
+        "dependencies": {
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "StreamHash.empty_negative_byte",
+        "status": "checked",
+        "dependencies": {
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "ReleasedStream.rot13",
+        "status": "additional dependency",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "ReleasedStream.rot13._native.bv_decide.ax_1_5": "native evaluation",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "ReleasedStream.rot15",
+        "status": "additional dependency",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "ReleasedStream.rot15._native.bv_decide.ax_1_5": "native evaluation",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "ReleasedStream.pack1",
+        "status": "additional dependency",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "ReleasedStream.pack1._native.bv_decide.ax_1_5": "native evaluation",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "ReleasedStream.pack2",
+        "status": "additional dependency",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "ReleasedStream.pack2._native.bv_decide.ax_1_5": "native evaluation",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "ReleasedStream.pack3",
+        "status": "additional dependency",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "ReleasedStream.pack3._native.bv_decide.ax_1_5": "native evaluation",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "ReleasedStream.pack4",
+        "status": "additional dependency",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "ReleasedStream.pack4._native.bv_decide.ax_1_5": "native evaluation",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "ReleasedStream.keyed",
+        "status": "additional dependency",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "ReleasedStream.rot15._native.bv_decide.ax_1_5": "native evaluation",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "ReleasedStream.mixed",
+        "status": "additional dependency",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "ReleasedStream.pack4._native.bv_decide.ax_1_5": "native evaluation",
+          "ReleasedStream.rot13._native.bv_decide.ax_1_5": "native evaluation",
+          "ReleasedStream.rot15._native.bv_decide.ax_1_5": "native evaluation",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "ReleasedStream.end0",
+        "status": "additional dependency",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "ReleasedStream.end0._native.bv_decide.ax_1_5": "native evaluation",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "ReleasedStream.end1",
+        "status": "additional dependency",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "ReleasedStream.pack1._native.bv_decide.ax_1_5": "native evaluation",
+          "ReleasedStream.rot15._native.bv_decide.ax_1_5": "native evaluation",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "ReleasedStream.end2",
+        "status": "additional dependency",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "ReleasedStream.pack2._native.bv_decide.ax_1_5": "native evaluation",
+          "ReleasedStream.rot15._native.bv_decide.ax_1_5": "native evaluation",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "ReleasedStream.end3",
+        "status": "additional dependency",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "ReleasedStream.pack3._native.bv_decide.ax_1_5": "native evaluation",
+          "ReleasedStream.rot15._native.bv_decide.ax_1_5": "native evaluation",
+          "propext": "foundational"
+        }
+      }
+    ]
+  },
+  "threeTen": {
+    "positive": {
+      "attempts": 1,
+      "declarations": 1,
+      "checked": 1,
+      "qualifiedSides": 2
+    },
+    "changedDivisor": {
+      "attempts": 1,
+      "declarations": 1,
+      "checked": 1,
+      "qualifiedSides": 1
+    },
+    "model": {
+      "path": "proofs/models/807d81c4dd2f4c4d4f8910c7f0d8abfa889d11de78de3f94dc79ea95a4cc7f61.json",
+      "sha256": "807d81c4dd2f4c4d4f8910c7f0d8abfa889d11de78de3f94dc79ea95a4cc7f61",
+      "id": "38a789fea9813237e4945f2838e6b9b3da4cb60cbc4418772e8eead24d61f8af"
+    },
+    "sameParentApplication": "1d318597f9cc4eabdc91dab0811bf11cee7ce37cad88283720325fc8e125d28a",
+    "firstBlocker": "the member call requires divisor 86400",
+    "attempt": {
+      "job": "20261210-162400-lean-threeten-diviso-first-ea8f73d8",
+      "attempt": "20261210-162400-lean-threeten-diviso-first-ea8f73d8.001.4441c9",
+      "source": "644ec210e21694ef9f3f141c85dd25b00deb4f73",
+      "collectorSha256": "3aba2c128aad664d439cb2c40d1bc5ab5d3a6b93177f5aa12396b348827df98e",
+      "collector": "verification/results/2026/12/10/20261210-162400-lean-threeten-diviso-first-ea8f73d8/result.json",
+      "startedAt": "2026-12-10T16:28:18+00:00",
+      "finishedAt": "2026-12-10T16:28:34+00:00",
+      "run": "completed",
+      "firstBlocker": null,
+      "receipts": {
+        "model": {
+          "path": "proofs/models/807d81c4dd2f4c4d4f8910c7f0d8abfa889d11de78de3f94dc79ea95a4cc7f61.json",
+          "sha256": "807d81c4dd2f4c4d4f8910c7f0d8abfa889d11de78de3f94dc79ea95a4cc7f61"
+        },
+        "parent": {
+          "path": "proofs/applications/68a155f641f046bd707782072c68852f501f031a6bbe5bf5c4ae2f469ff0dc2a.json",
+          "sha256": "68a155f641f046bd707782072c68852f501f031a6bbe5bf5c4ae2f469ff0dc2a"
+        },
+        "fix": {
+          "path": "proofs/applications/fa32744d6d20e0d3f5b140e43711c24b4401d9087aca65c19ba98c7df2a30983.json",
+          "sha256": "fa32744d6d20e0d3f5b140e43711c24b4401d9087aca65c19ba98c7df2a30983"
+        }
+      },
+      "raw": "runs/20261210-162400-lean-threeten-diviso-first-ea8f73d8/model.json",
+      "reusedModel": {
+        "case": "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use",
+        "reviewSha256": "463b1992df689f77b1bd700860b7b031abde8647291e32af09f1b80e22f131f1",
+        "job": "20261210-160000-lean-threeten-first-first-508059c3",
+        "collectorSha256": "3261274b92e3bb139143b87cd27af5d7de647ccd4f7c870d1c798eaa771dbb18",
+        "modelReceiptSha256": "807d81c4dd2f4c4d4f8910c7f0d8abfa889d11de78de3f94dc79ea95a4cc7f61"
+      },
+      "kernelExecutions": 0
+    }
+  },
+  "privateControls": {
+    "job": "20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f",
+    "attempt": "20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f.001.eceb52",
+    "cases": {
+      "original": {
+        "modelId": "38a789fea9813237e4945f2838e6b9b3da4cb60cbc4418772e8eead24d61f8af",
+        "run": "completed",
+        "statement": "checked",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        },
+        "control": "false proposition rejected",
+        "firstBlocker": null,
+        "receiptSha256": "f0dc56ffd582e43d8144887d27c74c228a4212086dd76ea0ea5f4e577b040619"
+      },
+      "missing-export": {
+        "modelId": "0ae8ed8f6bc3ecb22151e91f4e4b7e5c2e28183b80aaea8b3e9bc2d32d405c35",
+        "run": "completed",
+        "statement": "missing statement",
+        "dependencies": null,
+        "control": "false proposition rejected",
+        "firstBlocker": "ThreeTen.floorMod86400: missing statement",
+        "receiptSha256": "17fa977a501ef3512921c7d550731e9edee77c27ef2774a0666cba221d359472"
+      },
+      "weakened": {
+        "modelId": "3705272d8dfadab63320c3617937178dc0a60986918710aa974f3f7e76e3f99a",
+        "run": "completed",
+        "statement": "mismatched statement",
+        "dependencies": null,
+        "control": "false proposition rejected",
+        "firstBlocker": "ThreeTen.floorMod86400: mismatched statement",
+        "receiptSha256": "778e0961ecf0df13aaa832808ae3956db9791c190161d9a47dba3f2289bd0378"
+      },
+      "imported-hole": {
+        "modelId": "4062bbdf4ec935c879cc29ae291d644e9f37541cc0ce60f3ace673c7277c2271",
+        "run": "completed",
+        "statement": "additional dependency",
+        "dependencies": {
+          "sorryAx": "proof hole"
+        },
+        "control": "false proposition rejected",
+        "firstBlocker": "ThreeTen.floorMod86400: additional dependency",
+        "receiptSha256": "3b08d16d90cde2bc7959f05da5cebfc51963e62f0cd490f01302b776f8ae479e"
+      },
+      "custom-axiom": {
+        "modelId": "ee476633b42935ddb3448c2e7542bc17fef11cada59bfe2e70beb6a9ecca7195",
+        "run": "completed",
+        "statement": "additional dependency",
+        "dependencies": {
+          "Premise.carry": "unregistered axiom"
+        },
+        "control": "false proposition rejected",
+        "firstBlocker": "ThreeTen.floorMod86400: additional dependency",
+        "receiptSha256": "0d92d25133b12a644e94b9c0c425ab2b2261dddd4e1a1319c01ef2a00e0bec9c"
+      },
+      "changed-import": {
+        "modelId": "4062bbdf4ec935c879cc29ae291d644e9f37541cc0ce60f3ace673c7277c2271",
+        "run": "missing inputs",
+        "statement": "unresolved proof",
+        "dependencies": null,
+        "control": "unreached",
+        "firstBlocker": "recover Premise.lean at SHA-256 c6484591817e23bc4bae26f1fe173a9d013c5ad0e3237b726eabb01b9ea50dfd",
+        "receiptSha256": "d702b73084825637ed4438339b6834d4b6c2bcd856c28663006687f9e1333b2a"
+      },
+      "stale-olean": {
+        "modelId": "15ed5f09925978209ac81d0289880cda20a911bcc735eef2afd698cc971e2164",
+        "run": "missing inputs",
+        "statement": "unresolved proof",
+        "dependencies": null,
+        "control": "unreached",
+        "firstBlocker": "FloorMod: supplied .olean has no source/import/compiler attestation; rebuild from the pinned source",
+        "receiptSha256": "c2615cb63f94218e3c48e309337de18fb67cd21f3279cb9fcdedcf52ab610dac"
+      },
+      "malformed-control": {
+        "modelId": "100349d239d7463e6921b2a71254529aa535894fb035e33f85af5f4a72b7e18e",
+        "run": "completed",
+        "statement": "unresolved proof",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        },
+        "control": "unresolved",
+        "firstBlocker": "negative control did not decide its registered proposition false; see control.stdout",
+        "receiptSha256": "ef4847b1b25473d0d49d07ec43c527349e4ab9c23a1f46adcbbad1baec0b4d8a"
+      }
+    }
+  },
+  "context": {
+    "method": "UTF-8 byte lengths of the displayed instructions plus the three original files, or the new command plus its exact stdout, including line endings. Reconstructed reader handoffs, not historical message sizes or provider billing.",
+    "tokenizer": "No shared installed model tokenizer was available. No byte-to-token conversion was assumed.",
+    "bespokeCommands": "The old worked example already had one case-owned launcher. Both fixed readbacks authored zero launchers. The new reader uses one standard command for either outcome.",
+    "cases": {
+      "qualifiedOriginals": {
+        "old": {
+          "instructions": "Check that floorMod86400 covers the original parent and fix helpers. Read the theorem, the JAR/member guard and the archived binding. Report the domain and both sides.",
+          "inputs": [
+            {
+              "path": "lib/benchmark/organic-composition/assurance.py",
+              "revision": "93e4c740768c5879fa9cc39fe753a4a4b22552ea",
+              "bytes": 2575,
+              "sha256": "43a76f77f45bd965fc557826ce7ee8022d350cbdc9f8184efd3b2d2c164d1141"
+            },
+            {
+              "path": "lib/benchmark/organic-composition/threeten/FloorMod.lean",
+              "revision": "93e4c740768c5879fa9cc39fe753a4a4b22552ea",
+              "bytes": 663,
+              "sha256": "5110a3ebaad8c80f2ad967c721d6ceccf2f5afa8c286135f8ec5b88604d2eff7"
+            },
+            {
+              "path": "verification/organic-composition/threeten/all-long-remainder.json",
+              "revision": "93e4c740768c5879fa9cc39fe753a4a4b22552ea",
+              "bytes": 1268,
+              "sha256": "419e59c7b518c06f8bb37fa16ef68703fb799314b9de0adf17444a19110a6552"
+            }
+          ],
+          "visibleBytes": 4674,
+          "visibleSha256": "6d3468e362ba68ec8ecf1ce104de0e088152ece35b31055c294ab6b224b7db95",
+          "caseSpecificLauncherRead": 1,
+          "newLaunchersAuthored": 0
+        },
+        "new": {
+          "instructions": "Read the model and both original helper qualifications.",
+          "command": [
+            "python3",
+            "jobs/lean.py",
+            "show",
+            "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use"
+          ],
+          "stdout": "Model        threeten-floor-mod-86400/v1 · 1/1 checked · proofs/models/807d81c4dd2f4c4d4f8910c7f0d8abfa889d11de78de3f94dc79ea95a4cc7f61.json\nApplication  parent cc6cbd71d14e · qualified · proofs/applications/68a155f641f046bd707782072c68852f501f031a6bbe5bf5c4ae2f469ff0dc2a.json\nApplication  fix f0865ac1e3f5 · qualified · proofs/applications/f2d36e4b5ce05fb56f81822efcd1a97ed43f252517e12b7430081e0ab0ab6898.json\nNext         No unmet premise in the registered domain · runs/20261210-160000-lean-threeten-first-first-508059c3/model.json\n",
+          "visibleBytes": 794,
+          "visibleSha256": "0296ad2a705397824bb15bdaf6cc200951048cf7f7fe70c6ad88cff41dc436d6",
+          "caseSpecificLauncherRead": 0,
+          "newLaunchersAuthored": 0
+        },
+        "reductionBytes": 3880,
+        "reductionPercent": 83.01,
+        "additionalPromptedRepairTurnsInScriptedReadback": {
+          "old": 0,
+          "new": 0
+        },
+        "historicalAgentRepairTurns": null,
+        "tokenCounts": null
+      },
+      "changedDivisor": {
+        "old": {
+          "instructions": "Decide whether the original fix helper is covered at divisor 86401. Read the accepted divisor from the theorem, the JAR/member guard and the archived binding. Identify the first unsatisfied premise.",
+          "inputs": [
+            {
+              "path": "lib/benchmark/organic-composition/assurance.py",
+              "revision": "93e4c740768c5879fa9cc39fe753a4a4b22552ea",
+              "bytes": 2575,
+              "sha256": "43a76f77f45bd965fc557826ce7ee8022d350cbdc9f8184efd3b2d2c164d1141"
+            },
+            {
+              "path": "lib/benchmark/organic-composition/threeten/FloorMod.lean",
+              "revision": "93e4c740768c5879fa9cc39fe753a4a4b22552ea",
+              "bytes": 663,
+              "sha256": "5110a3ebaad8c80f2ad967c721d6ceccf2f5afa8c286135f8ec5b88604d2eff7"
+            },
+            {
+              "path": "verification/organic-composition/threeten/all-long-remainder.json",
+              "revision": "93e4c740768c5879fa9cc39fe753a4a4b22552ea",
+              "bytes": 1268,
+              "sha256": "419e59c7b518c06f8bb37fa16ef68703fb799314b9de0adf17444a19110a6552"
+            }
+          ],
+          "visibleBytes": 4705,
+          "visibleSha256": "d779684569f23e101c55f69ca5e4003e9c220b9ec194c20b9a526f3afe37e9d8",
+          "caseSpecificLauncherRead": 1,
+          "newLaunchersAuthored": 0
+        },
+        "new": {
+          "instructions": "Read the fix application's first blocker at divisor 86401.",
+          "command": [
+            "python3",
+            "jobs/lean.py",
+            "show",
+            "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-divisor-control"
+          ],
+          "stdout": "Model        threeten-floor-mod-86400/v1 · 1/1 checked · proofs/models/807d81c4dd2f4c4d4f8910c7f0d8abfa889d11de78de3f94dc79ea95a4cc7f61.json\nApplication  parent cc6cbd71d14e · qualified · proofs/applications/68a155f641f046bd707782072c68852f501f031a6bbe5bf5c4ae2f469ff0dc2a.json\nApplication  fix f0865ac1e3f5 · open · proofs/applications/fa32744d6d20e0d3f5b140e43711c24b4401d9087aca65c19ba98c7df2a30983.json\nNext         the member call requires divisor 86400 · runs/20261210-162400-lean-threeten-diviso-first-ea8f73d8/model.json\n",
+          "visibleBytes": 796,
+          "visibleSha256": "55dd98120834dbbd31e524a9ddad42d9a24fe3d53acdfabb0bb3e06d71f93e84",
+          "caseSpecificLauncherRead": 0,
+          "newLaunchersAuthored": 0
+        },
+        "reductionBytes": 3909,
+        "reductionPercent": 83.08,
+        "additionalPromptedRepairTurnsInScriptedReadback": {
+          "old": 0,
+          "new": 0
+        },
+        "historicalAgentRepairTurns": null,
+        "tokenCounts": null
+      }
+    }
+  }
+}

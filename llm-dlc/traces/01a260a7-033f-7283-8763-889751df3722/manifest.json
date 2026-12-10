@@ -12,19 +12,19 @@
     "codex-auto-review"
   ],
   "started": "2026-12-10T15:51:27.831Z",
-  "ended": "2026-12-10T16:26:44.685Z",
-  "duration_seconds": 2117,
+  "ended": "2026-12-10T16:40:13.215Z",
+  "duration_seconds": 2925,
   "stats": {
-    "turns": 12,
-    "api_calls": 16,
+    "turns": 16,
+    "api_calls": 21,
     "tool_calls": 0,
     "tool_errors": 0,
     "compactions": 0,
-    "peak_context_tokens": 121283,
+    "peak_context_tokens": 144579,
     "usage": {
-      "input_tokens": 124058,
-      "output_tokens": 1935,
-      "cache_read_input_tokens": 1079040,
+      "input_tokens": 278255,
+      "output_tokens": 2496,
+      "cache_read_input_tokens": 1595520,
       "cache_creation_input_tokens": 0
     }
   },
@@ -34,24 +34,24 @@
     {
       "index": 0,
       "started": "2026-12-10T15:51:27.831Z",
-      "ended": "2026-12-10T16:26:44.685Z",
-      "turns": 12,
-      "api_calls": 16,
+      "ended": "2026-12-10T16:40:13.215Z",
+      "turns": 16,
+      "api_calls": 21,
       "usage": {
-        "input_tokens": 124058,
-        "output_tokens": 1935,
-        "cache_read_input_tokens": 1079040,
+        "input_tokens": 278255,
+        "output_tokens": 2496,
+        "cache_read_input_tokens": 1595520,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 121283
+      "peak_context_tokens": 144579
     }
   ],
   "log": {
-    "sha256": "345c6b7c3203036e818c91d9e06d37837268231f8f8002dd0f8cbe529e175b5c",
-    "bytes": 1047709,
-    "lines": 195,
-    "gzip_bytes": 193769,
-    "path": "llm-dlc/traces/01a260a7-033f-7283-8763-889751df3722/logs/345c6b7c3203036e818c91d9e06d37837268231f8f8002dd0f8cbe529e175b5c.jsonl.gz"
+    "sha256": "384c7e7aec2cdc23a324e22f434c9fbb987eb94b204292fb1a7bedc1c141fb8e",
+    "bytes": 1279814,
+    "lines": 254,
+    "gzip_bytes": 228765,
+    "path": "llm-dlc/traces/01a260a7-033f-7283-8763-889751df3722/logs/384c7e7aec2cdc23a324e22f434c9fbb987eb94b204292fb1a7bedc1c141fb8e.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -94,6 +94,14 @@
       "summary": "Preserve the first release assessments and support application-only Lean reuse (verification pending)",
       "body": "The published Codec and ThreeTen reviews now carry their original collector bytes and diagnostic files. All four worker jobs passed. The separate writer trial failed on its last duplicate after an attempt ID changed the selected job set. The failure, source revision and retry condition are retained. The input reader now recognizes attempts belonging to their job. An isolated test covers this case and the historical first-evidence suite passes.\n\nJob 20261210-162400-lean-threeten-diviso-first-ea8f73d8 reopens the existing ThreeTen mathematics and changes the fix-side divisor. The original release jobs and the failed writer recovery proof are not resubmitted. The next checks are the new application collector and a reader in a separate checkout.",
       "log_sha256": "345c6b7c3203036e818c91d9e06d37837268231f8f8002dd0f8cbe529e175b5c"
+    },
+    {
+      "change_id": "qosxqvwysypxxkvommqxpslwzystzprw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reopen the Lean release evidence and retain the first publication stop",
+      "body": "The new CLI and the Proof Workflow reader reopened the Codec and ThreeTen reviews from an independent checkout at 644ec210e216. Codec reproduced both archived compiler streams and all seventeen declaration classifications. Application-only job 20261210-162400-lean-threeten-diviso-first-ea8f73d8 passed with zero compiler executions, the same model and parent application, and a new open fix binding at divisor 86401.\n\nThe measured reader handoffs used 794 and 796 UTF-8 bytes, versus 4,674 and 4,705 for the supplied historical handoffs. The reference inventories the eight original model sources and the generated bridge. Five Lean regression tests, five first-evidence tests, the original writer checks, script inventory checks and cost lint passed. Historical pinned qualifiers run their original verified code. V2 Java binding keys exclude job and workspace provenance.\n\nThe final duplicate in publication job 20261210-161907-recover-a-pending-codec-review-and-reope-a5b695127222 failed. The attempt, blocker and retry criterion are recorded. Hardening waits for a later recovery trial. The next decision uses a stable affected-suite run and a separate checkout of this frozen candidate.",
+      "log_sha256": "384c7e7aec2cdc23a324e22f434c9fbb987eb94b204292fb1a7bedc1c141fb8e"
     }
   ],
   "logs": {
@@ -107,6 +115,12 @@
       "bytes": 1047709,
       "lines": 195,
       "gzip_bytes": 193769,
+      "url": null
+    },
+    "384c7e7aec2cdc23a324e22f434c9fbb987eb94b204292fb1a7bedc1c141fb8e": {
+      "bytes": 1279814,
+      "lines": 254,
+      "gzip_bytes": 228765,
       "url": null
     },
     "3a72a3bb70c5dd57b76a42f51273f2e088479e5c54ce04908a48749ef31771c0": {

@@ -93,6 +93,11 @@ def registered_read(directory, path):
     return False
 
 
+def read_roots(root):
+    """Origins of this frozen review, also used by its revision-pinned qualifier."""
+    return _roots.get() or (root,)
+
+
 def git_root(directory):
     """Git objects stay in the source repository while a review renders in its private tree."""
     roots = _roots.get()

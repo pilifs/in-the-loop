@@ -11,3 +11,31 @@ A completed job can report an open proposition. An empty axiom set and each admi
 The normal publisher accepts a pinned release comparison with a named assessment. Use `brief_queue.py project-job URL --assessment NAME` to write the ordinary batch manifest, and `brief_queue.py project-publish URL --assessment NAME` after collection. The registered run directory holds the collector, each input module, generated type queries and stdout/stderr. The project writer checks the compiler identity, actual environment facts, control diagnostic and both original bindings before selecting a generation. Its durable validated model precedes the application review. Open the short answer with `python3 jobs/lean.py show CASE` or use `--json` to inspect the side-specific domains and dependencies.
 
 For a new Java deployment of identical mathematics, select `route.lean.reuseModel` in a new project plan. It binds the prior case, review digest, proof job, collector digest and validated model digest. The worker reopens the original receipt and verifies each retained diagnostic before checking the new binding. The new attempt records zero kernel executions. A changed proof input requires its own assessment. [ThreeTen application-only registration](../verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-divisor-control/plan.json)
+
+### First-use replays
+
+Run these commands from the repository root. The two variables select committed release assessments. The short reader checks every referenced proof and application receipt and the corresponding collector outputs. Use `show "$codec" --json` for the full per-declaration propositions. Open `runs/JOB/inspect-Bridge.stdout` for the kernel's structured transitive inventory or `runs/JOB/compile-Bridge.stdout` for the archive-compatible output.
+
+```sh
+codec=verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use
+floor=verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use
+python3 jobs/lean.py show "$codec"
+python3 jobs/lean.py show "$floor"
+python3 jobs/lean.py show "${floor%/*}/lean-threeten-divisor-control"
+```
+
+Use `python3 jobs/pipeline.py view JOB` for the execution and collector location. A missing installation names the tree and executable digests that setup must expose. A statement mismatch needs a reviewed proposition or new proof. A native reduction needs independent discharge for foundational qualification. A failed control needs the intended false equality to elaborate and be rejected as false. Keep the first report and make a separate plan when its claim, inputs or evidence change. The existing batch submission is idempotent at the same work key. A later authorized retry of an interrupted job uses the pipeline's `resubmit` command and retains the first attempt. [Jobs and retries](README.md) · [First-use results and publication stop](../llm-dlc/loops/in-the-loop-lean-kernel-check-brief-results.md)
+
+### Migration inventory, 10 December 2026
+
+| Model or owner | State and supported use |
+|---|---|
+| ThreeTen `FloorMod` | Migrated. The legacy assurance command delegates the model and both original helper checks. Its historical JSON remains readable. [Original helper evidence](../verification/organic-composition/threeten/all-long-remainder.json) |
+| `StreamHash` and the generated `ReleasedStream` bridge | Migrated for Codec partitioning. The generator reproduces the exact archived source. The former stream-arm launcher delegates to the shared check and returns its historical trust profile. The broader induction campaign still retains its original multi-case driver. [Recipe](../lib/benchmark/beyond-jbmc/extended/murmur-stream.lean-recipe.json) |
+| `Seed128` | Ready for a separate recipe for signed-seed injectivity. Its existing release bindings, export set and false equality belong to the induction owner. [Induction cases](../lib/benchmark/beyond-jbmc/induction_cases.py) |
+| `WireRecords` | Retained with its byte-order exports and deliberately incorrect word. The wire launcher owns the single-record premises. [Wire calculus](../lib/benchmark/beyond-jbmc/wire_calculus.py) |
+| `FrameInduction` | Retained separately. Its sequence result requires the registered single-record premise and its own trust inventory. [Sequence receipt](../verification/beyond-jbmc/assurance/wire-sequence/receipt.json) |
+| `Scalar`, `RangeRule`, `Reverse` | Retained. The bytecode owners bind the original loaded member, range or reversal certificate and machine semantics. Their recovery evidence includes 336 accepted range decisions and 264 Rust refusals. [Recovery results](../llm-dlc/loops/trusted-kernel-and-receiver-recovery-results.md) |
+| XXH32 | A search for algorithm `xxh32` returns an empty recipe list. Its checksum and release transitions belong to brief 12. [Checksum follow-up](../llm-dlc/loops/proof-follow-ups-brief.md) |
+
+The job's outcome records completion, a missing input or a timeout. When a worker is interrupted before it can emit a model, its collector supplies the attempt's execution status. Each theorem records a matched proposition and its dependencies, a missing or mismatched statement, or an unresolved proof. Each Java receipt reports qualified, open with a first blocker, or inapplicable. Historical v1 application records retain their original digest. The v2 binding identity uses ordered archive contents and correspondence evidence, and the enclosing receipt seals the actual job and collector provenance.

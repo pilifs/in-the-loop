@@ -40,6 +40,8 @@ is read in. What is intended and not built is in [`ARCHITECTURE.md`](../ARCHITEC
 | [`disk.py`](disk.py) | disk, measured: what is free where a runner writes, what a folder holds, and the most it held while a job ran. The runner's free-disk floor and each result's `disk` are computed from it; [`test_disk_admission.py`](test_disk_admission.py) tests it, the floor in report and enforced mode, and `drain` with `admit` |
 | [`fixtures/`](fixtures) | the census and the manifest of the corpus at `b52a084f5d11`, the revision the migration started from |
 
+A registered Lean algebraic claim uses a generic offline job and the normal project publisher. Search by algorithm and behavior, inspect its axioms and control, and reopen each original Java application separately. [Lean proof step](lean.md)
+
 ## What the pipeline owns, and what a workload owns
 
 | The pipeline, for every job | A workload, for its kind of work |
