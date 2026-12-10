@@ -1,0 +1,403 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/commons-codec/pull/434",
+  "assessment": "commission05-roundtrip",
+  "entry": "pr-commons-codec-434-6273afdee9af",
+  "brief": "llm-dlc/loops/pr-commons-codec-434-6273afdee9af-brief.md",
+  "revisions": {
+    "parent": "143dd5228c02e8ea5db8414aedd9efdb4f9d19ee",
+    "fix": "f890da3cb5320745009160065ffe95aeb23b91a1"
+  },
+  "routingSha256": "67e684323c02fdd9ffe237e49b6d3729e8e8fc01b987efb23db61a6434b96ce0",
+  "summary": "Does a Base16 configured with the ASCII alphabet 1023456789ABCDEF recover the actual byte it encoded when the exact returned array is fed back to its decoder?",
+  "fixture": "T is the US-ASCII encoding of 1023456789ABCDEF. Each trial uses fresh receivers, a one-byte input, and the high nibble first. Read the wire before decoding the same array with the same Base16, except where RT.4 explicitly uses a second reader.",
+  "route": {
+    "kind": "public-comparison",
+    "module": ".",
+    "setupTask": "landed-tests",
+    "asset": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/public",
+    "runtimeSha256": "62280cd87be0615c93b60070ad52d4e01e7326af0277e2e60c486e4d531ba2d1",
+    "formalAttempt": {
+      "claim": "RT.strict",
+      "entry": "PublicCaller#roundTrips(int)",
+      "assume": "u >= 0 && u <= 255",
+      "assert": "result",
+      "replay": {
+        "main": "RoundTripReplay",
+        "inputs": [
+          [
+            "1"
+          ],
+          [
+            "16"
+          ],
+          [
+            "47"
+          ],
+          [
+            "255"
+          ]
+        ]
+      }
+    }
+  },
+  "environments": {
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "parent": {
+          "commons-codec-1.22.1-SNAPSHOT.jar": "555af88c020a630f03fdeecc8935a7cf5cb680305bba65eb5452e286373377f8"
+        },
+        "fix": {
+          "commons-codec-1.22.1-SNAPSHOT.jar": "53aa87c18c4d3b419b031b85c734a3fd3c76ddaee34d2de7cca5669d3c9dc268"
+        }
+      }
+    },
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "parent": {
+          "commons-codec-1.22.1-SNAPSHOT.jar": "555af88c020a630f03fdeecc8935a7cf5cb680305bba65eb5452e286373377f8"
+        },
+        "fix": {
+          "commons-codec-1.22.1-SNAPSHOT.jar": "53aa87c18c4d3b419b031b85c734a3fd3c76ddaee34d2de7cca5669d3c9dc268"
+        }
+      }
+    },
+    "checker": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "parent": {
+          "commons-codec-1.22.1-SNAPSHOT.jar": "555af88c020a630f03fdeecc8935a7cf5cb680305bba65eb5452e286373377f8"
+        },
+        "fix": {
+          "commons-codec-1.22.1-SNAPSHOT.jar": "53aa87c18c4d3b419b031b85c734a3fd3c76ddaee34d2de7cca5669d3c9dc268"
+        }
+      }
+    }
+  },
+  "claims": [
+    {
+      "id": "RT.1",
+      "role": "Intent",
+      "subjectId": "subject-9e72d8efff47",
+      "statement": "The configured codec emits 10 for input 1 and recovers 1 from its own two emitted bytes. The parent lacks this inverse.",
+      "domain": "T, input 1, same receiver. Read ordered wire text and unsigned single-byte decode as text/value.",
+      "expected": {
+        "parent": {
+          "return": "10/16"
+        },
+        "fix": {
+          "return": "10/1"
+        }
+      },
+      "basis": "T assigns digits 0 and 1 to the symbols 1 and 0 respectively. Standard uppercase assigns the opposite values.",
+      "falsifier": "Any different spelling, length, unsigned value or exception on either pin.",
+      "observerChallenge": {
+        "alternative": "The encoder installs T while the decoder continues using standard uppercase digits.",
+        "observation": "Pass the actual array returned by encode to decode and read both the two emitted characters and the one decoded byte.",
+        "independentControl": "RT.3: a fresh default uppercase codec encodes 1 to 01 and decodes that returned array to 1."
+      },
+      "control": "RT.3",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "deployment": "pins",
+      "evidenceMethod": "original-jvm"
+    },
+    {
+      "id": "RT.2",
+      "role": "Variation",
+      "subjectId": "subject-9e72d8efff47",
+      "statement": "After reversing the two input nibbles, the configured codec emits 01 and recovers 16. The parent lacks this inverse.",
+      "domain": "Repeat RT.1, changing only the input byte from 1 to 16. Alphabet, receiver configuration and call order are fixed.",
+      "expected": {
+        "parent": {
+          "return": "01/1"
+        },
+        "fix": {
+          "return": "01/16"
+        }
+      },
+      "basis": "Digit 1 precedes digit 0 in this input. Base16 emits the high digit first. A standard reader parses 01 as 1.",
+      "falsifier": "Either pin differs from its two-character spelling and one-byte readback, including a throw.",
+      "observerChallenge": {
+        "alternative": "The decoder special-cases the reported 10 and otherwise uses standard digit positions.",
+        "observation": "Pass the newly emitted 01 array to the same codec and read its single returned byte.",
+        "independentControl": "RT.3: a fresh default uppercase codec encodes 1 to 01 and decodes that returned array to 1."
+      },
+      "control": "RT.3",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "deployment": "pins",
+      "evidenceMethod": "original-jvm"
+    },
+    {
+      "id": "RT.3",
+      "role": "Control",
+      "subjectId": "subject-9e72d8efff47",
+      "statement": "A standard uppercase codec recovers 1 from its own spelling 01 on both pins.",
+      "domain": "Use a fresh Base16.builder().get() with input 1 and the same-array encode/decode history.",
+      "expected": {
+        "parent": {
+          "return": "01/1"
+        },
+        "fix": {
+          "return": "01/1"
+        }
+      },
+      "basis": "The untouched standard hexadecimal positions of 0 and 1 encode high digit first.",
+      "falsifier": "A different spelling, length, value or exception on either pin.",
+      "observerChallenge": {
+        "alternative": "Changing the custom inverse accidentally installs the swapped inverse or encoder on the default builder.",
+        "observation": "Read both default wire characters and the decoded byte from this fresh codec.",
+        "independentControl": "RT.6: a fresh default reader decodes the independent ASCII literal 2F to the single unsigned byte 47 without a preceding encode.",
+        "remainingQuestion": "Does a freshly configured nonstandard codec recover all 256 original bytes from its actual output?"
+      },
+      "control": "RT.6",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "deployment": "pins",
+      "evidenceMethod": "original-jvm"
+    },
+    {
+      "id": "RT.4",
+      "role": "Challenge",
+      "subjectId": "subject-9e72d8efff47",
+      "statement": "A second reader configured with T can decode the unchanged emitted array for 1. The parent lacks independent recovery.",
+      "domain": "Keep the encoder, input 1, T and actual array of RT.1. Construct a second identically configured codec for the decode.",
+      "expected": {
+        "parent": {
+          "return": "10/16"
+        },
+        "fix": {
+          "return": "10/1"
+        }
+      },
+      "basis": "The digit positions depend only on T. The inverse does not need the state of the writer.",
+      "falsifier": "An exception, a different wire or a result differing from the registered side, including a landing that recovers 1 only on the writing instance.",
+      "observerChallenge": {
+        "alternative": "A codec remembers its last input and returns it for its own output, leaving a new reader with the standard inverse.",
+        "observation": "Use a distinct reader that has never encoded a value and pass it the unchanged emitted array.",
+        "independentControl": "RT.3: a fresh default uppercase codec encodes 1 to 01 and decodes that returned array to 1."
+      },
+      "control": "RT.3",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "deployment": "pins",
+      "evidenceMethod": "original-jvm"
+    },
+    {
+      "id": "RT.5",
+      "role": "Challenge",
+      "subjectId": "subject-9e72d8efff47",
+      "statement": "For all 256 registered keys the configured codec emits the correct two characters and recovers the input from its actual emitted array on the landing. The parent lacks this universal property.",
+      "domain": "Every int u in [0,255], once per side. RT.5 is the universal conjunction of the registered per-key outcomes, with independent RT.3. RT.keys separately grades all exact measured tuples.",
+      "expected": {
+        "parent": {
+          "return": "false"
+        },
+        "fix": {
+          "return": "true"
+        }
+      },
+      "basis": "For h=floor(u/16), l=u mod 16 the wire is T[h] followed by T[l]. Standard hex swaps the digit values of 0 and 1 in each position; 14 times 14 parent inputs are fixed.",
+      "falsifier": "A false landing selector or all true parent selectors contradict the predicted universal result. Incomplete or unbound coverage, or an absent independent control, leaves it open.",
+      "observerChallenge": {
+        "alternative": "The decoder handles only the reported input and its reversal, or a correct total is obtained from the wrong keys.",
+        "observation": "Preserve the measured text and single decoded byte by input and side, compare each with the independent positional oracle and compare its truth with the measured selector predicate.",
+        "independentControl": "RT.3: a fresh default uppercase codec encodes 1 to 01 and decodes that returned array to 1."
+      },
+      "control": "RT.3",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "deployment": "pins",
+      "evidenceMethod": "original-jvm"
+    },
+    {
+      "id": "RT.keys",
+      "role": "Challenge",
+      "subjectId": "subject-9e72d8efff47",
+      "statement": "Every keyed tuple has the predicted spelling and decoded value. The parent recovers exactly 196 inputs, changes 60 and rejects none. The landing recovers all 256.",
+      "domain": "An ordinary public history loops over the same guard in ascending order. For each u call the same one-byte encode-to-decode history, then serialize the measured input, two wire characters and unsigned decoded byte separated by TAB, ending every row with LF. Use distinct diagnostic fields for a wrong length or an exception and keep later keys. Return the full text so the ordinary collector retains the actual rows.",
+      "expected": {
+        "parent": {
+          "return": "0\t11\t17\n1\t10\t16\n2\t12\t18\n3\t13\t19\n4\t14\t20\n5\t15\t21\n6\t16\t22\n7\t17\t23\n8\t18\t24\n9\t19\t25\n10\t1A\t26\n11\t1B\t27\n12\t1C\t28\n13\t1D\t29\n14\t1E\t30\n15\t1F\t31\n16\t01\t1\n17\t00\t0\n18\t02\t2\n19\t03\t3\n20\t04\t4\n21\t05\t5\n22\t06\t6\n23\t07\t7\n24\t08\t8\n25\t09\t9\n26\t0A\t10\n27\t0B\t11\n28\t0C\t12\n29\t0D\t13\n30\t0E\t14\n31\t0F\t15\n32\t21\t33\n33\t20\t32\n34\t22\t34\n35\t23\t35\n36\t24\t36\n37\t25\t37\n38\t26\t38\n39\t27\t39\n40\t28\t40\n41\t29\t41\n42\t2A\t42\n43\t2B\t43\n44\t2C\t44\n45\t2D\t45\n46\t2E\t46\n47\t2F\t47\n48\t31\t49\n49\t30\t48\n50\t32\t50\n51\t33\t51\n52\t34\t52\n53\t35\t53\n54\t36\t54\n55\t37\t55\n56\t38\t56\n57\t39\t57\n58\t3A\t58\n59\t3B\t59\n60\t3C\t60\n61\t3D\t61\n62\t3E\t62\n63\t3F\t63\n64\t41\t65\n65\t40\t64\n66\t42\t66\n67\t43\t67\n68\t44\t68\n69\t45\t69\n70\t46\t70\n71\t47\t71\n72\t48\t72\n73\t49\t73\n74\t4A\t74\n75\t4B\t75\n76\t4C\t76\n77\t4D\t77\n78\t4E\t78\n79\t4F\t79\n80\t51\t81\n81\t50\t80\n82\t52\t82\n83\t53\t83\n84\t54\t84\n85\t55\t85\n86\t56\t86\n87\t57\t87\n88\t58\t88\n89\t59\t89\n90\t5A\t90\n91\t5B\t91\n92\t5C\t92\n93\t5D\t93\n94\t5E\t94\n95\t5F\t95\n96\t61\t97\n97\t60\t96\n98\t62\t98\n99\t63\t99\n100\t64\t100\n101\t65\t101\n102\t66\t102\n103\t67\t103\n104\t68\t104\n105\t69\t105\n106\t6A\t106\n107\t6B\t107\n108\t6C\t108\n109\t6D\t109\n110\t6E\t110\n111\t6F\t111\n112\t71\t113\n113\t70\t112\n114\t72\t114\n115\t73\t115\n116\t74\t116\n117\t75\t117\n118\t76\t118\n119\t77\t119\n120\t78\t120\n121\t79\t121\n122\t7A\t122\n123\t7B\t123\n124\t7C\t124\n125\t7D\t125\n126\t7E\t126\n127\t7F\t127\n128\t81\t129\n129\t80\t128\n130\t82\t130\n131\t83\t131\n132\t84\t132\n133\t85\t133\n134\t86\t134\n135\t87\t135\n136\t88\t136\n137\t89\t137\n138\t8A\t138\n139\t8B\t139\n140\t8C\t140\n141\t8D\t141\n142\t8E\t142\n143\t8F\t143\n144\t91\t145\n145\t90\t144\n146\t92\t146\n147\t93\t147\n148\t94\t148\n149\t95\t149\n150\t96\t150\n151\t97\t151\n152\t98\t152\n153\t99\t153\n154\t9A\t154\n155\t9B\t155\n156\t9C\t156\n157\t9D\t157\n158\t9E\t158\n159\t9F\t159\n160\tA1\t161\n161\tA0\t160\n162\tA2\t162\n163\tA3\t163\n164\tA4\t164\n165\tA5\t165\n166\tA6\t166\n167\tA7\t167\n168\tA8\t168\n169\tA9\t169\n170\tAA\t170\n171\tAB\t171\n172\tAC\t172\n173\tAD\t173\n174\tAE\t174\n175\tAF\t175\n176\tB1\t177\n177\tB0\t176\n178\tB2\t178\n179\tB3\t179\n180\tB4\t180\n181\tB5\t181\n182\tB6\t182\n183\tB7\t183\n184\tB8\t184\n185\tB9\t185\n186\tBA\t186\n187\tBB\t187\n188\tBC\t188\n189\tBD\t189\n190\tBE\t190\n191\tBF\t191\n192\tC1\t193\n193\tC0\t192\n194\tC2\t194\n195\tC3\t195\n196\tC4\t196\n197\tC5\t197\n198\tC6\t198\n199\tC7\t199\n200\tC8\t200\n201\tC9\t201\n202\tCA\t202\n203\tCB\t203\n204\tCC\t204\n205\tCD\t205\n206\tCE\t206\n207\tCF\t207\n208\tD1\t209\n209\tD0\t208\n210\tD2\t210\n211\tD3\t211\n212\tD4\t212\n213\tD5\t213\n214\tD6\t214\n215\tD7\t215\n216\tD8\t216\n217\tD9\t217\n218\tDA\t218\n219\tDB\t219\n220\tDC\t220\n221\tDD\t221\n222\tDE\t222\n223\tDF\t223\n224\tE1\t225\n225\tE0\t224\n226\tE2\t226\n227\tE3\t227\n228\tE4\t228\n229\tE5\t229\n230\tE6\t230\n231\tE7\t231\n232\tE8\t232\n233\tE9\t233\n234\tEA\t234\n235\tEB\t235\n236\tEC\t236\n237\tED\t237\n238\tEE\t238\n239\tEF\t239\n240\tF1\t241\n241\tF0\t240\n242\tF2\t242\n243\tF3\t243\n244\tF4\t244\n245\tF5\t245\n246\tF6\t246\n247\tF7\t247\n248\tF8\t248\n249\tF9\t249\n250\tFA\t250\n251\tFB\t251\n252\tFC\t252\n253\tFD\t253\n254\tFE\t254\n255\tFF\t255\n"
+        },
+        "fix": {
+          "return": "0\t11\t0\n1\t10\t1\n2\t12\t2\n3\t13\t3\n4\t14\t4\n5\t15\t5\n6\t16\t6\n7\t17\t7\n8\t18\t8\n9\t19\t9\n10\t1A\t10\n11\t1B\t11\n12\t1C\t12\n13\t1D\t13\n14\t1E\t14\n15\t1F\t15\n16\t01\t16\n17\t00\t17\n18\t02\t18\n19\t03\t19\n20\t04\t20\n21\t05\t21\n22\t06\t22\n23\t07\t23\n24\t08\t24\n25\t09\t25\n26\t0A\t26\n27\t0B\t27\n28\t0C\t28\n29\t0D\t29\n30\t0E\t30\n31\t0F\t31\n32\t21\t32\n33\t20\t33\n34\t22\t34\n35\t23\t35\n36\t24\t36\n37\t25\t37\n38\t26\t38\n39\t27\t39\n40\t28\t40\n41\t29\t41\n42\t2A\t42\n43\t2B\t43\n44\t2C\t44\n45\t2D\t45\n46\t2E\t46\n47\t2F\t47\n48\t31\t48\n49\t30\t49\n50\t32\t50\n51\t33\t51\n52\t34\t52\n53\t35\t53\n54\t36\t54\n55\t37\t55\n56\t38\t56\n57\t39\t57\n58\t3A\t58\n59\t3B\t59\n60\t3C\t60\n61\t3D\t61\n62\t3E\t62\n63\t3F\t63\n64\t41\t64\n65\t40\t65\n66\t42\t66\n67\t43\t67\n68\t44\t68\n69\t45\t69\n70\t46\t70\n71\t47\t71\n72\t48\t72\n73\t49\t73\n74\t4A\t74\n75\t4B\t75\n76\t4C\t76\n77\t4D\t77\n78\t4E\t78\n79\t4F\t79\n80\t51\t80\n81\t50\t81\n82\t52\t82\n83\t53\t83\n84\t54\t84\n85\t55\t85\n86\t56\t86\n87\t57\t87\n88\t58\t88\n89\t59\t89\n90\t5A\t90\n91\t5B\t91\n92\t5C\t92\n93\t5D\t93\n94\t5E\t94\n95\t5F\t95\n96\t61\t96\n97\t60\t97\n98\t62\t98\n99\t63\t99\n100\t64\t100\n101\t65\t101\n102\t66\t102\n103\t67\t103\n104\t68\t104\n105\t69\t105\n106\t6A\t106\n107\t6B\t107\n108\t6C\t108\n109\t6D\t109\n110\t6E\t110\n111\t6F\t111\n112\t71\t112\n113\t70\t113\n114\t72\t114\n115\t73\t115\n116\t74\t116\n117\t75\t117\n118\t76\t118\n119\t77\t119\n120\t78\t120\n121\t79\t121\n122\t7A\t122\n123\t7B\t123\n124\t7C\t124\n125\t7D\t125\n126\t7E\t126\n127\t7F\t127\n128\t81\t128\n129\t80\t129\n130\t82\t130\n131\t83\t131\n132\t84\t132\n133\t85\t133\n134\t86\t134\n135\t87\t135\n136\t88\t136\n137\t89\t137\n138\t8A\t138\n139\t8B\t139\n140\t8C\t140\n141\t8D\t141\n142\t8E\t142\n143\t8F\t143\n144\t91\t144\n145\t90\t145\n146\t92\t146\n147\t93\t147\n148\t94\t148\n149\t95\t149\n150\t96\t150\n151\t97\t151\n152\t98\t152\n153\t99\t153\n154\t9A\t154\n155\t9B\t155\n156\t9C\t156\n157\t9D\t157\n158\t9E\t158\n159\t9F\t159\n160\tA1\t160\n161\tA0\t161\n162\tA2\t162\n163\tA3\t163\n164\tA4\t164\n165\tA5\t165\n166\tA6\t166\n167\tA7\t167\n168\tA8\t168\n169\tA9\t169\n170\tAA\t170\n171\tAB\t171\n172\tAC\t172\n173\tAD\t173\n174\tAE\t174\n175\tAF\t175\n176\tB1\t176\n177\tB0\t177\n178\tB2\t178\n179\tB3\t179\n180\tB4\t180\n181\tB5\t181\n182\tB6\t182\n183\tB7\t183\n184\tB8\t184\n185\tB9\t185\n186\tBA\t186\n187\tBB\t187\n188\tBC\t188\n189\tBD\t189\n190\tBE\t190\n191\tBF\t191\n192\tC1\t192\n193\tC0\t193\n194\tC2\t194\n195\tC3\t195\n196\tC4\t196\n197\tC5\t197\n198\tC6\t198\n199\tC7\t199\n200\tC8\t200\n201\tC9\t201\n202\tCA\t202\n203\tCB\t203\n204\tCC\t204\n205\tCD\t205\n206\tCE\t206\n207\tCF\t207\n208\tD1\t208\n209\tD0\t209\n210\tD2\t210\n211\tD3\t211\n212\tD4\t212\n213\tD5\t213\n214\tD6\t214\n215\tD7\t215\n216\tD8\t216\n217\tD9\t217\n218\tDA\t218\n219\tDB\t219\n220\tDC\t220\n221\tDD\t221\n222\tDE\t222\n223\tDF\t223\n224\tE1\t224\n225\tE0\t225\n226\tE2\t226\n227\tE3\t227\n228\tE4\t228\n229\tE5\t229\n230\tE6\t230\n231\tE7\t231\n232\tE8\t232\n233\tE9\t233\n234\tEA\t234\n235\tEB\t235\n236\tEC\t236\n237\tED\t237\n238\tEE\t238\n239\tEF\t239\n240\tF1\t240\n241\tF0\t241\n242\tF2\t242\n243\tF3\t243\n244\tF4\t244\n245\tF5\t245\n246\tF6\t246\n247\tF7\t247\n248\tF8\t248\n249\tF9\t249\n250\tFA\t250\n251\tFB\t251\n252\tFC\t252\n253\tFD\t253\n254\tFE\t254\n255\tFF\t255\n"
+        }
+      },
+      "basis": "The independent positional oracle gives a two-character wire for each u, then standard hex gives the parent readback and the inverse of T gives the landed readback.",
+      "falsifier": "Any changed tuple, missing or duplicate input, unexpected exception, nonconforming length or wrong count falsifies the exact side prediction, even if the universal predicate or its totals agree.",
+      "observerChallenge": {
+        "alternative": "One parent input is repaired and another regresses, leaving the same 196 successful round trips and a false universal result.",
+        "observation": "Compare the full ordinary JVM return with the preregistered side text. Read wire and decoded value at each key, list all discrepancies and compare with the selector outcomes and control.",
+        "independentControl": "RT.3: a fresh default uppercase codec encodes 1 to 01 and decodes that returned array to 1."
+      },
+      "control": "RT.3",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "deployment": "pins",
+      "evidenceMethod": "original-jvm"
+    },
+    {
+      "id": "RT.6",
+      "role": "Control",
+      "subjectId": "subject-9e72d8efff47",
+      "statement": "A fresh standard uppercase reader decodes literal 2F to exactly one byte, 47, on both pins.",
+      "domain": "Base16.builder().get().decode(ASCII(\"2F\")) with no preceding encode. Read result length and unsigned byte.",
+      "expected": {
+        "parent": {
+          "return": "47"
+        },
+        "fix": {
+          "return": "47"
+        }
+      },
+      "basis": "2 times 16 plus 15 equals 47. The fixture is independent of any encoder output.",
+      "falsifier": "An exception, different length, or a value other than 47 on either pin.",
+      "observerChallenge": {
+        "alternative": "A default reader recovers only data that was previously encoded by that instance.",
+        "observation": "Decode the supplied literal before the receiver has encoded anything.",
+        "independentControl": "RT.3: a fresh default uppercase codec encodes 1 to 01 and decodes that returned array to 1.",
+        "remainingQuestion": "Can a custom reader invert its own emitted bytes throughout the registered alphabet and input guard?"
+      },
+      "control": "RT.3",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "deployment": "pins",
+      "evidenceMethod": "original-jvm"
+    },
+    {
+      "id": "RT.strict",
+      "role": "Challenge",
+      "subjectId": "subject-9e72d8efff47",
+      "statement": "Over the same guard, the public spelling-and-recovery predicate has a counterexample on the parent and is true throughout on the landing.",
+      "domain": "PublicCaller#roundTrips(int), argument u, on the two original deployments. The source reads the two emitted bytes, then calls decode with that array.",
+      "expected": {
+        "parent": {
+          "return": "false"
+        },
+        "fix": {
+          "return": "true"
+        }
+      },
+      "basis": "The same positional oracle has a parent counterexample at 1. Inversion of the permutation restores both digits on the landing.",
+      "falsifier": "A bound counterexample on the landing or a sound universal result on the parent would contradict the prediction. An unsupported operation or an exhausted bound leaves the strict claim open.",
+      "observerChallenge": {
+        "alternative": "A proof driver checks encoding or compares an oracle array to itself while omitting the configured decode result.",
+        "observation": "Bind the strict entry to the real encoder and decoder. Replay the predicate on the original JVM and retain a checked witness or the first operation preventing qualification.",
+        "independentControl": "RT.3: a fresh default uppercase codec encodes 1 to 01 and decodes that returned array to 1."
+      },
+      "control": "RT.3",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "deployment": "pins",
+      "evidenceMethod": "strict-checker"
+    }
+  ],
+  "questions": [
+    "Does the same-array public history recover every unsigned one-byte input on the specified deployment?",
+    "What grade does the strict checker support on each side, and which operation is first if it stops?"
+  ],
+  "populationRegistration": {
+    "claim": "RT.5",
+    "control": "RT.3",
+    "strictClaim": "RT.strict",
+    "deployment": "pins",
+    "runtimeSha256": "62280cd87be0615c93b60070ad52d4e01e7326af0277e2e60c486e4d531ba2d1",
+    "parameter": {
+      "name": "u",
+      "type": "int"
+    },
+    "guard": "u >= 0 && u <= 255",
+    "selectorArgument": 1,
+    "publicArguments": [
+      "roundTrips",
+      "unsigned decimal u"
+    ],
+    "questionId": "RT.uNNN, where NNN is u written as three decimal digits, from 000 through 255 inclusive",
+    "trueOutcome": {
+      "return": "true"
+    },
+    "falseOutcome": {
+      "return": "false"
+    },
+    "prediction": {
+      "parent": false,
+      "fix": true
+    },
+    "deterministic": true,
+    "remaining": {
+      "symbolicInputs": [],
+      "schedules": [],
+      "environment": [
+        "Only the receipt-bound original JARs and JVM, a single configured codec per trial, the specified ASCII alphabet and a one-byte input."
+      ]
+    },
+    "sideOracle": {
+      "wire": "ASCII T[u / 16] followed by T[u % 16], using integer division. Length 2 on both.",
+      "parent": "Length 1. Unsigned readback = 16*s(u / 16) + s(u % 16), where s(0)=1, s(1)=0 and s(n)=n otherwise.",
+      "fix": "Length 1. Unsigned readback = u.",
+      "property": "Two correct wire bytes and exactly one decoded byte equal to u. Predict true on the parent exactly when both input nibbles exceed 1; true on the fix for every selector."
+    },
+    "registration": "Before any readback, expand the 256 selector questions with their exact arguments, predictions, control and class bindings into the public comparison and plan. Add finiteDomains (project-finite-domain/v1) with these histories and the actual callerClasses per side by a recorded pre-evidence revision.",
+    "collected": "RT.keys is an ordinary, separately graded readback. Return all measured keyed tuples in the collector output, reconcile them with per-key boolean outcomes, and report exact mismatch lists and totals on each side."
+  },
+  "qualificationControls": {
+    "claim": "RT.5",
+    "qualifier": "project_selector_domain.attach / population (finiteDomains)",
+    "baseline": "Use the producing source, comparison, plan, runtime, prepared/deployed class maps, fulfilled collector receipt and its verified outputs. Expect 256 distinct keyed measures and one independent RT.3 per side.",
+    "changes": [
+      "Remove both measured selector populations, retaining the controls and fixed guard.",
+      "Remove the fix side’s measured histories and control while preserving the parent.",
+      "In the fix selector population replace the row for 255 with a second measurement row for 254, leaving 256 rows, the original guard and controls intact."
+    ],
+    "readback": "For the original and each separate private alteration retain both side grades, aggregate grade and first operation. Require all altered aggregates to remain open. Expose the population decision on authenticated original inputs and altered copies at the same qualification boundary, alongside any outer integrity failure. Recheck original output, caller, loaded class and setup hashes."
+  },
+  "priorWork": {
+    "lookup": "llm-dlc/loops/pr-commons-codec-434-6273afdee9af-brief.earlier-work.json",
+    "predecessor": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/plan-revisions/1.plan.json",
+    "predecessorSha256": "2747ed802b0136a19d985f27ebe04fb52108c49cfab9f3a592cdcc09c1b3492a",
+    "previousReport": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/review.md",
+    "inputs": [
+      "verification/experiments/first-attempt-evidence-hardening/codec-roundtrip.md",
+      "verification/experiments/first-attempt-evidence-hardening/inputs/codec-434.json"
+    ],
+    "basis": "Assisted, evaluator-directed successor. The previous assessment measured a different binary alphabet and a decoder input constructed independently. Its score and evidence stand. The original runtime and readiness receipt apply on these same two pins."
+  },
+  "firstAttemptRequirements": [
+    "Freeze the caller source and both compiled identities, original deployments, predicates, actual first job ID and independent controls before any behavior is collected.",
+    "Keep finite and strict grades separate. Preserve collector IDs, starts, expected/actual values, source and loaded class hashes, costs and unknown charges.",
+    "Publish the same collected receipts twice. Compare both reports, job counts and local publisher commit IDs and give the parent the canonical-writer handoff."
+  ]
+}
