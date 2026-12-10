@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-10T03:14:23.471Z",
-  "duration_seconds": 2108817,
+  "ended": "2026-12-10T03:15:41.010Z",
+  "duration_seconds": 2108894,
   "stats": {
     "turns": 3631,
-    "api_calls": 15775,
-    "tool_calls": 13734,
+    "api_calls": 15778,
+    "tool_calls": 13737,
     "tool_errors": 140,
     "compactions": 37,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 39222,
-      "output_tokens": 6356085,
-      "cache_read_input_tokens": 5029870655,
-      "cache_creation_input_tokens": 21652712
+      "input_tokens": 39228,
+      "output_tokens": 6357648,
+      "cache_read_input_tokens": 5030542249,
+      "cache_creation_input_tokens": 21655338
     }
   },
   "tools": {
-    "Bash": 13160,
+    "Bash": 13163,
     "SendMessage": 294,
     "Edit": 80,
     "ToolSearch": 45,
@@ -623,24 +623,24 @@
     {
       "index": 37,
       "started": "2026-12-09T22:55:01.672Z",
-      "ended": "2026-12-10T03:14:23.471Z",
+      "ended": "2026-12-10T03:15:41.010Z",
       "turns": 29,
-      "api_calls": 156,
+      "api_calls": 159,
       "usage": {
-        "input_tokens": 364,
-        "output_tokens": 66619,
-        "cache_read_input_tokens": 24775970,
-        "cache_creation_input_tokens": 208913
+        "input_tokens": 370,
+        "output_tokens": 68182,
+        "cache_read_input_tokens": 25447564,
+        "cache_creation_input_tokens": 211539
       },
-      "peak_context_tokens": 222853
+      "peak_context_tokens": 225479
     }
   ],
   "log": {
-    "sha256": "b9bf18f515cd2b9353c4fc51515e1f55e5aa71c06661b1acf0128f2bf34295ab",
-    "bytes": 248139361,
-    "lines": 144872,
-    "gzip_bytes": 39419147,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/b9bf18f515cd2b9353c4fc51515e1f55e5aa71c06661b1acf0128f2bf34295ab.jsonl.gz"
+    "sha256": "3c877c4da319655089b87378aad0e5069881b5cf46c861d15a29c2e7d38cb1df",
+    "bytes": 248208771,
+    "lines": 144909,
+    "gzip_bytes": 39430136,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/3c877c4da319655089b87378aad0e5069881b5cf46c861d15a29c2e7d38cb1df.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -43169,8 +43169,16 @@
       "commit_id": null,
       "immutable": false,
       "summary": "Merge the single-agent run pr-first-attempt-evidence into the line",
-      "body": "Brings turn 04 of the 2026-12-09 queue (pr-first-attempt-evidence, Codex Astra max in session abaf5e8b, workspace foundation-domain-streams; product frozen at 595a286feea8, evidence and handoff at 668d807b8f31) to the default line. The queue's landing took the merge back on jobs/setup.py, verification/scripts.json and verification/scripts.md, because the line had meanwhile landed low-hanging-fixes (tvovzpzo), which also changed jobs/setup.py; the watcher made the merge by hand as llm-dlc/operating-notes.md 'A landing that conflicts' describes.\n\nMerge: merge_resolution.py resolve rendered verification/scripts.json, verification/scripts.md (jobs/script_inventory.py --write) and lib/tests/costs.json (test_costs.py estimate) again. jobs/setup.py met in cmd_record, where each side added to the same lines and neither removed what the other relied on: the run (rllxpzyn) writes a later assessment's own member-setup.json/.md and reports them as memberRecord; low-hanging-fixes scoped the record to --case/--all-cases, guarding the shared setup record with  and reporting counts from the scoped view (view_doc) with scopedTo. Both kept: the member block first, then the shared record under , and the printed summary with memberRecord, the scoped counts and scopedTo. Tests: jobs/test_setup.py 30/30 on the merge, then test_costs.py run --changed --from 1110d3260020 (everything the run brought in): 156 of 156 suites, 2,736 tests, 0 skipped.",
+      "body": "Brings turn 04 of the 2026-12-09 queue (pr-first-attempt-evidence, Codex Astra max in session abaf5e8b, workspace foundation-domain-streams; product frozen at 595a286feea8, evidence and handoff at 668d807b8f31) to the default line. The queue's landing took the merge back on jobs/setup.py, verification/scripts.json and verification/scripts.md, because the line had meanwhile landed low-hanging-fixes (tvovzpzo), which also changed jobs/setup.py; the watcher made the merge by hand as llm-dlc/operating-notes.md 'A landing that conflicts' describes.\n\nMerge: merge_resolution.py resolve rendered verification/scripts.json, verification/scripts.md (jobs/script_inventory.py --write) and lib/tests/costs.json (test_costs.py estimate) again. jobs/setup.py met in cmd_record, where each side added to the same lines and neither removed what the other relied on: the run (rllxpzyn) writes a later assessment's own member-setup.json/.md and reports them as memberRecord; low-hanging-fixes scoped the record to --case/--all-cases, guarding the shared setup record with 'not requested_cases' and reporting counts from the scoped view (view_doc) with scopedTo. Both kept: the member block first, then the shared record under 'if not later and not requested_cases:', and the printed summary with memberRecord, the scoped counts and scopedTo. Tests: jobs/test_setup.py 30/30 on the merge, then test_costs.py run --changed --from 1110d3260020 (everything the run brought in): 156 of 156 suites, 2,736 tests, 0 skipped.",
       "log_sha256": "b9bf18f515cd2b9353c4fc51515e1f55e5aa71c06661b1acf0128f2bf34295ab"
+    },
+    {
+      "change_id": "qmxluskysxmkutrvylpzwxymluwuottn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the review candidates up to the landed reviews",
+      "body": "The landing brought reviews whose findings verification/review-candidates.md did not list yet, or no longer lists as they are: review_candidates.py rendered it again from every published review (0 candidate(s) new to the page). The page is generated; what was decided about a candidate is in verification/review-candidates.json.",
+      "log_sha256": "3c877c4da319655089b87378aad0e5069881b5cf46c861d15a29c2e7d38cb1df"
     }
   ],
   "logs": {
@@ -46949,6 +46957,12 @@
       "lines": 111239,
       "gzip_bytes": 29351778,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/3c63f95fe1810ac04da2ae34e389490c97bd3d9de628b4a57890f21c48fdbdb9.jsonl.gz"
+    },
+    "3c877c4da319655089b87378aad0e5069881b5cf46c861d15a29c2e7d38cb1df": {
+      "bytes": 248208771,
+      "lines": 144909,
+      "gzip_bytes": 39430136,
+      "url": null
     },
     "3c88d4ac6922bca2b160845f057ed7074888f55be415ee6fa1c44516194e037e": {
       "bytes": 82868615,
