@@ -1,0 +1,951 @@
+--- /dev/null
++++ b/verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first/runs/20261210-043223-pr-commons-collect-7-review-a8c4c210/execution.json
+@@ -0,0 +1,226 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/apache/commons-collections/pull/701",
++  "revisions": {
++    "parent": "a70ffd614602fa07d2429d76f77abcd1816d0be9",
++    "fix": "e218502f9f82237404bbce8e8ba5f81ffb467198"
++  },
++  "job": "20261210-043223-pr-commons-collect-7-review-a8c4c210",
++  "planSha256": "01cd8cd6bab1e362c944eaf8bbbe08900a1b794f3318444083d45d142b764ea6",
++  "handoffSha256": "6602154dccb56fae3b46b0094bcb9d2ce52f28a495a63f3fbf5b66641f8eec40",
++  "rows": [
++    {
++      "claim": "Q1",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
++      }
++    },
++    {
++      "claim": "Q2",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
++      }
++    },
++    {
++      "claim": "Q3",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++      }
++    },
++    {
++      "claim": "Q4",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "k/3/0/k"
++      }
++    },
++    {
++      "claim": "Q5",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "k/2/2/java.util.ConcurrentModificationException"
++      }
++    },
++    {
++      "claim": "Q6",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "k/2/2/k"
++      }
++    },
++    {
++      "claim": "Q1",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++      }
++    },
++    {
++      "claim": "Q2",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++      }
++    },
++    {
++      "claim": "Q3",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++      }
++    },
++    {
++      "claim": "Q4",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "k/0/0/java.util.ConcurrentModificationException"
++      }
++    },
++    {
++      "claim": "Q5",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "k/2/2/java.util.ConcurrentModificationException"
++      }
++    },
++    {
++      "claim": "Q6",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "k/2/2/k"
++      }
++    },
++    {
++      "claim": "Q7",
++      "side": "parent",
++      "kind": "open",
++      "blocker": "compile: the requested task has no passed readiness receipt: the plan names `attached-test-jar`, and the setup has no passed task of that name and records no mapping for it (its tasks: `landed-tests` at `tests-run`). Add the task, map it to one that meets the role (`jobs/setup.py map`), or revise the plan to name the task that was prepared (`project_plan.py revise`)"
++    },
++    {
++      "claim": "Q7",
++      "side": "fix",
++      "kind": "open",
++      "blocker": "compile: the requested task has no passed readiness receipt: the plan names `attached-test-jar`, and the setup has no passed task of that name and records no mapping for it (its tasks: `landed-tests` at `tests-run`). Add the task, map it to one that meets the role (`jobs/setup.py map`), or revise the plan to name the task that was prepared (`project_plan.py revise`)"
++    },
++    {
++      "claim": "Q8",
++      "side": "parent",
++      "kind": "open",
++      "blocker": "compile: the requested task has no passed readiness receipt: the plan names `attached-test-jar`, and the setup has no passed task of that name and records no mapping for it (its tasks: `landed-tests` at `tests-run`). Add the task, map it to one that meets the role (`jobs/setup.py map`), or revise the plan to name the task that was prepared (`project_plan.py revise`)"
++    },
++    {
++      "claim": "Q8",
++      "side": "fix",
++      "kind": "open",
++      "blocker": "compile: the requested task has no passed readiness receipt: the plan names `attached-test-jar`, and the setup has no passed task of that name and records no mapping for it (its tasks: `landed-tests` at `tests-run`). Add the task, map it to one that meets the role (`jobs/setup.py map`), or revise the plan to name the task that was prepared (`project_plan.py revise`)"
++    }
++  ],
++  "roleAdmission": {
++    "eligible": [
++      "Q1",
++      "Q2",
++      "Q3",
++      "Q4",
++      "Q5",
++      "Q6"
++    ],
++    "blocked": {
++      "Q7": "compile: the requested task has no passed readiness receipt: the plan names `attached-test-jar`, and the setup has no passed task of that name and records no mapping for it (its tasks: `landed-tests` at `tests-run`). Add the task, map it to one that meets the role (`jobs/setup.py map`), or revise the plan to name the task that was prepared (`project_plan.py revise`)",
++      "Q8": "compile: the requested task has no passed readiness receipt: the plan names `attached-test-jar`, and the setup has no passed task of that name and records no mapping for it (its tasks: `landed-tests` at `tests-run`). Add the task, map it to one that meets the role (`jobs/setup.py map`), or revise the plan to name the task that was prepared (`project_plan.py revise`)"
++    },
++    "prepared": {
++      "observation": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++          "jdkId": "tool:jdk-21.0.13-9-LTS",
++          "artifacts": {
++            "parent": {
++              "commons-collections4-4.6.0-SNAPSHOT.jar": "4a9f88ce04e99106580c0df5af7a9ba8e89d70496dcc7acd17dacc6271e3705a"
++            },
++            "fix": {
++              "commons-collections4-4.6.0-SNAPSHOT.jar": "0ed4780e68e658ce6931362bfa1f5a0f47b149c789db217ecdba522624b354e8"
++            }
++          }
++        },
++        "resolved": {
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++        },
++        "receiptKey": "07b014260762a4dd60e31df3423d4a5c44e0a740905c5f5a7c23509e08c7d98e",
++        "jobReceiptSha256": "29649e76a7c818fbeeb1a713ac100558a414a72f35dd82181cd25ada89f0e0c6",
++        "revisions": {
++          "parent": "a70ffd614602fa07d2429d76f77abcd1816d0be9",
++          "fix": "e218502f9f82237404bbce8e8ba5f81ffb467198"
++        }
++      }
++    },
++    "roleStops": {
++      "compile": "compile: the requested task has no passed readiness receipt: the plan names `attached-test-jar`, and the setup has no passed task of that name and records no mapping for it (its tasks: `landed-tests` at `tests-run`). Add the task, map it to one that meets the role (`jobs/setup.py map`), or revise the plan to name the task that was prepared (`project_plan.py revise`)"
++    }
++  },
++  "measurement": {
++    "schema": "project-measurement/v1",
++    "key": "9308199c7b6bd778e611fb85c7a8da95486e94cd6cacea6f2d5d02a0593c322c",
++    "fields": {
++      "plan": "6e45b7fe6e4853b40f8deb50ba770c7b1ab97870283d6b5c3874111910d70521",
++      "handoff": "fac369a349cebb495f9fcd2748c1aa2f587ff76e99ce802b06e9b40d30172397",
++      "jdk": "f642a1d96f0205454e4a3b7e54d29c411cafba122776421056f082b22b9e27ee",
++      "orderedClasspaths": "1b2ef6cfed81cdc3b96533c8077e86fec2f573e39ff06a1ef1f90b80d527c7c5",
++      "caller": "3dbfb8b57039d52c691e79e93c5b9c6f0e4b6412aead83acf72a2cafe4b33a36",
++      "inputs": "bcb939f87c3d1e3b073d4e85911ece41172e70dc3fb5ed82c5d420db75f701fd",
++      "runtime": "67796ab1dae7787267ab84e6b72c2bd530838e171c21ec302a54d2ea3c24b179",
++      "classOrigins": "6b30b8bf28d872101decdd140a4499dd9e352f6f40218e438eb90f492f7a3d34",
++      "measurement": "f21fa65ff7928916a0e6b82d4a44ff10585428ee68ab2202bbf6be55e05ea9c9"
++    },
++    "records": {
++      "observations.json": "6cbd64485dab6f2652663f296f5ac9392b482578a8ead31286e5a686aa8ab989",
++      "runtime.json": "5bc05b7ceab0161df10d18e96c0f37ae904b6f4d82c2209c4037efafce460e9a"
++    }
++  },
++  "classpath": {
++    "pins": {
++      "parent": [
++        {
++          "file": "parent/commons-collections4-4.6.0-SNAPSHOT.jar",
++          "sha256": "4a9f88ce04e99106580c0df5af7a9ba8e89d70496dcc7acd17dacc6271e3705a"
++        },
++        {
++          "file": "dependencies/commons-codec-1.22.0.jar",
++          "sha256": "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
++        }
++      ],
++      "fix": [
++        {
++          "file": "fix/commons-collections4-4.6.0-SNAPSHOT.jar",
++          "sha256": "0ed4780e68e658ce6931362bfa1f5a0f47b149c789db217ecdba522624b354e8"
++        },
++        {
++          "file": "dependencies/commons-codec-1.22.0.jar",
++          "sha256": "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
++        }
++      ]
++    }
++  },
++  "observations": "observations.json",
++  "jdk": "21.0.13"
++}
+--- /dev/null
++++ b/verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first/runs/20261210-043223-pr-commons-collect-7-review-a8c4c210/observations.json
+@@ -0,0 +1,449 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "00b20ba0d5e510145a729f7328f997d1c67b995dd1984042b2d027146cd9b959",
++  "runtimeSha256": "5bc05b7ceab0161df10d18e96c0f37ae904b6f4d82c2209c4037efafce460e9a",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "5068a284eb93cb56afdc20ef7ef40c579abbe1672d6fa8c487021fb135aea702"
++  },
++  "deployments": {
++    "pins": {
++      "callerClasses": {
++        "PublicCaller.class": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "Q1",
++          "outcome": {
++            "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
++          },
++          "classBindings": {
++            "org.apache.commons.collections4.multiset.HashMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/HashMultiSet.class",
++              "sha256": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet.class",
++              "sha256": "86d7bf8f3b02cb34dda8756cf03af3b7bde586088203a3284e60da26c49ba14d",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet$UniqueSetIterator": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet$UniqueSetIterator.class",
++              "sha256": "c8b820f3ae45e49c5654c5fa9b73a1b5a0611877eaf8e6715845fdf29d32dabf",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet$EntrySetIterator.class",
++              "sha256": "46a839d028164abd9cd082d92e0efb054818a6937a867843c838571d117d90e0",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "Q2",
++          "outcome": {
++            "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
++          },
++          "classBindings": {
++            "org.apache.commons.collections4.multiset.HashMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/HashMultiSet.class",
++              "sha256": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet.class",
++              "sha256": "86d7bf8f3b02cb34dda8756cf03af3b7bde586088203a3284e60da26c49ba14d",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet$UniqueSetIterator": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet$UniqueSetIterator.class",
++              "sha256": "c8b820f3ae45e49c5654c5fa9b73a1b5a0611877eaf8e6715845fdf29d32dabf",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet$EntrySetIterator.class",
++              "sha256": "46a839d028164abd9cd082d92e0efb054818a6937a867843c838571d117d90e0",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "Q3",
++          "outcome": {
++            "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++          },
++          "classBindings": {
++            "org.apache.commons.collections4.multiset.HashMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/HashMultiSet.class",
++              "sha256": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet.class",
++              "sha256": "86d7bf8f3b02cb34dda8756cf03af3b7bde586088203a3284e60da26c49ba14d",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "Q4",
++          "outcome": {
++            "return": "k/3/0/k"
++          },
++          "classBindings": {
++            "org.apache.commons.collections4.multiset.HashMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/HashMultiSet.class",
++              "sha256": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet.class",
++              "sha256": "86d7bf8f3b02cb34dda8756cf03af3b7bde586088203a3284e60da26c49ba14d",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet$EntrySetIterator.class",
++              "sha256": "46a839d028164abd9cd082d92e0efb054818a6937a867843c838571d117d90e0",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet$MapBasedMultiSetIterator.class",
++              "sha256": "6f1a2052d7f07f1951e581fa4bb8baf373f47087a590fd0054ae38eb21c88110",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "Q5",
++          "outcome": {
++            "return": "k/2/2/java.util.ConcurrentModificationException"
++          },
++          "classBindings": {
++            "org.apache.commons.collections4.multiset.HashMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/HashMultiSet.class",
++              "sha256": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet.class",
++              "sha256": "86d7bf8f3b02cb34dda8756cf03af3b7bde586088203a3284e60da26c49ba14d",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet$MapBasedMultiSetIterator.class",
++              "sha256": "6f1a2052d7f07f1951e581fa4bb8baf373f47087a590fd0054ae38eb21c88110",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "Q6",
++          "outcome": {
++            "return": "k/2/2/k"
++          },
++          "classBindings": {
++            "org.apache.commons.collections4.multiset.HashMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/HashMultiSet.class",
++              "sha256": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet.class",
++              "sha256": "86d7bf8f3b02cb34dda8756cf03af3b7bde586088203a3284e60da26c49ba14d",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet$MapBasedMultiSetIterator.class",
++              "sha256": "6f1a2052d7f07f1951e581fa4bb8baf373f47087a590fd0054ae38eb21c88110",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "Q1",
++          "outcome": {
++            "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++          },
++          "classBindings": {
++            "org.apache.commons.collections4.multiset.HashMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/HashMultiSet.class",
++              "sha256": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet.class",
++              "sha256": "4cec1f8ecacda05fd2ec2bd43a568be2406aceb14d1b8ebb6b352ee6d76d230b",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet$UniqueSetIterator": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet$UniqueSetIterator.class",
++              "sha256": "98e336f02a7d927f68349e1b084ddb15fc1068f69549db434f305f4d83e368d6",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet$EntrySetIterator.class",
++              "sha256": "a51e4266f05c3364212c428761343bd34dced79bffe6a4cce99520b5b00b8aae",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "Q2",
++          "outcome": {
++            "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++          },
++          "classBindings": {
++            "org.apache.commons.collections4.multiset.HashMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/HashMultiSet.class",
++              "sha256": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet.class",
++              "sha256": "4cec1f8ecacda05fd2ec2bd43a568be2406aceb14d1b8ebb6b352ee6d76d230b",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet$UniqueSetIterator": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet$UniqueSetIterator.class",
++              "sha256": "98e336f02a7d927f68349e1b084ddb15fc1068f69549db434f305f4d83e368d6",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet$EntrySetIterator.class",
++              "sha256": "a51e4266f05c3364212c428761343bd34dced79bffe6a4cce99520b5b00b8aae",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "Q3",
++          "outcome": {
++            "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++          },
++          "classBindings": {
++            "org.apache.commons.collections4.multiset.HashMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/HashMultiSet.class",
++              "sha256": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet.class",
++              "sha256": "4cec1f8ecacda05fd2ec2bd43a568be2406aceb14d1b8ebb6b352ee6d76d230b",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "Q4",
++          "outcome": {
++            "return": "k/0/0/java.util.ConcurrentModificationException"
++          },
++          "classBindings": {
++            "org.apache.commons.collections4.multiset.HashMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/HashMultiSet.class",
++              "sha256": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet.class",
++              "sha256": "4cec1f8ecacda05fd2ec2bd43a568be2406aceb14d1b8ebb6b352ee6d76d230b",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet$EntrySetIterator.class",
++              "sha256": "a51e4266f05c3364212c428761343bd34dced79bffe6a4cce99520b5b00b8aae",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet$MapBasedMultiSetIterator.class",
++              "sha256": "8cca0a7585e1322be90b9a1c23a2022eeeb738d5d103241400e73e4d0175b647",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "Q5",
++          "outcome": {
++            "return": "k/2/2/java.util.ConcurrentModificationException"
++          },
++          "classBindings": {
++            "org.apache.commons.collections4.multiset.HashMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/HashMultiSet.class",
++              "sha256": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet.class",
++              "sha256": "4cec1f8ecacda05fd2ec2bd43a568be2406aceb14d1b8ebb6b352ee6d76d230b",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet$MapBasedMultiSetIterator.class",
++              "sha256": "8cca0a7585e1322be90b9a1c23a2022eeeb738d5d103241400e73e4d0175b647",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "Q6",
++          "outcome": {
++            "return": "k/2/2/k"
++          },
++          "classBindings": {
++            "org.apache.commons.collections4.multiset.HashMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/HashMultiSet.class",
++              "sha256": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet.class",
++              "sha256": "4cec1f8ecacda05fd2ec2bd43a568be2406aceb14d1b8ebb6b352ee6d76d230b",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator": {
++              "entry": "org/apache/commons/collections4/multiset/AbstractMapMultiSet$MapBasedMultiSetIterator.class",
++              "sha256": "8cca0a7585e1322be90b9a1c23a2022eeeb738d5d103241400e73e4d0175b647",
++              "provider": "commons-collections4-4.6.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/commons-collections4-4.6.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        }
++      ],
++      "callerClassesBySide": {
++        "parent": {
++          "PublicCaller.class": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++          "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
++        },
++        "fix": {
++          "PublicCaller.class": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++          "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
++        }
++      }
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first/runs/20261210-043223-pr-commons-collect-7-review-a8c4c210/runtime.json
+@@ -0,0 +1,32 @@
++{
++  "cache": "prepared",
++  "jdk": "21.0.13.0+9-tem",
++  "jdkReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
++  "sha256": {
++    "parent/commons-collections4-4.6.0-SNAPSHOT.jar": "4a9f88ce04e99106580c0df5af7a9ba8e89d70496dcc7acd17dacc6271e3705a",
++    "dependencies/commons-codec-1.22.0.jar": "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4",
++    "fix/commons-collections4-4.6.0-SNAPSHOT.jar": "0ed4780e68e658ce6931362bfa1f5a0f47b149c789db217ecdba522624b354e8"
++  },
++  "deployments": {
++    "pins": {
++      "compilePerSide": true,
++      "classpath": {
++        "parent": [
++          "parent/commons-collections4-4.6.0-SNAPSHOT.jar",
++          "dependencies/commons-codec-1.22.0.jar"
++        ],
++        "fix": [
++          "fix/commons-collections4-4.6.0-SNAPSHOT.jar",
++          "dependencies/commons-codec-1.22.0.jar"
++        ]
++      },
++      "providers": {
++        "org.apache.commons.collections4.multiset.HashMultiSet": 0,
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet": 0,
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$UniqueSetIterator": 0,
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator": 0,
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator": 0
++      }
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first/runs/20261210-043223-pr-commons-collect-7-review-a8c4c210/selected-comparison.json
+@@ -0,0 +1,232 @@
++{
++  "schema": "public-comparison/v1",
++  "source": "https://github.com/apache/commons-collections/pull/701",
++  "revisions": {
++    "parent": "a70ffd614602fa07d2429d76f77abcd1816d0be9",
++    "fix": "e218502f9f82237404bbce8e8ba5f81ffb467198"
++  },
++  "questions": [
++    {
++      "id": "Q1",
++      "deployment": "pins",
++      "args": [
++        "0"
++      ],
++      "history": "Add red × 3 then blue × 2 to HashMultiSet. Remove the named groups in red, blue order, using uniqueSet then entrySet. Read size, red count, blue count, isEmpty and the whole toArray after each removal.",
++      "basis": "The backed views remove one group. The independent occurrence ledger goes from (3,2) to (0,2) to (0,0). Size is the sum and the array enumerates each occurrence.",
++      "callProviders": [
++        "org.apache.commons.collections4.multiset.HashMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$UniqueSetIterator",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator"
++      ],
++      "expected": {
++        "parent": {
++          "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
++        },
++        "fix": {
++          "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++        }
++      },
++      "preparedClasses": {
++        "parent": {
++          "PublicCaller": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++          "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "86d7bf8f3b02cb34dda8756cf03af3b7bde586088203a3284e60da26c49ba14d",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$UniqueSetIterator": "c8b820f3ae45e49c5654c5fa9b73a1b5a0611877eaf8e6715845fdf29d32dabf",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator": "46a839d028164abd9cd082d92e0efb054818a6937a867843c838571d117d90e0"
++        },
++        "fix": {
++          "PublicCaller": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++          "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "4cec1f8ecacda05fd2ec2bd43a568be2406aceb14d1b8ebb6b352ee6d76d230b",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$UniqueSetIterator": "98e336f02a7d927f68349e1b084ddb15fc1068f69549db434f305f4d83e368d6",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator": "a51e4266f05c3364212c428761343bd34dced79bffe6a4cce99520b5b00b8aae"
++        }
++      }
++    },
++    {
++      "id": "Q2",
++      "deployment": "pins",
++      "args": [
++        "1"
++      ],
++      "history": "Repeat Q1 changing only the view order to entrySet then uniqueSet. Keep the receiver, red then blue targets, multiplicities, and readback points fixed.",
++      "basis": "The two backed views expose the same groups with the same multiplicities.",
++      "callProviders": [
++        "org.apache.commons.collections4.multiset.HashMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$UniqueSetIterator",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator"
++      ],
++      "expected": {
++        "parent": {
++          "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
++        },
++        "fix": {
++          "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++        }
++      },
++      "preparedClasses": {
++        "parent": {
++          "PublicCaller": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++          "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "86d7bf8f3b02cb34dda8756cf03af3b7bde586088203a3284e60da26c49ba14d",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$UniqueSetIterator": "c8b820f3ae45e49c5654c5fa9b73a1b5a0611877eaf8e6715845fdf29d32dabf",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator": "46a839d028164abd9cd082d92e0efb054818a6937a867843c838571d117d90e0"
++        },
++        "fix": {
++          "PublicCaller": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++          "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "4cec1f8ecacda05fd2ec2bd43a568be2406aceb14d1b8ebb6b352ee6d76d230b",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$UniqueSetIterator": "98e336f02a7d927f68349e1b084ddb15fc1068f69549db434f305f4d83e368d6",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator": "a51e4266f05c3364212c428761343bd34dced79bffe6a4cce99520b5b00b8aae"
++        }
++      }
++    },
++    {
++      "id": "Q3",
++      "deployment": "pins",
++      "args": [
++        "direct-groups"
++      ],
++      "history": "Use the Q1 seed. Call remove(\"red\",3), snapshot, remove(\"blue\",2), snapshot.",
++      "basis": "The two counts were inserted by the caller. The count-removal API removes up to the requested multiplicity.",
++      "callProviders": [
++        "org.apache.commons.collections4.multiset.HashMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet"
++      ],
++      "expected": {
++        "parent": {
++          "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++        },
++        "fix": {
++          "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
++        }
++      },
++      "preparedClasses": {
++        "parent": {
++          "PublicCaller": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++          "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "86d7bf8f3b02cb34dda8756cf03af3b7bde586088203a3284e60da26c49ba14d"
++        },
++        "fix": {
++          "PublicCaller": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++          "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "4cec1f8ecacda05fd2ec2bd43a568be2406aceb14d1b8ebb6b352ee6d76d230b"
++        }
++      }
++    },
++    {
++      "id": "Q4",
++      "deployment": "pins",
++      "args": [
++        "view-writer"
++      ],
++      "history": "Seed k × 3. Advance an ordinary reader once. A fresh entrySet iterator advances and removes k. Read size and getCount(k), then call reader.next().",
++      "basis": "MultiSet.iterator() documents fail-fast traversal. A second buffered occurrence distinguishes the multiset's own modification tracking from backing-map detection.",
++      "callProviders": [
++        "org.apache.commons.collections4.multiset.HashMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator"
++      ],
++      "expected": {
++        "parent": {
++          "return": "k/3/0/k"
++        },
++        "fix": {
++          "return": "k/0/0/java.util.ConcurrentModificationException"
++        }
++      },
++      "preparedClasses": {
++        "parent": {
++          "PublicCaller": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++          "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "86d7bf8f3b02cb34dda8756cf03af3b7bde586088203a3284e60da26c49ba14d",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator": "46a839d028164abd9cd082d92e0efb054818a6937a867843c838571d117d90e0",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator": "6f1a2052d7f07f1951e581fa4bb8baf373f47087a590fd0054ae38eb21c88110"
++        },
++        "fix": {
++          "PublicCaller": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++          "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "4cec1f8ecacda05fd2ec2bd43a568be2406aceb14d1b8ebb6b352ee6d76d230b",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator": "a51e4266f05c3364212c428761343bd34dced79bffe6a4cce99520b5b00b8aae",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator": "8cca0a7585e1322be90b9a1c23a2022eeeb738d5d103241400e73e4d0175b647"
++        }
++      }
++    },
++    {
++      "id": "Q5",
++      "deployment": "pins",
++      "args": [
++        "direct-writer"
++      ],
++      "history": "Seed k × 3 and prime reader.next(). Call owner.remove(\"k\",1), read size and count, then reader.next().",
++      "basis": "The documented fail-fast reader and the counted-removal API jointly predict rejection with two occurrences left. The pinned testMultiSetIteratorFail also exercises owner removal.",
++      "callProviders": [
++        "org.apache.commons.collections4.multiset.HashMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator"
++      ],
++      "expected": {
++        "parent": {
++          "return": "k/2/2/java.util.ConcurrentModificationException"
++        },
++        "fix": {
++          "return": "k/2/2/java.util.ConcurrentModificationException"
++        }
++      },
++      "preparedClasses": {
++        "parent": {
++          "PublicCaller": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++          "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "86d7bf8f3b02cb34dda8756cf03af3b7bde586088203a3284e60da26c49ba14d",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator": "6f1a2052d7f07f1951e581fa4bb8baf373f47087a590fd0054ae38eb21c88110"
++        },
++        "fix": {
++          "PublicCaller": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++          "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "4cec1f8ecacda05fd2ec2bd43a568be2406aceb14d1b8ebb6b352ee6d76d230b",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator": "8cca0a7585e1322be90b9a1c23a2022eeeb738d5d103241400e73e4d0175b647"
++        }
++      }
++    },
++    {
++      "id": "Q6",
++      "deployment": "pins",
++      "args": [
++        "occurrence-writer"
++      ],
++      "history": "Repeat Q5, using a separate ordinary iterator's next() and remove() as the one-copy writer. Both iterators are used on the same thread.",
++      "basis": "MultiSet.iterator() promises fail-fast traversal. The direct decrement in Q5 leaves the identical owner state. In the pinned occurrence writer, decrementing the count and total leaves the saved modification version intact.",
++      "callProviders": [
++        "org.apache.commons.collections4.multiset.HashMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet",
++        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator"
++      ],
++      "expected": {
++        "parent": {
++          "return": "k/2/2/k"
++        },
++        "fix": {
++          "return": "k/2/2/k"
++        }
++      },
++      "preparedClasses": {
++        "parent": {
++          "PublicCaller": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++          "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "86d7bf8f3b02cb34dda8756cf03af3b7bde586088203a3284e60da26c49ba14d",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator": "6f1a2052d7f07f1951e581fa4bb8baf373f47087a590fd0054ae38eb21c88110"
++        },
++        "fix": {
++          "PublicCaller": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
++          "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "4cec1f8ecacda05fd2ec2bd43a568be2406aceb14d1b8ebb6b352ee6d76d230b",
++          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator": "8cca0a7585e1322be90b9a1c23a2022eeeb738d5d103241400e73e4d0175b647"
++        }
++      }
++    }
++  ]
++}
