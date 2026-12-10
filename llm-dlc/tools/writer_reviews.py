@@ -53,6 +53,7 @@ def collect_inputs(authority, revision, pair, view, root):
     for rule in plan.get("firstEvidence",{}).get("rules",[]):
         jobs.add(rule["collector"]["job"])
         jobs.update(r["job"] for r in rule.get("nativeRechecks",{}).values())
+        jobs.update(w["collector"]["job"] for w in rule.get("certificateDetails", {}).get("witnesses", []))
     if retained := plan.get("retainedAttempt"):
         jobs.add(retained["job"])
     if (root / batch).is_file():
@@ -135,6 +136,9 @@ def register(authority, pair, view):
     if plan.get("firstEvidence") or plan.get("finiteDomains"):
         from project_first_evidence import IMPLEMENTATION
         basis["qualifierSha256"] = IMPLEMENTATION
+    if any("certificateDetails" in r for r in plan.get("firstEvidence", {}).get("rules", [])):
+        import certificate_details
+        basis["certificateDetailsSha256"] = certificate_details.IMPLEMENTATION
     logical = key([aggregate, basis])
     repo = authority.baseline()["repository"]
     with authority.lock(), authority.ledger() as ledger:
