@@ -12,33 +12,33 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-09T23:49:43.319Z",
-  "duration_seconds": 1941120,
+  "ended": "2026-12-10T00:25:32.691Z",
+  "duration_seconds": 1943269,
   "stats": {
-    "turns": 807,
-    "api_calls": 8624,
-    "tool_calls": 7527,
+    "turns": 811,
+    "api_calls": 8649,
+    "tool_calls": 7547,
     "tool_errors": 69,
     "compactions": 31,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 120179,
-      "output_tokens": 5891201,
-      "cache_read_input_tokens": 2801362390,
-      "cache_creation_input_tokens": 16957981
+      "input_tokens": 120241,
+      "output_tokens": 5904884,
+      "cache_read_input_tokens": 2806289936,
+      "cache_creation_input_tokens": 16989437
     }
   },
   "tools": {
-    "Bash": 6738,
-    "SendMessage": 279,
+    "Bash": 6755,
+    "SendMessage": 280,
     "Edit": 130,
     "Read": 101,
     "Write": 97,
     "ToolSearch": 51,
     "AskUserQuestion": 27,
     "ListAgents": 21,
+    "TaskStop": 20,
     "Agent": 18,
-    "TaskStop": 18,
     "CronCreate": 13,
     "Monitor": 12,
     "CronDelete": 11,
@@ -617,24 +617,24 @@
     {
       "index": 31,
       "started": "2026-12-09T22:55:07.774Z",
-      "ended": "2026-12-09T23:49:43.319Z",
-      "turns": 15,
-      "api_calls": 56,
+      "ended": "2026-12-10T00:25:32.691Z",
+      "turns": 19,
+      "api_calls": 81,
       "usage": {
-        "input_tokens": 136,
-        "output_tokens": 37700,
-        "cache_read_input_tokens": 7893809,
-        "cache_creation_input_tokens": 168219
+        "input_tokens": 198,
+        "output_tokens": 51383,
+        "cache_read_input_tokens": 12821355,
+        "cache_creation_input_tokens": 199675
       },
-      "peak_context_tokens": 181984
+      "peak_context_tokens": 213440
     }
   ],
   "log": {
-    "sha256": "cd4c448fd6d8b89a048348fdb4749615483e2b02265de07b7edfbafe94ecf862",
-    "bytes": 158649368,
-    "lines": 76822,
-    "gzip_bytes": 27483836,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/cd4c448fd6d8b89a048348fdb4749615483e2b02265de07b7edfbafe94ecf862.jsonl.gz"
+    "sha256": "bd2824f6756977de8f92df274f5f50de6cbb13ff40dc0d02ea65ec36012f2456",
+    "bytes": 158992932,
+    "lines": 77061,
+    "gzip_bytes": 27533783,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/bd2824f6756977de8f92df274f5f50de6cbb13ff40dc0d02ea65ec36012f2456.jsonl.gz"
   },
   "subagents": [
     {
@@ -38016,6 +38016,14 @@
       "log_sha256": "cd4c448fd6d8b89a048348fdb4749615483e2b02265de07b7edfbafe94ecf862"
     },
     {
+      "change_id": "rvmmzvntvxpvtzoqpxyynztrnrltmzqp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the reused setup of the JUnit #6261 checkpoint-recovery brief",
+      "body": "The setup phase of pr-junit-framework-6261-d9063c1f71f6-brief (assessment writer03-checkpoint-recovery) reuses the request its comparison names, verification/setups/concurrency-transfer-10/request.json case t6-junit-6261, with its input lock 079be08e and readiness receipt 1a72b5b98efb unchanged: no job was submitted and no request, operation or lock was written. Read-only checks: setup.py check finds no problems; the handoff computed in memory binds the lock and task landed-tests at tests-run (154 tests executed) on Eclipse Adoptium 25.0.5+8-LTS for compile, observation and checker; the environment admission gate makes T6.1-T6.15 eligible with no blocked role and no route stop. The plan's route, environments, revisions and routing digest are identical to schedule-cover-1's, and the brief's routing sibling (19e6da96) is recorded on the page since the shared request may not change. record --into wrote the Setup record section; it also rewrote the shared batch's setup-record files, which were restored uncommitted. The reuse-detection gap in jobs/setup.py for_this_assessment (a request case with no comparison field is not treated as reused) is noted for the integration writer.",
+      "log_sha256": "bd2824f6756977de8f92df274f5f50de6cbb13ff40dc0d02ea65ec36012f2456"
+    },
+    {
       "change_id": "lwtymrunvzltpllrvpxkwwrykzpryqzy",
       "commit_id": null,
       "immutable": false,
@@ -38046,6 +38054,14 @@
       "summary": "Record the admitted project phase",
       "body": "pr-junit-framework-6261-d9063c1f71f6-brief owns the domain phase of its pinned comparison.",
       "log_sha256": "cd4c448fd6d8b89a048348fdb4749615483e2b02265de07b7edfbafe94ecf862"
+    },
+    {
+      "change_id": "wzyynsszronzwpykqmwvywzkyqtrsoko",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for pr-junit-framework-6261-d9063c1f71f6-brief",
+      "body": "Record the watcher’s progress on the single-agent run pr-junit-framework-6261-d9063c1f71f6-brief before landing its work.",
+      "log_sha256": "bd2824f6756977de8f92df274f5f50de6cbb13ff40dc0d02ea65ec36012f2456"
     }
   ],
   "logs": {
@@ -43237,6 +43253,12 @@
       "lines": 17559,
       "gzip_bytes": 6970708,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/bcddc9baaf43a91fa8c31d2e3a0c1a4eb3f3244cc9282336f9ffb2fa1efbd4b3.jsonl.gz"
+    },
+    "bd2824f6756977de8f92df274f5f50de6cbb13ff40dc0d02ea65ec36012f2456": {
+      "bytes": 158992932,
+      "lines": 77061,
+      "gzip_bytes": 27533783,
+      "url": null
     },
     "bd65054f8a865181eb1aff6c57c2ae8026cd3e4b75e5fb339784e0c3eaacda0e": {
       "bytes": 958293,
