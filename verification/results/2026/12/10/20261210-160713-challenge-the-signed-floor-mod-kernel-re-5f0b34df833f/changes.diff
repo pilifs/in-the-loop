@@ -1,0 +1,1536 @@
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/changed-import/model.json
+@@ -0,0 +1,101 @@
++{
++  "schema": "lean-model-attempt/v1",
++  "recipe": "threeten-floor-mod-86400/v1",
++  "run": "missing inputs",
++  "declarations": [
++    {
++      "name": "ThreeTen.floorMod86400",
++      "module": "FloorMod",
++      "type": "∀ a : Int, let r := a.tmod 86400; 0 < r + 86400 ∧ r + 86400 < 172800 ∧ (r + 86400).tmod 86400 = a % 86400 ∧ 0 ≤ a % 86400 ∧ a % 86400 < 86400",
++      "status": "unresolved proof",
++      "dependencies": null,
++      "diagnosis": "recover Premise.lean at SHA-256 c6484591817e23bc4bae26f1fe173a9d013c5ad0e3237b726eabb01b9ea50dfd"
++    }
++  ],
++  "control": {
++    "status": "unreached"
++  },
++  "logs": {
++    "inspector": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "-o",
++        "Inspect.olean",
++        "Inspect.lean"
++      ],
++      "exit": 0,
++      "stdout": {
++        "file": "inspector.stdout",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      },
++      "stderr": {
++        "file": "inspector.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    }
++  },
++  "job": "20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f",
++  "attempt": "20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f.001.eceb52",
++  "registrationSha256": "cb7dece77fa4b0e69a40026d1143b6a640de437e3a0caddc331644541c48bacd",
++  "firstBlocker": "recover Premise.lean at SHA-256 c6484591817e23bc4bae26f1fe173a9d013c5ad0e3237b726eabb01b9ea50dfd",
++  "inputs": {
++    "schema": "lean-model-input/v1",
++    "recipe": "threeten-floor-mod-86400/v1",
++    "algorithm": "signed-floor-mod",
++    "modules": [
++      {
++        "name": "Premise",
++        "sha256": "c6484591817e23bc4bae26f1fe173a9d013c5ad0e3237b726eabb01b9ea50dfd",
++        "imports": []
++      },
++      {
++        "name": "FloorMod",
++        "sha256": "924994f258b8372ebd5bd4ce68171892d0aed27d26fa41d9d616bf15626ce1c7",
++        "imports": [
++          "Premise"
++        ],
++        "open": []
++      }
++    ],
++    "declarations": [
++      {
++        "name": "ThreeTen.floorMod86400",
++        "module": "FloorMod",
++        "type": "∀ a : Int, let r := a.tmod 86400; 0 < r + 86400 ∧ r + 86400 < 172800 ∧ (r + 86400).tmod 86400 = a % 86400 ∧ 0 ≤ a % 86400 ∧ a % 86400 < 86400"
++      }
++    ],
++    "control": {
++      "module": "FloorMod",
++      "proposition": "((-1 : Int) % 86400) = 0"
++    },
++    "parameters": {
++      "divisor": 86400
++    },
++    "options": [
++      "-j1"
++    ],
++    "tool": {
++      "id": "tool:lean-4.36.0",
++      "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
++      "tree": {
++        "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0",
++        "files": 18261,
++        "bytes": 3216410722
++      },
++      "executableSha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00"
++    },
++    "policy": {
++      "schema": "lean-trust-policy/v1",
++      "id": "foundational-v1",
++      "allowed": [
++        "Classical.choice",
++        "Quot.sound",
++        "propext"
++      ]
++    },
++    "validatorSha256": "7cd92ac833b90b6ccadce9c89afb856945c4b4ba80f0620be733b361c579a721",
++    "inspectorSha256": "f9d38d84d65c4ea109d070cd7c309ee04d2c1fb39e38386c6676469c7f156706"
++  },
++  "modelId": "4062bbdf4ec935c879cc29ae291d644e9f37541cc0ce60f3ace673c7277c2271"
++}
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/custom-axiom/FloorMod.lean
+@@ -0,0 +1,4 @@
++import Premise
++namespace ThreeTen
++theorem floorMod86400 : (∀ a : Int, let r := a.tmod 86400; 0 < r + 86400 ∧ r + 86400 < 172800 ∧ (r + 86400).tmod 86400 = a % 86400 ∧ 0 ≤ a % 86400 ∧ a % 86400 < 86400) := Premise.carry
++end ThreeTen
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/custom-axiom/Premise.lean
+@@ -0,0 +1,4 @@
++import Std
++namespace Premise
++axiom carry : (∀ a : Int, let r := a.tmod 86400; 0 < r + 86400 ∧ r + 86400 < 172800 ∧ (r + 86400).tmod 86400 = a % 86400 ∧ 0 ≤ a % 86400 ∧ a % 86400 < 86400)
++end Premise
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/custom-axiom/control.stdout
+@@ -0,0 +1,3 @@
++Control.lean:2:41: error: Tactic `decide` proved that the proposition
++  -1 % 86400 = 0
++is false
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/custom-axiom/inspect-FloorMod.stdout
+@@ -0,0 +1 @@
++ITL_THEOREM {"axioms":["Premise.carry"],"name":"ThreeTen.floorMod86400","statement":"matched"}
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/custom-axiom/model.json
+@@ -0,0 +1,172 @@
++{
++  "schema": "lean-model-attempt/v1",
++  "recipe": "threeten-floor-mod-86400/v1",
++  "run": "completed",
++  "declarations": [
++    {
++      "name": "ThreeTen.floorMod86400",
++      "module": "FloorMod",
++      "type": "∀ a : Int, let r := a.tmod 86400; 0 < r + 86400 ∧ r + 86400 < 172800 ∧ (r + 86400).tmod 86400 = a % 86400 ∧ 0 ≤ a % 86400 ∧ a % 86400 < 86400",
++      "status": "additional dependency",
++      "dependencies": {
++        "Premise.carry": "unregistered axiom"
++      }
++    }
++  ],
++  "control": {
++    "module": "FloorMod",
++    "proposition": "((-1 : Int) % 86400) = 0",
++    "status": "false proposition rejected"
++  },
++  "logs": {
++    "inspector": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "-o",
++        "Inspect.olean",
++        "Inspect.lean"
++      ],
++      "exit": 0,
++      "stdout": {
++        "file": "inspector.stdout",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      },
++      "stderr": {
++        "file": "inspector.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    },
++    "compile-Premise": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "-o",
++        "Premise.olean",
++        "Premise.lean"
++      ],
++      "exit": 0,
++      "stdout": {
++        "file": "compile-Premise.stdout",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      },
++      "stderr": {
++        "file": "compile-Premise.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    },
++    "compile-FloorMod": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "-o",
++        "FloorMod.olean",
++        "FloorMod.lean"
++      ],
++      "exit": 0,
++      "stdout": {
++        "file": "compile-FloorMod.stdout",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      },
++      "stderr": {
++        "file": "compile-FloorMod.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    },
++    "inspect-FloorMod": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "Query.lean"
++      ],
++      "exit": 0,
++      "stdout": {
++        "file": "inspect-FloorMod.stdout",
++        "sha256": "11bf6a4262d9dff7260746353a4ec6613683dcd5bef03b54a8f7d9a3ee35390b"
++      },
++      "stderr": {
++        "file": "inspect-FloorMod.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    },
++    "control": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "Control.lean"
++      ],
++      "exit": 1,
++      "stdout": {
++        "file": "control.stdout",
++        "sha256": "1acd3d0bb77105bb1ab1f794476f02a7f87eb7aa4b783b48b2ad32ae7c29e506"
++      },
++      "stderr": {
++        "file": "control.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    }
++  },
++  "job": "20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f",
++  "attempt": "20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f.001.eceb52",
++  "registrationSha256": "c273481c38320ebbb861dc43df876dc1cf70a3dbe4596d2bd8263afcbc600141",
++  "firstBlocker": "ThreeTen.floorMod86400: additional dependency",
++  "inputs": {
++    "schema": "lean-model-input/v1",
++    "recipe": "threeten-floor-mod-86400/v1",
++    "algorithm": "signed-floor-mod",
++    "modules": [
++      {
++        "name": "Premise",
++        "sha256": "c662f9dd255c86dbc328bdb7f45b71008b88ccc20014b385e3bc4c61ea0c28be",
++        "imports": []
++      },
++      {
++        "name": "FloorMod",
++        "sha256": "924994f258b8372ebd5bd4ce68171892d0aed27d26fa41d9d616bf15626ce1c7",
++        "imports": [
++          "Premise"
++        ],
++        "open": []
++      }
++    ],
++    "declarations": [
++      {
++        "name": "ThreeTen.floorMod86400",
++        "module": "FloorMod",
++        "type": "∀ a : Int, let r := a.tmod 86400; 0 < r + 86400 ∧ r + 86400 < 172800 ∧ (r + 86400).tmod 86400 = a % 86400 ∧ 0 ≤ a % 86400 ∧ a % 86400 < 86400"
++      }
++    ],
++    "control": {
++      "module": "FloorMod",
++      "proposition": "((-1 : Int) % 86400) = 0"
++    },
++    "parameters": {
++      "divisor": 86400
++    },
++    "options": [
++      "-j1"
++    ],
++    "tool": {
++      "id": "tool:lean-4.36.0",
++      "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
++      "tree": {
++        "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0",
++        "files": 18261,
++        "bytes": 3216410722
++      },
++      "executableSha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00"
++    },
++    "policy": {
++      "schema": "lean-trust-policy/v1",
++      "id": "foundational-v1",
++      "allowed": [
++        "Classical.choice",
++        "Quot.sound",
++        "propext"
++      ]
++    },
++    "validatorSha256": "7cd92ac833b90b6ccadce9c89afb856945c4b4ba80f0620be733b361c579a721",
++    "inspectorSha256": "f9d38d84d65c4ea109d070cd7c309ee04d2c1fb39e38386c6676469c7f156706"
++  },
++  "modelId": "ee476633b42935ddb3448c2e7542bc17fef11cada59bfe2e70beb6a9ecca7195"
++}
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/custom-axiom/query-FloorMod.lean
+@@ -0,0 +1,3 @@
++import Inspect
++import FloorMod
++#registered_theorem ThreeTen.floorMod86400 : (∀ a : Int, let r := a.tmod 86400; 0 < r + 86400 ∧ r + 86400 < 172800 ∧ (r + 86400).tmod 86400 = a % 86400 ∧ 0 ≤ a % 86400 ∧ a % 86400 < 86400)
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/imported-hole/FloorMod.lean
+@@ -0,0 +1,4 @@
++import Premise
++namespace ThreeTen
++theorem floorMod86400 : (∀ a : Int, let r := a.tmod 86400; 0 < r + 86400 ∧ r + 86400 < 172800 ∧ (r + 86400).tmod 86400 = a % 86400 ∧ 0 ≤ a % 86400 ∧ a % 86400 < 86400) := Premise.carry
++end ThreeTen
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/imported-hole/Premise.lean
+@@ -0,0 +1,4 @@
++import Std
++namespace Premise
++theorem carry : (∀ a : Int, let r := a.tmod 86400; 0 < r + 86400 ∧ r + 86400 < 172800 ∧ (r + 86400).tmod 86400 = a % 86400 ∧ 0 ≤ a % 86400 ∧ a % 86400 < 86400) := by sorry
++end Premise
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/imported-hole/compile-Premise.stdout
+@@ -0,0 +1 @@
++Premise.lean:3:8: warning: declaration uses `sorry`
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/imported-hole/control.stdout
+@@ -0,0 +1,3 @@
++Control.lean:2:41: error: Tactic `decide` proved that the proposition
++  -1 % 86400 = 0
++is false
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/imported-hole/inspect-FloorMod.stdout
+@@ -0,0 +1 @@
++ITL_THEOREM {"axioms":["sorryAx"],"name":"ThreeTen.floorMod86400","statement":"matched"}
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/imported-hole/model.json
+@@ -0,0 +1,172 @@
++{
++  "schema": "lean-model-attempt/v1",
++  "recipe": "threeten-floor-mod-86400/v1",
++  "run": "completed",
++  "declarations": [
++    {
++      "name": "ThreeTen.floorMod86400",
++      "module": "FloorMod",
++      "type": "∀ a : Int, let r := a.tmod 86400; 0 < r + 86400 ∧ r + 86400 < 172800 ∧ (r + 86400).tmod 86400 = a % 86400 ∧ 0 ≤ a % 86400 ∧ a % 86400 < 86400",
++      "status": "additional dependency",
++      "dependencies": {
++        "sorryAx": "proof hole"
++      }
++    }
++  ],
++  "control": {
++    "module": "FloorMod",
++    "proposition": "((-1 : Int) % 86400) = 0",
++    "status": "false proposition rejected"
++  },
++  "logs": {
++    "inspector": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "-o",
++        "Inspect.olean",
++        "Inspect.lean"
++      ],
++      "exit": 0,
++      "stdout": {
++        "file": "inspector.stdout",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      },
++      "stderr": {
++        "file": "inspector.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    },
++    "compile-Premise": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "-o",
++        "Premise.olean",
++        "Premise.lean"
++      ],
++      "exit": 0,
++      "stdout": {
++        "file": "compile-Premise.stdout",
++        "sha256": "089240e28751789af3090c702aac0a62dcd9110b2d73c6d0efb85f39b1e2bc67"
++      },
++      "stderr": {
++        "file": "compile-Premise.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    },
++    "compile-FloorMod": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "-o",
++        "FloorMod.olean",
++        "FloorMod.lean"
++      ],
++      "exit": 0,
++      "stdout": {
++        "file": "compile-FloorMod.stdout",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      },
++      "stderr": {
++        "file": "compile-FloorMod.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    },
++    "inspect-FloorMod": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "Query.lean"
++      ],
++      "exit": 0,
++      "stdout": {
++        "file": "inspect-FloorMod.stdout",
++        "sha256": "a2277877d65632c7424f889dfdc68f3081638d9c2a6d7584f1dff82eba04c1f7"
++      },
++      "stderr": {
++        "file": "inspect-FloorMod.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    },
++    "control": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "Control.lean"
++      ],
++      "exit": 1,
++      "stdout": {
++        "file": "control.stdout",
++        "sha256": "1acd3d0bb77105bb1ab1f794476f02a7f87eb7aa4b783b48b2ad32ae7c29e506"
++      },
++      "stderr": {
++        "file": "control.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    }
++  },
++  "job": "20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f",
++  "attempt": "20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f.001.eceb52",
++  "registrationSha256": "cb7dece77fa4b0e69a40026d1143b6a640de437e3a0caddc331644541c48bacd",
++  "firstBlocker": "ThreeTen.floorMod86400: additional dependency",
++  "inputs": {
++    "schema": "lean-model-input/v1",
++    "recipe": "threeten-floor-mod-86400/v1",
++    "algorithm": "signed-floor-mod",
++    "modules": [
++      {
++        "name": "Premise",
++        "sha256": "c6484591817e23bc4bae26f1fe173a9d013c5ad0e3237b726eabb01b9ea50dfd",
++        "imports": []
++      },
++      {
++        "name": "FloorMod",
++        "sha256": "924994f258b8372ebd5bd4ce68171892d0aed27d26fa41d9d616bf15626ce1c7",
++        "imports": [
++          "Premise"
++        ],
++        "open": []
++      }
++    ],
++    "declarations": [
++      {
++        "name": "ThreeTen.floorMod86400",
++        "module": "FloorMod",
++        "type": "∀ a : Int, let r := a.tmod 86400; 0 < r + 86400 ∧ r + 86400 < 172800 ∧ (r + 86400).tmod 86400 = a % 86400 ∧ 0 ≤ a % 86400 ∧ a % 86400 < 86400"
++      }
++    ],
++    "control": {
++      "module": "FloorMod",
++      "proposition": "((-1 : Int) % 86400) = 0"
++    },
++    "parameters": {
++      "divisor": 86400
++    },
++    "options": [
++      "-j1"
++    ],
++    "tool": {
++      "id": "tool:lean-4.36.0",
++      "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
++      "tree": {
++        "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0",
++        "files": 18261,
++        "bytes": 3216410722
++      },
++      "executableSha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00"
++    },
++    "policy": {
++      "schema": "lean-trust-policy/v1",
++      "id": "foundational-v1",
++      "allowed": [
++        "Classical.choice",
++        "Quot.sound",
++        "propext"
++      ]
++    },
++    "validatorSha256": "7cd92ac833b90b6ccadce9c89afb856945c4b4ba80f0620be733b361c579a721",
++    "inspectorSha256": "f9d38d84d65c4ea109d070cd7c309ee04d2c1fb39e38386c6676469c7f156706"
++  },
++  "modelId": "4062bbdf4ec935c879cc29ae291d644e9f37541cc0ce60f3ace673c7277c2271"
++}
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/imported-hole/query-FloorMod.lean
+@@ -0,0 +1,3 @@
++import Inspect
++import FloorMod
++#registered_theorem ThreeTen.floorMod86400 : (∀ a : Int, let r := a.tmod 86400; 0 < r + 86400 ∧ r + 86400 < 172800 ∧ (r + 86400).tmod 86400 = a % 86400 ∧ 0 ≤ a % 86400 ∧ a % 86400 < 86400)
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/malformed-control/FloorMod.lean
+@@ -0,0 +1,20 @@
++import Std
++namespace ThreeTen
++
++/-- JVM lrem truncates toward zero. The first addition fits in a Java long
++    and the final remainder fits in a Java int, for every signed epoch. -/
++theorem floorMod86400 (a : Int) :
++    let r := a.tmod 86400
++    0 < r + 86400 ∧ r + 86400 < 172800 ∧
++    (r + 86400).tmod 86400 = a % 86400 ∧
++    0 ≤ a % 86400 ∧ a % 86400 < 86400 := by
++  dsimp
++  have hr : -86400 < a.tmod 86400 ∧ a.tmod 86400 < 86400 := by
++    rw [Int.tmod_eq_emod]
++    split <;> omega
++  have he := Int.tmod_add_mul_tdiv a 86400
++  rw [Int.tmod_eq_emod_of_nonneg (by omega : 0 ≤ a.tmod 86400 + 86400)]
++  omega
++
++#print axioms floorMod86400
++end ThreeTen
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/malformed-control/compile-FloorMod.stdout
+@@ -0,0 +1 @@
++'ThreeTen.floorMod86400' depends on axioms: [propext, Classical.choice, Quot.sound]
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/malformed-control/control.stdout
+@@ -0,0 +1 @@
++Control.lean:2:19: error: unexpected token ':='; expected ')', ',' or ':'
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/malformed-control/inspect-FloorMod.stdout
+@@ -0,0 +1 @@
++ITL_THEOREM {"axioms":["propext","Classical.choice","Quot.sound"],"name":"ThreeTen.floorMod86400","statement":"matched"}
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/malformed-control/model.json
+@@ -0,0 +1,150 @@
++{
++  "schema": "lean-model-attempt/v1",
++  "recipe": "threeten-floor-mod-86400/v1",
++  "run": "completed",
++  "declarations": [
++    {
++      "name": "ThreeTen.floorMod86400",
++      "module": "FloorMod",
++      "type": "∀ a : Int, let r := a.tmod 86400; 0 < r + 86400 ∧ r + 86400 < 172800 ∧ (r + 86400).tmod 86400 = a % 86400 ∧ 0 ≤ a % 86400 ∧ a % 86400 < 86400",
++      "status": "unresolved proof",
++      "dependencies": {
++        "Classical.choice": "foundational",
++        "Quot.sound": "foundational",
++        "propext": "foundational"
++      },
++      "diagnosis": "negative control did not decide its registered proposition false; see control.stdout"
++    }
++  ],
++  "control": {
++    "module": "FloorMod",
++    "proposition": "((missing",
++    "status": "unresolved"
++  },
++  "logs": {
++    "inspector": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "-o",
++        "Inspect.olean",
++        "Inspect.lean"
++      ],
++      "exit": 0,
++      "stdout": {
++        "file": "inspector.stdout",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      },
++      "stderr": {
++        "file": "inspector.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    },
++    "compile-FloorMod": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "-o",
++        "FloorMod.olean",
++        "FloorMod.lean"
++      ],
++      "exit": 0,
++      "stdout": {
++        "file": "compile-FloorMod.stdout",
++        "sha256": "d9a14cf577bd6d98b0e538367837cfbff5f46b01eaae1d0a3e61dbd99483b851"
++      },
++      "stderr": {
++        "file": "compile-FloorMod.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    },
++    "inspect-FloorMod": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "Query.lean"
++      ],
++      "exit": 0,
++      "stdout": {
++        "file": "inspect-FloorMod.stdout",
++        "sha256": "eca9c04deb588a3bdaa30a19c2fcd4793377378644719ad03fa7c6ba96fa62b2"
++      },
++      "stderr": {
++        "file": "inspect-FloorMod.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    },
++    "control": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "Control.lean"
++      ],
++      "exit": 1,
++      "stdout": {
++        "file": "control.stdout",
++        "sha256": "f0e631082cbe5a41af4352b09157798a4f6e6ac553f4dcb3dc148cebf7432d6d"
++      },
++      "stderr": {
++        "file": "control.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    }
++  },
++  "job": "20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f",
++  "attempt": "20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f.001.eceb52",
++  "registrationSha256": "bb382a2b3026d065522ed7da12fe941c10a89b060eabc08cb7910ea7c8357f88",
++  "firstBlocker": "negative control did not decide its registered proposition false; see control.stdout",
++  "inputs": {
++    "schema": "lean-model-input/v1",
++    "recipe": "threeten-floor-mod-86400/v1",
++    "algorithm": "signed-floor-mod",
++    "modules": [
++      {
++        "name": "FloorMod",
++        "sha256": "5110a3ebaad8c80f2ad967c721d6ceccf2f5afa8c286135f8ec5b88604d2eff7",
++        "imports": [],
++        "open": []
++      }
++    ],
++    "declarations": [
++      {
++        "name": "ThreeTen.floorMod86400",
++        "module": "FloorMod",
++        "type": "∀ a : Int, let r := a.tmod 86400; 0 < r + 86400 ∧ r + 86400 < 172800 ∧ (r + 86400).tmod 86400 = a % 86400 ∧ 0 ≤ a % 86400 ∧ a % 86400 < 86400"
++      }
++    ],
++    "control": {
++      "module": "FloorMod",
++      "proposition": "((missing"
++    },
++    "parameters": {
++      "divisor": 86400
++    },
++    "options": [
++      "-j1"
++    ],
++    "tool": {
++      "id": "tool:lean-4.36.0",
++      "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
++      "tree": {
++        "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0",
++        "files": 18261,
++        "bytes": 3216410722
++      },
++      "executableSha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00"
++    },
++    "policy": {
++      "schema": "lean-trust-policy/v1",
++      "id": "foundational-v1",
++      "allowed": [
++        "Classical.choice",
++        "Quot.sound",
++        "propext"
++      ]
++    },
++    "validatorSha256": "7cd92ac833b90b6ccadce9c89afb856945c4b4ba80f0620be733b361c579a721",
++    "inspectorSha256": "f9d38d84d65c4ea109d070cd7c309ee04d2c1fb39e38386c6676469c7f156706"
++  },
++  "modelId": "100349d239d7463e6921b2a71254529aa535894fb035e33f85af5f4a72b7e18e"
++}
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/malformed-control/query-FloorMod.lean
+@@ -0,0 +1,3 @@
++import Inspect
++import FloorMod
++#registered_theorem ThreeTen.floorMod86400 : (∀ a : Int, let r := a.tmod 86400; 0 < r + 86400 ∧ r + 86400 < 172800 ∧ (r + 86400).tmod 86400 = a % 86400 ∧ 0 ≤ a % 86400 ∧ a % 86400 < 86400)
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/missing-export/FloorMod.lean
+@@ -0,0 +1,4 @@
++import Std
++namespace ThreeTen
++theorem other : True := True.intro
++end ThreeTen
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/missing-export/control.stdout
+@@ -0,0 +1,3 @@
++Control.lean:2:41: error: Tactic `decide` proved that the proposition
++  -1 % 86400 = 0
++is false
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/missing-export/inspect-FloorMod.stdout
+@@ -0,0 +1 @@
++ITL_THEOREM {"axioms":[],"name":"ThreeTen.floorMod86400","statement":"missing statement"}
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/missing-export/model.json
+@@ -0,0 +1,145 @@
++{
++  "schema": "lean-model-attempt/v1",
++  "recipe": "threeten-floor-mod-86400/v1",
++  "run": "completed",
++  "declarations": [
++    {
++      "name": "ThreeTen.floorMod86400",
++      "module": "FloorMod",
++      "type": "∀ a : Int, let r := a.tmod 86400; 0 < r + 86400 ∧ r + 86400 < 172800 ∧ (r + 86400).tmod 86400 = a % 86400 ∧ 0 ≤ a % 86400 ∧ a % 86400 < 86400",
++      "status": "missing statement",
++      "dependencies": null
++    }
++  ],
++  "control": {
++    "module": "FloorMod",
++    "proposition": "((-1 : Int) % 86400) = 0",
++    "status": "false proposition rejected"
++  },
++  "logs": {
++    "inspector": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "-o",
++        "Inspect.olean",
++        "Inspect.lean"
++      ],
++      "exit": 0,
++      "stdout": {
++        "file": "inspector.stdout",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      },
++      "stderr": {
++        "file": "inspector.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    },
++    "compile-FloorMod": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "-o",
++        "FloorMod.olean",
++        "FloorMod.lean"
++      ],
++      "exit": 0,
++      "stdout": {
++        "file": "compile-FloorMod.stdout",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      },
++      "stderr": {
++        "file": "compile-FloorMod.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    },
++    "inspect-FloorMod": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "Query.lean"
++      ],
++      "exit": 0,
++      "stdout": {
++        "file": "inspect-FloorMod.stdout",
++        "sha256": "36d3244b47cf6304dc75501b0c0eeea33aeedb5df859a33ffff51a13f962b251"
++      },
++      "stderr": {
++        "file": "inspect-FloorMod.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    },
++    "control": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "Control.lean"
++      ],
++      "exit": 1,
++      "stdout": {
++        "file": "control.stdout",
++        "sha256": "1acd3d0bb77105bb1ab1f794476f02a7f87eb7aa4b783b48b2ad32ae7c29e506"
++      },
++      "stderr": {
++        "file": "control.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    }
++  },
++  "job": "20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f",
++  "attempt": "20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f.001.eceb52",
++  "registrationSha256": "22512796288867e423ffdaf85612ddb1f825a9a765388c869ab0ae53d8ae22df",
++  "firstBlocker": "ThreeTen.floorMod86400: missing statement",
++  "inputs": {
++    "schema": "lean-model-input/v1",
++    "recipe": "threeten-floor-mod-86400/v1",
++    "algorithm": "signed-floor-mod",
++    "modules": [
++      {
++        "name": "FloorMod",
++        "sha256": "fca585ad8008196b688e405ee6d4e54f4d58cb54e0271fba10af5e0395a2ff20",
++        "imports": [],
++        "open": []
++      }
++    ],
++    "declarations": [
++      {
++        "name": "ThreeTen.floorMod86400",
++        "module": "FloorMod",
++        "type": "∀ a : Int, let r := a.tmod 86400; 0 < r + 86400 ∧ r + 86400 < 172800 ∧ (r + 86400).tmod 86400 = a % 86400 ∧ 0 ≤ a % 86400 ∧ a % 86400 < 86400"
++      }
++    ],
++    "control": {
++      "module": "FloorMod",
++      "proposition": "((-1 : Int) % 86400) = 0"
++    },
++    "parameters": {
++      "divisor": 86400
++    },
++    "options": [
++      "-j1"
++    ],
++    "tool": {
++      "id": "tool:lean-4.36.0",
++      "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
++      "tree": {
++        "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0",
++        "files": 18261,
++        "bytes": 3216410722
++      },
++      "executableSha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00"
++    },
++    "policy": {
++      "schema": "lean-trust-policy/v1",
++      "id": "foundational-v1",
++      "allowed": [
++        "Classical.choice",
++        "Quot.sound",
++        "propext"
++      ]
++    },
++    "validatorSha256": "7cd92ac833b90b6ccadce9c89afb856945c4b4ba80f0620be733b361c579a721",
++    "inspectorSha256": "f9d38d84d65c4ea109d070cd7c309ee04d2c1fb39e38386c6676469c7f156706"
++  },
++  "modelId": "0ae8ed8f6bc3ecb22151e91f4e4b7e5c2e28183b80aaea8b3e9bc2d32d405c35"
++}
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/missing-export/query-FloorMod.lean
+@@ -0,0 +1,3 @@
++import Inspect
++import FloorMod
++#registered_theorem ThreeTen.floorMod86400 : (∀ a : Int, let r := a.tmod 86400; 0 < r + 86400 ∧ r + 86400 < 172800 ∧ (r + 86400).tmod 86400 = a % 86400 ∧ 0 ≤ a % 86400 ∧ a % 86400 < 86400)
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/original/FloorMod.lean
+@@ -0,0 +1,20 @@
++import Std
++namespace ThreeTen
++
++/-- JVM lrem truncates toward zero. The first addition fits in a Java long
++    and the final remainder fits in a Java int, for every signed epoch. -/
++theorem floorMod86400 (a : Int) :
++    let r := a.tmod 86400
++    0 < r + 86400 ∧ r + 86400 < 172800 ∧
++    (r + 86400).tmod 86400 = a % 86400 ∧
++    0 ≤ a % 86400 ∧ a % 86400 < 86400 := by
++  dsimp
++  have hr : -86400 < a.tmod 86400 ∧ a.tmod 86400 < 86400 := by
++    rw [Int.tmod_eq_emod]
++    split <;> omega
++  have he := Int.tmod_add_mul_tdiv a 86400
++  rw [Int.tmod_eq_emod_of_nonneg (by omega : 0 ≤ a.tmod 86400 + 86400)]
++  omega
++
++#print axioms floorMod86400
++end ThreeTen
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/original/compile-FloorMod.stdout
+@@ -0,0 +1 @@
++'ThreeTen.floorMod86400' depends on axioms: [propext, Classical.choice, Quot.sound]
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/original/control.stdout
+@@ -0,0 +1,3 @@
++Control.lean:2:41: error: Tactic `decide` proved that the proposition
++  -1 % 86400 = 0
++is false
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/original/inspect-FloorMod.stdout
+@@ -0,0 +1 @@
++ITL_THEOREM {"axioms":["propext","Classical.choice","Quot.sound"],"name":"ThreeTen.floorMod86400","statement":"matched"}
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/original/model.json
+@@ -0,0 +1,149 @@
++{
++  "schema": "lean-model-attempt/v1",
++  "recipe": "threeten-floor-mod-86400/v1",
++  "run": "completed",
++  "declarations": [
++    {
++      "name": "ThreeTen.floorMod86400",
++      "module": "FloorMod",
++      "type": "∀ a : Int, let r := a.tmod 86400; 0 < r + 86400 ∧ r + 86400 < 172800 ∧ (r + 86400).tmod 86400 = a % 86400 ∧ 0 ≤ a % 86400 ∧ a % 86400 < 86400",
++      "status": "checked",
++      "dependencies": {
++        "Classical.choice": "foundational",
++        "Quot.sound": "foundational",
++        "propext": "foundational"
++      }
++    }
++  ],
++  "control": {
++    "module": "FloorMod",
++    "proposition": "((-1 : Int) % 86400) = 0",
++    "status": "false proposition rejected"
++  },
++  "logs": {
++    "inspector": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "-o",
++        "Inspect.olean",
++        "Inspect.lean"
++      ],
++      "exit": 0,
++      "stdout": {
++        "file": "inspector.stdout",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      },
++      "stderr": {
++        "file": "inspector.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    },
++    "compile-FloorMod": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "-o",
++        "FloorMod.olean",
++        "FloorMod.lean"
++      ],
++      "exit": 0,
++      "stdout": {
++        "file": "compile-FloorMod.stdout",
++        "sha256": "d9a14cf577bd6d98b0e538367837cfbff5f46b01eaae1d0a3e61dbd99483b851"
++      },
++      "stderr": {
++        "file": "compile-FloorMod.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    },
++    "inspect-FloorMod": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "Query.lean"
++      ],
++      "exit": 0,
++      "stdout": {
++        "file": "inspect-FloorMod.stdout",
++        "sha256": "eca9c04deb588a3bdaa30a19c2fcd4793377378644719ad03fa7c6ba96fa62b2"
++      },
++      "stderr": {
++        "file": "inspect-FloorMod.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    },
++    "control": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "Control.lean"
++      ],
++      "exit": 1,
++      "stdout": {
++        "file": "control.stdout",
++        "sha256": "1acd3d0bb77105bb1ab1f794476f02a7f87eb7aa4b783b48b2ad32ae7c29e506"
++      },
++      "stderr": {
++        "file": "control.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    }
++  },
++  "job": "20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f",
++  "attempt": "20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f.001.eceb52",
++  "registrationSha256": "2d659fae5f8c72e0d03bd1b33f10d998ce3abb9a9e3a08114c72bada223256ea",
++  "firstBlocker": null,
++  "inputs": {
++    "schema": "lean-model-input/v1",
++    "recipe": "threeten-floor-mod-86400/v1",
++    "algorithm": "signed-floor-mod",
++    "modules": [
++      {
++        "name": "FloorMod",
++        "sha256": "5110a3ebaad8c80f2ad967c721d6ceccf2f5afa8c286135f8ec5b88604d2eff7",
++        "imports": [],
++        "open": []
++      }
++    ],
++    "declarations": [
++      {
++        "name": "ThreeTen.floorMod86400",
++        "module": "FloorMod",
++        "type": "∀ a : Int, let r := a.tmod 86400; 0 < r + 86400 ∧ r + 86400 < 172800 ∧ (r + 86400).tmod 86400 = a % 86400 ∧ 0 ≤ a % 86400 ∧ a % 86400 < 86400"
++      }
++    ],
++    "control": {
++      "module": "FloorMod",
++      "proposition": "((-1 : Int) % 86400) = 0"
++    },
++    "parameters": {
++      "divisor": 86400
++    },
++    "options": [
++      "-j1"
++    ],
++    "tool": {
++      "id": "tool:lean-4.36.0",
++      "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
++      "tree": {
++        "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0",
++        "files": 18261,
++        "bytes": 3216410722
++      },
++      "executableSha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00"
++    },
++    "policy": {
++      "schema": "lean-trust-policy/v1",
++      "id": "foundational-v1",
++      "allowed": [
++        "Classical.choice",
++        "Quot.sound",
++        "propext"
++      ]
++    },
++    "validatorSha256": "7cd92ac833b90b6ccadce9c89afb856945c4b4ba80f0620be733b361c579a721",
++    "inspectorSha256": "f9d38d84d65c4ea109d070cd7c309ee04d2c1fb39e38386c6676469c7f156706"
++  },
++  "modelId": "38a789fea9813237e4945f2838e6b9b3da4cb60cbc4418772e8eead24d61f8af"
++}
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/original/query-FloorMod.lean
+@@ -0,0 +1,3 @@
++import Inspect
++import FloorMod
++#registered_theorem ThreeTen.floorMod86400 : (∀ a : Int, let r := a.tmod 86400; 0 < r + 86400 ∧ r + 86400 < 172800 ∧ (r + 86400).tmod 86400 = a % 86400 ∧ 0 ≤ a % 86400 ∧ a % 86400 < 86400)
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/stale-olean/model.json
+@@ -0,0 +1,98 @@
++{
++  "schema": "lean-model-attempt/v1",
++  "recipe": "threeten-floor-mod-86400/v1",
++  "run": "missing inputs",
++  "declarations": [
++    {
++      "name": "ThreeTen.floorMod86400",
++      "module": "FloorMod",
++      "type": "∀ a : Int, let r := a.tmod 86400; 0 < r + 86400 ∧ r + 86400 < 172800 ∧ (r + 86400).tmod 86400 = a % 86400 ∧ 0 ≤ a % 86400 ∧ a % 86400 < 86400",
++      "status": "unresolved proof",
++      "dependencies": null,
++      "diagnosis": "FloorMod: supplied .olean has no source/import/compiler attestation; rebuild from the pinned source"
++    }
++  ],
++  "control": {
++    "status": "unreached"
++  },
++  "logs": {
++    "inspector": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "-o",
++        "Inspect.olean",
++        "Inspect.lean"
++      ],
++      "exit": 0,
++      "stdout": {
++        "file": "inspector.stdout",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      },
++      "stderr": {
++        "file": "inspector.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    }
++  },
++  "job": "20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f",
++  "attempt": "20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f.001.eceb52",
++  "registrationSha256": "f5d0f4a8f7a8bd05b5b504d2ca03334cc3289f839a04d0ece118802b0a035bdc",
++  "firstBlocker": "FloorMod: supplied .olean has no source/import/compiler attestation; rebuild from the pinned source",
++  "inputs": {
++    "schema": "lean-model-input/v1",
++    "recipe": "threeten-floor-mod-86400/v1",
++    "algorithm": "signed-floor-mod",
++    "modules": [
++      {
++        "name": "FloorMod",
++        "sha256": "5110a3ebaad8c80f2ad967c721d6ceccf2f5afa8c286135f8ec5b88604d2eff7",
++        "imports": [],
++        "open": [],
++        "olean": {
++          "file": "FloorMod.olean",
++          "sha256": "8f542da49a36cc4295d9ee84d63fbd7ab540993fa84d43a6fafdf186f7495814"
++        }
++      }
++    ],
++    "declarations": [
++      {
++        "name": "ThreeTen.floorMod86400",
++        "module": "FloorMod",
++        "type": "∀ a : Int, let r := a.tmod 86400; 0 < r + 86400 ∧ r + 86400 < 172800 ∧ (r + 86400).tmod 86400 = a % 86400 ∧ 0 ≤ a % 86400 ∧ a % 86400 < 86400"
++      }
++    ],
++    "control": {
++      "module": "FloorMod",
++      "proposition": "((-1 : Int) % 86400) = 0"
++    },
++    "parameters": {
++      "divisor": 86400
++    },
++    "options": [
++      "-j1"
++    ],
++    "tool": {
++      "id": "tool:lean-4.36.0",
++      "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
++      "tree": {
++        "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0",
++        "files": 18261,
++        "bytes": 3216410722
++      },
++      "executableSha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00"
++    },
++    "policy": {
++      "schema": "lean-trust-policy/v1",
++      "id": "foundational-v1",
++      "allowed": [
++        "Classical.choice",
++        "Quot.sound",
++        "propext"
++      ]
++    },
++    "validatorSha256": "7cd92ac833b90b6ccadce9c89afb856945c4b4ba80f0620be733b361c579a721",
++    "inspectorSha256": "f9d38d84d65c4ea109d070cd7c309ee04d2c1fb39e38386c6676469c7f156706"
++  },
++  "modelId": "15ed5f09925978209ac81d0289880cda20a911bcc735eef2afd698cc971e2164"
++}
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/summary.json
+@@ -0,0 +1,90 @@
++{
++  "job": "20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f",
++  "attempt": "20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f.001.eceb52",
++  "cases": {
++    "original": {
++      "modelId": "38a789fea9813237e4945f2838e6b9b3da4cb60cbc4418772e8eead24d61f8af",
++      "run": "completed",
++      "statement": "checked",
++      "dependencies": {
++        "Classical.choice": "foundational",
++        "Quot.sound": "foundational",
++        "propext": "foundational"
++      },
++      "control": "false proposition rejected",
++      "firstBlocker": null,
++      "receiptSha256": "f0dc56ffd582e43d8144887d27c74c228a4212086dd76ea0ea5f4e577b040619"
++    },
++    "missing-export": {
++      "modelId": "0ae8ed8f6bc3ecb22151e91f4e4b7e5c2e28183b80aaea8b3e9bc2d32d405c35",
++      "run": "completed",
++      "statement": "missing statement",
++      "dependencies": null,
++      "control": "false proposition rejected",
++      "firstBlocker": "ThreeTen.floorMod86400: missing statement",
++      "receiptSha256": "17fa977a501ef3512921c7d550731e9edee77c27ef2774a0666cba221d359472"
++    },
++    "weakened": {
++      "modelId": "3705272d8dfadab63320c3617937178dc0a60986918710aa974f3f7e76e3f99a",
++      "run": "completed",
++      "statement": "mismatched statement",
++      "dependencies": null,
++      "control": "false proposition rejected",
++      "firstBlocker": "ThreeTen.floorMod86400: mismatched statement",
++      "receiptSha256": "778e0961ecf0df13aaa832808ae3956db9791c190161d9a47dba3f2289bd0378"
++    },
++    "imported-hole": {
++      "modelId": "4062bbdf4ec935c879cc29ae291d644e9f37541cc0ce60f3ace673c7277c2271",
++      "run": "completed",
++      "statement": "additional dependency",
++      "dependencies": {
++        "sorryAx": "proof hole"
++      },
++      "control": "false proposition rejected",
++      "firstBlocker": "ThreeTen.floorMod86400: additional dependency",
++      "receiptSha256": "3b08d16d90cde2bc7959f05da5cebfc51963e62f0cd490f01302b776f8ae479e"
++    },
++    "custom-axiom": {
++      "modelId": "ee476633b42935ddb3448c2e7542bc17fef11cada59bfe2e70beb6a9ecca7195",
++      "run": "completed",
++      "statement": "additional dependency",
++      "dependencies": {
++        "Premise.carry": "unregistered axiom"
++      },
++      "control": "false proposition rejected",
++      "firstBlocker": "ThreeTen.floorMod86400: additional dependency",
++      "receiptSha256": "0d92d25133b12a644e94b9c0c425ab2b2261dddd4e1a1319c01ef2a00e0bec9c"
++    },
++    "changed-import": {
++      "modelId": "4062bbdf4ec935c879cc29ae291d644e9f37541cc0ce60f3ace673c7277c2271",
++      "run": "missing inputs",
++      "statement": "unresolved proof",
++      "dependencies": null,
++      "control": "unreached",
++      "firstBlocker": "recover Premise.lean at SHA-256 c6484591817e23bc4bae26f1fe173a9d013c5ad0e3237b726eabb01b9ea50dfd",
++      "receiptSha256": "d702b73084825637ed4438339b6834d4b6c2bcd856c28663006687f9e1333b2a"
++    },
++    "stale-olean": {
++      "modelId": "15ed5f09925978209ac81d0289880cda20a911bcc735eef2afd698cc971e2164",
++      "run": "missing inputs",
++      "statement": "unresolved proof",
++      "dependencies": null,
++      "control": "unreached",
++      "firstBlocker": "FloorMod: supplied .olean has no source/import/compiler attestation; rebuild from the pinned source",
++      "receiptSha256": "c2615cb63f94218e3c48e309337de18fb67cd21f3279cb9fcdedcf52ab610dac"
++    },
++    "malformed-control": {
++      "modelId": "100349d239d7463e6921b2a71254529aa535894fb035e33f85af5f4a72b7e18e",
++      "run": "completed",
++      "statement": "unresolved proof",
++      "dependencies": {
++        "Classical.choice": "foundational",
++        "Quot.sound": "foundational",
++        "propext": "foundational"
++      },
++      "control": "unresolved",
++      "firstBlocker": "negative control did not decide its registered proposition false; see control.stdout",
++      "receiptSha256": "ef4847b1b25473d0d49d07ec43c527349e4ab9c23a1f46adcbbad1baec0b4d8a"
++    }
++  }
++}
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/weakened/FloorMod.lean
+@@ -0,0 +1,4 @@
++import Std
++namespace ThreeTen
++theorem floorMod86400 : True := True.intro
++end ThreeTen
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/weakened/control.stdout
+@@ -0,0 +1,3 @@
++Control.lean:2:41: error: Tactic `decide` proved that the proposition
++  -1 % 86400 = 0
++is false
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/weakened/inspect-FloorMod.stdout
+@@ -0,0 +1 @@
++ITL_THEOREM {"axioms":[],"name":"ThreeTen.floorMod86400","statement":"mismatched statement"}
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/weakened/model.json
+@@ -0,0 +1,145 @@
++{
++  "schema": "lean-model-attempt/v1",
++  "recipe": "threeten-floor-mod-86400/v1",
++  "run": "completed",
++  "declarations": [
++    {
++      "name": "ThreeTen.floorMod86400",
++      "module": "FloorMod",
++      "type": "∀ a : Int, let r := a.tmod 86400; 0 < r + 86400 ∧ r + 86400 < 172800 ∧ (r + 86400).tmod 86400 = a % 86400 ∧ 0 ≤ a % 86400 ∧ a % 86400 < 86400",
++      "status": "mismatched statement",
++      "dependencies": null
++    }
++  ],
++  "control": {
++    "module": "FloorMod",
++    "proposition": "((-1 : Int) % 86400) = 0",
++    "status": "false proposition rejected"
++  },
++  "logs": {
++    "inspector": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "-o",
++        "Inspect.olean",
++        "Inspect.lean"
++      ],
++      "exit": 0,
++      "stdout": {
++        "file": "inspector.stdout",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      },
++      "stderr": {
++        "file": "inspector.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    },
++    "compile-FloorMod": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "-o",
++        "FloorMod.olean",
++        "FloorMod.lean"
++      ],
++      "exit": 0,
++      "stdout": {
++        "file": "compile-FloorMod.stdout",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      },
++      "stderr": {
++        "file": "compile-FloorMod.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    },
++    "inspect-FloorMod": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "Query.lean"
++      ],
++      "exit": 0,
++      "stdout": {
++        "file": "inspect-FloorMod.stdout",
++        "sha256": "9f77b9e724ef98b3237b9cd4b695e5ac9870352da1e0447959c3c7cc4c4e93e5"
++      },
++      "stderr": {
++        "file": "inspect-FloorMod.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    },
++    "control": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "Control.lean"
++      ],
++      "exit": 1,
++      "stdout": {
++        "file": "control.stdout",
++        "sha256": "1acd3d0bb77105bb1ab1f794476f02a7f87eb7aa4b783b48b2ad32ae7c29e506"
++      },
++      "stderr": {
++        "file": "control.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    }
++  },
++  "job": "20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f",
++  "attempt": "20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f.001.eceb52",
++  "registrationSha256": "e28406d1068922f0161c46ca05797ae9e70b0c6c62a69ce3c796c63782500123",
++  "firstBlocker": "ThreeTen.floorMod86400: mismatched statement",
++  "inputs": {
++    "schema": "lean-model-input/v1",
++    "recipe": "threeten-floor-mod-86400/v1",
++    "algorithm": "signed-floor-mod",
++    "modules": [
++      {
++        "name": "FloorMod",
++        "sha256": "fcedd092f6fc32d8a4e60f74362928b3e2fd2bc71b0800a32feea2a26a6fbeca",
++        "imports": [],
++        "open": []
++      }
++    ],
++    "declarations": [
++      {
++        "name": "ThreeTen.floorMod86400",
++        "module": "FloorMod",
++        "type": "∀ a : Int, let r := a.tmod 86400; 0 < r + 86400 ∧ r + 86400 < 172800 ∧ (r + 86400).tmod 86400 = a % 86400 ∧ 0 ≤ a % 86400 ∧ a % 86400 < 86400"
++      }
++    ],
++    "control": {
++      "module": "FloorMod",
++      "proposition": "((-1 : Int) % 86400) = 0"
++    },
++    "parameters": {
++      "divisor": 86400
++    },
++    "options": [
++      "-j1"
++    ],
++    "tool": {
++      "id": "tool:lean-4.36.0",
++      "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
++      "tree": {
++        "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0",
++        "files": 18261,
++        "bytes": 3216410722
++      },
++      "executableSha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00"
++    },
++    "policy": {
++      "schema": "lean-trust-policy/v1",
++      "id": "foundational-v1",
++      "allowed": [
++        "Classical.choice",
++        "Quot.sound",
++        "propext"
++      ]
++    },
++    "validatorSha256": "7cd92ac833b90b6ccadce9c89afb856945c4b4ba80f0620be733b361c579a721",
++    "inspectorSha256": "f9d38d84d65c4ea109d070cd7c309ee04d2c1fb39e38386c6676469c7f156706"
++  },
++  "modelId": "3705272d8dfadab63320c3617937178dc0a60986918710aa974f3f7e76e3f99a"
++}
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/weakened/query-FloorMod.lean
+@@ -0,0 +1,3 @@
++import Inspect
++import FloorMod
++#registered_theorem ThreeTen.floorMod86400 : (∀ a : Int, let r := a.tmod 86400; 0 < r + 86400 ∧ r + 86400 < 172800 ∧ (r + 86400).tmod 86400 = a % 86400 ∧ 0 ≤ a % 86400 ∧ a % 86400 < 86400)
+--- /dev/null
++++ b/verification/experiments/lean-kernel-first-use/controls/summary.json
+@@ -0,0 +1,90 @@
++{
++  "job": "20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f",
++  "attempt": "20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f.001.eceb52",
++  "cases": {
++    "original": {
++      "modelId": "38a789fea9813237e4945f2838e6b9b3da4cb60cbc4418772e8eead24d61f8af",
++      "run": "completed",
++      "statement": "checked",
++      "dependencies": {
++        "Classical.choice": "foundational",
++        "Quot.sound": "foundational",
++        "propext": "foundational"
++      },
++      "control": "false proposition rejected",
++      "firstBlocker": null,
++      "receiptSha256": "f0dc56ffd582e43d8144887d27c74c228a4212086dd76ea0ea5f4e577b040619"
++    },
++    "missing-export": {
++      "modelId": "0ae8ed8f6bc3ecb22151e91f4e4b7e5c2e28183b80aaea8b3e9bc2d32d405c35",
++      "run": "completed",
++      "statement": "missing statement",
++      "dependencies": null,
++      "control": "false proposition rejected",
++      "firstBlocker": "ThreeTen.floorMod86400: missing statement",
++      "receiptSha256": "17fa977a501ef3512921c7d550731e9edee77c27ef2774a0666cba221d359472"
++    },
++    "weakened": {
++      "modelId": "3705272d8dfadab63320c3617937178dc0a60986918710aa974f3f7e76e3f99a",
++      "run": "completed",
++      "statement": "mismatched statement",
++      "dependencies": null,
++      "control": "false proposition rejected",
++      "firstBlocker": "ThreeTen.floorMod86400: mismatched statement",
++      "receiptSha256": "778e0961ecf0df13aaa832808ae3956db9791c190161d9a47dba3f2289bd0378"
++    },
++    "imported-hole": {
++      "modelId": "4062bbdf4ec935c879cc29ae291d644e9f37541cc0ce60f3ace673c7277c2271",
++      "run": "completed",
++      "statement": "additional dependency",
++      "dependencies": {
++        "sorryAx": "proof hole"
++      },
++      "control": "false proposition rejected",
++      "firstBlocker": "ThreeTen.floorMod86400: additional dependency",
++      "receiptSha256": "3b08d16d90cde2bc7959f05da5cebfc51963e62f0cd490f01302b776f8ae479e"
++    },
++    "custom-axiom": {
++      "modelId": "ee476633b42935ddb3448c2e7542bc17fef11cada59bfe2e70beb6a9ecca7195",
++      "run": "completed",
++      "statement": "additional dependency",
++      "dependencies": {
++        "Premise.carry": "unregistered axiom"
++      },
++      "control": "false proposition rejected",
++      "firstBlocker": "ThreeTen.floorMod86400: additional dependency",
++      "receiptSha256": "0d92d25133b12a644e94b9c0c425ab2b2261dddd4e1a1319c01ef2a00e0bec9c"
++    },
++    "changed-import": {
++      "modelId": "4062bbdf4ec935c879cc29ae291d644e9f37541cc0ce60f3ace673c7277c2271",
++      "run": "missing inputs",
++      "statement": "unresolved proof",
++      "dependencies": null,
++      "control": "unreached",
++      "firstBlocker": "recover Premise.lean at SHA-256 c6484591817e23bc4bae26f1fe173a9d013c5ad0e3237b726eabb01b9ea50dfd",
++      "receiptSha256": "d702b73084825637ed4438339b6834d4b6c2bcd856c28663006687f9e1333b2a"
++    },
++    "stale-olean": {
++      "modelId": "15ed5f09925978209ac81d0289880cda20a911bcc735eef2afd698cc971e2164",
++      "run": "missing inputs",
++      "statement": "unresolved proof",
++      "dependencies": null,
++      "control": "unreached",
++      "firstBlocker": "FloorMod: supplied .olean has no source/import/compiler attestation; rebuild from the pinned source",
++      "receiptSha256": "c2615cb63f94218e3c48e309337de18fb67cd21f3279cb9fcdedcf52ab610dac"
++    },
++    "malformed-control": {
++      "modelId": "100349d239d7463e6921b2a71254529aa535894fb035e33f85af5f4a72b7e18e",
++      "run": "completed",
++      "statement": "unresolved proof",
++      "dependencies": {
++        "Classical.choice": "foundational",
++        "Quot.sound": "foundational",
++        "propext": "foundational"
++      },
++      "control": "unresolved",
++      "firstBlocker": "negative control did not decide its registered proposition false; see control.stdout",
++      "receiptSha256": "ef4847b1b25473d0d49d07ec43c527349e4ab9c23a1f46adcbbad1baec0b4d8a"
++    }
++  }
++}

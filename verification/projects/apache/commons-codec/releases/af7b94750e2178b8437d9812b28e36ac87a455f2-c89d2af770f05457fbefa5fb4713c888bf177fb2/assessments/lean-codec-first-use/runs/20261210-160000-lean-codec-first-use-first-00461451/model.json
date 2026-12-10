@@ -1,0 +1,474 @@
+{
+  "schema": "lean-model-attempt/v1",
+  "recipe": "murmur3-x86-32-chunks/v1",
+  "run": "completed",
+  "declarations": [
+    {
+      "name": "StreamHash.fold_blocks",
+      "module": "StreamHash",
+      "type": "∀ (xs : List Byte) (h : Word), xs.foldl push ⟨h,.zero⟩ = blocks h xs",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StreamHash.all_partitions",
+      "module": "StreamHash",
+      "type": "∀ (s : State) (parts : List (List Byte)), parts.foldl add s = add s parts.flatten",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StreamHash.arbitrary_stream",
+      "module": "StreamHash",
+      "type": "∀ (parts : List (List Byte)) (seed : Word), endValue (parts.foldl add (start seed)) = oneShot parts.flatten seed",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StreamHash.reset_stream",
+      "module": "StreamHash",
+      "type": "∀ (before : State) (parts : List (List Byte)) (seed : Word), endValue (parts.foldl add (reset before seed)) = oneShot parts.flatten seed",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StreamHash.empty_negative_byte",
+      "module": "StreamHash",
+      "type": "oneShot [0xff] 0 = 0xfd6cf10d",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "ReleasedStream.rot13",
+      "module": "Bridge",
+      "type": "∀ (h : Word), ((h <<< 13) ||| (h >>> 19)) = h.rotateLeft 13",
+      "status": "additional dependency",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "ReleasedStream.rot13._native.bv_decide.ax_1_5": "native evaluation",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "ReleasedStream.rot15",
+      "module": "Bridge",
+      "type": "∀ (h : Word), ((h <<< 15) ||| (h >>> 17)) = h.rotateLeft 15",
+      "status": "additional dependency",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "ReleasedStream.rot15._native.bv_decide.ax_1_5": "native evaluation",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "ReleasedStream.pack1",
+      "module": "Bridge",
+      "type": "∀ (a : Byte), ((a.signExtend 32) &&& (0x000000ff : BitVec 32)) = (a).zeroExtend 32",
+      "status": "additional dependency",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "ReleasedStream.pack1._native.bv_decide.ax_1_5": "native evaluation",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "ReleasedStream.pack2",
+      "module": "Bridge",
+      "type": "∀ (a b : Byte), (((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) = (b ++ a).zeroExtend 32",
+      "status": "additional dependency",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "ReleasedStream.pack2._native.bv_decide.ax_1_5": "native evaluation",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "ReleasedStream.pack3",
+      "module": "Bridge",
+      "type": "∀ (a b c : Byte), ((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) = (c ++ b ++ a).zeroExtend 32",
+      "status": "additional dependency",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "ReleasedStream.pack3._native.bv_decide.ax_1_5": "native evaluation",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "ReleasedStream.pack4",
+      "module": "Bridge",
+      "type": "∀ (a b c d : Byte), (((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) ||| (((d.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 24)) = (d ++ c ++ b ++ a)",
+      "status": "additional dependency",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "ReleasedStream.pack4._native.bv_decide.ax_1_5": "native evaluation",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "ReleasedStream.keyed",
+      "module": "Bridge",
+      "type": "∀ (h : Word), ((((h * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((h * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32)) = key h",
+      "status": "additional dependency",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "ReleasedStream.rot15._native.bv_decide.ax_1_5": "native evaluation",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "ReleasedStream.mixed",
+      "module": "Bridge",
+      "type": "∀ (h : Word) (a b c d : Byte), (((((h ^^^ (((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) ||| (((d.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 24)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) ||| (((d.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 24)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) <<< 13) ||| ((h ^^^ (((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) ||| (((d.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 24)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) ||| (((d.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 24)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) >>> 19)) * (0x00000005 : BitVec 32)) + (0xe6546b64 : BitVec 32)) = block h a b c d",
+      "status": "additional dependency",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "ReleasedStream.pack4._native.bv_decide.ax_1_5": "native evaluation",
+        "ReleasedStream.rot13._native.bv_decide.ax_1_5": "native evaluation",
+        "ReleasedStream.rot15._native.bv_decide.ax_1_5": "native evaluation",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "ReleasedStream.end0",
+      "module": "Bridge",
+      "type": "∀ (h count : Word), ((((((h ^^^ count) ^^^ ((h ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) ^^^ ((((h ^^^ count) ^^^ ((h ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) >>> 13)) * (0xc2b2ae35 : BitVec 32)) ^^^ ((((((h ^^^ count) ^^^ ((h ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) ^^^ ((((h ^^^ count) ^^^ ((h ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) >>> 13)) * (0xc2b2ae35 : BitVec 32)) >>> 16)) = finish ⟨h, .zero⟩ count",
+      "status": "additional dependency",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "ReleasedStream.end0._native.bv_decide.ax_1_5": "native evaluation",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "ReleasedStream.end1",
+      "module": "Bridge",
+      "type": "∀ (h count : Word) (a : Byte), (((((((h ^^^ ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) ^^^ (((((h ^^^ ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) >>> 13)) * (0xc2b2ae35 : BitVec 32)) ^^^ (((((((h ^^^ ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) ^^^ (((((h ^^^ ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) >>> 13)) * (0xc2b2ae35 : BitVec 32)) >>> 16)) = finish ⟨h, .one a⟩ count",
+      "status": "additional dependency",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "ReleasedStream.pack1._native.bv_decide.ax_1_5": "native evaluation",
+        "ReleasedStream.rot15._native.bv_decide.ax_1_5": "native evaluation",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "ReleasedStream.end2",
+      "module": "Bridge",
+      "type": "∀ (h count : Word) (a b : Byte), (((((((h ^^^ (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) ^^^ (((((h ^^^ (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) >>> 13)) * (0xc2b2ae35 : BitVec 32)) ^^^ (((((((h ^^^ (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) ^^^ (((((h ^^^ (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) >>> 13)) * (0xc2b2ae35 : BitVec 32)) >>> 16)) = finish ⟨h, .two a b⟩ count",
+      "status": "additional dependency",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "ReleasedStream.pack2._native.bv_decide.ax_1_5": "native evaluation",
+        "ReleasedStream.rot15._native.bv_decide.ax_1_5": "native evaluation",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "ReleasedStream.end3",
+      "module": "Bridge",
+      "type": "∀ (h count : Word) (a b c : Byte), (((((((h ^^^ ((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ ((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) ^^^ (((((h ^^^ ((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ ((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) >>> 13)) * (0xc2b2ae35 : BitVec 32)) ^^^ (((((((h ^^^ ((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ ((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) ^^^ (((((h ^^^ ((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ ((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) >>> 13)) * (0xc2b2ae35 : BitVec 32)) >>> 16)) = finish ⟨h, .three a b c⟩ count",
+      "status": "additional dependency",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "ReleasedStream.pack3._native.bv_decide.ax_1_5": "native evaluation",
+        "ReleasedStream.rot15._native.bv_decide.ax_1_5": "native evaluation",
+        "propext": "foundational"
+      }
+    }
+  ],
+  "control": {
+    "module": "StreamHash",
+    "proposition": "StreamHash.oneShot [0xff] 0 = 0x79a8e694",
+    "status": "false proposition rejected"
+  },
+  "logs": {
+    "inspector": {
+      "command": [
+        "<pinned-lean>",
+        "-j1",
+        "-o",
+        "Inspect.olean",
+        "Inspect.lean"
+      ],
+      "exit": 0,
+      "stdout": {
+        "file": "inspector.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "inspector.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "compile-StreamHash": {
+      "command": [
+        "<pinned-lean>",
+        "-j1",
+        "-o",
+        "StreamHash.olean",
+        "StreamHash.lean"
+      ],
+      "exit": 0,
+      "stdout": {
+        "file": "compile-StreamHash.stdout",
+        "sha256": "bd7256ddbb2b4ea6a53b3e3bb75898d7e95290176ebb294af43aac1243289b94"
+      },
+      "stderr": {
+        "file": "compile-StreamHash.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "compile-Bridge": {
+      "command": [
+        "<pinned-lean>",
+        "-j1",
+        "-o",
+        "Bridge.olean",
+        "Bridge.lean"
+      ],
+      "exit": 0,
+      "stdout": {
+        "file": "compile-Bridge.stdout",
+        "sha256": "c8753c41cbfe8b5dffb1b23ee1b635f857711b34deabb890416db6f24d1fff86"
+      },
+      "stderr": {
+        "file": "compile-Bridge.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "inspect-StreamHash": {
+      "command": [
+        "<pinned-lean>",
+        "-j1",
+        "Query.lean"
+      ],
+      "exit": 0,
+      "stdout": {
+        "file": "inspect-StreamHash.stdout",
+        "sha256": "3c2ecedacdb803369f5855e83331b04e3332de537a57ab761c2110b470cb7851"
+      },
+      "stderr": {
+        "file": "inspect-StreamHash.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "inspect-Bridge": {
+      "command": [
+        "<pinned-lean>",
+        "-j1",
+        "Query.lean"
+      ],
+      "exit": 0,
+      "stdout": {
+        "file": "inspect-Bridge.stdout",
+        "sha256": "4bb41126320a9f7e61d7dce9102e188e407eebbbb35ff06d938bce840df59497"
+      },
+      "stderr": {
+        "file": "inspect-Bridge.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "control": {
+      "command": [
+        "<pinned-lean>",
+        "-j1",
+        "Control.lean"
+      ],
+      "exit": 1,
+      "stdout": {
+        "file": "control.stdout",
+        "sha256": "a43d52f5fe4c230049c7bc2d1cce747acf95c4c2121254cd7d2b8e4ee040cfb7"
+      },
+      "stderr": {
+        "file": "control.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  },
+  "job": "20261210-160000-lean-codec-first-use-first-00461451",
+  "attempt": "20261210-160000-lean-codec-first-use-first-00461451.001.8ee342",
+  "registrationSha256": "35b935b2523ad7ddc48de96bfe219859049e9ba908898ecbab151e1c88c9670e",
+  "firstBlocker": "ReleasedStream.rot13: additional dependency",
+  "inputs": {
+    "schema": "lean-model-input/v1",
+    "recipe": "murmur3-x86-32-chunks/v1",
+    "algorithm": "murmur3-x86-32",
+    "modules": [
+      {
+        "name": "StreamHash",
+        "sha256": "4f743a3a26626bb9a14fb512be488103bba07e0d54c360e6b223218634fa0936",
+        "imports": [],
+        "open": [
+          "StreamHash"
+        ]
+      },
+      {
+        "name": "Bridge",
+        "imports": [
+          "StreamHash"
+        ],
+        "open": [
+          "StreamHash",
+          "ReleasedStream"
+        ],
+        "sha256": "7f0f6237bc5994d746724170b10a077b129e250ab36dd0494650b9e68b750d40",
+        "generator": {
+          "program": "verification/experiments/formal-verification-opportunities/codec_lean_source.py",
+          "arguments": [],
+          "template": "released-stream/kernel-congruence",
+          "inputs": {
+            "verification/experiments/formal-verification-opportunities/codec_lean_source.py": "b3b1112c64bc45584122d1d5ee32c47aed7e11686674d7aa3a86666da12c35d3",
+            "verification/experiments/formal-verification-opportunities/codec_transition.py": "5bccd760693c8f3279f28e4dbf5057bf071e8fc3af9243207fb7bb34901157fc"
+          }
+        }
+      }
+    ],
+    "declarations": [
+      {
+        "name": "StreamHash.fold_blocks",
+        "module": "StreamHash",
+        "type": "∀ (xs : List Byte) (h : Word), xs.foldl push ⟨h,.zero⟩ = blocks h xs"
+      },
+      {
+        "name": "StreamHash.all_partitions",
+        "module": "StreamHash",
+        "type": "∀ (s : State) (parts : List (List Byte)), parts.foldl add s = add s parts.flatten"
+      },
+      {
+        "name": "StreamHash.arbitrary_stream",
+        "module": "StreamHash",
+        "type": "∀ (parts : List (List Byte)) (seed : Word), endValue (parts.foldl add (start seed)) = oneShot parts.flatten seed"
+      },
+      {
+        "name": "StreamHash.reset_stream",
+        "module": "StreamHash",
+        "type": "∀ (before : State) (parts : List (List Byte)) (seed : Word), endValue (parts.foldl add (reset before seed)) = oneShot parts.flatten seed"
+      },
+      {
+        "name": "StreamHash.empty_negative_byte",
+        "module": "StreamHash",
+        "type": "oneShot [0xff] 0 = 0xfd6cf10d"
+      },
+      {
+        "name": "ReleasedStream.rot13",
+        "module": "Bridge",
+        "type": "∀ (h : Word), ((h <<< 13) ||| (h >>> 19)) = h.rotateLeft 13"
+      },
+      {
+        "name": "ReleasedStream.rot15",
+        "module": "Bridge",
+        "type": "∀ (h : Word), ((h <<< 15) ||| (h >>> 17)) = h.rotateLeft 15"
+      },
+      {
+        "name": "ReleasedStream.pack1",
+        "module": "Bridge",
+        "type": "∀ (a : Byte), ((a.signExtend 32) &&& (0x000000ff : BitVec 32)) = (a).zeroExtend 32"
+      },
+      {
+        "name": "ReleasedStream.pack2",
+        "module": "Bridge",
+        "type": "∀ (a b : Byte), (((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) = (b ++ a).zeroExtend 32"
+      },
+      {
+        "name": "ReleasedStream.pack3",
+        "module": "Bridge",
+        "type": "∀ (a b c : Byte), ((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) = (c ++ b ++ a).zeroExtend 32"
+      },
+      {
+        "name": "ReleasedStream.pack4",
+        "module": "Bridge",
+        "type": "∀ (a b c d : Byte), (((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) ||| (((d.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 24)) = (d ++ c ++ b ++ a)"
+      },
+      {
+        "name": "ReleasedStream.keyed",
+        "module": "Bridge",
+        "type": "∀ (h : Word), ((((h * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((h * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32)) = key h"
+      },
+      {
+        "name": "ReleasedStream.mixed",
+        "module": "Bridge",
+        "type": "∀ (h : Word) (a b c d : Byte), (((((h ^^^ (((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) ||| (((d.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 24)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) ||| (((d.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 24)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) <<< 13) ||| ((h ^^^ (((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) ||| (((d.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 24)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) ||| (((d.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 24)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) >>> 19)) * (0x00000005 : BitVec 32)) + (0xe6546b64 : BitVec 32)) = block h a b c d"
+      },
+      {
+        "name": "ReleasedStream.end0",
+        "module": "Bridge",
+        "type": "∀ (h count : Word), ((((((h ^^^ count) ^^^ ((h ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) ^^^ ((((h ^^^ count) ^^^ ((h ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) >>> 13)) * (0xc2b2ae35 : BitVec 32)) ^^^ ((((((h ^^^ count) ^^^ ((h ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) ^^^ ((((h ^^^ count) ^^^ ((h ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) >>> 13)) * (0xc2b2ae35 : BitVec 32)) >>> 16)) = finish ⟨h, .zero⟩ count"
+      },
+      {
+        "name": "ReleasedStream.end1",
+        "module": "Bridge",
+        "type": "∀ (h count : Word) (a : Byte), (((((((h ^^^ ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) ^^^ (((((h ^^^ ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) >>> 13)) * (0xc2b2ae35 : BitVec 32)) ^^^ (((((((h ^^^ ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) ^^^ (((((h ^^^ ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) >>> 13)) * (0xc2b2ae35 : BitVec 32)) >>> 16)) = finish ⟨h, .one a⟩ count"
+      },
+      {
+        "name": "ReleasedStream.end2",
+        "module": "Bridge",
+        "type": "∀ (h count : Word) (a b : Byte), (((((((h ^^^ (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) ^^^ (((((h ^^^ (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) >>> 13)) * (0xc2b2ae35 : BitVec 32)) ^^^ (((((((h ^^^ (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) ^^^ (((((h ^^^ (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) >>> 13)) * (0xc2b2ae35 : BitVec 32)) >>> 16)) = finish ⟨h, .two a b⟩ count"
+      },
+      {
+        "name": "ReleasedStream.end3",
+        "module": "Bridge",
+        "type": "∀ (h count : Word) (a b c : Byte), (((((((h ^^^ ((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ ((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) ^^^ (((((h ^^^ ((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ ((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) >>> 13)) * (0xc2b2ae35 : BitVec 32)) ^^^ (((((((h ^^^ ((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ ((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) ^^^ (((((h ^^^ ((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ ((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) >>> 13)) * (0xc2b2ae35 : BitVec 32)) >>> 16)) = finish ⟨h, .three a b c⟩ count"
+      }
+    ],
+    "control": {
+      "module": "StreamHash",
+      "proposition": "StreamHash.oneShot [0xff] 0 = 0x79a8e694"
+    },
+    "parameters": {
+      "wordBits": 32,
+      "byteBits": 8
+    },
+    "options": [
+      "-j1"
+    ],
+    "tool": {
+      "id": "tool:lean-4.36.0",
+      "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+      "tree": {
+        "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0",
+        "files": 18261,
+        "bytes": 3216410722
+      },
+      "executableSha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00"
+    },
+    "policy": {
+      "schema": "lean-trust-policy/v1",
+      "id": "foundational-v1",
+      "allowed": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "validatorSha256": "7cd92ac833b90b6ccadce9c89afb856945c4b4ba80f0620be733b361c579a721",
+    "inspectorSha256": "f9d38d84d65c4ea109d070cd7c309ee04d2c1fb39e38386c6676469c7f156706"
+  },
+  "modelId": "4b97ac4c58e19840d27dc94b19d3a846d450be88c2ef29ee95a36cd4e25e0044"
+}

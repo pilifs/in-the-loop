@@ -1,0 +1,565 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261210-160000-lean-codec-first-use-replica-a14d3eeb",
+  "title": "MurmurHash3 stream partitions on two original Java revisions",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 9.8s, peak 207.5 MiB (estimated 3m00s, 2.0 GiB); 18 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/10/20261210-160000-lean-codec-first-use-replica-a14d3eeb.json",
+    "sha256": "04af6160318b922ad9fcc5ffaf9a217f7eabbf217a5c37aa23277b72ca9c1589",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261210-160000-lean-codec-first-use-replica-a14d3eeb",
+      "title": "MurmurHash3 stream partitions on two original Java revisions",
+      "description": "For every non-null byte array of length at most eight, valid offset and length, every admitted split and int seed, two updates agree with one-shot on both end calls and preserve the whole input. Invalid slice or split returns true as in the caller. Validate each named proposition, its dependencies, the negative control and both original Java bindings.",
+      "purpose": "verify",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "source:provenance"
+        ],
+        "proof-case": [
+          "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use"
+        ]
+      },
+      "case": "lean-codec-first-use",
+      "batch": {
+        "id": "lean-codec-first-use-replica",
+        "row": "replica",
+        "work": "a14d3eeb3719d44a93915b576259ee176d01996afa3bce195b3f3837bc6ae639"
+      },
+      "submitted": {
+        "at": "2026-12-10T16:00:00Z"
+      },
+      "needs": [
+        {
+          "readiness": "aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5"
+        }
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "2G",
+        "memoryLimit": "4G",
+        "duration": "3m",
+        "timeout": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check the registered model and original deployments",
+          "phase": "proof",
+          "run": "python3 jobs/lean.py worker verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/plan.json 226c15cdb4fd9e4670073b7d38c2c9b214916f558c9928192efd76f390bdd8a2 replica"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs"
+      ]
+    }
+  },
+  "sourceCommit": "7293f88fffdb88d8a6bf021e69d950fdce7e8f85",
+  "runnerRoles": {
+    "source": "7293f88fffdb88d8a6bf021e69d950fdce7e8f85",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "369ced618af271112951fa1b67b2bdedd02502aa",
+        "digest": "19f84e35597f7794e16098c1c302efa6f4a39f1f5f70a0f9534996b45930ae88",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5",
+          "bundleDigest": "dc9b76f31fbb1f1f74473b2174e1bf1122c4dc1216f8bf15b149a2f6206f0431",
+          "resolvedBy": {
+            "job": "20261205-061634-resolve-aa0973f61cbb-codec-stream-both-s",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "369ced618af271112951fa1b67b2bdedd02502aa",
+        "digest": "19f84e35597f7794e16098c1c302efa6f4a39f1f5f70a0f9534996b45930ae88",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-10T16:10:31+00:00",
+  "finishedAt": "2026-12-10T16:11:44+00:00",
+  "wallSeconds": 73.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3886833,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "19f84e35597f7794e16098c1c302efa6f4a39f1f5f70a0f9534996b45930ae88",
+      "commit": "369ced618af271112951fa1b67b2bdedd02502aa",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 4294967296,
+    "timeoutSeconds": 600.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 217583616,
+    "wallSeconds": 9.8,
+    "cpuSeconds": 9.4,
+    "memoryOfEstimate": 0.1,
+    "durationOfEstimate": 0.05
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check the registered model and original deployments",
+      "run": "python3 jobs/lean.py worker verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/plan.json 226c15cdb4fd9e4670073b7d38c2c9b214916f558c9928192efd76f390bdd8a2 replica",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 600.0,
+      "cancelled": false,
+      "wallSeconds": 9.823,
+      "cpuSeconds": 9.353,
+      "cpuThrottledSeconds": 1.102,
+      "peakMemoryBytes": 217583616,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-the-registered-model-and.log",
+        "lines": 9,
+        "bytes": 121,
+        "sha256": "304ed79a6efa17fb697ca522134ef91fb06fe347769b79e864b09a0b6549a2cc",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "{",
+        "  \"run\": \"completed\",",
+        "  \"checked\": 5,",
+        "  \"declarations\": 17,",
+        "  \"sides\": {",
+        "    \"parent\": \"open\",",
+        "    \"fix\": \"open\"",
+        "  }",
+        "}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-replica-a14d3eeb/Bridge.lean",
+      "change": "added",
+      "bytes": 13145,
+      "sha256": "7f0f6237bc5994d746724170b10a077b129e250ab36dd0494650b9e68b750d40",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-replica-a14d3eeb/StreamHash.lean",
+      "change": "added",
+      "bytes": 3332,
+      "sha256": "4f743a3a26626bb9a14fb512be488103bba07e0d54c360e6b223218634fa0936",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-replica-a14d3eeb/applications.json",
+      "change": "added",
+      "bytes": 18842,
+      "sha256": "0ca1685033b5a7450b1295ee62a9a37d9ef000a3d7cfcfff431eeb3931507d44",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-replica-a14d3eeb/compile-Bridge.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-replica-a14d3eeb/compile-Bridge.stdout",
+      "change": "added",
+      "bytes": 646,
+      "sha256": "c8753c41cbfe8b5dffb1b23ee1b635f857711b34deabb890416db6f24d1fff86",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-replica-a14d3eeb/compile-StreamHash.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-replica-a14d3eeb/compile-StreamHash.stdout",
+      "change": "added",
+      "bytes": 347,
+      "sha256": "bd7256ddbb2b4ea6a53b3e3bb75898d7e95290176ebb294af43aac1243289b94",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-replica-a14d3eeb/control.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-replica-a14d3eeb/control.stdout",
+      "change": "added",
+      "bytes": 121,
+      "sha256": "a43d52f5fe4c230049c7bc2d1cce747acf95c4c2121254cd7d2b8e4ee040cfb7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-replica-a14d3eeb/inspect-Bridge.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-replica-a14d3eeb/inspect-Bridge.stdout",
+      "change": "added",
+      "bytes": 2239,
+      "sha256": "4bb41126320a9f7e61d7dce9102e188e407eebbbb35ff06d938bce840df59497",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-replica-a14d3eeb/inspect-StreamHash.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-replica-a14d3eeb/inspect-StreamHash.stdout",
+      "change": "added",
+      "bytes": 527,
+      "sha256": "3c2ecedacdb803369f5855e83331b04e3332de537a57ab761c2110b470cb7851",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-replica-a14d3eeb/inspector.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-replica-a14d3eeb/inspector.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-replica-a14d3eeb/model.json",
+      "change": "added",
+      "bytes": 39013,
+      "sha256": "983892813eb83da3b3de25ce3041a72c58894a2bd4ec582bb5a925faf6131761",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-replica-a14d3eeb/query-Bridge.lean",
+      "change": "added",
+      "bytes": 12966,
+      "sha256": "a480b083600e0273d7966bb32265cc4e9e5588c4f1f22d85cd81fff3f38fec8c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-replica-a14d3eeb/query-StreamHash.lean",
+      "change": "added",
+      "bytes": 744,
+      "sha256": "63347e99a5d590e66305323bc88bde40e1326a516c52412d45632ce912679c4e",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-10T16:14:10+00:00",
+    "applied": [
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-replica-a14d3eeb/Bridge.lean",
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-replica-a14d3eeb/StreamHash.lean",
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-replica-a14d3eeb/applications.json",
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-replica-a14d3eeb/compile-Bridge.stderr",
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-replica-a14d3eeb/compile-Bridge.stdout",
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-replica-a14d3eeb/compile-StreamHash.stderr",
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-replica-a14d3eeb/compile-StreamHash.stdout",
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-replica-a14d3eeb/control.stderr",
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-replica-a14d3eeb/control.stdout",
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-replica-a14d3eeb/inspect-Bridge.stderr",
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-replica-a14d3eeb/inspect-Bridge.stdout",
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-replica-a14d3eeb/inspect-StreamHash.stderr",
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-replica-a14d3eeb/inspect-StreamHash.stdout",
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-replica-a14d3eeb/inspector.stderr",
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-replica-a14d3eeb/inspector.stdout",
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-replica-a14d3eeb/model.json",
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-replica-a14d3eeb/query-Bridge.lean",
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-replica-a14d3eeb/query-StreamHash.lean"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "1a0e7519e3527e0bde421eb3198bb4043820db4cd52b76f0ff50f65657c05eae",
+    "disk": {
+      "resultBytes": 139264,
+      "retainedBytes": 7565312
+    }
+  },
+  "attempt": {
+    "id": "20261210-160000-lean-codec-first-use-replica-a14d3eeb.001.76a2a5",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-160000-lean-codec-first-use-replica-a14d3eeb/001-76a2a5",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-160000-lean-codec-first-use-replica-a14d3eeb/001-76a2a5/readiness/aa0973f61cbb2fb0",
+      "env": "FVO_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-160000-lean-codec-first-use-replica-a14d3eeb/001-76a2a5/readiness/aa0973f61cbb2fb0/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-160000-lean-codec-first-use-replica-a14d3eeb/001-76a2a5/readiness/aa0973f61cbb2fb0/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-160000-lean-codec-first-use-replica-a14d3eeb/001-76a2a5/readiness/aa0973f61cbb2fb0/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "dc9b76f31fbb1f1f74473b2174e1bf1122c4dc1216f8bf15b149a2f6206f0431",
+      "receiptAt": "2026-12-05T06:18:39+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/beyond-jbmc/gnupg/pubring.kbx",
+          "verified": true,
+          "sha256": "7c2ce87bc5adb7bf5f369b22f2af152de9be735957b0dd87eb7db04a04897ff6",
+          "files": 1,
+          "bytes": 38570
+        },
+        {
+          "path": "~/.cache/in-the-loop/beyond-jbmc/keys/central/commons-codec",
+          "verified": true,
+          "sha256": "ad5c34cf0ccf9e4d7ca6a6f3a7684159459b7f346000c82275255dfb126b625c",
+          "files": 12,
+          "bytes": 3874
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-codec-full.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        },
+        {
+          "path": "~/.elan/toolchains/leanprover--lean4---v4.36.0",
+          "verified": true,
+          "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0",
+          "files": 18261,
+          "bytes": 3216410722
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261205-061634-resolve-aa0973f61cbb-codec-stream-both-s",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 62.4,
+  "declared": [
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 18
+      },
+      "producer": "20261210-160000-lean-codec-first-use-replica-a14d3eeb.001.76a2a5"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 631.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 73.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 62.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 9.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 9.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 9.8
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-10T16:08:33+00:00",
+      "seenAt": "2026-12-10T16:10:31+00:00",
+      "admittedAt": "2026-12-10T16:10:31+00:00",
+      "startedAt": "2026-12-10T16:10:31+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 118.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261210T161144Z-8041956563f828a1",
+      "outputs": "20261210T161144Z-939141e2174885e4",
+      "diff": "20261210T161144Z-9891140ea53eeb5b"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 329104605184,
+    "peakBytes": 3292987392,
+    "endBytes": 3292987392,
+    "retainedBytes": 7540736,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

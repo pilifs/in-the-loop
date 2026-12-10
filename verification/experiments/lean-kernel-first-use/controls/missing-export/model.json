@@ -1,0 +1,145 @@
+{
+  "schema": "lean-model-attempt/v1",
+  "recipe": "threeten-floor-mod-86400/v1",
+  "run": "completed",
+  "declarations": [
+    {
+      "name": "ThreeTen.floorMod86400",
+      "module": "FloorMod",
+      "type": "∀ a : Int, let r := a.tmod 86400; 0 < r + 86400 ∧ r + 86400 < 172800 ∧ (r + 86400).tmod 86400 = a % 86400 ∧ 0 ≤ a % 86400 ∧ a % 86400 < 86400",
+      "status": "missing statement",
+      "dependencies": null
+    }
+  ],
+  "control": {
+    "module": "FloorMod",
+    "proposition": "((-1 : Int) % 86400) = 0",
+    "status": "false proposition rejected"
+  },
+  "logs": {
+    "inspector": {
+      "command": [
+        "<pinned-lean>",
+        "-j1",
+        "-o",
+        "Inspect.olean",
+        "Inspect.lean"
+      ],
+      "exit": 0,
+      "stdout": {
+        "file": "inspector.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "inspector.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "compile-FloorMod": {
+      "command": [
+        "<pinned-lean>",
+        "-j1",
+        "-o",
+        "FloorMod.olean",
+        "FloorMod.lean"
+      ],
+      "exit": 0,
+      "stdout": {
+        "file": "compile-FloorMod.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "compile-FloorMod.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "inspect-FloorMod": {
+      "command": [
+        "<pinned-lean>",
+        "-j1",
+        "Query.lean"
+      ],
+      "exit": 0,
+      "stdout": {
+        "file": "inspect-FloorMod.stdout",
+        "sha256": "36d3244b47cf6304dc75501b0c0eeea33aeedb5df859a33ffff51a13f962b251"
+      },
+      "stderr": {
+        "file": "inspect-FloorMod.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "control": {
+      "command": [
+        "<pinned-lean>",
+        "-j1",
+        "Control.lean"
+      ],
+      "exit": 1,
+      "stdout": {
+        "file": "control.stdout",
+        "sha256": "1acd3d0bb77105bb1ab1f794476f02a7f87eb7aa4b783b48b2ad32ae7c29e506"
+      },
+      "stderr": {
+        "file": "control.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  },
+  "job": "20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f",
+  "attempt": "20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f.001.eceb52",
+  "registrationSha256": "22512796288867e423ffdaf85612ddb1f825a9a765388c869ab0ae53d8ae22df",
+  "firstBlocker": "ThreeTen.floorMod86400: missing statement",
+  "inputs": {
+    "schema": "lean-model-input/v1",
+    "recipe": "threeten-floor-mod-86400/v1",
+    "algorithm": "signed-floor-mod",
+    "modules": [
+      {
+        "name": "FloorMod",
+        "sha256": "fca585ad8008196b688e405ee6d4e54f4d58cb54e0271fba10af5e0395a2ff20",
+        "imports": [],
+        "open": []
+      }
+    ],
+    "declarations": [
+      {
+        "name": "ThreeTen.floorMod86400",
+        "module": "FloorMod",
+        "type": "∀ a : Int, let r := a.tmod 86400; 0 < r + 86400 ∧ r + 86400 < 172800 ∧ (r + 86400).tmod 86400 = a % 86400 ∧ 0 ≤ a % 86400 ∧ a % 86400 < 86400"
+      }
+    ],
+    "control": {
+      "module": "FloorMod",
+      "proposition": "((-1 : Int) % 86400) = 0"
+    },
+    "parameters": {
+      "divisor": 86400
+    },
+    "options": [
+      "-j1"
+    ],
+    "tool": {
+      "id": "tool:lean-4.36.0",
+      "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+      "tree": {
+        "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0",
+        "files": 18261,
+        "bytes": 3216410722
+      },
+      "executableSha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00"
+    },
+    "policy": {
+      "schema": "lean-trust-policy/v1",
+      "id": "foundational-v1",
+      "allowed": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "validatorSha256": "7cd92ac833b90b6ccadce9c89afb856945c4b4ba80f0620be733b361c579a721",
+    "inspectorSha256": "f9d38d84d65c4ea109d070cd7c309ee04d2c1fb39e38386c6676469c7f156706"
+  },
+  "modelId": "0ae8ed8f6bc3ecb22151e91f4e4b7e5c2e28183b80aaea8b3e9bc2d32d405c35"
+}

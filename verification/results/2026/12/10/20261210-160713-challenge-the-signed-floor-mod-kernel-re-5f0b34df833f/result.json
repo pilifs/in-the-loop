@@ -1,0 +1,1019 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f",
+  "title": "Challenge the signed floor-mod kernel registration with private controls",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 20.4s, peak 184.6 MiB (estimated 3m00s, 2.0 GiB); 80 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/10/20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f.json",
+    "sha256": "17237754ef4b5b655d746874c9644845df6e9cbc3da95640f5dd0fa6080e8543",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f",
+      "title": "Challenge the signed floor-mod kernel registration with private controls",
+      "description": "Replay the matched ThreeTen registration and seven changes to its export, expected type, imported dependency, compiled input or falsifier. Require each diagnosis and preserve every attempt.",
+      "purpose": "test",
+      "labels": {
+        "capability": [
+          "source:provenance"
+        ]
+      },
+      "case": "lean-kernel-first-use",
+      "submitted": {
+        "at": "2026-12-10T16:07:13+00:00",
+        "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+        "run": "single-in-the-loop-lean-kernel-check"
+      },
+      "needs": [
+        {
+          "readiness": "c558abe5f88f816240fa9f6c3fd3b9f22842f0b2203952fb083b7d0e54448dbf"
+        }
+      ],
+      "resources": {
+        "cpus": 1.0,
+        "memory": "2G",
+        "duration": "3m",
+        "memoryLimit": "4G",
+        "timeout": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "python3 verification/experiments/lean-kernel-first-use/contr",
+          "run": "python3 verification/experiments/lean-kernel-first-use/controls.py",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/experiments/lean-kernel-first-use/controls",
+        "verification/experiments/lean-kernel-first-use/controls/summary.json"
+      ]
+    }
+  },
+  "sourceCommit": "7293f88fffdb88d8a6bf021e69d950fdce7e8f85",
+  "runnerRoles": {
+    "source": "7293f88fffdb88d8a6bf021e69d950fdce7e8f85",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "369ced618af271112951fa1b67b2bdedd02502aa",
+        "digest": "19f84e35597f7794e16098c1c302efa6f4a39f1f5f70a0f9534996b45930ae88",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "c558abe5f88f816240fa9f6c3fd3b9f22842f0b2203952fb083b7d0e54448dbf",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261210-160214-resolve-c558abe5f88f-threeten-floor-mod",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "369ced618af271112951fa1b67b2bdedd02502aa",
+        "digest": "19f84e35597f7794e16098c1c302efa6f4a39f1f5f70a0f9534996b45930ae88",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-10T16:10:31+00:00",
+  "finishedAt": "2026-12-10T16:11:53+00:00",
+  "wallSeconds": 82.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3886833,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "19f84e35597f7794e16098c1c302efa6f4a39f1f5f70a0f9534996b45930ae88",
+      "commit": "369ced618af271112951fa1b67b2bdedd02502aa",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 4294967296,
+    "timeoutSeconds": 600.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 193564672,
+    "wallSeconds": 20.4,
+    "cpuSeconds": 19.8,
+    "memoryOfEstimate": 0.09,
+    "durationOfEstimate": 0.11
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "python3 verification/experiments/lean-kernel-first-use/contr",
+      "run": "python3 verification/experiments/lean-kernel-first-use/controls.py",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 600.0,
+      "cancelled": false,
+      "wallSeconds": 20.416,
+      "cpuSeconds": 19.816,
+      "cpuThrottledSeconds": 0.003,
+      "peakMemoryBytes": 193564672,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-python3-verification-experimen.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/changed-import/inspector.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/changed-import/inspector.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/changed-import/model.json",
+      "change": "added",
+      "bytes": 3363,
+      "sha256": "d702b73084825637ed4438339b6834d4b6c2bcd856c28663006687f9e1333b2a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/custom-axiom/FloorMod.lean",
+      "change": "added",
+      "bytes": 244,
+      "sha256": "924994f258b8372ebd5bd4ce68171892d0aed27d26fa41d9d616bf15626ce1c7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/custom-axiom/Premise.lean",
+      "change": "added",
+      "bytes": 211,
+      "sha256": "c662f9dd255c86dbc328bdb7f45b71008b88ccc20014b385e3bc4c61ea0c28be",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/custom-axiom/compile-FloorMod.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/custom-axiom/compile-FloorMod.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/custom-axiom/compile-Premise.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/custom-axiom/compile-Premise.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/custom-axiom/control.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/custom-axiom/control.stdout",
+      "change": "added",
+      "bytes": 96,
+      "sha256": "1acd3d0bb77105bb1ab1f794476f02a7f87eb7aa4b783b48b2ad32ae7c29e506",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/custom-axiom/inspect-FloorMod.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/custom-axiom/inspect-FloorMod.stdout",
+      "change": "added",
+      "bytes": 95,
+      "sha256": "11bf6a4262d9dff7260746353a4ec6613683dcd5bef03b54a8f7d9a3ee35390b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/custom-axiom/inspector.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/custom-axiom/inspector.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/custom-axiom/model.json",
+      "change": "added",
+      "bytes": 5182,
+      "sha256": "0d92d25133b12a644e94b9c0c425ab2b2261dddd4e1a1319c01ef2a00e0bec9c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/custom-axiom/query-FloorMod.lean",
+      "change": "added",
+      "bytes": 232,
+      "sha256": "e52e57df9cd612b72b937238d498d867c8748075a9be2d3513b9e180b4e90b85",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/imported-hole/FloorMod.lean",
+      "change": "added",
+      "bytes": 244,
+      "sha256": "924994f258b8372ebd5bd4ce68171892d0aed27d26fa41d9d616bf15626ce1c7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/imported-hole/Premise.lean",
+      "change": "added",
+      "bytes": 225,
+      "sha256": "c6484591817e23bc4bae26f1fe173a9d013c5ad0e3237b726eabb01b9ea50dfd",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/imported-hole/compile-FloorMod.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/imported-hole/compile-FloorMod.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/imported-hole/compile-Premise.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/imported-hole/compile-Premise.stdout",
+      "change": "added",
+      "bytes": 52,
+      "sha256": "089240e28751789af3090c702aac0a62dcd9110b2d73c6d0efb85f39b1e2bc67",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/imported-hole/control.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/imported-hole/control.stdout",
+      "change": "added",
+      "bytes": 96,
+      "sha256": "1acd3d0bb77105bb1ab1f794476f02a7f87eb7aa4b783b48b2ad32ae7c29e506",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/imported-hole/inspect-FloorMod.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/imported-hole/inspect-FloorMod.stdout",
+      "change": "added",
+      "bytes": 89,
+      "sha256": "a2277877d65632c7424f889dfdc68f3081638d9c2a6d7584f1dff82eba04c1f7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/imported-hole/inspector.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/imported-hole/inspector.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/imported-hole/model.json",
+      "change": "added",
+      "bytes": 5168,
+      "sha256": "3b08d16d90cde2bc7959f05da5cebfc51963e62f0cd490f01302b776f8ae479e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/imported-hole/query-FloorMod.lean",
+      "change": "added",
+      "bytes": 232,
+      "sha256": "e52e57df9cd612b72b937238d498d867c8748075a9be2d3513b9e180b4e90b85",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/malformed-control/FloorMod.lean",
+      "change": "added",
+      "bytes": 663,
+      "sha256": "5110a3ebaad8c80f2ad967c721d6ceccf2f5afa8c286135f8ec5b88604d2eff7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/malformed-control/compile-FloorMod.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/malformed-control/compile-FloorMod.stdout",
+      "change": "added",
+      "bytes": 84,
+      "sha256": "d9a14cf577bd6d98b0e538367837cfbff5f46b01eaae1d0a3e61dbd99483b851",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/malformed-control/control.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/malformed-control/control.stdout",
+      "change": "added",
+      "bytes": 74,
+      "sha256": "f0e631082cbe5a41af4352b09157798a4f6e6ac553f4dcb3dc148cebf7432d6d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/malformed-control/inspect-FloorMod.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/malformed-control/inspect-FloorMod.stdout",
+      "change": "added",
+      "bytes": 121,
+      "sha256": "eca9c04deb588a3bdaa30a19c2fcd4793377378644719ad03fa7c6ba96fa62b2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/malformed-control/inspector.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/malformed-control/inspector.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/malformed-control/model.json",
+      "change": "added",
+      "bytes": 4680,
+      "sha256": "ef4847b1b25473d0d49d07ec43c527349e4ab9c23a1f46adcbbad1baec0b4d8a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/malformed-control/query-FloorMod.lean",
+      "change": "added",
+      "bytes": 232,
+      "sha256": "e52e57df9cd612b72b937238d498d867c8748075a9be2d3513b9e180b4e90b85",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/missing-export/FloorMod.lean",
+      "change": "added",
+      "bytes": 78,
+      "sha256": "fca585ad8008196b688e405ee6d4e54f4d58cb54e0271fba10af5e0395a2ff20",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/missing-export/compile-FloorMod.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/missing-export/compile-FloorMod.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/missing-export/control.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/missing-export/control.stdout",
+      "change": "added",
+      "bytes": 96,
+      "sha256": "1acd3d0bb77105bb1ab1f794476f02a7f87eb7aa4b783b48b2ad32ae7c29e506",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/missing-export/inspect-FloorMod.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/missing-export/inspect-FloorMod.stdout",
+      "change": "added",
+      "bytes": 90,
+      "sha256": "36d3244b47cf6304dc75501b0c0eeea33aeedb5df859a33ffff51a13f962b251",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/missing-export/inspector.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/missing-export/inspector.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/missing-export/model.json",
+      "change": "added",
+      "bytes": 4456,
+      "sha256": "17fa977a501ef3512921c7d550731e9edee77c27ef2774a0666cba221d359472",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/missing-export/query-FloorMod.lean",
+      "change": "added",
+      "bytes": 232,
+      "sha256": "e52e57df9cd612b72b937238d498d867c8748075a9be2d3513b9e180b4e90b85",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/original/FloorMod.lean",
+      "change": "added",
+      "bytes": 663,
+      "sha256": "5110a3ebaad8c80f2ad967c721d6ceccf2f5afa8c286135f8ec5b88604d2eff7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/original/compile-FloorMod.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/original/compile-FloorMod.stdout",
+      "change": "added",
+      "bytes": 84,
+      "sha256": "d9a14cf577bd6d98b0e538367837cfbff5f46b01eaae1d0a3e61dbd99483b851",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/original/control.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/original/control.stdout",
+      "change": "added",
+      "bytes": 96,
+      "sha256": "1acd3d0bb77105bb1ab1f794476f02a7f87eb7aa4b783b48b2ad32ae7c29e506",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/original/inspect-FloorMod.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/original/inspect-FloorMod.stdout",
+      "change": "added",
+      "bytes": 121,
+      "sha256": "eca9c04deb588a3bdaa30a19c2fcd4793377378644719ad03fa7c6ba96fa62b2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/original/inspector.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/original/inspector.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/original/model.json",
+      "change": "added",
+      "bytes": 4528,
+      "sha256": "f0dc56ffd582e43d8144887d27c74c228a4212086dd76ea0ea5f4e577b040619",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/original/query-FloorMod.lean",
+      "change": "added",
+      "bytes": 232,
+      "sha256": "e52e57df9cd612b72b937238d498d867c8748075a9be2d3513b9e180b4e90b85",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/stale-olean/inspector.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/stale-olean/inspector.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/stale-olean/model.json",
+      "change": "added",
+      "bytes": 3341,
+      "sha256": "c2615cb63f94218e3c48e309337de18fb67cd21f3279cb9fcdedcf52ab610dac",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/summary.json",
+      "change": "added",
+      "bytes": 3912,
+      "sha256": "dc9ecae6bba1d1e2c42b08a37b314e16874805627aabca0c4958b19eaba44e87",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/weakened/FloorMod.lean",
+      "change": "added",
+      "bytes": 86,
+      "sha256": "fcedd092f6fc32d8a4e60f74362928b3e2fd2bc71b0800a32feea2a26a6fbeca",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/weakened/compile-FloorMod.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/weakened/compile-FloorMod.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/weakened/control.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/weakened/control.stdout",
+      "change": "added",
+      "bytes": 96,
+      "sha256": "1acd3d0bb77105bb1ab1f794476f02a7f87eb7aa4b783b48b2ad32ae7c29e506",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/weakened/inspect-FloorMod.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/weakened/inspect-FloorMod.stdout",
+      "change": "added",
+      "bytes": 93,
+      "sha256": "9f77b9e724ef98b3237b9cd4b695e5ac9870352da1e0447959c3c7cc4c4e93e5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/weakened/inspector.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/weakened/inspector.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/weakened/model.json",
+      "change": "added",
+      "bytes": 4462,
+      "sha256": "778e0961ecf0df13aaa832808ae3956db9791c190161d9a47dba3f2289bd0378",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/weakened/query-FloorMod.lean",
+      "change": "added",
+      "bytes": 232,
+      "sha256": "e52e57df9cd612b72b937238d498d867c8748075a9be2d3513b9e180b4e90b85",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/summary.json",
+      "change": "added",
+      "bytes": 3912,
+      "sha256": "dc9ecae6bba1d1e2c42b08a37b314e16874805627aabca0c4958b19eaba44e87",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-10T16:14:10+00:00",
+    "applied": [
+      "verification/experiments/lean-kernel-first-use/controls/changed-import/inspector.stderr",
+      "verification/experiments/lean-kernel-first-use/controls/changed-import/inspector.stdout",
+      "verification/experiments/lean-kernel-first-use/controls/changed-import/model.json",
+      "verification/experiments/lean-kernel-first-use/controls/custom-axiom/FloorMod.lean",
+      "verification/experiments/lean-kernel-first-use/controls/custom-axiom/Premise.lean",
+      "verification/experiments/lean-kernel-first-use/controls/custom-axiom/compile-FloorMod.stderr",
+      "verification/experiments/lean-kernel-first-use/controls/custom-axiom/compile-FloorMod.stdout",
+      "verification/experiments/lean-kernel-first-use/controls/custom-axiom/compile-Premise.stderr",
+      "verification/experiments/lean-kernel-first-use/controls/custom-axiom/compile-Premise.stdout",
+      "verification/experiments/lean-kernel-first-use/controls/custom-axiom/control.stderr",
+      "verification/experiments/lean-kernel-first-use/controls/custom-axiom/control.stdout",
+      "verification/experiments/lean-kernel-first-use/controls/custom-axiom/inspect-FloorMod.stderr",
+      "verification/experiments/lean-kernel-first-use/controls/custom-axiom/inspect-FloorMod.stdout",
+      "verification/experiments/lean-kernel-first-use/controls/custom-axiom/inspector.stderr",
+      "verification/experiments/lean-kernel-first-use/controls/custom-axiom/inspector.stdout",
+      "verification/experiments/lean-kernel-first-use/controls/custom-axiom/model.json",
+      "verification/experiments/lean-kernel-first-use/controls/custom-axiom/query-FloorMod.lean",
+      "verification/experiments/lean-kernel-first-use/controls/imported-hole/FloorMod.lean",
+      "verification/experiments/lean-kernel-first-use/controls/imported-hole/Premise.lean",
+      "verification/experiments/lean-kernel-first-use/controls/imported-hole/compile-FloorMod.stderr",
+      "verification/experiments/lean-kernel-first-use/controls/imported-hole/compile-FloorMod.stdout",
+      "verification/experiments/lean-kernel-first-use/controls/imported-hole/compile-Premise.stderr",
+      "verification/experiments/lean-kernel-first-use/controls/imported-hole/compile-Premise.stdout",
+      "verification/experiments/lean-kernel-first-use/controls/imported-hole/control.stderr",
+      "verification/experiments/lean-kernel-first-use/controls/imported-hole/control.stdout",
+      "verification/experiments/lean-kernel-first-use/controls/imported-hole/inspect-FloorMod.stderr",
+      "verification/experiments/lean-kernel-first-use/controls/imported-hole/inspect-FloorMod.stdout",
+      "verification/experiments/lean-kernel-first-use/controls/imported-hole/inspector.stderr",
+      "verification/experiments/lean-kernel-first-use/controls/imported-hole/inspector.stdout",
+      "verification/experiments/lean-kernel-first-use/controls/imported-hole/model.json",
+      "verification/experiments/lean-kernel-first-use/controls/imported-hole/query-FloorMod.lean",
+      "verification/experiments/lean-kernel-first-use/controls/malformed-control/FloorMod.lean",
+      "verification/experiments/lean-kernel-first-use/controls/malformed-control/compile-FloorMod.stderr",
+      "verification/experiments/lean-kernel-first-use/controls/malformed-control/compile-FloorMod.stdout",
+      "verification/experiments/lean-kernel-first-use/controls/malformed-control/control.stderr",
+      "verification/experiments/lean-kernel-first-use/controls/malformed-control/control.stdout",
+      "verification/experiments/lean-kernel-first-use/controls/malformed-control/inspect-FloorMod.stderr",
+      "verification/experiments/lean-kernel-first-use/controls/malformed-control/inspect-FloorMod.stdout",
+      "verification/experiments/lean-kernel-first-use/controls/malformed-control/inspector.stderr",
+      "verification/experiments/lean-kernel-first-use/controls/malformed-control/inspector.stdout",
+      "verification/experiments/lean-kernel-first-use/controls/malformed-control/model.json",
+      "verification/experiments/lean-kernel-first-use/controls/malformed-control/query-FloorMod.lean",
+      "verification/experiments/lean-kernel-first-use/controls/missing-export/FloorMod.lean",
+      "verification/experiments/lean-kernel-first-use/controls/missing-export/compile-FloorMod.stderr",
+      "verification/experiments/lean-kernel-first-use/controls/missing-export/compile-FloorMod.stdout",
+      "verification/experiments/lean-kernel-first-use/controls/missing-export/control.stderr",
+      "verification/experiments/lean-kernel-first-use/controls/missing-export/control.stdout",
+      "verification/experiments/lean-kernel-first-use/controls/missing-export/inspect-FloorMod.stderr",
+      "verification/experiments/lean-kernel-first-use/controls/missing-export/inspect-FloorMod.stdout",
+      "verification/experiments/lean-kernel-first-use/controls/missing-export/inspector.stderr",
+      "verification/experiments/lean-kernel-first-use/controls/missing-export/inspector.stdout",
+      "verification/experiments/lean-kernel-first-use/controls/missing-export/model.json",
+      "verification/experiments/lean-kernel-first-use/controls/missing-export/query-FloorMod.lean",
+      "verification/experiments/lean-kernel-first-use/controls/original/FloorMod.lean",
+      "verification/experiments/lean-kernel-first-use/controls/original/compile-FloorMod.stderr",
+      "verification/experiments/lean-kernel-first-use/controls/original/compile-FloorMod.stdout",
+      "verification/experiments/lean-kernel-first-use/controls/original/control.stderr",
+      "verification/experiments/lean-kernel-first-use/controls/original/control.stdout",
+      "verification/experiments/lean-kernel-first-use/controls/original/inspect-FloorMod.stderr",
+      "verification/experiments/lean-kernel-first-use/controls/original/inspect-FloorMod.stdout",
+      "verification/experiments/lean-kernel-first-use/controls/original/inspector.stderr",
+      "verification/experiments/lean-kernel-first-use/controls/original/inspector.stdout",
+      "verification/experiments/lean-kernel-first-use/controls/original/model.json",
+      "verification/experiments/lean-kernel-first-use/controls/original/query-FloorMod.lean",
+      "verification/experiments/lean-kernel-first-use/controls/stale-olean/inspector.stderr",
+      "verification/experiments/lean-kernel-first-use/controls/stale-olean/inspector.stdout",
+      "verification/experiments/lean-kernel-first-use/controls/stale-olean/model.json",
+      "verification/experiments/lean-kernel-first-use/controls/summary.json",
+      "verification/experiments/lean-kernel-first-use/controls/weakened/FloorMod.lean",
+      "verification/experiments/lean-kernel-first-use/controls/weakened/compile-FloorMod.stderr",
+      "verification/experiments/lean-kernel-first-use/controls/weakened/compile-FloorMod.stdout",
+      "verification/experiments/lean-kernel-first-use/controls/weakened/control.stderr",
+      "verification/experiments/lean-kernel-first-use/controls/weakened/control.stdout",
+      "verification/experiments/lean-kernel-first-use/controls/weakened/inspect-FloorMod.stderr",
+      "verification/experiments/lean-kernel-first-use/controls/weakened/inspect-FloorMod.stdout",
+      "verification/experiments/lean-kernel-first-use/controls/weakened/inspector.stderr",
+      "verification/experiments/lean-kernel-first-use/controls/weakened/inspector.stdout",
+      "verification/experiments/lean-kernel-first-use/controls/weakened/model.json",
+      "verification/experiments/lean-kernel-first-use/controls/weakened/query-FloorMod.lean",
+      "verification/experiments/lean-kernel-first-use/controls/summary.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "4403342bd5005fab912e2d02e155026c5b284f905c4afab59171929c454a8dab",
+    "disk": {
+      "resultBytes": 110592,
+      "retainedBytes": 376832
+    }
+  },
+  "attempt": {
+    "id": "20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f.001.eceb52",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f/001-eceb52",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "c558abe5f88f816240fa9f6c3fd3b9f22842f0b2203952fb083b7d0e54448dbf",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f/001-eceb52/readiness/c558abe5f88f8162",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f/001-eceb52/readiness/c558abe5f88f8162/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f/001-eceb52/readiness/c558abe5f88f8162/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f/001-eceb52/readiness/c558abe5f88f8162/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-10T16:07:15+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/organic-composition-ff/artifacts/A-threetenbp-parent.jar",
+          "verified": true,
+          "sha256": "f2db710ef43a72dc7987b55f23b9397376f6fc6f090e335df721553dfc2d6ebc",
+          "files": 1,
+          "bytes": 512747
+        },
+        {
+          "path": "~/.cache/in-the-loop/organic-composition-ff/artifacts/A-threetenbp-fix.jar",
+          "verified": true,
+          "sha256": "568a09e20cecaec3c5df3e8bcaf3bd35809dc3e329992b7799956d35b535df89",
+          "files": 1,
+          "bytes": 512742
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/threetenbp.git",
+          "verified": false
+        },
+        {
+          "path": "~/.elan/toolchains/leanprover--lean4---v4.36.0",
+          "verified": true,
+          "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0",
+          "files": 18261,
+          "bytes": 3216410722
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261210-160214-resolve-c558abe5f88f-threeten-floor-mod",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "preparationSeconds": 60.4,
+  "declared": [
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 79
+      },
+      "producer": "20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f.001.eceb52"
+    },
+    {
+      "path": "verification/experiments/lean-kernel-first-use/controls/summary.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f.001.eceb52"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 198.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 82.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 60.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 20.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 19.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 20.4
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-10T16:08:33+00:00",
+      "seenAt": "2026-12-10T16:10:31+00:00",
+      "admittedAt": "2026-12-10T16:10:31+00:00",
+      "startedAt": "2026-12-10T16:10:31+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 118.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261210T161153Z-9688728e85829417",
+      "outputs": "20261210T161154Z-21910384d2dad6fe",
+      "diff": "20261210T161154Z-277703335765ed93"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 329103859712,
+    "peakBytes": 3283849216,
+    "endBytes": 3283849216,
+    "retainedBytes": 339968,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
