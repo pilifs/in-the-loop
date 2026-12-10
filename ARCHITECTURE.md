@@ -60,6 +60,8 @@ For a merge-intake case the dispatcher freezes a phase decision before launch. T
 
 Generated project jobs carry the ordered worker key and the digest of each registered input. The runner and queue view reopen those files from the job's selected Git commit before allocating an attempt. A changed adapter, missing input or newly added caller file identifies the stale registration. The proof worker repeats the check in its exported checkout. [Project inputs](jobs/project_inputs.py)
 
+The planner can look up a case-owned Lean recipe by exact algorithm and behavior. A generic offline job runs the locked compiler in a private module directory. The inspector compares each expected proposition with the actual theorem type and reads transitive axioms. The Java correspondence procedure owns its separate per-revision application assessment. The existing project collector and writer own publication. [Lean proof step](jobs/lean.md)
+
 ### 1. Register an observable claim
 
 Start from the diff, upstream tests, documentation and the public behavior that motivated the change. The brief author may supply predictions. The domain agent identifies the public operation, how to construct the inputs, which call or sequence to make, and what to read afterward. For an intended difference, say where the revisions should disagree. For preservation, say which other inputs, outputs or side effects should agree. A later read from the same object can expose a difference that the method’s return value hides.

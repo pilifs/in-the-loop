@@ -1,0 +1,155 @@
+"""Join a collected model to an original deployment through its registered correspondence procedure."""
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tarfile
+import tempfile
+import zipfile
+
+from lean_kernel import ROOT, checked, inside, key, load, sha
+sys.path.insert(0, str(ROOT / "examples/tools"))
+sys.path.insert(0, str(ROOT / "llm-dlc/tools"))
+from targets import runtime_jar
+from project_evidence import JobOutput, digest
+
+FVO = Path("verification/experiments/formal-verification-opportunities")
+FLOOR = Path("verification/organic-composition/threeten/all-long-remainder.json")
+
+
+def require(test, reason):
+    if not test:
+        raise ValueError(reason)
+
+
+def archive(root, ref):
+    """Read each retained member against the original collector, including stdout and empty streams."""
+    job = ref["job"]
+    folder = root / FVO / "receipts" / job
+    reader = JobOutput(root, job)
+    require(sha(checked(folder / "result.json", ref["receiptSha256"])) == digest(reader.raw)
+            and reader.receipt["status"] == "passed", f"{job}: recover the passed original collector")
+    data = {}
+    with tarfile.open(checked(folder / "evidence.tar.gz", ref["archiveSha256"])) as ar:
+        for member in ar:
+            require(member.isfile() and Path(member.name).name == member.name and member.name not in data,
+                    f"{job}: invalid retained member")
+            original, = [r for n, r in reader.outputs.items() if n.endswith("/" + member.name)]
+            data[member.name] = ar.extractfile(member).read()
+            require(digest(data[member.name]) == original["sha256"], f"{job}: changed {member.name}")
+    return json.loads(data["attempt.json"]), data
+
+
+def floor_binding(root, side, recipe):
+    prior = load(checked(root / FLOOR, side["archiveSha256"]))
+    historical = prior["sides"][side["original"]]
+    manifest = load(inside(root, side["prepared"]))
+    original = manifest["classpath"][0]
+    require(manifest["commit"] == side["revision"] == historical["commit"] and
+            original["sha256"] == side["jarSha256"] == historical["jar"], "original revision or JAR binding differs")
+    jar = checked(Path(original["file"]).expanduser(), original["sha256"])
+    require(side["member"] == "org/threeten/bp/jdk8/Jdk8Methods#floorMod(JI)I", "original member binding differs")
+    body = runtime_jar.read_class(jar, "org/threeten/bp/jdk8/Jdk8Methods")
+    flags, code, handlers = runtime_jar._declarations(body, with_code=True)[1]["floorMod", "(JI)I"]
+    require(digest(body) == historical["class"] and flags == 9 and handlers == 0
+            and code.hex() == historical["bytecode"] == "1e1c85711c85611c857188ac",
+            "original helper does not implement the registered signed remainder expression")
+    require(side["divisor"] == recipe["parameters"]["divisor"] == 86400, "the member call requires divisor 86400")
+    return {"archive": side["archiveSha256"], "member": side["member"], "jarSha256": original["sha256"],
+            "classSha256": digest(body), "methodSha256": digest(code), "flags": flags, "handlers": handlers,
+            "divisor": side["divisor"], "domain": prior["domain"], "frame": prior["frame"],
+            "semantics": prior["oracle"], "original": historical}
+
+
+def codec_binding(root, side, recipe):
+    reg = load(checked(root / FVO / "registration.json", side["registrationSha256"]))
+    source = load(checked(root / FVO / "setup-caller.json", side["callerLockSha256"]))
+    setup = JobOutput(root, source["setupJob"])
+    release = side["release"]
+    report_name = "side-" + release + ".json"
+    name, = [n for n in setup.outputs if n.endswith("/" + report_name)]
+    raw = setup.output(name)
+    require(setup.receipt["status"] == "passed" and digest(raw) == source["sideReports"][report_name],
+            "original caller setup report differs")
+    prepared = json.loads(raw)
+    require(all(c["passed"] for c in prepared["checks"]) and prepared["commit"] == side["revision"]
+            and prepared["jar"]["sha256"] == side["jarSha256"], "original release setup does not cover this JAR")
+    transition, files = archive(root, side["transition"])
+    observed, jvm = archive(root, side["jvm"])
+    binding = transition["binding"]
+    original, = [r for r in binding["classpath"] if r["role"] == "original"]
+    entry = binding["entry"]
+    require(binding == observed["binding"] and binding["inputLock"] == reg["inputLock"]["sha256"]
+            and binding["revision"] == side["revision"] and binding["checkedEntry"] == side["caller"]
+            and entry["subject"] == side["member"] and entry["classSha256"] == source["classSha256"]
+            and original["sha256"] == side["jarSha256"] and transition["side"] == observed["side"] == release,
+            "release, original member, caller or deployment differs from the transition and JVM receipts")
+    require(transition["observation"]["status"] == "established" and binding["bounds"] == side["bounds"]
+            and binding["guard"] == side["guard"] and transition["modelSha256"] == recipe["modules"][0]["sha256"],
+            "transition domain or executable model differs")
+    require(observed["execution"]["exit"] == 0 and observed["observation"]["failures"] == 0
+            and jvm["jvm.stdout"].strip() == b"histories 990 failures 0", "original JVM controls did not agree")
+    import case_helpers
+    experiment = root / FVO
+    sys.path.insert(0, str(experiment))
+    review = case_helpers.load(experiment / "review.py")
+    row, = [r for r in reg["claims"] if r["id"] == binding["task"]]
+    review.verify_transition(row, reg, transition, files)
+    require(row["domain"] == side["domain"], "registered application domain differs")
+    receipt = load(root / "verification/readiness/receipts" / (row["readiness"] + ".json"))
+    require(receipt["state"] == "ready" and receipt["offline"]["network"]["enforced"], "release readiness was withheld")
+    jar_ref, = [f for f in receipt["bundle"]["files"] if f["sha256"] == original["sha256"]]
+    view = Path(os.environ.get("ITL_READINESS_M2") or Path(receipt["bundle"]["path"]) / "m2")
+    jar = checked(view / Path(jar_ref["path"]).relative_to("m2"), original["sha256"])
+    with zipfile.ZipFile(jar) as z:
+        for name, expected in transition["classes"].items():
+            if name.startswith("org/apache/commons/codec/"):
+                require(digest(z.read(name + ".class")) == expected, f"{release}: changed original class {name}")
+    lock = load(checked(root / reg["inputLock"]["path"], reg["inputLock"]["sha256"]))
+    jdk = Path(next(e["path"] for e in lock["entries"] if e["id"] == "tool:jdk-21.0.13-9")).expanduser()
+    checked(jdk / "lib/modules", binding["jdkModulesSha256"])
+    caller_src = checked(inside(root, source["callerSource"]), source["sourceSha256"])
+    with tempfile.TemporaryDirectory(prefix="lean-caller-") as tmp:
+        subprocess.run([jdk / "bin/javac", *source["compile"], "-cp", jar, "-d", tmp, caller_src],
+                       check=True, capture_output=True, timeout=45)
+        checked(Path(tmp) / "Incremental.class", source["classSha256"])
+    return {"release": release, "jarSha256": original["sha256"], "domain": row["domain"],
+            "member": side["member"], "caller": side["caller"], "callerSourceSha256": source["sourceSha256"],
+            "classes": transition["classes"], "methods": transition["methods"], "classpath": binding["classpath"],
+            "jdkModulesSha256": binding["jdkModulesSha256"], "guard": binding["guard"], "bounds": binding["bounds"],
+            "assumptions": transition["trusted"], "formulaSha256": transition["formulaSha256"],
+            "symbolicEqualities": transition["distinctUniversalEqualities"], "counts": transition["counts"],
+            "originalJvm": observed["observation"], "setupReceipt": digest(setup.raw),
+            "transition": side["transition"], "jvm": side["jvm"]}
+
+
+def apply(root, recipe, model, side):
+    fact = {"schema": "lean-java-application/v1", "modelId": model.get("modelId"), "side": side["side"],
+            "revision": side["revision"], "claim": side["claim"], "domain": side["domain"],
+            "binding": {k: v for k, v in side.items() if k != "prepared"}, "correspondence": recipe.get("application"),
+            "binderSha256": sha(Path(__file__)), "status": "open", "firstBlocker": None}
+    try:
+        if side["algorithm"] != recipe["algorithm"]:
+            fact.update(status="inapplicable", firstBlocker="registered algorithm differs")
+        else:
+            binder = {"threeten-floor-mod/v1": floor_binding, "codec-transitions/v1": codec_binding}.get(recipe.get("application"))
+            require(binder is not None, "a registered Java correspondence procedure is required")
+            fact["evidence"] = binder(root, side, recipe)
+            require(model["run"] == "completed" and model["control"]["status"] == "false proposition rejected",
+                    model.get("firstBlocker") or "kernel or independent control unresolved")
+            deps = {r["name"]: r for r in model["declarations"]}
+            needed = side["required"]
+            require(len(needed) == len(set(needed)) and set(needed) == {r["name"] for r in recipe["declarations"]},
+                    "application's required export set differs from the correspondence registration")
+            for n in needed:
+                decl = deps[n]
+                additional = [a for a, kind in (decl["dependencies"] or {}).items() if kind != "foundational"]
+                require(decl["status"] == "checked", f"{n}: {decl['status']}" + (" (" + ", ".join(additional) + ")" if additional else ""))
+            fact["status"] = "qualified"
+    except (ValueError, OSError, KeyError, subprocess.SubprocessError) as exc:
+        fact["firstBlocker"] = str(exc)
+    fact["applicationId"] = key(fact)
+    return fact

@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f",
+  "title": "Challenge the signed floor-mod kernel registration with private controls",
+  "description": "Replay the matched ThreeTen registration and seven changes to its export, expected type, imported dependency, compiled input or falsifier. Require each diagnosis and preserve every attempt.",
+  "purpose": "test",
+  "labels": {
+    "capability": [
+      "source:provenance"
+    ]
+  },
+  "case": "lean-kernel-first-use",
+  "submitted": {
+    "at": "2026-12-10T16:07:13+00:00",
+    "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+    "run": "single-in-the-loop-lean-kernel-check"
+  },
+  "needs": [
+    {
+      "readiness": "c558abe5f88f816240fa9f6c3fd3b9f22842f0b2203952fb083b7d0e54448dbf"
+    }
+  ],
+  "resources": {
+    "cpus": 1.0,
+    "memory": "2G",
+    "duration": "3m",
+    "memoryLimit": "4G",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "python3 verification/experiments/lean-kernel-first-use/contr",
+      "run": "python3 verification/experiments/lean-kernel-first-use/controls.py",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/experiments/lean-kernel-first-use/controls",
+    "verification/experiments/lean-kernel-first-use/controls/summary.json"
+  ]
+}

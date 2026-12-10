@@ -178,7 +178,7 @@ install_devtools() {
   if [[ -x $HOME/.cargo/bin/rustup ]]; then
     "$HOME/.cargo/bin/rustup" update stable
   else
-    curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable --no-modify-path
+    curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none --no-modify-path
   fi
   for b in cargo rustc rustup; do ln -sf "$HOME/.cargo/bin/$b" "$BIN/$b"; done
 }
@@ -253,14 +253,17 @@ install_verify() {
 
 # --------------------------------------------------------------------------- proof assistants
 install_provers() {
-  step "Lean 4 (elan)"
+  step "Pinned Lean 4 (elan)"
+  local lean_tool
+  lean_tool=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["elan"])' "$(dirname "${BASH_SOURCE[0]}")/../../../lib/lean/toolchain.json")
   if [[ ! -x $HOME/.elan/bin/elan ]]; then
     curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
-      | sh -s -- -y --default-toolchain stable
+      | sh -s -- -y --default-toolchain none
   else
     "$HOME/.elan/bin/elan" self update || true
-    "$HOME/.elan/bin/elan" toolchain install stable
   fi
+
+  "$HOME/.elan/bin/elan" toolchain install "$lean_tool"
 
   step "Sail (ISA spec language; generates Lean/Rocq/Isabelle from RISC-V and Arm specs)"
   fetch_tar "$(gh_asset rems-project/sail "^sail-Linux-$UARCH\\.tar\\.gz$")" "$TOOLS/sail"

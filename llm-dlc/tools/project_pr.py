@@ -171,8 +171,17 @@ def comparison(url, get=github, *, changes=file_changes):
             "compare": f"https://github.com/{repository}/compare/{before}...{after}"}
 
 
+RELEASE_URL = re.compile(r"https://github\.com/([A-Za-z0-9][A-Za-z0-9-]*)/([A-Za-z0-9_.-]+)/compare/([0-9a-f]{40})\.\.\.([0-9a-f]{40})")
+
+
 def folder(record):
-    base = PROJECTS.joinpath(*identity(record["url"]))
+    if record.get("kind") == "release":
+        m = RELEASE_URL.fullmatch(record["url"])
+        if not m or m[2] in (".", "..") or (record["before"], record["after"]) != (m[3], m[4]):
+            raise Problem("release comparison requires its two full original revisions in its URL")
+        base = PROJECTS / m[1].lower() / m[2].lower() / "releases"
+    else:
+        base = PROJECTS.joinpath(*identity(record["url"]))
     if "before" in record:
         variant = record.get("variant", "")
         if variant and (variant != record["kind"] or variant not in ("proposed", "landed")):
@@ -351,6 +360,17 @@ def history(root, url):
 
 
 def lookup(root, url, revision=None, assessment=None):
+    if match := RELEASE_URL.fullmatch(url):
+        if not assessment or (revision and (not re.fullmatch(r"[0-9a-f]{7,40}", revision) or not match[4].startswith(revision))):
+            raise Problem("select a registered release assessment and its exact comparison")
+        locator = {"url": url, "kind": "release", "before": match[3], "after": match[4], "assessment": assessment}
+        path = root / folder(locator) / "comparison.json"
+        if not path.is_file():
+            raise Problem("no registered assessment at this release comparison")
+        record = json.loads(path.read_bytes())
+        if any(record.get(k) != v for k, v in locator.items()):
+            raise Problem("registered release assessment differs from its lookup")
+        return record
     records = history(root, url)
     unavailable = []
     if assessment is not None:

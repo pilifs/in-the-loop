@@ -49,8 +49,10 @@ check required cbmc     "cbmc --version"
 check required jbmc     "jbmc --version"
 check required jazzer   "test -x ~/tools/jazzer/jazzer && echo ~/tools/jazzer/jazzer"
 echo "Proof assistants / ISA specs"
-check required lean     "lean --version"
-check required lake     "lake --version"
+export ITL_LEAN_DOCTOR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)/jobs/lean.py"
+check required lean     'python3 "$ITL_LEAN_DOCTOR" doctor'
+export ITL_LEAN_CHANNEL=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["elan"])' "$(dirname "$ITL_LEAN_DOCTOR")/../lib/lean/toolchain.json")
+check required lake     'if [[ -n ${ITL_LEAN_ROOT:-} ]]; then "$ITL_LEAN_ROOT/bin/lake" --version; else "$HOME/.elan/bin/elan" run "$ITL_LEAN_CHANNEL" lake --version; fi'
 check required sail     "sail --version"
 check optional rocq     "rocq --version 2>/dev/null || coqc --version"
 check optional isabelle "isabelle version"

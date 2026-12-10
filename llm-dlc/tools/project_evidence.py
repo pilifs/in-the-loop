@@ -592,6 +592,9 @@ def work_key(root, directory, *, record=None):
 def job_manifest(root, pair):
     directory = project_pr.folder(pair)
     plan = registered_plan(root / directory, pair)
+    if plan.get("route", {}).get("kind") == "lean-kernel":
+        import lean
+        return lean.manifest((root / directory / "plan.json").resolve())
     ready = load(root / directory / "handoff.json")
     routing = project_routing.checked(root / directory, pair)
     if routing and routing["decision"] in ("scope", "open"):

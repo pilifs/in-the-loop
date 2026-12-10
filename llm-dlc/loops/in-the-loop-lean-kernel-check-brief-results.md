@@ -5,3 +5,14 @@ Brief 10 started on develop at `93e4c740768c5879fa9cc39fe753a4a4b22552ea`. The s
 The original Codec collector retained three completed jobs under `confirm-setup`, `kernel-identity` and `kernel-congruence`. Their bridge outcomes were open, open and established under the archived assumptions. The final stdout inventoried two bridge declarations. The original release review and both original ThreeTen JARs were present. Both Codec JARs matched the ready bundle. None of the inspected receipts contained a shared proposition check for all twelve generated exports. [Original Codec review](../../verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/stream-partitions/review.md)
 
 The Codec worker can reuse readiness `aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5`. The ThreeTen worker needs its original JARs visible read-only beside the named Lean toolchain. Pin job `20261210-155509-lean-threeten-inputs-pin-9fa83a38` opens their two source revisions and the tool installation. The task checks the archives and original helper members against the retained evidence. [Input request](../../verification/setups/lean-threeten-inputs/request.json)
+
+The first-use assessments are registered against both release pairs. The worker will check the seventeen Codec declarations under foundational-v1 and attempt each original Java binding. A separately exported worker repeats the unchanged request. The floor-mod worker additionally changes the fix-side divisor to 86,401. A private control job changes one proof input at a time. These are the first proof jobs for these registrations.
+
+| Registration | Job |
+|---|---|
+| Codec first use | `20261210-160000-lean-codec-first-use-first-00461451` |
+| Identical Codec model in a fresh worker | `20261210-160000-lean-codec-first-use-replica-a14d3eeb` |
+| ThreeTen first use and changed divisor | `20261210-160000-lean-threeten-first-first-508059c3` |
+| Private floor-mod controls | `20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f` |
+
+The next decision uses the original collectors to compare the mathematical identity, transitive dependencies, falsifier and application on each revision. An interrupted or unsuccessful registration retains its first blocker. The early inspector compile probe exposed a reserved Lean identifier. The corrected inspector compiled before dispatch.

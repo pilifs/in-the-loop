@@ -1,0 +1,74 @@
+{
+  "schema": "project-review-plan/v1",
+  "summary": "Signed-long seconds of day on two original Java revisions",
+  "assessment": "lean-threeten-first-use",
+  "entry": "lean-threeten-first-use",
+  "url": "https://github.com/ThreeTen/threetenbp/compare/cc6cbd71d14e44633d3afdcd89afa096a8f1d145...f0865ac1e3f5d06822560f09bc9c59f5138fa16f",
+  "revisions": {
+    "parent": "cc6cbd71d14e44633d3afdcd89afa096a8f1d145",
+    "fix": "f0865ac1e3f5d06822560f09bc9c59f5138fa16f"
+  },
+  "verificationBatch": {
+    "name": "lean-threeten-first-use",
+    "row": "first"
+  },
+  "claims": [
+    {
+      "id": "application",
+      "role": "Preservation",
+      "statement": "every signed long dividend, divisor 86400, after successful class initialization",
+      "basis": "verification/organic-composition/threeten/all-long-remainder.json",
+      "domain": "every signed long dividend, divisor 86400, after successful class initialization",
+      "falsifier": "((-1 : Int) % 86400) = 0"
+    }
+  ],
+  "route": {
+    "kind": "lean-kernel",
+    "lean": {
+      "recipe": "lib/benchmark/organic-composition/threeten/floor-mod.lean-recipe.json",
+      "recipeId": "threeten-floor-mod-86400/v1",
+      "recipeSha256": "6769898b326a0d46fdc2bbc4a40433c4bffe43d1f41baded28bb0bb5e8d13922",
+      "algorithm": "signed-floor-mod",
+      "readiness": "c558abe5f88f816240fa9f6c3fd3b9f22842f0b2203952fb083b7d0e54448dbf",
+      "registeredAt": "2026-12-10T16:00:00Z",
+      "sides": {
+        "parent": {
+          "side": "parent",
+          "revision": "cc6cbd71d14e44633d3afdcd89afa096a8f1d145",
+          "algorithm": "signed-floor-mod",
+          "claim": "application",
+          "domain": "every signed long dividend, divisor 86400, after successful class initialization",
+          "required": [
+            "ThreeTen.floorMod86400"
+          ],
+          "original": "old",
+          "prepared": "lib/benchmark/organic-composition/threeten/old/prepared.json",
+          "archiveSha256": "419e59c7b518c06f8bb37fa16ef68703fb799314b9de0adf17444a19110a6552",
+          "jarSha256": "f2db710ef43a72dc7987b55f23b9397376f6fc6f090e335df721553dfc2d6ebc",
+          "member": "org/threeten/bp/jdk8/Jdk8Methods#floorMod(JI)I",
+          "divisor": 86400
+        },
+        "fix": {
+          "side": "fix",
+          "revision": "f0865ac1e3f5d06822560f09bc9c59f5138fa16f",
+          "algorithm": "signed-floor-mod",
+          "claim": "application",
+          "domain": "every signed long dividend, divisor 86400, after successful class initialization",
+          "required": [
+            "ThreeTen.floorMod86400"
+          ],
+          "original": "new",
+          "prepared": "lib/benchmark/organic-composition/threeten/new/prepared.json",
+          "archiveSha256": "419e59c7b518c06f8bb37fa16ef68703fb799314b9de0adf17444a19110a6552",
+          "jarSha256": "568a09e20cecaec3c5df3e8bcaf3bd35809dc3e329992b7799956d35b535df89",
+          "member": "org/threeten/bp/jdk8/Jdk8Methods#floorMod(JI)I",
+          "divisor": 86400
+        }
+      },
+      "previous": {
+        "path": "verification/organic-composition/threeten/all-long-remainder.json",
+        "sha256": "419e59c7b518c06f8bb37fa16ef68703fb799314b9de0adf17444a19110a6552"
+      }
+    }
+  }
+}
