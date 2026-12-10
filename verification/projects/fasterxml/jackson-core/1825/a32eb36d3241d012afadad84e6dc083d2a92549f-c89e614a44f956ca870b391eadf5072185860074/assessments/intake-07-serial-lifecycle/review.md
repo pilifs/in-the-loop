@@ -6,7 +6,7 @@ On each pinned Jackson Core revision, one owner releases a recycler into its con
 
 **Changed by the merge, and registered as a defect — 1.** The plan registered each as a defect, and the original JVM observed a different result on the merge than on the parent. Read it as a candidate regression until someone has classified it: the difference may also be the change at work beside a defect it left.
 
-- `q6` · For a caller that catches IllegalStateException on a duplicate link, r.withPool(null) on an occupied recycler reaches that handler on the parent. On the landing it escapes that handler with NullPointerException. On both pins A keeps its link and supplies the same recycler after release. The parent `a32eb36d3241` returned `handler=duplicate/IllegalStateException|counts=00,00,00,10,00|links=true,true,false,true|same=true`. The merge `c89e614a44f9` returned `handler=outer/NullPointerException|counts=00,00,00,10,00|links=true,true,false,true|same=true`. [Claim](#remaining-defect--q6) · [Evidence](runs/20261210-105006-pr-jackson-core-1825-review-d07f5f37/observations.json) · candidate [`RC-064735ddb9`](../../../../../../../review-candidates.md#rc-064735ddb9)
+- `q6` · For a caller that catches IllegalStateException on a duplicate link, r.withPool(null) on an occupied recycler reaches that handler on the parent. On the landing it escapes that handler with NullPointerException. On both pins A keeps its link and supplies the same recycler after release. The parent `a32eb36d3241` returned `handler=duplicate/IllegalStateException|counts=00,00,00,10,00|links=true,true,false,true|same=true`. The merge `c89e614a44f9` returned `handler=outer/NullPointerException|counts=00,00,00,10,00|links=true,true,false,true|same=true`. [Claim](#remaining-defect--q6) · [Evidence](runs/20261210-105006-pr-jackson-core-1825-review-369715b2/observations.json) · candidate [`RC-064735ddb9`](../../../../../../../review-candidates.md#rc-064735ddb9)
 
 [Previous assessment](../pool-link-coverage-8/review.md)
 
@@ -60,8 +60,10 @@ Remaining central question — Can two overlapping links both succeed, or can ov
 
 Independent control — s3
 
-- **parent** · finite original JVM · matched. {"return": "counts=0,0,1,0|links=true,false,true|same=true"} [Evidence](runs/20261210-105006-pr-jackson-core-1825-review-d07f5f37/observations.json)
-- **fix** · finite original JVM · matched. {"return": "counts=0,0,1,0|links=true,false,true|same=true"} [Evidence](runs/20261210-105006-pr-jackson-core-1825-review-d07f5f37/observations.json)
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261210-105006-pr-jackson-core-1825-review-369715b2/change-plan/receipts/553291b529d4c42593e8a2849be63fa7d6a37532c4862ac1dec0832ac5de49d4.json) · [Change plan](runs/20261210-105006-pr-jackson-core-1825-review-369715b2/change-plan/result.json)
+
+- **parent** · finite original JVM · matched. {"return": "counts=0,0,1,0|links=true,false,true|same=true"} [Evidence](runs/20261210-105006-pr-jackson-core-1825-review-369715b2/observations.json)
+- **fix** · finite original JVM · matched. {"return": "counts=0,0,1,0|links=true,false,true|same=true"} [Evidence](runs/20261210-105006-pr-jackson-core-1825-review-369715b2/observations.json)
 
 ### Variation · s2
 
@@ -83,8 +85,10 @@ Remaining central question — Can two overlapping links both succeed, or can ov
 
 Independent control — s3
 
-- **parent** · finite original JVM · matched. {"return": "counts=0,0,0,1|distinct=true|beforeRelease=true,true|afterRelease=false,true"} [Evidence](runs/20261210-105006-pr-jackson-core-1825-review-d07f5f37/observations.json)
-- **fix** · finite original JVM · matched. {"return": "counts=0,0,0,1|distinct=true|beforeRelease=true,true|afterRelease=false,true"} [Evidence](runs/20261210-105006-pr-jackson-core-1825-review-d07f5f37/observations.json)
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261210-105006-pr-jackson-core-1825-review-369715b2/change-plan/receipts/6a5d965c9f67b356085487c1a25cea516ee11f2e275519fb8939f289d7c45477.json) · [Change plan](runs/20261210-105006-pr-jackson-core-1825-review-369715b2/change-plan/result.json)
+
+- **parent** · finite original JVM · matched. {"return": "counts=0,0,0,1|distinct=true|beforeRelease=true,true|afterRelease=false,true"} [Evidence](runs/20261210-105006-pr-jackson-core-1825-review-369715b2/observations.json)
+- **fix** · finite original JVM · matched. {"return": "counts=0,0,0,1|distinct=true|beforeRelease=true,true|afterRelease=false,true"} [Evidence](runs/20261210-105006-pr-jackson-core-1825-review-369715b2/observations.json)
 
 ### Control · s3
 
@@ -106,8 +110,10 @@ Remaining central question — Can two overlapping links both succeed, or can ov
 
 Independent control — s4
 
-- **parent** · finite original JVM · matched. {"return": "counts=00,00,00,10,10,00|release=false,true|freshB=true|sameA=true|held=true,true,true"} [Evidence](runs/20261210-105006-pr-jackson-core-1825-review-d07f5f37/observations.json)
-- **fix** · finite original JVM · matched. {"return": "counts=00,00,00,10,10,00|release=false,true|freshB=true|sameA=true|held=true,true,true"} [Evidence](runs/20261210-105006-pr-jackson-core-1825-review-d07f5f37/observations.json)
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261210-105006-pr-jackson-core-1825-review-369715b2/change-plan/receipts/5047d187513986c90dd8c7cf23fa6c7f29dd3dbc29c70fa860793fa1d1dbb52c.json) · [Change plan](runs/20261210-105006-pr-jackson-core-1825-review-369715b2/change-plan/result.json)
+
+- **parent** · finite original JVM · matched. {"return": "counts=00,00,00,10,10,00|release=false,true|freshB=true|sameA=true|held=true,true,true"} [Evidence](runs/20261210-105006-pr-jackson-core-1825-review-369715b2/observations.json)
+- **fix** · finite original JVM · matched. {"return": "counts=00,00,00,10,10,00|release=false,true|freshB=true|sameA=true|held=true,true,true"} [Evidence](runs/20261210-105006-pr-jackson-core-1825-review-369715b2/observations.json)
 
 ### Control · s4
 
@@ -129,8 +135,10 @@ Remaining central question — Can two overlapping links both succeed, or can ov
 
 Independent control — s3
 
-- **parent** · finite original JVM · matched. {"return": "counts=0,0,0,1,0|alwaysUnlinked=true|same=true"} [Evidence](runs/20261210-105006-pr-jackson-core-1825-review-d07f5f37/observations.json)
-- **fix** · finite original JVM · matched. {"return": "counts=0,0,0,1,0|alwaysUnlinked=true|same=true"} [Evidence](runs/20261210-105006-pr-jackson-core-1825-review-d07f5f37/observations.json)
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261210-105006-pr-jackson-core-1825-review-369715b2/change-plan/receipts/17e64cf6d0cc34e1bb3a0d7ba3886f7b98ae6a213f9b189efe06307f88734210.json) · [Change plan](runs/20261210-105006-pr-jackson-core-1825-review-369715b2/change-plan/result.json)
+
+- **parent** · finite original JVM · matched. {"return": "counts=0,0,0,1,0|alwaysUnlinked=true|same=true"} [Evidence](runs/20261210-105006-pr-jackson-core-1825-review-369715b2/observations.json)
+- **fix** · finite original JVM · matched. {"return": "counts=0,0,0,1,0|alwaysUnlinked=true|same=true"} [Evidence](runs/20261210-105006-pr-jackson-core-1825-review-369715b2/observations.json)
 
 ### Challenge · s5
 
@@ -152,8 +160,10 @@ Remaining central question — Can two overlapping links both succeed, or can ov
 
 Independent control — s3
 
-- **parent** · finite original JVM · matched. {"return": "counts=0,0,1,0,0|links=true,false,true|same=true|extraDistinct=true|held=true,true"} [Evidence](runs/20261210-105006-pr-jackson-core-1825-review-d07f5f37/observations.json)
-- **fix** · finite original JVM · matched. {"return": "counts=0,0,1,0,0|links=true,false,true|same=true|extraDistinct=true|held=true,true"} [Evidence](runs/20261210-105006-pr-jackson-core-1825-review-d07f5f37/observations.json)
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261210-105006-pr-jackson-core-1825-review-369715b2/change-plan/receipts/1189d426ffae0dc7703095914595f7fac37473b710dde953f444205a541254b0.json) · [Change plan](runs/20261210-105006-pr-jackson-core-1825-review-369715b2/change-plan/result.json)
+
+- **parent** · finite original JVM · matched. {"return": "counts=0,0,1,0,0|links=true,false,true|same=true|extraDistinct=true|held=true,true"} [Evidence](runs/20261210-105006-pr-jackson-core-1825-review-369715b2/observations.json)
+- **fix** · finite original JVM · matched. {"return": "counts=0,0,1,0,0|links=true,false,true|same=true|extraDistinct=true|held=true,true"} [Evidence](runs/20261210-105006-pr-jackson-core-1825-review-369715b2/observations.json)
 
 ### Control · occupied-non-null
 
@@ -175,8 +185,10 @@ Remaining central question — Can two overlapping links both succeed, or can ov
 
 Independent control — s3
 
-- **parent** · finite original JVM · matched. {"return": "handler=duplicate/IllegalStateException|counts=00,00,00,10,00|links=true,true,false,true|same=true"} [Evidence](runs/20261210-105006-pr-jackson-core-1825-review-d07f5f37/observations.json)
-- **fix** · finite original JVM · matched. {"return": "handler=duplicate/IllegalStateException|counts=00,00,00,10,00|links=true,true,false,true|same=true"} [Evidence](runs/20261210-105006-pr-jackson-core-1825-review-d07f5f37/observations.json)
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261210-105006-pr-jackson-core-1825-review-369715b2/change-plan/receipts/5cf9f925622245571bff9b8ba5cdde7eb869934d6f66784cd2fa18280197ea89.json) · [Change plan](runs/20261210-105006-pr-jackson-core-1825-review-369715b2/change-plan/result.json)
+
+- **parent** · finite original JVM · matched. {"return": "handler=duplicate/IllegalStateException|counts=00,00,00,10,00|links=true,true,false,true|same=true"} [Evidence](runs/20261210-105006-pr-jackson-core-1825-review-369715b2/observations.json)
+- **fix** · finite original JVM · matched. {"return": "handler=duplicate/IllegalStateException|counts=00,00,00,10,00|links=true,true,false,true|same=true"} [Evidence](runs/20261210-105006-pr-jackson-core-1825-review-369715b2/observations.json)
 
 ### Remaining defect · q6
 
@@ -198,8 +210,10 @@ Remaining central question — Can two overlapping links both succeed, or can ov
 
 Independent control — occupied-non-null
 
-- **parent** · finite original JVM · matched. {"return": "handler=duplicate/IllegalStateException|counts=00,00,00,10,00|links=true,true,false,true|same=true"} [Evidence](runs/20261210-105006-pr-jackson-core-1825-review-d07f5f37/observations.json)
-- **fix** · finite original JVM · matched. {"return": "handler=outer/NullPointerException|counts=00,00,00,10,00|links=true,true,false,true|same=true"} [Evidence](runs/20261210-105006-pr-jackson-core-1825-review-d07f5f37/observations.json)
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261210-105006-pr-jackson-core-1825-review-369715b2/change-plan/receipts/093f52eaca458e03d9df0c8269c50b8e958072df98e89306cf18f0bc4e7ce507.json) · [Change plan](runs/20261210-105006-pr-jackson-core-1825-review-369715b2/change-plan/result.json)
+
+- **parent** · finite original JVM · matched. {"return": "handler=duplicate/IllegalStateException|counts=00,00,00,10,00|links=true,true,false,true|same=true"} [Evidence](runs/20261210-105006-pr-jackson-core-1825-review-369715b2/observations.json)
+- **fix** · finite original JVM · matched. {"return": "handler=outer/NullPointerException|counts=00,00,00,10,00|links=true,true,false,true|same=true"} [Evidence](runs/20261210-105006-pr-jackson-core-1825-review-369715b2/observations.json)
 
 ### Formal obligation · exclusive-overlapping-ownership
 
@@ -213,8 +227,8 @@ Falsifier — A parent-wide exclusivity proof contradicts the parent prediction.
 
 Independent control — s3
 
-- **parent** · open · open. The full driver first stops on java.lang.Thread.<init>()V at PoolPrefix$Other.<init>, PC 1. The two existing-actor proofs on the fix end at a different pool implementation. Q10, Q11 and the post-race shipped-deque Q12 still lack paired capture-point observations.
-- **fix** · open · open. The full driver first stops on java.lang.Thread.<init>()V at PoolPrefix$Other.<init>, PC 1. The two existing-actor proofs on the fix end at a different pool implementation. Q10, Q11 and the post-race shipped-deque Q12 still lack paired capture-point observations.
+- **parent** · open · open. Q10, Q11 and the subsequent deque borrows in Q12 lack a parent schedule cover. The strict landed driver first stopped at java.lang.Thread.<init>()V. [Evidence](runs/20261210-105006-pr-jackson-core-1825-review-acf96544/full-driver-parent-scope.json)
+- **fix** · open · open. The landed full-driver check stopped at java.lang.Thread.<init>()V in PoolPrefix$Other.<init>, PC 1. [Evidence](runs/20261210-105006-pr-jackson-core-1825-review-acf96544/strict-full-driver-fix.json)
 
 ## Preservation and coverage
 
@@ -226,15 +240,23 @@ The changed-method denominator is unknown.
 
 ## Execution
 
-1 job attempt(s). 1 maintainer question(s).
+3 job attempt(s). 1 maintainer question(s).
 
 [Setup-bound original artifacts in launch order, JDK and task receipt](original-deployment.json)
 The first useful job result arrived 263.2 minutes after submission.
 
 [`20261210-105006-pr-jackson-core-1825-review-d07f5f37` job specification](../../../../../../../jobs/2026/12/10/20261210-105006-pr-jackson-core-1825-review-d07f5f37.json)
 
-[Execution record and original classpath](runs/20261210-105006-pr-jackson-core-1825-review-d07f5f37/execution.json)
+[Change-plan attempt 20261210-105006-pr-jackson-core-1825-review-369715b2](runs/20261210-105006-pr-jackson-core-1825-review-369715b2/change-plan/result.json)
+
+[`20261210-105006-pr-jackson-core-1825-review-369715b2` job specification](../../../../../../../jobs/2026/12/10/20261210-105006-pr-jackson-core-1825-review-369715b2.json)
+
+[`20261210-105006-pr-jackson-core-1825-review-acf96544` job specification](../../../../../../../jobs/2026/12/10/20261210-105006-pr-jackson-core-1825-review-acf96544.json)
+
+[Execution record and original classpath](runs/20261210-105006-pr-jackson-core-1825-review-acf96544/execution.json)
 
 verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/review.md
+
+[Original obligations, independent controls and supporting receipts](evidence-notes.md)
 
 [Job states, qualified conclusions and reproduction details](review.json)

@@ -1,0 +1,41 @@
+{
+  "revisions": {
+    "parent": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+    "fix": "c89e614a44f956ca870b391eadf5072185860074"
+  },
+  "sourceReview": {
+    "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/review.json",
+    "sha256": "efb00e85a198921e129069ccf5556c313c1903a8a028f36f1a2388586c018ab3"
+  },
+  "parentClaims": {
+    "q10": {
+      "claim": "q10",
+      "side": "parent",
+      "kind": "open",
+      "blocker": "No independent record of the full designated caller history with actor, owner, argument and both normal exits. The recorded callback-entry handoff begins later.",
+      "receipt": "runs/20261207-123046-pr-jackson-core-1825-review-b22ca629/prior-scope.json",
+      "conclusion": "open"
+    },
+    "q11": {
+      "claim": "q11",
+      "side": "parent",
+      "kind": "open",
+      "blocker": "The reverse priority needs its own complete original caller recording. The reversed callback-entry handoff begins later.",
+      "receipt": "runs/20261207-123046-pr-jackson-core-1825-review-b22ca629/prior-scope.json",
+      "conclusion": "open"
+    },
+    "q12": {
+      "claim": "q12",
+      "side": "parent",
+      "kind": "open",
+      "blocker": "No paired original deque borrower readback after the registered overlapping returns. The serial deque control has one completed release.",
+      "receipt": "runs/20261207-123046-pr-jackson-core-1825-review-b22ca629/prior-scope.json",
+      "conclusion": "open"
+    }
+  },
+  "firstStrictOperationOnFix": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.lang.Thread.<init>()V@jdk-21.0.13 (java.lang.Thread.<init>() at PoolPrefix$Other.<init>:23). With --gaps assume it assumes instead that java.lang.Thread.<init>() constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
+  "originalStrictReceipt": {
+    "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-review-794919a7/strict-fix.json",
+    "sha256": "7c7b4cf113905bd7a6762b3eadf3229c7248760087e1b28dea7cf8a785ae8166"
+  }
+}
