@@ -1795,6 +1795,47 @@
    "recordsCount": 1
   },
   {
+   "script": "verification/experiments/continuous-merged-pr-verification/commissioning_publication.py",
+   "class": "historical-only tool",
+   "why": "committed jobs ran it, and nothing live names it: it stays where their commands find it",
+   "owner": "experiments",
+   "jobs": 1,
+   "lastJob": "20261210-184046-reopen-pending-and-published-jackson-rev-a0366d7e00ec",
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "109588d0fade967cc4e6c0c0e87169bae7523f04",
+   "replayCheck": {
+    "kind": "job",
+    "by": "20261210-184046-reopen-pending-and-published-jackson-rev-a0366d7e00ec",
+    "at": "109588d0fade967cc4e6c0c0e87169bae7523f04"
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/continuous-merged-pr-verification/effort_readback.py",
+   "class": "orphan candidate",
+   "why": "no caller of any kind was found",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
    "script": "verification/experiments/continuous-merged-pr-verification/preflight.py",
    "class": "orphan candidate",
    "why": "no caller of any kind was found",
@@ -2089,9 +2130,10 @@
    "pages": [
     "lib/benchmark/beyond-jbmc/extended/murmur-stream.lean-recipe.json",
     "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/proofs/models/85063f73e2e7fc3733193884ebad8519bc50f0ea6f9eb71aec4f3756462d0aa2.json",
-    "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-first-00461451/model.json"
+    "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-first-00461451/model.json",
+    "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-replica-a14d3eeb/model.json"
    ],
-   "pagesCount": 3,
+   "pagesCount": 4,
    "records": [],
    "recordsCount": 0
   },
@@ -2110,11 +2152,16 @@
    },
    "tests": [],
    "code": [
-    "verification/experiments/formal-verification-opportunities/methods.py",
-    "verification/experiments/formal-verification-opportunities/model_bridge.py"
+    "verification/experiments/formal-verification-opportunities/codec_lean_source.py",
+    "verification/experiments/formal-verification-opportunities/methods.py"
    ],
-   "pages": [],
-   "pagesCount": 0,
+   "pages": [
+    "lib/benchmark/beyond-jbmc/extended/murmur-stream.lean-recipe.json",
+    "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/proofs/models/85063f73e2e7fc3733193884ebad8519bc50f0ea6f9eb71aec4f3756462d0aa2.json",
+    "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-first-00461451/model.json",
+    "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs/20261210-160000-lean-codec-first-use-replica-a14d3eeb/model.json"
+   ],
+   "pagesCount": 4,
    "records": [
     "llm-dlc/loops/proof-follow-ups-brief.md"
    ],
@@ -2295,6 +2342,7 @@
    },
    "tests": [],
    "code": [
+    "lib/python/lean_application.py",
     "verification/experiments/concurrency-proof-library/utf8_cover.py",
     "verification/experiments/formal-verification-opportunities/audit.py",
     "verification/experiments/formal-verification-opportunities/results_page.py"
@@ -2397,10 +2445,11 @@
    "code": [],
    "pages": [
     "verification/experiments/continuous-merged-pr-verification/initial-view.json",
+    "verification/experiments/continuous-merged-pr-verification/project-view.json",
     "verification/experiments/merged-pr-discovery/core/catalog.json",
     "verification/experiments/merged-pr-discovery/core/roster.json"
    ],
-   "pagesCount": 3,
+   "pagesCount": 4,
    "records": [],
    "recordsCount": 0
   },
@@ -2569,11 +2618,12 @@
    "code": [],
    "pages": [
     "verification/experiments/continuous-merged-pr-verification/initial-view.json",
+    "verification/experiments/continuous-merged-pr-verification/project-view.json",
     "verification/experiments/java-pr-project-depth/validation.json",
     "verification/experiments/merged-pr-discovery/core/catalog.json",
     "verification/experiments/merged-pr-discovery/core/roster.json"
    ],
-   "pagesCount": 4,
+   "pagesCount": 5,
    "records": [],
    "recordsCount": 0
   },
@@ -3254,11 +3304,12 @@
    "owner": "experiments",
    "jobs": 1,
    "lastJob": "20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f",
-   "lastJobStatus": null,
-   "lastWorkedAt": null,
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "7293f88fffdb88d8a6bf021e69d950fdce7e8f85",
    "replayCheck": {
-    "kind": "none",
-    "by": null
+    "kind": "job",
+    "by": "20261210-160713-challenge-the-signed-floor-mod-kernel-re-5f0b34df833f",
+    "at": "7293f88fffdb88d8a6bf021e69d950fdce7e8f85"
    },
    "tests": [],
    "code": [],
@@ -3294,13 +3345,14 @@
    "class": "historical-only tool",
    "why": "committed jobs ran it, and nothing live names it: it stays where their commands find it",
    "owner": "experiments",
-   "jobs": 1,
-   "lastJob": "20261210-161907-recover-a-pending-codec-review-and-reope-a5b695127222",
-   "lastJobStatus": null,
-   "lastWorkedAt": null,
+   "jobs": 2,
+   "lastJob": "20261210-171731-recover-a-pending-codec-review-and-reope",
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "d6b368d4cd4f70513f268198bf99f16aae2ba15a",
    "replayCheck": {
-    "kind": "none",
-    "by": null
+    "kind": "job",
+    "by": "20261210-171731-recover-a-pending-codec-review-and-reope",
+    "at": "d6b368d4cd4f70513f268198bf99f16aae2ba15a"
    },
    "tests": [],
    "code": [],
@@ -3311,8 +3363,8 @@
   },
   {
    "script": "verification/experiments/lean-kernel-first-use/readback.py",
-   "class": "orphan candidate",
-   "why": "no caller of any kind was found",
+   "class": "historical-only tool",
+   "why": "nothing but historical tools call it: it stays with them",
    "owner": "experiments",
    "jobs": 0,
    "lastJob": null,
@@ -3323,7 +3375,9 @@
     "by": null
    },
    "tests": [],
-   "code": [],
+   "code": [
+    "verification/experiments/lean-kernel-first-use/publication.py"
+   ],
    "pages": [],
    "pagesCount": 0,
    "records": [],
@@ -3603,7 +3657,9 @@
    },
    "tests": [],
    "code": [
-    "verification/experiments/first-attempt-evidence-hardening/publication_replay.py"
+    "verification/experiments/continuous-merged-pr-verification/commissioning_publication.py",
+    "verification/experiments/first-attempt-evidence-hardening/publication_replay.py",
+    "verification/experiments/lean-kernel-first-use/publication.py"
    ],
    "pages": [
     "verification/experiments/pr-first-attempt-evidence/writer-collector.json"
@@ -4059,10 +4115,11 @@
    "code": [],
    "pages": [
     "verification/experiments/continuous-merged-pr-verification/initial-view.json",
+    "verification/experiments/continuous-merged-pr-verification/project-view.json",
     "verification/experiments/merged-pr-discovery/core/catalog.json",
     "verification/experiments/merged-pr-discovery/core/roster.json"
    ],
-   "pagesCount": 3,
+   "pagesCount": 4,
    "records": [
     "llm-dlc/loops/in-the-loop-review-defect-register-brief-results.md",
     "verification/findings.md"
@@ -4088,11 +4145,12 @@
    ],
    "pages": [
     "verification/experiments/continuous-merged-pr-verification/initial-view.json",
+    "verification/experiments/continuous-merged-pr-verification/project-view.json",
     "verification/experiments/merged-pr-discovery/core/catalog.json",
     "verification/experiments/merged-pr-discovery/core/roster.json",
     "verification/experiments/run-operations-recovery/handoff.md"
    ],
-   "pagesCount": 4,
+   "pagesCount": 5,
    "records": [
     "llm-dlc/loops/in-the-loop-run-operations-recovery-brief-results.md"
    ],
@@ -4565,7 +4623,7 @@
     "examples/642-boot-manifest-sbom-bytes/recorded-comparison.json",
     "examples/643-boot-nio-directory-dispatch/recorded-comparison.json"
    ],
-   "pagesCount": 15,
+   "pagesCount": 16,
    "records": [
     "llm-dlc/loops/in-the-loop-blind-caller-and-pr-verification-brief-setup.md",
     "llm-dlc/loops/in-the-loop-blind-caller-and-pr-verification-brief.md",
@@ -5557,6 +5615,7 @@
     "examples/tools/build.py",
     "examples/tools/targets/workflow_handoff.py",
     "jobs/attempts.py",
+    "jobs/lean.py",
     "jobs/pipeline.py",
     "jobs/readiness.py",
     "jobs/script_inventory.py",
@@ -5851,9 +5910,10 @@
    "tests": [],
    "code": [],
    "pages": [
-    "verification/experiments/continuous-merged-pr-verification/initial-view.json"
+    "verification/experiments/continuous-merged-pr-verification/initial-view.json",
+    "verification/experiments/continuous-merged-pr-verification/project-view.json"
    ],
-   "pagesCount": 1,
+   "pagesCount": 2,
    "records": [],
    "recordsCount": 0
   },
@@ -8299,20 +8359,22 @@
    "owner": "setups",
    "jobs": 1,
    "lastJob": "20261210-155509-lean-threeten-inputs-threeten-floor-mod-o-37391357",
-   "lastJobStatus": null,
-   "lastWorkedAt": null,
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "8f3be1d554a146513439d87799fb8f6e15e4d477",
    "replayCheck": {
-    "kind": "none",
-    "by": null
+    "kind": "job",
+    "by": "20261210-155509-lean-threeten-inputs-threeten-floor-mod-o-37391357",
+    "at": "8f3be1d554a146513439d87799fb8f6e15e4d477"
    },
    "tests": [],
    "code": [],
    "pages": [
     "verification/readiness/c558abe5f88f816240fa9f6c3fd3b9f22842f0b2203952fb083b7d0e54448dbf.json",
+    "verification/readiness/receipts/c558abe5f88f816240fa9f6c3fd3b9f22842f0b2203952fb083b7d0e54448dbf.json",
     "verification/setups/lean-threeten-inputs/request.json",
     "verification/setups/lean-threeten-inputs/tasks.manifest.json"
    ],
-   "pagesCount": 3,
+   "pagesCount": 4,
    "records": [],
    "recordsCount": 0
   },
@@ -9278,13 +9340,13 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 341,
+  "of": 343,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 9,
    "supported campaign replay": 219,
-   "historical-only tool": 82,
+   "historical-only tool": 84,
    "orphan candidate": 28
   }
  }
