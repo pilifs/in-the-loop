@@ -1,0 +1,309 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261210-100235-merged-pr-intake-tre-pin-42f4e4a8",
+  "title": "Pin the inputs of the setup merged-pr-intake-trees",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 2.0s, peak 76.7 MiB (estimated 3m00s, 1.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/10/20261210-100235-merged-pr-intake-tre-pin-42f4e4a8.json",
+    "sha256": "2e933f77603b5888a157f877b6c77d6243bc997e3b3b3535cb9ba1ba9119afb9",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261210-100235-merged-pr-intake-tre-pin-42f4e4a8",
+      "title": "Pin the inputs of the setup merged-pr-intake-trees",
+      "description": "The pin job of the setup request verification/setups/merged-pr-intake-trees/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "merged-pr-intake-trees"
+        ]
+      },
+      "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+      "case": "pin",
+      "batch": {
+        "id": "merged-pr-intake-trees-pin",
+        "row": "pin",
+        "work": "42f4e4a834ec8f008fd6e5fd101654812136bb6076fd6c3920e734f04eea6090"
+      },
+      "submitted": {
+        "by": "Brief 07 project intake",
+        "at": "2026-12-10T10:02:35Z"
+      },
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "1G",
+        "duration": "3m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "pin",
+          "phase": "fetch",
+          "run": "python3 jobs/setup.py pin verification/setups/merged-pr-intake-trees/request.json --run --out verification/setups/merged-pr-intake-trees/pins.json --inputs 682466ee366b845b66f976adea2aea517da23713e204677c11860668988239e5"
+        }
+      ],
+      "outputs": [
+        "verification/setups/merged-pr-intake-trees/pins.json"
+      ]
+    }
+  },
+  "sourceCommit": "6b6178f730651bc266f17de77f7d934de884d190",
+  "runnerRoles": {
+    "source": "6b6178f730651bc266f17de77f7d934de884d190",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "380d3be6f1d6f7f6284542f4c03448bbc0e9ab46",
+        "digest": "41f90fb31094f6adc57d54531b5c74d318cac40fd6bbd179faddc79a4adb34e4",
+        "formatLevel": 7
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "380d3be6f1d6f7f6284542f4c03448bbc0e9ab46",
+        "digest": "41f90fb31094f6adc57d54531b5c74d318cac40fd6bbd179faddc79a4adb34e4",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-10T10:10:59+00:00",
+  "finishedAt": "2026-12-10T10:11:15+00:00",
+  "wallSeconds": 16.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 406071,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "41f90fb31094f6adc57d54531b5c74d318cac40fd6bbd179faddc79a4adb34e4",
+      "commit": "380d3be6f1d6f7f6284542f4c03448bbc0e9ab46",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 1610612736,
+    "timeoutSeconds": 720.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 1073741824,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 80437248,
+    "wallSeconds": 2.0,
+    "cpuSeconds": 1.1,
+    "memoryOfEstimate": 0.07,
+    "durationOfEstimate": 0.01
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "pin",
+      "run": "python3 jobs/setup.py pin verification/setups/merged-pr-intake-trees/request.json --run --out verification/setups/merged-pr-intake-trees/pins.json --inputs 682466ee366b845b66f976adea2aea517da23713e204677c11860668988239e5",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 720.0,
+      "cancelled": false,
+      "wallSeconds": 2.005,
+      "cpuSeconds": 1.135,
+      "cpuThrottledSeconds": 0.03,
+      "peakMemoryBytes": 80437248,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-pin.log",
+        "lines": 1,
+        "bytes": 19,
+        "sha256": "4389a1716b71333eaf6981c27b8f4c7acb0aab014de48d6558a556fb96d10dae",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pinned: 48 entries"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "fetch",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/merged-pr-intake-trees/pins.json",
+      "change": "added",
+      "bytes": 37131,
+      "sha256": "312267bc671c3615170c9c7318dc3b516423c18a25cc2d8df87065ed01adda26",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-10T10:12:25+00:00",
+    "applied": [
+      "verification/setups/merged-pr-intake-trees/pins.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "8874d0bc349078ef7c29c5d2e7d232762dcd739683e364a258be3f7371175fff",
+    "disk": {
+      "resultBytes": 65536,
+      "retainedBytes": 139264
+    }
+  },
+  "attempt": {
+    "id": "20261210-100235-merged-pr-intake-tre-pin-42f4e4a8.001.5eaa9c",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-100235-merged-pr-intake-tre-pin-42f4e4a8/001-5eaa9c",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 13.3,
+  "declared": [
+    {
+      "path": "verification/setups/merged-pr-intake-trees/pins.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261210-100235-merged-pr-intake-tre-pin-42f4e4a8.001.5eaa9c"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 504.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 16.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.3,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 2.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "fetch": 2.0
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-10T10:10:51+00:00",
+      "seenAt": "2026-12-10T10:10:59+00:00",
+      "admittedAt": "2026-12-10T10:10:59+00:00",
+      "startedAt": "2026-12-10T10:10:59+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 8.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261210T101115Z-158665c8e5a95219",
+      "outputs": "20261210T101115Z-2234269a026791e1",
+      "diff": "20261210T101115Z-26141085686417a6"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 10785640448,
+    "peakBytes": 3265110016,
+    "endBytes": 3265110016,
+    "retainedBytes": 126976,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": true,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
