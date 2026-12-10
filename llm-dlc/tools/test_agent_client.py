@@ -143,6 +143,36 @@ class TheBriefAuthorsSettings(unittest.TestCase):
         plain = agent_client.codex_argv("gpt-6.2-astra", "max", Path("last.md"), None, cwd, "auto", "x")
         self.assertEqual([x for x in plain if "auto_compact" in x], [], "without one, the machine's own setting stands")
 
+    def test_external_cargo_build_dir_is_added_to_codex_writable_roots(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            cargo_home = base / "cargo-home"
+            build_root = base / "cargo-targets"
+            cargo_home.mkdir()
+            build_root.mkdir()
+            (cargo_home / "config.toml").write_text(
+                f'[build]\nbuild-dir = "{build_root}/{{workspace-path-hash}}"\n',
+                encoding="utf-8",
+            )
+            env = {k: v for k, v in os.environ.items() if k not in ("CARGO_BUILD_BUILD_DIR", "CARGO_TARGET_DIR")}
+            env["CARGO_HOME"] = str(cargo_home)
+            with mock.patch.dict(os.environ, env, clear=True):
+                self.assertEqual(agent_client.cargo_writable_dirs(), [build_root.resolve()])
+                argv = agent_client.codex_argv("gpt-6.2-sol", "low", Path("last.md"), None, base, "auto", "x")
+                roots_arg = next(s for s in argv if s.startswith("sandbox_workspace_write.writable_roots="))
+                roots = json.loads(roots_arg.split("=", 1)[1])
+                self.assertIn(str(agent_client.TRACE_STATE), roots)
+                self.assertIn(str(build_root.resolve()), roots)
+                readonly = agent_client.codex_argv("gpt-6.2-sol", "low", Path("last.md"), None, base, "read-only", "x")
+                self.assertEqual([s for s in readonly if "writable_roots" in s], [])
+            # Missing, relative, and root/home paths are ignored.
+            (cargo_home / "config.toml").write_text(
+                '[build]\nbuild-dir = "/no-such-dir-itl/{workspace-path-hash}"\ntarget-dir = "target"\n',
+                encoding="utf-8",
+            )
+            with mock.patch.dict(os.environ, {**env, "CARGO_BUILD_BUILD_DIR": "/{workspace-path-hash}"}, clear=True):
+                self.assertEqual(agent_client.cargo_writable_dirs(), [])
+
 
 class Fixture(unittest.TestCase):
     def setUp(self):

@@ -27,6 +27,7 @@ import re
 import shutil
 import sys
 import time
+import tomllib
 import zipfile
 from pathlib import Path
 
@@ -153,6 +154,47 @@ def prepare(runner, job, source, work, result, entry) -> None:
             entry.setdefault("readonly", []).append(result["jvmcontract"]["path"])
 
 
+def _pipeline_build_dir(default: Path) -> Path:
+    """One shared intermediate build directory for `build_jvmcontract` (serialized by `jvmcontract.lock`).
+
+    When `$CARGO_HOME/config.toml` sets a templated `build.build-dir` such as
+    `/srv/in-the-loop/cargo-targets/{workspace-path-hash}`, leaving it unset in `build_jvmcontract` would
+    create an orphaned per-attempt directory for every job export (`work` path). Routing pipeline builds to
+    `<root>/pipeline` keeps heavy intermediates on the configured build volume while reusing one cache.
+    """
+    cargo_home = Path(os.environ.get("CARGO_HOME") or Path.home() / ".cargo").expanduser()
+    raw = os.environ.get("CARGO_BUILD_BUILD_DIR")
+    if not raw:
+        for name in ("config.toml", "config"):
+            cfg = cargo_home / name
+            if cfg.is_file():
+                try:
+                    build = tomllib.loads(cfg.read_text(encoding="utf-8")).get("build")
+                except (OSError, tomllib.TOMLDecodeError, AttributeError):
+                    build = None
+                if isinstance(build, dict) and isinstance(build.get("build-dir"), str):
+                    raw = build["build-dir"]
+                break
+    if not raw:
+        return default
+    text = raw.strip()
+    if text.startswith("{cargo-cache-home}"):
+        text = str(cargo_home) + text[len("{cargo-cache-home}"):]
+    if "{" in text:
+        before = text.split("{", 1)[0]
+        text = before.rstrip("/") if before.endswith("/") else str(Path(before).parent)
+    text = text.rstrip("/")
+    if not text:
+        return default
+    path = Path(text).expanduser()
+    if not path.is_absolute():
+        return default
+    resolved = path.resolve()
+    if resolved in (Path("/"), Path.home().resolve()) or not resolved.is_dir():
+        return default
+    return resolved / "pipeline"
+
+
 def build_jvmcontract(runner, source, work, result, entry):
     tree = lib_tree(source)
     if not tree:
@@ -172,7 +214,9 @@ def build_jvmcontract(runner, source, work, result, entry):
             os.utime(path, (started, started), follow_symlinks=False)
         cargo = shutil.which("cargo") or str(Path.home() / ".cargo/bin/cargo")
         run = f"{cargo} build --release --manifest-path lib/Cargo.toml"
-        env = dict(os.environ, CARGO_TARGET_DIR=str(runner.state / "cargo-target"))
+        cargo_target = runner.state / "cargo-target"
+        env = dict(os.environ, CARGO_TARGET_DIR=str(cargo_target),
+                   CARGO_BUILD_BUILD_DIR=str(_pipeline_build_dir(cargo_target)))
         log = entry["attempt"].run_dir / "logs" / "0-build-jvmcontract.log"
         step = core.Step(f"vjob-{core.scope_id(result['id'])}-build", runner.isolation, max(entry["cpus"], 1),
                     max(entry["memory"], runner.runner["build_memory"]), runner.runner["stall_window"],
