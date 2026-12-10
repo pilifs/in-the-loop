@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-10T14:47:42.342Z",
-  "ended": "2026-12-10T14:54:43.458Z",
-  "duration_seconds": 421,
+  "ended": "2026-12-10T14:58:45.440Z",
+  "duration_seconds": 663,
   "stats": {
-    "turns": 2,
-    "api_calls": 37,
-    "tool_calls": 38,
+    "turns": 3,
+    "api_calls": 42,
+    "tool_calls": 42,
     "tool_errors": 0,
     "compactions": 0,
-    "peak_context_tokens": 119821,
+    "peak_context_tokens": 126684,
     "usage": {
-      "input_tokens": 78,
-      "output_tokens": 17154,
-      "cache_read_input_tokens": 3408563,
-      "cache_creation_input_tokens": 107955
+      "input_tokens": 90,
+      "output_tokens": 18593,
+      "cache_read_input_tokens": 4013880,
+      "cache_creation_input_tokens": 114818
     }
   },
   "tools": {
-    "Bash": 36,
+    "Bash": 40,
     "ToolSearch": 1,
     "Write": 1
   },
@@ -40,24 +40,24 @@
     {
       "index": 0,
       "started": "2026-12-10T14:47:42.342Z",
-      "ended": "2026-12-10T14:54:43.458Z",
-      "turns": 2,
-      "api_calls": 37,
+      "ended": "2026-12-10T14:58:45.440Z",
+      "turns": 3,
+      "api_calls": 42,
       "usage": {
-        "input_tokens": 78,
-        "output_tokens": 17154,
-        "cache_read_input_tokens": 3408563,
-        "cache_creation_input_tokens": 107955
+        "input_tokens": 90,
+        "output_tokens": 18593,
+        "cache_read_input_tokens": 4013880,
+        "cache_creation_input_tokens": 114818
       },
-      "peak_context_tokens": 119821
+      "peak_context_tokens": 126684
     }
   ],
   "log": {
-    "sha256": "a87144017b9ad5a01717967648070eec95aa1780b8fd0801b69d6a165313ba94",
-    "bytes": 1119600,
-    "lines": 309,
-    "gzip_bytes": 232983,
-    "path": "llm-dlc/traces/99b904a3-c0a7-43ec-bcb4-7ea6d65f6350/logs/a87144017b9ad5a01717967648070eec95aa1780b8fd0801b69d6a165313ba94.jsonl.gz"
+    "sha256": "d4dbbd937b15235960a8dd0a2eca7e7d1d388da1ba82e7b33bbb97176b6874e2",
+    "bytes": 1238178,
+    "lines": 349,
+    "gzip_bytes": 247034,
+    "path": "llm-dlc/traces/99b904a3-c0a7-43ec-bcb4-7ea6d65f6350/logs/d4dbbd937b15235960a8dd0a2eca7e7d1d388da1ba82e7b33bbb97176b6874e2.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -76,6 +76,14 @@
       "summary": "Lock jackson-core #1775's inputs and queue the rebuild of jackson-base 3.3.0-SNAPSHOT (verification pending)",
       "body": "The pin job passed: both jackson-core pins are in the bare mirror (the parent's signature missing, the fix's key not among the batch's keys), JDK 21.0.13+9, Maven 3.10.0 and the wrapper's 3.9.11, and the rebuild rule chose jackson-bom 9136ddb4 (branch 3.3, 2026-11-03, stating 3.3.0-SNAPSHOT). The input lock is pinned with 8 entries and no problems. The readiness operation cfa95d3d9eaa for rebuilt-inputs is queued (batch pr-jackson-core-1775-0c856beed399); landed-tests and caller-runtime are written once it is ready.",
       "log_sha256": "a87144017b9ad5a01717967648070eec95aa1780b8fd0801b69d6a165313ba94"
+    },
+    {
+      "change_id": "pnnwmnktvxkzsykmqqwkxzpkyworkmrr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the interim setup of jackson-core #1775 while its parent rebuild waits",
+      "body": "The setup record on llm-dlc/loops/pr-jackson-core-1775-0c856beed399-brief-setup.md now says what was asked and that nothing is ready yet: the rebuilt-inputs operation cfa95d3d9eaa waits for the watcher to admit its resolution, and landed-tests and caller-runtime are written once it has a receipt. Written by setup.py record, which exits 1 until caller-runtime is ready.",
+      "log_sha256": "d4dbbd937b15235960a8dd0a2eca7e7d1d388da1ba82e7b33bbb97176b6874e2"
     }
   ],
   "logs": {
@@ -89,6 +97,12 @@
       "bytes": 1119600,
       "lines": 309,
       "gzip_bytes": 232983,
+      "url": null
+    },
+    "d4dbbd937b15235960a8dd0a2eca7e7d1d388da1ba82e7b33bbb97176b6874e2": {
+      "bytes": 1238178,
+      "lines": 349,
+      "gzip_bytes": 247034,
       "url": null
     }
   },
