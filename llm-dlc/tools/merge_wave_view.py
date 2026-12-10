@@ -10,6 +10,8 @@ import subprocess
 
 import merge_intake
 import project_pr
+import project_review
+import project_routing
 import proof_line
 import rounds
 
@@ -97,19 +99,85 @@ def read_seal(root, path, parent):
             or [m["slot"] for m in members] != [m["slot"] for m in receipt["members"]]
             or rounds.seal_of(plan, outcomes) != receipt["sealSha256"]):
         raise ValueError("the returned memberships do not reproduce the sealed plan and outcomes")
-    git(root, "merge-base", "--is-ancestor", receipt["line"], "HEAD")
-    return receipt, members
+    ancestry = subprocess.run(["git", "-C", str(root), "merge-base", "--is-ancestor", receipt["line"], "HEAD"],
+                              capture_output=True)
+    if ancestry.returncode == 0:
+        return receipt, members, receipt["line"]
+    # A trace attachment can rewrite the commits between release and seal. Only a synchronous
+    # source handoff can establish its complete evidence here without the original commit.
+    if (receipt["costs"]["executions"] or receipt["costs"]["totals"]["starts"] != 0
+            or any(m["operation"] != "delegate" or m["outcome"]["state"] != "reported"
+                   or m["outcome"].get("newStarts") != 0 or not m["outcome"].get("evidence") for m in receipt["members"])):
+        raise ValueError("the sealed execution line is outside this checkout's ancestry")
+    additions = git(root, "log", "--diff-filter=A", "--format=%H", "HEAD", "--", path).decode().splitlines()
+    if len(additions) != 1 or json.loads(blob(root, additions[0], path)) != receipt:
+        raise ValueError("the exact seal needs one introduction in the landed history")
+    parents = git(root, "show", "-s", "--format=%P", additions[0]).decode().split()
+    if len(parents) != 1:
+        raise ValueError("the seal does not identify a unique landed release")
+    return receipt, members, parents[0]
 
 
-def publication(root, line, member, outcome, case, origin):
+def source_owner(root, line, member, outcome, case, origin):
+    """Recover a synchronous publication from its independent membership, admission and queue transition."""
+    directory = rounds.folder(*origin["wave"])
+    record = json.loads(blob(root, line, directory / "members" / (member["slot"] + ".json")))
+    link = record["existingIntake"]
+    evidence = outcome["evidence"]
+    pair = json.loads(blob(root, line, case / "comparison.json"))
+    admission = json.loads(blob(root, line, case / "admission.json"))
+    handoff = json.loads(blob(root, line, case / "handoff.json"))
+    plan = blob(root, line, case / "plan.json")
+    raw = blob(root, line, case / "review.json")
+    review = json.loads(raw)
+    entry = outcome["entry"]
+    if not (pair["mergeIntake"] == origin and pair["entry"] == link["entry"] == record["entry"] == entry
+            and link["case"] == record["case"] == admission["case"] == str(case)
+            and record["mergeIntake"] == member["mergeIntake"] and record["pinned"] == member["revisions"]
+            and pair["before"] == member["revisions"]["parent"] and pair["after"] == member["revisions"]["fix"]
+            and link["subscription"] == origin["subscription"] and link["publication"] == evidence
+            and admission["assessment"] == pair["assessment"] == member["assessment"]
+            and admission["generation"] == link["generation"]):
+        raise ValueError(f"the source submission differs from its sealed queue owner: {member['slot']}")
+    if not (admission["handoff"] == "source-handoff" and review["evidenceClass"] == "pinned-source"
+            and admission["newProofJobs"] == admission["newSetupTasks"] == link["newStarts"] == outcome["newStarts"] == 0
+            and review["claims"] == review["attempts"] == handoff["tasks"] == []):
+        raise ValueError(f"the registered handoff is not a zero-start source publication: {member['slot']}")
+    if not (stamp(raw) == link["sourceReviewSha256"] == evidence["reviewSha256"]
+            and handoff["revisions"] == member["revisions"] and project_routing.digest(review["routing"]) == pair["routingSha256"]
+            and project_review.matches_source_handoff(pair, review, admission, handoff, json.loads(plan), stamp(plan))):
+        raise ValueError(f"the landed bytes differ from the sealed source evidence: {member['slot']}")
+    folder = "llm-dlc/loops/queue-journal"
+    dates = [d for d in git(root, "ls-tree", "--name-only", f"{line}:{folder}").decode().splitlines()
+             if pair["submittedAt"][:10] <= d <= record["admitted"]["at"][:10]]
+    if not dates:
+        raise ValueError(f"the source admission has no dated queue journal: {entry}")
+    matches = git(root, "grep", "-l", "-F", "-e", entry, line, "--", *(f"{folder}/{d}" for d in sorted(dates)))
+    completions = []
+    for match in matches.decode().splitlines():
+        path = match.split(":", 1)[1]
+        event = json.loads(blob(root, line, path))
+        after = event.get("after") or {}
+        if (event.get("name") == entry and event.get("action") == "transition" and after.get("state") == "done"
+                and after.get("generation") == link["generation"] and after.get("runs") == {}
+                and "source-handoff" in after.get("done", []) and "publish" in after["done"]):
+            completions.append((path, event["time"]))
+    if len(completions) != 1:
+        raise ValueError(f"expected the completed original queue generation for {entry}")
+    return {"entry": entry, "generation": link["generation"], "newStarts": 0, "newProofJobs": 0, "newSetupTasks": 0,
+            "transition": completions[0][0], "completedAt": completions[0][1], "submittedAt": pair["submittedAt"]}
+
+
+def publication(root, line, member, outcome, case, origin, *, rewritten=False):
     """Keep a failed round disposition even when its exact project review reached Git."""
     evidence = outcome.get("evidence")
     path = case / "review.json"
     if evidence:
         if evidence["review"] != str(path):
             raise ValueError(f"the round names a different review for {member['slot']}")
-        rev = evidence["commit"]
-        git(root, "merge-base", "--is-ancestor", rev, line)
+        rev = line if rewritten else evidence["commit"]
+        if not rewritten:
+            git(root, "merge-base", "--is-ancestor", rev, line)
     else:
         if not (outcome.get("blocker") == "land" or outcome["state"] == "refused"):
             return None
@@ -126,7 +194,9 @@ def publication(root, line, member, outcome, case, origin):
             or project_pr.canonical(review["url"]) != project_pr.canonical(member["url"])
             or evidence and stamp(raw) != evidence["reviewSha256"]):
         raise ValueError(f"the retained review does not match {member['slot']}")
-    commit, at = git(root, "log", "-1", "--format=%H %cI", rev, "--", path).decode().strip().split()
+    synchronous = evidence and outcome.get("newStarts") == 0 and review.get("sourceEvidence")
+    commit, at = (None, None) if rewritten or synchronous else git(
+        root, "log", "-1", "--format=%H %cI", rev, "--", path).decode().strip().split()
     claims = []
     qualified = {q["id"]: q for q in review.get("qualifiedQuestions", [])}
     for claim in review.get("claims", []):
@@ -142,6 +212,10 @@ def publication(root, line, member, outcome, case, origin):
               "publishedAt": at, "basis": "sealed membership" if evidence else "same wave's landed review",
               "outcome": review.get("primaryOutcome"), "limitations": review.get("limitation"),
               "claims": claims, "attempts": attempts}
+    if rewritten or synchronous:
+        owner = source_owner(root, line, member, outcome, case, origin)
+        result.update(revision=evidence["commit"], landedTree=git(root, "rev-parse", f"{line}^{{tree}}").decode().strip(),
+                      sourceOwner=owner, publishedBy=owner["completedAt"], basis="sealed source digest and original queue completion")
     if attempts and all(a.get("finishedAt") for a in attempts):
         finish = max(a["finishedAt"] for a in attempts)
         result["lastCollectionFinishToPublicationSeconds"] = seconds(finish, at)
@@ -193,7 +267,7 @@ def cost(rows):
 
 
 def apply_round(root, view, request, path):
-    receipt, members = read_seal(root, path, request["parent"])
+    receipt, members, line = read_seal(root, path, request["parent"])
     if any(w["round"] == receipt["round"] for w in view["waves"]):
         raise ValueError("the project view already includes this round")
     if view["waves"] and receipt["sealedAt"] < view["asOf"]:
@@ -229,8 +303,8 @@ def apply_round(root, view, request, path):
             raise ValueError(f"the returned case belongs to a different comparison: {case}")
         outcome = returned["outcome"]
         origin = {**link, "wave": [request["parent"], receipt["round"]], "slot": m["slot"]}
-        report = publication(root, receipt["line"], m, outcome, case, origin)
-        phases = executions(root, receipt["line"], case, m, outcome, charges)
+        report = publication(root, line, m, outcome, case, origin, rewritten=line != receipt["line"])
+        phases = executions(root, line, case, m, outcome, charges)
         for phase in phases:
             phase["chargedHere"] = phase["run"] not in assigned
             if phase["chargedHere"]:
@@ -264,7 +338,8 @@ def apply_round(root, view, request, path):
     elapsed = seconds(receipt["waited"]["since"], receipt["waited"]["until"])
     reported = receipt["denominator"]["byOutcome"].get("reported", 0)
     view["waves"].append({"round": receipt["round"], "seal": receipt["sealSha256"], "receipt": str(path),
-                          "line": receipt["line"], "waited": receipt["waited"], "denominator": receipt["denominator"],
+                          "line": receipt["line"], "readTree": git(root, "rev-parse", f"{line}^{{tree}}").decode().strip(),
+                          "waited": receipt["waited"], "denominator": receipt["denominator"],
                           "registration": {"path": source, "sha256": sha}, "allowanceCents": wave["allowanceCents"],
                           "elapsedSeconds": elapsed, "sealedReportsPerHour": round(3600 * reported / elapsed, 3) if elapsed else None,
                           "costs": receipt["costs"]["totals"], "byPool": {k: cost(v) for k, v in pools.items()},

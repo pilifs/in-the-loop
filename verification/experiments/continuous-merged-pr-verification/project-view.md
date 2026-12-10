@@ -4,11 +4,12 @@ First assessments completed 2026-12-10T10:29:07Z. Merge coverage through 2026-12
 
 Brief 09 starts a fresh watermark after commissioning. The commissioning population has prior census exposure.
 
-Publication and spending through 2026-12-10T18:17:49Z.
+Publication and spending through 2026-12-10T19:00:50Z.
 
 | Round | Sealed outcomes | Executions | Turns | Settled USD | Outstanding USD |
 | --- | --- | ---: | ---: | ---: | ---: |
 | 1 | 1 blocked, 2 observed, 3 refused, 2 reported | 9 | 44 | 56.855342 | 0.00 |
+| 2 | 3 reported | 0 | 0 | 0.000000 | 0.00 |
 
 ## FasterXML/jackson-core
 
@@ -20,9 +21,12 @@ The latest wave assessments have paired formal results for 0/47 merges and 0/38 
 | --- | --- | --- | ---: | --- | ---: |
 | #1775 | 1 · blocked | medium / high / high | 1 | [same wave's landed review](../../projects/fasterxml/jackson-core/1775/df87d1349465a6da36d6e4c8865188436e8010b3-4841eca40fcce70900cd67a87c33d103183a894c/review.json) | 14.188431 |
 | #1807 | 1 · refused | — / — / — | 0 | [same wave's landed review](../../projects/fasterxml/jackson-core/1807/1a69c6414766fbfbf667c56e4a6e19cf3b8e7b4d-681737f17ab15cce2c28f07d037ba35dc811f36c/review.json) | 0.000000 |
+| #1807 | 2 · reported | — / — / — | 0 | [sealed source digest and original queue completion](../../projects/fasterxml/jackson-core/1807/1a69c6414766fbfbf667c56e4a6e19cf3b8e7b4d-681737f17ab15cce2c28f07d037ba35dc811f36c/assessments/intake-07-source-handoff/review.json) | 0.000000 |
 | #1810 | 1 · refused | — / — / — | 0 | [same wave's landed review](../../projects/fasterxml/jackson-core/1810/17030567251d2a1a8e9ff834cbc7417cbc300b0d-a758cb51934170553b465431b6932f4a3df0813e/review.json) | 0.000000 |
+| #1810 | 2 · reported | — / — / — | 0 | [sealed source digest and original queue completion](../../projects/fasterxml/jackson-core/1810/17030567251d2a1a8e9ff834cbc7417cbc300b0d-a758cb51934170553b465431b6932f4a3df0813e/assessments/intake-07-source-handoff/review.json) | 0.000000 |
 | #1818 | 1 · observed | — / — / — | 1 | [sealed membership](../../projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789/review.json) | 0.000000 |
 | #1823 | 1 · refused | — / — / — | 0 | [same wave's landed review](../../projects/fasterxml/jackson-core/1823/cfb64605348b568451352444d8d2dd359c6eb529-6e4e082dbede520fbc6d87353cddbe918df778ba/review.json) | 0.000000 |
+| #1823 | 2 · reported | — / — / — | 0 | [sealed source digest and original queue completion](../../projects/fasterxml/jackson-core/1823/cfb64605348b568451352444d8d2dd359c6eb529-6e4e082dbede520fbc6d87353cddbe918df778ba/assessments/intake-07-source-handoff/review.json) | 0.000000 |
 | #1825 | 1 · reported | medium / high / max | 3 | [sealed membership](../../projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle/review.json) | 32.599075 |
 | #1846 | 1 · observed | — / — / — | 1 | [sealed membership](../../projects/fasterxml/jackson-core/1846/2c6141a9916040d9013e0490d0d7859b63c11f76-7083c4c1f292bd285a083f493739ee3f4e42a006/review.json) | 0.000000 |
 | #1847 | 1 · reported | low / high / high | 1 | [sealed membership](../../projects/fasterxml/jackson-core/1847/e596bb432b9ad2b3527783030ab8720f0219a75f-270c08b82c722458aae5fc6d2a47085872044e42/review.json) | 10.067836 |
@@ -36,15 +40,15 @@ The latest wave assessments have paired formal results for 0/47 merges and 0/38 
 | [#1801](https://github.com/FasterXML/jackson-core/pull/1801) | 3.x | b3ef0891af → b756733180 | assessed-only | documentation, shipped-runtime, repository-test | — | Select a bounded registration and an allowance before dispatch. |
 | [#1804](https://github.com/FasterXML/jackson-core/pull/1804) | 3.x | 6d53b1138c → 17535add44 | assessed-only | documentation, shipped-runtime, repository-test | — | Select a bounded registration and an allowance before dispatch. |
 | [#1806](https://github.com/FasterXML/jackson-core/pull/1806) | 3.x | 517798d6c0 → 1a69c64147 | assessed-only | workflow-reference | — | Publish the qualified source disposition when selected. |
-| [#1807](https://github.com/FasterXML/jackson-core/pull/1807) | 3.x | 1a69c64147 → 681737f17a | published | repository-test | — | pr-jackson-core-1807-dbc77b7868c9 has begun in the family bau: its family is not changed now |
+| [#1807](https://github.com/FasterXML/jackson-core/pull/1807) | 3.x | 1a69c64147 → 681737f17a | published | repository-test | — | Behavior on deployed artifacts remains unmeasured in this assessment. |
 | [#1808](https://github.com/FasterXML/jackson-core/pull/1808) | 3.x | 681737f17a → f7445755e0 | assessed-only | ci-build, repository-test | — | Select a bounded registration and an allowance before dispatch. |
 | [#1809](https://github.com/FasterXML/jackson-core/pull/1809) | 2.x | 3f8de3a1ea → 1703056725 | assessed-only | repository-test | — | Publish the qualified source disposition when selected. |
-| [#1810](https://github.com/FasterXML/jackson-core/pull/1810) | 2.x | 1703056725 → a758cb5193 | published | workflow-reference | — | pr-jackson-core-1810-5b80ff310f5b has begun in the family bau: its family is not changed now |
+| [#1810](https://github.com/FasterXML/jackson-core/pull/1810) | 2.x | 1703056725 → a758cb5193 | published | workflow-reference | — | Behavior on deployed artifacts remains unmeasured in this assessment. |
 | [#1811](https://github.com/FasterXML/jackson-core/pull/1811) | 3.x | 8ed4aaa08a → b5be878c0e | assessed-only | repository-test | — | Publish the qualified source disposition when selected. |
 | [#1816](https://github.com/FasterXML/jackson-core/pull/1816) | 2.21 | 682b4062b6 → b251524f3a | assessed-only | documentation, shipped-runtime, repository-test | — | Select a bounded registration and an allowance before dispatch. |
 | [#1818](https://github.com/FasterXML/jackson-core/pull/1818) | 2.x | fe1625a9d5 → dfd3a5f6f0 | published | documentation, shipped-runtime, repository-test | — | Read the pinned review and its open obligations. |
 | [#1821](https://github.com/FasterXML/jackson-core/pull/1821) | 3.x | 9b1561f7d1 → 895a149e0d | published | documentation, shipped-runtime, repository-test | — | Follow the imported scope and retain unanswered subjects for reassessment. |
-| [#1823](https://github.com/FasterXML/jackson-core/pull/1823) | 3.x | cfb6460534 → 6e4e082dbe | published | documentation | — | pr-jackson-core-1823-5a0cce3b5f79 has begun in the family bau: its family is not changed now |
+| [#1823](https://github.com/FasterXML/jackson-core/pull/1823) | 3.x | cfb6460534 → 6e4e082dbe | published | documentation | — | Behavior on deployed artifacts remains unmeasured in this assessment. |
 | [#1825](https://github.com/FasterXML/jackson-core/pull/1825) | 3.3 | a32eb36d32 → c89e614a44 | published | documentation, shipped-runtime, repository-test | medium / max | One thread, fresh concrete deques and seven enumerated public histories on the pinned JVM. The complete competing-actor driver through deque readback remains open. Its strict check first stopped at java.lang.Thread.<init>()V in PoolPrefix$Other.<init>. |
 | [#1826](https://github.com/FasterXML/jackson-core/pull/1826) | 3.x | 895a149e0d → d0e101d5ee | assessed-only | documentation, shipped-runtime, repository-test | — | Select a bounded registration and an allowance before dispatch. |
 | [#1829](https://github.com/FasterXML/jackson-core/pull/1829) | 2.x | 4086f09f6e → 43c7616c27 | assessed-only | documentation, shipped-runtime, repository-test | — | Select a bounded registration and an allowance before dispatch. |

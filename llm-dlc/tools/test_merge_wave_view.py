@@ -7,6 +7,56 @@ import merge_wave_view as view
 
 
 class WaveView(unittest.TestCase):
+    def test_rewritten_source_read_requires_the_original_owner_digest_and_empty_run_history(self):
+        case = Path("project/assessments/source")
+        pins = {"parent": "a" * 40, "fix": "b" * 40}
+        member = {"slot": "readme", "operation": "delegate", "assessment": "source", "revisions": pins,
+                  "url": "https://github.com/example/sample/pull/1", "mergeIntake": {"subscription": "github:5"}}
+        origin = {**member["mergeIntake"], "slot": "readme", "wave": ["sample", "2"]}
+        route = {"trees": pins}
+        route_sha = view.project_routing.digest(route)
+        handoff = {"revisions": pins, "routingSha256": route_sha, "tasks": []}
+        plan = {"route": {"kind": "pinned-source"}, "revisions": pins}
+        def encoded(value):
+            return json.dumps(value).encode()
+        report = {"state": "reported", "assessment": "source", "url": member["url"], "revisions": pins, "claims": [],
+                  "attempts": [], "routing": route, "sourceEvidence": handoff, "evidenceClass": "pinned-source",
+                  "planSha256": view.stamp(encoded(plan))}
+        evidence = {"review": str(case / "review.json"), "commit": "old", "reviewSha256": view.stamp(encoded(report))}
+        outcome = {"state": "reported", "entry": "original", "newStarts": 0, "evidence": evidence}
+        owner = {"case": str(case), "entry": "original", "generation": "generation", "publication": evidence,
+                 "sourceReviewSha256": evidence["reviewSha256"], "subscription": "github:5", "newStarts": 0}
+        completion = {"name": "original", "action": "transition", "time": "2026-12-10T12:00:05Z",
+                      "after": {"state": "done", "generation": "generation", "runs": {}, "done": ["source-handoff", "publish"]}}
+        files = {"review.json": report, "handoff.json": handoff, "plan.json": plan, "completion.json": completion,
+                 "readme.json": {"existingIntake": owner, "entry": "original", "case": str(case), "pinned": pins,
+                                 "mergeIntake": member["mergeIntake"], "admitted": {"at": completion["time"]}},
+                 "admission.json": {"case": str(case), "assessment": "source", "generation": "generation",
+                                    "handoff": "source-handoff", "newProofJobs": 0, "newSetupTasks": 0,
+                                    "routingSha256": route_sha, "planSha256": view.project_routing.digest(plan),
+                                    "handoffSha256": view.project_routing.digest(handoff)},
+                 "comparison.json": {"before": pins["parent"], "after": pins["fix"], "url": member["url"],
+                                     "assessment": "source", "entry": "original", "routingSha256": route_sha,
+                                     "mergeIntake": origin, "submittedAt": "2026-12-10T12:00:00Z"}}
+        def read(root, revision, path):
+            self.assertEqual(revision, "landed")
+            return encoded(files[Path(path).name])
+        def git(root, command, *args):
+            return {"rev-parse": b"tree", "ls-tree": b"2026-12-10", "grep": b"landed:completion.json"}[command]
+        def reopen():
+            return view.publication(Path("."), "landed", member, outcome, case, origin, rewritten=True)
+        self.enterContext(patch.object(view, "blob", side_effect=read))
+        self.enterContext(patch.object(view, "git", side_effect=git))
+        got = reopen()
+        self.assertEqual((got["revision"], got["landedTree"], got["publishedAt"], got["publishedBy"]),
+                         ("old", "tree", None, completion["time"]))
+        with patch.dict(owner, entry="other"), self.assertRaisesRegex(ValueError, "queue owner"):
+            reopen()
+        with patch.dict(completion["after"], runs={"domain": "paid"}), self.assertRaisesRegex(ValueError, "completed original"):
+            reopen()
+        with patch.dict(report, summary="different bytes"), self.assertRaisesRegex(ValueError, "does not match"):
+            reopen()
+
     def test_refused_membership_recovers_only_its_own_published_assessment(self):
         case = Path("example")
         pins = {"parent": "a" * 40, "fix": "b" * 40}

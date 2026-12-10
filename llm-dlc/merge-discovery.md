@@ -55,13 +55,14 @@ After a round seals, a fresh or resumed checkout of the returned line can reopen
 
 ```sh
 campaign=verification/experiments/continuous-merged-pr-verification
-results=llm-dlc/loops/rounds/in-the-loop-continuous-merged-pr-verific/1/results
+rounds=llm-dlc/loops/rounds/in-the-loop-continuous-merged-pr-verific
 python3 llm-dlc/tools/merge_project.py "$campaign/commissioning.json" \
   --initial-view "$campaign/initial-view.json" \
-  --round-result "$results/0ba080beaf95663ab5343bedf10aabbd9c6f1e95b54d33f1b0bb7602ca6b59d5.json" \
-  --output "$TMPDIR/merged-pr-view"
+  --round-result "$rounds/1/results/0ba080beaf95663ab5343bedf10aabbd9c6f1e95b54d33f1b0bb7602ca6b59d5.json" \
+  --round-result "$rounds/2/results/553efde6c8bebdec4411366ceab76d7f29899ff7305d6bd27584d6fc62370df3.json" \
+  --output "$campaign/project-view"
 ```
 
-For another round at that census frontier, append its own `--round-result` in seal order. Each PR keeps one row. The history lists the sealed disposition, the evidence available on the pinned project line, and the invocation and charge for each phase. A synchronous source handoff cites its own review and consumes zero paid starts. The Git checkout needs the collector objects named by the receipts.
+For another round at that census frontier, append its own `--round-result` in seal order. Each PR keeps one row. The history lists the sealed disposition, the evidence available on the pinned project line, and the invocation and charge for each phase. A synchronous source handoff cites its own review and consumes zero paid starts. For a source round whose release commits were rewritten, the reader verifies each original digest, owner and empty run history at the landed seal. It records the sealed and landed revisions and when the queue confirmed publication. Execution rounds require the original collector history. A full Git checkout of the landed line can render these two rounds offline.
 
 For a subsequent wave use an export of the latest complete interval, its SHA-256 digest and its recorded poll tape. When several polls supplied the selected observations the source accepts a `tapes` list of path and SHA-256 pairs. Place each bounded question and its independent control in the new registration. A shadow enrollment supports the project view. The operator’s decision to move that project into an execution enrollment, with qualified inputs and an allowance, belongs to the rollout that activates it. The Core commissioning wave leaves Databind in shadow.

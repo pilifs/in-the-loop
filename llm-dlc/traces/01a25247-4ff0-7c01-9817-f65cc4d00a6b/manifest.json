@@ -12,27 +12,27 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-10T18:50:12.932Z",
-  "duration_seconds": 251877,
+  "ended": "2026-12-10T19:23:03.416Z",
+  "duration_seconds": 253848,
   "stats": {
-    "turns": 28,
-    "api_calls": 3948,
-    "tool_calls": 9653,
-    "tool_errors": 271,
-    "compactions": 19,
+    "turns": 29,
+    "api_calls": 4025,
+    "tool_calls": 9843,
+    "tool_errors": 278,
+    "compactions": 20,
     "peak_context_tokens": 550751,
     "usage": {
-      "input_tokens": 5206040,
-      "output_tokens": 2247421,
-      "cache_read_input_tokens": 1038750208,
+      "input_tokens": 5376945,
+      "output_tokens": 2299983,
+      "cache_read_input_tokens": 1051314688,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 5266,
-    "exec": 3800,
-    "apply_patch": 484,
-    "wait": 98,
+    "Bash": 5377,
+    "exec": 3873,
+    "apply_patch": 489,
+    "wait": 99,
     "send_message_to_user_async": 4,
     "sleep": 1
   },
@@ -510,24 +510,38 @@
     {
       "index": 19,
       "started": "2026-12-10T17:37:29.413Z",
-      "ended": "2026-12-10T18:50:12.932Z",
+      "ended": "2026-12-10T18:54:08.456Z",
       "turns": 2,
-      "api_calls": 136,
+      "api_calls": 140,
       "usage": {
-        "input_tokens": 232269,
-        "output_tokens": 70861,
-        "cache_read_input_tokens": 30046080,
+        "input_tokens": 233191,
+        "output_tokens": 76323,
+        "cache_read_input_tokens": 31258752,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 302549
+      "peak_context_tokens": 303971
+    },
+    {
+      "index": 20,
+      "started": "2026-12-10T18:54:08.462Z",
+      "ended": "2026-12-10T19:23:03.416Z",
+      "turns": 1,
+      "api_calls": 73,
+      "usage": {
+        "input_tokens": 169983,
+        "output_tokens": 47100,
+        "cache_read_input_tokens": 11351808,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 222673
     }
   ],
   "log": {
-    "sha256": "b4f33bb2e08f27c4ff05f01dd5e77cec43da9160f138356fef8930d588e5f2ac",
-    "bytes": 70998605,
-    "lines": 33795,
-    "gzip_bytes": 13971022,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/b4f33bb2e08f27c4ff05f01dd5e77cec43da9160f138356fef8930d588e5f2ac.jsonl.gz"
+    "sha256": "bf2e5e9c2dd69fba99992d25960cf733d969c3f1949797baec1c3c06b185a3d8",
+    "bytes": 73142319,
+    "lines": 34428,
+    "gzip_bytes": 14427068,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/bf2e5e9c2dd69fba99992d25960cf733d969c3f1949797baec1c3c06b185a3d8.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -1573,75 +1587,155 @@
     },
     {
       "change_id": "xukulwouvlzonytkmpukvwvuyvmmlptt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "5f9c54f57bdf82fa044c57dfc6dc8694658240d7",
+      "immutable": true,
       "summary": "Seal round 1 of in-the-loop-continuous-merged-pr-verific",
       "body": "Every membership of round 1 of the brief in-the-loop-continuous-merged-pr-verific has a landed report or a recorded disposition (1 blocked, 2 observed, 3 refused, 2 reported). The results receipt llm-dlc/loops/rounds/in-the-loop-continuous-merged-pr-verific/1/results/0ba080beaf95663ab5343bedf10aabbd9c6f1e95b54d33f1b0bb7602ca6b59d5.json is the round's one record of them, and llm-dlc/loops/rounds/in-the-loop-continuous-merged-pr-verific/1/results/0ba080beaf95663ab5343bedf10aabbd9c6f1e95b54d33f1b0bb7602ca6b59d5.md is what the brief's next phase is given.",
       "log_sha256": "fe35f1d7aa736463d5e35cb28a748a46378839f16876979886fe2c0c2bf84f76"
     },
     {
-      "change_id": "ypsvkovrktlpxqktvrlupmlwznxmwlop",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Settle a synchronous source review in its original queue family",
-      "body": "Three Jackson Core source submissions published in the ordinary manual workflow before round 1 could assign their family. The intake now checks the completed source registration on either side of submission, follows the landed review by digest and records a reported source handoff with zero paid starts. A missing publication remains pending and a conflicting digest blocks that membership. Other submissions retain their original ownership.\n\nThe new regression covers initial delivery, duplicate delivery, delayed readback and a mismatched digest. All 86 affected groups passed, with 1,598 tests and zero skips in run 1ac26209ba0f4c15b08f7abed83091be. The three original refusals remain sealed at 0ba080beaf95. Round 2 will reassess those exact source questions with zero paid allowance.",
-      "log_sha256": "fe35f1d7aa736463d5e35cb28a748a46378839f16876979886fe2c0c2bf84f76"
-    },
-    {
-      "change_id": "lwmpmtuvkvvrsrxxlulnswptwqlltmnt",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Reconcile sealed watcher outcomes into the original merge census",
-      "body": "The ordinary project reader verifies the registered wave, seal, frozen census, exact Git review and per-phase start decisions. It keeps first dispositions alongside independently readable publications, binds original deployable artifacts and callers, and attributes charges by execution. Round 1 reconciles all 47 Core and 94 shadow Databind rows. The nine executions cost $56.855342, with no incoming allowance spent.\n\nAll 230 affected tests in seven groups passed with zero skips. The three new regressions cover retained evidence identity, single attribution of usage and withheld strict grades. All eight published review bytes and report links matched the census, and all 141 merge identities were unique. The three source refusals remain in the denominator. Next, test guarded publication with retained worker receipts and stage the three zero-allowance source reassessments.",
-      "log_sha256": "2d921464dc058e3ce2f61443fac5a1474f1048f80f9328472eaaaeef08346f7b"
-    },
-    {
-      "change_id": "kyxyxokurqtwkzzvpwnzspouvrwkqprp",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Check intake publication on the proof host (verification pending)",
-      "body": "Job 20261210-184046-reopen-pending-and-published-jackson-rev-a0366d7e00ec uses the original 1775 and 1847 collector receipts. It isolates the canonical writer, renders the pending comparison, publishes its ready peer, and checks the final duplicate against Git, the writer receipt and the original proof attempt census. Its first failing boundary is retained if an operation stops.\n\nBoth original collector receipts and all six output files passed digest readback. The harness compiled, six focused writer and view regressions passed, and no additional tests were selected for this job-only change. A new checkout and empty reader home reproduced both complete project views byte for byte at fc118c65556f. Read the operational job together with the separate source-membership reassessments before deciding the remaining publication gate.",
-      "log_sha256": "d2057dfa13e5f90aa4957e8129b30f8b00a7c2c42979d2a3da98cc3ed1a87cdf"
-    },
-    {
       "change_id": "msxxxmwtswktlwvwuyzuwxpywsmokvow",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6cbf2d2cb8c9b8f42817c715c41907e127cdaf4d",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "6f6a359e61ef561773eb1d2cd6c1b3a7260b47b9090fd220e94bf618f77d173f"
     },
     {
       "change_id": "tyynultsrywwlktzqqovrsnvnptnkvul",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7a171b9993f20b4c536764e4eb43b8be297129bd",
+      "immutable": true,
       "summary": "Stage round 2 of in-the-loop-continuous-merged-pr-verific",
       "body": "The brief in-the-loop-continuous-merged-pr-verific declared its round 2 (3 position(s), 3 membership(s), plan 2d02349e52e7). It is staged: nothing of it is released until the brief's phase has landed with the declaration.",
       "log_sha256": "6f6a359e61ef561773eb1d2cd6c1b3a7260b47b9090fd220e94bf618f77d173f"
     },
     {
       "change_id": "vxmqrmwksooksoqysrurmrxnqlwsunup",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7a3c9a4fc82c4b855fff6b55e11f22e80e05dbe0",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261210-184046-reopen-pending-and-published-jackson-rev-a0366d7e00ec: passed: 1 passed step(s) in 7.2s, peak 265.1 MiB (estimated 2m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-continuous-merged-pr-verific run, which keeps the queue while the run is under way.",
       "log_sha256": "e39746656be29b529fd1bd4b0e561062c7e562a104df75e10b535390c112cfbb"
     },
     {
       "change_id": "svsvvutkvyoxtskwuouyrvvynxokwtlk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "51e6225576424094ec26f979732d1027638c58e3",
+      "immutable": true,
       "summary": "Stage round 2 of in-the-loop-continuous-merged-pr-verific",
       "body": "The brief in-the-loop-continuous-merged-pr-verific declared its round 2 (3 position(s), 3 membership(s), plan 2d02349e52e7). It is staged: nothing of it is released until the brief's phase has landed with the declaration.",
       "log_sha256": "e39746656be29b529fd1bd4b0e561062c7e562a104df75e10b535390c112cfbb"
     },
     {
+      "change_id": "ypsvkovrktlpxqktvrlupmlwznxmwlop",
+      "commit_id": "8f29f36152dc160276cbd0bdc132ff4c110e6dcf",
+      "immutable": true,
+      "summary": "Settle a synchronous source review in its original queue family",
+      "body": "Three Jackson Core source submissions published in the ordinary manual workflow before round 1 could assign their family. The intake now checks the completed source registration on either side of submission, follows the landed review by digest and records a reported source handoff with zero paid starts. A missing publication remains pending and a conflicting digest blocks that membership. Other submissions retain their original ownership.\n\nThe new regression covers initial delivery, duplicate delivery, delayed readback and a mismatched digest. All 86 affected groups passed, with 1,598 tests and zero skips in run 1ac26209ba0f4c15b08f7abed83091be. The three original refusals remain sealed at 0ba080beaf95. Round 2 will reassess those exact source questions with zero paid allowance.",
+      "log_sha256": "fe35f1d7aa736463d5e35cb28a748a46378839f16876979886fe2c0c2bf84f76"
+    },
+    {
+      "change_id": "lwmpmtuvkvvrsrxxlulnswptwqlltmnt",
+      "commit_id": "4612e90388f819b764cc0ea740d12c50165d1ef8",
+      "immutable": true,
+      "summary": "Reconcile sealed watcher outcomes into the original merge census",
+      "body": "The ordinary project reader verifies the registered wave, seal, frozen census, exact Git review and per-phase start decisions. It keeps first dispositions alongside independently readable publications, binds original deployable artifacts and callers, and attributes charges by execution. Round 1 reconciles all 47 Core and 94 shadow Databind rows. The nine executions cost $56.855342, with no incoming allowance spent.\n\nAll 230 affected tests in seven groups passed with zero skips. The three new regressions cover retained evidence identity, single attribution of usage and withheld strict grades. All eight published review bytes and report links matched the census, and all 141 merge identities were unique. The three source refusals remain in the denominator. Next, test guarded publication with retained worker receipts and stage the three zero-allowance source reassessments.",
+      "log_sha256": "2d921464dc058e3ce2f61443fac5a1474f1048f80f9328472eaaaeef08346f7b"
+    },
+    {
+      "change_id": "kyxyxokurqtwkzzvpwnzspouvrwkqprp",
+      "commit_id": "dbb3988121f6017d189ce1f9b9ab3b01e176d149",
+      "immutable": true,
+      "summary": "Check intake publication on the proof host (verification pending)",
+      "body": "Job 20261210-184046-reopen-pending-and-published-jackson-rev-a0366d7e00ec uses the original 1775 and 1847 collector receipts. It isolates the canonical writer, renders the pending comparison, publishes its ready peer, and checks the final duplicate against Git, the writer receipt and the original proof attempt census. Its first failing boundary is retained if an operation stops.\n\nBoth original collector receipts and all six output files passed digest readback. The harness compiled, six focused writer and view regressions passed, and no additional tests were selected for this job-only change. A new checkout and empty reader home reproduced both complete project views byte for byte at fc118c65556f. Read the operational job together with the separate source-membership reassessments before deciding the remaining publication gate.",
+      "log_sha256": "d2057dfa13e5f90aa4957e8129b30f8b00a7c2c42979d2a3da98cc3ed1a87cdf"
+    },
+    {
       "change_id": "rnosyttozmlxqotxkwksssswwxxxsqss",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d39cf3b320145778ec3d413a778e945ee184cc62",
+      "immutable": true,
       "summary": "Stage three zero-cost source reassessments and retain writer evidence",
       "body": "Round 2 now waits on the watcher. Command ec84bbd8da1c45d55a6a588229adddb476ac2ff6eace197b32a6b2fc5486aa6a staged plan 2d02349e52e7f94e5a028af8bc83bcde0301148a68b5f46751ef97024af33c25. Each disclosed source question names its own refused round-1 slot and a separate assessment. All four shares are zero. Reopen the three resulting source handoffs, verify the count of paid starts, and fold both seals into the same 141 census rows before the final 08 and 09 handoff.\n\nProof-host job 20261210-184046-reopen-pending-and-published-jackson-rev-a0366d7e00ec.001.87d355 passed at collector 2f61f69afde317ca47591639aad09fd84f14f888, receipt fa8f6e8168583019a33cb98eb9acb375d8ee80b542f7f07544fd73b7e138baae. The ordinary pending review and isolated canonical writer reproduced both original deployments with one publication effect each and zero new proof starts. The 1847 low-to-high decision and its initial setup stop reproduced, and two offers of the same evidence withheld another escalation. The three original source handoffs, stage pins and report links verified. All 468 affected tests across 19 groups passed with zero skips.",
       "log_sha256": "b4f33bb2e08f27c4ff05f01dd5e77cec43da9160f138356fef8930d588e5f2ac"
+    },
+    {
+      "change_id": "uvnvzvkrluukowsmtlttkzvnwsvmpvuy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish the project review from its registered evidence",
+      "body": "https://github.com/fasterxml/jackson-core/pull/1823",
+      "log_sha256": "bf2e5e9c2dd69fba99992d25960cf733d969c3f1949797baec1c3c06b185a3d8"
+    },
+    {
+      "change_id": "szpqszuknxutymynxpmwukyqoypqvnun",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "bf2e5e9c2dd69fba99992d25960cf733d969c3f1949797baec1c3c06b185a3d8"
+    },
+    {
+      "change_id": "vpsyrnkutlntvqymztvyywtlysruoqqw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish the project review from its registered evidence",
+      "body": "https://github.com/fasterxml/jackson-core/pull/1810",
+      "log_sha256": "bf2e5e9c2dd69fba99992d25960cf733d969c3f1949797baec1c3c06b185a3d8"
+    },
+    {
+      "change_id": "qpunppzrwlormxuzsmvzvowluwxvrtvx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "bf2e5e9c2dd69fba99992d25960cf733d969c3f1949797baec1c3c06b185a3d8"
+    },
+    {
+      "change_id": "qvvsurvosnqqmourslruymyuvwywtrko",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish the project review from its registered evidence",
+      "body": "https://github.com/fasterxml/jackson-core/pull/1807",
+      "log_sha256": "bf2e5e9c2dd69fba99992d25960cf733d969c3f1949797baec1c3c06b185a3d8"
+    },
+    {
+      "change_id": "vykspoooprznvvmwokorumslnvrunzty",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "bf2e5e9c2dd69fba99992d25960cf733d969c3f1949797baec1c3c06b185a3d8"
+    },
+    {
+      "change_id": "lqpxyruoupkmnvpyxlwtrwuklvlkuolw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Release round 2 of in-the-loop-continuous-merged-pr-verific",
+      "body": "Each membership of round 2 of the brief in-the-loop-continuous-merged-pr-verific (plan 2d02349e52e7) has its record under llm-dlc/loops/rounds/in-the-loop-continuous-merged-pr-verific/2/members/, with the queue entry that works it, the view it was declared with and what was in force when it was admitted.",
+      "log_sha256": "bf2e5e9c2dd69fba99992d25960cf733d969c3f1949797baec1c3c06b185a3d8"
+    },
+    {
+      "change_id": "sotroomzrrrmunulxktnkmrwkmnwtrmp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Seal round 2 of in-the-loop-continuous-merged-pr-verific",
+      "body": "Every membership of round 2 of the brief in-the-loop-continuous-merged-pr-verific has a landed report or a recorded disposition (3 reported). The results receipt llm-dlc/loops/rounds/in-the-loop-continuous-merged-pr-verific/2/results/553efde6c8bebdec4411366ceab76d7f29899ff7305d6bd27584d6fc62370df3.json is the round's one record of them, and llm-dlc/loops/rounds/in-the-loop-continuous-merged-pr-verific/2/results/553efde6c8bebdec4411366ceab76d7f29899ff7305d6bd27584d6fc62370df3.md is what the brief's next phase is given.",
+      "log_sha256": "bf2e5e9c2dd69fba99992d25960cf733d969c3f1949797baec1c3c06b185a3d8"
+    },
+    {
+      "change_id": "mqzqmrsvmmlwknlqlptrwpumyyltmxwq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "bf2e5e9c2dd69fba99992d25960cf733d969c3f1949797baec1c3c06b185a3d8"
+    },
+    {
+      "change_id": "olrqlkvzzzmnwuxmnzplookswzmmyxlp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover sealed source publications across watcher history rewrites",
+      "body": "Round 2 reported the README, workflow and JUnit reassessments under seal 553efde6c8be. The landed release has the same tree but new Git commit IDs. Reopen the seal's landed parent, bind each exact review to the original manual submission, plan, handoff, admission and empty queue generation, and retain the source completion time. Round 1's refusals and spending stay on the original merge rows.\n\nVerified the three returned digests and zero-start completions, rejected a changed owner, a paid run and a changed review, and ran 1,581 affected tests in 84 suites with zero skips (7479d3275b7d4a33b675e1b814302811). Next, finish the operational view, dated shadow estimate and successor handoff. The collected guarded writer job is 20261210-184046-reopen-pending-and-published-jackson-rev-a0366d7e00ec.",
+      "log_sha256": "bf2e5e9c2dd69fba99992d25960cf733d969c3f1949797baec1c3c06b185a3d8"
     }
   ],
   "logs": {
@@ -2153,6 +2247,12 @@
       "bytes": 3134681,
       "lines": 1011,
       "gzip_bytes": 654009,
+      "url": null
+    },
+    "bf2e5e9c2dd69fba99992d25960cf733d969c3f1949797baec1c3c06b185a3d8": {
+      "bytes": 73142319,
+      "lines": 34428,
+      "gzip_bytes": 14427068,
       "url": null
     },
     "c4196d55cadcf328125efa0e3322eaefdca43684943be5d7157059890a45a630": {
