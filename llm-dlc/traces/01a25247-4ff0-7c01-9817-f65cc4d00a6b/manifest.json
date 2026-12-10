@@ -12,27 +12,27 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-10T08:37:31.786Z",
-  "duration_seconds": 215116,
+  "ended": "2026-12-10T09:27:10.256Z",
+  "duration_seconds": 218094,
   "stats": {
-    "turns": 20,
-    "api_calls": 3151,
-    "tool_calls": 7713,
-    "tool_errors": 230,
-    "compactions": 14,
+    "turns": 22,
+    "api_calls": 3250,
+    "tool_calls": 7936,
+    "tool_errors": 236,
+    "compactions": 15,
     "peak_context_tokens": 550751,
     "usage": {
-      "input_tokens": 4191769,
-      "output_tokens": 1757732,
-      "cache_read_input_tokens": 863352064,
+      "input_tokens": 4320182,
+      "output_tokens": 1849597,
+      "cache_read_input_tokens": 879097088,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 4189,
-    "exec": 3045,
-    "apply_patch": 405,
-    "wait": 69,
+    "Bash": 4301,
+    "exec": 3136,
+    "apply_patch": 421,
+    "wait": 73,
     "send_message_to_user_async": 4,
     "sleep": 1
   },
@@ -99,11 +99,14 @@
     "llm-dlc/tools/detections.py",
     "llm-dlc/tools/git_objects.py",
     "llm-dlc/tools/landing.py",
+    "llm-dlc/tools/merge_discovery.py",
+    "llm-dlc/tools/merge_provider.py",
     "llm-dlc/tools/operation_events.py",
     "llm-dlc/tools/project_call_path.py",
     "llm-dlc/tools/project_environment.py",
     "llm-dlc/tools/project_evidence.py",
     "llm-dlc/tools/project_first_evidence.py",
+    "llm-dlc/tools/project_pr.py",
     "llm-dlc/tools/project_qualifiers.py",
     "llm-dlc/tools/project_review.py",
     "llm-dlc/tools/project_selector_domain.py",
@@ -133,6 +136,7 @@
     "llm-dlc/tools/test_detections.py",
     "llm-dlc/tools/test_first_evidence.py",
     "llm-dlc/tools/test_forked_proving.py",
+    "llm-dlc/tools/test_merge_discovery.py",
     "llm-dlc/tools/test_performance.py",
     "llm-dlc/tools/test_project_selector_domain.py",
     "llm-dlc/tools/test_redact_by_default.py",
@@ -181,6 +185,8 @@
     "verification/experiments/first-attempt-evidence-hardening/score_round_two.py",
     "verification/experiments/first-attempt-evidence-hardening/setup_audit.py",
     "verification/experiments/first-attempt-evidence-hardening/transfer.md",
+    "verification/experiments/merged-pr-discovery/audit.py",
+    "verification/experiments/merged-pr-discovery/catalog.py",
     "verification/experiments/pr-first-attempt-evidence/caller_launch.py",
     "verification/experiments/pr-first-attempt-evidence/evaluate.py",
     "verification/experiments/pr-first-attempt-evidence/jsoup_launch.py",
@@ -409,24 +415,38 @@
     {
       "index": 14,
       "started": "2026-12-10T06:44:05.862Z",
-      "ended": "2026-12-10T08:37:31.786Z",
+      "ended": "2026-12-10T08:42:53.050Z",
       "turns": 1,
-      "api_calls": 83,
+      "api_calls": 96,
       "usage": {
-        "input_tokens": 172355,
-        "output_tokens": 46575,
-        "cache_read_input_tokens": 13682304,
+        "input_tokens": 175926,
+        "output_tokens": 53283,
+        "cache_read_input_tokens": 16614528,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 223234
+      "peak_context_tokens": 228159
+    },
+    {
+      "index": 15,
+      "started": "2026-12-10T08:42:53.058Z",
+      "ended": "2026-12-10T09:27:10.256Z",
+      "turns": 2,
+      "api_calls": 86,
+      "usage": {
+        "input_tokens": 124842,
+        "output_tokens": 85157,
+        "cache_read_input_tokens": 12812800,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 214062
     }
   ],
   "log": {
-    "sha256": "2a22e69f3f2298bd174255164e74b23f4cf1ea75a676d3aae1e34909eee7c32f",
-    "bytes": 55889388,
-    "lines": 26842,
-    "gzip_bytes": 10990823,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/2a22e69f3f2298bd174255164e74b23f4cf1ea75a676d3aae1e34909eee7c32f.jsonl.gz"
+    "sha256": "7e62d32e9a043e650f8efd281cb2f82e2a78db5b3be66abc347dec51bb2896e5",
+    "bytes": 58114653,
+    "lines": 27745,
+    "gzip_bytes": 11443169,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/7e62d32e9a043e650f8efd281cb2f82e2a78db5b3be66abc347dec51bb2896e5.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -1280,43 +1300,51 @@
     },
     {
       "change_id": "vpozvuqoumztzvtkxnysmqozwyurxtql",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "53965eb8a1435d994b4f05f13b10803ca46cdc47",
+      "immutable": true,
       "summary": "Queue a brief to be generated from 1 pull requests: pr-guava-8850-5390c08885b0",
       "body": "The list of pull requests ~/code/in-the-loop/verification/projects/google/guava/8850/1b402e477ebdc9b032cd1761882480a93d75224b-d0eedd30a2c4f3ac140aefff77444cd2a4beae1c/assessments/commission05-certificate/pr-guava-8850-5390c08885b0-urls.md is copied unchanged to verification/projects/google/guava/8850/1b402e477ebdc9b032cd1761882480a93d75224b-d0eedd30a2c4f3ac140aefff77444cd2a4beae1c/assessments/commission05-certificate/pr-guava-8850-5390c08885b0-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-guava-8850-5390c08885b0-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
       "log_sha256": "6ae2797fac44ba436fe7bd422e5cd0ffd2181bdf0f3b1a3aff8452ddd1f2e253"
     },
     {
       "change_id": "rzkkposvswprylknustynpurulqpyzwv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "fc2a2c9b0c2ba347f625df0c546b0532ad3f7078",
+      "immutable": true,
       "summary": "Record the revision pairs and input order of a project submission",
       "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
       "log_sha256": "ef03c408c1914ab1da9f0d47656606eec3af836e7540dae85c433b473a6dc3ee"
     },
     {
       "change_id": "pxywsyqsylmxtpmnylwymskknxqmzlqz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ab706c63e48e3791eff92a5147669bc41bce9b46",
+      "immutable": true,
       "summary": "Publish checked method bytes and bounded caller receipts together",
       "body": "A nested-search registration can bind independent bounded callers to the inspected method. The ordinary publisher checks each original task, source, class digest, deployment order and readback, then presents the method, guard, assumptions and witnesses in both review formats. The writer keys these inputs and the witness reader. Older registrations retain their original qualifier and rendition.\n\nBoth archived Guava callers reproduced. Substituting a caller class, archive order, expected return or registration was refused. The previous twelve review generations and 24 published files passed their frozen audit. All 1,562 affected tests passed with zero skips in run 8bd009417ffa47298c9f32ab74e9ad15. Next, publish the named authentic successor and challenge the same array registration with scalar evidence in a private writer.",
       "log_sha256": "4852d8f7d11b1e23cbd683dc8e84069fca634626f9c0b8b94f9188afc132f0ee"
     },
     {
       "change_id": "qpypqtotvovvqmxwsrwpnpommsroqopy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "395dd276e4d6f627573168480ec9486bf3936157",
+      "immutable": true,
       "summary": "Grade round two and exercise archived publication (verification pending)",
       "body": "Codec recovered 196 of 256 one-byte inputs on the parent and all 256 on the fix. Its unchanged control passed on both. The three altered populations failed the shared qualifier. The Collections reassessment was held during generation under VF-061. It has no retry, replacement or new credit. The two independently assigned transfers retain their sealed score of 0/2.\n\nThe ordinary Guava successor publishes both original bounded witnesses and the implementation-specific array rule. Canonical smoke checks reproduced its public JSON, ten sealed jsoup questions and 264 Codec questions with stable generations and zero new proof jobs or starts. The sealed collector audit, original setup and all 84 affected tests passed.\n\nNext decision is whether the private scalar substitution loses the array grade on the configured writer and its authentic sibling survives repeat delivery. Publication QA job 20261210-082924-redeliver-the-commissioned-reviews-and-t-400de169cdc3 uses private copies in its own temporary directories. Read its collector, close the Brief 07 and 09 handoffs, and keep the held membership in its original denominator.",
       "log_sha256": "c466b85215d711d495aad9a1bd372533ab8cf9ccb86917dc4cbdecbec3a3807b"
     },
     {
       "change_id": "ozuwpuwvqpsntzqxvvlonvprymzrlnvk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "84cba5a192a3046d7d5730283e5648f71a2eb0f9",
+      "immutable": true,
       "summary": "Close the evidence hardening brief with both gate decisions",
       "body": "Publication QA job 20261210-082924-redeliver-the-commissioned-reviews-and-t-400de169cdc3 passed on its first start. Three authentic public reviews and the private scalar-overload control each kept one selected generation through two deliveries. The Guava array certificate qualified, the scalar fix stayed open, and no proof jobs were submitted or started across either rendition. Reopened both formats and the collector at 40e1aa7fa89b. Both original Guava method and bounded receipts remain intact.\n\nThe functional gate stays open at two complete live targets from three assignments. Codec and jsoup met their checks. The directed Collections position is held by VF-061, with no retry or replacement. Independent first-attempt yield is 0/2 with no adequately independent transfer. The final case rows give Brief 07 the passing scoped capabilities and Brief 09 the four disclosed comparisons. All three reproduction commands, all 29 report links and 41 affected tests passed. This is the stopping point.",
       "log_sha256": "2a22e69f3f2298bd174255164e74b23f4cf1ea75a676d3aae1e34909eee7c32f"
+    },
+    {
+      "change_id": "vwqntzsorqwnwroxunskxswqunmlpqzu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Collect merged pull requests with independent coverage receipts",
+      "body": "Enroll once by numeric GitHub repository ID. The private writer ledger stores each reread and any superseding pin before exposing a row. A successful inclusive update pass and a separately enumerated merge-time interval own distinct cursors. Closed-page ordering faults, incomplete searches and provider backoff preserve the open work. The operator can poll due enrollments, pause and resume admission, reserve an interval, or transfer a digest-verified snapshot without dispatching any paid work.\n\nThe existing project resolver reviews exact file aggregates through a compact replayable reader. The real pilot found an ordering inversion on Core and reconciled 33 Core and 66 Databind November identities. Negative pagination, patch and restore controls passed. All 1,567 affected tests passed with zero skips in run b0114968c9964ef5b814dee3d47019dd. The next decision is to verify both frozen exports from empty private state and re-read the next interval for Brief 07. This brief submits zero proof jobs.",
+      "log_sha256": "7e62d32e9a043e650f8efd281cb2f82e2a78db5b3be66abc347dec51bb2896e5"
     }
   ],
   "logs": {
@@ -1606,6 +1634,12 @@
       "bytes": 12526976,
       "lines": 6237,
       "gzip_bytes": 2364229,
+      "url": null
+    },
+    "7e62d32e9a043e650f8efd281cb2f82e2a78db5b3be66abc347dec51bb2896e5": {
+      "bytes": 58114653,
+      "lines": 27745,
+      "gzip_bytes": 11443169,
       "url": null
     },
     "80faf0e68c9ad538795a20a35bfd8f7278f29932813427b76dd68235aaf18c85": {
