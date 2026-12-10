@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-10T02:25:48.095Z",
-  "duration_seconds": 1950485,
+  "ended": "2026-12-10T03:01:35.004Z",
+  "duration_seconds": 1952632,
   "stats": {
     "turns": 811,
-    "api_calls": 8673,
-    "tool_calls": 7568,
+    "api_calls": 8675,
+    "tool_calls": 7570,
     "tool_errors": 69,
     "compactions": 31,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 120297,
-      "output_tokens": 5919245,
-      "cache_read_input_tokens": 2811796255,
-      "cache_creation_input_tokens": 17017075
+      "input_tokens": 120303,
+      "output_tokens": 5919860,
+      "cache_read_input_tokens": 2812279116,
+      "cache_creation_input_tokens": 17018855
     }
   },
   "tools": {
-    "Bash": 6776,
+    "Bash": 6778,
     "SendMessage": 280,
     "Edit": 130,
     "Read": 101,
@@ -617,24 +617,24 @@
     {
       "index": 31,
       "started": "2026-12-09T22:55:07.774Z",
-      "ended": "2026-12-10T02:25:48.095Z",
+      "ended": "2026-12-10T03:01:35.004Z",
       "turns": 19,
-      "api_calls": 105,
+      "api_calls": 107,
       "usage": {
-        "input_tokens": 254,
-        "output_tokens": 65744,
-        "cache_read_input_tokens": 18327674,
-        "cache_creation_input_tokens": 227313
+        "input_tokens": 260,
+        "output_tokens": 66359,
+        "cache_read_input_tokens": 18810535,
+        "cache_creation_input_tokens": 229093
       },
-      "peak_context_tokens": 241078
+      "peak_context_tokens": 242858
     }
   ],
   "log": {
-    "sha256": "7de2d7eac66ae39a62144d20b075ddcf65523abf2d3022e5ec930ec373a84c96",
-    "bytes": 159297572,
-    "lines": 77270,
-    "gzip_bytes": 27578988,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/7de2d7eac66ae39a62144d20b075ddcf65523abf2d3022e5ec930ec373a84c96.jsonl.gz"
+    "sha256": "61e6090bdbbe63f8c09946a940bc18d720c2f559de2b8ec55d2e0fc524cc7e4c",
+    "bytes": 159397803,
+    "lines": 77291,
+    "gzip_bytes": 27594522,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/61e6090bdbbe63f8c09946a940bc18d720c2f559de2b8ec55d2e0fc524cc7e4c.jsonl.gz"
   },
   "subagents": [
     {
@@ -38182,6 +38182,30 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261210-022233-publish-the-twelve-first-evidence-review: failed: 1 failed step(s) in 5.6s, peak 238.6 MiB (estimated 4m00s, 3.0 GiB); not fulfilled: required output verification/experiments/pr-first-attempt-evidence/writer-receipt.json is not there (missing) Collected by the watcher of the pr-first-attempt-evidence run, which keeps the queue while the run is under way.",
       "log_sha256": "7de2d7eac66ae39a62144d20b075ddcf65523abf2d3022e5ec930ec373a84c96"
+    },
+    {
+      "change_id": "svkwpxkvksullkuzurszorntvxwlmnpp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261210-023014-publish-the-twelve-first-evidence-review: passed: 1 passed step(s) in 17.8s, peak 340.4 MiB (estimated 4m00s, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-first-attempt-evidence run, which keeps the queue while the run is under way.",
+      "log_sha256": "61e6090bdbbe63f8c09946a940bc18d720c2f559de2b8ec55d2e0fc524cc7e4c"
+    },
+    {
+      "change_id": "qxqnvrrkrqstkxovlwlnwvzkxnwnuwvq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for pr-first-attempt-evidence",
+      "body": "Record the watcher’s progress on the single-agent run pr-first-attempt-evidence before landing its work.",
+      "log_sha256": "61e6090bdbbe63f8c09946a940bc18d720c2f559de2b8ec55d2e0fc524cc7e4c"
+    },
+    {
+      "change_id": "lzzwwkwqtvwysyxymvmkkymnwwstzmkt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "61e6090bdbbe63f8c09946a940bc18d720c2f559de2b8ec55d2e0fc524cc7e4c"
     }
   ],
   "logs": {
@@ -40837,6 +40861,12 @@
       "bytes": 117604180,
       "lines": 56781,
       "gzip_bytes": 19988598,
+      "url": null
+    },
+    "61e6090bdbbe63f8c09946a940bc18d720c2f559de2b8ec55d2e0fc524cc7e4c": {
+      "bytes": 159397803,
+      "lines": 77291,
+      "gzip_bytes": 27594522,
       "url": null
     },
     "62120b04d6e2e80bd3447ba341ca2491d4456401d72e013dee7d3f194126e984": {
