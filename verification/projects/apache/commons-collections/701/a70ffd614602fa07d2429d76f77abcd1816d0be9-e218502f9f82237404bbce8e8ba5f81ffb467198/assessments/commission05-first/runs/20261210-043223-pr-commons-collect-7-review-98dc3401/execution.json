@@ -1,0 +1,235 @@
+{
+  "schema": "project-execution/v1",
+  "job": "20261210-043223-pr-commons-collect-7-review-98dc3401",
+  "url": "https://github.com/apache/commons-collections/pull/701",
+  "revisions": {
+    "parent": "a70ffd614602fa07d2429d76f77abcd1816d0be9",
+    "fix": "e218502f9f82237404bbce8e8ba5f81ffb467198"
+  },
+  "planSha256": "01cd8cd6bab1e362c944eaf8bbbe08900a1b794f3318444083d45d142b764ea6",
+  "handoffSha256": "6602154dccb56fae3b46b0094bcb9d2ce52f28a495a63f3fbf5b66641f8eec40",
+  "roleAdmission": {
+    "eligible": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4",
+      "Q5",
+      "Q6"
+    ],
+    "blocked": {
+      "Q7": "compile: the requested task has no passed readiness receipt: the plan names `attached-test-jar`, and the setup has no passed task of that name and records no mapping for it (its tasks: `landed-tests` at `tests-run`). Add the task, map it to one that meets the role (`jobs/setup.py map`), or revise the plan to name the task that was prepared (`project_plan.py revise`)",
+      "Q8": "compile: the requested task has no passed readiness receipt: the plan names `attached-test-jar`, and the setup has no passed task of that name and records no mapping for it (its tasks: `landed-tests` at `tests-run`). Add the task, map it to one that meets the role (`jobs/setup.py map`), or revise the plan to name the task that was prepared (`project_plan.py revise`)"
+    },
+    "prepared": {
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "jdkId": "tool:jdk-21.0.13-9-LTS",
+          "artifacts": {
+            "parent": {
+              "commons-collections4-4.6.0-SNAPSHOT.jar": "4a9f88ce04e99106580c0df5af7a9ba8e89d70496dcc7acd17dacc6271e3705a"
+            },
+            "fix": {
+              "commons-collections4-4.6.0-SNAPSHOT.jar": "0ed4780e68e658ce6931362bfa1f5a0f47b149c789db217ecdba522624b354e8"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "07b014260762a4dd60e31df3423d4a5c44e0a740905c5f5a7c23509e08c7d98e",
+        "jobReceiptSha256": "29649e76a7c818fbeeb1a713ac100558a414a72f35dd82181cd25ada89f0e0c6",
+        "revisions": {
+          "parent": "a70ffd614602fa07d2429d76f77abcd1816d0be9",
+          "fix": "e218502f9f82237404bbce8e8ba5f81ffb467198"
+        }
+      }
+    },
+    "roleStops": {
+      "compile": "compile: the requested task has no passed readiness receipt: the plan names `attached-test-jar`, and the setup has no passed task of that name and records no mapping for it (its tasks: `landed-tests` at `tests-run`). Add the task, map it to one that meets the role (`jobs/setup.py map`), or revise the plan to name the task that was prepared (`project_plan.py revise`)"
+    }
+  },
+  "rows": [
+    {
+      "claim": "Q1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
+      }
+    },
+    {
+      "claim": "Q2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
+      }
+    },
+    {
+      "claim": "Q3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
+      }
+    },
+    {
+      "claim": "Q4",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "k/3/0/k"
+      }
+    },
+    {
+      "claim": "Q5",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "k/2/2/java.util.ConcurrentModificationException"
+      }
+    },
+    {
+      "claim": "Q6",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "k/2/2/k"
+      }
+    },
+    {
+      "claim": "Q1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
+      }
+    },
+    {
+      "claim": "Q2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
+      }
+    },
+    {
+      "claim": "Q3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
+      }
+    },
+    {
+      "claim": "Q4",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "k/0/0/java.util.ConcurrentModificationException"
+      }
+    },
+    {
+      "claim": "Q5",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "k/2/2/java.util.ConcurrentModificationException"
+      }
+    },
+    {
+      "claim": "Q6",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "k/2/2/k"
+      }
+    },
+    {
+      "claim": "Q7",
+      "side": "parent",
+      "kind": "open",
+      "blocker": "compile: the requested task has no passed readiness receipt: the plan names `attached-test-jar`, and the setup has no passed task of that name and records no mapping for it (its tasks: `landed-tests` at `tests-run`). Add the task, map it to one that meets the role (`jobs/setup.py map`), or revise the plan to name the task that was prepared (`project_plan.py revise`)"
+    },
+    {
+      "claim": "Q7",
+      "side": "fix",
+      "kind": "open",
+      "blocker": "compile: the requested task has no passed readiness receipt: the plan names `attached-test-jar`, and the setup has no passed task of that name and records no mapping for it (its tasks: `landed-tests` at `tests-run`). Add the task, map it to one that meets the role (`jobs/setup.py map`), or revise the plan to name the task that was prepared (`project_plan.py revise`)"
+    },
+    {
+      "claim": "Q8",
+      "side": "parent",
+      "kind": "open",
+      "blocker": "compile: the requested task has no passed readiness receipt: the plan names `attached-test-jar`, and the setup has no passed task of that name and records no mapping for it (its tasks: `landed-tests` at `tests-run`). Add the task, map it to one that meets the role (`jobs/setup.py map`), or revise the plan to name the task that was prepared (`project_plan.py revise`)"
+    },
+    {
+      "claim": "Q8",
+      "side": "fix",
+      "kind": "open",
+      "blocker": "compile: the requested task has no passed readiness receipt: the plan names `attached-test-jar`, and the setup has no passed task of that name and records no mapping for it (its tasks: `landed-tests` at `tests-run`). Add the task, map it to one that meets the role (`jobs/setup.py map`), or revise the plan to name the task that was prepared (`project_plan.py revise`)"
+    }
+  ],
+  "measurement": {
+    "schema": "project-measurement/v1",
+    "key": "9308199c7b6bd778e611fb85c7a8da95486e94cd6cacea6f2d5d02a0593c322c",
+    "fields": {
+      "plan": "6e45b7fe6e4853b40f8deb50ba770c7b1ab97870283d6b5c3874111910d70521",
+      "handoff": "fac369a349cebb495f9fcd2748c1aa2f587ff76e99ce802b06e9b40d30172397",
+      "jdk": "f642a1d96f0205454e4a3b7e54d29c411cafba122776421056f082b22b9e27ee",
+      "orderedClasspaths": "1b2ef6cfed81cdc3b96533c8077e86fec2f573e39ff06a1ef1f90b80d527c7c5",
+      "caller": "3dbfb8b57039d52c691e79e93c5b9c6f0e4b6412aead83acf72a2cafe4b33a36",
+      "inputs": "bcb939f87c3d1e3b073d4e85911ece41172e70dc3fb5ed82c5d420db75f701fd",
+      "runtime": "67796ab1dae7787267ab84e6b72c2bd530838e171c21ec302a54d2ea3c24b179",
+      "classOrigins": "6b30b8bf28d872101decdd140a4499dd9e352f6f40218e438eb90f492f7a3d34",
+      "measurement": "f21fa65ff7928916a0e6b82d4a44ff10585428ee68ab2202bbf6be55e05ea9c9"
+    },
+    "reused": {
+      "from": "20261210-043223-pr-commons-collect-7-review-a8c4c210",
+      "measuredBy": "20261210-043223-pr-commons-collect-7-review-a8c4c210",
+      "receiptSha256": "364557a903cfaaa949d1b9f8a3cd2a9305aa4f02900c3eda9d60493ca41aec54",
+      "records": {
+        "observations.json": "6cbd64485dab6f2652663f296f5ac9392b482578a8ead31286e5a686aa8ab989",
+        "runtime.json": "5bc05b7ceab0161df10d18e96c0f37ae904b6f4d82c2209c4037efafce460e9a"
+      }
+    },
+    "records": {
+      "observations.json": "6cbd64485dab6f2652663f296f5ac9392b482578a8ead31286e5a686aa8ab989",
+      "runtime.json": "5bc05b7ceab0161df10d18e96c0f37ae904b6f4d82c2209c4037efafce460e9a"
+    }
+  },
+  "classpath": {
+    "pins": {
+      "parent": [
+        {
+          "file": "parent/commons-collections4-4.6.0-SNAPSHOT.jar",
+          "sha256": "4a9f88ce04e99106580c0df5af7a9ba8e89d70496dcc7acd17dacc6271e3705a"
+        },
+        {
+          "file": "dependencies/commons-codec-1.22.0.jar",
+          "sha256": "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
+        }
+      ],
+      "fix": [
+        {
+          "file": "fix/commons-collections4-4.6.0-SNAPSHOT.jar",
+          "sha256": "0ed4780e68e658ce6931362bfa1f5a0f47b149c789db217ecdba522624b354e8"
+        },
+        {
+          "file": "dependencies/commons-codec-1.22.0.jar",
+          "sha256": "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json",
+  "jdk": "21.0.13+9-LTS"
+}

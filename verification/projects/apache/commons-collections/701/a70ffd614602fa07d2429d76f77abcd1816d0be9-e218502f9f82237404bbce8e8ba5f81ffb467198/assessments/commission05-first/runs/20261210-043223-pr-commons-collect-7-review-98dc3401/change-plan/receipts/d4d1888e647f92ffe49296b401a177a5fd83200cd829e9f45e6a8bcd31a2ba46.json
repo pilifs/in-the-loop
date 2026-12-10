@@ -1,0 +1,191 @@
+{
+  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "observer": "Repeat Q5, using a separate ordinary iterator's next() and remove() as the one-copy writer. Both iterators are used on the same thread.",
+  "domainBasis": "MultiSet.iterator() promises fail-fast traversal. The direct decrement in Q5 leaves the identical owner state. In the pinned occurrence writer, decrementing the count and total leaves the saved modification version intact.",
+  "cases": [
+    {
+      "args": [
+        "occurrence-writer"
+      ],
+      "expected": {
+        "return": "k/2/2/k"
+      }
+    }
+  ],
+  "operandScope": "runtime",
+  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
+  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
+  "jdk": {
+    "JAVA_VERSION": "21.0.13",
+    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+    "IMPLEMENTOR": "Eclipse Adoptium",
+    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+    "OS_ARCH": "x86_64"
+  },
+  "sides": {
+    "old": {
+      "commit": "a70ffd614602fa07d2429d76f77abcd1816d0be9",
+      "sourceSha256": "5068a284eb93cb56afdc20ef7ef40c579abbe1672d6fa8c487021fb135aea702",
+      "callerClassSha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
+      "classpath": [
+        "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
+        "4a9f88ce04e99106580c0df5af7a9ba8e89d70496dcc7acd17dacc6271e3705a",
+        "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
+      ],
+      "dependency": "4a9f88ce04e99106580c0df5af7a9ba8e89d70496dcc7acd17dacc6271e3705a",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
+      "clientArtifactSha256": "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
+      "preparation": "The separately compiled public caller, original multiset JAR and Commons Codec in registered order.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "b26e4c3022c6a038884308c8217446a9cd92439b47761e7cc5315db0e93aa768",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "k/2/2/k"
+            },
+            {
+              "return": "k/2/2/k"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "org.apache.commons.collections4.MultiSet",
+        "org.apache.commons.collections4.multiset.AbstractMapMultiSet",
+        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator",
+        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MutableInteger",
+        "org.apache.commons.collections4.multiset.AbstractMultiSet",
+        "org.apache.commons.collections4.multiset.HashMultiSet"
+      ]
+    },
+    "new": {
+      "commit": "e218502f9f82237404bbce8e8ba5f81ffb467198",
+      "sourceSha256": "5068a284eb93cb56afdc20ef7ef40c579abbe1672d6fa8c487021fb135aea702",
+      "callerClassSha256": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
+      "classpath": [
+        "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
+        "0ed4780e68e658ce6931362bfa1f5a0f47b149c789db217ecdba522624b354e8",
+        "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
+      ],
+      "dependency": "0ed4780e68e658ce6931362bfa1f5a0f47b149c789db217ecdba522624b354e8",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
+      "clientArtifactSha256": "e4c6c04b37ca1b176c833e72d1ca595e27182fdd7012b5ebaf24fcb519bdba49",
+      "preparation": "The separately compiled public caller, original multiset JAR and Commons Codec in registered order.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "e087ea4b4c61756d783b1d1dec37c820a21fccaac0dc18e4e9d12854d63aa68e",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "k/2/2/k"
+            },
+            {
+              "return": "k/2/2/k"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "org.apache.commons.collections4.MultiSet",
+        "org.apache.commons.collections4.multiset.AbstractMapMultiSet",
+        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator",
+        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MutableInteger",
+        "org.apache.commons.collections4.multiset.AbstractMultiSet",
+        "org.apache.commons.collections4.multiset.HashMultiSet"
+      ]
+    }
+  },
+  "status": "preserved",
+  "originalFixtures": [],
+  "runtimeCompanions": [],
+  "observerInvocation": {
+    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+    "codeIndices": [
+      1
+    ]
+  },
+  "workingDirectory": ".",
+  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "invocationVia": null,
+  "probeClasses": {
+    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
+    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
+    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
+    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
+    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
+    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
+    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
+  },
+  "differences": [],
+  "oldOracleDisagreements": [],
+  "elapsedSeconds": 3.366
+}
