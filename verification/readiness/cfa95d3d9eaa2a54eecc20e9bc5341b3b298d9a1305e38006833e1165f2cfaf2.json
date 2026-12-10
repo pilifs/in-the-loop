@@ -1,0 +1,121 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, and every dependency through the door (this machine's S-batch mirror first, then Maven Central, then Central's snapshots, the Jackson profile's repository); the jackson-base 3.3.0-SNAPSHOT parent is rebuilt from jackson-bom."
+  },
+  "view": {
+    "env": "JC1775_VIEW"
+  },
+  "door": {
+    "tools": [
+      "maven"
+    ]
+  },
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://central.sonatype.com/repository/maven-snapshots/"
+  ],
+  "schema": "itl-readiness-operation/v1",
+  "title": "pr-1775: rebuild its unreleased inputs (jackson-bom) from their own repositories",
+  "consumer": "pr-1775",
+  "describes": {
+    "batch": "pr-jackson-core-1775-0c856beed399",
+    "case": "pr-1775",
+    "project": "https://github.com/FasterXML/jackson-core.git",
+    "pullRequest": "https://github.com/fasterxml/jackson-core/pull/1775",
+    "revisions": {
+      "parent": "df87d1349465a6da36d6e4c8865188436e8010b3",
+      "fix": "4841eca40fcce70900cd67a87c33d103183a894c"
+    },
+    "task": "rebuilt-inputs",
+    "jdk": "jdk-21.0.13-9-LTS",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "template": "jobs/rebuild.py",
+    "templateSha256": "0ba0b3ac9dde251a540f7145cca8c1576b1e772ec1e9bcad9631b7ba62a33737",
+    "spec": {
+      "path": "verification/setups/pr-jackson-core-1775-0c856beed399/cases/pr-1775.rebuild.json",
+      "sha256": "69db5fba066e7ef6f8a7280229dbf4646fd0aece9289ea9646cb0d98d5711926"
+    },
+    "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+    "inputs": [
+      {
+        "source": "jackson-bom",
+        "branch": "3.3",
+        "version": "3.3.0-SNAPSHOT",
+        "provides": [
+          "tools.jackson:jackson-bom",
+          "tools.jackson:jackson-base"
+        ],
+        "why": "Both pins (2026-11-04) name the parent tools.jackson:jackson-base:3.3.0-SNAPSHOT (jackson-bom's base module, whose own parent com.fasterxml:oss-parent:80 is a release). No repository on this machine holds it (the S mirror has jackson-base 3.1.x only). jackson-bom 3.3.0 was released 2026-11-07 (tag jackson-bom-3.3.0, 85e275b8), after the fix, and the last snapshot Central served under that version (seen by vf097-replays: jackson-base-3.3.0-20261108.015624-14) is the release-time state, not the fix-time one; Central expires such snapshots (the profile's note, VF-097 item 12). Rebuilding by the one rule fixes the parent at the fix's time, as #1693, #1698 and #1825 did."
+      }
+    ],
+    "is": "a reconstruction: what the inputs' own repositories build at the chosen revisions, not what their project published",
+    "chosen": [
+      {
+        "source": "jackson-bom",
+        "commit": "9136ddb498610f197f4aaf0eaf61c891ad05dc8e",
+        "branch": "3.3",
+        "at": "2026-11-05T03:28:52+00:00",
+        "atCommit": "4841eca40fcce70900cd67a87c33d103183a894c",
+        "commitTime": "2026-11-03T01:03:50+00:00",
+        "walked": 0
+      }
+    ]
+  },
+  "level": "builds",
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    },
+    "~/.cache/in-the-loop/git-mirrors/jackson-bom.git"
+  ],
+  "pinned": [
+    {
+      "path": "downloads/maven-wrapper-3.9.11-0a8e45f9de5adff0/apache-maven-3.9.11-bin.zip",
+      "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.11/apache-maven-3.9.11-bin.zip",
+      "sha512": "03e2d65d4483a3396980629f260e25cac0d8b6f7f2791e4dc20bc83f9514db8d0f05b0479e699a5f34679250c49c8e52e961262ded468a20de0be254d8207076"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/pr-jackson-core-1775-0c856beed399/input-lock.json",
+    "entries": [
+      "revision:jackson-bom@9136ddb498610f197f4aaf0eaf61c891ad05dc8e",
+      "revision:jackson-core@4841eca40fcce70900cd67a87c33d103183a894c",
+      "revision:jackson-core@df87d1349465a6da36d6e4c8865188436e8010b3",
+      "tool:jdk-21.0.13-9-LTS",
+      "tool:maven-3.10.0",
+      "tool:maven-wrapper-3.9.11-0a8e45f9de5adff0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "rebuild",
+        "run": "python3 jobs/rebuild.py verification/setups/pr-jackson-core-1775-0c856beed399/cases/pr-1775.rebuild.json \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 3600
+  },
+  "outputs": [
+    {
+      "path": "rebuilt.json"
+    },
+    {
+      "path": "rebuilt",
+      "tree": true
+    }
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  }
+}

@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-10T14:57:59.281Z",
-  "ended": "2026-12-10T15:19:47.475Z",
-  "duration_seconds": 1308,
+  "ended": "2026-12-10T15:24:05.066Z",
+  "duration_seconds": 1566,
   "stats": {
     "turns": 1,
-    "api_calls": 86,
-    "tool_calls": 323,
-    "tool_errors": 9,
+    "api_calls": 106,
+    "tool_calls": 376,
+    "tool_errors": 13,
     "compactions": 0,
-    "peak_context_tokens": 239918,
+    "peak_context_tokens": 262995,
     "usage": {
-      "input_tokens": 191739,
-      "output_tokens": 43504,
-      "cache_read_input_tokens": 14582912,
+      "input_tokens": 209083,
+      "output_tokens": 51328,
+      "cache_read_input_tokens": 19599616,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 234,
-    "exec": 85,
+    "Bash": 267,
+    "exec": 105,
     "apply_patch": 4
   },
   "files_touched": [
@@ -42,24 +42,24 @@
     {
       "index": 0,
       "started": "2026-12-10T14:57:59.281Z",
-      "ended": "2026-12-10T15:19:47.475Z",
+      "ended": "2026-12-10T15:24:05.066Z",
       "turns": 1,
-      "api_calls": 86,
+      "api_calls": 106,
       "usage": {
-        "input_tokens": 191739,
-        "output_tokens": 43504,
-        "cache_read_input_tokens": 14582912,
+        "input_tokens": 209083,
+        "output_tokens": 51328,
+        "cache_read_input_tokens": 19599616,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 239918
+      "peak_context_tokens": 262995
     }
   ],
   "log": {
-    "sha256": "c7e3a59484563d7368c1ad0fb4b080954a1023a562856e2f15fa0d9a01afc3ee",
-    "bytes": 2453466,
-    "lines": 835,
-    "gzip_bytes": 512832,
-    "path": "llm-dlc/traces/01a26076-0a3d-7c30-a48c-4b70c9574976/logs/c7e3a59484563d7368c1ad0fb4b080954a1023a562856e2f15fa0d9a01afc3ee.jsonl.gz"
+    "sha256": "c18eaa9075c89e5170feaaaf3ac79b0216c2888a2b5b0ceea6099211e61934a1",
+    "bytes": 2703935,
+    "lines": 1018,
+    "gzip_bytes": 554390,
+    "path": "llm-dlc/traces/01a26076-0a3d-7c30-a48c-4b70c9574976/logs/c18eaa9075c89e5170feaaaf3ac79b0216c2888a2b5b0ceea6099211e61934a1.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -78,6 +78,30 @@
       "summary": "Retain Jackson serial observations and qualify reborrow identity (verification pending)",
       "body": "All fourteen JVM readbacks in job 20261210-105006-pr-jackson-core-1825-review-d07f5f37 matched their registered predictions and class origins. The two revisions agreed on ownership and reuse and selected different catch clauses for an occupied null link. Job 20261210-105006-pr-jackson-core-1825-review-369715b2 qualifies each history through the application change plan and retains its original-driver boundary. All 245 selected repository tests passed.",
       "log_sha256": "c7e3a59484563d7368c1ad0fb4b080954a1023a562856e2f15fa0d9a01afc3ee"
+    },
+    {
+      "change_id": "myrxwrrouwvzzvrqnpsxmpyuzxolstvk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 2 readiness request(s) (verification pending)",
+      "body": "",
+      "log_sha256": "c18eaa9075c89e5170feaaaf3ac79b0216c2888a2b5b0ceea6099211e61934a1"
+    },
+    {
+      "change_id": "koptnsuukvvnwutwqwwvutzlryusyxrl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 4 job(s)",
+      "body": "Outputs applied for 4 of the 4 job(s). 20261210-104856-pr-jackson-core-1775-pr-1775-rebuilt-inpu-f19308c2: passed: 1 passed step(s) in 20.1s, peak 315.8 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261210-104930-pr-jackson-core-1847-pr-1847-rebuilt-inpu-5a35f52e: passed: 1 passed step(s) in 18.6s, peak 314.4 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261210-145947-resolve-36b52fca6af3-pr-1847-rebuild-its: passed: 1 passed step(s) in 42.3s, peak 923.8 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261210-145947-resolve-cfa95d3d9eaa-pr-1775-rebuild-its: passed: 1 passed step(s) in 42.9s, peak 998.8 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-jackson-core-1825-10df6e5d680b-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "c18eaa9075c89e5170feaaaf3ac79b0216c2888a2b5b0ceea6099211e61934a1"
+    },
+    {
+      "change_id": "lxsowtktpwstyqmzsknsyvxzlyvyuyln",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reconcile the Jackson proof workspace with its trace manifests",
+      "body": "The proof workspace inherited fourteen references to two session logs from the integration line. Bring in the first committed integration revision containing both manifests. Its changed paths are disjoint from the worker's work. All 33 worker paths passed the scoped landing check and the combined tree passed the trace check with zero errors.",
+      "log_sha256": "c18eaa9075c89e5170feaaaf3ac79b0216c2888a2b5b0ceea6099211e61934a1"
     }
   ],
   "logs": {
@@ -85,6 +109,12 @@
       "bytes": 1911739,
       "lines": 485,
       "gzip_bytes": 415245,
+      "url": null
+    },
+    "c18eaa9075c89e5170feaaaf3ac79b0216c2888a2b5b0ceea6099211e61934a1": {
+      "bytes": 2703935,
+      "lines": 1018,
+      "gzip_bytes": 554390,
       "url": null
     },
     "c7e3a59484563d7368c1ad0fb4b080954a1023a562856e2f15fa0d9a01afc3ee": {
