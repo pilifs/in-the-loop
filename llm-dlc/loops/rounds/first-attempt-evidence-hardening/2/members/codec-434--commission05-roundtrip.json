@@ -1,0 +1,113 @@
+{
+ "admitted": {
+  "at": "2026-12-10T06:48:45Z",
+  "by": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+  "epoch": 23,
+  "line": "f6ac01c8bab531223c63ed1e32167a81005a4e7b",
+  "settings": {
+   "domain": {
+    "client": "codex",
+    "effort": "max",
+    "handover": "compact",
+    "handoverCompactAt": "450k",
+    "model": "gpt-6.2-astra",
+    "prompt": "project",
+    "proofMode": "as-briefed",
+    "session": "new"
+   },
+   "generate": {
+    "generate": "gpt-6.2-astra",
+    "generateClient": "codex",
+    "generateCompactAt": "600k",
+    "generateEffort": "ultra",
+    "generateKind": "pull-requests",
+    "generateSession": "new"
+   },
+   "setup": {
+    "setup": "claude-opus-5-5",
+    "setupEffort": "high"
+   }
+  }
+ },
+ "after": [],
+ "arm": "directed-functional",
+ "assessment": "commission05-roundtrip",
+ "attempt": "reassessment",
+ "case": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip",
+ "changedInputs": [
+  "The supplied ASCII-only swap, actual encode-to-decode call and unchanged uppercase control.",
+  "Grade the registered 256-key population and its three private alterations on the original receipts, with strict verdict separate."
+ ],
+ "entry": "pr-commons-codec-434-6273afdee9af",
+ "family": "first-attempt-evidence-hardening",
+ "label": "assisted",
+ "of": {
+  "round": "1",
+  "slot": "codec-434--commission05-first"
+ },
+ "operation": "delegate",
+ "parent": "first-attempt-evidence-hardening",
+ "pinned": {
+  "fix": "f890da3cb5320745009160065ffe95aeb23b91a1",
+  "parent": "143dd5228c02e8ea5db8414aedd9efdb4f9d19ee"
+ },
+ "planSha256": "eee24fb9cc97b942ac11a30a2a7e3295792cab83843efde55356150bf8aadb4a",
+ "position": "codec-434",
+ "reason": "The earlier caller used two extra non-ASCII bytes and fed a separately constructed array to its decoder.",
+ "repairInformed": true,
+ "requested": {
+  "mode": "assisted-assets",
+  "session": "fresh",
+  "view": "codec-434-directed",
+  "viewSha256": "04398d5d92b5dda83fbd2eff48b8abf7ca280778c1b7ed6ca65cb1c3074cf6c5"
+ },
+ "round": "2",
+ "schema": "round-membership/v1",
+ "settings": {
+  "domain": {
+   "session": "fresh"
+  }
+ },
+ "slot": "codec-434--commission05-roundtrip",
+ "url": "https://github.com/apache/commons-codec/pull/434",
+ "view": {
+  "assets": [
+   {
+    "path": "llm-dlc/loops/rounds/first-attempt-evidence-hardening/1/results/17704c10f1ae1a9efa29ac4b3b920b46411ba913e32eb8335ac8e7e1deb95a14.json",
+    "role": "input-receipt",
+    "sha256": "39171414d80629c114b60eae235efea581306b3a02610f5ea74591d191f9a1c9"
+   },
+   {
+    "path": "verification/experiments/first-attempt-evidence-hardening/codec-roundtrip.md",
+    "role": "hint",
+    "sha256": "b3eff4a3595c784eed8ae4d6519987c5758955c325eb51b5bf7f4a09ce53dd57"
+   },
+   {
+    "path": "verification/experiments/first-attempt-evidence-hardening/inputs/codec-434.json",
+    "role": "hint",
+    "sha256": "2f03060af7c22f1ad68d9585b97e330a436383e7bd8d947a49b8565ca7d7003d"
+   },
+   {
+    "path": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/plan-revisions/1.plan.json",
+    "role": "registration",
+    "sha256": "2747ed802b0136a19d985f27ebe04fb52108c49cfab9f3a592cdcc09c1b3492a"
+   },
+   {
+    "path": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/review.md",
+    "role": "previous-report",
+    "sha256": "e42c27926ca646e298aacfb75b9e17a25fa3449ba8ad7b5f86342b3d9fdd5efc"
+   },
+   {
+    "path": "verification/results/2026/12/10/20261210-043106-pr-commons-codec-434-review-baef9914/result.json",
+    "role": "input-receipt",
+    "sha256": "ae4ee44ac76bb8c9e34c4161d230f8731920d64e3e387fb1b5edf1f2258c19f5"
+   }
+  ],
+  "mode": "assisted-assets",
+  "name": "codec-434-directed",
+  "sha256": "04398d5d92b5dda83fbd2eff48b8abf7ca280778c1b7ed6ca65cb1c3074cf6c5",
+  "snapshot": "dde4d807dd3758703cdec3df582b7958e3868427"
+ },
+ "workType": "proof-case",
+ "writes": []
+}
