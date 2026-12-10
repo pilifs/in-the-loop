@@ -1,0 +1,332 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/commons-codec/pull/434",
+  "revisions": {
+    "parent": "143dd5228c02e8ea5db8414aedd9efdb4f9d19ee",
+    "fix": "f890da3cb5320745009160065ffe95aeb23b91a1"
+  },
+  "questions": [
+    {
+      "id": "B16.1",
+      "role": "Intent",
+      "basis": "In T, the wire character 1 has digit value 0 and the wire character 0 has digit value 1. The first symbol supplies the high nibble.",
+      "deployment": "pins",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "84a3714fe1ba95b1ab49a728b54829d8a4d0c9c6842e709f763ad75fe9b9ce51",
+          "org.apache.commons.codec.binary.Base16$Builder": "7c554eb7105ab602e3b3ab75a0ecebf6c6b786cce88466d13beb5a2321bcbebd",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        },
+        "parent": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "2ef77f037f9a94ce67bb93ff0eed280fdddcf02ebe86bdaa38a2e8ab700bbd01",
+          "org.apache.commons.codec.binary.Base16$Builder": "ac49948da1c3e5338404dd30fd3807167edba07b13846c3e61e83af6bfa455bb",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        }
+      },
+      "expected": {
+        "parent": {
+          "return": "16"
+        },
+        "fix": {
+          "return": "1"
+        }
+      },
+      "history": "Base16.builder().setEncodeTable(T).get().decode(ASCII(\"10\")), one returned byte.",
+      "args": [
+        "configured-wire",
+        "10"
+      ]
+    },
+    {
+      "id": "B16.2",
+      "role": "Variation",
+      "basis": "The digit at the first position is multiplied by 16. T maps the two symbols to 1 and 0 in this order.",
+      "deployment": "pins",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "84a3714fe1ba95b1ab49a728b54829d8a4d0c9c6842e709f763ad75fe9b9ce51",
+          "org.apache.commons.codec.binary.Base16$Builder": "7c554eb7105ab602e3b3ab75a0ecebf6c6b786cce88466d13beb5a2321bcbebd",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        },
+        "parent": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "2ef77f037f9a94ce67bb93ff0eed280fdddcf02ebe86bdaa38a2e8ab700bbd01",
+          "org.apache.commons.codec.binary.Base16$Builder": "ac49948da1c3e5338404dd30fd3807167edba07b13846c3e61e83af6bfa455bb",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        }
+      },
+      "expected": {
+        "parent": {
+          "return": "1"
+        },
+        "fix": {
+          "return": "16"
+        }
+      },
+      "history": "Repeat B16.1 with exactly the wire pair order changed to ASCII(\"01\").",
+      "args": [
+        "configured-wire",
+        "01"
+      ]
+    },
+    {
+      "id": "B16.3",
+      "role": "Control",
+      "basis": "Standard base 16 represents 47 with digits 2 and 15, in that order.",
+      "deployment": "pins",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "84a3714fe1ba95b1ab49a728b54829d8a4d0c9c6842e709f763ad75fe9b9ce51",
+          "org.apache.commons.codec.binary.Base16$Builder": "7c554eb7105ab602e3b3ab75a0ecebf6c6b786cce88466d13beb5a2321bcbebd",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        },
+        "parent": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "2ef77f037f9a94ce67bb93ff0eed280fdddcf02ebe86bdaa38a2e8ab700bbd01",
+          "org.apache.commons.codec.binary.Base16$Builder": "ac49948da1c3e5338404dd30fd3807167edba07b13846c3e61e83af6bfa455bb",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        }
+      },
+      "expected": {
+        "parent": {
+          "return": "2F/47"
+        },
+        "fix": {
+          "return": "2F/47"
+        }
+      },
+      "history": "new Base16().encodeToString(single byte 47), then decode the independent String literal 2F on that codec.",
+      "args": [
+        "default-uppercase"
+      ]
+    },
+    {
+      "id": "B16.4",
+      "role": "Challenge",
+      "basis": "Quotient and remainder give the wire symbols. The parent reads the two interchanged standard digits at their original values and excludes both high-bit symbols.",
+      "deployment": "pins",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "84a3714fe1ba95b1ab49a728b54829d8a4d0c9c6842e709f763ad75fe9b9ce51",
+          "org.apache.commons.codec.binary.Base16$Builder": "7c554eb7105ab602e3b3ab75a0ecebf6c6b786cce88466d13beb5a2321bcbebd",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        },
+        "parent": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "2ef77f037f9a94ce67bb93ff0eed280fdddcf02ebe86bdaa38a2e8ab700bbd01",
+          "org.apache.commons.codec.binary.Base16$Builder": "ac49948da1c3e5338404dd30fd3807167edba07b13846c3e61e83af6bfa455bb",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        }
+      },
+      "expected": {
+        "parent": {
+          "return": "144/52/60/59b8a82437ddec57cd7c3c2632e7f3ce443af60b04c96be50c5ae68a3a9754be"
+        },
+        "fix": {
+          "return": "256/0/0/3f8ee17a28eaf6adc917f223df0517cafb7207055a979d1f04c0f96f0f00d70a"
+        }
+      },
+      "history": "All integers u from 0 through 255 inclusive, ascending. Encode one source byte u. Independently construct the pair T[u/16], T[u%16] (integer division) and decode it.",
+      "args": [
+        "ordered-pairs"
+      ]
+    },
+    {
+      "id": "B16.5",
+      "role": "Challenge",
+      "basis": "The first two occur at indices 15 and 14. F and 239 occur nowhere in T.",
+      "deployment": "pins",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "84a3714fe1ba95b1ab49a728b54829d8a4d0c9c6842e709f763ad75fe9b9ce51",
+          "org.apache.commons.codec.binary.Base16$Builder": "7c554eb7105ab602e3b3ab75a0ecebf6c6b786cce88466d13beb5a2321bcbebd",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        },
+        "parent": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "2ef77f037f9a94ce67bb93ff0eed280fdddcf02ebe86bdaa38a2e8ab700bbd01",
+          "org.apache.commons.codec.binary.Base16$Builder": "ac49948da1c3e5338404dd30fd3807167edba07b13846c3e61e83af6bfa455bb",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        }
+      },
+      "expected": {
+        "parent": {
+          "return": "false,false,true,false"
+        },
+        "fix": {
+          "return": "true,true,false,false"
+        }
+      },
+      "history": "Call isInAlphabet(byte) for unsigned values 255, 254, ASCII F, 239 in that order on a fresh codec configured with T.",
+      "args": [
+        "alphabet-membership"
+      ]
+    },
+    {
+      "id": "B16.6",
+      "role": "Intent",
+      "basis": "Digits 10 and 15 of the lower-case table are a and f. Upstream tests the shortcut with ab.",
+      "deployment": "pins",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "84a3714fe1ba95b1ab49a728b54829d8a4d0c9c6842e709f763ad75fe9b9ce51",
+          "org.apache.commons.codec.binary.Base16$Builder": "7c554eb7105ab602e3b3ab75a0ecebf6c6b786cce88466d13beb5a2321bcbebd",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        },
+        "parent": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "2ef77f037f9a94ce67bb93ff0eed280fdddcf02ebe86bdaa38a2e8ab700bbd01",
+          "org.apache.commons.codec.binary.Base16$Builder": "ac49948da1c3e5338404dd30fd3807167edba07b13846c3e61e83af6bfa455bb",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        }
+      },
+      "expected": {
+        "parent": {
+          "return": "af/IAE"
+        },
+        "fix": {
+          "return": "af/175"
+        }
+      },
+      "history": "Fresh Base16.builder().setLowerCase(true).get().encodeToString(one byte 175), then decode the independent String literal af.",
+      "args": [
+        "lowercase-shortcut"
+      ]
+    },
+    {
+      "id": "B16.7",
+      "role": "Control",
+      "basis": "The parent already recognizes this exact standard lower-case table by its contents.",
+      "deployment": "pins",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "84a3714fe1ba95b1ab49a728b54829d8a4d0c9c6842e709f763ad75fe9b9ce51",
+          "org.apache.commons.codec.binary.Base16$Builder": "7c554eb7105ab602e3b3ab75a0ecebf6c6b786cce88466d13beb5a2321bcbebd",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        },
+        "parent": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "2ef77f037f9a94ce67bb93ff0eed280fdddcf02ebe86bdaa38a2e8ab700bbd01",
+          "org.apache.commons.codec.binary.Base16$Builder": "ac49948da1c3e5338404dd30fd3807167edba07b13846c3e61e83af6bfa455bb",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        }
+      },
+      "expected": {
+        "parent": {
+          "return": "af/175"
+        },
+        "fix": {
+          "return": "af/175"
+        }
+      },
+      "history": "Install ASCII 0123456789abcdef with setEncodeTable, build, encodeToString(one byte 175) and separately decode literal af.",
+      "args": [
+        "explicit-lowercase"
+      ]
+    },
+    {
+      "id": "B16.8",
+      "role": "Intent",
+      "basis": "The setter requires 16 unique bytes. The landed derivation checks length and duplicate values before assigning either table.",
+      "deployment": "pins",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "84a3714fe1ba95b1ab49a728b54829d8a4d0c9c6842e709f763ad75fe9b9ce51",
+          "org.apache.commons.codec.binary.Base16$Builder": "7c554eb7105ab602e3b3ab75a0ecebf6c6b786cce88466d13beb5a2321bcbebd",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        },
+        "parent": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "2ef77f037f9a94ce67bb93ff0eed280fdddcf02ebe86bdaa38a2e8ab700bbd01",
+          "org.apache.commons.codec.binary.Base16$Builder": "ac49948da1c3e5338404dd30fd3807167edba07b13846c3e61e83af6bfa455bb",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        }
+      },
+      "expected": {
+        "parent": {
+          "return": "accepted/16,accepted/16,accepted/16"
+        },
+        "fix": {
+          "return": "IAE/1,IAE/1,IAE/1"
+        }
+      },
+      "history": "From a fresh builder configured with T on each trial, install in order of trials: the 15-entry prefix of T, T with ASCII F appended, or T with its last entry replaced by T[14]. After return or IllegalArgumentException, call get().decode(ASCII(\"10\")).",
+      "args": [
+        "invalid-replacements"
+      ]
+    },
+    {
+      "id": "B16.9",
+      "role": "Intent",
+      "basis": "The inherited setter documents a default reset. Parent passes a null default to its superclass and construction requires a non-null encode table. The landed override selects the uppercase table for null.",
+      "deployment": "pins",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "84a3714fe1ba95b1ab49a728b54829d8a4d0c9c6842e709f763ad75fe9b9ce51",
+          "org.apache.commons.codec.binary.Base16$Builder": "7c554eb7105ab602e3b3ab75a0ecebf6c6b786cce88466d13beb5a2321bcbebd",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        },
+        "parent": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "2ef77f037f9a94ce67bb93ff0eed280fdddcf02ebe86bdaa38a2e8ab700bbd01",
+          "org.apache.commons.codec.binary.Base16$Builder": "ac49948da1c3e5338404dd30fd3807167edba07b13846c3e61e83af6bfa455bb",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        }
+      },
+      "expected": {
+        "parent": {
+          "return": "get/NullPointerException"
+        },
+        "fix": {
+          "return": "FF/255"
+        }
+      },
+      "history": "On a builder with T installed, call setEncodeTable((byte[]) null), then get(), encodeToString(one byte 255) and decode literal FF if get succeeds.",
+      "args": [
+        "null-reset"
+      ]
+    },
+    {
+      "id": "B16.10",
+      "role": "Remaining defect",
+      "basis": "T[14] and T[15] are 254 and 255. Each is an invalid UTF-8 leading byte. The String methods convert through UTF-8; replacement re-encodes with initial byte 239, outside both decoding alphabets here.",
+      "deployment": "pins",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "84a3714fe1ba95b1ab49a728b54829d8a4d0c9c6842e709f763ad75fe9b9ce51",
+          "org.apache.commons.codec.binary.Base16$Builder": "7c554eb7105ab602e3b3ab75a0ecebf6c6b786cce88466d13beb5a2321bcbebd",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        },
+        "parent": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "2ef77f037f9a94ce67bb93ff0eed280fdddcf02ebe86bdaa38a2e8ab700bbd01",
+          "org.apache.commons.codec.binary.Base16$Builder": "ac49948da1c3e5338404dd30fd3807167edba07b13846c3e61e83af6bfa455bb",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        }
+      },
+      "expected": {
+        "parent": {
+          "return": "65533,65533/65533,65533/IAE"
+        },
+        "fix": {
+          "return": "65533,65533/65533,65533/IAE"
+        }
+      },
+      "history": "Call encodeToString first on one byte 238 and then on one byte 255. Record both strings as Unicode code points, then decode the second String.",
+      "args": [
+        "binary-text"
+      ]
+    }
+  ]
+}

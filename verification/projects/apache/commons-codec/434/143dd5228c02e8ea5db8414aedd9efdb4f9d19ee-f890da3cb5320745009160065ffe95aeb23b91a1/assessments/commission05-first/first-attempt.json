@@ -1,0 +1,125 @@
+{
+  "assessment": "commission05-first",
+  "revisions": {
+    "parent": "143dd5228c02e8ea5db8414aedd9efdb4f9d19ee",
+    "fix": "f890da3cb5320745009160065ffe95aeb23b91a1"
+  },
+  "generatedPlan": {
+    "revision": 0,
+    "commit": "b3ac37e607ba2cc4738d9d4e399a46c75212473c",
+    "path": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/plan-revisions/frozen.json",
+    "sha256": "356a08e6d87c17c6576d4a38b3c744172e21962265ce17d46ebb36303f5259ea"
+  },
+  "firstExecutablePlan": {
+    "revision": 1,
+    "path": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/plan-revisions/1.plan.json",
+    "sha256": "2747ed802b0136a19d985f27ebe04fb52108c49cfab9f3a592cdcc09c1b3492a",
+    "caller": {
+      "path": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/public/caller/PublicCaller.java",
+      "sha256": "76699431004077bb4b0d2209957008bc7df6dcc6ab115f2d648743947efdaead"
+    },
+    "questions": {
+      "path": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/public/comparison.json",
+      "sha256": "32b6ee4c1210e2be637d199d6391bd430a2df6f05faa1d608c89aebb10ccd484"
+    },
+    "runtime": {
+      "path": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/public/runtime.json",
+      "sha256": "62280cd87be0615c93b60070ad52d4e01e7326af0277e2e60c486e4d531ba2d1"
+    }
+  },
+  "inputs": {
+    "request": {
+      "path": "verification/setups/first-attempt-evidence-hardening/request.json",
+      "sha256": "7577fa2ba39d58b094536349e02040dd4b9fcafa610f172f9496689136aef512"
+    },
+    "inputLock": {
+      "path": "verification/setups/first-attempt-evidence-hardening/input-lock.json",
+      "sha256": "4172ab024c9fcbf9b56149cfbbe36404283393f7a52905848d7838c114368e59"
+    },
+    "setup": {
+      "path": "verification/setups/first-attempt-evidence-hardening/setup-record.json",
+      "sha256": "708d58a303670ebc9da53e7176056f598f2fe8511b0edf137d04be1f2b784804"
+    },
+    "taskReceipt": {
+      "path": "verification/readiness/receipts/6f034b839b32a8d40411d55db99f7b8ed5fbbf63b63a9dbd0d3a7535d245a6aa.json",
+      "sha256": "3a8a63bb6b82d1df3eb0a4460510c72589f57b8ef7406d3c9d8951aff10e3909"
+    },
+    "orderedClasspath": {
+      "path": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/original-deployment.json",
+      "sha256": "120bc211e666e944c173ec834756a964676d683ab3a27cc44b2587ee2840da18"
+    },
+    "routingDecisionSha256": "67e684323c02fdd9ffe237e49b6d3729e8e8fc01b987efb23db61a6434b96ce0"
+  },
+  "exposure": {
+    "generation": "The generated brief and revision 0 supply the submitted pair, input table, all ten hypotheses, both controls, the ordered digests and the documentation question.",
+    "domain": "Implemented and compiled the caller, checked the mathematical oracle against the registered digests, and bound the same caller and provider classes to both deployments. Registered the ordinary measurement and its change-plan qualification before running either.",
+    "earlierEvidence": [
+      {
+        "path": "llm-dlc/loops/pr-commons-codec-434-99cdfaf1f632-brief.earlier-work.json",
+        "sha256": "062e04cb3421ae7ca88834295a04eaa0117dab90b967ce054d417508c209a75b"
+      },
+      {
+        "path": "verification/experiments/first-attempt-evidence-hardening/inputs/codec-434.json",
+        "sha256": "2f03060af7c22f1ad68d9585b97e330a436383e7bd8d947a49b8565ca7d7003d"
+      },
+      {
+        "path": "verification/experiments/first-attempt-evidence-hardening/transfer.md",
+        "sha256": "d324c38e9460e60ec3f131bd0eb9af74b0ed181b8419024ec7ca3fd000af2053"
+      }
+    ],
+    "reusedInfrastructure": [
+      "llm-dlc/tools/project_worker.py",
+      "examples/tools/targets/public_comparison.py",
+      "verification/experiments/java-pr-fast-follow/measure.py",
+      "verification/experiments/java-pr-fast-follow/UpgradeProbe.java",
+      "examples/tools/targets/change_plan.py"
+    ],
+    "implementationReferences": [
+      "The #731 Commons Collections and #551 Commons Imaging adapters illustrate receipt-bound change-plan jobs. The generic workflow supplied the probe. No project caller or product result was copied.",
+      "The generation record mentions the literal-wire approach in example 552 and the distinct stream fixture in example 358. The domain worker used the brief and pinned source."
+    ],
+    "earlierAnswer": null,
+    "transplantedTestResultsRead": false
+  },
+  "firstJob": {
+    "id": "20261210-043106-pr-commons-codec-434-review-baef9914",
+    "manifest": {
+      "path": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/job.manifest.json",
+      "sha256": "332131997f8b65923ce4e55b1ffb66189b2ec90327f57caacd082f6586ee2c95"
+    },
+    "description": {
+      "path": "verification/jobs/2026/12/10/20261210-043106-pr-commons-codec-434-review-baef9914.json",
+      "sha256": "1b16b5aed7046407cb1aba7fb8d43926b19a0403f38b60ac74d067b78f36ef56"
+    },
+    "batch": {
+      "name": "pr-commons-codec-434-99cdfaf1f632-proof",
+      "row": "review"
+    },
+    "preflight": {
+      "eligible": [
+        "B16.1",
+        "B16.2",
+        "B16.3",
+        "B16.4",
+        "B16.5",
+        "B16.6",
+        "B16.7",
+        "B16.8",
+        "B16.9",
+        "B16.10"
+      ],
+      "withheld": []
+    }
+  },
+  "qualification": {
+    "manifest": {
+      "path": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/paired-base16.manifest.json",
+      "sha256": "13a6727611bea85c60b8332652cbe6951ccfe18a95cb7dcc6ae2c290f49c0b0e"
+    },
+    "adapter": {
+      "path": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/public/adapter/qualify_base16.py",
+      "sha256": "81c33fdcc59ae6e3f695b1ef6956b218c8e293341a716412eb100ee21c8331cf"
+    }
+  },
+  "registrationCost": "One caller compilation on Temurin 21.0.13+9-LTS for the class digest. Zero product histories or checker jobs executed by the domain worker before registration. Compilation CPU and authoring cost were not metered."
+}

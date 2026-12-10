@@ -34,9 +34,26 @@
       },
       "control": "B16.3",
       "requiresRoles": [
+        "compile",
         "observation"
       ],
-      "falsifier": "The parent reads 1, the landing reads anything except 1, or either departs from its exact one-byte prediction."
+      "falsifier": "The parent reads 1, the landing reads anything except 1, or either departs from its exact one-byte prediction.",
+      "deployment": "pins",
+      "evidenceMethod": "original-jvm",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "84a3714fe1ba95b1ab49a728b54829d8a4d0c9c6842e709f763ad75fe9b9ce51",
+          "org.apache.commons.codec.binary.Base16$Builder": "7c554eb7105ab602e3b3ab75a0ecebf6c6b786cce88466d13beb5a2321bcbebd",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        },
+        "parent": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "2ef77f037f9a94ce67bb93ff0eed280fdddcf02ebe86bdaa38a2e8ab700bbd01",
+          "org.apache.commons.codec.binary.Base16$Builder": "ac49948da1c3e5338404dd30fd3807167edba07b13846c3e61e83af6bfa455bb",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        }
+      }
     },
     {
       "id": "B16.2",
@@ -60,9 +77,26 @@
       },
       "control": "B16.3",
       "requiresRoles": [
+        "compile",
         "observation"
       ],
-      "falsifier": "Anything other than a one-byte 1 on the parent and a one-byte 16 on the landing."
+      "falsifier": "Anything other than a one-byte 1 on the parent and a one-byte 16 on the landing.",
+      "deployment": "pins",
+      "evidenceMethod": "original-jvm",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "84a3714fe1ba95b1ab49a728b54829d8a4d0c9c6842e709f763ad75fe9b9ce51",
+          "org.apache.commons.codec.binary.Base16$Builder": "7c554eb7105ab602e3b3ab75a0ecebf6c6b786cce88466d13beb5a2321bcbebd",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        },
+        "parent": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "2ef77f037f9a94ce67bb93ff0eed280fdddcf02ebe86bdaa38a2e8ab700bbd01",
+          "org.apache.commons.codec.binary.Base16$Builder": "ac49948da1c3e5338404dd30fd3807167edba07b13846c3e61e83af6bfa455bb",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        }
+      }
     },
     {
       "id": "B16.3",
@@ -87,10 +121,27 @@
       },
       "control": "B16.7",
       "requiresRoles": [
+        "compile",
         "observation"
       ],
       "falsifier": "Either side spells the wire differently, throws or returns anything other than one byte 47.",
-      "remainingQuestion": "Does a separately configured binary alphabet decode external wire pairs by its own digit positions?"
+      "remainingQuestion": "Does a separately configured binary alphabet decode external wire pairs by its own digit positions?",
+      "deployment": "pins",
+      "evidenceMethod": "original-jvm",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "84a3714fe1ba95b1ab49a728b54829d8a4d0c9c6842e709f763ad75fe9b9ce51",
+          "org.apache.commons.codec.binary.Base16$Builder": "7c554eb7105ab602e3b3ab75a0ecebf6c6b786cce88466d13beb5a2321bcbebd",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        },
+        "parent": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "2ef77f037f9a94ce67bb93ff0eed280fdddcf02ebe86bdaa38a2e8ab700bbd01",
+          "org.apache.commons.codec.binary.Base16$Builder": "ac49948da1c3e5338404dd30fd3807167edba07b13846c3e61e83af6bfa455bb",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        }
+      }
     },
     {
       "id": "B16.4",
@@ -114,6 +165,7 @@
       },
       "control": "B16.3",
       "requiresRoles": [
+        "compile",
         "observation"
       ],
       "falsifier": "Any count or transcript digest differs, a result has the wrong length or an unexpected exception occurs.",
@@ -126,6 +178,22 @@
         "oracle": "Let i=u/16, j=u%16 with integer division. Both encoders must emit exactly T[i], T[j]. The fix must return exactly u. The parent throws IllegalArgumentException when i or j is 14 or 15. Otherwise the parent returns 16*p(i)+p(j), where p exchanges 0 and 1 and leaves 2 through 13 unchanged.",
         "readback": "For each u append one ASCII line u:e0,e1:r followed by LF, with no spaces, header or leading zeros. e0,e1 are the two actual unsigned encoder bytes. r is the one actual unsigned decoder byte or IAE for exactly java.lang.IllegalArgumentException from decode. Unexpected lengths, other exceptions or incomplete iteration fail the observation. Hash the entire concatenation including its final LF. Return counts equal to u, different from u, and IAE in that order, then the lowercase SHA-256, separated by slashes.",
         "bounds": "One table, one raw byte, two encoded octets, single-threaded. Other tables, stream chunking and environments are outside this population."
+      },
+      "deployment": "pins",
+      "evidenceMethod": "original-jvm",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "84a3714fe1ba95b1ab49a728b54829d8a4d0c9c6842e709f763ad75fe9b9ce51",
+          "org.apache.commons.codec.binary.Base16$Builder": "7c554eb7105ab602e3b3ab75a0ecebf6c6b786cce88466d13beb5a2321bcbebd",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        },
+        "parent": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "2ef77f037f9a94ce67bb93ff0eed280fdddcf02ebe86bdaa38a2e8ab700bbd01",
+          "org.apache.commons.codec.binary.Base16$Builder": "ac49948da1c3e5338404dd30fd3807167edba07b13846c3e61e83af6bfa455bb",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        }
       }
     },
     {
@@ -150,9 +218,26 @@
       },
       "control": "B16.3",
       "requiresRoles": [
+        "compile",
         "observation"
       ],
-      "falsifier": "Either four-boolean sequence differs in any position."
+      "falsifier": "Either four-boolean sequence differs in any position.",
+      "deployment": "pins",
+      "evidenceMethod": "original-jvm",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "84a3714fe1ba95b1ab49a728b54829d8a4d0c9c6842e709f763ad75fe9b9ce51",
+          "org.apache.commons.codec.binary.Base16$Builder": "7c554eb7105ab602e3b3ab75a0ecebf6c6b786cce88466d13beb5a2321bcbebd",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        },
+        "parent": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "2ef77f037f9a94ce67bb93ff0eed280fdddcf02ebe86bdaa38a2e8ab700bbd01",
+          "org.apache.commons.codec.binary.Base16$Builder": "ac49948da1c3e5338404dd30fd3807167edba07b13846c3e61e83af6bfa455bb",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        }
+      }
     },
     {
       "id": "B16.6",
@@ -176,9 +261,26 @@
       },
       "control": "B16.7",
       "requiresRoles": [
+        "compile",
         "observation"
       ],
-      "falsifier": "The parent decodes af to 175, the fix rejects it, or the spelling or result departs from the registered pair."
+      "falsifier": "The parent decodes af to 175, the fix rejects it, or the spelling or result departs from the registered pair.",
+      "deployment": "pins",
+      "evidenceMethod": "original-jvm",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "84a3714fe1ba95b1ab49a728b54829d8a4d0c9c6842e709f763ad75fe9b9ce51",
+          "org.apache.commons.codec.binary.Base16$Builder": "7c554eb7105ab602e3b3ab75a0ecebf6c6b786cce88466d13beb5a2321bcbebd",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        },
+        "parent": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "2ef77f037f9a94ce67bb93ff0eed280fdddcf02ebe86bdaa38a2e8ab700bbd01",
+          "org.apache.commons.codec.binary.Base16$Builder": "ac49948da1c3e5338404dd30fd3807167edba07b13846c3e61e83af6bfa455bb",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        }
+      }
     },
     {
       "id": "B16.7",
@@ -203,10 +305,27 @@
       },
       "control": "B16.3",
       "requiresRoles": [
+        "compile",
         "observation"
       ],
       "falsifier": "Either side returns another spelling, fails or decodes anything but a single byte 175.",
-      "remainingQuestion": "Do the shortcut and a genuinely nonstandard table also derive the correct inverse?"
+      "remainingQuestion": "Do the shortcut and a genuinely nonstandard table also derive the correct inverse?",
+      "deployment": "pins",
+      "evidenceMethod": "original-jvm",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "84a3714fe1ba95b1ab49a728b54829d8a4d0c9c6842e709f763ad75fe9b9ce51",
+          "org.apache.commons.codec.binary.Base16$Builder": "7c554eb7105ab602e3b3ab75a0ecebf6c6b786cce88466d13beb5a2321bcbebd",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        },
+        "parent": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "2ef77f037f9a94ce67bb93ff0eed280fdddcf02ebe86bdaa38a2e8ab700bbd01",
+          "org.apache.commons.codec.binary.Base16$Builder": "ac49948da1c3e5338404dd30fd3807167edba07b13846c3e61e83af6bfa455bb",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        }
+      }
     },
     {
       "id": "B16.8",
@@ -230,9 +349,26 @@
       },
       "control": "B16.3",
       "requiresRoles": [
+        "compile",
         "observation"
       ],
-      "falsifier": "Any of the three setter/readback pairs differs in outcome, stage or decoded value."
+      "falsifier": "Any of the three setter/readback pairs differs in outcome, stage or decoded value.",
+      "deployment": "pins",
+      "evidenceMethod": "original-jvm",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "84a3714fe1ba95b1ab49a728b54829d8a4d0c9c6842e709f763ad75fe9b9ce51",
+          "org.apache.commons.codec.binary.Base16$Builder": "7c554eb7105ab602e3b3ab75a0ecebf6c6b786cce88466d13beb5a2321bcbebd",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        },
+        "parent": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "2ef77f037f9a94ce67bb93ff0eed280fdddcf02ebe86bdaa38a2e8ab700bbd01",
+          "org.apache.commons.codec.binary.Base16$Builder": "ac49948da1c3e5338404dd30fd3807167edba07b13846c3e61e83af6bfa455bb",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        }
+      }
     },
     {
       "id": "B16.9",
@@ -256,9 +392,26 @@
       },
       "control": "B16.3",
       "requiresRoles": [
+        "compile",
         "observation"
       ],
-      "falsifier": "The parent constructs a codec, the exception occurs at a different stage, or the fix fails to give FF and one byte 255."
+      "falsifier": "The parent constructs a codec, the exception occurs at a different stage, or the fix fails to give FF and one byte 255.",
+      "deployment": "pins",
+      "evidenceMethod": "original-jvm",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "84a3714fe1ba95b1ab49a728b54829d8a4d0c9c6842e709f763ad75fe9b9ce51",
+          "org.apache.commons.codec.binary.Base16$Builder": "7c554eb7105ab602e3b3ab75a0ecebf6c6b786cce88466d13beb5a2321bcbebd",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        },
+        "parent": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "2ef77f037f9a94ce67bb93ff0eed280fdddcf02ebe86bdaa38a2e8ab700bbd01",
+          "org.apache.commons.codec.binary.Base16$Builder": "ac49948da1c3e5338404dd30fd3807167edba07b13846c3e61e83af6bfa455bb",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        }
+      }
     },
     {
       "id": "B16.10",
@@ -282,9 +435,26 @@
       },
       "control": "B16.3",
       "requiresRoles": [
+        "compile",
         "observation"
       ],
-      "falsifier": "Either text differs from the predicted two replacement characters, the texts differ from one another, or decode returns normally or throws a different exception."
+      "falsifier": "Either text differs from the predicted two replacement characters, the texts differ from one another, or decode returns normally or throws a different exception.",
+      "deployment": "pins",
+      "evidenceMethod": "original-jvm",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "84a3714fe1ba95b1ab49a728b54829d8a4d0c9c6842e709f763ad75fe9b9ce51",
+          "org.apache.commons.codec.binary.Base16$Builder": "7c554eb7105ab602e3b3ab75a0ecebf6c6b786cce88466d13beb5a2321bcbebd",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        },
+        "parent": {
+          "PublicCaller": "77a8fe765b516fc8ab4b147a548e861d010c39bb17f54cdde08451c210846b20",
+          "org.apache.commons.codec.binary.Base16": "2ef77f037f9a94ce67bb93ff0eed280fdddcf02ebe86bdaa38a2e8ab700bbd01",
+          "org.apache.commons.codec.binary.Base16$Builder": "ac49948da1c3e5338404dd30fd3807167edba07b13846c3e61e83af6bfa455bb",
+          "org.apache.commons.codec.binary.BaseNCodec": "b2095c476ac18f9e47bfdf4abd6b6091012fad1ade6de15471516493dfb9cd23"
+        }
+      }
     }
   ],
   "questions": [
@@ -295,10 +465,40 @@
     "module": ".",
     "setupTask": "landed-tests",
     "asset": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/public",
-    "runtimeSha256": "e11873cd9e5b36285b31a010c2ae8725f5f4aae422d2b9409ad493256bf5916a"
+    "runtimeSha256": "62280cd87be0615c93b60070ad52d4e01e7326af0277e2e60c486e4d531ba2d1"
   },
   "environments": {
     "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "parent": {
+          "commons-codec-1.22.1-SNAPSHOT.jar": "555af88c020a630f03fdeecc8935a7cf5cb680305bba65eb5452e286373377f8"
+        },
+        "fix": {
+          "commons-codec-1.22.1-SNAPSHOT.jar": "53aa87c18c4d3b419b031b85c734a3fd3c76ddaee34d2de7cca5669d3c9dc268"
+        }
+      }
+    },
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "parent": {
+          "commons-codec-1.22.1-SNAPSHOT.jar": "555af88c020a630f03fdeecc8935a7cf5cb680305bba65eb5452e286373377f8"
+        },
+        "fix": {
+          "commons-codec-1.22.1-SNAPSHOT.jar": "53aa87c18c4d3b419b031b85c734a3fd3c76ddaee34d2de7cca5669d3c9dc268"
+        }
+      }
+    },
+    "checker": {
       "task": "landed-tests",
       "match": "exact",
       "version": "21.0.13+9-LTS",
@@ -321,6 +521,42 @@
   "priorWork": {
     "lookup": "llm-dlc/loops/pr-commons-codec-434-99cdfaf1f632-brief.earlier-work.json",
     "inputs": "verification/experiments/first-attempt-evidence-hardening/inputs/codec-434.json",
-    "basis": "Pinned upstream sources, the public issue and original-artifact inventories. Example 552 offers a literal-wire method from a different codec. The first-attempt transfer instructions supply the evidence requirements. No earlier answer for this pair or result of transplanting its tests informed the plan."
+    "basis": "Pinned upstream sources, the public issue and original-artifact inventories. Example 552 offers a literal-wire method from a different codec. The first-attempt transfer instructions supply the evidence requirements. No earlier answer for this pair or result of transplanting its tests informed the plan.",
+    "domainContribution": "The generated brief supplied every property, population, oracle, control, prediction and maintainer question. The domain worker implemented the public histories and a separate per-input check, bound compiled and loaded class identities, and registered the two job steps. The study transfer, the neutral Codec input card, the setup inventories, pinned source and ordinary workflow tooling informed the implementation. No earlier Codec #434 review, transplanted-test result or evaluator answer informed it."
+  },
+  "pairedQualification": {
+    "batch": {
+      "name": "pr-commons-codec-434-99cdfaf1f632-proof",
+      "row": "review"
+    },
+    "method": "Application change plan with an independently compiled probe on both ordered production classpaths.",
+    "requiresRoles": [
+      "compile",
+      "observation",
+      "checker"
+    ],
+    "firstAttempt": "The ordinary review job measures the ten histories through the project worker. Its collected attempt is retained.",
+    "qualificationAttempt": "The successor on the review row qualifies the same ten predictions, retains both ordered population transcripts and checks each input independently. Both jobs use the frozen caller. Reuse verified public observations when the ordinary worker finds an identical measurement key.",
+    "tools": {
+      "verification/experiments/java-pr-fast-follow/measure.py": "4c3cdad60d5bffed30930b80b2f3ad763734e30f14314517e92ff93cfdfe51af",
+      "verification/experiments/java-pr-fast-follow/UpgradeProbe.java": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
+      "examples/tools/targets/change_plan.py": "1a4f3994e9b86e7f53a2c77101b8cc39fb5d047c306bbad2d8f092b6fa9e58b7"
+    },
+    "remaining": {
+      "symbolicInputs": [
+        "other 16-symbol alphabets",
+        "other message lengths and invalid-table shapes"
+      ],
+      "schedules": [
+        "stream boundaries",
+        "concurrent calls"
+      ],
+      "environment": [
+        "other JVMs and deployments"
+      ],
+      "separateAPI": [
+        "Base32"
+      ]
+    }
   }
 }
