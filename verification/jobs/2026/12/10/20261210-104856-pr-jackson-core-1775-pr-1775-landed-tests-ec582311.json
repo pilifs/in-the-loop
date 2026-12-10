@@ -1,0 +1,87 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261210-104856-pr-jackson-core-1775-pr-1775-landed-tests-ec582311",
+  "title": "pr-1775: landed-tests on the prepared inputs",
+  "description": "A task of the setup pr-jackson-core-1775-0c856beed399 (request verification/setups/pr-jackson-core-1775-0c856beed399/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/46cd55f561c88846e40f37a0b5553244dad9c720476a4664b35d1fdd2126cc28.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "pr-jackson-core-1775-0c856beed399"
+    ],
+    "proof-line": [
+      "verification/projects/fasterxml/jackson-core/1775/df87d1349465a6da36d6e4c8865188436e8010b3-4841eca40fcce70900cd67a87c33d103183a894c"
+    ],
+    "proof-generation": [
+      "df13ab0142d548dc8adc2173c22c56a4e3318e3e2163792d821c88390a9a0d24"
+    ],
+    "proof-producer": [
+      "pr-jackson-core-1775-0c856beed399-brief-setup"
+    ],
+    "proof-setup": [
+      "verification/setups/pr-jackson-core-1775-0c856beed399"
+    ],
+    "proof-family": [
+      "in-the-loop-continuous-merged-pr-verific"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "pr-1775",
+  "batch": {
+    "id": "pr-jackson-core-1775-0c856beed399",
+    "row": "pr-1775-landed-tests",
+    "work": "ec582311fe5107756eb9e2a924cd2b9a22ddae37c3350973a03a50fd864fcfb0"
+  },
+  "submitted": {
+    "by": "Proof Workflow",
+    "at": "2026-12-10T10:48:56.642320+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "46cd55f561c88846e40f37a0b5553244dad9c720476a4664b35d1fdd2126cc28"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-jackson-core-1775-0c856beed399/cases/pr-1775.json fix verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-jackson-core-1775-0c856beed399/cases/pr-1775.json parent verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-jackson-core-1775-0c856beed399/cases/pr-1775.json transplant verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/landed-tests/tests-fix.json",
+    "verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/landed-tests/artifacts-fix.json",
+    "verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/landed-tests/tests-parent.json",
+    "verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/landed-tests/artifacts-parent.json",
+    "verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/landed-tests/tests-transplant.json"
+  ],
+  "format": 4
+}

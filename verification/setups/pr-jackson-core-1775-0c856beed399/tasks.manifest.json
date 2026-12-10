@@ -15,6 +15,63 @@
   },
   "rows": [
     {
+      "row": "pr-1775-landed-tests",
+      "override": {
+        "title": "pr-1775: landed-tests on the prepared inputs",
+        "case": "pr-1775",
+        "description": "A task of the setup pr-jackson-core-1775-0c856beed399 (request verification/setups/pr-jackson-core-1775-0c856beed399/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/46cd55f561c88846e40f37a0b5553244dad9c720476a4664b35d1fdd2126cc28.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "46cd55f561c88846e40f37a0b5553244dad9c720476a4664b35d1fdd2126cc28"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-jackson-core-1775-0c856beed399/cases/pr-1775.json fix verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-jackson-core-1775-0c856beed399/cases/pr-1775.json parent verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-jackson-core-1775-0c856beed399/cases/pr-1775.json transplant verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/landed-tests/tests-fix.json",
+          "verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/landed-tests/artifacts-fix.json",
+          "verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/landed-tests/tests-parent.json",
+          "verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/landed-tests/artifacts-parent.json",
+          "verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
       "row": "pr-1775-rebuilt-inputs",
       "override": {
         "title": "pr-1775: rebuilt-inputs on the prepared inputs",
@@ -38,6 +95,48 @@
         ],
         "outputs": [
           "verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/rebuilt-inputs/rebuilt.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
+      "row": "pr-1775-caller-runtime",
+      "override": {
+        "title": "pr-1775: caller-runtime on the prepared inputs",
+        "case": "pr-1775",
+        "description": "A task of the setup pr-jackson-core-1775-0c856beed399 (request verification/setups/pr-jackson-core-1775-0c856beed399/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/16ba6fd0552a2b755ff4e9eeac15cfe367aa09ab34cb77999aab968fea077dd8.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "16ba6fd0552a2b755ff4e9eeac15cfe367aa09ab34cb77999aab968fea077dd8"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "mkdir -p verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-jackson-core-1775-0c856beed399/cases/pr-1775.json fix \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          },
+          {
+            "name": "parent",
+            "run": "mkdir -p verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-jackson-core-1775-0c856beed399/cases/pr-1775.json parent \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/caller-runtime/tests-fix.json",
+          "verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/caller-runtime/artifacts-fix.json",
+          "verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/caller-runtime/tests-parent.json",
+          "verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/caller-runtime/artifacts-parent.json"
         ],
         "resources": {
           "cpus": 2,

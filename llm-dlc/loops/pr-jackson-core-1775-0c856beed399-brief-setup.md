@@ -30,14 +30,13 @@ Written by `jobs/setup.py record` from `verification/setups/pr-jackson-core-1775
 
 ### What is ready, at which level, by which receipt
 
-Nothing.
+- pr-1775: rebuilt-inputs at `builds`, by receipt `verification/readiness/receipts/cfa95d3d9eaa2a54eecc20e9bc5341b3b298d9a1305e38006833e1165f2cfaf2.json` (1 fetch run and 1 offline run(s)). Lock entries: `revision:jackson-bom@9136ddb498610f197f4aaf0eaf61c891ad05dc8e`, `revision:jackson-core@4841eca40fcce70900cd67a87c33d103183a894c`, `revision:jackson-core@df87d1349465a6da36d6e4c8865188436e8010b3`, `tool:jdk-21.0.13-9-LTS`, `tool:maven-3.10.0`, `tool:maven-wrapper-3.9.11-0a8e45f9de5adff0`. Job `20261210-104856-pr-jackson-core-1775-pr-1775-rebuilt-inpu-f19308c2`: recorded-elsewhere.
 
 ### What was withheld, and why
 
-- pr-1775: rebuilt-inputs at `builds`: waiting: readiness cfa95d3d9eaa has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)
-- pr-1775: landed-tests: its rebuilt inputs are not ready: the task rebuilt-inputs (operation cfa95d3d9eaa) is not resolved yet
-- pr-1775: caller-runtime: its rebuilt inputs are not ready: the task rebuilt-inputs (operation cfa95d3d9eaa) is not resolved yet
-- pr-1775: caller-runtime: withheld at the plan stage (needed-by-every-claim): the plan's task `caller-runtime` (`route`, `compile`, `observation`) is asked for and not ready (its rebuilt inputs are not ready: the task rebuilt-inputs (operation cfa95d3d9eaa) is not resolved yet): the proof stage admits no claim of the plan without it (it serves `compile`, `observation`, `route`), so the setup is not complete. Make it ready, map the name to a ready task that meets the role (`setup.py map`), or revise the plan (`project_plan.py revise`)
+- pr-1775: landed-tests at `tests-run`: not resolved yet
+- pr-1775: caller-runtime at `builds`: not resolved yet
+- pr-1775: caller-runtime: withheld at the plan stage (needed-by-every-claim): the plan's task `caller-runtime` (`route`, `compile`, `observation`) is asked for and not ready (not resolved yet): the proof stage admits no claim of the plan without it (it serves `compile`, `observation`, `route`), so the setup is not complete. Make it ready, map the name to a ready task that meets the role (`setup.py map`), or revise the plan (`project_plan.py revise`)
 
 ### The judgment calls, and by whom
 
@@ -52,14 +51,14 @@ Nothing.
 
 **May rely on:**
 
-Nothing.
+- pr-1775 rebuilt-inputs: ready at `builds` by receipt `cfa95d3d9eaa`: the task ran through with no network on the base and the bundle the receipt names.
+- pr-1775 rebuilt-inputs: its inputs were rebuilt (jackson-bom at 9136ddb49861, committed 2026-11-03T01:03:50+00:00) and kept as the tree 7fe2a6f89048 (2 file(s)), which the case's other tasks read at their door.
 
 **May not rely on:**
 
-- pr-1775 rebuilt-inputs: no readiness yet (waiting).
-- pr-1775 landed-tests: no readiness yet (its rebuilt inputs are not ready: the task rebuilt-inputs (operation cfa95d3d9eaa) is not resolved yet).
-- pr-1775 caller-runtime: no readiness yet (its rebuilt inputs are not ready: the task rebuilt-inputs (operation cfa95d3d9eaa) is not resolved yet).
-- pr-1775: the plan's task `caller-runtime` (`route`, `compile`, `observation`) is asked for and not ready (its rebuilt inputs are not ready: the task rebuilt-inputs (operation cfa95d3d9eaa) is not resolved yet): the proof stage admits no claim of the plan without it (it serves `compile`, `observation`, `route`), so the setup is not complete. Make it ready, map the name to a ready task that meets the role (`setup.py map`), or revise the plan (`project_plan.py revise`).
+- pr-1775 landed-tests: no readiness yet (not resolved yet).
+- pr-1775 caller-runtime: no readiness yet (not resolved yet).
+- pr-1775: the plan's task `caller-runtime` (`route`, `compile`, `observation`) is asked for and not ready (not resolved yet): the proof stage admits no claim of the plan without it (it serves `compile`, `observation`, `route`), so the setup is not complete. Make it ready, map the name to a ready task that meets the role (`setup.py map`), or revise the plan (`project_plan.py revise`).
 - revision `df87d1349465a6da36d6e4c8865188436e8010b3` of jackson-core is pinned by its id alone: unsigned (no signature).
 - revision `4841eca40fcce70900cd67a87c33d103183a894c` of jackson-core is pinned by its id alone: signed, key not held: not checked (key `B5690EEEBB952194`).
 - revision `9136ddb498610f197f4aaf0eaf61c891ad05dc8e` of jackson-bom is pinned by its id alone: signed, key not held: not checked (key `B5690EEEBB952194`).

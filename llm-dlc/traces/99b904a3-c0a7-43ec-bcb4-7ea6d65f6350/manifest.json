@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-10T14:47:42.342Z",
-  "ended": "2026-12-10T14:58:45.440Z",
-  "duration_seconds": 663,
+  "ended": "2026-12-10T15:09:07.898Z",
+  "duration_seconds": 1286,
   "stats": {
-    "turns": 3,
-    "api_calls": 42,
-    "tool_calls": 42,
+    "turns": 8,
+    "api_calls": 52,
+    "tool_calls": 51,
     "tool_errors": 0,
-    "compactions": 0,
-    "peak_context_tokens": 126684,
+    "compactions": 1,
+    "peak_context_tokens": 127222,
     "usage": {
-      "input_tokens": 90,
-      "output_tokens": 18593,
-      "cache_read_input_tokens": 4013880,
-      "cache_creation_input_tokens": 114818
+      "input_tokens": 112,
+      "output_tokens": 24003,
+      "cache_read_input_tokens": 4671568,
+      "cache_creation_input_tokens": 176728
     }
   },
   "tools": {
-    "Bash": 40,
+    "Bash": 49,
     "ToolSearch": 1,
     "Write": 1
   },
@@ -40,24 +40,38 @@
     {
       "index": 0,
       "started": "2026-12-10T14:47:42.342Z",
-      "ended": "2026-12-10T14:58:45.440Z",
+      "ended": "2026-12-10T14:59:23.732Z",
       "turns": 3,
-      "api_calls": 42,
+      "api_calls": 43,
       "usage": {
-        "input_tokens": 90,
-        "output_tokens": 18593,
-        "cache_read_input_tokens": 4013880,
-        "cache_creation_input_tokens": 114818
+        "input_tokens": 92,
+        "output_tokens": 19621,
+        "cache_read_input_tokens": 4140562,
+        "cache_creation_input_tokens": 115356
       },
-      "peak_context_tokens": 126684
+      "peak_context_tokens": 127222
+    },
+    {
+      "index": 1,
+      "started": "2026-12-10T15:00:16.356Z",
+      "ended": "2026-12-10T15:09:07.898Z",
+      "turns": 5,
+      "api_calls": 9,
+      "usage": {
+        "input_tokens": 20,
+        "output_tokens": 4382,
+        "cache_read_input_tokens": 531006,
+        "cache_creation_input_tokens": 61372
+      },
+      "peak_context_tokens": 75279
     }
   ],
   "log": {
-    "sha256": "d4dbbd937b15235960a8dd0a2eca7e7d1d388da1ba82e7b33bbb97176b6874e2",
-    "bytes": 1238178,
-    "lines": 349,
-    "gzip_bytes": 247034,
-    "path": "llm-dlc/traces/99b904a3-c0a7-43ec-bcb4-7ea6d65f6350/logs/d4dbbd937b15235960a8dd0a2eca7e7d1d388da1ba82e7b33bbb97176b6874e2.jsonl.gz"
+    "sha256": "ded51a64c76e0282c387cb476077c6e77e67adc57aa82251329eb74171a33265",
+    "bytes": 1932738,
+    "lines": 511,
+    "gzip_bytes": 428224,
+    "path": "llm-dlc/traces/99b904a3-c0a7-43ec-bcb4-7ea6d65f6350/logs/ded51a64c76e0282c387cb476077c6e77e67adc57aa82251329eb74171a33265.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -84,6 +98,14 @@
       "summary": "Record the interim setup of jackson-core #1775 while its parent rebuild waits",
       "body": "The setup record on llm-dlc/loops/pr-jackson-core-1775-0c856beed399-brief-setup.md now says what was asked and that nothing is ready yet: the rebuilt-inputs operation cfa95d3d9eaa waits for the watcher to admit its resolution, and landed-tests and caller-runtime are written once it has a receipt. Written by setup.py record, which exits 1 until caller-runtime is ready.",
       "log_sha256": "d4dbbd937b15235960a8dd0a2eca7e7d1d388da1ba82e7b33bbb97176b6874e2"
+    },
+    {
+      "change_id": "orumxqkuzzsvsnxxnrpnlsktrulxqyzp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue jackson-core #1775's landed-tests and caller-runtime on the rebuilt jackson-base (verification pending)",
+      "body": "The rebuild of tools.jackson:jackson-base:3.3.0-SNAPSHOT from jackson-bom 3.3 at 9136ddb4 passed (rebuilt-inputs, readiness cfa95d3d9eaa). setup.py tasks then wrote the readiness operations for landed-tests (tests-run, 46cd55f561c8) and caller-runtime (builds with the runtime closure, the plan's route, compile and observation task, 16ba6fd0552a), which read the kept tree at their door. Jobs 20261210-104856-pr-jackson-core-1775-pr-1775-landed-tests-ec582311 and 20261210-104856-pr-jackson-core-1775-pr-1775-caller-runti-dd8c6241 in batch pr-jackson-core-1775-0c856beed399; the setup record is updated and still says caller-runtime is not ready.",
+      "log_sha256": "ded51a64c76e0282c387cb476077c6e77e67adc57aa82251329eb74171a33265"
     }
   ],
   "logs": {
@@ -103,6 +125,12 @@
       "bytes": 1238178,
       "lines": 349,
       "gzip_bytes": 247034,
+      "url": null
+    },
+    "ded51a64c76e0282c387cb476077c6e77e67adc57aa82251329eb74171a33265": {
+      "bytes": 1932738,
+      "lines": 511,
+      "gzip_bytes": 428224,
       "url": null
     }
   },
