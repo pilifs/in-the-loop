@@ -58,6 +58,31 @@ inodes instead and no command could start (ENOSPC: check `df -i /tmp`).
 **Why:** a session that cannot see its commands' output cannot work, and one that clears `/tmp` breaks another
 session's tests.
 
+## Agents may write anywhere under /srv/in-the-loop
+
+Since 2026-12-10 the heavy folders move to the storage drive mounted at `/srv/in-the-loop`:
+`~/.cache/in-the-loop/git-mirrors` and `~/.cache/in-the-loop/readiness` are bind mounts of
+`/srv/in-the-loop/cache/*` (in `/etc/fstab`), and Cargo's build folders go to `/srv/in-the-loop/cargo-targets`.
+Every agent's sandbox lets it write anywhere under that drive, so that `cargo test` and a build there are not
+refused:
+
+- Claude Code: `permissions.additionalDirectories` names `/srv/in-the-loop` in the user's
+  `~/.claude/settings.json` as well as in the project's `.claude/settings.json`. The project's entry alone is not
+  enough: Claude Code ignores a project's `additionalDirectories` in a folder whose trust dialog nobody accepted
+  ("this workspace has not been trusted"), and the queue's workspaces are new folders nobody opened. Probed on
+  2026-12-10 (CLI 2.1.341): with the user's entry, a headless `--permission-mode auto` worker in an untrusted
+  folder listed the drive among its working directories and wrote, edited and ran Bash there without a denial.
+  A new machine needs the user's entry set again.
+- Codex and Antigravity: their writable roots, in `llm-dlc/tools/agent_client.py` and
+  `llm-dlc/tools/agy_client.py`.
+
+The bind mounts carry `nofail`: if the drive is not mounted at boot, the two cache folders are there but empty,
+and a job that finds no receipt or mirror fetches again onto `/`. When the readiness store or the mirrors look
+empty, check `findmnt /home/filip/.cache/in-the-loop/readiness` before anything else.
+
+**Why:** `/` (1.4 TB) filled to under 10 GiB on 2026-12-10 while the 3.6 TB drive stood nearly empty, and a
+Cargo build folder moved there is refused to any worker whose sandbox does not name it.
+
 ## The default test run belongs to a promotion, not to a landing
 
 The user's decision, 2026-11-18: the default test run (`python3 lib/tools/test_costs.py run`) was one of the
