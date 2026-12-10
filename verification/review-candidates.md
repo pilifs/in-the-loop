@@ -6,7 +6,7 @@ A candidate is something a review found beyond the pull request's own question: 
 
 To record what a candidate is: `python3 llm-dlc/tools/review_candidates.py classify ID --as KIND --why TEXT [--evidence LINK] [--entry N]`, where KIND is one of `regression` (a regression introduced by the change), `left-in-place` (a defect the pull request left in place), `artefact` (a harness or fixture artefact), `intended` (intended behaviour), `question` (a question for the maintainers), and `--entry N` names the entry of VF-065 that holds it. An entry of VF-065 that cites a candidate's id is recognised without the command.
 
-**123 candidates** from 69 reviews of 62 pull requests: 33 regression candidate(s) on a merged revision, 71 more to classify, 4 classified, 9 in the register, 6 registered prediction(s) that nothing observed.
+**123 candidates** from 68 reviews of 62 pull requests: 33 regression candidate(s) on a merged revision, 71 more to classify, 4 classified, 9 in the register, 6 registered prediction(s) that nothing observed.
 
 ## Regression candidates on a merged revision
 
@@ -79,9 +79,9 @@ The merge changed each of these. One classified a regression is ready to be conf
   Parent `01230a16a281` returned `true,org.assertj.core.internal.Uris`. Merge `ef7ca9655ec8` returned `absent`.
   [Review](projects/assertj/assertj/4423/01230a16a2812f8596974c09b4fee9a128c556c0-ef7ca9655ec8200a072cc4bc2f81a1e1944927f3/review.md#remaining-defect--q5) · [Evidence](projects/assertj/assertj/4423/01230a16a2812f8596974c09b4fee9a128c556c0-ef7ca9655ec8200a072cc4bc2f81a1e1944927f3/runs/20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22/observations.json)
 - <a id="rc-064735ddb9"></a>**`RC-064735ddb9`** · [fasterxml/jackson-core #1825](https://github.com/fasterxml/jackson-core/pull/1825) · `q6` (Remaining defect) · registered as a defect; the two revisions differ
-  Parent enters the duplicate handler with IllegalStateException. Fix reaches the outer handler with NullPointerException. Both show (true,0) at catch and (false,1) after the sole A(r,false) delivery.
-  Parent `a32eb36d3241` returned `IllegalStateException|duplicate-handler|true:0,false:1|A(r,false)|normal-release`. Merge `c89e614a44f9` returned `NullPointerException|outer-handler|true:0,false:1|A(r,false)|normal-release`.
-  [Review](projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/review.md#remaining-defect--q6) · [Evidence](projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-review-794919a7/observations.json) · not in the [newest review](projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/review.md) of this pair of revisions
+  For a caller that catches IllegalStateException on a duplicate link, r.withPool(null) on an occupied recycler reaches that handler on the parent. On the landing it escapes that handler with NullPointerException. On both pins A keeps its link and supplies the same recycler after release.
+  Parent `a32eb36d3241` returned `handler=duplicate/IllegalStateException|counts=00,00,00,10,00|links=true,true,false,true|same=true`. Merge `c89e614a44f9` returned `handler=outer/NullPointerException|counts=00,00,00,10,00|links=true,true,false,true|same=true`.
+  [Review](projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle/review.md#remaining-defect--q6) · [Evidence](projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle/runs/20261210-105006-pr-jackson-core-1825-review-369715b2/observations.json)
 - <a id="rc-34e0b326a8"></a>**`RC-34e0b326a8`** · [fasterxml/jackson-databind #6453](https://github.com/fasterxml/jackson-databind/pull/6453) · `q5` (Remaining defect) · registered as a defect; the two revisions differ
   Parent is predicted to write ["00:00","02:00"]; landed ["00:00","00:00"]. The PR explicitly describes the first writer’s timezone remaining in effect.
   Parent `688115ba3963` returned `{"stamp":"00:00"}|{"stamp":"02:00"}`. Merge `e47547ce754c` returned `{"stamp":"00:00"}|{"stamp":"00:00"}`.
@@ -406,7 +406,7 @@ Nobody has decided what these are.
   [Review](projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/review.md)
 - <a id="rc-53d7a4ff54"></a>**`RC-53d7a4ff54`** · [fasterxml/jackson-core #1825](https://github.com/fasterxml/jackson-core/pull/1825) · a question for the maintainers
   When an already-linked recycler receives withPool(null), should the existing owner take precedence so callers can catch IllegalStateException, or is rejecting null first with NullPointerException the intended behavior?
-  [Review](projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/review.md)
+  [Review](projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle/review.md)
 - <a id="rc-e8af21bd4d"></a>**`RC-e8af21bd4d`** · [junit-team/junit-framework #6261](https://github.com/junit-team/junit-framework/pull/6261) · a question for the maintainers
   Is a put for the key whose value is being computed, made by that value's creator, meant to replace the pending entry before the call is rejected? On the fix put() throws the precondition violation after it has stored its value (T6.12).
   [Review](projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-checkpoint-recovery/review.md)
