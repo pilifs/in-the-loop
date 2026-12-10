@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-10T15:13:20.391Z",
-  "duration_seconds": 2151954,
+  "ended": "2026-12-10T15:14:26.319Z",
+  "duration_seconds": 2152020,
   "stats": {
     "turns": 3705,
-    "api_calls": 16172,
-    "tool_calls": 14085,
+    "api_calls": 16175,
+    "tool_calls": 14088,
     "tool_errors": 143,
     "compactions": 38,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 40172,
-      "output_tokens": 6548369,
-      "cache_read_input_tokens": 5147789165,
-      "cache_creation_input_tokens": 22554419
+      "input_tokens": 40178,
+      "output_tokens": 6549620,
+      "cache_read_input_tokens": 5148496725,
+      "cache_creation_input_tokens": 22557035
     }
   },
   "tools": {
-    "Bash": 13494,
+    "Bash": 13497,
     "SendMessage": 295,
     "Edit": 88,
     "ToolSearch": 47,
@@ -642,24 +642,24 @@
     {
       "index": 38,
       "started": "2026-12-10T13:51:15.776Z",
-      "ended": "2026-12-10T15:13:20.391Z",
+      "ended": "2026-12-10T15:14:26.319Z",
       "turns": 12,
-      "api_calls": 94,
+      "api_calls": 97,
       "usage": {
-        "input_tokens": 218,
-        "output_tokens": 63506,
-        "cache_read_input_tokens": 17499236,
-        "cache_creation_input_tokens": 220399
+        "input_tokens": 224,
+        "output_tokens": 64757,
+        "cache_read_input_tokens": 18206796,
+        "cache_creation_input_tokens": 223015
       },
-      "peak_context_tokens": 234872
+      "peak_context_tokens": 237488
     }
   ],
   "log": {
-    "sha256": "feedf7897a264d8f6db926656fcdd045f80898966b50f4b386f45c11ffa9b4d1",
-    "bytes": 255318775,
-    "lines": 149083,
-    "gzip_bytes": 40588530,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/feedf7897a264d8f6db926656fcdd045f80898966b50f4b386f45c11ffa9b4d1.jsonl.gz"
+    "sha256": "0d14245b2d8011cf10e87802ca66420896952c3226491850c316c439e79d63c2",
+    "bytes": 255364359,
+    "lines": 149113,
+    "gzip_bytes": 40594592,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/0d14245b2d8011cf10e87802ca66420896952c3226491850c316c439e79d63c2.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -44942,6 +44942,14 @@
       "summary": "Queue the resolution of 2 readiness request(s) (verification pending)",
       "body": "Jobs: 20261210-151221-resolve-16ba6fd0552a-pr-1775-the-plan-s, 20261210-151221-resolve-46cd55f561c8-pr-1775-build-the-j. Each makes ready, once, what the jobs that wait for it asked for: 16ba6fd0552a for 20261210-104856-pr-jackson-core-1775-pr-1775-caller-runti-dd8c6241; 46cd55f561c8 for 20261210-104856-pr-jackson-core-1775-pr-1775-landed-tests-ec582311. Admitted by the watcher of the pr-jackson-core-1825-10df6e5d680b-brief run, which keeps the queue while the run is under way.\n\nThe first attempt at this commit failed at 15:12 UTC: two jj operations at 15:09:50 had left the default working copy's change divergent, so the commit could not put the working copy on top of itself. The watcher abandoned the stale sibling, which held only the two queue-journal entries also in the working copy and a regenerated trace manifest, and committed these files again.",
       "log_sha256": "feedf7897a264d8f6db926656fcdd045f80898966b50f4b386f45c11ffa9b4d1"
+    },
+    {
+      "change_id": "mppzvlpmuwllmlxpnukkztymrqywxvvu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261210-105006-pr-jackson-core-1825-review-d07f5f37: passed: 1 passed step(s) in 55.9s, peak 835.4 MiB (estimated 3m00s, 3.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the pr-jackson-core-1825-10df6e5d680b-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "0d14245b2d8011cf10e87802ca66420896952c3226491850c316c439e79d63c2"
     }
   ],
   "logs": {
@@ -45920,6 +45928,12 @@
       "lines": 19298,
       "gzip_bytes": 6836332,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/0d132640acc6b75c548722faec1e617f5a28d7cc1d6aee4f97322ffff660f72b.jsonl.gz"
+    },
+    "0d14245b2d8011cf10e87802ca66420896952c3226491850c316c439e79d63c2": {
+      "bytes": 255364359,
+      "lines": 149113,
+      "gzip_bytes": 40594592,
+      "url": null
     },
     "0d14867291210066cc2e5a331726619c1653e0fc17af931c583569a5df0271b6": {
       "bytes": 226958207,

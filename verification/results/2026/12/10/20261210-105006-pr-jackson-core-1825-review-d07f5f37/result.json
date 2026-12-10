@@ -1,0 +1,500 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261210-105006-pr-jackson-core-1825-review-d07f5f37",
+  "title": "Observe serial recycler return, exclusive reborrow and occupied-link handlers",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 55.9s, peak 835.4 MiB (estimated 3m00s, 3.0 GiB); 3 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/10/20261210-105006-pr-jackson-core-1825-review-d07f5f37.json",
+    "sha256": "3efc2db53eb598bd46248fc55f729fb4c1caa19a6a020fc023882337fc87cee0",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261210-105006-pr-jackson-core-1825-review-d07f5f37",
+      "title": "Observe serial recycler return, exclusive reborrow and occupied-link handlers",
+      "description": "Run the five registered deque histories and the two occupied-link histories on the parent and landed Jackson Core archives. Check the independently compiled caller, loaded original classes, counts, links, identity and catch clause on the exact setup runtime.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm"
+        ],
+        "proof-line": [
+          "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle"
+        ],
+        "proof-generation": [
+          "558cbe962f6e9857cc5ec15f818826cb619643bd0e35e258f13befbfef362f76"
+        ],
+        "proof-producer": [
+          "pr-jackson-core-1825-10df6e5d680b-brief"
+        ],
+        "proof-family": [
+          "in-the-loop-continuous-merged-pr-verific"
+        ]
+      },
+      "expected": "The collector retains a typed return or exception and loaded provider bindings for every registered execution on each pin.",
+      "case": "pr-jackson-core-1825-10df6e5d680b",
+      "batch": {
+        "id": "pr-jackson-core-1825-10df6e5d680b-proof",
+        "row": "review",
+        "work": "d07f5f377d0b3138802cb97d52169c6973e35cc61ed5735513717178cd510617"
+      },
+      "submitted": {
+        "at": "2026-12-10T10:50:06.111152+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "df090069cb9c78ff6caca490734b3ef39b751486376cce9ac3d3f071cd2eede3"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "3G",
+        "duration": "3m",
+        "timeout": "9m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Observe who receives the released recycler on both original JVMs",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle 384b4749e5459cd3ba790d7d40965db37a2892e95abddc63154f16c5beea1556",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle/runs"
+      ],
+      "projectWork": {
+        "directory": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle",
+        "key": "384b4749e5459cd3ba790d7d40965db37a2892e95abddc63154f16c5beea1556",
+        "inputs": {
+          "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle/comparison.json": "39543af8ad27c79a3d1b639f848cf6d91f6f83ce63b149b1a8fae23922c34f42",
+          "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle/plan.json": "e0985c3a7d8eceb4c0d58cbd133eb816e8f85cccccc9f16ba0ca135f12906a89",
+          "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle/handoff.json": "f792874f5e1558ec947246e44bea91274ddb1c30b2aaf1c7300f85b7cd86f9ba",
+          "llm-dlc/tools/project_worker.py": "23cad888baed9d42b33009cc401bda4352fb91521be3beb2db2d78792f8fcc5f",
+          "llm-dlc/tools/project_evidence.py": "28ce7e4c1ab09cdf8adaea8cc15f356b649185ec20f307532f327ef4773b18fd",
+          "llm-dlc/tools/project_reuse.py": "8da3a71c381596a7deffad01c251285be8a219511f4113c2bf4c7ad2145a252e",
+          "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+          "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+          "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+          "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+          "llm-dlc/tools/project_environment.py": "4aed8d286ab3fcfcbf35d9774e36d3aaeb1468d94d288c8d4f1bda2fd24342a1",
+          "llm-dlc/tools/project_routing.py": "177c29e569a3caf4564af7af3c1034d7a3c12163f2282ea90a513f104f9e3ff6",
+          "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle/public/comparison.json": "aaefab9cda94a7483b36a1a1802d962dafde60f2884993a222187547df449ebe",
+          "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle/public/runtime.json": "97f319045a15c07482dec9c76b70c148748398840fd01adad6a770ace5f86c72",
+          "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle/public/caller/PublicCaller.java": "e3954bc90d09b8dd150211739c3258700e6262de7324a4cc9ee1cdb106be3358"
+        }
+      },
+      "format": 6
+    }
+  },
+  "sourceCommit": "303846baa9a7d151cc8568e276d1659efcf90a16",
+  "runnerRoles": {
+    "source": "303846baa9a7d151cc8568e276d1659efcf90a16",
+    "requiredLevel": 6,
+    "capabilities": [
+      "door.held.read",
+      "projectWork"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "b49985c0d373b5302a5fcac5c534048ceb9d7650",
+        "digest": "19f84e35597f7794e16098c1c302efa6f4a39f1f5f70a0f9534996b45930ae88",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "df090069cb9c78ff6caca490734b3ef39b751486376cce9ac3d3f071cd2eede3",
+          "bundleDigest": "217b980d7733aea164543a06ce2f71be1b417c4d484dced2239c7a0be7f130b1",
+          "resolvedBy": {
+            "job": "20261205-162836-resolve-df090069cb9c-pr-1825-the-plan-s",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "b49985c0d373b5302a5fcac5c534048ceb9d7650",
+        "digest": "19f84e35597f7794e16098c1c302efa6f4a39f1f5f70a0f9534996b45930ae88",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-10T15:11:57+00:00",
+  "finishedAt": "2026-12-10T15:13:16+00:00",
+  "wallSeconds": 79.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3249144,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "19f84e35597f7794e16098c1c302efa6f4a39f1f5f70a0f9534996b45930ae88",
+      "commit": "b49985c0d373b5302a5fcac5c534048ceb9d7650",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 540.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 875970560,
+    "wallSeconds": 55.9,
+    "cpuSeconds": 66.5,
+    "memoryOfEstimate": 0.27,
+    "durationOfEstimate": 0.31
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Observe who receives the released recycler on both original JVMs",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle 384b4749e5459cd3ba790d7d40965db37a2892e95abddc63154f16c5beea1556",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 540.0,
+      "cancelled": false,
+      "wallSeconds": 55.946,
+      "cpuSeconds": 66.499,
+      "cpuThrottledSeconds": 12.787,
+      "peakMemoryBytes": 875970560,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-observe-who-receives-the-relea.log",
+        "lines": 236,
+        "bytes": 19699,
+        "sha256": "0edc30863922ce786032420c5ba27f634c6240121713d4821c5881b88117518b",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] --- shade:3.6.2:shade (shade-jackson-core) @ jackson-core ---",
+        "[INFO] Minimizing jar tools.jackson.core:jackson-core:jar:3.3.1-SNAPSHOT",
+        "[WARNING] Removing module-info from jackson-core-3.3.1-SNAPSHOT.jar",
+        "[INFO] Dependency-reduced POM written at: /tmp/project-proof-cpm49d81/build/.build-pr-1825-parent-6vsbyiqt/tree/dependency-reduced-pom.xml",
+        "[INFO] Minimized 289 -> 237 (82%)",
+        "[INFO] Replacing original artifact with shaded artifact.",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ jackson-core ---",
+        "[INFO] ",
+        "[INFO] --- gradle-module-metadata:1.2:gmm (default) @ jackson-core ---",
+        "[INFO] ",
+        "[INFO] --- site:4.0.0-M16:attach-descriptor (attach-descriptor) @ jackson-core ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ jackson-core ---",
+        "[INFO] Wrote classpath file '/tmp/project-proof-cpm49d81/build/.build-pr-1825-parent-6vsbyiqt/tree/target/itl-runtime-classpath.txt'.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  10.570 s",
+        "[INFO] Finished at: 2026-12-10T15:13:14Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"pr-1825\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LTS\": {\"f",
+        "binding control on jackson-core-3.3.1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with tools/jackson/core/util/BufferRecycler$Gettable.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 2",
+        "pins parent s1 {'return': 'counts=0,0,1,0|links=true,false,true|same=true'}",
+        "pins parent s2 {'return': 'counts=0,0,0,1|distinct=true|beforeRelease=true,true|afterRelease=false,true'}",
+        "pins parent s3 {'return': 'counts=00,00,00,10,10,00|release=false,true|freshB=true|sameA=true|held=true,true,true'}",
+        "pins parent s4 {'return': 'counts=0,0,0,1,0|alwaysUnlinked=true|same=true'}",
+        "pins parent s5 {'return': 'counts=0,0,1,0,0|links=true,false,true|same=true|extraDistinct=true|held=true,true'}",
+        "pins parent occupied-non-null {'return': 'handler=duplicate/IllegalStateException|counts=00,00,00,10,00|links=true,true,false,true|same=true'}",
+        "pins parent q6 {'return': 'handler=duplicate/IllegalStateException|counts=00,00,00,10,00|links=true,true,false,true|same=true'}",
+        "pins fix s1 {'return': 'counts=0,0,1,0|links=true,false,true|same=true'}",
+        "pins fix s2 {'return': 'counts=0,0,0,1|distinct=true|beforeRelease=true,true|afterRelease=false,true'}",
+        "pins fix s3 {'return': 'counts=00,00,00,10,10,00|release=false,true|freshB=true|sameA=true|held=true,true,true'}",
+        "pins fix s4 {'return': 'counts=0,0,0,1,0|alwaysUnlinked=true|same=true'}",
+        "pins fix s5 {'return': 'counts=0,0,1,0,0|links=true,false,true|same=true|extraDistinct=true|held=true,true'}",
+        "pins fix occupied-non-null {'return': 'handler=duplicate/IllegalStateException|counts=00,00,00,10,00|links=true,true,false,true|same=true'}",
+        "pins fix q6 {'return': 'handler=outer/NullPointerException|counts=00,00,00,10,00|links=true,true,false,true|same=true'}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle/runs/20261210-105006-pr-jackson-core-1825-review-d07f5f37/execution.json",
+      "change": "added",
+      "bytes": 8059,
+      "sha256": "0ca12622e246d5a98b8f316350754e58f18300b804278b9650174273f160c6e1",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle/runs/20261210-105006-pr-jackson-core-1825-review-d07f5f37/observations.json",
+      "change": "added",
+      "bytes": 45517,
+      "sha256": "165760f44f97ca8a56720cf571b86824f2d3e84f7c6cba86453ab91321f564f0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle/runs/20261210-105006-pr-jackson-core-1825-review-d07f5f37/runtime.json",
+      "change": "added",
+      "bytes": 1336,
+      "sha256": "97f319045a15c07482dec9c76b70c148748398840fd01adad6a770ace5f86c72",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-10T15:14:44+00:00",
+    "applied": [
+      "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle/runs/20261210-105006-pr-jackson-core-1825-review-d07f5f37/execution.json",
+      "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle/runs/20261210-105006-pr-jackson-core-1825-review-d07f5f37/observations.json",
+      "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle/runs/20261210-105006-pr-jackson-core-1825-review-d07f5f37/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "e7c6084e064cd5b5820c6ef010f6fb0672cc58a24d76db632275f7d587c99b03",
+    "disk": {
+      "resultBytes": 110592,
+      "retainedBytes": 25378816
+    }
+  },
+  "attempt": {
+    "id": "20261210-105006-pr-jackson-core-1825-review-d07f5f37.001.2997ca",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-105006-pr-jackson-core-1825-review-d07f5f37/001-2997ca",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "df090069cb9c78ff6caca490734b3ef39b751486376cce9ac3d3f071cd2eede3",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-105006-pr-jackson-core-1825-review-d07f5f37/001-2997ca/readiness/df090069cb9c78ff",
+      "env": "JC1825_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-105006-pr-jackson-core-1825-review-d07f5f37/001-2997ca/readiness/df090069cb9c78ff/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-105006-pr-jackson-core-1825-review-d07f5f37/001-2997ca/readiness/df090069cb9c78ff/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-105006-pr-jackson-core-1825-review-d07f5f37/001-2997ca/readiness/df090069cb9c78ff/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "217b980d7733aea164543a06ce2f71be1b417c4d484dced2239c7a0be7f130b1",
+      "receiptAt": "2026-12-05T16:37:37+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        },
+        {
+          "path": "/home/filip/.cache/in-the-loop/readiness/produced/95516428efc1fd21f49ccb52222ed475e5ff401bde9195515dfeaae1ba40320b",
+          "verified": true,
+          "sha256": "95516428efc1fd21f49ccb52222ed475e5ff401bde9195515dfeaae1ba40320b",
+          "files": 2,
+          "bytes": 37066
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261205-162836-resolve-df090069cb9c-pr-1825-the-plan-s",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 22.9,
+  "declared": [
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 3
+      },
+      "producer": "20261210-105006-pr-jackson-core-1825-review-d07f5f37.001.2997ca"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 15710.9,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 79.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 22.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 55.9,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 66.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 55.9
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-10T15:10:18+00:00",
+      "seenAt": "2026-12-10T15:11:57+00:00",
+      "admittedAt": "2026-12-10T15:11:57+00:00",
+      "startedAt": "2026-12-10T15:11:57+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 99.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261210T151317Z-016129b95f9fa7bd",
+      "outputs": "20261210T151317Z-0573403ece6004d0",
+      "diff": "20261210T151317Z-088697fd31af42f1"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 331549728768,
+    "peakBytes": 3415449600,
+    "endBytes": 3289493504,
+    "retainedBytes": 25354240,
+    "samples": 6,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
