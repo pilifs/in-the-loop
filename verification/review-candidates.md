@@ -6,7 +6,7 @@ A candidate is something a review found beyond the pull request's own question: 
 
 To record what a candidate is: `python3 llm-dlc/tools/review_candidates.py classify ID --as KIND --why TEXT [--evidence LINK] [--entry N]`, where KIND is one of `regression` (a regression introduced by the change), `left-in-place` (a defect the pull request left in place), `artefact` (a harness or fixture artefact), `intended` (intended behaviour), `question` (a question for the maintainers), and `--entry N` names the entry of VF-065 that holds it. An entry of VF-065 that cites a candidate's id is recognised without the command.
 
-**132 candidates** from 73 reviews of 67 pull requests: 33 regression candidate(s) on a merged revision, 80 more to classify, 4 classified, 9 in the register, 6 registered prediction(s) that nothing observed.
+**133 candidates** from 73 reviews of 67 pull requests: 33 regression candidate(s) on a merged revision, 81 more to classify, 4 classified, 9 in the register, 6 registered prediction(s) that nothing observed.
 
 ## Regression candidates on a merged revision
 
@@ -350,13 +350,13 @@ Nobody has decided what these are.
   Parent `4f822e029283` returned `space`. Merge `b55c69e65034` returned `space`.
   [Review](projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/assessments/slash-control/review.md#remaining-defect--fragment-plus) · [Evidence](projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/assessments/slash-control/runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/observations.json)
 - <a id="rc-a89f1bbbfa"></a>**`RC-a89f1bbbfa`** · [stleary/json-java #1083](https://github.com/stleary/json-java/pull/1083) · `space` (Remaining defect) · registered as a defect; the same on both revisions
-  Build the single token "a b", serialize it, then query that emitted fragment with an independent URI reader: use java.net.URI.create(fragment).getFragment(), prefix nothing, and pass that decoded plain pointer to doc.query. Parent: #/a+b → plus. Landing: #/a+b → plus.
-  Parent `b55c69e65034` returned `#/a+b → plus`. Merge `18e8ef6e6101` returned `#/a+b → plus`.
-  [Review](projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/review.md#remaining-defect--space) · [Evidence](projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json)
+  F("a b") returns #/a+b on the parent and #/a+b on the landing.
+  Parent `b55c69e65034` returned `#/a+b`. Merge `18e8ef6e6101` returned `#/a+b`.
+  [Review](projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/assessments/fragment-spelling-registered/review.md#remaining-defect--space) · [Evidence](projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/assessments/fragment-spelling-registered/runs/20261211-221329-pr-json-java-1083-45-review-4c51ca1f/observations.json)
 - <a id="rc-e3880f4d91"></a>**`RC-e3880f4d91`** · [stleary/json-java #1083](https://github.com/stleary/json-java/pull/1083) · `plus` (Remaining defect) · registered as a defect; the same on both revisions
-  Supply the external fragment "#/a+b" directly to doc.query on the same two literal keys. Parent: space. Landing: space.
-  Parent `b55c69e65034` returned `space`. Merge `18e8ef6e6101` returned `space`.
-  [Review](projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/review.md#remaining-defect--plus) · [Evidence](projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json)
+  new JSONPointer("#/a+b").toString() returns /a b on the parent and /a b on the landing.
+  Parent `b55c69e65034` returned `/a b`. Merge `18e8ef6e6101` returned `/a b`.
+  [Review](projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/assessments/fragment-spelling-registered/review.md#remaining-defect--plus) · [Evidence](projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/assessments/fragment-spelling-registered/runs/20261211-221329-pr-json-java-1083-45-review-4c51ca1f/observations.json)
 - <a id="rc-c890863d19"></a>**`RC-c890863d19`** · [vavr-io/vavr #3387](https://github.com/vavr-io/vavr/pull/3387) · `q5` (Remaining defect) · registered as a defect; the same on both revisions
   Predict both yield [] despite the appended 3.
   Parent `8a8e055575e6` returned `[],false`. Merge `e57be79979c9` returned `[],false`.
@@ -403,7 +403,7 @@ Nobody has decided what these are.
   Parent `340b50c30ef3` violated the property at `3`, `4`, `6`, `7`, `8`. Submitted revision `b263d66d990f` violated the property at `6`, `7`, `8`.
   [Review](projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/review.md#formal-obligation--all-padding) · [Evidence](projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs/20261130-001320-pr-commons-cli-443-4-review-fa3238f9/native-fix.json) · [Evidence](projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs/20261130-001320-pr-commons-cli-443-4-review-fa3238f9/native-parent.json)
 
-### Questions for the maintainers (20)
+### Questions for the maintainers (21)
 
 - <a id="rc-025dfb9d52"></a>**`RC-025dfb9d52`** · [apache/commons-codec #434](https://github.com/apache/commons-codec/pull/434) · a question for the maintainers
   Should the String API state that a custom table with non-UTF-8 wire symbols can lose information even when the byte API is invertible?
@@ -465,6 +465,9 @@ Nobody has decided what these are.
 - <a id="rc-01a1cc5d0e"></a>**`RC-01a1cc5d0e`** · [resilience4j/resilience4j #2507](https://github.com/resilience4j/resilience4j/pull/2507) · a question for the maintainers
   Is repeated build() on a configured ThreadPoolBulkheadConfig.Builder supported? Its Javadoc gives no reuse guarantee.
   [Review](projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/assessments/first-evidence-v1/review.md)
+- <a id="rc-e1b6b375c1"></a>**`RC-e1b6b375c1`** · [stleary/json-java #1083](https://github.com/stleary/json-java/pull/1083) · a question for the maintainers
+  Does the isolated predicate receive an independently qualified strict verdict on the exact registered deployment?
+  [Review](projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/assessments/fragment-spelling-registered/review.md)
 
 ## Classified
 
