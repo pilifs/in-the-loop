@@ -1,0 +1,1346 @@
+--- /dev/null
++++ b/verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/runs/20261211-074705-pr-commons-text-770-review-fe61ee86/execution.json
+@@ -0,0 +1,563 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/apache/commons-text/pull/770",
++  "revisions": {
++    "parent": "52c1e545be7c0c0fad766e4133a055706f4a222d",
++    "fix": "14657580972a27e504d08c1057699aaa31e0e6bc"
++  },
++  "job": "20261211-074705-pr-commons-text-770-review-fe61ee86",
++  "planSha256": "c90db88ff0d53ab0d35afe7a76b0c80b7bd023e58519005a82c748ecbfbb7f1f",
++  "handoffSha256": "6c918705c8c67737b01e091dcd6668e282611f75c9a0ecde2b15226962acf1ba",
++  "rows": [
++    {
++      "claim": "q1",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "-1",
++        "stdoutBytes": "ZGlzdGluY3QgYm94ZXM6IOS9oD10cnVlLCDlpb09dHJ1ZQo="
++      }
++    },
++    {
++      "claim": "q2",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "-1",
++        "stdoutBytes": "cHJpb3Igc3dhcD0tMQo="
++      }
++    },
++    {
++      "claim": "q3",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "1"
++      }
++    },
++    {
++      "claim": "q4",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "1"
++      }
++    },
++    {
++      "claim": "q5",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "3"
++      }
++    },
++    {
++      "claim": "q8",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "1"
++      }
++    },
++    {
++      "claim": "q1",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "1",
++        "stdoutBytes": "ZGlzdGluY3QgYm94ZXM6IOS9oD10cnVlLCDlpb09dHJ1ZQo="
++      }
++    },
++    {
++      "claim": "q2",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "0",
++        "stdoutBytes": "cHJpb3Igc3dhcD0xCg=="
++      }
++    },
++    {
++      "claim": "q3",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "1"
++      }
++    },
++    {
++      "claim": "q4",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "0"
++      }
++    },
++    {
++      "claim": "q5",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "3"
++      }
++    },
++    {
++      "claim": "q8",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "1"
++      }
++    },
++    {
++      "claim": "q6",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "[]"
++      }
++    },
++    {
++      "claim": "q7",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "(\"\",test,10,4) / (\"\",test,4)"
++      }
++    },
++    {
++      "claim": "q6",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "[(café,café,1,0),(你好,你好,1,0),(naïve,naïve,1,0),(caféè,cafèé,1,1),(你好,好你,1,1)]"
++      }
++    },
++    {
++      "claim": "q7",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "(\"\",test,10,4) / (\"\",test,4)"
++      }
++    },
++    {
++      "claim": "equal-singleton-score-is-zero",
++      "side": "fix",
++      "kind": "open",
++      "blocker": "qualify the checker candidate verified independently",
++      "receipt": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/native-fix.json"
++    },
++    {
++      "claim": "equal-singleton-score-is-zero",
++      "side": "parent",
++      "kind": "open",
++      "blocker": "qualify the checker candidate violation independently",
++      "receipt": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/native-parent.json"
++    }
++  ],
++  "roleAdmission": {
++    "eligible": [
++      "q1",
++      "q2",
++      "q3",
++      "q4",
++      "q5",
++      "q6",
++      "q7",
++      "q8",
++      "equal-singleton-score-is-zero"
++    ],
++    "blocked": {},
++    "prepared": {
++      "observation": {
++        "requested": {
++          "task": "caller-runtime",
++          "match": "compatible",
++          "version": "21"
++        },
++        "resolved": {
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++        },
++        "receiptKey": "4ed259a23b008e9c526c54e645aebc5406d77e150193c01a085433f385e28f12",
++        "jobReceiptSha256": "d489744368f24059ede27d7bc2e6c5faf01c209c1ca904796fce9fd1278621ef",
++        "revisions": {
++          "parent": "52c1e545be7c0c0fad766e4133a055706f4a222d",
++          "fix": "14657580972a27e504d08c1057699aaa31e0e6bc"
++        }
++      },
++      "compile": {
++        "requested": {
++          "task": "attached-test-jar",
++          "match": "compatible",
++          "version": "21"
++        },
++        "resolved": {
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++        },
++        "receiptKey": "62b8f72e4402c0a199d9f6b17bdd7f2bb7545b337a33a66e4664062aec0b0d2a",
++        "jobReceiptSha256": "6472528914a91334cda0d0a7e4d5704efab15bbc0913c5a648ff5d5bf37f4f24",
++        "revisions": {
++          "parent": "52c1e545be7c0c0fad766e4133a055706f4a222d",
++          "fix": "14657580972a27e504d08c1057699aaa31e0e6bc"
++        }
++      },
++      "checker": {
++        "requested": {
++          "task": "caller-runtime",
++          "match": "compatible",
++          "version": "21"
++        },
++        "resolved": {
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++        },
++        "receiptKey": "4ed259a23b008e9c526c54e645aebc5406d77e150193c01a085433f385e28f12",
++        "jobReceiptSha256": "d489744368f24059ede27d7bc2e6c5faf01c209c1ca904796fce9fd1278621ef",
++        "revisions": {
++          "parent": "52c1e545be7c0c0fad766e4133a055706f4a222d",
++          "fix": "14657580972a27e504d08c1057699aaa31e0e6bc"
++        }
++      }
++    },
++    "roleStops": {}
++  },
++  "measurement": {
++    "schema": "project-measurement/v1",
++    "key": "7990ef529d6d371e860d04d42cdc35e3b2fe5fdae288486ff6f7592097297e52",
++    "fields": {
++      "plan": "4ebe0c0da1cfd9d284e30961c4654c7ad6d6423750904e71dd7228e829da6db5",
++      "handoff": "feeaf435d6bdbe15eccb2b68a6684818ee2daee5ba2f3f3b3ba08237a983b23a",
++      "jdk": "f642a1d96f0205454e4a3b7e54d29c411cafba122776421056f082b22b9e27ee",
++      "orderedClasspaths": "c68211c4b45d6d7a5ff167ecd063abfbb2a8453d15a3d7e2affeaf1a708bff12",
++      "caller": "87a74fdaf881e1aa02a13010db6e8eb7cf058093389658a6d8eaaa8aa9aad239",
++      "inputs": "bbfe238d33491b6bf9774b714671c2407897438b24b509e027a7b507232c2a1a",
++      "runtime": "2c8c71dc3f50526584d5a55718144de2d767995e689380d59c8b2f10b73dadc6",
++      "classOrigins": "17ef4ab4142919aca03aea662ba996be5455d31d536aadf76a71493a1ed6f9c9",
++      "measurement": "f21fa65ff7928916a0e6b82d4a44ff10585428ee68ab2202bbf6be55e05ea9c9"
++    },
++    "measuredAnew": [
++      {
++        "job": "20261211-074705-pr-commons-text-770-review-389e1cb0",
++        "why": "no collected receipt vouches for its execution record: collect the receipt for job 20261211-074705-pr-commons-text-770-review-389e1cb0"
++      },
++      {
++        "job": "20261211-074705-pr-commons-text-770-review-98eafa0b",
++        "why": "no collected receipt vouches for its execution record: collect the receipt for job 20261211-074705-pr-commons-text-770-review-98eafa0b"
++      }
++    ],
++    "records": {
++      "observations.json": "c2e97ea45f596a334f82511c50e632910703666ac04e8a716b4c3c6f865a8409",
++      "runtime.json": "c398c1b600c58516c93371b6e3e3eb6ac3a95f5e5e21af3db8d4173f1fbd119c"
++    }
++  },
++  "classpath": {
++    "pins": {
++      "fix": [
++        {
++          "file": "fix/commons-text-1.15.1-SNAPSHOT.jar",
++          "sha256": "7bf3598ccd501d452f6dd1cad8dfb4bd29ba02615170f1d3b9edcf4ed82356c2"
++        },
++        {
++          "file": "dependencies/commons-lang3-3.20.0.jar",
++          "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4"
++        }
++      ],
++      "parent": [
++        {
++          "file": "parent/commons-text-1.15.1-SNAPSHOT.jar",
++          "sha256": "771b64d6695c8d3d4b8bc8aafaa57fbd6a09e100effb6f2f4c636e2ceee08ac0"
++        },
++        {
++          "file": "dependencies/commons-lang3-3.20.0.jar",
++          "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4"
++        }
++      ]
++    },
++    "test-archive": {
++      "fix": [
++        {
++          "file": "fix/commons-text-1.15.1-SNAPSHOT-tests.jar",
++          "sha256": "acd9173ab0e230f2a17d068f5b78afffbb6d8a3773ae133e46211ae1e74d0d43"
++        },
++        {
++          "file": "fix/commons-text-1.15.1-SNAPSHOT.jar",
++          "sha256": "7bf3598ccd501d452f6dd1cad8dfb4bd29ba02615170f1d3b9edcf4ed82356c2"
++        },
++        {
++          "file": "dependencies/commons-lang3-3.20.0.jar",
++          "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4"
++        },
++        {
++          "file": "dependencies/junit-jupiter-5.14.4.jar",
++          "sha256": "a573c9a99af73e1889d1d3ed7e12067c85cff6a821b96a1916e5ccccc375ae58"
++        },
++        {
++          "file": "dependencies/junit-jupiter-api-5.14.4.jar",
++          "sha256": "aa1ae085fd92dfdbf85d867e60e59adc599bac183b46fc7e0698198bf426ad3f"
++        },
++        {
++          "file": "dependencies/opentest4j-1.3.0.jar",
++          "sha256": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b"
++        },
++        {
++          "file": "dependencies/junit-platform-commons-1.14.4.jar",
++          "sha256": "55c8a0c069ac1bc4e1f8bbb26b5eae95cbd10e4ff1b23248441ab61a607381e1"
++        },
++        {
++          "file": "dependencies/apiguardian-api-1.1.2.jar",
++          "sha256": "b509448ac506d607319f182537f0b35d71007582ec741832a1f111e5b5b70b38"
++        },
++        {
++          "file": "dependencies/junit-jupiter-params-5.14.4.jar",
++          "sha256": "28f2a8dab5b9d259b18fa6b0ba5a6f302cbc70dd875f42032ea9e3afea09a870"
++        },
++        {
++          "file": "dependencies/junit-jupiter-engine-5.14.4.jar",
++          "sha256": "e1e35cf651ae1635638d431ea4412d5c65938be54150444f07ba659586042b11"
++        },
++        {
++          "file": "dependencies/junit-platform-engine-1.14.4.jar",
++          "sha256": "3c7f3f84a6747aef0db6bd5fdd2a6c8fe37132e653c939bd67387377af66d91c"
++        },
++        {
++          "file": "dependencies/junit-pioneer-1.9.1.jar",
++          "sha256": "0a62be4447e4066d628705e298e91d557b5f01c1f3f143501dc3eac36da59230"
++        },
++        {
++          "file": "dependencies/junit-platform-launcher-1.14.4.jar",
++          "sha256": "768d62f1b2a523713b702db53609c230af62bbd645fc2c07a7d794df4da32228"
++        },
++        {
++          "file": "dependencies/byte-buddy-1.18.10.jar",
++          "sha256": "8b31f4ea806afaa900b67bffd8498760d1f65464f4c2ea78cdbda2f3e633898b"
++        },
++        {
++          "file": "dependencies/byte-buddy-agent-1.18.10.jar",
++          "sha256": "9cfa3c71c8f07bfb5f4c3c68db7715940d792801eba82d346fc343f7bd7c2401"
++        },
++        {
++          "file": "dependencies/commons-io-2.22.0.jar",
++          "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758"
++        },
++        {
++          "file": "dependencies/commons-rng-simple-1.7.jar",
++          "sha256": "51ba35ba3e15d51485b6215388263fe05f037acdbdea48fb51cda955468326b3"
++        },
++        {
++          "file": "dependencies/commons-rng-client-api-1.7.jar",
++          "sha256": "5f9e1105264473a88efdb4907c9cdf5e944b9aba3f4fac24a5e87809235f2271"
++        },
++        {
++          "file": "dependencies/commons-rng-core-1.7.jar",
++          "sha256": "eed60a70ad92ca6245699c5631d531da9c748b1df68ebd343218b2c8094f9218"
++        },
++        {
++          "file": "dependencies/jmh-core-1.37.jar",
++          "sha256": "dc0eaf2bbf0036a70b60798c785d6e03a9daf06b68b8edb0f1ba9eb3421baeb3"
++        },
++        {
++          "file": "dependencies/jopt-simple-5.0.4.jar",
++          "sha256": "df26cc58f235f477db07f753ba5a3ab243ebe5789d9f89ecf68dd62ea9a66c28"
++        },
++        {
++          "file": "dependencies/commons-math3-3.6.1.jar",
++          "sha256": "1e56d7b058d28b65abd256b8458e3885b674c1d588fa43cd7d1cbb9c7ef2b308"
++        },
++        {
++          "file": "dependencies/jmh-generator-annprocess-1.37.jar",
++          "sha256": "6a5604b5b804e0daca1145df1077609321687734a8b49387e49f10557c186c77"
++        },
++        {
++          "file": "dependencies/commons-csv-1.14.1.jar",
++          "sha256": "32be0e1e76673092f5d12cb790bd2acb6c2ab04c4ea6efc69ea5ee17911c24fe"
++        },
++        {
++          "file": "dependencies/commons-codec-1.19.0.jar",
++          "sha256": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f"
++        },
++        {
++          "file": "dependencies/mockito-inline-5.2.0.jar",
++          "sha256": "ee52e1c299a632184fba274a9370993e09140429f5e516e6c5570fd6574b297f"
++        },
++        {
++          "file": "dependencies/mockito-core-5.2.0.jar",
++          "sha256": "46e3f8dacd8ec62c8aa6fb11f8867624fb44a03e97fdfc628609346d5dc7e159"
++        },
++        {
++          "file": "dependencies/objenesis-3.3.jar",
++          "sha256": "02dfd0b0439a5591e35b708ed2f5474eb0948f53abf74637e959b8e4ef69bfeb"
++        },
++        {
++          "file": "dependencies/js-22.3.5.jar",
++          "sha256": "a24ff82e925b348cb07fb628c00454fc54c9b918e9b4c7aae7a1a5ee9e588fbd"
++        },
++        {
++          "file": "dependencies/regex-22.3.5.jar",
++          "sha256": "29ca4d8b2888cae2d3587e9002c8c7df5fca5445c02015962890fa444d9ebdc4"
++        },
++        {
++          "file": "dependencies/truffle-api-22.3.5.jar",
++          "sha256": "497e75b7563ccbffc517e052c7798c2c2e5057259a10eedd23f72ddada54cda4"
++        },
++        {
++          "file": "dependencies/graal-sdk-22.3.5.jar",
++          "sha256": "61d128c9789d6868badc65fb887a1d2ec6a8ce765250aef724d62bb627ece0d2"
++        },
++        {
++          "file": "dependencies/icu4j-71.1.jar",
++          "sha256": "91c4f8ebf0ceb489547098fe9d5c09a65eb419caea6ed714867f5280800bcf1a"
++        },
++        {
++          "file": "dependencies/js-scriptengine-22.3.5.jar",
++          "sha256": "2e059f3cca44ac3c43824a61788fe559bad3613a3b97f11100654dcf13c85de0"
++        }
++      ],
++      "parent": [
++        {
++          "file": "parent/commons-text-1.15.1-SNAPSHOT-tests.jar",
++          "sha256": "09f0c29a47cc20b3e20233e1bda8ccde64e938ea01ebe136bf1ab04947f7a4b4"
++        },
++        {
++          "file": "parent/commons-text-1.15.1-SNAPSHOT.jar",
++          "sha256": "771b64d6695c8d3d4b8bc8aafaa57fbd6a09e100effb6f2f4c636e2ceee08ac0"
++        },
++        {
++          "file": "dependencies/commons-lang3-3.20.0.jar",
++          "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4"
++        },
++        {
++          "file": "dependencies/junit-jupiter-5.14.4.jar",
++          "sha256": "a573c9a99af73e1889d1d3ed7e12067c85cff6a821b96a1916e5ccccc375ae58"
++        },
++        {
++          "file": "dependencies/junit-jupiter-api-5.14.4.jar",
++          "sha256": "aa1ae085fd92dfdbf85d867e60e59adc599bac183b46fc7e0698198bf426ad3f"
++        },
++        {
++          "file": "dependencies/opentest4j-1.3.0.jar",
++          "sha256": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b"
++        },
++        {
++          "file": "dependencies/junit-platform-commons-1.14.4.jar",
++          "sha256": "55c8a0c069ac1bc4e1f8bbb26b5eae95cbd10e4ff1b23248441ab61a607381e1"
++        },
++        {
++          "file": "dependencies/apiguardian-api-1.1.2.jar",
++          "sha256": "b509448ac506d607319f182537f0b35d71007582ec741832a1f111e5b5b70b38"
++        },
++        {
++          "file": "dependencies/junit-jupiter-params-5.14.4.jar",
++          "sha256": "28f2a8dab5b9d259b18fa6b0ba5a6f302cbc70dd875f42032ea9e3afea09a870"
++        },
++        {
++          "file": "dependencies/junit-jupiter-engine-5.14.4.jar",
++          "sha256": "e1e35cf651ae1635638d431ea4412d5c65938be54150444f07ba659586042b11"
++        },
++        {
++          "file": "dependencies/junit-platform-engine-1.14.4.jar",
++          "sha256": "3c7f3f84a6747aef0db6bd5fdd2a6c8fe37132e653c939bd67387377af66d91c"
++        },
++        {
++          "file": "dependencies/junit-pioneer-1.9.1.jar",
++          "sha256": "0a62be4447e4066d628705e298e91d557b5f01c1f3f143501dc3eac36da59230"
++        },
++        {
++          "file": "dependencies/junit-platform-launcher-1.14.4.jar",
++          "sha256": "768d62f1b2a523713b702db53609c230af62bbd645fc2c07a7d794df4da32228"
++        },
++        {
++          "file": "dependencies/byte-buddy-1.18.10.jar",
++          "sha256": "8b31f4ea806afaa900b67bffd8498760d1f65464f4c2ea78cdbda2f3e633898b"
++        },
++        {
++          "file": "dependencies/byte-buddy-agent-1.18.10.jar",
++          "sha256": "9cfa3c71c8f07bfb5f4c3c68db7715940d792801eba82d346fc343f7bd7c2401"
++        },
++        {
++          "file": "dependencies/commons-io-2.22.0.jar",
++          "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758"
++        },
++        {
++          "file": "dependencies/commons-rng-simple-1.7.jar",
++          "sha256": "51ba35ba3e15d51485b6215388263fe05f037acdbdea48fb51cda955468326b3"
++        },
++        {
++          "file": "dependencies/commons-rng-client-api-1.7.jar",
++          "sha256": "5f9e1105264473a88efdb4907c9cdf5e944b9aba3f4fac24a5e87809235f2271"
++        },
++        {
++          "file": "dependencies/commons-rng-core-1.7.jar",
++          "sha256": "eed60a70ad92ca6245699c5631d531da9c748b1df68ebd343218b2c8094f9218"
++        },
++        {
++          "file": "dependencies/jmh-core-1.37.jar",
++          "sha256": "dc0eaf2bbf0036a70b60798c785d6e03a9daf06b68b8edb0f1ba9eb3421baeb3"
++        },
++        {
++          "file": "dependencies/jopt-simple-5.0.4.jar",
++          "sha256": "df26cc58f235f477db07f753ba5a3ab243ebe5789d9f89ecf68dd62ea9a66c28"
++        },
++        {
++          "file": "dependencies/commons-math3-3.6.1.jar",
++          "sha256": "1e56d7b058d28b65abd256b8458e3885b674c1d588fa43cd7d1cbb9c7ef2b308"
++        },
++        {
++          "file": "dependencies/jmh-generator-annprocess-1.37.jar",
++          "sha256": "6a5604b5b804e0daca1145df1077609321687734a8b49387e49f10557c186c77"
++        },
++        {
++          "file": "dependencies/commons-csv-1.14.1.jar",
++          "sha256": "32be0e1e76673092f5d12cb790bd2acb6c2ab04c4ea6efc69ea5ee17911c24fe"
++        },
++        {
++          "file": "dependencies/commons-codec-1.19.0.jar",
++          "sha256": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f"
++        },
++        {
++          "file": "dependencies/mockito-inline-5.2.0.jar",
++          "sha256": "ee52e1c299a632184fba274a9370993e09140429f5e516e6c5570fd6574b297f"
++        },
++        {
++          "file": "dependencies/mockito-core-5.2.0.jar",
++          "sha256": "46e3f8dacd8ec62c8aa6fb11f8867624fb44a03e97fdfc628609346d5dc7e159"
++        },
++        {
++          "file": "dependencies/objenesis-3.3.jar",
++          "sha256": "02dfd0b0439a5591e35b708ed2f5474eb0948f53abf74637e959b8e4ef69bfeb"
++        },
++        {
++          "file": "dependencies/js-22.3.5.jar",
++          "sha256": "a24ff82e925b348cb07fb628c00454fc54c9b918e9b4c7aae7a1a5ee9e588fbd"
++        },
++        {
++          "file": "dependencies/regex-22.3.5.jar",
++          "sha256": "29ca4d8b2888cae2d3587e9002c8c7df5fca5445c02015962890fa444d9ebdc4"
++        },
++        {
++          "file": "dependencies/truffle-api-22.3.5.jar",
++          "sha256": "497e75b7563ccbffc517e052c7798c2c2e5057259a10eedd23f72ddada54cda4"
++        },
++        {
++          "file": "dependencies/graal-sdk-22.3.5.jar",
++          "sha256": "61d128c9789d6868badc65fb887a1d2ec6a8ce765250aef724d62bb627ece0d2"
++        },
++        {
++          "file": "dependencies/icu4j-71.1.jar",
++          "sha256": "91c4f8ebf0ceb489547098fe9d5c09a65eb419caea6ed714867f5280800bcf1a"
++        },
++        {
++          "file": "dependencies/js-scriptengine-22.3.5.jar",
++          "sha256": "2e059f3cca44ac3c43824a61788fe559bad3613a3b97f11100654dcf13c85de0"
++        }
++      ]
++    }
++  },
++  "observations": "observations.json",
++  "jdk": "21.0.13"
++}
+--- /dev/null
++++ b/verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/runs/20261211-074705-pr-commons-text-770-review-fe61ee86/native-fix.json
+@@ -0,0 +1,225 @@
++{
++  "argv": [
++    "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/9f058c8dfae518d59c55f21501b141c36435e56c/jvmcontract",
++    "prove",
++    "PublicCaller#equalSingleton(int)",
++    "--classes",
++    "/tmp/project-proof-ip6x5lxm/checker-caller",
++    "--classpath",
++    "/tmp/project-proof-ip6x5lxm/classpath/fix/commons-text-1.15.1-SNAPSHOT.jar:/tmp/project-proof-ip6x5lxm/classpath/dependencies/commons-lang3-3.20.0.jar",
++    "--engine",
++    "native",
++    "--gaps",
++    "strict",
++    "--assume",
++    "selector == 0",
++    "--assert",
++    "result",
++    "--timeout",
++    "60",
++    "--unwind",
++    "32",
++    "--max-array-length",
++    "96",
++    "--json"
++  ],
++  "exitCode": 0,
++  "verdicts": [
++    {
++      "wire_version": 1,
++      "verdict": "verified",
++      "target": "PublicCaller#equalSingleton(int)",
++      "domain": "selector: int",
++      "assume": "selector == 0",
++      "assert": "result",
++      "throws": [],
++      "throws_checked": [],
++      "counterexample": null,
++      "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over selector: int in 0.0 s; loops unwound 32 times with unwinding assertions",
++      "problem": null,
++      "statement": "/tmp/jvmcontract-property-1082-1796982059399164689-0/harness/PropertyHarness.java",
++      "findings": [],
++      "output": "✓ PublicCaller#equalSingleton(int) satisfies `result` on every input where selector == 0 (jvmcontract's own checker (CaDiCaL): 1 properties proved over selector: int in 0.0 s; loops unwound 32 times with unwinding assertions)\n  not vacuous: equalSingleton(selector=0) reaches the calls\n",
++      "work": "/tmp/jvmcontract-property-1082-1796982059399164689-0",
++      "search": {
++        "engine": "native",
++        "checker": "jvmcontract's own checker (CaDiCaL)",
++        "seconds": 0.006928673,
++        "properties": 1,
++        "unwind": 32,
++        "max_array_length": 96,
++        "stage": null,
++        "native": {
++          "paths": 2,
++          "merges": 0,
++          "solver_calls": 1,
++          "solving_seconds": 1.5209e-05,
++          "gates_evaluated": 63,
++          "evaluating_seconds": 3.326e-06,
++          "divisions": 0,
++          "divisions_built": 0,
++          "multiplications": 0,
++          "multiplications_built": 0,
++          "variables": 64,
++          "clauses": 94,
++          "seconds": 0.005607486,
++          "loading_seconds": 0.000532132,
++          "decoding_seconds": 0.000102352,
++          "encoding_seconds": 4.4859e-05,
++          "witness_seconds": 0.0
++        },
++        "gap_mode": "strict",
++        "deadline_seconds": 60.0,
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 60.0,
++            "seconds": 0.006,
++            "ended": "verified",
++            "ending": "verified",
++            "phases": {
++              "loading": 0.001,
++              "lowering": 0.0,
++              "symbolic": 0.005,
++              "encoding": 0.0,
++              "solving": 0.0,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 64,
++              "clauses": 94
++            }
++          },
++          {
++            "checker": "native",
++            "purpose": "probe",
++            "stage": null,
++            "budget_seconds": 59.993,
++            "seconds": 0.003,
++            "ended": "violation",
++            "ending": "counterexample",
++            "phases": {
++              "loading": 0.0,
++              "lowering": 0.0,
++              "symbolic": 0.003,
++              "encoding": 0.0,
++              "solving": 0.0,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 129,
++              "clauses": 320
++            }
++          }
++        ],
++        "phases": {
++          "seconds": 0.022,
++          "setup": 0.001,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 0.009,
++          "replay": 0.0,
++          "jvm": 0.0,
++          "other": 0.011
++        }
++      },
++      "stated": {
++        "kind": "property",
++        "domain": {
++          "parameters": [
++            {
++              "name": "selector",
++              "type": "int",
++              "kind": "primitive",
++              "null": false
++            }
++          ],
++          "shared_arrays": false,
++          "text": "selector: int"
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "selector == 0",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          }
++        ],
++        "observations": {
++          "result": "the result and the parameters, against result",
++          "exceptions": "none may be thrown"
++        },
++        "bounds": {
++          "unwind": 32,
++          "max_array_length": null,
++          "complete": true
++        },
++        "models": {
++          "used": true,
++          "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++          "classes": 40,
++          "jdk": "21.0.13"
++        },
++        "checker": {
++          "engine": "native",
++          "name": "jvmcontract's own checker (CaDiCaL)",
++          "solver": "CaDiCaL 1.9.5 (bundled)",
++          "fallback": null,
++          "sat": {
++            "solver": "CaDiCaL",
++            "version": "1.9.5",
++            "source": "bundled by the Rust crate cadical 0.1.16",
++            "configuration": [
++              "CaDiCaL's default options",
++              "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++              "the run's deadline through CaDiCaL's terminate callback",
++              "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
++            ]
++          }
++        },
++        "gap_mode": "strict",
++        "confirmation": null,
++        "vacuity": {
++          "status": "non-vacuous",
++          "basis": "probe",
++          "text": "Some input in the domain reaches the calls: the tool's own checker found equalSingleton(selector=0).",
++          "witness": "equalSingleton(selector=0)"
++        }
++      }
++    }
++  ],
++  "jvmReadbacks": [
++    {
++      "args": [
++        "0"
++      ],
++      "value": true
++    }
++  ],
++  "callerClassSha256": {
++    "PublicCaller.class": "f0a0f43adc8c78d68db21ab805cf4b6ab9a5ba98a410db49d3a8c190e228aed8",
++    "PublicCaller$Singleton.class": "dcff426b8d90c6efca00058abdf8d4be402468e7b25461f037c43e7a19f33ce5",
++    "PackagedDistanceCases.class": "6a07e96a3c7ee8756424ace9c7977c72428684f83bbd5bd0621d090e4f6cf520"
++  },
++  "classpath": [
++    {
++      "file": "fix/commons-text-1.15.1-SNAPSHOT.jar",
++      "sha256": "7bf3598ccd501d452f6dd1cad8dfb4bd29ba02615170f1d3b9edcf4ed82356c2"
++    },
++    {
++      "file": "dependencies/commons-lang3-3.20.0.jar",
++      "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4"
++    }
++  ],
++  "stdout": "[\n  {\n    \"wire_version\": 1,\n    \"verdict\": \"verified\",\n    \"target\": \"PublicCaller#equalSingleton(int)\",\n    \"domain\": \"selector: int\",\n    \"assume\": \"selector == 0\",\n    \"assert\": \"result\",\n    \"throws\": [],\n    \"throws_checked\": [],\n    \"counterexample\": null,\n    \"proof\": \"jvmcontract's own checker (CaDiCaL): 1 properties proved over selector: int in 0.0 s; loops unwound 32 times with unwinding assertions\",\n    \"problem\": null,\n    \"statement\": \"/tmp/jvmcontract-property-1082-1796982059399164689-0/harness/PropertyHarness.java\",\n    \"findings\": [],\n    \"output\": \"✓ PublicCaller#equalSingleton(int) satisfies `result` on every input where selector == 0 (jvmcontract's own checker (CaDiCaL): 1 properties proved over selector: int in 0.0 s; loops unwound 32 times with unwinding assertions)\\n  not vacuous: equalSingleton(selector=0) reaches the calls\\n\",\n    \"work\": \"/tmp/jvmcontract-property-1082-1796982059399164689-0\",\n    \"search\": {\n      \"engine\": \"native\",\n      \"checker\": \"jvmcontract's own checker (CaDiCaL)\",\n      \"seconds\": 0.006928673,\n      \"properties\": 1,\n      \"unwind\": 32,\n      \"max_array_length\": 96,\n      \"stage\": null,\n      \"native\": {\n        \"paths\": 2,\n        \"merges\": 0,\n        \"solver_calls\": 1,\n        \"solving_seconds\": 0.000015209,\n        \"gates_evaluated\": 63,\n        \"evaluating_seconds\": 3.326e-6,\n        \"divisions\": 0,\n        \"divisions_built\": 0,\n        \"multiplications\": 0,\n        \"multiplications_built\": 0,\n        \"variables\": 64,\n        \"clauses\": 94,\n        \"seconds\": 0.005607486,\n        \"loading_seconds\": 0.000532132,\n        \"decoding_seconds\": 0.000102352,\n        \"encoding_seconds\": 0.000044859,\n        \"witness_seconds\": 0.0\n      },\n      \"gap_mode\": \"strict\",\n      \"deadline_seconds\": 60.0,\n      \"runs\": [\n        {\n          \"checker\": \"native\",\n          \"purpose\": \"proof\",\n          \"stage\": null,\n          \"budget_seconds\": 60.0,\n          \"seconds\": 0.006,\n          \"ended\": \"verified\",\n          \"ending\": \"verified\",\n          \"phases\": {\n            \"loading\": 0.001,\n            \"lowering\": 0.0,\n            \"symbolic\": 0.005,\n            \"encoding\": 0.0,\n            \"solving\": 0.0,\n            \"trace\": 0.0,\n            \"other\": 0.0\n          },\n          \"formula\": {\n            \"variables\": 64,\n            \"clauses\": 94\n          }\n        },\n        {\n          \"checker\": \"native\",\n          \"purpose\": \"probe\",\n          \"stage\": null,\n          \"budget_seconds\": 59.993,\n          \"seconds\": 0.003,\n          \"ended\": \"violation\",\n          \"ending\": \"counterexample\",\n          \"phases\": {\n            \"loading\": 0.0,\n            \"lowering\": 0.0,\n            \"symbolic\": 0.003,\n            \"encoding\": 0.0,\n            \"solving\": 0.0,\n            \"trace\": 0.0,\n            \"other\": 0.0\n          },\n          \"formula\": {\n            \"variables\": 129,\n            \"clauses\": 320\n          }\n        }\n      ],\n      \"phases\": {\n        \"seconds\": 0.022,\n        \"setup\": 0.001,\n        \"harness\": 0.0,\n        \"gaps\": 0.0,\n        \"contracts\": 0.0,\n        \"runs\": 0.009,\n        \"replay\": 0.0,\n        \"jvm\": 0.0,\n        \"other\": 0.011\n      }\n    },\n    \"stated\": {\n      \"kind\": \"property\",\n      \"domain\": {\n        \"parameters\": [\n          {\n            \"name\": \"selector\",\n            \"type\": \"int\",\n            \"kind\": \"primitive\",\n            \"null\": false\n          }\n        ],\n        \"shared_arrays\": false,\n        \"text\": \"selector: int\"\n      },\n      \"assumptions\": [\n        {\n          \"kind\": \"precondition\",\n          \"text\": \"selector == 0\",\n          \"basis\": \"stated\"\n        },\n        {\n          \"kind\": \"initialization\",\n          \"text\": \"every JDK class is initialized already, its static initializer having run and thrown nothing\",\n          \"basis\": \"engine\"\n        }\n      ],\n      \"observations\": {\n        \"result\": \"the result and the parameters, against result\",\n        \"exceptions\": \"none may be thrown\"\n      },\n      \"bounds\": {\n        \"unwind\": 32,\n        \"max_array_length\": null,\n        \"complete\": true\n      },\n      \"models\": {\n        \"used\": true,\n        \"digest\": \"sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac\",\n        \"classes\": 40,\n        \"jdk\": \"21.0.13\"\n      },\n      \"checker\": {\n        \"engine\": \"native\",\n        \"name\": \"jvmcontract's own checker (CaDiCaL)\",\n        \"solver\": \"CaDiCaL 1.9.5 (bundled)\",\n        \"fallback\": null,\n        \"sat\": {\n          \"solver\": \"CaDiCaL\",\n          \"version\": \"1.9.5\",\n          \"source\": \"bundled by the Rust crate cadical 0.1.16\",\n          \"configuration\": [\n            \"CaDiCaL's default options\",\n            \"incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions\",\n            \"the run's deadline through CaDiCaL's terminate callback\",\n            \"a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback\"\n          ]\n        }\n      },\n      \"gap_mode\": \"strict\",\n      \"confirmation\": null,\n      \"vacuity\": {\n        \"status\": \"non-vacuous\",\n        \"basis\": \"probe\",\n        \"text\": \"Some input in the domain reaches the calls: the tool's own checker found equalSingleton(selector=0).\",\n        \"witness\": \"equalSingleton(selector=0)\"\n      }\n    }\n  }\n]\n",
++  "stderr": ""
++}
+--- /dev/null
++++ b/verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/runs/20261211-074705-pr-commons-text-770-review-fe61ee86/native-parent.json
+@@ -0,0 +1,238 @@
++{
++  "argv": [
++    "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/9f058c8dfae518d59c55f21501b141c36435e56c/jvmcontract",
++    "prove",
++    "PublicCaller#equalSingleton(int)",
++    "--classes",
++    "/tmp/project-proof-ip6x5lxm/checker-caller",
++    "--classpath",
++    "/tmp/project-proof-ip6x5lxm/classpath/parent/commons-text-1.15.1-SNAPSHOT.jar:/tmp/project-proof-ip6x5lxm/classpath/dependencies/commons-lang3-3.20.0.jar",
++    "--engine",
++    "native",
++    "--gaps",
++    "strict",
++    "--assume",
++    "selector == 0",
++    "--assert",
++    "result",
++    "--timeout",
++    "60",
++    "--unwind",
++    "32",
++    "--max-array-length",
++    "96",
++    "--json"
++  ],
++  "exitCode": 1,
++  "verdicts": [
++    {
++      "wire_version": 1,
++      "verdict": "violation",
++      "target": "PublicCaller#equalSingleton(int)",
++      "domain": "selector: int",
++      "assume": "selector == 0",
++      "assert": "result",
++      "throws": [],
++      "throws_checked": [],
++      "counterexample": {
++        "input": "equalSingleton(selector=0)",
++        "outcome": "false",
++        "values": [
++          "0"
++        ],
++        "shrink_runs": 0,
++        "inputs": [
++          {
++            "name": "selector",
++            "type": "int",
++            "value": 0
++          }
++        ],
++        "call": {
++          "class": "PublicCaller",
++          "class_file": "PublicCaller.class",
++          "classes": "after",
++          "method": "equalSingleton",
++          "descriptor": "(I)Z",
++          "static": true,
++          "arguments": [
++            {
++              "name": "selector",
++              "type": "int",
++              "value": 0,
++              "from": "selector"
++            }
++          ]
++        }
++      },
++      "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], replayed in the interpreter; domain selector: int",
++      "problem": null,
++      "statement": "/tmp/jvmcontract-property-1101-1796982059463852324-0/harness/PropertyHarness.java",
++      "findings": [
++        {
++          "rule_id": "property-violated",
++          "message": "Property of PublicCaller#equalSingleton(int) violated: `result` where selector == 0:\n  equalSingleton(selector=0)\n    outcome: false",
++          "uri": null,
++          "line": 26
++        }
++      ],
++      "output": "✗ Property of PublicCaller#equalSingleton(int) violated: `result` where selector == 0:\n  equalSingleton(selector=0)\n    outcome: false\n  (found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], replayed in the interpreter; domain selector: int)\n\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\n",
++      "work": "/tmp/jvmcontract-property-1101-1796982059463852324-0",
++      "search": {
++        "engine": "native",
++        "checker": "jvmcontract's own checker (CaDiCaL)",
++        "seconds": 0.007787424,
++        "properties": 1,
++        "unwind": 32,
++        "max_array_length": 96,
++        "stage": "[0:20]",
++        "native": {
++          "paths": 1,
++          "merges": 0,
++          "solver_calls": 3,
++          "solving_seconds": 3.0988e-05,
++          "gates_evaluated": 63,
++          "evaluating_seconds": 3.016e-06,
++          "divisions": 0,
++          "divisions_built": 0,
++          "multiplications": 0,
++          "multiplications_built": 0,
++          "variables": 129,
++          "clauses": 320,
++          "seconds": 0.006430108,
++          "loading_seconds": 0.000574166,
++          "decoding_seconds": 9.3665e-05,
++          "encoding_seconds": 7.7379e-05,
++          "witness_seconds": 1.1011e-05
++        },
++        "gap_mode": "strict",
++        "deadline_seconds": 60.0,
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 60.0,
++            "seconds": 0.006,
++            "ended": "violation",
++            "ending": "counterexample",
++            "phases": {
++              "loading": 0.001,
++              "lowering": 0.0,
++              "symbolic": 0.006,
++              "encoding": 0.0,
++              "solving": 0.0,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 129,
++              "clauses": 320
++            }
++          }
++        ],
++        "phases": {
++          "seconds": 0.028,
++          "setup": 0.001,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 0.006,
++          "replay": 0.008,
++          "jvm": 0.0,
++          "other": 0.013
++        }
++      },
++      "replay": {
++        "by": "interpreter",
++        "reproduced": true
++      },
++      "stated": {
++        "kind": "property",
++        "domain": {
++          "parameters": [
++            {
++              "name": "selector",
++              "type": "int",
++              "kind": "primitive",
++              "null": false
++            }
++          ],
++          "shared_arrays": false,
++          "text": "selector: int"
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "selector == 0",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          }
++        ],
++        "observations": {
++          "result": "the result and the parameters, against result",
++          "exceptions": "none may be thrown"
++        },
++        "bounds": {
++          "unwind": 32,
++          "max_array_length": null,
++          "complete": false
++        },
++        "models": {
++          "used": true,
++          "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++          "classes": 40,
++          "jdk": "21.0.13"
++        },
++        "checker": {
++          "engine": "native",
++          "name": "jvmcontract's own checker (CaDiCaL)",
++          "solver": "CaDiCaL 1.9.5 (bundled)",
++          "fallback": null,
++          "sat": {
++            "solver": "CaDiCaL",
++            "version": "1.9.5",
++            "source": "bundled by the Rust crate cadical 0.1.16",
++            "configuration": [
++              "CaDiCaL's default options",
++              "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++              "the run's deadline through CaDiCaL's terminate callback",
++              "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
++            ]
++          }
++        },
++        "gap_mode": "strict",
++        "confirmation": null
++      }
++    }
++  ],
++  "jvmReadbacks": [
++    {
++      "args": [
++        "0"
++      ],
++      "value": false
++    }
++  ],
++  "callerClassSha256": {
++    "PublicCaller.class": "f0a0f43adc8c78d68db21ab805cf4b6ab9a5ba98a410db49d3a8c190e228aed8",
++    "PublicCaller$Singleton.class": "dcff426b8d90c6efca00058abdf8d4be402468e7b25461f037c43e7a19f33ce5",
++    "PackagedDistanceCases.class": "6a07e96a3c7ee8756424ace9c7977c72428684f83bbd5bd0621d090e4f6cf520"
++  },
++  "classpath": [
++    {
++      "file": "parent/commons-text-1.15.1-SNAPSHOT.jar",
++      "sha256": "771b64d6695c8d3d4b8bc8aafaa57fbd6a09e100effb6f2f4c636e2ceee08ac0"
++    },
++    {
++      "file": "dependencies/commons-lang3-3.20.0.jar",
++      "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4"
++    }
++  ],
++  "stdout": "[\n  {\n    \"wire_version\": 1,\n    \"verdict\": \"violation\",\n    \"target\": \"PublicCaller#equalSingleton(int)\",\n    \"domain\": \"selector: int\",\n    \"assume\": \"selector == 0\",\n    \"assert\": \"result\",\n    \"throws\": [],\n    \"throws_checked\": [],\n    \"counterexample\": {\n      \"input\": \"equalSingleton(selector=0)\",\n      \"outcome\": \"false\",\n      \"values\": [\n        \"0\"\n      ],\n      \"shrink_runs\": 0,\n      \"inputs\": [\n        {\n          \"name\": \"selector\",\n          \"type\": \"int\",\n          \"value\": 0\n        }\n      ],\n      \"call\": {\n        \"class\": \"PublicCaller\",\n        \"class_file\": \"PublicCaller.class\",\n        \"classes\": \"after\",\n        \"method\": \"equalSingleton\",\n        \"descriptor\": \"(I)Z\",\n        \"static\": true,\n        \"arguments\": [\n          {\n            \"name\": \"selector\",\n            \"type\": \"int\",\n            \"value\": 0,\n            \"from\": \"selector\"\n          }\n        ]\n      }\n    },\n    \"proof\": \"found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], replayed in the interpreter; domain selector: int\",\n    \"problem\": null,\n    \"statement\": \"/tmp/jvmcontract-property-1101-1796982059463852324-0/harness/PropertyHarness.java\",\n    \"findings\": [\n      {\n        \"rule_id\": \"property-violated\",\n        \"message\": \"Property of PublicCaller#equalSingleton(int) violated: `result` where selector == 0:\\n  equalSingleton(selector=0)\\n    outcome: false\",\n        \"uri\": null,\n        \"line\": 26\n      }\n    ],\n    \"output\": \"✗ Property of PublicCaller#equalSingleton(int) violated: `result` where selector == 0:\\n  equalSingleton(selector=0)\\n    outcome: false\\n  (found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], replayed in the interpreter; domain selector: int)\\n\\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\\n\",\n    \"work\": \"/tmp/jvmcontract-property-1101-1796982059463852324-0\",\n    \"search\": {\n      \"engine\": \"native\",\n      \"checker\": \"jvmcontract's own checker (CaDiCaL)\",\n      \"seconds\": 0.007787424,\n      \"properties\": 1,\n      \"unwind\": 32,\n      \"max_array_length\": 96,\n      \"stage\": \"[0:20]\",\n      \"native\": {\n        \"paths\": 1,\n        \"merges\": 0,\n        \"solver_calls\": 3,\n        \"solving_seconds\": 0.000030988,\n        \"gates_evaluated\": 63,\n        \"evaluating_seconds\": 3.016e-6,\n        \"divisions\": 0,\n        \"divisions_built\": 0,\n        \"multiplications\": 0,\n        \"multiplications_built\": 0,\n        \"variables\": 129,\n        \"clauses\": 320,\n        \"seconds\": 0.006430108,\n        \"loading_seconds\": 0.000574166,\n        \"decoding_seconds\": 0.000093665,\n        \"encoding_seconds\": 0.000077379,\n        \"witness_seconds\": 0.000011011\n      },\n      \"gap_mode\": \"strict\",\n      \"deadline_seconds\": 60.0,\n      \"runs\": [\n        {\n          \"checker\": \"native\",\n          \"purpose\": \"proof\",\n          \"stage\": null,\n          \"budget_seconds\": 60.0,\n          \"seconds\": 0.006,\n          \"ended\": \"violation\",\n          \"ending\": \"counterexample\",\n          \"phases\": {\n            \"loading\": 0.001,\n            \"lowering\": 0.0,\n            \"symbolic\": 0.006,\n            \"encoding\": 0.0,\n            \"solving\": 0.0,\n            \"trace\": 0.0,\n            \"other\": 0.0\n          },\n          \"formula\": {\n            \"variables\": 129,\n            \"clauses\": 320\n          }\n        }\n      ],\n      \"phases\": {\n        \"seconds\": 0.028,\n        \"setup\": 0.001,\n        \"harness\": 0.0,\n        \"gaps\": 0.0,\n        \"contracts\": 0.0,\n        \"runs\": 0.006,\n        \"replay\": 0.008,\n        \"jvm\": 0.0,\n        \"other\": 0.013\n      }\n    },\n    \"replay\": {\n      \"by\": \"interpreter\",\n      \"reproduced\": true\n    },\n    \"stated\": {\n      \"kind\": \"property\",\n      \"domain\": {\n        \"parameters\": [\n          {\n            \"name\": \"selector\",\n            \"type\": \"int\",\n            \"kind\": \"primitive\",\n            \"null\": false\n          }\n        ],\n        \"shared_arrays\": false,\n        \"text\": \"selector: int\"\n      },\n      \"assumptions\": [\n        {\n          \"kind\": \"precondition\",\n          \"text\": \"selector == 0\",\n          \"basis\": \"stated\"\n        },\n        {\n          \"kind\": \"initialization\",\n          \"text\": \"every JDK class is initialized already, its static initializer having run and thrown nothing\",\n          \"basis\": \"engine\"\n        }\n      ],\n      \"observations\": {\n        \"result\": \"the result and the parameters, against result\",\n        \"exceptions\": \"none may be thrown\"\n      },\n      \"bounds\": {\n        \"unwind\": 32,\n        \"max_array_length\": null,\n        \"complete\": false\n      },\n      \"models\": {\n        \"used\": true,\n        \"digest\": \"sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac\",\n        \"classes\": 40,\n        \"jdk\": \"21.0.13\"\n      },\n      \"checker\": {\n        \"engine\": \"native\",\n        \"name\": \"jvmcontract's own checker (CaDiCaL)\",\n        \"solver\": \"CaDiCaL 1.9.5 (bundled)\",\n        \"fallback\": null,\n        \"sat\": {\n          \"solver\": \"CaDiCaL\",\n          \"version\": \"1.9.5\",\n          \"source\": \"bundled by the Rust crate cadical 0.1.16\",\n          \"configuration\": [\n            \"CaDiCaL's default options\",\n            \"incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions\",\n            \"the run's deadline through CaDiCaL's terminate callback\",\n            \"a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback\"\n          ]\n        }\n      },\n      \"gap_mode\": \"strict\",\n      \"confirmation\": null\n    }\n  }\n]\n",
++  "stderr": ""
++}
+--- /dev/null
++++ b/verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/runs/20261211-074705-pr-commons-text-770-review-fe61ee86/observations.json
+@@ -0,0 +1,164 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "3463f836c212035fa4709b69bc898cfd9d602a001f8d77bb10d63c1745371223",
++  "runtimeSha256": "c398c1b600c58516c93371b6e3e3eb6ac3a95f5e5e21af3db8d4173f1fbd119c",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "e4fa098054f2004663fb3a4071283603de6bae3da30f8bdc1f04704b59555bdc",
++    "caller/org/apache/commons/text/similarity/PackagedDistanceCases.java": "57c384e3dc93feafe3811ec207afe45886693de7d192acffa2c9374ef988e646"
++  },
++  "deployments": {
++    "pins": {
++      "callerClasses": {
++        "PublicCaller$Singleton.class": "88d564a34d265f6472b2e8d69ec88efb81dd0de5c6cce8c9f1d0f86d7d92cb56",
++        "PublicCaller.class": "1877e9a253a6a0c9ac81c021a179128a92edde9f993d7b74c46f3ef1669898cb",
++        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
++        "org/apache/commons/text/similarity/PackagedDistanceCases.class": "76087db84262ae9521fc37c80827a1f8250f03c26a8860f630021266118ced0e"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "q1",
++          "outcome": {
++            "return": "-1",
++            "stdoutBytes": "ZGlzdGluY3QgYm94ZXM6IOS9oD10cnVlLCDlpb09dHJ1ZQo="
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q2",
++          "outcome": {
++            "return": "-1",
++            "stdoutBytes": "cHJpb3Igc3dhcD0tMQo="
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q3",
++          "outcome": {
++            "return": "1"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q4",
++          "outcome": {
++            "return": "1"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q5",
++          "outcome": {
++            "return": "3"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q8",
++          "outcome": {
++            "return": "1"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q1",
++          "outcome": {
++            "return": "1",
++            "stdoutBytes": "ZGlzdGluY3QgYm94ZXM6IOS9oD10cnVlLCDlpb09dHJ1ZQo="
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q2",
++          "outcome": {
++            "return": "0",
++            "stdoutBytes": "cHJpb3Igc3dhcD0xCg=="
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q3",
++          "outcome": {
++            "return": "1"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q4",
++          "outcome": {
++            "return": "0"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q5",
++          "outcome": {
++            "return": "3"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q8",
++          "outcome": {
++            "return": "1"
++          },
++          "prediction": "matched"
++        }
++      ]
++    },
++    "test-archive": {
++      "callerClasses": {
++        "PublicCaller$Singleton.class": "88d564a34d265f6472b2e8d69ec88efb81dd0de5c6cce8c9f1d0f86d7d92cb56",
++        "PublicCaller.class": "1877e9a253a6a0c9ac81c021a179128a92edde9f993d7b74c46f3ef1669898cb",
++        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
++        "org/apache/commons/text/similarity/PackagedDistanceCases.class": "76087db84262ae9521fc37c80827a1f8250f03c26a8860f630021266118ced0e"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "q6",
++          "outcome": {
++            "return": "[]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q7",
++          "outcome": {
++            "return": "(\"\",test,10,4) / (\"\",test,4)"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q6",
++          "outcome": {
++            "return": "[(café,café,1,0),(你好,你好,1,0),(naïve,naïve,1,0),(caféè,cafèé,1,1),(你好,好你,1,1)]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q7",
++          "outcome": {
++            "return": "(\"\",test,10,4) / (\"\",test,4)"
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/runs/20261211-074705-pr-commons-text-770-review-fe61ee86/runtime.json
+@@ -0,0 +1,141 @@
++{
++  "cache": "prepared",
++  "jdk": "21.0.13.0+9-tem",
++  "jdkReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
++  "sha256": {
++    "dependencies/commons-lang3-3.20.0.jar": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4",
++    "fix/commons-text-1.15.1-SNAPSHOT.jar": "7bf3598ccd501d452f6dd1cad8dfb4bd29ba02615170f1d3b9edcf4ed82356c2",
++    "parent/commons-text-1.15.1-SNAPSHOT.jar": "771b64d6695c8d3d4b8bc8aafaa57fbd6a09e100effb6f2f4c636e2ceee08ac0",
++    "fix/commons-text-1.15.1-SNAPSHOT-tests.jar": "acd9173ab0e230f2a17d068f5b78afffbb6d8a3773ae133e46211ae1e74d0d43",
++    "dependencies/junit-jupiter-5.14.4.jar": "a573c9a99af73e1889d1d3ed7e12067c85cff6a821b96a1916e5ccccc375ae58",
++    "dependencies/junit-jupiter-api-5.14.4.jar": "aa1ae085fd92dfdbf85d867e60e59adc599bac183b46fc7e0698198bf426ad3f",
++    "dependencies/opentest4j-1.3.0.jar": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
++    "dependencies/junit-platform-commons-1.14.4.jar": "55c8a0c069ac1bc4e1f8bbb26b5eae95cbd10e4ff1b23248441ab61a607381e1",
++    "dependencies/apiguardian-api-1.1.2.jar": "b509448ac506d607319f182537f0b35d71007582ec741832a1f111e5b5b70b38",
++    "dependencies/junit-jupiter-params-5.14.4.jar": "28f2a8dab5b9d259b18fa6b0ba5a6f302cbc70dd875f42032ea9e3afea09a870",
++    "dependencies/junit-jupiter-engine-5.14.4.jar": "e1e35cf651ae1635638d431ea4412d5c65938be54150444f07ba659586042b11",
++    "dependencies/junit-platform-engine-1.14.4.jar": "3c7f3f84a6747aef0db6bd5fdd2a6c8fe37132e653c939bd67387377af66d91c",
++    "dependencies/junit-pioneer-1.9.1.jar": "0a62be4447e4066d628705e298e91d557b5f01c1f3f143501dc3eac36da59230",
++    "dependencies/junit-platform-launcher-1.14.4.jar": "768d62f1b2a523713b702db53609c230af62bbd645fc2c07a7d794df4da32228",
++    "dependencies/byte-buddy-1.18.10.jar": "8b31f4ea806afaa900b67bffd8498760d1f65464f4c2ea78cdbda2f3e633898b",
++    "dependencies/byte-buddy-agent-1.18.10.jar": "9cfa3c71c8f07bfb5f4c3c68db7715940d792801eba82d346fc343f7bd7c2401",
++    "dependencies/commons-io-2.22.0.jar": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758",
++    "dependencies/commons-rng-simple-1.7.jar": "51ba35ba3e15d51485b6215388263fe05f037acdbdea48fb51cda955468326b3",
++    "dependencies/commons-rng-client-api-1.7.jar": "5f9e1105264473a88efdb4907c9cdf5e944b9aba3f4fac24a5e87809235f2271",
++    "dependencies/commons-rng-core-1.7.jar": "eed60a70ad92ca6245699c5631d531da9c748b1df68ebd343218b2c8094f9218",
++    "dependencies/jmh-core-1.37.jar": "dc0eaf2bbf0036a70b60798c785d6e03a9daf06b68b8edb0f1ba9eb3421baeb3",
++    "dependencies/jopt-simple-5.0.4.jar": "df26cc58f235f477db07f753ba5a3ab243ebe5789d9f89ecf68dd62ea9a66c28",
++    "dependencies/commons-math3-3.6.1.jar": "1e56d7b058d28b65abd256b8458e3885b674c1d588fa43cd7d1cbb9c7ef2b308",
++    "dependencies/jmh-generator-annprocess-1.37.jar": "6a5604b5b804e0daca1145df1077609321687734a8b49387e49f10557c186c77",
++    "dependencies/commons-csv-1.14.1.jar": "32be0e1e76673092f5d12cb790bd2acb6c2ab04c4ea6efc69ea5ee17911c24fe",
++    "dependencies/commons-codec-1.19.0.jar": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f",
++    "dependencies/mockito-inline-5.2.0.jar": "ee52e1c299a632184fba274a9370993e09140429f5e516e6c5570fd6574b297f",
++    "dependencies/mockito-core-5.2.0.jar": "46e3f8dacd8ec62c8aa6fb11f8867624fb44a03e97fdfc628609346d5dc7e159",
++    "dependencies/objenesis-3.3.jar": "02dfd0b0439a5591e35b708ed2f5474eb0948f53abf74637e959b8e4ef69bfeb",
++    "dependencies/js-22.3.5.jar": "a24ff82e925b348cb07fb628c00454fc54c9b918e9b4c7aae7a1a5ee9e588fbd",
++    "dependencies/regex-22.3.5.jar": "29ca4d8b2888cae2d3587e9002c8c7df5fca5445c02015962890fa444d9ebdc4",
++    "dependencies/truffle-api-22.3.5.jar": "497e75b7563ccbffc517e052c7798c2c2e5057259a10eedd23f72ddada54cda4",
++    "dependencies/graal-sdk-22.3.5.jar": "61d128c9789d6868badc65fb887a1d2ec6a8ce765250aef724d62bb627ece0d2",
++    "dependencies/icu4j-71.1.jar": "91c4f8ebf0ceb489547098fe9d5c09a65eb419caea6ed714867f5280800bcf1a",
++    "dependencies/js-scriptengine-22.3.5.jar": "2e059f3cca44ac3c43824a61788fe559bad3613a3b97f11100654dcf13c85de0",
++    "parent/commons-text-1.15.1-SNAPSHOT-tests.jar": "09f0c29a47cc20b3e20233e1bda8ccde64e938ea01ebe136bf1ab04947f7a4b4"
++  },
++  "deployments": {
++    "pins": {
++      "classpath": {
++        "fix": [
++          "fix/commons-text-1.15.1-SNAPSHOT.jar",
++          "dependencies/commons-lang3-3.20.0.jar"
++        ],
++        "parent": [
++          "parent/commons-text-1.15.1-SNAPSHOT.jar",
++          "dependencies/commons-lang3-3.20.0.jar"
++        ]
++      },
++      "providers": {
++        "org.apache.commons.text.similarity.DamerauLevenshteinDistance": 0,
++        "org.apache.commons.text.similarity.SimilarityInput": 0,
++        "org.apache.commons.text.similarity.SimilarityCharacterInput": 0
++      }
++    },
++    "test-archive": {
++      "classpath": {
++        "fix": [
++          "fix/commons-text-1.15.1-SNAPSHOT-tests.jar",
++          "fix/commons-text-1.15.1-SNAPSHOT.jar",
++          "dependencies/commons-lang3-3.20.0.jar",
++          "dependencies/junit-jupiter-5.14.4.jar",
++          "dependencies/junit-jupiter-api-5.14.4.jar",
++          "dependencies/opentest4j-1.3.0.jar",
++          "dependencies/junit-platform-commons-1.14.4.jar",
++          "dependencies/apiguardian-api-1.1.2.jar",
++          "dependencies/junit-jupiter-params-5.14.4.jar",
++          "dependencies/junit-jupiter-engine-5.14.4.jar",
++          "dependencies/junit-platform-engine-1.14.4.jar",
++          "dependencies/junit-pioneer-1.9.1.jar",
++          "dependencies/junit-platform-launcher-1.14.4.jar",
++          "dependencies/byte-buddy-1.18.10.jar",
++          "dependencies/byte-buddy-agent-1.18.10.jar",
++          "dependencies/commons-io-2.22.0.jar",
++          "dependencies/commons-rng-simple-1.7.jar",
++          "dependencies/commons-rng-client-api-1.7.jar",
++          "dependencies/commons-rng-core-1.7.jar",
++          "dependencies/jmh-core-1.37.jar",
++          "dependencies/jopt-simple-5.0.4.jar",
++          "dependencies/commons-math3-3.6.1.jar",
++          "dependencies/jmh-generator-annprocess-1.37.jar",
++          "dependencies/commons-csv-1.14.1.jar",
++          "dependencies/commons-codec-1.19.0.jar",
++          "dependencies/mockito-inline-5.2.0.jar",
++          "dependencies/mockito-core-5.2.0.jar",
++          "dependencies/objenesis-3.3.jar",
++          "dependencies/js-22.3.5.jar",
++          "dependencies/regex-22.3.5.jar",
++          "dependencies/truffle-api-22.3.5.jar",
++          "dependencies/graal-sdk-22.3.5.jar",
++          "dependencies/icu4j-71.1.jar",
++          "dependencies/js-scriptengine-22.3.5.jar"
++        ],
++        "parent": [
++          "parent/commons-text-1.15.1-SNAPSHOT-tests.jar",
++          "parent/commons-text-1.15.1-SNAPSHOT.jar",
++          "dependencies/commons-lang3-3.20.0.jar",
++          "dependencies/junit-jupiter-5.14.4.jar",
++          "dependencies/junit-jupiter-api-5.14.4.jar",
++          "dependencies/opentest4j-1.3.0.jar",
++          "dependencies/junit-platform-commons-1.14.4.jar",
++          "dependencies/apiguardian-api-1.1.2.jar",
++          "dependencies/junit-jupiter-params-5.14.4.jar",
++          "dependencies/junit-jupiter-engine-5.14.4.jar",
++          "dependencies/junit-platform-engine-1.14.4.jar",
++          "dependencies/junit-pioneer-1.9.1.jar",
++          "dependencies/junit-platform-launcher-1.14.4.jar",
++          "dependencies/byte-buddy-1.18.10.jar",
++          "dependencies/byte-buddy-agent-1.18.10.jar",
++          "dependencies/commons-io-2.22.0.jar",
++          "dependencies/commons-rng-simple-1.7.jar",
++          "dependencies/commons-rng-client-api-1.7.jar",
++          "dependencies/commons-rng-core-1.7.jar",
++          "dependencies/jmh-core-1.37.jar",
++          "dependencies/jopt-simple-5.0.4.jar",
++          "dependencies/commons-math3-3.6.1.jar",
++          "dependencies/jmh-generator-annprocess-1.37.jar",
++          "dependencies/commons-csv-1.14.1.jar",
++          "dependencies/commons-codec-1.19.0.jar",
++          "dependencies/mockito-inline-5.2.0.jar",
++          "dependencies/mockito-core-5.2.0.jar",
++          "dependencies/objenesis-3.3.jar",
++          "dependencies/js-22.3.5.jar",
++          "dependencies/regex-22.3.5.jar",
++          "dependencies/truffle-api-22.3.5.jar",
++          "dependencies/graal-sdk-22.3.5.jar",
++          "dependencies/icu4j-71.1.jar",
++          "dependencies/js-scriptengine-22.3.5.jar"
++        ]
++      },
++      "providers": {
++        "org.apache.commons.text.similarity.DamerauLevenshteinDistanceTest": 0
++      }
++    }
++  }
++}
