@@ -6,7 +6,7 @@ A candidate is something a review found beyond the pull request's own question: 
 
 To record what a candidate is: `python3 llm-dlc/tools/review_candidates.py classify ID --as KIND --why TEXT [--evidence LINK] [--entry N]`, where KIND is one of `regression` (a regression introduced by the change), `left-in-place` (a defect the pull request left in place), `artefact` (a harness or fixture artefact), `intended` (intended behaviour), `question` (a question for the maintainers), and `--entry N` names the entry of VF-065 that holds it. An entry of VF-065 that cites a candidate's id is recognised without the command.
 
-**130 candidates** from 72 reviews of 66 pull requests: 33 regression candidate(s) on a merged revision, 78 more to classify, 4 classified, 9 in the register, 6 registered prediction(s) that nothing observed.
+**132 candidates** from 73 reviews of 67 pull requests: 33 regression candidate(s) on a merged revision, 80 more to classify, 4 classified, 9 in the register, 6 registered prediction(s) that nothing observed.
 
 ## Regression candidates on a merged revision
 
@@ -151,7 +151,7 @@ The merge changed each of these. One classified a regression is ready to be conf
 
 Nobody has decided what these are.
 
-### The same on both revisions (50)
+### The same on both revisions (52)
 
 - <a id="rc-c7fd1b8a57"></a>**`RC-c7fd1b8a57`** · [apache/commons-codec #434](https://github.com/apache/commons-codec/pull/434) · `B16.10` (Remaining defect) · registered as a defect; the same on both revisions
   Distinct one-byte values lack a lossless String representation through this codec on both revisions for the binary symbols in T.
@@ -349,6 +349,14 @@ Nobody has decided what these are.
   doc.query("#/a+b") Parent returns space. Landing returns space.
   Parent `4f822e029283` returned `space`. Merge `b55c69e65034` returned `space`.
   [Review](projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/assessments/recovered-handoff/review.md#remaining-defect--fragment-plus) · [Evidence](projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/assessments/recovered-handoff/runs/20261211-111305-pr-json-java-1078-bf-review-ed73b085/observations.json)
+- <a id="rc-a89f1bbbfa"></a>**`RC-a89f1bbbfa`** · [stleary/json-java #1083](https://github.com/stleary/json-java/pull/1083) · `space` (Remaining defect) · registered as a defect; the same on both revisions
+  Build the single token "a b", serialize it, then query that emitted fragment with an independent URI reader: use java.net.URI.create(fragment).getFragment(), prefix nothing, and pass that decoded plain pointer to doc.query. Parent: #/a+b → plus. Landing: #/a+b → plus.
+  Parent `b55c69e65034` returned `#/a+b → plus`. Merge `18e8ef6e6101` returned `#/a+b → plus`.
+  [Review](projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/review.md#remaining-defect--space) · [Evidence](projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json)
+- <a id="rc-e3880f4d91"></a>**`RC-e3880f4d91`** · [stleary/json-java #1083](https://github.com/stleary/json-java/pull/1083) · `plus` (Remaining defect) · registered as a defect; the same on both revisions
+  Supply the external fragment "#/a+b" directly to doc.query on the same two literal keys. Parent: space. Landing: space.
+  Parent `b55c69e65034` returned `space`. Merge `18e8ef6e6101` returned `space`.
+  [Review](projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/review.md#remaining-defect--plus) · [Evidence](projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json)
 - <a id="rc-c890863d19"></a>**`RC-c890863d19`** · [vavr-io/vavr #3387](https://github.com/vavr-io/vavr/pull/3387) · `q5` (Remaining defect) · registered as a defect; the same on both revisions
   Predict both yield [] despite the appended 3.
   Parent `8a8e055575e6` returned `[],false`. Merge `e57be79979c9` returned `[],false`.
