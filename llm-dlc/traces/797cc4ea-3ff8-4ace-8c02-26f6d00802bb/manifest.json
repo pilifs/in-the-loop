@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-11T08:12:47.225Z",
-  "ended": "2026-12-11T08:39:53.702Z",
-  "duration_seconds": 1626,
+  "ended": "2026-12-11T08:44:10.781Z",
+  "duration_seconds": 1884,
   "stats": {
     "turns": 6,
-    "api_calls": 44,
-    "tool_calls": 45,
+    "api_calls": 47,
+    "tool_calls": 49,
     "tool_errors": 1,
     "compactions": 1,
     "peak_context_tokens": 106947,
     "usage": {
-      "input_tokens": 90,
-      "output_tokens": 21566,
-      "cache_read_input_tokens": 3414543,
-      "cache_creation_input_tokens": 164900
+      "input_tokens": 96,
+      "output_tokens": 22831,
+      "cache_read_input_tokens": 3669705,
+      "cache_creation_input_tokens": 171886
     }
   },
   "tools": {
-    "Bash": 44,
+    "Bash": 48,
     "Write": 1
   },
   "files_touched": [
@@ -53,24 +53,24 @@
     {
       "index": 1,
       "started": "2026-12-11T08:23:19.242Z",
-      "ended": "2026-12-11T08:39:53.702Z",
+      "ended": "2026-12-11T08:44:10.781Z",
       "turns": 5,
-      "api_calls": 22,
+      "api_calls": 25,
       "usage": {
-        "input_tokens": 46,
-        "output_tokens": 9269,
-        "cache_read_input_tokens": 1527865,
-        "cache_creation_input_tokens": 69819
+        "input_tokens": 52,
+        "output_tokens": 10534,
+        "cache_read_input_tokens": 1783027,
+        "cache_creation_input_tokens": 76805
       },
-      "peak_context_tokens": 83726
+      "peak_context_tokens": 90712
     }
   ],
   "log": {
-    "sha256": "347c6aef3fda876036aba725b75f26c05d38d63e81b5cd2ca801ad90d3a90ea4",
-    "bytes": 1809793,
-    "lines": 523,
-    "gzip_bytes": 392726,
-    "path": "llm-dlc/traces/797cc4ea-3ff8-4ace-8c02-26f6d00802bb/logs/347c6aef3fda876036aba725b75f26c05d38d63e81b5cd2ca801ad90d3a90ea4.jsonl.gz"
+    "sha256": "2873a984276149c2dc0673114f4faae1e2f37aada7936d959771ed47316d72e2",
+    "bytes": 1897063,
+    "lines": 556,
+    "gzip_bytes": 404330,
+    "path": "llm-dlc/traces/797cc4ea-3ff8-4ace-8c02-26f6d00802bb/logs/2873a984276149c2dc0673114f4faae1e2f37aada7936d959771ed47316d72e2.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -105,6 +105,14 @@
       "summary": "Ask for the landed tests and the caller runtime of jackson-core #1772 on its rebuilt parent (verification pending)",
       "body": "The rebuild of the unreleased jackson-base/jackson-bom 3.3.0-SNAPSHOT parent (readiness dab9ccad2008, resolution job 20261211-082237-resolve-dab9ccad2008-pr-1772-rebuild-its, task job 20261211-074556-pr-jackson-core-1772-pr-1772-rebuilt-inpu-64983fb7) finished, so setup.py tasks wrote the case's other two readiness operations: landed-tests at tests-run (a610eaca6311) and caller-runtime at builds (42a687ba234e), the task the plan names for every claim. Both read the rebuilt tree at their repository door.",
       "log_sha256": "347c6aef3fda876036aba725b75f26c05d38d63e81b5cd2ca801ad90d3a90ea4"
+    },
+    {
+      "change_id": "ppzwsvnunormkrwzwswxrlypqwmyxzmp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record jackson-core #1772's rebuilt parent as ready while its two other tasks wait",
+      "body": "The setup record (written by jobs/setup.py record --into) now shows rebuilt-inputs ready at builds by receipt dab9ccad2008: jackson-bom 204a5f43 (2026-10-01) rebuilt and kept as tree 0dc36e0de6b1, a reconstruction of the unreleased 3.3.0-SNAPSHOT parent. landed-tests (a610eaca6311) and caller-runtime (42a687ba234e) wait for the watcher to admit their resolution jobs; caller-runtime is the plan's task for every claim, so setup is not complete yet.",
+      "log_sha256": "2873a984276149c2dc0673114f4faae1e2f37aada7936d959771ed47316d72e2"
     }
   ],
   "logs": {
@@ -112,6 +120,12 @@
       "bytes": 803838,
       "lines": 165,
       "gzip_bytes": 180058,
+      "url": null
+    },
+    "2873a984276149c2dc0673114f4faae1e2f37aada7936d959771ed47316d72e2": {
+      "bytes": 1897063,
+      "lines": 556,
+      "gzip_bytes": 404330,
       "url": null
     },
     "347c6aef3fda876036aba725b75f26c05d38d63e81b5cd2ca801ad90d3a90ea4": {
