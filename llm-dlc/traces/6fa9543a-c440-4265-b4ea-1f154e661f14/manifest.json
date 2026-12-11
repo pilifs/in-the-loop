@@ -12,48 +12,48 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-11T11:38:52.809Z",
-  "ended": "2026-12-11T11:46:11.892Z",
-  "duration_seconds": 439,
+  "ended": "2026-12-11T12:08:24.979Z",
+  "duration_seconds": 1772,
   "stats": {
-    "turns": 2,
-    "api_calls": 22,
-    "tool_calls": 22,
+    "turns": 7,
+    "api_calls": 51,
+    "tool_calls": 46,
     "tool_errors": 0,
     "compactions": 0,
-    "peak_context_tokens": 105368,
+    "peak_context_tokens": 132705,
     "usage": {
-      "input_tokens": 44,
-      "output_tokens": 8294,
-      "cache_read_input_tokens": 1906684,
-      "cache_creation_input_tokens": 91461
+      "input_tokens": 110,
+      "output_tokens": 15927,
+      "cache_read_input_tokens": 5336225,
+      "cache_creation_input_tokens": 118798
     }
   },
   "tools": {
-    "Bash": 22
+    "Bash": 46
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-11T11:38:52.809Z",
-      "ended": "2026-12-11T11:46:11.892Z",
-      "turns": 2,
-      "api_calls": 22,
+      "ended": "2026-12-11T12:08:24.979Z",
+      "turns": 7,
+      "api_calls": 51,
       "usage": {
-        "input_tokens": 44,
-        "output_tokens": 8294,
-        "cache_read_input_tokens": 1906684,
-        "cache_creation_input_tokens": 91461
+        "input_tokens": 110,
+        "output_tokens": 15927,
+        "cache_read_input_tokens": 5336225,
+        "cache_creation_input_tokens": 118798
       },
-      "peak_context_tokens": 105368
+      "peak_context_tokens": 132705
     }
   ],
   "log": {
-    "sha256": "83b183a0faff916bb71ccba9013158c6d3c8723f3a59356878e97dddcd65735b",
-    "bytes": 949611,
-    "lines": 241,
-    "gzip_bytes": 197774,
-    "path": "llm-dlc/traces/6fa9543a-c440-4265-b4ea-1f154e661f14/logs/83b183a0faff916bb71ccba9013158c6d3c8723f3a59356878e97dddcd65735b.jsonl.gz"
+    "sha256": "466ce21efc38bd29569b4b1cbef1a00ba0a3384976b8371638fe5e179763dfbb",
+    "bytes": 1345978,
+    "lines": 476,
+    "gzip_bytes": 241670,
+    "path": "llm-dlc/traces/6fa9543a-c440-4265-b4ea-1f154e661f14/logs/466ce21efc38bd29569b4b1cbef1a00ba0a3384976b8371638fe5e179763dfbb.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -72,6 +72,14 @@
       "summary": "Make the json-java#1083 tasks ready behind a Maven door (verification pending)",
       "body": "The pin job 20261211-111230-pr-json-java-1083-fd-pin-6d58c83a passed (its result is on line c5a360ad967e, read there by setup.py wait), and the input lock has 5 entries and no problems. Two readiness operations are written: the plan's caller-runtime 86c45447e7dd at builds and landed-tests 7558ce8653db at tests-run, with jobs 20261211-111230-pr-json-java-1083-fd-pr-1083-caller-runti-61cdd5d9 and 20261211-111230-pr-json-java-1083-fd-pr-1083-landed-tests-0f56e2e2 waiting on them.",
       "log_sha256": "83b183a0faff916bb71ccba9013158c6d3c8723f3a59356878e97dddcd65735b"
+    },
+    {
+      "change_id": "kszlzmynxwlssqkwslxnmwxvnoqtwvor",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the json-java#1083 setup: both tasks ready",
+      "body": "The setup of pr-json-java-1083-fdd889a05ba3 is complete. The plan's caller-runtime (route, compile, observation, checker) is ready at builds by receipt 86c45447e7dd, and landed-tests at tests-run by receipt 7558ce8653db (74 tests ran offline across both pins). Both pins were built with Maven 3.10.0 on Temurin 1.8.0_512, resolving from the S-batch mirror on this machine and Maven Central, with no warnings. setup.py record reports the plan complete with nothing withheld. Judgments J1 (build configuration, both pins built afresh) and J2 (levels are enough, setup complete) are in the record.",
+      "log_sha256": "466ce21efc38bd29569b4b1cbef1a00ba0a3384976b8371638fe5e179763dfbb"
     }
   ],
   "logs": {
@@ -79,6 +87,12 @@
       "bytes": 793100,
       "lines": 158,
       "gzip_bytes": 178206,
+      "url": null
+    },
+    "466ce21efc38bd29569b4b1cbef1a00ba0a3384976b8371638fe5e179763dfbb": {
+      "bytes": 1345978,
+      "lines": 476,
+      "gzip_bytes": 241670,
       "url": null
     },
     "83b183a0faff916bb71ccba9013158c6d3c8723f3a59356878e97dddcd65735b": {
