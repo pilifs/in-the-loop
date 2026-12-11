@@ -38,6 +38,8 @@ import run_common
 
 
 QUEUE_LOOK = 30  # seconds between two looks of `wait` at the verification queue
+WATCH_RUNNER_STATE = "verification/.state/watch-runner.json"
+WATCH_RUNNER_LOG = "verification/.state/runner.log"
 
 
 def _verification_layout():
@@ -165,6 +167,105 @@ def project_deliveries(run, *, history=False):
              "status": r["status"], "receipt": r["receiptSha256"], "attention": r.get("attention", []),
              "integration": r.get("integration", [])} for r in reports]
     return {"collected": rows, "attention": [r for r in rows if r["status"] != "passed" or r["attention"] or r["integration"]]}
+
+
+def _read_watch_runner(root: Path) -> dict:
+    try:
+        data = json.loads((root / WATCH_RUNNER_STATE).read_text())
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _write_watch_runner(root: Path, data: dict) -> None:
+    path = root / WATCH_RUNNER_STATE
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=1) + "\n")
+
+
+def ensure_runner(root: Path, status: dict) -> dict | None:
+    """Run-independent runner starter for `brief_queue.py watch`: starts `jobs/pipeline.py run` (logging to
+    `verification/.state/runner.log`) or nudges an active runner whenever queued/deferred jobs not waiting on
+    unanswered readiness need execution, so setup pin/resolution jobs do not sit idle waiting for another run's
+    `single_run.py wait`. Never runs inside a worker sandbox."""
+    if not status or status.get("drain"):
+        return None
+    unanswered = {job for request in status.get("readiness") or [] if request.get("unanswered")
+                  for job in request.get("wantedBy") or []}
+    waiting = [job["id"] for job in status.get("jobs") or []
+               if job.get("state") in CAN_START and not job.get("result")
+               and not job.get("supersededBy") and job.get("id") not in unanswered]
+    saved = _read_watch_runner(root)
+    if not waiting:
+        if saved.get("nudged"):
+            _write_watch_runner(root, {**saved, "nudged": []})
+        return None
+    runner = status.get("runner") or {}
+    at_work = alive(saved.get("pid")) or bool(runner.get("atWork")) or bool((runner.get("elsewhere") or {}).get("pid"))
+    if at_work:
+        if [j for j in waiting if j not in (saved.get("nudged") or [])]:
+            nudge(root)
+            _write_watch_runner(root, {**saved, "nudged": waiting})
+        return None
+    log_path = root / WATCH_RUNNER_LOG
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    pid = detached([sys.executable, str(pipeline_path(root)), "run"], root, log_path)
+    _write_watch_runner(root, {"pid": pid, "started": conductor.now(), "jobs": waiting, "nudged": waiting})
+    return {"kind": "verification", "pid": pid, "jobs": waiting,
+            "note": f"{len(waiting)} job(s) waited and no runner was at work: started the runner (pipeline.py run, output in {log_path})."}
+
+
+def tend_watch(root: Path) -> dict | None:
+    """Host-side queue tending for `brief_queue.py watch`: collect finished jobs, admit unanswered readiness
+    resolutions, and ensure a runner is active for queued pin/resolution/proof jobs. Safe no-op when `root`
+    has no `jobs/pipeline.py` or the queue cannot be read."""
+    if not pipeline_path(root).is_file():
+        return None
+    status = queue(root)
+    if not status:
+        return None
+    done: dict = {}
+    staging = root / "verification/.state/assembly-staging"
+    interrupted = staging.is_dir() and next(staging.glob("*/*/result.json"), None) is not None
+    if in_state(status, "finished") or status.get("collectedNotCommitted") or interrupted:
+        try:
+            with writer(root):
+                r = pipeline(root, "collect", "--json")
+                said = json.loads(r.stdout) if r.returncode == 0 else None
+                if isinstance(said, dict):
+                    ids = [row["id"] for row in said.get("collected") or []] + [row["id"] for row in said.get("uncommitted") or []]
+                    if ids:
+                        title, body = (run_common.portable(said["commit"][part], root) for part in ("summary", "body"))
+                        paths = pipeline(root, "commit-paths").stdout.split()
+                        subprocess.run([sys.executable, str(root / "llm-dlc" / "tools" / "sync.py"), "commit", "--only", *paths,
+                                        "-m", title, "-m", f"{body} Collected by the queue watcher (`brief_queue.py watch`)."],
+                                       cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+                        done["collected"] = ids
+        except (Problem, OSError, ValueError):
+            pass
+        status = queue(root) or status
+    if [r for r in status.get("readiness") or [] if r.get("unanswered")]:
+        try:
+            with writer(root):
+                r = pipeline(root, "resolve", "--json", "--by", "the queue watcher", "--run-phase", "watcher")
+                said = json.loads(r.stdout) if r.returncode == 0 else None
+                if isinstance(said, dict) and said.get("written"):
+                    jobs = [row["job"] for row in said["written"]]
+                    operations = sorted({row["operation"] for row in said["written"] if row.get("operation")})
+                    subprocess.run([sys.executable, str(root / "llm-dlc" / "tools" / "sync.py"), "commit", "--only", "verification/jobs", *operations,
+                                    "-m", f"Queue the resolution of {len(jobs)} readiness request(s) (verification pending)",
+                                    "-m", "Jobs: " + ", ".join(jobs) + ". Admitted by the queue watcher (`brief_queue.py watch`)."],
+                                   cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+                    done["admitted"] = jobs
+        except (Problem, OSError, ValueError):
+            pass
+        status = queue(root) or status
+    try:
+        if started := ensure_runner(root, status):
+            done["runner"] = started
+    except (Problem, OSError, ValueError):
+        pass
+    return done or None
 
 
 def start_runner(run: Run, status: dict) -> dict | None:

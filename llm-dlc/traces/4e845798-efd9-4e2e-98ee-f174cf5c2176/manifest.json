@@ -12,28 +12,28 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-11T14:37:21Z",
-  "duration_seconds": 142812,
+  "ended": "2026-12-11T14:56:42Z",
+  "duration_seconds": 143973,
   "stats": {
     "turns": 13,
-    "api_calls": 499,
-    "tool_calls": 945,
-    "tool_errors": 63,
+    "api_calls": 540,
+    "tool_calls": 997,
+    "tool_errors": 67,
     "compactions": 3,
     "peak_context_tokens": 511158,
     "usage": {
-      "input_tokens": 3624928,
-      "output_tokens": 527361,
-      "cache_read_input_tokens": 135710568,
+      "input_tokens": 3745152,
+      "output_tokens": 554583,
+      "cache_read_input_tokens": 154736460,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 415,
-    "Read": 357,
-    "Edit": 106,
-    "update_steps": 30,
-    "manage_task": 23,
+    "Bash": 431,
+    "Read": 378,
+    "Edit": 117,
+    "update_steps": 32,
+    "manage_task": 25,
     "Agent": 6,
     "Write": 6,
     "AskUserQuestion": 1,
@@ -78,7 +78,9 @@
     "llm-dlc/specification.md",
     "llm-dlc/tools/agent_client.py",
     "llm-dlc/tools/agy_client.py",
+    "llm-dlc/tools/brief_queue.py",
     "llm-dlc/tools/codex_rollout.py",
+    "llm-dlc/tools/families.py",
     "llm-dlc/tools/finding_numbers.py",
     "llm-dlc/tools/fork_record.py",
     "llm-dlc/tools/landing.py",
@@ -86,6 +88,8 @@
     "llm-dlc/tools/project_pr.py",
     "llm-dlc/tools/project_routing.py",
     "llm-dlc/tools/project_worker.py",
+    "llm-dlc/tools/proof_line.py",
+    "llm-dlc/tools/queue_keeping.py",
     "llm-dlc/tools/queue_settings.py",
     "llm-dlc/tools/sync.py",
     "llm-dlc/tools/sync_commands/adopt_logs.py",
@@ -97,8 +101,11 @@
     "llm-dlc/tools/test_landing.py",
     "llm-dlc/tools/test_project_classpath.py",
     "llm-dlc/tools/test_project_routing.py",
+    "llm-dlc/tools/test_queue_keeping.py",
     "llm-dlc/tools/test_queue_kinds.py",
+    "llm-dlc/tools/test_round_handoff.py",
     "llm-dlc/tools/test_shared_working_copy.py",
+    "llm-dlc/tools/test_wave_operations.py",
     "llm-dlc/tools/test_workspaces.py",
     "llm-dlc/tools/writer_projections.py",
     "verification/README.md",
@@ -154,24 +161,24 @@
     {
       "index": 3,
       "started": "2026-12-11T13:10:26Z",
-      "ended": "2026-12-11T14:37:21Z",
+      "ended": "2026-12-11T14:56:42Z",
       "turns": 2,
-      "api_calls": 130,
+      "api_calls": 171,
       "usage": {
-        "input_tokens": 557712,
-        "output_tokens": 147578,
-        "cache_read_input_tokens": 32261119,
+        "input_tokens": 677936,
+        "output_tokens": 174800,
+        "cache_read_input_tokens": 51287011,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 429699
+      "peak_context_tokens": 496291
     }
   ],
   "log": {
-    "sha256": "dd114d4b00ff8d007a1da9d2bf0068182e8fab7c203c2853971937d25652de10",
-    "bytes": 5633554,
-    "lines": 1533,
-    "gzip_bytes": 1541955,
-    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/dd114d4b00ff8d007a1da9d2bf0068182e8fab7c203c2853971937d25652de10.jsonl.gz"
+    "sha256": "9c3fef06ea71f7df232a2d4926af959702751ded1df38a0c77498304889c39c0",
+    "bytes": 5839512,
+    "lines": 1633,
+    "gzip_bytes": 1585475,
+    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/9c3fef06ea71f7df232a2d4926af959702751ded1df38a0c77498304889c39c0.jsonl.gz"
   },
   "subagents": [
     {
@@ -1017,6 +1024,14 @@
       "summary": "Restore sibling manifests from parent szqoqlolzypn",
       "body": "Restored llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/manifest.json and 6c5c7798-21e3-46a5-b989-5313736bdc7f/manifest.json from parent szqoqlolzypn after rxorzkyosorl's working copy snapshotted pre-rewrite copies when default updated szqoqlolzypn.",
       "log_sha256": "dd114d4b00ff8d007a1da9d2bf0068182e8fab7c203c2853971937d25652de10"
+    },
+    {
+      "change_id": "mrpopvxrswwuxkslrlprmlwkpxtrunnl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Auto-resume blocked setup retries, split watcher attention label, and tend runner from queue watch",
+      "body": "llm-dlc/tools/proof_line.py: exclude superseded jobs (supersededBy) in jobs_of() so replaced Gradle/jmh failures never permanently poison stuck/attention (#1775, #1078); during setup, auto-resume once per distinct blocked-only job set (up to OWED_LIMIT times per run, recorded in entry['continued']) when a readiness resolution returns and blocks dependent tasks; record structured actor ('person' only for sign-in stops, 'watcher' otherwise) on entry['attention'].\n\nllm-dlc/tools/families.py: add 'watcher' to OUTSIDE and return attention_actor(attention) in stand() and signature() so brief_queue.py families/status displays 'waits for a watcher' instead of misleadingly showing 'waits for a person' for watcher-actionable stops (#1775, #1078).\n\nllm-dlc/tools/queue_keeping.py & brief_queue.py: factor run-independent ensure_runner() and tend_watch() (collecting finished jobs, admitting unanswered readiness resolutions, and starting/nudging jobs/pipeline.py run on the host side while respecting drain and unanswered readiness) and call tend_watch() inside brief_queue.py watch_look() so setup pin/resolution jobs do not sit idle waiting for another run's single_run.py wait.",
+      "log_sha256": "9c3fef06ea71f7df232a2d4926af959702751ded1df38a0c77498304889c39c0"
     }
   ],
   "logs": {
@@ -1216,6 +1231,12 @@
       "bytes": 1465807,
       "lines": 191,
       "gzip_bytes": 431656,
+      "url": null
+    },
+    "9c3fef06ea71f7df232a2d4926af959702751ded1df38a0c77498304889c39c0": {
+      "bytes": 5839512,
+      "lines": 1633,
+      "gzip_bytes": 1585475,
       "url": null
     },
     "9eb97f2d59e9489da95325749a0ab01a6cd35609fbb7b2528c6ec6e82de436e4": {

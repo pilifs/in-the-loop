@@ -2704,11 +2704,15 @@ def nonblocking_next(root: Path):
 
 
 def watch_look(root: Path) -> dict | None:
-    """One look of `watch`: poll the dispatcher where it has entries to work on (a phase that ended by itself is
-    landed and the next one admitted, as `single_run.py wait` does at each of its looks), then say what happened and
-    what stands that someone has to hear of, each standing thing once: a phase that has ended and is not landed (it
-    waits on its own jobs, or it stopped in a way that takes judgment, or it is a brief's own run, which the watcher
-    hands over), a round's problem, and the dispatcher's calls for attention. None when there is nothing to say."""
+    """One look of `watch`: tend the verification job queue (collecting finished jobs, admitting readiness
+    resolutions, and starting the runner when queued pin/resolution/proof jobs wait), poll the dispatcher where
+    it has entries to work on (a phase that ended by itself is landed and the next one admitted, as `single_run.py
+    wait` does at each of its looks), then say what happened and what stands that someone has to hear of, each
+    standing thing once: a phase that has ended and is not landed (it waits on its own jobs, or it stopped in a
+    way that takes judgment, or it is a brief's own run, which the watcher hands over), a round's problem, and
+    the dispatcher's calls for attention. None when there is nothing to say."""
+    import queue_keeping
+    tended = queue_keeping.tend_watch(root)
     data = read(root)
     dispatches = bool(data.get("assembly")) and polls(data)
     report = cmd_next(root, False, wait=0) if dispatches else {}
@@ -2774,6 +2778,7 @@ def watch_look(root: Path) -> dict | None:
     if not events and not flags:
         return None
     return {"kind": "queue", **events, **({"flags": flags} if flags else {}),
+            **({"queueTended": tended} if tended else {}),
             **({"jobObservations": observations} if observations else {}),
             **({"next": report["next"]} if report.get("next") else {}),
             "note": "what the queue did by itself is above; a phase under `flags.unlanded` has ended and is not landed: one that waits "
