@@ -53,12 +53,12 @@
       "jdk": "jdk-1.8.0_512",
       "tools": [
         "jdk-1.8.0_512",
-        "gradle-6.3"
+        "maven-3.10.0"
       ],
       "operation": {
         "door": {
           "tools": [
-            "gradle"
+            "maven"
           ]
         }
       },
@@ -67,7 +67,7 @@
           "name": "landed-tests",
           "level": "tests-run",
           "independent": true,
-          "timeout": 5400,
+          "timeout": 3600,
           "title": "pr-1078: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
           "steps": [
             {
@@ -102,22 +102,21 @@
             }
           ],
           "resources": {
-            "cpus": 4,
-            "memory": "6G",
-            "duration": "60m"
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
           },
           "describes": {
             "template": "jobs/case_task.py",
-            "templateSha256": "b1168c7e0804aca58b1109c83a70250b662157fccd61d40cd9cc0785547e72f8",
+            "templateSha256": "25396b1b5773ff28b13666d0b08cebe12c060e0ab6a672070269ed5dbd85b6ac",
             "spec": {
               "path": "verification/setups/pr-json-java-1078-88baa33522f2/cases/pr-1078.json",
-              "sha256": "f15dd154a8f49093b4ce69dbfef314a6d4c64cab8cafe09109c432feba11236c"
+              "sha256": "68c10e05e7a09a4e6f1061b8733332cdc12f129df1431c89004f4966cd1cb149"
             },
-            "build": "gradle on JDK 8",
+            "build": "maven on JDK 8",
             "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
             "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
             "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
-            "gradleHome": "the step's own, kept between a resolution's rounds",
             "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
             "profile": {
               "repository": "stleary/json-java",
@@ -164,7 +163,7 @@
           "name": "caller-runtime",
           "level": "builds",
           "independent": true,
-          "timeout": 5400,
+          "timeout": 3600,
           "steps": [
             {
               "name": "fix",
@@ -192,23 +191,22 @@
             }
           ],
           "resources": {
-            "cpus": 4,
-            "memory": "6G",
-            "duration": "60m"
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
           },
           "title": "pr-1078: the plan's task caller-runtime (route, compile, observation, checker): the task template's step on the same spec, at the level builds",
           "describes": {
             "template": "jobs/case_task.py",
-            "templateSha256": "b1168c7e0804aca58b1109c83a70250b662157fccd61d40cd9cc0785547e72f8",
+            "templateSha256": "25396b1b5773ff28b13666d0b08cebe12c060e0ab6a672070269ed5dbd85b6ac",
             "spec": {
               "path": "verification/setups/pr-json-java-1078-88baa33522f2/cases/pr-1078.json",
-              "sha256": "f15dd154a8f49093b4ce69dbfef314a6d4c64cab8cafe09109c432feba11236c"
+              "sha256": "68c10e05e7a09a4e6f1061b8733332cdc12f129df1431c89004f4966cd1cb149"
             },
-            "build": "gradle on JDK 8",
+            "build": "maven on JDK 8",
             "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
             "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
             "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
-            "gradleHome": "the step's own, kept between a resolution's rounds",
             "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
             "profile": {
               "repository": "stleary/json-java",
@@ -252,6 +250,11 @@
         "revision": "4f822e02928307e8388699f43c9579a510baea32"
       },
       "as": "downloads/gradle-6.3-bin.zip"
+    },
+    {
+      "id": "maven-3.10.0",
+      "kind": "tree",
+      "path": "~/.sdkman/candidates/maven/3.10.0"
     }
   ],
   "operation": {
