@@ -1,0 +1,429 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/stleary/json-java/pull/1083",
+  "revisions": {
+    "parent": "b55c69e65034e0531f643ae5670d645b15a1f721",
+    "fix": "18e8ef6e610108be1558bfbfa148744d00d88f25"
+  },
+  "routingSha256": "f43dfe6b16931d1f474177face1d4b985bab8d8973b4d413ed26607e0a12b488",
+  "brief": "llm-dlc/loops/pr-json-java-1083-451f3bde3756-brief.md",
+  "summary": "Does a builder holding one literal slash emit a fragment spelling that identifies one token?",
+  "entry": "Let F(t) be JSONPointer.builder().append(t).build().toURIFragment() on a fresh builder. Supply Java Strings and compare the entire returned String, including the leading #, case of hex digits and every separator.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/assessments/fragment-spelling-registered/public",
+    "module": ".",
+    "provider": "org.json.JSONPointer",
+    "setupTask": "caller-runtime",
+    "formalAttempt": {
+      "claim": "slash-spelling",
+      "entry": "PublicCaller#slashSpelling(int)",
+      "assume": "selector == 0",
+      "replay": {
+        "main": "PublicCaller",
+        "inputs": [
+          [
+            "0"
+          ]
+        ]
+      },
+      "assert": "result"
+    },
+    "runtimeSha256": "d98bb382d0e09ed3b0fdfe2c4a2a06b23dca962d3282efd3336eeae0e03dd84a"
+  },
+  "environments": {
+    "compile": {
+      "task": "caller-runtime",
+      "match": "compatible",
+      "version": "8"
+    },
+    "observation": {
+      "task": "caller-runtime",
+      "match": "compatible",
+      "version": "8"
+    },
+    "checker": {
+      "task": "caller-runtime",
+      "match": "compatible",
+      "version": "8"
+    }
+  },
+  "prerequisites": {
+    "compile": "Original root module at each pin and a compatible JDK for a separately compiled caller.",
+    "observation": "Both original org.json artifacts, ordered classpaths and the observation JVM.",
+    "checker": "Same separately compiled predicate, ordered original archives and Temurin 8u512 as the original JVM readback. Strict mode, unwind 32, max array length 96."
+  },
+  "subjectCoverage": {
+    "subject-68978afb822a": [
+      "slash",
+      "single-tilde",
+      "letter",
+      "root",
+      "tilde",
+      "space",
+      "plus",
+      "slash-spelling"
+    ],
+    "subject-8ee0d969ab50": "Pinned JSONPointerTest updates the tilde spelling and adds mixed-path and colliding-key round trips."
+  },
+  "claims": [
+    {
+      "id": "slash",
+      "briefId": "1083.1",
+      "role": "Intent",
+      "subjectId": "subject-68978afb822a",
+      "method": "original-jvm",
+      "control": "root",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "F(\"/\")",
+      "statement": "F(\"/\") returns #/%2F on the parent and #/%7E1 on the landing.",
+      "basis": "A literal slash becomes the pointer escape ~1. The shipped UTF-8 form encoder spells its tilde %7E.",
+      "falsifier": "An exception or any String differing from the registered spelling on its revision.",
+      "expected": {
+        "parent": {
+          "return": "#/%2F"
+        },
+        "fix": {
+          "return": "#/%7E1"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Encode the slash directly, losing the distinction from a separator.",
+        "observation": "F(\"/\") returns #/%2F on the parent and #/%7E1 on the landing.",
+        "independentControl": "A fresh empty builder serializes the root as # on both."
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONPointer",
+        "org.json.JSONPointer$Builder"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "3490bcf671d27d85713f515407d8dde6d6676ec27457542867d8899b626fb7c1",
+          "org.json.JSONPointer": "60a27d3ec5eaf56a459cd85a8c4882551fb309fab62cd5a2602c1a9aae588746",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        },
+        "parent": {
+          "PublicCaller": "3490bcf671d27d85713f515407d8dde6d6676ec27457542867d8899b626fb7c1",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        }
+      }
+    },
+    {
+      "id": "single-tilde",
+      "briefId": "1083.7",
+      "role": "Variation",
+      "subjectId": "subject-68978afb822a",
+      "method": "original-jvm",
+      "control": "letter",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "F(\"~\")",
+      "statement": "F(\"~\") returns #/%7E on the parent and #/%7E0 on the landing.",
+      "basis": "Only the token changes from slash to tilde. The pointer escape for literal tilde is ~0, then the form encoder spells its tilde %7E.",
+      "falsifier": "An exception or any String differing from the registered spelling on its revision.",
+      "expected": {
+        "parent": {
+          "return": "#/%7E"
+        },
+        "fix": {
+          "return": "#/%7E0"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Escape slash only and encode the bare tilde.",
+        "observation": "F(\"~\") returns #/%7E on the parent and #/%7E0 on the landing.",
+        "independentControl": "A fresh F(\"a\") returns #/a on both."
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONPointer",
+        "org.json.JSONPointer$Builder"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "3490bcf671d27d85713f515407d8dde6d6676ec27457542867d8899b626fb7c1",
+          "org.json.JSONPointer": "60a27d3ec5eaf56a459cd85a8c4882551fb309fab62cd5a2602c1a9aae588746",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        },
+        "parent": {
+          "PublicCaller": "3490bcf671d27d85713f515407d8dde6d6676ec27457542867d8899b626fb7c1",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        }
+      }
+    },
+    {
+      "id": "letter",
+      "briefId": "1083.2",
+      "role": "Control",
+      "subjectId": "subject-68978afb822a",
+      "method": "original-jvm",
+      "control": "root",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "F(\"a\")",
+      "statement": "F(\"a\") returns #/a on the parent and #/a on the landing.",
+      "basis": "Both escaping steps preserve ASCII a. The nonempty fragment checks the ordinary-token path independently of slash and root.",
+      "falsifier": "An exception or any String differing from the registered spelling on its revision.",
+      "expected": {
+        "parent": {
+          "return": "#/a"
+        },
+        "fix": {
+          "return": "#/a"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Apply the slash substitution to every one-character token.",
+        "observation": "F(\"a\") returns #/a on the parent and #/a on the landing.",
+        "independentControl": "A fresh empty builder serializes the root as # on both.",
+        "remainingQuestion": "Does the slash spelling change from #/%2F to #/%7E1?"
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONPointer",
+        "org.json.JSONPointer$Builder"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "3490bcf671d27d85713f515407d8dde6d6676ec27457542867d8899b626fb7c1",
+          "org.json.JSONPointer": "60a27d3ec5eaf56a459cd85a8c4882551fb309fab62cd5a2602c1a9aae588746",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        },
+        "parent": {
+          "PublicCaller": "3490bcf671d27d85713f515407d8dde6d6676ec27457542867d8899b626fb7c1",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        }
+      }
+    },
+    {
+      "id": "root",
+      "briefId": "1083.3",
+      "role": "Control",
+      "subjectId": "subject-68978afb822a",
+      "method": "original-jvm",
+      "control": "letter",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "JSONPointer.builder().build().toURIFragment()",
+      "statement": "JSONPointer.builder().build().toURIFragment() returns # on the parent and # on the landing.",
+      "basis": "The root pointer has zero tokens and therefore zero separators.",
+      "falsifier": "An exception or any String differing from the registered spelling on its revision.",
+      "expected": {
+        "parent": {
+          "return": "#"
+        },
+        "fix": {
+          "return": "#"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Emit an empty token for the root, adding a trailing slash.",
+        "observation": "JSONPointer.builder().build().toURIFragment() returns # on the parent and # on the landing.",
+        "independentControl": "A fresh F(\"a\") returns #/a on both.",
+        "remainingQuestion": "Does the slash spelling change from #/%2F to #/%7E1?"
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONPointer",
+        "org.json.JSONPointer$Builder"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "3490bcf671d27d85713f515407d8dde6d6676ec27457542867d8899b626fb7c1",
+          "org.json.JSONPointer": "60a27d3ec5eaf56a459cd85a8c4882551fb309fab62cd5a2602c1a9aae588746",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        },
+        "parent": {
+          "PublicCaller": "3490bcf671d27d85713f515407d8dde6d6676ec27457542867d8899b626fb7c1",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        }
+      }
+    },
+    {
+      "id": "tilde",
+      "briefId": "1083.4",
+      "role": "Challenge",
+      "subjectId": "subject-68978afb822a",
+      "method": "original-jvm",
+      "control": "root",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "new JSONPointer(F(\"~1\")).toString()",
+      "statement": "new JSONPointer(F(\"~1\")).toString() returns /~1 on the parent and /~01 on the landing.",
+      "basis": "A literal tilde must be escaped before the digit. Parsing the external spelling and rendering a plain pointer distinguishes literal ~1 from literal slash.",
+      "falsifier": "An exception or any String differing from the registered spelling on its revision.",
+      "expected": {
+        "parent": {
+          "return": "/~1"
+        },
+        "fix": {
+          "return": "/~01"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Special-case the slash but leave an existing tilde-digit pair untouched.",
+        "observation": "new JSONPointer(F(\"~1\")).toString() returns /~1 on the parent and /~01 on the landing.",
+        "independentControl": "A fresh empty builder serializes the root as # on both."
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONPointer",
+        "org.json.JSONPointer$Builder"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "3490bcf671d27d85713f515407d8dde6d6676ec27457542867d8899b626fb7c1",
+          "org.json.JSONPointer": "60a27d3ec5eaf56a459cd85a8c4882551fb309fab62cd5a2602c1a9aae588746",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        },
+        "parent": {
+          "PublicCaller": "3490bcf671d27d85713f515407d8dde6d6676ec27457542867d8899b626fb7c1",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        }
+      }
+    },
+    {
+      "id": "space",
+      "briefId": "1083.5",
+      "role": "Remaining defect",
+      "subjectId": "subject-68978afb822a",
+      "method": "original-jvm",
+      "control": "root",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "F(\"a b\")",
+      "statement": "F(\"a b\") returns #/a+b on the parent and #/a+b on the landing.",
+      "basis": "Both lack URI-compatible space spelling. RFC 3986 requires the space to be percent-encoded as %20.",
+      "falsifier": "An exception or any String differing from the registered spelling on its revision.",
+      "expected": {
+        "parent": {
+          "return": "#/a+b"
+        },
+        "fix": {
+          "return": "#/a+b"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "A URI-compatible writer emits #/a%20b.",
+        "observation": "F(\"a b\") returns #/a+b on the parent and #/a+b on the landing.",
+        "independentControl": "A fresh empty builder serializes the root as # on both.",
+        "remainingQuestion": "Does the slash spelling change from #/%2F to #/%7E1?"
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONPointer",
+        "org.json.JSONPointer$Builder"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "3490bcf671d27d85713f515407d8dde6d6676ec27457542867d8899b626fb7c1",
+          "org.json.JSONPointer": "60a27d3ec5eaf56a459cd85a8c4882551fb309fab62cd5a2602c1a9aae588746",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        },
+        "parent": {
+          "PublicCaller": "3490bcf671d27d85713f515407d8dde6d6676ec27457542867d8899b626fb7c1",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        }
+      }
+    },
+    {
+      "id": "plus",
+      "briefId": "1083.6",
+      "role": "Remaining defect",
+      "subjectId": "subject-68978afb822a",
+      "method": "original-jvm",
+      "control": "root",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "new JSONPointer(\"#/a+b\").toString()",
+      "statement": "new JSONPointer(\"#/a+b\").toString() returns /a b on the parent and /a b on the landing.",
+      "basis": "Both lack literal-plus preservation on external fragment input. The URI fragment contains a literal plus.",
+      "falsifier": "An exception or any String differing from the registered spelling on its revision.",
+      "expected": {
+        "parent": {
+          "return": "/a b"
+        },
+        "fix": {
+          "return": "/a b"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "A URI-compatible reader returns the plain pointer /a+b.",
+        "observation": "new JSONPointer(\"#/a+b\").toString() returns /a b on the parent and /a b on the landing.",
+        "independentControl": "A fresh empty builder serializes the root as # on both.",
+        "remainingQuestion": "Does the slash spelling change from #/%2F to #/%7E1?"
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONPointer"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "3490bcf671d27d85713f515407d8dde6d6676ec27457542867d8899b626fb7c1",
+          "org.json.JSONPointer": "60a27d3ec5eaf56a459cd85a8c4882551fb309fab62cd5a2602c1a9aae588746"
+        },
+        "parent": {
+          "PublicCaller": "3490bcf671d27d85713f515407d8dde6d6676ec27457542867d8899b626fb7c1",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860"
+        }
+      }
+    },
+    {
+      "id": "slash-spelling",
+      "parentQuestions": [
+        "slash"
+      ],
+      "role": "Formal obligation",
+      "subjectId": "subject-68978afb822a",
+      "method": "strict bounded bytecode",
+      "control": "letter",
+      "requiresRoles": [
+        "compile",
+        "checker",
+        "observation"
+      ],
+      "domain": "PublicCaller#slashSpelling(int), selector == 0. Unwind 32, maximum array length 96.",
+      "statement": "Return \"#/%7E1\".equals(F(\"/\")). Parent false, fix true.",
+      "basis": "A literal slash becomes the pointer escape ~1. The shipped UTF-8 form encoder spells its tilde %7E.",
+      "falsifier": "Parent true, fix false, or an exception on either original JVM.",
+      "observerChallenge": {
+        "alternative": "Encode the slash directly, losing the distinction from a separator.",
+        "observation": "Read the literal slash fragment and replay its exact equality predicate on each pin.",
+        "independentControl": "F(\"a\") returns #/a on both pins."
+      }
+    }
+  ],
+  "assessment": "fragment-spelling-registered",
+  "questions": [
+    "Does the isolated predicate receive an independently qualified strict verdict on the exact registered deployment?"
+  ],
+  "pairedQualification": {
+    "tools": {
+      "verification/experiments/java-pr-fast-follow/measure.py": "4c3cdad60d5bffed30930b80b2f3ad763734e30f14314517e92ff93cfdfe51af",
+      "verification/experiments/java-pr-fast-follow/UpgradeProbe.java": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60"
+    }
+  },
+  "priorWork": "The new String-only caller uses the two original #1083 pins and the caller-runtime producer from the [setup handoff](handoff.json). The earlier compound lookup at these same pins remains open at JSONObject initialization on both sides. [Earlier compound property and first receipts](../../evidence-notes.md#strict-forward-round-trip-on-history-zero)"
+}
