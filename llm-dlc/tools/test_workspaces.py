@@ -525,13 +525,22 @@ class Workspaces(unittest.TestCase):
         with self.at(self.a), mock.patch.dict(os.environ):
             os.environ.pop("ITL_ORIGINALS_OFF")
             self.run_jj("new", self.line_a, self.line_b)
+            # Bulk adopt-logs verifies host archive custody without copying logs into the workspace.
             code, result, err = self.adopt()
-            self.assertEqual((code, result["counts"]["adopted"], result["counts"]["missing"]), (1, 1, 1), err)  # session-a's made-up log is nowhere
+            self.assertEqual((code, result["counts"]["archived"], result["counts"]["adopted"], result["counts"]["missing"]),
+                             (1, 1, 0, 1), err)  # session-a's made-up log is nowhere
+            self.assertFalse(sync.log_path("session-b", sha).exists())
+            # --session SID materializes only the requested session locally.
+            code, result, err = self.adopt("--session", "session-b")
+            self.assertEqual((code, result["counts"]["adopted"], result["counts"]["missing"]), (0, 1, 0), err)
             self.assertEqual([(r["session"], r["sha256"], r.get("from")) for r in result["logs"] if r["state"] == "adopted"],
                              [("session-b", sha, "the private archive on this machine")])
             self.assertEqual(gzip.decompress(sync.log_path("session-b", sha).read_bytes()), data)  # the same identity
+            with mock.patch("sys.stderr", io.StringIO()):
+                self.assertEqual(sync.cmd_adopt_logs(["--session", "no-such-session"]), 2)
             self.assertEqual((sync.adoption()["counts"]["present"], sync.adoption()["counts"]["public"]), (1, 1))  # not taken twice
-            # Another machine, with nothing but the store: the same digest, read by its key, with no listing.
+            # Another machine, with nothing but the store: default adopt-logs recovers into shared host custody
+            # without writing into the checkout, and --materialize writes locally when explicitly asked.
             archive = artifacts.Archive()
             self.assertEqual(archive.upload()["objects"], {"remote_verified": 2})
             archive.close()
@@ -539,7 +548,10 @@ class Workspaces(unittest.TestCase):
             listed = mock.patch.object(artifacts.DirStore, "list", side_effect=AssertionError("the store was listed"))
             with mock.patch.dict(os.environ, {"ITL_ORIGINALS_HOME": str(self.base_dir / "another-machine")}), listed:
                 code, result, _ = self.adopt()
-            self.assertEqual([r["from"] for r in result["logs"] if r["state"] == "adopted"], ["the private archive's store"])
+                self.assertEqual([r["from"] for r in result["logs"] if r["state"] == "archived"], ["the private archive's store"])
+                self.assertFalse(sync.log_path("session-b", sha).exists())
+                code, result, _ = self.adopt("--materialize")
+            self.assertEqual([r["from"] for r in result["logs"] if r["state"] == "adopted"], ["the private archive on this machine"])
             self.assertEqual(gzip.decompress(sync.log_path("session-b", sha).read_bytes()), data)
 
     def test_check_takes_a_log_another_line_sealed_from_the_archive_before_calling_it_missing(self):
@@ -759,7 +771,7 @@ class Workspaces(unittest.TestCase):
             self.assertEqual((code, result["counts"]["adopted"], result["counts"]["damaged"]), (0, 1, 1), err)
             self.assertEqual(gzip.decompress(here.read_bytes()), data)
             self.assertEqual(gzip.decompress(here.with_name(here.name + ".damaged").read_bytes()), b"not that log\n")  # kept, apart
-            self.assertEqual(self.adopt()[1]["counts"], {"present": 1, "adopted": 0, "public": 0, "withdrawn": 0, "missing": 0, "damaged": 0})
+            self.assertEqual(self.adopt()[1]["counts"], {"present": 1, "archived": 0, "adopted": 0, "public": 0, "withdrawn": 0, "missing": 0, "damaged": 0})
             # Nothing holds the log any more: the answer names the digest in full, and the command fails.
             here.write_bytes(b"cut short")
             (b / here.relative_to(self.a)).unlink()
@@ -820,7 +832,7 @@ class Workspaces(unittest.TestCase):
         self.assertEqual(len(errors), 1)
         self.assertIn("session session-b has no manifest", errors[0])
 
-    def restamped_under_b(self, listed_in_a: bool) -> tuple[list, list]:
+    def restamped_under_b(self, listed_in_a: bool, *, strict_elsewhere: bool = True) -> tuple[list, list]:
         """A's change, shared by b's line, stamped again in a with a newer log of session-a (as a session
         still at work there does), with a's manifest listing that log or not: what b's check makes of it."""
         with self.at(self.a):
@@ -836,12 +848,22 @@ class Workspaces(unittest.TestCase):
             self.run_jj("describe", "-r", self.line_a, "-m", f"A's change\n\n{sync.TRAILER}: session-a sha256:{'e' * 64}\n")
         with self.at(b):
             self.run_jj("workspace", "update-stale")
-            return sync.check_trailers(sync.all_manifests())
+            return sync.check_trailers(sync.all_manifests(), strict_elsewhere=strict_elsewhere)
 
     def test_a_sibling_can_diagnose_but_cannot_supply_a_missing_binding(self):
         errors, notes = self.restamped_under_b(listed_in_a=True)
         self.assertEqual(len(errors), 1)
         self.assertEqual(len([n for n in errors if "workspace default's copy of it lists the log" in n]), 1, notes)
+
+    def test_side_workspace_check_downgrades_sibling_manifest_lag_to_a_note(self):
+        errors, notes = self.restamped_under_b(listed_in_a=True, strict_elsewhere=False)
+        self.assertEqual(errors, [])
+        self.assertEqual(len([n for n in notes if "workspace default's copy of it lists the log" in n and "do not run adopt-logs" in n]), 1, notes)
+
+    def test_side_workspace_check_still_errors_when_no_workspace_lists_log(self):
+        errors, _ = self.restamped_under_b(listed_in_a=False, strict_elsewhere=False)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("points at log eeeeeeeeeeee that the manifest does not list", errors[0])
 
     def test_a_shared_change_stamped_with_a_log_no_manifest_lists_is_still_an_error(self):
         errors, _ = self.restamped_under_b(listed_in_a=False)

@@ -12,28 +12,28 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-10T14:03:29Z",
-  "duration_seconds": 54380,
+  "ended": "2026-12-11T12:45:49Z",
+  "duration_seconds": 136120,
   "stats": {
-    "turns": 7,
-    "api_calls": 292,
-    "tool_calls": 603,
-    "tool_errors": 35,
+    "turns": 9,
+    "api_calls": 346,
+    "tool_calls": 707,
+    "tool_errors": 40,
     "compactions": 2,
     "peak_context_tokens": 510225,
     "usage": {
-      "input_tokens": 2484080,
-      "output_tokens": 296173,
-      "cache_read_input_tokens": 72412701,
+      "input_tokens": 2984616,
+      "output_tokens": 352644,
+      "cache_read_input_tokens": 92563878,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 290,
-    "Read": 217,
-    "Edit": 59,
-    "update_steps": 14,
-    "manage_task": 12,
+    "Bash": 333,
+    "Read": 256,
+    "Edit": 71,
+    "update_steps": 19,
+    "manage_task": 17,
     "Write": 6,
     "Agent": 3,
     "AskUserQuestion": 1,
@@ -43,6 +43,7 @@
     ".claude/settings.json",
     ".codex/rules/llm-dlc.rules",
     "ARCHITECTURE.md",
+    "CLAUDE.md",
     "examples/README.md",
     "examples/tools/build.py",
     "examples/tools/targets/runtime_simplematch/README.md",
@@ -65,23 +66,30 @@
     "lib/tests/fixtures/claims/claims/QuickWins.java",
     "llm-dlc/loops/16-durable-brief-records.md",
     "llm-dlc/loops/proof-follow-ups-brief.md",
+    "llm-dlc/operating-notes.md",
+    "llm-dlc/specification.md",
     "llm-dlc/tools/agent_client.py",
     "llm-dlc/tools/agy_client.py",
     "llm-dlc/tools/codex_rollout.py",
     "llm-dlc/tools/finding_numbers.py",
+    "llm-dlc/tools/fork_record.py",
     "llm-dlc/tools/landing.py",
     "llm-dlc/tools/project_pr.py",
     "llm-dlc/tools/project_routing.py",
     "llm-dlc/tools/project_worker.py",
     "llm-dlc/tools/queue_settings.py",
+    "llm-dlc/tools/sync.py",
+    "llm-dlc/tools/sync_commands/adopt_logs.py",
     "llm-dlc/tools/sync_commands/check.py",
     "llm-dlc/tools/test_agent_client.py",
     "llm-dlc/tools/test_agy.py",
     "llm-dlc/tools/test_codex.py",
+    "llm-dlc/tools/test_fork_record.py",
     "llm-dlc/tools/test_landing.py",
     "llm-dlc/tools/test_project_classpath.py",
     "llm-dlc/tools/test_project_routing.py",
     "llm-dlc/tools/test_queue_kinds.py",
+    "llm-dlc/tools/test_workspaces.py",
     "verification/README.md",
     "verification/example-targets-runtime/mutant/attempt/slice.json",
     "~/.cache/in-the-loop/migrate-cache-bind-mounts.sh",
@@ -121,24 +129,24 @@
     {
       "index": 2,
       "started": "2026-12-10T12:56:35Z",
-      "ended": "2026-12-10T14:03:29Z",
-      "turns": 3,
-      "api_calls": 76,
+      "ended": "2026-12-11T12:45:49Z",
+      "turns": 5,
+      "api_calls": 130,
       "usage": {
-        "input_tokens": 367376,
-        "output_tokens": 95079,
-        "cache_read_input_tokens": 12628134,
+        "input_tokens": 867912,
+        "output_tokens": 151550,
+        "cache_read_input_tokens": 32779311,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 261002
+      "peak_context_tokens": 455754
     }
   ],
   "log": {
-    "sha256": "03f363dc666bc6994a88d8b4aa42a3ef83743ab49ec68b54f683717e3fdd36f5",
-    "bytes": 3673621,
-    "lines": 944,
-    "gzip_bytes": 1022156,
-    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/03f363dc666bc6994a88d8b4aa42a3ef83743ab49ec68b54f683717e3fdd36f5.jsonl.gz"
+    "sha256": "a0fe10c6437bca10615c988b5145ee3bc949c8aab706d120249cbd65c2ec6f4b",
+    "bytes": 4226282,
+    "lines": 1112,
+    "gzip_bytes": 1170910,
+    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/a0fe10c6437bca10615c988b5145ee3bc949c8aab706d120249cbd65c2ec6f4b.jsonl.gz"
   },
   "subagents": [
     {
@@ -465,12 +473,284 @@
       "log_sha256": "da151a51847a8f104aadac17e278260c78342ffd441b7ba12f51a2966a14ee12"
     },
     {
+      "change_id": "msrkswuqtxxvuwopmnxszxllpvnzyymz",
+      "commit_id": "237442ec84c389778f30bae757c9b8b2e18798db",
+      "immutable": true,
+      "summary": "Let Claude Code workers write anywhere under /srv/in-the-loop",
+      "body": "The heavy folders are moving to the 3.6 TB storage drive at /srv/in-the-loop: the git mirrors and the readiness store are bind mounts there since 2026-12-10, and Cargo's build folders are to go to /srv/in-the-loop/cargo-targets. The project's .claude/settings.json now names /srv/in-the-loop in permissions.additionalDirectories, so a Claude Code session in a trusted workspace treats the drive as a working directory. The user's ~/.claude/settings.json carries the same entry (set outside the repository, at the user's request), because Claude Code ignores a project's additionalDirectories in a folder nobody trusted, and the queue's case workspaces are such folders. The operating notes record both, the Codex and Antigravity counterparts, and that the bind mounts carry nofail.\n\nVerified with two headless probes on claude-haiku-5-5 under the loops' own flags (--permission-mode auto, Agent and Task disallowed), each from a scratch folder outside the repository: before the user-level entry, the project-style entry was ignored as untrusted (the writes still went through by auto mode); after it, the worker listed /srv/in-the-loop among its working directories and wrote there with no permission denial. Both probes' files were removed. The changed-path tests passed (26 of 26 targets).",
+      "log_sha256": "73f3ebe38eeec1d92fddc12cfcd433e26768b876fb51ba2088738730da7a1967"
+    },
+    {
+      "change_id": "xppmqxllrossupmtsvmosvnsoyrkuspo",
+      "commit_id": "47777f43cce3a405cd9624f92e4755833a076098",
+      "immutable": true,
+      "summary": "Freeze the intake effort and its evidence before the phase",
+      "body": "pr-jackson-core-1775-0c856beed399-generate",
+      "log_sha256": "9eb97f2d59e9489da95325749a0ab01a6cd35609fbb7b2528c6ec6e82de436e4"
+    },
+    {
+      "change_id": "ztzpmqryktwynwovzlmtopouurkvrzll",
+      "commit_id": "3e48f6371cc7260c2ad07547192dd815b1e319cd",
+      "immutable": true,
+      "summary": "Record the admitted project phase",
+      "body": "pr-jackson-core-1775-0c856beed399-generate owns the generate phase of its pinned comparison.",
+      "log_sha256": "9eb97f2d59e9489da95325749a0ab01a6cd35609fbb7b2528c6ec6e82de436e4"
+    },
+    {
+      "change_id": "xqxmkvvywrmpukruytlqonuulyxqnrzx",
+      "commit_id": "ac12d53dfbf9d135cd5d3531ff4a365813ed18b6",
+      "immutable": true,
+      "summary": "Grant writable agent sandboxes access to the shared proof drive",
+      "body": "Grant Codex automatic turns, including resumes, and writable Antigravity turns access to /srv/in-the-loop. Keep read-only modes and existing grants intact. Changed tests and actual offline Cargo tests with disposable drive build directories verified the launcher settings and host Codex configuration.",
+      "log_sha256": "9eb97f2d59e9489da95325749a0ab01a6cd35609fbb7b2528c6ec6e82de436e4"
+    },
+    {
       "change_id": "komyzvkyvpzmstynyylvlwkyvzwplwyr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "fa609042dc38ae1ff074df82d59ce0bfe3735942",
+      "immutable": true,
       "summary": "Allow configured external Cargo build dirs in Codex/Agy sandboxes and pipeline builds",
       "body": "Parse external [build].build-dir / target-dir roots from $CARGO_HOME/config.toml and env (stripping Cargo template suffixes such as {workspace-path-hash}) so Codex (writable_roots) and Antigravity (write_file) sandboxes permit Cargo writes when build artifacts live on a second volume. Route jobs/workloads/verification.py build_jvmcontract through a single shared <root>/pipeline CARGO_BUILD_BUILD_DIR when an external build-dir is configured, avoiding orphaned per-attempt hashes while keeping final binaries in runner.state/cargo-target. Verified with test_costs.py run --changed (82/82 Python suites, 1,572 tests passed, 0 skipped) and test_costs.py lint (0 problems).",
       "log_sha256": "03f363dc666bc6994a88d8b4aa42a3ef83743ab49ec68b54f683717e3fdd36f5"
+    },
+    {
+      "change_id": "smumttknvqowzrswsqlmlvvsupxvxput",
+      "commit_id": "ad7b822e1b3afa20c4793280b383df7ccd27ac5e",
+      "immutable": true,
+      "summary": "Request the setup of json-java#1083 and pin its inputs (verification pending)",
+      "body": "The setup request for pr-json-java-1083-fdd889a05ba3 now uses the task template (landed-tests, runtime closure kept, JDK 8) on the json-java profile's Maven 3.10.0 build, which expand turned into the plan's caller-runtime at builds and landed-tests at tests-run, resolving from the S-batch mirror on this machine and then Maven Central. Judgment J1 records why both pins are built afresh. The pin job 20261211-111230-pr-json-java-1083-fd-pin-6d58c83a pins both revisions, Temurin 1.8.0_512 and Maven 3.10.0. setup.py check and expand passed.",
+      "log_sha256": "1dbd9f5c238cabbfa213120cf2721ff552d47355217c39a02356c79defc40431"
+    },
+    {
+      "change_id": "onskkuyxwvxowmuwzrnumzwsxpvnmzrp",
+      "commit_id": "1356b28b3c3b339751797dcb1c4c58044cb9db4e",
+      "immutable": true,
+      "summary": "Make the json-java#1083 tasks ready behind a Maven door (verification pending)",
+      "body": "The pin job 20261211-111230-pr-json-java-1083-fd-pin-6d58c83a passed (its result is on line c5a360ad967e, read there by setup.py wait), and the input lock has 5 entries and no problems. Two readiness operations are written: the plan's caller-runtime 86c45447e7dd at builds and landed-tests 7558ce8653db at tests-run, with jobs 20261211-111230-pr-json-java-1083-fd-pr-1083-caller-runti-61cdd5d9 and 20261211-111230-pr-json-java-1083-fd-pr-1083-landed-tests-0f56e2e2 waiting on them.",
+      "log_sha256": "1dbd9f5c238cabbfa213120cf2721ff552d47355217c39a02356c79defc40431"
+    },
+    {
+      "change_id": "xqvzlyzwtwlpkryxwrsvosnmuqwovsmw",
+      "commit_id": "926580f3f26b6c2f01629e0c20a7f19ff9b2fe57",
+      "immutable": true,
+      "summary": "Freeze the intake effort and its evidence before the phase",
+      "body": "pr-json-java-1078-bfd2ae225d9a-brief-setup",
+      "log_sha256": "591045f1fefb760f59c5553be255552f6092b8a77e876fbeddfbad7fac73b476"
+    },
+    {
+      "change_id": "xuroyxmuywtokuoonrlylnuoqrzmoquv",
+      "commit_id": "0066df1957114f5602791d8b263c0f880af7cea0",
+      "immutable": true,
+      "summary": "Set up json-java #1078 (recovered-handoff) on the reused Maven setup",
+      "body": "The recovered-handoff assessment of stleary/json-java#1078 reuses setup request verification/setups/pr-json-java-1078-88baa33522f2/request.json, case pr-1078, as its comparison record says (setup.created: false). No pin, task or job was submitted. setup.py check found no problems. setup.py expand left the request unchanged and found no plan task missing: the plan names caller-runtime for route, compile, observation and checker, with JDK 8 compatible, and the request has it. The brief's routing index has the same bytes (f1ffaaa1) as the one the request pins. setup.py record --into wrote the setup page's Setup record section and the member-setup record in the assessment folder. The plan is complete: caller-runtime is ready at builds (receipt 5899e26373dc, job e93bf814 passed offline, Maven 3.10.0 on Temurin 1.8.0_512, empty runtime closure) and landed-tests at tests-run (receipt f68b381744d1, 69 tests). Decisions are on the page, not made with setup.py judge, because judge writes into the reused request's folder, which this phase may not land.",
+      "log_sha256": "591045f1fefb760f59c5553be255552f6092b8a77e876fbeddfbad7fac73b476"
+    },
+    {
+      "change_id": "ymkzvrrtuntsttvxrsooxqvqtnnsoksk",
+      "commit_id": "54ddc6f8e12f80158a5724e77b1ecea3b8daa50c",
+      "immutable": true,
+      "summary": "Record the admitted project phase",
+      "body": "pr-json-java-1078-bfd2ae225d9a-brief-setup owns the setup phase of its pinned comparison.",
+      "log_sha256": "591045f1fefb760f59c5553be255552f6092b8a77e876fbeddfbad7fac73b476"
+    },
+    {
+      "change_id": "pxklmnnpzoyrxtxlpxrvqtqnkrsplmuu",
+      "commit_id": "001f86bb326795a760b5150bc319dbc9f474b0bb",
+      "immutable": true,
+      "summary": "Queue the resolution of 6 readiness request(s) (verification pending)",
+      "body": "",
+      "log_sha256": "591045f1fefb760f59c5553be255552f6092b8a77e876fbeddfbad7fac73b476"
+    },
+    {
+      "change_id": "xkrkrzlsoostkqplnsquunolnkokwsqo",
+      "commit_id": "0c0909c1595e75ffd02e127547c7a5b0107f9b56",
+      "immutable": true,
+      "summary": "Record the watcher’s decisions and queue log for pr-json-java-1078-bfd2ae225d9a-brief-setup",
+      "body": "Record the watcher’s progress on the single-agent run pr-json-java-1078-bfd2ae225d9a-brief-setup before landing its work.",
+      "log_sha256": "591045f1fefb760f59c5553be255552f6092b8a77e876fbeddfbad7fac73b476"
+    },
+    {
+      "change_id": "pyosnvpyqpmuzywymnmlnnqtommvsvox",
+      "commit_id": "62712f37976fd64a10292cf3cfdf6e41e005a705",
+      "immutable": true,
+      "summary": "Merge the single-agent run pr-json-java-1078-bfd2ae225d9a-brief-setup...",
+      "body": "The single-agent run pr-json-java-1078-bfd2ae225d9a-brief-setup (session abb3e616-6c8a-4293-ad77-125d5f53045e) worked in the workspace proof-line-f096b3e50b4d63dd94 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "591045f1fefb760f59c5553be255552f6092b8a77e876fbeddfbad7fac73b476"
+    },
+    {
+      "change_id": "lrnnyqxxvqplvomlxopxvkmqkxzvtxym",
+      "commit_id": "0436dc4761c6fb17867cf444e10aee61cd2997f5",
+      "immutable": true,
+      "summary": "Record the completed project phase",
+      "body": "pr-json-java-1078-bfd2ae225d9a-brief-setup finished its pinned setup phase.",
+      "log_sha256": "591045f1fefb760f59c5553be255552f6092b8a77e876fbeddfbad7fac73b476"
+    },
+    {
+      "change_id": "wvlukwlwzplyyvuyvuxqrkkwmposlttz",
+      "commit_id": "9f6dc4610ec0098cd005a4370da3378a63220067",
+      "immutable": true,
+      "summary": "Put the setup record of pr-json-java-1078-bfd2ae225d9a-brief into its brief",
+      "body": "The setup run pr-json-java-1078-bfd2ae225d9a-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/assessments/recovered-handoff/pr-json-java-1078-bfd2ae225d9a-brief.md and ~/code/in-the-loop/verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/assessments/recovered-handoff/pr-json-java-1078-bfd2ae225d9a-brief.md, for the domain agent.",
+      "log_sha256": "591045f1fefb760f59c5553be255552f6092b8a77e876fbeddfbad7fac73b476"
+    },
+    {
+      "change_id": "lqznrkyknxvluwmnruxysxopytuymouo",
+      "commit_id": "8ea6ae5eadf884b00d15fd71a2497b89b39f3bd6",
+      "immutable": true,
+      "summary": "Freeze the intake effort and its evidence before the phase",
+      "body": "pr-json-java-1078-bfd2ae225d9a-brief",
+      "log_sha256": "591045f1fefb760f59c5553be255552f6092b8a77e876fbeddfbad7fac73b476"
+    },
+    {
+      "change_id": "wroxntvnnmytpywovxqnxtzzvwsturuv",
+      "commit_id": "6fd0fadf81a96e47857b373d053f18f46b184a9d",
+      "immutable": true,
+      "summary": "Record the admitted project phase",
+      "body": "pr-json-java-1078-bfd2ae225d9a-brief owns the domain phase of its pinned comparison.",
+      "log_sha256": "591045f1fefb760f59c5553be255552f6092b8a77e876fbeddfbad7fac73b476"
+    },
+    {
+      "change_id": "vunpqsoytmrxzwpztntvytmkuumyvxom",
+      "commit_id": "a317a0db827ca8db59f0e9aa4f59b8ee1cc868a7",
+      "immutable": true,
+      "summary": "Request the setup of commons-text #768 and pin its inputs (verification pending)",
+      "body": "Setup request for pr-commons-text-768-6142adec02c9 (case pr-768): the landed-tests template with the runtime closure, the plan's caller-runtime task, and attached-test-jar with a step of its own adapted from the #770 setup (each pin's main and tests JAR, member inventories and the ordered test class path). Source mirror corrected to the existing ~/.cache/in-the-loop/git-mirrors/commons-text.git, which holds both pins. Pin job 20261211-111155-pr-commons-text-768-pin-81ff5c92 (batch pr-commons-text-768-6142adec02c9-pin). Verified with jobs/setup.py check.",
+      "log_sha256": "c5811f949ff1a33a5ac4af4deb120c6e5d769a6ae7cf617b2f902f5bd97e1848"
+    },
+    {
+      "change_id": "zwwxknsvrnkolswmxrkxoqsyyzzptwrv",
+      "commit_id": "e77b105575a27406886e0be1358372f4bdc13116",
+      "immutable": true,
+      "summary": "Make the three tasks of commons-text #768 ready (verification pending)",
+      "body": "Input lock of pr-commons-text-768-6142adec02c9 composed from pin job 20261211-111155-pr-commons-text-768-pin-81ff5c92 (pinned, 5 entries, no problems). Readiness operations and jobs for pr-768's landed-tests (tests-run), caller-runtime (builds) and attached-test-jar (builds), batch pr-commons-text-768-6142adec02c9-tasks.",
+      "log_sha256": "c5811f949ff1a33a5ac4af4deb120c6e5d769a6ae7cf617b2f902f5bd97e1848"
+    },
+    {
+      "change_id": "kqsxlylmktlkpwtvzymktrxymkuoymlk",
+      "commit_id": "62e8a8b8f4dc7330698002dc5ae2fde76c7f8928",
+      "immutable": true,
+      "summary": "Record the setup judgment calls of commons-text #768",
+      "body": "Four judgment calls for pr-commons-text-768-6142adec02c9 (case pr-768): the mirror path and routing index, the three tasks and why attached-test-jar has a step of its own, the build configuration (Maven 3.10.0 on Temurin 21.0.13 through a Maven door, S-batch mirror then Central), and that no earlier receipt is reused. The three task jobs wait for their resolutions to be admitted.",
+      "log_sha256": "c5811f949ff1a33a5ac4af4deb120c6e5d769a6ae7cf617b2f902f5bd97e1848"
+    },
+    {
+      "change_id": "kszlzmynxwlssqkwslxnmwxvnoqtwvor",
+      "commit_id": "3009eba9a3184630bb8170c27492ba51e11b87c1",
+      "immutable": true,
+      "summary": "Record the json-java#1083 setup: both tasks ready",
+      "body": "The setup of pr-json-java-1083-fdd889a05ba3 is complete. The plan's caller-runtime (route, compile, observation, checker) is ready at builds by receipt 86c45447e7dd, and landed-tests at tests-run by receipt 7558ce8653db (74 tests ran offline across both pins). Both pins were built with Maven 3.10.0 on Temurin 1.8.0_512, resolving from the S-batch mirror on this machine and Maven Central, with no warnings. setup.py record reports the plan complete with nothing withheld. Judgments J1 (build configuration, both pins built afresh) and J2 (levels are enough, setup complete) are in the record.",
+      "log_sha256": "1dbd9f5c238cabbfa213120cf2721ff552d47355217c39a02356c79defc40431"
+    },
+    {
+      "change_id": "yxnxmmswnlnumwknmsyzoouzrkxmzwpr",
+      "commit_id": "e80f351d192d9ea9911643041221bc77294bcfc5",
+      "immutable": true,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261211-111155-pr-commons-text-768-pr-768-attached-test-a596572e: passed: 2 passed step(s) in 1m38s, peak 900.6 MiB (estimated 20m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the watcher of the pr-json-java-1078-bfd2ae225d9a-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "3a8d0f723957e333af7172f57b604b4096d7712bc2d97e5827d4231aaed4231a"
+    },
+    {
+      "change_id": "kqzutuzkmurxtxmquqpnkyxtzmoqvwkp",
+      "commit_id": "015979ba31b1712553bd6fe2a27abc640537b020",
+      "immutable": true,
+      "summary": "Record the continued project phase",
+      "body": "pr-commons-text-768-6142adec02c9-brief-setup reads what its jobs returned.",
+      "log_sha256": "591045f1fefb760f59c5553be255552f6092b8a77e876fbeddfbad7fac73b476"
+    },
+    {
+      "change_id": "vyoyokpopqlsnywpktnxklnsrxuwlyuv",
+      "commit_id": "a7d2486635fa86d529031e20b24eb3f20f1c6cf6",
+      "immutable": true,
+      "summary": "Record the watcher’s decisions and queue log for pr-json-java-1083-fdd889a05ba3-brief-setup",
+      "body": "Record the watcher’s progress on the single-agent run pr-json-java-1083-fdd889a05ba3-brief-setup before landing its work.",
+      "log_sha256": "591045f1fefb760f59c5553be255552f6092b8a77e876fbeddfbad7fac73b476"
+    },
+    {
+      "change_id": "qxxwynvnxtuppyysuxpprxnsqmvltkoy",
+      "commit_id": "7ed968a7df3f7aa809bbb0891b59475c14a34c1f",
+      "immutable": true,
+      "summary": "Merge the single-agent run pr-json-java-1083-fdd889a05ba3-brief-setup...",
+      "body": "The single-agent run pr-json-java-1083-fdd889a05ba3-brief-setup (session 6fa9543a-c440-4265-b4ea-1f154e661f14) worked in the workspace proof-line-1686b57511adaa5dd6 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "1dbd9f5c238cabbfa213120cf2721ff552d47355217c39a02356c79defc40431"
+    },
+    {
+      "change_id": "tnllmrvortkypxzuprlyzlkymyxlwtkw",
+      "commit_id": "edbd102b7067ffe6bb2b20b93740b3f7cbe96872",
+      "immutable": true,
+      "summary": "Set the blocked entry pr-json-java-1083-fdd889a05ba3-brief aside",
+      "body": "pr-json-java-1083-fdd889a05ba3-brief is blocked at setup-land: single_run.py land pr-json-java-1083-fdd889a05ba3-brief-setup: single_run.py: the merge is made but its commit reported: log, and a merge brings that here\nERROR change ymkzvrrtunts: points at log e65378c930a9 of abb3e616-6c8a-4293-ad77-125d5f53045e, which this tree's manifest predates: workspace proof-line-f096b3e50b4d63dd94's copy of it lists the log, and a merge brings that here\n1159 session(s): 2 error(s), 10 warning(s) for a person to judge, 8690 note(s) needing no action (sync.py check lists them), archive snapshot byte verifications: 0, workspace snapshot byte verifications: 2, workspace bytes inflated for identification: 7763084\nthe check after commit qxxwynvnxtup found errors: fix them and commit the fix. It leaves the brief queue for the dead-letter list, with its state, its records and its place, so that the queue reaches what is behind it. After each landing its blocker is asked again against the landed line.",
+      "log_sha256": "116d79d19e32a16f38712d85f05108c4df0350a5912cd8574e42e69fb5f89dd3"
+    },
+    {
+      "change_id": "yyqukstuwrwknkprornyszluwllnzmwu",
+      "commit_id": "a5c0831b5703f792e0a06d06825fcc11a6312d3d",
+      "immutable": true,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261211-111305-pr-json-java-1078-bf-review-53599c3c: passed: 1 passed step(s) in 36.1s, peak 707.1 MiB (estimated 10m00s, 6.0 GiB); 6 output file(s) changed Applied 6 output(s). Collected by the watcher of the pr-json-java-1078-bfd2ae225d9a-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "3a8d0f723957e333af7172f57b604b4096d7712bc2d97e5827d4231aaed4231a"
+    },
+    {
+      "change_id": "rqqyntkyumtsuxlzumxknnvyxtxxpqlw",
+      "commit_id": "c1cc24c2c7d57abb89f3481b433f60e13e063154",
+      "immutable": true,
+      "summary": "Record the watcher’s decisions and queue log for pr-commons-text-768-6142adec02c9-brief-setup",
+      "body": "Record the watcher’s progress on the single-agent run pr-commons-text-768-6142adec02c9-brief-setup before landing its work.",
+      "log_sha256": "befc4538ca3a4113da04ef521aae72a4ad1cdb6f91af2976123ca52e5e893741"
+    },
+    {
+      "change_id": "nznttrsxttlkkwllzukzzqlvmrsqsxmm",
+      "commit_id": "1d2dcf7eafca983e03e199ba54cc25f70fa68c88",
+      "immutable": true,
+      "summary": "Write the setup record of commons-text #768: three tasks ready",
+      "body": "The three task jobs of batch pr-commons-text-768-6142adec02c9 passed on their prepared inputs: landed-tests at tests-run (receipt 5d25dcc988e8, 4 tests executed at the fix, parent build-only), caller-runtime at builds (46e359015d62) and attached-test-jar at builds (bc39f2339916), each resolved behind a closed Maven door from the S-batch mirror and Maven Central with nothing fetched from outside them. Judgment J5 records that each receipt is enough for the claims it serves (768.1-768.4 and the formal attempt; 768.5-768.6 from each pin's own tests JAR, main JAR and 32-entry test class path; the landed regression), read from the attached-test-jar job's archived artifacts-SIDE.json: StringMatcherTest and its nested RecordingMatcher are in the fix's tests JAR only, StringMatcherFactoryTest is in both with the same bytes. setup.py record --into wrote the page's Setup record section and exited 0 with every plan task ready under its plan name and the pinned JDK 21.0.13 met. Both revisions are pinned by id alone (signing keys not held).",
+      "log_sha256": "c5811f949ff1a33a5ac4af4deb120c6e5d769a6ae7cf617b2f902f5bd97e1848"
+    },
+    {
+      "change_id": "kvympqtpsqzovnopouytllouutpsrvnt",
+      "commit_id": "6ce84b74822a7e1c18c72e757333c03ad6c16608",
+      "immutable": true,
+      "summary": "Merge the single-agent run pr-commons-text-768-6142adec02c9-brief-set...",
+      "body": "The single-agent run pr-commons-text-768-6142adec02c9-brief-setup (session 664be9c5-dbc6-4b76-acaf-6689144a1958) worked in the workspace proof-line-616a0b34171eb356ba while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "c5811f949ff1a33a5ac4af4deb120c6e5d769a6ae7cf617b2f902f5bd97e1848"
+    },
+    {
+      "change_id": "xxuwxzxroqqssuswszorsxxtpnkolnxn",
+      "commit_id": "a9b8fd6c6ebb65490ac00ea17131348c46035a92",
+      "immutable": true,
+      "summary": "Set the blocked entry pr-commons-text-768-6142adec02c9-brief aside",
+      "body": "pr-commons-text-768-6142adec02c9-brief is blocked at setup-land: single_run.py land pr-commons-text-768-6142adec02c9-brief-setup: single_run.py: the merge is made but its commit reported: og, and a merge brings that here\nERROR change ymkzvrrtunts: points at log e65378c930a9 of abb3e616-6c8a-4293-ad77-125d5f53045e, which this tree's manifest predates: workspace proof-line-f096b3e50b4d63dd94's copy of it lists the log, and a merge brings that here\n1161 session(s): 2 error(s), 10 warning(s) for a person to judge, 8726 note(s) needing no action (sync.py check lists them), archive snapshot byte verifications: 0, workspace snapshot byte verifications: 4, workspace bytes inflated for identification: 37107786\nthe check after commit kvympqtpsqzo found errors: fix them and commit the fix. It leaves the brief queue for the dead-letter list, with its state, its records and its place, so that the queue reaches what is behind it. After each landing its blocker is asked again against the landed line.",
+      "log_sha256": "663a426fbab50df7ba873953f0d5d8a6590648c8d3289a324dfb36161587d0b2"
+    },
+    {
+      "change_id": "pyruosltonwzsrzqywwzsulsolzprurz",
+      "commit_id": "c80616527b64eb4d1dd68644396fa524e8755f16",
+      "immutable": true,
+      "summary": "Record all nineteen provider filter stops with their sessions and lead-ups (VF-061)",
+      "body": "At the user's request (2026-12-11), the advisor compiled every Codex filter stop from 2026-11-19 to 2026-12-10, VF-046's and VF-061's, into verification/vf-061/stops-2026-11-19-to-2026-12-10.md: harness session id, session state (fresh, restarted after a stop, resumed with a long history), size, outcome, and what each run log shows the agent narrating and running in the minutes before its stop. The run logs hold narration and commands only, so the outputs each agent read remain for the watcher's analyze. VF-061 gains an update that summarises what the record adds: session history behind six of the nineteen stops, four content clusters (raw class-file and bytecode work, an exploit's wording, direct outside fetches, concurrency-defect wording), generation stops seconds after the brief was written (one right after case_material.py check), and the gaps (no stop rate, 0-token reports, retry records missing for Flink, Ratis, Lucene and Collections #701). Verified with test_costs.py run --changed: 45 of 45 targets, 895 tests passed.",
+      "log_sha256": "a0495652af6ce3702f9f73dc5d2cb60d9dd3bd7c7730d3cd243782088cd135de"
+    },
+    {
+      "change_id": "korvnrntqvwvntltlnmvvrrwlousktpw",
+      "commit_id": "44c3d3ff31eb023a1e7becd2e61538e7c9d6b778",
+      "immutable": true,
+      "summary": "Land the advisor's VF-061 record of all nineteen provider filter stops",
+      "body": "Merges pyruosltonwz (8223b8a06126, later 4d5a7821bb) from the advisor-notes workspace at the user's word (2026-12-11): a new VF-061 update in verification/findings.md and verification/vf-061/stops-2026-11-19-to-2026-12-10.md, which lists every provider filter stop from 2026-11-19 to 2026-12-10 with its session and lead-up. The only conflict was e61d882b's trace manifest, regenerated from the merged session files. The changed-file tests passed 44 of 45 targets; the one failure, jobs/test_script_inventory.py, predates this merge (Commons Text #768's setup landed a script without an inventory row) and is fixed in the next commit.",
+      "log_sha256": "a0495652af6ce3702f9f73dc5d2cb60d9dd3bd7c7730d3cd243782088cd135de"
+    },
+    {
+      "change_id": "oopyyzlkltqmwumsrvnxsynztlnpzxww",
+      "commit_id": "76d884bd406166511ed44d3416df8898fc43b37b",
+      "immutable": true,
+      "summary": "List Commons Text #768's attached-test script in the script inventory",
+      "body": "The setup of Commons Text #768 (round 2 of in-the-loop-merge-intake-hardening-2) landed verification/setups/pr-commons-text-768-6142adec02c9/attached_test_jar.py, which one passed job ran, without its row in verification/scripts.md and scripts.json, so jobs/test_script_inventory.py failed on the line. jobs/script_inventory.py --write adds it as a supported campaign replay beside the like script of Commons Text #770; the inventory test passes again.",
+      "log_sha256": "a0495652af6ce3702f9f73dc5d2cb60d9dd3bd7c7730d3cd243782088cd135de"
+    },
+    {
+      "change_id": "tnrzuuyutkpwqmrrokqxwykylpuktoou",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Treat cross-workspace manifest lag as a note on commits and stop adopt-logs spool duplication",
+      "body": "Keep check_trailers strict_elsewhere=True for integration (--trace-inputs), --rendered, --full, and push, while downgrading sibling-listed manifest lag on ordinary side-workspace commit/check to a note that tells agents not to run adopt-logs. Update sync.py adopt-logs (adoption/LogSources) to verify host archive custody (state=archived) and recover missing logs into shared host custody instead of copying ~96 GiB of historical logs into worker checkouts, while adding --session SID (materializes only named session(s)) and --materialize for explicit local copies; cache TraceClosures per run. Update CLAUDE.md, operating-notes.md, specification.md, fork_record.py, and committed fork records to point at --session SID rather than bulk adopt-logs. Verified with test_workspaces.py (34/34), test_fork_record.py (62/62), agent_client.py instructions (--client agy and codex, 0 problems), test_costs.py lint (0 problems), and test_costs.py run --changed (91/91 Python suites, 1,764 tests passed, 0 skipped; 1 unrelated verified-retry flake in verification/test_pipeline.py).",
+      "log_sha256": "a0fe10c6437bca10615c988b5145ee3bc949c8aab706d120249cbd65c2ec6f4b"
     }
   ],
   "logs": {
@@ -478,6 +758,12 @@
       "bytes": 3673621,
       "lines": 944,
       "gzip_bytes": 1022156,
+      "url": null
+    },
+    "116d79d19e32a16f38712d85f05108c4df0350a5912cd8574e42e69fb5f89dd3": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "1a6fbdad137c1de77d9bce5136cc427dee546932d765a6f5e578d0173105f99f": {
@@ -492,13 +778,31 @@
       "gzip_bytes": 759987,
       "url": null
     },
+    "1dbd9f5c238cabbfa213120cf2721ff552d47355217c39a02356c79defc40431": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "2b1f565a2800e5f6cfbdfcd7cada5366b7d44473f0a9ec9e96c91d829c5582a4": {
       "bytes": null,
       "lines": null,
       "gzip_bytes": null,
       "url": null
     },
+    "3a8d0f723957e333af7172f57b604b4096d7712bc2d97e5827d4231aaed4231a": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "3c054be5ed104dd98f0d73211c2d5e0b2b203080866982f8a9f5db3a364d16d9": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
+    "591045f1fefb760f59c5553be255552f6092b8a77e876fbeddfbad7fac73b476": {
       "bytes": null,
       "lines": null,
       "gzip_bytes": null,
@@ -516,6 +820,12 @@
       "gzip_bytes": null,
       "url": null
     },
+    "663a426fbab50df7ba873953f0d5d8a6590648c8d3289a324dfb36161587d0b2": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "6afe2f33ef4396e58cef255be4299b273ea25443b143b15aafc64d78f553c74d": {
       "bytes": null,
       "lines": null,
@@ -523,6 +833,12 @@
       "url": null
     },
     "6ee24101a89e72c94fa82ae869798bab59861b027dc16f5aac72b72b5263cfe9": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
+    "73f3ebe38eeec1d92fddc12cfcd433e26768b876fb51ba2088738730da7a1967": {
       "bytes": null,
       "lines": null,
       "gzip_bytes": null,
@@ -564,10 +880,28 @@
       "gzip_bytes": 431656,
       "url": null
     },
+    "9eb97f2d59e9489da95325749a0ab01a6cd35609fbb7b2528c6ec6e82de436e4": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
+    "a0495652af6ce3702f9f73dc5d2cb60d9dd3bd7c7730d3cd243782088cd135de": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "a089d5326293856410953833621f8fcffd0878211640edbac25ab2d91886e194": {
       "bytes": null,
       "lines": null,
       "gzip_bytes": null,
+      "url": null
+    },
+    "a0fe10c6437bca10615c988b5145ee3bc949c8aab706d120249cbd65c2ec6f4b": {
+      "bytes": 4226282,
+      "lines": 1112,
+      "gzip_bytes": 1170910,
       "url": null
     },
     "a2d15eeb1143950c11403b0f591602bd32e3d2872fbfd29c7e26caab4078c4a8": {
@@ -589,6 +923,18 @@
       "url": null
     },
     "b7b1d95289c1f9d5bdbd75478de482eefe1850539a665421195ea29e070b30e3": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
+    "befc4538ca3a4113da04ef521aae72a4ad1cdb6f91af2976123ca52e5e893741": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
+    "c5811f949ff1a33a5ac4af4deb120c6e5d769a6ae7cf617b2f902f5bd97e1848": {
       "bytes": null,
       "lines": null,
       "gzip_bytes": null,

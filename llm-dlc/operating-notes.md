@@ -511,15 +511,15 @@ The corrected checked commit `47c5f7c9` on the proof host took 95.4 seconds, inc
   counts, and run `python3 lib/tools/test_costs.py lint`.
 - When the default checkout's `@-` is in the middle of a merge it has two parents, and `jj workspace add -r
   @-` makes a conflicted merge: base the workspace on the line's single commit.
-- `python3 llm-dlc/tools/sync.py adopt-logs` brings in the logs of the sessions whose commits the workspace
-  holds: from this machine's private archive by their digest (since 2026-12-02 a commit seals the logs it names
-  there), then from the workspace that stores them. It answers for every digest, exits 1 when a log has no
-  verified copy anywhere or a trace line is unbound in this tree, and tells a missing binding
-  (land the line whose manifest lists it) from missing bytes. `check` asks the same places itself for a log it
-  would call "neither stored locally nor uploaded" (since 2026-12-03), so that error now means no verified copy is
-  on this machine or in the store, and `adopt-logs` by hand is for the whole answer, not a step of a landing. Any agent may run it without asking, the user
-  said on 2026-11-20, and it needs no escalation in Codex's sandbox: it reads the workspaces without a snapshot.
-  Never copy another workspace's `logs` folders
+- `python3 llm-dlc/tools/sync.py adopt-logs` checks every log a workspace's manifests name and every unpublished
+  trace line, verifying host archive custody (`~/.local/share/in-the-loop/originals/spool` / `retained`) without
+  copying historical logs into worker checkouts (bulk copies used to duplicate tens of gigabytes per workspace).
+  `TraceReader` and `check` read directly from host custody, so workers never need bulk `adopt-logs`, and
+  `adopt-logs` cannot fix a missing manifest binding (landing/merging the workspace that holds the manifest does).
+  To materialize one specific past session's redacted logs into your checkout for reading, run
+  `python3 llm-dlc/tools/sync.py adopt-logs --session SESSION` (or `--materialize` for all manifests); any agent
+  may run it without asking, and it needs no escalation in Codex's sandbox (it reads workspaces without a
+  snapshot). Never copy another workspace's `logs` folders
   into `llm-dlc/traces/` itself: on 2026-11-16 that put 660 logs where they are not ignored, and the next commit
   took them in. Look at `jj diff --stat -r @-` after a commit from a side workspace.
 

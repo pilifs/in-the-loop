@@ -58,12 +58,13 @@ Commands:
                                 a queue's watcher), which README.md's table lists apart, under their roles. With
                                 a session and a role, record it; --end returns it to the ordinary rows. The
                                 change is to llm-dlc/standing-sessions.json; commit it as any change
-  sync.py adopt-logs [--json] [--local]
-                                a checked answer for every log a manifest names: stored here and sound, taken
-                                (from the private archive by its digest, then from the workspace that stores
-                                it), published, withdrawn or missing; a damaged file here is set aside; and each
-                                unpublished trace line whose log no manifest lists, with who holds its binding
-                                and its bytes. Exits 1 when bytes are missing or a binding is listed nowhere
+  sync.py adopt-logs [--json] [--local] [--session SID ...] [--materialize]
+                                a checked answer for every log a manifest names: stored here and sound, verified
+                                in host archive custody (without copying into the workspace), materialized locally
+                                (with --session SID or --materialize), published, withdrawn or missing; a damaged
+                                file here is set aside; and each unpublished trace line whose log no manifest
+                                lists, with who holds its binding and its bytes. Exits 1 when bytes are missing or
+                                a binding is listed nowhere (does not add missing manifest bindings)
   sync.py upload                upload logs that commits point at to the CDN, verify, record URLs
   sync.py push [JJ PUSH ARGS]   record outstanding traces in a last commit, upload, check, then `jj git push`,
                                 moving any --bookmark to it, once the revision to push is shown to hold
@@ -4059,13 +4060,18 @@ def _check_session(sid, m, redact, remote, scans, checks, rendered, reader, view
     return errors, warnings, notes, left_out
 
 
-def check_trailers(manifests: dict[str, dict], full: bool = False, revision: str = "@") -> tuple[list, list]:
+def check_trailers(manifests: dict[str, dict], full: bool = False, revision: str = "@",
+                   *, strict_elsewhere: bool = True) -> tuple[list, list]:
     """(errors, notes) for every commit with a trace trailer in the history of @: its session and log
     are known, and the manifest committed with it names the same log. Commits only another workspace's
     line holds are left to that workspace's own check (each `commit` runs one), and to this one once
     they are merged: until then their manifests are not in this tree, so every one would be reported
     missing (a feature loop's streams, each in its own workspace, made 26 such false errors at once).
-    A sibling can identify the owner of a missing binding. The reachable tree must list it."""
+    A sibling can identify the owner of a missing binding. With `strict_elsewhere=True` (the default,
+    used by integration/landing `--trace-inputs`, `--rendered`, `--full`, and `push`), the reachable
+    tree must list the log. With `strict_elsewhere=False` (ordinary side-workspace `commit` / `check`),
+    a shared ancestor stamped by another workspace whose working copy lists the log (and not lost in a
+    merge) is reported as a note so workers do not fail commits or run bulk `adopt-logs`."""
     errors, notes = [], []
     if not has_jj():
         return errors, notes
@@ -4117,10 +4123,11 @@ def check_trailers(manifests: dict[str, dict], full: bool = False, revision: str
             if not sha:
                 notes.append(f"{where}: legacy trailer without sha256 for {sid}")
             elif (sid, sha) in elsewhere and (c["commit_id"], sid) not in lost:
-                errors.append(f"{where}: points at log {sha[:12]} of {sid}, which "
-                             + ("this tree's manifest predates" if sid in manifests else "this tree has no manifest of")
-                             + f": workspace {elsewhere[sid, sha]}'s copy of it lists the log, and a merge brings that "
-                             "here")
+                msg = (f"{where}: points at log {sha[:12]} of {sid}, which "
+                       + ("this tree's manifest predates" if sid in manifests else "this tree has no manifest of")
+                       + f": workspace {elsewhere[sid, sha]}'s copy of it lists the log, and a merge brings that "
+                       "here (do not run adopt-logs; landing/merging clears this)")
+                (errors if strict_elsewhere else notes).append(msg)
             elif sid not in manifests:
                 errors.append(f"{where}: session {sid} has no manifest")
             elif sha not in manifests[sid].get("logs", {}):
@@ -4262,15 +4269,16 @@ def stored_digest(checks: "CheckCache", path: Path) -> str | None:
 CANNOT_READ = "cannot be read"
 
 
-def adoption(remote: bool = True) -> dict:
-    """Every log this tree's manifests name, with a checked answer for each full digest, and every trace line of
-    the commits not yet published whose log no manifest here lists. One answer a log:
+def adoption(remote: bool = True, *, materialize: bool = False, sessions: set[str] | None = None) -> dict:
+    """Every log this tree's manifests name (or only `sessions` when scoped), with a checked answer for each
+    full digest, and every trace line of the commits not yet published whose log no manifest here lists. One
+    answer a log:
 
       present    stored here, and its content is that of its name
-      adopted    was not here (or was here damaged) and was taken, checked, from this machine's private archive
-                 (the spool, by the digest), then the archive's store, then another workspace as recovery. Where
-                 this machine has an archive journal, a log its spool lacks was not sealed here, so the store is
-                 asked last, after the workspaces, and not once a log for every one sealed before 2026-12-02
+      archived   verified in this machine's shared private archive custody (spool or retained), without copying
+                 bytes into this workspace (default when `materialize=False`)
+      adopted    materialized into this workspace (with `--session SID`, `--materialize`, or when no host
+                 archive is active) and checked against its digest
       public     not stored here; published at its URL, which serves it
       withdrawn  withdrawn from publication: nothing to store
       missing    no verified copy in any of those places: the bytes are what is missing
@@ -4280,12 +4288,15 @@ def adoption(remote: bool = True) -> dict:
     whatever bytes exist: `unbound` names the commit, and the workspaces whose manifests do list the digest or that
     hold a verified copy, so its owner is known. Nothing already stored and sound is touched."""
     manifests, redact = all_manifests(), Redactor()
+    selected = {sid: manifests[sid] for sid in sorted(sessions) if sid in manifests} if sessions is not None else manifests
     checks = CheckCache(redact, STATE / CHECK_CACHE.name, trusted=not full_audit([]))
     out = {"schema": ADOPTION_SCHEMA, "workspace": str(REPO), "logs": [], "unbound": [],
-           "counts": {"present": 0, "adopted": 0, "public": 0, "withdrawn": 0, "missing": 0, "damaged": 0}}
+           "counts": {"present": 0, "archived": 0, "adopted": 0, "public": 0, "withdrawn": 0, "missing": 0, "damaged": 0}}
+    if sessions is not None:
+        out["sessions"] = sorted(selected)
     sources = LogSources(remote)
     withdrawn = withdrawn_logs()
-    for sid, m in manifests.items():
+    for sid, m in selected.items():
         for sha, info in (m.get("logs") or {}).items():
             row, dest = {"session": sid, "sha256": sha}, log_path(sid, sha)
             if not re.fullmatch(r"[0-9a-f]{64}", str(sha)):
@@ -4306,17 +4317,36 @@ def adoption(remote: bool = True) -> dict:
                         os.replace(dest, aside)
                         row["damaged"] = str(aside.relative_to(REPO))
                         out["counts"]["damaged"] += 1
-                    source = sources.take(sha, dest, published=bool(info.get("url")))
-                    if source:
-                        row["state"], row["from"] = "adopted", source
+                    if materialize:
+                        source = sources.take(sha, dest, published=bool(info.get("url")))
+                        if source:
+                            row["state"], row["from"] = "adopted", source
+                        elif info.get("url"):
+                            row["state"] = "public"
+                        elif (again := published_as(m.get("logs"), sha))[1]:
+                            row["state"], row["resealed"] = "public", again[0]
+                        else:
+                            row["state"] = "missing"
+                    elif sources.has_host_archive(sha, checks):
+                        row["state"] = "archived"
                     elif info.get("url"):
                         row["state"] = "public"
                     elif (again := published_as(m.get("logs"), sha))[1]:
                         row["state"], row["resealed"] = "public", again[0]  # public under the name it was sealed again as
+                    elif sources.archive is not None:
+                        source = sources.recover_to_archive(sha, dest)
+                        if source:
+                            row["state"], row["from"] = "archived", source
+                        else:
+                            row["state"] = "missing"
                     else:
-                        row["state"] = "missing"
+                        source = sources.take(sha, dest, published=False)
+                        if source:
+                            row["state"], row["from"] = "adopted", source
+                        else:
+                            row["state"] = "missing"
             out["counts"][row["state"]] += 1
-            if row["state"] not in ("present", "withdrawn", "public") or row.get("damaged"):
+            if row["state"] not in ("present", "archived", "withdrawn", "public") or row.get("damaged") or row.get("from"):
                 out["logs"].append(row)
     if checks.byte_cache.verified:
         checks.byte_cache.save_verified()
@@ -4327,7 +4357,7 @@ def adoption(remote: bool = True) -> dict:
             listed, out["unknown"] = [], f"the commits not yet published could not be listed ({e}): which of their trace lines have no binding here is not known"
         unlisted = [(c, sid, sha) for c in listed
                     for sid, sha in TRAILER_RE.findall(c["description"])
-                    if sha and sha not in (manifests.get(sid, {}).get("logs") or {})]
+                    if sha and (sessions is None or sid in sessions) and sha not in (manifests.get(sid, {}).get("logs") or {})]
         if unlisted:
             import promotion_records  # where a missing reference's manifest and bytes are
             where = promotion_records.WorkspaceLogs(services())
@@ -4590,8 +4620,59 @@ class LogSources:
             import artifacts
             self.archive = None if artifacts.off() else artifacts
             self.sealed_here = self.archive is not None and (artifacts.home() / "journal.sqlite").exists()
+            self.closures = self.archive.TraceClosures() if self.archive is not None else None
+            self._refreshed_closures = False
         except Exception:
-            self.archive, self.sealed_here = None, False
+            self.archive, self.sealed_here, self.closures, self._refreshed_closures = None, False, None, False
+
+    def is_closed(self, sha: str) -> bool:
+        if self.closures is None:
+            return False
+        refresh = self.remote and not self._refreshed_closures
+        self._refreshed_closures = True
+        return self.closures.closed(sha, refresh=refresh)
+
+    def has_host_archive(self, sha: str, checks: "CheckCache") -> bool:
+        """Whether this machine's private archive already holds a verified ordinary copy of `sha`
+        (spool or retained), without copying bytes into the calling workspace."""
+        if self.archive is None or self.is_closed(sha):
+            return False
+        for path in self.archive.ordinary_log_paths(sha):
+            try:
+                if not path.is_file() or path.is_symlink():
+                    continue
+                if self.archive.verified_trace(path, sha, trust=checks.trusted) is not None:
+                    return True
+                found = checks.digest(path)
+                if found and found[0] == sha:
+                    return True
+            except (OSError, EOFError, gzip.BadGzipFile, zlib.error):
+                continue
+        return False
+
+    def recover_to_archive(self, sha: str, dest: Path) -> str | None:
+        """Recover a missing ordinary log into shared host archive custody rather than duplicating into workspaces."""
+        if self.archive is None or self.is_closed(sha):
+            return None
+        retained = self.archive.ordinary_log_paths(sha)[-1]
+        if not self.sealed_here and self.remote:
+            source = self.archived(sha, retained, True)
+            if source:
+                return source
+        self.roots = workspace_roots() if self.roots is None else self.roots
+        rel = dest.relative_to(REPO)
+        for root in self.roots:
+            src = root / rel
+            if not src.is_file() or src.is_symlink():
+                continue
+            try:
+                self.archive.retain_log(src, retained, sha)
+                return str(root)
+            except Exception:
+                continue
+        if self.sealed_here and self.remote:
+            return self.archived(sha, retained, True)
+        return None
 
     def archived(self, sha: str, dest: Path, store: bool) -> str | None:
         try:
@@ -4603,7 +4684,7 @@ class LogSources:
     def take(self, sha: str, dest: Path, published: bool = False) -> str | None:
         """Put the log of that digest at `dest` and say where it came from, or None when no verified copy is in
         any of those places."""
-        if self.archive and self.archive.TraceClosures().closed(sha, refresh=self.remote):
+        if self.is_closed(sha):
             return None
         ask_store = self.remote and not published
         source = self.archived(sha, dest, ask_store and not self.sealed_here)
@@ -4664,7 +4745,8 @@ def adoption_problems(result: dict) -> list[str]:
 def adopt_logs() -> list[str]:
     """After a merge of another workspace's line: the logs its sessions' manifests name that aren't stored here, taken
     from where they are (`adoption`, which has the whole answer). One line a log taken, as before."""
-    return [f"{r['session']}: log {r['sha256'][:12]}, from {r['from']}" for r in adoption()["logs"] if r["state"] == "adopted"]
+    return [f"{r['session']}: log {r['sha256'][:12]}, from {r['from']}"
+            for r in adoption(materialize=True)["logs"] if r["state"] == "adopted"]
 
 
 def cmd_adopt_logs(args: list[str]) -> int:

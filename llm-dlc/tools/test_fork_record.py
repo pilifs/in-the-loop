@@ -478,7 +478,7 @@ class WhatAForkIsTold(Fixture):
                       "before you solve a major snag, check whether an earlier fork met it"):
             self.assertIn(thing, text)
         self.assertIn("Never read a raw transcript or a Codex rollout.", text)
-        self.assertIn("python3 llm-dlc/tools/sync.py adopt-logs", text)
+        self.assertIn("python3 llm-dlc/tools/sync.py adopt-logs --session SESSION", text)
         self.assertIn(f"python3 llm-dlc/tools/fork_record.py ask {FAMILY} SESSION --question-file FILE --case CASE_FOLDER", text)
         self.assertNotIn(str(Path.home()), text)
 
