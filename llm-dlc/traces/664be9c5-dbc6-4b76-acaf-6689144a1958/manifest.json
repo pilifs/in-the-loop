@@ -1,0 +1,83 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "664be9c5-dbc6-4b76-acaf-6689144a1958",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/pr-commons-text-768-6142adec02c9-brief.md`.",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.341"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-11T11:37:28.954Z",
+  "ended": "2026-12-11T11:38:49.250Z",
+  "duration_seconds": 80,
+  "stats": {
+    "turns": 1,
+    "api_calls": 14,
+    "tool_calls": 15,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 100993,
+    "usage": {
+      "input_tokens": 28,
+      "output_tokens": 7399,
+      "cache_read_input_tokens": 1119427,
+      "cache_creation_input_tokens": 89127
+    }
+  },
+  "tools": {
+    "Bash": 14,
+    "Write": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-commons-text-768-6142adec02c9-brief-setup.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-11T11:37:28.954Z",
+      "ended": "2026-12-11T11:38:49.250Z",
+      "turns": 1,
+      "api_calls": 14,
+      "usage": {
+        "input_tokens": 28,
+        "output_tokens": 7399,
+        "cache_read_input_tokens": 1119427,
+        "cache_creation_input_tokens": 89127
+      },
+      "peak_context_tokens": 100993
+    }
+  ],
+  "log": {
+    "sha256": "456d3c8c6cced8721733cf5bd6c8dc4c4ee7a8aeb1d8fe8748fd6c04276bac1d",
+    "bytes": 838007,
+    "lines": 171,
+    "gzip_bytes": 187139,
+    "path": "llm-dlc/traces/664be9c5-dbc6-4b76-acaf-6689144a1958/logs/456d3c8c6cced8721733cf5bd6c8dc4c4ee7a8aeb1d8fe8748fd6c04276bac1d.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "vunpqsoytmrxzwpztntvytmkuumyvxom",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Request the setup of commons-text #768 and pin its inputs (verification pending)",
+      "body": "Setup request for pr-commons-text-768-6142adec02c9 (case pr-768): the landed-tests template with the runtime closure, the plan's caller-runtime task, and attached-test-jar with a step of its own adapted from the #770 setup (each pin's main and tests JAR, member inventories and the ordered test class path). Source mirror corrected to the existing ~/.cache/in-the-loop/git-mirrors/commons-text.git, which holds both pins. Pin job 20261211-111155-pr-commons-text-768-pin-81ff5c92 (batch pr-commons-text-768-6142adec02c9-pin). Verified with jobs/setup.py check.",
+      "log_sha256": "456d3c8c6cced8721733cf5bd6c8dc4c4ee7a8aeb1d8fe8748fd6c04276bac1d"
+    }
+  ],
+  "logs": {
+    "456d3c8c6cced8721733cf5bd6c8dc4c4ee7a8aeb1d8fe8748fd6c04276bac1d": {
+      "bytes": 838007,
+      "lines": 171,
+      "gzip_bytes": 187139,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-616a0b34171eb356ba"
+}

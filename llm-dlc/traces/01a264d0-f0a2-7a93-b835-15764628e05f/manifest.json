@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a264d0-f0a2-7a93-b835-15764628e05f",
-  "status": "open",
+  "status": "ended",
   "title": null,
   "first_prompt": "You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/pr-commons-tex",
   "client": {
@@ -12,56 +12,70 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-11T11:15:44.928Z",
-  "ended": "2026-12-11T11:18:54.626Z",
-  "duration_seconds": 190,
+  "ended": "2026-12-11T11:20:36.738Z",
+  "duration_seconds": 292,
   "stats": {
-    "turns": 1,
-    "api_calls": 16,
-    "tool_calls": 28,
+    "turns": 2,
+    "api_calls": 27,
+    "tool_calls": 43,
     "tool_errors": 1,
-    "compactions": 0,
-    "peak_context_tokens": 64292,
+    "compactions": 1,
+    "peak_context_tokens": 65797,
     "usage": {
-      "input_tokens": 46119,
-      "output_tokens": 6175,
-      "cache_read_input_tokens": 773504,
+      "input_tokens": 75255,
+      "output_tokens": 7577,
+      "cache_read_input_tokens": 1296896,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 16,
-    "Bash": 12
+    "exec": 24,
+    "Bash": 19
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-11T11:15:44.928Z",
-      "ended": "2026-12-11T11:18:54.626Z",
+      "ended": "2026-12-11T11:19:37.541Z",
       "turns": 1,
-      "api_calls": 16,
+      "api_calls": 21,
       "usage": {
-        "input_tokens": 46119,
-        "output_tokens": 6175,
-        "cache_read_input_tokens": 773504,
+        "input_tokens": 47891,
+        "output_tokens": 6655,
+        "cache_read_input_tokens": 1096576,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 64292
+      "peak_context_tokens": 65797
+    },
+    {
+      "index": 1,
+      "started": "2026-12-11T11:19:37.546Z",
+      "ended": "2026-12-11T11:20:36.738Z",
+      "turns": 1,
+      "api_calls": 6,
+      "usage": {
+        "input_tokens": 27364,
+        "output_tokens": 922,
+        "cache_read_input_tokens": 200320,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 40747
     }
   ],
   "log": {
-    "sha256": "9548c80a7282ae9baf80b6c9ae982144791c3fb3408dc1be16ded892e062e673",
-    "bytes": 557918,
-    "lines": 108,
-    "gzip_bytes": 113160,
-    "path": "llm-dlc/traces/01a264d0-f0a2-7a93-b835-15764628e05f/logs/9548c80a7282ae9baf80b6c9ae982144791c3fb3408dc1be16ded892e062e673.jsonl.gz"
+    "sha256": "98793a059284c751d4884e4272822b5177e74b54b7804e1480f671bdbd3d1595",
+    "bytes": 1018307,
+    "lines": 185,
+    "gzip_bytes": 219303,
+    "path": "llm-dlc/traces/01a264d0-f0a2-7a93-b835-15764628e05f/logs/98793a059284c751d4884e4272822b5177e74b54b7804e1480f671bdbd3d1595.jsonl.gz"
   },
   "subagents": [],
   "commits": [
     {
       "change_id": "xlynxnlttkqqnowvqzoxwrtkxzwsmvqv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "8e60b91fce711b42cf1ac75649f9ed8368de5efb",
+      "immutable": true,
       "summary": "Register the matcher window and attached-test claims for Commons Text #768",
       "body": "The brief predicts the match length and delegated bounds when one boundary moves, checks substitution through a second public entry, and registers a consumer of the packaged regression. The two-subject routing agrees with the frozen comparison. The case-material check passed and the changed-test selector found no applicable tests.",
       "log_sha256": "9548c80a7282ae9baf80b6c9ae982144791c3fb3408dc1be16ded892e062e673"
@@ -72,6 +86,12 @@
       "bytes": 557918,
       "lines": 108,
       "gzip_bytes": 113160,
+      "url": null
+    },
+    "98793a059284c751d4884e4272822b5177e74b54b7804e1480f671bdbd3d1595": {
+      "bytes": 1018307,
+      "lines": 185,
+      "gzip_bytes": 219303,
       "url": null
     }
   },
