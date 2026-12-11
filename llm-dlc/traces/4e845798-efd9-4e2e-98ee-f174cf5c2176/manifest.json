@@ -12,19 +12,19 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-11T13:24:12Z",
-  "duration_seconds": 138423,
+  "ended": "2026-12-11T13:26:51Z",
+  "duration_seconds": 138582,
   "stats": {
     "turns": 11,
-    "api_calls": 411,
-    "tool_calls": 815,
+    "api_calls": 413,
+    "tool_calls": 816,
     "tool_errors": 52,
     "compactions": 3,
     "peak_context_tokens": 511158,
     "usage": {
-      "input_tokens": 3287432,
-      "output_tokens": 442565,
-      "cache_read_input_tokens": 108378885,
+      "input_tokens": 3292030,
+      "output_tokens": 442856,
+      "cache_read_input_tokens": 108740260,
       "cache_creation_input_tokens": 0
     }
   },
@@ -33,7 +33,7 @@
     "Read": 299,
     "Edit": 84,
     "update_steps": 25,
-    "manage_task": 20,
+    "manage_task": 21,
     "Write": 6,
     "Agent": 3,
     "AskUserQuestion": 1,
@@ -145,24 +145,24 @@
     {
       "index": 3,
       "started": "2026-12-11T13:10:26Z",
-      "ended": "2026-12-11T13:24:12Z",
+      "ended": "2026-12-11T13:26:51Z",
       "turns": 0,
-      "api_calls": 42,
+      "api_calls": 44,
       "usage": {
-        "input_tokens": 220216,
-        "output_tokens": 62782,
-        "cache_read_input_tokens": 4929436,
+        "input_tokens": 224814,
+        "output_tokens": 63073,
+        "cache_read_input_tokens": 5290811,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 182152
+      "peak_context_tokens": 183331
     }
   ],
   "log": {
-    "sha256": "e5d01e9fbb22c417ed503a0aa2f851cf6b5b34e93e1aeb8320d95c61388d87c6",
-    "bytes": 4872308,
-    "lines": 1299,
-    "gzip_bytes": 1342691,
-    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/e5d01e9fbb22c417ed503a0aa2f851cf6b5b34e93e1aeb8320d95c61388d87c6.jsonl.gz"
+    "sha256": "75e45e4246d0e539d2e5efc83d07a768237e66a2f5cfce69eac5929a53074e67",
+    "bytes": 4875090,
+    "lines": 1303,
+    "gzip_bytes": 1343491,
+    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/75e45e4246d0e539d2e5efc83d07a768237e66a2f5cfce69eac5929a53074e67.jsonl.gz"
   },
   "subagents": [
     {
@@ -783,6 +783,14 @@
       "summary": "Queue the brief 17-one-session-per-brief-phase",
       "body": "The brief ~/code/scripts/analysis/17-one-session-per-brief-phase.md is copied unchanged to llm-dlc/loops/17-one-session-per-brief-phase.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end, with its own settings {\"kind\": \"product\", \"generate\": \"none\", \"setup\": \"none\", \"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"session\": \"previous\", \"proofMode\": \"single-parent\"}.",
       "log_sha256": "e5d01e9fbb22c417ed503a0aa2f851cf6b5b34e93e1aeb8320d95c61388d87c6"
+    },
+    {
+      "change_id": "vvotxlntskwqpplutzpmoollvlukywrl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Park the family 17-one-session-per-brief-phase",
+      "body": "`brief_queue.py families park`: the family 17-one-session-per-brief-phase is given no turn until the queue entry durable-brief-records is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: Queued at the end at the user's word (2026-12-11); the brief places itself as the next numbered product brief after 16. Parked behind durable-brief-records so it takes no free family turn before then (the user's admission rule of 2026-12-09, inventory N136).",
+      "log_sha256": "75e45e4246d0e539d2e5efc83d07a768237e66a2f5cfce69eac5929a53074e67"
     }
   ],
   "logs": {
@@ -880,6 +888,12 @@
       "bytes": 3675480,
       "lines": 946,
       "gzip_bytes": 1022364,
+      "url": null
+    },
+    "75e45e4246d0e539d2e5efc83d07a768237e66a2f5cfce69eac5929a53074e67": {
+      "bytes": 4875090,
+      "lines": 1303,
+      "gzip_bytes": 1343491,
       "url": null
     },
     "8b304e0850c7be4ba497474fe0a8fbf446ba7886c3bbee5938b3eb7fd0308c6d": {
