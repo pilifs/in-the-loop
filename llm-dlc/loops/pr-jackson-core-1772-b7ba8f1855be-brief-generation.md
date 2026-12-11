@@ -1,0 +1,11 @@
+# Generation record — first slice write on an empty Jackson Core builder
+
+**fasterxml/jackson-core#1772 — written.** One URL, one case. Read the assessment comparison, three project hints and complete handoff. Classified the ordered parent and landing pins, then ran the earlier-work lookup on the same input. The three subjects and decision digest match the assessment routing. The lookup yielded 37 evidence paths and zero shared-fixture proposals.
+
+**Authoring checks, 2026-12-11.** Read the PR and issue #1771 through the GitHub API and the two implementation blobs, landed test and landing parent from the local mirror. The parent skips copying for negative lengths. The landing validates before copying. The upstream test uses an empty builder for several successive invalid calls. The landing’s sole parent is the recorded target tip. The submitted commit’s tree from the GitHub Git API and the landed tree from the mirror are identical (7d91481f4bda81216a5197dabab7507ea280aa27). The aggregate diff is retained in the session cache as `jackson-1772.diff`, SHA-256 `86213cce02b95bad7b981f336a2bd089517cde4103859af914dd85a316739296`.
+
+Read the original review, deployment and evidence notes for the prefixed histories, original class digests, transplanted-test failure and prior strict checker limit. Retained the sibling plan’s six questions and registered an additional valid-slice control. Decimal 17 then 34 at offset 1 and length 1 selects hex 22. Copied the original runtime manifest to the assessment route and verified its SHA-256 `c817eca064594b6b955a4d0e84930a7ed9d81cacf4dd0fb6995680d943081644`. The assessment-specific project_plan check accepted all seven questions. case_material found nothing to reword. Checked local links, plan row IDs and roles, independent controls, exact lookup sentence, and the before/after readbacks and falsifiers against the handoff.
+
+**Open for verification.** Actual isolated JVM tuples, loaded class measurements on this assessment, and the strict checker result for offsets zero and one remain to be measured. No product build, probe or verification job ran during authoring.
+
+**Four-rule counts.** 1 Variation row, which is 1 reversal. 0 orders left open. 0 observations require more than in-process public calls. 0 Remaining defect rows.
