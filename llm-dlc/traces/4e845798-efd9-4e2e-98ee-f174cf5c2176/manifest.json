@@ -12,28 +12,28 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-11T12:45:49Z",
-  "duration_seconds": 136120,
+  "ended": "2026-12-11T12:52:39Z",
+  "duration_seconds": 136530,
   "stats": {
     "turns": 9,
-    "api_calls": 346,
-    "tool_calls": 707,
-    "tool_errors": 40,
+    "api_calls": 359,
+    "tool_calls": 720,
+    "tool_errors": 41,
     "compactions": 2,
     "peak_context_tokens": 510225,
     "usage": {
-      "input_tokens": 2984616,
-      "output_tokens": 352644,
-      "cache_read_input_tokens": 92563878,
+      "input_tokens": 3024087,
+      "output_tokens": 358018,
+      "cache_read_input_tokens": 98585370,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 333,
+    "Bash": 342,
     "Read": 256,
-    "Edit": 71,
+    "Edit": 72,
+    "manage_task": 20,
     "update_steps": 19,
-    "manage_task": 17,
     "Write": 6,
     "Agent": 3,
     "AskUserQuestion": 1,
@@ -129,24 +129,24 @@
     {
       "index": 2,
       "started": "2026-12-10T12:56:35Z",
-      "ended": "2026-12-11T12:45:49Z",
+      "ended": "2026-12-11T12:52:39Z",
       "turns": 5,
-      "api_calls": 130,
+      "api_calls": 143,
       "usage": {
-        "input_tokens": 867912,
-        "output_tokens": 151550,
-        "cache_read_input_tokens": 32779311,
+        "input_tokens": 907383,
+        "output_tokens": 156924,
+        "cache_read_input_tokens": 38800803,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 455754
+      "peak_context_tokens": 475782
     }
   ],
   "log": {
-    "sha256": "a0fe10c6437bca10615c988b5145ee3bc949c8aab706d120249cbd65c2ec6f4b",
-    "bytes": 4226282,
-    "lines": 1112,
-    "gzip_bytes": 1170910,
-    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/a0fe10c6437bca10615c988b5145ee3bc949c8aab706d120249cbd65c2ec6f4b.jsonl.gz"
+    "sha256": "53ec1835ab4d8437b7dacb5e71260aa855a8955c5dc282784a639e7b3c1686a6",
+    "bytes": 4274959,
+    "lines": 1143,
+    "gzip_bytes": 1179655,
+    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/53ec1835ab4d8437b7dacb5e71260aa855a8955c5dc282784a639e7b3c1686a6.jsonl.gz"
   },
   "subagents": [
     {
@@ -751,6 +751,14 @@
       "summary": "Treat cross-workspace manifest lag as a note on commits and stop adopt-logs spool duplication",
       "body": "Keep check_trailers strict_elsewhere=True for integration (--trace-inputs), --rendered, --full, and push, while downgrading sibling-listed manifest lag on ordinary side-workspace commit/check to a note that tells agents not to run adopt-logs. Update sync.py adopt-logs (adoption/LogSources) to verify host archive custody (state=archived) and recover missing logs into shared host custody instead of copying ~96 GiB of historical logs into worker checkouts, while adding --session SID (materializes only named session(s)) and --materialize for explicit local copies; cache TraceClosures per run. Update CLAUDE.md, operating-notes.md, specification.md, fork_record.py, and committed fork records to point at --session SID rather than bulk adopt-logs. Verified with test_workspaces.py (34/34), test_fork_record.py (62/62), agent_client.py instructions (--client agy and codex, 0 problems), test_costs.py lint (0 problems), and test_costs.py run --changed (91/91 Python suites, 1,764 tests passed, 0 skipped; 1 unrelated verified-retry flake in verification/test_pipeline.py).",
       "log_sha256": "a0fe10c6437bca10615c988b5145ee3bc949c8aab706d120249cbd65c2ec6f4b"
+    },
+    {
+      "change_id": "wrqrswlvpzkqwxrkkoprlwwulynpvsws",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check published URLs and retained archive copies first in adopt-logs",
+      "body": "In sync.py adoption(materialize=False), classify published/resealed logs before probing the host archive and iterate ordinary_log_paths(sha) in reverse (retained first, matching TraceReader.resolve) so receipted nlink==1 retained copies avoid decompressing legacy hard-linked spool files. Cuts live adopt-logs --local on 8,883 logs from >60s (legacy spool gunzip) to 12.6s with 0 files copied into the workspace. Verified with test_workspaces.py (34/34 passed) and live sync.py adopt-logs --local.",
+      "log_sha256": "53ec1835ab4d8437b7dacb5e71260aa855a8955c5dc282784a639e7b3c1686a6"
     }
   ],
   "logs": {
@@ -800,6 +808,12 @@
       "bytes": null,
       "lines": null,
       "gzip_bytes": null,
+      "url": null
+    },
+    "53ec1835ab4d8437b7dacb5e71260aa855a8955c5dc282784a639e7b3c1686a6": {
+      "bytes": 4274959,
+      "lines": 1143,
+      "gzip_bytes": 1179655,
       "url": null
     },
     "591045f1fefb760f59c5553be255552f6092b8a77e876fbeddfbad7fac73b476": {

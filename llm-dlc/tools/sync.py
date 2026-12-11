@@ -4327,12 +4327,12 @@ def adoption(remote: bool = True, *, materialize: bool = False, sessions: set[st
                             row["state"], row["resealed"] = "public", again[0]
                         else:
                             row["state"] = "missing"
-                    elif sources.has_host_archive(sha, checks):
-                        row["state"] = "archived"
                     elif info.get("url"):
                         row["state"] = "public"
                     elif (again := published_as(m.get("logs"), sha))[1]:
                         row["state"], row["resealed"] = "public", again[0]  # public under the name it was sealed again as
+                    elif sources.has_host_archive(sha, checks):
+                        row["state"] = "archived"
                     elif sources.archive is not None:
                         source = sources.recover_to_archive(sha, dest)
                         if source:
@@ -4637,7 +4637,7 @@ class LogSources:
         (spool or retained), without copying bytes into the calling workspace."""
         if self.archive is None or self.is_closed(sha):
             return False
-        for path in self.archive.ordinary_log_paths(sha):
+        for path in reversed(self.archive.ordinary_log_paths(sha)):
             try:
                 if not path.is_file() or path.is_symlink():
                     continue
