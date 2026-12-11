@@ -1,0 +1,49 @@
+# Setup record of pr-jackson-core-1772-bce355eb3961
+
+## Setup record
+
+Written by `jobs/setup.py record` from `verification/setups/pr-jackson-core-1772-bce355eb3961/request.json`, its input lock and its receipts: write it again rather than edit it.
+
+### What was asked
+
+- pr-1772: landed-tests at `tests-run` (parent `8059e7453b3bb578ac48d3ea7e20d786fce2294e`, fix `7dafcba852a8d331cb9dc51dd644a05189fb06da`), https://github.com/fasterxml/jackson-core/pull/1772
+- pr-1772: rebuilt-inputs at `builds` (parent `8059e7453b3bb578ac48d3ea7e20d786fce2294e`, fix `7dafcba852a8d331cb9dc51dd644a05189fb06da`), https://github.com/fasterxml/jackson-core/pull/1772
+- pr-1772: caller-runtime at `builds` (parent `8059e7453b3bb578ac48d3ea7e20d786fce2294e`, fix `7dafcba852a8d331cb9dc51dd644a05189fb06da`), https://github.com/fasterxml/jackson-core/pull/1772
+- Resolved from, in order: `file://~/.cache/in-the-loop/readiness-gates/s-full-mirror/`, `https://repo.maven.apache.org/maven2/`, `https://central.sonatype.com/repository/maven-snapshots/`.
+- The request is `verification/setups/pr-jackson-core-1772-bce355eb3961/request.json`, asked by Proof Workflow; the input lock is `verification/setups/pr-jackson-core-1772-bce355eb3961/input-lock.json` (pinned, 8 entries).
+
+### What is ready, at which level, by which receipt
+
+Nothing.
+
+### What was withheld, and why
+
+- pr-1772: rebuilt-inputs at `builds`: waiting: readiness dab9ccad2008 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)
+- pr-1772: landed-tests: its rebuilt inputs are not ready: the task rebuilt-inputs (operation dab9ccad2008) is not resolved yet
+- pr-1772: caller-runtime: its rebuilt inputs are not ready: the task rebuilt-inputs (operation dab9ccad2008) is not resolved yet
+- pr-1772: caller-runtime: withheld at the plan stage (needed-by-every-claim): the plan's task `caller-runtime` (`route`, `compile`, `observation`) is asked for and not ready (its rebuilt inputs are not ready: the task rebuilt-inputs (operation dab9ccad2008) is not resolved yet): the proof stage admits no claim of the plan without it (it serves `compile`, `observation`, `route`), so the setup is not complete. Make it ready, map the name to a ready task that meets the role (`setup.py map`), or revise the plan (`project_plan.py revise`)
+
+### The judgment calls, and by whom
+
+- J1. pr-1772: Kept the Proof Workflow's request and immutable pair (parent 8059e7453b3bb578ac48d3ea7e20d786fce2294e, fix 7dafcba852a8d331cb9dc51dd644a05189fb06da), with two corrections: the source's mirror is this machine's existing bare mirror ~/.cache/in-the-loop/git-mirrors/jackson-core.git (the named fasterxml/jackson-core.git does not exist), and its url uses the FasterXML organisation as the runner's source list spells it By setup agent of llm-dlc/loops/pr-jackson-core-1772-bce355eb3961-brief.md (Claude Opus 5.5): That mirror holds both pins by their commit ids (read with git cat-file), so the pin job clones nothing for jackson-core; the brief names the same correction from #1775. The submitted head fb21d574 is not needed: the comparison records that the complete PR patch matches the single-parent landing
+- J2. pr-1772: Build configuration: the task template (landed-tests) with the runtime closure kept, Maven on this machine's JDK 21.0.13+9 (the build profile's JDK 21 and the plan's compatible version 21 for the compile and observation roles), resolving from the local S mirror, Maven Central, then Central's snapshot repository (the Jackson profile's) By setup agent of llm-dlc/loops/pr-jackson-core-1772-bce355eb3961-brief.md (Claude Opus 5.5): The same configuration readied Jackson Core #1693, #1698, #1775 and #1825 on this machine; both pins here are the single-module Maven build of tools.jackson.core:jackson-core 3.3.0-SNAPSHOT, and the landing changes three files of the root module only (ByteArrayBuilder.java, ByteArrayBuilderTest.java, release-notes/VERSION), so no jarModules limit is needed
+- J3. pr-1772: Rebuild the parent tools.jackson:jackson-base (with tools.jackson:jackson-bom) at 3.3.0-SNAPSHOT from FasterXML/jackson-bom, branch 3.3, by the one rule (skill step 4), from the start rather than fetching whatever Central's snapshot repository serves under that version By setup agent of llm-dlc/loops/pr-jackson-core-1772-bce355eb3961-brief.md (Claude Opus 5.5): Both pins name that SNAPSHOT parent and no repository on this machine holds it (the S mirror has jackson-base 3.1.x only, as #1775's setup found). jackson-bom 3.3.0 was released 2026-11-07, after the fix (2026-10-13), and Central expires and replaces such snapshots (the profile's note, VF-097 item 12). In the bare mirror both 3.3 and 3.x resolve at the fix's time to 204a5f43 (2026-10-01), stating 3.3.0-SNAPSHOT, so the branch choice does not change the revision; the pin job chooses it by the rule. The parent is then a reconstruction, and every record says so
+- J4. pr-1772: routingIndex names llm-dlc/loops/pr-jackson-core-1772-bce355eb3961-brief.routing.json by its SHA-256 (73f2be9f...); no routingSubject By setup agent of llm-dlc/loops/pr-jackson-core-1772-bce355eb3961-brief.md (Claude Opus 5.5): Its one position is this pair with the aggregate decision build-proof, not focused. The executable row the claims Q1-Q8 need is subject-717b9bb83eab (shipped runtime, ByteArrayBuilder.java), which caller-runtime serves for the plan's route, compile and observation roles; the scope rows (release-notes/VERSION, ByteArrayBuilderTest.java) need only the pinned blobs the mirror holds, and the test row's report comes from landed-tests
+- J5. pr-1772: Three tasks: landed-tests at tests-run (ByteArrayBuilderTest at the fix and, where the parent's copy runs, at the parent: the template decides), rebuilt-inputs at builds (the parent POMs), and caller-runtime at builds with the runtime closure, written by expand under the name the plan uses for its route and its compile and observation roles. No earlier receipt reused By setup agent of llm-dlc/loops/pr-jackson-core-1772-bce355eb3961-brief.md (Claude Opus 5.5): The claims Q1-Q8 are call outcomes, size() and toByteArray() readbacks from the public ByteArrayBuilder on each side, which need each side's original jackson-core JAR, its ordered runtime closure and a JDK 21, looked up by the plan's task name caller-runtime. The brief asks for the landed regression to be seen to run, which landed-tests gives. #1775's receipts are of another pair (df87d134/4841eca4) and the earlier-work lookup proposes no fixture for these slice histories
+
+### What a domain agent may and may not rely on
+
+**May rely on:**
+
+Nothing.
+
+**May not rely on:**
+
+- pr-1772 rebuilt-inputs: no readiness yet (waiting).
+- pr-1772 landed-tests: no readiness yet (its rebuilt inputs are not ready: the task rebuilt-inputs (operation dab9ccad2008) is not resolved yet).
+- pr-1772 caller-runtime: no readiness yet (its rebuilt inputs are not ready: the task rebuilt-inputs (operation dab9ccad2008) is not resolved yet).
+- pr-1772: the plan's task `caller-runtime` (`route`, `compile`, `observation`) is asked for and not ready (its rebuilt inputs are not ready: the task rebuilt-inputs (operation dab9ccad2008) is not resolved yet): the proof stage admits no claim of the plan without it (it serves `compile`, `observation`, `route`), so the setup is not complete. Make it ready, map the name to a ready task that meets the role (`setup.py map`), or revise the plan (`project_plan.py revise`).
+- revision `8059e7453b3bb578ac48d3ea7e20d786fce2294e` of jackson-core is pinned by its id alone: signed, key not held: not checked (key `B5690EEEBB952194`).
+- revision `7dafcba852a8d331cb9dc51dd644a05189fb06da` of jackson-core is pinned by its id alone: signed, key not held: not checked (key `B5690EEEBB952194`).
+- revision `204a5f43292dd0405aaad0955fbc8be80ef6dfe3` of jackson-bom is pinned by its id alone: signed, key not held: not checked (key `B5690EEEBB952194`).
+- revision `204a5f43292dd0405aaad0955fbc8be80ef6dfe3` of jackson-bom: its Maven wrapper names `https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.zip`, which neither the build nor the lock pins: a task that lets the wrapper run takes whatever it is given (name the distribution as a tool with `wrapperOf`).
