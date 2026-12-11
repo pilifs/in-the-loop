@@ -1,5 +1,9 @@
 # Selecting one JSON Pointer member
 
+Both revisions lost the literal `~1` member when a builder pointer was written as a URI fragment and read back. The emitted fragment was `#/%7E1` and the query returned `slash`. Both also interpreted the plus in `#/a+b` as a space and returned `space`. These are separate remaining-defect claims, 1078.5 and 1078.6.
+
+On the same document, `query("/~01")` returned `slash` on the parent and `literal` on the landing. All twelve readbacks in the first job matched their pre-measurement predictions. [First JVM observations](runs/20261211-111305-pr-json-java-1078-bf-review-53599c3c/observations.json)
+
 ## Reused preparation and fixture
 
 The first assessment of this pair stopped at setup when two pin jobs wrote the same inventory path. This assessment reused its recovered Maven task and its collision fixture. The earlier plan put the keys inside a nested object. Here the keys are at the root so a single token distinguishes the two selections. [Earlier plan](../../plan.json) · [First setup stop](../../setup-stop.json) · [Recovered pin records](../../../../../../../experiments/merge-intake-hardening/pin-history-repair.json)
@@ -47,3 +51,5 @@ On each pin the rebuilt JAR matched all 43 setup entries by name and digest. The
 ## Strict literal-member obligation
 
 At history zero the independent JVM predicate was false on the parent and true on the landing. Both first native attempts returned `unverifiable` at unwind 32 and maximum array length 96. Their first unsupported operation was `java.util.HashSet.<init>(Collection)` during `org.json.JSONObject.<clinit>` at line 152. Static initialization precedes the query. A strict proof from caller entry remains open on both pins. [Parent checker and replay](runs/20261211-111305-pr-json-java-1078-bf-review-53599c3c/native-parent.json) · [Landing checker and replay](runs/20261211-111305-pr-json-java-1078-bf-review-53599c3c/native-fix.json)
+
+The first publication stopped while combining two records for `intent` on the same revision. The public caller supplied a String readback and the strict attempt supplied a Boolean replay and a checker refusal. The publisher treated their differing evidence kinds as disagreement. Revision 3 assigns the strict obligation its own ID and keeps every original prediction, caller, checker argument and control. [First publication diagnostic](qualification/first-publication-stop.json) · [Original qualification registration](qualification/first-caller-target.json) · [Plan revision](plan-revisions/3.json)
