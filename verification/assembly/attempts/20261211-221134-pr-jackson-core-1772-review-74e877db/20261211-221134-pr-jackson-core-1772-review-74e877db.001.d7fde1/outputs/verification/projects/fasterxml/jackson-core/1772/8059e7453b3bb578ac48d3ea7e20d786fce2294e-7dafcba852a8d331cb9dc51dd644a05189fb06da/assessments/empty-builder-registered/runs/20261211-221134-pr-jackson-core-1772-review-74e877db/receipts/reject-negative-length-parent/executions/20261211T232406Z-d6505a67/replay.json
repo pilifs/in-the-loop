@@ -1,0 +1,43 @@
+[
+  {
+    "claimKey": "7b1754584c3ba47f",
+    "entry": "EmptyBuilderRejectsNegativeLength#rejects(I)Z",
+    "inputs": [
+      {
+        "name": "offset",
+        "type": "int",
+        "value": 0
+      }
+    ],
+    "observations": [
+      "result",
+      "exception"
+    ],
+    "by": "jvm",
+    "reproduced": true,
+    "sides": {
+      "parent": {
+        "entryClassSha256": "3d667e0474e5c55462c85cb637692f94be6408f6b5c4142a573cc5f61c28682c",
+        "classpath": [
+          "6b1bb482348aacf058b7a88f1ad1f7075702bf3476c076ca74176a7cafd6ec15",
+          "2116a53417cf7f4d954e11d28992b96062ecdd5ff6353ab1811412ab8c24de15",
+          "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+        ],
+        "program": "class CandidateReplay { public static void main(String[] args) {\nint offset = 0;\nif (!(offset >= 0 && offset <= 1)) { System.out.println(\"outside\"); return; }\nboolean result = false;\nThrowable failure = null;\ntry { result = EmptyBuilderRejectsNegativeLength.rejects(offset); } catch (Throwable t) { failure = t; }\nSystem.out.println(\"admitted\");\nSystem.out.println(failure == null && (result));\nSystem.out.println(failure == null ? Boolean.toString(result) : \"null\");\nSystem.out.println(failure == null ? \"null\" : ((char)34 + failure.getClass().getName() + (char)34));\n} }\n",
+        "admitted": true,
+        "values": [
+          false,
+          null
+        ],
+        "satisfies": false
+      }
+    },
+    "jdkRelease": {
+      "JAVA_VERSION": "21.0.13",
+      "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+      "IMPLEMENTOR": "Eclipse Adoptium",
+      "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+      "OS_ARCH": "x86_64"
+    }
+  }
+]

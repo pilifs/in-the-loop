@@ -1,0 +1,527 @@
+{
+  "task": "equal-accent-zero-fix",
+  "records": [
+    {
+      "kind": "jvm-control",
+      "revision": "fix",
+      "argv": [
+        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+        "-Xmx512m",
+        "-Dfile.encoding=UTF-8",
+        "-Dstdout.encoding=UTF-8",
+        "-Dstderr.encoding=UTF-8",
+        "-Duser.language=en",
+        "-Duser.country=US",
+        "-Duser.timezone=UTC",
+        "-Djava.io.tmpdir=/tmp",
+        "-cp",
+        "driver.jar:fix.jar:libraries/text-fix.jar:libraries/lang-fix.jar",
+        "AccentScoreControl",
+        "0"
+      ],
+      "status": "exited",
+      "exitCode": 0,
+      "seconds": 0.114,
+      "stdout": "controls/control-fix-jdk21.stdout",
+      "stderr": "controls/control-fix-jdk21.stderr",
+      "identities": {
+        "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+        "jdkFeature": "21",
+        "jdkHome": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "jdkRelease": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        },
+        "commit": "fixture:caller",
+        "classpath": [
+          {
+            "path": "driver.jar",
+            "sha256": "d2fb849f9beaef859b71f87c7f7c83e18947f8443f3f76e4fd40b1adf386cbef",
+            "role": "driver"
+          },
+          {
+            "path": "fix.jar",
+            "sha256": "52a6cd63ffdc83ac1a1a9ac7da739d27cec46486c84e20f38d0517e962a15362",
+            "role": "original"
+          },
+          {
+            "path": "libraries/text-fix.jar",
+            "sha256": "7bf3598ccd501d452f6dd1cad8dfb4bd29ba02615170f1d3b9edcf4ed82356c2",
+            "role": "dependency"
+          },
+          {
+            "path": "libraries/lang-fix.jar",
+            "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4",
+            "role": "dependency"
+          }
+        ],
+        "driver": {
+          "control": "accent-and-ascii-scores",
+          "main": "AccentScoreControl"
+        },
+        "inputs": {
+          "from": "PROBES",
+          "oracle": "controls/singleton_edit_cost.py",
+          "oracleSha256": "600c629ffe7c0816a5f9dba6d320bfc0059acd1ee1925689a8ed94d9ac5a8944"
+        },
+        "environment": {
+          "LANG": "C.UTF-8",
+          "LC_ALL": "C.UTF-8",
+          "TZ": "UTC"
+        },
+        "flags": [
+          "-Xmx512m",
+          "-Dfile.encoding=UTF-8",
+          "-Dstdout.encoding=UTF-8",
+          "-Dstderr.encoding=UTF-8",
+          "-Duser.language=en",
+          "-Duser.country=US",
+          "-Duser.timezone=UTC",
+          "-Djava.io.tmpdir=/tmp"
+        ],
+        "replay": "original-jvm",
+        "executionId": "20261211T232343Z-af3015d0",
+        "startedAt": "2026-12-11T23:23:43.717569+00:00"
+      },
+      "observations": [
+        {
+          "input": 0,
+          "predicate": true,
+          "accent": 0,
+          "equalAscii": 0,
+          "unequalAscii": 1,
+          "callerClasses": {
+            "PublicCaller.class": "f38160aad68224d1fe56b6a72720b71b4c8e7d7285fee41a91cc98cf92cf76d9",
+            "PublicCaller$Singleton.class": "dcff426b8d90c6efca00058abdf8d4be402468e7b25461f037c43e7a19f33ce5",
+            "org/apache/commons/text/similarity/PackagedDistanceCases.class": "6a07e96a3c7ee8756424ace9c7977c72428684f83bbd5bd0621d090e4f6cf520"
+          },
+          "distinctAccentBoxes": true,
+          "origins": {
+            "PublicCaller": "52a6cd63ffdc83ac1a1a9ac7da739d27cec46486c84e20f38d0517e962a15362",
+            "org.apache.commons.text.similarity.DamerauLevenshteinDistance": "7bf3598ccd501d452f6dd1cad8dfb4bd29ba02615170f1d3b9edcf4ed82356c2",
+            "org.apache.commons.lang3.StringUtils": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4"
+          }
+        }
+      ],
+      "control": "accent-and-ascii-scores",
+      "record": "controls/controls.json",
+      "reason": null
+    },
+    {
+      "kind": "verifier",
+      "revision": "fix",
+      "argv": [
+        "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/fdec361ed18d0c997d15a4c8838319feda95338b/jvmcontract",
+        "prove",
+        "PublicCaller#accentScoreIsZero(int)",
+        "--classes",
+        "prepare/fix/fix.jar",
+        "--classpath",
+        "prepare/fix/libraries/text-fix.jar",
+        "--classpath",
+        "prepare/fix/libraries/lang-fix.jar",
+        "--assume",
+        "selector == 0",
+        "--assert",
+        "result",
+        "--engine",
+        "native",
+        "--gaps",
+        "strict",
+        "--unwind",
+        "32",
+        "--max-array-length",
+        "96",
+        "--timeout",
+        "60",
+        "--work",
+        "verifier/work",
+        "--report",
+        "verifier/report",
+        "--json"
+      ],
+      "status": "exited",
+      "exitCode": 0,
+      "seconds": 0.022,
+      "stdout": "verifier/verifier.stdout",
+      "stderr": "verifier/verifier.stderr",
+      "identities": {
+        "jvmcontract": "4ad9cf01f402d96579f8c736bc5d76b25701c3e629460d6e9f4807cda1c5a44e",
+        "commit": "722f296b96f3b3ca437d57bd1a1957e39aaf4e44",
+        "libTree": "fdec361ed18d0c997d15a4c8838319feda95338b",
+        "command": "prove",
+        "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+        "jdkFeature": "21",
+        "jdkHome": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "jdkRelease": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        },
+        "engine": "native",
+        "gaps": "strict",
+        "bounds": {
+          "unwind": 32,
+          "maxArrayLength": 96
+        },
+        "timeout": 60,
+        "scope": {
+          "label": "constructed-fixture",
+          "meaning": "a fixture revision: constructed control code built locally, never an upstream result",
+          "method": "PublicCaller#accentScoreIsZero(I)Z",
+          "revisions": {
+            "fix": {
+              "commit": "fixture:caller",
+              "loadedFrom": "fix.jar",
+              "classSha256": "f38160aad68224d1fe56b6a72720b71b4c8e7d7285fee41a91cc98cf92cf76d9",
+              "origin": "built from caller by the fixture recipe",
+              "parameters": {
+                "names": [
+                  "selector"
+                ],
+                "recordedIn": "MethodParameters"
+              }
+            }
+          },
+          "adapter": "not on the verifier's classpath: the verifier calls the selected original method itself; the adapter serves the concrete controls",
+          "models": [],
+          "assumptions": []
+        },
+        "classpath": {
+          "fix": [
+            {
+              "path": "fix.jar",
+              "sha256": "52a6cd63ffdc83ac1a1a9ac7da739d27cec46486c84e20f38d0517e962a15362",
+              "role": "original"
+            },
+            {
+              "path": "libraries/text-fix.jar",
+              "sha256": "7bf3598ccd501d452f6dd1cad8dfb4bd29ba02615170f1d3b9edcf4ed82356c2",
+              "role": "dependency"
+            },
+            {
+              "path": "libraries/lang-fix.jar",
+              "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4",
+              "role": "dependency"
+            }
+          ]
+        },
+        "checkedEntry": "PublicCaller#accentScoreIsZero(I)Z",
+        "entryBindings": {
+          "fix": {
+            "entry": "PublicCaller#accentScoreIsZero(I)Z",
+            "classSha256": "f38160aad68224d1fe56b6a72720b71b4c8e7d7285fee41a91cc98cf92cf76d9",
+            "loadedFrom": "fix.jar",
+            "subject": "PublicCaller#accentScoreIsZero(I)Z",
+            "subjectClassSha256": "f38160aad68224d1fe56b6a72720b71b4c8e7d7285fee41a91cc98cf92cf76d9"
+          }
+        },
+        "recipe": {
+          "kind": "direct-method",
+          "command": "prove",
+          "subject": "PublicCaller#accentScoreIsZero(I)Z",
+          "checkedEntry": "PublicCaller#accentScoreIsZero(I)Z",
+          "arguments": [
+            {
+              "field": "assume",
+              "flag": "--assume",
+              "value": "selector == 0"
+            },
+            {
+              "field": "assert",
+              "flag": "--assert",
+              "value": "result"
+            },
+            {
+              "field": "engine",
+              "flag": "--engine",
+              "value": "native"
+            },
+            {
+              "field": "gaps",
+              "flag": "--gaps",
+              "value": "strict"
+            },
+            {
+              "field": "bounds.unwind",
+              "flag": "--unwind",
+              "value": "32"
+            },
+            {
+              "field": "bounds.maxArrayLength",
+              "flag": "--max-array-length",
+              "value": "96"
+            }
+          ],
+          "checkerDefaults": {
+            "observations": {
+              "values": [
+                "result",
+                "exception"
+              ],
+              "evidence": "stated.observations"
+            },
+            "nullable": {
+              "values": [],
+              "evidence": "stated.domain"
+            },
+            "mayAlias": {
+              "values": [],
+              "evidence": "stated.domain"
+            }
+          },
+          "preparation": "Bind each original class and the ordered classpath of its revision by digest."
+        },
+        "commits": {
+          "fix": "fixture:caller"
+        },
+        "environment": {
+          "LANG": "C.UTF-8",
+          "LC_ALL": "C.UTF-8",
+          "TZ": "UTC",
+          "JAVA_HOME": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "JVMCONTRACT_JBMC_MEMORY_MB": "8704",
+          "JVMCONTRACT_JAVA_OPTS": "-Xmx5529m",
+          "JVMCONTRACT_JAR_RELEASE": "21"
+        },
+        "cwd": "the attempt directory",
+        "probe": {
+          "fix": {
+            "argv": [
+              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/fdec361ed18d0c997d15a4c8838319feda95338b/jvmcontract",
+              "gaps",
+              "--target",
+              "PublicCaller#accentScoreIsZero(int)",
+              "--classes",
+              "prepare/fix/fix.jar",
+              "--classpath",
+              "prepare/fix/libraries/text-fix.jar",
+              "--classpath",
+              "prepare/fix/libraries/lang-fix.jar",
+              "--json"
+            ],
+            "status": "exited",
+            "exitCode": 0,
+            "seconds": 0.016,
+            "stdout": "verifier/probe-fix.stdout",
+            "stderr": "verifier/probe-fix.stderr",
+            "gaps": [
+              {
+                "id": "jdk-primitive-method:java.lang.CharSequence.charAt(I)C@jdk-21.0.13",
+                "kind": "jdk-primitive-method",
+                "call": "java.lang.CharSequence.charAt(int)",
+                "sites": [
+                  "org.apache.commons.text.similarity.SimilarityCharacterInput.at:42"
+                ]
+              },
+              {
+                "id": "jdk-primitive-method:java.lang.CharSequence.length()I@jdk-21.0.13",
+                "kind": "jdk-primitive-method",
+                "call": "java.lang.CharSequence.length()",
+                "sites": [
+                  "org.apache.commons.text.similarity.SimilarityCharacterInput.length:67"
+                ]
+              },
+              {
+                "id": "jdk-primitive-method:java.lang.Object.equals(Ljava/lang/Object;)Z@jdk-21.0.13",
+                "kind": "jdk-primitive-method",
+                "call": "java.lang.Object.equals(java.lang.Object)",
+                "sites": [
+                  "java.util.Objects.equals:64"
+                ]
+              }
+            ]
+          }
+        },
+        "usage": {
+          "cpuSeconds": 0.0176,
+          "peakRssBytes": 80199680,
+          "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+        },
+        "executionId": "20261211T232343Z-af3015d0",
+        "startedAt": "2026-12-11T23:23:43.717569+00:00"
+      },
+      "observations": [
+        {
+          "wire_version": 1,
+          "verdict": "verified",
+          "target": "PublicCaller#accentScoreIsZero(int)",
+          "domain": "selector: int",
+          "assume": "selector == 0",
+          "assert": "result",
+          "throws": [],
+          "throws_checked": [],
+          "counterexample": null,
+          "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over selector: int in 0.0 s; loops unwound 32 times with unwinding assertions",
+          "problem": null,
+          "statement": "verifier/work/harness/PropertyHarness.java",
+          "findings": [],
+          "output": "✓ PublicCaller#accentScoreIsZero(int) satisfies `result` on every input where selector == 0 (jvmcontract's own checker (CaDiCaL): 1 properties proved over selector: int in 0.0 s; loops unwound 32 times with unwinding assertions)\n  not vacuous: accentScoreIsZero(selector=0) reaches the calls\n",
+          "work": "verifier/work",
+          "search": {
+            "engine": "native",
+            "checker": "jvmcontract's own checker (CaDiCaL)",
+            "seconds": 0.00425974,
+            "properties": 1,
+            "unwind": 32,
+            "max_array_length": 96,
+            "stage": null,
+            "native": {
+              "paths": 2,
+              "merges": 0,
+              "solver_calls": 1,
+              "solving_seconds": 1.1261e-05,
+              "gates_evaluated": 63,
+              "evaluating_seconds": 2.806e-06,
+              "divisions": 0,
+              "divisions_built": 0,
+              "multiplications": 0,
+              "multiplications_built": 0,
+              "variables": 64,
+              "clauses": 94,
+              "seconds": 0.003214172,
+              "loading_seconds": 0.000535384,
+              "decoding_seconds": 8.4598e-05,
+              "encoding_seconds": 3.5868e-05,
+              "witness_seconds": 0.0
+            },
+            "gap_mode": "strict",
+            "deadline_seconds": 60.0,
+            "runs": [
+              {
+                "checker": "native",
+                "purpose": "proof",
+                "stage": null,
+                "budget_seconds": 60.0,
+                "seconds": 0.003,
+                "ended": "verified",
+                "ending": "verified",
+                "phases": {
+                  "loading": 0.001,
+                  "lowering": 0.0,
+                  "symbolic": 0.003,
+                  "encoding": 0.0,
+                  "solving": 0.0,
+                  "trace": 0.0,
+                  "other": 0.0
+                },
+                "formula": {
+                  "variables": 64,
+                  "clauses": 94
+                }
+              },
+              {
+                "checker": "native",
+                "purpose": "probe",
+                "stage": null,
+                "budget_seconds": 59.996,
+                "seconds": 0.002,
+                "ended": "violation",
+                "ending": "counterexample",
+                "phases": {
+                  "loading": 0.0,
+                  "lowering": 0.0,
+                  "symbolic": 0.002,
+                  "encoding": 0.0,
+                  "solving": 0.0,
+                  "trace": 0.0,
+                  "other": 0.0
+                },
+                "formula": {
+                  "variables": 129,
+                  "clauses": 320
+                }
+              }
+            ],
+            "phases": {
+              "seconds": 0.015,
+              "setup": 0.001,
+              "harness": 0.0,
+              "gaps": 0.0,
+              "contracts": 0.0,
+              "runs": 0.005,
+              "replay": 0.0,
+              "jvm": 0.0,
+              "other": 0.009
+            }
+          },
+          "stated": {
+            "kind": "property",
+            "domain": {
+              "parameters": [
+                {
+                  "name": "selector",
+                  "type": "int",
+                  "kind": "primitive",
+                  "null": false
+                }
+              ],
+              "shared_arrays": false,
+              "text": "selector: int"
+            },
+            "assumptions": [
+              {
+                "kind": "precondition",
+                "text": "selector == 0",
+                "basis": "stated"
+              },
+              {
+                "kind": "initialization",
+                "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+                "basis": "engine"
+              }
+            ],
+            "observations": {
+              "result": "the result and the parameters, against result",
+              "exceptions": "none may be thrown"
+            },
+            "bounds": {
+              "unwind": 32,
+              "max_array_length": null,
+              "complete": true
+            },
+            "models": {
+              "used": true,
+              "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+              "classes": 40,
+              "jdk": "21.0.13"
+            },
+            "checker": {
+              "engine": "native",
+              "name": "jvmcontract's own checker (CaDiCaL)",
+              "solver": "CaDiCaL 1.9.5 (bundled)",
+              "fallback": null,
+              "sat": {
+                "solver": "CaDiCaL",
+                "version": "1.9.5",
+                "source": "bundled by the Rust crate cadical 0.1.16",
+                "configuration": [
+                  "CaDiCaL's default options",
+                  "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+                  "the run's deadline through CaDiCaL's terminate callback",
+                  "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+                ]
+              }
+            },
+            "gap_mode": "strict",
+            "confirmation": null,
+            "vacuity": {
+              "status": "non-vacuous",
+              "basis": "probe",
+              "text": "Some input in the domain reaches the calls: the tool's own checker found accentScoreIsZero(selector=0).",
+              "witness": "accentScoreIsZero(selector=0)"
+            }
+          }
+        }
+      ],
+      "control": null,
+      "record": "verifier/verifier.json",
+      "reason": null
+    }
+  ]
+}
