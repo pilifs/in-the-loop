@@ -1,0 +1,619 @@
+{
+  "$schema": "../../schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261211-111040-pr-jackson-core-1769-pr-1769-caller-runti-6650f45b",
+  "title": "pr-1769: caller-runtime on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 2m35s, peak 721.6 MiB (estimated 30m00s, 4.0 GiB); 4 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/11/20261211-111040-pr-jackson-core-1769-pr-1769-caller-runti-6650f45b.json",
+    "sha256": "17c14f8369808268d0e9f10717d5e32f68135c2d748019e4c688a51075d21737",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261211-111040-pr-jackson-core-1769-pr-1769-caller-runti-6650f45b",
+      "title": "pr-1769: caller-runtime on the prepared inputs",
+      "description": "A task of the setup pr-jackson-core-1769-eeec870d9d0e (request verification/setups/pr-jackson-core-1769-eeec870d9d0e/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/50977fb46972beaebf10a5b9181358441edc62b35feb2b054a54162e50073bca.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "pr-jackson-core-1769-eeec870d9d0e"
+        ],
+        "proof-line": [
+          "verification/projects/fasterxml/jackson-core/1769/7dafcba852a8d331cb9dc51dd644a05189fb06da-db41da2847bb84169e9f9f35562ccc8eec4de386"
+        ],
+        "proof-generation": [
+          "9bf083f58f522aac8d41108d76edb1a0cf6b1d491d64246948050ee3a7d9884f"
+        ],
+        "proof-producer": [
+          "pr-jackson-core-1769-eeec870d9d0e-brief-setup"
+        ],
+        "proof-setup": [
+          "verification/setups/pr-jackson-core-1769-eeec870d9d0e"
+        ],
+        "proof-family": [
+          "in-the-loop-merge-intake-hardening-2"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "pr-1769",
+      "batch": {
+        "id": "pr-jackson-core-1769-eeec870d9d0e",
+        "row": "pr-1769-caller-runtime",
+        "work": "6650f45b3dec7d85dc5d71718e94fbd3a472b1a3beaf2931831bb4dbc59ffc08"
+      },
+      "submitted": {
+        "by": "Proof Workflow",
+        "at": "2026-12-11T11:10:40.644400+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "50977fb46972beaebf10a5b9181358441edc62b35feb2b054a54162e50073bca"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "mkdir -p verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-jackson-core-1769-eeec870d9d0e/cases/pr-1769.json fix \"$ITL_READINESS_OUT\"",
+          "phase": "build"
+        },
+        {
+          "name": "parent",
+          "run": "mkdir -p verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-jackson-core-1769-eeec870d9d0e/cases/pr-1769.json parent \"$ITL_READINESS_OUT\"",
+          "phase": "build"
+        }
+      ],
+      "outputs": [
+        "verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/caller-runtime/tests-fix.json",
+        "verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/caller-runtime/artifacts-fix.json",
+        "verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/caller-runtime/tests-parent.json",
+        "verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/caller-runtime/artifacts-parent.json"
+      ],
+      "format": 4
+    }
+  },
+  "sourceCommit": "3dffda9b8933fedc0fa4b67eabdf816e31751494",
+  "runnerRoles": {
+    "source": "3dffda9b8933fedc0fa4b67eabdf816e31751494",
+    "requiredLevel": 4,
+    "capabilities": [
+      "door.held.read"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "205bf572161db1aa9369433c3a83d8bb30bcadaf",
+        "digest": "845ce329b48c2ae69099de554223db8476faa218bfe606062d6adf84f9249c04",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "50977fb46972beaebf10a5b9181358441edc62b35feb2b054a54162e50073bca",
+          "bundleDigest": "82dab71d8c8f5b24d93c5f0da4ed0bb64a10b0b7192175d6e7932a575ada5584",
+          "resolvedBy": {
+            "job": "20261211-174809-resolve-50977fb46972-pr-1769-the-plan-s",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "205bf572161db1aa9369433c3a83d8bb30bcadaf",
+        "digest": "845ce329b48c2ae69099de554223db8476faa218bfe606062d6adf84f9249c04",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-11T17:57:29+00:00",
+  "finishedAt": "2026-12-11T18:00:26+00:00",
+  "wallSeconds": 177.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 341964,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "845ce329b48c2ae69099de554223db8476faa218bfe606062d6adf84f9249c04",
+      "commit": "205bf572161db1aa9369433c3a83d8bb30bcadaf",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 756674560,
+    "wallSeconds": 155.3,
+    "cpuSeconds": 74.4,
+    "memoryOfEstimate": 0.18,
+    "durationOfEstimate": 0.09
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "mkdir -p verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-jackson-core-1769-eeec870d9d0e/cases/pr-1769.json fix \"$ITL_READINESS_OUT\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 79.009,
+      "cpuSeconds": 37.432,
+      "cpuThrottledSeconds": 3.92,
+      "peakMemoryBytes": 756674560,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 125,
+        "bytes": 17791,
+        "sha256": "da53e983e2cd8e12490c7d8da62f43053ecbd2f6099c59b9d96e06cd94012dea",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Running tools.jackson.core.unittest.json.ByteSourceBootstrapper1768Test",
+        "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in tools.jackson.core.unittest.json.ByteSourceBootstrapper1768Test",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ jackson-core ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261211-111040-pr-jackson-core-1769-pr-1769-caller-runti-6650f45b/001-6bd061/work/verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/caller-runtime/.build-pr-1769-fix-6vx6xvwz/tree/target/jackson-core-3.3.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.3:makeBom (default) @ jackson-core ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- shade:3.6.2:shade (shade-jackson-core) @ jackson-core ---",
+        "[INFO] Minimizing jar tools.jackson.core:jackson-core:jar:3.3.0-SNAPSHOT",
+        "[WARNING] Removing module-info from jackson-core-3.3.0-SNAPSHOT.jar",
+        "[INFO] Dependency-reduced POM written at: /home/filip/code/in-the-loop/verification/.state/attempts/20261211-111040-pr-jackson-core-1769-pr-1769-caller-runti-6650f45b/001-6bd061/work/verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/caller-runtime/.build-pr-1769-fix-6vx6xvwz/tree/dep",
+        "[INFO] Minimized 284 -> 232 (81%)",
+        "[INFO] Replacing original artifact with shaded artifact.",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ jackson-core ---",
+        "[INFO] ",
+        "[INFO] --- gradle-module-metadata:1.2:gmm (default) @ jackson-core ---",
+        "[INFO] ",
+        "[INFO] --- site:4.0.0-M16:attach-descriptor (attach-descriptor) @ jackson-core ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ jackson-core ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261211-111040-pr-jackson-core-1769-pr-1769-caller-runti-6650f45b/001-6bd061/work/verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/caller-runtime/.build-pr-1769-fix-6vx6xvwz/tree/target/itl-runti",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:16 min",
+        "[INFO] Finished at: 2026-12-11T17:59:09Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"pr-1769\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LTS\": {\"f",
+        "binding control on jackson-core-3.3.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with tools/jackson/core/io/MergedStream.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 2"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "mkdir -p verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-jackson-core-1769-eeec870d9d0e/cases/pr-1769.json parent \"$ITL_READINESS_OUT\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 76.298,
+      "cpuSeconds": 36.99,
+      "cpuThrottledSeconds": 3.826,
+      "peakMemoryBytes": 752390144,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 123,
+        "bytes": 17605,
+        "sha256": "671a4884fdd4fba7cb9ccaffcecc5f5c66f10fad1d9eb848be7edc55afbad0fe",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Running tools.jackson.core.unittest.io.MergedStreamTest",
+        "[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.062 s -- in tools.jackson.core.unittest.io.MergedStreamTest",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ jackson-core ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261211-111040-pr-jackson-core-1769-pr-1769-caller-runti-6650f45b/001-6bd061/work/verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/caller-runtime/.build-pr-1769-parent-ol1uxsmi/tree/target/jackson-core-3",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.3:makeBom (default) @ jackson-core ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- shade:3.6.2:shade (shade-jackson-core) @ jackson-core ---",
+        "[INFO] Minimizing jar tools.jackson.core:jackson-core:jar:3.3.0-SNAPSHOT",
+        "[WARNING] Removing module-info from jackson-core-3.3.0-SNAPSHOT.jar",
+        "[INFO] Dependency-reduced POM written at: /home/filip/code/in-the-loop/verification/.state/attempts/20261211-111040-pr-jackson-core-1769-pr-1769-caller-runti-6650f45b/001-6bd061/work/verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/caller-runtime/.build-pr-1769-parent-ol1uxsmi/tree/",
+        "[INFO] Minimized 284 -> 232 (81%)",
+        "[INFO] Replacing original artifact with shaded artifact.",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ jackson-core ---",
+        "[INFO] ",
+        "[INFO] --- gradle-module-metadata:1.2:gmm (default) @ jackson-core ---",
+        "[INFO] ",
+        "[INFO] --- site:4.0.0-M16:attach-descriptor (attach-descriptor) @ jackson-core ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ jackson-core ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261211-111040-pr-jackson-core-1769-pr-1769-caller-runti-6650f45b/001-6bd061/work/verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/caller-runtime/.build-pr-1769-parent-ol1uxsmi/tree/target/itl-ru",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:14 min",
+        "[INFO] Finished at: 2026-12-11T18:00:25Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"pr-1769\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LTS\": {\"f",
+        "binding control on jackson-core-3.3.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with tools/jackson/core/io/MergedStream.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 2"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/caller-runtime/tests-fix.json",
+      "change": "added",
+      "bytes": 786,
+      "sha256": "c8ceb44ea4c5b9261e17fb0d63e7d019da34fe86982c8c6d76fcf6bf80428d9d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/caller-runtime/artifacts-fix.json",
+      "change": "added",
+      "bytes": 35933,
+      "sha256": "5db0733e4f7b1eb1b0313fdc550121e3a9425cc3ff3fa0a83109e5cab2ef69b3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/caller-runtime/tests-parent.json",
+      "change": "added",
+      "bytes": 850,
+      "sha256": "1a3a7b149ce60be913d5223ccea08a4f3d8ea610eb8b14338c2c699061c3296f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/caller-runtime/artifacts-parent.json",
+      "change": "added",
+      "bytes": 35936,
+      "sha256": "a81058ed1a60c1b421159b23e3e85d41d579a27ac69089ec1082ae782b8d0a67",
+      "sourceSha256": null
+    }
+  ],
+  "collected": null,
+  "attempt": {
+    "id": "20261211-111040-pr-jackson-core-1769-pr-1769-caller-runti-6650f45b.001.6bd061",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261211-111040-pr-jackson-core-1769-pr-1769-caller-runti-6650f45b/001-6bd061",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "50977fb46972beaebf10a5b9181358441edc62b35feb2b054a54162e50073bca",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261211-111040-pr-jackson-core-1769-pr-1769-caller-runti-6650f45b/001-6bd061/readiness/50977fb46972beae",
+      "env": "JC1769_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261211-111040-pr-jackson-core-1769-pr-1769-caller-runti-6650f45b/001-6bd061/readiness/50977fb46972beae/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261211-111040-pr-jackson-core-1769-pr-1769-caller-runti-6650f45b/001-6bd061/readiness/50977fb46972beae/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261211-111040-pr-jackson-core-1769-pr-1769-caller-runti-6650f45b/001-6bd061/readiness/50977fb46972beae/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "82dab71d8c8f5b24d93c5f0da4ed0bb64a10b0b7192175d6e7932a575ada5584",
+      "receiptAt": "2026-12-11T17:52:36+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        },
+        {
+          "path": "/home/filip/.cache/in-the-loop/readiness/produced/0dc36e0de6b1e26f9d6fe48f3a80b752265f378606b9b2bbdf013803e92ccd4f",
+          "verified": true,
+          "sha256": "0dc36e0de6b1e26f9d6fe48f3a80b752265f378606b9b2bbdf013803e92ccd4f",
+          "files": 2,
+          "bytes": 36818
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261211-174809-resolve-50977fb46972-pr-1769-the-plan-s",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 20.4,
+  "declared": [
+    {
+      "path": "verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/caller-runtime/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261211-111040-pr-jackson-core-1769-pr-1769-caller-runti-6650f45b.001.6bd061"
+    },
+    {
+      "path": "verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/caller-runtime/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261211-111040-pr-jackson-core-1769-pr-1769-caller-runti-6650f45b.001.6bd061"
+    },
+    {
+      "path": "verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/caller-runtime/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261211-111040-pr-jackson-core-1769-pr-1769-caller-runti-6650f45b.001.6bd061"
+    },
+    {
+      "path": "verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/caller-runtime/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261211-111040-pr-jackson-core-1769-pr-1769-caller-runti-6650f45b.001.6bd061"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 24408.4,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 177.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 20.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 155.3,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 74.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "build": 155.3
+    },
+    "queue": {
+      "writtenAt": "2026-12-11T12:11:31+00:00",
+      "announcedAt": "2026-12-11T12:20:15+00:00",
+      "seenAt": "2026-12-11T17:47:34+00:00",
+      "admittedAt": "2026-12-11T17:57:29+00:00",
+      "startedAt": "2026-12-11T17:57:29+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 524.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 19639.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 595.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 20758.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "readiness 50977fb46972 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)",
+          "at": "2026-12-11T17:47:35+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261211T180026Z-6018538618cd224b",
+      "outputs": "20261211T180026Z-656737803764ae6e",
+      "diff": "20261211T180026Z-696168511ae8e0c8"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 398941487104,
+    "peakBytes": 3496202240,
+    "endBytes": 3350269952,
+    "retainedBytes": 26284032,
+    "samples": 11,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

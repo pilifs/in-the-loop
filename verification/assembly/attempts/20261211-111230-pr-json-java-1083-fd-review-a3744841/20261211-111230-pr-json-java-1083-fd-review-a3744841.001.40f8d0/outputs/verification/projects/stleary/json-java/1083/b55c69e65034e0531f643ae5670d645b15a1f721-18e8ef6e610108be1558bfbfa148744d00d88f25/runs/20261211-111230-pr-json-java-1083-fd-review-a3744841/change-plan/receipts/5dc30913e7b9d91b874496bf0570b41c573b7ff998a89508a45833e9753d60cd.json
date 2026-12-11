@@ -1,0 +1,190 @@
+{
+  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "observer": "Build the single token \"a b\", serialize it, then query that emitted fragment with an independent URI reader: use java.net.URI.create(fragment).getFragment(), prefix nothing, and pass that decoded plain pointer to doc.query.",
+  "domainBasis": "RFC 6901 \u00a76 and RFC 3986 \u00a72.1 require encoding the space as %20. A URI fragment preserves literal +. Both serializers should lack interoperable space encoding.",
+  "cases": [
+    {
+      "args": [
+        "space"
+      ],
+      "expected": {
+        "return": "#/a+b \u2192 plus"
+      }
+    }
+  ],
+  "operandScope": "runtime",
+  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
+  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
+  "jdk": {
+    "JAVA_VERSION": "1.8.0_512",
+    "IMPLEMENTOR": "Eclipse Adoptium",
+    "OS_ARCH": "amd64"
+  },
+  "sides": {
+    "old": {
+      "commit": "b55c69e65034e0531f643ae5670d645b15a1f721",
+      "sourceSha256": "e95714435e37f932aa8f8f521ba01852d68dfdfc9c686db84252551d76f3fda5",
+      "callerClassSha256": "0849cdbf4aa59bf143f8727598256491536599cc3b8c32325f326eb4a3cc9910",
+      "classpath": [
+        "cf6bf4c1b36cb02e92a578dcf493adc61f91e95ec26a1849d3accef7bcf1c5d2",
+        "14d64dafee15d230bd9d5c1e1f1b9c2844833fdc464aa3ad531b0032bca530b5"
+      ],
+      "dependency": "14d64dafee15d230bd9d5c1e1f1b9c2844833fdc464aa3ad531b0032bca530b5",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "cf6bf4c1b36cb02e92a578dcf493adc61f91e95ec26a1849d3accef7bcf1c5d2",
+      "clientArtifactSha256": "cf6bf4c1b36cb02e92a578dcf493adc61f91e95ec26a1849d3accef7bcf1c5d2",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "c716f3446eca0ff0466416ca942256f51a1e906132f1d03d7ebad7902ed31ced",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "#/a+b \u2192 plus"
+            },
+            {
+              "return": "#/a+b \u2192 plus"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "org.json.JSONException",
+        "org.json.JSONObject",
+        "org.json.JSONObject$Null",
+        "org.json.JSONPointer",
+        "org.json.JSONPointer$Builder",
+        "org.json.JSONPointerException",
+        "org.json.StringBuilderWriter"
+      ]
+    },
+    "new": {
+      "commit": "18e8ef6e610108be1558bfbfa148744d00d88f25",
+      "sourceSha256": "e95714435e37f932aa8f8f521ba01852d68dfdfc9c686db84252551d76f3fda5",
+      "callerClassSha256": "0849cdbf4aa59bf143f8727598256491536599cc3b8c32325f326eb4a3cc9910",
+      "classpath": [
+        "cf6bf4c1b36cb02e92a578dcf493adc61f91e95ec26a1849d3accef7bcf1c5d2",
+        "db04a324ed9b544fbdded51de79016526436ecff5fad49d4a4c360d8b487344d"
+      ],
+      "dependency": "db04a324ed9b544fbdded51de79016526436ecff5fad49d4a4c360d8b487344d",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "cf6bf4c1b36cb02e92a578dcf493adc61f91e95ec26a1849d3accef7bcf1c5d2",
+      "clientArtifactSha256": "cf6bf4c1b36cb02e92a578dcf493adc61f91e95ec26a1849d3accef7bcf1c5d2",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "220b4950a0c589b999b124030b96265776ba35ba6224ba5bbcb3dcf42b262eab",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "#/a+b \u2192 plus"
+            },
+            {
+              "return": "#/a+b \u2192 plus"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "org.json.JSONException",
+        "org.json.JSONObject",
+        "org.json.JSONObject$Null",
+        "org.json.JSONPointer",
+        "org.json.JSONPointer$Builder",
+        "org.json.JSONPointerException",
+        "org.json.StringBuilderWriter"
+      ]
+    }
+  },
+  "status": "preserved",
+  "originalFixtures": [],
+  "runtimeCompanions": [],
+  "observerInvocation": {
+    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+    "codeIndices": [
+      1
+    ]
+  },
+  "workingDirectory": ".",
+  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "invocationVia": null,
+  "probeClasses": {
+    "UpgradeClassLookup": "faad3466c7a84141c068aae00923af0988ad628fcca934c9152cecbe0a0e7873",
+    "UpgradeObservation": "ef23e90226d1d937b885b5c5e8e0029676e332539081ec864bdfd25811bb3d46",
+    "UpgradeProbe": "8341dcb63e1a3266b294ebbaf023beb8eb0333f4dcfdbb151a382f371f68bab9",
+    "UpgradeTrace$1": "df3e17fac28d2c116708e3062c406d636f17531e4550ea2d52e8096102e50da4",
+    "UpgradeTrace$CheckedReplay": "c7c3b45ce96bb3b0f221aeb8dbacf7c86cf1f700fb18322dde7b0acc74e8f459",
+    "UpgradeTrace$NumericInputs": "f70c44ec41ca1897811b484895e197588bcd7bea94d76b012394fdc38657fdb0",
+    "UpgradeTrace$PublicActions": "0ae858211a9a88a6a0d13cf3e95470f3397f0154911e4945c58e8caee3989d50",
+    "UpgradeTrace": "5113e90c152045f8850cb51567ba60191ce6527955657815b5261d093a0fac48"
+  },
+  "differences": [],
+  "oldOracleDisagreements": [],
+  "elapsedSeconds": 2.7
+}
