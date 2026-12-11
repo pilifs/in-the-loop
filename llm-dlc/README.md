@@ -575,15 +575,17 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 
 | Role | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|---|
-| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 3805 | 5810 | open |
-| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 818 | 4939 | open |
+| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 3805 | 5815 | ended |
+| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 818 | 4943 | open |
 
 **Every other session:**
 
 | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|
+| 2026-12-11 11:18 UTC | [01a264d1-c8f5-78c0-96e3-5b7e5dde173b](traces/01a264d1-c8f5-78c0-96e3-5b7e5dde173b/summary.md) | 0 | 1 | open |
 | 2026-12-11 11:18 UTC | [01a264d0-1e82-7c71-bfb9-753b7e64a076](traces/01a264d0-1e82-7c71-bfb9-753b7e64a076/summary.md) | 0 | 1 | open |
 | 2026-12-11 11:18 UTC | [01a264d0-f0c2-7c82-8364-938b4cd6386c](traces/01a264d0-f0c2-7c82-8364-938b4cd6386c/summary.md) | 0 | 1 | open |
+| 2026-12-11 11:16 UTC | [01a264d1-c8d7-7e32-a4d8-ad0c952eb50c](traces/01a264d1-c8d7-7e32-a4d8-ad0c952eb50c/summary.md) | 1 | 1 | open |
 | 2026-12-11 11:15 UTC | [01a264d0-f0a2-7a93-b835-15764628e05f](traces/01a264d0-f0a2-7a93-b835-15764628e05f/summary.md) | 1 | 1 | open |
 | 2026-12-11 11:14 UTC | [01a264d0-1e5e-7e42-aafb-e8ad6851d74a](traces/01a264d0-1e5e-7e42-aafb-e8ad6851d74a/summary.md) | 1 | 1 | open |
 | 2026-12-11 10:24 UTC | [01a264a1-93b9-7ca1-914c-bb876af81cef](traces/01a264a1-93b9-7ca1-914c-bb876af81cef/summary.md) | 10 | 7 | open |
