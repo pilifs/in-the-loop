@@ -219,7 +219,7 @@ class Routes(unittest.TestCase):
         project_evidence.write(directory / "handoff.json", handoff)
         runtime = {"task": "built", "match": "exact", "version": "17.0.21+9"}
         plan = {"summary": "Partial admission", "environments": {"observation": runtime, "checker": {**runtime, "version": "17.0.10+7"}},
-                "route": {"kind": "public-comparison", "setupTask": "built", "formalAttempt": {"claim": "strict"}},
+                "route": {"kind": "public-comparison", "asset": "public", "setupTask": "built", "formalAttempt": {"claim": "strict"}},
                 "claims": [{"id": "caller", "control": "stable", "requiresRoles": ["observation"]},
                            {"id": "stable", "requiresRoles": ["observation"]},
                            {"id": "strict", "control": "stable", "requiresRoles": ["observation"]}]}
@@ -254,6 +254,10 @@ class Routes(unittest.TestCase):
         with self.assertRaisesRegex(project_pr.Problem, "exact admitted set"):
             project_review.admitted_public_questions(original, gate, selected, measured)
         plan["environments"]["checker"] = runtime
+        project_evidence.write(root / "public/comparison.json", original)
+        with self.assertRaisesRegex(project_pr.Problem, "native predicate separately"):
+            job()
+        project_evidence.write(root / "public/comparison.json", {"questions": [{"id": "caller"}]})
         self.assertEqual(job()["workload"], "verification")
         self.assertIn("jvmcontract", job()["requires"])
         self.assertEqual(reopen({"rows": []})["blocked"], {})

@@ -20,6 +20,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parents[1] / "jobs"))
 import archives  # noqa: E402
+import project_evidence  # noqa: E402
 import project_worker  # noqa: E402
 
 
@@ -65,7 +66,9 @@ class ACallersRuntime(unittest.TestCase):
                                                           "providers": {"j.CacheProxy": 0, "c.Caffeine": 1}})
         self.assertEqual(written["deployments"]["released-core"]["classpath"]["fix"], ["fix/jcache.jar", "dependencies/caffeine-3.2.4.jar", "dependencies/cache-api-1.1.1.jar"])
         # A dependency is named by the digest the receipt records; a jar the task built by the task's own inventory, as before.
-        self.assertEqual(written["sha256"], {"dependencies/cache-api-1.1.1.jar": sha(b"the API"), "dependencies/caffeine-3.2.4.jar": sha(b"the released core")})
+        expected = {f"{side}/{jar['name']}": jar['sha256'] for side, jars in self.jars.items() for jar in jars}
+        expected.update({"dependencies/cache-api-1.1.1.jar": sha(b"the API"), "dependencies/caffeine-3.2.4.jar": sha(b"the released core")})
+        self.assertEqual(written["sha256"], expected)
         self.assertEqual(result["classpathFrom"], {"pins": {"receipt": "9bd7" * 16, "module": "jcache", "exceptions": []},
                                                    "released-core": {"receipt": "9bd7" * 16, "module": "jcache", "exceptions": [
                                                        {"how": "replace", "what": ":caffeine", "by": released, "sha256": sha(b"the released core"), "why": "the adapter as published, over the released core"}]}})
@@ -94,6 +97,60 @@ class ACallersRuntime(unittest.TestCase):
         op.write_text(json.dumps({"door": {"held": [{"read": str(tree)}]}}))
         self.assertEqual(project_worker.held_trees({"operation": "verification/readiness/op.json"}), [tree])
         self.assertEqual(project_worker.held_trees({"operation": "verification/readiness/missing.json"}), [])
+
+    def test_admission_and_publication_resolve_the_same_registered_scope_as_the_worker(self):
+        runtime = {"sha256": {}, "deployments": {"pins": {"classpath": {"receipt": {"module": "jcache"}}}}}
+        path = self.root / "caller/runtime.json"
+        project_evidence.write(path, runtime)
+        plan = {"route": {"kind": "public-comparison", "setupTask": "caller", "asset": "caller",
+                          "runtimeSha256": sha(path.read_bytes())}}
+        revisions = {"parent": "old", "fix": "new"}
+        task = {**self.task, "job": "build", "task": "caller", "outputs": [
+            {"contents": {"step": s, "revision": revisions[s], "jars": jars}} for s, jars in self.jars.items()]}
+        handoff = {"tasks": [task], "revisions": revisions, "lockSha256": "lock", "jdk": {}}
+        pinned = project_evidence.pinned_runtime(self.root, plan)
+        order = project_evidence.ordered_inputs(self.root, {"url": "pr"}, plan, handoff)["orderedClasspaths"]["pins"]
+        worker = project_worker.scoped(runtime, task, self.jars)
+        for side, rows in order.items():
+            self.assertEqual([r["file"] for r in rows], worker["deployments"]["pins"]["classpath"][side])
+            self.assertEqual([r["sha256"] for r in rows], [worker["sha256"][r["file"]] for r in rows])
+        project_evidence.verify_public_runtime(project_evidence.scoped_runtime(self.root, pinned, task, self.jars), worker, [])
+        task["receiptKey"] = "another"
+        with self.assertRaisesRegex(project_worker.Problem, "another readiness receipt"):
+            project_evidence.ordered_inputs(self.root, {"url": "pr"}, plan, handoff)
+
+    def test_caller_target_requires_the_measured_order_and_collector_bound_dependencies(self):
+        from project_caller_qualification import check_original_classpath
+        side = "fix"
+        main = self.jars[side][0]
+        dependency = "dependencies/cache-api-1.1.1.jar"
+        order = [f"fix/{main['name']}", dependency]
+        hashes = dict(zip(order, [main["sha256"], sha(b"the API")]))
+        path = self.root / "caller/runtime.json"
+        project_evidence.write(path, {"sha256": hashes, "deployments": {"pins": {"classpath": {side: order}}}})
+        plan = {"route": {"kind": "public-comparison", "asset": "caller", "setupTask": "caller",
+                          "runtimeSha256": sha(path.read_bytes())}}
+        revisions = {"parent": "old", "fix": "new"}
+        task = {**self.task, "task": "caller", "outputs": [
+            {"contents": {"step": s, "revision": revisions[s], "jars": jars}} for s, jars in self.jars.items()]}
+        handoff = {"tasks": [task], "revisions": revisions}
+        receipt = self.root / task["receipt"]
+        ready = json.loads(receipt.read_bytes())
+        ready["resolvedBy"] = {"job": "resolver"}
+        project_evidence.write(receipt, ready)
+        with unittest.mock.patch("project_caller_qualification.JobOutput") as reader:
+            reader.return_value.output.return_value = receipt.read_bytes()
+            measured = [{"file": p, "sha256": hashes[p]} for p in order]
+            check_original_classpath(self.root, plan, handoff, side, measured)
+            with self.assertRaisesRegex(project_worker.Problem, "registered pins deployment"):
+                check_original_classpath(self.root, plan, handoff, side, list(reversed(measured)))
+            ready["bundle"]["files"] = []
+            project_evidence.write(receipt, ready)
+            with self.assertRaisesRegex(project_worker.Problem, "differs from its collector"):
+                check_original_classpath(self.root, plan, handoff, side, measured)
+            reader.return_value.output.return_value = receipt.read_bytes()
+            with self.assertRaisesRegex(project_worker.Problem, "absent from the prepared bundle"):
+                check_original_classpath(self.root, plan, handoff, side, measured)
 
 
 if __name__ == "__main__":

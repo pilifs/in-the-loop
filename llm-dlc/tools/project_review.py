@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 import sys
 
-from project_evidence import JobOutput, ROOT, describe_members, digest, job_setup, load, ordered_inputs, original_jars, pinned_runtime, registered_plan, route_task, target_side, verify_public_runtime, within, write
+from project_evidence import JobOutput, ROOT, describe_members, digest, job_setup, load, ordered_inputs, original_jars, pinned_runtime, registered_plan, route_task, scoped_runtime, target_side, verify_public_runtime, within, write
 from project_pr import Problem, atomic_text, folder, public_reason
 
 sys.path.insert(0, str(ROOT / "examples/tools"))
@@ -483,7 +483,7 @@ def collect(root, pair, view):
             task = route_task(plan, handoff)
             originals = original_jars(handoff, task)
             changes = load(out / "fresh-builds.json") if raw.get("freshBuilds") else []
-            verify_public_runtime(pinned_runtime(root, plan), runtime, changes)
+            verify_public_runtime(scoped_runtime(root, pinned_runtime(root, plan), task, originals), runtime, changes)
             for name, deploy in runtime["deployments"].items():
                 for side, names in deploy["classpath"].items():
                     order = [{"file": n, "sha256": runtime["sha256"][n]} for n in names]

@@ -300,6 +300,12 @@ def cost(rows):
             "unpricedExecutions": sum(bool(x.get("unpriced")) for x in measurements)}
 
 
+def policy_hold(row, disposition):
+    row.update(operatingState="held-by-policy", firstBlocker=None, nextAction=rounds.POLICY_NOTE,
+               policyHold={"policy": disposition["policy"], "stage": disposition.get("stage"),
+                           "reason": disposition["why"]})
+
+
 def apply_round(root, view, request, path):
     receipt, members, line = read_seal(root, path, request["parent"])
     if any(w["round"] == receipt["round"] for w in view["waves"]):
@@ -363,10 +369,12 @@ def apply_round(root, view, request, path):
             row["attempts"] = list(dict.fromkeys([*row["attempts"], *(a["job"] for a in report["attempts"])]))
             row["nextAction"] = report["limitations"] or "Read the pinned review and its open obligations."
             row["firstBlocker"] = None
+        elif outcome["state"] == "held-by-policy":
+            policy_hold(row, outcome)
         else:
             row["operatingState"] = "blocked"
             row["nextAction"] = outcome.get("next") or "Resolve the recorded first blocker before a named reassessment."
-        if outcome.get("why"):
+        if outcome.get("why") and outcome["state"] != "held-by-policy":
             row["firstBlocker"] = {"stage": outcome.get("blocker") or outcome["state"], "reason": outcome["why"]}
     if assigned != set(charges):
         raise ValueError("the sealed round has executions unaccounted for by its membership")
@@ -458,7 +466,7 @@ def settled_view(root, registration, initial, paths, *, active=None, revision="H
     for repo in view["repositories"].values():
         rows = repo["rows"]
         repo["states"] = dict(Counter(r["operatingState"] for r in rows))
-        unfinished = [r for r in rows if r["operatingState"] != "published"]
+        unfinished = [r for r in rows if r["operatingState"] not in ("published", "held-by-policy")]
         repo["ageOfOldestUnfinishedMergeSeconds"] = max((seconds(r["mergedAt"], view["asOf"]) for r in unfinished), default=None)
         repo["waveYield"] = yield_counts(repo, include_imports=False)
         repo["populationYield"] = yield_counts(repo, include_imports=True)
@@ -561,7 +569,10 @@ def active_round(root, view, registration, revision, parent):
         if report.get("state") == "reported":
             continue
         stops = [e["blocker"] for _, e in events if e["action"] == "dead-letter" and e["name"] in (children or {entry})]
-        if current.get("placement") == "deadLetter" or report.get("state") == "blocked":
+        if current.get("placement") == "deadLetter" and stops and stops[-1].get("kind") == "policy":
+            policy_hold(row, stops[-1])
+            row["activeMembership"]["disposition"] = "held-by-policy"
+        elif current.get("placement") == "deadLetter" or report.get("state") == "blocked":
             first = (stops[-1].get("why") if stops else None) or report.get("firstBlocker") or "Inspect the dead-lettered queue entry."
             row.update(operatingState="blocked", firstBlocker={"stage": stage, "reason": first},
                        nextAction="Resolve the recorded prerequisite before another assessment.")

@@ -187,3 +187,15 @@ class WaveView(unittest.TestCase):
         got = view.cost([one, one, other])
         self.assertEqual((got["executions"], got["actualUsd"], got["reservedUsd"]), (2, 1.25, 7))
         self.assertEqual((got["turns"], got["unknownTurns"], got["unpricedExecutions"]), (2, 1, 1))
+
+    def test_policy_hold_settles_the_row_and_clears_its_retry_backlog(self):
+        row = {"operatingState": "blocked", "firstBlocker": {"stage": "setup"}, "backlog": {"owner": "watcher"},
+               "mergeToReceiptSeconds": 1}
+        outcome = {"policy": "provider-filter-stop", "stage": "domain", "why": "provider stopped the domain phase"}
+        view.policy_hold(row, outcome)
+        merge_portfolio.timing_and_backlog({"rows": [row]}, "now", view.seconds)
+        self.assertEqual(row["operatingState"], "held-by-policy")
+        self.assertEqual(row["policyHold"], {"policy": outcome["policy"], "stage": "domain", "reason": outcome["why"]})
+        self.assertEqual(row["nextAction"], view.rounds.POLICY_NOTE)
+        self.assertIsNone(row["firstBlocker"])
+        self.assertNotIn("backlog", row)

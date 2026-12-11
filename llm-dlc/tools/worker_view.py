@@ -303,6 +303,21 @@ def hidden(root: Path, entry: dict) -> dict | None:
                 if not own(path) and not under(path, assets):
                     take(path)
         listing.update({path: blob for path, blob in records.items() if not narrated(path)})
+    roots = [project, *RECORDS]
+    intake = (entry.get("member") or {}).get("mergeIntake") or {}
+    if registration := intake.get("path"):
+        parts = Path(registration).parts
+        # Intake's experiment holds the evaluator's roster, sealed comparisons and cross-case grades.
+        # An asset explicitly given to this member can live beside those files.
+        scope = "/".join(parts[:3]) if parts[:2] == ("verification", "experiments") and len(parts) >= 4 else registration
+        evaluator = blobs(root, "HEAD", scope)
+        if evaluator is None:
+            raise Problem(f"the intake registration cannot be read at this checkout: {registration}")
+        for path in evaluator:
+            if not shown(path):
+                take(path)
+        listing.update(evaluator)
+        roots.append(scope)
     for other in view.get("withheld") or []:   # an asset of another view of this round, wherever it is
         if not under(other, assets) and git(root, "cat-file", "-e", f"HEAD:{other}").returncode == 0:
             take(other)
@@ -323,7 +338,7 @@ def hidden(root: Path, entry: dict) -> dict | None:
                 relative = str(path.relative_to(root))
                 if path.is_file() and relative not in keep and not any(path.name.startswith(own_ + "-") for own_ in mine):
                     hide.add(relative)
-    return {"hide": compressed(hide, listing, (project, *RECORDS)), "keep": [k for k in keep if k not in hide], "assets": view.get("assets") or [],
+    return {"hide": compressed(hide, listing, tuple(roots)), "keep": [k for k in keep if k not in hide], "assets": view.get("assets") or [],
             # A session's folder as a whole: one that went on past the snapshot holds what it did since.
             "watch": sorted({"/".join(path.split("/")[:top.count("/") + 2]) for path in watch for top in WATCHED if path.startswith(top + "/")}),
             "declared": sorted(declared), "line": line, "view": {k: view.get(k) for k in ("name", "mode", "sha256")}}

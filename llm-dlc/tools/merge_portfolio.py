@@ -230,7 +230,8 @@ def timing_and_backlog(repo, as_of, seconds):
                       "sourceSubmitToQueueCompletion": timing(seconds(o["submittedAt"], o["completedAt"])
                                                               for w in history if (o := (w["publication"] or {}).get("sourceOwner")))}
     for row in repo["rows"]:
-        if row["operatingState"] == "published":
+        if row["operatingState"] in ("published", "held-by-policy"):
+            row.pop("backlog", None)
             continue
         open_subjects = [s for s in row["subjects"] if s.get("disposition") == "open"]
         action = row["nextAction"]

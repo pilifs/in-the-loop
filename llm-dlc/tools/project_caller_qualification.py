@@ -1,8 +1,9 @@
 """Bind a standard target's caller fixture and upstream dependencies back to a frozen PR obligation."""
+import json
 from pathlib import Path
 from types import SimpleNamespace
 
-from project_evidence import digest, exhausted_unwinding, job_setup, load, original_jars, within
+from project_evidence import JobOutput, digest, exhausted_unwinding, job_setup, load, original_jars, pinned_runtime, route_task, scoped_runtime, task_receipt, within
 from project_pr import Problem, run_name
 from targets import interfaces, route, workflow, workflow_ingest
 from accept import same_target
@@ -40,6 +41,34 @@ def covers_offer(anchor, earlier):
     checked(anchor["schema"] != "project-caller-target/v2" or offered is None or anchor["bounds"]["unwind"] >= offered,
             f"the earlier strict receipt names an exhausted unwinding that --unwind {offered} covers: register at least that bound")
     return offered
+
+
+def check_original_classpath(root, plan, handoff, side, measured):
+    """Bind the exact native launch to the registered deployment and its preparation."""
+    task = route_task(plan, handoff)
+    checked(task is not None, "the caller target's route task has no prepared task in the setup handoff")
+    jars = original_jars(handoff, task)
+    manifest = pinned_runtime(root, plan)
+    if manifest is None:
+        checked({r["sha256"] for r in measured} == {r["sha256"] for r in jars[side]}, "caller or original library bytes differ")
+        return
+    runtime = scoped_runtime(root, manifest, task, jars)
+    order = (runtime["deployments"].get("pins") or {}).get("classpath", {}).get(side)
+    checked(order and all(p in runtime["sha256"] for p in order)
+            and measured == [{"file": p, "sha256": runtime["sha256"][p]} for p in order],
+            "native classpath differs from the registered pins deployment")
+    originals = {f"{side}/{r['name']}": r["sha256"] for r in jars[side]}
+    checked(any(p in originals for p in order) and
+            all(runtime["sha256"][p] == originals[p] for p in order if p in originals),
+            "the pins deployment needs its original setup archive bytes")
+    dependencies = [r for r in measured if r["file"] not in originals]
+    if dependencies:
+        ready = task_receipt(root, task)
+        resolver = JobOutput(root, ready["resolvedBy"]["job"])
+        checked(ready == json.loads(resolver.output(task["receipt"])), "the prepared dependency receipt differs from its collector")
+        files = {(Path(f["path"]).name, f["sha256"]) for f in ready["bundle"]["files"]}
+        checked(all((Path(r["file"]).name, r["sha256"]) in files for r in dependencies),
+                "a registered dependency is absent from the prepared bundle")
 
 
 def qualify(root, directory, row, plan, handoff, raw, attempt, history, previous, *, output=None):
@@ -115,14 +144,11 @@ def qualify(root, directory, row, plan, handoff, raw, attempt, history, previous
     order = verifier["classpath"][side]
     original, = [a for a in order if a["role"] == "original"]
     deps = [a["sha256"] for a in order if a["role"] == "dependency"]
-    import project_evidence
-    task = project_evidence.route_task(plan, handoff)  # the plan's named task, or the one the setup mapped it to
-    checked(task is not None, "the caller target's route task has no prepared task in the setup handoff")
     runtime = [r["sha256"] for r in raw_native["classpath"]]
     checked([r["role"] for r in order] == ["original", *(["dependency"] * len(runtime))]
             and original["sha256"] == row["callerSha256"] and row["callerClasses"] == raw_native["callerClassSha256"] == native["callerClasses"]
-            and raw_native["classpath"] == native["classpath"] and deps == runtime
-            and set(deps) == {r["sha256"] for r in original_jars(handoff, task)[side]}, "caller or original library bytes differ")
+            and raw_native["classpath"] == native["classpath"] and deps == runtime, "caller or original library bytes differ")
+    check_original_classpath(root, plan, handoff, side, raw_native["classpath"])
     ci = control["identities"]
     target = load(asset / "target.json")
     task_spec = next(t for t in target["tasks"] if t["id"] == name)

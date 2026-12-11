@@ -1,4 +1,5 @@
 """Execute a registered project plan inside a verification job, keeping new receipts and the first stop."""
+from copy import deepcopy
 import hashlib
 import json
 import os
@@ -9,7 +10,7 @@ import sys
 import tempfile
 import zipfile
 
-from project_evidence import ROOT, compare_members, describe_members, digest, exhausted_unwinding, load, original_jars, pinned_runtime, route_task, staged_path, target_side, verify_public_runtime, within, work_key, write
+from project_evidence import ROOT, compare_members, describe_members, digest, exhausted_unwinding, load, original_jars, pinned_runtime, route_task, scoped_runtime, staged_path, target_side, verify_public_runtime, within, work_key, write
 from project_pr import Problem, folder
 
 sys.path.insert(0, str(ROOT / "jobs"))
@@ -48,44 +49,7 @@ def rebuilt_jar(path, setup, actual, fresh):
 
 
 def scoped(runtime, task, jars, result=None):
-    """A caller's runtime whose deployments take their class path from the task's readiness receipt, written out.
-
-    A deployment of `runtime.json` may say `"classpath": {"receipt": {"module": MODULE}}` (or `"modules": [...]`, each
-    module's own jar and scope in turn: what one leaves to its host as `provided`, another brings) in place of a list of jars
-    for each side: the class path is then the module's resolved runtime scope as the receipt of the task records it
-    (jobs/classpath.py): its own jar, its sibling modules' jars at the same revision, and its dependencies in the
-    build's order. Anything beside that scope is declared with its reason (`without`, `replace`, `extra`) and is
-    recorded with the run. Six observations of Tika #3543 threw NoClassDefFoundError over a hand-written list that
-    left out a jar the sealed bundle held, and Caffeine #2010's list lacked its sibling module (2026-12-02, -03).
-    A jar the task built is named by the digest of the task's own inventory, as a hand-written list names it; the
-    receipt's record of the same archive must be that build, by its bytes or its entries."""
-    asked = {name: d["classpath"]["receipt"] for name, d in ((runtime or {}).get("deployments") or {}).items()
-             if isinstance(d.get("classpath"), dict) and "receipt" in d["classpath"]}
-    if not asked:
-        return runtime
-    import classpath as scopes
-    runtime = json.loads(json.dumps(runtime))
-    try:
-        receipt = scopes.receipt_at(str(ROOT / task["receipt"]) if (ROOT / str(task.get("receipt"))).is_file() else task["receiptKey"])
-        for name, spec in asked.items():
-            document = scopes.written(receipt, spec.get("modules") or spec["module"], without=[tuple(x) for x in spec.get("without") or []],
-                                      replace=[tuple(x) for x in spec.get("replace") or []], extra=[tuple(x) for x in spec.get("extra") or []])
-            for side, rows in document["sides"].items():
-                products = {row["name"]: row for row in jars[side]}
-                for row in rows:
-                    if row["kind"] in ("own", "sibling"):
-                        mine = products.get(Path(row["file"]).name)
-                        if mine is None or archives.bound(row, mine) is None:
-                            raise Problem(f"the task's inventory of the {side} does not hold {row['file']} as its receipt records it")
-                    elif runtime["sha256"].setdefault(row["file"], row["sha256"]) != row["sha256"]:
-                        raise Problem(f"the runtime names {row['file']} by another digest than the receipt's scope")
-            runtime["deployments"][name]["classpath"] = document["classpath"]
-            if result is not None:
-                result.setdefault("classpathFrom", {})[name] = {"receipt": document["receipt"], "module": document["module"],
-                                                                **({"modules": document["modules"]} if document.get("modules") else {}), "exceptions": document["exceptions"]}
-    except scopes.Problem as e:
-        raise Problem(str(e)) from None
-    return runtime
+    return scoped_runtime(ROOT, runtime, task, jars, result)
 
 
 def held_trees(task):
@@ -192,7 +156,12 @@ def run_targets(plan, handoff, task, asset, out, work, result):
 
 def run_public(plan, handoff, task, asset, out, work, result):
     from targets import runtime_jdk
-    registered = scoped(pinned_runtime(ROOT, plan), task, original_jars(handoff, task))
+    manifest = pinned_runtime(ROOT, plan)
+    runtime = None
+    if (asset / "runtime.json").is_file():
+        runtime = scoped(manifest if manifest is not None else load(asset / "runtime.json"),
+                         task, original_jars(handoff, task), result)
+    registered = deepcopy(runtime) if manifest is not None else None
     manifests = {o["contents"].get("step") for o in task["outputs"] if "jars" in o["contents"]}
     kept, jars, changes = rebuilt(handoff, task, work, plan["route"].get("attestFreshBuild", manifests == {"parent", "fix"}))
     if changes:
@@ -212,8 +181,7 @@ def run_public(plan, handoff, task, asset, out, work, result):
     write(case / "comparison.json", comparison)
     jdk = Path(handoff["jdk"]["path"]).expanduser()
     release = digest((jdk / "release").read_bytes())
-    if (asset / "runtime.json").exists():
-        runtime = scoped(load(asset / "runtime.json"), task, jars, result)
+    if runtime is not None:
         if runtime["jdkReleaseSha256"] != release:
             raise Problem("the project caller and setup selected different JDKs")
     elif plan["route"].get("module"):
