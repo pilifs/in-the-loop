@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-11T10:25:59.207Z",
-  "duration_seconds": 2065696,
+  "ended": "2026-12-11T11:01:32.469Z",
+  "duration_seconds": 2067829,
   "stats": {
     "turns": 818,
-    "api_calls": 9024,
-    "tool_calls": 7856,
+    "api_calls": 9028,
+    "tool_calls": 7859,
     "tool_errors": 71,
     "compactions": 32,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 121133,
-      "output_tokens": 6100299,
-      "cache_read_input_tokens": 2894370363,
-      "cache_creation_input_tokens": 17435914
+      "input_tokens": 121143,
+      "output_tokens": 6102642,
+      "cache_read_input_tokens": 2895636805,
+      "cache_creation_input_tokens": 17440168
     }
   },
   "tools": {
-    "Bash": 7060,
+    "Bash": 7063,
     "SendMessage": 281,
     "Edit": 130,
     "Read": 101,
@@ -633,24 +633,24 @@
     {
       "index": 32,
       "started": "2026-12-10T13:59:38.512Z",
-      "ended": "2026-12-11T10:25:59.207Z",
+      "ended": "2026-12-11T11:01:32.469Z",
       "turns": 7,
-      "api_calls": 244,
+      "api_calls": 248,
       "usage": {
-        "input_tokens": 576,
-        "output_tokens": 123423,
-        "cache_read_input_tokens": 49409726,
-        "cache_creation_input_tokens": 300127
+        "input_tokens": 586,
+        "output_tokens": 125766,
+        "cache_read_input_tokens": 50676168,
+        "cache_creation_input_tokens": 304381
       },
-      "peak_context_tokens": 314941
+      "peak_context_tokens": 319195
     }
   ],
   "log": {
-    "sha256": "7b4973476141f018e35ed4a83175a710d5e1b22354c60086eeaef77dc2e4f546",
-    "bytes": 164577569,
-    "lines": 80239,
-    "gzip_bytes": 28434341,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/7b4973476141f018e35ed4a83175a710d5e1b22354c60086eeaef77dc2e4f546.jsonl.gz"
+    "sha256": "3c52f24a6aa1865146d8773aed3a5432ef60c2f42a7ee9d8ec85ea7218938dc7",
+    "bytes": 164619229,
+    "lines": 80269,
+    "gzip_bytes": 28440744,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/3c52f24a6aa1865146d8773aed3a5432ef60c2f42a7ee9d8ec85ea7218938dc7.jsonl.gz"
   },
   "subagents": [
     {
@@ -40710,6 +40710,22 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "7b4973476141f018e35ed4a83175a710d5e1b22354c60086eeaef77dc2e4f546"
+    },
+    {
+      "change_id": "zuvllsuqlyvpzmwsnzsuyoxrsqsxoxwn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stage round 2 of in-the-loop-merge-intake-hardening-2",
+      "body": "The brief in-the-loop-merge-intake-hardening-2 declared its round 2 (4 position(s), 4 membership(s), plan 1391455e49d8). It is staged: nothing of it is released until the brief's phase has landed with the declaration.",
+      "log_sha256": "3c52f24a6aa1865146d8773aed3a5432ef60c2f42a7ee9d8ec85ea7218938dc7"
+    },
+    {
+      "change_id": "qqpytotvqxpxuzsyumvuouwrwswnmryv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for in-the-loop-merge-intake-hardening-2",
+      "body": "Record the watcher’s progress on the single-agent run in-the-loop-merge-intake-hardening-2 before landing its work.",
+      "log_sha256": "3c52f24a6aa1865146d8773aed3a5432ef60c2f42a7ee9d8ec85ea7218938dc7"
     }
   ],
   "logs": {
@@ -42380,6 +42396,12 @@
       "lines": 39221,
       "gzip_bytes": 13397401,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/3c44824753b4903c436f7ca8fe20fbfd8b667567a8c1e4c8b46bdb2e42273e88.jsonl.gz"
+    },
+    "3c52f24a6aa1865146d8773aed3a5432ef60c2f42a7ee9d8ec85ea7218938dc7": {
+      "bytes": 164619229,
+      "lines": 80269,
+      "gzip_bytes": 28440744,
+      "url": null
     },
     "3c579b74e87443384353de16329e3968c83dcff3388bf94c5008a96ad363af06": {
       "bytes": 98017520,
