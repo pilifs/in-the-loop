@@ -40272,22 +40272,6 @@
       "log_sha256": "e66fe5764ec4e9d839d2577a5025be741f812e6fae709c35aafdfee979674016"
     },
     {
-      "change_id": "uwxptwmuvmynmnpsxsmsknrmywrrskum",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Set up commons-text #770: request with three tasks, pin job (verification pending)",
-      "body": "The setup request for apache/commons-text#770 (parent 52c1e545be7c, fix 14657580972a) now asks for three tasks: landed-tests at tests-run from the task template, caller-runtime at builds under the plan's observation/checker name, and attached-test-jar at builds through a step of the setup's own that keeps each pin's -tests.jar, its main JAR and the ordered test class path (the template leaves -tests.jar out). Maven 3.10.0 on Temurin JDK 21.0.13, resolving from this machine's S-batch mirror and then Maven Central. Judgment calls J1-J4 are recorded. Verified with setup.py check and expand; the pin job 20261211-074705-pr-commons-text-770-pin-b359a6a3 is submitted (batch pr-commons-text-770-f21c1d94a919-pin).",
-      "log_sha256": "e66fe5764ec4e9d839d2577a5025be741f812e6fae709c35aafdfee979674016"
-    },
-    {
-      "change_id": "ylutmuuvwwplmqmxyoqkkqmpqvwyrtkv",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Set up commons-text #770: input lock and three readiness operations (verification pending)",
-      "body": "The pin job passed: both pins are in the bare mirror (pinned by commit id; their signing keys 530AA5F25C25011F and B5690EEEBB952194 are not among the batch's keys), and JDK 21.0.13 and Maven 3.10.0 are pinned by tree digest. From the lock, one readiness operation for each task: landed-tests (tests-run), caller-runtime (builds), attached-test-jar (builds). Their jobs are batch pr-commons-text-770-f21c1d94a919: 20261211-074705-pr-commons-text-770-pr-770-landed-tests-1e39d4c9, -caller-runtim-8b624612 and -attached-test-211fa331.",
-      "log_sha256": "e66fe5764ec4e9d839d2577a5025be741f812e6fae709c35aafdfee979674016"
-    },
-    {
       "change_id": "uswpsvlrmsulynoqoytkkukmxyqouztx",
       "commit_id": null,
       "immutable": false,
@@ -40302,6 +40286,38 @@
       "summary": "Freeze the intake effort and its evidence before the phase",
       "body": "pr-json-java-1078-88baa33522f2-brief-setup",
       "log_sha256": "e66fe5764ec4e9d839d2577a5025be741f812e6fae709c35aafdfee979674016"
+    },
+    {
+      "change_id": "mptkoysylrqkznprtolvoznztrrvzsox",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up json-java#1078: request, case spec and pin job (verification pending)",
+      "body": "Filled the setup request for stleary/json-java#1078 (JSONPointer decodes each token once): the task template with the runtime closure, JDK 8, the brief's routing index, and the local S-batch mirror then Maven Central as sources. expand wrote the plan's caller-runtime task beside landed-tests. Judgment J1 records why the Gradle 6.3 build on JDK 8 is used rather than the Maven pom. Pin job 20261211-074740-pr-json-java-1078-88-pin-02271c38 submitted (batch pr-json-java-1078-88baa33522f2-pin).",
+      "log_sha256": "e66fe5764ec4e9d839d2577a5025be741f812e6fae709c35aafdfee979674016"
+    },
+    {
+      "change_id": "wsmxooxzxwotmqwmvptrlwoplsnkprop",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up json-java#1078: input lock and two readiness tasks (verification pending)",
+      "body": "The pin job 20261211-074740-pr-json-java-1078-88-pin-02271c38 passed and the input lock holds 5 entries with no problems. Gave the request its operation base (no earlier cache: trees from the mirror, dependencies through the door). Submitted the readiness jobs for landed-tests (tests-run, JSONPointerTest on both pins) and caller-runtime (builds, the plan's task with each side's runtime closure): jobs 20261211-074740-pr-json-java-1078-88-pr-1078-landed-tests-ece891a3 and 20261211-074740-pr-json-java-1078-88-pr-1078-caller-runti-c3ab69a7, batch pr-json-java-1078-88baa33522f2.",
+      "log_sha256": "e66fe5764ec4e9d839d2577a5025be741f812e6fae709c35aafdfee979674016"
+    },
+    {
+      "change_id": "ystpwlqqysquoqkxvxkryosuvoxpzzos",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up json-java#1078: tasks withheld by a Gradle 6.3 flag, Maven profile proposed",
+      "body": "Both readiness operations (caller-runtime 2616afcf0fc1, landed-tests edea38316429) were withheld before compiling: the task template's step always passes --no-configuration-cache, which the pins' Gradle 6.3 wrapper rejects as an unknown option. Judgment J2 withdraws J1 (Gradle on JDK 8) in favour of the project's Maven pom on JDK 8, its CI build and the build of the published bundle. The template chooses Maven only through a build profile, which this phase may not land and whose direct write the auto-mode classifier refused, so the profile jobs/profiles/stleary/json-java.json (tool maven) is left as proposal c9d234a6e5c0 under the comparison's proposals/ for the integration writer. J3 stops the setup: setup.py record reports the plan's caller-runtime withheld and the setup not complete. After integration, rerun expand, pin, lock and tasks.",
+      "log_sha256": "92d0f08d1a2bd23f1af3161351d0899a6c55e9732a29e0866bf85e50ad5021f5"
+    },
+    {
+      "change_id": "zopsrqwtkvuovytnrrzquxspmwyqnvxz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up json-java#1078: still stopped on the Gradle 6.3 flag, case_task.py fix proposed",
+      "body": "Second setup cycle for json-java#1078. Neither earlier fix had been integrated, and both readiness operations were still withheld because the template's step passes --no-configuration-cache, which Gradle 6.3 rejects: caller-runtime 2616afcf0fc1 (the plan's task for route, compile, observation and checker) and landed-tests edea38316429. The new judgment J4 records why nothing this phase may land gets past the flag: a case's set cannot remove a flag, only a shared profile can choose Maven, and a hand-written task is both against step 1a of the skill and short of the runtime closure the plan needs. It also proposes a second fix: proposal 190c188b6c46 changes jobs/case_task.py so that --no-configuration-cache is passed only to Gradle 6.6 and later, and its helper was checked on sample version strings in scratch space. It sits beside the Maven profile proposal c9d234a6e5c0, which J2 still prefers for this case. setup.py record was rewritten into the setup page and exits 1 (caller-runtime withheld, needed by every claim). After either proposal is integrated, the setup reruns expand, pin, lock, tasks and record.",
+      "log_sha256": "92d0f08d1a2bd23f1af3161351d0899a6c55e9732a29e0866bf85e50ad5021f5"
     },
     {
       "change_id": "mrlnumxkxzywvuwyyuoxpwztssvslrvu",
@@ -40342,38 +40358,6 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261211-082237-resolve-2616afcf0fc1-pr-1078-the-plan-s: failed: 1 failed step(s) in 5.3s, peak 632.2 MiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Collected by the watcher of the pr-jackson-core-1772-bce355eb3961-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "e66fe5764ec4e9d839d2577a5025be741f812e6fae709c35aafdfee979674016"
-    },
-    {
-      "change_id": "mptkoysylrqkznprtolvoznztrrvzsox",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Set up json-java#1078: request, case spec and pin job (verification pending)",
-      "body": "Filled the setup request for stleary/json-java#1078 (JSONPointer decodes each token once): the task template with the runtime closure, JDK 8, the brief's routing index, and the local S-batch mirror then Maven Central as sources. expand wrote the plan's caller-runtime task beside landed-tests. Judgment J1 records why the Gradle 6.3 build on JDK 8 is used rather than the Maven pom. Pin job 20261211-074740-pr-json-java-1078-88-pin-02271c38 submitted (batch pr-json-java-1078-88baa33522f2-pin).",
-      "log_sha256": "e66fe5764ec4e9d839d2577a5025be741f812e6fae709c35aafdfee979674016"
-    },
-    {
-      "change_id": "wsmxooxzxwotmqwmvptrlwoplsnkprop",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Set up json-java#1078: input lock and two readiness tasks (verification pending)",
-      "body": "The pin job 20261211-074740-pr-json-java-1078-88-pin-02271c38 passed and the input lock holds 5 entries with no problems. Gave the request its operation base (no earlier cache: trees from the mirror, dependencies through the door). Submitted the readiness jobs for landed-tests (tests-run, JSONPointerTest on both pins) and caller-runtime (builds, the plan's task with each side's runtime closure): jobs 20261211-074740-pr-json-java-1078-88-pr-1078-landed-tests-ece891a3 and 20261211-074740-pr-json-java-1078-88-pr-1078-caller-runti-c3ab69a7, batch pr-json-java-1078-88baa33522f2.",
-      "log_sha256": "e66fe5764ec4e9d839d2577a5025be741f812e6fae709c35aafdfee979674016"
-    },
-    {
-      "change_id": "ystpwlqqysquoqkxvxkryosuvoxpzzos",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Set up json-java#1078: tasks withheld by a Gradle 6.3 flag, Maven profile proposed",
-      "body": "Both readiness operations (caller-runtime 2616afcf0fc1, landed-tests edea38316429) were withheld before compiling: the task template's step always passes --no-configuration-cache, which the pins' Gradle 6.3 wrapper rejects as an unknown option. Judgment J2 withdraws J1 (Gradle on JDK 8) in favour of the project's Maven pom on JDK 8, its CI build and the build of the published bundle. The template chooses Maven only through a build profile, which this phase may not land and whose direct write the auto-mode classifier refused, so the profile jobs/profiles/stleary/json-java.json (tool maven) is left as proposal c9d234a6e5c0 under the comparison's proposals/ for the integration writer. J3 stops the setup: setup.py record reports the plan's caller-runtime withheld and the setup not complete. After integration, rerun expand, pin, lock and tasks.",
-      "log_sha256": "92d0f08d1a2bd23f1af3161351d0899a6c55e9732a29e0866bf85e50ad5021f5"
-    },
-    {
-      "change_id": "zopsrqwtkvuovytnrrzquxspmwyqnvxz",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Set up json-java#1078: still stopped on the Gradle 6.3 flag, case_task.py fix proposed",
-      "body": "Second setup cycle for json-java#1078. Neither earlier fix had been integrated, and both readiness operations were still withheld because the template's step passes --no-configuration-cache, which Gradle 6.3 rejects: caller-runtime 2616afcf0fc1 (the plan's task for route, compile, observation and checker) and landed-tests edea38316429. The new judgment J4 records why nothing this phase may land gets past the flag: a case's set cannot remove a flag, only a shared profile can choose Maven, and a hand-written task is both against step 1a of the skill and short of the runtime closure the plan needs. It also proposes a second fix: proposal 190c188b6c46 changes jobs/case_task.py so that --no-configuration-cache is passed only to Gradle 6.6 and later, and its helper was checked on sample version strings in scratch space. It sits beside the Maven profile proposal c9d234a6e5c0, which J2 still prefers for this case. setup.py record was rewritten into the setup page and exits 1 (caller-runtime withheld, needed by every claim). After either proposal is integrated, the setup reruns expand, pin, lock, tasks and record.",
-      "log_sha256": "92d0f08d1a2bd23f1af3161351d0899a6c55e9732a29e0866bf85e50ad5021f5"
     },
     {
       "change_id": "ttoxotpxwwuwkuyyxvyuzwlqxzqkzsvl",
@@ -40422,6 +40406,22 @@
       "summary": "Record the watcher’s decisions and queue log for pr-commons-text-770-f21c1d94a919-brief-setup",
       "body": "Record the watcher’s progress on the single-agent run pr-commons-text-770-f21c1d94a919-brief-setup before landing its work.",
       "log_sha256": "92d0f08d1a2bd23f1af3161351d0899a6c55e9732a29e0866bf85e50ad5021f5"
+    },
+    {
+      "change_id": "uwxptwmuvmynmnpsxsmsknrmywrrskum",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up commons-text #770: request with three tasks, pin job (verification pending)",
+      "body": "The setup request for apache/commons-text#770 (parent 52c1e545be7c, fix 14657580972a) now asks for three tasks: landed-tests at tests-run from the task template, caller-runtime at builds under the plan's observation/checker name, and attached-test-jar at builds through a step of the setup's own that keeps each pin's -tests.jar, its main JAR and the ordered test class path (the template leaves -tests.jar out). Maven 3.10.0 on Temurin JDK 21.0.13, resolving from this machine's S-batch mirror and then Maven Central. Judgment calls J1-J4 are recorded. Verified with setup.py check and expand; the pin job 20261211-074705-pr-commons-text-770-pin-b359a6a3 is submitted (batch pr-commons-text-770-f21c1d94a919-pin).",
+      "log_sha256": "e66fe5764ec4e9d839d2577a5025be741f812e6fae709c35aafdfee979674016"
+    },
+    {
+      "change_id": "ylutmuuvwwplmqmxyoqkkqmpqvwyrtkv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up commons-text #770: input lock and three readiness operations (verification pending)",
+      "body": "The pin job passed: both pins are in the bare mirror (pinned by commit id; their signing keys 530AA5F25C25011F and B5690EEEBB952194 are not among the batch's keys), and JDK 21.0.13 and Maven 3.10.0 are pinned by tree digest. From the lock, one readiness operation for each task: landed-tests (tests-run), caller-runtime (builds), attached-test-jar (builds). Their jobs are batch pr-commons-text-770-f21c1d94a919: 20261211-074705-pr-commons-text-770-pr-770-landed-tests-1e39d4c9, -caller-runtim-8b624612 and -attached-test-211fa331.",
+      "log_sha256": "e66fe5764ec4e9d839d2577a5025be741f812e6fae709c35aafdfee979674016"
     },
     {
       "change_id": "yxluxllznyovnykwyvvzyvlunumoukkt",
@@ -40501,6 +40501,22 @@
       "immutable": false,
       "summary": "Integrate the selected project proposal",
       "body": "https://github.com/stleary/json-java/pull/1078 · c9d234a6e5c0cf5893aeac4581b8082b88cb5308d96728d4c7011fdf9c42c38c",
+      "log_sha256": "92d0f08d1a2bd23f1af3161351d0899a6c55e9732a29e0866bf85e50ad5021f5"
+    },
+    {
+      "change_id": "ktoqwxsutsxzmvlwsksxzzslrlrlksxp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 4 job(s)",
+      "body": "Outputs applied for 4 of the 4 job(s). 20261211-074556-pr-jackson-core-1772-pr-1772-caller-runti-36a4967c: passed: 2 passed step(s) in 2m36s, peak 742.2 MiB (estimated 30m00s, 4.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261211-074556-pr-jackson-core-1772-pr-1772-landed-tests-4eb29130: passed: 3 passed step(s) in 3m44s, peak 745.0 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261211-084417-resolve-42a687ba234e-pr-1772-the-plan-s: passed: 1 passed step(s) in 3m03s, peak 1.5 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261211-084417-resolve-a610eaca6311-pr-1772-build-the-j: passed: 1 passed step(s) in 3m04s, peak 1.5 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-json-java-1078-88baa33522f2-brief-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "92d0f08d1a2bd23f1af3161351d0899a6c55e9732a29e0866bf85e50ad5021f5"
+    },
+    {
+      "change_id": "ltvwotlrmuzskssrkrsmymlvlzwosyuv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261211-074740-pr-json-java-1078-88-pin-9918ee49: passed: 1 passed step(s) in 0.8s, peak 258.6 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-json-java-1078-88baa33522f2-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "92d0f08d1a2bd23f1af3161351d0899a6c55e9732a29e0866bf85e50ad5021f5"
     }
   ],
