@@ -1,0 +1,85 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a26753-1eef-7910-889b-95b7d99aab92",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Complete the Proof Workflow for `~/code/in-the-loop/verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/assessments/empt",
+  "client": {
+    "tool": "codex",
+    "version": "0.174.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-11T22:57:10.953Z",
+  "ended": "2026-12-11T23:03:04.463Z",
+  "duration_seconds": 354,
+  "stats": {
+    "turns": 1,
+    "api_calls": 48,
+    "tool_calls": 109,
+    "tool_errors": 7,
+    "compactions": 0,
+    "peak_context_tokens": 115727,
+    "usage": {
+      "input_tokens": 98663,
+      "output_tokens": 8628,
+      "cache_read_input_tokens": 4267904,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 60,
+    "exec": 48,
+    "apply_patch": 1
+  },
+  "files_touched": [
+    "verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/assessments/empty-builder-registered/public/caller/EmptyBuilderRejectsNegativeLength.java",
+    "verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/assessments/empty-builder-registered/public/caller/PublicCaller.java"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-11T22:57:10.953Z",
+      "ended": "2026-12-11T23:03:04.463Z",
+      "turns": 1,
+      "api_calls": 48,
+      "usage": {
+        "input_tokens": 98663,
+        "output_tokens": 8628,
+        "cache_read_input_tokens": 4267904,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 115727
+    }
+  ],
+  "log": {
+    "sha256": "e5626cbc4336f970f474af3db7f37d67309d3478889b943e8a2eab2800bdb2be",
+    "bytes": 1216562,
+    "lines": 342,
+    "gzip_bytes": 255656,
+    "path": "llm-dlc/traces/01a26753-1eef-7910-889b-95b7d99aab92/logs/e5626cbc4336f970f474af3db7f37d67309d3478889b943e8a2eab2800bdb2be.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "okuyukoyvqvrxkxnuvnmsrynuytttlms",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check the first write on an empty builder (verification pending)",
+      "body": "Compile a case-owned caller against the pinned parent API and queue six isolated histories on both original deployments. Bind the loaded caller and builder classes per history. A separate predicate checks rejection and both empty readbacks for offsets zero and one.\n\nJob 20261211-221134-pr-jackson-core-1772-review-f2546d70 uses the caller-runtime receipt for Jackson Core #1772. Plan validation accepted all seven claims and all 197 selected tests passed.",
+      "log_sha256": "e5626cbc4336f970f474af3db7f37d67309d3478889b943e8a2eab2800bdb2be"
+    }
+  ],
+  "logs": {
+    "e5626cbc4336f970f474af3db7f37d67309d3478889b943e8a2eab2800bdb2be": {
+      "bytes": 1216562,
+      "lines": 342,
+      "gzip_bytes": 255656,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-2e21bd26382a73fafd"
+}
