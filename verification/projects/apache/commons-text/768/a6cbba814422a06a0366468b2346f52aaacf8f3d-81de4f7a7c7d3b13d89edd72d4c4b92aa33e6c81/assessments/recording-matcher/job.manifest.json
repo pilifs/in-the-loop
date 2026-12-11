@@ -1,0 +1,83 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-commons-text-768-634bebf69569-proof",
+  "created": "2026-12-11T19:31:36.930281+00:00",
+  "title": "Review https://github.com/apache/commons-text/pull/768 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/apache/commons-text/pull/768 on the pinned landed change",
+        "description": "Does the default overload preserve the recorded window and the length of a literal match?",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-commons-text-768-634bebf69569",
+        "labels": {
+          "capability": [
+            "jvmcontract:prove",
+            "target:replay"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "readiness": "bc39f23399165bbbfa2ddc052fb35bcd6e50bd10148643dc0ae7f535ab631aaf"
+          }
+        ],
+        "projectWork": {
+          "directory": "verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/assessments/recording-matcher",
+          "key": "07be981a507a6e9318f83602a2a28c8e1ce51d76e09257b709d8ff9640c1654e",
+          "inputs": {
+            "verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/assessments/recording-matcher/comparison.json": "507f9d238c17a95baa9d391a2eb8f1d1089f70ebeeabc2bc5004342455d339f9",
+            "verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/assessments/recording-matcher/plan.json": "9b3405618061d4e86c26c175b7d47692bf10be2b495833f7377b272c80258bf1",
+            "verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/assessments/recording-matcher/handoff.json": "d6b3e697a65135a2d41757f86f7bc059b477ab39405cf40624551ace4df47676",
+            "verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/assessments/recording-matcher/caller-target.json": "6f1cdfb57e7b71f5fb5629d3188bee4fb85f6a78ff846351147fdcdc6b5de4b8",
+            "llm-dlc/tools/project_worker.py": "3b3c6feb667eb3d339fcbef7ecdb96d630101c74f5c76d71511a9f7d7039bedd",
+            "llm-dlc/tools/project_evidence.py": "1a6f0562d4537718f7942c7d3a3f62724e075c9b8eddc44603d26814fa4f722d",
+            "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+            "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+            "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+            "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+            "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+            "llm-dlc/tools/project_environment.py": "88e56a6a58c7401b65067c7be04ba8423ff159bb996f56c06bb940c35019d1d9",
+            "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+            "verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/assessments/recording-matcher/public/comparison.json": "1eda965ac20ce2e3029b53916d3e076fc406c5cc5b7daa7da5e7bd163e54ac3c",
+            "verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/assessments/recording-matcher/public/runtime.json": "552404e0c2a0f9066d9c4c3b349be9e2aff382312c990fc6fbe680f61dd038e6",
+            "verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/assessments/recording-matcher/public/target.json": "5f23c630d86ba5d692f0f7f2835b22539b169285ee9c78b31a7b39be2edca980",
+            "verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/assessments/recording-matcher/public/caller/PackagedMatcherTest.java": "f77e7287d2c4f702f8f9935a5584d0185f1ddc883b7897a64adc02fcd9cf48bb",
+            "verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/assessments/recording-matcher/public/caller/PublicCaller.java": "24b2a4d6957a31039e7d39eb86b11bfe0be0c7726c114359d3ed34065c0bc9d4",
+            "verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/assessments/recording-matcher/public/caller/ReadWindow.java": "b75a0c1795f518952b6789a5568fc383830bc49472e98249b45b4ee7cacf2e5c",
+            "verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/assessments/recording-matcher/public/claims/recorded-window.json": "b968b7a77e66e40d74060c5ce96a2b7dd41e48778865992200cc349533b30c7e",
+            "verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/assessments/recording-matcher/public/controls/RecordedWindowControl.java": "e6f49c295f21ca4529bcc191442bdd41ef708a6c29c7b13eade912f2ca6350ca",
+            "verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/assessments/recording-matcher/public/controls/libraries.json": "d59cee886e3899e14ed55b4d5fafd792740687857423f56106c4246be44ffa80",
+            "verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/assessments/recording-matcher/public/controls/recorded_window_oracle.py": "fce075b78df462daee92fa0c380b7f536f34ea0b3b57c4ab8be40d500bd33eed"
+          }
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "10m"
+        },
+        "steps": [
+          {
+            "name": "Qualify the registered caller target on both original deployments",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/assessments/recording-matcher 07be981a507a6e9318f83602a2a28c8e1ce51d76e09257b709d8ff9640c1654e",
+            "phase": "proof"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/assessments/recording-matcher/runs"
+        ],
+        "expected": "A target receipt on each side with the registered bound, original caller bytecode and independent JVM controls."
+      }
+    }
+  ]
+}

@@ -1,0 +1,310 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/commons-text/pull/768",
+  "revisions": {
+    "parent": "a6cbba814422a06a0366468b2346f52aaacf8f3d",
+    "fix": "81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81"
+  },
+  "questions": [
+    {
+      "id": "recorded-window",
+      "domain": "Call m.isMatch((CharSequence)\"abcdef\", 2, 1, 5).",
+      "basis": "Index 2 holds c inside [1,5). Forwarding 5 as the start excludes it.",
+      "expected": {
+        "parent": {
+          "return": "(0,5,5)"
+        },
+        "fix": {
+          "return": "(1,1,5)"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "recorded-window"
+      ],
+      "callProviders": [
+        "org.apache.commons.text.matcher.StringMatcher"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "org.apache.commons.text.matcher.StringMatcher": "1b10a539ed1641a211ae19fff6cf386ef8c5f908f56d69e57602f8eafcf779c4",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        },
+        "fix": {
+          "org.apache.commons.text.matcher.StringMatcher": "5cc91b2b925ac277a388cdf4b79350139731b3e66b5b2dee952f94ee7a744c7f",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        }
+      }
+    },
+    {
+      "id": "moved-position",
+      "domain": "Repeat the intent call changing only position from 2 to 3.",
+      "basis": "Index 3 holds d. A zero length alone conceals the wrong lower bound.",
+      "expected": {
+        "parent": {
+          "return": "(0,5,5)"
+        },
+        "fix": {
+          "return": "(0,1,5)"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "moved-position"
+      ],
+      "callProviders": [
+        "org.apache.commons.text.matcher.StringMatcher"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "org.apache.commons.text.matcher.StringMatcher": "1b10a539ed1641a211ae19fff6cf386ef8c5f908f56d69e57602f8eafcf779c4",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        },
+        "fix": {
+          "org.apache.commons.text.matcher.StringMatcher": "5cc91b2b925ac277a388cdf4b79350139731b3e66b5b2dee952f94ee7a744c7f",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        }
+      }
+    },
+    {
+      "id": "array-c",
+      "domain": "Call m.isMatch(\"abcdef\".toCharArray(), 2, 1, 5).",
+      "basis": "The array entry receives the supplied bounds directly and c matches.",
+      "expected": {
+        "parent": {
+          "return": "(1,1,5)"
+        },
+        "fix": {
+          "return": "(1,1,5)"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "array-c"
+      ],
+      "callProviders": [
+        "org.apache.commons.text.matcher.StringMatcher"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "org.apache.commons.text.matcher.StringMatcher": "1b10a539ed1641a211ae19fff6cf386ef8c5f908f56d69e57602f8eafcf779c4",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        },
+        "fix": {
+          "org.apache.commons.text.matcher.StringMatcher": "5cc91b2b925ac277a388cdf4b79350139731b3e66b5b2dee952f94ee7a744c7f",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        }
+      }
+    },
+    {
+      "id": "builder",
+      "domain": "Call m.isMatch((CharSequence)new StringBuilder(\"abcdef\"), 2, 1, 5).",
+      "basis": "StringBuilder supplies the same six characters through another implementation of CharSequence.",
+      "expected": {
+        "parent": {
+          "return": "(0,5,5)"
+        },
+        "fix": {
+          "return": "(1,1,5)"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "builder"
+      ],
+      "callProviders": [
+        "org.apache.commons.text.matcher.StringMatcher"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "org.apache.commons.text.matcher.StringMatcher": "1b10a539ed1641a211ae19fff6cf386ef8c5f908f56d69e57602f8eafcf779c4",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        },
+        "fix": {
+          "org.apache.commons.text.matcher.StringMatcher": "5cc91b2b925ac277a388cdf4b79350139731b3e66b5b2dee952f94ee7a744c7f",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        }
+      }
+    },
+    {
+      "id": "array-d",
+      "domain": "Call m.isMatch(\"abcdef\".toCharArray(), 3, 1, 5).",
+      "basis": "The literal c differs from d at position 3.",
+      "expected": {
+        "parent": {
+          "return": "(0,1,5)"
+        },
+        "fix": {
+          "return": "(0,1,5)"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "array-d"
+      ],
+      "callProviders": [
+        "org.apache.commons.text.matcher.StringMatcher"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "org.apache.commons.text.matcher.StringMatcher": "1b10a539ed1641a211ae19fff6cf386ef8c5f908f56d69e57602f8eafcf779c4",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        },
+        "fix": {
+          "org.apache.commons.text.matcher.StringMatcher": "5cc91b2b925ac277a388cdf4b79350139731b3e66b5b2dee952f94ee7a744c7f",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        }
+      }
+    },
+    {
+      "id": "exterior-reads",
+      "domain": "Call isMatch on a charAt-recording CharSequence containing z@x!, at position 2 in [1,3), using an array matcher that only returns zero.",
+      "basis": "On both revisions the default converts the entire CharSequence before invoking the array matcher. Its Javadoc restricts buffer access to the active indices.",
+      "expected": {
+        "parent": {
+          "return": "0 / exterior charAt=true"
+        },
+        "fix": {
+          "return": "0 / exterior charAt=true"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "exterior-reads"
+      ],
+      "callProviders": [
+        "org.apache.commons.text.matcher.StringMatcher"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "org.apache.commons.text.matcher.StringMatcher": "1b10a539ed1641a211ae19fff6cf386ef8c5f908f56d69e57602f8eafcf779c4",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        },
+        "fix": {
+          "org.apache.commons.text.matcher.StringMatcher": "5cc91b2b925ac277a388cdf4b79350139731b3e66b5b2dee952f94ee7a744c7f",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        }
+      }
+    },
+    {
+      "id": "whole-window",
+      "domain": "Pass the charAt-recording z@x! sequence at position 2 with the full [0,4) window to a matcher that returns zero.",
+      "basis": "Every valid character index lies inside this window.",
+      "expected": {
+        "parent": {
+          "return": "0 / exterior charAt=false"
+        },
+        "fix": {
+          "return": "0 / exterior charAt=false"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "whole-window"
+      ],
+      "callProviders": [
+        "org.apache.commons.text.matcher.StringMatcher"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "org.apache.commons.text.matcher.StringMatcher": "1b10a539ed1641a211ae19fff6cf386ef8c5f908f56d69e57602f8eafcf779c4",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        },
+        "fix": {
+          "org.apache.commons.text.matcher.StringMatcher": "5cc91b2b925ac277a388cdf4b79350139731b3e66b5b2dee952f94ee7a744c7f",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        }
+      }
+    },
+    {
+      "id": "archive",
+      "domain": "With only the selected tests JAR providing test classes, load org.apache.commons.text.matcher.StringMatcherTest by name. Construct it and invoke testIsMatchCharSequencePassesBufferStartThrough() by its public name if present.",
+      "basis": "The test class and public method are added on the landing. The test executes assertions and uses its packaged nested matcher.",
+      "expected": {
+        "parent": {
+          "throws": "java.lang.ClassNotFoundException"
+        },
+        "fix": {
+          "return": "normal void return"
+        }
+      },
+      "deployment": "test-archive",
+      "args": [
+        "archive"
+      ],
+      "callProviders": [
+        "org.apache.commons.text.matcher.StringMatcherFactoryTest"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "org.apache.commons.text.matcher.StringMatcherFactoryTest": "4e3bab32b295763ee7f053c53152b2b5f15493fdb60e0d536f680b16607c6596",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        },
+        "fix": {
+          "org.apache.commons.text.matcher.StringMatcherFactoryTest": "4e3bab32b295763ee7f053c53152b2b5f15493fdb60e0d536f680b16607c6596",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        }
+      }
+    },
+    {
+      "id": "archive-control",
+      "domain": "Call JarFile.getJarEntry for org/apache/commons/text/matcher/StringMatcherFactoryTest.class in each tests JAR and read the entry name.",
+      "basis": "Both source trees contain this test in the package attached by the same POM.",
+      "expected": {
+        "parent": {
+          "return": "org/apache/commons/text/matcher/StringMatcherFactoryTest.class"
+        },
+        "fix": {
+          "return": "org/apache/commons/text/matcher/StringMatcherFactoryTest.class"
+        }
+      },
+      "deployment": "test-archive",
+      "args": [
+        "archive-control"
+      ],
+      "callProviders": [
+        "org.apache.commons.text.matcher.StringMatcherFactoryTest"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "org.apache.commons.text.matcher.StringMatcherFactoryTest": "4e3bab32b295763ee7f053c53152b2b5f15493fdb60e0d536f680b16607c6596",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        },
+        "fix": {
+          "org.apache.commons.text.matcher.StringMatcherFactoryTest": "4e3bab32b295763ee7f053c53152b2b5f15493fdb60e0d536f680b16607c6596",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        }
+      }
+    },
+    {
+      "id": "other-member",
+      "domain": "Look up the unchanged StringMatcherOnCharArrayTest member in the selected tests JAR.",
+      "basis": "Both pinned test archives list the second class.",
+      "expected": {
+        "parent": {
+          "return": "org/apache/commons/text/matcher/StringMatcherOnCharArrayTest.class"
+        },
+        "fix": {
+          "return": "org/apache/commons/text/matcher/StringMatcherOnCharArrayTest.class"
+        }
+      },
+      "deployment": "test-archive",
+      "args": [
+        "other-member"
+      ],
+      "callProviders": [
+        "org.apache.commons.text.matcher.StringMatcherFactoryTest"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "org.apache.commons.text.matcher.StringMatcherFactoryTest": "4e3bab32b295763ee7f053c53152b2b5f15493fdb60e0d536f680b16607c6596",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        },
+        "fix": {
+          "org.apache.commons.text.matcher.StringMatcherFactoryTest": "4e3bab32b295763ee7f053c53152b2b5f15493fdb60e0d536f680b16607c6596",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        }
+      }
+    }
+  ]
+}

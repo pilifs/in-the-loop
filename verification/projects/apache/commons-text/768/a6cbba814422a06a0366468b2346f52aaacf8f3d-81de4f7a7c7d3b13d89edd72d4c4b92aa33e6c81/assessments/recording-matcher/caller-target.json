@@ -1,0 +1,83 @@
+{
+  "schema": "project-caller-target/v2",
+  "url": "https://github.com/apache/commons-text/pull/768",
+  "revisions": {
+    "parent": "a6cbba814422a06a0366468b2346f52aaacf8f3d",
+    "fix": "81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81"
+  },
+  "claim": "recorded-window-predicate",
+  "control": "array-c",
+  "domain": "PublicCaller.recordedWindow(0) on the intent fixture. Guard selector == 0, unwind 32, maximum array length 96.",
+  "falsifier": "A true parent or false landed JVM replay, or a qualified checker verdict contradicting it.",
+  "sourceJob": "20261211-193136-pr-commons-text-768-review-fa1b3235",
+  "sourceJobReceiptSha256": "753a58d56c5b7c8e463564a9681e6a2bd7fd72cf2e11d84a019a56400f787b6c",
+  "planSha256": "9b3405618061d4e86c26c175b7d47692bf10be2b495833f7377b272c80258bf1",
+  "handoffSha256": "d6b3e697a65135a2d41757f86f7bc059b477ab39405cf40624551ace4df47676",
+  "callerSha256": "cdcf7508249859db648504860d6faf430d92714157ecb69e48d918e6f6eeccb3",
+  "tasks": {
+    "parent": "recorded-window-parent",
+    "fix": "recorded-window-fix"
+  },
+  "previousBounds": {
+    "unwind": 32,
+    "maxArrayLength": 96
+  },
+  "bounds": {
+    "unwind": 32,
+    "maxArrayLength": 96
+  },
+  "seconds": 60,
+  "reason": "Keep the original selector, predicate, caller bytes, strict rules and bounds. Qualify each candidate against the length and both callback bounds, direct array hit and miss, and JVM class origins on the prepared ordered deployment.",
+  "previousReceipts": {
+    "parent": {
+      "path": "runs/20261211-193136-pr-commons-text-768-review-fa1b3235/native-parent.json",
+      "sha256": "2cda12742b9a93022e9449ca3c69b8a3b2124224518447088ae14c6a9258c245",
+      "callerClasses": {
+        "PublicCaller$RecordingMatcher.class": "789e3bddc5870269182cbae49952b3d9a5c75e2215150972fac4d70415abcb3e",
+        "PublicCaller.class": "9bb491914f76e7cc98472bcc8f79fdfda7486f7e0bebab70ef357bb80e9b58b4",
+        "ReadWindow.class": "f4107b32c935c71eb0676e61c17318e90c9da05f854bf1c109abebb297ae1468",
+        "PackagedMatcherTest.class": "0aabec9bc7bd49880b30d69a12cb85bdb3b8e3d54db1f70418444296051788c1"
+      },
+      "classpath": [
+        {
+          "file": "parent/commons-text-1.15.1-SNAPSHOT.jar",
+          "sha256": "792679b8b40f3a2f109cd929acea8156e5a9f22682a992f85310a695fb770239"
+        },
+        {
+          "file": "dependencies/commons-lang3-3.20.0.jar",
+          "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4"
+        }
+      ]
+    },
+    "fix": {
+      "path": "runs/20261211-193136-pr-commons-text-768-review-fa1b3235/native-fix.json",
+      "sha256": "6d624af9757ed327b63950be8354038d4c231f01e205741471c98b265f397774",
+      "callerClasses": {
+        "PublicCaller$RecordingMatcher.class": "789e3bddc5870269182cbae49952b3d9a5c75e2215150972fac4d70415abcb3e",
+        "PublicCaller.class": "9bb491914f76e7cc98472bcc8f79fdfda7486f7e0bebab70ef357bb80e9b58b4",
+        "ReadWindow.class": "f4107b32c935c71eb0676e61c17318e90c9da05f854bf1c109abebb297ae1468",
+        "PackagedMatcherTest.class": "0aabec9bc7bd49880b30d69a12cb85bdb3b8e3d54db1f70418444296051788c1"
+      },
+      "classpath": [
+        {
+          "file": "fix/commons-text-1.15.1-SNAPSHOT.jar",
+          "sha256": "78eb404bc8c3e8c30f9350ec2e5faee66bea1f7953eb354f9e74b4350cc0dd7e"
+        },
+        {
+          "file": "dependencies/commons-lang3-3.20.0.jar",
+          "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4"
+        }
+      ]
+    }
+  },
+  "targetInputs": {
+    "caller/PackagedMatcherTest.java": "f77e7287d2c4f702f8f9935a5584d0185f1ddc883b7897a64adc02fcd9cf48bb",
+    "caller/PublicCaller.java": "24b2a4d6957a31039e7d39eb86b11bfe0be0c7726c114359d3ed34065c0bc9d4",
+    "caller/ReadWindow.java": "b75a0c1795f518952b6789a5568fc383830bc49472e98249b45b4ee7cacf2e5c",
+    "claims/recorded-window.json": "b968b7a77e66e40d74060c5ce96a2b7dd41e48778865992200cc349533b30c7e",
+    "controls/RecordedWindowControl.java": "e6f49c295f21ca4529bcc191442bdd41ef708a6c29c7b13eade912f2ca6350ca",
+    "controls/libraries.json": "d59cee886e3899e14ed55b4d5fafd792740687857423f56106c4246be44ffa80",
+    "controls/recorded_window_oracle.py": "fce075b78df462daee92fa0c380b7f536f34ea0b3b57c4ab8be40d500bd33eed",
+    "target.json": "5f23c630d86ba5d692f0f7f2835b22539b169285ee9c78b31a7b39be2edca980"
+  }
+}
