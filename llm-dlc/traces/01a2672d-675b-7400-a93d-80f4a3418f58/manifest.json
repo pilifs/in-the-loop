@@ -1,0 +1,81 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2672d-675b-7400-a93d-80f4a3418f58",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/si",
+  "client": {
+    "tool": "codex",
+    "version": "0.174.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-11T22:15:59.196Z",
+  "ended": "2026-12-11T22:18:41.696Z",
+  "duration_seconds": 162,
+  "stats": {
+    "turns": 1,
+    "api_calls": 16,
+    "tool_calls": 29,
+    "tool_errors": 3,
+    "compactions": 0,
+    "peak_context_tokens": 66734,
+    "usage": {
+      "input_tokens": 49668,
+      "output_tokens": 5244,
+      "cache_read_input_tokens": 809088,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 16,
+    "Bash": 13
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-11T22:15:59.196Z",
+      "ended": "2026-12-11T22:18:41.696Z",
+      "turns": 1,
+      "api_calls": 16,
+      "usage": {
+        "input_tokens": 49668,
+        "output_tokens": 5244,
+        "cache_read_input_tokens": 809088,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 66734
+    }
+  ],
+  "log": {
+    "sha256": "417dfce51fd6b34bcf3fb9fde24cfd6cdb799979df23c711b0183a0ad12d7fcd",
+    "bytes": 585131,
+    "lines": 99,
+    "gzip_bytes": 116687,
+    "path": "llm-dlc/traces/01a2672d-675b-7400-a93d-80f4a3418f58/logs/417dfce51fd6b34bcf3fb9fde24cfd6cdb799979df23c711b0183a0ad12d7fcd.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "ssyulssnunuwozpkmlvvkkmlxnlrpozo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the Commons Text single-character distance assessment",
+      "body": "Freeze nine questions for PR 770 across the public distance API, the attached test archive and a separate bounded predicate. Carry the original runtime manifest alongside the plan so its class paths can be resolved. Registration accepted all nine questions, the manifest digest and local brief links were checked, and the case material scan reported no findings.",
+      "log_sha256": "417dfce51fd6b34bcf3fb9fde24cfd6cdb799979df23c711b0183a0ad12d7fcd"
+    }
+  ],
+  "logs": {
+    "417dfce51fd6b34bcf3fb9fde24cfd6cdb799979df23c711b0183a0ad12d7fcd": {
+      "bytes": 585131,
+      "lines": 99,
+      "gzip_bytes": 116687,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-83d2083863c6b8a97c"
+}
