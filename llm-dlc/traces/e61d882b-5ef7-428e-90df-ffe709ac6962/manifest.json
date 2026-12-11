@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-11T18:01:32.016Z",
-  "duration_seconds": 2093029,
+  "ended": "2026-12-11T18:25:26.969Z",
+  "duration_seconds": 2094464,
   "stats": {
     "turns": 838,
-    "api_calls": 9228,
-    "tool_calls": 8032,
+    "api_calls": 9231,
+    "tool_calls": 8034,
     "tool_errors": 75,
     "compactions": 33,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 121615,
-      "output_tokens": 6271814,
-      "cache_read_input_tokens": 2953719017,
-      "cache_creation_input_tokens": 17896945
+      "input_tokens": 121623,
+      "output_tokens": 6272853,
+      "cache_read_input_tokens": 2954717554,
+      "cache_creation_input_tokens": 17899716
     }
   },
   "tools": {
-    "Bash": 7224,
+    "Bash": 7226,
     "SendMessage": 282,
     "Edit": 131,
     "Read": 105,
@@ -651,24 +651,24 @@
     {
       "index": 33,
       "started": "2026-12-11T12:49:17.123Z",
-      "ended": "2026-12-11T18:01:32.016Z",
+      "ended": "2026-12-11T18:25:26.969Z",
       "turns": 14,
-      "api_calls": 134,
+      "api_calls": 137,
       "usage": {
-        "input_tokens": 316,
-        "output_tokens": 98580,
-        "cache_read_input_tokens": 32306545,
-        "cache_creation_input_tokens": 316842
+        "input_tokens": 324,
+        "output_tokens": 99619,
+        "cache_read_input_tokens": 33305082,
+        "cache_creation_input_tokens": 319613
       },
-      "peak_context_tokens": 331813
+      "peak_context_tokens": 334584
     }
   ],
   "log": {
-    "sha256": "038a56720576c9f5cd9e163e94f50d4b5e08a40423d497f37b54dfcb52e1a373",
-    "bytes": 169342786,
-    "lines": 82217,
-    "gzip_bytes": 29350216,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/038a56720576c9f5cd9e163e94f50d4b5e08a40423d497f37b54dfcb52e1a373.jsonl.gz"
+    "sha256": "bc7c9be9dea08ef494065707b585080ac5d63dc57cf3a64d591f6406823a2f47",
+    "bytes": 169374743,
+    "lines": 82242,
+    "gzip_bytes": 29354796,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/bc7c9be9dea08ef494065707b585080ac5d63dc57cf3a64d591f6406823a2f47.jsonl.gz"
   },
   "subagents": [
     {
@@ -41315,51 +41315,59 @@
     },
     {
       "change_id": "pnxqvrryuzzwrnxrllxovzmsrrorlssq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9771d3aa8d41f75e22b4955bdc3169553b883849",
+      "immutable": true,
       "summary": "Record the continued project phase",
       "body": "pr-json-java-1078-bfd2ae225d9a-brief reads what its jobs returned.",
       "log_sha256": "038a56720576c9f5cd9e163e94f50d4b5e08a40423d497f37b54dfcb52e1a373"
     },
     {
       "change_id": "yzymuvuytmqwrurxrpooxwnyrxvupxqq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2f4884c0a0605465bfdbc6911e0a071b36aeb36d",
+      "immutable": true,
       "summary": "Record the continued project phase",
       "body": "pr-json-java-1083-fdd889a05ba3-brief reads what its jobs returned.",
       "log_sha256": "038a56720576c9f5cd9e163e94f50d4b5e08a40423d497f37b54dfcb52e1a373"
     },
     {
       "change_id": "srmwmsqkollprvpqkuvztvwmvvmzynzr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6b1cdf58ebac08e648d6a4e379114bc167f88787",
+      "immutable": true,
       "summary": "Merge the single-agent run pr-json-java-1078-bfd2ae225d9a-brief into...",
       "body": "The single-agent run pr-json-java-1078-bfd2ae225d9a-brief (session 6277b727-3b2f-4e5e-a69a-764b63959831) worked in the workspace proof-line-f096b3e50b4d63dd94 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "038a56720576c9f5cd9e163e94f50d4b5e08a40423d497f37b54dfcb52e1a373"
     },
     {
       "change_id": "kqznumtrkomosyoqwmvvnysowtlrtwou",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "78a0ddb9a87b2cdda7767d6aa713ddfc90f7d974",
+      "immutable": true,
       "summary": "Bring the script inventory up to the landed scripts",
       "body": "The landing of the workspace proof-line-f096b3e50b4d63dd94 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/assessments/recovered-handoff/public/controls/member_oracle.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
       "log_sha256": "038a56720576c9f5cd9e163e94f50d4b5e08a40423d497f37b54dfcb52e1a373"
     },
     {
       "change_id": "ytzztnxpvkqznumxuutmwlsonzqvwwzl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "620fa694cc0af7fbd5de135c387bb2e7106e3573",
+      "immutable": true,
       "summary": "Merge the single-agent run pr-commons-text-768-6142adec02c9-brief int...",
       "body": "The single-agent run pr-commons-text-768-6142adec02c9-brief (session 7a42c9e3-c679-4db7-9696-2e4be7686c48) worked in the workspace proof-line-616a0b34171eb356ba while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "038a56720576c9f5cd9e163e94f50d4b5e08a40423d497f37b54dfcb52e1a373"
     },
     {
       "change_id": "xlloqyxmrytyquykllynonluwusruzox",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "94d33860877ae018b5edfeff53cd70e8c145f410",
+      "immutable": true,
       "summary": "Bring the review candidates up to the landed reviews",
       "body": "The landing brought reviews whose findings verification/review-candidates.md did not list yet, or no longer lists as they are: review_candidates.py rendered it again from every published review (2 candidate(s) new to the page). The page is generated; what was decided about a candidate is in verification/review-candidates.json.",
       "log_sha256": "038a56720576c9f5cd9e163e94f50d4b5e08a40423d497f37b54dfcb52e1a373"
+    },
+    {
+      "change_id": "nkuqnpxnsuqumlxturpupsvpsulnyzrw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for pr-json-java-1083-fdd889a05ba3-brief",
+      "body": "Record the watcher’s progress on the single-agent run pr-json-java-1083-fdd889a05ba3-brief before landing its work.",
+      "log_sha256": "bc7c9be9dea08ef494065707b585080ac5d63dc57cf3a64d591f6406823a2f47"
     }
   ],
   "logs": {
@@ -48140,6 +48148,12 @@
       "lines": null,
       "gzip_bytes": null,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/bc5f2b22f0fd487457840f721c61ca5f02a22c312fa3d5463f552efb533d045d.jsonl.gz"
+    },
+    "bc7c9be9dea08ef494065707b585080ac5d63dc57cf3a64d591f6406823a2f47": {
+      "bytes": 169374743,
+      "lines": 82242,
+      "gzip_bytes": 29354796,
+      "url": null
     },
     "bca2fd68073bc5fa6a2ab2d8475937d6bc5067b3b3f43b29b3bd03f9893efc43": {
       "bytes": 122786776,
