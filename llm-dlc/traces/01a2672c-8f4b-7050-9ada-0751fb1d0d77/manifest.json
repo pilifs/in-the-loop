@@ -1,0 +1,82 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2672c-8f4b-7050-9ada-0751fb1d0d77",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/assessment",
+  "client": {
+    "tool": "codex",
+    "version": "0.174.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-11T22:15:03.804Z",
+  "ended": "2026-12-11T22:19:23.792Z",
+  "duration_seconds": 260,
+  "stats": {
+    "turns": 1,
+    "api_calls": 25,
+    "tool_calls": 44,
+    "tool_errors": 1,
+    "compactions": 0,
+    "peak_context_tokens": 73602,
+    "usage": {
+      "input_tokens": 63680,
+      "output_tokens": 6082,
+      "cache_read_input_tokens": 1539584,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 24,
+    "Bash": 19,
+    "wait": 1
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-11T22:15:03.804Z",
+      "ended": "2026-12-11T22:19:23.792Z",
+      "turns": 1,
+      "api_calls": 25,
+      "usage": {
+        "input_tokens": 63680,
+        "output_tokens": 6082,
+        "cache_read_input_tokens": 1539584,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 73602
+    }
+  ],
+  "log": {
+    "sha256": "8f2fc48e379ba96191d3bcba9a1af840481e1b2006c475aa9281731a4157de5a",
+    "bytes": 700283,
+    "lines": 153,
+    "gzip_bytes": 155318,
+    "path": "llm-dlc/traces/01a2672c-8f4b-7050-9ada-0751fb1d0d77/logs/8f2fc48e379ba96191d3bcba9a1af840481e1b2006c475aa9281731a4157de5a.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "oqpmqvwqvxmlopqrpymnquoqqotzqszo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the Jackson empty-builder verification brief",
+      "body": "Freeze seven caller questions for the first write on an empty builder, including a valid slice with distinct byte markers. Bind the assessment to the original runtime manifest. Plan registration and the case-material check passed, and the changed-file suite passed all 197 tests.",
+      "log_sha256": "8f2fc48e379ba96191d3bcba9a1af840481e1b2006c475aa9281731a4157de5a"
+    }
+  ],
+  "logs": {
+    "8f2fc48e379ba96191d3bcba9a1af840481e1b2006c475aa9281731a4157de5a": {
+      "bytes": 700283,
+      "lines": 153,
+      "gzip_bytes": 155318,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-2e21bd26382a73fafd"
+}

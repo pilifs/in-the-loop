@@ -575,15 +575,17 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 
 | Role | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|---|
-| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 3844 | 6029 | open |
-| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 838 | 5035 | open |
+| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 3844 | 6031 | open |
+| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 838 | 5035 | ended |
 
 **Every other session:**
 
 | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|
 | 2026-12-11 22:18 UTC | [01a2672d-677a-7180-a5ad-8cb1e7e07afd](traces/01a2672d-677a-7180-a5ad-8cb1e7e07afd/summary.md) | 0 | 1 | open |
+| 2026-12-11 22:17 UTC | [01a2672c-8f6a-7552-a9bf-79851c2e241b](traces/01a2672c-8f6a-7552-a9bf-79851c2e241b/summary.md) | 0 | 1 | open |
 | 2026-12-11 22:15 UTC | [01a2672d-675b-7400-a93d-80f4a3418f58](traces/01a2672d-675b-7400-a93d-80f4a3418f58/summary.md) | 1 | 1 | open |
+| 2026-12-11 22:15 UTC | [01a2672c-8f4b-7050-9ada-0751fb1d0d77](traces/01a2672c-8f4b-7050-9ada-0751fb1d0d77/summary.md) | 1 | 1 | open |
 | 2026-12-11 21:29 UTC | [01a26702-b093-7150-922f-c2c3157f5cb1](traces/01a26702-b093-7150-922f-c2c3157f5cb1/summary.md) | 9 | 3 | open |
 | 2026-12-11 21:04 UTC | [01a266e8-f546-73b2-8263-c79e749b250b](traces/01a266e8-f546-73b2-8263-c79e749b250b/summary.md) | 4 | 2 | open |
 | 2026-12-11 21:01 UTC | [01a266e8-f524-7651-929d-744eb2e08342](traces/01a266e8-f524-7651-929d-744eb2e08342/summary.md) | 1 | 2 | open |
