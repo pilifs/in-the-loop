@@ -1,0 +1,91 @@
+{
+  "schema": "example-target/v1",
+  "identity": {
+    "case": "jackson-core-1772-empty-builder",
+    "family": "jackson-core",
+    "role": "control",
+    "sourceConfidence": "reproduced"
+  },
+  "history": {
+    "repository": "https://github.com/pilifs/in-the-loop",
+    "revisions": {
+      "parent": {
+        "fixture": "caller",
+        "fixtureCompiler": {
+          "jdk": "21",
+          "flags": [
+            "-parameters"
+          ]
+        },
+        "compileLibraries": [
+          "jackson-parent",
+          "fastdoubleparser-parent"
+        ],
+        "runtimeLibraries": [
+          "jackson-parent",
+          "fastdoubleparser-parent"
+        ]
+      },
+      "fix": {
+        "fixture": "caller",
+        "fixtureCompiler": {
+          "jdk": "21",
+          "flags": [
+            "-parameters"
+          ]
+        },
+        "compileLibraries": [
+          "jackson-fix",
+          "fastdoubleparser-fix"
+        ],
+        "runtimeLibraries": [
+          "jackson-fix",
+          "fastdoubleparser-fix"
+        ]
+      }
+    }
+  },
+  "preparation": {
+    "route": "fixture",
+    "jdks": [
+      "21"
+    ],
+    "libraryCatalog": "controls/libraries.json"
+  },
+  "tasks": [
+    {
+      "id": "reject-negative-length-parent",
+      "kind": "prove",
+      "relation": "calibration",
+      "revision": "parent",
+      "target": "EmptyBuilderRejectsNegativeLength#rejects(I)Z",
+      "claim": "claims/reject-negative-length.json",
+      "engine": "native",
+      "gaps": "strict",
+      "expected": "refuted"
+    },
+    {
+      "id": "reject-negative-length-fix",
+      "kind": "prove",
+      "relation": "calibration",
+      "revision": "fix",
+      "target": "EmptyBuilderRejectsNegativeLength#rejects(I)Z",
+      "claim": "claims/reject-negative-length.json",
+      "engine": "native",
+      "gaps": "strict",
+      "expected": "established"
+    }
+  ],
+  "controls": [
+    {
+      "id": "fresh-second-byte",
+      "kind": "driver",
+      "path": "controls/EmptyBuilderControl.java"
+    },
+    {
+      "id": "empty-builder-oracle",
+      "kind": "oracle",
+      "path": "controls/empty_builder_oracle.py"
+    }
+  ]
+}

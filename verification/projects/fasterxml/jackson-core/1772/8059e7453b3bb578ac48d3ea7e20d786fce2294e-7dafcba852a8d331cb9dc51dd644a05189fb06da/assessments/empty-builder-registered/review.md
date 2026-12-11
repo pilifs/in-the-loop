@@ -4,7 +4,7 @@ Does the first negative-length write reject the slice and leave an empty builder
 
 [Previous assessment](../../review.md)
 
-**Primary intent — open on both revisions.** the executed caller or claim-relevant class differs from its prepared bytes
+**Primary intent — the change was observed as predicted, on the parent and on the merge.** qualify the checker candidate violation independently
 
 | Subject | Registered method |
 |---|---|
@@ -17,6 +17,10 @@ Does the first negative-length write reject the slice and leave an empty builder
 **Setup conditions**
 
 - `landed-tests`: an unreleased input is a reconstruction: jackson-bom at 204a5f43292d (3.3.0-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree 0dc36e0de6b1 (receipt dab9ccad2008). [Setup receipt](../../../../../../../readiness/receipts/a610eaca6311d4996f73fea41c3485317bd6274eba4bbacd5c37cb1a634da508.json)
+
+**Plan in force: revision 1** of the plan the generate stage froze. [Plan in force](plan.json) · [Plan as frozen](plan-revisions/frozen.json)
+
+- Revision 1, by the domain phase (`proof-line-2e21bd26382a73fafd`), 2026-12-11T23:09:40Z: Bind each finite claim to the prepared caller and builder class digests registered in its public history. Why: The first job measured matching loaded bytes, but the publisher left the claims open because the plan omitted the matching class pins. Copy the pre-run registrations from the public manifest and rerun with identical histories, predictions, controls, caller and archives. Changes: control, prediction. **Made after results were collected** for what it registers (`20261211-221134-pr-jackson-core-1772-review-f2546d70`): an attempt made under an earlier plan is listed under Execution, graded against the plan it ran under where it recorded finite observations. [Record](plan-revisions/1.json)
 
 **Parent `8059e7453b3b`.** The original JVM observation was `{"return": "ok/0/"}`.
 
@@ -44,8 +48,8 @@ Independent control — Q3 on a fresh builder. Call write(src, 1, 1).
 
 Independent control — q3
 
-- **parent** · open · open. {"return": "ok/0/"} [Evidence](runs/20261211-221134-pr-jackson-core-1772-review-f2546d70/observations.json)
-- **fix** · open · open. {"return": "bounds/0/"} [Evidence](runs/20261211-221134-pr-jackson-core-1772-review-f2546d70/observations.json)
+- **parent** · finite original JVM · matched. {"return": "ok/0/"} [Evidence](runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/observations.json)
+- **fix** · finite original JVM · matched. {"return": "bounds/0/"} [Evidence](runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/observations.json)
 
 ### Variation · q2
 
@@ -65,8 +69,8 @@ Independent control — Q3 on a fresh builder. Call write(src, 1, 1).
 
 Independent control — q3
 
-- **parent** · open · open. {"return": "ok/0/"} [Evidence](runs/20261211-221134-pr-jackson-core-1772-review-f2546d70/observations.json)
-- **fix** · open · open. {"return": "bounds/0/"} [Evidence](runs/20261211-221134-pr-jackson-core-1772-review-f2546d70/observations.json)
+- **parent** · finite original JVM · matched. {"return": "ok/0/"} [Evidence](runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/observations.json)
+- **fix** · finite original JVM · matched. {"return": "bounds/0/"} [Evidence](runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/observations.json)
 
 ### Control · q3
 
@@ -88,8 +92,8 @@ Remaining central question — Does the first negative-length write reject the s
 
 Independent control — q4
 
-- **parent** · open · open. {"return": "ok/1/c"} [Evidence](runs/20261211-221134-pr-jackson-core-1772-review-f2546d70/observations.json)
-- **fix** · open · open. {"return": "ok/1/c"} [Evidence](runs/20261211-221134-pr-jackson-core-1772-review-f2546d70/observations.json)
+- **parent** · finite original JVM · matched. {"return": "ok/1/c"} [Evidence](runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/observations.json)
+- **fix** · finite original JVM · matched. {"return": "ok/1/c"} [Evidence](runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/observations.json)
 
 ### Control · q4
 
@@ -111,8 +115,8 @@ Remaining central question — Does the first negative-length write reject the s
 
 Independent control — q3
 
-- **parent** · open · open. {"return": "ok/2/bc"} [Evidence](runs/20261211-221134-pr-jackson-core-1772-review-f2546d70/observations.json)
-- **fix** · open · open. {"return": "ok/2/bc"} [Evidence](runs/20261211-221134-pr-jackson-core-1772-review-f2546d70/observations.json)
+- **parent** · finite original JVM · matched. {"return": "ok/2/bc"} [Evidence](runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/observations.json)
+- **fix** · finite original JVM · matched. {"return": "ok/2/bc"} [Evidence](runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/observations.json)
 
 ### Challenge · q5
 
@@ -132,8 +136,8 @@ Independent control — Q3 on a fresh builder. Call write(src, 1, 1).
 
 Independent control — q3
 
-- **parent** · open · open. {"return": "ok/1/c"} [Evidence](runs/20261211-221134-pr-jackson-core-1772-review-f2546d70/observations.json)
-- **fix** · open · open. {"return": "bounds/1/c"} [Evidence](runs/20261211-221134-pr-jackson-core-1772-review-f2546d70/observations.json)
+- **parent** · finite original JVM · matched. {"return": "ok/1/c"} [Evidence](runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/observations.json)
+- **fix** · finite original JVM · matched. {"return": "bounds/1/c"} [Evidence](runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/observations.json)
 
 ### Control · q6
 
@@ -155,8 +159,8 @@ Remaining central question — Does the first negative-length write reject the s
 
 Independent control — q4
 
-- **parent** · open · open. {"return": "ok/1/22"} [Evidence](runs/20261211-221134-pr-jackson-core-1772-review-f2546d70/observations.json)
-- **fix** · open · open. {"return": "ok/1/22"} [Evidence](runs/20261211-221134-pr-jackson-core-1772-review-f2546d70/observations.json)
+- **parent** · finite original JVM · matched. {"return": "ok/1/22"} [Evidence](runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/observations.json)
+- **fix** · finite original JVM · matched. {"return": "ok/1/22"} [Evidence](runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/observations.json)
 
 ### Challenge · negative-length-on-empty
 
@@ -176,8 +180,8 @@ Independent control — Q3 selects c at offset 1 and returns normally on both.
 
 Independent control — q3
 
-- **parent** · finite original JVM · refuted by original JVM. 2 direct predicate readbacks. Violating input(s) 0, 1. The strict checker remains open at `qualify the checker candidate violation independently`. [Evidence](runs/20261211-221134-pr-jackson-core-1772-review-f2546d70/native-parent.json)
-- **fix** · finite original JVM · matched on every replayed input. 2 direct predicate readbacks. The strict checker remains open at `the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(Ljava/util/function/BiFunction;III)Ljava/lang/RuntimeException;@jdk-21.0.13 (jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(java.util.function.BiFunction, int, int, int) at jdk.internal.util.Preconditions.checkFromIndexSize:397). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)`. [Evidence](runs/20261211-221134-pr-jackson-core-1772-review-f2546d70/native-fix.json)
+- **parent** · finite original JVM · refuted by original JVM. 2 direct predicate readbacks. Violating input(s) 0, 1. The strict checker remains open at `qualify the checker candidate violation independently`. [Evidence](runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/native-parent.json)
+- **fix** · finite original JVM · matched on every replayed input. 2 direct predicate readbacks. The strict checker remains open at `the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(Ljava/util/function/BiFunction;III)Ljava/lang/RuntimeException;@jdk-21.0.13 (jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(java.util.function.BiFunction, int, int, int) at jdk.internal.util.Preconditions.checkFromIndexSize:397). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)`. [Evidence](runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/native-fix.json)
 
 ## Preservation and coverage
 
@@ -191,14 +195,20 @@ The changed-method denominator is unknown.
 
 ## Execution
 
-1 job attempt(s). 0 maintainer question(s).
+2 job attempt(s). 0 maintainer question(s).
 
 [Setup-bound original artifacts in launch order, JDK and task receipt](original-deployment.json)
 The first useful job result arrived 55.5 minutes after submission.
 
+Attempt `20261211-221134-pr-jackson-core-1772-review-f2546d70` used an earlier registration. [Original execution](runs/20261211-221134-pr-jackson-core-1772-review-f2546d70/execution.json)
+
+Attempt `20261211-221134-pr-jackson-core-1772-review-f2546d70` ran under the plan as frozen, and is graded against it: `q1` at the parent: open (observed {"return": "ok/0/"}); `q2` at the parent: open (observed {"return": "ok/0/"}); `q3` at the parent: open (observed {"return": "ok/1/c"}); `q4` at the parent: open (observed {"return": "ok/2/bc"}); `q5` at the parent: open (observed {"return": "ok/1/c"}); `q6` at the parent: open (observed {"return": "ok/1/22"}); `q1` at the fix: open (observed {"return": "bounds/0/"}); `q2` at the fix: open (observed {"return": "bounds/0/"}); `q3` at the fix: open (observed {"return": "ok/1/c"}); `q4` at the fix: open (observed {"return": "ok/2/bc"}); `q5` at the fix: open (observed {"return": "bounds/1/c"}); `q6` at the fix: open (observed {"return": "ok/1/22"}); the other 0 of its 12 finite observation(s) do not contradict that plan. This grades the attempt's own collected outcomes, held to the predictions of the plan it ran under; its artifacts' binding to the setup is not checked again here.
+
 [`20261211-221134-pr-jackson-core-1772-review-f2546d70` job specification](../../../../../../../jobs/2026/12/11/20261211-221134-pr-jackson-core-1772-review-f2546d70.json)
 
-[Execution record and original classpath](runs/20261211-221134-pr-jackson-core-1772-review-f2546d70/execution.json)
+[`20261211-221134-pr-jackson-core-1772-review-1d74b80b` job specification](../../../../../../../jobs/2026/12/11/20261211-221134-pr-jackson-core-1772-review-1d74b80b.json)
+
+[Execution record and original classpath](runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/execution.json)
 
 verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/review.md measured a prefixed builder. Reuse its caller-runtime receipt for the same pins and record the defining bytes.
 

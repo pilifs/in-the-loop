@@ -1,0 +1,16 @@
+{
+  "schema": "example-target-claim/v1",
+  "kind": "property",
+  "property": "negative-length-on-empty",
+  "statement": "Reject with a bounds exception, leave size zero and materialize an empty array. False on parent, true on landing at each offset.",
+  "assume": "offset >= 0 && offset <= 1",
+  "assert": "result",
+  "observations": [
+    "result",
+    "exception"
+  ],
+  "bounds": {
+    "unwind": 32,
+    "maxArrayLength": 96
+  }
+}
