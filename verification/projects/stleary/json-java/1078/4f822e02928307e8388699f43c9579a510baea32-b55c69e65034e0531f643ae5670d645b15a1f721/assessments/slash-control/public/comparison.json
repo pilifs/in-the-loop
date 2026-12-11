@@ -1,0 +1,254 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/stleary/json-java/pull/1078",
+  "revisions": {
+    "parent": "4f822e02928307e8388699f43c9579a510baea32",
+    "fix": "b55c69e65034e0531f643ae5670d645b15a1f721"
+  },
+  "questions": [
+    {
+      "id": "intent",
+      "role": "Intent",
+      "basis": "RFC 6901 §4 consumes ~1 before ~0. One decoding pass on ~01 yields the literal key ~1. The parent decodes that key again at lookup.",
+      "expected": {
+        "parent": {
+          "return": "slash"
+        },
+        "fix": {
+          "return": "literal"
+        }
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONObject",
+        "org.json.JSONPointer"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "4ce23bbab1611a24b3b9f2e1b6a2c6c692094db8d860cfecf7fbd16df6e01552"
+        },
+        "fix": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860"
+        }
+      },
+      "history": "doc.query(\"/~01\")",
+      "args": [
+        "intent"
+      ]
+    },
+    {
+      "id": "reverse",
+      "role": "Variation",
+      "basis": "Reverse only the digits in the pointer argument, keeping the tilde, receiver and members fixed. The leading ~1 becomes slash before the trailing 0, yielding the key /0. The parent’s extra pass leaves it intact.",
+      "expected": {
+        "parent": {
+          "return": "slash-zero"
+        },
+        "fix": {
+          "return": "slash-zero"
+        }
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONObject",
+        "org.json.JSONPointer"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "4ce23bbab1611a24b3b9f2e1b6a2c6c692094db8d860cfecf7fbd16df6e01552"
+        },
+        "fix": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860"
+        }
+      },
+      "history": "doc.query(\"/~10\")",
+      "args": [
+        "reverse"
+      ]
+    },
+    {
+      "id": "ordinary",
+      "role": "Control",
+      "basis": "An ordinary key requires no decoding. Its literal getter identifies the same String on each pin.",
+      "expected": {
+        "parent": {
+          "return": "ordinary"
+        },
+        "fix": {
+          "return": "ordinary"
+        }
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONObject",
+        "org.json.JSONPointer"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "4ce23bbab1611a24b3b9f2e1b6a2c6c692094db8d860cfecf7fbd16df6e01552"
+        },
+        "fix": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860"
+        }
+      },
+      "history": "Read doc.query(\"\") and require identity with doc, then compare doc.query(\"/stable\") with doc.getString(\"stable\").",
+      "args": [
+        "ordinary"
+      ]
+    },
+    {
+      "id": "representations",
+      "role": "Challenge",
+      "basis": "Hold the target fixed across three public constructors. Only the fragment argument carries an encoded token. Read the three Strings in the stated call order and compare each with the literal getter.",
+      "expected": {
+        "parent": {
+          "return": "slash / slash / slash"
+        },
+        "fix": {
+          "return": "literal / literal / literal"
+        }
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONObject",
+        "org.json.JSONPointer",
+        "org.json.JSONPointer$Builder"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "4ce23bbab1611a24b3b9f2e1b6a2c6c692094db8d860cfecf7fbd16df6e01552",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        },
+        "fix": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        }
+      },
+      "history": "Read doc.query(\"#/~01\"), then JSONPointer.builder().append(\"~1\").build().queryFrom(doc), then new JSONPointer(Collections.singletonList(\"~1\")).queryFrom(doc).",
+      "args": [
+        "representations"
+      ]
+    },
+    {
+      "id": "fragment-roundtrip",
+      "role": "Remaining defect",
+      "basis": "RFC 6901 §6 requires a fragment to represent the pointer to the same member. Both emitters form-encode the raw token. After percent decoding, ~1 selects /, losing the literal target on both pins.",
+      "expected": {
+        "parent": {
+          "return": "#/%7E1 → slash"
+        },
+        "fix": {
+          "return": "#/%7E1 → slash"
+        }
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONObject",
+        "org.json.JSONPointer",
+        "org.json.JSONPointer$Builder"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "4ce23bbab1611a24b3b9f2e1b6a2c6c692094db8d860cfecf7fbd16df6e01552",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        },
+        "fix": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        }
+      },
+      "history": "Build p with JSONPointer.builder().append(\"~1\").build(). Read p.toURIFragment(), then doc.query(the returned fragment).",
+      "args": [
+        "fragment-roundtrip"
+      ]
+    },
+    {
+      "id": "fragment-plus",
+      "role": "Remaining defect",
+      "basis": "A plus in the fragment denotes a literal plus under RFC 6901 §6. Form decoding turns it into a space on both pins, so both lack literal-plus selection.",
+      "expected": {
+        "parent": {
+          "return": "space"
+        },
+        "fix": {
+          "return": "space"
+        }
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONObject",
+        "org.json.JSONPointer"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "4ce23bbab1611a24b3b9f2e1b6a2c6c692094db8d860cfecf7fbd16df6e01552"
+        },
+        "fix": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860"
+        }
+      },
+      "history": "doc.query(\"#/a+b\")",
+      "args": [
+        "fragment-plus"
+      ]
+    },
+    {
+      "id": "slash",
+      "role": "Control",
+      "basis": "RFC 6901 section 4 decodes ~1 to a single slash in a member name. The two keyed reads independently identify both colliding values.",
+      "expected": {
+        "parent": {
+          "return": "literal / slash / slash"
+        },
+        "fix": {
+          "return": "literal / slash / slash"
+        }
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONObject",
+        "org.json.JSONPointer"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "4ce23bbab1611a24b3b9f2e1b6a2c6c692094db8d860cfecf7fbd16df6e01552"
+        },
+        "fix": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860"
+        }
+      },
+      "history": "On the unchanged document read doc.getString(\"~1\"), doc.getString(\"/\"), then doc.query(\"/~1\").",
+      "args": [
+        "slash"
+      ]
+    }
+  ]
+}

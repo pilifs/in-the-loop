@@ -1,0 +1,85 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261211-193247-pr-json-java-1078-8f-review-be39cbd2",
+  "title": "Review https://github.com/stleary/json-java/pull/1078 on the pinned landed change",
+  "description": "Distinguish the literal ~1 and slash members through one-token public queries on the same object.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ],
+    "proof-line": [
+      "verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/assessments/slash-control"
+    ],
+    "proof-generation": [
+      "0da72c731a4200fa96c3619fd3b2a32d44c2d10f3eeded0312bf34a84e093318"
+    ],
+    "proof-producer": [
+      "pr-json-java-1078-8ffa902bafd5-brief"
+    ],
+    "proof-family": [
+      "in-the-loop-merge-intake-hardening-2"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-json-java-1078-8ffa902bafd5",
+  "batch": {
+    "id": "pr-json-java-1078-8ffa902bafd5-proof",
+    "row": "review",
+    "work": "be39cbd2ada4af3b565d380f9de7aeac2b4485e52a73e76e070f19831475b917"
+  },
+  "submitted": {
+    "at": "2026-12-11T19:32:47.784188+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "5899e26373dc17acc28f9fa8bd29745ff622d74ce9bc101b2c4bae4bb404bed8"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/assessments/slash-control 5032de78dbbd200669550470d3b1bb94e2c4b253a6861fbd34f750fe5f648714",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/assessments/slash-control/runs"
+  ],
+  "projectWork": {
+    "directory": "verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/assessments/slash-control",
+    "key": "5032de78dbbd200669550470d3b1bb94e2c4b253a6861fbd34f750fe5f648714",
+    "inputs": {
+      "verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/assessments/slash-control/comparison.json": "779cc76188a3fd75442130fd4ae4862c89d91e2a359e93f27b8f1cd4cc6bc25b",
+      "verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/assessments/slash-control/plan.json": "02914afe305c2ed15aa1b37102f4b473752e53b65f556d6d1614f7a038e09570",
+      "verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/assessments/slash-control/handoff.json": "8e10e1601c502ba5a932b5ec84dabcc07767117f49b8985bbde6f28e34be7bfd",
+      "llm-dlc/tools/project_worker.py": "3b3c6feb667eb3d339fcbef7ecdb96d630101c74f5c76d71511a9f7d7039bedd",
+      "llm-dlc/tools/project_evidence.py": "1a6f0562d4537718f7942c7d3a3f62724e075c9b8eddc44603d26814fa4f722d",
+      "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+      "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+      "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+      "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+      "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+      "llm-dlc/tools/project_environment.py": "88e56a6a58c7401b65067c7be04ba8423ff159bb996f56c06bb940c35019d1d9",
+      "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+      "verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/assessments/slash-control/public/comparison.json": "13478787aaf3d00e24875c6c949140e09347a86999f0f6431d2f0b576fcbf93a",
+      "verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/assessments/slash-control/public/runtime.json": "d5de88beb38dad9ee04e32d88ca671355e7ae933e3ed80b2b253074cc2b954f2",
+      "verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/assessments/slash-control/public/caller/PublicCaller.java": "fd36748d586077829af1a7d8daaa5a81df6419bedb44233bf7c652d4bc45f6e8"
+    }
+  },
+  "format": 6
+}

@@ -14,7 +14,8 @@
     "asset": "verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/assessments/slash-control/public",
     "module": ".",
     "provider": "org.json.JSONPointer",
-    "setupTask": "caller-runtime"
+    "setupTask": "caller-runtime",
+    "runtimeSha256": "d5de88beb38dad9ee04e32d88ca671355e7ae933e3ed80b2b253074cc2b954f2"
   },
   "environments": {
     "compile": {
@@ -73,7 +74,23 @@
         "observation": "doc.query(\"/~01\") Parent returns slash. Landing returns literal.",
         "independentControl": "On each revision the keyed reads are literal then slash, and the query returns the String slash. On the unchanged document read doc.getString(\"~1\"), doc.getString(\"/\"), then doc.query(\"/~1\")."
       },
-      "deployment": "pins"
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONObject",
+        "org.json.JSONPointer"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "4ce23bbab1611a24b3b9f2e1b6a2c6c692094db8d860cfecf7fbd16df6e01552"
+        },
+        "fix": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860"
+        }
+      }
     },
     {
       "id": "reverse",
@@ -104,7 +121,23 @@
         "independentControl": "On a fresh fixture, doc.query(\"/stable\") and doc.getString(\"stable\") both return the String ordinary.",
         "remainingQuestion": "Does /~01 select literal on the landing and slash on the parent? The intent history distinguishes this separately."
       },
-      "deployment": "pins"
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONObject",
+        "org.json.JSONPointer"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "4ce23bbab1611a24b3b9f2e1b6a2c6c692094db8d860cfecf7fbd16df6e01552"
+        },
+        "fix": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860"
+        }
+      }
     },
     {
       "id": "ordinary",
@@ -135,7 +168,23 @@
         "independentControl": "On a fresh fixture read the literal ~1 and / getters, then /~1 through query. Expect literal, slash, slash in order on both revisions.",
         "remainingQuestion": "Does /~01 select literal on the landing and slash on the parent? The intent history distinguishes this separately."
       },
-      "deployment": "pins"
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONObject",
+        "org.json.JSONPointer"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "4ce23bbab1611a24b3b9f2e1b6a2c6c692094db8d860cfecf7fbd16df6e01552"
+        },
+        "fix": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860"
+        }
+      }
     },
     {
       "id": "representations",
@@ -165,7 +214,26 @@
         "observation": "Read doc.query(\"#/~01\"), then JSONPointer.builder().append(\"~1\").build().queryFrom(doc), then new JSONPointer(Collections.singletonList(\"~1\")).queryFrom(doc). Parent returns slash / slash / slash. Landing returns literal / literal / literal.",
         "independentControl": "On a fresh fixture, doc.query(\"/stable\") and doc.getString(\"stable\") both return the String ordinary."
       },
-      "deployment": "pins"
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONObject",
+        "org.json.JSONPointer",
+        "org.json.JSONPointer$Builder"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "4ce23bbab1611a24b3b9f2e1b6a2c6c692094db8d860cfecf7fbd16df6e01552",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        },
+        "fix": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        }
+      }
     },
     {
       "id": "fragment-roundtrip",
@@ -196,7 +264,26 @@
         "independentControl": "On a fresh fixture, doc.query(\"/stable\") and doc.getString(\"stable\") both return the String ordinary.",
         "remainingQuestion": "Does /~01 select literal on the landing and slash on the parent? The intent history distinguishes this separately."
       },
-      "deployment": "pins"
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONObject",
+        "org.json.JSONPointer",
+        "org.json.JSONPointer$Builder"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "4ce23bbab1611a24b3b9f2e1b6a2c6c692094db8d860cfecf7fbd16df6e01552",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        },
+        "fix": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        }
+      }
     },
     {
       "id": "fragment-plus",
@@ -227,7 +314,23 @@
         "independentControl": "On a fresh fixture, doc.query(\"/stable\") and doc.getString(\"stable\") both return the String ordinary.",
         "remainingQuestion": "Does /~01 select literal on the landing and slash on the parent? The intent history distinguishes this separately."
       },
-      "deployment": "pins"
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONObject",
+        "org.json.JSONPointer"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "4ce23bbab1611a24b3b9f2e1b6a2c6c692094db8d860cfecf7fbd16df6e01552"
+        },
+        "fix": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860"
+        }
+      }
     },
     {
       "id": "slash",
@@ -258,7 +361,23 @@
         "independentControl": "On a fresh fixture the empty pointer returns the document by identity and /stable agrees with the literal stable getter.",
         "remainingQuestion": "Does /~01 select literal on the landing and slash on the parent? The intent history distinguishes this separately."
       },
-      "deployment": "pins"
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONObject",
+        "org.json.JSONPointer"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "4ce23bbab1611a24b3b9f2e1b6a2c6c692094db8d860cfecf7fbd16df6e01552"
+        },
+        "fix": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860"
+        }
+      }
     }
   ],
   "assessment": "slash-control",
