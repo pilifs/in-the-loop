@@ -509,6 +509,9 @@ def wave_table(repo, output):
              f"merges and {coverage['eligiblePairedFormalPRs']}/{coverage['eligibleMerges']} eligible merges. "
              f"They contain {counts['finiteOnly']} finite-only claims, {counts['boundedFormal']} bounded formal claims, "
              f"{counts['refuted']} refuted claims and {counts['open']} open claims.", ""]
+    if "fixSideProofPRs" in coverage:
+        lines.extend([f"A qualified fix-side proof covers a non-control claim in "
+                      f"{coverage['fixSideProofPRs']}/{coverage['allMerges']} merges.", ""])
     checks = coverage.get("openChecksByRevision", {})
     if any(checks.values()):
         lines.extend([f"The parent has {checks['parent']} open formal checks and the landed revision has {checks['fix']}. "

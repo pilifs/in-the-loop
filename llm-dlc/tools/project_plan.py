@@ -13,6 +13,7 @@ prose, and the proof stage held to the frozen name (VF-108). A revision is now a
     plan-revisions/N.plan.json         the plan as revision N left it, byte for byte
 
     python3 llm-dlc/tools/project_plan.py show URL [--revision SHA] [--assessment KEY] [--json]
+    python3 llm-dlc/tools/project_plan.py check URL [--revision SHA] [--assessment KEY]
     python3 llm-dlc/tools/project_plan.py revise URL [--revision SHA] [--assessment KEY] --phase setup|domain --run RUN
             --what TEXT --why TEXT (--plan FILE | --rename-task OLD=NEW ...) [--dry-run]
 
@@ -394,14 +395,14 @@ def shown(state: dict) -> str:
 def main(argv=None, root: Path = ROOT) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ("show", "revise"):
+    for name in ("show", "check", "revise"):
         p = sub.add_parser(name)
         p.add_argument("url")
         p.add_argument("--revision")
         p.add_argument("--assessment")
         if name == "show":
             p.add_argument("--json", action="store_true")
-        else:
+        elif name == "revise":
             p.add_argument("--phase", required=True, choices=PHASES)
             p.add_argument("--run", required=True, help="the run that makes the revision")
             p.add_argument("--what", required=True)
@@ -413,6 +414,13 @@ def main(argv=None, root: Path = ROOT) -> int:
     try:
         pair = project_pr.lookup(root, args.url, args.revision, args.assessment)
         directory = root / project_pr.folder(pair)
+        if args.command == "check":
+            from proof_line import registered_questions
+            if not (directory / "plan.json").is_file():
+                raise project_pr.Problem(f"missing registered plan at {directory.relative_to(root)}/plan.json")
+            result = registered_questions(root, {"project": str(directory.relative_to(root))}, "")
+            print(json.dumps(result, indent=2))
+            return 0
         if args.command == "show":
             state = in_force(directory)
             print(json.dumps(state, indent=1) if args.json else shown(state))

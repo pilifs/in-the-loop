@@ -395,6 +395,7 @@ def yield_counts(repo, *, include_imports):
     open_checks = Counter()
     grades = Counter()
     paired_prs = set()
+    fix_proven = set()
     for row in repo["rows"]:
         history = row.get("waveHistory", [])
         latest = next((h["publication"] for h in reversed(history) if h["publication"]), None)
@@ -416,9 +417,14 @@ def yield_counts(repo, *, include_imports):
                 if str(claim["role"]).lower() != "control":
                     paired_prs.add(row["identity"])
                 grades["pairedFormal"] += 1
-            if any(v.get("status") == "established" and v.get("bounds") for v in claim.get("formal", {}).values()):
+            decided = {s: v for s, v in claim.get("formal", {}).items() if latest and
+                       v.get("status") in ("established", "refuted") and v.get("receipt")}
+            role = (claim.get("role") or "").lower()
+            if decided.get("fix", {}).get("status") == "established" and role not in ("", "control", "preservation"):
+                fix_proven.add(row["identity"])
+            if any(v["status"] == "established" and v.get("bounds") for v in decided.values()):
                 grades["boundedFormal"] += 1
-            if kinds == {"finite original JVM"}:
+            if kinds == {"finite original JVM"} and not decided:
                 grades["finiteOnly"] += 1
             if "open" in kinds or claim.get("verdict") == "open" or claim.get("openChecks"):
                 grades["open"] += 1
@@ -426,7 +432,7 @@ def yield_counts(repo, *, include_imports):
                 grades["refuted"] += 1
     eligible_paired = sum(r["identity"] in paired_prs and bool(r.get("behaviorCandidate")) for r in repo["rows"])
     return {"allMerges": len(repo["rows"]), "eligibleMerges": repo["eligibleCandidates"],
-            "pairedFormalPRs": len(paired_prs), "eligiblePairedFormalPRs": eligible_paired,
+            "pairedFormalPRs": len(paired_prs), "eligiblePairedFormalPRs": eligible_paired, "fixSideProofPRs": len(fix_proven),
             "sides": sides, "claims": {k: grades[k] for k in ("pairedFormal", "boundedFormal", "finiteOnly", "refuted", "open")},
             "openChecksByRevision": {side: open_checks[side] for side in sides},
             "basis": ("latest available wave review per merge; other merges use their exact imported assessments with strict grades withheld"

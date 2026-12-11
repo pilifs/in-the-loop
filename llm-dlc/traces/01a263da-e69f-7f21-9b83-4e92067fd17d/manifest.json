@@ -12,42 +12,47 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-11T06:47:00.510Z",
-  "ended": "2026-12-11T19:22:01.483Z",
-  "duration_seconds": 45301,
+  "ended": "2026-12-11T21:48:06.350Z",
+  "duration_seconds": 54066,
   "stats": {
-    "turns": 3,
-    "api_calls": 552,
-    "tool_calls": 1573,
-    "tool_errors": 48,
-    "compactions": 2,
-    "peak_context_tokens": 332243,
+    "turns": 4,
+    "api_calls": 643,
+    "tool_calls": 1999,
+    "tool_errors": 57,
+    "compactions": 3,
+    "peak_context_tokens": 334561,
     "usage": {
-      "input_tokens": 941018,
-      "output_tokens": 258904,
-      "cache_read_input_tokens": 126833152,
+      "input_tokens": 1408791,
+      "output_tokens": 310539,
+      "cache_read_input_tokens": 146162816,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 994,
-    "exec": 522,
-    "apply_patch": 31,
+    "Bash": 1323,
+    "exec": 611,
+    "apply_patch": 39,
     "wait": 26
   },
   "files_touched": [
     "ARCHITECTURE.md",
     "jobs/setup.py",
     "jobs/test_setup.py",
+    "llm-dlc/loops/brief-generation-template.md",
     "llm-dlc/loops/in-the-loop-merge-intake-hardening-brief-results.md",
+    "llm-dlc/project-proof.md",
     "llm-dlc/tools/merge_portfolio.py",
     "llm-dlc/tools/merge_project.py",
     "llm-dlc/tools/merge_wave_view.py",
     "llm-dlc/tools/project_caller_qualification.py",
     "llm-dlc/tools/project_evidence.py",
+    "llm-dlc/tools/project_plan.py",
     "llm-dlc/tools/project_reuse.py",
+    "llm-dlc/tools/proof_line.py",
     "llm-dlc/tools/round_handoff.py",
     "llm-dlc/tools/test_merge_wave_view.py",
     "llm-dlc/tools/test_project_classpath.py",
+    "llm-dlc/tools/test_project_plan.py",
     "llm-dlc/tools/test_project_reuse.py",
     "llm-dlc/tools/test_project_routing.py",
     "llm-dlc/tools/test_round_handoff.py",
@@ -90,24 +95,38 @@
     {
       "index": 2,
       "started": "2026-12-11T11:07:27.481Z",
-      "ended": "2026-12-11T19:22:01.483Z",
+      "ended": "2026-12-11T19:26:02.045Z",
       "turns": 1,
-      "api_calls": 185,
+      "api_calls": 189,
       "usage": {
-        "input_tokens": 476354,
-        "output_tokens": 82880,
-        "cache_read_input_tokens": 45084416,
+        "input_tokens": 477267,
+        "output_tokens": 88633,
+        "cache_read_input_tokens": 46418176,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 332243
+      "peak_context_tokens": 334561
+    },
+    {
+      "index": 3,
+      "started": "2026-12-11T19:26:02.051Z",
+      "ended": "2026-12-11T21:48:06.350Z",
+      "turns": 1,
+      "api_calls": 87,
+      "usage": {
+        "input_tokens": 466860,
+        "output_tokens": 45882,
+        "cache_read_input_tokens": 17995904,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 279632
     }
   ],
   "log": {
-    "sha256": "c7c7a6860a67e839ddea285dc998e1e1ca1c7477470009ce1de18a024d2c28eb",
-    "bytes": 10083224,
-    "lines": 4827,
-    "gzip_bytes": 1997322,
-    "path": "llm-dlc/traces/01a263da-e69f-7f21-9b83-4e92067fd17d/logs/c7c7a6860a67e839ddea285dc998e1e1ca1c7477470009ce1de18a024d2c28eb.jsonl.gz"
+    "sha256": "aaa6b8a84758afb3a1a28ec7caf6ddf86e92d20e0e1902f5aa8d8d8e88218692",
+    "bytes": 13064068,
+    "lines": 5803,
+    "gzip_bytes": 2605719,
+    "path": "llm-dlc/traces/01a263da-e69f-7f21-9b83-4e92067fd17d/logs/aaa6b8a84758afb3a1a28ec7caf6ddf86e92d20e0e1902f5aa8d8d8e88218692.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -289,35 +308,43 @@
     },
     {
       "change_id": "rnqzxttvxrrwtztoowlrtqyzynpukxvm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4c9e750fb0b9632491d55d53bc743757fe0bd4f4",
+      "immutable": true,
       "summary": "Harden merge intake readback against the second sealed round",
       "body": "Preserve a provider policy hold on both the live and settled project views and remove it from the retry backlog. A narrowed intake worker now sees only its allocated assets from the evaluator's experiment directory. The original active cut, seal and all four narrowed views were replayed without starting another case.\n\nResolve a readiness-selected module consistently at admission, in the physical worker and at publication. Qualify a pinned native classpath against the selected product JARs and the dependencies in its collector-backed preparation. Detect competing native and finite verdict IDs before scheduling the job. Reopened both exact JSON runtime registrations and five measured executions, and checked the actual Commons Text classpaths with reversed, missing and opposite-side controls.\n\nAll 85 selected suites passed, 1,608 tests. The tier lint passed and all three offline discovery windows reproduced their original snapshots.",
       "log_sha256": "1a10ba1306abde02ace53622de8802b463d7868f9d1f74d2c748045315a496a5"
     },
     {
       "change_id": "vntmzouoyyotrmwputmwmrqoyvvmmmzo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "8aca831c6bfbca044db6ba312d482f0330fdeda9",
+      "immutable": true,
       "summary": "Account for all six intake owners and freeze the next assessments",
       "body": "Reopen both sealed rounds, the original setup owners, their runner costs, 45 collector outputs from Round 2 and the measured providers on the published second deployments. The three second PRs rebuilt their pairs. The recovered JSON case reused its first setup tasks with zero new setup jobs. The intake gate passed at six of six with one policy hold and five published reviews including the named recovery. Qualified proofs remain zero of six.\n\nRegister separate assisted reassessments against the five eligible first slots, using the landed transfer tier and case-specific evidence. Reoffering the settled Round 2 command preserved all six original owners, the named reassessment, queue entries and proof job counts in the three repositories. Recomputed the pair audit and project view byte for byte, checked all hint assets, and passed all 12 selected suites with 232 tests.",
       "log_sha256": "24ab183ba59b7fb05cc16b4bb783a9cdfd9d8e8c159591d8f1e9e8107079aae4"
     },
     {
       "change_id": "lwwutlyqxultspvxzuwnmvmlmnvlswor",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d727cbf8f4de644bb4395c3c206b48fc94dbe73f",
+      "immutable": true,
       "summary": "Stage round 3 of in-the-loop-merge-intake-hardening-2",
       "body": "The brief in-the-loop-merge-intake-hardening-2 declared its round 3 (5 position(s), 5 membership(s), plan 4e293923f63c). It is staged: nothing of it is released until the brief's phase has landed with the declaration.",
       "log_sha256": "8e38d0d40361e4facee3c334dd0fc0734fa3e3e2705b0528676c319b849d2a5a"
     },
     {
       "change_id": "ylxnwvytktworsuozmolulyrwopmlvlm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ae1c145ec8b11e1be453608cd10be0b665a6e255",
+      "immutable": true,
       "summary": "Stage five focused reassessments after the six-merge intake pass",
       "body": "Round 3 names the original slots for Jackson Core 1772, Commons Text 770 and 768, and JSON-java 1078 and 1083. Each has a fresh assisted view with its own prior review, bounds and preservation question. Jackson Core 1769 remains held by policy and has no further membership. The evaluator's report retains all six cases, first and repaired grades, preparation costs, exposure findings and exact remaining operations.\n\nThe three enrollment ledgers restored zero events. Ordinary intake command febf6ecdd45c0fc2029d743d5aa788016c7fed4e91edce573b863537d368759f returned the same staged receipt twice for one completed delivery. Checked every membership and asset, the withheld evaluator records and peer hints, the watcher plan, and all 39 report links. All 19 selected suites passed, 483 tests.",
       "log_sha256": "c7c7a6860a67e839ddea285dc998e1e1ca1c7477470009ce1de18a024d2c28eb"
+    },
+    {
+      "change_id": "pzmouxzvwyyuwwkylnmlmpnsqqzwxppx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check project registrations before setup and count qualified fixes",
+      "body": "Two focused plans passed generation with a runtime digest but no bytes at the registered path. A third named a variation as its independent control. Give authors the same registration check the queue uses, identify invalid claim references, and honor explicitly allocated routing files in narrowed checkouts. Restoring the exact original manifests or registering the ordinary letter as a control admitted all 22 questions on the eight existing setup tasks.\n\nCount each merge with a qualified fix-side result on a non-control claim. The matcher target refuted the parent and established the landing, so one PR has a fix-side proof and zero have a proof on both revisions. Keep finite-only claims separate from qualified targets. All 1,693 selected tests passed across 90 suites.",
+      "log_sha256": "aaa6b8a84758afb3a1a28ec7caf6ddf86e92d20e0e1902f5aa8d8d8e88218692"
     }
   ],
   "logs": {
@@ -386,6 +413,12 @@
       "lines": 3059,
       "gzip_bytes": 1298864,
       "url": "https://terminalvalue.net/raw-traces/01a263da-e69f-7f21-9b83-4e92067fd17d/a294ae3a34e4f5a4d02867eaa9c2e70a6596d22e66f7920e98270ace3651f736.jsonl.gz"
+    },
+    "aaa6b8a84758afb3a1a28ec7caf6ddf86e92d20e0e1902f5aa8d8d8e88218692": {
+      "bytes": 13064068,
+      "lines": 5803,
+      "gzip_bytes": 2605719,
+      "url": null
     },
     "bbafe0e525114c5f19ecc097a3c66fe72f51a82b19fcabaddf796e103b3a5a63": {
       "bytes": 3011321,

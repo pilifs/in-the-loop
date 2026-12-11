@@ -266,7 +266,8 @@ def hidden(root: Path, entry: dict) -> dict | None:
         # the case's folder is. This worker's own are kept, and a member's of its round are taken below.
         for path, blob in (blobs(root, "HEAD", LOOPS) or {}).items():
             name = path[len(LOOPS) + 1:]
-            if ("/" not in name and name.startswith("pr-") and path not in keep and before_loops(root, view["snapshot"]).get(path) != blob
+            if ("/" not in name and name.startswith("pr-") and path not in keep and not under(path, assets)
+                    and before_loops(root, view["snapshot"]).get(path) != blob
                     and not any(name == m + ".md" or name.startswith(m + "-") for m in mine)):
                 take(path)
         ids, numbers = set(), own_examples(root, case)
@@ -336,7 +337,8 @@ def hidden(root: Path, entry: dict) -> dict | None:
         for name in sorted(others):
             for path in list(loops.glob(f"{name}-*")) + [loops / f"{name}.md"]:
                 relative = str(path.relative_to(root))
-                if path.is_file() and relative not in keep and not any(path.name.startswith(own_ + "-") for own_ in mine):
+                if (path.is_file() and relative not in keep and not under(relative, assets)
+                        and not any(path.name.startswith(own_ + "-") for own_ in mine)):
                     hide.add(relative)
     return {"hide": compressed(hide, listing, tuple(roots)), "keep": [k for k in keep if k not in hide], "assets": view.get("assets") or [],
             # A session's folder as a whole: one that went on past the snapshot holds what it did since.

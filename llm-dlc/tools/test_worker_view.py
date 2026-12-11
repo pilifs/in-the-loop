@@ -139,6 +139,16 @@ class TheCheckoutHoldsOnlyTheView(unittest.TestCase):
         self.assertTrue(excluded(entry["member"]["mergeIntake"]["path"]))
         self.assertFalse(excluded("llm-dlc/loops/brief-generation-template.md"))
 
+        # A prior setup can own a routing index under another membership's phase prefix.
+        prior = "llm-dlc/loops/pr-up-9-r4-assisted-brief"
+        routing, notes = prior + ".routing.json", prior + "-setup.md"
+        self.put({routing: "{}", notes: "the other member's setup narrative"})
+        self.commit("add the routing input referenced by the shared setup")
+        entry["view"]["assets"].append({"path": routing})
+        hidden = worker_view.hidden(self.root, entry)["hide"]
+        self.assertFalse(excluded(routing))
+        self.assertTrue(excluded(notes))
+
     @cost("tool")
     def test_a_blind_view_hides_later_project_work_its_sibling_and_the_evaluators_records_and_keeps_what_stood_at_the_snapshot(self):
         tree = worker_view.hidden(self.root, self.entry("blind"))

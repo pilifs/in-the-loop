@@ -144,9 +144,14 @@ def validated(plan, directory, pair):
             raise project_pr.Problem("register the checker semantics environment for the strict claim")
         subjects = {r["id"] for r in routing["rows"]}
         controls = {r["id"] for r in rows if r["role"].lower() in ("control", "preservation")}
-        if not controls or any(r.get("subjectId") not in subjects or not r.get("falsifier")
-                               or r.get("control") not in controls for r in rows):
-            raise project_pr.Problem("bind every routed claim to a changed subject, falsifier and registered independent control")
+        for row in rows:
+            if row.get("subjectId") not in subjects or not row.get("falsifier"):
+                raise project_pr.Problem(f"{row['id']}: name a routed changed subject and its falsifier")
+        invalid = [f"{r['id']} -> {r.get('control')!r}" for r in rows if r.get("control") not in controls]
+        if invalid:
+            raise project_pr.Problem("each independent control must name a Control or Preservation claim. "
+                                     f"Invalid references: {', '.join(invalid)}. Registered controls: "
+                                     + (", ".join(sorted(controls)) or "none"))
     if any("preparedClasses" in r or "callProviders" in r for r in rows) and (plan.get("route") or {}).get("kind") == "public-comparison":
         base = directory.parents[len(project_pr.folder(pair).parts)-1]
         cases = load(within(base,plan["route"]["asset"])/"comparison.json")["questions"]
@@ -247,8 +252,11 @@ def pinned_runtime(root, plan):
     if route.get("kind") != "public-comparison":
         raise project_pr.Problem("a pinned public runtime needs a public-comparison route")
     path = within(within(root, route["asset"]), "runtime.json")
-    if not path.is_file() or digest(raw := path.read_bytes()) != route["runtimeSha256"]:
-        raise project_pr.Problem("the public runtime manifest differs from the registered runtimeSha256")
+    if not path.is_file():
+        raise project_pr.Problem(f"missing registered public runtime at {path.relative_to(root)} "
+                                 f"(runtimeSha256 {route['runtimeSha256']})")
+    if digest(raw := path.read_bytes()) != route["runtimeSha256"]:
+        raise project_pr.Problem(f"{path.relative_to(root)} differs from the registered runtimeSha256")
     runtime = json.loads(raw)
     if (not isinstance(runtime, dict) or not isinstance(runtime.get("sha256"), dict)
             or not isinstance(runtime.get("deployments"), dict) or not runtime["deployments"]):
@@ -362,7 +370,7 @@ def ordered_inputs(root, pair, plan, handoff):
                 raise project_pr.Problem(f"the {side} original classes were prepared from another archive")
             sides[side] = [{"file": r["path"], "role": r["role"], "sha256": r["sha256"]} for r in rows]
         launches["pins"] = sides
-    elif (asset / "runtime.json").is_file():
+    elif "runtimeSha256" in route or (asset / "runtime.json").is_file():
         runtime = pinned_runtime(root, plan) if "runtimeSha256" in route else load(asset / "runtime.json")
         runtime = scoped_runtime(root, runtime, task, jars)
         selected = {c["id"]: c["deployment"] for c in plan.get("claims", []) if "deployment" in c}

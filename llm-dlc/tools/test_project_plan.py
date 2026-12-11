@@ -201,6 +201,48 @@ class TheGate(Checkout):
 
 
 class Revisions(Checkout):
+    def test_generation_check_reports_bad_control_references_and_missing_or_changed_runtime(self):
+        from contextlib import redirect_stderr, redirect_stdout
+        from io import StringIO
+        from project_routing import digest as routing_digest
+
+        document = plan()
+        decision = {"schema": "project-routing/v1", "url": URL, "revisions": document["revisions"],
+                    "decision": "build-proof", "rows": [{"id": "api"}]}
+        pair = {**PAIR, "submittedAt": "2026-12-10T00:00:00Z", "routingSha256": routing_digest(decision)}
+        project_evidence.write(self.directory / "routing.json", decision)
+        project_evidence.write(self.directory / "comparison.json", pair)
+        document["routingSha256"] = pair["routingSha256"]
+        runtime = b'{"deployments":{"pins":{}},"sha256":{}}'
+        document["route"]["runtimeSha256"] = sha(runtime)
+        document["claims"].append({**document["claims"][1], "id": "c2", "statement": "the second control returns 1"})
+        for row in document["claims"]:
+            row.update(subjectId="api", falsifier="a different return", control="q1")
+        self.write_plan(document)
+
+        def check():
+            output = StringIO()
+            with redirect_stderr(output), redirect_stdout(output):
+                status = project_plan.main(["check", URL], root=self.root)
+            return status, output.getvalue()
+
+        status, reason = check()
+        self.assertEqual(status, 2)
+        self.assertIn("q1 -> 'q1', c1 -> 'q1'", reason)
+        self.assertIn("Registered controls: c1", reason)
+        for row in document["claims"]:
+            row["control"] = "c2" if row["id"] == "c1" else "c1"
+        self.write_plan(document)
+        self.assertIn("missing registered public runtime at public/runtime.json", check()[1])
+        target = self.root / "public/runtime.json"
+        target.parent.mkdir()
+        target.write_bytes(runtime + b"\n")
+        self.assertIn("differs from the registered runtimeSha256", check()[1])
+        target.write_bytes(runtime)
+        status, output = check()
+        self.assertEqual(status, 0)
+        self.assertEqual([q["id"] for q in json.loads(output)["questions"]], ["q1", "c1", "c2"])
+
     def revise(self, successor, **said):
         return project_plan.revise(self.root, PAIR, successor, **{"phase": "setup", "run": "pr-library-7-brief-setup", "what": "names the task the setup prepared",
                                                                   "why": "the template's task keeps the runtime closure", "at": "2026-12-04T12:00:00Z", **said})
