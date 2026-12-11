@@ -1,0 +1,112 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "31cb9f09-df82-446e-badf-77add861dc44",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/assessments/recording-matcher/pr-commons-te",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.341"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-11T19:55:29.255Z",
+  "ended": "2026-12-11T20:24:31.729Z",
+  "duration_seconds": 1742,
+  "stats": {
+    "turns": 6,
+    "api_calls": 63,
+    "tool_calls": 65,
+    "tool_errors": 0,
+    "compactions": 1,
+    "peak_context_tokens": 132983,
+    "usage": {
+      "input_tokens": 128,
+      "output_tokens": 30351,
+      "cache_read_input_tokens": 5617133,
+      "cache_creation_input_tokens": 191818
+    }
+  },
+  "tools": {
+    "Bash": 63,
+    "Read": 1,
+    "Write": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-commons-text-768-634bebf69569-brief-setup.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-11T19:55:29.255Z",
+      "ended": "2026-12-11T20:01:32.877Z",
+      "turns": 1,
+      "api_calls": 49,
+      "usage": {
+        "input_tokens": 98,
+        "output_tokens": 22063,
+        "cache_read_input_tokens": 4662557,
+        "cache_creation_input_tokens": 119076
+      },
+      "peak_context_tokens": 132983
+    },
+    {
+      "index": 1,
+      "started": "2026-12-11T20:02:19.393Z",
+      "ended": "2026-12-11T20:24:31.729Z",
+      "turns": 5,
+      "api_calls": 14,
+      "usage": {
+        "input_tokens": 30,
+        "output_tokens": 8288,
+        "cache_read_input_tokens": 954576,
+        "cache_creation_input_tokens": 72742
+      },
+      "peak_context_tokens": 86649
+    }
+  ],
+  "log": {
+    "sha256": "6d75c6d29e9eabfda7d4dd2933df4265a3455a26e23efd68b9e4f0f865b43650",
+    "bytes": 1989461,
+    "lines": 686,
+    "gzip_bytes": 409395,
+    "path": "llm-dlc/traces/31cb9f09-df82-446e-badf-77add861dc44/logs/6d75c6d29e9eabfda7d4dd2933df4265a3455a26e23efd68b9e4f0f865b43650.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "nmoqmlsxqtvnsrqkktuxqyxkqnsxzrxz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up the recording-matcher assessment of commons-text #768 on its reused request",
+      "body": "This assessment reuses verification/setups/pr-commons-text-768-6142adec02c9 (case pr-768), whose attached-test-jar and caller-runtime receipts already serve the plan's tasks under its names on JDK 21.0.13, with landed-tests at tests-run. No new pin, task or job was needed: expand reports no plan task the request lacks. The setup record could not be written truthfully from this worker's narrowed checkout. The view hides the reused setup's batch maps and the request's routing index, so record reported nothing ready. The page says so and gives the command to write the record from the whole line. An edit expand made to the reused request (a template digest) and the judge files were restored, since this phase may not land that folder.",
+      "log_sha256": "aec56cb8d0e338e955ea20411a4df272f5e079fa21e1e7a9ee4741df81c83520"
+    },
+    {
+      "change_id": "yuzqookkmxwxqrqkuvvotrrzxmyrmqwx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the second setup cycle of commons-text #768 recording-matcher: record still owed from the whole line",
+      "body": "The continued setup found the same blocker. setup.py record on the reused request pr-commons-text-768-6142adec02c9 is refused in this narrowed checkout, because the request's routing index and batch maps sit outside the sparse view. No job was owed or pending, and setup.py check passes. The page now says that the view's boundary was left in place, deliberately, and that the record has to be written from the whole line. Verified by re-running check and record and by listing the hidden files in the tree with jj file list.",
+      "log_sha256": "6d75c6d29e9eabfda7d4dd2933df4265a3455a26e23efd68b9e4f0f865b43650"
+    }
+  ],
+  "logs": {
+    "6d75c6d29e9eabfda7d4dd2933df4265a3455a26e23efd68b9e4f0f865b43650": {
+      "bytes": 1989461,
+      "lines": 686,
+      "gzip_bytes": 409395,
+      "url": null
+    },
+    "aec56cb8d0e338e955ea20411a4df272f5e079fa21e1e7a9ee4741df81c83520": {
+      "bytes": 1259761,
+      "lines": 468,
+      "gzip_bytes": 232076,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-132a3f3e3f713d4435"
+}
