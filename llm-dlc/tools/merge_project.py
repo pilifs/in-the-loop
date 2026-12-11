@@ -12,14 +12,36 @@ from pathlib import Path
 import subprocess
 
 import earlier_work
+import effort_policy
 import merge_intake
 import merge_portfolio
 from merge_provider import digest, instant, save, utc
 import project_pr
 import project_routing
 
-RULE = "merged-subject-effort/v1"
-LEVELS = ("scope", "routine", "transfer", "novel")
+RULE = effort_policy.POLICY
+LEVELS = effort_policy.LEVELS
+CONSEQUENCE = {
+    "documentation": "low",
+    "repository-test": "low",
+    "workflow-reference": "low",
+    "repository-metadata": "low",
+    "ci-build": "medium",
+    "published-test-tooling": "medium",
+    "shipped-resource": "medium",
+    "benchmark": "medium",
+    "shipped-runtime": "high",
+    "runtime-deployment": "high",
+    "unresolved": "high",
+}
+NAMESPACE_MATCHES = ("exact-file", "provider-class", "entry-class")
+
+
+def release_family(branch):
+    if not isinstance(branch, str) or not branch:
+        return None
+    major = branch.split(".", 1)[0]
+    return f"{major}.x" if major.isdigit() else None
 
 
 def age(start, end):
@@ -56,27 +78,291 @@ def retained(root, ref, row):
                                if finite_only else "withheld pending a type-specific recheck of the producing receipt and its scope")}
 
 
-def rating(subject, prior):
+def _compatible_family(record, target_family, target_branch):
+    families = record.get("artifactReleaseFamilies") or []
+    if target_family:
+        return target_family in families
+    if not families:
+        return True
+    if target_branch and record.get("branch") == target_branch:
+        return True
+    return len(families) == 1
+
+
+def _compatible_route(record, method):
+    route_kind = record.get("routeKind")
+    if method in ("original-jvm", "artifact-check"):
+        return route_kind in ("public-comparison", "numbered-target")
+    return False
+
+
+def rating(subject, prior=None, *, context=None, policy_cfg=None, root=None):
+    """Rate one classified subject from proof fit, cutoff-bound earlier work, experience, confidence, and consequence."""
+    base_root = Path(root) if root is not None else merge_intake.ROOT
+    cfg = policy_cfg or effort_policy.load_config(base_root)
+    ctx = dict(context) if context is not None else {
+        "imports": prior if isinstance(prior, list) else [],
+        "priorRecords": [],
+        "catalogExamples": [],
+        "profileAtCutoff": None,
+        "pin": None,
+        "number": None,
+        "branch": None,
+        "releaseFamily": None,
+        "cutoffRevision": None,
+        "evidenceCutoff": None,
+        "override": None,
+    }
     kind = subject["subject"]
-    if subject["decision"] == "scope":
-        level, confidence, why = "scope", "high", "The changed consumer and both source blobs are identified."
-    elif subject["method"] in ("controlled-schedule", "benchmark"):
-        level, confidence, why = "novel", "medium", "A schedule model or a measurement protocol is a separate obligation."
-    elif subject["decision"] == "open":
-        level, confidence, why = "novel", "low", "The pinned inventory has an unresolved consumer."
+    method = subject["method"]
+    decision = subject["decision"]
+    consequence_level = CONSEQUENCE.get(kind, "high")
+    prior_records = ctx.get("priorRecords") or []
+    imports = ctx.get("imports") or []
+    catalog_examples = ctx.get("catalogExamples") or []
+    pin = ctx.get("pin")
+    number = ctx.get("number")
+    branch = ctx.get("branch")
+    target_family = ctx.get("releaseFamily") if "releaseFamily" in ctx else release_family(branch)
+    profile_at_cutoff = bool(ctx.get("profileAtCutoff"))
+
+    files = subject.get("files") or []
+    java_files = sorted({f["path"] for f in files if f.get("path", "").endswith(".java")})
+    java_stems = sorted({Path(p).stem for p in java_files})
+    modules = sorted({f["module"]["id"] for f in files if (f.get("module") or {}).get("id")})
+    module_set = set(modules)
+
+    exact = [r for r in prior_records if pin and r.get("pin") == pin and r.get("number") == number]
+    exact_stopped = [r for r in exact if r.get("stopped")]
+    exact_qualified = [r for r in exact if not r.get("stopped") and r.get("readbackQualified")]
+
+    namespace_matches = []
+    cross_namespace_matches = []
+    for r in prior_records:
+        if r in exact:
+            continue
+        match_kinds = {earlier_work.matches_subject_file(r, p) for p in java_files} - {None}
+        if match_kinds & set(NAMESPACE_MATCHES):
+            namespace_matches.append(r)
+        elif "component-name" in match_kinds:
+            cross_namespace_matches.append(r)
+
+    component_stopped = [r for r in namespace_matches if r.get("stopped")]
+    component_qualified = [
+        r for r in namespace_matches
+        if not r.get("stopped")
+        and r.get("readbackQualified")
+        and (not module_set or bool(module_set & set(r.get("modules") or [])))
+        and _compatible_family(r, target_family, branch)
+        and _compatible_route(r, method)
+    ]
+    covered_files = {
+        p for p in java_files
+        if any(earlier_work.matches_subject_file(r, p) in NAMESPACE_MATCHES for r in component_qualified)
+    }
+    full_component_coverage = bool(java_files) and set(java_files) <= covered_files
+
+    catalog_matches = [
+        ex for ex in catalog_examples
+        if any(earlier_work.names_file(ex.get("symbol"), p) for p in java_files)
+    ]
+
+    module_records = [r for r in prior_records if module_set & set(r.get("modules") or [])] if module_set else []
+    module_qualified = sum(1 for r in module_records if not r.get("stopped") and r.get("readbackQualified"))
+    module_stopped = sum(1 for r in module_records if r.get("stopped"))
+    family_records = [r for r in prior_records if target_family and target_family in (r.get("artifactReleaseFamilies") or [])]
+    family_qualified = sum(1 for r in family_records if not r.get("stopped") and r.get("readbackQualified"))
+    family_stopped = sum(1 for r in family_records if r.get("stopped"))
+    repo_qualified = sum(1 for r in prior_records if not r.get("stopped") and r.get("readbackQualified"))
+    repo_stopped = sum(1 for r in prior_records if r.get("stopped"))
+    jdk_matches = sum(1 for r in (module_records or prior_records) if r.get("jdkTree"))
+    related_records = exact or namespace_matches or cross_namespace_matches
+    open_obligations_count = sum(r.get("openClaims", 0) for r in related_records)
+
+    unresolved_obligations = []
+    if decision == "open":
+        unresolved_obligations.append("The pinned inventory has an unresolved consumer.")
+    if subject.get("packagingToInspect"):
+        unresolved_obligations.append(f"Packaging declaration {subject['packagingToInspect'].get('path')} could not be parsed.")
+    if method == "benchmark":
+        unresolved_obligations.append("A JMH benchmark requires a separate measurement protocol and baseline.")
+    elif method == "controlled-schedule":
+        unresolved_obligations.append("An explicitly classified schedule subject requires a concurrency invariant and schedule model.")
+    if exact_stopped:
+        unresolved_obligations.append(f"{len(exact_stopped)} earlier attempt(s) on this comparison stopped or recorded a blocker.")
+    elif component_stopped and not component_qualified and not exact_qualified:
+        unresolved_obligations.append(f"{len(component_stopped)} earlier attempt(s) on the same component stopped without a qualified readback.")
+    elif module_records and module_stopped > 0 and module_qualified == 0:
+        unresolved_obligations.append(
+            f"All {module_stopped} prior attempt(s) on module {', '.join(modules)} stopped without a qualified review."
+        )
+
+    # Confidence from proof fit, precedent strength, and project experience.
+    if decision == "scope":
+        confidence = "high"
+    elif decision == "open" or subject.get("packagingToInspect"):
+        confidence = "low"
+    elif method == "benchmark":
+        confidence = "medium" if (module_qualified > 0 and not exact_stopped) else "low"
+    elif method == "controlled-schedule":
+        confidence = "low"
+    elif exact_stopped or (component_stopped and not component_qualified and not exact_qualified):
+        confidence = "low"
+    elif module_records and module_stopped > 0 and module_qualified == 0:
+        confidence = "low"
+    elif exact_qualified or full_component_coverage:
+        confidence = "high"
+    elif (namespace_matches or cross_namespace_matches or module_qualified > 0
+          or family_qualified > 0 or profile_at_cutoff or catalog_matches):
+        confidence = "medium"
     else:
-        level, confidence = "transfer", "medium"
-        why = "A candidate must requalify its deployment, caller and controls." if prior else "No exact qualified caller and control are indexed for this subject."
-    return {"policy": RULE, "level": level, "confidence": confidence, "factor": why,
-            "consequence": f"Incorrect qualification would overstate evidence for {subject['consumer']}.",
-            "effort": {"generate": {"scope": None, "routine": "low", "transfer": "medium", "novel": "high"}[level],
-                       "setup": None if level == "scope" else "high",
-                       "domain": {"scope": None, "routine": "low", "transfer": "high", "novel": "max"}[level]},
-            "reconsiderWhen": ("The effective packaging or executing consumer differs." if level == "scope" else
-                               "A receipt binds the predicate, caller history, both artifacts, observation, route, bounds and independent controls.")}
+        confidence = "low"
+
+    # Tier assignment weighing proof fit, earlier proofs, earlier stops, confidence, and consequence.
+    if decision == "scope":
+        level = "scope"
+        why = "The changed consumer and both source blobs are identified from pinned source alone."
+        closest_mismatch = "none (settled from pinned source and packaging alone)"
+        reconsider = "The effective packaging or executing consumer differs."
+    elif decision == "open" or subject.get("packagingToInspect"):
+        level = "novel"
+        why = unresolved_obligations[0]
+        closest_mismatch = "unresolved consumer or packaging in the pinned inventory"
+        reconsider = "A complete pinned inventory or packaging receipt resolves the consumer."
+    elif method in ("benchmark", "controlled-schedule"):
+        level = "novel"
+        why = unresolved_obligations[0]
+        closest_mismatch = "separate measurement protocol or schedule obligation outside routine replay"
+        reconsider = "A registered measurement protocol, baseline or schedule invariant qualifies a cheaper next phase."
+    elif exact_stopped:
+        level = "novel"
+        stop_detail = exact_stopped[-1].get("firstBlocker") or exact_stopped[-1].get("state")
+        why = f"Earlier attempt(s) on PR #{number} stopped ({stop_detail}); escalate until the blocker is resolved."
+        closest_mismatch = f"earlier stop on PR #{number}: {stop_detail}"
+        reconsider = "A passing setup handoff and qualified readback clear the recorded first stop."
+    elif component_stopped and not component_qualified and not exact_qualified:
+        level = "novel"
+        stop_detail = component_stopped[-1].get("firstBlocker") or component_stopped[-1].get("state")
+        why = f"Earlier attempt(s) on the same component ({component_stopped[-1]['case']}) stopped without a qualified readback."
+        closest_mismatch = f"earlier component stop ({component_stopped[-1]['case']}): {stop_detail}"
+        reconsider = "A qualified component review clears the prior stop."
+    elif consequence_level == "high" and confidence == "low" and module_stopped > 0 and module_qualified == 0:
+        level = "novel"
+        why = (f"High-consequence subject on module {', '.join(modules)} with weak evidence: "
+               f"all {module_stopped} prior attempt(s) stopped without a qualified review.")
+        closest_mismatch = f"module {', '.join(modules)} has {module_stopped} stopped attempt(s) and 0 qualified reviews"
+        reconsider = "A qualified module review and passing setup establish a working baseline."
+    elif consequence_level == "high" and confidence == "low" and kind == "runtime-deployment":
+        level = "novel"
+        why = "High-consequence runtime deployment change with no prior qualified module review or build profile at cutoff."
+        closest_mismatch = "downstream runtime deployment change with no indexed module baseline"
+        reconsider = "A qualified deployment check or build profile establishes the downstream classpath baseline."
+    elif exact_qualified:
+        level = "routine"
+        cited = exact_qualified[-1]["case"]
+        why = f"Indexed exact review ({cited}) qualified the predicate, caller, original artifacts and readback."
+        closest_mismatch = "none (exact comparison, setup, caller and readback qualified)"
+        reconsider = "A different predicate, caller history, artifact, classpath order, JDK or control is requested."
+    elif full_component_coverage:
+        level = "routine"
+        cited = ", ".join(r["case"] for r in component_qualified[:2])
+        why = (f"Indexed same-family review ({cited}) matches module, release family, component, setup, caller and readback.")
+        closest_mismatch = "different PR/pins; same module, release family, component and qualified readback match"
+        reconsider = "The diff introduces an uncovered caller path, deployment change, control failure or setup stop."
+    else:
+        level = "transfer"
+        diff_family_qual = [
+            r for r in (namespace_matches + cross_namespace_matches)
+            if not r.get("stopped") and r.get("readbackQualified") and not _compatible_family(r, target_family, branch)
+        ]
+        cross_ns_qual = [
+            r for r in cross_namespace_matches
+            if not r.get("stopped") and r.get("readbackQualified")
+        ]
+        if diff_family_qual or cross_ns_qual:
+            sample = (diff_family_qual or cross_ns_qual)[0]
+            fams = ", ".join(sample.get("artifactReleaseFamilies") or ["unrecorded"])
+            closest_mismatch = (
+                f"precedent PR #{sample['number']} ({fams}) differs in release family or namespace from "
+                f"{target_family or branch or 'target'}"
+            )
+            why = f"Qualified precedent exists on PR #{sample['number']} ({fams}), but namespace, artifacts and controls must be requalified for {target_family or branch or 'this target'}."
+        elif covered_files:
+            uncovered = sorted({Path(p).stem for p in java_files if p not in covered_files})
+            closest_mismatch = f"qualified precedent covers {len(covered_files)}/{len(java_files)} file(s); {', '.join(uncovered)} unindexed"
+            why = f"Qualified precedent covers part of this subject, but {', '.join(uncovered)} has no indexed readback; requalify caller and controls."
+        elif namespace_matches or cross_namespace_matches:
+            closest_mismatch = "indexed component review lacks a complete two-sided original-deployment readback and control"
+            why = "An earlier review touched this component, but its setup, original deployment or two-sided readback did not qualify."
+        elif module_qualified > 0:
+            closest_mismatch = (
+                f"module {', '.join(modules)} has {module_qualified} qualified review(s), "
+                f"but {', '.join(java_stems) or kind} has no indexed readback"
+            )
+            why = f"Module {', '.join(modules)} has {module_qualified} qualified review(s), but this subject's caller and controls are unindexed."
+        elif catalog_matches:
+            closest_mismatch = f"catalog example {catalog_matches[0]['folder']} matches component, but no cutoff project readback is indexed"
+            why = f"Catalog example {catalog_matches[0]['folder']} provides a starting shape, but original deployments and controls must be qualified."
+        elif profile_at_cutoff:
+            closest_mismatch = "build profile is indexed at cutoff, but no prior qualified review exists for this module"
+            why = "A build profile is indexed at cutoff, but no qualified earlier review covers this subject yet."
+        else:
+            closest_mismatch = "no indexed prior review or build profile for this repository/module at cutoff"
+            why = "Credible executable route, but no prior qualified review or build profile is indexed for this subject at cutoff."
+        reconsider = "A receipt binds the predicate, caller history, both artifacts, observation, route, bounds and independent controls, or a stop raises unknowns."
+
+    resolved = effort_policy.resolve_tier(base_root, cfg, level, override=ctx.get("override"))
+    experience = {
+        "cutoffRevision": ctx.get("cutoffRevision"),
+        "evidenceCutoff": ctx.get("evidenceCutoff"),
+        "repository": {"attempts": len(prior_records), "qualified": repo_qualified, "stopped": repo_stopped},
+        "module": {"names": modules, "attempts": len(module_records), "qualified": module_qualified, "stopped": module_stopped},
+        "component": {
+            "names": java_stems,
+            "attempts": len(namespace_matches) + len(cross_namespace_matches),
+            "qualified": len(component_qualified),
+            "stopped": len(component_stopped),
+            "coveredFiles": len(covered_files),
+            "totalFiles": len(java_files),
+        },
+        "releaseFamily": {"name": target_family, "attempts": len(family_records), "qualified": family_qualified, "stopped": family_stopped},
+        "buildProfileAtCutoff": profile_at_cutoff,
+        "jdkMatches": jdk_matches,
+        "openObligations": open_obligations_count,
+        "exactImportedReviews": sum(1 for i in imports if i.get("state") == "imported"),
+        "closestMismatch": closest_mismatch,
+    }
+    precedent_basis = {
+        "exactQualified": [r["case"] for r in exact_qualified],
+        "exactStopped": [r["case"] for r in exact_stopped],
+        "componentQualified": [r["case"] for r in component_qualified],
+        "componentStopped": [r["case"] for r in component_stopped],
+        "crossNamespaceMatches": [r["case"] for r in cross_namespace_matches],
+        "catalogExamples": [ex["folder"] for ex in catalog_matches],
+    }
+    return {
+        "policy": cfg["policy"],
+        "policyConfig": cfg["configRef"],
+        "level": resolved["level"],
+        "policyLevel": resolved["policyLevel"],
+        "confidence": confidence,
+        "consequenceLevel": consequence_level,
+        "consequence": f"Incorrect qualification would overstate evidence for {subject['consumer']}.",
+        "factor": why,
+        "unresolvedObligations": unresolved_obligations,
+        "projectExperience": experience,
+        "precedentBasis": precedent_basis,
+        "effort": resolved["effort"],
+        "policyEffort": resolved["policyEffort"],
+        "invocations": resolved["invocations"],
+        **({"override": resolved["override"]} if resolved["override"] else {}),
+        "reconsiderWhen": reconsider,
+    }
 
 
-def assess(root, row, roster, request, selected, previous, assessed_at):
+def assess(root, row, roster, request, selected, previous, assessed_at, *, prior_index=None, policy_cfg=None, repo_name=None):
+    cfg = policy_cfg or effort_policy.for_request(root, request)
+    policy_name = cfg["policy"]
     merged = row["mergedAt"]
     result = {"identity": row["identity"], "number": row["number"], "branch": row["baseBranch"], "mergedAt": merged,
               "enrollment": roster["enrollmentReceipt"], "observation": row["receipt"], "previousObservation": row["supersedes"],
@@ -103,7 +389,7 @@ def assess(root, row, roster, request, selected, previous, assessed_at):
         listing = project_routing.git(mirror, "diff", "--name-only", "-z", pair["before"], pair["after"], "--",
                                       required=False) if mirror else None
         result.update(operatingState="assessed-only", nextAction="Maintainer advisory review and verification of the published fix.",
-                      assessment={"id": digest([row["receipt"], RULE, "maintainer-advisory"]), "policy": RULE,
+                      assessment={"id": digest([row["receipt"], policy_name, "maintainer-advisory"]), "policy": policy_name,
                                   "route": "advisory metadata", "complete": listing is not None,
                                   "changedFiles": listing.count(b"\0") if listing is not None else None},
                       subjects=[{"kind": "published advisory", "consumer": "project maintainers", "method": "advisory metadata"}])
@@ -112,7 +398,8 @@ def assess(root, row, roster, request, selected, previous, assessed_at):
     result["imports"] = imports
     result["attempts"] = sorted({job for old in imports for job in old.get("producers", [])})
     routing = project_routing.assess(pair)
-    result["assessment"] = {"id": digest([row["receipt"], RULE, project_routing.digest(routing)]), "policy": RULE,
+    result["assessment"] = {"id": digest([row["receipt"], policy_name, cfg["configRef"]["effectiveSha256"], project_routing.digest(routing)]),
+                            "policy": policy_name, "policyConfigSha256": cfg["configRef"]["effectiveSha256"],
                             "revisions": routing["revisions"], "trees": routing["trees"], "complete": routing["complete"],
                             "routingSha256": project_routing.digest(routing), "changedFiles": routing["changedFiles"],
                             "receiptToAssessmentSeconds": age(row["discoveredAt"], assessed_at)}
@@ -121,19 +408,50 @@ def assess(root, row, roster, request, selected, previous, assessed_at):
                       nextAction="Source preparation must recover the two named Git trees and classify their complete difference.")
         return result
     numbers = [r for r in previous if r["number"] == row["number"]]
+    prior_records = (prior_index or {}).get("records") or []
+    catalog_examples = (prior_index or {}).get("catalogExamples") or []
+    profile_at_cutoff = (prior_index or {}).get("profileAtCutoff")
+    repo_key = roster["currentName"].lower()
+    has_executable = any(s["decision"] != "scope" for s in routing["rows"])
     for subject in routing["rows"]:
         materials = [{k: f[k] for k in ("side", "path", "blob", "module") if k in f} for f in subject["files"]]
+        subject_override = effort_policy.match_override(
+            cfg, repo_name=repo_name, repo_key=repo_key, identity=row["identity"],
+            number=row["number"], position=selected["position"] if selected else None, subject_id=subject["id"],
+        )
+        # Keep PR-level overrides scoped to executable subjects unless the PR is scope-only or the override names this subject id.
+        if subject_override and subject["decision"] == "scope" and has_executable:
+            direct_subject = any(subject["id"].lower() in t.lower() for t in subject_override.get("targets") or [])
+            if not direct_subject:
+                subject_override = None
+        ctx = {
+            "repository": repo_key,
+            "number": row["number"],
+            "branch": row["baseBranch"],
+            "releaseFamily": release_family(row["baseBranch"]),
+            "pin": row["comparison"],
+            "imports": imports,
+            "priorRecords": prior_records,
+            "catalogExamples": catalog_examples,
+            "profileAtCutoff": profile_at_cutoff,
+            "cutoffRevision": request["historyRevision"],
+            "evidenceCutoff": request["at"],
+            "override": subject_override,
+        }
+        rated = rating(subject, context=ctx, policy_cfg=cfg, root=root)
         result["subjects"].append({"id": subject["id"], "kind": subject["subject"], "consumer": subject["consumer"],
                                    "method": subject["method"], "disposition": subject["decision"],
                                    "question": subject["question"], "needsOnBothSides": subject["minimumInput"],
                                    "basis": subject["rationale"], "files": materials,
-                                   **{k: subject[k] for k in ("actionReferences", "changedDocumentation", "sourceChecks") if k in subject},
-                                   "rating": rating(subject, imports)})
+                                   **{k: subject[k] for k in ("actionReferences", "changedDocumentation", "sourceChecks", "packagingToInspect") if k in subject},
+                                   "rating": rated})
+    highest = max((s["rating"] for s in result["subjects"]), key=lambda r: LEVELS.index(r["level"]))
     result["indexedHistory"] = {"repositoryComparisons": len(previous), "samePRComparisons": len(numbers),
                                 "samePRNamedAssessments": sum(len(r["assessments"]) for r in numbers),
                                 "cutoffRevision": request["historyRevision"], "exactPublishedImports": len(imports),
-                                "closestMismatch": "the same module alone does not qualify the predicate, original deployment or control"}
-    highest = max((s["rating"] for s in result["subjects"]), key=lambda r: LEVELS.index(r["level"]))
+                                "qualifiedReviews": sum(1 for r in prior_records if not r.get("stopped") and r.get("readbackQualified")),
+                                "stoppedAttempts": sum(1 for r in prior_records if r.get("stopped")),
+                                "closestMismatch": highest["projectExperience"]["closestMismatch"]}
     eligible = any(s["disposition"] in ("focused", "build-proof") for s in result["subjects"])
     result.update(rating=highest["level"], behaviorCandidate=eligible, operatingState="assessed-only", nextAction=(
         "Keep shadow assessment and its cost estimate." if row["consumerDisposition"] == "shadow" else
@@ -152,7 +470,8 @@ def assess(root, row, roster, request, selected, previous, assessed_at):
     return result
 
 
-def survey(root, request):
+def survey(root, request, *, config_path=None, cli_overrides=None):
+    policy_cfg = effort_policy.for_request(root, request, config_path=config_path, cli_overrides=cli_overrides)
     repositories = {}
     started = utc()
     with ThreadPoolExecutor(max_workers=3) as pool:
@@ -160,8 +479,13 @@ def survey(root, request):
             roster = merge_intake.snapshot(root, source, request["at"])
             selected = {p["number"]: p for p in request["positions"] if p["repository"] == name}
             history = earlier_work.comparison_index(root, roster["currentName"].lower(), request["historyRevision"])
-            rows = list(pool.map(lambda row: assess(root, row, roster, request, selected.get(row["number"]), history, started),
-                                 roster["rows"]))
+            prior = merge_portfolio.prior_index(root, roster["currentName"], roster["rows"], request["historyRevision"],
+                                                registrations=history)
+            rows = list(pool.map(
+                lambda row: assess(root, row, roster, request, selected.get(row["number"]), history, started,
+                                   prior_index=prior, policy_cfg=policy_cfg, repo_name=name),
+                roster["rows"],
+            ))
             states = dict(Counter(r["operatingState"] for r in rows))
             repos = {"repository": roster["currentName"], "frontier": roster["lastCompleteFrontier"],
                      "updateWatermark": roster["updateWatermark"], "population": len(rows),
@@ -169,9 +493,10 @@ def survey(root, request):
                      "states": states, "eligibleCandidates": sum(bool(r.get("behaviorCandidate")) for r in rows),
                      "ageOfOldestUnfinishedMergeSeconds": max((age(r["mergedAt"], request["at"]) for r in rows if r["operatingState"] != "published"), default=None),
                      "rows": rows}
-            merge_portfolio.history(root, repos, request["historyRevision"], history)
+            merge_portfolio.attach_precedents(repos, prior)
             repositories[name] = repos
-    return {"schema": "merge-project-view/v1", "policy": RULE, "asOf": request["at"], "assessmentStartedAt": started,
+    return {"schema": "merge-project-view/v1", "policy": policy_cfg["policy"], "policyConfig": policy_cfg["configRef"],
+            "asOf": request["at"], "assessmentStartedAt": started,
             "assessmentFinishedAt": utc(), "watermark": request["watermark"],
             "prospectiveSelection": request["evaluationWindow"], "stage": "first assessment before wave release",
             "waveSharesCents": request["allowanceCents"], "repositories": repositories}
@@ -276,9 +601,14 @@ def main():
     parser.add_argument("--round-result", type=Path, action="append", default=[], help="sealed round receipt, earliest first")
     parser.add_argument("--active-wave", type=Path, help="registered, unsealed watcher wave at the same census frontier")
     parser.add_argument("--watcher-revision", help="read its published memberships and transitions at this Git revision (default HEAD)")
+    parser.add_argument("--effort-config", type=Path, help="project effort-policy JSON config (default llm-dlc/effort-policy.json)")
+    parser.add_argument("--override", action="append", default=[],
+                        help="per-work effort override (TARGET:KEY=VAL[,...][:REASON], JSON object, or @file.json)")
     args = parser.parse_args()
     if bool(args.initial_view) != bool(args.round_result or args.active_wave) or (args.watcher_revision and not args.active_wave):
         parser.error("supply the initial view with a sealed result or active wave; a watcher revision requires an active wave")
+    if (args.effort_config or args.override) and (args.round_result or args.active_wave):
+        parser.error("--effort-config and --override apply to first assessment surveys, not settled wave readbacks")
     if args.round_result or args.active_wave:
         import merge_wave_view
         try:
@@ -287,7 +617,11 @@ def main():
         except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as exc:
             parser.exit(2, f"merge project: {exc}\n")
     else:
-        doc = survey(merge_intake.ROOT, json.loads(args.registration.read_bytes()))
+        try:
+            doc = survey(merge_intake.ROOT, json.loads(args.registration.read_bytes()),
+                         config_path=args.effort_config, cli_overrides=args.override)
+        except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as exc:
+            parser.exit(2, f"merge project: {exc}\n")
     save(args.output.with_suffix(".json"), doc)
     project_pr.atomic_text(args.output.with_suffix(".md"), markdown(doc, args.output))
     print(json.dumps({name: {k: v for k, v in repo.items() if k not in ("rows", "priorAttempts")} for name, repo in doc["repositories"].items()}, indent=2))

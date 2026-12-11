@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-11T17:35:08.484Z",
-  "duration_seconds": 2246862,
+  "ended": "2026-12-11T17:43:09.968Z",
+  "duration_seconds": 2247343,
   "stats": {
     "turns": 3825,
-    "api_calls": 16799,
-    "tool_calls": 14626,
+    "api_calls": 16802,
+    "tool_calls": 14630,
     "tool_errors": 148,
     "compactions": 39,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 41670,
-      "output_tokens": 6808323,
-      "cache_read_input_tokens": 5337890644,
-      "cache_creation_input_tokens": 23981727
+      "input_tokens": 41676,
+      "output_tokens": 6809796,
+      "cache_read_input_tokens": 5339168624,
+      "cache_creation_input_tokens": 23984133
     }
   },
   "tools": {
-    "Bash": 14025,
+    "Bash": 14029,
     "SendMessage": 297,
     "Edit": 92,
     "ToolSearch": 48,
@@ -656,24 +656,24 @@
     {
       "index": 39,
       "started": "2026-12-11T08:23:25.971Z",
-      "ended": "2026-12-11T17:35:08.484Z",
+      "ended": "2026-12-11T17:43:09.968Z",
       "turns": 51,
-      "api_calls": 324,
+      "api_calls": 327,
       "usage": {
-        "input_tokens": 756,
-        "output_tokens": 141726,
-        "cache_read_input_tokens": 84430198,
-        "cache_creation_input_tokens": 807988
+        "input_tokens": 762,
+        "output_tokens": 143199,
+        "cache_read_input_tokens": 85708178,
+        "cache_creation_input_tokens": 810394
       },
-      "peak_context_tokens": 425278
+      "peak_context_tokens": 427684
     }
   ],
   "log": {
-    "sha256": "61836315a5ba88a575d5e2779dcb0fef336463419fb13a46c8ba402f5fcd9791",
-    "bytes": 265501750,
-    "lines": 155588,
-    "gzip_bytes": 42128510,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/61836315a5ba88a575d5e2779dcb0fef336463419fb13a46c8ba402f5fcd9791.jsonl.gz"
+    "sha256": "7451468851da01bdf77004dcc4103b94229dbdae9be58d7effd00eb94d78ef99",
+    "bytes": 265659952,
+    "lines": 155633,
+    "gzip_bytes": 42163109,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/7451468851da01bdf77004dcc4103b94229dbdae9be58d7effd00eb94d78ef99.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -47828,6 +47828,14 @@
       "summary": "Land main:9's setup hardening, blocked-setup auto-resume and runner tending",
       "body": "Merges mrpopvxrswwu (3203a9f25914), oolxtqmwpqzr and rxorzkyosorl from the in-the-loop-low-hanging-fixes workspace (agy, main:9), at the user's word (2026-12-11). They harden setup task selection (Maven reactor filtering, the Gradle cache flag gate, a per-case template.tool), validate plan match and version declarations and batch names at submit, recover a re-pinned pins.json across pin history, keep the script inventory current when a landing's check fails, exclude superseded jobs and auto-resume a setup phase whose readiness returns, label attention as the watcher's or a person's, and have brief_queue.py watch tend the runner. The only conflict was 4e845798's trace manifest, which was regenerated. The tests of what the merge changes passed, 115 of 115 targets.",
       "log_sha256": "61836315a5ba88a575d5e2779dcb0fef336463419fb13a46c8ba402f5fcd9791"
+    },
+    {
+      "change_id": "ynnnuoruzrtukwlmtmrnkosxotsnxvym",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Land main:14's merged-subject-effort/v2 policy (N164)",
+      "body": "Merges oywxuywmroox (05599dcc51) from the in-the-loop-effort-policy workspace (agy, main:14), at the user's word (2026-12-11). It replaces the v1 subject-kind lookup with merged-subject-effort/v2 and a configurable llm-dlc/effort-policy.json: routine is reachable from qualified earlier reviews, tiers read project experience, confidence and consequence, novel no longer comes from a keyword regex on changed Java lines, automatic increases are counted per phase with operator overrides recorded apart, and v1 waves replay as before. Re-rating 07's 132 merges moves the tiers from 16 scope, 0 routine, 104 transfer, 12 novel to 16 scope, 13 routine, 95 transfer, 8 novel. It also pins v2 in the preregistration of llm-dlc/loops/09-merged-pr-effort-and-live-evaluation.md. The only conflicts were fd6bbba7's trace files, regenerated from the merged session files. The tests of what the merge changes passed, 85 of 85 targets.",
+      "log_sha256": "7451468851da01bdf77004dcc4103b94229dbdae9be58d7effd00eb94d78ef99"
     }
   ],
   "logs": {
@@ -56359,6 +56367,12 @@
       "lines": 38475,
       "gzip_bytes": 11444410,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/745100c79e3a05e2baa7643bed02118472436e73efd399249fe4291f86a19fed.jsonl.gz"
+    },
+    "7451468851da01bdf77004dcc4103b94229dbdae9be58d7effd00eb94d78ef99": {
+      "bytes": 265659952,
+      "lines": 155633,
+      "gzip_bytes": 42163109,
+      "url": null
     },
     "74a20fc289aeb279f7c0cd50a3d8bf6613961250b168a754944a28f70a79a32a": {
       "bytes": 205310533,

@@ -394,12 +394,6 @@ def classify(packet, *, audit=False):
                 and old["path"].endswith(".java") and old.get("text") != new.get("text")):
             code = java_without_comments(old.get("text"))
             comments = code is not None and code == java_without_comments(new.get("text"))
-        changed_lines = []
-        if (old or new)["path"].endswith(".java"):
-            before = (old or {}).get("text") or ""
-            after = (new or {}).get("text") or ""
-            changed_lines = [line[1:] for line in difflib.unified_diff(before.splitlines(), after.splitlines(), n=0)
-                             if line.startswith(("+", "-")) and not line.startswith(("+++", "---"))]
         for side, item in (("parent", old), ("fix", new)):
             if not item:
                 continue
@@ -444,10 +438,6 @@ def classify(packet, *, audit=False):
             if kind == "ci-build" and (path.name == "pom.xml" or path.name.endswith((".gradle", ".gradle.kts"))):
                 row.update(method="artifact-check", decision="build-proof",
                            minimumInput="resolved build configuration and packaged artifact for each changed module")
-            if kind == "shipped-runtime" and any(re.search(
-                    r"\b(synchronized|concurrency|concurrent|atomically|race condition|compareAndSet|"
-                    r"putIfAbsent|computeIfPresent|ConcurrentHashMap|ReentrantLock)\b", line, re.I) for line in changed_lines):
-                row.update(method="controlled-schedule", minimumInput="original implementation and a registered concurrency invariant")
             if comments and side == "fix":
                 changes = difflib.unified_diff(old["text"].splitlines(), new["text"].splitlines(), n=0)
                 row["changedDocumentation"] = [line[:600] for line in changes if line.startswith(("+", "-"))

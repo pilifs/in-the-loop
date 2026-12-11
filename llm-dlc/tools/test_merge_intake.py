@@ -81,9 +81,14 @@ class MergeIntake(unittest.TestCase):
 
     def test_domain_effort_increase_requires_a_new_handoff_and_stops_after_two(self):
         selected = {"position": "regression", "question": "What scalar is returned?", "control": "A second scalar is preserved.",
-                    "scope": "Two finite ordinary values.", "settings": {}, "effortBasis": {"generate": "Plan from prior inputs.", "domain": "Qualify the new deployment."}}
-        settings = {s: {"client": "codex", "model": "gpt-6.2-astra", "effort": v} for s, v in (("generate", "low"), ("domain", "high"))}
-        selected["settings"] = settings
+                    "scope": "Two finite ordinary values.", "settings": {},
+                    "effortBasis": {"generate": "Plan from prior inputs.", "setup": "Prepare original artifacts.", "domain": "Qualify the new deployment."}}
+        gen_setting = {"client": "codex", "model": "gpt-6.2-astra", "effort": "medium"}
+        low_domain = {"client": "codex", "model": "gpt-6.2-astra", "effort": "low"}
+        high_domain = {"client": "codex", "model": "gpt-6.2-astra", "effort": "high"}
+        max_domain = {"client": "codex", "model": "gpt-6.2-astra", "effort": "max"}
+        ultra_domain = {"client": "codex", "model": "gpt-6.2-astra", "effort": "ultra"}
+        selected["settings"] = {"generate": gen_setting, "domain": low_domain}
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             raw = json.dumps({"schema": intake.POLICY, "stateName": "local", "positions": [selected], "at": "2026-12-01T00:00:00Z"}).encode()
@@ -93,30 +98,130 @@ class MergeIntake(unittest.TestCase):
             (root / case).mkdir(parents=True)
             (root / case / "comparison.json").write_text(json.dumps(pair))
             link = {"path": "wave.json", "sha256": hashlib.sha256(raw).hexdigest(), "comparison": "5"*64, "observation": "6"*64}
-            entry = {"project": str(case), "generation": "one", "member": {"position": "regression", "mergeIntake": link, "settings": settings}}
-            path, first = intake.effort_at(root, entry, "generate")
+            entry = {"project": str(case), "generation": "one", "member": {"position": "regression", "mergeIntake": link, "settings": dict(selected["settings"])}}
+            path, first_gen = intake.effort_at(root, entry, "generate")
+            self.assertEqual(first_gen["policy"], "merged-subject-effort/v2")
+            self.assertFalse(first_gen["automaticIncrease"])
+            self.assertEqual(first_gen["increasesForSubject"], 0)
             (root/path).parent.mkdir(parents=True)
-            (root/path).write_text(json.dumps(first))
+            (root/path).write_text(json.dumps(first_gen))
             revisions = {"parent": pair["before"], "fix": pair["after"]}
             (root/case/"plan.json").write_text(json.dumps({"revisions": revisions}))
             handoff = root/case/"handoff.json"
             handoff.write_text(json.dumps({"revisions": revisions, "tasks": []}))
             with self.assertRaisesRegex(ValueError, "return.*setup"):
                 intake.effort_at(root, entry, "domain")
-            for i in range(2):
+            # First frozen domain decision is baseline for the domain phase (0 automatic increases).
+            handoff.write_text(json.dumps({"revisions": revisions, "tasks": [{"jobStatus": "passed", "jobReceiptSha256": "0"*64}]}))
+            path, first_domain = intake.effort_at(root, entry, "domain")
+            self.assertFalse(first_domain["automaticIncrease"])
+            self.assertEqual(first_domain["increasesForSubject"], 0)
+            self.assertEqual(first_domain["phaseAttempt"], 1)
+            (root/path).parent.mkdir(parents=True, exist_ok=True)
+            (root/path).write_text(json.dumps(first_domain))
+            # Escalating domain on the SAME handoff is withheld.
+            entry["generation"] = "same-handoff-escalation"
+            entry["member"]["settings"]["domain"] = high_domain
+            with self.assertRaisesRegex(ValueError, "new deployment evidence"):
+                intake.effort_at(root, entry, "domain")
+            # Two real automatic increases, each backed by a new handoff, succeed; repeat handoffs are withheld.
+            for i, dom in enumerate((high_domain, max_domain), start=1):
                 handoff.write_text(json.dumps({"revisions": revisions, "tasks": [{"jobStatus": "passed", "jobReceiptSha256": str(i)*64}]}))
-                entry["generation"] = str(i)
+                entry["generation"] = f"inc-{i}"
+                entry["member"]["settings"]["domain"] = dom
                 path, increased = intake.effort_at(root, entry, "domain")
                 self.assertTrue(increased["automaticIncrease"])
-                self.assertEqual(increased["increasesForSubject"], i + 1)
+                self.assertEqual(increased["increasesForSubject"], i)
+                self.assertEqual(increased["priorDecision"], intake.digest(first_domain))
                 (root/path).parent.mkdir(parents=True)
                 (root/path).write_text(json.dumps(increased))
-                entry["generation"] = "second-delivery"
+                entry["generation"] = f"repeat-{i}"
                 with self.assertRaisesRegex(ValueError, "new deployment evidence"):
                     intake.effort_at(root, entry, "domain")
+            # Third automatic increase exceeds the cap of two even with a fresh handoff.
             handoff.write_text(json.dumps({"revisions": revisions, "tasks": [{"jobStatus": "passed", "jobReceiptSha256": "f"*64}]}))
+            entry["generation"] = "inc-3"
+            entry["member"]["settings"]["domain"] = ultra_domain
             with self.assertRaisesRegex(ValueError, "at most two"):
                 intake.effort_at(root, entry, "domain")
+
+    def test_first_domain_above_generation_is_not_an_automatic_increase_in_v2(self):
+        selected = {"position": "transfer-case", "question": "Does it preserve order?", "control": "Unchanged key order.",
+                    "scope": "Finite pair.", "settings": {
+                        "generate": {"client": "codex", "model": "gpt-6.2-astra", "effort": "medium"},
+                        "domain": {"client": "codex", "model": "gpt-6.2-astra", "effort": "high"},
+                    }, "effortBasis": {"generate": "Transfer plan.", "domain": "Transfer domain."}}
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            raw = json.dumps({"schema": intake.POLICY, "stateName": "local", "positions": [selected], "at": "2026-12-01T00:00:00Z"}).encode()
+            (root / "wave.json").write_bytes(raw)
+            pair = {"url": "https://github.com/acme/lib/pull/9", "kind": "landed", "before": "a"*40, "after": "b"*40}
+            case = project_pr.folder(pair)
+            (root / case).mkdir(parents=True)
+            (root / case / "comparison.json").write_text(json.dumps(pair))
+            revisions = {"parent": pair["before"], "fix": pair["after"]}
+            (root / case / "plan.json").write_text(json.dumps({"revisions": revisions}))
+            (root / case / "handoff.json").write_text(json.dumps({"revisions": revisions, "tasks": [{"jobStatus": "passed", "jobReceiptSha256": "1"*64}]}))
+            link = {"path": "wave.json", "sha256": hashlib.sha256(raw).hexdigest(), "comparison": "7"*64, "observation": "8"*64}
+            entry = {"project": str(case), "generation": "g1", "member": {"position": "transfer-case", "mergeIntake": link, "settings": selected["settings"]}}
+            gpath, gen = intake.effort_at(root, entry, "generate")
+            (root / gpath).parent.mkdir(parents=True)
+            (root / gpath).write_text(json.dumps(gen))
+            _, dom = intake.effort_at(root, entry, "domain")
+            self.assertEqual(dom["policy"], "merged-subject-effort/v2")
+            self.assertFalse(dom["automaticIncrease"])
+            self.assertEqual(dom["increasesForSubject"], 0)
+            self.assertIsNone(dom["priorDecision"])
+
+    def test_operator_override_is_recorded_and_legacy_v1_replays_unchanged(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            pair = {"url": "https://github.com/acme/lib/pull/10", "kind": "landed", "before": "a"*40, "after": "b"*40}
+            case = project_pr.folder(pair)
+            (root / case).mkdir(parents=True)
+            (root / case / "comparison.json").write_text(json.dumps(pair))
+            revisions = {"parent": pair["before"], "fix": pair["after"]}
+            (root / case / "plan.json").write_text(json.dumps({"revisions": revisions}))
+            (root / case / "handoff.json").write_text(json.dumps({"revisions": revisions, "tasks": [{"jobStatus": "passed", "jobReceiptSha256": "2"*64}]}))
+            # 1) Operator override on a v2 position is recorded cleanly without burning automatic increase allowance.
+            settings = {
+                "generate": {"client": "codex", "model": "gpt-6.2-astra", "effort": "low"},
+                "domain": {"client": "codex", "model": "gpt-6.2-astra", "effort": "max"},
+            }
+            pos = {"position": "manual-bump", "question": "Q?", "control": "C.", "scope": "S.",
+                   "settings": settings, "effortBasis": {"generate": "G", "domain": "D"},
+                   "effortOverride": {"effort": {"domain": "max"}, "reason": "Operator requested max for known tricky parser"}}
+            raw = json.dumps({"schema": intake.POLICY, "stateName": "local", "positions": [pos], "at": "2026-12-01T00:00:00Z"}).encode()
+            (root / "wave-ov.json").write_bytes(raw)
+            link = {"path": "wave-ov.json", "sha256": hashlib.sha256(raw).hexdigest(), "comparison": "9"*64, "observation": "0"*64}
+            entry = {"project": str(case), "generation": "ov1", "member": {"position": "manual-bump", "mergeIntake": link, "settings": settings}}
+            gpath, gen = intake.effort_at(root, entry, "generate")
+            (root / gpath).parent.mkdir(parents=True)
+            (root / gpath).write_text(json.dumps(gen))
+            dpath, dom = intake.effort_at(root, entry, "domain")
+            self.assertTrue(dom["operatorOverride"])
+            self.assertEqual(dom["override"]["reason"], "Operator requested max for known tricky parser")
+            self.assertFalse(dom["automaticIncrease"])
+            self.assertEqual(dom["increasesForSubject"], 0)
+            # 2) Historical v1 generation receipt keeps v1 replay behavior.
+            v1_pos = {"position": "legacy", "question": "Q?", "control": "C.", "scope": "S.",
+                      "settings": settings, "effortBasis": {"generate": "G", "domain": "D"}}
+            raw_v1 = json.dumps({"schema": intake.POLICY, "stateName": "local", "positions": [v1_pos], "at": "2026-12-01T00:00:00Z"}).encode()
+            (root / "wave-v1.json").write_bytes(raw_v1)
+            link_v1 = {"path": "wave-v1.json", "sha256": hashlib.sha256(raw_v1).hexdigest(), "comparison": "4"*64, "observation": "3"*64}
+            subj = intake.digest([link_v1["comparison"], v1_pos["question"], v1_pos["control"]])
+            gen_v1_path = root / case / "assembly" / "v1gen" / "effort-generate.json"
+            gen_v1_path.parent.mkdir(parents=True)
+            gen_v1_path.write_text(json.dumps({
+                "schema": "merge-intake-effort/v1", "policy": "merged-subject-effort/v1", "subject": subj,
+                "stage": "generate", "wave": link_v1["sha256"], "selectedInvocation": {"client": "codex", "model": "gpt-6.2-astra", "effort": "low"},
+                "evidence": {"merge": link_v1["observation"], "routing": None}, "automaticIncrease": False,
+            }))
+            entry_v1 = {"project": str(case), "generation": "v1dom", "member": {"position": "legacy", "mergeIntake": link_v1, "settings": settings}}
+            _, dom_v1 = intake.effort_at(root, entry_v1, "domain")
+            self.assertEqual(dom_v1["policy"], "merged-subject-effort/v1")
+            self.assertTrue(dom_v1["automaticIncrease"])
+            self.assertEqual(dom_v1["increasesForSubject"], 1)
 
     def test_paused_shadow_reserved_or_outside_frozen_coverage_never_reaches_resolver(self):
         p = {"position": "sample", "number": 2, "repository": "example"}

@@ -259,10 +259,19 @@ def phase_launches(root, line, case, member, generation):
                 or event["generation"] != generation or decision["stage"] != stage
                 or decision["revisions"] != member["revisions"] or decision["wave"] != member["mergeIntake"]["sha256"]):
             raise ValueError(f"the {stage} launch and its effort decision disagree: {case}")
-        launches[stage] = {"run": event["producer"], "phase": stage, "startEvent": path, "effortReceipt": str(decision_path),
-                           "toolRevision": event.get("toolRevision"), "at": decision["at"], "requested": decision["requested"],
-                           "invocation": decision["selectedInvocation"], "automaticIncrease": decision["automaticIncrease"],
-                           "evidence": decision["evidence"], "reason": decision["reason"]}
+        launch = {"run": event["producer"], "phase": stage, "startEvent": path, "effortReceipt": str(decision_path),
+                  "toolRevision": event.get("toolRevision"), "at": decision["at"], "requested": decision["requested"],
+                  "invocation": decision["selectedInvocation"], "automaticIncrease": decision["automaticIncrease"],
+                  "evidence": decision["evidence"], "reason": decision["reason"]}
+        if decision.get("policy") and decision["policy"] != "merged-subject-effort/v1":
+            launch["policy"] = decision["policy"]
+            if "policyConfig" in decision:
+                launch["policyConfig"] = decision["policyConfig"]
+            if "operatorOverride" in decision:
+                launch["operatorOverride"] = decision["operatorOverride"]
+            if "override" in decision:
+                launch["override"] = decision["override"]
+        launches[stage] = launch
     return launches
 
 
