@@ -12,25 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-11T22:57:10.953Z",
-  "ended": "2026-12-11T23:03:04.463Z",
-  "duration_seconds": 354,
+  "ended": "2026-12-11T23:11:16.953Z",
+  "duration_seconds": 846,
   "stats": {
     "turns": 1,
-    "api_calls": 48,
-    "tool_calls": 109,
-    "tool_errors": 7,
+    "api_calls": 99,
+    "tool_calls": 206,
+    "tool_errors": 13,
     "compactions": 0,
-    "peak_context_tokens": 115727,
+    "peak_context_tokens": 149243,
     "usage": {
-      "input_tokens": 98663,
-      "output_tokens": 8628,
-      "cache_read_input_tokens": 4267904,
+      "input_tokens": 127983,
+      "output_tokens": 18105,
+      "cache_read_input_tokens": 10922368,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 60,
-    "exec": 48,
+    "Bash": 107,
+    "exec": 95,
+    "wait": 3,
     "apply_patch": 1
   },
   "files_touched": [
@@ -41,24 +42,24 @@
     {
       "index": 0,
       "started": "2026-12-11T22:57:10.953Z",
-      "ended": "2026-12-11T23:03:04.463Z",
+      "ended": "2026-12-11T23:11:16.953Z",
       "turns": 1,
-      "api_calls": 48,
+      "api_calls": 99,
       "usage": {
-        "input_tokens": 98663,
-        "output_tokens": 8628,
-        "cache_read_input_tokens": 4267904,
+        "input_tokens": 127983,
+        "output_tokens": 18105,
+        "cache_read_input_tokens": 10922368,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 115727
+      "peak_context_tokens": 149243
     }
   ],
   "log": {
-    "sha256": "e5626cbc4336f970f474af3db7f37d67309d3478889b943e8a2eab2800bdb2be",
-    "bytes": 1216562,
-    "lines": 342,
-    "gzip_bytes": 255656,
-    "path": "llm-dlc/traces/01a26753-1eef-7910-889b-95b7d99aab92/logs/e5626cbc4336f970f474af3db7f37d67309d3478889b943e8a2eab2800bdb2be.jsonl.gz"
+    "sha256": "18d717403532fe963ef9d236fd0bf4c10e612030d847f8481f43643179a75339",
+    "bytes": 1733672,
+    "lines": 701,
+    "gzip_bytes": 332864,
+    "path": "llm-dlc/traces/01a26753-1eef-7910-889b-95b7d99aab92/logs/18d717403532fe963ef9d236fd0bf4c10e612030d847f8481f43643179a75339.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -69,9 +70,23 @@
       "summary": "Check the first write on an empty builder (verification pending)",
       "body": "Compile a case-owned caller against the pinned parent API and queue six isolated histories on both original deployments. Bind the loaded caller and builder classes per history. A separate predicate checks rejection and both empty readbacks for offsets zero and one.\n\nJob 20261211-221134-pr-jackson-core-1772-review-f2546d70 uses the caller-runtime receipt for Jackson Core #1772. Plan validation accepted all seven claims and all 197 selected tests passed.",
       "log_sha256": "e5626cbc4336f970f474af3db7f37d67309d3478889b943e8a2eab2800bdb2be"
+    },
+    {
+      "change_id": "oxmoqrnnxqzuunpkuutnkpxpvxzwxkok",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind the first-write histories to loaded bytes (verification pending)",
+      "body": "Keep the first observations and strict receipts for the empty-builder assessment. Each original JVM tuple matched, but publication needed the prepared class hashes in both the plan and the caller manifest. Copy the hashes registered before measurement into the plan. All seven original predictions and controls are intact.\n\nJob 20261211-221134-pr-jackson-core-1772-review-1d74b80b repeats the registered histories on both pins. The changed-test run passed 197 tests.",
+      "log_sha256": "18d717403532fe963ef9d236fd0bf4c10e612030d847f8481f43643179a75339"
     }
   ],
   "logs": {
+    "18d717403532fe963ef9d236fd0bf4c10e612030d847f8481f43643179a75339": {
+      "bytes": 1733672,
+      "lines": 701,
+      "gzip_bytes": 332864,
+      "url": null
+    },
     "e5626cbc4336f970f474af3db7f37d67309d3478889b943e8a2eab2800bdb2be": {
       "bytes": 1216562,
       "lines": 342,
