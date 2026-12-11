@@ -1,0 +1,70 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261211-074705-pr-commons-text-770-pr-770-attached-test-211fa331",
+  "title": "pr-770: attached-test-jar on the prepared inputs",
+  "description": "A task of the setup pr-commons-text-770-f21c1d94a919 (request verification/setups/pr-commons-text-770-f21c1d94a919/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/62b8f72e4402c0a199d9f6b17bdd7f2bb7545b337a33a66e4664062aec0b0d2a.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "pr-commons-text-770-f21c1d94a919"
+    ],
+    "proof-line": [
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc"
+    ],
+    "proof-generation": [
+      "5c9ee4d54e8f26629e4d4039f44ecedeb6716adadf49d8f09e25ea67ef9c3989"
+    ],
+    "proof-producer": [
+      "pr-commons-text-770-f21c1d94a919-brief-setup"
+    ],
+    "proof-setup": [
+      "verification/setups/pr-commons-text-770-f21c1d94a919"
+    ],
+    "proof-family": [
+      "in-the-loop-merge-intake-hardening-2"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "pr-770",
+  "batch": {
+    "id": "pr-commons-text-770-f21c1d94a919",
+    "row": "pr-770-attached-test-jar",
+    "work": "211fa331e6490efd4aada3526e006908d8db3ade92e721147a9f443f06957e56"
+  },
+  "submitted": {
+    "by": "Proof Workflow",
+    "at": "2026-12-11T07:47:05.901704+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "62b8f72e4402c0a199d9f6b17bdd7f2bb7545b337a33a66e4664062aec0b0d2a"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "20m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars PR770_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-text.git\" PR770_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR770_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-text-770-f21c1d94a919/attached_test_jar.py fix verification/setups/pr-commons-text-770-f21c1d94a919/out/pr-770/attached-test-jar",
+      "phase": "build"
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars PR770_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-text.git\" PR770_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR770_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-text-770-f21c1d94a919/attached_test_jar.py parent verification/setups/pr-commons-text-770-f21c1d94a919/out/pr-770/attached-test-jar",
+      "phase": "build"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/pr-commons-text-770-f21c1d94a919/out/pr-770/attached-test-jar/artifacts-fix.json",
+    "verification/setups/pr-commons-text-770-f21c1d94a919/out/pr-770/attached-test-jar/artifacts-parent.json"
+  ]
+}
