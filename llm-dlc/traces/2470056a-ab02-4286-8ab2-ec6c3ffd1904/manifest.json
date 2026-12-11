@@ -1,0 +1,84 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "2470056a-ab02-4286-8ab2-ec6c3ffd1904",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/pr-commons-text-770-f21c1d94a919-brief.md`.",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.341"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-11T08:13:42.993Z",
+  "ended": "2026-12-11T08:16:26.917Z",
+  "duration_seconds": 164,
+  "stats": {
+    "turns": 1,
+    "api_calls": 29,
+    "tool_calls": 30,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 122305,
+    "usage": {
+      "input_tokens": 58,
+      "output_tokens": 16712,
+      "cache_read_input_tokens": 2698644,
+      "cache_creation_input_tokens": 110439
+    }
+  },
+  "tools": {
+    "Bash": 28,
+    "Read": 1,
+    "Write": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-commons-text-770-f21c1d94a919-brief-setup.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-11T08:13:42.993Z",
+      "ended": "2026-12-11T08:16:26.917Z",
+      "turns": 1,
+      "api_calls": 29,
+      "usage": {
+        "input_tokens": 58,
+        "output_tokens": 16712,
+        "cache_read_input_tokens": 2698644,
+        "cache_creation_input_tokens": 110439
+      },
+      "peak_context_tokens": 122305
+    }
+  ],
+  "log": {
+    "sha256": "9d938eafa318d3ea5298d7f9de4fdd08e1ad339f0a67b777106ca219fbff825e",
+    "bytes": 1073849,
+    "lines": 304,
+    "gzip_bytes": 222432,
+    "path": "llm-dlc/traces/2470056a-ab02-4286-8ab2-ec6c3ffd1904/logs/9d938eafa318d3ea5298d7f9de4fdd08e1ad339f0a67b777106ca219fbff825e.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "uwxptwmuvmynmnpsxsmsknrmywrrskum",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up commons-text #770: request with three tasks, pin job (verification pending)",
+      "body": "The setup request for apache/commons-text#770 (parent 52c1e545be7c, fix 14657580972a) now asks for three tasks: landed-tests at tests-run from the task template, caller-runtime at builds under the plan's observation/checker name, and attached-test-jar at builds through a step of the setup's own that keeps each pin's -tests.jar, its main JAR and the ordered test class path (the template leaves -tests.jar out). Maven 3.10.0 on Temurin JDK 21.0.13, resolving from this machine's S-batch mirror and then Maven Central. Judgment calls J1-J4 are recorded. Verified with setup.py check and expand; the pin job 20261211-074705-pr-commons-text-770-pin-b359a6a3 is submitted (batch pr-commons-text-770-f21c1d94a919-pin).",
+      "log_sha256": "9d938eafa318d3ea5298d7f9de4fdd08e1ad339f0a67b777106ca219fbff825e"
+    }
+  ],
+  "logs": {
+    "9d938eafa318d3ea5298d7f9de4fdd08e1ad339f0a67b777106ca219fbff825e": {
+      "bytes": 1073849,
+      "lines": 304,
+      "gzip_bytes": 222432,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-9b5305e2ae9a484bec"
+}
