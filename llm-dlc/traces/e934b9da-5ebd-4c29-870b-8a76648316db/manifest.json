@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-11T11:38:10.583Z",
-  "ended": "2026-12-11T12:11:41.751Z",
-  "duration_seconds": 2011,
+  "ended": "2026-12-11T12:19:54.941Z",
+  "duration_seconds": 2504,
   "stats": {
     "turns": 6,
-    "api_calls": 31,
-    "tool_calls": 33,
-    "tool_errors": 0,
+    "api_calls": 59,
+    "tool_calls": 61,
+    "tool_errors": 1,
     "compactions": 1,
     "peak_context_tokens": 107206,
     "usage": {
-      "input_tokens": 64,
-      "output_tokens": 18860,
-      "cache_read_input_tokens": 2401487,
-      "cache_creation_input_tokens": 153856
+      "input_tokens": 120,
+      "output_tokens": 29139,
+      "cache_read_input_tokens": 4737545,
+      "cache_creation_input_tokens": 179518
     }
   },
   "tools": {
-    "Bash": 32,
+    "Bash": 60,
     "Write": 1
   },
   "files_touched": [
@@ -53,24 +53,24 @@
     {
       "index": 1,
       "started": "2026-12-11T11:54:03.275Z",
-      "ended": "2026-12-11T12:11:41.751Z",
+      "ended": "2026-12-11T12:19:54.941Z",
       "turns": 5,
-      "api_calls": 9,
+      "api_calls": 37,
       "usage": {
-        "input_tokens": 20,
-        "output_tokens": 5334,
-        "cache_read_input_tokens": 517925,
-        "cache_creation_input_tokens": 58516
+        "input_tokens": 76,
+        "output_tokens": 15613,
+        "cache_read_input_tokens": 2853983,
+        "cache_creation_input_tokens": 84178
       },
-      "peak_context_tokens": 72423
+      "peak_context_tokens": 98085
     }
   ],
   "log": {
-    "sha256": "7b213c0997f3c766533a2cb85271e4998e414a1a913f7321d9c162b18a22d5ea",
-    "bytes": 1627819,
-    "lines": 411,
-    "gzip_bytes": 370928,
-    "path": "llm-dlc/traces/e934b9da-5ebd-4c29-870b-8a76648316db/logs/7b213c0997f3c766533a2cb85271e4998e414a1a913f7321d9c162b18a22d5ea.jsonl.gz"
+    "sha256": "27ecec2705b53463a86ebd4cddab14033a878d9c419a227150859502d8c65dbd",
+    "bytes": 1976685,
+    "lines": 665,
+    "gzip_bytes": 406083,
+    "path": "llm-dlc/traces/e934b9da-5ebd-4c29-870b-8a76648316db/logs/27ecec2705b53463a86ebd4cddab14033a878d9c419a227150859502d8c65dbd.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -105,9 +105,23 @@
       "summary": "Ask for jackson-core#1769's landed tests and caller runtime (verification pending)",
       "body": "The rebuild of the unreleased jackson-base/jackson-bom 3.3.0-SNAPSHOT parent (readiness c949cd2e5722, jobs 20261211-115243-resolve-c949cd2e5722-pr-1769-rebuild-its and 20261211-111040-pr-jackson-core-1769-pr-1769-rebuilt-inpu-53da7ac8) came back, so setup.py tasks now writes the case's other two tasks, which read the kept tree at their door: landed-tests at tests-run (readiness a333b9b3db8c, job 20261211-111040-pr-jackson-core-1769-pr-1769-landed-tests-cb19f2c4) and caller-runtime at builds, the task the plan's route and its compile, observation and checker roles name (readiness 50977fb46972, job 20261211-111040-pr-jackson-core-1769-pr-1769-caller-runti-6650f45b). Both are in batch pr-jackson-core-1769-eeec870d9d0e; whoever keeps the queue admits their resolution jobs.",
       "log_sha256": "7b213c0997f3c766533a2cb85271e4998e414a1a913f7321d9c162b18a22d5ea"
+    },
+    {
+      "change_id": "zsuoxryournurpukxwxwruzsnoxqzokq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue jackson-core#1769's landed-tests and caller-runtime jobs (verification pending)",
+      "body": "The previous commit carried the batch, the manifest and the readiness operations for these two tasks, but not their job descriptions: this workspace holds a view, and a commit made with --only does not widen it, so the two files stayed outside jj's patterns where the queue cannot see them. This plain commit widens the view by exactly those two paths. Jobs: 20261211-111040-pr-jackson-core-1769-pr-1769-landed-tests-cb19f2c4 (tests-run, readiness a333b9b3db8c) and 20261211-111040-pr-jackson-core-1769-pr-1769-caller-runti-6650f45b (builds, readiness 50977fb46972), batch pr-jackson-core-1769-eeec870d9d0e.",
+      "log_sha256": "27ecec2705b53463a86ebd4cddab14033a878d9c419a227150859502d8c65dbd"
     }
   ],
   "logs": {
+    "27ecec2705b53463a86ebd4cddab14033a878d9c419a227150859502d8c65dbd": {
+      "bytes": 1976685,
+      "lines": 665,
+      "gzip_bytes": 406083,
+      "url": null
+    },
     "2a59d63bf08af4d0566723e8e2fb98d77738331dba626e9a2632075462ebbd8b": {
       "bytes": 865138,
       "lines": 198,
