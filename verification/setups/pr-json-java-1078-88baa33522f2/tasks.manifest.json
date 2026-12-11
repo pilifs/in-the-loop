@@ -1,0 +1,117 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-json-java-1078-88baa33522f2",
+  "title": "Decode JSONPointer tokens once only",
+  "created": "2026-12-11T07:47:40.725586+00:00",
+  "submitted": {
+    "by": "Proof Workflow"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "pr-json-java-1078-88baa33522f2"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "pr-1078-landed-tests",
+      "override": {
+        "title": "pr-1078: landed-tests on the prepared inputs",
+        "case": "pr-1078",
+        "description": "A task of the setup pr-json-java-1078-88baa33522f2 (request verification/setups/pr-json-java-1078-88baa33522f2/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/edea38316429a3ff862407423b546effa302b25ca61bf0e10cadb33c9cf44cbd.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "edea38316429a3ff862407423b546effa302b25ca61bf0e10cadb33c9cf44cbd"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-json-java-1078-88baa33522f2/cases/pr-1078.json fix verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-json-java-1078-88baa33522f2/cases/pr-1078.json parent verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-json-java-1078-88baa33522f2/cases/pr-1078.json transplant verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/tests-fix.json",
+          "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/artifacts-fix.json",
+          "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/tests-parent.json",
+          "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/artifacts-parent.json",
+          "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "pr-1078-caller-runtime",
+      "override": {
+        "title": "pr-1078: caller-runtime on the prepared inputs",
+        "case": "pr-1078",
+        "description": "A task of the setup pr-json-java-1078-88baa33522f2 (request verification/setups/pr-json-java-1078-88baa33522f2/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/2616afcf0fc1c7c7674640feda4f39c5b51ce39a78703e2b9b5f08b7a42f517a.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "2616afcf0fc1c7c7674640feda4f39c5b51ce39a78703e2b9b5f08b7a42f517a"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "mkdir -p verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-json-java-1078-88baa33522f2/cases/pr-1078.json fix \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          },
+          {
+            "name": "parent",
+            "run": "mkdir -p verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-json-java-1078-88baa33522f2/cases/pr-1078.json parent \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime/tests-fix.json",
+          "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime/artifacts-fix.json",
+          "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime/tests-parent.json",
+          "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime/artifacts-parent.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    }
+  ]
+}

@@ -22,7 +22,249 @@
         "parent": "4f822e02928307e8388699f43c9579a510baea32",
         "fix": "b55c69e65034e0531f643ae5670d645b15a1f721"
       },
-      "tasks": []
+      "template": {
+        "task": "landed-tests",
+        "runtime": true,
+        "jdk": 8
+      },
+      "planPins": [
+        {
+          "role": "compile",
+          "task": "caller-runtime",
+          "match": "compatible",
+          "version": "8",
+          "feature": 8
+        },
+        {
+          "role": "observation",
+          "task": "caller-runtime",
+          "match": "compatible",
+          "version": "8",
+          "feature": 8
+        },
+        {
+          "role": "checker",
+          "task": "caller-runtime",
+          "match": "compatible",
+          "version": "8",
+          "feature": 8
+        }
+      ],
+      "jdk": "jdk-1.8.0_512",
+      "tools": [
+        "jdk-1.8.0_512",
+        "gradle-6.3"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "pr-1078: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/pr-json-java-1078-88baa33522f2/cases/pr-1078.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/pr-json-java-1078-88baa33522f2/cases/pr-1078.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "60m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "b1168c7e0804aca58b1109c83a70250b662157fccd61d40cd9cc0785547e72f8",
+            "spec": {
+              "path": "verification/setups/pr-json-java-1078-88baa33522f2/cases/pr-1078.json",
+              "sha256": "f15dd154a8f49093b4ce69dbfef314a6d4c64cab8cafe09109c432feba11236c"
+            },
+            "build": "gradle on JDK 8",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "stleary/json-java",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-json-java-1078-88baa33522f2/cases/pr-1078.json fix verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-json-java-1078-88baa33522f2/cases/pr-1078.json parent verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-json-java-1078-88baa33522f2/cases/pr-1078.json transplant verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/tests-fix.json",
+              "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/artifacts-fix.json",
+              "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/tests-parent.json",
+              "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/artifacts-parent.json",
+              "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/tests-transplant.json"
+            ]
+          }
+        },
+        {
+          "name": "caller-runtime",
+          "level": "builds",
+          "independent": true,
+          "timeout": 5400,
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/pr-json-java-1078-88baa33522f2/cases/pr-1078.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/pr-json-java-1078-88baa33522f2/cases/pr-1078.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "60m"
+          },
+          "title": "pr-1078: the plan's task caller-runtime (route, compile, observation, checker): the task template's step on the same spec, at the level builds",
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "b1168c7e0804aca58b1109c83a70250b662157fccd61d40cd9cc0785547e72f8",
+            "spec": {
+              "path": "verification/setups/pr-json-java-1078-88baa33522f2/cases/pr-1078.json",
+              "sha256": "f15dd154a8f49093b4ce69dbfef314a6d4c64cab8cafe09109c432feba11236c"
+            },
+            "build": "gradle on JDK 8",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "stleary/json-java",
+              "settings": []
+            },
+            "fromPlan": {
+              "task": "caller-runtime",
+              "roles": [
+                "route",
+                "compile",
+                "observation",
+                "checker"
+              ],
+              "is": "the task template's step under the name the registered plan looks it up by, with a receipt of its own; the landed tests' own result is the task landed-tests"
+            }
+          }
+        }
+      ]
     }
-  ]
+  ],
+  "routingIndex": {
+    "path": "llm-dlc/loops/pr-json-java-1078-88baa33522f2-brief.routing.json",
+    "sha256": "f1ffaaa1057d8cb312ccde76123a1e8b51318e645dc516a4c92cf32b8e745af6"
+  },
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/"
+  ],
+  "tools": [
+    {
+      "id": "jdk-1.8.0_512",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem"
+    },
+    {
+      "id": "gradle-6.3",
+      "kind": "gradle-distribution",
+      "version": "6.3",
+      "wrapperOf": {
+        "source": "json-java",
+        "revision": "4f822e02928307e8388699f43c9579a510baea32"
+      },
+      "as": "downloads/gradle-6.3-bin.zip"
+    }
+  ],
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, the Gradle 6.3 distribution is pinned by the pin job, and every dependency comes through the door (this machine's S-batch mirror first, then Maven Central)."
+    },
+    "view": {
+      "env": "JJ1078_VIEW"
+    },
+    "describes": {
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first"
+    }
+  }
 }

@@ -1,0 +1,97 @@
+# Setup of pr-json-java-1078-88baa33522f2
+
+Brief: `verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/pr-json-java-1078-88baa33522f2-brief.md`.
+Request: `verification/setups/pr-json-java-1078-88baa33522f2/request.json` (the one the comparison record names, `setup.created: true`).
+
+## What was asked
+
+One case, `pr-1078`: stleary/json-java at parent `4f822e02928307e8388699f43c9579a510baea32` and fix
+`b55c69e65034e0531f643ae5670d645b15a1f721`, from the bare mirror `~/.cache/in-the-loop/git-mirrors/stleary/json-java.git`
+(both commits present), using the task template (`landed-tests`) with the runtime closure kept and JDK 8.
+
+- `routingIndex`: `llm-dlc/loops/pr-json-java-1078-88baa33522f2-brief.routing.json`. The routing decision is
+  `build-proof`, not focused, so no `routingSubject` was set.
+- The plan names one task, `caller-runtime` (route, compile, observation, checker). Every role is pinned to a
+  `compatible` JDK 8. `expand` wrote it at `builds`, beside `landed-tests` at `tests-run`, which runs the landed
+  `JSONPointerTest` on both pins.
+- Tools: this machine's Temurin `1.8.0_512` and the Gradle 6.3 distribution the pins' wrapper names.
+- `resolveFrom`: this machine's S-batch Maven mirror first, then Maven Central. The build's test-scope dependencies
+  are junit 4.13.2, json-path 2.9.0 and mockito-core 4.2.0, plus Gradle's jacoco agent.
+
+## What was decided
+
+- J1: build with the repository's Gradle 6.3 build on JDK 8, not its Maven pom. The template picks Gradle when a
+  tree has both builds, and only a build profile under `jobs/profiles/`, which this phase may not land, could pick
+  Maven. Gradle 6.3 needs a JDK no newer than 14, and 8 is the plan's release. Both builds compile the same
+  sources with source level 1.8. The jar is the Gradle build's, not the published Maven bundle (no moditect
+  module-info, no OSGi manifest), which the claims' public calls do not observe.
+- Pin job `20261211-074740-pr-json-java-1078-88-pin-02271c38` passed: the lock holds 5 entries with no problems.
+  The Gradle 6.3 distribution came from services.gradle.org (redirected to GitHub's gradle-distributions release).
+- Both readiness operations were withheld before compiling (`caller-runtime` 2616afcf0fc1, `landed-tests`
+  edea38316429). The template's step always passes `--no-configuration-cache`, which Gradle 6.3 rejects as an
+  unknown command-line option.
+- J2 withdraws J1: build the case with its Maven pom on JDK 8. This is the project's CI build ("Java CI with Maven",
+  with a matrix that includes 8) and the build that makes the published bundle, and Maven 3.10.0 runs on Java 8.
+  Only a build profile can make the template choose Maven. Writing `jobs/profiles/stleary/json-java.json` in this
+  workspace was refused by the auto-mode classifier, and this phase may not land a file under `jobs/` anyway. The
+  profile is therefore proposed as a patch at
+  `verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/proposals/c9d234a6e5c0cf5893aeac4581b8082b88cb5308d96728d4c7011fdf9c42c38c/`
+  (`tool: maven`, with the reason), for the integration writer.
+- J3: stop and report. No task the plan needs is ready. After the proposal is integrated, or after the step passes
+  `--no-configuration-cache` only to Gradle 6.6 and later, run `setup.py expand`, `pin`, `lock` and `tasks` again.
+- No released-input fallback: the build is configurable from allowed sources, and its one obstacle is a tool flag.
+- Second cycle, J4: still stopped. Neither fix had been integrated, and the tasks phase settled again with both
+  receipts withheld for the same reason. Nothing this phase may land gets past the flag:
+  - a case's `set` adds Gradle flags but cannot remove one;
+  - only a shared profile can choose Maven;
+  - step 1a of the skill says a merged PR's task is not written by hand;
+  - a hand-written `caller-runtime` would lack the runtime closure the plan's route needs.
+
+  The other fix is now proposed too, at `proposals/190c188b6c465428a637d615f6e82fca60ac8ad556f35c3512265399cf83c595/`:
+  `jobs/case_task.py` passes `--no-configuration-cache` only to Gradle 6.6 and later. The Maven profile
+  (c9d234a6e5c0) is still the better fit for this case. With the `case_task.py` fix alone, the Gradle 6.3 build
+  would still have to resolve behind the door, which no job has shown yet. The integration writer takes either,
+  and the setup then reruns `expand`, `pin`, `lock`, `tasks` and `record`.
+
+## Setup record
+
+Written by `jobs/setup.py record` from `verification/setups/pr-json-java-1078-88baa33522f2/request.json`, its input lock and its receipts: write it again rather than edit it.
+
+### What was asked
+
+- pr-1078: landed-tests at `tests-run` (parent `4f822e02928307e8388699f43c9579a510baea32`, fix `b55c69e65034e0531f643ae5670d645b15a1f721`), https://github.com/stleary/json-java/pull/1078
+- pr-1078: caller-runtime at `builds` (parent `4f822e02928307e8388699f43c9579a510baea32`, fix `b55c69e65034e0531f643ae5670d645b15a1f721`), https://github.com/stleary/json-java/pull/1078
+- Resolved from, in order: `file://~/.cache/in-the-loop/readiness-gates/s-full-mirror/`, `https://repo.maven.apache.org/maven2/`.
+- The request is `verification/setups/pr-json-java-1078-88baa33522f2/request.json`, asked by Proof Workflow; the input lock is `verification/setups/pr-json-java-1078-88baa33522f2/input-lock.json` (pinned, 5 entries).
+
+### What is ready, at which level, by which receipt
+
+Nothing.
+
+### What was withheld, and why
+
+- pr-1078: landed-tests at `tests-run`: withheld at the consumer stage (undiagnosed): step fix exited 1 offline: named nothing it lacks: Values are 'all', 'fail', 'summary'(default) or 'none' --write-locks Persists dependency resolution for locked configurations, ignoring existing locking information if it exists [incubating] -x, --exclude-task Specify a task to be excluded from execution. build-exit=1 0 jar(s) kept; changed classes found: 0
+- pr-1078: caller-runtime at `builds`: withheld at the consumer stage (undiagnosed): step fix exited 1 offline: named nothing it lacks: Values are 'all', 'fail', 'summary'(default) or 'none' --write-locks Persists dependency resolution for locked configurations, ignoring existing locking information if it exists [incubating] -x, --exclude-task Specify a task to be excluded from execution. build-exit=1 0 jar(s) kept; changed classes found: 0
+- pr-1078: caller-runtime: withheld at the plan stage (needed-by-every-claim): the plan's task `caller-runtime` (`route`, `compile`, `observation`, `checker`) is asked for and not ready (withheld at the consumer stage, undiagnosed: step fix exited 1 offline: named nothing it lacks: Values are 'all', 'fail', 'summary'(default) or 'none' --write-locks Persists dependency resolution for locked configurations, ignoring existing locking information if it exists [incubating] -x, --exclude-task Specify a task to be excluded from execution. build-exit=1 0 jar(s) kept; changed classes found: 0): the proof stage admits no claim of the plan without it (it serves `compile`, `observation`, `route`), so the setup is not complete. Make it ready, map the name to a ready task that meets the role (`setup.py map`), or revise the plan (`project_plan.py revise`)
+
+### The judgment calls, and by whom
+
+- J1. ~~withdrawn, replaced by J2~~ pr-1078: Build both pins with the template's detected build, the repository's own Gradle 6.3 wrapper build, on Temurin JDK 1.8.0_512 (template option jdk 8), with the runtime closure kept (runtime: true) for the public-caller route. By setup agent (Claude Opus 5.5): Both pins carry a pom.xml and a build.gradle. The template chooses Gradle when both exist, and only a build profile (jobs/profiles/stleary/json-java.json, outside what this phase may land) could name Maven. Gradle 6.3 cannot run on the template's default JDK 25, and JDK 8 is the release the plan pins for compile, observation and checker. Both builds compile the same src/main/java with source 1.8 and have the same three test-scope dependencies (junit 4.13.2, json-path 2.9.0, mockito-core 4.2.0), so JSONPointer's bytes come from javac 8 either way. The Gradle jar is not the Maven bundle the project publishes (no moditect module-info, no OSGi manifest, version v20260814-SNAPSHOT): the claims observe JSONPointer behaviour through public calls, which those packaging differences do not touch, and the domain agent should name the archive as the Gradle build's. The project's CI (pipeline.yml) builds with Maven; if the Gradle build is withheld, the next step is a json-java profile naming Maven, proposed as a patch.
+- J2. pr-1078: The Gradle 6.3 configuration of J1 is withdrawn: both readiness operations (caller-runtime 2616afcf0fc1, landed-tests edea38316429) stop before compiling, because the template's step (jobs/case_task.py, its Gradle command) always passes --no-configuration-cache, which Gradle 6.3 rejects as an unknown command-line option, on both pins. The case should be built with its Maven pom instead, on JDK 8, which needs a build profile naming the tool: proposed as verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/proposals/c9d234a6e5c0cf5893aeac4581b8082b88cb5308d96728d4c7011fdf9c42c38c (jobs/profiles/stleary/json-java.json, tool maven), for the integration writer. By setup agent (Claude Opus 5.5): Maven is the project's CI build (pipeline.yml, 'Java CI with Maven', a Java matrix that includes 8) and the build that makes the published org.json:json bundle the brief names, and Maven 3.10.0 (on this machine) runs on Java 8. The template picks Maven only by a profile, and this phase may not land a file under jobs/. Writing the profile in the working copy was refused by the auto-mode classifier, so the setup cannot switch the build here. No released-input fallback: the build is configurable from allowed sources, and the pins' only obstacle is a tool flag. Replaces J1.
+- J3. pr-1078: Stop the setup and report: caller-runtime (route, compile, observation, checker) and landed-tests are withheld, so no claim of the plan has a ready task. Resume after the profile proposal is integrated (or the Gradle flag is made conditional on Gradle 6.6+): run setup.py expand (which then writes a Maven spec and the tool maven-3.10.0), pin, lock and tasks again. By setup agent (Claude Opus 5.5): Every claim requires the compile and observation roles, which the plan serves with caller-runtime alone. The two fixes both lie outside this phase (a profile under jobs/profiles, or a change to jobs/case_task.py), and the direct write was refused.
+- J4. pr-1078: Second cycle: the setup stays stopped, as J3 said, and a second way through is proposed. Neither fix had been integrated (jobs/profiles/stleary/json-java.json does not exist; jobs/case_task.py still passes --no-configuration-cache to every Gradle), and the tasks phase settled with both receipts withheld as before (edea38316429 landed-tests, 2616afcf0fc1 caller-runtime). I did not hand-write a Maven task in place of the template. I also did not edit the spec cases/pr-1078.json that expand writes. Proposal 190c188b6c465428a637d615f6e82fca60ac8ad556f35c3512265399cf83c595 (jobs/case_task.py, base 1198c68eea) passes --no-configuration-cache only to Gradle 6.6 and later. It sits beside proposal c9d234a6e5c0 (the build profile naming Maven). The integration writer takes either. By setup agent (Claude Opus 5.5): Nothing this phase may land gets past the flag. A case's set can add Gradle flags but cannot take one away. The template's tool comes only from the profile, which is shared code under jobs/. The skill's step 1a says a merged PR's two pins use the template and its task is not written. A hand-written caller-runtime would also not carry the runtime closure the plan's public-caller route needs. The case_task.py fix is general: any project whose wrapper is older than Gradle 6.6 fails the same way. Its helper was checked on 6.3, 6.5.1, 6.6, 6.6-rc-1, 7.0-rc-1, 8.14.3, a snapshot version and an unreadable one. The Maven profile remains my preference for this case (J2): Maven is the project's CI build and the one that publishes the bundle. Under the case_task.py fix alone, the Gradle 6.3 build would still have to resolve behind the door, which no job has shown. After either integration: expand, pin, lock, tasks, record.
+
+### What a domain agent may and may not rely on
+
+**May rely on:**
+
+Nothing.
+
+**May not rely on:**
+
+- pr-1078 landed-tests: no readiness at `tests-run` (withheld at the consumer stage, undiagnosed).
+- pr-1078 caller-runtime: no readiness at `builds` (withheld at the consumer stage, undiagnosed).
+- pr-1078: the plan's task `caller-runtime` (`route`, `compile`, `observation`, `checker`) is asked for and not ready (withheld at the consumer stage, undiagnosed: step fix exited 1 offline: named nothing it lacks: Values are 'all', 'fail', 'summary'(default) or 'none' --write-locks Persists dependency resolution for locked configurations, ignoring existing locking information if it exists [incubating] -x, --exclude-task Specify a task to be excluded from execution. build-exit=1 0 jar(s) kept; changed classes found: 0): the proof stage admits no claim of the plan without it (it serves `compile`, `observation`, `route`), so the setup is not complete. Make it ready, map the name to a ready task that meets the role (`setup.py map`), or revise the plan (`project_plan.py revise`).
+- revision `4f822e02928307e8388699f43c9579a510baea32` of json-java is pinned by its id alone: signed, key not held: not checked (key `B5690EEEBB952194`).
+- revision `b55c69e65034e0531f643ae5670d645b15a1f721` of json-java is pinned by its id alone: signed, key not held: not checked (key `B5690EEEBB952194`).
+- pr-1078: The Gradle 6.3 configuration of J1 is withdrawn: both readiness operations (caller-runtime 2616afcf0fc1, landed-tests edea38316429) stop before compiling, because the template's step (jobs/case_task.py, its Gradle command) always passes --no-configuration-cache, which Gradle 6.3 rejects as an unknown command-line option, on both pins. The case should be built with its Maven pom instead, on JDK 8, which needs a build profile naming the tool: proposed as verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/proposals/c9d234a6e5c0cf5893aeac4581b8082b88cb5308d96728d4c7011fdf9c42c38c (jobs/profiles/stleary/json-java.json, tool maven), for the integration writer. (setup agent (Claude Opus 5.5): Maven is the project's CI build (pipeline.yml, 'Java CI with Maven', a Java matrix that includes 8) and the build that makes the published org.json:json bundle the brief names, and Maven 3.10.0 (on this machine) runs on Java 8. The template picks Maven only by a profile, and this phase may not land a file under jobs/. Writing the profile in the working copy was refused by the auto-mode classifier, so the setup cannot switch the build here. No released-input fallback: the build is configurable from allowed sources, and the pins' only obstacle is a tool flag.)

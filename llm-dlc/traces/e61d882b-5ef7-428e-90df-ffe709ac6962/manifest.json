@@ -40272,6 +40272,22 @@
       "log_sha256": "e66fe5764ec4e9d839d2577a5025be741f812e6fae709c35aafdfee979674016"
     },
     {
+      "change_id": "uwxptwmuvmynmnpsxsmsknrmywrrskum",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up commons-text #770: request with three tasks, pin job (verification pending)",
+      "body": "The setup request for apache/commons-text#770 (parent 52c1e545be7c, fix 14657580972a) now asks for three tasks: landed-tests at tests-run from the task template, caller-runtime at builds under the plan's observation/checker name, and attached-test-jar at builds through a step of the setup's own that keeps each pin's -tests.jar, its main JAR and the ordered test class path (the template leaves -tests.jar out). Maven 3.10.0 on Temurin JDK 21.0.13, resolving from this machine's S-batch mirror and then Maven Central. Judgment calls J1-J4 are recorded. Verified with setup.py check and expand; the pin job 20261211-074705-pr-commons-text-770-pin-b359a6a3 is submitted (batch pr-commons-text-770-f21c1d94a919-pin).",
+      "log_sha256": "e66fe5764ec4e9d839d2577a5025be741f812e6fae709c35aafdfee979674016"
+    },
+    {
+      "change_id": "ylutmuuvwwplmqmxyoqkkqmpqvwyrtkv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up commons-text #770: input lock and three readiness operations (verification pending)",
+      "body": "The pin job passed: both pins are in the bare mirror (pinned by commit id; their signing keys 530AA5F25C25011F and B5690EEEBB952194 are not among the batch's keys), and JDK 21.0.13 and Maven 3.10.0 are pinned by tree digest. From the lock, one readiness operation for each task: landed-tests (tests-run), caller-runtime (builds), attached-test-jar (builds). Their jobs are batch pr-commons-text-770-f21c1d94a919: 20261211-074705-pr-commons-text-770-pr-770-landed-tests-1e39d4c9, -caller-runtim-8b624612 and -attached-test-211fa331.",
+      "log_sha256": "e66fe5764ec4e9d839d2577a5025be741f812e6fae709c35aafdfee979674016"
+    },
+    {
       "change_id": "uswpsvlrmsulynoqoytkkukmxyqouztx",
       "commit_id": null,
       "immutable": false,
@@ -40328,19 +40344,19 @@
       "log_sha256": "e66fe5764ec4e9d839d2577a5025be741f812e6fae709c35aafdfee979674016"
     },
     {
-      "change_id": "uwxptwmuvmynmnpsxsmsknrmywrrskum",
+      "change_id": "mptkoysylrqkznprtolvoznztrrvzsox",
       "commit_id": null,
       "immutable": false,
-      "summary": "Set up commons-text #770: request with three tasks, pin job (verification pending)",
-      "body": "The setup request for apache/commons-text#770 (parent 52c1e545be7c, fix 14657580972a) now asks for three tasks: landed-tests at tests-run from the task template, caller-runtime at builds under the plan's observation/checker name, and attached-test-jar at builds through a step of the setup's own that keeps each pin's -tests.jar, its main JAR and the ordered test class path (the template leaves -tests.jar out). Maven 3.10.0 on Temurin JDK 21.0.13, resolving from this machine's S-batch mirror and then Maven Central. Judgment calls J1-J4 are recorded. Verified with setup.py check and expand; the pin job 20261211-074705-pr-commons-text-770-pin-b359a6a3 is submitted (batch pr-commons-text-770-f21c1d94a919-pin).",
+      "summary": "Set up json-java#1078: request, case spec and pin job (verification pending)",
+      "body": "Filled the setup request for stleary/json-java#1078 (JSONPointer decodes each token once): the task template with the runtime closure, JDK 8, the brief's routing index, and the local S-batch mirror then Maven Central as sources. expand wrote the plan's caller-runtime task beside landed-tests. Judgment J1 records why the Gradle 6.3 build on JDK 8 is used rather than the Maven pom. Pin job 20261211-074740-pr-json-java-1078-88-pin-02271c38 submitted (batch pr-json-java-1078-88baa33522f2-pin).",
       "log_sha256": "e66fe5764ec4e9d839d2577a5025be741f812e6fae709c35aafdfee979674016"
     },
     {
-      "change_id": "ylutmuuvwwplmqmxyoqkkqmpqvwyrtkv",
+      "change_id": "wsmxooxzxwotmqwmvptrlwoplsnkprop",
       "commit_id": null,
       "immutable": false,
-      "summary": "Set up commons-text #770: input lock and three readiness operations (verification pending)",
-      "body": "The pin job passed: both pins are in the bare mirror (pinned by commit id; their signing keys 530AA5F25C25011F and B5690EEEBB952194 are not among the batch's keys), and JDK 21.0.13 and Maven 3.10.0 are pinned by tree digest. From the lock, one readiness operation for each task: landed-tests (tests-run), caller-runtime (builds), attached-test-jar (builds). Their jobs are batch pr-commons-text-770-f21c1d94a919: 20261211-074705-pr-commons-text-770-pr-770-landed-tests-1e39d4c9, -caller-runtim-8b624612 and -attached-test-211fa331.",
+      "summary": "Set up json-java#1078: input lock and two readiness tasks (verification pending)",
+      "body": "The pin job 20261211-074740-pr-json-java-1078-88-pin-02271c38 passed and the input lock holds 5 entries with no problems. Gave the request its operation base (no earlier cache: trees from the mirror, dependencies through the door). Submitted the readiness jobs for landed-tests (tests-run, JSONPointerTest on both pins) and caller-runtime (builds, the plan's task with each side's runtime closure): jobs 20261211-074740-pr-json-java-1078-88-pr-1078-landed-tests-ece891a3 and 20261211-074740-pr-json-java-1078-88-pr-1078-caller-runti-c3ab69a7, batch pr-json-java-1078-88baa33522f2.",
       "log_sha256": "e66fe5764ec4e9d839d2577a5025be741f812e6fae709c35aafdfee979674016"
     }
   ],
