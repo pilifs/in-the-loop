@@ -1,0 +1,140 @@
+transplanted src/test/java/org/json/junit/JSONPointerTest.java
+case=pr-1083 step=transplant revision=b55c69e65034e0531f643ae5670d645b15a1f721 tool=maven door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-1.8.0_512=1.8.0_512; the build runs on jdk-1.8.0_512
+main modules: .; landed test classes at this pin: org.json.junit.JSONPointerTest
+build: /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B -e --no-transfer-progress -Dmaven.test.failure.ignore=true --global-toolchains /home/filip/code/in-the-loop/verification/.state/attempts/20261211-111230-pr-json-java-1083-fd-pr-1083-landed-tests-0f56e2e2/001-8280f7/work/verification/setups/pr-json-java-1083-fdd889a05ba3/out/pr-1083/landed-tests/.build-pr-1083-transplant-m3uj4hpf/toolchains.xml --toolchains /home/filip/code/in-the-loop/verification/.state/attempts/20261211-111230-pr-json-java-1083-fd-pr-1083-landed-tests-0f56e2e2/001-8280f7/work/verification/setups/pr-json-java-1083-fdd889a05ba3/out/pr-1083/landed-tests/.build-pr-1083-transplant-m3uj4hpf/toolchains.xml -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true -Dtest=org.json.junit.JSONPointerTest,org.json.junit.JSONPointerTest$* -Dsurefire.failIfNoSpecifiedTests=false package
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] Inspecting build with total of 1 modules
+[INFO] Installing Central Publishing features
+[INFO] 
+[INFO] ---------------------------< org.json:json >----------------------------
+[INFO] Building JSON in Java 20260814
+[INFO]   from pom.xml
+[INFO] -------------------------------[ bundle ]-------------------------------
+[WARNING] Ignoring incompatible plugin version 4.0.0-beta-2: 
+The plugin org.apache.maven.plugins:maven-resources-plugin:4.0.0-beta-2 has unmet prerequisites: 
+	Required Java version 17 is not met by current version: 1.8.0_512
+	Required Maven version 4.0.0-rc-7 is not met by current version 3.10.0
+[INFO] Latest version of plugin org.apache.maven.plugins:maven-resources-plugin failed compatibility check
+[INFO] Looking for compatible RELEASE version of plugin org.apache.maven.plugins:maven-resources-plugin
+[WARNING] Ignoring incompatible plugin version 4.0.0-beta-1: 
+The plugin org.apache.maven.plugins:maven-resources-plugin:4.0.0-beta-1 has unmet prerequisites: 
+	Required Java version 17 is not met by current version: 1.8.0_512
+	Required Maven version 4.0.0-beta-3 is not met by current version 3.10.0
+[INFO] Selected plugin org.apache.maven.plugins:maven-resources-plugin:3.5.0
+[WARNING] Ignoring incompatible plugin version 4.0.0-beta-3: 
+The plugin org.apache.maven.plugins:maven-install-plugin:4.0.0-beta-3 has unmet prerequisites: 
+	Required Java version 17 is not met by current version: 1.8.0_512
+	Required Maven version 4.0.0-rc-6 is not met by current version 3.10.0
+[INFO] Latest version of plugin org.apache.maven.plugins:maven-install-plugin failed compatibility check
+[INFO] Looking for compatible RELEASE version of plugin org.apache.maven.plugins:maven-install-plugin
+[WARNING] Ignoring incompatible plugin version 4.0.0-beta-2: 
+The plugin org.apache.maven.plugins:maven-install-plugin:4.0.0-beta-2 has unmet prerequisites: 
+	Required Java version 17 is not met by current version: 1.8.0_512
+	Required Maven version 4.0.0-rc-2 is not met by current version 3.10.0
+[WARNING] Ignoring incompatible plugin version 4.0.0-beta-1: 
+The plugin org.apache.maven.plugins:maven-install-plugin:4.0.0-beta-1 has unmet prerequisites: 
+	Required Java version 17 is not met by current version: 1.8.0_512
+	Required Maven version 4.0.0-beta-3 is not met by current version 3.10.0
+[INFO] Selected plugin org.apache.maven.plugins:maven-install-plugin:3.2.0
+[WARNING] Ignoring incompatible plugin version 4.0.0-beta-3: 
+The plugin org.apache.maven.plugins:maven-deploy-plugin:4.0.0-beta-3 has unmet prerequisites: 
+	Required Java version 17 is not met by current version: 1.8.0_512
+	Required Maven version 4.0.0-rc-6 is not met by current version 3.10.0
+[INFO] Latest version of plugin org.apache.maven.plugins:maven-deploy-plugin failed compatibility check
+[INFO] Looking for compatible RELEASE version of plugin org.apache.maven.plugins:maven-deploy-plugin
+[WARNING] Ignoring incompatible plugin version 4.0.0-beta-2: 
+The plugin org.apache.maven.plugins:maven-deploy-plugin:4.0.0-beta-2 has unmet prerequisites: 
+	Required Java version 17 is not met by current version: 1.8.0_512
+	Required Maven version 4.0.0-rc-2 is not met by current version 3.10.0
+[WARNING] Ignoring incompatible plugin version 4.0.0-beta-1: 
+The plugin org.apache.maven.plugins:maven-deploy-plugin:4.0.0-beta-1 has unmet prerequisites: 
+	Required Java version 17 is not met by current version: 1.8.0_512
+	Required Maven version 4.0.0-beta-3 is not met by current version 3.10.0
+[INFO] Selected plugin org.apache.maven.plugins:maven-deploy-plugin:3.2.0
+[WARNING] Parameter 'additionalparam' is unknown for plugin 'maven-javadoc-plugin:3.5.0:jar (attach-javadocs)'
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ json ---
+[INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop/verification/.state/attempts/20261211-111230-pr-json-java-1083-fd-pr-1083-landed-tests-0f56e2e2/001-8280f7/work/verification/setups/pr-json-java-1083-fdd889a05ba3/out/pr-1083/landed-tests/.build-pr-1083-transplant-m3uj4hpf/tree/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ json ---
+[INFO] Changes detected - recompiling the module! :source
+[INFO] Compiling 26 source files with javac [debug target 1.8] to target/classes
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261211-111230-pr-json-java-1083-fd-pr-1083-landed-tests-0f56e2e2/001-8280f7/work/verification/setups/pr-json-java-1083-fdd889a05ba3/out/pr-1083/landed-tests/.build-pr-1083-transplant-m3uj4hpf/tree/src/main/java/org/json/JSONMLParserConfiguration.java: Some input files use or override a deprecated API.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261211-111230-pr-json-java-1083-fd-pr-1083-landed-tests-0f56e2e2/001-8280f7/work/verification/setups/pr-json-java-1083-fdd889a05ba3/out/pr-1083/landed-tests/.build-pr-1083-transplant-m3uj4hpf/tree/src/main/java/org/json/JSONMLParserConfiguration.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ json ---
+[INFO] Copying 9 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.11.0:testCompile (default-testCompile) @ json ---
+[INFO] Changes detected - recompiling the module! :dependency
+[INFO] Compiling 59 source files with javac [debug target 1.8] to target/test-classes
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261211-111230-pr-json-java-1083-fd-pr-1083-landed-tests-0f56e2e2/001-8280f7/work/verification/setups/pr-json-java-1083-fdd889a05ba3/out/pr-1083/landed-tests/.build-pr-1083-transplant-m3uj4hpf/tree/src/test/java/org/json/junit/JSONObjectTest.java: /home/filip/code/in-the-loop/verification/.state/attempts/20261211-111230-pr-json-java-1083-fd-pr-1083-landed-tests-0f56e2e2/001-8280f7/work/verification/setups/pr-json-java-1083-fdd889a05ba3/out/pr-1083/landed-tests/.build-pr-1083-transplant-m3uj4hpf/tree/src/test/java/org/json/junit/JSONObjectTest.java uses or overrides a deprecated API.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261211-111230-pr-json-java-1083-fd-pr-1083-landed-tests-0f56e2e2/001-8280f7/work/verification/setups/pr-json-java-1083-fdd889a05ba3/out/pr-1083/landed-tests/.build-pr-1083-transplant-m3uj4hpf/tree/src/test/java/org/json/junit/JSONObjectTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- surefire:3.6.1:test (default-test) @ json ---
+[INFO] Surefire report directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261211-111230-pr-json-java-1083-fd-pr-1083-landed-tests-0f56e2e2/001-8280f7/work/verification/setups/pr-json-java-1083-fdd889a05ba3/out/pr-1083/landed-tests/.build-pr-1083-transplant-m3uj4hpf/tree/target/surefire-reports
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] parallel='none', perCoreThreadCount=true, threadCount=0, useUnlimitedThreads=false, threadCountSuites=0, threadCountClasses=0, threadCountMethods=0, parallelOptimized=true, enableOutErrElements=true, enablePropertiesElement=true
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running org.json.junit.JSONPointerTest
+[ERROR] Tests run: 38, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 0.090 s <<< FAILURE! -- in org.json.junit.JSONPointerTest
+[ERROR] org.json.junit.JSONPointerTest.toURIFragment -- Time elapsed: 0.005 s <<< FAILURE!
+org.junit.ComparisonFailure: expected:<#/m%7E[0]n> but was:<#/m%7E[]n>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at org.json.junit.JSONPointerTest.toURIFragment(JSONPointerTest.java:222)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+
+[ERROR] org.json.junit.JSONPointerTest.toURIFragmentEscaping -- Time elapsed: 0 s <<< FAILURE!
+org.junit.ComparisonFailure: expected:<#/obj/other%7E[0key/another%7E1]key/0> but was:<#/obj/other%7E[key/another%2F]key/0>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at org.json.junit.JSONPointerTest.toURIFragmentEscaping(JSONPointerTest.java:232)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+
+[ERROR] org.json.junit.JSONPointerTest.toURIFragmentRoundTrip -- Time elapsed: 0 s <<< FAILURE!
+org.junit.ComparisonFailure: expected:<[tilde one]> but was:<[slash]>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at org.json.junit.JSONPointerTest.toURIFragmentRoundTrip(JSONPointerTest.java:241)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   JSONPointerTest.toURIFragment:222 expected:<#/m%7E[0]n> but was:<#/m%7E[]n>
+[ERROR]   JSONPointerTest.toURIFragmentEscaping:232 expected:<#/obj/other%7E[0key/another%7E1]key/0> but was:<#/obj/other%7E[key/another%2F]key/0>
+[ERROR]   JSONPointerTest.toURIFragmentRoundTrip:241 expected:<[tilde one]> but was:<[slash]>
+[INFO] 
+[ERROR] Tests run: 38, Failures: 3, Errors: 0, Skipped: 0
+[INFO] 
+[ERROR] There are test failures.
+
+See /home/filip/code/in-the-loop/verification/.state/attempts/20261211-111230-pr-json-java-1083-fd-pr-1083-landed-tests-0f56e2e2/001-8280f7/work/verification/setups/pr-json-java-1083-fdd889a05ba3/out/pr-1083/landed-tests/.build-pr-1083-transplant-m3uj4hpf/tree/target/surefire-reports for the individual test results.
+See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[INFO] 
+[INFO] --- bundle:5.1.9:bundle (default-bundle) @ json ---
+[INFO] Building bundle: /home/filip/code/in-the-loop/verification/.state/attempts/20261211-111230-pr-json-java-1083-fd-pr-1083-landed-tests-0f56e2e2/001-8280f7/work/verification/setups/pr-json-java-1083-fdd889a05ba3/out/pr-1083/landed-tests/.build-pr-1083-transplant-m3uj4hpf/tree/target/json-20260814.jar
+[INFO] Writing manifest: /home/filip/code/in-the-loop/verification/.state/attempts/20261211-111230-pr-json-java-1083-fd-pr-1083-landed-tests-0f56e2e2/001-8280f7/work/verification/setups/pr-json-java-1083-fdd889a05ba3/out/pr-1083/landed-tests/.build-pr-1083-transplant-m3uj4hpf/tree/target/classes/META-INF/MANIFEST.MF
+[INFO] 
+[INFO] --- source:3.3.0:jar-no-fork (attach-sources) @ json ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- javadoc:3.5.0:jar (attach-javadocs) @ json ---
+[INFO] Skipping javadoc generation
+[INFO] 
+[INFO] --- moditect:1.0.0.Final:add-module-info (add-module-infos) @ json ---
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  24.150 s
+[INFO] Finished at: 2026-12-11T12:04:45Z
+[INFO] ------------------------------------------------------------------------
+build-exit=0
+{"buildExit": 0, "case": "pr-1083", "decisions": {"agentPreload": {"agents": [], "asked": true, "jvms": 0}, "buildOn": "jdk-1.8.0_512", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-1.8.0_512": {"feature": 8, "implementor": "Eclipse Adoptium", "version": "1.8.0_512"}}, "profile": []}, "errors": 0, "failing": ["org.json.junit.JSONPointerTest.toURIFragment", "org.json.junit.JSONPointerTest.toURIFragmentEscaping", "org.json.junit.JSONPointerTest.toURIFragmentRoundTrip"], "failures": 3, "landedClasses": ["org.json.junit.JSONPointerTest"], "reports": 1, "revision": "b55c69e65034e0531f643ae5670d645b15a1f721", "skipped": 0, "step": "transplant", "tests": 38, "verdict": "fails"}
