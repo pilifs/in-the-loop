@@ -1,0 +1,1664 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/commons-text/pull/770",
+  "kind": "landed",
+  "summary": "Does a one-edit threshold admit an adjacent swap of two non-ASCII characters, and do equal inputs cost zero even when their elements are distinct objects?",
+  "revisions": {
+    "parent": "52c1e545be7c0c0fad766e4133a055706f4a222d",
+    "fix": "14657580972a27e504d08c1057699aaa31e0e6bc"
+  },
+  "compare": "https://github.com/apache/commons-text/compare/52c1e545be7c0c0fad766e4133a055706f4a222d...14657580972a27e504d08c1057699aaa31e0e6bc",
+  "submittedHead": "9dde1b8d6abcfea813f0866fad4922c1e32b275e",
+  "targetTip": "52c1e545be7c0c0fad766e4133a055706f4a222d",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "770.1",
+      "role": "Intent",
+      "domain": "At threshold 1, apply(\"你好\", \"好你\").",
+      "statement": "Parent returns -1. Landing returns 1.",
+      "basis": "One adjacent swap suffices and zero edits cannot change the order. Identity comparisons miss both cross-matches on the specified JVM.",
+      "falsifier": "A landed rejection or any result other than the predicted score on either side.",
+      "control": "q3",
+      "subjectId": "subject-35d5acf78d59",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "-1",
+          "stdoutBytes": "ZGlzdGluY3QgYm94ZXM6IOS9oD10cnVlLCDlpb09dHJ1ZQo="
+        },
+        "fix": {
+          "return": "1",
+          "stdoutBytes": "ZGlzdGluY3QgYm94ZXM6IOS9oD10cnVlLCDlpb09dHJ1ZQo="
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Repair ordinary matching alone and leave the transposition guard comparing identities.",
+        "observation": "At threshold 1, apply(\"你好\", \"好你\"). Read -1 on the parent and 1 on the landing.",
+        "independentControl": "Both pins transpose \"ab\" to \"ba\" at threshold 1 for a score of 1."
+      },
+      "deployment": "pins",
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "-1",
+            "stdoutBytes": "ZGlzdGluY3QgYm94ZXM6IOS9oD10cnVlLCDlpb09dHJ1ZQo="
+          },
+          "receipt": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1",
+            "stdoutBytes": "ZGlzdGluY3QgYm94ZXM6IOS9oD10cnVlLCDlpb09dHJ1ZQo="
+          },
+          "receipt": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "770.2",
+      "role": "Variation",
+      "domain": "Keep the receiver and left input fixed. Reverse only the right input to \"你好\" and repeat apply.",
+      "statement": "Parent returns -1. Landing returns 0.",
+      "basis": "The two ordered inputs now agree at every position. On the parent both noncached values still mismatch.",
+      "falsifier": "Any nonzero landed score or acceptance by the parent.",
+      "control": "q3",
+      "subjectId": "subject-35d5acf78d59",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "-1",
+          "stdoutBytes": "cHJpb3Igc3dhcD0tMQo="
+        },
+        "fix": {
+          "return": "0",
+          "stdoutBytes": "cHJpb3Igc3dhcD0xCg=="
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Recognize a swap but charge one substitution for equal noncached elements.",
+        "observation": "Keep the receiver and left input fixed. Reverse only the right input to \"你好\" and repeat apply. Read -1 on the parent and 0 on the landing.",
+        "independentControl": "Both pins transpose \"ab\" to \"ba\" at threshold 1 for a score of 1."
+      },
+      "deployment": "pins",
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "-1",
+            "stdoutBytes": "cHJpb3Igc3dhcD0tMQo="
+          },
+          "receipt": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "0",
+            "stdoutBytes": "cHJpb3Igc3dhcD0xCg=="
+          },
+          "receipt": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "770.3",
+      "role": "Control",
+      "domain": "At threshold 1, apply(\"ab\", \"ba\").",
+      "statement": "Parent returns 1. Landing returns 1.",
+      "basis": "One adjacent swap exchanges two distinct ASCII units, whose boxes are cached.",
+      "falsifier": "A rejection, zero, or any score above one.",
+      "control": "q8",
+      "subjectId": "subject-35d5acf78d59",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "1"
+        },
+        "fix": {
+          "return": "1"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Break transpositions of cached characters while repairing uncached ones.",
+        "observation": "At threshold 1, apply(\"ab\", \"ba\"). Read 1 on the parent and 1 on the landing.",
+        "independentControl": "Both pins score \"a\" against \"b\" as 1 without a threshold.",
+        "remainingQuestion": "Does value equality also govern uncached characters and generic tokens in the changed calls?"
+      },
+      "deployment": "pins",
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1"
+          },
+          "receipt": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1"
+          },
+          "receipt": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "770.4",
+      "role": "Challenge",
+      "domain": "Without a threshold call the generic apply with two one-element `SimilarityInput<String>` arguments. Each holds its own new String(\"tile\").",
+      "statement": "Parent returns 1. Landing returns 0.",
+      "basis": "The two stored tokens are distinct objects with equal String values. Equal singleton sequences require zero edits.",
+      "falsifier": "The unlimited generic call returns 1 on the landing or 0 on the parent.",
+      "control": "q8",
+      "subjectId": "subject-35d5acf78d59",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "1"
+        },
+        "fix": {
+          "return": "0"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Fix Character comparison only, or use identity for non-Character tokens.",
+        "observation": "Without a threshold call the generic apply with two one-element `SimilarityInput<String>` arguments. Each holds its own new String(\"tile\"). Read 1 on the parent and 0 on the landing.",
+        "independentControl": "Both pins score \"a\" against \"b\" as 1 without a threshold."
+      },
+      "deployment": "pins",
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1"
+          },
+          "receipt": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "0"
+          },
+          "receipt": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "770.5",
+      "role": "Remaining defect",
+      "domain": "Without a threshold, apply(\"CA\", \"ABC\").",
+      "statement": "The unlimited apply(\"CA\", \"ABC\") overcounts the minimum of two edits on both revisions. Parent returns 3. Landing returns 3.",
+      "basis": "Under the public edit description, CA → AC → ABC takes two operations. One insertion cannot both grow the string and reverse C and A. The implementation uses optimal string alignment, which excludes this overlapping history.",
+      "falsifier": "A score of 2 on either side refutes the predicted missing unrestricted-distance property there.",
+      "control": "q3",
+      "subjectId": "subject-35d5acf78d59",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "3"
+        },
+        "fix": {
+          "return": "3"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "The implementation permits a letter moved by transposition to participate in an overlapping edit as in unrestricted distance.",
+        "observation": "Without a threshold, apply(\"CA\", \"ABC\"). Read 3 on the parent and 3 on the landing.",
+        "independentControl": "Both pins transpose \"ab\" to \"ba\" at threshold 1 for a score of 1."
+      },
+      "deployment": "pins",
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "3"
+          },
+          "receipt": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "3"
+          },
+          "receipt": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q6",
+      "briefId": "770.6",
+      "role": "Artifact intent",
+      "domain": "Read the limited String argument provider from the attached tests archive. Retain tuples with any non-ASCII char in the left input, in stream order.",
+      "statement": "Parent returns []. Landing returns [(café,café,1,0),(你好,你好,1,0),(naïve,naïve,1,0),(caféè,cafèé,1,1),(你好,好你,1,1)].",
+      "basis": "The landed provider appends five tuples to its formerly ASCII-only sequence. Each tuple gives left, right, threshold and expected score.",
+      "falsifier": "Any missing, extra, reordered or unequal tuple, or a different parent selection.",
+      "control": "q7",
+      "subjectId": "subject-a01f163e392e",
+      "method": "artifact-check",
+      "requiresRoles": [
+        "observation",
+        "compile"
+      ],
+      "expected": {
+        "parent": {
+          "return": "[]"
+        },
+        "fix": {
+          "return": "[(café,café,1,0),(你好,你好,1,0),(naïve,naïve,1,0),(caféè,cafèé,1,1),(你好,好你,1,1)]"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Ship the old provider or omit or reorder a new case despite updating the source.",
+        "observation": "Read the limited String argument provider from the attached tests archive. Retain tuples with any non-ASCII char in the left input, in stream order. Read [] on the parent and [(café,café,1,0),(你好,你好,1,0),(naïve,naïve,1,0),(caféè,cafèé,1,1),(你好,好你,1,1)] on the landing.",
+        "independentControl": "The first limited tuple in the same packaged provider is (\"\",\"test\",10,4) on both."
+      },
+      "deployment": "test-archive",
+      "sides": {
+        "parent": {
+          "claim": "q6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[]"
+          },
+          "receipt": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/observations.json",
+          "deployment": "test-archive"
+        },
+        "fix": {
+          "claim": "q6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[(café,café,1,0),(你好,你好,1,0),(naïve,naïve,1,0),(caféè,cafèé,1,1),(你好,好你,1,1)]"
+          },
+          "receipt": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/observations.json",
+          "deployment": "test-archive"
+        }
+      }
+    },
+    {
+      "id": "q7",
+      "briefId": "770.7",
+      "role": "Control",
+      "domain": "From the attached tests archive read the first tuple of the limited String provider, then the first of the unlimited String provider.",
+      "statement": "Parent returns (\"\",test,10,4) / (\"\",test,4). Landing returns (\"\",test,10,4) / (\"\",test,4).",
+      "basis": "The original empty-to-four-character case remains first on both pins.",
+      "falsifier": "A missing or different first tuple.",
+      "control": "q8",
+      "subjectId": "subject-a01f163e392e",
+      "method": "artifact-check",
+      "requiresRoles": [
+        "observation",
+        "compile"
+      ],
+      "expected": {
+        "parent": {
+          "return": "(\"\",test,10,4) / (\"\",test,4)"
+        },
+        "fix": {
+          "return": "(\"\",test,10,4) / (\"\",test,4)"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Replace the original provider with just the new cases.",
+        "observation": "From the attached tests archive read the first tuple of the limited String provider, then the first of the unlimited String provider. Read (\"\",test,10,4) / (\"\",test,4) on the parent and (\"\",test,10,4) / (\"\",test,4) on the landing.",
+        "independentControl": "On both pins the unlimited String provider begins with (\"\",\"test\",4).",
+        "remainingQuestion": "Does the archive also expose all five newly added limited rows in order?"
+      },
+      "deployment": "test-archive",
+      "sides": {
+        "parent": {
+          "claim": "q7",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "(\"\",test,10,4) / (\"\",test,4)"
+          },
+          "receipt": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/observations.json",
+          "deployment": "test-archive"
+        },
+        "fix": {
+          "claim": "q7",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "(\"\",test,10,4) / (\"\",test,4)"
+          },
+          "receipt": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/observations.json",
+          "deployment": "test-archive"
+        }
+      }
+    },
+    {
+      "id": "q8",
+      "briefId": "770.8",
+      "role": "Control",
+      "domain": "Without a threshold, apply(\"a\", \"b\").",
+      "statement": "Parent returns 1. Landing returns 1.",
+      "basis": "One substitution is necessary and sufficient.",
+      "falsifier": "Any return other than one.",
+      "control": "q3",
+      "subjectId": "subject-35d5acf78d59",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "1"
+        },
+        "fix": {
+          "return": "1"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Count every comparison as equal, including unequal tokens.",
+        "observation": "Without a threshold, apply(\"a\", \"b\"). Read 1 on the parent and 1 on the landing.",
+        "independentControl": "Both pins transpose \"ab\" to \"ba\" at threshold 1 for a score of 1.",
+        "remainingQuestion": "Does value equality also govern uncached characters and generic tokens in the changed calls?"
+      },
+      "deployment": "pins",
+      "sides": {
+        "parent": {
+          "claim": "q8",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1"
+          },
+          "receipt": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q8",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1"
+          },
+          "receipt": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "equal-singleton-score-is-zero",
+      "role": "Formal obligation",
+      "subjectId": "subject-35d5acf78d59",
+      "method": "strict bounded bytecode",
+      "parentQuestions": [
+        "q4"
+      ],
+      "statement": "PublicCaller.equalSingleton(0) returns false on the parent and true on the landing. It tests whether the unlimited score of two distinct equal singleton tokens is zero.",
+      "domain": "Two one-element SimilarityInput<String> instances holding separate new String(\"tile\") objects. PublicCaller#equalSingleton(int), selector == 0, assert result, JVM replay 0 on Temurin 21.0.13+9-LTS. Unwind 32, maximum array length 96.",
+      "basis": "Equal singleton values require zero edits. The original caller reads the integer independently. The unchanged unlimited substitution control costs one on each revision.",
+      "falsifier": "A true parent readback or false landed readback contradicts the corresponding prediction. A checker result without independent qualification leaves the formal conclusion open.",
+      "control": "q8",
+      "requiresRoles": [
+        "observation",
+        "checker"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "equal-singleton-score-is-zero",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "receipt": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/native-parent.json",
+          "conclusion": "refuted by original JVM",
+          "witnesses": [
+            [
+              "0"
+            ]
+          ],
+          "observations": [
+            {
+              "args": [
+                "0"
+              ],
+              "value": false
+            }
+          ],
+          "formalConclusion": "open",
+          "checkerBlocker": "qualify the checker candidate violation independently"
+        },
+        "fix": {
+          "claim": "equal-singleton-score-is-zero",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "receipt": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/native-fix.json",
+          "conclusion": "matched on every replayed input",
+          "witnesses": [],
+          "observations": [
+            {
+              "args": [
+                "0"
+              ],
+              "value": true
+            }
+          ],
+          "formalConclusion": "open",
+          "checkerBlocker": "qualify the checker candidate verified independently"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261211-074705-pr-commons-text-770-review-98eafa0b",
+      "state": "collected",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 1,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "b8539f241b057a23d4444e19d0185b137ae5d324",
+      "finishedAt": "2026-12-11T09:15:49+00:00",
+      "receiptSha256": "df91c3006ad809ac92a2e0013f68f7f25cb435cbb9cc6736f128ceb3280ef52d",
+      "specification": "../../../../../jobs/2026/12/11/20261211-074705-pr-commons-text-770-review-98eafa0b.json",
+      "wallSeconds": 62.5,
+      "previousRegistration": "recorded against the preceding version of the plan or setup",
+      "evidence": "runs/20261211-074705-pr-commons-text-770-review-98eafa0b/execution.json",
+      "gradedAgainst": {
+        "revision": 2,
+        "planSha256": "e5a3c48d7582dea935507d60493047733527d74ba96aa52c0cafe54155c4fc90",
+        "rows": [
+          {
+            "claim": "q1",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "-1",
+              "stdoutBytes": "ZGlzdGluY3QgYm94ZXM6IOS9oD10cnVlLCDlpb09dHJ1ZQo="
+            }
+          },
+          {
+            "claim": "q2",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "-1",
+              "stdoutBytes": "cHJpb3Igc3dhcD0tMQo="
+            }
+          },
+          {
+            "claim": "q3",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "1"
+            }
+          },
+          {
+            "claim": "q4",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "1"
+            }
+          },
+          {
+            "claim": "q5",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "3"
+            }
+          },
+          {
+            "claim": "q8",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "1"
+            }
+          },
+          {
+            "claim": "q1",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "1",
+              "stdoutBytes": "ZGlzdGluY3QgYm94ZXM6IOS9oD10cnVlLCDlpb09dHJ1ZQo="
+            }
+          },
+          {
+            "claim": "q2",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "0",
+              "stdoutBytes": "cHJpb3Igc3dhcD0xCg=="
+            }
+          },
+          {
+            "claim": "q3",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "1"
+            }
+          },
+          {
+            "claim": "q4",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "0"
+            }
+          },
+          {
+            "claim": "q5",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "3"
+            }
+          },
+          {
+            "claim": "q8",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "1"
+            }
+          },
+          {
+            "claim": "q6",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "[]"
+            }
+          },
+          {
+            "claim": "q7",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "(\"\",test,10,4) / (\"\",test,4)"
+            }
+          },
+          {
+            "claim": "q6",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "[(café,café,1,0),(你好,你好,1,0),(naïve,naïve,1,0),(caféè,cafèé,1,1),(你好,好你,1,1)]"
+            }
+          },
+          {
+            "claim": "q7",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "(\"\",test,10,4) / (\"\",test,4)"
+            }
+          }
+        ],
+        "basis": "the attempt's own collected outcomes, held to the predictions of the plan it ran under; its artifacts' binding to the setup is not checked again here"
+      },
+      "openPairedClaims": {}
+    },
+    {
+      "job": "20261211-074705-pr-commons-text-770-review-389e1cb0",
+      "state": "collected",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "843c8d1219a5a9eea6a94744a84cd73ab6803b02",
+      "finishedAt": "2026-12-11T09:29:24+00:00",
+      "receiptSha256": "22f9f3f807b91b560508e68c6e3fd503803cf037710bd7f94778d6e9f6bfbf81",
+      "specification": "../../../../../jobs/2026/12/11/20261211-074705-pr-commons-text-770-review-389e1cb0.json",
+      "wallSeconds": 64.6,
+      "previousRegistration": "recorded against the preceding version of the plan or setup",
+      "evidence": "runs/20261211-074705-pr-commons-text-770-review-389e1cb0/execution.json",
+      "gradedAgainst": {
+        "revision": 3,
+        "planSha256": "ae839423ce1dde418f5dd771630dc20319e92aa7599d7ca891391197695864dc",
+        "rows": [
+          {
+            "claim": "q1",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "-1",
+              "stdoutBytes": "ZGlzdGluY3QgYm94ZXM6IOS9oD10cnVlLCDlpb09dHJ1ZQo="
+            }
+          },
+          {
+            "claim": "q2",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "-1",
+              "stdoutBytes": "cHJpb3Igc3dhcD0tMQo="
+            }
+          },
+          {
+            "claim": "q3",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "1"
+            }
+          },
+          {
+            "claim": "q4",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "1"
+            }
+          },
+          {
+            "claim": "q5",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "3"
+            }
+          },
+          {
+            "claim": "q8",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "1"
+            }
+          },
+          {
+            "claim": "q1",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "1",
+              "stdoutBytes": "ZGlzdGluY3QgYm94ZXM6IOS9oD10cnVlLCDlpb09dHJ1ZQo="
+            }
+          },
+          {
+            "claim": "q2",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "0",
+              "stdoutBytes": "cHJpb3Igc3dhcD0xCg=="
+            }
+          },
+          {
+            "claim": "q3",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "1"
+            }
+          },
+          {
+            "claim": "q4",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "0"
+            }
+          },
+          {
+            "claim": "q5",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "3"
+            }
+          },
+          {
+            "claim": "q8",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "1"
+            }
+          },
+          {
+            "claim": "q6",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "[]"
+            }
+          },
+          {
+            "claim": "q7",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "(\"\",test,10,4) / (\"\",test,4)"
+            }
+          },
+          {
+            "claim": "q6",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "[(café,café,1,0),(你好,你好,1,0),(naïve,naïve,1,0),(caféè,cafèé,1,1),(你好,好你,1,1)]"
+            }
+          },
+          {
+            "claim": "q7",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "(\"\",test,10,4) / (\"\",test,4)"
+            }
+          }
+        ],
+        "basis": "the attempt's own collected outcomes, held to the predictions of the plan it ran under; its artifacts' binding to the setup is not checked again here"
+      },
+      "openPairedClaims": {}
+    },
+    {
+      "job": "20261211-074705-pr-commons-text-770-review-fe61ee86",
+      "state": "collected",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "e67bf611f3c0aea7da0544dce317ed5f08727fac",
+      "finishedAt": "2026-12-11T09:40:59+00:00",
+      "receiptSha256": "0b01a6a5e936ddedc532494be776905dca4e3c5511f6a9e0ead1876c244e5e34",
+      "specification": "../../../../../jobs/2026/12/11/20261211-074705-pr-commons-text-770-review-fe61ee86.json",
+      "wallSeconds": 63.4,
+      "evidence": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/pr-commons-text-770-f21c1d94a919/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/2dbc4f53acb654e3de5745339fc31ff275ec4597980724f0b5688db8a439d03f.json",
+        "job": "20261211-074705-pr-commons-text-770-pr-770-landed-tests-1e39d4c9",
+        "jobStatus": "passed"
+      },
+      {
+        "task": "caller-runtime",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/4ed259a23b008e9c526c54e645aebc5406d77e150193c01a085433f385e28f12.json",
+        "job": "20261211-074705-pr-commons-text-770-pr-770-caller-runtim-8b624612",
+        "jobStatus": "passed"
+      },
+      {
+        "task": "attached-test-jar",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/62b8f72e4402c0a199d9f6b17bdd7f2bb7545b337a33a66e4664062aec0b0d2a.json",
+        "job": "20261211-074705-pr-commons-text-770-pr-770-attached-test-211fa331",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3",
+      "q7",
+      "q8"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [
+      "equal-singleton-score-is-zero"
+    ],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 18
+    },
+    "timeToFirstUsefulSeconds": 5323.098296,
+    "maintainerQuestions": 1,
+    "openFormalSides": 2
+  },
+  "questions": [
+    "Does the public edit description promise unrestricted distance for overlapping edits, or is optimal string alignment the intended contract?"
+  ],
+  "priorWork": null,
+  "planRevision": {
+    "revision": 5,
+    "planSha256": "c90db88ff0d53ab0d35afe7a76b0c80b7bd023e58519005a82c748ecbfbb7f1f",
+    "frozenSha256": "3f7441c0429718516acd6efdafe2154a8e3767c7b1a722b988677df359546f9c",
+    "revisions": [
+      {
+        "revision": 1,
+        "by": {
+          "phase": "domain",
+          "run": "proof-line-9b5305e2ae9a484bec"
+        },
+        "at": "2026-12-11T08:54:48Z",
+        "what": "Bind the eight claims to their original JVM paths and retain the CJK box checks and same-receiver history.",
+        "why": "The classifier build supplies both archives. Its main JAR matches the caller-runtime inventory byte for byte on each revision. The API and checker use the caller-runtime scope, while the packaged fixture consumer uses the classifier and its matching dependencies.",
+        "kinds": [
+          "check",
+          "control",
+          "observation",
+          "prediction",
+          "question",
+          "task"
+        ],
+        "planSha256": "3ab578d05dfedda2c3b9e5fa38691e9a85bb61b7c42dde760dd0ad3c2611bc5a",
+        "registers": [
+          "q1",
+          "q2",
+          "q3",
+          "q4",
+          "q5",
+          "q6",
+          "q7",
+          "q8"
+        ]
+      },
+      {
+        "revision": 2,
+        "by": {
+          "phase": "domain",
+          "run": "proof-line-9b5305e2ae9a484bec"
+        },
+        "at": "2026-12-11T08:55:18Z",
+        "what": "Select the registered explicit launch manifest for both class paths.",
+        "why": "The module-derived route asks the classifier receipt alone for a runtime scope it does not supply. The explicit manifest takes its two-entry API path from caller-runtime and its classifier path from attached-test-jar. Both receipts identify the same main archive on each pin.",
+        "kinds": [
+          "observation"
+        ],
+        "planSha256": "e5a3c48d7582dea935507d60493047733527d74ba96aa52c0cafe54155c4fc90"
+      },
+      {
+        "revision": 3,
+        "by": {
+          "phase": "domain",
+          "run": "proof-line-9b5305e2ae9a484bec"
+        },
+        "at": "2026-12-11T09:25:30Z",
+        "what": "Verify the defining JUnit dependency in the packaged fixture consumer.",
+        "why": "The first job measured all sixteen outcomes. Publication refused Arguments because a dependency cannot serve as a project archive provider. The consumer now checks its defining JAR name and SHA-256 directly on each fixture call. The same registered Commons Text providers, ordered archives, predictions, predicates, controls and JVM remain in force.",
+        "kinds": [
+          "observation"
+        ],
+        "planSha256": "ae839423ce1dde418f5dd771630dc20319e92aa7599d7ca891391197695864dc"
+      },
+      {
+        "revision": 4,
+        "by": {
+          "phase": "domain",
+          "run": "proof-line-9b5305e2ae9a484bec"
+        },
+        "at": "2026-12-11T09:36:59Z",
+        "what": "Record the zero-score predicate for the equal singleton caller separately from its integer score.",
+        "why": "Two passed jobs returned score 1 and predicate false on the parent, score 0 and predicate true on the landing. Publication stopped when it combined the finite score and open strict qualification under q4. Preserve all eight predictions, controls, first attempts and bounds. Give the already registered strict predicate a separate evidence row for each revision.",
+        "kinds": [
+          "check",
+          "question"
+        ],
+        "planSha256": "c8f7804b814267ec93e6fd2ae0e868a568e24055849814cc9bf1896714ed2e48",
+        "registers": [
+          "equal-singleton-score-is-zero",
+          "q4"
+        ],
+        "afterEvidence": true,
+        "evidenceSeen": [
+          "20261211-074705-pr-commons-text-770-review-98eafa0b"
+        ]
+      },
+      {
+        "revision": 5,
+        "by": {
+          "phase": "domain",
+          "run": "proof-line-9b5305e2ae9a484bec"
+        },
+        "at": "2026-12-11T09:37:12Z",
+        "what": "Bind the singleton predicate to the strict worker’s pins classpath.",
+        "why": "Job admission interpreted an explicit deployment field as a ninth public comparison trial. The strict worker already binds the predicate and replay to pins on both sides. Keep the public trials and the separate checker registration on their respective routes.",
+        "kinds": [
+          "check"
+        ],
+        "planSha256": "c90db88ff0d53ab0d35afe7a76b0c80b7bd023e58519005a82c748ecbfbb7f1f",
+        "registers": [
+          "equal-singleton-score-is-zero"
+        ]
+      }
+    ]
+  },
+  "planSha256": "c90db88ff0d53ab0d35afe7a76b0c80b7bd023e58519005a82c748ecbfbb7f1f",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "3e6639f7ad73ccade3ea9c04f3ea7986ecf5454ed69739209061c0234375f4b5"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/apache/commons-text/pull/770",
+    "revisions": {
+      "parent": "52c1e545be7c0c0fad766e4133a055706f4a222d",
+      "fix": "14657580972a27e504d08c1057699aaa31e0e6bc"
+    },
+    "trees": {
+      "parent": "f459c1138e089d14ff3c928ac936d9165dd8a07f",
+      "fix": "d48d53ab065e48f36c43781ffe8b86a1d3f4b766"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-35d5acf78d59",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/main/java/org/apache/commons/text/similarity/DamerauLevenshteinDistance.java",
+            "blob": "b266c1caa9b8fc84b040b9cbf3bf624c82a97c67",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-text",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "9f8e6784572cf90ac2a17c6a0fc94fbd6bd7672b"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/org/apache/commons/text/similarity/DamerauLevenshteinDistance.java",
+            "blob": "68a55f5c8cfa6e165ef39c847fd9030d5709d4b6",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-text",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "9f8e6784572cf90ac2a17c6a0fc94fbd6bd7672b"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-a01f163e392e",
+        "subject": "published-test-tooling",
+        "consumer": "downstream consumers of the attached test JAR",
+        "relation": "intent",
+        "method": "artifact-check",
+        "decision": "focused",
+        "minimumInput": "the commons-text:tests test JAR, its member inventory and a consumer",
+        "rationale": [
+          "The declaring POM binds the test-jar goal to package test classes and resources."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/test/java/org/apache/commons/text/similarity/DamerauLevenshteinDistanceTest.java",
+            "blob": "65f664bb5777db8d52193d9f6459418f5a241703",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-text",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "9f8e6784572cf90ac2a17c6a0fc94fbd6bd7672b",
+              "testArchive": "tests"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/test/java/org/apache/commons/text/similarity/DamerauLevenshteinDistanceTest.java",
+            "blob": "a532ba31c7693a5150e494ff9146da5284069dc5",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-text",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "9f8e6784572cf90ac2a17c6a0fc94fbd6bd7672b",
+              "testArchive": "tests"
+            }
+          }
+        ],
+        "question": "What does the change to published-test-tooling mean for downstream consumers of the attached test JAR?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "q1",
+      "domain": "At threshold 1, apply(\"你好\", \"好你\").",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Parent returns -1. Landing returns 1.",
+      "basis": "One adjacent swap suffices and zero edits cannot change the order. Identity comparisons miss both cross-matches on the specified JVM.",
+      "falsifier": "A landed rejection or any result other than the predicted score on either side.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "-1",
+          "stdoutBytes": "ZGlzdGluY3QgYm94ZXM6IOS9oD10cnVlLCDlpb09dHJ1ZQo="
+        },
+        "fix": {
+          "return": "1",
+          "stdoutBytes": "ZGlzdGluY3QgYm94ZXM6IOS9oD10cnVlLCDlpb09dHJ1ZQo="
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/observations.json",
+          "observed": {
+            "return": "-1",
+            "stdoutBytes": "ZGlzdGluY3QgYm94ZXM6IOS9oD10cnVlLCDlpb09dHJ1ZQo="
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/observations.json",
+          "observed": {
+            "return": "1",
+            "stdoutBytes": "ZGlzdGluY3QgYm94ZXM6IOS9oD10cnVlLCDlpb09dHJ1ZQo="
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q2",
+      "domain": "Keep the receiver and left input fixed. Reverse only the right input to \"你好\" and repeat apply.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Parent returns -1. Landing returns 0.",
+      "basis": "The two ordered inputs now agree at every position. On the parent both noncached values still mismatch.",
+      "falsifier": "Any nonzero landed score or acceptance by the parent.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "-1",
+          "stdoutBytes": "cHJpb3Igc3dhcD0tMQo="
+        },
+        "fix": {
+          "return": "0",
+          "stdoutBytes": "cHJpb3Igc3dhcD0xCg=="
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/observations.json",
+          "observed": {
+            "return": "-1",
+            "stdoutBytes": "cHJpb3Igc3dhcD0tMQo="
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/observations.json",
+          "observed": {
+            "return": "0",
+            "stdoutBytes": "cHJpb3Igc3dhcD0xCg=="
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q3",
+      "domain": "At threshold 1, apply(\"ab\", \"ba\").",
+      "role": "Control",
+      "population": "new",
+      "statement": "Parent returns 1. Landing returns 1.",
+      "basis": "One adjacent swap exchanges two distinct ASCII units, whose boxes are cached.",
+      "falsifier": "A rejection, zero, or any score above one.",
+      "control": "q8",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "1"
+        },
+        "fix": {
+          "return": "1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/observations.json",
+          "observed": {
+            "return": "1"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/observations.json",
+          "observed": {
+            "return": "1"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q4",
+      "domain": "Without a threshold call the generic apply with two one-element `SimilarityInput<String>` arguments. Each holds its own new String(\"tile\").",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Parent returns 1. Landing returns 0.",
+      "basis": "The two stored tokens are distinct objects with equal String values. Equal singleton sequences require zero edits.",
+      "falsifier": "The unlimited generic call returns 1 on the landing or 0 on the parent.",
+      "control": "q8",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "1"
+        },
+        "fix": {
+          "return": "0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/observations.json",
+          "observed": {
+            "return": "1"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/observations.json",
+          "observed": {
+            "return": "0"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q5",
+      "domain": "Without a threshold, apply(\"CA\", \"ABC\").",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "The unlimited apply(\"CA\", \"ABC\") overcounts the minimum of two edits on both revisions. Parent returns 3. Landing returns 3.",
+      "basis": "Under the public edit description, CA → AC → ABC takes two operations. One insertion cannot both grow the string and reverse C and A. The implementation uses optimal string alignment, which excludes this overlapping history.",
+      "falsifier": "A score of 2 on either side refutes the predicted missing unrestricted-distance property there.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "return": "3"
+        },
+        "fix": {
+          "return": "3"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/observations.json",
+          "observed": {
+            "return": "3"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/observations.json",
+          "observed": {
+            "return": "3"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q6",
+      "domain": "Read the limited String argument provider from the attached tests archive. Retain tuples with any non-ASCII char in the left input, in stream order.",
+      "role": "Artifact intent",
+      "population": "new",
+      "statement": "Parent returns []. Landing returns [(café,café,1,0),(你好,你好,1,0),(naïve,naïve,1,0),(caféè,cafèé,1,1),(你好,好你,1,1)].",
+      "basis": "The landed provider appends five tuples to its formerly ASCII-only sequence. Each tuple gives left, right, threshold and expected score.",
+      "falsifier": "Any missing, extra, reordered or unequal tuple, or a different parent selection.",
+      "control": "q7",
+      "subject": "published-test-tooling",
+      "evidenceClass": "published test oracle",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[]"
+        },
+        "fix": {
+          "return": "[(café,café,1,0),(你好,你好,1,0),(naïve,naïve,1,0),(caféè,cafèé,1,1),(你好,好你,1,1)]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/observations.json",
+          "observed": {
+            "return": "[]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/observations.json",
+          "observed": {
+            "return": "[(café,café,1,0),(你好,你好,1,0),(naïve,naïve,1,0),(caféè,cafèé,1,1),(你好,好你,1,1)]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q7",
+      "domain": "From the attached tests archive read the first tuple of the limited String provider, then the first of the unlimited String provider.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Parent returns (\"\",test,10,4) / (\"\",test,4). Landing returns (\"\",test,10,4) / (\"\",test,4).",
+      "basis": "The original empty-to-four-character case remains first on both pins.",
+      "falsifier": "A missing or different first tuple.",
+      "control": "q8",
+      "subject": "published-test-tooling",
+      "evidenceClass": "published test oracle",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "(\"\",test,10,4) / (\"\",test,4)"
+        },
+        "fix": {
+          "return": "(\"\",test,10,4) / (\"\",test,4)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/observations.json",
+          "observed": {
+            "return": "(\"\",test,10,4) / (\"\",test,4)"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/observations.json",
+          "observed": {
+            "return": "(\"\",test,10,4) / (\"\",test,4)"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q8",
+      "domain": "Without a threshold, apply(\"a\", \"b\").",
+      "role": "Control",
+      "population": "new",
+      "statement": "Parent returns 1. Landing returns 1.",
+      "basis": "One substitution is necessary and sufficient.",
+      "falsifier": "Any return other than one.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "1"
+        },
+        "fix": {
+          "return": "1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/observations.json",
+          "observed": {
+            "return": "1"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/observations.json",
+          "observed": {
+            "return": "1"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "equal-singleton-score-is-zero",
+      "domain": "Two one-element SimilarityInput<String> instances holding separate new String(\"tile\") objects. PublicCaller#equalSingleton(int), selector == 0, assert result, JVM replay 0 on Temurin 21.0.13+9-LTS. Unwind 32, maximum array length 96.",
+      "role": "Formal obligation",
+      "population": "new",
+      "statement": "PublicCaller.equalSingleton(0) returns false on the parent and true on the landing. It tests whether the unlimited score of two distinct equal singleton tokens is zero.",
+      "basis": "Equal singleton values require zero edits. The original caller reads the integer independently. The unchanged unlimited substitution control costs one on each revision.",
+      "falsifier": "A true parent readback or false landed readback contradicts the corresponding prediction. A checker result without independent qualification leaves the formal conclusion open.",
+      "control": "q8",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "refuted by original JVM",
+          "receipt": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/native-parent.json"
+        },
+        "fix": {
+          "outcome": "matched on every replayed input",
+          "receipt": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/native-fix.json"
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "qualify the checker candidate violation independently"
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 7,
+    "published test oracle": 2
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "q1",
+      "q2",
+      "q3",
+      "q4",
+      "q5",
+      "q6",
+      "q7",
+      "q8",
+      "equal-singleton-score-is-zero"
+    ],
+    "blocked": {},
+    "prepared": {
+      "observation": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "compatible",
+          "version": "21"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "4ed259a23b008e9c526c54e645aebc5406d77e150193c01a085433f385e28f12",
+        "jobReceiptSha256": "d489744368f24059ede27d7bc2e6c5faf01c209c1ca904796fce9fd1278621ef",
+        "revisions": {
+          "parent": "52c1e545be7c0c0fad766e4133a055706f4a222d",
+          "fix": "14657580972a27e504d08c1057699aaa31e0e6bc"
+        }
+      },
+      "compile": {
+        "requested": {
+          "task": "attached-test-jar",
+          "match": "compatible",
+          "version": "21"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "62b8f72e4402c0a199d9f6b17bdd7f2bb7545b337a33a66e4664062aec0b0d2a",
+        "jobReceiptSha256": "6472528914a91334cda0d0a7e4d5704efab15bbc0913c5a648ff5d5bf37f4f24",
+        "revisions": {
+          "parent": "52c1e545be7c0c0fad766e4133a055706f4a222d",
+          "fix": "14657580972a27e504d08c1057699aaa31e0e6bc"
+        }
+      },
+      "checker": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "compatible",
+          "version": "21"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "4ed259a23b008e9c526c54e645aebc5406d77e150193c01a085433f385e28f12",
+        "jobReceiptSha256": "d489744368f24059ede27d7bc2e6c5faf01c209c1ca904796fce9fd1278621ef",
+        "revisions": {
+          "parent": "52c1e545be7c0c0fad766e4133a055706f4a222d",
+          "fix": "14657580972a27e504d08c1057699aaa31e0e6bc"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "qualify the checker candidate violation independently",
+  "findings": [
+    {
+      "id": "RC-c4a3740349",
+      "kind": "remaining-defect",
+      "shape": "both",
+      "claim": "q5",
+      "role": "Remaining defect",
+      "statement": "The unlimited apply(\"CA\", \"ABC\") overcounts the minimum of two edits on both revisions. Parent returns 3. Landing returns 3.",
+      "domain": "Without a threshold, apply(\"CA\", \"ABC\").",
+      "observed": {
+        "parent": {
+          "return": "3"
+        },
+        "fix": {
+          "return": "3"
+        }
+      },
+      "standing": {
+        "parent": "held",
+        "fix": "held"
+      },
+      "conclusions": {
+        "parent": "matched",
+        "fix": "matched"
+      },
+      "evidence": {
+        "parent": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/observations.json",
+        "fix": "runs/20261211-074705-pr-commons-text-770-review-fe61ee86/observations.json"
+      },
+      "observedSha256": "770d6888ad7b47cbc7e0ca7bc576b06eb20d1c64d13a4d854d501f492e3cb415",
+      "expected": {
+        "parent": {
+          "return": "3"
+        },
+        "fix": {
+          "return": "3"
+        }
+      }
+    },
+    {
+      "id": "RC-962eaacc4f",
+      "kind": "question",
+      "shape": "question",
+      "question": "Does the public edit description promise unrestricted distance for overlapping edits, or is optimal string alignment the intended contract?",
+      "observedSha256": "856d0c26bfd2bd4a6e6ce030f3dce674638b3c4ccc52d80422a7e6907dc3114e"
+    }
+  ]
+}
