@@ -1,0 +1,80 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "aaa9a71f-634f-42cf-b342-a06b8f96c665",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/assessments/fragment-spelling-registered/pr-",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.341"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-11T22:38:49.596Z",
+  "ended": "2026-12-11T22:40:35.338Z",
+  "duration_seconds": 106,
+  "stats": {
+    "turns": 1,
+    "api_calls": 14,
+    "tool_calls": 15,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 95531,
+    "usage": {
+      "input_tokens": 28,
+      "output_tokens": 5452,
+      "cache_read_input_tokens": 1060178,
+      "cache_creation_input_tokens": 81624
+    }
+  },
+  "tools": {
+    "Bash": 15
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-11T22:38:49.596Z",
+      "ended": "2026-12-11T22:40:35.338Z",
+      "turns": 1,
+      "api_calls": 14,
+      "usage": {
+        "input_tokens": 28,
+        "output_tokens": 5452,
+        "cache_read_input_tokens": 1060178,
+        "cache_creation_input_tokens": 81624
+      },
+      "peak_context_tokens": 95531
+    }
+  ],
+  "log": {
+    "sha256": "9c9ea45832d8a75e707161170c9243fda9bc539b9ca73cf6755e01cd139173e1",
+    "bytes": 797227,
+    "lines": 171,
+    "gzip_bytes": 176367,
+    "path": "llm-dlc/traces/aaa9a71f-634f-42cf-b342-a06b8f96c665/logs/9c9ea45832d8a75e707161170c9243fda9bc539b9ca73cf6755e01cd139173e1.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "xzwwomwyyyopzokzskrwrvvwrmmmluku",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up JSON-java #1083 fragment-spelling-registered from the reused #1083 request",
+      "body": "This assessment reuses verification/setups/pr-json-java-1083-fdd889a05ba3/request.json (case pr-1083, parent b55c69e6, fix 18e8ef6e). The registered plan's one task, caller-runtime (route, compile, observation, checker; JDK compatible with 8), is ready under its own name at builds by receipt 86c45447e7dd, and landed-tests at tests-run by receipt 7558ce8653db (74 tests), both on Temurin 1.8.0_512 and Maven 3.10.0. No new job was submitted. setup.py record --into the setup page reports the plan complete and exits 0; expand's rewrite of the reused request's template digest was restored, since that folder is the first assessment's.",
+      "log_sha256": "9c9ea45832d8a75e707161170c9243fda9bc539b9ca73cf6755e01cd139173e1"
+    }
+  ],
+  "logs": {
+    "9c9ea45832d8a75e707161170c9243fda9bc539b9ca73cf6755e01cd139173e1": {
+      "bytes": 797227,
+      "lines": 171,
+      "gzip_bytes": 176367,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-259c3c31f97c3ca9c3"
+}
