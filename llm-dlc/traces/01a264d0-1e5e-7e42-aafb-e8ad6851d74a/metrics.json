@@ -1,0 +1,49 @@
+{
+  "schema": "llm-trace-metrics/v2",
+  "session_id": "01a264d0-1e5e-7e42-aafb-e8ad6851d74a",
+  "source": {"log_sha256":"4c1ff3e2e2a72b4ef5ea8d1b83892a3a68c897cc10e2cd0a7072a415a8d5bc49","log_lines":216,"redaction_policy":11},
+  "pricing_as_of": "2026-11-15",
+  "totals": {"prompts":1,"commands":0,"commits":1,"compactions":0,"subagents":0,"tool_errors":5,"peak_context_tokens":78157,"api_calls":33,"tool_calls":55,"input_tokens":58313,"output_tokens":9494,"thinking_tokens":674,"cache_read_tokens":2006272,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.648774,"uncached_usd":16.89644,"unpriced_calls":0},
+  "after_last_commit": {"api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0},
+  "time": {"elapsed_ms":368122,"agent_ms":367248,"model_ms":266039,"tool_ms":331232,"busy_ms":367248,"compaction_ms":0,"paused_ms":0},
+  "reported": null,
+  "by_model": [
+    {"model":"gpt-6.2-astra","api_calls":33,"tool_calls":55,"input_tokens":58313,"output_tokens":9494,"thinking_tokens":674,"cache_read_tokens":2006272,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.648774,"uncached_usd":16.89644,"unpriced_calls":0}
+  ],
+  "by_effort": [
+    {"effort":"medium","api_calls":33,"tool_calls":55,"input_tokens":58313,"output_tokens":9494,"thinking_tokens":674,"cache_read_tokens":2006272,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.648774,"uncached_usd":16.89644,"unpriced_calls":0}
+  ],
+  "by_tool": [
+    {"name":"exec","calls":33,"errors":0,"no_result":0,"total_ms":104078,"median_ms":461,"max_ms":30011,"result_chars":146974},
+    {"name":"Bash","calls":22,"errors":5,"no_result":0,"total_ms":407148,"median_ms":42,"max_ms":271094,"result_chars":138114}
+  ],
+  "by_bash_family": [
+    {"family":"cat","calls":5,"errors":1,"no_result":0,"total_ms":276,"median_ms":1,"max_ms":140,"result_chars":20612},
+    {"family":"git","calls":5,"errors":1,"no_result":0,"total_ms":2,"median_ms":0,"max_ms":1,"result_chars":57695},
+    {"family":"python3","calls":4,"errors":2,"no_result":0,"total_ms":134237,"median_ms":57460,"max_ms":76734,"result_chars":8445},
+    {"family":"curl","calls":2,"errors":0,"no_result":0,"total_ms":247,"median_ms":167,"max_ms":167,"result_chars":11679},
+    {"family":"find","calls":1,"errors":1,"no_result":0,"total_ms":271094,"median_ms":271094,"max_ms":271094,"result_chars":0},
+    {"family":"jj","calls":1,"errors":0,"no_result":0,"total_ms":441,"median_ms":441,"max_ms":441,"result_chars":594},
+    {"family":"other","calls":1,"errors":0,"no_result":0,"total_ms":648,"median_ms":648,"max_ms":648,"result_chars":10579},
+    {"family":"ps","calls":1,"errors":0,"no_result":0,"total_ms":0,"median_ms":0,"max_ms":0,"result_chars":2131},
+    {"family":"rg","calls":1,"errors":0,"no_result":0,"total_ms":1,"median_ms":1,"max_ms":1,"result_chars":16844},
+    {"family":"sed","calls":1,"errors":0,"no_result":0,"total_ms":202,"median_ms":202,"max_ms":202,"result_chars":9535}
+  ],
+  "by_cache_cause": [],
+  "by_day": [
+    {"date":"2026-12-11","api_calls":33,"tool_calls":55,"input_tokens":58313,"output_tokens":9494,"thinking_tokens":674,"cache_read_tokens":2006272,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.648774,"uncached_usd":16.89644,"unpriced_calls":0}
+  ],
+  "windows": [
+    {"index":0,"started":"2026-12-11T11:14:52.038Z","ended":"2026-12-11T11:20:54.277Z","prompts":1,"peak_context_tokens":78157,"api_calls":33,"tool_calls":55,"input_tokens":58313,"output_tokens":9494,"thinking_tokens":674,"cache_read_tokens":2006272,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.648774,"uncached_usd":16.89644,"unpriced_calls":0}
+  ],
+  "compactions": [],
+  "pauses": [],
+  "commits": [
+    {"index":0,"change_id":"wmrxotrrtpynvwxwryqvrryzvnksnsto","summary":"Register stream position and buffer ownership claims for Jackson #1769","log_sha256":"4c1ff3e2e2a72b4ef5ea8d1b83892a3a68c897cc10e2cd0a7072a415a8d5bc49","log_lines":216,"log_bytes":733379,"log_gzip_bytes":133824,"ts":"2026-12-11T11:20:59.291Z","api_calls":33,"tool_calls":55,"input_tokens":58313,"output_tokens":9494,"thinking_tokens":674,"cache_read_tokens":2006272,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.648774,"uncached_usd":16.89644,"unpriced_calls":0,"prompts":1,"agent_ms":367248,"tool_errors":5}
+  ],
+  "prompts": [
+    {"index":0,"kind":"human","ts":"2026-12-11T11:14:52.038Z","end":"2026-12-11T11:20:59.286Z","line":13,"window":0,"commit":0,"chars":14052,"text":"You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/fasterxml/jackson-core/1769/7dafcba852a8d331cb9dc51dd644a05189fb06da-db41da2847bb84169e9f9f35562ccc8eec4de386/pr-jackso…","api_calls":33,"tool_calls":55,"input_tokens":58313,"output_tokens":9494,"thinking_tokens":674,"cache_read_tokens":2006272,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.648774,"uncached_usd":16.89644,"unpriced_calls":0,"tool_errors":5,"models":["gpt-6.2-astra"],"agent_ms":367248,"model_ms":266039,"tool_ms":331232,"busy_ms":367248,"peak_context_tokens":78157,"efforts":["medium"],"by_model":[{"model":"gpt-6.2-astra","api_calls":33,"usd":1.648774}]}
+  ],
+  "events": {"schema":"llm-trace-metrics-events/v1","calls":33,"tools":55,"bytes":34749,"sha256":"b91d357539d201ba5753b953e7b1ff09b3fdf31dbd14d4ee51257752efb4c5f4"},
+  "cache_events": []
+}
