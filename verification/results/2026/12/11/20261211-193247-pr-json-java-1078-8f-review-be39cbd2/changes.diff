@@ -1,0 +1,709 @@
+--- /dev/null
++++ b/verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/assessments/slash-control/runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/execution.json
+@@ -0,0 +1,214 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/stleary/json-java/pull/1078",
++  "revisions": {
++    "parent": "4f822e02928307e8388699f43c9579a510baea32",
++    "fix": "b55c69e65034e0531f643ae5670d645b15a1f721"
++  },
++  "job": "20261211-193247-pr-json-java-1078-8f-review-be39cbd2",
++  "planSha256": "02914afe305c2ed15aa1b37102f4b473752e53b65f556d6d1614f7a038e09570",
++  "handoffSha256": "8e10e1601c502ba5a932b5ec84dabcc07767117f49b8985bbde6f28e34be7bfd",
++  "rows": [
++    {
++      "claim": "intent",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "slash"
++      }
++    },
++    {
++      "claim": "reverse",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "slash-zero"
++      }
++    },
++    {
++      "claim": "ordinary",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "ordinary"
++      }
++    },
++    {
++      "claim": "representations",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "slash / slash / slash"
++      }
++    },
++    {
++      "claim": "fragment-roundtrip",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "#/%7E1 → slash"
++      }
++    },
++    {
++      "claim": "fragment-plus",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "space"
++      }
++    },
++    {
++      "claim": "slash",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "literal / slash / slash"
++      }
++    },
++    {
++      "claim": "intent",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "literal"
++      }
++    },
++    {
++      "claim": "reverse",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "slash-zero"
++      }
++    },
++    {
++      "claim": "ordinary",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "ordinary"
++      }
++    },
++    {
++      "claim": "representations",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "literal / literal / literal"
++      }
++    },
++    {
++      "claim": "fragment-roundtrip",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "#/%7E1 → slash"
++      }
++    },
++    {
++      "claim": "fragment-plus",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "space"
++      }
++    },
++    {
++      "claim": "slash",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "literal / slash / slash"
++      }
++    }
++  ],
++  "roleAdmission": {
++    "eligible": [
++      "intent",
++      "reverse",
++      "ordinary",
++      "representations",
++      "fragment-roundtrip",
++      "fragment-plus",
++      "slash"
++    ],
++    "blocked": {},
++    "prepared": {
++      "compile": {
++        "requested": {
++          "task": "caller-runtime",
++          "match": "compatible",
++          "version": "8"
++        },
++        "resolved": {
++          "version": "1.8.0_512",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
++        },
++        "receiptKey": "5899e26373dc17acc28f9fa8bd29745ff622d74ce9bc101b2c4bae4bb404bed8",
++        "jobReceiptSha256": "7b2226f77f81cabaff702ea1252620209ed26a3796a3010b623ec191f63181bb",
++        "revisions": {
++          "parent": "4f822e02928307e8388699f43c9579a510baea32",
++          "fix": "b55c69e65034e0531f643ae5670d645b15a1f721"
++        }
++      },
++      "observation": {
++        "requested": {
++          "task": "caller-runtime",
++          "match": "compatible",
++          "version": "8"
++        },
++        "resolved": {
++          "version": "1.8.0_512",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
++        },
++        "receiptKey": "5899e26373dc17acc28f9fa8bd29745ff622d74ce9bc101b2c4bae4bb404bed8",
++        "jobReceiptSha256": "7b2226f77f81cabaff702ea1252620209ed26a3796a3010b623ec191f63181bb",
++        "revisions": {
++          "parent": "4f822e02928307e8388699f43c9579a510baea32",
++          "fix": "b55c69e65034e0531f643ae5670d645b15a1f721"
++        }
++      }
++    },
++    "roleStops": {}
++  },
++  "freshBuilds": "fresh-builds.json",
++  "measurement": {
++    "schema": "project-measurement/v1",
++    "key": "d631a39441ee4cf627ea53b3a9f196dca0c48445afc01d03612b088da7d8fbae",
++    "fields": {
++      "plan": "42bcad3422581309f4a261d1b83ee912cbc3e3ba3c521033d59f9a73590ce6f8",
++      "handoff": "4cf636869c440334bfaf951a9a0662f1c81b051b4818b2eb7f54184f96334907",
++      "jdk": "19d9b344cc42a97ce5287cda62db4cba6dd9cd76324f8a8b8db521f7028a2068",
++      "orderedClasspaths": "7bc80e62d87dcb6241b17b75e6105b1223a58d92aaaf10d1221c10b67faa2ced",
++      "caller": "67844de3d269c73c1a35fee6182ff334592bce9fd906810068e11b6c0d93c13b",
++      "inputs": "8fd33f25cefd4b8f12f4bbafc642862106da24e9d360daaa7f63049241882319",
++      "runtime": "6c5c4c31c98bbde409d7e310abf7becad1bcb8110f25186191fd00b92f74eb71",
++      "classOrigins": "661b6cf0b2eb44423fc389f234c03a483dc015f46e71898ea04c12d92c8a4c28",
++      "measurement": "b5b4dab06b1ae9d5733b2fe1a3f5666b060b047e88c3424bf58427f944ed13bf"
++    },
++    "records": {
++      "observations.json": "79af192ee84e82a8a1e6ccfdc18f7c8fd386f3943954900cc3a846dcf9f49714",
++      "runtime.json": "2d71c190c8ffcc1ad95b7eaf5469326725f119888c2152f2e75171002c123d9a"
++    }
++  },
++  "classpath": {
++    "pins": {
++      "fix": [
++        {
++          "file": "fix/json-20260814.jar",
++          "sha256": "8032dd9054e5e21171abc48b05dc55479de46cc6cdbfc82275e48c5b391160ef"
++        }
++      ],
++      "parent": [
++        {
++          "file": "parent/json-20260814.jar",
++          "sha256": "51263ecee572f59e484a900f9862d7a7ac5dd54a63553a1697481c244d9b52cd"
++        }
++      ]
++    }
++  },
++  "observations": "observations.json",
++  "jdk": "1.8.0_512"
++}
+--- /dev/null
++++ b/verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/assessments/slash-control/runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/fresh-builds.json
+@@ -0,0 +1,34 @@
++[
++  {
++    "side": "fix",
++    "jar": "json-20260814.jar",
++    "setupSha256": "4b3215fedc228d108f5dc6027587ad2b4dba1fb3532de358fd269897ea26d9cc",
++    "executedSha256": "8032dd9054e5e21171abc48b05dc55479de46cc6cdbfc82275e48c5b391160ef",
++    "level": "entries",
++    "entries": {
++      "count": 43,
++      "sha256": "c9e42f6c3f8088e2e02e4dcdf018be69228d2bc6ce234d0bcb7087d128673a2a"
++    },
++    "changedClasses": {
++      "org/json/JSONPointer$Builder.class": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259",
++      "org/json/JSONPointer.class": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860"
++    },
++    "memberChanges": {}
++  },
++  {
++    "side": "parent",
++    "jar": "json-20260814.jar",
++    "setupSha256": "b1cb80219d783f23c5741f9c5ab6ab1784912b34162bde0c8386d07123e99313",
++    "executedSha256": "51263ecee572f59e484a900f9862d7a7ac5dd54a63553a1697481c244d9b52cd",
++    "level": "entries",
++    "entries": {
++      "count": 43,
++      "sha256": "68f244de652e8418dcc6f579c0c85034a13ff4fb4a9d44f27671d5bd5f9451bc"
++    },
++    "changedClasses": {
++      "org/json/JSONPointer$Builder.class": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259",
++      "org/json/JSONPointer.class": "4ce23bbab1611a24b3b9f2e1b6a2c6c692094db8d860cfecf7fbd16df6e01552"
++    },
++    "memberChanges": {}
++  }
++]
+--- /dev/null
++++ b/verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/assessments/slash-control/runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/observations.json
+@@ -0,0 +1,421 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "13478787aaf3d00e24875c6c949140e09347a86999f0f6431d2f0b576fcbf93a",
++  "runtimeSha256": "2d71c190c8ffcc1ad95b7eaf5469326725f119888c2152f2e75171002c123d9a",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "fd36748d586077829af1a7d8daaa5a81df6419bedb44233bf7c652d4bc45f6e8"
++  },
++  "deployments": {
++    "pins": {
++      "callerClasses": {
++        "PublicCaller.class": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
++        "UpgradeObservation.class": "ed775b543e43d13db846274380b3c4f492822e170f05f403263a96bb09a9d2b8"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "intent",
++          "outcome": {
++            "return": "slash"
++          },
++          "classBindings": {
++            "org.json.JSONObject": {
++              "entry": "org/json/JSONObject.class",
++              "sha256": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "parent/json-20260814.jar"
++            },
++            "org.json.JSONPointer": {
++              "entry": "org/json/JSONPointer.class",
++              "sha256": "4ce23bbab1611a24b3b9f2e1b6a2c6c692094db8d860cfecf7fbd16df6e01552",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "parent/json-20260814.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "reverse",
++          "outcome": {
++            "return": "slash-zero"
++          },
++          "classBindings": {
++            "org.json.JSONObject": {
++              "entry": "org/json/JSONObject.class",
++              "sha256": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "parent/json-20260814.jar"
++            },
++            "org.json.JSONPointer": {
++              "entry": "org/json/JSONPointer.class",
++              "sha256": "4ce23bbab1611a24b3b9f2e1b6a2c6c692094db8d860cfecf7fbd16df6e01552",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "parent/json-20260814.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "ordinary",
++          "outcome": {
++            "return": "ordinary"
++          },
++          "classBindings": {
++            "org.json.JSONObject": {
++              "entry": "org/json/JSONObject.class",
++              "sha256": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "parent/json-20260814.jar"
++            },
++            "org.json.JSONPointer": {
++              "entry": "org/json/JSONPointer.class",
++              "sha256": "4ce23bbab1611a24b3b9f2e1b6a2c6c692094db8d860cfecf7fbd16df6e01552",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "parent/json-20260814.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "representations",
++          "outcome": {
++            "return": "slash / slash / slash"
++          },
++          "classBindings": {
++            "org.json.JSONObject": {
++              "entry": "org/json/JSONObject.class",
++              "sha256": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "parent/json-20260814.jar"
++            },
++            "org.json.JSONPointer": {
++              "entry": "org/json/JSONPointer.class",
++              "sha256": "4ce23bbab1611a24b3b9f2e1b6a2c6c692094db8d860cfecf7fbd16df6e01552",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "parent/json-20260814.jar"
++            },
++            "org.json.JSONPointer$Builder": {
++              "entry": "org/json/JSONPointer$Builder.class",
++              "sha256": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "parent/json-20260814.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "fragment-roundtrip",
++          "outcome": {
++            "return": "#/%7E1 → slash"
++          },
++          "classBindings": {
++            "org.json.JSONObject": {
++              "entry": "org/json/JSONObject.class",
++              "sha256": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "parent/json-20260814.jar"
++            },
++            "org.json.JSONPointer": {
++              "entry": "org/json/JSONPointer.class",
++              "sha256": "4ce23bbab1611a24b3b9f2e1b6a2c6c692094db8d860cfecf7fbd16df6e01552",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "parent/json-20260814.jar"
++            },
++            "org.json.JSONPointer$Builder": {
++              "entry": "org/json/JSONPointer$Builder.class",
++              "sha256": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "parent/json-20260814.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "fragment-plus",
++          "outcome": {
++            "return": "space"
++          },
++          "classBindings": {
++            "org.json.JSONObject": {
++              "entry": "org/json/JSONObject.class",
++              "sha256": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "parent/json-20260814.jar"
++            },
++            "org.json.JSONPointer": {
++              "entry": "org/json/JSONPointer.class",
++              "sha256": "4ce23bbab1611a24b3b9f2e1b6a2c6c692094db8d860cfecf7fbd16df6e01552",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "parent/json-20260814.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "slash",
++          "outcome": {
++            "return": "literal / slash / slash"
++          },
++          "classBindings": {
++            "org.json.JSONObject": {
++              "entry": "org/json/JSONObject.class",
++              "sha256": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "parent/json-20260814.jar"
++            },
++            "org.json.JSONPointer": {
++              "entry": "org/json/JSONPointer.class",
++              "sha256": "4ce23bbab1611a24b3b9f2e1b6a2c6c692094db8d860cfecf7fbd16df6e01552",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "parent/json-20260814.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "intent",
++          "outcome": {
++            "return": "literal"
++          },
++          "classBindings": {
++            "org.json.JSONObject": {
++              "entry": "org/json/JSONObject.class",
++              "sha256": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "fix/json-20260814.jar"
++            },
++            "org.json.JSONPointer": {
++              "entry": "org/json/JSONPointer.class",
++              "sha256": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "fix/json-20260814.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "reverse",
++          "outcome": {
++            "return": "slash-zero"
++          },
++          "classBindings": {
++            "org.json.JSONObject": {
++              "entry": "org/json/JSONObject.class",
++              "sha256": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "fix/json-20260814.jar"
++            },
++            "org.json.JSONPointer": {
++              "entry": "org/json/JSONPointer.class",
++              "sha256": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "fix/json-20260814.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "ordinary",
++          "outcome": {
++            "return": "ordinary"
++          },
++          "classBindings": {
++            "org.json.JSONObject": {
++              "entry": "org/json/JSONObject.class",
++              "sha256": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "fix/json-20260814.jar"
++            },
++            "org.json.JSONPointer": {
++              "entry": "org/json/JSONPointer.class",
++              "sha256": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "fix/json-20260814.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "representations",
++          "outcome": {
++            "return": "literal / literal / literal"
++          },
++          "classBindings": {
++            "org.json.JSONObject": {
++              "entry": "org/json/JSONObject.class",
++              "sha256": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "fix/json-20260814.jar"
++            },
++            "org.json.JSONPointer": {
++              "entry": "org/json/JSONPointer.class",
++              "sha256": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "fix/json-20260814.jar"
++            },
++            "org.json.JSONPointer$Builder": {
++              "entry": "org/json/JSONPointer$Builder.class",
++              "sha256": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "fix/json-20260814.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "fragment-roundtrip",
++          "outcome": {
++            "return": "#/%7E1 → slash"
++          },
++          "classBindings": {
++            "org.json.JSONObject": {
++              "entry": "org/json/JSONObject.class",
++              "sha256": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "fix/json-20260814.jar"
++            },
++            "org.json.JSONPointer": {
++              "entry": "org/json/JSONPointer.class",
++              "sha256": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "fix/json-20260814.jar"
++            },
++            "org.json.JSONPointer$Builder": {
++              "entry": "org/json/JSONPointer$Builder.class",
++              "sha256": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "fix/json-20260814.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "fragment-plus",
++          "outcome": {
++            "return": "space"
++          },
++          "classBindings": {
++            "org.json.JSONObject": {
++              "entry": "org/json/JSONObject.class",
++              "sha256": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "fix/json-20260814.jar"
++            },
++            "org.json.JSONPointer": {
++              "entry": "org/json/JSONPointer.class",
++              "sha256": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "fix/json-20260814.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "slash",
++          "outcome": {
++            "return": "literal / slash / slash"
++          },
++          "classBindings": {
++            "org.json.JSONObject": {
++              "entry": "org/json/JSONObject.class",
++              "sha256": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "fix/json-20260814.jar"
++            },
++            "org.json.JSONPointer": {
++              "entry": "org/json/JSONPointer.class",
++              "sha256": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "fix/json-20260814.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/assessments/slash-control/runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/runtime.json
+@@ -0,0 +1,28 @@
++{
++  "cache": "prepared",
++  "jdk": "8.0.512.0+9-tem",
++  "jdkReleaseSha256": "b965ee876a40eb8b76e7146403b3efc54e309ebd573064a18c7b87665ce4d89e",
++  "sha256": {
++    "fix/json-20260814.jar": "8032dd9054e5e21171abc48b05dc55479de46cc6cdbfc82275e48c5b391160ef",
++    "parent/json-20260814.jar": "51263ecee572f59e484a900f9862d7a7ac5dd54a63553a1697481c244d9b52cd"
++  },
++  "deployments": {
++    "pins": {
++      "classpath": {
++        "fix": [
++          "fix/json-20260814.jar"
++        ],
++        "parent": [
++          "parent/json-20260814.jar"
++        ]
++      },
++      "providers": {
++        "org.json.JSONObject": 0,
++        "org.json.JSONPointer": 0,
++        "org.json.JSONPointer$Builder": 0
++      },
++      "parameterNames": true,
++      "compileAgainst": "parent"
++    }
++  }
++}

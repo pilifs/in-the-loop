@@ -1,0 +1,117 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/apache/commons-text/pull/768",
+  "revisions": {
+    "parent": "a6cbba814422a06a0366468b2346f52aaacf8f3d",
+    "fix": "81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81"
+  },
+  "job": "20261211-193136-pr-commons-text-768-review-f6661295",
+  "planSha256": "9b3405618061d4e86c26c175b7d47692bf10be2b495833f7377b272c80258bf1",
+  "handoffSha256": "d6b3e697a65135a2d41757f86f7bc059b477ab39405cf40624551ace4df47676",
+  "rows": [
+    {
+      "claim": "recorded-window-predicate",
+      "side": "parent",
+      "task": "recorded-window-parent",
+      "kind": "caller-target",
+      "execution": "20261211T210846Z-d26603f7",
+      "receipt": "receipts/recorded-window-parent/20261211T210846Z-d26603f7/result.json",
+      "callerSha256": "9c20cc800b0f979c5a8851d96257a362137ff4831f70f9639400506590b8b143",
+      "callerClasses": {
+        "PackagedMatcherTest.class": "0aabec9bc7bd49880b30d69a12cb85bdb3b8e3d54db1f70418444296051788c1",
+        "PublicCaller$RecordingMatcher.class": "789e3bddc5870269182cbae49952b3d9a5c75e2215150972fac4d70415abcb3e",
+        "PublicCaller.class": "9bb491914f76e7cc98472bcc8f79fdfda7486f7e0bebab70ef357bb80e9b58b4",
+        "ReadWindow.class": "f4107b32c935c71eb0676e61c17318e90c9da05f854bf1c109abebb297ae1468"
+      }
+    },
+    {
+      "claim": "recorded-window-predicate",
+      "side": "fix",
+      "task": "recorded-window-fix",
+      "kind": "caller-target",
+      "execution": "20261211T210848Z-dda0d830",
+      "receipt": "receipts/recorded-window-fix/20261211T210848Z-dda0d830/result.json",
+      "callerSha256": "9c20cc800b0f979c5a8851d96257a362137ff4831f70f9639400506590b8b143",
+      "callerClasses": {
+        "PackagedMatcherTest.class": "0aabec9bc7bd49880b30d69a12cb85bdb3b8e3d54db1f70418444296051788c1",
+        "PublicCaller$RecordingMatcher.class": "789e3bddc5870269182cbae49952b3d9a5c75e2215150972fac4d70415abcb3e",
+        "PublicCaller.class": "9bb491914f76e7cc98472bcc8f79fdfda7486f7e0bebab70ef357bb80e9b58b4",
+        "ReadWindow.class": "f4107b32c935c71eb0676e61c17318e90c9da05f854bf1c109abebb297ae1468"
+      }
+    }
+  ],
+  "roleAdmission": {
+    "eligible": [
+      "recorded-window",
+      "moved-position",
+      "array-c",
+      "builder",
+      "array-d",
+      "exterior-reads",
+      "whole-window",
+      "archive",
+      "archive-control",
+      "other-member",
+      "recorded-window-predicate"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "attached-test-jar",
+          "match": "compatible",
+          "version": "21"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "bc39f23399165bbbfa2ddc052fb35bcd6e50bd10148643dc0ae7f535ab631aaf",
+        "jobReceiptSha256": "d0b0e3393e69b96a239e02f31ae50b1697c2fcbb5cedd566c0cbf1f0c5907114",
+        "revisions": {
+          "parent": "a6cbba814422a06a0366468b2346f52aaacf8f3d",
+          "fix": "81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "compatible",
+          "version": "21"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "46e359015d6289ca1d039ebbb3798bcf0a297068a5b0e78ec723baf8531fc01c",
+        "jobReceiptSha256": "e0263e133e17048a920735ed399d769c58ae665cbe04c563380566c0c468da9f",
+        "revisions": {
+          "parent": "a6cbba814422a06a0366468b2346f52aaacf8f3d",
+          "fix": "81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81"
+        }
+      },
+      "checker": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "compatible",
+          "version": "21"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "46e359015d6289ca1d039ebbb3798bcf0a297068a5b0e78ec723baf8531fc01c",
+        "jobReceiptSha256": "e0263e133e17048a920735ed399d769c58ae665cbe04c563380566c0c468da9f",
+        "revisions": {
+          "parent": "a6cbba814422a06a0366468b2346f52aaacf8f3d",
+          "fix": "81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "qualificationSha256": "6f1cdfb57e7b71f5fb5629d3188bee4fb85f6a78ff846351147fdcdc6b5de4b8"
+}

@@ -1,0 +1,364 @@
+{
+  "schema": "target-execution/v1",
+  "id": "20261211T210846Z-d26603f7",
+  "task": "recorded-window-parent",
+  "claimKey": "af2e0ef3ca6b3f72",
+  "revisions": [
+    "parent"
+  ],
+  "startedAt": "2026-12-11T21:08:46.861792+00:00",
+  "retryOf": null,
+  "retryBinding": null,
+  "budget": {
+    "checkerSeconds": 60
+  },
+  "strategy": {
+    "engine": "native",
+    "gaps": "strict"
+  },
+  "host": {
+    "machine": "x86_64",
+    "kernel": "7.0.0-43-generic",
+    "node": "claude-vm"
+  },
+  "job": "20261211-193136-pr-commons-text-768-review-f6661295",
+  "sourceCommit": "620e70ac7a072e97663347acf714c115943d3f88",
+  "cache": "fresh verifier work directory",
+  "stages": [
+    {
+      "stage": "planned",
+      "elapsedSeconds": 0.0
+    },
+    {
+      "stage": "artifacts-ready",
+      "elapsedSeconds": 1.1933
+    },
+    {
+      "stage": "controls-returned",
+      "elapsedSeconds": 1.3716
+    },
+    {
+      "stage": "invocation-bound",
+      "elapsedSeconds": 1.4374
+    },
+    {
+      "stage": "candidate-recorded",
+      "elapsedSeconds": 1.4707
+    },
+    {
+      "stage": "witness-qualification",
+      "elapsedSeconds": 1.9024
+    },
+    {
+      "stage": "receipt-published",
+      "elapsedSeconds": 2.0411
+    }
+  ],
+  "status": "completed",
+  "lastCompletedStage": "receipt-published",
+  "bindings": {
+    "parent": {
+      "revision": "fixture:caller",
+      "target": {
+        "class": "PublicCaller",
+        "method": "recordedWindow",
+        "descriptor": "(I)Z",
+        "loadedFrom": "parent.jar",
+        "classSha256": "9bb491914f76e7cc98472bcc8f79fdfda7486f7e0bebab70ef357bb80e9b58b4"
+      },
+      "jdk": {
+        "feature": "21",
+        "version": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+        "home": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "release": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        }
+      },
+      "classpath": [
+        {
+          "path": "driver.jar",
+          "sha256": "a4a1c1b69c560a1669aebc724b8a27066900b142ae097fdf957dbf9787ed75c7",
+          "role": "driver",
+          "coordinates": null,
+          "origin": "built from controls"
+        },
+        {
+          "path": "parent.jar",
+          "sha256": "9c20cc800b0f979c5a8851d96257a362137ff4831f70f9639400506590b8b143",
+          "role": "original",
+          "coordinates": null,
+          "origin": "built from caller by the fixture recipe"
+        },
+        {
+          "path": "libraries/text-parent.jar",
+          "sha256": "792679b8b40f3a2f109cd929acea8156e5a9f22682a992f85310a695fb770239",
+          "role": "dependency",
+          "coordinates": null,
+          "origin": "full maven build of https://github.com/apache/commons-text at a6cbba814422a06a0366468b2346f52aaacf8f3d"
+        },
+        {
+          "path": "libraries/lang-parent.jar",
+          "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4",
+          "role": "dependency",
+          "coordinates": null,
+          "origin": "full maven build of https://github.com/apache/commons-text at a6cbba814422a06a0366468b2346f52aaacf8f3d"
+        }
+      ],
+      "originalCompiler": {
+        "jdk": {
+          "feature": "21",
+          "version": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+          "home": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "release": {
+            "JAVA_VERSION": "21.0.13",
+            "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+            "OS_ARCH": "x86_64"
+          }
+        },
+        "flags": [
+          "-parameters"
+        ]
+      }
+    }
+  },
+  "bindingId": "6f6d3a5a1479c44c848427997a38af924e7d7c7213d61f8826a520a6ef12a4af",
+  "argv": [
+    "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/79f2ff4003ab782677f331904acfa6cab521ec49/jvmcontract",
+    "prove",
+    "PublicCaller#recordedWindow(int)",
+    "--classes",
+    "prepare/parent/parent.jar",
+    "--classpath",
+    "prepare/parent/libraries/text-parent.jar",
+    "--classpath",
+    "prepare/parent/libraries/lang-parent.jar",
+    "--assume",
+    "selector == 0",
+    "--assert",
+    "result",
+    "--engine",
+    "native",
+    "--gaps",
+    "strict",
+    "--unwind",
+    "32",
+    "--max-array-length",
+    "96",
+    "--timeout",
+    "60",
+    "--work",
+    "verifier/work",
+    "--report",
+    "verifier/report",
+    "--json"
+  ],
+  "checker": {
+    "jvmcontract": "4ad9cf01f402d96579f8c736bc5d76b25701c3e629460d6e9f4807cda1c5a44e",
+    "commit": "620e70ac7a072e97663347acf714c115943d3f88",
+    "libTree": "79f2ff4003ab782677f331904acfa6cab521ec49",
+    "command": "prove",
+    "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+    "jdkFeature": "21",
+    "jdkHome": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "jdkRelease": {
+      "JAVA_VERSION": "21.0.13",
+      "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+      "IMPLEMENTOR": "Eclipse Adoptium",
+      "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+      "OS_ARCH": "x86_64"
+    },
+    "engine": "native",
+    "gaps": "strict",
+    "bounds": {
+      "unwind": 32,
+      "maxArrayLength": 96
+    },
+    "timeout": 60,
+    "scope": {
+      "label": "constructed-fixture",
+      "meaning": "a fixture revision: constructed control code built locally, never an upstream result",
+      "method": "PublicCaller#recordedWindow(I)Z",
+      "revisions": {
+        "parent": {
+          "commit": "fixture:caller",
+          "loadedFrom": "parent.jar",
+          "classSha256": "9bb491914f76e7cc98472bcc8f79fdfda7486f7e0bebab70ef357bb80e9b58b4",
+          "origin": "built from caller by the fixture recipe",
+          "parameters": {
+            "names": [
+              "selector"
+            ],
+            "recordedIn": "MethodParameters"
+          }
+        }
+      },
+      "adapter": "not on the verifier's classpath: the verifier calls the selected original method itself; the adapter serves the concrete controls",
+      "models": [],
+      "assumptions": []
+    },
+    "classpath": {
+      "parent": [
+        {
+          "path": "parent.jar",
+          "sha256": "9c20cc800b0f979c5a8851d96257a362137ff4831f70f9639400506590b8b143",
+          "role": "original"
+        },
+        {
+          "path": "libraries/text-parent.jar",
+          "sha256": "792679b8b40f3a2f109cd929acea8156e5a9f22682a992f85310a695fb770239",
+          "role": "dependency"
+        },
+        {
+          "path": "libraries/lang-parent.jar",
+          "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4",
+          "role": "dependency"
+        }
+      ]
+    },
+    "checkedEntry": "PublicCaller#recordedWindow(I)Z",
+    "entryBindings": {
+      "parent": {
+        "entry": "PublicCaller#recordedWindow(I)Z",
+        "classSha256": "9bb491914f76e7cc98472bcc8f79fdfda7486f7e0bebab70ef357bb80e9b58b4",
+        "loadedFrom": "parent.jar",
+        "subject": "PublicCaller#recordedWindow(I)Z",
+        "subjectClassSha256": "9bb491914f76e7cc98472bcc8f79fdfda7486f7e0bebab70ef357bb80e9b58b4"
+      }
+    },
+    "recipe": {
+      "kind": "direct-method",
+      "command": "prove",
+      "subject": "PublicCaller#recordedWindow(I)Z",
+      "checkedEntry": "PublicCaller#recordedWindow(I)Z",
+      "arguments": [
+        {
+          "field": "assume",
+          "flag": "--assume",
+          "value": "selector == 0"
+        },
+        {
+          "field": "assert",
+          "flag": "--assert",
+          "value": "result"
+        },
+        {
+          "field": "engine",
+          "flag": "--engine",
+          "value": "native"
+        },
+        {
+          "field": "gaps",
+          "flag": "--gaps",
+          "value": "strict"
+        },
+        {
+          "field": "bounds.unwind",
+          "flag": "--unwind",
+          "value": "32"
+        },
+        {
+          "field": "bounds.maxArrayLength",
+          "flag": "--max-array-length",
+          "value": "96"
+        }
+      ],
+      "checkerDefaults": {
+        "observations": {
+          "values": [
+            "result",
+            "exception"
+          ],
+          "evidence": "stated.observations"
+        },
+        "nullable": {
+          "values": [],
+          "evidence": "stated.domain"
+        },
+        "mayAlias": {
+          "values": [],
+          "evidence": "stated.domain"
+        }
+      },
+      "preparation": "Bind each original class and the ordered classpath of its revision by digest."
+    },
+    "commits": {
+      "parent": "fixture:caller"
+    },
+    "environment": {
+      "LANG": "C.UTF-8",
+      "LC_ALL": "C.UTF-8",
+      "TZ": "UTC",
+      "JAVA_HOME": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "JVMCONTRACT_JBMC_MEMORY_MB": "8704",
+      "JVMCONTRACT_JAVA_OPTS": "-Xmx5529m",
+      "JVMCONTRACT_JAR_RELEASE": "21"
+    },
+    "cwd": "the attempt directory",
+    "probe": {
+      "parent": {
+        "argv": [
+          "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/79f2ff4003ab782677f331904acfa6cab521ec49/jvmcontract",
+          "gaps",
+          "--target",
+          "PublicCaller#recordedWindow(int)",
+          "--classes",
+          "prepare/parent/parent.jar",
+          "--classpath",
+          "prepare/parent/libraries/text-parent.jar",
+          "--classpath",
+          "prepare/parent/libraries/lang-parent.jar",
+          "--json"
+        ],
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.032,
+        "stdout": "verifier/probe-parent.stdout",
+        "stderr": "verifier/probe-parent.stderr",
+        "gaps": [
+          {
+            "id": "jdk-primitive-method:java.lang.CharSequence.charAt(I)C@jdk-21.0.13",
+            "kind": "jdk-primitive-method",
+            "call": "java.lang.CharSequence.charAt(int)",
+            "sites": [
+              "org.apache.commons.lang3.CharSequenceUtils.toCharArray:376"
+            ]
+          },
+          {
+            "id": "jdk-primitive-method:java.lang.CharSequence.length()I@jdk-21.0.13",
+            "kind": "jdk-primitive-method",
+            "call": "java.lang.CharSequence.length()",
+            "sites": [
+              "org.apache.commons.lang3.StringUtils.length:5194"
+            ]
+          }
+        ]
+      }
+    },
+    "usage": {
+      "cpuSeconds": 0.029,
+      "peakRssBytes": 80310272,
+      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+    }
+  },
+  "budgetExhausted": false,
+  "usage": {
+    "cpuSeconds": 0.029,
+    "peakRssBytes": 80310272,
+    "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+  },
+  "checkerEvidence": "checker.json",
+  "checkerStatus": "exited",
+  "checkerSeconds": 0.032,
+  "missing": [],
+  "replayEvidence": "replay.json",
+  "receipt": "receipts/recorded-window-parent/20261211T210846Z-d26603f7/result.json",
+  "preparedClaim": "21326f4709914f17",
+  "firstBlocker": null,
+  "endedAt": "2026-12-11T21:08:48.902937+00:00"
+}

@@ -1,0 +1,43 @@
+[
+  {
+    "claimKey": "af2e0ef3ca6b3f72",
+    "entry": "PublicCaller#recordedWindow(I)Z",
+    "inputs": [
+      {
+        "name": "selector",
+        "type": "int",
+        "value": 0
+      }
+    ],
+    "observations": [
+      "result",
+      "exception"
+    ],
+    "by": "jvm",
+    "reproduced": true,
+    "sides": {
+      "parent": {
+        "entryClassSha256": "9bb491914f76e7cc98472bcc8f79fdfda7486f7e0bebab70ef357bb80e9b58b4",
+        "classpath": [
+          "9c20cc800b0f979c5a8851d96257a362137ff4831f70f9639400506590b8b143",
+          "792679b8b40f3a2f109cd929acea8156e5a9f22682a992f85310a695fb770239",
+          "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4"
+        ],
+        "program": "class CandidateReplay { public static void main(String[] args) {\nint selector = 0;\nif (!(selector == 0)) { System.out.println(\"outside\"); return; }\nboolean result = false;\nThrowable failure = null;\ntry { result = PublicCaller.recordedWindow(selector); } catch (Throwable t) { failure = t; }\nSystem.out.println(\"admitted\");\nSystem.out.println(failure == null && (result));\nSystem.out.println(failure == null ? Boolean.toString(result) : \"null\");\nSystem.out.println(failure == null ? \"null\" : ((char)34 + failure.getClass().getName() + (char)34));\n} }\n",
+        "admitted": true,
+        "values": [
+          false,
+          null
+        ],
+        "satisfies": false
+      }
+    },
+    "jdkRelease": {
+      "JAVA_VERSION": "21.0.13",
+      "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+      "IMPLEMENTOR": "Eclipse Adoptium",
+      "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+      "OS_ARCH": "x86_64"
+    }
+  }
+]
