@@ -1,0 +1,18 @@
+[
+  {
+    "by": "setup agent (Claude Opus 5.5)",
+    "what": "Build both pins (parent b55c69e6, fix 18e8ef6e) with the task template on the json-java build profile's Maven 3.10.0, on Temurin JDK 1.8.0_512 (template option jdk 8), with the runtime closure kept (runtime: true) for the public-caller route; the plan's caller-runtime (route, compile, observation, checker) at builds and landed-tests (JSONPointerTest at both pins) at tests-run. Both pins are rebuilt here rather than taking the parent's archive from the #1078 setup's caller-runtime receipt (5899e26373dc, where b55c69e6 was the fix side).",
+    "why": "The profile (jobs/profiles/stleary/json-java.json) names Maven, the project's CI build and the one that publishes the org.json:json bundle the brief names; it is the configuration the #1078 setup reached after the Gradle 6.3 wrapper rejected the template's flag. JDK 8 is the release the plan pins for compile, observation and checker. The template's step builds both sides in one operation with one receipt, so one receipt states both sides' JDK, classpath and archives, as the brief's technical notes ask; a Maven build of this module takes minutes. The domain agent may still compare the parent side's archive by entries with the #1078 fix side's archive, which is the same revision built the same way, and say so if it reuses it. resolveFrom is the #1078 setup's: the S-batch mirror on this machine, then Maven Central.",
+    "case": "pr-1083",
+    "rely": "may",
+    "at": "2026-12-11T11:39:50+00:00"
+  },
+  {
+    "by": "setup agent (Claude Opus 5.5)",
+    "what": "Setup is complete. The plan's caller-runtime (route, compile, observation, checker) is ready at builds by receipt 86c45447e7dd, and landed-tests at tests-run by receipt 7558ce8653db (74 tests ran offline across both pins), both on Maven 3.10.0 and Temurin 1.8.0_512. The level builds is enough for caller-runtime, and a runtime closure of 0 entries at each pin is the right one: a public caller of either pin needs the module's jar alone, made into a class path from the receipt with jobs/classpath.py. The Gradle 6.3 wrapper the record lists as unpinned is not used by any task, so it is left unpinned.",
+    "why": "builds is the level the plan names for caller-runtime, and record reports the plan complete with that task ready under its own name. The pom declares only test-scope dependencies, so an empty runtime closure matches the build and is not a lost dependency. Neither receipt carries a warning: everything came from the S-batch mirror on this machine and Maven Central, and no source outside the list was asked. The compiled JSONPointer/JSONObject class digests the brief asks for are not measured here: they are the domain agent's to measure from the receipts' archives. The task jobs' results are staged in the default workspace's runner and come in with its collect.",
+    "case": "pr-1083",
+    "rely": "may",
+    "at": "2026-12-11T12:07:49+00:00"
+  }
+]
