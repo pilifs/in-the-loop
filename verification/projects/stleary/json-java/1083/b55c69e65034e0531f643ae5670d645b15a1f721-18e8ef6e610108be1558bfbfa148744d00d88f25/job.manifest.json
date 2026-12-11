@@ -8,16 +8,14 @@
     {
       "row": "review",
       "override": {
-        "title": "Compare literal member selection across JSON Pointer fragment serialization",
+        "title": "Review https://github.com/stleary/json-java/pull/1083 on the pinned landed change",
         "description": "Preserve ordered literal member names across JSON Pointer fragment serialization and readback.",
         "purpose": "verify",
         "workload": "verification",
         "case": "pr-json-java-1083-fdd889a05ba3",
         "labels": {
           "capability": [
-            "public:jvm",
-            "jvmcontract:prove",
-            "change-plan:upgrade"
+            "public:jvm"
           ]
         },
         "requires": [
@@ -62,15 +60,15 @@
         },
         "steps": [
           {
-            "name": "Check literal tilde, slash, space and plus fragment selection on both original revisions",
-            "run": "python3 verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/public/adapter/qualify_fragments.py 24c25cb6456d64a0f042580e3c0e5159de568c0d46fd225244dd48abd1660659",
-            "phase": "proof"
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25 24c25cb6456d64a0f042580e3c0e5159de568c0d46fd225244dd48abd1660659",
+            "phase": "other"
           }
         ],
         "outputs": [
           "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/runs"
         ],
-        "expected": "Independent JVM observations and change-plan receipts for six histories, plus the native checker and direct forward predicate on each revision."
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
       }
     }
   ]
