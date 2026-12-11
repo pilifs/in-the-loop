@@ -1,0 +1,105 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/apache/commons-text/pull/770",
+  "revisions": {
+    "parent": "52c1e545be7c0c0fad766e4133a055706f4a222d",
+    "fix": "14657580972a27e504d08c1057699aaa31e0e6bc"
+  },
+  "trees": {
+    "parent": "f459c1138e089d14ff3c928ac936d9165dd8a07f",
+    "fix": "d48d53ab065e48f36c43781ffe8b86a1d3f4b766"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-35d5acf78d59",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/main/java/org/apache/commons/text/similarity/DamerauLevenshteinDistance.java",
+          "blob": "b266c1caa9b8fc84b040b9cbf3bf624c82a97c67",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-text",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "9f8e6784572cf90ac2a17c6a0fc94fbd6bd7672b"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/org/apache/commons/text/similarity/DamerauLevenshteinDistance.java",
+          "blob": "68a55f5c8cfa6e165ef39c847fd9030d5709d4b6",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-text",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "9f8e6784572cf90ac2a17c6a0fc94fbd6bd7672b"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-a01f163e392e",
+      "subject": "published-test-tooling",
+      "consumer": "downstream consumers of the attached test JAR",
+      "relation": "intent",
+      "method": "artifact-check",
+      "decision": "focused",
+      "minimumInput": "the commons-text:tests test JAR, its member inventory and a consumer",
+      "rationale": [
+        "The declaring POM binds the test-jar goal to package test classes and resources."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/test/java/org/apache/commons/text/similarity/DamerauLevenshteinDistanceTest.java",
+          "blob": "65f664bb5777db8d52193d9f6459418f5a241703",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-text",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "9f8e6784572cf90ac2a17c6a0fc94fbd6bd7672b",
+            "testArchive": "tests"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/test/java/org/apache/commons/text/similarity/DamerauLevenshteinDistanceTest.java",
+          "blob": "a532ba31c7693a5150e494ff9146da5284069dc5",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-text",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "9f8e6784572cf90ac2a17c6a0fc94fbd6bd7672b",
+            "testArchive": "tests"
+          }
+        }
+      ],
+      "question": "What does the change to published-test-tooling mean for downstream consumers of the attached test JAR?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}
