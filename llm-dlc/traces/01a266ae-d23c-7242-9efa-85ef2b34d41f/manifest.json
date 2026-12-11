@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a266ae-d23c-7242-9efa-85ef2b34d41f",
-  "status": "open",
+  "status": "ended",
   "title": null,
   "first_prompt": "You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/assessments/sla",
   "client": {
@@ -12,56 +12,70 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-11T19:57:43.386Z",
-  "ended": "2026-12-11T20:00:55.199Z",
-  "duration_seconds": 192,
+  "ended": "2026-12-11T20:02:48.614Z",
+  "duration_seconds": 305,
   "stats": {
-    "turns": 1,
-    "api_calls": 15,
-    "tool_calls": 26,
+    "turns": 2,
+    "api_calls": 26,
+    "tool_calls": 41,
     "tool_errors": 1,
-    "compactions": 0,
-    "peak_context_tokens": 67335,
+    "compactions": 1,
+    "peak_context_tokens": 69607,
     "usage": {
-      "input_tokens": 49158,
-      "output_tokens": 6366,
-      "cache_read_input_tokens": 762368,
+      "input_tokens": 79858,
+      "output_tokens": 8006,
+      "cache_read_input_tokens": 1337856,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 15,
-    "Bash": 11
+    "exec": 23,
+    "Bash": 18
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-11T19:57:43.386Z",
-      "ended": "2026-12-11T20:00:55.199Z",
+      "ended": "2026-12-11T20:01:46.867Z",
       "turns": 1,
-      "api_calls": 15,
+      "api_calls": 21,
       "usage": {
-        "input_tokens": 49158,
-        "output_tokens": 6366,
-        "cache_read_input_tokens": 762368,
+        "input_tokens": 51217,
+        "output_tokens": 6952,
+        "cache_read_input_tokens": 1170944,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 67335
+      "peak_context_tokens": 69607
+    },
+    {
+      "index": 1,
+      "started": "2026-12-11T20:01:46.874Z",
+      "ended": "2026-12-11T20:02:48.614Z",
+      "turns": 1,
+      "api_calls": 5,
+      "usage": {
+        "input_tokens": 28641,
+        "output_tokens": 1054,
+        "cache_read_input_tokens": 166912,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 42014
     }
   ],
   "log": {
-    "sha256": "a95f93c93e5d6fdc8c6a38e38d102e237e73a27826abc22dc2cf119daa8cd1dd",
-    "bytes": 581576,
-    "lines": 103,
-    "gzip_bytes": 124526,
-    "path": "llm-dlc/traces/01a266ae-d23c-7242-9efa-85ef2b34d41f/logs/a95f93c93e5d6fdc8c6a38e38d102e237e73a27826abc22dc2cf119daa8cd1dd.jsonl.gz"
+    "sha256": "faf334efcf29cb84659979819838c430719672fa78fc73e2202f0a17cfef42be",
+    "bytes": 1062124,
+    "lines": 180,
+    "gzip_bytes": 234562,
+    "path": "llm-dlc/traces/01a266ae-d23c-7242-9efa-85ef2b34d41f/logs/faf334efcf29cb84659979819838c430719672fa78fc73e2202f0a17cfef42be.jsonl.gz"
   },
   "subagents": [],
   "commits": [
     {
       "change_id": "yrzpntxywlumnmqlxurtvlqzxrswupuq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "30d2fa922a313d61f22d6de8eace08d5c2770776",
+      "immutable": true,
       "summary": "Register both JSON Pointer collision members for PR 1078",
       "body": "The slash-control assessment reuses the recovered six-member fixture and adds an ordered direct-getter and escaped-slash control on both original revisions. The brief records the earlier strict checker stop, setup owner and independent RFC oracle. Validated the seven registered histories, frozen routing, links and case material. The changed-file test selector found no applicable tests.",
       "log_sha256": "a95f93c93e5d6fdc8c6a38e38d102e237e73a27826abc22dc2cf119daa8cd1dd"
@@ -72,6 +86,12 @@
       "bytes": 581576,
       "lines": 103,
       "gzip_bytes": 124526,
+      "url": null
+    },
+    "faf334efcf29cb84659979819838c430719672fa78fc73e2202f0a17cfef42be": {
+      "bytes": 1062124,
+      "lines": 180,
+      "gzip_bytes": 234562,
       "url": null
     }
   },
