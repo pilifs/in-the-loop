@@ -1,0 +1,171 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1769",
+  "revisions": {
+    "parent": "7dafcba852a8d331cb9dc51dd644a05189fb06da",
+    "fix": "db41da2847bb84169e9f9f35562ccc8eec4de386"
+  },
+  "trees": {
+    "parent": "7d91481f4bda81216a5197dabab7507ea280aa27",
+    "fix": "042e5d0a08e7a270d48dd90fc4cfb5fcf62d9726"
+  },
+  "changedFiles": 5,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-4ad396ecf24c",
+      "subject": "documentation",
+      "consumer": "API readers",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "changed source blobs",
+      "rationale": [
+        "The changed release note or changelog is read as project documentation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "release-notes/VERSION",
+          "blob": "aaaa7df75fa50b0eee7db4f474031d4320d3be25",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "release-notes/VERSION",
+          "blob": "89a5e2cbe8352f7a088ca6b6ae69f4023c7e56bf",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    },
+    {
+      "id": "subject-717b9bb83eab",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/main/java/tools/jackson/core/io/MergedStream.java",
+          "blob": "32ab9544c22eba2d88a4c143a4518c9188dbc1b0",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "ba631b2092ab06741859b1ed9942272c861873ed"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/tools/jackson/core/io/MergedStream.java",
+          "blob": "8a2ec9153bb9f5675155cd295c9f8959704ed170",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "ba631b2092ab06741859b1ed9942272c861873ed"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "src/main/java/tools/jackson/core/json/ByteSourceJsonBootstrapper.java",
+          "blob": "3538bceb4cf70c21292c8eac7d065f2219e52d01",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "ba631b2092ab06741859b1ed9942272c861873ed"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/tools/jackson/core/json/ByteSourceJsonBootstrapper.java",
+          "blob": "beb09dbd0ca8cba31b6fd43c0979df5dddc76024",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "ba631b2092ab06741859b1ed9942272c861873ed"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-ce32392dd550",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/test/java/tools/jackson/core/unittest/io/MergedStreamTest.java",
+          "blob": "69a3b97bd819c666c576118a7e4a9c537638a711",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "ba631b2092ab06741859b1ed9942272c861873ed"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/test/java/tools/jackson/core/unittest/io/MergedStreamTest.java",
+          "blob": "f523e5fcbb0614f75109994e84fa93a4d167da3c",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "ba631b2092ab06741859b1ed9942272c861873ed"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/test/java/tools/jackson/core/unittest/json/ByteSourceBootstrapper1768Test.java",
+          "blob": "bada1be4ced49413d487eae339abf16a1d7964b3",
+          "mode": "100644",
+          "change": "A",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "ba631b2092ab06741859b1ed9942272c861873ed"
+          }
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}
