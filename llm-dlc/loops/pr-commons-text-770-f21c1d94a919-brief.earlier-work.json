@@ -1,0 +1,155 @@
+{
+ "schema": "itl-earlier-work/v1",
+ "pullRequests": 1,
+ "repositories": [
+  {
+   "repository": "apache/commons-text",
+   "cases": [
+    {
+     "case": "apache/commons-text#770",
+     "repository": "apache/commons-text",
+     "number": 770,
+     "url": "https://github.com/apache/commons-text/pull/770",
+     "before": "52c1e545be7c0c0fad766e4133a055706f4a222d",
+     "after": "14657580972a27e504d08c1057699aaa31e0e6bc",
+     "pinsFrom": "given",
+     "mirror": "commons-text.git",
+     "changed": {
+      "production": [
+       "src/main/java/org/apache/commons/text/similarity/DamerauLevenshteinDistance.java"
+      ],
+      "tests": [
+       "src/test/java/org/apache/commons/text/similarity/DamerauLevenshteinDistanceTest.java"
+      ],
+      "other": 0
+     },
+     "notCompared": null
+    }
+   ],
+   "examples": [
+    {
+     "example": "308",
+     "folder": "examples/308-commons-text-longest-common-subsequence",
+     "title": "Apache Commons Text longest common subsequence on two distinct score rows",
+     "symbol": "org.apache.commons.text.similarity.LongestCommonSubsequence#apply",
+     "url": "https://github.com/apache/commons-text/blob/a70c34e028ab279bb89565606e1ab09011a41bc2/src/main/java/org/apache/commons/text/similarity/LongestCommonSubsequence.java",
+     "revisions": null,
+     "tags": [
+      "aliasing",
+      "external-target",
+      "open-source-libraries",
+      "own-checker"
+     ],
+     "bearsOn": []
+    },
+    {
+     "example": "349",
+     "folder": "examples/349-commons-text-csv-upgrade",
+     "title": "Commons Text CSV field quoting across a Commons Lang upgrade",
+     "symbol": "org.apache.commons.text.StringEscapeUtils#escapeCsv(Ljava/lang/String;)Ljava/lang/String;",
+     "url": "https://github.com/apache/commons-text/pull/586",
+     "revisions": null,
+     "tags": [
+      "dropped-case",
+      "external-target",
+      "open-source-libraries",
+      "own-checker",
+      "pull-request-review",
+      "text-encoding"
+     ],
+     "bearsOn": []
+    }
+   ],
+   "projects": [
+    {
+     "pullRequest": "apache/commons-text#770",
+     "number": 770,
+     "folder": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc",
+     "title": "Compare characters by value in DamerauLevenshteinDistance",
+     "before": "52c1e545be7c0c0fad766e4133a055706f4a222d",
+     "after": "14657580972a27e504d08c1057699aaa31e0e6bc",
+     "stoppedAt": null,
+     "review": null,
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/pr-commons-text-770-f21c1d94a919/request.json",
+      "case": "pr-770",
+      "record": "verification/setups/pr-commons-text-770-f21c1d94a919/setup-record.json"
+     },
+     "entry": null,
+     "asset": null,
+     "runs": [],
+     "assessments": [],
+     "inInput": true
+    }
+   ],
+   "hints": [],
+   "setups": [
+    {
+     "batch": "merge-intake-hardening-trees",
+     "request": "verification/setups/merge-intake-hardening-trees/request.json",
+     "record": "verification/setups/merge-intake-hardening-trees/setup-record.json",
+     "title": "Pin the four source comparisons held at the first historical intake assessment",
+     "cases": [
+      {
+       "case": "text-768",
+       "pullRequest": "apache/commons-text#768",
+       "inInput": false,
+       "revisions": {
+        "parent": "a6cbba814422a06a0366468b2346f52aaacf8f3d",
+        "fix": "81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81"
+       },
+       "ready": [],
+       "withheld": [],
+       "judgments": []
+      },
+      {
+       "case": "text-770",
+       "pullRequest": "apache/commons-text#770",
+       "inInput": true,
+       "revisions": {
+        "parent": "52c1e545be7c0c0fad766e4133a055706f4a222d",
+        "fix": "14657580972a27e504d08c1057699aaa31e0e6bc"
+       },
+       "ready": [],
+       "withheld": [],
+       "judgments": []
+      }
+     ],
+     "judgments": []
+    },
+    {
+     "batch": "pr-commons-text-770-f21c1d94a919",
+     "request": "verification/setups/pr-commons-text-770-f21c1d94a919/request.json",
+     "record": null,
+     "title": "Compare characters by value in DamerauLevenshteinDistance",
+     "cases": [
+      {
+       "case": "pr-770",
+       "pullRequest": "apache/commons-text#770",
+       "inInput": true,
+       "revisions": {
+        "parent": "52c1e545be7c0c0fad766e4133a055706f4a222d",
+        "fix": "14657580972a27e504d08c1057699aaa31e0e6bc"
+       },
+       "ready": [],
+       "withheld": [],
+       "judgments": []
+      }
+     ],
+     "judgments": []
+    }
+   ],
+   "profile": null,
+   "results": [],
+   "other": [],
+   "sharedFixtures": [],
+   "found": true
+  }
+ ],
+ "registry": {
+  "path": "verification/projects/earlier-evidence.json",
+  "problems": []
+ },
+ "askTheRunToRecord": "For each case, record in the results page what earlier evidence or fixture the run reused, from which path and at which revision, or that it reused none."
+}
