@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-11T08:12:47.225Z",
-  "ended": "2026-12-11T08:14:17.958Z",
-  "duration_seconds": 91,
+  "ended": "2026-12-11T08:17:37.877Z",
+  "duration_seconds": 291,
   "stats": {
     "turns": 1,
-    "api_calls": 14,
-    "tool_calls": 16,
+    "api_calls": 18,
+    "tool_calls": 20,
     "tool_errors": 1,
     "compactions": 0,
-    "peak_context_tokens": 96599,
+    "peak_context_tokens": 100987,
     "usage": {
-      "input_tokens": 28,
-      "output_tokens": 8658,
-      "cache_read_input_tokens": 1079994,
-      "cache_creation_input_tokens": 84733
+      "input_tokens": 36,
+      "output_tokens": 9948,
+      "cache_read_input_tokens": 1475092,
+      "cache_creation_input_tokens": 89121
     }
   },
   "tools": {
-    "Bash": 15,
+    "Bash": 19,
     "Write": 1
   },
   "files_touched": [
@@ -39,24 +39,24 @@
     {
       "index": 0,
       "started": "2026-12-11T08:12:47.225Z",
-      "ended": "2026-12-11T08:14:17.958Z",
+      "ended": "2026-12-11T08:17:37.877Z",
       "turns": 1,
-      "api_calls": 14,
+      "api_calls": 18,
       "usage": {
-        "input_tokens": 28,
-        "output_tokens": 8658,
-        "cache_read_input_tokens": 1079994,
-        "cache_creation_input_tokens": 84733
+        "input_tokens": 36,
+        "output_tokens": 9948,
+        "cache_read_input_tokens": 1475092,
+        "cache_creation_input_tokens": 89121
       },
-      "peak_context_tokens": 96599
+      "peak_context_tokens": 100987
     }
   ],
   "log": {
-    "sha256": "05ad05cbc5275b54ec1d3a5536f0a0b0d99e6ff8a4ed683dec696434f12d390c",
-    "bytes": 803838,
-    "lines": 165,
-    "gzip_bytes": 180058,
-    "path": "llm-dlc/traces/797cc4ea-3ff8-4ace-8c02-26f6d00802bb/logs/05ad05cbc5275b54ec1d3a5536f0a0b0d99e6ff8a4ed683dec696434f12d390c.jsonl.gz"
+    "sha256": "bdad03f9fdebd130b4bb4566b899608ec2315910ab6c30e107f7f611f52d70d8",
+    "bytes": 882856,
+    "lines": 200,
+    "gzip_bytes": 191983,
+    "path": "llm-dlc/traces/797cc4ea-3ff8-4ace-8c02-26f6d00802bb/logs/bdad03f9fdebd130b4bb4566b899608ec2315910ab6c30e107f7f611f52d70d8.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -67,6 +67,14 @@
       "summary": "Set up jackson-core #1772: request, template tasks and pin job (verification pending)",
       "body": "The setup request for pr-jackson-core-1772-bce355eb3961 names both pins of fasterxml/jackson-core#1772 from the local bare mirror, the task template with the runtime closure (landed-tests at tests-run, caller-runtime at builds for the plan's route, compile and observation roles), and a rebuild of the jackson-base 3.3.0-SNAPSHOT parent from jackson-bom's 3.3 branch. Judgment calls J1-J5 recorded. Pin job 20261211-074556-pr-jackson-core-1772-pin-d7787c2c, batch pr-jackson-core-1772-bce355eb3961-pin.",
       "log_sha256": "05ad05cbc5275b54ec1d3a5536f0a0b0d99e6ff8a4ed683dec696434f12d390c"
+    },
+    {
+      "change_id": "pknlmrwttrnvqsxvlxxzxonnqwprqpxq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin jackson-core #1772 and ask for its rebuilt parent POMs (verification pending)",
+      "body": "The pin job passed: both jackson-core pins and jackson-bom at 204a5f43 (the last 3.3 commit stating 3.3.0-SNAPSHOT before the fix) are in the input lock, 8 entries, no problems. The rebuilt-inputs readiness operation dab9ccad2008 is submitted; landed-tests and caller-runtime wait for it.",
+      "log_sha256": "bdad03f9fdebd130b4bb4566b899608ec2315910ab6c30e107f7f611f52d70d8"
     }
   ],
   "logs": {
@@ -74,6 +82,12 @@
       "bytes": 803838,
       "lines": 165,
       "gzip_bytes": 180058,
+      "url": null
+    },
+    "bdad03f9fdebd130b4bb4566b899608ec2315910ab6c30e107f7f611f52d70d8": {
+      "bytes": 882856,
+      "lines": 200,
+      "gzip_bytes": 191983,
       "url": null
     }
   },

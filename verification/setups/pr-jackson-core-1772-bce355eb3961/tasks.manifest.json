@@ -1,0 +1,52 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-jackson-core-1772-bce355eb3961",
+  "title": "Validate `ByteArrayBuilder.write(byte[], int, int)` bounds",
+  "created": "2026-12-11T07:45:56.482464+00:00",
+  "submitted": {
+    "by": "Proof Workflow"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "pr-jackson-core-1772-bce355eb3961"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "pr-1772-rebuilt-inputs",
+      "override": {
+        "title": "pr-1772: rebuilt-inputs on the prepared inputs",
+        "case": "pr-1772",
+        "description": "A task of the setup pr-jackson-core-1772-bce355eb3961 (request verification/setups/pr-jackson-core-1772-bce355eb3961/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/dab9ccad20083162a7e1adf34d21bb8b8c26dd75d096b73767956083ad7af0dc.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "dab9ccad20083162a7e1adf34d21bb8b8c26dd75d096b73767956083ad7af0dc"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "rebuild",
+            "run": "REBUILT_TREE_TO=/tmp/rebuilt python3 jobs/rebuild.py verification/setups/pr-jackson-core-1772-bce355eb3961/cases/pr-1772.rebuild.json verification/setups/pr-jackson-core-1772-bce355eb3961/out/pr-1772/rebuilt-inputs",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/pr-jackson-core-1772-bce355eb3961/out/pr-1772/rebuilt-inputs/rebuilt.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    }
+  ]
+}
