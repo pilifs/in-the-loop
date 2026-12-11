@@ -1,0 +1,76 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-commons-text-768-6142adec02c9-proof",
+  "created": "2026-12-11T11:11:55.522293+00:00",
+  "title": "Review https://github.com/apache/commons-text/pull/768 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/apache/commons-text/pull/768 on the pinned landed change",
+        "description": "Does the CharSequence matcher preserve both active bounds, and can an attached-test consumer execute the new regression?",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-commons-text-768-6142adec02c9",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "readiness": "bc39f23399165bbbfa2ddc052fb35bcd6e50bd10148643dc0ae7f535ab631aaf"
+          }
+        ],
+        "projectWork": {
+          "directory": "verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81",
+          "key": "3b20a81b23e687328655fa3f1de63e7315e4f685ba96b32e44c8cf3aeb392b7c",
+          "inputs": {
+            "verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/comparison.json": "551d208062ecbb174887e1294d4ccdf3c6b390e91d92039c7a09e50285289b55",
+            "verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/plan.json": "ac6347dc1f3167e8200226745ffd9eef032e9f20350865c2625342d9f470fbbe",
+            "verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/handoff.json": "4101f618f83b2873cb3a17a649d824f75d01b3d81261af0e1490f766c62c412d",
+            "llm-dlc/tools/project_worker.py": "23cad888baed9d42b33009cc401bda4352fb91521be3beb2db2d78792f8fcc5f",
+            "llm-dlc/tools/project_evidence.py": "50948cebdf98f355b6bbd60d5cd96ae00f096c09eaab2098b54329566457e068",
+            "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+            "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+            "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+            "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+            "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+            "llm-dlc/tools/project_environment.py": "4aed8d286ab3fcfcbf35d9774e36d3aaeb1468d94d288c8d4f1bda2fd24342a1",
+            "llm-dlc/tools/project_routing.py": "177c29e569a3caf4564af7af3c1034d7a3c12163f2282ea90a513f104f9e3ff6",
+            "verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/public/comparison.json": "374bc8decd401dae7d6d238cec248ad243651614b1a377a3d0e8f1d243aa7e4c",
+            "verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/public/runtime.json": "6fb24ee768b36cc18d121d78837b065023d74e79b98acf8d2b6f958c76c8fe99",
+            "verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/public/caller/PackagedMatcherTest.java": "1ad01974d404ff7ab832753390b2c72e4ef98f6bd04564a903ce70e6340a8b57",
+            "verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/public/caller/PublicCaller.java": "c1e5e1aa4b5dc0ac454238e61a630eb1ccd526aa90fbb423a9f8813d51938ae6",
+            "verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/public/caller/ReadWindow.java": "b75a0c1795f518952b6789a5568fc383830bc49472e98249b45b4ee7cacf2e5c"
+          }
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "10m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81 3b20a81b23e687328655fa3f1de63e7315e4f685ba96b32e44c8cf3aeb392b7c",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    }
+  ]
+}

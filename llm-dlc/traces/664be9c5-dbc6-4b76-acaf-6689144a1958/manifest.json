@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "664be9c5-dbc6-4b76-acaf-6689144a1958",
-  "status": "open",
+  "status": "ended",
   "title": null,
   "first_prompt": "You are the SETUP AGENT for `verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/pr-commons-text-768-6142adec02c9-brief.md`.",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-11T11:37:28.954Z",
-  "ended": "2026-12-11T12:16:50.163Z",
-  "duration_seconds": 2361,
+  "ended": "2026-12-11T12:23:43.808Z",
+  "duration_seconds": 2775,
   "stats": {
-    "turns": 7,
-    "api_calls": 51,
-    "tool_calls": 50,
+    "turns": 11,
+    "api_calls": 56,
+    "tool_calls": 54,
     "tool_errors": 0,
-    "compactions": 1,
+    "compactions": 2,
     "peak_context_tokens": 112162,
     "usage": {
-      "input_tokens": 108,
-      "output_tokens": 24353,
-      "cache_read_input_tokens": 4232695,
-      "cache_creation_input_tokens": 193609
+      "input_tokens": 118,
+      "output_tokens": 28270,
+      "cache_read_input_tokens": 4574680,
+      "cache_creation_input_tokens": 241308
     }
   },
   "tools": {
-    "Bash": 47,
+    "Bash": 51,
     "Monitor": 1,
     "ToolSearch": 1,
     "Write": 1
@@ -55,55 +55,69 @@
     {
       "index": 1,
       "started": "2026-12-11T11:50:10.894Z",
-      "ended": "2026-12-11T12:16:50.163Z",
+      "ended": "2026-12-11T12:19:39.328Z",
       "turns": 6,
-      "api_calls": 26,
+      "api_calls": 28,
       "usage": {
-        "input_tokens": 58,
-        "output_tokens": 11904,
-        "cache_read_input_tokens": 1946038,
-        "cache_creation_input_tokens": 93313
+        "input_tokens": 62,
+        "output_tokens": 13312,
+        "cache_read_input_tokens": 2161824,
+        "cache_creation_input_tokens": 95006
       },
-      "peak_context_tokens": 107220
+      "peak_context_tokens": 108913
+    },
+    {
+      "index": 2,
+      "started": "2026-12-11T12:20:21.500Z",
+      "ended": "2026-12-11T12:23:43.808Z",
+      "turns": 4,
+      "api_calls": 3,
+      "usage": {
+        "input_tokens": 6,
+        "output_tokens": 2509,
+        "cache_read_input_tokens": 126199,
+        "cache_creation_input_tokens": 46006
+      },
+      "peak_context_tokens": 59913
     }
   ],
   "log": {
-    "sha256": "50bd8505e355fb9609c5b80fb8c7d838d0b4d636266af73b7c8cdf5ae0008ca2",
-    "bytes": 2012298,
-    "lines": 590,
-    "gzip_bytes": 427206,
-    "path": "llm-dlc/traces/664be9c5-dbc6-4b76-acaf-6689144a1958/logs/50bd8505e355fb9609c5b80fb8c7d838d0b4d636266af73b7c8cdf5ae0008ca2.jsonl.gz"
+    "sha256": "6552e09cb13f4b68125543e051f26059c7d02cec41f8e92f045badcb3a6246a8",
+    "bytes": 2540409,
+    "lines": 701,
+    "gzip_bytes": 579941,
+    "path": "llm-dlc/traces/664be9c5-dbc6-4b76-acaf-6689144a1958/logs/6552e09cb13f4b68125543e051f26059c7d02cec41f8e92f045badcb3a6246a8.jsonl.gz"
   },
   "subagents": [],
   "commits": [
     {
       "change_id": "vunpqsoytmrxzwpztntvytmkuumyvxom",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a317a0db827ca8db59f0e9aa4f59b8ee1cc868a7",
+      "immutable": true,
       "summary": "Request the setup of commons-text #768 and pin its inputs (verification pending)",
       "body": "Setup request for pr-commons-text-768-6142adec02c9 (case pr-768): the landed-tests template with the runtime closure, the plan's caller-runtime task, and attached-test-jar with a step of its own adapted from the #770 setup (each pin's main and tests JAR, member inventories and the ordered test class path). Source mirror corrected to the existing ~/.cache/in-the-loop/git-mirrors/commons-text.git, which holds both pins. Pin job 20261211-111155-pr-commons-text-768-pin-81ff5c92 (batch pr-commons-text-768-6142adec02c9-pin). Verified with jobs/setup.py check.",
       "log_sha256": "456d3c8c6cced8721733cf5bd6c8dc4c4ee7a8aeb1d8fe8748fd6c04276bac1d"
     },
     {
       "change_id": "zwwxknsvrnkolswmxrkxoqsyyzzptwrv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e77b105575a27406886e0be1358372f4bdc13116",
+      "immutable": true,
       "summary": "Make the three tasks of commons-text #768 ready (verification pending)",
       "body": "Input lock of pr-commons-text-768-6142adec02c9 composed from pin job 20261211-111155-pr-commons-text-768-pin-81ff5c92 (pinned, 5 entries, no problems). Readiness operations and jobs for pr-768's landed-tests (tests-run), caller-runtime (builds) and attached-test-jar (builds), batch pr-commons-text-768-6142adec02c9-tasks.",
       "log_sha256": "811a3d18480fbea6a73a263322460e9d5b3bb09b6167f25b9a6452398049a8ad"
     },
     {
       "change_id": "kqsxlylmktlkpwtvzymktrxymkuoymlk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "62e8a8b8f4dc7330698002dc5ae2fde76c7f8928",
+      "immutable": true,
       "summary": "Record the setup judgment calls of commons-text #768",
       "body": "Four judgment calls for pr-commons-text-768-6142adec02c9 (case pr-768): the mirror path and routing index, the three tasks and why attached-test-jar has a step of its own, the build configuration (Maven 3.10.0 on Temurin 21.0.13 through a Maven door, S-batch mirror then Central), and that no earlier receipt is reused. The three task jobs wait for their resolutions to be admitted.",
       "log_sha256": "34771f7497929dcafd25717d410b6a13759beb54cb42abbfcddfcdbc2e505679"
     },
     {
       "change_id": "nznttrsxttlkkwllzukzzqlvmrsqsxmm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "1d2dcf7eafca983e03e199ba54cc25f70fa68c88",
+      "immutable": true,
       "summary": "Write the setup record of commons-text #768: three tasks ready",
       "body": "The three task jobs of batch pr-commons-text-768-6142adec02c9 passed on their prepared inputs: landed-tests at tests-run (receipt 5d25dcc988e8, 4 tests executed at the fix, parent build-only), caller-runtime at builds (46e359015d62) and attached-test-jar at builds (bc39f2339916), each resolved behind a closed Maven door from the S-batch mirror and Maven Central with nothing fetched from outside them. Judgment J5 records that each receipt is enough for the claims it serves (768.1-768.4 and the formal attempt; 768.5-768.6 from each pin's own tests JAR, main JAR and 32-entry test class path; the landed regression), read from the attached-test-jar job's archived artifacts-SIDE.json: StringMatcherTest and its nested RecordingMatcher are in the fix's tests JAR only, StringMatcherFactoryTest is in both with the same bytes. setup.py record --into wrote the page's Setup record section and exited 0 with every plan task ready under its plan name and the pinned JDK 21.0.13 met. Both revisions are pinned by id alone (signing keys not held).",
       "log_sha256": "50bd8505e355fb9609c5b80fb8c7d838d0b4d636266af73b7c8cdf5ae0008ca2"
@@ -114,25 +128,31 @@
       "bytes": 1037219,
       "lines": 263,
       "gzip_bytes": 213566,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/664be9c5-dbc6-4b76-acaf-6689144a1958/34771f7497929dcafd25717d410b6a13759beb54cb42abbfcddfcdbc2e505679.jsonl.gz"
     },
     "456d3c8c6cced8721733cf5bd6c8dc4c4ee7a8aeb1d8fe8748fd6c04276bac1d": {
       "bytes": 838007,
       "lines": 171,
       "gzip_bytes": 187139,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/664be9c5-dbc6-4b76-acaf-6689144a1958/456d3c8c6cced8721733cf5bd6c8dc4c4ee7a8aeb1d8fe8748fd6c04276bac1d.jsonl.gz"
     },
     "50bd8505e355fb9609c5b80fb8c7d838d0b4d636266af73b7c8cdf5ae0008ca2": {
       "bytes": 2012298,
       "lines": 590,
       "gzip_bytes": 427206,
+      "url": "https://terminalvalue.net/raw-traces/664be9c5-dbc6-4b76-acaf-6689144a1958/50bd8505e355fb9609c5b80fb8c7d838d0b4d636266af73b7c8cdf5ae0008ca2.jsonl.gz"
+    },
+    "6552e09cb13f4b68125543e051f26059c7d02cec41f8e92f045badcb3a6246a8": {
+      "bytes": 2540409,
+      "lines": 701,
+      "gzip_bytes": 579941,
       "url": null
     },
     "811a3d18480fbea6a73a263322460e9d5b3bb09b6167f25b9a6452398049a8ad": {
       "bytes": 965251,
       "lines": 234,
       "gzip_bytes": 205862,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/664be9c5-dbc6-4b76-acaf-6689144a1958/811a3d18480fbea6a73a263322460e9d5b3bb09b6167f25b9a6452398049a8ad.jsonl.gz"
     }
   },
   "redaction_policy": 11,

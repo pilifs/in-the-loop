@@ -1,0 +1,215 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/commons-text/pull/768",
+  "revisions": {
+    "parent": "a6cbba814422a06a0366468b2346f52aaacf8f3d",
+    "fix": "81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81"
+  },
+  "questions": [
+    {
+      "id": "match",
+      "domain": "Call m.isMatch((CharSequence)\"z@x!\", 2, 1, 3). Read the length and callback tuple.",
+      "basis": "Index 1 is active and contains @. Index 2 contains x. The Javadoc permits lookbehind inside the active window.",
+      "expected": {
+        "parent": {
+          "return": "0 / (2,3,3)"
+        },
+        "fix": {
+          "return": "1 / (2,1,3)"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "match"
+      ],
+      "callProviders": [
+        "org.apache.commons.text.matcher.StringMatcher"
+      ]
+    },
+    {
+      "id": "lower-bound",
+      "domain": "Repeat 768.1 with only bufferStart changed from 1 to 2.",
+      "basis": "The match position remains valid. The preceding @ now lies outside the active window.",
+      "expected": {
+        "parent": {
+          "return": "0 / (2,3,3)"
+        },
+        "fix": {
+          "return": "0 / (2,2,3)"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "lower-bound"
+      ],
+      "callProviders": [
+        "org.apache.commons.text.matcher.StringMatcher"
+      ]
+    },
+    {
+      "id": "array",
+      "domain": "Call m.isMatch(\"z@x!\".toCharArray(), 2, 1, 3) directly.",
+      "basis": "The direct call supplies the window to the same implementation and independently checks the fixture.",
+      "expected": {
+        "parent": {
+          "return": "1 / (2,1,3)"
+        },
+        "fix": {
+          "return": "1 / (2,1,3)"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "array"
+      ],
+      "callProviders": [
+        "org.apache.commons.text.matcher.StringMatcher"
+      ]
+    },
+    {
+      "id": "substitution",
+      "domain": "Construct StringSubstitutor with the singleton mapping key to value. Install a fresh literal \"${\" prefix matcher. Call replace(\"a ${key} b\").",
+      "basis": "The active prefix opens key, whose mapped value replaces exactly the delimited expression. StringSubstitutor dispatches through a TextStringBuilder.",
+      "expected": {
+        "parent": {
+          "return": "a ${key} b"
+        },
+        "fix": {
+          "return": "a value b"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "substitution"
+      ]
+    },
+    {
+      "id": "archive",
+      "domain": "With only the selected tests JAR providing test classes, load org.apache.commons.text.matcher.StringMatcherTest by name. Construct it and invoke testIsMatchCharSequencePassesBufferStartThrough() by its public name if present.",
+      "basis": "The test class and public method are added on the landing. The test executes assertions and uses its packaged nested matcher.",
+      "expected": {
+        "parent": {
+          "throws": "java.lang.ClassNotFoundException"
+        },
+        "fix": {
+          "return": "normal void return"
+        }
+      },
+      "deployment": "test-archive",
+      "args": [
+        "archive"
+      ]
+    },
+    {
+      "id": "archive-control",
+      "domain": "Call JarFile.getJarEntry for org/apache/commons/text/matcher/StringMatcherFactoryTest.class in each tests JAR and read the entry name.",
+      "basis": "Both source trees contain this test in the package attached by the same POM.",
+      "expected": {
+        "parent": {
+          "return": "org/apache/commons/text/matcher/StringMatcherFactoryTest.class"
+        },
+        "fix": {
+          "return": "org/apache/commons/text/matcher/StringMatcherFactoryTest.class"
+        }
+      },
+      "deployment": "test-archive",
+      "args": [
+        "archive-control"
+      ]
+    },
+    {
+      "id": "other-predecessor",
+      "domain": "Call the array overload on z!x! at (2,1,3).",
+      "basis": "The preceding ! differs from @.",
+      "expected": {
+        "parent": {
+          "return": "0 / (2,1,3)"
+        },
+        "fix": {
+          "return": "0 / (2,1,3)"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "other-predecessor"
+      ],
+      "callProviders": [
+        "org.apache.commons.text.matcher.StringMatcher"
+      ]
+    },
+    {
+      "id": "no-prefix",
+      "domain": "Replace a key b with the registered literal prefix and singleton map.",
+      "basis": "The text contains a bare key and no delimiter.",
+      "expected": {
+        "parent": {
+          "return": "a key b"
+        },
+        "fix": {
+          "return": "a key b"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "no-prefix"
+      ]
+    },
+    {
+      "id": "other-member",
+      "domain": "Look up the unchanged StringMatcherOnCharArrayTest member in the selected tests JAR.",
+      "basis": "Both pinned test archives list the second class.",
+      "expected": {
+        "parent": {
+          "return": "org/apache/commons/text/matcher/StringMatcherOnCharArrayTest.class"
+        },
+        "fix": {
+          "return": "org/apache/commons/text/matcher/StringMatcherOnCharArrayTest.class"
+        }
+      },
+      "deployment": "test-archive",
+      "args": [
+        "other-member"
+      ]
+    },
+    {
+      "id": "whole-window",
+      "domain": "Pass the charAt-recording z@x! sequence at position 2 with the full [0,4) window to a matcher that returns zero.",
+      "basis": "Every valid character index lies inside this window.",
+      "expected": {
+        "parent": {
+          "return": "0 / exterior charAt=false"
+        },
+        "fix": {
+          "return": "0 / exterior charAt=false"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "whole-window"
+      ],
+      "callProviders": [
+        "org.apache.commons.text.matcher.StringMatcher"
+      ]
+    },
+    {
+      "id": "exterior-reads",
+      "domain": "Call isMatch on a charAt-recording CharSequence containing z@x!, at position 2 in [1,3), using an array matcher that only returns zero.",
+      "basis": "On both revisions the default converts the entire CharSequence before invoking the array matcher. Its Javadoc restricts buffer access to the active indices.",
+      "expected": {
+        "parent": {
+          "return": "0 / exterior charAt=true"
+        },
+        "fix": {
+          "return": "0 / exterior charAt=true"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "exterior-reads"
+      ],
+      "callProviders": [
+        "org.apache.commons.text.matcher.StringMatcher"
+      ]
+    }
+  ]
+}
