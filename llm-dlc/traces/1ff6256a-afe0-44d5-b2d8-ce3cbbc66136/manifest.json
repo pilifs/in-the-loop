@@ -1,0 +1,84 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "1ff6256a-afe0-44d5-b2d8-ce3cbbc66136",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/assessments/slash-control/pr-json-java-1078-",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.341"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-11T20:23:50.890Z",
+  "ended": "2026-12-11T20:28:08.701Z",
+  "duration_seconds": 258,
+  "stats": {
+    "turns": 1,
+    "api_calls": 31,
+    "tool_calls": 32,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 130315,
+    "usage": {
+      "input_tokens": 62,
+      "output_tokens": 18174,
+      "cache_read_input_tokens": 2947018,
+      "cache_creation_input_tokens": 116368
+    }
+  },
+  "tools": {
+    "Bash": 29,
+    "Edit": 2,
+    "Write": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-json-java-1078-8ffa902bafd5-brief-setup.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-11T20:23:50.890Z",
+      "ended": "2026-12-11T20:28:08.701Z",
+      "turns": 1,
+      "api_calls": 31,
+      "usage": {
+        "input_tokens": 62,
+        "output_tokens": 18174,
+        "cache_read_input_tokens": 2947018,
+        "cache_creation_input_tokens": 116368
+      },
+      "peak_context_tokens": 130315
+    }
+  ],
+  "log": {
+    "sha256": "a145e14db758ed2de497fe92b42183292b1d8cd1c14763df8e054403dd6efc23",
+    "bytes": 1152372,
+    "lines": 328,
+    "gzip_bytes": 228947,
+    "path": "llm-dlc/traces/1ff6256a-afe0-44d5-b2d8-ce3cbbc66136/logs/a145e14db758ed2de497fe92b42183292b1d8cd1c14763df8e054403dd6efc23.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "lrtsmsuklxqoxyrypqtmtvtpnpuxropt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say why the slash-control setup of JSON-java #1078 reuses its request and cannot write its record here",
+      "body": "The brief and its comparison record (setup.created: false) name the existing request verification/setups/pr-json-java-1078-88baa33522f2 (case pr-1078). Its two receipts are on disk and ready: caller-runtime 5899e26373dc at builds (the plan's route, compile and observation task, Maven 3.10.0 on Temurin 1.8.0_512) and landed-tests f68b381744d1 at tests-run (69 tests). setup.py expand found no plan task missing (planTasksItLacks: []), and the JDK 8 pins agree with the case's. No pin, task or job was submitted. expand's rewrite of the reused request (templateSha256 of landed-tests, since jobs/case_task.py changed) was reverted, because that folder belongs to the first assessment. No judge call was made, because judge writes into the same folder; the decisions are on the setup page. From this narrowed checkout, setup.py record (given this brief's own routing index, which differs from the first brief's copy only in the classifier's implementationSha256) says nothing is ready: the view hides the reused batch's pin map. That false record and its member-setup files were not committed. The view fix is already proposed by the Commons Text #770 setup (proposal 4fec842a on nvtzqkyz). The page gives the command that writes the record from a whole checkout. Verified by reading both receipts (state ready) and expand's leftAsFiled output; no tests run, as this phase runs none.",
+      "log_sha256": "a145e14db758ed2de497fe92b42183292b1d8cd1c14763df8e054403dd6efc23"
+    }
+  ],
+  "logs": {
+    "a145e14db758ed2de497fe92b42183292b1d8cd1c14763df8e054403dd6efc23": {
+      "bytes": 1152372,
+      "lines": 328,
+      "gzip_bytes": 228947,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-dad09ddc49a8af53eb"
+}
