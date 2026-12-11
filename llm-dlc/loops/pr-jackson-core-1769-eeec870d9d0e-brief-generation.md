@@ -1,0 +1,9 @@
+# Jackson Core #1769 brief generation
+
+**Written — fasterxml/jackson-core#1769 (1 of 1).** The ordered input contains one PR. The comparison, setup request, frozen routing, earlier-work lookup and seven registered public histories are linked from the case.
+
+**Authoring checks.** Read the PR and issue #1768 through GitHub’s API. The issue reports negative skip replay and two empty-range read failures. The PR page was unavailable through the web reader. The GitHub commit API returned submitted-head tree `042e5d0a08e7a270d48dd90fc4cfb5fcf62d9726`, identical to the landed tree. The local flat jackson-core.git mirror contains the landed commit and its sole parent. Read their five-file diff, the stream and bootstrap implementations, both regression tests, root POM and context fixture. The aggregate diff in authoring scratch has SHA-256 `240797c3e2fff1493bb7d808ea9438ab1749afaef4f4ba64f6150ec77d42f28b`. The brief records measured source digests. No project was built or executed.
+
+**Routing and reuse.** Classification of the ordered pins reproduced the existing decision digest. The earlier-work lookup found 38 evidence paths and zero shared-fixture proposals. The #1772 fix matches this parent and has a caller-runtime receipt. Artifact availability, class identity on each side, observed return values and checker outcomes remain open. No routing correction or audit requested.
+
+**Final check.** One case, seven rows, each with a public call history, separate side predictions, an independent basis and a falsifier. The plan binds each claim to its subject, roles, observer challenge and unchanged control. The landed stream and bootstrap tests support the stated historical assertions. The lookup’s results instruction is reproduced verbatim. One Variation row, one reversal, zero orders left open, zero observations needing more than public in-memory calls, zero Remaining defect rows for the changed stream-backed histories.

@@ -1,0 +1,272 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1769",
+  "revisions": {
+    "parent": "7dafcba852a8d331cb9dc51dd644a05189fb06da",
+    "fix": "db41da2847bb84169e9f9f35562ccc8eec4de386"
+  },
+  "routingSha256": "413def1f4ebf8f350c03fa070cd4798465f06ac5fd1a1c3e927ad3b2aa4e5f1c",
+  "brief": "llm-dlc/loops/pr-jackson-core-1769-eeec870d9d0e-brief.md",
+  "summary": "Can a caller resume at the correct byte after a nonpositive skip or an empty pushback, and reclaim a read buffer when encoding bootstrap has nothing to push back?",
+  "entry": "BufferedPrefix is a fresh public `MergedStream(null, delegate, prefix, 1, 4)`. The ASCII prefix array contains XABC and the delegate is a fresh `ByteArrayInputStream` over D. EmptyPrefix uses prefix XX, interval [1,1), and a delegate over DE. X marks storage outside the declared interval. Drain with successive `read()` calls, recording every character in order until \u22121 (EOF). Read a bulk count exactly once in Q5, even when it is zero.\n\nUnusedReadBuffer uses a fresh public `IOContext` constructed with default read constraints, write constraints and error configuration, a new `BufferRecycler`, `ContentReference.unknown()`, resource-managed false and `JsonEncoding.UTF16_BE`. Pass it and a `ByteArrayInputStream` over the UTF-16BE encoding of \"1\" without a BOM to `new ByteSourceJsonBootstrapper(context, stream)`. In Q6 and Q7, record allocation success or the exception type, release any allocated buffer, then close the context.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/fasterxml/jackson-core/1769/7dafcba852a8d331cb9dc51dd644a05189fb06da-db41da2847bb84169e9f9f35562ccc8eec4de386/public",
+    "module": ".",
+    "provider": "tools.jackson.core.io.MergedStream",
+    "setupTask": "caller-runtime",
+    "formalAttempt": {
+      "claim": "q1",
+      "entry": "PushbackPosition#preserves(int)",
+      "assume": "n == -1",
+      "replay": {
+        "main": "PushbackPosition",
+        "inputs": [
+          [
+            "-1"
+          ]
+        ]
+      },
+      "assert": "result"
+    }
+  },
+  "environments": {
+    "compile": {
+      "task": "caller-runtime",
+      "match": "compatible",
+      "version": "21",
+      "prerequisite": "Original module API and JDK for compiling the caller."
+    },
+    "observation": {
+      "task": "caller-runtime",
+      "match": "compatible",
+      "version": "21",
+      "prerequisite": "Each original module JAR, ordered dependencies and identified observation JVM."
+    },
+    "checker": {
+      "task": "caller-runtime",
+      "match": "compatible",
+      "version": "21",
+      "prerequisite": "Original loaded classes and separately compiled Q1 caller with matching JVM semantics."
+    }
+  },
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "Q1",
+      "role": "Intent",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "deployment": "pins",
+      "control": "q3",
+      "domain": "On BufferedPrefix, read once, skip(-1), then drain.",
+      "statement": "Record A, -1, ABCD, EOF on parent and A, 0, BCD, EOF on landed, in that order within each history.",
+      "basis": "A nonpositive skip consumes zero bytes. The first read already consumed A.",
+      "falsifier": "The parent drains BCD after the skip, or the landed stream repeats A or reports a nonzero skip.",
+      "observerChallenge": {
+        "alternative": "Return zero but rewind the pushback cursor anyway.",
+        "observation": "On BufferedPrefix, read once, skip(-1), then drain. Record A, -1, ABCD, EOF on parent and A, 0, BCD, EOF on landed, in that order within each history.",
+        "independentControl": "Q3. On BufferedPrefix, skip(2), then drain. Both: 2, CD, EOF."
+      },
+      "expected": {
+        "parent": {
+          "return": "A, -1, ABCD, EOF"
+        },
+        "fix": {
+          "return": "A, 0, BCD, EOF"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "Q2",
+      "role": "Variation",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "deployment": "pins",
+      "control": "q3",
+      "domain": "On fresh BufferedPrefix, reverse only the order of the first read and skip(-1), then drain.",
+      "statement": "Record -1, X, ABCD, EOF on parent and 0, A, BCD, EOF on landed, in that order within each history.",
+      "basis": "The initial cursor is one past X. No legal read may expose that guard byte.",
+      "falsifier": "The parent starts at A after the reversed calls, or the landed stream exposes X.",
+      "observerChallenge": {
+        "alternative": "Clamp the skip only after the first buffered read.",
+        "observation": "On fresh BufferedPrefix, reverse only the order of the first read and skip(-1), then drain. Record -1, X, ABCD, EOF on parent and 0, A, BCD, EOF on landed, in that order within each history.",
+        "independentControl": "Q3. On BufferedPrefix, skip(2), then drain. Both: 2, CD, EOF."
+      },
+      "expected": {
+        "parent": {
+          "return": "-1, X, ABCD, EOF"
+        },
+        "fix": {
+          "return": "0, A, BCD, EOF"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "Q3",
+      "role": "Control",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "deployment": "pins",
+      "control": "q7",
+      "domain": "On BufferedPrefix, skip(2), then drain.",
+      "statement": "Record 2, CD, EOF on both revisions, in that order within each history.",
+      "basis": "Skipping A and B leaves C from the prefix and D from the underlying stream.",
+      "falsifier": "Either skip count differs from two or the remaining bytes differ from CD followed by EOF.",
+      "observerChallenge": {
+        "alternative": "Apply the zero-skip shortcut to every request.",
+        "observation": "On BufferedPrefix, skip(2), then drain. Record 2, CD, EOF on both revisions, in that order within each history.",
+        "independentControl": "Q7. On a fresh context and bootstrapper over UTF-16BE text \"12\", call detectEncoding(), constructReader(), drain and close, then allocate the context read buffer again. Both revisions: UTF16_BE, 12, EOF, allocated.",
+        "remainingQuestion": "Does the changed handoff preserve the same position and buffer ownership in the affected histories Q1\u2013Q2 and Q4\u2013Q6?"
+      },
+      "expected": {
+        "parent": {
+          "return": "2, CD, EOF"
+        },
+        "fix": {
+          "return": "2, CD, EOF"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "Q4",
+      "role": "Intent",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "deployment": "pins",
+      "control": "q3",
+      "domain": "On EmptyPrefix, call available(), then drain by single-byte reads.",
+      "statement": "Record 0, XDE, EOF on parent and 2, DE, EOF on landed, in that order within each history.",
+      "basis": "An empty interval contributes no bytes. The delegate supplies D then E and knows its exact available count.",
+      "falsifier": "The landed stream reports zero available bytes or emits X before D.",
+      "observerChallenge": {
+        "alternative": "Fix available() alone while single-byte read still returns the stale byte.",
+        "observation": "On EmptyPrefix, call available(), then drain by single-byte reads. Record 0, XDE, EOF on parent and 2, DE, EOF on landed, in that order within each history.",
+        "independentControl": "Q3. On BufferedPrefix, skip(2), then drain. Both: 2, CD, EOF."
+      },
+      "expected": {
+        "parent": {
+          "return": "0, XDE, EOF"
+        },
+        "fix": {
+          "return": "2, DE, EOF"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "Q5",
+      "role": "Challenge",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "deployment": "pins",
+      "control": "q3",
+      "domain": "On fresh EmptyPrefix, call read(dst,1,1) once into a three-character ASCII buffer initially containing \"---\". Inspect count and all slots, then drain by single-byte reads.",
+      "statement": "Record 0, ---, DE, EOF on parent and 1, -D-, E, EOF on landed, in that order within each history.",
+      "basis": "Positive-length read from a nonempty byte-array delegate makes progress. The untouched slots identify the destination offset.",
+      "falsifier": "The landed bulk read makes zero progress, changes a guard slot or loses E on the following read.",
+      "observerChallenge": {
+        "alternative": "Fix single-byte reads but return zero on the first bulk read.",
+        "observation": "On fresh EmptyPrefix, call read(dst,1,1) once into a three-character ASCII buffer initially containing \"---\". Inspect count and all slots, then drain by single-byte reads. Record 0, ---, DE, EOF on parent and 1, -D-, E, EOF on landed, in that order within each history.",
+        "independentControl": "Q3. On BufferedPrefix, skip(2), then drain. Both: 2, CD, EOF."
+      },
+      "expected": {
+        "parent": {
+          "return": "0, ---, DE, EOF"
+        },
+        "fix": {
+          "return": "1, -D-, E, EOF"
+        }
+      }
+    },
+    {
+      "id": "q6",
+      "briefId": "Q6",
+      "role": "Intent",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "deployment": "pins",
+      "control": "q7",
+      "domain": "On UnusedReadBuffer, skip encoding detection. Call constructReader(), read through EOF, close the reader, then call allocReadIOBuffer() on the same open context.",
+      "statement": "Record 1, EOF, IllegalStateException on parent and 1, EOF, allocated on landed, in that order within each history.",
+      "basis": "With no lookahead, the newly allocated buffer has no bytes for the reader. The next allocation detects continued ownership.",
+      "falsifier": "The parent permits a second allocation, the landed context rejects it, or either reader loses the digit.",
+      "observerChallenge": {
+        "alternative": "Decode correctly but retain the empty recyclable buffer.",
+        "observation": "On UnusedReadBuffer, skip encoding detection. Call constructReader(), read through EOF, close the reader, then call allocReadIOBuffer() on the same open context. Record 1, EOF, IllegalStateException on parent and 1, EOF, allocated on landed, in that order within each history.",
+        "independentControl": "Q7. On a fresh context and bootstrapper over UTF-16BE text \"12\", call detectEncoding(), constructReader(), drain and close, then allocate the context read buffer again. Both: UTF16_BE, 12, EOF, allocated."
+      },
+      "expected": {
+        "parent": {
+          "return": "1, EOF, IllegalStateException"
+        },
+        "fix": {
+          "return": "1, EOF, allocated"
+        }
+      }
+    },
+    {
+      "id": "q7",
+      "briefId": "Q7",
+      "role": "Control",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "deployment": "pins",
+      "control": "q3",
+      "domain": "On a fresh context and bootstrapper over UTF-16BE text \"12\", call detectEncoding(), constructReader(), drain and close, then allocate the context read buffer again.",
+      "statement": "Record UTF16_BE, 12, EOF, allocated on both revisions, in that order within each history.",
+      "basis": "The four input bytes enable detection and must survive the handoff as buffered content. Draining them releases the buffer.",
+      "falsifier": "Detection, ordered text, EOF or reallocation differs from the stated result on either revision.",
+      "observerChallenge": {
+        "alternative": "Release every buffer at reader construction and discard the buffered characters.",
+        "observation": "On a fresh context and bootstrapper over UTF-16BE text \"12\", call detectEncoding(), constructReader(), drain and close, then allocate the context read buffer again. Record UTF16_BE, 12, EOF, allocated on both revisions, in that order within each history.",
+        "independentControl": "Q3. On BufferedPrefix, skip(2), then drain. Both revisions: 2, CD, EOF.",
+        "remainingQuestion": "Does the changed handoff preserve the same position and buffer ownership in the affected histories Q1\u2013Q2 and Q4\u2013Q6?"
+      },
+      "expected": {
+        "parent": {
+          "return": "UTF16_BE, 12, EOF, allocated"
+        },
+        "fix": {
+          "return": "UTF16_BE, 12, EOF, allocated"
+        }
+      }
+    }
+  ],
+  "questions": [
+    "Does the checked Q1 history satisfy the zero-skip and full ordered-read property on the original module?",
+    "Which preparation supplies each loaded class and its measured digest?"
+  ]
+}
