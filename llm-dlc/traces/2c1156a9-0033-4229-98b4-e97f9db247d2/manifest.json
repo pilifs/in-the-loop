@@ -1,0 +1,109 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "2c1156a9-0033-4229-98b4-e97f9db247d2",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/assessments/empty-builder/pr-jackson-co",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.341"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-11T19:54:04.374Z",
+  "ended": "2026-12-11T20:21:40.512Z",
+  "duration_seconds": 1656,
+  "stats": {
+    "turns": 6,
+    "api_calls": 57,
+    "tool_calls": 58,
+    "tool_errors": 0,
+    "compactions": 1,
+    "peak_context_tokens": 138189,
+    "usage": {
+      "input_tokens": 116,
+      "output_tokens": 30780,
+      "cache_read_input_tokens": 5435804,
+      "cache_creation_input_tokens": 191858
+    }
+  },
+  "tools": {
+    "Bash": 57,
+    "Read": 1
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-11T19:54:04.374Z",
+      "ended": "2026-12-11T20:00:30.238Z",
+      "turns": 1,
+      "api_calls": 47,
+      "usage": {
+        "input_tokens": 94,
+        "output_tokens": 25067,
+        "cache_read_input_tokens": 4791566,
+        "cache_creation_input_tokens": 126323
+      },
+      "peak_context_tokens": 138189
+    },
+    {
+      "index": 1,
+      "started": "2026-12-11T20:01:20.681Z",
+      "ended": "2026-12-11T20:21:40.512Z",
+      "turns": 5,
+      "api_calls": 10,
+      "usage": {
+        "input_tokens": 22,
+        "output_tokens": 5713,
+        "cache_read_input_tokens": 644238,
+        "cache_creation_input_tokens": 65535
+      },
+      "peak_context_tokens": 79442
+    }
+  ],
+  "log": {
+    "sha256": "bd6f12399c5002d7fec2e65fe0913f69b0cf63bd5feb54d65d3d70f86da043bc",
+    "bytes": 1886498,
+    "lines": 625,
+    "gzip_bytes": 392970,
+    "path": "llm-dlc/traces/2c1156a9-0033-4229-98b4-e97f9db247d2/logs/bd6f12399c5002d7fec2e65fe0913f69b0cf63bd5feb54d65d3d70f86da043bc.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "wunvtrnyrnwvkklzuyptuzllokqtlzxp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up the empty-builder assessment of Jackson Core #1772 from its reused request",
+      "body": "This later assessment reuses the setup request verification/setups/pr-jackson-core-1772-bce355eb3961 (case pr-1772, setup.created false). Its receipts already serve the plan's one task, caller-runtime, for the route and the compile, observation and checker roles: 42a687ba at builds, with the runtime closure, on JDK 21.0.13+9. landed-tests (a610eaca, tests-run, 13 tests) and rebuilt-inputs (dab9ccad, the jackson-base 3.3.0-SNAPSHOT reconstruction) are ready too. So no new request, pin or job was made. expand's rewrite of the reused request's templateSha256 was reverted, because that folder is not this phase's to land. The setup page records the decisions. Its Setup record section is not written yet: setup.py record cannot see the reused batch's maps, jobs or routing index in this narrowed assisted-assets checkout (verified by a scratch-page run), so the page names the command the watcher or the queue's notes step runs from the full checkout.",
+      "log_sha256": "be5f89815eb9814a3dddf6703f54abdedbcb1404c99d54e7e1adb607d4969e9c"
+    },
+    {
+      "change_id": "wmlyttlzkqtptouyswlmmqzmltyynnuv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record that the setup record still cannot be written from the worker's view",
+      "body": "The queue continued the empty-builder setup of Jackson Core #1772 because its page had no Setup record section. setup.py record was refused again with exit 2: the reused request pins the first brief's routing index, which this narrowed checkout does not hold, and the run was given no index of its own. The page now says so and names the two ways to write the section from the full checkout: landing the phase so the queue's notes step writes it, or the record command run there. No job was submitted and no input changed. The reused receipts (caller-runtime builds, landed-tests tests-run, rebuilt-inputs builds) still cover the plan.",
+      "log_sha256": "bd6f12399c5002d7fec2e65fe0913f69b0cf63bd5feb54d65d3d70f86da043bc"
+    }
+  ],
+  "logs": {
+    "bd6f12399c5002d7fec2e65fe0913f69b0cf63bd5feb54d65d3d70f86da043bc": {
+      "bytes": 1886498,
+      "lines": 625,
+      "gzip_bytes": 392970,
+      "url": null
+    },
+    "be5f89815eb9814a3dddf6703f54abdedbcb1404c99d54e7e1adb607d4969e9c": {
+      "bytes": 1211636,
+      "lines": 440,
+      "gzip_bytes": 222569,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-caa79a0026d45ea41e"
+}
