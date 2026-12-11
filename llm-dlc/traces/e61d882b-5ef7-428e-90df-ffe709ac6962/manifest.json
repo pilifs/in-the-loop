@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-11T09:01:38.722Z",
-  "duration_seconds": 2060635,
+  "ended": "2026-12-11T09:25:42.188Z",
+  "duration_seconds": 2062079,
   "stats": {
     "turns": 818,
-    "api_calls": 9010,
-    "tool_calls": 7845,
+    "api_calls": 9014,
+    "tool_calls": 7848,
     "tool_errors": 71,
     "compactions": 32,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 121099,
-      "output_tokens": 6090260,
-      "cache_read_input_tokens": 2890104431,
-      "cache_creation_input_tokens": 17417825
+      "input_tokens": 121109,
+      "output_tokens": 6093038,
+      "cache_read_input_tokens": 2891298560,
+      "cache_creation_input_tokens": 17422615
     }
   },
   "tools": {
-    "Bash": 7049,
+    "Bash": 7052,
     "SendMessage": 281,
     "Edit": 130,
     "Read": 101,
@@ -633,24 +633,24 @@
     {
       "index": 32,
       "started": "2026-12-10T13:59:38.512Z",
-      "ended": "2026-12-11T09:01:38.722Z",
+      "ended": "2026-12-11T09:25:42.188Z",
       "turns": 7,
-      "api_calls": 230,
+      "api_calls": 234,
       "usage": {
-        "input_tokens": 542,
-        "output_tokens": 113384,
-        "cache_read_input_tokens": 45143794,
-        "cache_creation_input_tokens": 282038
+        "input_tokens": 552,
+        "output_tokens": 116162,
+        "cache_read_input_tokens": 46337923,
+        "cache_creation_input_tokens": 286828
       },
-      "peak_context_tokens": 296852
+      "peak_context_tokens": 301642
     }
   ],
   "log": {
-    "sha256": "92d0f08d1a2bd23f1af3161351d0899a6c55e9732a29e0866bf85e50ad5021f5",
-    "bytes": 164409387,
-    "lines": 80120,
-    "gzip_bytes": 28410601,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/92d0f08d1a2bd23f1af3161351d0899a6c55e9732a29e0866bf85e50ad5021f5.jsonl.gz"
+    "sha256": "16701535dd429a1a160944f6e04bc69b0f9e5a3e0486dac1b38f5eadd13d58c8",
+    "bytes": 164456400,
+    "lines": 80151,
+    "gzip_bytes": 28417869,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/16701535dd429a1a160944f6e04bc69b0f9e5a3e0486dac1b38f5eadd13d58c8.jsonl.gz"
   },
   "subagents": [
     {
@@ -40560,6 +40560,14 @@
       "log_sha256": "92d0f08d1a2bd23f1af3161351d0899a6c55e9732a29e0866bf85e50ad5021f5"
     },
     {
+      "change_id": "vrmypnslzvrlknyqvnnvwuurvvqmmqsz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record jackson-core #1772's setup as complete: landed tests, rebuilt parent and caller runtime ready",
+      "body": "The resolution jobs for the landed tests (readiness a610eaca6311, tests-run, 13 tests executed) and the caller runtime (readiness 42a687ba234e, builds) came back ready, beside the rebuilt jackson-base/jackson-bom 3.3.0-SNAPSHOT parent (dab9ccad2008, builds). setup.py wait --phase tasks reported the batch settled with all three task jobs passed, and setup.py record --into rewrote the setup record and the setup page's Setup record section: 3 asked, 3 ready, 0 withheld, 5 judgments, plan complete (caller-runtime ready for its route, compile and observation roles). The rebuilt parent is a reconstruction from jackson-bom 204a5f43 and the record says so; the three revisions are pinned by id, their signatures (key B5690EEEBB952194) not checked.",
+      "log_sha256": "16701535dd429a1a160944f6e04bc69b0f9e5a3e0486dac1b38f5eadd13d58c8"
+    },
+    {
       "change_id": "kpkowrmnskxxotnwpnrnxqppwllnpzos",
       "commit_id": null,
       "immutable": false,
@@ -40574,6 +40582,30 @@
       "summary": "Set the blocked entry pr-jackson-core-1772-bce355eb3961-brief aside",
       "body": "pr-jackson-core-1772-bce355eb3961-brief is blocked at setup-land: single_run.py land pr-jackson-core-1772-bce355eb3961-brief-setup: single_run.py: the merge is made but its commit reported: , and a merge brings that here\nERROR change uswpsvlrmsul: points at log d19610e5cf5b of 2470056a-ab02-4286-8ab2-ec6c3ffd1904, which this tree's manifest predates: workspace proof-line-9b5305e2ae9a484bec's copy of it lists the log, and a merge brings that here\n1137 session(s): 34 error(s), 10 warning(s) for a person to judge, 8556 note(s) needing no action (sync.py check lists them), archive snapshot byte verifications: 0, workspace snapshot byte verifications: 2, workspace bytes inflated for identification: 522969822\nthe check after commit kpkowrmnskxx found errors: fix them and commit the fix. It leaves the brief queue for the dead-letter list, with its state, its records and its place, so that the queue reaches what is behind it. After each landing its blocker is asked again against the landed line.",
       "log_sha256": "92d0f08d1a2bd23f1af3161351d0899a6c55e9732a29e0866bf85e50ad5021f5"
+    },
+    {
+      "change_id": "nszutmlxwqtpmsoulrvvyvxmrpowlnoy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261211-074705-pr-commons-text-770-review-98eafa0b: passed: 1 passed step(s) in 1m02s, peak 928.7 MiB (estimated 10m00s, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the pr-json-java-1078-88baa33522f2-brief-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "16701535dd429a1a160944f6e04bc69b0f9e5a3e0486dac1b38f5eadd13d58c8"
+    },
+    {
+      "change_id": "owskrkwwksutmlrtwvznprrxqqlkloxo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the continued project phase",
+      "body": "pr-commons-text-770-f21c1d94a919-brief reads what its jobs returned.",
+      "log_sha256": "16701535dd429a1a160944f6e04bc69b0f9e5a3e0486dac1b38f5eadd13d58c8"
+    },
+    {
+      "change_id": "rmokwosxlowzywuspnuwrtpuwzumpkzo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 2 readiness request(s) (verification pending)",
+      "body": "",
+      "log_sha256": "16701535dd429a1a160944f6e04bc69b0f9e5a3e0486dac1b38f5eadd13d58c8"
     }
   ],
   "logs": {
@@ -41141,6 +41173,12 @@
       "lines": 47710,
       "gzip_bytes": 16421429,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/165d4cc01e828950bf78fd9266c8ae87302aa03830ce5e35e64142ac25ce8fca.jsonl.gz"
+    },
+    "16701535dd429a1a160944f6e04bc69b0f9e5a3e0486dac1b38f5eadd13d58c8": {
+      "bytes": 164456400,
+      "lines": 80151,
+      "gzip_bytes": 28417869,
+      "url": null
     },
     "16e1398bc3234268a12953357ccd211d78754cef9196fc4aa09db75f7301d4c7": {
       "bytes": 46489027,
