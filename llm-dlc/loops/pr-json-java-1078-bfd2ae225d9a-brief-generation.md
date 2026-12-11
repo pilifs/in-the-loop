@@ -1,0 +1,11 @@
+# Generation record — JSON-java #1078
+
+**Written (1/1).** stleary/json-java#1078 has a complete recovered-handoff brief and an assessment-local plan. The original setup request and caller-runtime producer are selected for both pins. The six observations are predictions awaiting execution.
+
+**Authoring checks.** On the pinned Git mirror, the landed commit’s parents matched the recorded first parent and submitted head. The head and landing differ in four unrelated files, but the submitted merge-base patch and the landed first-parent patch both yielded stable patch ID `11aba2d511d52ea20f45060177bbea747a0de387`. The complete landed diff is cached at `~/.cache/in-the-loop/agent-tmp/a523ff41-e725-410b-81e8-3dcd9ddeab9c/json-1078.diff`, SHA-256 `51766af2fc0cd2ad99946aefe39868452f3c8ee3f117abdc806448b23a64c03e`. The ordered one-record pins input regenerated the frozen routing decision. Both changed paths were accounted for before claims were selected.
+
+Read the PR, issue #561, RFC 6901, both tree inventories, the implementation change and all three added regressions. Hashed the two pinned JSONPointer.java blobs. Tracing the escaped argument by hand yielded literal key ~1 on one pass and slash on two. Reversing its digits yielded /0 on both. Read the earlier-work lookup, the original plan, setup judgments and the pin-history repair receipt. The prior caller stopped before execution. The lookup proposed zero shared fixtures. No build, probe or proof job was run.
+
+**Open questions.** The actual selected strings, URI round trips, loaded class identities and first independently qualified checker outcome remain for the domain assessment. The earlier receipt establishes preparation only.
+
+**Final check.** One distinct URL, one case, both complete pins, immutable comparison, exact setup request, both routed subjects, earlier evidence and the required results sentence. Each of six claims has a typed public readback, a prediction on both pins and a falsifier. Historical outcomes are attributed to the PR or setup record. The material check reported no findings. Counts: 1 Variation row, 1 reversal (the two digits in the argument), 0 orders left open, 0 observations needing more than in-memory public API calls, and 2 Remaining defect rows.
