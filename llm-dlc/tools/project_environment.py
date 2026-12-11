@@ -36,6 +36,8 @@ def qualify(root, pair, plan, handoff, *, runtime=None):
         raise project_pr.Problem("register compile, upstream-test, observation and checker environments separately")
     answers = {}
     for role, required in requirements.items():
+        if not isinstance(required, dict):
+            raise project_pr.Problem(f"{role}: environment declaration must be an object")
         prepared = handoff.get("roleHandoffs", {}).get(role, handoff)
         if prepared["revisions"] != {"parent":pair["before"],"fix":pair["after"]}:
             raise project_pr.Problem(f"{role}: the task belongs to a different original deployment")
@@ -51,7 +53,7 @@ def qualify(root, pair, plan, handoff, *, runtime=None):
             raise project_pr.Problem(f"{role}: the selected JDK differs from its pinned tree")
         release = jdk["release"]
         actual = release.get("JAVA_RUNTIME_VERSION", release["JAVA_VERSION"])
-        mode, wanted = required["match"], required["version"]
+        mode, wanted = required.get("match"), required.get("version")
         if mode not in ("exact", "compatible") or not isinstance(wanted, str) or not wanted:
             raise project_pr.Problem(f"{role}: declare an exact build or compatible feature release")
         feature = actual.removeprefix("1.").split(".")[0].split("+")[0].split("-")[0]
@@ -60,6 +62,8 @@ def qualify(root, pair, plan, handoff, *, runtime=None):
             raise project_pr.Problem(f"{role}: needs {wanted} ({mode}), prepared {actual} from {release.get('IMPLEMENTOR')}")
         if required.get("treeSha256", selected["treeSha256"]) != selected["treeSha256"]:
             raise project_pr.Problem(f"{role}: the prepared JDK tree digest differs")
+        if not isinstance(required.get("task"), str) or not required["task"]:
+            raise project_pr.Problem(f"{role}: declare the setup task for this environment")
         task, mapping = served(root, plan, prepared, role, required["task"], revised_names(root, pair))
         if required.get("jdkId") and (selected["id"] != required["jdkId"] or
                                       selected["id"] not in task.get("lockedTools", [])):

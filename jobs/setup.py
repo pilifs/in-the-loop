@@ -1474,11 +1474,72 @@ def entry_store() -> "readiness.Store":
     return readiness.Store(Path(named))
 
 
-def from_diff(diff: bytes | None, path: str, result_json: bytes | None) -> bytes | None:
-    """A file a job added, read back from the diff its result keeps of what it changed, and only when it is the bytes
-    the result recorded for it: the digest decides, so a diff that was cut, or a file the diff cannot give back
-    whole, gives nothing. This is where a passed job's output is when its path is one the repository ignores (a
-    setup's `out/` folder): the collector applies it to its own working copy, and no commit holds it."""
+def _apply_unified_diff(base: bytes, diff_lines: list[bytes], start: int) -> bytes | None:
+    """Apply the unified-diff hunks starting at `diff_lines[start:]` onto `base`, returning the patched
+    bytes or None if any hunk does not match `base` cleanly."""
+    had_newline = base.endswith(b"\n")
+    src = base[:-1].split(b"\n") if had_newline else (base.split(b"\n") if base else [])
+    out: list[bytes] = []
+    pos = 0
+    trailing_newline = True
+    i = start
+    saw_hunk = False
+    while i < len(diff_lines):
+        line = diff_lines[i]
+        if line.startswith((b"diff --git ", b"--- ", b"+++ ")):
+            break
+        m = re.match(rb"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", line)
+        if not m:
+            i += 1
+            continue
+        saw_hunk = True
+        old_start = int(m.group(1))
+        idx = max(old_start - 1, 0)
+        if idx < pos or idx > len(src):
+            return None
+        out.extend(src[pos:idx])
+        pos = idx
+        i += 1
+        while i < len(diff_lines):
+            row = diff_lines[i]
+            if row.startswith((b"@@ ", b"diff --git ", b"--- ", b"+++ ")):
+                break
+            if row == b"\\ No newline at end of file":
+                if i > 0 and diff_lines[i - 1].startswith((b"+", b" ")):
+                    trailing_newline = False
+                i += 1
+                continue
+            if row.startswith(b" "):
+                if pos >= len(src) or src[pos] != row[1:]:
+                    return None
+                out.append(src[pos])
+                pos += 1
+            elif row.startswith(b"-"):
+                if pos >= len(src) or src[pos] != row[1:]:
+                    return None
+                pos += 1
+            elif row.startswith(b"+"):
+                out.append(row[1:])
+                trailing_newline = True
+            else:
+                break
+            i += 1
+    if not saw_hunk:
+        return None
+    out.extend(src[pos:])
+    if not out:
+        return b""
+    if pos < len(src):
+        trailing_newline = had_newline
+    return b"\n".join(out) + (b"\n" if trailing_newline else b"")
+
+
+def from_diff(diff: bytes | None, path: str, result_json: bytes | None, *, base: bytes | None = None) -> bytes | None:
+    """A file a job added (or modified, when `base` holds its pre-job content), read back from the diff its
+    result keeps of what it changed, and only when it is the bytes the result recorded for it: the digest
+    decides, so a diff that was cut, or a file the diff cannot give back whole, gives nothing. This is where
+    a passed job's output is when its path is one the repository ignores (a setup's `out/` folder), or when a
+    superseded pin's file was overwritten before its own commit landed."""
     if not diff or not result_json:
         return None
     if diff[:2] == b"\x1f\x8b":
@@ -1491,17 +1552,32 @@ def from_diff(diff: bytes | None, path: str, result_json: bytes | None) -> bytes
         recorded = next((o.get("sha256") for o in json.loads(result_json).get("outputs") or [] if o.get("path") == path), None)
     except ValueError:
         recorded = None
+    if not recorded:
+        return None
     lines = diff.split(b"\n")
+    target = b"+++ b/" + path.encode()
+    old_target = b"--- a/" + path.encode()
     for at, line in enumerate(lines):
-        if line == b"+++ b/" + path.encode() and at and lines[at - 1] == b"--- /dev/null":
+        if line != target or not at:
+            continue
+        if lines[at - 1] == b"--- /dev/null":
             body = []
+            trailing = True
             for row in lines[at + 1:]:
                 if row.startswith(b"+"):
                     body.append(row[1:])
+                    trailing = True
+                elif row == b"\\ No newline at end of file":
+                    trailing = False
                 elif not row.startswith(b"@@"):
                     break
-            data = b"\n".join(body) + b"\n"
-            return data if recorded and recorded == sha256(data) else None
+            data = b"\n".join(body) + (b"\n" if trailing and body else b"")
+            if recorded == sha256(data):
+                return data
+        elif base is not None and lines[at - 1] == old_target:
+            data = _apply_unified_diff(base, lines, at + 1)
+            if data is not None and recorded == sha256(data):
+                return data
     return None
 
 
@@ -1544,16 +1620,47 @@ def output_of(job: dict | None, path: str, *, historical=False) -> tuple[bytes |
                 return as_written(job["id"], path, applied, said, historical=historical), status
             except Problem as exc:
                 mismatch = exc
-        for name in ("changes.diff", "changes.diff.gz"):
-            data = from_diff(shown(commit, f"{folder}/{name}"), path, said)
+        diffs = [raw for name in ("changes.diff", "changes.diff.gz") if (raw := shown(commit, f"{folder}/{name}")) is not None]
+        for raw_diff in diffs:
+            data = from_diff(raw_diff, path, said)
             if data is not None:
                 return data, status
-        # A newer pin can replace or remove the applied path. Recover this result's own version.
+        # A newer pin can replace or remove the applied path, or multiple pins may be collected in one commit.
+        # Recover this result's own version by checking its addition commit, then prior committed versions of
+        # `path` (and applying `changes.diff` to each as a base when the superseded pin modified an existing file).
         origin = subprocess.run(["git", "-C", str(ROOT), "log", "-1", "--diff-filter=A", "--format=%H",
                                  commit, "--", result_path], capture_output=True, text=True)
-        saved = shown(origin.stdout.strip(), path) if origin.returncode == 0 and origin.stdout.strip() else None
+        origin_rev = origin.stdout.strip() if origin.returncode == 0 else ""
+        seen_revs: list[str] = [origin_rev] if origin_rev else []
+        saved = shown(origin_rev, path) if origin_rev else None
         if saved is not None:
-            return as_written(job["id"], path, saved, said, historical=historical), status
+            try:
+                return as_written(job["id"], path, saved, said, historical=historical), status
+            except Problem as exc:
+                mismatch = exc
+        history = subprocess.run(["git", "-C", str(ROOT), "log", "--format=%H", commit, "--", path],
+                                 capture_output=True, text=True)
+        if history.returncode == 0:
+            for rev in history.stdout.split():
+                if rev in seen_revs:
+                    continue
+                seen_revs.append(rev)
+                blob = shown(rev, path)
+                if blob is None:
+                    continue
+                try:
+                    return as_written(job["id"], path, blob, said, historical=historical), status
+                except Problem:
+                    pass
+                for raw_diff in diffs:
+                    patched = from_diff(raw_diff, path, said, base=blob)
+                    if patched is not None:
+                        return patched, status
+        if origin_rev and diffs and (parent_blob := shown(f"{origin_rev}^", path)) is not None:
+            for raw_diff in diffs:
+                patched = from_diff(raw_diff, path, said, base=parent_blob)
+                if patched is not None:
+                    return patched, status
         if mismatch:
             raise mismatch
         if historical and any(o.get("path") == path for o in json.loads(said).get("outputs") or []):
@@ -2529,13 +2636,28 @@ def runtime_stops(plan: dict, case: dict, lock: dict, ready: dict, serves) -> li
     exact pin names, none of them the build's, stop the handoff as a whole, and are said once, as the gate says
     them. A role whose task is not ready is the coverage's to report (plan_coverage), not this function's."""
     environments = plan.get("environments") if isinstance(plan.get("environments"), dict) else {}
-    pins = {pin["role"]: pin for pin in plan_pins(plan)}
-    if not pins:
-        return []
-    jdks = {e["id"]: e for e in lock.get("entries") or [] if e.get("kind") == "jdk"}
-    build_id = "tool:" + str(case.get("jdk") or "")
     mapped = {m["planTask"]: m["task"] for m in serves or [] if isinstance(m, dict) and m.get("planTask")}
     served = lambda name: name if name in ready else mapped.get(name, name)          # noqa: E731
+    stops = []
+    # Any non-external environment whose task is ready must declare `match` and `version`: otherwise
+    # project_environment.qualify() refuses it at landing (Jackson Core #1847).
+    for role, need in environments.items():
+        if not isinstance(need, dict) or need.get("setup"):
+            continue
+        task = served(need.get("task"))
+        if task not in ready:
+            continue
+        mode, wanted = need.get("match"), need.get("version")
+        feature = re.match(r"(?:1\.)?(\d+)", wanted) if isinstance(wanted, str) else None
+        if mode not in ("exact", "compatible") or not feature:
+            stops.append({"role": role, "task": task, "needs": {k: need[k] for k in ("match", "version", "vendor") if k in need},
+                          "why": f"{role}: declare an exact build or compatible feature release. The plan pins no JDK (`match` and `version`) "
+                                 "for this role; revise the plan (`project_plan.py revise`) before landing setup"})
+    pins = {pin["role"]: pin for pin in plan_pins(plan)}
+    if not pins:
+        return stops
+    jdks = {e["id"]: e for e in lock.get("entries") or [] if e.get("kind") == "jdk"}
+    build_id = "tool:" + str(case.get("jdk") or "")
     holds = lambda name: (ready.get(served(name)) or {}).get("lock") or []           # noqa: E731
     needs = lambda pin: {k: pin[k] for k in ("match", "version", "vendor", "treeSha256", "jdkId") if k in pin}      # noqa: E731
 
@@ -2548,12 +2670,11 @@ def runtime_stops(plan: dict, case: dict, lock: dict, ready: dict, serves) -> li
         fits = sorted(ident for ident, entry in jdks.items() if ident in holds(launcher.get("task"))
                       and not release_falls_short({**launcher, "match": "exact"}, entry))
         if build_id not in fits and len(fits) > 1:
-            return [{"role": launching, "task": served(launcher.get("task")), "needs": needs(pins.get(launching) or launcher),
-                     "why": f"{launcher.get('task')}: multiple pinned JDKs match {launcher['version']}: {', '.join(fits)}. Select a jdkId or treeSha256."}]
+            return [*stops, {"role": launching, "task": served(launcher.get("task")), "needs": needs(pins.get(launching) or launcher),
+                             "why": f"{launcher.get('task')}: multiple pinned JDKs match {launcher['version']}: {', '.join(fits)}. Select a jdkId or treeSha256."}]
         selected = build_id if build_id in fits else fits[0] if fits else None
     selected = selected or build_id
     apart = selected != build_id and build_id in jdks                   # the handoff then names the build's JDK beside the launcher's
-    stops = []
     for role, pin in pins.items():
         task = served(pin.get("task"))
         if task not in ready:
@@ -2897,6 +3018,51 @@ def record(request: dict, request_path: str, lock: dict | None, view: dict, judg
                     mapping = row["mapping"]
                     may.append(f"{case['case']}: the plan's task `{row['planTask']}` ({', '.join(row['roles'])}) is served by `{row['task']}` (receipt `{row['key'][:12]}`), "
                                f"whose receipt meets what the plan's role needs: mapped by {mapping.get('by')}: {mapping.get('why')}")
+            # Roles that select an external setup (`environments.ROLE.setup`) are checked against that setup's
+            # recorded ready tasks so missing tasks (like Collections #701's `attached-test-jar`) are surfaced
+            # during `setup.py record` rather than silently omitted.
+            critical = needed_by_every_claim(plan)
+            for role, need in (plan.get("environments") or {}).items():
+                if not isinstance(need, dict) or not isinstance(need.get("setup"), dict) or not isinstance(need.get("task"), str) or not need["task"]:
+                    continue
+                ext_req = need["setup"].get("request")
+                ext_case = need["setup"].get("case")
+                if not isinstance(ext_req, str) or not ext_req:
+                    continue
+                ext_task = need["task"]
+                ext_folder = Path(ext_req).parent.as_posix()
+                if ext_folder == folder and (not ext_case or ext_case == case["case"]):
+                    ext_ready = set(mine) | {m["planTask"] for m in serves if m.get("task") in mine}
+                else:
+                    ext_rec_path = ROOT / ext_folder / "setup-record.json"
+                    if not ext_rec_path.is_file():
+                        continue
+                    try:
+                        ext_rec = json.loads(ext_rec_path.read_text())
+                    except (OSError, ValueError):
+                        continue
+                    ext_ready = {r["task"] for r in ext_rec.get("ready") or []
+                                 if isinstance(r, dict) and r.get("key") and (not ext_case or r.get("case") == ext_case)}
+                    ext_req_path = ROOT / ext_req
+                    if ext_req_path.is_file():
+                        try:
+                            for ec in json.loads(ext_req_path.read_text()).get("cases") or []:
+                                if not ext_case or ec.get("case") == ext_case:
+                                    ext_ready.update(m["planTask"] for m in ec.get("serves") or []
+                                                     if isinstance(m, dict) and m.get("task") in ext_ready and m.get("planTask"))
+                        except (OSError, ValueError):
+                            pass
+                if ext_task not in ext_ready:
+                    why = (f"the plan's role `{role}` selects task `{ext_task}` from setup `{ext_req}`"
+                           + (f" (case `{ext_case}`)" if ext_case else "")
+                           + ", which has no ready task of that name"
+                           + (f" (ready there: {', '.join(f'`{t}`' for t in sorted(ext_ready)) or 'nothing'})"))
+                    ext_row = {"case": case["case"], "planTask": ext_task, "roles": [role], "state": "withheld", "why": why,
+                               **({"blocksEveryClaim": True} if role in critical else {})}
+                    accounted.append(ext_row)
+                    may_not.append(f"{case['case']}: {why}.")
+                    if role in critical:
+                        withheld.append({"case": case["case"], "task": ext_task, "stage": "plan", "outcome": "external-task-missing", "why": why})
             # The runtimes the plan pins, each held against the JDK its role will run on (runtime_stops): a pin that
             # is not met is withheld here, at the stage `plan`, and the setup is not complete.
             held = {r["task"]: {**mine[r["task"]], "lock": r.get("lock") or []} for r in ready if r["case"] == case["case"] and r.get("key")}

@@ -378,10 +378,11 @@ def maven_java_bounds(pom: str) -> tuple[int, int | None]:
     return low, high
 
 
-def detect(mirror: Path, revision: str, base: str = "") -> dict:
+def detect(mirror: Path, revision: str, base: str = "", preferred: str | None = None) -> dict:
     """What a pinned tree says of its own build: the tool, the Gradle distribution its wrapper names, and the JDK
     versions its toolchain selects (a Maven `jdkToolchain` or toolchains plugin that states a number; Gradle's
-    daemon JVM criteria). Read from the mirror, by the commit id."""
+    daemon JVM criteria). When `preferred` names `'maven'` or `'gradle'` and that build file exists, inspect
+    using that tool rather than the default Gradle-over-Maven preference. Read from the mirror, by the commit id."""
     prefix = base.strip("/") + "/" if base.strip("/") else ""
     files = set(files_at(mirror, revision))
     wrapper = show(mirror, revision, f"{prefix}gradle/wrapper/gradle-wrapper.properties")
@@ -390,7 +391,9 @@ def detect(mirror: Path, revision: str, base: str = "") -> dict:
     maven = f"{prefix}pom.xml" in files
     found: set[int] = set()
     daemon = None
-    if maven and not gradle:
+    use_maven = maven and (preferred == "maven" or (preferred != "gradle" and not gradle))
+    use_gradle = gradle and not use_maven
+    if use_maven:
         tool = "maven"
         bounds = maven_java_bounds(show(mirror, revision, prefix + "pom.xml") or "")
         maven_props = show(mirror, revision, prefix + WRAPPER_PATHS["maven"])
@@ -400,7 +403,7 @@ def detect(mirror: Path, revision: str, base: str = "") -> dict:
             for block in re.findall(r"<jdkToolchain>(.*?)</jdkToolchain>", text, re.S) + re.findall(r"<toolchains>\s*<jdk>(.*?)</jdk>", text, re.S):
                 for version in re.findall(r"<version>\s*[\[(]?\s*(?:1\.)?(\d+)", block):      # 17, [17,18), 1.8, [1.8, 9)
                     found.add(int(version))
-    elif gradle:
+    elif use_gradle:
         tool = "gradle"
         criteria = show(mirror, revision, f"{prefix}gradle/gradle-daemon-jvm.properties") or ""
         if m := re.search(r"^toolchainVersion=(\d+)", criteria, re.M):
@@ -515,7 +518,8 @@ def landed_classes(mirror: Path, revisions: dict, base: str, layout: dict | None
 
 def options_of(case: dict) -> dict | None:
     """A case's template options, or None for a case that does not use the template. `"template": "landed-tests"`,
-    or `{"task": "landed-tests", ...}` with what only the case can say: `tests` (MODULE:CLASS, for a landing that
+    or `{"task": "landed-tests", ...}` with what only the case can say: `tool` (`"maven"` or `"gradle"`, overriding
+    auto-detection on dual-build repos without needing a profile commit), `tests` (MODULE:CLASS, for a landing that
     changed no test), `skipTests`, `jarModules`, `parentFailures`, `base` (the folder of the tree the build is in),
     `jdk` (the feature version the build tool runs on), `jdkExact` ({feature: the exact release a claim names}),
     `aliases` ([{"offeredAs", "jdk", "judgment"}]), `runtime` (true, or the modules: keep each one's runtime
@@ -546,8 +550,11 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
     repository = repository_of(source.get("url") or "")
     profile = profile_of(repository, profiles)
     base = (options.get("base") or "").strip("/")
-    seen = {side: detect(mirror, commit, base) for side, commit in revisions.items()}
-    tool = profile.get("tool") or seen["fix"]["tool"]
+    forced = options.get("tool") or profile.get("tool")
+    if forced is not None and forced not in ("maven", "gradle"):
+        raise Problem(f"case {case['case']}: template tool must be 'maven' or 'gradle', not {forced!r}")
+    seen = {side: detect(mirror, commit, base, preferred=forced) for side, commit in revisions.items()}
+    tool = forced or seen["fix"]["tool"]
     if tool is None:
         raise Problem(f"case {case['case']}: its tree at {revisions['fix']} has neither a pom.xml nor a Gradle build" + (f" under {base}" if base else "")
                       + ": the template builds Maven and Gradle projects (write the task yourself, or name the tool in the repository's profile)")

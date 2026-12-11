@@ -719,6 +719,9 @@ class Routes(unittest.TestCase):
         self.assertIn("target",gate["blocked"])
         with self.assertRaisesRegex(project_pr.Problem,"prepared 17.0.10"):
             project_environment.qualify(root,PAIR,{"environments":{"observation":{**req,"version":"17.0.21+9"}}},deployment)
+        # Jackson Core #1847: missing match/version must raise Problem, never raw KeyError('match').
+        with self.assertRaisesRegex(project_pr.Problem, "declare an exact build or compatible feature release"):
+            project_environment.qualify(root, PAIR, {"environments": {"observation": {"task": "runtime"}}}, deployment)
         wrong = {**req,"artifacts":{side:{"jre.jar":side} for side in revisions}}
         selected = {"environments": {"observation": {**req, "jdkId": "jdk"}}}
         with self.assertRaisesRegex(project_pr.Problem, "task did not include"):

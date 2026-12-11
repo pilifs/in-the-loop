@@ -113,6 +113,8 @@ def expand(manifest: dict, p) -> list[dict]:
     batch = manifest.get("batch")
     if not isinstance(batch, str) or not NAME.match(batch):
         problems.append(f"batch {batch!r} is not a name of lower-case letters, digits and hyphens")
+    elif (scope := assembly_records.worker(p.ROOT)) and (bad := assembly_records.allowed_batch_name(p.ROOT, scope, batch)):
+        problems.append(bad)
     created = manifest.get("created")
     if not isinstance(created, str) or not re.fullmatch(r"\d{8}-\d{6}", stamp(created)):
         problems.append("no `created` time (such as 2026-11-28T09:00:00+00:00): the jobs' ids begin with it, and it is "

@@ -215,6 +215,26 @@ class WhatBecameOfEveryRow(Batches):
         jobs[first["jobs"][48]] = {"id": first["jobs"][48], "state": "unschedulable", "why": "needs 64 GiB", "result": None}
         self.assertTrue(batch.view(document, jobs)["settled"])               # nothing is left that waiting would change
 
+    def test_worker_scope_rejects_unprefixed_batch_name_at_submit_time(self):
+        # Codec #434 / N153: fail fast at submit time if a worker picks an unprefixed batch name
+        # that landing's PHASE_RULES['batches'] would later refuse.
+        import assembly_records
+        case_dir = self.root / f"verification/projects/apache/commons-codec/434/{'a' * 40}-{'b' * 40}"
+        case_dir.mkdir(parents=True)
+        entry = "pr-commons-codec-434-6273afdee9af"
+        (case_dir / "comparison.json").write_text(json.dumps({"entry": entry, "before": "a" * 40, "after": "b" * 40}))
+        scope = {"case": str(case_dir.relative_to(self.root)), "producer": entry + "-domain", "generation": "1" * 64}
+        manifest = {**self.manifest, "batch": "unprefixed-coverage"}
+        with unittest.mock.patch.object(assembly_records, "worker", return_value=scope):
+            with self.assertRaises(batch.Problem) as raised:
+                batch.expand(manifest, pipeline)
+            self.assertTrue(any(f"{entry}-<purpose>" in msg for msg in raised.exception.problems), raised.exception.problems)
+            # An entry-prefixed batch name passes the batch-name check (and hits normal output-path validation or succeeds).
+            prefixed = {**self.manifest, "batch": f"{entry}-coverage",
+                        "template": {**self.manifest["template"], "outputs": [f"{scope['case']}/runs/{{row}}.json"]}}
+            jobs = batch.expand(prefixed, pipeline)
+            self.assertEqual(len(jobs), 49)
+
 
 if __name__ == "__main__":
     unittest.main()

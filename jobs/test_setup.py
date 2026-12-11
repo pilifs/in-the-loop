@@ -1361,6 +1361,62 @@ class ScopedSetupRecord(unittest.TestCase):
         self.assertIn("scoped to `c1`", rendered)
         self.assertNotIn("c2:", rendered)
 
+    def test_from_diff_reconstructs_modified_pins_and_recovers_superseded_pin_across_history(self):
+        v1 = b'{\n  "pin": 1,\n  "tool": "gradle"\n}\n'
+        v2 = b'{\n  "pin": 2,\n  "tool": "maven"\n}\n'
+        v3 = b'{\n  "pin": 3,\n  "tool": "maven"\n}\n'
+        diff_v2 = (
+            b"diff --git a/pins.json b/pins.json\n"
+            b"--- a/pins.json\n"
+            b"+++ b/pins.json\n"
+            b"@@ -1,4 +1,4 @@\n"
+            b" {\n"
+            b'-  "pin": 1,\n'
+            b'-  "tool": "gradle"\n'
+            b'+  "pin": 2,\n'
+            b'+  "tool": "maven"\n'
+            b" }\n"
+        )
+        result_v2 = json.dumps({"status": "passed", "outputs": [{"path": "pins.json", "sha256": setup.sha256(v2)}]}).encode()
+        self.assertEqual(setup.from_diff(diff_v2, "pins.json", result_v2, base=v1), v2)
+        self.assertIsNone(setup.from_diff(diff_v2, "pins.json", result_v2, base=b"wrong base\n"))
+        # Batched collection: result_v2's addition commit already holds v3 on disk, while earlier history holds v1.
+        result_path = "verification/results/job-v2/result.json"
+        files = {
+            ("HEAD", result_path): result_v2,
+            ("HEAD", "pins.json"): v3,
+            ("HEAD", "verification/results/job-v2/changes.diff"): diff_v2,
+            ("batched", "pins.json"): v3,
+            ("earlier", "pins.json"): v1,
+        }
+        def fake_git(cmd, **kwargs):
+            if "--diff-filter=A" in cmd:
+                return subprocess.CompletedProcess(cmd, 0, "batched\n")
+            return subprocess.CompletedProcess(cmd, 0, "HEAD\nbatched\nearlier\n")
+        with unittest.mock.patch.object(setup, "shown", side_effect=lambda rev, path: files.get((rev, path))), \
+             unittest.mock.patch.object(setup.subprocess, "run", side_effect=fake_git):
+            job = {"id": "job-v2", "result": {"where": "collected"}}
+            self.assertEqual(setup.output_of(job, "pins.json", historical=True), (v2, "passed"))
+
+    @cost("tool")
+    def test_template_tool_override_selects_maven_on_dual_build_repo(self):
+        import template
+        with tempfile.TemporaryDirectory() as tmp:
+            mirror = Path(tmp) / "dual.git"
+            work = Path(tmp) / "work"
+            subprocess.run(["git", "init", "-q", str(work)], check=True)
+            subprocess.run(["git", "-C", str(work), "config", "user.name", "Test"], check=True)
+            subprocess.run(["git", "-C", str(work), "config", "user.email", "t@example.com"], check=True)
+            (work / "pom.xml").write_text("<project><properties><maven.compiler.release>17</maven.compiler.release></properties></project>\n")
+            (work / "build.gradle").write_text("plugins { id 'java' }\n")
+            subprocess.run(["git", "-C", str(work), "add", "."], check=True)
+            subprocess.run(["git", "-C", str(work), "commit", "-q", "-m", "dual"], check=True)
+            rev = subprocess.run(["git", "-C", str(work), "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
+            subprocess.run(["git", "clone", "-q", "--bare", str(work), str(mirror)], check=True)
+            self.assertEqual(template.detect(mirror, rev)["tool"], "gradle")
+            chosen = template.detect(mirror, rev, preferred="maven")
+            self.assertEqual((chosen["tool"], chosen["javaBounds"]), ("maven", (17, None)))
+
 
 if __name__ == "__main__":
     unittest.main()

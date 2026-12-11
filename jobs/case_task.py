@@ -455,6 +455,99 @@ def modules_of(changed: list[str], resources: bool = False) -> tuple[list[str], 
     return sorted({m.group(1) or "." for m in [*found, *packed]}), [m.group(2) for m in found]
 
 
+def _pom_modules(pom: Path) -> list[str]:
+    """Direct `<module>` entries declared at top level or in an `<activeByDefault>true</activeByDefault>`
+    profile of POM, falling back to comment-stripped regex if XML parsing fails."""
+    try:
+        text = pom.read_text(errors="replace")
+    except OSError:
+        return []
+    local = lambda tag: tag.rsplit("}", 1)[-1]  # noqa: E731
+    try:
+        root = ET.fromstring(text)
+    except ET.ParseError:
+        clean = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+        return [raw.strip() for block in re.findall(r"<modules\b[^>]*>(.*?)</modules>", clean, re.S)
+                for raw in re.findall(r"<module\b[^>]*>(.*?)</module>", block, re.S) if raw.strip()]
+    out = []
+    for child in root:
+        name = local(child.tag)
+        if name == "modules":
+            out.extend((m.text or "").strip() for m in child if local(m.tag) == "module" and (m.text or "").strip())
+        elif name == "profiles":
+            for prof in child:
+                if local(prof.tag) != "profile":
+                    continue
+                act = next((c for c in prof if local(c.tag) == "activation"), None)
+                active = act is not None and any(
+                    local(a.tag) == "activeByDefault" and (a.text or "").strip().lower() == "true"
+                    for a in act
+                )
+                if active:
+                    for mblock in prof:
+                        if local(mblock.tag) == "modules":
+                            out.extend((m.text or "").strip() for m in mblock if local(m.tag) == "module" and (m.text or "").strip())
+    return out
+
+
+def maven_reactor_modules(root: Path) -> set[str] | None:
+    """Module folders (relative POSIX paths, plus `.` for the root) declared in the Maven reactor starting at
+    `root/pom.xml`, walking `<modules>` recursively. Returns None when `root/pom.xml` is absent."""
+    pom = root / "pom.xml"
+    if not pom.is_file():
+        return None
+    found: set[str] = {"."}
+    pending = [Path(".")]
+    seen: set[Path] = set()
+    while pending:
+        rel = pending.pop()
+        if rel in seen:
+            continue
+        seen.add(rel)
+        p = (root / rel / "pom.xml") if rel != Path(".") else pom
+        if not p.is_file():
+            continue
+        for raw in _pom_modules(p):
+            entry = raw.strip().strip("/")
+            if not entry or "${" in entry:
+                continue
+            child = Path(os.path.normpath((rel / entry).as_posix()))
+            if child.is_absolute() or child.parts[:1] == ("..",):
+                continue
+            name = "." if child == Path(".") else child.as_posix()
+            if (root / child / "pom.xml").is_file() or (root / child).is_dir():
+                found.add(name)
+                pending.append(child)
+    return found
+
+
+def filter_reactor_modules(root: Path, main_modules: list[str], chosen: list[tuple[str, str]],
+                           *, explicit_jars: bool = False, explicit_tests: bool = False) -> tuple[list[str], list[tuple[str, str]], list[str]]:
+    """Intersect auto-detected Maven modules and test classes with the reactor declared by `root/pom.xml`
+    so standalone subprojects (such as Jackson Core #1775's `jmh/pom.xml`) are never passed to `-pl`.
+    Returns `(filtered_main_modules, filtered_chosen, ignored_modules)`."""
+    reactor = maven_reactor_modules(root)
+    if reactor is None:
+        return main_modules, chosen, []
+    ignored: set[str] = set()
+    if not explicit_jars:
+        kept_main = [m for m in main_modules if m in reactor]
+        ignored.update(m for m in main_modules if m not in reactor)
+        main_modules = kept_main
+    if not explicit_tests:
+        kept_chosen = [(m, c) for m, c in chosen if m in reactor]
+        ignored.update(m for m, _ in chosen if m not in reactor)
+        chosen = kept_chosen
+    return main_modules, chosen, sorted(ignored)
+
+
+def maven_pl_modules(jar_modules: list[str], test_modules: list[str], also_modules: list[str] = ()) -> list[str]:
+    """The `-pl` argument list for Maven: empty when only the root module `.` is built (so Maven builds the
+    root directly), or the sorted module set including `.` when both root and a submodule are targeted."""
+    all_modules = {m for m in [*jar_modules, *test_modules, *also_modules] if m}
+    return sorted(all_modules) if any(m != "." for m in all_modules) else []
+
+
 # ------------------------------------------------------------------------------------------------- the profile
 
 def applies(setting: dict, tree: Path, given: set | frozenset = frozenset()) -> str | None:
@@ -994,6 +1087,13 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
                 print(f"removed {f} (deleted by the landing)")
     chosen, absent = plan(root, files, spec.get("tests") or [], spec.get("skipTests") or [])
     main_modules, main_classes = modules_of(changed, resources=True)
+    ignored_non_reactor: list[str] = []
+    if tool == "maven":
+        main_modules, chosen, ignored_non_reactor = filter_reactor_modules(
+            root, main_modules, chosen,
+            explicit_jars=bool(spec.get("jarModules")),
+            explicit_tests=bool(spec.get("tests")),
+        )
     jar_modules = spec.get("jarModules") or main_modules
     test_modules = sorted({m for m, _ in chosen})
     allow_failures = step == "transplant" or (step == "parent" and spec.get("parentFailures") == "allowed")
@@ -1003,7 +1103,8 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
     java_home = homes[spec["jdk"]]
     print(f"case={case} step={step} revision={revision} tool={tool} door={os.environ.get('ITL_READINESS_DOOR', 'none')} phase={os.environ.get('ITL_READINESS_PHASE', '')}")
     print(f"jdks: {', '.join(f'{i}={r['version']}' for i, r in releases.items())}; the build runs on {spec['jdk']}")
-    print(f"main modules: {' '.join(main_modules)}; landed test classes at this pin: {' '.join(c for _, c in chosen)}" + (f"; not at this pin: {' '.join(absent)}" if absent else ""))
+    print(f"main modules: {' '.join(main_modules)}; landed test classes at this pin: {' '.join(c for _, c in chosen)}" + (f"; not at this pin: {' '.join(absent)}" if absent else "")
+          + (f"; ignored non-reactor Maven modules: {' '.join(ignored_non_reactor)}" if ignored_non_reactor else ""))
     for row in profile:
         print(f"profile setting {row['id']}: " + ("applied" if row["applied"] else f"not applied ({row['why']})"))
     env = {**os.environ, **{k: str(v) for k, v in (values.get("env") or {}).items()}, "JAVA_HOME": str(java_home), "PATH": f"{java_home}/bin:{os.environ.get('PATH', '')}"}
@@ -1042,7 +1143,7 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
         if wanted and (agent := preload_agent(java_home, scratch)):
             env["JDK_JAVA_OPTIONS"] = f"{env.get('JDK_JAVA_OPTIONS', '')} -javaagent:{agent}={preload_log}".strip()
         named = None
-        modules = sorted({m for m in [*jar_modules, *test_modules, *(values.get("alsoModules") or [])] if m != "."})
+        modules = maven_pl_modules(jar_modules, test_modules, values.get("alsoModules") or [])
         selection = [f"-Dtest={','.join(f'{c},{c}$*' for _, c in chosen)}", "-Dsurefire.failIfNoSpecifiedTests=false"] if chosen else ["-DskipTests"]
         # (The plugin reads its scope from `includeScope` and its file from `mdep.outputFile`: with `mdep.includeScope`,
         # as this said until 2026-12-03, every scope was listed, the tests' included.)

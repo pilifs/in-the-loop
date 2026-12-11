@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
-  "status": "open",
+  "status": "ended",
   "title": null,
   "first_prompt": "See brief below to address a major bottleneck in our process. Let's implement now in a new workspace so we can merge soon and unblock work. Ask questions to clarify if needed.\n\n# Fixing fresh-workspac",
   "client": {
@@ -12,8 +12,8 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T23:44:58.683Z",
-  "ended": "2026-12-11T14:12:46.463Z",
-  "duration_seconds": 311268,
+  "ended": "2026-12-11T13:17:25.146Z",
+  "duration_seconds": 307946,
   "stats": {
     "turns": 30,
     "api_calls": 811,
@@ -86,7 +86,7 @@
     {
       "index": 3,
       "started": "2026-12-11T13:17:05.213Z",
-      "ended": "2026-12-11T14:12:46.463Z",
+      "ended": "2026-12-11T13:17:25.146Z",
       "turns": 0,
       "api_calls": 5,
       "usage": {
@@ -99,11 +99,11 @@
     }
   ],
   "log": {
-    "sha256": "9fe9ff391d317134325388dbea037c71fc08b1cbe0da32578f6535408a58ae14",
-    "bytes": 15689816,
-    "lines": 6597,
-    "gzip_bytes": 3061106,
-    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/9fe9ff391d317134325388dbea037c71fc08b1cbe0da32578f6535408a58ae14.jsonl.gz"
+    "sha256": "941fcc3c366114f0bb808fc1fb8b824047c0edc117d605cce9d174b28f58fdee",
+    "bytes": 15687687,
+    "lines": 6596,
+    "gzip_bytes": 3060316,
+    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/941fcc3c366114f0bb808fc1fb8b824047c0edc117d605cce9d174b28f58fdee.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -1794,14 +1794,6 @@
       "summary": "Record that failed jobs' absent outputs are counted as missing originals",
       "body": "At the user's word (2026-12-11), from the dry run of the promotion of develop 76d884bd4061, a new open finding (provisional id VF-NEW-failed-job-outputs-counted-missing). The dry run's evidence counted 14 job-outputs originals as missing_input. Every one belongs to a job whose result is failed (13) or out of memory (1) and that wrote none of its declared outputs, so nothing was lost, but the state reads as a custody gap. It asks for a state of its own (not produced) keyed to the job's result. The user asked for no fix for now.",
       "log_sha256": "941fcc3c366114f0bb808fc1fb8b824047c0edc117d605cce9d174b28f58fdee"
-    },
-    {
-      "change_id": "szqoqlolzypnlqywnqnwzzxonnlymlpr",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Park the family durable-brief-records",
-      "body": "`brief_queue.py families park`: the family durable-brief-records is given no turn until the queue entry 17-one-session-per-brief-phase is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: The user's queue order of 2026-12-11: 08-2, 17, 16, 09-2, lean-live-hardening-5, proof-follow-ups, proof-backlog-sweep, bau, the transfer-10 round-3 handoff, Kafka. Parked behind the entry before it, so it takes no free family turn early (the admission rule, N136).",
-      "log_sha256": "9fe9ff391d317134325388dbea037c71fc08b1cbe0da32578f6535408a58ae14"
     }
   ],
   "logs": {
@@ -1845,7 +1837,7 @@
       "bytes": 8096092,
       "lines": 3761,
       "gzip_bytes": 1468541,
-      "url": "https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/0685be46c9854ad16a95cb4ee1e73039e0456ab28cafe324d6ca35cc2c0a74dc.jsonl.gz"
+      "url": null
     },
     "08fa6a49e91f5d3831f01282485a4b4cd296c6f418d217474f8edf9959aa4277": {
       "bytes": 6368462,
@@ -1857,7 +1849,7 @@
       "bytes": 6728941,
       "lines": 3132,
       "gzip_bytes": 1206670,
-      "url": "https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/0961c6f00419228b4d96d307f159330642052b07ee4aafec84afb94a30792995.jsonl.gz"
+      "url": null
     },
     "0d027844126d92190e3fe0ed26e5c147ed7fe5bf5d5e5a544e5afdd754193127": {
       "bytes": 10695174,
@@ -1869,7 +1861,7 @@
       "bytes": 7715479,
       "lines": 3580,
       "gzip_bytes": 1393082,
-      "url": "https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/0e69066646bcbda4e9dd28d0e9936817508ce7c72e78ddb30b9e66d4d6221c2c.jsonl.gz"
+      "url": null
     },
     "0fe7979e154bd3998c7ef5d320842661d937820e86568969f161cb9899e23f55": {
       "bytes": 6017458,
@@ -1989,7 +1981,7 @@
       "bytes": 6776674,
       "lines": 3201,
       "gzip_bytes": 1212303,
-      "url": "https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/41dabbc730186c134c06a17afd0618c775adf5d72abe5f60a2049357200c233b.jsonl.gz"
+      "url": null
     },
     "4201f0e63c54f0c2b3ca11c1220c3d9e45526895a3071113968f4a6904e1f730": {
       "bytes": 12398273,
@@ -2079,13 +2071,13 @@
       "bytes": 8125250,
       "lines": 3791,
       "gzip_bytes": 1472076,
-      "url": "https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/5dfacfc5f73d3d0eff2b2e09aa0a4e3c7f1efbb685a50e3af9a73e99c421a234.jsonl.gz"
+      "url": null
     },
     "60787d5d9dffe7a25f8cb409f5f264f138afd9b324d775809d1e2d73c204d466": {
       "bytes": 6847140,
       "lines": 3276,
       "gzip_bytes": 1221382,
-      "url": "https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/60787d5d9dffe7a25f8cb409f5f264f138afd9b324d775809d1e2d73c204d466.jsonl.gz"
+      "url": null
     },
     "61259de236dda96801507cf7e1db8954ec6236756bab05e8db8059dc2fd622db": {
       "bytes": 6030480,
@@ -2175,7 +2167,7 @@
       "bytes": 8053476,
       "lines": 3707,
       "gzip_bytes": 1462228,
-      "url": "https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/7d1fe031f8d3b416c427f32eeccd1b1e637721ffb7694076d9727e029fecc324.jsonl.gz"
+      "url": null
     },
     "803985ca06d7bd4a27f615e6450d7a4142867d9be7cbf6a15aab3e32b1772ae2": {
       "bytes": 1397552,
@@ -2211,7 +2203,7 @@
       "bytes": 7401504,
       "lines": 3459,
       "gzip_bytes": 1329109,
-      "url": "https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/8d93710b73ab9fc91e3d530af55f4e5e396f0de195c16e566d029f5bc31e89f5.jsonl.gz"
+      "url": null
     },
     "921d8300090bc650e18bff5148af4f6bb46362239d66d8fe13f9955645d38d82": {
       "bytes": 12075124,
@@ -2241,7 +2233,7 @@
       "bytes": 8090063,
       "lines": 3751,
       "gzip_bytes": 1467777,
-      "url": "https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/9a58524eb351b19ee03df203c3e6fb47d91ed453b4f3b8ebb265f28e69ebed1c.jsonl.gz"
+      "url": null
     },
     "9bdc78831c63f62df410edaebcc6e66addd233a700e3999cde6aa513595e3358": {
       "bytes": 11253518,
@@ -2261,17 +2253,11 @@
       "gzip_bytes": 2528597,
       "url": "https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/9dca2e8314e6c592a7bdd9dcd8f0ce723bbf97558ac6f963810fe0145e640323.jsonl.gz"
     },
-    "9fe9ff391d317134325388dbea037c71fc08b1cbe0da32578f6535408a58ae14": {
-      "bytes": 15689816,
-      "lines": 6597,
-      "gzip_bytes": 3061106,
-      "url": null
-    },
     "a1911dbc59cd9dfab6dbcb77e8303641d7c880073e710fccc78bff98d1fe150f": {
       "bytes": 8017497,
       "lines": 3688,
       "gzip_bytes": 1455807,
-      "url": "https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/a1911dbc59cd9dfab6dbcb77e8303641d7c880073e710fccc78bff98d1fe150f.jsonl.gz"
+      "url": null
     },
     "aa2345b8db87fb2c405b4487b977f4f96c35b660c8d14ca2a7ca1fe902fe2f47": {
       "bytes": 11041619,
@@ -2289,7 +2275,7 @@
       "bytes": 6849193,
       "lines": 3277,
       "gzip_bytes": 1222208,
-      "url": "https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/b3201ebd1ac3f4040aa35465345ded09deb5cdd176dab77882d065d8326bdd4c.jsonl.gz"
+      "url": null
     },
     "b46a72cd03047df9e937220f3488deb2d3ef43bb2770351b83d6800f9b0bff18": {
       "bytes": 15683186,
@@ -2301,7 +2287,7 @@
       "bytes": 7870269,
       "lines": 3642,
       "gzip_bytes": 1423696,
-      "url": "https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/b68df19b1e0afecd33bc29284a6e5fd437976d0be42da8a64717efeb63746529.jsonl.gz"
+      "url": null
     },
     "b85d20a9a4bea177ff9ae49a08c8b289c882757da765888144192be76cb595e1": {
       "bytes": 11247554,
@@ -2331,7 +2317,7 @@
       "bytes": 6764659,
       "lines": 3186,
       "gzip_bytes": 1210696,
-      "url": "https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/bd8070b0e4b2d040db542875ad9a8dcef903e9ca3b8275b8d6ec9b83a54fd463.jsonl.gz"
+      "url": null
     },
     "bde2aec86ed284f264ef6860a260b7dd7684a55d9aa390390b147b6e6935c583": {
       "bytes": 10695997,
@@ -2361,7 +2347,7 @@
       "bytes": 7108019,
       "lines": 3354,
       "gzip_bytes": 1270533,
-      "url": "https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/c8b5b1ff1420cc2db7216e9259046124672b2578a753f66e64b88bb71044d479.jsonl.gz"
+      "url": null
     },
     "cd07392df74d38df350a18557d5f2707632e8f5b8dd33b1888be080ca5646863": {
       "bytes": 10819640,
