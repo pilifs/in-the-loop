@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a2672d-675b-7400-a93d-80f4a3418f58",
-  "status": "open",
+  "status": "ended",
   "title": null,
   "first_prompt": "You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/si",
   "client": {
@@ -12,56 +12,70 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-11T22:15:59.196Z",
-  "ended": "2026-12-11T22:18:41.696Z",
-  "duration_seconds": 162,
+  "ended": "2026-12-11T22:20:21.109Z",
+  "duration_seconds": 262,
   "stats": {
-    "turns": 1,
-    "api_calls": 16,
-    "tool_calls": 29,
+    "turns": 2,
+    "api_calls": 28,
+    "tool_calls": 45,
     "tool_errors": 3,
-    "compactions": 0,
-    "peak_context_tokens": 66734,
+    "compactions": 1,
+    "peak_context_tokens": 68448,
     "usage": {
-      "input_tokens": 49668,
-      "output_tokens": 5244,
-      "cache_read_input_tokens": 809088,
+      "input_tokens": 79909,
+      "output_tokens": 6636,
+      "cache_read_input_tokens": 1417728,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 16,
-    "Bash": 13
+    "exec": 25,
+    "Bash": 20
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-11T22:15:59.196Z",
-      "ended": "2026-12-11T22:18:41.696Z",
+      "ended": "2026-12-11T22:19:20.315Z",
       "turns": 1,
-      "api_calls": 16,
+      "api_calls": 22,
       "usage": {
-        "input_tokens": 49668,
-        "output_tokens": 5244,
-        "cache_read_input_tokens": 809088,
+        "input_tokens": 51532,
+        "output_tokens": 5693,
+        "cache_read_input_tokens": 1211904,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 66734
+      "peak_context_tokens": 68448
+    },
+    {
+      "index": 1,
+      "started": "2026-12-11T22:19:20.320Z",
+      "ended": "2026-12-11T22:20:21.109Z",
+      "turns": 1,
+      "api_calls": 6,
+      "usage": {
+        "input_tokens": 28377,
+        "output_tokens": 943,
+        "cache_read_input_tokens": 205824,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 41762
     }
   ],
   "log": {
-    "sha256": "417dfce51fd6b34bcf3fb9fde24cfd6cdb799979df23c711b0183a0ad12d7fcd",
-    "bytes": 585131,
-    "lines": 99,
-    "gzip_bytes": 116687,
-    "path": "llm-dlc/traces/01a2672d-675b-7400-a93d-80f4a3418f58/logs/417dfce51fd6b34bcf3fb9fde24cfd6cdb799979df23c711b0183a0ad12d7fcd.jsonl.gz"
+    "sha256": "4b72e0262dc1fc561e47b59af1417a1f867468a8dd07e61b551c01f3eb923468",
+    "bytes": 1064313,
+    "lines": 180,
+    "gzip_bytes": 225578,
+    "path": "llm-dlc/traces/01a2672d-675b-7400-a93d-80f4a3418f58/logs/4b72e0262dc1fc561e47b59af1417a1f867468a8dd07e61b551c01f3eb923468.jsonl.gz"
   },
   "subagents": [],
   "commits": [
     {
       "change_id": "ssyulssnunuwozpkmlvvkkmlxnlrpozo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "aa23379ff049a64b9bbd7e7ad8b3db8323a630af",
+      "immutable": true,
       "summary": "Register the Commons Text single-character distance assessment",
       "body": "Freeze nine questions for PR 770 across the public distance API, the attached test archive and a separate bounded predicate. Carry the original runtime manifest alongside the plan so its class paths can be resolved. Registration accepted all nine questions, the manifest digest and local brief links were checked, and the case material scan reported no findings.",
       "log_sha256": "417dfce51fd6b34bcf3fb9fde24cfd6cdb799979df23c711b0183a0ad12d7fcd"
@@ -72,6 +86,12 @@
       "bytes": 585131,
       "lines": 99,
       "gzip_bytes": 116687,
+      "url": null
+    },
+    "4b72e0262dc1fc561e47b59af1417a1f867468a8dd07e61b551c01f3eb923468": {
+      "bytes": 1064313,
+      "lines": 180,
+      "gzip_bytes": 225578,
       "url": null
     }
   },
