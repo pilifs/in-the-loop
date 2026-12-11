@@ -12,20 +12,20 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-11T14:09:47.177Z",
-  "duration_seconds": 2079124,
+  "ended": "2026-12-11T14:10:03.850Z",
+  "duration_seconds": 2079140,
   "stats": {
     "turns": 834,
-    "api_calls": 9177,
+    "api_calls": 9178,
     "tool_calls": 7994,
     "tool_errors": 73,
     "compactions": 33,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 121489,
-      "output_tokens": 6238872,
-      "cache_read_input_tokens": 2938119724,
-      "cache_creation_input_tokens": 17840010
+      "input_tokens": 121491,
+      "output_tokens": 6240642,
+      "cache_read_input_tokens": 2938393934,
+      "cache_creation_input_tokens": 17840608
     }
   },
   "tools": {
@@ -650,24 +650,24 @@
     {
       "index": 33,
       "started": "2026-12-11T12:49:17.123Z",
-      "ended": "2026-12-11T14:09:47.177Z",
+      "ended": "2026-12-11T14:10:03.850Z",
       "turns": 10,
-      "api_calls": 83,
+      "api_calls": 84,
       "usage": {
-        "input_tokens": 190,
-        "output_tokens": 65638,
-        "cache_read_input_tokens": 16707252,
-        "cache_creation_input_tokens": 259907
+        "input_tokens": 192,
+        "output_tokens": 67408,
+        "cache_read_input_tokens": 16981462,
+        "cache_creation_input_tokens": 260505
       },
-      "peak_context_tokens": 274212
+      "peak_context_tokens": 274810
     }
   ],
   "log": {
-    "sha256": "f4df272db8cc5a8f3cb8d80a2211c5b7209a0dd51e45da106d544769fcd94aa6",
-    "bytes": 168583470,
-    "lines": 81762,
-    "gzip_bytes": 29233617,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/f4df272db8cc5a8f3cb8d80a2211c5b7209a0dd51e45da106d544769fcd94aa6.jsonl.gz"
+    "sha256": "ac41d103dc6c567ef86a8e0f291beb94c2351a69fadc6e9df03e7a5aab104448",
+    "bytes": 168592789,
+    "lines": 81774,
+    "gzip_bytes": 29236650,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/ac41d103dc6c567ef86a8e0f291beb94c2351a69fadc6e9df03e7a5aab104448.jsonl.gz"
   },
   "subagents": [
     {
@@ -41247,6 +41247,14 @@
       "summary": "Move 17-one-session-per-brief-phase on the brief queue",
       "body": "17-one-session-per-brief-phase (queued) is moved before merged-pr-effort-and-live-evaluation-2 on the brief queue (llm-dlc/tools/brief_queue.py move). Until 2026-12-04 `move` wrote this line of the queue's log and committed nothing, so the line went into whichever commit came next. Its records, its runs and the steps it has taken stay as they are.",
       "log_sha256": "f4df272db8cc5a8f3cb8d80a2211c5b7209a0dd51e45da106d544769fcd94aa6"
+    },
+    {
+      "change_id": "xrrpollsmolovxspnxuqzukurlquzzww",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move durable-brief-records on the brief queue",
+      "body": "durable-brief-records (queued) is moved after 17-one-session-per-brief-phase on the brief queue (llm-dlc/tools/brief_queue.py move). Until 2026-12-04 `move` wrote this line of the queue's log and committed nothing, so the line went into whichever commit came next. Its records, its runs and the steps it has taken stay as they are.",
+      "log_sha256": "ac41d103dc6c567ef86a8e0f291beb94c2351a69fadc6e9df03e7a5aab104448"
     }
   ],
   "logs": {
@@ -41287,6 +41295,12 @@
       "lines": 37551,
       "gzip_bytes": 12574757,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/0109c578f5830ca4a9693d65daecbfb9592629721c805318704b5195f5685c69.jsonl.gz"
+    },
+    "013fb9c9c795cca0e0573adc6539a55907b3b08925b58221e15e369060c6d980": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/013fb9c9c795cca0e0573adc6539a55907b3b08925b58221e15e369060c6d980.jsonl.gz"
     },
     "015503959919f95359c89276af9aa748f9e0b91efbff247e6db101a256e17974": {
       "bytes": 136411098,
@@ -46316,7 +46330,8 @@
       "bytes": 142833446,
       "lines": 69061,
       "gzip_bytes": 24427765,
-      "url": null
+      "url": null,
+      "resealed": "013fb9c9c795cca0e0573adc6539a55907b3b08925b58221e15e369060c6d980"
     },
     "a9ebd5774a83f574f0c0e9ffdcbab35a29d9d8c0cd2020ae57bf7ae57b797284": {
       "bytes": 160155357,
@@ -46383,6 +46398,12 @@
       "bytes": 111394144,
       "lines": 53660,
       "gzip_bytes": 18928181,
+      "url": null
+    },
+    "ac41d103dc6c567ef86a8e0f291beb94c2351a69fadc6e9df03e7a5aab104448": {
+      "bytes": 168592789,
+      "lines": 81774,
+      "gzip_bytes": 29236650,
       "url": null
     },
     "ac4dc94681bc4a41807dfe0e4c91bbe1f241edf8545f031fc9413326428ab0d1": {
