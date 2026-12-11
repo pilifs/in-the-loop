@@ -1,0 +1,84 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "72f3d4df-25e6-4cfd-a7cb-e9a77453214e",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/single-character-registered/pr-",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.341"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-11T22:38:05.155Z",
+  "ended": "2026-12-11T22:40:27.183Z",
+  "duration_seconds": 142,
+  "stats": {
+    "turns": 1,
+    "api_calls": 23,
+    "tool_calls": 24,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 114866,
+    "usage": {
+      "input_tokens": 46,
+      "output_tokens": 10079,
+      "cache_read_input_tokens": 1901943,
+      "cache_creation_input_tokens": 103000
+    }
+  },
+  "tools": {
+    "Bash": 22,
+    "Read": 1,
+    "Write": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-commons-text-770-7efe18aded36-brief-setup.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-11T22:38:05.155Z",
+      "ended": "2026-12-11T22:40:27.183Z",
+      "turns": 1,
+      "api_calls": 23,
+      "usage": {
+        "input_tokens": 46,
+        "output_tokens": 10079,
+        "cache_read_input_tokens": 1901943,
+        "cache_creation_input_tokens": 103000
+      },
+      "peak_context_tokens": 114866
+    }
+  ],
+  "log": {
+    "sha256": "4e967f9b9e9480cd56f24d2c48f18323db26d7ebb6943b4e01eb7519b3849463",
+    "bytes": 981919,
+    "lines": 212,
+    "gzip_bytes": 223708,
+    "path": "llm-dlc/traces/72f3d4df-25e6-4cfd-a7cb-e9a77453214e/logs/4e967f9b9e9480cd56f24d2c48f18323db26d7ebb6943b4e01eb7519b3849463.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "ltrznqrltsuxttoqxpolonypysyqqvzr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the setup of the single-character-registered assessment of Commons Text #770",
+      "body": "The brief reuses the shared setup request verification/setups/pr-commons-text-770-f21c1d94a919 (case pr-770) and its immutable pair (parent 52c1e545be7c, fix 14657580972a). The plan's two tasks, attached-test-jar (route, compile) and caller-runtime (observation, checker), are ready under those names by receipts 62b8f72e4402 and 4ed259a23b00 at builds on Temurin 21.0.13 and Maven 3.10.0, and landed-tests is ready at tests-run (886 tests, receipt 2dbc4f53acb6). No job was submitted and nothing in the shared request's folder changed: expand would have rewritten the template digest there, and that edit was restored. Checked: every JAR digest in this assessment's runtime manifest (c398c1b6...) is named in the receipts, readiness.py entries passes on all three receipts, this brief's routing file differs from the indexed one only in its author block, and setup.py record --into exits 0 with the plan complete.",
+      "log_sha256": "4e967f9b9e9480cd56f24d2c48f18323db26d7ebb6943b4e01eb7519b3849463"
+    }
+  ],
+  "logs": {
+    "4e967f9b9e9480cd56f24d2c48f18323db26d7ebb6943b4e01eb7519b3849463": {
+      "bytes": 981919,
+      "lines": 212,
+      "gzip_bytes": 223708,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-83d2083863c6b8a97c"
+}
