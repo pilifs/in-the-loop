@@ -1,0 +1,91 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/apache/commons-text/pull/768",
+  "revisions": {
+    "parent": "a6cbba814422a06a0366468b2346f52aaacf8f3d",
+    "fix": "81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81"
+  },
+  "trees": {
+    "parent": "2e0da5e05bcb31ec7cf51b263baafe3d28f87a67",
+    "fix": "bd169ffe11aae1f39fc7b49f5d82a4cb231d2f74"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-35d5acf78d59",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/main/java/org/apache/commons/text/matcher/StringMatcher.java",
+          "blob": "e0bd7bc5562294b76485bb863eecb8cee0308dae",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-text",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "9e64181edcce31e76127fddbddc7c1e8a5cde237"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/org/apache/commons/text/matcher/StringMatcher.java",
+          "blob": "912a3445dce67d771b0471e8f05462061cfcf03b",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-text",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "9e64181edcce31e76127fddbddc7c1e8a5cde237"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-a01f163e392e",
+      "subject": "published-test-tooling",
+      "consumer": "downstream consumers of the attached test JAR",
+      "relation": "intent",
+      "method": "artifact-check",
+      "decision": "focused",
+      "minimumInput": "the commons-text:tests test JAR, its member inventory and a consumer",
+      "rationale": [
+        "The declaring POM binds the test-jar goal to package test classes and resources."
+      ],
+      "files": [
+        {
+          "side": "fix",
+          "path": "src/test/java/org/apache/commons/text/matcher/StringMatcherTest.java",
+          "blob": "e2df84215eaec953e816b2d670d6270d90b9ffe5",
+          "mode": "100644",
+          "change": "A",
+          "module": {
+            "id": "commons-text",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "9e64181edcce31e76127fddbddc7c1e8a5cde237",
+            "testArchive": "tests"
+          }
+        }
+      ],
+      "question": "What does the change to published-test-tooling mean for downstream consumers of the attached test JAR?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}
