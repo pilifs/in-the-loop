@@ -1,0 +1,91 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261211-074705-pr-commons-text-770-review-fe61ee86",
+  "title": "Review https://github.com/apache/commons-text/pull/770 on the pinned landed change",
+  "description": "Does a one-edit threshold admit an adjacent swap of two non-ASCII characters, and do equal inputs cost zero even when their elements are distinct objects?",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ],
+    "proof-line": [
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc"
+    ],
+    "proof-generation": [
+      "5c9ee4d54e8f26629e4d4039f44ecedeb6716adadf49d8f09e25ea67ef9c3989"
+    ],
+    "proof-producer": [
+      "pr-commons-text-770-f21c1d94a919-brief"
+    ],
+    "proof-setup": [
+      "verification/setups/pr-commons-text-770-f21c1d94a919"
+    ],
+    "proof-family": [
+      "in-the-loop-merge-intake-hardening-2"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-commons-text-770-f21c1d94a919",
+  "batch": {
+    "id": "pr-commons-text-770-f21c1d94a919-proof",
+    "row": "review",
+    "work": "fe61ee864bf0c7618e2e125507db4c44ff37a6c09189fb1512c4e7ab3396ba5c"
+  },
+  "submitted": {
+    "at": "2026-12-11T07:47:05.901704+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "62b8f72e4402c0a199d9f6b17bdd7f2bb7545b337a33a66e4664062aec0b0d2a"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc 7298829bbb3b5d85e85598f7e2f7aa9f533ac4240838f87422dde5eba75f9713",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/runs"
+  ],
+  "supersedes": "20261211-074705-pr-commons-text-770-review-389e1cb0",
+  "projectWork": {
+    "directory": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc",
+    "key": "7298829bbb3b5d85e85598f7e2f7aa9f533ac4240838f87422dde5eba75f9713",
+    "inputs": {
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/comparison.json": "28f8e8089cb57fc9e2cfad38d2ca5a032d6a6e1e0dd5916b996e496299799087",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/plan.json": "c90db88ff0d53ab0d35afe7a76b0c80b7bd023e58519005a82c748ecbfbb7f1f",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/handoff.json": "6c918705c8c67737b01e091dcd6668e282611f75c9a0ecde2b15226962acf1ba",
+      "llm-dlc/tools/project_worker.py": "23cad888baed9d42b33009cc401bda4352fb91521be3beb2db2d78792f8fcc5f",
+      "llm-dlc/tools/project_evidence.py": "50948cebdf98f355b6bbd60d5cd96ae00f096c09eaab2098b54329566457e068",
+      "llm-dlc/tools/project_reuse.py": "8da3a71c381596a7deffad01c251285be8a219511f4113c2bf4c7ad2145a252e",
+      "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+      "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+      "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+      "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+      "llm-dlc/tools/project_environment.py": "4aed8d286ab3fcfcbf35d9774e36d3aaeb1468d94d288c8d4f1bda2fd24342a1",
+      "llm-dlc/tools/project_routing.py": "177c29e569a3caf4564af7af3c1034d7a3c12163f2282ea90a513f104f9e3ff6",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/public/comparison.json": "3463f836c212035fa4709b69bc898cfd9d602a001f8d77bb10d63c1745371223",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/public/runtime.json": "c398c1b600c58516c93371b6e3e3eb6ac3a95f5e5e21af3db8d4173f1fbd119c",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/public/caller/PublicCaller.java": "e4fa098054f2004663fb3a4071283603de6bae3da30f8bdc1f04704b59555bdc",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/public/caller/org/apache/commons/text/similarity/PackagedDistanceCases.java": "57c384e3dc93feafe3811ec207afe45886693de7d192acffa2c9374ef988e646"
+    }
+  },
+  "format": 6
+}

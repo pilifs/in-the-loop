@@ -15,7 +15,7 @@
     "provider": "org.apache.commons.text.similarity.DamerauLevenshteinDistance",
     "setupTask": "attached-test-jar",
     "formalAttempt": {
-      "claim": "q4",
+      "claim": "equal-singleton-score-is-zero",
       "entry": "PublicCaller#equalSingleton(int)",
       "assume": "selector == 0",
       "replay": {
@@ -293,6 +293,24 @@
         "remainingQuestion": "Does value equality also govern uncached characters and generic tokens in the changed calls?"
       },
       "deployment": "pins"
+    },
+    {
+      "id": "equal-singleton-score-is-zero",
+      "role": "Formal obligation",
+      "subjectId": "subject-35d5acf78d59",
+      "method": "strict bounded bytecode",
+      "parentQuestions": [
+        "q4"
+      ],
+      "statement": "PublicCaller.equalSingleton(0) returns false on the parent and true on the landing. It tests whether the unlimited score of two distinct equal singleton tokens is zero.",
+      "domain": "Two one-element SimilarityInput<String> instances holding separate new String(\"tile\") objects. PublicCaller#equalSingleton(int), selector == 0, assert result, JVM replay 0 on Temurin 21.0.13+9-LTS. Unwind 32, maximum array length 96.",
+      "basis": "Equal singleton values require zero edits. The original caller reads the integer independently. The unchanged unlimited substitution control costs one on each revision.",
+      "falsifier": "A true parent readback or false landed readback contradicts the corresponding prediction. A checker result without independent qualification leaves the formal conclusion open.",
+      "control": "q8",
+      "requiresRoles": [
+        "observation",
+        "checker"
+      ]
     }
   ],
   "questions": [
