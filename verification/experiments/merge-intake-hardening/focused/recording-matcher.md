@@ -1,0 +1,5 @@
+# Qualify the window seen by the recording matcher
+
+The landed packaged method testIsMatchCharSequencePassesBufferStartThrough exercised the upstream recording matcher. Its assertions checked the forwarded boundaries. Use that method's recording implementation, buffer and arguments for direct calls to both overloads on both pins, keeping the return length as well as both callback boundaries. Preserve the upstream fixture provenance if the parent needs the landed test helper as a caller. Compile it separately from each original product JAR.
+
+The first strict run had a violation candidate on the parent and a verification candidate on the landing. The prior target gate compared its classpath to every classifier output. The repaired gate checks the ordered pins deployment against the prepared main JAR and the collector-backed Commons Lang dependency. Follow that path to a numbered target with an independent JVM oracle and its own registered predicate ID. Record the first exact operation if qualification stops. The separately packaged tests are a different deployment.
