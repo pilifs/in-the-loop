@@ -1,0 +1,37 @@
+[
+  {
+    "by": "setup agent of llm-dlc/loops/pr-jackson-core-1772-bce355eb3961-brief.md (Claude Opus 5.5)",
+    "what": "Kept the Proof Workflow's request and immutable pair (parent 8059e7453b3bb578ac48d3ea7e20d786fce2294e, fix 7dafcba852a8d331cb9dc51dd644a05189fb06da), with two corrections: the source's mirror is this machine's existing bare mirror ~/.cache/in-the-loop/git-mirrors/jackson-core.git (the named fasterxml/jackson-core.git does not exist), and its url uses the FasterXML organisation as the runner's source list spells it",
+    "why": "That mirror holds both pins by their commit ids (read with git cat-file), so the pin job clones nothing for jackson-core; the brief names the same correction from #1775. The submitted head fb21d574 is not needed: the comparison records that the complete PR patch matches the single-parent landing",
+    "case": "pr-1772",
+    "at": "2026-12-11T08:14:07+00:00"
+  },
+  {
+    "by": "setup agent of llm-dlc/loops/pr-jackson-core-1772-bce355eb3961-brief.md (Claude Opus 5.5)",
+    "what": "Build configuration: the task template (landed-tests) with the runtime closure kept, Maven on this machine's JDK 21.0.13+9 (the build profile's JDK 21 and the plan's compatible version 21 for the compile and observation roles), resolving from the local S mirror, Maven Central, then Central's snapshot repository (the Jackson profile's)",
+    "why": "The same configuration readied Jackson Core #1693, #1698, #1775 and #1825 on this machine; both pins here are the single-module Maven build of tools.jackson.core:jackson-core 3.3.0-SNAPSHOT, and the landing changes three files of the root module only (ByteArrayBuilder.java, ByteArrayBuilderTest.java, release-notes/VERSION), so no jarModules limit is needed",
+    "case": "pr-1772",
+    "at": "2026-12-11T08:14:07+00:00"
+  },
+  {
+    "by": "setup agent of llm-dlc/loops/pr-jackson-core-1772-bce355eb3961-brief.md (Claude Opus 5.5)",
+    "what": "Rebuild the parent tools.jackson:jackson-base (with tools.jackson:jackson-bom) at 3.3.0-SNAPSHOT from FasterXML/jackson-bom, branch 3.3, by the one rule (skill step 4), from the start rather than fetching whatever Central's snapshot repository serves under that version",
+    "why": "Both pins name that SNAPSHOT parent and no repository on this machine holds it (the S mirror has jackson-base 3.1.x only, as #1775's setup found). jackson-bom 3.3.0 was released 2026-11-07, after the fix (2026-10-13), and Central expires and replaces such snapshots (the profile's note, VF-097 item 12). In the bare mirror both 3.3 and 3.x resolve at the fix's time to 204a5f43 (2026-10-01), stating 3.3.0-SNAPSHOT, so the branch choice does not change the revision; the pin job chooses it by the rule. The parent is then a reconstruction, and every record says so",
+    "case": "pr-1772",
+    "at": "2026-12-11T08:14:07+00:00"
+  },
+  {
+    "by": "setup agent of llm-dlc/loops/pr-jackson-core-1772-bce355eb3961-brief.md (Claude Opus 5.5)",
+    "what": "routingIndex names llm-dlc/loops/pr-jackson-core-1772-bce355eb3961-brief.routing.json by its SHA-256 (73f2be9f...); no routingSubject",
+    "why": "Its one position is this pair with the aggregate decision build-proof, not focused. The executable row the claims Q1-Q8 need is subject-717b9bb83eab (shipped runtime, ByteArrayBuilder.java), which caller-runtime serves for the plan's route, compile and observation roles; the scope rows (release-notes/VERSION, ByteArrayBuilderTest.java) need only the pinned blobs the mirror holds, and the test row's report comes from landed-tests",
+    "case": "pr-1772",
+    "at": "2026-12-11T08:14:08+00:00"
+  },
+  {
+    "by": "setup agent of llm-dlc/loops/pr-jackson-core-1772-bce355eb3961-brief.md (Claude Opus 5.5)",
+    "what": "Three tasks: landed-tests at tests-run (ByteArrayBuilderTest at the fix and, where the parent's copy runs, at the parent: the template decides), rebuilt-inputs at builds (the parent POMs), and caller-runtime at builds with the runtime closure, written by expand under the name the plan uses for its route and its compile and observation roles. No earlier receipt reused",
+    "why": "The claims Q1-Q8 are call outcomes, size() and toByteArray() readbacks from the public ByteArrayBuilder on each side, which need each side's original jackson-core JAR, its ordered runtime closure and a JDK 21, looked up by the plan's task name caller-runtime. The brief asks for the landed regression to be seen to run, which landed-tests gives. #1775's receipts are of another pair (df87d134/4841eca4) and the earlier-work lookup proposes no fixture for these slice histories",
+    "case": "pr-1772",
+    "at": "2026-12-11T08:14:08+00:00"
+  }
+]
