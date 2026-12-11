@@ -212,7 +212,7 @@ Nobody has decided what these are.
 - <a id="rc-4feff91ad0"></a>**`RC-4feff91ad0`** · [apache/commons-text #768](https://github.com/apache/commons-text/pull/768) · `exterior-reads` (Remaining defect) · registered as a defect; the same on both revisions
   The default CharSequence adapter reads outside the caller’s active window. With z@x! at position 2 in [1,3), both revisions return zero and call charAt outside [1,3) before the no-read matcher returns.
   Parent `a6cbba814422` returned `0 / exterior charAt=true`. Merge `81de4f7a7c7d` returned `0 / exterior charAt=true`.
-  [Review](projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/review.md#remaining-defect--exterior-reads) · [Evidence](projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json)
+  [Review](projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/assessments/recording-matcher/review.md#remaining-defect--exterior-reads) · [Evidence](projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/assessments/recording-matcher/runs/20261211-193136-pr-commons-text-768-review-fa1b3235/observations.json)
 - <a id="rc-c4a3740349"></a>**`RC-c4a3740349`** · [apache/commons-text #770](https://github.com/apache/commons-text/pull/770) · `q5` (Remaining defect) · registered as a defect; the same on both revisions
   The unlimited apply("CA", "ABC") overcounts the minimum of two edits on both revisions. Parent returns 3. Landing returns 3.
   Parent `52c1e545be7c` returned `3`. Merge `14657580972a` returned `3`.
@@ -422,7 +422,7 @@ Nobody has decided what these are.
   [Review](projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/review.md)
 - <a id="rc-c007745cc8"></a>**`RC-c007745cc8`** · [apache/commons-text #768](https://github.com/apache/commons-text/pull/768) · a question for the maintainers
   Does the active-window access rule in StringMatcher.isMatch(CharSequence, int, int, int) cover reads by the default adapter itself, or only reads by the matcher after conversion?
-  [Review](projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/review.md)
+  [Review](projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/assessments/recording-matcher/review.md)
 - <a id="rc-962eaacc4f"></a>**`RC-962eaacc4f`** · [apache/commons-text #770](https://github.com/apache/commons-text/pull/770) · a question for the maintainers
   Does the public edit description promise unrestricted distance for overlapping edits, or is optimal string alignment the intended contract?
   [Review](projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/review.md)
