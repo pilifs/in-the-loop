@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-11T08:12:47.225Z",
-  "ended": "2026-12-11T08:21:54.193Z",
-  "duration_seconds": 547,
+  "ended": "2026-12-11T08:39:53.702Z",
+  "duration_seconds": 1626,
   "stats": {
-    "turns": 1,
-    "api_calls": 21,
-    "tool_calls": 23,
+    "turns": 6,
+    "api_calls": 44,
+    "tool_calls": 45,
     "tool_errors": 1,
-    "compactions": 0,
-    "peak_context_tokens": 106459,
+    "compactions": 1,
+    "peak_context_tokens": 106947,
     "usage": {
-      "input_tokens": 42,
-      "output_tokens": 11013,
-      "cache_read_input_tokens": 1780221,
-      "cache_creation_input_tokens": 94593
+      "input_tokens": 90,
+      "output_tokens": 21566,
+      "cache_read_input_tokens": 3414543,
+      "cache_creation_input_tokens": 164900
     }
   },
   "tools": {
-    "Bash": 22,
+    "Bash": 44,
     "Write": 1
   },
   "files_touched": [
@@ -39,24 +39,38 @@
     {
       "index": 0,
       "started": "2026-12-11T08:12:47.225Z",
-      "ended": "2026-12-11T08:21:54.193Z",
+      "ended": "2026-12-11T08:22:32.625Z",
       "turns": 1,
-      "api_calls": 21,
+      "api_calls": 22,
       "usage": {
-        "input_tokens": 42,
-        "output_tokens": 11013,
-        "cache_read_input_tokens": 1780221,
-        "cache_creation_input_tokens": 94593
+        "input_tokens": 44,
+        "output_tokens": 12297,
+        "cache_read_input_tokens": 1886678,
+        "cache_creation_input_tokens": 95081
       },
-      "peak_context_tokens": 106459
+      "peak_context_tokens": 106947
+    },
+    {
+      "index": 1,
+      "started": "2026-12-11T08:23:19.242Z",
+      "ended": "2026-12-11T08:39:53.702Z",
+      "turns": 5,
+      "api_calls": 22,
+      "usage": {
+        "input_tokens": 46,
+        "output_tokens": 9269,
+        "cache_read_input_tokens": 1527865,
+        "cache_creation_input_tokens": 69819
+      },
+      "peak_context_tokens": 83726
     }
   ],
   "log": {
-    "sha256": "a747a6aa76c8bbbc633f2071cd4cef7fe595d99f16f4ba775f02a328d0895465",
-    "bytes": 982442,
-    "lines": 232,
-    "gzip_bytes": 203028,
-    "path": "llm-dlc/traces/797cc4ea-3ff8-4ace-8c02-26f6d00802bb/logs/a747a6aa76c8bbbc633f2071cd4cef7fe595d99f16f4ba775f02a328d0895465.jsonl.gz"
+    "sha256": "347c6aef3fda876036aba725b75f26c05d38d63e81b5cd2ca801ad90d3a90ea4",
+    "bytes": 1809793,
+    "lines": 523,
+    "gzip_bytes": 392726,
+    "path": "llm-dlc/traces/797cc4ea-3ff8-4ace-8c02-26f6d00802bb/logs/347c6aef3fda876036aba725b75f26c05d38d63e81b5cd2ca801ad90d3a90ea4.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -83,6 +97,14 @@
       "summary": "Record the interim setup of jackson-core #1772 while its rebuild waits",
       "body": "The setup record for pr-jackson-core-1772-bce355eb3961 now holds what was asked, the five judgment calls and the input lock; nothing is ready yet. rebuilt-inputs (readiness dab9ccad2008, job 20261211-074556-pr-jackson-core-1772-pr-1772-rebuilt-inpu-64983fb7) waits for the watcher to admit its resolution; landed-tests and caller-runtime are written once it is ready (setup.py tasks again).",
       "log_sha256": "a747a6aa76c8bbbc633f2071cd4cef7fe595d99f16f4ba775f02a328d0895465"
+    },
+    {
+      "change_id": "yupoptwzxymmroklzxpspznztyyostry",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for the landed tests and the caller runtime of jackson-core #1772 on its rebuilt parent (verification pending)",
+      "body": "The rebuild of the unreleased jackson-base/jackson-bom 3.3.0-SNAPSHOT parent (readiness dab9ccad2008, resolution job 20261211-082237-resolve-dab9ccad2008-pr-1772-rebuild-its, task job 20261211-074556-pr-jackson-core-1772-pr-1772-rebuilt-inpu-64983fb7) finished, so setup.py tasks wrote the case's other two readiness operations: landed-tests at tests-run (a610eaca6311) and caller-runtime at builds (42a687ba234e), the task the plan names for every claim. Both read the rebuilt tree at their repository door.",
+      "log_sha256": "347c6aef3fda876036aba725b75f26c05d38d63e81b5cd2ca801ad90d3a90ea4"
     }
   ],
   "logs": {
@@ -90,6 +112,12 @@
       "bytes": 803838,
       "lines": 165,
       "gzip_bytes": 180058,
+      "url": null
+    },
+    "347c6aef3fda876036aba725b75f26c05d38d63e81b5cd2ca801ad90d3a90ea4": {
+      "bytes": 1809793,
+      "lines": 523,
+      "gzip_bytes": 392726,
       "url": null
     },
     "a747a6aa76c8bbbc633f2071cd4cef7fe595d99f16f4ba775f02a328d0895465": {
