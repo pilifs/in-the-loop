@@ -1,0 +1,102 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, and every dependency and plugin through the door (this machine's S-batch Maven mirror first, then Maven Central)."
+  },
+  "door": {
+    "tools": [
+      "maven"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "pr-768: at each pin, package the root module with its own test tree and inventory the original commons-text main JAR and -tests JAR (members, SHA-256) and the ordered test class path, on one Maven and JDK 21 (the plan's compile task)",
+  "consumer": "pr-768",
+  "describes": {
+    "batch": "pr-commons-text-768-6142adec02c9",
+    "case": "pr-768",
+    "project": "https://github.com/apache/commons-text.git",
+    "pullRequest": "https://github.com/apache/commons-text/pull/768",
+    "revisions": {
+      "parent": "a6cbba814422a06a0366468b2346f52aaacf8f3d",
+      "fix": "81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81"
+    },
+    "task": "attached-test-jar",
+    "jdk": "jdk-21.0.13-9-LTS",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "step": "verification/setups/pr-commons-text-768-6142adec02c9/attached_test_jar.py",
+    "stepSha256": "46afd0861df792de7a6488f2e44105698f87dcb4dae3c6ac5a38f5905cdd8fec",
+    "build": "Maven 3.10.0 on JDK 21.0.13 (Temurin), the same for both pins; the POM's own Java 8 release",
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out; each side packages its own test tree, nothing overlaid",
+    "package": "mvn -DskipTests package at the root: main and test sources compiled, the POM's test-jar binding attaches the tests classifier; no test runs (the landed tests are the task landed-tests)",
+    "model": "org.apache.maven.plugins:maven-help-plugin:3.5.1:effective-pom",
+    "classpath": "org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath -DincludeScope=test, transitive dependencies left on; each entry recorded in emitted order with its coordinates, bytes and SHA-256",
+    "role": "the registered plan's task `attached-test-jar` for its environment compile (JDK 21), routing subject subject-a01f163e392e (focused / artifact-check): artifacts-SIDE.json is each pin's original main JAR and tests JAR with their members, and the test class path a consumer of the tests JAR (StringMatcherTest and its nested matcher) loads it with"
+  },
+  "level": "builds",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/commons-text.git",
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/pr-commons-text-768-6142adec02c9/input-lock.json",
+    "entries": [
+      "revision:commons-text@81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81",
+      "revision:commons-text@a6cbba814422a06a0366468b2346f52aaacf8f3d",
+      "tool:jdk-21.0.13-9-LTS",
+      "tool:maven-3.10.0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "PR768_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-text.git\" PR768_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR768_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-text-768-6142adec02c9/attached_test_jar.py fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "PR768_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-text.git\" PR768_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR768_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-text-768-6142adec02c9/attached_test_jar.py parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 3600,
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "artifacts-fix.json",
+      "archives": true
+    },
+    {
+      "path": "effective-pom-fix.xml"
+    },
+    {
+      "path": "classpath-fix-test.txt"
+    },
+    {
+      "path": "artifacts-parent.json",
+      "archives": true
+    },
+    {
+      "path": "effective-pom-parent.xml"
+    },
+    {
+      "path": "classpath-parent-test.txt"
+    }
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "20m"
+  }
+}

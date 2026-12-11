@@ -1,0 +1,158 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-commons-text-768-6142adec02c9",
+  "title": "StringMatcher.isMatch(CharSequence, int, int, int) forwards bufferEnd as bufferStart",
+  "created": "2026-12-11T11:11:55.522293+00:00",
+  "submitted": {
+    "by": "Proof Workflow"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "pr-commons-text-768-6142adec02c9"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "pr-768-landed-tests",
+      "override": {
+        "title": "pr-768: landed-tests on the prepared inputs",
+        "case": "pr-768",
+        "description": "A task of the setup pr-commons-text-768-6142adec02c9 (request verification/setups/pr-commons-text-768-6142adec02c9/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/5d25dcc988e8dfe4d49c2d510bb5005938fe3df18ca91fbf8a11f079199710fa.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "5d25dcc988e8dfe4d49c2d510bb5005938fe3df18ca91fbf8a11f079199710fa"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-commons-text-768-6142adec02c9/cases/pr-768.json fix verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-commons-text-768-6142adec02c9/cases/pr-768.json parent verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-commons-text-768-6142adec02c9/cases/pr-768.json transplant verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/landed-tests/tests-fix.json",
+          "verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/landed-tests/artifacts-fix.json",
+          "verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/landed-tests/tests-parent.json",
+          "verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/landed-tests/artifacts-parent.json",
+          "verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "pr-768-caller-runtime",
+      "override": {
+        "title": "pr-768: caller-runtime on the prepared inputs",
+        "case": "pr-768",
+        "description": "A task of the setup pr-commons-text-768-6142adec02c9 (request verification/setups/pr-commons-text-768-6142adec02c9/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/46e359015d6289ca1d039ebbb3798bcf0a297068a5b0e78ec723baf8531fc01c.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "46e359015d6289ca1d039ebbb3798bcf0a297068a5b0e78ec723baf8531fc01c"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "mkdir -p verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-commons-text-768-6142adec02c9/cases/pr-768.json fix \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          },
+          {
+            "name": "parent",
+            "run": "mkdir -p verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-commons-text-768-6142adec02c9/cases/pr-768.json parent \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime/tests-fix.json",
+          "verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime/artifacts-fix.json",
+          "verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime/tests-parent.json",
+          "verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime/artifacts-parent.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
+      "row": "pr-768-attached-test-jar",
+      "override": {
+        "title": "pr-768: attached-test-jar on the prepared inputs",
+        "case": "pr-768",
+        "description": "A task of the setup pr-commons-text-768-6142adec02c9 (request verification/setups/pr-commons-text-768-6142adec02c9/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/bc39f23399165bbbfa2ddc052fb35bcd6e50bd10148643dc0ae7f535ab631aaf.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "bc39f23399165bbbfa2ddc052fb35bcd6e50bd10148643dc0ae7f535ab631aaf"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars PR768_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-text.git\" PR768_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR768_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-text-768-6142adec02c9/attached_test_jar.py fix verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/attached-test-jar",
+            "phase": "build"
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars PR768_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-text.git\" PR768_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR768_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-text-768-6142adec02c9/attached_test_jar.py parent verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/attached-test-jar",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/attached-test-jar/artifacts-fix.json",
+          "verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/attached-test-jar/artifacts-parent.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "3G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    }
+  ]
+}
