@@ -100,6 +100,11 @@ class TheRequestAndTheRecord(unittest.TestCase):
             with unittest.mock.patch.object(setup.subprocess, "run", return_value=subprocess.CompletedProcess([], 1, "", "")):
                 with self.assertRaisesRegex(setup.Problem, "another digest"):
                     setup.output_of(job, path, historical=True)
+            history[folder + "/result.json"] = b'{"status":"failed","outputs":[]}'
+            self.assertEqual(setup.output_of(job, path, historical=True), (None, "failed"))
+            history[folder + "/result.json"] = json.dumps({"status": "passed", "outputs": [{"path": path}]}).encode()
+            with self.assertRaisesRegex(setup.Problem, "recorded no digest"):
+                setup.output_of(job, path, historical=True)
 
     def test_transfer_10_short_pin_rounds_return_in_the_same_cycle(self):
         # Replay D003–D007. The two long batches were still out; the three pins already had results on another line.

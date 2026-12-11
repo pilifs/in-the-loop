@@ -1432,16 +1432,23 @@ def shown(commit: str, path: str) -> bytes | None:
     return ran.stdout if ran.returncode == 0 else None
 
 
-def as_written(job_id: str, path: str, data: bytes | None, result_json: bytes | None) -> bytes | None:
+def as_written(job_id: str, path: str, data: bytes | None, result_json: bytes | None, *, historical=False) -> bytes | None:
     """A job's output, held to the digest its own result recorded for it when the runner captured it. An output is
     read wherever it now lies (a passed job's is applied to the working copy, where a hand can reach it): one that
     is no longer what the job wrote is refused, since a lock or a record made from it would say what no job found."""
     if data is None or result_json is None:
-        return data
+        return None if historical else data
     try:
-        recorded = next((o.get("sha256") for o in json.loads(result_json).get("outputs") or [] if o.get("path") == path), None)
-    except ValueError:
-        recorded = None
+        output = next((o for o in json.loads(result_json).get("outputs") or [] if o.get("path") == path), None)
+    except ValueError as exc:
+        if historical:
+            raise Problem(f"the superseded job {job_id} has an unreadable output receipt") from exc
+        output = None
+    recorded = (output or {}).get("sha256")
+    if historical and not recorded:
+        if output is None:  # A later job may have written at a path where this one produced nothing.
+            return None
+        raise Problem(f"the superseded job {job_id} recorded no digest for {path}")
     if recorded and recorded != sha256(data):
         # A receipt its resolution wrote with every entry of a long archive listed is brought to the form that names
         # the list by its digest (`readiness.py slim`, VF-103): another file, which says which original it was made
@@ -1529,12 +1536,12 @@ def output_of(job: dict | None, path: str, *, historical=False) -> tuple[bytes |
         status = json.loads(said).get("status")
         data = shown(commit, f"{folder}/outputs/{path}")
         if data is not None:
-            return as_written(job["id"], path, data, said), status
+            return as_written(job["id"], path, data, said, historical=historical), status
         applied = shown(commit, path)
         mismatch = None
         if applied is not None:
             try:
-                return as_written(job["id"], path, applied, said), status
+                return as_written(job["id"], path, applied, said, historical=historical), status
             except Problem as exc:
                 mismatch = exc
         for name in ("changes.diff", "changes.diff.gz"):
@@ -1546,10 +1553,10 @@ def output_of(job: dict | None, path: str, *, historical=False) -> tuple[bytes |
                                  commit, "--", result_path], capture_output=True, text=True)
         saved = shown(origin.stdout.strip(), path) if origin.returncode == 0 and origin.stdout.strip() else None
         if saved is not None:
-            return as_written(job["id"], path, saved, said), status
+            return as_written(job["id"], path, saved, said, historical=historical), status
         if mismatch:
             raise mismatch
-        if historical and any(o.get("path") == path for o in json.loads(said).get("outputs", [])):
+        if historical and any(o.get("path") == path for o in json.loads(said).get("outputs") or []):
             raise Problem(f"recover {path} at the digest recorded by the superseded job {job['id']}")
         return None, status
     if not result:
@@ -1562,8 +1569,10 @@ def output_of(job: dict | None, path: str, *, historical=False) -> tuple[bytes |
     for candidate, folder in ((held / "outputs" / path, held), *((folder / "outputs" / path, folder) for folder in kept), *applied):
         if candidate.is_file():
             said = (folder / "result.json").read_bytes() if (folder / "result.json").is_file() else None
+            if historical and said is None:
+                continue
             try:
-                return as_written(job["id"], path, candidate.read_bytes(), said), result.get("status")
+                return as_written(job["id"], path, candidate.read_bytes(), said, historical=historical), result.get("status")
             except Problem as exc:
                 if not historical or (candidate, folder) not in applied:
                     raise
@@ -1574,7 +1583,7 @@ def output_of(job: dict | None, path: str, *, historical=False) -> tuple[bytes |
             data = from_diff((folder / name).read_bytes() if (folder / name).is_file() else None, path, said)
             if data is not None:
                 return data, result.get("status")
-        if historical and said and any(o.get("path") == path for o in json.loads(said).get("outputs", [])):
+        if historical and said and any(o.get("path") == path for o in json.loads(said).get("outputs") or []):
             mismatch = mismatch or Problem(f"recover {path} at the digest recorded by the superseded job {job['id']}")
     if mismatch:
         raise mismatch
