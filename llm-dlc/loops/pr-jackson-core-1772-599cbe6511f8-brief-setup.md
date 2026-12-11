@@ -81,3 +81,15 @@ Product signals, for the integration writer, not acted on here:
   changed since the receipts were made. The reused request's folder is one this phase may not land.
 - `setup.py judge` writes into the reused request's folder too, so a later assessment's setup cannot record a
   judgment call the tools read.
+
+## Continuation after the missing record
+
+The queue continued this run once because the page had no `## Setup record` section. I checked the brief again
+(unchanged) and the assessment's folder, which holds no `setup-stop.json` and no `handoff.json`. No job came
+back for this phase, which submitted none. `python3 jobs/setup.py record
+verification/setups/pr-jackson-core-1772-bce355eb3961/request.json --into
+llm-dlc/loops/pr-jackson-core-1772-599cbe6511f8-brief-setup.md` was refused again with exit 2, in the same words
+quoted above. The run's environment gives no routing index (only `ITL_PROOF_SCOPE`), and the view still hides the
+first brief's index. Nothing about the inputs has changed. One more continuation would run into the same refusal.
+The section can be written only from the full checkout, by the queue's notes step when this phase lands or by the
+command above.
