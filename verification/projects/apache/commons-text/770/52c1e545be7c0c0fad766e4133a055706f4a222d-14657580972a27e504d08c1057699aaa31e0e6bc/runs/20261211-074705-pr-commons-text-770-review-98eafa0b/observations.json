@@ -1,0 +1,164 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "3463f836c212035fa4709b69bc898cfd9d602a001f8d77bb10d63c1745371223",
+  "runtimeSha256": "b77de7393066485ab5a5c27971705ff025e25a4a6263989fd774a55745f4922a",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "e4fa098054f2004663fb3a4071283603de6bae3da30f8bdc1f04704b59555bdc",
+    "caller/org/apache/commons/text/similarity/PackagedDistanceCases.java": "8be158926e2caf66b3b808ddd78dd9cb98abfb4475def663c6f2a8c4ab0615e4"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$Singleton.class": "88d564a34d265f6472b2e8d69ec88efb81dd0de5c6cce8c9f1d0f86d7d92cb56",
+        "PublicCaller.class": "1877e9a253a6a0c9ac81c021a179128a92edde9f993d7b74c46f3ef1669898cb",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
+        "org/apache/commons/text/similarity/PackagedDistanceCases.class": "424c944624db3fe3fd6f1784aadf36dda69265ffb94c8366cabfb8788a434717"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "-1",
+            "stdoutBytes": "ZGlzdGluY3QgYm94ZXM6IOS9oD10cnVlLCDlpb09dHJ1ZQo="
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "-1",
+            "stdoutBytes": "cHJpb3Igc3dhcD0tMQo="
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q5",
+          "outcome": {
+            "return": "3"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q8",
+          "outcome": {
+            "return": "1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "1",
+            "stdoutBytes": "ZGlzdGluY3QgYm94ZXM6IOS9oD10cnVlLCDlpb09dHJ1ZQo="
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "0",
+            "stdoutBytes": "cHJpb3Igc3dhcD0xCg=="
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q5",
+          "outcome": {
+            "return": "3"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q8",
+          "outcome": {
+            "return": "1"
+          },
+          "prediction": "matched"
+        }
+      ]
+    },
+    "test-archive": {
+      "callerClasses": {
+        "PublicCaller$Singleton.class": "88d564a34d265f6472b2e8d69ec88efb81dd0de5c6cce8c9f1d0f86d7d92cb56",
+        "PublicCaller.class": "1877e9a253a6a0c9ac81c021a179128a92edde9f993d7b74c46f3ef1669898cb",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
+        "org/apache/commons/text/similarity/PackagedDistanceCases.class": "424c944624db3fe3fd6f1784aadf36dda69265ffb94c8366cabfb8788a434717"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q6",
+          "outcome": {
+            "return": "[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q7",
+          "outcome": {
+            "return": "(\"\",test,10,4) / (\"\",test,4)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q6",
+          "outcome": {
+            "return": "[(café,café,1,0),(你好,你好,1,0),(naïve,naïve,1,0),(caféè,cafèé,1,1),(你好,好你,1,1)]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q7",
+          "outcome": {
+            "return": "(\"\",test,10,4) / (\"\",test,4)"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
