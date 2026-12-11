@@ -1,0 +1,140 @@
+{
+  "schema": "itl-setup-record/v1",
+  "batch": "pr-json-java-1078-88baa33522f2",
+  "request": "verification/setups/pr-json-java-1078-88baa33522f2/request.json",
+  "folder": "verification/setups/pr-json-java-1078-88baa33522f2",
+  "askedBy": "Proof Workflow",
+  "lock": {
+    "path": "verification/setups/pr-json-java-1078-88baa33522f2/input-lock.json",
+    "state": "pinned",
+    "entries": 5
+  },
+  "resolveFrom": [
+    "file://~/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/"
+  ],
+  "asked": [
+    {
+      "case": "pr-1078",
+      "source": "json-java",
+      "pullRequest": "https://github.com/stleary/json-java/pull/1078",
+      "revisions": {
+        "parent": "4f822e02928307e8388699f43c9579a510baea32",
+        "fix": "b55c69e65034e0531f643ae5670d645b15a1f721"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "pr-1078",
+      "source": "json-java",
+      "pullRequest": "https://github.com/stleary/json-java/pull/1078",
+      "revisions": {
+        "parent": "4f822e02928307e8388699f43c9579a510baea32",
+        "fix": "b55c69e65034e0531f643ae5670d645b15a1f721"
+      },
+      "task": "caller-runtime",
+      "level": "builds"
+    }
+  ],
+  "ready": [],
+  "withheld": [
+    {
+      "case": "pr-1078",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "edea38316429a3ff862407423b546effa302b25ca61bf0e10cadb33c9cf44cbd",
+      "operation": "verification/readiness/edea38316429a3ff862407423b546effa302b25ca61bf0e10cadb33c9cf44cbd.json",
+      "job": {
+        "id": "20261211-074740-pr-json-java-1078-88-pr-1078-landed-tests-ece891a3",
+        "state": "waiting",
+        "status": null
+      },
+      "stage": "consumer",
+      "outcome": "undiagnosed",
+      "why": "step fix exited 1 offline: named nothing it lacks: Values are 'all', 'fail', 'summary'(default) or 'none' --write-locks Persists dependency resolution for locked configurations, ignoring existing locking information if it exists [incubating] -x, --exclude-task Specify a task to be excluded from execution. build-exit=1 0 jar(s) kept; changed classes found: 0"
+    },
+    {
+      "case": "pr-1078",
+      "task": "caller-runtime",
+      "level": "builds",
+      "key": "2616afcf0fc1c7c7674640feda4f39c5b51ce39a78703e2b9b5f08b7a42f517a",
+      "operation": "verification/readiness/2616afcf0fc1c7c7674640feda4f39c5b51ce39a78703e2b9b5f08b7a42f517a.json",
+      "job": {
+        "id": "20261211-074740-pr-json-java-1078-88-pr-1078-caller-runti-c3ab69a7",
+        "state": "blocked",
+        "status": null
+      },
+      "stage": "consumer",
+      "outcome": "undiagnosed",
+      "why": "step fix exited 1 offline: named nothing it lacks: Values are 'all', 'fail', 'summary'(default) or 'none' --write-locks Persists dependency resolution for locked configurations, ignoring existing locking information if it exists [incubating] -x, --exclude-task Specify a task to be excluded from execution. build-exit=1 0 jar(s) kept; changed classes found: 0"
+    },
+    {
+      "case": "pr-1078",
+      "task": "caller-runtime",
+      "stage": "plan",
+      "outcome": "needed-by-every-claim",
+      "why": "the plan's task `caller-runtime` (`route`, `compile`, `observation`, `checker`) is asked for and not ready (withheld at the consumer stage, undiagnosed: step fix exited 1 offline: named nothing it lacks: Values are 'all', 'fail', 'summary'(default) or 'none' --write-locks Persists dependency resolution for locked configurations, ignoring existing locking information if it exists [incubating] -x, --exclude-task Specify a task to be excluded from execution. build-exit=1 0 jar(s) kept; changed classes found: 0): the proof stage admits no claim of the plan without it (it serves `compile`, `observation`, `route`), so the setup is not complete. Make it ready, map the name to a ready task that meets the role (`setup.py map`), or revise the plan (`project_plan.py revise`)"
+    }
+  ],
+  "judgments": [
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "Build both pins with the template's detected build, the repository's own Gradle 6.3 wrapper build, on Temurin JDK 1.8.0_512 (template option jdk 8), with the runtime closure kept (runtime: true) for the public-caller route.",
+      "why": "Both pins carry a pom.xml and a build.gradle. The template chooses Gradle when both exist, and only a build profile (jobs/profiles/stleary/json-java.json, outside what this phase may land) could name Maven. Gradle 6.3 cannot run on the template's default JDK 25, and JDK 8 is the release the plan pins for compile, observation and checker. Both builds compile the same src/main/java with source 1.8 and have the same three test-scope dependencies (junit 4.13.2, json-path 2.9.0, mockito-core 4.2.0), so JSONPointer's bytes come from javac 8 either way. The Gradle jar is not the Maven bundle the project publishes (no moditect module-info, no OSGi manifest, version v20260814-SNAPSHOT): the claims observe JSONPointer behaviour through public calls, which those packaging differences do not touch, and the domain agent should name the archive as the Gradle build's. The project's CI (pipeline.yml) builds with Maven; if the Gradle build is withheld, the next step is a json-java profile naming Maven, proposed as a patch.",
+      "case": "pr-1078",
+      "rely": "may",
+      "at": "2026-12-11T08:16:36+00:00",
+      "n": 1,
+      "supersededBy": 2
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "The Gradle 6.3 configuration of J1 is withdrawn: both readiness operations (caller-runtime 2616afcf0fc1, landed-tests edea38316429) stop before compiling, because the template's step (jobs/case_task.py, its Gradle command) always passes --no-configuration-cache, which Gradle 6.3 rejects as an unknown command-line option, on both pins. The case should be built with its Maven pom instead, on JDK 8, which needs a build profile naming the tool: proposed as verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/proposals/c9d234a6e5c0cf5893aeac4581b8082b88cb5308d96728d4c7011fdf9c42c38c (jobs/profiles/stleary/json-java.json, tool maven), for the integration writer.",
+      "why": "Maven is the project's CI build (pipeline.yml, 'Java CI with Maven', a Java matrix that includes 8) and the build that makes the published org.json:json bundle the brief names, and Maven 3.10.0 (on this machine) runs on Java 8. The template picks Maven only by a profile, and this phase may not land a file under jobs/. Writing the profile in the working copy was refused by the auto-mode classifier, so the setup cannot switch the build here. No released-input fallback: the build is configurable from allowed sources, and the pins' only obstacle is a tool flag.",
+      "case": "pr-1078",
+      "rely": "may-not",
+      "supersedes": 1,
+      "at": "2026-12-11T08:34:29+00:00",
+      "n": 2
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "Stop the setup and report: caller-runtime (route, compile, observation, checker) and landed-tests are withheld, so no claim of the plan has a ready task. Resume after the profile proposal is integrated (or the Gradle flag is made conditional on Gradle 6.6+): run setup.py expand (which then writes a Maven spec and the tool maven-3.10.0), pin, lock and tasks again.",
+      "why": "Every claim requires the compile and observation roles, which the plan serves with caller-runtime alone. The two fixes both lie outside this phase (a profile under jobs/profiles, or a change to jobs/case_task.py), and the direct write was refused.",
+      "case": "pr-1078",
+      "at": "2026-12-11T08:34:29+00:00",
+      "n": 3
+    }
+  ],
+  "rely": {
+    "may": [],
+    "mayNot": [
+      "pr-1078 landed-tests: no readiness at `tests-run` (withheld at the consumer stage, undiagnosed).",
+      "pr-1078 caller-runtime: no readiness at `builds` (withheld at the consumer stage, undiagnosed).",
+      "pr-1078: the plan's task `caller-runtime` (`route`, `compile`, `observation`, `checker`) is asked for and not ready (withheld at the consumer stage, undiagnosed: step fix exited 1 offline: named nothing it lacks: Values are 'all', 'fail', 'summary'(default) or 'none' --write-locks Persists dependency resolution for locked configurations, ignoring existing locking information if it exists [incubating] -x, --exclude-task Specify a task to be excluded from execution. build-exit=1 0 jar(s) kept; changed classes found: 0): the proof stage admits no claim of the plan without it (it serves `compile`, `observation`, `route`), so the setup is not complete. Make it ready, map the name to a ready task that meets the role (`setup.py map`), or revise the plan (`project_plan.py revise`).",
+      "revision `4f822e02928307e8388699f43c9579a510baea32` of json-java is pinned by its id alone: signed, key not held: not checked (key `B5690EEEBB952194`).",
+      "revision `b55c69e65034e0531f643ae5670d645b15a1f721` of json-java is pinned by its id alone: signed, key not held: not checked (key `B5690EEEBB952194`).",
+      "pr-1078: The Gradle 6.3 configuration of J1 is withdrawn: both readiness operations (caller-runtime 2616afcf0fc1, landed-tests edea38316429) stop before compiling, because the template's step (jobs/case_task.py, its Gradle command) always passes --no-configuration-cache, which Gradle 6.3 rejects as an unknown command-line option, on both pins. The case should be built with its Maven pom instead, on JDK 8, which needs a build profile naming the tool: proposed as verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/proposals/c9d234a6e5c0cf5893aeac4581b8082b88cb5308d96728d4c7011fdf9c42c38c (jobs/profiles/stleary/json-java.json, tool maven), for the integration writer. (setup agent (Claude Opus 5.5): Maven is the project's CI build (pipeline.yml, 'Java CI with Maven', a Java matrix that includes 8) and the build that makes the published org.json:json bundle the brief names, and Maven 3.10.0 (on this machine) runs on Java 8. The template picks Maven only by a profile, and this phase may not land a file under jobs/. Writing the profile in the working copy was refused by the auto-mode classifier, so the setup cannot switch the build here. No released-input fallback: the build is configurable from allowed sources, and the pins' only obstacle is a tool flag.)"
+    ]
+  },
+  "plan": {
+    "complete": false,
+    "tasks": [
+      {
+        "case": "pr-1078",
+        "planTask": "caller-runtime",
+        "roles": [
+          "route",
+          "compile",
+          "observation",
+          "checker"
+        ],
+        "state": "withheld",
+        "task": "caller-runtime",
+        "blocksEveryClaim": true,
+        "why": "the plan's task `caller-runtime` (`route`, `compile`, `observation`, `checker`) is asked for and not ready (withheld at the consumer stage, undiagnosed: step fix exited 1 offline: named nothing it lacks: Values are 'all', 'fail', 'summary'(default) or 'none' --write-locks Persists dependency resolution for locked configurations, ignoring existing locking information if it exists [incubating] -x, --exclude-task Specify a task to be excluded from execution. build-exit=1 0 jar(s) kept; changed classes found: 0): the proof stage admits no claim of the plan without it (it serves `compile`, `observation`, `route`), so the setup is not complete. Make it ready, map the name to a ready task that meets the role (`setup.py map`), or revise the plan (`project_plan.py revise`)"
+      }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "schema": "itl-build-profile/v1",
+  "repository": "stleary/json-java",
+  "note": "JSON-java keeps two builds side by side: pom.xml (org.json:json, packaging bundle, source and target 1.8), which its CI (.github/workflows/pipeline.yml, 'Java CI with Maven') builds and tests on each Java of its matrix and from which the project publishes, and a build.gradle with a Gradle 6.3 wrapper. The template chooses Gradle when a tree has both, and its step passes --no-configuration-cache, which Gradle 6.3 rejects ('Unknown command-line option'), so the readiness of setup pr-json-java-1078-88baa33522f2 (operation 2616afcf0fc1, seen at b55c69e65034e0531f643ae5670d645b15a1f721 and 4f822e02928307e8388699f43c9579a510baea32) was withheld before any compile. Maven is the build the project ships and tests with: the tool below. The Maven build runs on JDK 8 (the CI matrix does; Maven 3.10.0's classes are Java 8). Its gpg signing is bound to verify, after the template's package, and needs no key here.",
+  "tool": "maven",
+  "settings": []
+}
