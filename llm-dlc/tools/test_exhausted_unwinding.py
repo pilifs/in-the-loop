@@ -67,7 +67,7 @@ class TheCheckersNumbers(unittest.TestCase):
 
 
 class TheWorkersRow(unittest.TestCase):
-    def attempt(self, said):
+    def attempt(self, said, compiled=None):
         """run_native_attempt on one side with the compiler and the checker stood in for: the row it records."""
         with tempfile.TemporaryDirectory() as tmp:
             work, out, asset = (Path(tmp) / name for name in ("work", "out", "asset"))
@@ -77,6 +77,11 @@ class TheWorkersRow(unittest.TestCase):
 
             def ran(argv, **_):
                 asked.append([str(a) for a in argv])
+                if "-d" in argv:
+                    for member, contents in (compiled or {}).items():
+                        path = Path(argv[argv.index("-d") + 1]) / member
+                        path.parent.mkdir(parents=True, exist_ok=True)
+                        path.write_bytes(contents)
                 printed = json.dumps([said]).encode() if "prove" in asked[-1] else b""
                 return types.SimpleNamespace(returncode=1, stdout=printed, stderr=b"")
 
@@ -88,6 +93,12 @@ class TheWorkersRow(unittest.TestCase):
                 project_worker.run_native_attempt(spec, asset, Path(tmp) / "jdk", Path(tmp) / "cache", pins, work, out, result)
             row = next(r for r in result["rows"] if r["side"] == "fix")
             return row, next(a for a in asked if "prove" in a), json.loads((out / "native-fix.json").read_text())
+
+    def test_native_receipt_preserves_the_jar_member_name_of_each_compiled_class(self):
+        compiled = {"PublicCaller.class": b"entry", "one/Reader.class": b"first", "two/Reader.class": b"second"}
+        _, _, receipt = self.attempt(verdict(LOOP), compiled)
+        self.assertEqual(receipt["callerClassSha256"],
+                         {name: project_evidence.digest(data) for name, data in compiled.items()})
 
     def test_the_row_names_the_exhausted_unwinding_first_and_the_bounds_a_retry_can_take(self):
         row, argv, receipt = self.attempt(verdict(LOOP))

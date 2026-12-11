@@ -291,6 +291,7 @@ def run_native_attempt(spec, asset, jdk, cache, pins, work, out, result, bounds=
     before = os.pathsep.join(str(cache / f["file"]) for f in pins["parent"])
     subprocess.run([jdk / "bin/javac", "-parameters", "-cp", before, "-d", classes,
                     *sorted((asset / "caller").rglob("*.java"))], check=True)
+    caller_classes = public_comparison.class_digests(classes)
     for side, cp in pins.items():
         classpath = os.pathsep.join(str(cache / a["file"]) for a in cp)
         samples = []
@@ -322,7 +323,7 @@ def run_native_attempt(spec, asset, jdk, cache, pins, work, out, result, bounds=
             verdicts = []
         output = f"native-{side}.json"
         write(out / output, {"argv": invocation, "exitCode": code, "verdicts": verdicts,
-                             "jvmReadbacks": samples, "callerClassSha256": {p.name: digest(p.read_bytes()) for p in classes.rglob("*.class")},
+                             "jvmReadbacks": samples, "callerClassSha256": caller_classes,
                              "classpath": cp, "stdout": stdout.decode(errors="replace"), "stderr": stderr.decode(errors="replace")})
         first = verdicts[0] if isinstance(verdicts, list) and verdicts else {}
         blocker = (first.get("problem") or first.get("reason") or stderr.decode(errors="replace").strip()
@@ -378,8 +379,7 @@ def run_caller_targets(registration, claim, asset, jdk, cache, pins, out, work, 
         shutil.copytree(asset / "receipts" / name / "executions" / execution, saved / "executions" / execution)
         shutil.copytree((asset / receipt.path).parent, saved / execution)
         caller = work / "target" / execution / "prepare" / side / (side + ".jar")
-        with zipfile.ZipFile(caller) as jar:
-            classes = {n: digest(jar.read(n)) for n in jar.namelist() if n.endswith(".class")}
+        classes = public_comparison.jar_classes(caller)
         if classes != previous["callerClasses"]:
             raise Problem(f"the {side} target compiled different caller bytecode")
         result["rows"].append({"claim": claim, "side": side, "task": name, "kind": "caller-target",

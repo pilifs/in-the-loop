@@ -66,6 +66,20 @@ def registered_plan(directory, pair):
     return validated(plan, directory, pair)
 
 
+def check_readback_pins(root, plan):
+    """Before spending on a job, require each registered history's class pins on the claim that will be graded."""
+    route = plan.get("route") or {}
+    if route.get("kind") != "public-comparison" or not route.get("asset"):
+        return
+    manifest = within(root, route["asset"]) / "comparison.json"
+    if manifest.is_file():
+        claims = {c["id"]: c for c in plan["claims"]}
+        missing = [q["id"] for q in load(manifest)["questions"] if q["id"] in claims and
+                   "preparedClasses" in q and "preparedClasses" not in claims[q["id"]]]
+        if missing:
+            raise project_pr.Problem(f"{', '.join(missing)}: copy the public readback's preparedClasses into the registered claim")
+
+
 def retained_source(pair, selection):
     """The sibling assessment that owns an explicitly selected historical job."""
     if not isinstance(selection, dict) or not isinstance(selection.get("assessment"), str):
@@ -676,6 +690,7 @@ def work_key(root, directory, *, record=None):
 def job_manifest(root, pair):
     directory = project_pr.folder(pair)
     plan = registered_plan(root / directory, pair)
+    check_readback_pins(root, plan)
     if plan.get("route", {}).get("kind") == "lean-kernel":
         import lean
         return lean.manifest((root / directory / "plan.json").resolve())
