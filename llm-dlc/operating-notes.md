@@ -514,12 +514,12 @@ The corrected checked commit `47c5f7c9` on the proof host took 95.4 seconds, inc
 - `python3 llm-dlc/tools/sync.py adopt-logs` checks every log a workspace's manifests name and every unpublished
   trace line, verifying host archive custody (`~/.local/share/in-the-loop/originals/spool` / `retained`) without
   copying historical logs into worker checkouts (bulk copies used to duplicate tens of gigabytes per workspace).
-  `TraceReader` and `check` read directly from host custody, so workers never need bulk `adopt-logs`, and
-  `adopt-logs` cannot fix a missing manifest binding (landing/merging the workspace that holds the manifest does).
-  To materialize one specific past session's redacted logs into your checkout for reading, run
-  `python3 llm-dlc/tools/sync.py adopt-logs --session SESSION` (or `--materialize` for all manifests); any agent
-  may run it without asking, and it needs no escalation in Codex's sandbox (it reads workspaces without a
-  snapshot). Never copy another workspace's `logs` folders
+  `TraceReader` and `check` read directly from host custody, so workers never need bulk `adopt-logs`. Missing
+  *binding* and missing *bytes* have distinct remedies: `adopt-logs` cannot add a missing manifest binding (land
+  or merge the producer workspace that lists the digest, then recheck), whereas missing local bytes for a bound
+  snapshot are recovered explicitly with `python3 llm-dlc/tools/sync.py adopt-logs --session SESSION [--digest SHA]`
+  (or `--materialize` for all manifests); any agent may run it without asking, and it needs no escalation in
+  Codex's sandbox (it reads workspaces without a snapshot). Never copy another workspace's `logs` folders
   into `llm-dlc/traces/` itself: on 2026-11-16 that put 660 logs where they are not ignored, and the next commit
   took them in. Look at `jj diff --stat -r @-` after a commit from a side workspace.
 

@@ -1186,7 +1186,7 @@ def first_text(root, data: dict, family: str, *, parent_session: str | None, par
     paragraphs.append(
         f"To dig deeper into a past session, read its published, redacted forms only: its summary (`{TRACES}/SESSION/summary.md`), its "
         f"redacted log snapshots (`{TRACES}/SESSION/logs/`; `python3 llm-dlc/tools/sync.py adopt-logs --session SESSION` brings them into your "
-        f"checkout when they are missing), the case run's `loop.log` and `events.jsonl`, and the records its entry names. Never read "
+        f"checkout when they are missing, or add `--digest SHA` for a single snapshot — do not run bulk `adopt-logs` for manifest lag), the case run's `loop.log` and `events.jsonl`, and the records its entry names. Never read "
         f"a raw transcript or a Codex rollout. An entry marked as flagged by the provider gives its summary only: do not read its "
         f"logs. When those are not enough, ask the past fork session itself: write your question to a file and run `python3 "
         f"llm-dlc/tools/fork_record.py ask {family} SESSION --question-file FILE --case CASE_FOLDER`. It forks that session on its "
