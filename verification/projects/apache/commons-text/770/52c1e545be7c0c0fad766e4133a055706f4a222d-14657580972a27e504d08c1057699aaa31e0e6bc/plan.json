@@ -12,9 +12,8 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/public",
-    "module": ".",
     "provider": "org.apache.commons.text.similarity.DamerauLevenshteinDistance",
-    "setupTask": "caller-runtime",
+    "setupTask": "attached-test-jar",
     "formalAttempt": {
       "claim": "q4",
       "entry": "PublicCaller#equalSingleton(int)",
@@ -28,7 +27,8 @@
         ]
       },
       "assert": "result"
-    }
+    },
+    "runtimeSha256": "b77de7393066485ab5a5c27971705ff025e25a4a6263989fd774a55745f4922a"
   },
   "environments": {
     "observation": {
@@ -69,17 +69,20 @@
       ],
       "expected": {
         "parent": {
-          "return": "-1"
+          "return": "-1",
+          "stdoutBytes": "ZGlzdGluY3QgYm94ZXM6IOS9oD10cnVlLCDlpb09dHJ1ZQo="
         },
         "fix": {
-          "return": "1"
+          "return": "1",
+          "stdoutBytes": "ZGlzdGluY3QgYm94ZXM6IOS9oD10cnVlLCDlpb09dHJ1ZQo="
         }
       },
       "observerChallenge": {
         "alternative": "Repair ordinary matching alone and leave the transposition guard comparing identities.",
         "observation": "At threshold 1, apply(\"你好\", \"好你\"). Read -1 on the parent and 1 on the landing.",
         "independentControl": "Both pins transpose \"ab\" to \"ba\" at threshold 1 for a score of 1."
-      }
+      },
+      "deployment": "pins"
     },
     {
       "id": "q2",
@@ -97,17 +100,20 @@
       ],
       "expected": {
         "parent": {
-          "return": "-1"
+          "return": "-1",
+          "stdoutBytes": "cHJpb3Igc3dhcD0tMQo="
         },
         "fix": {
-          "return": "0"
+          "return": "0",
+          "stdoutBytes": "cHJpb3Igc3dhcD0xCg=="
         }
       },
       "observerChallenge": {
         "alternative": "Recognize a swap but charge one substitution for equal noncached elements.",
         "observation": "Keep the receiver and left input fixed. Reverse only the right input to \"你好\" and repeat apply. Read -1 on the parent and 0 on the landing.",
         "independentControl": "Both pins transpose \"ab\" to \"ba\" at threshold 1 for a score of 1."
-      }
+      },
+      "deployment": "pins"
     },
     {
       "id": "q3",
@@ -136,7 +142,8 @@
         "observation": "At threshold 1, apply(\"ab\", \"ba\"). Read 1 on the parent and 1 on the landing.",
         "independentControl": "Both pins score \"a\" against \"b\" as 1 without a threshold.",
         "remainingQuestion": "Does value equality also govern uncached characters and generic tokens in the changed calls?"
-      }
+      },
+      "deployment": "pins"
     },
     {
       "id": "q4",
@@ -164,14 +171,15 @@
         "alternative": "Fix Character comparison only, or use identity for non-Character tokens.",
         "observation": "Without a threshold call the generic apply with two one-element `SimilarityInput<String>` arguments. Each holds its own new String(\"tile\"). Read 1 on the parent and 0 on the landing.",
         "independentControl": "Both pins score \"a\" against \"b\" as 1 without a threshold."
-      }
+      },
+      "deployment": "pins"
     },
     {
       "id": "q5",
       "briefId": "770.5",
       "role": "Remaining defect",
       "domain": "Without a threshold, apply(\"CA\", \"ABC\").",
-      "statement": "Parent returns 3. Landing returns 3.",
+      "statement": "The unlimited apply(\"CA\", \"ABC\") overcounts the minimum of two edits on both revisions. Parent returns 3. Landing returns 3.",
       "basis": "Under the public edit description, CA → AC → ABC takes two operations. One insertion cannot both grow the string and reverse C and A. The implementation uses optimal string alignment, which excludes this overlapping history.",
       "falsifier": "A score of 2 on either side refutes the predicted missing unrestricted-distance property there.",
       "control": "q3",
@@ -192,7 +200,8 @@
         "alternative": "The implementation permits a letter moved by transposition to participate in an overlapping edit as in unrestricted distance.",
         "observation": "Without a threshold, apply(\"CA\", \"ABC\"). Read 3 on the parent and 3 on the landing.",
         "independentControl": "Both pins transpose \"ab\" to \"ba\" at threshold 1 for a score of 1."
-      }
+      },
+      "deployment": "pins"
     },
     {
       "id": "q6",
@@ -221,7 +230,8 @@
         "alternative": "Ship the old provider or omit or reorder a new case despite updating the source.",
         "observation": "Read the limited String argument provider from the attached tests archive. Retain tuples with any non-ASCII char in the left input, in stream order. Read [] on the parent and [(café,café,1,0),(你好,你好,1,0),(naïve,naïve,1,0),(caféè,cafèé,1,1),(你好,好你,1,1)] on the landing.",
         "independentControl": "The first limited tuple in the same packaged provider is (\"\",\"test\",10,4) on both."
-      }
+      },
+      "deployment": "test-archive"
     },
     {
       "id": "q7",
@@ -251,7 +261,8 @@
         "observation": "From the attached tests archive read the first tuple of the limited String provider, then the first of the unlimited String provider. Read (\"\",test,10,4) / (\"\",test,4) on the parent and (\"\",test,10,4) / (\"\",test,4) on the landing.",
         "independentControl": "On both pins the unlimited String provider begins with (\"\",\"test\",4).",
         "remainingQuestion": "Does the archive also expose all five newly added limited rows in order?"
-      }
+      },
+      "deployment": "test-archive"
     },
     {
       "id": "q8",
@@ -280,7 +291,8 @@
         "observation": "Without a threshold, apply(\"a\", \"b\"). Read 1 on the parent and 1 on the landing.",
         "independentControl": "Both pins transpose \"ab\" to \"ba\" at threshold 1 for a score of 1.",
         "remainingQuestion": "Does value equality also govern uncached characters and generic tokens in the changed calls?"
-      }
+      },
+      "deployment": "pins"
     }
   ],
   "questions": [

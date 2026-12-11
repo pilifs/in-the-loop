@@ -1,0 +1,81 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2644d-effb-76b3-8b0f-174322a5341f",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Complete the Proof Workflow for `~/code/in-the-loop/verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/pr-commons-text-770-",
+  "client": {
+    "tool": "codex",
+    "version": "0.174.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-11T08:52:39.610Z",
+  "ended": "2026-12-11T08:56:37.577Z",
+  "duration_seconds": 238,
+  "stats": {
+    "turns": 1,
+    "api_calls": 27,
+    "tool_calls": 56,
+    "tool_errors": 1,
+    "compactions": 0,
+    "peak_context_tokens": 113824,
+    "usage": {
+      "input_tokens": 96070,
+      "output_tokens": 7363,
+      "cache_read_input_tokens": 2115968,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 30,
+    "exec": 26
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-11T08:52:39.610Z",
+      "ended": "2026-12-11T08:56:37.577Z",
+      "turns": 1,
+      "api_calls": 27,
+      "usage": {
+        "input_tokens": 96070,
+        "output_tokens": 7363,
+        "cache_read_input_tokens": 2115968,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 113824
+    }
+  ],
+  "log": {
+    "sha256": "b4adeb8eaf4c232ca7d03824704701f9dbf2fa4d505b3710aee712be481577f0",
+    "bytes": 1042481,
+    "lines": 185,
+    "gzip_bytes": 232926,
+    "path": "llm-dlc/traces/01a2644d-effb-76b3-8b0f-174322a5341f/logs/b4adeb8eaf4c232ca7d03824704701f9dbf2fa4d505b3710aee712be481577f0.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "mlwqwtvpmqokxuuywonnytnkolmpoykn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check Commons Text distance and packaged cases (verification pending)",
+      "body": "Register the caller histories on the pinned parent and landing of apache/commons-text#770. Job 20261211-074705-pr-commons-text-770-review-98eafa0b measures all eight predictions on their original class paths and attempts the equal-singleton predicate with the strict checker. Both class paths bind to prepared artifact digests. The changed-test selector found no inline case tests.",
+      "log_sha256": "b4adeb8eaf4c232ca7d03824704701f9dbf2fa4d505b3710aee712be481577f0"
+    }
+  ],
+  "logs": {
+    "b4adeb8eaf4c232ca7d03824704701f9dbf2fa4d505b3710aee712be481577f0": {
+      "bytes": 1042481,
+      "lines": 185,
+      "gzip_bytes": 232926,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-9b5305e2ae9a484bec"
+}
