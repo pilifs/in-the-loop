@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "ended",
+  "status": "open",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-11T19:37:42.017Z",
-  "duration_seconds": 2254215,
+  "ended": "2026-12-11T19:58:09.613Z",
+  "duration_seconds": 2255443,
   "stats": {
-    "turns": 3834,
-    "api_calls": 16848,
-    "tool_calls": 14671,
+    "turns": 3835,
+    "api_calls": 16851,
+    "tool_calls": 14673,
     "tool_errors": 148,
     "compactions": 39,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 41786,
-      "output_tokens": 6827943,
-      "cache_read_input_tokens": 5359645471,
-      "cache_creation_input_tokens": 24019982
+      "input_tokens": 41794,
+      "output_tokens": 6828684,
+      "cache_read_input_tokens": 5361039409,
+      "cache_creation_input_tokens": 24022176
     }
   },
   "tools": {
-    "Bash": 14068,
+    "Bash": 14070,
     "SendMessage": 297,
     "Edit": 93,
     "ToolSearch": 48,
@@ -656,24 +656,24 @@
     {
       "index": 39,
       "started": "2026-12-11T08:23:25.971Z",
-      "ended": "2026-12-11T19:37:42.017Z",
-      "turns": 60,
-      "api_calls": 373,
+      "ended": "2026-12-11T19:58:09.613Z",
+      "turns": 61,
+      "api_calls": 376,
       "usage": {
-        "input_tokens": 872,
-        "output_tokens": 161346,
-        "cache_read_input_tokens": 106185025,
-        "cache_creation_input_tokens": 846243
+        "input_tokens": 880,
+        "output_tokens": 162087,
+        "cache_read_input_tokens": 107578963,
+        "cache_creation_input_tokens": 848437
       },
-      "peak_context_tokens": 463857
+      "peak_context_tokens": 466051
     }
   ],
   "log": {
-    "sha256": "e05c182ba01dcf89cf66524d5b41da0b7bb9430619cbbd81837dd28b4d27b1d5",
-    "bytes": 266431510,
-    "lines": 156102,
-    "gzip_bytes": 42273502,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/e05c182ba01dcf89cf66524d5b41da0b7bb9430619cbbd81837dd28b4d27b1d5.jsonl.gz"
+    "sha256": "deee6bb48efdd7fa6e334a119016b841101611c98f44c96c69a1d4785e6c2e51",
+    "bytes": 266464466,
+    "lines": 156132,
+    "gzip_bytes": 42277858,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/deee6bb48efdd7fa6e334a119016b841101611c98f44c96c69a1d4785e6c2e51.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -48412,6 +48412,46 @@
       "summary": "Record the admitted project phase",
       "body": "pr-commons-text-768-634bebf69569-brief-setup owns the setup phase of its pinned comparison.",
       "log_sha256": "e05c182ba01dcf89cf66524d5b41da0b7bb9430619cbbd81837dd28b4d27b1d5"
+    },
+    {
+      "change_id": "qozxmwuumynulkxvsswyypwylyzryzrl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Freeze the intake effort and its evidence before the phase",
+      "body": "pr-json-java-1083-7689a0ec1020-generate",
+      "log_sha256": "deee6bb48efdd7fa6e334a119016b841101611c98f44c96c69a1d4785e6c2e51"
+    },
+    {
+      "change_id": "llsllruwykpyslrvqwtlykmkvpyxwmvk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-json-java-1083-7689a0ec1020-generate owns the generate phase of its pinned comparison.",
+      "log_sha256": "deee6bb48efdd7fa6e334a119016b841101611c98f44c96c69a1d4785e6c2e51"
+    },
+    {
+      "change_id": "rnrylmqtmnmvutomrwsnmmzuymwyymsu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Freeze the intake effort and its evidence before the phase",
+      "body": "pr-json-java-1078-8ffa902bafd5-generate",
+      "log_sha256": "deee6bb48efdd7fa6e334a119016b841101611c98f44c96c69a1d4785e6c2e51"
+    },
+    {
+      "change_id": "ulwzlrnxozrsuxnsnwoxmnlnmpxppnsw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-json-java-1078-8ffa902bafd5-generate owns the generate phase of its pinned comparison.",
+      "log_sha256": "deee6bb48efdd7fa6e334a119016b841101611c98f44c96c69a1d4785e6c2e51"
+    },
+    {
+      "change_id": "mynoptsorwzvzuznmukxuktwruxmqsoq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for pr-json-java-1083-7689a0ec1020-generate",
+      "body": "Record the watcher’s progress on the single-agent run pr-json-java-1083-7689a0ec1020-generate before landing its work.",
+      "log_sha256": "deee6bb48efdd7fa6e334a119016b841101611c98f44c96c69a1d4785e6c2e51"
     }
   ],
   "logs": {
@@ -64764,6 +64804,12 @@
       "lines": 110865,
       "gzip_bytes": 29292470,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/dec0e94a5bd83d9c24b0a33d429b5d979f03b6ce3049d60e0f07ea240f0cd190.jsonl.gz"
+    },
+    "deee6bb48efdd7fa6e334a119016b841101611c98f44c96c69a1d4785e6c2e51": {
+      "bytes": 266464466,
+      "lines": 156132,
+      "gzip_bytes": 42277858,
+      "url": null
     },
     "df122afc8d1882dca1c6c0e082528a10789fc38792979d684d8d7802cdc4c182": {
       "bytes": 213723582,
