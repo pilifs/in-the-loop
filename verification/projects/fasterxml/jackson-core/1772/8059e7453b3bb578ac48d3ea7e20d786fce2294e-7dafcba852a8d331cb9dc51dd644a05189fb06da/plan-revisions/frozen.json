@@ -1,0 +1,291 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1772",
+  "revisions": {
+    "parent": "8059e7453b3bb578ac48d3ea7e20d786fce2294e",
+    "fix": "7dafcba852a8d331cb9dc51dd644a05189fb06da"
+  },
+  "routingSha256": "39424d62ce06da73c54f65516335fa3fc3f4c6bcdf30045b307bb5f617c0d404",
+  "brief": "llm-dlc/loops/pr-jackson-core-1772-bce355eb3961-brief.md",
+  "summary": "Reject an invalid source slice before changing the accumulated bytes.",
+  "entry": "Start every row with a fresh ByteArrayBuilder(2), then write the ASCII character A with write(int). The default source is the ASCII encoding of bc. Record whether the designated call returns or throws IndexOutOfBoundsException (including subclasses). After any specified follow-up, read size() and then toByteArray() exactly once. Compare the entire array in order. Below, bounds/2/Ab means a bounds exception, size two, and the ASCII encoding of Ab. Use ok for normal return. Any other exception fails the prediction.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/public",
+    "module": ".",
+    "provider": "tools.jackson.core.util.ByteArrayBuilder",
+    "setupTask": "caller-runtime"
+  },
+  "environments": {
+    "compile": {
+      "task": "caller-runtime",
+      "match": "compatible",
+      "version": "21",
+      "prerequisite": "Public API and compatible JDK for separately compiled caller."
+    },
+    "observation": {
+      "task": "caller-runtime",
+      "match": "compatible",
+      "version": "21",
+      "prerequisite": "Original root module JAR for each pin, ordered runtime dependencies and identified JVM."
+    }
+  },
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "Q1",
+      "role": "Intent",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Call write(src, 0, 3).",
+      "statement": "bounds/2/Ab → bounds/1/A",
+      "basis": "The source has two bytes. The first block has one free slot. The parent copies b there before the next copy fails. The landed contract requires rejection before appending anything.",
+      "falsifier": "Any parent readback other than bounds/2/Ab or landed readback other than bounds/1/A.",
+      "expected": {
+        "parent": {
+          "return": "bounds/2/Ab"
+        },
+        "fix": {
+          "return": "bounds/1/A"
+        }
+      },
+      "deployment": "pins",
+      "observerChallenge": {
+        "alternative": "Validate each chunk only when it is copied.",
+        "observation": "Read the designated call outcome, size and full ordered content as specified in the public scenario. Expected bounds/2/Ab → bounds/1/A.",
+        "independentControl": "Q3. Call write(src, 1, 1)."
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "Q2",
+      "role": "Variation",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Reverse only the source order to cb and repeat Q1.",
+      "statement": "bounds/2/Ac → bounds/1/A",
+      "basis": "The first source byte is now c. Rejection of the whole slice must be independent of byte values.",
+      "falsifier": "Any parent readback other than bounds/2/Ac or landed readback other than bounds/1/A.",
+      "expected": {
+        "parent": {
+          "return": "bounds/2/Ac"
+        },
+        "fix": {
+          "return": "bounds/1/A"
+        }
+      },
+      "deployment": "pins",
+      "observerChallenge": {
+        "alternative": "Append the first available source byte before rejecting the rest.",
+        "observation": "Read the designated call outcome, size and full ordered content as specified in the public scenario. Expected bounds/2/Ac → bounds/1/A.",
+        "independentControl": "Q3. Call write(src, 1, 1)."
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "Q3",
+      "role": "Control",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q4",
+      "domain": "Call write(src, 1, 1).",
+      "statement": "ok/2/Ac → ok/2/Ac",
+      "basis": "The half-open slice selects only c and fits the last free slot.",
+      "falsifier": "Any parent readback other than ok/2/Ac or landed readback other than ok/2/Ac.",
+      "expected": {
+        "parent": {
+          "return": "ok/2/Ac"
+        },
+        "fix": {
+          "return": "ok/2/Ac"
+        }
+      },
+      "deployment": "pins",
+      "observerChallenge": {
+        "alternative": "Ignore the offset and append b.",
+        "observation": "Read the designated call outcome, size and full ordered content as specified in the public scenario. Expected ok/2/Ac → ok/2/Ac.",
+        "independentControl": "Q4. Call the whole-array overload write(src).",
+        "remainingQuestion": "Does rejection of an invalid cross-block slice preserve previously written content (Q1)?"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "Q4",
+      "role": "Control",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Call the whole-array overload write(src).",
+      "statement": "ok/3/Abc → ok/3/Abc",
+      "basis": "Writing the entire array must append b then c across the block boundary.",
+      "falsifier": "Any parent readback other than ok/3/Abc or landed readback other than ok/3/Abc.",
+      "expected": {
+        "parent": {
+          "return": "ok/3/Abc"
+        },
+        "fix": {
+          "return": "ok/3/Abc"
+        }
+      },
+      "deployment": "pins",
+      "observerChallenge": {
+        "alternative": "Drop the first byte in the new block.",
+        "observation": "Read the designated call outcome, size and full ordered content as specified in the public scenario. Expected ok/3/Abc → ok/3/Abc.",
+        "independentControl": "Q3. Call write(src, 1, 1).",
+        "remainingQuestion": "Does rejection of an invalid cross-block slice preserve previously written content (Q1)?"
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "Q5",
+      "role": "Challenge",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Repeat Q1. After catching the exception, call write(int) with ASCII Z before readback.",
+      "statement": "bounds/3/AbZ → bounds/2/AZ",
+      "basis": "A usable builder appends Z immediately after the content retained at failure.",
+      "falsifier": "Any parent readback other than bounds/3/AbZ or landed readback other than bounds/2/AZ.",
+      "expected": {
+        "parent": {
+          "return": "bounds/3/AbZ"
+        },
+        "fix": {
+          "return": "bounds/2/AZ"
+        }
+      },
+      "deployment": "pins",
+      "observerChallenge": {
+        "alternative": "Clear the preexisting prefix or leave the cursor past a byte of rejected data.",
+        "observation": "Read the designated call outcome, size and full ordered content as specified in the public scenario. Expected bounds/3/AbZ → bounds/2/AZ.",
+        "independentControl": "Q3. Call write(src, 1, 1)."
+      }
+    },
+    {
+      "id": "q6",
+      "briefId": "Q6",
+      "role": "Challenge",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Call write(src, 0, -1).",
+      "statement": "ok/1/A → bounds/1/A",
+      "basis": "Negative length names no slice. The parent skips the copy and exits. The landed method documents a bounds exception.",
+      "falsifier": "Any parent readback other than ok/1/A or landed readback other than bounds/1/A.",
+      "expected": {
+        "parent": {
+          "return": "ok/1/A"
+        },
+        "fix": {
+          "return": "bounds/1/A"
+        }
+      },
+      "deployment": "pins",
+      "observerChallenge": {
+        "alternative": "Treat every nonpositive length as a successful empty write.",
+        "observation": "Read the designated call outcome, size and full ordered content as specified in the public scenario. Expected ok/1/A → bounds/1/A.",
+        "independentControl": "Q3. Call write(src, 1, 1)."
+      }
+    },
+    {
+      "id": "q7",
+      "briefId": "Q7",
+      "role": "Challenge",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Call write(src, 3, 0).",
+      "statement": "ok/1/A → bounds/1/A",
+      "basis": "An empty slice may start at the exclusive end (2), but 3 lies beyond it.",
+      "falsifier": "Any parent readback other than ok/1/A or landed readback other than bounds/1/A.",
+      "expected": {
+        "parent": {
+          "return": "ok/1/A"
+        },
+        "fix": {
+          "return": "bounds/1/A"
+        }
+      },
+      "deployment": "pins",
+      "observerChallenge": {
+        "alternative": "Short-circuit zero length without validating the offset.",
+        "observation": "Read the designated call outcome, size and full ordered content as specified in the public scenario. Expected ok/1/A → bounds/1/A.",
+        "independentControl": "Q3. Call write(src, 1, 1)."
+      }
+    },
+    {
+      "id": "q8",
+      "briefId": "Q8",
+      "role": "Control",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Call write(src, 2, 0).",
+      "statement": "ok/1/A → ok/1/A",
+      "basis": "The empty slice at the exclusive end is valid and preserves the prefix.",
+      "falsifier": "Any parent readback other than ok/1/A or landed readback other than ok/1/A.",
+      "expected": {
+        "parent": {
+          "return": "ok/1/A"
+        },
+        "fix": {
+          "return": "ok/1/A"
+        }
+      },
+      "deployment": "pins",
+      "observerChallenge": {
+        "alternative": "Reject all offsets equal to the source length.",
+        "observation": "Read the designated call outcome, size and full ordered content as specified in the public scenario. Expected ok/1/A → ok/1/A.",
+        "independentControl": "Q3. Call write(src, 1, 1).",
+        "remainingQuestion": "Does rejection of an invalid cross-block slice preserve previously written content (Q1)?"
+      }
+    }
+  ],
+  "sourceEvidence": [
+    {
+      "subjectId": "subject-4ad396ecf24c",
+      "method": "pinned-source",
+      "scope": "VERSION adds the bounds-validation entry for issue 1771."
+    },
+    {
+      "subjectId": "subject-ce32392dd550",
+      "method": "pinned-source",
+      "scope": "writeInvalidBounds adds invalid ranges, null inputs, valid slices and whole-array readback."
+    }
+  ],
+  "priorWork": "Use verification/setups/pr-jackson-core-1775-0c856beed399/setup-record.json for snapshot-parent preparation precedent. No matching runtime receipt identified."
+}

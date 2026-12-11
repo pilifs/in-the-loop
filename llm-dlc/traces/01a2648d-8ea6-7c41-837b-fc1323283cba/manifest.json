@@ -1,0 +1,95 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2648d-8ea6-7c41-837b-fc1323283cba",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Complete the Proof Workflow for `~/code/in-the-loop/verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/pr-jackson-core-",
+  "client": {
+    "tool": "codex",
+    "version": "0.174.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-11T10:02:08.962Z",
+  "ended": "2026-12-11T10:14:32.194Z",
+  "duration_seconds": 743,
+  "stats": {
+    "turns": 1,
+    "api_calls": 88,
+    "tool_calls": 166,
+    "tool_errors": 7,
+    "compactions": 0,
+    "peak_context_tokens": 147557,
+    "usage": {
+      "input_tokens": 133800,
+      "output_tokens": 16402,
+      "cache_read_input_tokens": 9850752,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 88,
+    "Bash": 78
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-11T10:02:08.962Z",
+      "ended": "2026-12-11T10:14:32.194Z",
+      "turns": 1,
+      "api_calls": 88,
+      "usage": {
+        "input_tokens": 133800,
+        "output_tokens": 16402,
+        "cache_read_input_tokens": 9850752,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 147557
+    }
+  ],
+  "log": {
+    "sha256": "e5862fb2d2c98f45a05e053eced8f1019225f2e49366c0238804d99f83b78328",
+    "bytes": 1529529,
+    "lines": 619,
+    "gzip_bytes": 289312,
+    "path": "llm-dlc/traces/01a2648d-8ea6-7c41-837b-fc1323283cba/logs/e5862fb2d2c98f45a05e053eced8f1019225f2e49366c0238804d99f83b78328.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "uuuqwoloxsvxropnmvyryrpkpvlokvps",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register Jackson slice rejection checks (verification pending)",
+      "body": "Job 20261211-074556-pr-jackson-core-1772-review-21d976b9 runs the eight registered caller histories on the exact parent and landed root JARs. It separately checks preservation of a single arbitrary prefix byte after a rejected overlong slice and replays four fixed prefixes on each original JVM. The launch order comes from the caller-runtime receipt. The project worker accepted the manifest and all 182 selected tests passed.",
+      "log_sha256": "40225ec829c4ea3358628ececc42874c36119e94983de157ec7e0dcbf20ecfe5"
+    },
+    {
+      "change_id": "mmnrlsmqtunzulkntrykpowyqvuvvvyo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish Jackson's rejected slice write and recovery behavior",
+      "body": "All eight registered histories matched on each original JVM. The parent kept Ab after the overlong write and AbZ after continuing. The merge kept A and then AZ. Valid offset, whole-array and end-empty controls agreed on both revisions.\n\nRetain the first native attempts and the four independent prefix readbacks per revision. Prefix zero refutes preservation on the parent. The landed checker stops at the JDK exception factory, leaving the symbolic prefix claim open. The report includes the defining archives, build costs and reconstructed snapshot parent. Its caller registration uses the worker's UTF-8 serialization of the same questions. The publisher reported the comparison, the receipt and report links checked, and all 182 selected tests passed.",
+      "log_sha256": "e5862fb2d2c98f45a05e053eced8f1019225f2e49366c0238804d99f83b78328"
+    }
+  ],
+  "logs": {
+    "40225ec829c4ea3358628ececc42874c36119e94983de157ec7e0dcbf20ecfe5": {
+      "bytes": 1050028,
+      "lines": 221,
+      "gzip_bytes": 219976,
+      "url": null
+    },
+    "e5862fb2d2c98f45a05e053eced8f1019225f2e49366c0238804d99f83b78328": {
+      "bytes": 1529529,
+      "lines": 619,
+      "gzip_bytes": 289312,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-10c6853f62e1dd5ce5"
+}

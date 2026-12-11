@@ -1,0 +1,90 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261211-074556-pr-jackson-core-1772-review-21d976b9",
+  "title": "Review https://github.com/fasterxml/jackson-core/pull/1772 on the pinned landed change",
+  "description": "Reject an invalid source slice before changing the accumulated bytes.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ],
+    "proof-line": [
+      "verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da"
+    ],
+    "proof-generation": [
+      "b3b1dac0a34fb36ac4cdd6815c70dbad9819e24f36e71429c0e7514efd6cd426"
+    ],
+    "proof-producer": [
+      "pr-jackson-core-1772-bce355eb3961-brief"
+    ],
+    "proof-setup": [
+      "verification/setups/pr-jackson-core-1772-bce355eb3961"
+    ],
+    "proof-family": [
+      "in-the-loop-merge-intake-hardening-2"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-jackson-core-1772-bce355eb3961",
+  "batch": {
+    "id": "pr-jackson-core-1772-bce355eb3961-proof",
+    "row": "review",
+    "work": "21d976b9a975ca2d0b426e19405e8f0f0c31a3c5fa5b2851a9bf32bc001d06fd"
+  },
+  "submitted": {
+    "at": "2026-12-11T07:45:56.482464+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "42a687ba234e88312c23d0286d9c0d67fe8f59b19a48313651d6a53f8b9e9ce0"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da a115f60bfc02bf6bce32fc71d90ca9df86bb7dd6bb8147efc893f31286c58f0d",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/runs"
+  ],
+  "projectWork": {
+    "directory": "verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da",
+    "key": "a115f60bfc02bf6bce32fc71d90ca9df86bb7dd6bb8147efc893f31286c58f0d",
+    "inputs": {
+      "verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/comparison.json": "87730c720d90c86639b6bf423a9cb41c6f41dff8cb66e3e6e286026e08ae75e6",
+      "verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/plan.json": "29627f5e6bafdfebf1a5f5c22e5ab56f8a63cb9c4c8fa399c164b8461b601d19",
+      "verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/handoff.json": "ed42e2032f8b25bb76d67d04df870296c0dc0748524da63cc6544ced8a1da993",
+      "llm-dlc/tools/project_worker.py": "23cad888baed9d42b33009cc401bda4352fb91521be3beb2db2d78792f8fcc5f",
+      "llm-dlc/tools/project_evidence.py": "50948cebdf98f355b6bbd60d5cd96ae00f096c09eaab2098b54329566457e068",
+      "llm-dlc/tools/project_reuse.py": "8da3a71c381596a7deffad01c251285be8a219511f4113c2bf4c7ad2145a252e",
+      "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+      "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+      "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+      "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+      "llm-dlc/tools/project_environment.py": "4aed8d286ab3fcfcbf35d9774e36d3aaeb1468d94d288c8d4f1bda2fd24342a1",
+      "llm-dlc/tools/project_routing.py": "177c29e569a3caf4564af7af3c1034d7a3c12163f2282ea90a513f104f9e3ff6",
+      "verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/public/comparison.json": "22b188ef503e6c958494f55461ff7d8a70021661642e9b39eaa6131f331b53de",
+      "verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/public/runtime.json": "c817eca064594b6b955a4d0e84930a7ed9d81cacf4dd0fb6995680d943081644",
+      "verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/public/caller/PublicCaller.java": "308e0a9be1524db4c355e03f1235b9a6612ac8948c681a55554149315d6f3375",
+      "verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/public/caller/RejectedSlicePreservesPrefix.java": "04f319fd5752a4fdcdd15769fefc894aa2f7f9f2b81d701aef236ce4c67b9a7e"
+    }
+  },
+  "format": 6
+}
