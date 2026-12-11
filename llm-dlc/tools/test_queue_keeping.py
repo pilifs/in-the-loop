@@ -372,6 +372,40 @@ class KeepingTheQueue(test_landing.Fixture):
         self.assertIn("Triage each one in `attention`", thing["note"])
         self.assertIsInstance(self.run, run_common.Run)
 
+    def test_tend_watch_starts_runner_for_queued_pin_jobs_and_respects_drain_and_unanswered(self):
+        # Group 4: brief_queue.py watch tends the job queue without needing an active single_run.py wait.
+        pin_job = "20261211-120000-setup-pin-deadbeef"
+        unanswered_job = "20261211-120001-needs-readiness-deadbeef"
+        status = {
+            "jobs": [
+                {"id": pin_job, "state": "queued", "result": None},
+                {"id": unanswered_job, "state": "queued", "result": None},
+            ],
+            "readiness": [{"unanswered": True, "wantedBy": [unanswered_job]}],
+            "runner": {"atWork": False},
+            "drain": None,
+        }
+        # Drain prevents starting any runner.
+        self.assertIsNone(queue_keeping.ensure_runner(self.root, {**status, "drain": {"reason": "paused"}}))
+        # Starts runner for the queued pin job while skipping the job waiting on unanswered readiness.
+        started = queue_keeping.ensure_runner(self.root, status)
+        self.assertIsNotNone(started)
+        self.assertEqual(started["jobs"], [pin_job])
+        self.assertTrue((self.root / queue_keeping.WATCH_RUNNER_STATE).is_file())
+        # While the runner is at work, a repeat call does not start a second runner or re-nudge the same job.
+        with mock.patch.object(queue_keeping, "nudge") as nudged:
+            self.assertIsNone(queue_keeping.ensure_runner(self.root, {**status, "runner": {"atWork": True}}))
+            nudged.assert_not_called()
+            # A new queued job nudges the running runner once.
+            second = "20261211-120002-second-pin-deadbeef"
+            self.assertIsNone(queue_keeping.ensure_runner(
+                self.root, {**status, "jobs": [*status["jobs"], {"id": second, "state": "queued", "result": None}], "runner": {"atWork": True}}))
+            nudged.assert_called_once_with(self.root)
+        # tend_watch no-ops cleanly in a directory without jobs/pipeline.py.
+        bare = self.root.parent / "bare-no-pipeline"
+        bare.mkdir(exist_ok=True)
+        self.assertIsNone(queue_keeping.tend_watch(bare))
+
 
 if __name__ == "__main__":
     unittest.main()

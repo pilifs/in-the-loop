@@ -1123,7 +1123,7 @@ class OneFamilyAtATime(Campaign):
         self.assertIn(run, json.dumps(out["attention"]))
         self.assertEqual(families.active(self.data()), families.BAU)
         gave_up = self.logged("family")[-1]
-        self.assertIn(f"{one} cannot go on (person: pr-up-11)", gave_up["why"])
+        self.assertIn(f"{one} cannot go on (watcher: pr-up-11)", gave_up["why"])
         self.assertEqual(self.gate()["parked"], [one])
         epoch = self.data()["families"]["epoch"]
         self.poll()
@@ -1152,9 +1152,16 @@ class OneFamilyAtATime(Campaign):
         before = self.data()["families"]
         self.poll()
         after = self.data()["families"]
-        self.assertEqual((after["active"], after["epoch"], after["blocked"][one]["why"]), (one, before["epoch"], "person: pr-up-11"))
+        self.assertEqual((after["active"], after["epoch"], after["blocked"][one]["why"]), (one, before["epoch"], "watcher: pr-up-11"))
         code, seen, _ = self.queue("families", "--json")
-        self.assertEqual(seen["families"][0]["waitsFor"], {"person": ["pr-up-11"]})
+        self.assertEqual(seen["families"][0]["waitsFor"], {"watcher": ["pr-up-11"]})
+        _, text, _ = self.queue("families")
+        self.assertIn("waits for a watcher: pr-up-11", text)
+        self.assertNotIn("waits for a person", text)
+        # A genuine sign-in stop still classifies as waiting for a person.
+        sign_in_entry = {**self.named("pr-up-11"),
+                         "attention": {"run": "pr-up-11-generate", "actor": "person", "why": "pr-up-11-generate stopped because a person must sign in: expired"}}
+        self.assertEqual(families.stand(self.root, self.data(), sign_in_entry, brief_queue), "person")
 
     def test_a_parked_familys_jobs_wait_at_the_runner_and_a_job_of_no_family_never_does(self):
         one = self.product("campaign-brief.md")
@@ -1516,7 +1523,7 @@ class OneFamilyAtATime(Campaign):
         rec = self.data()["families"]
         self.assertEqual((rec["active"], rec["kept"]["by"], self.named(two)["runs"], self.named(alone)["runs"], self.logged("family")),
                          (one, one, {}, {}, []), "nothing of another family started")
-        self.assertIn(f"{one} cannot go on (person: pr-up-11)", rec["kept"]["instead"])
+        self.assertIn(f"{one} cannot go on (watcher: pr-up-11)", rec["kept"]["instead"])
         code, seen, _ = self.queue("families", "--json")
         self.assertIn("holds the queue once it is done (holdAfter=yes)", seen["families"][0]["keeps"])
         code, _, err = self.queue("families", "next", two)
@@ -3005,11 +3012,11 @@ class OneProvingSessionForAFamilysCases(Campaign):
             self.poll()
             if "notes" in self.named(other)["done"]:
                 break
-        self.end(first, status=1)   # the turn did not end well: a person's
+        self.end(first, status=1)   # the turn did not end well: the watcher's
         for _ in range(4):
             self.poll()
         by = families.standing(self.root, self.data(), parent, brief_queue)["by"]
-        self.assertEqual((by.get("person"), by.get("prerequisite"), by.get("startable")), ([first], [other], None))
+        self.assertEqual((by.get("watcher"), by.get("prerequisite"), by.get("startable")), ([first], [other], None))
         self.assertEqual(self.data()["families"]["active"], families.BAU)
         self.assertTrue(any(row["run"].startswith(alone) for row in self.case_starts), "the family behind it was started")
         self.assertEqual(self.domain_starts(other), [])

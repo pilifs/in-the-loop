@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
-  "status": "open",
+  "status": "ended",
   "title": null,
   "first_prompt": "Review recent work executed in this repository (read-only!) Where do you see opportunities to improve product and process? Low hanging fruit would be ideal. Check upcoming briefs as well to ensure tha",
   "client": {
@@ -12,28 +12,28 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-11T14:18:19Z",
-  "duration_seconds": 141670,
+  "ended": "2026-12-11T14:57:47Z",
+  "duration_seconds": 144038,
   "stats": {
     "turns": 13,
-    "api_calls": 460,
-    "tool_calls": 885,
-    "tool_errors": 59,
+    "api_calls": 543,
+    "tool_calls": 999,
+    "tool_errors": 67,
     "compactions": 3,
     "peak_context_tokens": 511158,
     "usage": {
-      "input_tokens": 3491834,
-      "output_tokens": 494218,
-      "cache_read_input_tokens": 120658824,
+      "input_tokens": 3752871,
+      "output_tokens": 557470,
+      "cache_read_input_tokens": 156222450,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 393,
-    "Read": 334,
-    "Edit": 93,
-    "update_steps": 29,
-    "manage_task": 22,
+    "Bash": 432,
+    "Read": 378,
+    "Edit": 117,
+    "update_steps": 33,
+    "manage_task": 25,
     "Agent": 6,
     "Write": 6,
     "AskUserQuestion": 1,
@@ -60,7 +60,10 @@
     "~/code/in-the-loop-low-hanging-fixes/jobs/script_inventory.py",
     "~/code/in-the-loop-low-hanging-fixes/jobs/setup.py",
     "~/code/in-the-loop-low-hanging-fixes/jobs/template.py",
+    "~/code/in-the-loop-low-hanging-fixes/jobs/test_batch.py",
+    "~/code/in-the-loop-low-hanging-fixes/jobs/test_case_task.py",
     "~/code/in-the-loop-low-hanging-fixes/jobs/test_classpath.py",
+    "~/code/in-the-loop-low-hanging-fixes/jobs/test_plan_tasks.py",
     "~/code/in-the-loop-low-hanging-fixes/jobs/test_setup.py",
     "~/code/in-the-loop-low-hanging-fixes/jobs/test_workloads.py",
     "~/code/in-the-loop-low-hanging-fixes/jobs/workloads/verification.py",
@@ -79,7 +82,9 @@
     "~/code/in-the-loop-low-hanging-fixes/llm-dlc/specification.md",
     "~/code/in-the-loop-low-hanging-fixes/llm-dlc/tools/agent_client.py",
     "~/code/in-the-loop-low-hanging-fixes/llm-dlc/tools/agy_client.py",
+    "~/code/in-the-loop-low-hanging-fixes/llm-dlc/tools/brief_queue.py",
     "~/code/in-the-loop-low-hanging-fixes/llm-dlc/tools/codex_rollout.py",
+    "~/code/in-the-loop-low-hanging-fixes/llm-dlc/tools/families.py",
     "~/code/in-the-loop-low-hanging-fixes/llm-dlc/tools/finding_numbers.py",
     "~/code/in-the-loop-low-hanging-fixes/llm-dlc/tools/fork_record.py",
     "~/code/in-the-loop-low-hanging-fixes/llm-dlc/tools/landing.py",
@@ -87,6 +92,8 @@
     "~/code/in-the-loop-low-hanging-fixes/llm-dlc/tools/project_pr.py",
     "~/code/in-the-loop-low-hanging-fixes/llm-dlc/tools/project_routing.py",
     "~/code/in-the-loop-low-hanging-fixes/llm-dlc/tools/project_worker.py",
+    "~/code/in-the-loop-low-hanging-fixes/llm-dlc/tools/proof_line.py",
+    "~/code/in-the-loop-low-hanging-fixes/llm-dlc/tools/queue_keeping.py",
     "~/code/in-the-loop-low-hanging-fixes/llm-dlc/tools/queue_settings.py",
     "~/code/in-the-loop-low-hanging-fixes/llm-dlc/tools/sync.py",
     "~/code/in-the-loop-low-hanging-fixes/llm-dlc/tools/sync_commands/adopt_logs.py",
@@ -98,8 +105,11 @@
     "~/code/in-the-loop-low-hanging-fixes/llm-dlc/tools/test_landing.py",
     "~/code/in-the-loop-low-hanging-fixes/llm-dlc/tools/test_project_classpath.py",
     "~/code/in-the-loop-low-hanging-fixes/llm-dlc/tools/test_project_routing.py",
+    "~/code/in-the-loop-low-hanging-fixes/llm-dlc/tools/test_queue_keeping.py",
     "~/code/in-the-loop-low-hanging-fixes/llm-dlc/tools/test_queue_kinds.py",
+    "~/code/in-the-loop-low-hanging-fixes/llm-dlc/tools/test_round_handoff.py",
     "~/code/in-the-loop-low-hanging-fixes/llm-dlc/tools/test_shared_working_copy.py",
+    "~/code/in-the-loop-low-hanging-fixes/llm-dlc/tools/test_wave_operations.py",
     "~/code/in-the-loop-low-hanging-fixes/llm-dlc/tools/test_workspaces.py",
     "~/code/in-the-loop-low-hanging-fixes/llm-dlc/tools/writer_projections.py",
     "~/code/in-the-loop-low-hanging-fixes/verification/README.md",
@@ -151,24 +161,24 @@
     {
       "index": 3,
       "started": "2026-12-11T13:10:26Z",
-      "ended": "2026-12-11T14:18:19Z",
+      "ended": "2026-12-11T14:57:47Z",
       "turns": 2,
-      "api_calls": 91,
+      "api_calls": 174,
       "usage": {
-        "input_tokens": 424618,
-        "output_tokens": 114435,
-        "cache_read_input_tokens": 17209375,
+        "input_tokens": 685655,
+        "output_tokens": 177687,
+        "cache_read_input_tokens": 52773001,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 339472
+      "peak_context_tokens": 498637
     }
   ],
   "log": {
-    "sha256": "7833ac7ca26c0ba7eefc6e821f5bd69251f6876ec160800c063b15aa3167eb73",
-    "bytes": 5354414,
-    "lines": 1427,
-    "gzip_bytes": 1478523,
-    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/7833ac7ca26c0ba7eefc6e821f5bd69251f6876ec160800c063b15aa3167eb73.jsonl.gz"
+    "sha256": "dc2e59fa0529c78fade01d552436b125340642c842e670e7f5e8f3faa7cd9160",
+    "bytes": 5853109,
+    "lines": 1640,
+    "gzip_bytes": 1588825,
+    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/dc2e59fa0529c78fade01d552436b125340642c842e670e7f5e8f3faa7cd9160.jsonl.gz"
   },
   "subagents": [
     {
@@ -998,6 +1008,30 @@
       "summary": "Park the family bau",
       "body": "`brief_queue.py families park`: the family bau is given no turn until the queue entry proof-backlog-sweep is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: The user's queue order of 2026-12-11: 08-2, 17, 16, 09-2, lean-live-hardening-5, proof-follow-ups, proof-backlog-sweep, bau, the transfer-10 round-3 handoff, Kafka. Parked behind the entry before it, so it takes no free family turn early (the admission rule, N136).",
       "log_sha256": "7833ac7ca26c0ba7eefc6e821f5bd69251f6876ec160800c063b15aa3167eb73"
+    },
+    {
+      "change_id": "rxorzkyosorluumwpoklppnnloxluoqy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Harden setup task selection, plan validation, batch checks, and landing script inventory",
+      "body": "jobs/case_task.py: parse Maven <modules> recursively from pom.xml (honoring top-level and activeByDefault profiles, ignoring comments) and intersect auto-detected Maven modules and tests with the reactor so standalone subprojects (Jackson Core #1775 jmh/pom.xml) are not passed to -pl; keep root '.' in -pl when both root and a submodule change. Added unit tests for reactor filtering and gradle_cache_flags (#1078).\n\njobs/template.py: add optional per-case template.tool override ('maven' or 'gradle') and pass preferred tool into detect() so dual-build repos can pick Maven without waiting for a shared profile commit.\n\njobs/setup.py and llm-dlc/tools/project_environment.py: avoid raw KeyError('match') in qualify() when a plan environment omits match/version (Jackson Core #1847), stop setup.py record via runtime_stops() on missing match/version, and surface missing tasks in external environments.ROLE.setup (#701). Extended from_diff() and output_of(..., historical=True) to reconstruct modified pins.json across multi-pin history and batched collections.\n\njobs/batch.py, jobs/assembly_records.py, llm-dlc/tools/landing.py, and writer_projections.py: validate manifest['batch'] against worker PHASE_RULES['batches'] at submit time (Codec #434 / N153) with the exact required {entry}-* prefix; always update script_inventory() when a merge commit landed even if post-commit check fails (Commons Text #768 / oopyyzlk); tolerate pre-existing trace check errors on script-inventory and test-costs commits (Collections #701); and schedule script-inventory projections for 100755 executable verification scripts.",
+      "log_sha256": "906de6779d3216c32036530c2cbf4ca40924f984e579a9767401acc7eb5489d8"
+    },
+    {
+      "change_id": "oolxtqmwpqzrpwvkqmzuqskkomltnrpn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Restore sibling manifests from parent szqoqlolzypn",
+      "body": "Restored llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/manifest.json and 6c5c7798-21e3-46a5-b989-5313736bdc7f/manifest.json from parent szqoqlolzypn after rxorzkyosorl's working copy snapshotted pre-rewrite copies when default updated szqoqlolzypn.",
+      "log_sha256": "dd114d4b00ff8d007a1da9d2bf0068182e8fab7c203c2853971937d25652de10"
+    },
+    {
+      "change_id": "mrpopvxrswwuxkslrlprmlwkpxtrunnl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Auto-resume blocked setup retries, split watcher attention label, and tend runner from queue watch",
+      "body": "llm-dlc/tools/proof_line.py: exclude superseded jobs (supersededBy) in jobs_of() so replaced Gradle/jmh failures never permanently poison stuck/attention (#1775, #1078); during setup, auto-resume once per distinct blocked-only job set (up to OWED_LIMIT times per run, recorded in entry['continued']) when a readiness resolution returns and blocks dependent tasks; record structured actor ('person' only for sign-in stops, 'watcher' otherwise) on entry['attention'].\n\nllm-dlc/tools/families.py: add 'watcher' to OUTSIDE and return attention_actor(attention) in stand() and signature() so brief_queue.py families/status displays 'waits for a watcher' instead of misleadingly showing 'waits for a person' for watcher-actionable stops (#1775, #1078).\n\nllm-dlc/tools/queue_keeping.py & brief_queue.py: factor run-independent ensure_runner() and tend_watch() (collecting finished jobs, admitting unanswered readiness resolutions, and starting/nudging jobs/pipeline.py run on the host side while respecting drain and unanswered readiness) and call tend_watch() inside brief_queue.py watch_look() so setup pin/resolution jobs do not sit idle waiting for another run's single_run.py wait.",
+      "log_sha256": "9c3fef06ea71f7df232a2d4926af959702751ded1df38a0c77498304889c39c0"
     }
   ],
   "logs": {
@@ -1167,6 +1201,12 @@
       "bytes": 832096,
       "lines": 101,
       "gzip_bytes": 256244,
+      "url": "https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/9026fac610947ec0ad3ceefb751953d29106ce4dbea5e7340fb693b926205931.jsonl.gz"
+    },
+    "906de6779d3216c32036530c2cbf4ca40924f984e579a9767401acc7eb5489d8": {
+      "bytes": 5581664,
+      "lines": 1510,
+      "gzip_bytes": 1526701,
       "url": null
     },
     "9441b4738967344d7230bd47782ad7f9371628b7b211ba2a1aeddd165e8ec88e": {
@@ -1191,6 +1231,12 @@
       "bytes": 1465807,
       "lines": 191,
       "gzip_bytes": 431656,
+      "url": "https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/9b1ddbda2be9a6494d8de8470552ebb038ef94beafa2ac8658c5d76481e31acb.jsonl.gz"
+    },
+    "9c3fef06ea71f7df232a2d4926af959702751ded1df38a0c77498304889c39c0": {
+      "bytes": 5839512,
+      "lines": 1633,
+      "gzip_bytes": 1585475,
       "url": null
     },
     "9eb97f2d59e9489da95325749a0ab01a6cd35609fbb7b2528c6ec6e82de436e4": {
@@ -1295,11 +1341,23 @@
       "gzip_bytes": 307574,
       "url": "https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/db04133d8556790411c8612f58088bd3586efd4d62e6538946faed3934ec8a97.jsonl.gz"
     },
+    "dc2e59fa0529c78fade01d552436b125340642c842e670e7f5e8f3faa7cd9160": {
+      "bytes": 5853109,
+      "lines": 1640,
+      "gzip_bytes": 1588825,
+      "url": null
+    },
+    "dd114d4b00ff8d007a1da9d2bf0068182e8fab7c203c2853971937d25652de10": {
+      "bytes": 5633554,
+      "lines": 1533,
+      "gzip_bytes": 1541955,
+      "url": null
+    },
     "e567cc4b4bde6d087920178471b4720e509eb2c2fc5786c76f49e181311633a8": {
       "bytes": 919483,
       "lines": 92,
       "gzip_bytes": 261326,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/e567cc4b4bde6d087920178471b4720e509eb2c2fc5786c76f49e181311633a8.jsonl.gz"
     },
     "e5d01e9fbb22c417ed503a0aa2f851cf6b5b34e93e1aeb8320d95c61388d87c6": {
       "bytes": 4872308,

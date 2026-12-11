@@ -67,7 +67,17 @@ AT_WORK = ("running", "landing")
 # `generator`: an entry a run submitted, which waits for that run's landing. The run is at work on this machine on the
 # entry's behalf, so the entry's family keeps its claim to its turn, as the queue has always waited at such an entry.
 MOVES = ("startable", "queue-step", "jobs", "generator")
-OUTSIDE = ("person", "budget", "prerequisite")
+OUTSIDE = ("person", "watcher", "budget", "prerequisite")
+
+
+def attention_actor(attention) -> str:
+    """Whether an `attention` record waits on a person (sign-in) or the watcher (failed/stopped run, stuck jobs)."""
+    if isinstance(attention, dict):
+        if attention.get("actor") in ("person", "watcher"):
+            return attention["actor"]
+        if "a person must sign in" in str(attention.get("why") or ""):
+            return "person"
+    return "watcher"
 
 
 class Problem(ValueError):
@@ -368,8 +378,8 @@ def stand(root, data: dict, entry: dict, api) -> str:
             return "running"
         if entry.get("parked"):
             return "prerequisite"
-        if entry.get("attention"):
-            return "person"
+        if att := entry.get("attention"):
+            return attention_actor(att)
         if entry.get("waiting"):
             return "jobs"
         return "landing"
@@ -412,7 +422,8 @@ def signature(root, data: dict, key: str, api, own: bool = False) -> str:
     has had, the queue's hold and the limits. A family that gave its turn up is asked again when this has changed.
     OWN: its entries alone, for a turn that is kept for an operator's word (a limit that is changed, or a landing
     elsewhere, is not that word, and does not end the wait for it)."""
-    rows = [[e["name"], e.get("state"), list(e.get("done") or []), e.get("problem"), bool(e.get("waiting")), bool(e.get("attention")),
+    rows = [[e["name"], e.get("state"), list(e.get("done") or []), e.get("problem"), bool(e.get("waiting")),
+             attention_actor(e["attention"]) if e.get("attention") else False,
              e.get("parked"), bool((e.get("awaiting") or {}).get("settled")), stand(root, data, e, api)] for e in of(data, key)]
     limits = {k: (data.get("assembly") or {}).get(k) for k in ("maxSpendCents", "maxStarts", "mode")}
     held = sorted(e["name"] for e in data.get("deadLetter") or [] if key_of(e) == key)

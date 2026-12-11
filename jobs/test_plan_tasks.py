@@ -614,6 +614,40 @@ class WhatAPlanPins(MadeUp):
         self.assertTrue(met["plan"]["complete"])
         self.assertNotIn("runtime", met["plan"])
 
+    def test_missing_match_or_version_stops_record_and_missing_external_task_is_reported(self):
+        # Jackson Core #1847: a non-external environment missing `match`/`version` must stop setup.py record
+        # before landing instead of passing silently and raising KeyError('match') at the gate.
+        incomplete_plan = plan()
+        incomplete_plan["environments"]["observation"] = {"task": "caller-runtime"}
+        self.write_plan(incomplete_plan)
+        document = json.loads(self.request.read_text())
+        document["tools"] = [{"id": "jdk-21.0.13-9-LTS", "kind": "jdk", "path": "~/jdks/21"}]
+        document["cases"][0].update(jdk="jdk-21.0.13-9-LTS", tasks=[
+            {**{k: v for k, v in self.template.items() if k not in ("consumer", "tests")}, "name": "caller-runtime", "level": "builds"}
+        ])
+        self.write(document)
+        (self.request.parent / "input-lock.json").write_text("{}")
+        receipts = {KEYS["caller-runtime"]: receipt(KEYS["caller-runtime"], "builds", runtime=True)}
+        bad = self.record(receipts, lock=[TWENTY_ONE], holds=["tool:jdk-21.0.13-9-LTS"])
+        self.assertFalse(bad["plan"]["complete"])
+        self.assertEqual([(r["role"], r["task"]) for r in bad["plan"]["runtime"]], [("observation", "caller-runtime")])
+        self.assertIn("observation: declare an exact build or compatible feature release", bad["plan"]["runtime"][0]["why"])
+        # Collections #701: an external setup named in environments.ROLE.setup that lacks the task is reported.
+        ext_dir = self.root / "verification/setups/shared-family"
+        ext_dir.mkdir(parents=True)
+        (ext_dir / "setup-record.json").write_text(json.dumps({"ready": [{"case": "c1", "task": "landed-tests", "key": "k"}]}))
+        ext_plan = plan(compile={"task": "attached-test-jar", "match": "compatible", "version": "21",
+                                 "setup": {"request": "verification/setups/shared-family/request.json", "case": "c1"}})
+        ext_plan["claims"] = [{"id": "q1", "role": "intent", "statement": "s", "domain": "d", "basis": "b", "requiresRoles": ["observation"]},
+                              {"id": "q2", "role": "intent", "statement": "s", "domain": "d", "basis": "b", "requiresRoles": ["compile"]}]
+        self.write_plan(ext_plan)
+        checked = self.record(receipts, lock=[TWENTY_ONE], holds=["tool:jdk-21.0.13-9-LTS"])
+        ext_rows = [r for r in checked["plan"]["tasks"] if r["planTask"] == "attached-test-jar"]
+        self.assertEqual(len(ext_rows), 1)
+        self.assertEqual(ext_rows[0]["state"], "withheld")
+        self.assertIn("no ready task of that name", ext_rows[0]["why"])
+        self.assertTrue(any("attached-test-jar" in line for line in checked["rely"]["mayNot"]))
+
 
 class TheRecordReadsThePinsAsTheGateDoes(unittest.TestCase):
     """Every setup on the line whose plan pins a runtime and that has a handoff: what `record` would say of the pins
@@ -621,7 +655,8 @@ class TheRecordReadsThePinsAsTheGateDoes(unittest.TestCase):
     files (project_environment.qualify, on the handoff as committed). The two are one reading written twice, and
     this is what keeps them one. Nothing runs: the files are read."""
 
-    RUNTIME = ("needs ", "the prepared JDK tree digest differs", "the readiness task did not include the selected toolchain", "multiple pinned JDKs match",
+    RUNTIME = ("needs ", "declare an exact build or compatible feature release",
+               "the prepared JDK tree digest differs", "the readiness task did not include the selected toolchain", "multiple pinned JDKs match",
                "the observation and checker must use")
 
     def test_on_every_setup_of_the_line_the_two_say_the_same_of_each_role(self):

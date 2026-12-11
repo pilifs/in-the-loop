@@ -331,6 +331,23 @@ def phase_files(root, folder: Path, scope: dict, incoming: str) -> None:
         raise Problem(str(exc)) from None
 
 
+def _preexisting_commit_errors(root: Path, before_rev: str, proc) -> list[str] | None:
+    """When `sync.py commit` landed its commit and exited non-zero only on pre-existing trace-input errors
+    already present on `before_rev`, return those sorted errors so the landing does not dead-letter on an
+    unrelated pre-existing failure."""
+    try:
+        before_logs, after_logs = check_logs(root, rev=before_rev), check_logs(root, rev="@-")
+    except Problem:
+        return None
+    error_lines = [line.split(" ", 1)[1].strip() for line in (proc.stdout + "\n" + proc.stderr).splitlines()
+                   if line.startswith("ERROR ")]
+    if (before_logs and after_logs and before_logs["problems"] and after_logs["problems"]
+            and set(after_logs["problems"]) <= set(before_logs["problems"])
+            and error_lines and set(error_lines) <= set(before_logs["problems"])):
+        return sorted(set(after_logs["problems"]))
+    return None
+
+
 def integrate(run, workspace, message, at_work):
     root = run.root
     with timing.stage("checks", "incoming-conflicts"):
@@ -348,41 +365,65 @@ def integrate(run, workspace, message, at_work):
             phase_files(root, folder, scope, incoming)
     else:
         timing.skip("checks", "phase-outputs", "not a Proof Workflow phase's workspace")
-    out = _land(run, workspace, message, at_work)
+    try:
+        out = _land(run, workspace, message, at_work)
+    except Problem as exc:
+        # If the merge already landed on the canonical line (e.g. post-commit check failed after `sync.py commit`
+        # recorded the merge), still bring verification/scripts.{json,md} up to date so a newly merged script does
+        # not leave jobs/test_script_inventory.py broken on HEAD (Commons Text #768 / oopyyzlk).
+        if getattr(exc, "landed", False):
+            try:
+                script_inventory(run.root, workspace)
+            except Problem:
+                pass
+        raise
     timing.note_landed(out.get("landed") or "landed")  # the line has the work: a problem from here leaves it incomplete
-    with timing.stage("checks", "landed-tree"):
-        if files := conflicted(root, "@-"):
-            raise Problem(f"the integration writer found a conflicted landed tree: {', '.join(files)}")
-    # The landing stands whatever this finds: a log or a binding that is missing is said in the result, with its
-    # owner, and landing again asks again (it finds the line has the work, and checks its inputs again).
-    with timing.stage("checks", "trace-inputs"):
-        logs = check_logs(run.root)
-    if logs is not None:
-        out["logs"] = logs
-    if workspace.startswith("proof-line-") and (run.root / "verification/test-costs/baseline.json.gz").exists():
-        # This is inside the watcher's workspace writer. A retry after integration can rebuild the view alone.
-        tool = run.root / "lib/tools/test_costs.py"
-        with timing.stage("projections", "test-costs"):
-            measured = subprocess.run([sys.executable, str(tool), "estimate"], cwd=run.root, capture_output=True, text=True)
-            if measured.returncode:
-                raise Problem(f"source landed, cost projection still due: {measured.stderr[-500:]}")
-            inventory = "lib/tests/costs.json"
-            due = jj(run.root, "diff", "--name-only", "--", inventory).stdout.strip()
-        if due:
-            sync = run.root / "llm-dlc/tools/sync.py"
-            with timing.stage("commits", "test-costs"):
-                wrote = subprocess.run([sys.executable, str(sync), "commit", "--only", inventory, "-m",
-                                        "Project the integrated tests and their immutable timings"], cwd=run.root,
-                                       capture_output=True, text=True)
-                if wrote.returncode:
-                    raise Problem(f"source landed, recording the cost projection needs attention: {wrote.stderr[-500:]}")
+    inventory_done = False
+    try:
+        with timing.stage("checks", "landed-tree"):
+            if files := conflicted(root, "@-"):
+                raise Problem(f"the integration writer found a conflicted landed tree: {', '.join(files)}")
+        # The landing stands whatever this finds: a log or a binding that is missing is said in the result, with its
+        # owner, and landing again asks again (it finds the line has the work, and checks its inputs again).
+        with timing.stage("checks", "trace-inputs"):
+            logs = check_logs(run.root)
+        if logs is not None:
+            out["logs"] = logs
+        if workspace.startswith("proof-line-") and (run.root / "verification/test-costs/baseline.json.gz").exists():
+            # This is inside the watcher's workspace writer. A retry after integration can rebuild the view alone.
+            tool = run.root / "lib/tools/test_costs.py"
+            with timing.stage("projections", "test-costs"):
+                measured = subprocess.run([sys.executable, str(tool), "estimate"], cwd=run.root, capture_output=True, text=True)
+                if measured.returncode:
+                    raise Problem(f"source landed, cost projection still due: {measured.stderr[-500:]}")
+                inventory = "lib/tests/costs.json"
+                due = jj(run.root, "diff", "--name-only", "--", inventory).stdout.strip()
+            if due:
+                sync = run.root / "llm-dlc/tools/sync.py"
+                with timing.stage("commits", "test-costs"):
+                    wrote = subprocess.run([sys.executable, str(sync), "commit", "--only", inventory, "-m",
+                                            "Project the integrated tests and their immutable timings"], cwd=run.root,
+                                           capture_output=True, text=True)
+                    if wrote.returncode:
+                        committed = (not jj(run.root, "diff", "--name-only", "--", inventory).stdout.strip()
+                                     and bool(jj(run.root, "diff", "-r", "@-", "--name-only", "--", inventory, snapshot=False).stdout.strip()))
+                        if not (committed and _preexisting_commit_errors(run.root, "@--", wrote)):
+                            raise Problem(f"source landed, recording the cost projection needs attention: {wrote.stderr[-500:]}")
+            else:
+                timing.skip("commits", "test-costs", "the cost projection changed nothing")
         else:
-            timing.skip("commits", "test-costs", "the cost projection changed nothing")
-    else:
-        timing.skip("projections", "test-costs", "not a Proof Workflow phase's workspace, or no cost baseline here")
-    # After the cost projection: lib/tests/costs.json is a page that names scripts, so a render reads it too.
-    if (inventory := script_inventory(run.root, workspace)) is not None:
-        out["scriptInventory"] = inventory
+            timing.skip("projections", "test-costs", "not a Proof Workflow phase's workspace, or no cost baseline here")
+        # After the cost projection: lib/tests/costs.json is a page that names scripts, so a render reads it too.
+        inventory_done = True
+        if (inventory := script_inventory(run.root, workspace)) is not None:
+            out["scriptInventory"] = inventory
+    except Problem:
+        if not inventory_done:
+            try:
+                script_inventory(run.root, workspace)
+            except Problem:
+                pass
+        raise
     # What the landed reviews found reaches the one list of candidates for the register of upstream defects here
     # (review_candidates.py): the page is rendered from every published review, and committed when that changed
     # it, as a commit of its own. The landing stands whatever this finds; a page still due is said in the result.
@@ -482,8 +523,11 @@ def script_inventory(root: Path, workspace: str) -> dict | None:
                                           f"jobs/test_script_inventory.py holds on the line without anyone running it by hand."],
                                    cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
             if wrote.returncode:
-                raise Problem(f"source landed, the script inventory is still due: it is rendered, and recording it needs attention: "
-                              f"{(wrote.stderr or wrote.stdout).strip()[-500:]}")
+                committed = (not jj(root, "diff", "--name-only", "--", *SCRIPT_INVENTORY).stdout.strip()
+                             and bool(jj(root, "diff", "-r", "@-", "--name-only", "--", *SCRIPT_INVENTORY, snapshot=False).stdout.strip()))
+                if not (committed and _preexisting_commit_errors(root, "@--", wrote)):
+                    raise Problem(f"source landed, the script inventory is still due: it is rendered, and recording it needs attention: "
+                                  f"{(wrote.stderr or wrote.stdout).strip()[-500:]}")
     return {"changed": changed, "added": added, "removed": removed}
 
 
@@ -638,23 +682,18 @@ def _land(run: Run, workspace: str, message: tuple[str, str] | None, at_work: bo
         if foreign:
             moved = jj(root, "squash", "--from", merge, "--into", "@", "--keep-emptied", "-u", "--", *foreign)
             if moved.returncode:
-                raise Problem(f"the integration writer could not return another session's files: {moved.stderr.strip()}")
+                err = Problem(f"the integration writer could not return another session's files: {moved.stderr.strip()}")
+                err.landed = True
+                raise err
     pre_existing = None
     if reported:
         # A pre-existing trace-input error on `ours` must not dead-letter subsequent unrelated landings whose merges
         # already committed without adding any new error (Dec 8 cascading landing failure).
-        try:
-            before_logs, after_logs = check_logs(root, rev=ours), check_logs(root, rev="@-")
-        except Problem:
-            before_logs, after_logs = None, None
-        error_lines = [line.split(" ", 1)[1].strip() for line in (r.stdout + "\n" + r.stderr).splitlines()
-                       if line.startswith("ERROR ")]
-        if (before_logs and after_logs and before_logs["problems"] and after_logs["problems"]
-                and set(after_logs["problems"]) <= set(before_logs["problems"])
-                and error_lines and set(error_lines) <= set(before_logs["problems"])):
-            pre_existing = sorted(set(after_logs["problems"]))
-        else:
-            raise Problem(f"the merge is made but its commit reported: {reported}")
+        pre_existing = _preexisting_commit_errors(root, ours, r)
+        if not pre_existing:
+            err = Problem(f"the merge is made but its commit reported: {reported}")
+            err.landed = True
+            raise err
     return {"landed": "merged: the line had moved since the workspace was made", "commit": head_change(root),
             **({"submissionReviews": sorted(taken)} if taken else {}), **({"settledByRule": settled} if settled else {}),
             **({"leftUncommitted": foreign} if foreign else {}), **({"leftInMerge": kept} if kept else {}),

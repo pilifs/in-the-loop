@@ -314,6 +314,52 @@ class TheDecisions(unittest.TestCase):
         self.assertEqual([(d["artifactId"], d["version"]) for d in pom["dependencies"]], [("stated", "2.0.1"), ("from-the-parent", ""), ("sibling", "1.0.5-SNAPSHOT")])
         self.assertEqual(pom["properties"]["javac.target.version"], "17")
 
+    def test_maven_reactor_filtering_skips_standalone_subprojects_and_keeps_root_in_pl(self):
+        """Jackson Core #1775: a standalone jmh/pom.xml not listed in root pom.xml's <modules> must not be
+        passed to Maven -pl; when both root `.` and a real reactor module change, `.` stays in -pl."""
+        with tempfile.TemporaryDirectory() as tmp:
+            tree = Path(tmp)
+            (tree / "pom.xml").write_text(
+                '<project xmlns="http://maven.apache.org/POM/4.0.0">\n'
+                '  <modules>\n'
+                '    <!-- <module>commented-out</module> -->\n'
+                '    <module>core</module>\n'
+                '  </modules>\n'
+                '  <profiles>\n'
+                '    <profile><id>bench</id><modules><module>jmh</module></modules></profile>\n'
+                '    <profile><id>default-extra</id><activation><activeByDefault>true</activeByDefault></activation>'
+                '<modules><module>extra</module></modules></profile>\n'
+                '  </profiles>\n'
+                '</project>\n'
+            )
+            for mod in ("core", "extra", "jmh", "commented-out"):
+                (tree / mod).mkdir()
+                (tree / mod / "pom.xml").write_text("<project/>\n")
+            self.assertEqual(case_task.maven_reactor_modules(tree), {".", "core", "extra"})
+            main_m, chosen, ignored = case_task.filter_reactor_modules(
+                tree,
+                [".", "core", "jmh", "commented-out"],
+                [("core", "a.CoreTest"), ("jmh", "a.BenchTest")],
+            )
+            self.assertEqual(main_m, [".", "core"])
+            self.assertEqual(chosen, [("core", "a.CoreTest")])
+            self.assertEqual(ignored, ["commented-out", "jmh"])
+            # Explicit jarModules/tests overrides are preserved untouched.
+            over_m, over_c, over_ign = case_task.filter_reactor_modules(
+                tree, ["jmh"], [("jmh", "a.BenchTest")], explicit_jars=True, explicit_tests=True,
+            )
+            self.assertEqual((over_m, over_c, over_ign), (["jmh"], [("jmh", "a.BenchTest")], []))
+        self.assertEqual(case_task.maven_pl_modules(["."], ["."]), [])
+        self.assertEqual(case_task.maven_pl_modules([".", "core"], ["core"]), [".", "core"])
+        self.assertEqual(case_task.maven_pl_modules(["core"], ["extra"]), ["core", "extra"])
+
+    def test_gradle_cache_flags_omits_configuration_cache_flag_before_gradle_6_6(self):
+        """JSON-java #1078: Gradle < 6.6 rejects --no-configuration-cache."""
+        self.assertEqual(case_task.gradle_cache_flags("6.3"), [])
+        self.assertEqual(case_task.gradle_cache_flags("6.5.1"), [])
+        self.assertEqual(case_task.gradle_cache_flags("6.6"), ["--no-configuration-cache"])
+        self.assertEqual(case_task.gradle_cache_flags("8.10.2"), ["--no-configuration-cache"])
+
 
 @cost("tool")
 @unittest.skipUnless(JDKS, "this machine holds no Temurin JDK 17 or later to compile the agent with")

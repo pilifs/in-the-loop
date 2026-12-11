@@ -10,6 +10,24 @@ import tempfile
 from commit_writer import LINE, WriterError, key
 
 
+def _is_verification_script(authority, revisions, path):
+    """Match `jobs/script_inventory.py:scripts`: `.py`, `.sh`, or `100755` executable under `verification/`
+    excluding `verification/jobs/` and `verification/results/`."""
+    if not path.startswith("verification/") or path.startswith(("verification/jobs/", "verification/results/")):
+        return False
+    if path.endswith((".py", ".sh")):
+        return True
+    for rev in revisions:
+        if not rev:
+            continue
+        try:
+            if authority.call("ls-tree", rev, "--", path).strip().startswith("100755 "):
+                return True
+        except Exception:
+            continue
+    return False
+
+
 def schedule(authority, event):
     revision = event["after"]
     paths = event["evidence"].get("changedPaths", [])
@@ -41,7 +59,7 @@ def schedule(authority, event):
             continue
         if path.startswith(("verification/test-costs/", "lib/tests/")):
             consumers.add("test-costs")
-        if path.startswith("verification/") and path.endswith((".py", ".sh")):
+        if _is_verification_script(authority, (revision, event.get("before")), path):
             consumers.add("script-inventory")
         if path.endswith("/review.json") or path == "verification/review-candidates.json":
             consumers.add("candidate-page")

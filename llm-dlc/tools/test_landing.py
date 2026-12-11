@@ -831,6 +831,35 @@ class TheScriptInventory(Fixture):
         self.assertIn("the script inventory is still due: its scripts could not be listed", str(raised.exception))
         self.assertIn("the made-up tool fell over", str(raised.exception))
 
+    @cost("tool")
+    def test_script_inventory_still_updates_when_merge_commit_fails_check_and_tolerates_preexisting_errors(self):
+        # Commons Text #768 (oopyyzlk): if the merge commit lands on HEAD and then fails post-commit check,
+        # landing.integrate() still updates verification/scripts.{json,md} before raising.
+        self.scripted()
+        self.write("lib.txt", "two\n", message="the line moves so landing merges")
+        with mock.patch.dict(os.environ, {"STANDIN_COMMIT": "reports"}):
+            with self.assertRaises(run_common.Problem) as raised:
+                landing.land(self.run, "ws", MESSAGE)
+        self.assertIn("the merge is made but its commit reported", str(raised.exception))
+        self.assertEqual(landing.listed_scripts(self.root, committed=True), self.tracked_scripts(),
+                         "script inventory must still be updated even when post-commit check failed")
+        # Collections #701 retry: when script_inventory()'s own commit lands while an unrelated pre-existing
+        # trace error causes sync.py commit to exit 1, script_inventory() succeeds instead of dead-lettering.
+        ws2 = self.work("ws2")
+        self.write("verification/made-up/second.sh", "#!/bin/sh\necho two\n", ws2, "second script")
+        pre_err = "change abcdef123456: pre-existing trace error"
+        real_run = subprocess.run
+        def fake_run(cmd, *args, **kwargs):
+            proc = real_run(cmd, *args, **kwargs)
+            if isinstance(cmd, list) and any(str(a).endswith("sync.py") for a in cmd) and "verification/scripts.json" in cmd:
+                return subprocess.CompletedProcess(cmd, 1, proc.stdout, f"ERROR {pre_err}\n")
+            return proc
+        with mock.patch.object(landing.subprocess, "run", side_effect=fake_run), \
+                mock.patch.object(landing, "check_logs", return_value={"problems": [pre_err]}):
+            out = landing.land(self.run, "ws2", MESSAGE)
+        self.assertEqual(out["scriptInventory"]["changed"], True)
+        self.assertIn("verification/made-up/second.sh", landing.listed_scripts(self.root, committed=True))
+
 
 @cost("tool")
 class OntoTheLine(Fixture):

@@ -1,0 +1,120 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "fd6bbba7-3c5e-4b01-941d-956b8a1d7291",
+  "status": "ended",
+  "title": null,
+  "first_prompt": "I'd like to address gaps in how we handle assigning a complexity rating to work, which translates to what effort level a model is assigned when executing a task -- see below for details. This mapping ",
+  "client": {
+    "tool": "agy",
+    "version": null
+  },
+  "models": [
+    "gemini-4-neon"
+  ],
+  "started": "2026-12-11T14:25:20Z",
+  "ended": "2026-12-11T15:18:26Z",
+  "duration_seconds": 3186,
+  "stats": {
+    "turns": 3,
+    "api_calls": 94,
+    "tool_calls": 166,
+    "tool_errors": 18,
+    "compactions": 1,
+    "peak_context_tokens": 508263,
+    "usage": {
+      "input_tokens": 688066,
+      "output_tokens": 148243,
+      "cache_read_input_tokens": 28294230,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 78,
+    "Read": 57,
+    "Edit": 12,
+    "update_steps": 12,
+    "Write": 3,
+    "AskUserQuestion": 2,
+    "manage_task": 2
+  },
+  "files_touched": [
+    "~/code/in-the-loop-effort-policy/ARCHITECTURE.md",
+    "~/code/in-the-loop-effort-policy/llm-dlc/effort-policy.json",
+    "~/code/in-the-loop-effort-policy/llm-dlc/loops/09-merged-pr-effort-and-live-evaluation.md",
+    "~/code/in-the-loop-effort-policy/llm-dlc/merge-discovery.md",
+    "~/code/in-the-loop-effort-policy/llm-dlc/tools/earlier_work.py",
+    "~/code/in-the-loop-effort-policy/llm-dlc/tools/effort_policy.py",
+    "~/code/in-the-loop-effort-policy/llm-dlc/tools/merge_intake.py",
+    "~/code/in-the-loop-effort-policy/llm-dlc/tools/merge_portfolio.py",
+    "~/code/in-the-loop-effort-policy/llm-dlc/tools/merge_project.py",
+    "~/code/in-the-loop-effort-policy/llm-dlc/tools/merge_wave_view.py",
+    "~/code/in-the-loop-effort-policy/llm-dlc/tools/project_routing.py",
+    "~/code/in-the-loop-effort-policy/llm-dlc/tools/test_effort_policy.py",
+    "~/code/in-the-loop-effort-policy/llm-dlc/tools/test_merge_intake.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-11T14:25:20Z",
+      "ended": "2026-12-11T15:06:07Z",
+      "turns": 3,
+      "api_calls": 76,
+      "usage": {
+        "input_tokens": 553675,
+        "output_tokens": 137860,
+        "cache_read_input_tokens": 26792212,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 508263
+    },
+    {
+      "index": 1,
+      "started": "2026-12-11T15:06:07Z",
+      "ended": "2026-12-11T15:18:26Z",
+      "turns": 0,
+      "api_calls": 18,
+      "usage": {
+        "input_tokens": 134391,
+        "output_tokens": 10383,
+        "cache_read_input_tokens": 1502018,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 119041
+    }
+  ],
+  "log": {
+    "sha256": "2330eafd46eff3d33ac3d5fc08e1827b244261208bd32d29146089699f6282bd",
+    "bytes": 1854055,
+    "lines": 274,
+    "gzip_bytes": 523624,
+    "path": "llm-dlc/traces/fd6bbba7-3c5e-4b01-941d-956b8a1d7291/logs/2330eafd46eff3d33ac3d5fc08e1827b244261208bd32d29146089699f6282bd.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "oywxuywmrooxwpyupqrlnksvyzrzyqmq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Implement merged-subject-effort/v2 with configurable effort policy",
+      "body": "Add project-level complexity-to-effort configuration in llm-dlc/effort-policy.json (schema effort-policy/v1, loader in llm-dlc/tools/effort_policy.py) with optional client/model/session overrides falling back to llm-dlc/loops/brief-kinds.json, plus wave-level (effortPolicy, --effort-config) and per-work (effortOverrides, position effortOverride, --override) overrides recorded alongside the rule's own computed rating.\n\nClose the four N164 gaps in merged-subject-effort/v2:\n1. Move cutoff-bound earlier-work indexing (earlier_work.py, merge_portfolio.prior_index) before merge_project.assess() and assign routine when a qualified exact or full-coverage same-module, same-release-family package+class-matched review exists with passed handoff, original deployment, two-sided observations, and independent control.\n2. Let earlier proofs lower transfer to routine, earlier stopped attempts raise to novel, and projectExperience counts, confidence, and consequenceLevel inform the rating.\n3. Remove the changed-Java-line keyword regex from project_routing.py so novel comes from structural subjects, unresolved obligations, earlier stops, or high-consequence weak-evidence conditions.\n4. Count automatic increases in merge_intake.effort_at() under v2 only against the first frozen decision for the same phase with a new handoff (up to two per subject), while recording operator overrides separately and preserving merged-subject-effort/v1 replay compatibility.\n\nUpdate ARCHITECTURE.md, llm-dlc/merge-discovery.md, Brief 09 preregistration (09-merged-pr-effort-and-live-evaluation.md), and lib/tests/costs.json.\n\nVerified with:\n- test_costs.py lint (0 problems)\n- test_costs.py run --changed (85/85 Python suites, 1600 tests passed, 0 skipped)\n- 07 commissioning checks (effort_readback.py, commissioning_controls.py, preflight.py) and settled replay passed with unchanged planSha256; 07's 132 rated merges move from 16 scope / 0 routine / 104 transfer / 12 novel (v1) to 16 scope / 13 routine / 95 transfer / 8 novel (v2); 08-2 survey passed.",
+      "log_sha256": "fa061069eda50d75fd5b7f3e256ab860aaaccf4e84d6480ef6940e35532fe3db"
+    }
+  ],
+  "logs": {
+    "2330eafd46eff3d33ac3d5fc08e1827b244261208bd32d29146089699f6282bd": {
+      "bytes": 1854055,
+      "lines": 274,
+      "gzip_bytes": 523624,
+      "url": null
+    },
+    "fa061069eda50d75fd5b7f3e256ab860aaaccf4e84d6480ef6940e35532fe3db": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}

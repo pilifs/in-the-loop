@@ -430,6 +430,22 @@ def _own_job(phase, path):
     return False
 
 
+def allowed_batch_name(root, scope, batch: str) -> str | None:
+    """Return None when `batch` is permitted under PHASE_RULES['batches'] for `scope`, else an error naming
+    the required `{entry}-<purpose>` prefix or setup batch names so `jobs/batch.py` fails fast at submit time."""
+    if not scope or not isinstance(scope, dict) or not scope.get("case"):
+        return None
+    try:
+        phase = _Phase(root, scope)
+    except (OSError, ValueError, KeyError):
+        return None
+    if batch in phase.sets or (batch.startswith(phase.entry + "-") and len(batch) > len(phase.entry) + 1):
+        return None
+    expected = ", ".join(f"`{name}`" for name in sorted(phase.sets))
+    return (f"batch {batch!r} is outside this phase's allowed batch names (use `{phase.entry}-<purpose>` "
+            f"or one of {expected}; landing refuses unprefixed batches under verification/batches/)")
+
+
 def _entry_batch(phase, path):
     """A batch the phase named for its entry beyond the two the tools name (`ENTRY-NAME`, one per purpose: a paired
     run, a coverage run): its manifest `verification/batches/ENTRY-NAME.json` and its history under
@@ -474,7 +490,7 @@ PHASE_RULES = (
      _allow_list),
     ("jobs", "job descriptions under `verification/jobs/` that carry this comparison's labels and declare their "
              "outputs inside it", _own_job),
-    ("batches", "the batches named for this entry or its setup, under `verification/batches/`",
+    ("batches", "the batches named for this entry (`{entry}-*`) or its setup, under `verification/batches/`",
      lambda phase, path: path.startswith("verification/batches/") and (
          PurePosixPath(path).stem in phase.sets
          or any(path.startswith("verification/batches/history/" + name + "/") for name in phase.sets)
@@ -517,7 +533,7 @@ def outputs_text(root, scope, stage):
     for name, told, _ in PHASE_RULES:
         if told is None or (name == "setup-folder" and not phase.setup) or (name == "declared" and not scope.get("writes")):
             continue
-        lines.append("- " + told.format(project=phase.project, setup=phase.setup, files=listed,
+        lines.append("- " + told.format(project=phase.project, setup=phase.setup, entry=phase.entry, files=listed,
                                         writes=", ".join(f"`{w}`" for w in scope.get("writes") or [])) + ";")
     lines[-1] = lines[-1][:-1] + "."
     lines.append(f"A change to anything else (shared code under `lib/`, `jobs/` or `llm-dlc/tools/`, a shared page, another "

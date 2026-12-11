@@ -506,6 +506,7 @@ def snapshot(root, rows, run_state, steps, settings, now, awaited=None, phase=No
                          active=active, why=why, run=run, state=current, due=due, blocker=blocker,
                          waiting=stands == "waiting", resume=stands in ("resume", "owner-continue"),
                          ownerContinue=stands == "owner-continue", attention=stands == "attention",
+                         blocked=said if stands == "resume" and isinstance(said, list) else None,
                          unblocks=bool(entry.get("unblocks")),
                          **({"mergeIntake": entry["member"]["mergeIntake"]} if (entry.get("member") or {}).get("mergeIntake") else {})))
     return work, boundaries
@@ -661,6 +662,12 @@ def session_of(api, root, run):
         return None
 
 
+def attention_actor(why: str | None) -> str:
+    """Who must act on a stopped phase's `attention` state: `'person'` only for sign-in stops, `'watcher'`
+    for all watcher-actionable stops (failed/stopped runs, stuck jobs, unreadable state)."""
+    return "person" if "a person must sign in" in str(why or "") else "watcher"
+
+
 def phase_of(root, entry, stage, run, end, jobs):
     """Where a phase stands whose run has stopped, from what the run and the runner recorded: (`ended` | `waiting`
     | `resume` | `attention`, why). END is how the run's last leg ended ({"status", "stopAsked", "signIn", "legs",
@@ -681,14 +688,24 @@ def phase_of(root, entry, stage, run, end, jobs):
     out = jobs.get("outstanding") or []
     if out:
         return "waiting", f"waiting for {len(out)} job(s) of its own ({', '.join(out[:3])}{', ...' if len(out) > 3 else ''})"
+    seen_waiting = (entry.get("waiting") or {}).get("run") == run and (entry["waiting"].get("legs") == end.get("legs"))
     if stuck := jobs.get("stuck") or []:
+        # During setup, when a readiness resolution fails/withholds while the run waited (or returned after the leg
+        # ended), dependent task jobs transition from `waiting` to `blocked` with no attempts. Wake the setup agent
+        # automatically once per distinct blocked set (up to OWED_LIMIT times) so it can read the withheld receipt
+        # and adjust, instead of stranding the phase in manual attention (#1775, #1078).
+        only_blocked = all(str(s).endswith(" (blocked)") for s in stuck)
+        prior_blocked = [c.get("blocked") for c in entry.get("continued") or []
+                         if isinstance(c, dict) and c.get("run") == run and c.get("blocked")]
+        if (stage == "setup" and only_blocked and (seen_waiting or jobs.get("returnedSince"))
+                and sorted(stuck) not in prior_blocked and len(prior_blocked) < OWED_LIMIT):
+            return "resume", sorted(stuck)
         # "No job outstanding" is also what a job that never started looks like. Landing the phase would publish a
         # stage whose own job did not run, so it is the watcher's to read.
         return "attention", (f"{run} ended with {len(stuck)} job(s) of its own that never ran and will not start as things are "
                              f"({', '.join(stuck[:3])}{', ...' if len(stuck) > 3 else ''}): read `python3 jobs/pipeline.py status`, "
                              f"then `single_run.py start {run}` has its agent read them, or `next --finish {run} "
                              f"{entry['generation']}` lands it as it is")
-    seen_waiting = (entry.get("waiting") or {}).get("run") == run and (entry["waiting"].get("legs") == end.get("legs"))
     if seen_waiting or jobs.get("returnedSince"):
         return "resume", None
     if stage == "domain" and proving.open_cases(entry) and end.get("continueCase"):
@@ -891,7 +908,10 @@ class _Admission:
                 key = "waiting" if row["waiting"] else "attention"
                 legs = self.budget.legs(row["run"]) if hasattr(self.budget, "legs") else None
                 if (e.get(key) or {}).get("run") != row["run"] or e[key].get("legs") != legs:
-                    queue_state.update_entry(e, **{key: {"run": row["run"], "since": self.clock(), "legs": legs, "why": row["why"]}})
+                    record = {"run": row["run"], "since": self.clock(), "legs": legs, "why": row["why"]}
+                    if key == "attention":
+                        record["actor"] = attention_actor(row["why"])
+                    queue_state.update_entry(e, **{key: record})
                     self.budget.release(row["run"])
                 self.report.setdefault(key, {})[e["name"]] = row["why"]
             elif row["why"] and row.get("blocker") and set_aside(e, row["blocker"], row["stage"], row["due"], row["why"]):
@@ -998,6 +1018,7 @@ class _Admission:
         queue_state.phase_log(entry, "continued").append({"run": run, "at": self.api.now(),
                                                   **({"fromJobCheckpoint": checkpoint} if checkpoint else {}),
                                                   **({"ownerRequested": True} if row.get("ownerContinue") else {}),
+                                                  **({"blocked": row["blocked"]} if row.get("blocked") else {}),
                                                   "after": (queue_state.discard_field(entry, "waiting", None) or {}).get("why") or (pending or {}).get("why")})
         return continuation
 
@@ -1325,13 +1346,15 @@ STUCK = ("uncommitted", "invalid", "unschedulable", "blocked", "held")
 
 def jobs_of(mine, since, outstanding=("waiting", "deferred", "queued", "running", "finished")):
     """From the view's rows of a run's own jobs: which are outstanding, and which returned after SINCE (epoch
-    seconds: when the run's last leg ended), by the end of their last attempt."""
-    out = [j["id"] for j in mine if j.get("state") in outstanding]
+    seconds: when the run's last leg ended), by the end of their last attempt. Superseded jobs are excluded from
+    outstanding/stuck/observations so replaced failures never permanently trap a phase in attention (#1775, #1078)."""
+    active = [j for j in mine if not j.get("supersededBy")]
+    out = [j["id"] for j in active if j.get("state") in outstanding]
     back = [j["id"] for j in mine if j.get("state") not in outstanding and since is not None and any(
         (stamp_epoch(a.get("finishedAt")) or 0) > since for a in j.get("attempts") or [])]
     # A job that will not start as things are, and has never run: nothing came back for the run to read, and nothing will.
-    stuck = [f"{j['id']} ({j.get('state')})" for j in mine if j.get("state") in STUCK and not j.get("attempts")]
-    rows = [reason for job in mine for reason in job.get("operationalReasons", [])]
+    stuck = [f"{j['id']} ({j.get('state')})" for j in active if j.get("state") in STUCK and not j.get("attempts")]
+    rows = [reason for job in active for reason in job.get("operationalReasons", [])]
     return {"outstanding": out, "returnedSince": back, "stuck": stuck, "all": len(mine),
             **({"observations": rows} if rows else {})}
 

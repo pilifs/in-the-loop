@@ -1465,6 +1465,39 @@ class WhereAStoppedPhaseStands(unittest.TestCase):
         self.assertIn("a person must sign in: the client's login has expired. Nothing continues it or lands it until they have", why)
         self.assertNotIn("single_run.py start a-phase` continues it, or", why)
 
+    def test_superseded_jobs_and_withheld_blocked_setup_jobs_auto_resume_without_trapping(self):
+        # Jackson Core #1775 & JSON-java #1078: superseded blocked jobs must not poison `stuck`, and a setup whose
+        # task became blocked when its readiness resolution failed/withheld resumes once per blocked set (capped).
+        ended = line.stamp_epoch("2026-12-11T12:00:00Z")
+        mine = [
+            {"id": "old-gradle-task", "state": "blocked", "supersededBy": "new-maven-task",
+             "operationalReasons": [{"job": "old-gradle-task", "reason": "job-blocked", "level": "action", "source": "queue"}]},
+            {"id": "new-maven-task", "state": "collected", "attempts": [{"finishedAt": "2026-12-11T12:05:00Z"}]},
+        ]
+        seen_jobs = line.jobs_of(mine, ended)
+        self.assertEqual((seen_jobs["outstanding"], seen_jobs["stuck"], seen_jobs["returnedSince"]), ([], [], ["new-maven-task"]))
+        self.assertNotIn("observations", seen_jobs)
+        clean = {"status": 0, "stopAsked": False, "signIn": None, "legs": 1}
+        entry = {"generation": "g", "waiting": {"run": "s", "legs": 1}}
+        blocked_jobs = {"outstanding": [], "returnedSince": [], "stuck": ["task-1 (blocked)"]}
+        # First time setup sees this blocked set after waiting -> auto-resumes with the blocked signature.
+        self.assertEqual(line.phase_of(None, entry, "setup", "s", clean, blocked_jobs), ("resume", ["task-1 (blocked)"]))
+        # Same blocked set already resumed -> falls back to watcher attention (no infinite loop).
+        resumed_once = {**entry, "continued": [{"run": "s", "blocked": ["task-1 (blocked)"]}]}
+        self.assertEqual(line.phase_of(None, resumed_once, "setup", "s", clean, blocked_jobs)[0], "attention")
+        # A different blocked set (new retry) can resume once more, up to OWED_LIMIT.
+        blocked_2 = {"outstanding": [], "returnedSince": ["res-2"], "stuck": ["task-2 (blocked)"]}
+        self.assertEqual(line.phase_of(None, resumed_once, "setup", "s", clean, blocked_2), ("resume", ["task-2 (blocked)"]))
+        resumed_twice = {**entry, "continued": [{"run": "s", "blocked": ["task-1 (blocked)"]}, {"run": "s", "blocked": ["task-2 (blocked)"]}]}
+        blocked_3 = {"outstanding": [], "returnedSince": ["res-3"], "stuck": ["task-3 (blocked)"]}
+        self.assertEqual(line.phase_of(None, resumed_twice, "setup", "s", clean, blocked_3)[0], "attention")
+        # Non-blocked stuck states (invalid/unschedulable) or domain stage still require attention.
+        self.assertEqual(line.phase_of(None, entry, "setup", "s", clean, {"outstanding": [], "returnedSince": [], "stuck": ["task-1 (invalid)"]})[0], "attention")
+        self.assertEqual(line.phase_of(None, entry, "domain", "s", clean, blocked_jobs)[0], "attention")
+        # Attention actor distinguishes person (signIn) vs watcher (status != 0, stopped, stuck).
+        self.assertEqual(line.attention_actor("r stopped because a person must sign in: expired"), "person")
+        self.assertEqual(line.attention_actor("r did not end well (status 1)"), "watcher")
+
 
 # The landing tests' made-up checkout (a jj repository, sync.py's stand-in, workspaces beside it), without their tests.
 import test_landing  # noqa: E402
