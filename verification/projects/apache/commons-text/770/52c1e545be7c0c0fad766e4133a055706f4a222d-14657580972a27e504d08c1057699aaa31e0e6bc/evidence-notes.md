@@ -36,3 +36,24 @@ The JVM runner checks the defining archive of each required provider from its cl
 The finite evidence concerns the specified BMP strings, two distinct singleton String tokens and the selected archive rows. It leaves arbitrary sequences, thresholds, element types and other observation JVMs open. The minimum for `CA → ABC` under unrestricted edits is exactly two. A swap followed by insertion achieves it. A single insertion, the only one-step way to increase length, preserves the original order of C and A. The maintainers’ choice between unrestricted distance and optimal string alignment determines how to classify a score of three.
 
 The first plan revision asked the classifier build for a module-derived runtime closure. Admission stopped before measurement. The second revision uses the explicit receipt-derived API path alongside the packaged-test path. [First refusal](module-route-refusal.txt) · [Classifier receipt](../../../../../readiness/receipts/62b8f72e4402c0a199d9f6b17bdd7f2bb7545b337a33a66e4664062aec0b0d2a.json) · [Plan revision](plan-revisions/2.json).
+
+## What callers observed on the first attempt
+
+Both revisions returned **3** for `new DamerauLevenshteinDistance().apply("CA", "ABC")`. The unrestricted minimum is **2**, by transposing C and A and then inserting B. The unchanged ASCII control returned 1 for one swap. The maintainer question remains whether the public contract promises unrestricted distance or optimal string alignment. The choice determines whether this result on both revisions is a defect. [Observation receipt](runs/20261211-074705-pr-commons-text-770-review-98eafa0b/observations.json)
+
+| Claim and caller input | Parent | Landing |
+|---|---|---|
+| 770.1 · Swap 你好 to 好你 at threshold 1 | −1 | 1 |
+| 770.2 · On the same receiver, compare 你好 to itself after the swap | −1 after −1 | 0 after 1 |
+| 770.3 · Swap ab to ba at threshold 1 | 1 | 1 |
+| 770.4 · Two distinct singleton String objects with value tile, unlimited | 1 | 0 |
+| 770.5 · CA to ABC, unlimited | 3 | 3 |
+| 770.6 · Limited fixture rows with a non-ASCII left input, in stream order | Empty | (café,café,1,0), (你好,你好,1,0), (naïve,naïve,1,0), (caféè,cafèé,1,1), (你好,好你,1,1) |
+| 770.7 · First limited and unlimited fixture rows | ("",test,10,4) and ("",test,4) | Same two rows |
+| 770.8 · Substitute b for a, unlimited | 1 | 1 |
+
+On Temurin 21.0.13+9-LTS, repeated boxing produced distinct objects for both 你 and 好 on each revision. The generic singleton exercises value equality independently of that JVM behavior. The scope for arbitrary inputs remains open. [Ordered runtime](runs/20261211-074705-pr-commons-text-770-review-98eafa0b/runtime.json) · [Matched histories](runs/20261211-074705-pr-commons-text-770-review-98eafa0b/observations.json)
+
+The strict checker tested whether the singleton score was zero with selector 0, unwind 32 and maximum array length 96. The parent produced a violation with witness 0 and JVM readback false. The landing produced a verified candidate and JVM readback true. The execution receipt leaves independent qualification of each native candidate open. [Parent first attempt](runs/20261211-074705-pr-commons-text-770-review-98eafa0b/native-parent.json) · [Landing first attempt](runs/20261211-074705-pr-commons-text-770-review-98eafa0b/native-fix.json) · [First operations still open](runs/20261211-074705-pr-commons-text-770-review-98eafa0b/execution.json)
+
+The first job passed in 294 seconds elapsed, with 87.9 CPU-seconds and a peak of 973,811,712 bytes. Publication first stopped when it tried to bind the JUnit Arguments provider to a project-built archive. The observed provider was in the prepared junit-jupiter-params dependency. Plan revision 3 puts the defining-archive digest check inside the fixture reader. The rerun uses the original classpath and eight registered predictions. [First job receipt](../../../../../results/2026/12/11/20261211-074705-pr-commons-text-770-review-98eafa0b/result.json) · [Plan revision 3](plan-revisions/3.json)
