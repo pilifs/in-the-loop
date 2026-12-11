@@ -12,44 +12,44 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-11T06:47:00.510Z",
-  "ended": "2026-12-11T10:50:28.997Z",
-  "duration_seconds": 14608,
+  "ended": "2026-12-11T11:04:08.799Z",
+  "duration_seconds": 15428,
   "stats": {
     "turns": 2,
-    "api_calls": 300,
-    "tool_calls": 820,
-    "tool_errors": 25,
+    "api_calls": 362,
+    "tool_calls": 946,
+    "tool_errors": 32,
     "compactions": 1,
     "peak_context_tokens": 317416,
     "usage": {
-      "input_tokens": 437072,
-      "output_tokens": 150813,
-      "cache_read_input_tokens": 63225472,
+      "input_tokens": 462826,
+      "output_tokens": 169852,
+      "cache_read_input_tokens": 80270976,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 501,
-    "exec": 282,
-    "apply_patch": 21,
-    "wait": 16
+    "Bash": 565,
+    "exec": 335,
+    "wait": 25,
+    "apply_patch": 21
   },
   "files_touched": [
-    "~/code/in-the-loop-foundation-domain-streams/ARCHITECTURE.md",
-    "~/code/in-the-loop-foundation-domain-streams/jobs/setup.py",
-    "~/code/in-the-loop-foundation-domain-streams/jobs/test_setup.py",
-    "~/code/in-the-loop-foundation-domain-streams/llm-dlc/loops/in-the-loop-merge-intake-hardening-brief-results.md",
-    "~/code/in-the-loop-foundation-domain-streams/llm-dlc/tools/merge_project.py",
-    "~/code/in-the-loop-foundation-domain-streams/llm-dlc/tools/merge_wave_view.py",
-    "~/code/in-the-loop-foundation-domain-streams/llm-dlc/tools/project_reuse.py",
-    "~/code/in-the-loop-foundation-domain-streams/llm-dlc/tools/round_handoff.py",
-    "~/code/in-the-loop-foundation-domain-streams/llm-dlc/tools/test_merge_wave_view.py",
-    "~/code/in-the-loop-foundation-domain-streams/llm-dlc/tools/test_project_reuse.py",
-    "~/code/in-the-loop-foundation-domain-streams/llm-dlc/tools/test_round_handoff.py",
-    "~/code/in-the-loop-foundation-domain-streams/verification/experiments/merge-intake-hardening/first_setups.py",
-    "~/code/in-the-loop-foundation-domain-streams/verification/experiments/merge-intake-hardening/register.py",
-    "~/code/in-the-loop-foundation-domain-streams/verification/experiments/merge-intake-hardening/replay.py",
-    "~/code/in-the-loop-foundation-domain-streams/verification/experiments/merge-intake-hardening/windows.json"
+    "ARCHITECTURE.md",
+    "jobs/setup.py",
+    "jobs/test_setup.py",
+    "llm-dlc/loops/in-the-loop-merge-intake-hardening-brief-results.md",
+    "llm-dlc/tools/merge_project.py",
+    "llm-dlc/tools/merge_wave_view.py",
+    "llm-dlc/tools/project_reuse.py",
+    "llm-dlc/tools/round_handoff.py",
+    "llm-dlc/tools/test_merge_wave_view.py",
+    "llm-dlc/tools/test_project_reuse.py",
+    "llm-dlc/tools/test_round_handoff.py",
+    "verification/experiments/merge-intake-hardening/first_setups.py",
+    "verification/experiments/merge-intake-hardening/register.py",
+    "verification/experiments/merge-intake-hardening/replay.py",
+    "verification/experiments/merge-intake-hardening/windows.json"
   ],
   "context_windows": [
     {
@@ -69,24 +69,24 @@
     {
       "index": 1,
       "started": "2026-12-11T07:42:21.068Z",
-      "ended": "2026-12-11T10:50:28.997Z",
+      "ended": "2026-12-11T11:04:08.799Z",
       "turns": 1,
-      "api_calls": 110,
+      "api_calls": 172,
       "usage": {
-        "input_tokens": 196248,
-        "output_tokens": 57540,
-        "cache_read_input_tokens": 21115136,
+        "input_tokens": 222002,
+        "output_tokens": 76579,
+        "cache_read_input_tokens": 38160640,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 255610
+      "peak_context_tokens": 294203
     }
   ],
   "log": {
-    "sha256": "040e29226065752d17390361c098775f1f590fcd7221244a4114368a46373822",
-    "bytes": 5978273,
-    "lines": 2642,
-    "gzip_bytes": 1232663,
-    "path": "llm-dlc/traces/01a263da-e69f-7f21-9b83-4e92067fd17d/logs/040e29226065752d17390361c098775f1f590fcd7221244a4114368a46373822.jsonl.gz"
+    "sha256": "97aea266abcd0359af2ad73ea1acb080b51ecdc42150630e6c55f5ca73d2005d",
+    "bytes": 6475312,
+    "lines": 3130,
+    "gzip_bytes": 1306588,
+    "path": "llm-dlc/traces/01a263da-e69f-7f21-9b83-4e92067fd17d/logs/97aea266abcd0359af2ad73ea1acb080b51ecdc42150630e6c55f5ca73d2005d.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -241,6 +241,30 @@
       "summary": "Stage round 2 of in-the-loop-merge-intake-hardening-2",
       "body": "The brief in-the-loop-merge-intake-hardening-2 declared its round 2 (4 position(s), 4 membership(s), plan 1391455e49d8). It is staged: nothing of it is released until the brief's phase has landed with the declaration.",
       "log_sha256": "040e29226065752d17390361c098775f1f590fcd7221244a4114368a46373822"
+    },
+    {
+      "change_id": "nvrxptplryxvozloxtuovnztmtvlqtlm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Require the superseded pin’s own output inventory",
+      "body": "A pin that produced no output can share a path with a later successful job. A countercheck showed that reading the earlier inventory without a matching row could return the later file. Historical reads now require a recorded digest and preserve the absence of an output. The current pin still rejects modifications at its applied path.\n\nThe regression covers an empty inventory, a declared output missing its digest and a damaged historical patch. The original JSON-java #1078 handoff still reopens both verified collector receipts. All 98 selected suites passed, executing 1,835 tests.",
+      "log_sha256": "5702c9f04b614ff7ee41b1216bf153d04b01e49a8009707caad5c66c71c691e6"
+    },
+    {
+      "change_id": "uuvryzxouxrymrzzzvopktnltxnpqytv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stage the second merges and the recovered JSON-java handoff",
+      "body": "Round 2 registers Jackson Core #1769, Commons Text #768 and JSON-java #1083 as fresh first attempts. A fourth membership names the blocked #1078 slot as its original and discloses the pin-history repair. The unchanged landed effort policy reserves up to 416 dollars across the four memberships. The first attempts reopen their own pins and receive only the common protocol. The named reassessment receives the repair evidence.\n\nThe registered plan and committed-shape declaration agree. Redelivery returned command 8a30bdf80868 after one settled delivery. Redelivering round 1 after publication preserved all three case owners and added zero proof jobs. All three historical windows reproduced their original snapshots. All 19 suites selected for the handoff records passed with 472 tests.",
+      "log_sha256": "a294ae3a34e4f5a4d02867eaa9c2e70a6596d22e66f7920e98270ace3651f736"
+    },
+    {
+      "change_id": "opkslvswsxvwwmvmlmmyqkykkrwnsypu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Join the watcher’s Round 2 staging receipt to the run",
+      "body": "The watcher recorded the parent handover and the Round 2 delegation on its own line. Bringing those two commits into the run restores the sealed Round 1 trace binding and includes the watcher’s actual staging transition. The repository resolver combined the two copies of this session’s manifest and regenerated the trace pages.\n\nAll 15 checked implementation, report and evidence files are byte-identical to the tested declaration commit. The recorded watcher log is present, the merge has no conflicts, and the affected-test selector found no further tests for the journal and generated trace changes.",
+      "log_sha256": "97aea266abcd0359af2ad73ea1acb080b51ecdc42150630e6c55f5ca73d2005d"
     }
   ],
   "logs": {
@@ -251,9 +275,9 @@
       "url": null
     },
     "1567f95147812d8635ef525b8b445811a98ce7290e07a919e190e1fcba63e441": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 5254143,
+      "lines": 2150,
+      "gzip_bytes": 1124334,
       "url": null
     },
     "27c2be33c930c1a325994347a7994c247e5fccb1de8b6ff66733e954785c70fc": {
@@ -268,10 +292,28 @@
       "gzip_bytes": 616267,
       "url": null
     },
+    "5702c9f04b614ff7ee41b1216bf153d04b01e49a8009707caad5c66c71c691e6": {
+      "bytes": 6208810,
+      "lines": 2889,
+      "gzip_bytes": 1264347,
+      "url": null
+    },
     "7449d0e765d4079d6dfce3c88a42123ebcc00fce8731061adb649ab4276a8958": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 5879208,
+      "lines": 2544,
+      "gzip_bytes": 1219477,
+      "url": null
+    },
+    "97aea266abcd0359af2ad73ea1acb080b51ecdc42150630e6c55f5ca73d2005d": {
+      "bytes": 6475312,
+      "lines": 3130,
+      "gzip_bytes": 1306588,
+      "url": null
+    },
+    "a294ae3a34e4f5a4d02867eaa9c2e70a6596d22e66f7920e98270ace3651f736": {
+      "bytes": 6415998,
+      "lines": 3059,
+      "gzip_bytes": 1298864,
       "url": null
     },
     "bbafe0e525114c5f19ecc097a3c66fe72f51a82b19fcabaddf796e103b3a5a63": {

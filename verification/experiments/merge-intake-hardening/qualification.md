@@ -1,0 +1,5 @@
+# Verify the artifact used for the public call
+
+Check earlier receipt-backed preparations for this repository before building. For each side record its commit, build inputs, JDK, ordered class path, defining archive, and measured SHA-256 of the bytes of the relevant class loaded by the caller. Cite the producer job and its archive inventory. Distinguish consuming the previous archive from a fresh build that produced equivalent classes. Record why a rebuild was necessary, or why the previous producer was unavailable. A setup shared with another member has its own owner. Write this member's observations in its assessment and cite that owner.
+
+A first native checker result is a candidate. When a candidate can be independently qualified, follow the published workflow for the same property, caller bytes, original deployment, bounds and controls. Keep the original attempt alongside any follow-up. A concrete counterexample may settle a predicate on one revision while formal qualification remains open. [Caller target and qualification](../../../llm-dlc/project-proof.md#what-a-review-says-first)

@@ -164,6 +164,8 @@ def collected(root: Path):
 def borne_out(execution: dict, observations: bytes, runtime: bytes, values: dict, histories: set) -> str | None:
     """Whether an earlier attempt's own records say what its key says: None, or the first thing that does not. A
     key is a digest somebody wrote down; the records are what was measured."""
+    if not histories:
+        return "no registered JVM histories to reuse"
     measured = json.loads(observations)
     if execution.get("planSha256") != values["plan"] or execution.get("handoffSha256") != values["handoff"]:
         return "its execution names another plan or handoff"

@@ -10,8 +10,14 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "llm-dlc/tools"))
 import merge_project
+import merge_wave_view
 import proof_line
 from merge_provider import utc
+
+
+def asset(name, role):
+    path = HERE / name
+    return {"path": str(path.relative_to(ROOT)), "role": role, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
 
 
 def register(survey, assessment, ordinal, snapshot, reservation):
@@ -42,7 +48,6 @@ def register(survey, assessment, ordinal, snapshot, reservation):
                                           "domain": rating["reconsiderWhen"]}})
     if not positions:
         raise ValueError(f"no complete executable assessment in this cohort: {withheld}")
-    protocol = HERE / "review-protocol.md"
     return {**survey, "round": str(ordinal), "positions": positions, "withheldAtRegistration": withheld,
             "requires": [] if ordinal == 1 else ["1"],
             "decision": "Follow the next merge by merge time in each repository from its assessed source changes to the published review.",
@@ -51,8 +56,31 @@ def register(survey, assessment, ordinal, snapshot, reservation):
             "allowanceCents": {**survey["allowanceCents"], "evaluation": len(positions) * sum(reservation.values())},
             "phaseReservationsCents": reservation,
             "views": {"case-only": {"mode": "blind", "snapshot": snapshot, "narrow": True,
-                                    "assets": [{"path": str(protocol.relative_to(ROOT)), "role": "hint",
-                                                "sha256": hashlib.sha256(protocol.read_bytes()).hexdigest()}]}}}
+                                    "assets": [asset("review-protocol.md", "hint")]}}}
+
+
+def include_handoff_repair(wave):
+    repair = json.loads((HERE / "pin-history-repair.json").read_bytes())
+    first = repair["firstAttempt"]
+    receipt, _, _ = merge_wave_view.read_seal(ROOT, Path(first["seal"]), wave["parent"])
+    member, = [m for m in receipt["members"] if m["mergeIntake"]["observation"] == repair["observation"]]
+    if member["outcome"]["state"] != "blocked" or member["outcome"]["why"] != first["refusal"]:
+        raise ValueError("the verified handoff must name its original blocked membership")
+    previous = json.loads((ROOT / member["mergeIntake"]["path"]).read_bytes())
+    position = next(p for p in previous["positions"] if p["position"] == member["position"])
+    common = wave["views"]["case-only"]
+    common["assets"].append(asset("qualification.md", "hint"))
+    wave["views"]["recovered-handoff"] = {
+        **common, "mode": "assisted-assets",
+        "assets": [*common["assets"], asset("pin-history-handoff.md", "hint"), asset("pin-history-repair.json", "receipt")]}
+    wave["positions"].append({
+        **position, "members": [{"view": "recovered-handoff", "attempt": "reassessment", "assessment": "recovered-handoff",
+                                 "of": {"round": receipt["round"], "slot": member["slot"]}, "repairInformed": True,
+                                 "reason": "The pin history reader now reproduces the original input lock and both ready tasks.",
+                                 "changedInputs": ["Collector-backed handoff replay on the same two upstream revisions."]}]})
+    wave["allowanceCents"]["evaluation"] = len(wave["positions"]) * sum(wave["phaseReservationsCents"].values())
+    wave["decision"] = ("Assess the second merge in each repository, measure which prepared artifacts its caller uses, "
+                        "and follow the separately named recovered handoff to a review.")
 
 
 if __name__ == "__main__":
@@ -69,4 +97,6 @@ if __name__ == "__main__":
         [sys.executable, str(ROOT / "llm-dlc/tools/brief_queue.py"), "assembly"], cwd=ROOT))["policy"]
     reserved = {stage: proof_line.reservation(policy, stage) for stage in ("generate", "setup", "domain")}
     wave = register(base, merge_project.survey(ROOT, base), args.ordinal, snapshot, reserved)
+    if args.ordinal == 2:
+        include_handoff_repair(wave)
     destination.write_text(json.dumps(wave, indent=2) + "\n")

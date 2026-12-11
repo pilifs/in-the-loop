@@ -1,0 +1,5 @@
+# Complete the caller handoff on the original pins
+
+This assessment follows a first attempt that reached setup and stopped before caller execution. The original preparation used Maven on Temurin 8. A new pin superseded an earlier Gradle pin at the same output path. The handoff reader can now reopen each job's own output. The case's original input lock, caller-runtime job and two prepared archives are identified in the accompanying pin-history receipt.
+
+Reuse the original task through the Proof Workflow's setup selection and record which roles it serves. Keep the member's registration, handoff, JVM observations and checker receipts in the member's own assessment. Pick the smallest public input that distinguishes one literal pointer token from its alias and a separate valid query that preserves its meaning. Register both outcomes for each pin before measuring. Reduce the earlier nested query if a single token suffices. Attempt independent qualification of the first formal result on the original caller and JDK. Record the first missing operation if the checker cannot establish it.

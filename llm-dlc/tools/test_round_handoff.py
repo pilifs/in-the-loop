@@ -748,6 +748,7 @@ class WhoAPieceOfWorkIsFor(Campaign):
         self.assertNotEqual(workspace(a), workspace(b), "each arm writes in a workspace of its own")
         self.assertEqual((a["view"]["mode"], b["view"]["mode"], a["view"]["session"], b["view"]["name"]), ("blind", "assisted-assets", "fresh", "assisted"))
         self.assertIn(self.named(parent)["copy"], a["view"]["withheld"])
+        self.assertIn(f"llm-dlc/loops/{Path(self.named(parent)['copy']).stem}-results.md", a["view"]["withheld"])
         record = json.loads((self.root / a["member"]["record"]).read_text())
         self.assertEqual((record["schema"], record["assessment"], record["arm"], record["requested"]["mode"], record["pinned"]["fix"], record["entry"]),
                          (rounds.MEMBERSHIP, "r4-baseline", "baseline", "blind", FIX_PIN, a["name"]))

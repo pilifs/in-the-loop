@@ -211,9 +211,17 @@ def publication(root, line, member, outcome, case, origin, *, rewritten=False):
     for claim in review.get("claims", []):
         sides = {side: claim["sides"].get(side, {}).get("kind", "open") for side in ("parent", "fix")}
         question = qualified.get(claim["id"], {})
+        open_checks = {}
+        for side, result in claim["sides"].items():
+            target = question.get("formal", {}).get(side, {})
+            if target.get("status") == "open":
+                open_checks[side] = target.get("firstOperation") or question.get("firstOperation")
+            elif not target and result.get("formalConclusion") == "open":
+                open_checks[side] = result.get("checkerBlocker")
         claims.append({"id": claim["id"], "sides": sides, "verdict": question.get("verdict"), "role": claim.get("role"),
                        "formal": question.get("formal", {}) if member["operation"] == "delegate" else {},
                        "pairedFormal": member["operation"] == "delegate" and bool(question.get("pairedFormal")),
+                       **({"openChecks": open_checks} if open_checks else {}),
                        "firstOperation": question.get("firstOperation")})
     attempts = [{k: a[k] for k in ("job", "receiptSha256", "sourceCommit", "status", "finishedAt", "evidence") if k in a}
                 for a in review.get("attempts", [])]
@@ -367,6 +375,7 @@ def apply_round(root, view, request, path):
 
 def yield_counts(repo, *, include_imports):
     sides = {s: Counter() for s in ("parent", "fix")}
+    open_checks = Counter()
     grades = Counter()
     paired_prs = set()
     for row in repo["rows"]:
@@ -379,6 +388,7 @@ def yield_counts(repo, *, include_imports):
         else:
             continue
         for claim in claims:
+            open_checks.update(claim.get("openChecks", {}).keys())
             for side, counts in sides.items():
                 kind = claim["sides"].get(side, "open")
                 if not latest and kind not in ("open", "finite original JVM"):
@@ -393,7 +403,7 @@ def yield_counts(repo, *, include_imports):
                 grades["boundedFormal"] += 1
             if kinds == {"finite original JVM"}:
                 grades["finiteOnly"] += 1
-            if "open" in kinds:
+            if "open" in kinds or claim.get("verdict") == "open" or claim.get("openChecks"):
                 grades["open"] += 1
             if claim.get("verdict") == "refuted":
                 grades["refuted"] += 1
@@ -401,6 +411,7 @@ def yield_counts(repo, *, include_imports):
     return {"allMerges": len(repo["rows"]), "eligibleMerges": repo["eligibleCandidates"],
             "pairedFormalPRs": len(paired_prs), "eligiblePairedFormalPRs": eligible_paired,
             "sides": sides, "claims": {k: grades[k] for k in ("pairedFormal", "boundedFormal", "finiteOnly", "refuted", "open")},
+            "openChecksByRevision": {side: open_checks[side] for side in sides},
             "basis": ("latest available wave review per merge; other merges use their exact imported assessments with strict grades withheld"
                       if include_imports else "latest available wave review per merge")}
 
