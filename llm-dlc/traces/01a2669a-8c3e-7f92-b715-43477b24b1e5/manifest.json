@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a2669a-8c3e-7f92-b715-43477b24b1e5",
-  "status": "open",
+  "status": "ended",
   "title": null,
   "first_prompt": "You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/si",
   "client": {
@@ -12,62 +12,82 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-11T19:35:37.198Z",
-  "ended": "2026-12-11T19:37:58.061Z",
-  "duration_seconds": 141,
+  "ended": "2026-12-11T19:39:39.125Z",
+  "duration_seconds": 242,
   "stats": {
-    "turns": 1,
-    "api_calls": 12,
-    "tool_calls": 22,
+    "turns": 2,
+    "api_calls": 24,
+    "tool_calls": 39,
     "tool_errors": 0,
-    "compactions": 0,
-    "peak_context_tokens": 66546,
+    "compactions": 1,
+    "peak_context_tokens": 68157,
     "usage": {
-      "input_tokens": 56018,
-      "output_tokens": 4840,
-      "cache_read_input_tokens": 579584,
+      "input_tokens": 89996,
+      "output_tokens": 6370,
+      "cache_read_input_tokens": 1196544,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 12,
-    "Bash": 10
+    "exec": 21,
+    "Bash": 18
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-11T19:35:37.198Z",
-      "ended": "2026-12-11T19:37:58.061Z",
+      "ended": "2026-12-11T19:38:40.215Z",
       "turns": 1,
-      "api_calls": 12,
+      "api_calls": 18,
       "usage": {
-        "input_tokens": 56018,
-        "output_tokens": 4840,
-        "cache_read_input_tokens": 579584,
+        "input_tokens": 58024,
+        "output_tokens": 5260,
+        "cache_read_input_tokens": 980736,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 66546
+      "peak_context_tokens": 68157
+    },
+    {
+      "index": 1,
+      "started": "2026-12-11T19:38:40.219Z",
+      "ended": "2026-12-11T19:39:39.125Z",
+      "turns": 1,
+      "api_calls": 6,
+      "usage": {
+        "input_tokens": 31972,
+        "output_tokens": 1110,
+        "cache_read_input_tokens": 215808,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 45285
     }
   ],
   "log": {
-    "sha256": "a058892ee235d3971083606c040831171361390574cd0f131aef8e98a94b6e03",
-    "bytes": 559643,
-    "lines": 83,
-    "gzip_bytes": 113205,
-    "path": "llm-dlc/traces/01a2669a-8c3e-7f92-b715-43477b24b1e5/logs/a058892ee235d3971083606c040831171361390574cd0f131aef8e98a94b6e03.jsonl.gz"
+    "sha256": "82bfdea2614b4b8c326f15a5b5e2616beb104e22ec95ef32cdeaaacfef872bb3",
+    "bytes": 1051126,
+    "lines": 163,
+    "gzip_bytes": 225809,
+    "path": "llm-dlc/traces/01a2669a-8c3e-7f92-b715-43477b24b1e5/logs/82bfdea2614b4b8c326f15a5b5e2616beb104e22ec95ef32cdeaaacfef872bb3.jsonl.gz"
   },
   "subagents": [],
   "commits": [
     {
       "change_id": "nmywrvvuypmktlwrywnoynmyomtysxrk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "17629a4bac8732642860409cf48706a5c9f71b82",
+      "immutable": true,
       "summary": "Register the Commons Text single-character distance assessment",
       "body": "Predict the unlimited public score for one accented character on the parent and landing, with ASCII controls, a distinct-token challenge and a separate bounded predicate. The pinned classification reproduces both consumers, the plan reader recognizes the initial registration, the material check is clear and the changed-file selector found no applicable tests.",
       "log_sha256": "a058892ee235d3971083606c040831171361390574cd0f131aef8e98a94b6e03"
     }
   ],
   "logs": {
+    "82bfdea2614b4b8c326f15a5b5e2616beb104e22ec95ef32cdeaaacfef872bb3": {
+      "bytes": 1051126,
+      "lines": 163,
+      "gzip_bytes": 225809,
+      "url": null
+    },
     "a058892ee235d3971083606c040831171361390574cd0f131aef8e98a94b6e03": {
       "bytes": 559643,
       "lines": 83,
