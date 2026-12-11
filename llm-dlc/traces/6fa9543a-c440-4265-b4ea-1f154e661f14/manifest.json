@@ -1,0 +1,80 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "6fa9543a-c440-4265-b4ea-1f154e661f14",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/pr-json-java-1083-fdd889a05ba3-brief.md`. Yo",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.341"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-11T11:38:52.809Z",
+  "ended": "2026-12-11T11:40:05.443Z",
+  "duration_seconds": 73,
+  "stats": {
+    "turns": 1,
+    "api_calls": 13,
+    "tool_calls": 14,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 97451,
+    "usage": {
+      "input_tokens": 26,
+      "output_tokens": 5975,
+      "cache_read_input_tokens": 997524,
+      "cache_creation_input_tokens": 83544
+    }
+  },
+  "tools": {
+    "Bash": 14
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-11T11:38:52.809Z",
+      "ended": "2026-12-11T11:40:05.443Z",
+      "turns": 1,
+      "api_calls": 13,
+      "usage": {
+        "input_tokens": 26,
+        "output_tokens": 5975,
+        "cache_read_input_tokens": 997524,
+        "cache_creation_input_tokens": 83544
+      },
+      "peak_context_tokens": 97451
+    }
+  ],
+  "log": {
+    "sha256": "35a43a76a81d3c96f6d01a9059a8e9ab09b8a71390b77829ecffcdfd8f0a22c1",
+    "bytes": 793100,
+    "lines": 158,
+    "gzip_bytes": 178206,
+    "path": "llm-dlc/traces/6fa9543a-c440-4265-b4ea-1f154e661f14/logs/35a43a76a81d3c96f6d01a9059a8e9ab09b8a71390b77829ecffcdfd8f0a22c1.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "smumttknvqowzrswsqlmlvvsupxvxput",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Request the setup of json-java#1083 and pin its inputs (verification pending)",
+      "body": "The setup request for pr-json-java-1083-fdd889a05ba3 now uses the task template (landed-tests, runtime closure kept, JDK 8) on the json-java profile's Maven 3.10.0 build, which expand turned into the plan's caller-runtime at builds and landed-tests at tests-run, resolving from the S-batch mirror on this machine and then Maven Central. Judgment J1 records why both pins are built afresh. The pin job 20261211-111230-pr-json-java-1083-fd-pin-6d58c83a pins both revisions, Temurin 1.8.0_512 and Maven 3.10.0. setup.py check and expand passed.",
+      "log_sha256": "35a43a76a81d3c96f6d01a9059a8e9ab09b8a71390b77829ecffcdfd8f0a22c1"
+    }
+  ],
+  "logs": {
+    "35a43a76a81d3c96f6d01a9059a8e9ab09b8a71390b77829ecffcdfd8f0a22c1": {
+      "bytes": 793100,
+      "lines": 158,
+      "gzip_bytes": 178206,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-1686b57511adaa5dd6"
+}
