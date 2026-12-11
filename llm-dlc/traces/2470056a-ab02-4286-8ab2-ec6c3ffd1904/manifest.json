@@ -1,0 +1,113 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "2470056a-ab02-4286-8ab2-ec6c3ffd1904",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/pr-commons-text-770-f21c1d94a919-brief.md`.",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.341"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-11T08:13:42.993Z",
+  "ended": "2026-12-11T08:40:09.999Z",
+  "duration_seconds": 1587,
+  "stats": {
+    "turns": 1,
+    "api_calls": 57,
+    "tool_calls": 59,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 157750,
+    "usage": {
+      "input_tokens": 114,
+      "output_tokens": 27559,
+      "cache_read_input_tokens": 6564668,
+      "cache_creation_input_tokens": 145884
+    }
+  },
+  "tools": {
+    "Bash": 56,
+    "Read": 1,
+    "TaskStop": 1,
+    "Write": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-commons-text-770-f21c1d94a919-brief-setup.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-11T08:13:42.993Z",
+      "ended": "2026-12-11T08:40:09.999Z",
+      "turns": 1,
+      "api_calls": 57,
+      "usage": {
+        "input_tokens": 114,
+        "output_tokens": 27559,
+        "cache_read_input_tokens": 6564668,
+        "cache_creation_input_tokens": 145884
+      },
+      "peak_context_tokens": 157750
+    }
+  ],
+  "log": {
+    "sha256": "90648a894cbdde6b662a9482630ccb51465eeddd1b2bc6d3ad2459481029ceb5",
+    "bytes": 1601166,
+    "lines": 543,
+    "gzip_bytes": 281984,
+    "path": "llm-dlc/traces/2470056a-ab02-4286-8ab2-ec6c3ffd1904/logs/90648a894cbdde6b662a9482630ccb51465eeddd1b2bc6d3ad2459481029ceb5.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "uwxptwmuvmynmnpsxsmsknrmywrrskum",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up commons-text #770: request with three tasks, pin job (verification pending)",
+      "body": "The setup request for apache/commons-text#770 (parent 52c1e545be7c, fix 14657580972a) now asks for three tasks: landed-tests at tests-run from the task template, caller-runtime at builds under the plan's observation/checker name, and attached-test-jar at builds through a step of the setup's own that keeps each pin's -tests.jar, its main JAR and the ordered test class path (the template leaves -tests.jar out). Maven 3.10.0 on Temurin JDK 21.0.13, resolving from this machine's S-batch mirror and then Maven Central. Judgment calls J1-J4 are recorded. Verified with setup.py check and expand; the pin job 20261211-074705-pr-commons-text-770-pin-b359a6a3 is submitted (batch pr-commons-text-770-f21c1d94a919-pin).",
+      "log_sha256": "9d938eafa318d3ea5298d7f9de4fdd08e1ad339f0a67b777106ca219fbff825e"
+    },
+    {
+      "change_id": "ylutmuuvwwplmqmxyoqkkqmpqvwyrtkv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up commons-text #770: input lock and three readiness operations (verification pending)",
+      "body": "The pin job passed: both pins are in the bare mirror (pinned by commit id; their signing keys 530AA5F25C25011F and B5690EEEBB952194 are not among the batch's keys), and JDK 21.0.13 and Maven 3.10.0 are pinned by tree digest. From the lock, one readiness operation for each task: landed-tests (tests-run), caller-runtime (builds), attached-test-jar (builds). Their jobs are batch pr-commons-text-770-f21c1d94a919: 20261211-074705-pr-commons-text-770-pr-770-landed-tests-1e39d4c9, -caller-runtim-8b624612 and -attached-test-211fa331.",
+      "log_sha256": "364c9342c9b237efe6afcb3e94586b7b5073cd154ccba23a0db46ccd9cf2c2c0"
+    },
+    {
+      "change_id": "yxluxllznyovnykwyvvzyvlunumoukkt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up commons-text #770: all three tasks ready, setup record written",
+      "body": "The setup of apache/commons-text#770 (parent 52c1e545be7c, fix 14657580972a) is complete: landed-tests is ready at tests-run (receipt 2dbc4f53acb6, 886 tests executed), caller-runtime at builds (4ed259a23b00, each pin's original main JAR and runtime scope on JDK 21.0.13), and attached-test-jar at builds (62b8f72e4402, each pin's own -tests.jar, main JAR, member inventories and the 32-entry ordered test class path). Each resolution ran in one round, then offline with the door closed. Nothing was withheld, no released input was used, and both plan tasks are ready under their own names. The closing judgment J5 is recorded, and setup.py record wrote the five-part section into llm-dlc/loops/pr-commons-text-770-f21c1d94a919-brief-setup.md. Verified by reading each receipt: both tests JARs carry DamerauLevenshteinDistanceTest.class, with different digests on each side.",
+      "log_sha256": "90648a894cbdde6b662a9482630ccb51465eeddd1b2bc6d3ad2459481029ceb5"
+    }
+  ],
+  "logs": {
+    "364c9342c9b237efe6afcb3e94586b7b5073cd154ccba23a0db46ccd9cf2c2c0": {
+      "bytes": 1268245,
+      "lines": 389,
+      "gzip_bytes": 247552,
+      "url": null
+    },
+    "90648a894cbdde6b662a9482630ccb51465eeddd1b2bc6d3ad2459481029ceb5": {
+      "bytes": 1601166,
+      "lines": 543,
+      "gzip_bytes": 281984,
+      "url": null
+    },
+    "9d938eafa318d3ea5298d7f9de4fdd08e1ad339f0a67b777106ca219fbff825e": {
+      "bytes": 1073849,
+      "lines": 304,
+      "gzip_bytes": 222432,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-9b5305e2ae9a484bec"
+}

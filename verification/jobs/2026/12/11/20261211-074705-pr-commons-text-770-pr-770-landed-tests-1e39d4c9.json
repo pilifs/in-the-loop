@@ -1,0 +1,86 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261211-074705-pr-commons-text-770-pr-770-landed-tests-1e39d4c9",
+  "title": "pr-770: landed-tests on the prepared inputs",
+  "description": "A task of the setup pr-commons-text-770-f21c1d94a919 (request verification/setups/pr-commons-text-770-f21c1d94a919/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/2dbc4f53acb654e3de5745339fc31ff275ec4597980724f0b5688db8a439d03f.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "pr-commons-text-770-f21c1d94a919"
+    ],
+    "proof-line": [
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc"
+    ],
+    "proof-generation": [
+      "5c9ee4d54e8f26629e4d4039f44ecedeb6716adadf49d8f09e25ea67ef9c3989"
+    ],
+    "proof-producer": [
+      "pr-commons-text-770-f21c1d94a919-brief-setup"
+    ],
+    "proof-setup": [
+      "verification/setups/pr-commons-text-770-f21c1d94a919"
+    ],
+    "proof-family": [
+      "in-the-loop-merge-intake-hardening-2"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "pr-770",
+  "batch": {
+    "id": "pr-commons-text-770-f21c1d94a919",
+    "row": "pr-770-landed-tests",
+    "work": "1e39d4c9b532f421a781a56e8255ff23d226d798351a1a1466c0e650b757dd43"
+  },
+  "submitted": {
+    "by": "Proof Workflow",
+    "at": "2026-12-11T07:47:05.901704+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "2dbc4f53acb654e3de5745339fc31ff275ec4597980724f0b5688db8a439d03f"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-commons-text-770-f21c1d94a919/cases/pr-770.json fix verification/setups/pr-commons-text-770-f21c1d94a919/out/pr-770/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/pr-commons-text-770-f21c1d94a919/out/pr-770/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-commons-text-770-f21c1d94a919/cases/pr-770.json parent verification/setups/pr-commons-text-770-f21c1d94a919/out/pr-770/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-commons-text-770-f21c1d94a919/cases/pr-770.json transplant verification/setups/pr-commons-text-770-f21c1d94a919/out/pr-770/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/pr-commons-text-770-f21c1d94a919/out/pr-770/landed-tests/tests-fix.json",
+    "verification/setups/pr-commons-text-770-f21c1d94a919/out/pr-770/landed-tests/artifacts-fix.json",
+    "verification/setups/pr-commons-text-770-f21c1d94a919/out/pr-770/landed-tests/tests-parent.json",
+    "verification/setups/pr-commons-text-770-f21c1d94a919/out/pr-770/landed-tests/artifacts-parent.json",
+    "verification/setups/pr-commons-text-770-f21c1d94a919/out/pr-770/landed-tests/tests-transplant.json"
+  ]
+}

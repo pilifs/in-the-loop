@@ -40326,6 +40326,22 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261211-082237-resolve-2616afcf0fc1-pr-1078-the-plan-s: failed: 1 failed step(s) in 5.3s, peak 632.2 MiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Collected by the watcher of the pr-jackson-core-1772-bce355eb3961-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "e66fe5764ec4e9d839d2577a5025be741f812e6fae709c35aafdfee979674016"
+    },
+    {
+      "change_id": "uwxptwmuvmynmnpsxsmsknrmywrrskum",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up commons-text #770: request with three tasks, pin job (verification pending)",
+      "body": "The setup request for apache/commons-text#770 (parent 52c1e545be7c, fix 14657580972a) now asks for three tasks: landed-tests at tests-run from the task template, caller-runtime at builds under the plan's observation/checker name, and attached-test-jar at builds through a step of the setup's own that keeps each pin's -tests.jar, its main JAR and the ordered test class path (the template leaves -tests.jar out). Maven 3.10.0 on Temurin JDK 21.0.13, resolving from this machine's S-batch mirror and then Maven Central. Judgment calls J1-J4 are recorded. Verified with setup.py check and expand; the pin job 20261211-074705-pr-commons-text-770-pin-b359a6a3 is submitted (batch pr-commons-text-770-f21c1d94a919-pin).",
+      "log_sha256": "e66fe5764ec4e9d839d2577a5025be741f812e6fae709c35aafdfee979674016"
+    },
+    {
+      "change_id": "ylutmuuvwwplmqmxyoqkkqmpqvwyrtkv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up commons-text #770: input lock and three readiness operations (verification pending)",
+      "body": "The pin job passed: both pins are in the bare mirror (pinned by commit id; their signing keys 530AA5F25C25011F and B5690EEEBB952194 are not among the batch's keys), and JDK 21.0.13 and Maven 3.10.0 are pinned by tree digest. From the lock, one readiness operation for each task: landed-tests (tests-run), caller-runtime (builds), attached-test-jar (builds). Their jobs are batch pr-commons-text-770-f21c1d94a919: 20261211-074705-pr-commons-text-770-pr-770-landed-tests-1e39d4c9, -caller-runtim-8b624612 and -attached-test-211fa331.",
+      "log_sha256": "e66fe5764ec4e9d839d2577a5025be741f812e6fae709c35aafdfee979674016"
     }
   ],
   "logs": {

@@ -9,7 +9,7 @@
     {
       "name": "commons-text",
       "url": "https://github.com/apache/commons-text.git",
-      "mirror": "~/.cache/in-the-loop/git-mirrors/apache/commons-text.git"
+      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-text.git"
     }
   ],
   "cases": [
@@ -22,7 +22,316 @@
         "parent": "52c1e545be7c0c0fad766e4133a055706f4a222d",
         "fix": "14657580972a27e504d08c1057699aaa31e0e6bc"
       },
-      "tasks": []
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "pr-770: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/pr-commons-text-770-f21c1d94a919/cases/pr-770.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/pr-commons-text-770-f21c1d94a919/cases/pr-770.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "b1168c7e0804aca58b1109c83a70250b662157fccd61d40cd9cc0785547e72f8",
+            "spec": {
+              "path": "verification/setups/pr-commons-text-770-f21c1d94a919/cases/pr-770.json",
+              "sha256": "e3da5091d3a3389d20903abf60c3038459dea7089d8043b720a2dc6fb7867735"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "apache/commons-text",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-commons-text-770-f21c1d94a919/cases/pr-770.json fix verification/setups/pr-commons-text-770-f21c1d94a919/out/pr-770/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/pr-commons-text-770-f21c1d94a919/out/pr-770/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-commons-text-770-f21c1d94a919/cases/pr-770.json parent verification/setups/pr-commons-text-770-f21c1d94a919/out/pr-770/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-commons-text-770-f21c1d94a919/cases/pr-770.json transplant verification/setups/pr-commons-text-770-f21c1d94a919/out/pr-770/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/pr-commons-text-770-f21c1d94a919/out/pr-770/landed-tests/tests-fix.json",
+              "verification/setups/pr-commons-text-770-f21c1d94a919/out/pr-770/landed-tests/artifacts-fix.json",
+              "verification/setups/pr-commons-text-770-f21c1d94a919/out/pr-770/landed-tests/tests-parent.json",
+              "verification/setups/pr-commons-text-770-f21c1d94a919/out/pr-770/landed-tests/artifacts-parent.json",
+              "verification/setups/pr-commons-text-770-f21c1d94a919/out/pr-770/landed-tests/tests-transplant.json"
+            ]
+          }
+        },
+        {
+          "name": "caller-runtime",
+          "level": "builds",
+          "independent": true,
+          "timeout": 3600,
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/pr-commons-text-770-f21c1d94a919/cases/pr-770.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/pr-commons-text-770-f21c1d94a919/cases/pr-770.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "title": "pr-770: the plan's task caller-runtime (route, observation, checker): the task template's step on the same spec, at the level builds",
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "b1168c7e0804aca58b1109c83a70250b662157fccd61d40cd9cc0785547e72f8",
+            "spec": {
+              "path": "verification/setups/pr-commons-text-770-f21c1d94a919/cases/pr-770.json",
+              "sha256": "e3da5091d3a3389d20903abf60c3038459dea7089d8043b720a2dc6fb7867735"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "apache/commons-text",
+              "settings": []
+            },
+            "fromPlan": {
+              "task": "caller-runtime",
+              "roles": [
+                "route",
+                "observation",
+                "checker"
+              ],
+              "is": "the task template's step under the name the registered plan looks it up by, with a receipt of its own; the landed tests' own result is the task landed-tests"
+            }
+          },
+          "routingSubject": "subject-35d5acf78d59"
+        },
+        {
+          "name": "attached-test-jar",
+          "level": "builds",
+          "independent": true,
+          "timeout": 3600,
+          "routingSubject": "subject-a01f163e392e",
+          "tools": [
+            "jdk-21.0.13-9-LTS",
+            "maven-3.10.0"
+          ],
+          "title": "pr-770: at each pin, package the root module with its own test tree and inventory the original commons-text main JAR and -tests JAR (members, SHA-256) and the ordered test class path, on one Maven and JDK 21 (the plan's compile task)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "PR770_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-text.git\" PR770_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR770_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-text-770-f21c1d94a919/attached_test_jar.py fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "PR770_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-text.git\" PR770_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR770_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-text-770-f21c1d94a919/attached_test_jar.py parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "outputs": [
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "effective-pom-fix.xml"
+            },
+            {
+              "path": "classpath-fix-test.txt"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            },
+            {
+              "path": "effective-pom-parent.xml"
+            },
+            {
+              "path": "classpath-parent-test.txt"
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "3G",
+            "duration": "20m"
+          },
+          "describes": {
+            "step": "verification/setups/pr-commons-text-770-f21c1d94a919/attached_test_jar.py",
+            "stepSha256": "eca9c8714d7db83f04c97bbe78fb65a07514563dd1db9bbc959ff25d2408dadc",
+            "build": "Maven 3.10.0 on JDK 21.0.13 (Temurin), the same for both pins; the POM's own Java 8 release",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out; each side packages its own test tree, nothing overlaid",
+            "package": "mvn -DskipTests package at the root: main and test sources compiled, the POM's test-jar binding attaches the tests classifier; no test runs (the landed tests are the task landed-tests)",
+            "model": "org.apache.maven.plugins:maven-help-plugin:3.5.1:effective-pom",
+            "classpath": "org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath -DincludeScope=test, transitive dependencies left on; each entry recorded in emitted order with its coordinates, bytes and SHA-256",
+            "role": "the registered plan's task `attached-test-jar` for its environment compile (JDK 21), routing subject subject-a01f163e392e (focused / artifact-check): artifacts-SIDE.json is each pin's original main JAR and tests JAR with their members, and the test class path a consumer of the tests JAR (DamerauLevenshteinDistanceTest's providers) loads it with"
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars PR770_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-text.git\" PR770_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR770_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-text-770-f21c1d94a919/attached_test_jar.py fix verification/setups/pr-commons-text-770-f21c1d94a919/out/pr-770/attached-test-jar",
+                "phase": "build"
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars PR770_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-text.git\" PR770_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR770_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-text-770-f21c1d94a919/attached_test_jar.py parent verification/setups/pr-commons-text-770-f21c1d94a919/out/pr-770/attached-test-jar",
+                "phase": "build"
+              }
+            ],
+            "outputs": [
+              "verification/setups/pr-commons-text-770-f21c1d94a919/out/pr-770/attached-test-jar/artifacts-fix.json",
+              "verification/setups/pr-commons-text-770-f21c1d94a919/out/pr-770/attached-test-jar/artifacts-parent.json"
+            ]
+          }
+        }
+      ],
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      },
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "planPins": [
+        {
+          "role": "observation",
+          "task": "caller-runtime",
+          "match": "compatible",
+          "version": "21",
+          "feature": 21
+        },
+        {
+          "role": "compile",
+          "task": "attached-test-jar",
+          "match": "compatible",
+          "version": "21",
+          "feature": 21
+        },
+        {
+          "role": "checker",
+          "task": "caller-runtime",
+          "match": "compatible",
+          "version": "21",
+          "feature": 21
+        }
+      ]
+    }
+  ],
+  "routingIndex": {
+    "path": "llm-dlc/loops/pr-commons-text-770-f21c1d94a919-brief.routing.json",
+    "sha256": "2847d1559062c59320fa56dbb2639d7d5b9a248cea65f6695c8088d7208357df"
+  },
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/"
+  ],
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, and every dependency and plugin through the door (this machine's S-batch Maven mirror first, then Maven Central)."
+    },
+    "describes": {
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first"
+    }
+  },
+  "tools": [
+    {
+      "id": "jdk-21.0.13-9-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    },
+    {
+      "id": "maven-3.10.0",
+      "kind": "tree",
+      "path": "~/.sdkman/candidates/maven/3.10.0"
     }
   ]
 }

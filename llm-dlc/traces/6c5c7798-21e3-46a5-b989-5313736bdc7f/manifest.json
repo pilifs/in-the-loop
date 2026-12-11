@@ -46500,6 +46500,38 @@
       "summary": "Record the watcher’s decisions and queue log for pr-commons-text-770-f21c1d94a919-brief-setup",
       "body": "Record the watcher’s progress on the single-agent run pr-commons-text-770-f21c1d94a919-brief-setup before landing its work.",
       "log_sha256": "d7aaf1d83c0a0c719a74065c706f8e3757bc5623e49c8c3fbc9c229e964cc3b9"
+    },
+    {
+      "change_id": "uwxptwmuvmynmnpsxsmsknrmywrrskum",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up commons-text #770: request with three tasks, pin job (verification pending)",
+      "body": "The setup request for apache/commons-text#770 (parent 52c1e545be7c, fix 14657580972a) now asks for three tasks: landed-tests at tests-run from the task template, caller-runtime at builds under the plan's observation/checker name, and attached-test-jar at builds through a step of the setup's own that keeps each pin's -tests.jar, its main JAR and the ordered test class path (the template leaves -tests.jar out). Maven 3.10.0 on Temurin JDK 21.0.13, resolving from this machine's S-batch mirror and then Maven Central. Judgment calls J1-J4 are recorded. Verified with setup.py check and expand; the pin job 20261211-074705-pr-commons-text-770-pin-b359a6a3 is submitted (batch pr-commons-text-770-f21c1d94a919-pin).",
+      "log_sha256": "d7aaf1d83c0a0c719a74065c706f8e3757bc5623e49c8c3fbc9c229e964cc3b9"
+    },
+    {
+      "change_id": "ylutmuuvwwplmqmxyoqkkqmpqvwyrtkv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up commons-text #770: input lock and three readiness operations (verification pending)",
+      "body": "The pin job passed: both pins are in the bare mirror (pinned by commit id; their signing keys 530AA5F25C25011F and B5690EEEBB952194 are not among the batch's keys), and JDK 21.0.13 and Maven 3.10.0 are pinned by tree digest. From the lock, one readiness operation for each task: landed-tests (tests-run), caller-runtime (builds), attached-test-jar (builds). Their jobs are batch pr-commons-text-770-f21c1d94a919: 20261211-074705-pr-commons-text-770-pr-770-landed-tests-1e39d4c9, -caller-runtim-8b624612 and -attached-test-211fa331.",
+      "log_sha256": "d7aaf1d83c0a0c719a74065c706f8e3757bc5623e49c8c3fbc9c229e964cc3b9"
+    },
+    {
+      "change_id": "yxluxllznyovnykwyvvzyvlunumoukkt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up commons-text #770: all three tasks ready, setup record written",
+      "body": "The setup of apache/commons-text#770 (parent 52c1e545be7c, fix 14657580972a) is complete: landed-tests is ready at tests-run (receipt 2dbc4f53acb6, 886 tests executed), caller-runtime at builds (4ed259a23b00, each pin's original main JAR and runtime scope on JDK 21.0.13), and attached-test-jar at builds (62b8f72e4402, each pin's own -tests.jar, main JAR, member inventories and the 32-entry ordered test class path). Each resolution ran in one round, then offline with the door closed. Nothing was withheld, no released input was used, and both plan tasks are ready under their own names. The closing judgment J5 is recorded, and setup.py record wrote the five-part section into llm-dlc/loops/pr-commons-text-770-f21c1d94a919-brief-setup.md. Verified by reading each receipt: both tests JARs carry DamerauLevenshteinDistanceTest.class, with different digests on each side.",
+      "log_sha256": "d7aaf1d83c0a0c719a74065c706f8e3757bc5623e49c8c3fbc9c229e964cc3b9"
+    },
+    {
+      "change_id": "srllquwovmlyuosppsynssnvqsykslpl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-commons-text-770-f21c1d94a919-brief-set...",
+      "body": "The single-agent run pr-commons-text-770-f21c1d94a919-brief-setup (session 2470056a-ab02-4286-8ab2-ec6c3ffd1904) worked in the workspace proof-line-9b5305e2ae9a484bec while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "d7aaf1d83c0a0c719a74065c706f8e3757bc5623e49c8c3fbc9c229e964cc3b9"
     }
   ],
   "logs": {
