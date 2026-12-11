@@ -1,3 +1,4 @@
+from copy import deepcopy
 import json
 from pathlib import Path
 import unittest
@@ -8,6 +9,28 @@ import merge_wave_view as view
 
 
 class WaveView(unittest.TestCase):
+    def test_historical_census_retains_every_registered_repository_and_frontier(self):
+        root = view.merge_intake.ROOT
+        folder = root / "verification/experiments/merge-intake-hardening"
+        request = json.loads((folder / "survey.json").read_bytes())
+        initial = json.loads((folder / "first-assessment.json").read_bytes())
+        view.check_initial_census(root, request, initial)
+        for removed in (["json"], list(request["sources"])):
+            with self.subTest(removed=removed):
+                cut = deepcopy(initial)
+                for name in removed:
+                    del cut["repositories"][name]
+                with self.assertRaisesRegex(ValueError, "every registered repository"):
+                    view.check_initial_census(root, request, cut)
+        cut = deepcopy(initial)
+        cut["repositories"]["text"]["population"] = 1
+        with self.assertRaisesRegex(ValueError, "disagree with the frozen discovery export"):
+            view.check_initial_census(root, request, cut)
+        cut = deepcopy(initial)
+        cut["repositories"]["json"]["frontier"] = initial["repositories"]["text"]["frontier"]
+        with self.assertRaisesRegex(ValueError, "frontier differs"):
+            view.check_initial_census(root, request, cut)
+
     def test_rewritten_source_read_requires_the_original_owner_digest_and_empty_run_history(self):
         case = Path("project/assessments/source")
         pins = {"parent": "a" * 40, "fix": "b" * 40}

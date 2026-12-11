@@ -701,10 +701,15 @@ def bind(q, data: dict, child: dict, declaration: dict, member: dict, family: st
         view = resolved_view
     # What the other views of its round list and its own does not: hidden from it wherever it is (worker_view.hidden),
     # when its view narrows its checkout. A view that does not hides nothing, and withholds nothing.
-    mine = {a["path"] for a in view.get("assets") or []}
-    withheld = sorted({a["path"] for other in declaration["views"].values() for a in other.get("assets") or []} - mine)
-    if withheld and rounds.narrows(view):
-        resolved_view["withheld"] = withheld
+    if rounds.narrows(view):
+        mine = {a["path"] for a in view.get("assets") or []}
+        withheld = {a["path"] for other in declaration["views"].values() for a in other.get("assets") or []}
+        # A new queue entry can keep the original brief's filename under a different name.
+        parent_copy = (named(q, data, parent) or {}).get("copy")
+        if parent_copy:
+            withheld.add(parent_copy)
+        if withheld - mine:
+            resolved_view["withheld"] = sorted(withheld - mine)
     if view["mode"] == "fork":   # reached only with `fallback: fresh` (view_refusal): the fork itself is not built
         resolved_view.update(session="fresh", effective="fresh", fallbackTaken=(
             f"fresh: starting a case's session as a fork is not built, so the worker began without the context of the session "

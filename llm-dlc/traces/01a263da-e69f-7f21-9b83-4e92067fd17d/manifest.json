@@ -12,61 +12,61 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-11T06:47:00.510Z",
-  "ended": "2026-12-11T07:17:58.778Z",
-  "duration_seconds": 1858,
+  "ended": "2026-12-11T07:39:25.236Z",
+  "duration_seconds": 3145,
   "stats": {
     "turns": 1,
-    "api_calls": 118,
-    "tool_calls": 346,
-    "tool_errors": 12,
+    "api_calls": 185,
+    "tool_calls": 476,
+    "tool_errors": 21,
     "compactions": 0,
-    "peak_context_tokens": 253771,
+    "peak_context_tokens": 314895,
     "usage": {
-      "input_tokens": 199796,
-      "output_tokens": 59768,
-      "cache_read_input_tokens": 21178752,
+      "input_tokens": 239205,
+      "output_tokens": 88634,
+      "cache_read_input_tokens": 40530048,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 220,
-    "exec": 116,
-    "apply_patch": 8,
-    "wait": 2
+    "Bash": 282,
+    "exec": 171,
+    "wait": 14,
+    "apply_patch": 9
   },
   "files_touched": [
-    "~/code/in-the-loop-foundation-domain-streams/llm-dlc/loops/in-the-loop-merge-intake-hardening-brief-results.md",
-    "~/code/in-the-loop-foundation-domain-streams/llm-dlc/tools/merge_project.py",
-    "~/code/in-the-loop-foundation-domain-streams/llm-dlc/tools/merge_wave_view.py",
-    "~/code/in-the-loop-foundation-domain-streams/llm-dlc/tools/round_handoff.py",
-    "~/code/in-the-loop-foundation-domain-streams/llm-dlc/tools/test_merge_wave_view.py",
-    "~/code/in-the-loop-foundation-domain-streams/llm-dlc/tools/test_round_handoff.py",
-    "~/code/in-the-loop-foundation-domain-streams/verification/experiments/merge-intake-hardening/register.py",
-    "~/code/in-the-loop-foundation-domain-streams/verification/experiments/merge-intake-hardening/replay.py",
-    "~/code/in-the-loop-foundation-domain-streams/verification/experiments/merge-intake-hardening/windows.json"
+    "llm-dlc/loops/in-the-loop-merge-intake-hardening-brief-results.md",
+    "llm-dlc/tools/merge_project.py",
+    "llm-dlc/tools/merge_wave_view.py",
+    "llm-dlc/tools/round_handoff.py",
+    "llm-dlc/tools/test_merge_wave_view.py",
+    "llm-dlc/tools/test_round_handoff.py",
+    "verification/experiments/merge-intake-hardening/register.py",
+    "verification/experiments/merge-intake-hardening/replay.py",
+    "verification/experiments/merge-intake-hardening/windows.json"
   ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-11T06:47:00.510Z",
-      "ended": "2026-12-11T07:17:58.778Z",
+      "ended": "2026-12-11T07:39:25.236Z",
       "turns": 1,
-      "api_calls": 118,
+      "api_calls": 185,
       "usage": {
-        "input_tokens": 199796,
-        "output_tokens": 59768,
-        "cache_read_input_tokens": 21178752,
+        "input_tokens": 239205,
+        "output_tokens": 88634,
+        "cache_read_input_tokens": 40530048,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 253771
+      "peak_context_tokens": 314895
     }
   ],
   "log": {
-    "sha256": "ced39f7a76710df6e065bec0c0351c67e56651d818f4124fba68fd63d945522a",
-    "bytes": 2641528,
-    "lines": 1043,
-    "gzip_bytes": 588990,
-    "path": "llm-dlc/traces/01a263da-e69f-7f21-9b83-4e92067fd17d/logs/ced39f7a76710df6e065bec0c0351c67e56651d818f4124fba68fd63d945522a.jsonl.gz"
+    "sha256": "de674d0645198cb3b40e3424a6926357449912679cc8cd951d7d974e92332814",
+    "bytes": 3279111,
+    "lines": 1630,
+    "gzip_bytes": 677660,
+    "path": "llm-dlc/traces/01a263da-e69f-7f21-9b83-4e92067fd17d/logs/de674d0645198cb3b40e3424a6926357449912679cc8cd951d7d974e92332814.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -157,13 +157,49 @@
       "summary": "Stage round 1 of in-the-loop-merge-intake-hardening-2",
       "body": "The brief in-the-loop-merge-intake-hardening-2 declared its round 1 (3 position(s), 3 membership(s), plan b676e4b826bc). It is staged: nothing of it is released until the brief's phase has landed with the declaration.",
       "log_sha256": "ced39f7a76710df6e065bec0c0351c67e56651d818f4124fba68fd63d945522a"
+    },
+    {
+      "change_id": "vtmrnnwmltwotzmptzppyzqpkkuwnoxp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind merge census totals and worker views to registered inputs",
+      "body": "The project reader used to accept four merges when one of three registered repositories was omitted and zero when every repository was omitted. It now verifies the enrollment set, rows, counts and frontiers before reading a wave. The human view renders each distinct frontier. Offline replay checks the original input and output digests even after trace attachment rewrites a revision.\n\nNarrowed workers also withhold the actual parent brief named by the queue when its entry name differs from the filename. All three historical snapshots reproduced, both omission controls were refused and the original Jackson presentation was preserved. The changed-test run passed all 89 suites and 1,681 tests.",
+      "log_sha256": "3d355f319c1c08a1c39c40a0e20fcfc5a547f797903c979d747ffb88522c20d6"
+    },
+    {
+      "change_id": "zzpykxlxvnvwvkwwvwwvupqwkuvyurqr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stage the first historical merge from each repository",
+      "body": "The source pin job recovered the four missing inventories under their original merge observations. All six assessments qualify for review. Register the earliest merge from each repository first so its setup and publication records can be fixed before the second case uses them.\n\nRound 1 was staged under command 262763ff456b. Reoffering it returned the same receipt with one settled delivery. All three pin pairs and narrowed fresh worker views passed preflight. The wave allowance of 312 dollars uses the existing phase reservations. All 89 selected suites passed.",
+      "log_sha256": "bbafe0e525114c5f19ecc097a3c66fe72f51a82b19fcabaddf796e103b3a5a63"
+    },
+    {
+      "change_id": "ympqowrtyysrylzsrnuqnotoylkkrulp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the pin collector receipt into the historical replay",
+      "body": "The four recovered comparisons now carry the original pin output on the same line as the assessment. Its digest matches the input lock. The collector commit also supplies the watcher manifest that binds eleven earlier trace references. Regenerated the merged projections and indexed both historical replay scripts.\n\nThe source-recovery view still accounts for all six observations, and the staged declaration matches its settled delivery receipt. The merge tests passed all 46 selected suites with 896 tests, including the verification script inventory.",
+      "log_sha256": "de674d0645198cb3b40e3424a6926357449912679cc8cd951d7d974e92332814"
     }
   ],
   "logs": {
     "27c2be33c930c1a325994347a7994c247e5fccb1de8b6ff66733e954785c70fc": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 2238654,
+      "lines": 747,
+      "gzip_bytes": 527415,
+      "url": null
+    },
+    "3d355f319c1c08a1c39c40a0e20fcfc5a547f797903c979d747ffb88522c20d6": {
+      "bytes": 2843884,
+      "lines": 1222,
+      "gzip_bytes": 616267,
+      "url": null
+    },
+    "bbafe0e525114c5f19ecc097a3c66fe72f51a82b19fcabaddf796e103b3a5a63": {
+      "bytes": 3011321,
+      "lines": 1340,
+      "gzip_bytes": 642174,
       "url": null
     },
     "ced39f7a76710df6e065bec0c0351c67e56651d818f4124fba68fd63d945522a": {
@@ -171,9 +207,15 @@
       "lines": 1043,
       "gzip_bytes": 588990,
       "url": null
+    },
+    "de674d0645198cb3b40e3424a6926357449912679cc8cd951d7d974e92332814": {
+      "bytes": 3279111,
+      "lines": 1630,
+      "gzip_bytes": 677660,
+      "url": null
     }
   },
   "redaction_policy": 11,
   "generator": "llm-dlc/tools/sync.py",
-  "workspace": "~/code/in-the-loop"
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
 }
