@@ -805,6 +805,17 @@ def gradle_runtime(listed: Path) -> list[tuple[str, str, Path]]:
     return [(kind, name, Path(path)) for kind, name, path in (line.split("\t") for line in listed.read_text().splitlines() if line.count("\t") == 2)]
 
 
+def gradle_cache_flags(version: str) -> list[str]:
+    """`--no-configuration-cache` for a Gradle that knows it (6.6 and later). An older one refuses the whole command
+    line for an option it does not know (json-java#1078's wrapper, Gradle 6.3: "Unknown command-line option
+    '--no-configuration-cache'"), and has no configuration cache to turn off. A version the pattern cannot read is
+    taken as a new one."""
+    numbers = re.match(r"(\d+)\.(\d+)", version or "")
+    if numbers and (int(numbers[1]), int(numbers[2])) < (6, 6):
+        return []
+    return ["--no-configuration-cache"]
+
+
 def gradle_project(module: str, named=None) -> str:
     """The Gradle path of the project in a module's folder: the folder's own, unless the profile says how the build
     names its projects (`gradleProject`: a name with `{folder}`, and the folder prefixes that keep their names)."""
@@ -1092,7 +1103,7 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
             tasks += [project(m) + ":jar" for m in jar_modules]
             tasks += [project(m) + ":itlRuntimeClasspath" for m in jar_modules if runtime_of(m)]
         cmd = [dist / f"gradle-{version}/bin/gradle", *([] if door else ["--offline"]), *(a for init in inits for a in ("-I", init)),
-               "--no-daemon", "--console=plain", "--max-workers=4", "--no-build-cache", "-Dorg.gradle.caching=false", "--no-configuration-cache", "--no-scan",
+               "--no-daemon", "--console=plain", "--max-workers=4", "--no-build-cache", "-Dorg.gradle.caching=false", *gradle_cache_flags(version), "--no-scan",
                "-Pkotlin.compiler.execution.strategy=in-process", "-Porg.gradle.java.installations.auto-detect=false",
                "-Porg.gradle.java.installations.auto-download=false", f"-Porg.gradle.java.installations.paths={','.join(str(h) for h in homes.values())}",
                f"-Dmaven.repo.local={work / 'mavenlocal-empty'}", *(values.get("gradleFlags") or []), "--continue", *tasks]
