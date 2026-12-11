@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-10T19:59:57.307Z",
-  "duration_seconds": 2169151,
+  "ended": "2026-12-11T06:39:54.077Z",
+  "duration_seconds": 2207547,
   "stats": {
-    "turns": 3760,
-    "api_calls": 16384,
-    "tool_calls": 14256,
-    "tool_errors": 143,
+    "turns": 3761,
+    "api_calls": 16426,
+    "tool_calls": 14297,
+    "tool_errors": 144,
     "compactions": 38,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 40706,
-      "output_tokens": 6627679,
-      "cache_read_input_tokens": 5214278592,
-      "cache_creation_input_tokens": 22715800
+      "input_tokens": 40790,
+      "output_tokens": 6649627,
+      "cache_read_input_tokens": 5231310454,
+      "cache_creation_input_tokens": 23140669
     }
   },
   "tools": {
-    "Bash": 13662,
+    "Bash": 13703,
     "SendMessage": 295,
     "Edit": 90,
     "ToolSearch": 47,
@@ -642,24 +642,24 @@
     {
       "index": 38,
       "started": "2026-12-10T13:51:15.776Z",
-      "ended": "2026-12-10T19:59:57.307Z",
-      "turns": 67,
-      "api_calls": 306,
+      "ended": "2026-12-11T06:39:54.077Z",
+      "turns": 68,
+      "api_calls": 348,
       "usage": {
-        "input_tokens": 752,
-        "output_tokens": 142816,
-        "cache_read_input_tokens": 83988663,
-        "cache_creation_input_tokens": 381780
+        "input_tokens": 836,
+        "output_tokens": 164764,
+        "cache_read_input_tokens": 101020525,
+        "cache_creation_input_tokens": 806649
       },
-      "peak_context_tokens": 396304
+      "peak_context_tokens": 433680
     }
   ],
   "log": {
-    "sha256": "093f01d283a64bec41638f257e8339868f4bb78cf8c34dab5b029c5bbc4a25e5",
-    "bytes": 257741053,
-    "lines": 151151,
-    "gzip_bytes": 40853053,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/093f01d283a64bec41638f257e8339868f4bb78cf8c34dab5b029c5bbc4a25e5.jsonl.gz"
+    "sha256": "9db56bcf1bcdffcbf75d8ef3587054b796397665b1f35aa80c1bc2372dbf68ac",
+    "bytes": 258269429,
+    "lines": 151577,
+    "gzip_bytes": 40911534,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/9db56bcf1bcdffcbf75d8ef3587054b796397665b1f35aa80c1bc2372dbf68ac.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -45849,51 +45849,59 @@
     },
     {
       "change_id": "ltmpylxuyrmxospoyvvqnssqnuktqopz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "87ebba62d56719fd911b9b3a6affb9b40b965b98",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "81b20eba9b4b334107c424a1a771cc2b9f554ccc5d7552a5cec704e200d663d5"
     },
     {
       "change_id": "vzulozkqrxrztuvluzonpywlqnvulptu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b1ac3b4d2e7a4aacf3aaf14af0d0a9076b8725ea",
+      "immutable": true,
       "summary": "Hold in-the-loop-merge-intake-hardening in the dead-letter list",
       "body": "in-the-loop-merge-intake-hardening stays in the brief queue's dead-letter list whatever the line does: Its parent's first turn (Codex Astra 6.2 max, shared product session abaf5e8b) was stopped at 2026-12-10 19:54:26 UTC by the provider's filter, 'This content was flagged for possible cybersecurity risk' (error_during_execution, 10 steps, 0.6 min, $0.13), after reading only its brief, llm-dlc/README.md and ARCHITECTURE.md. Per the user's policy (VF-061) it is neither retried nor rerouted; recorded under VF-061.. `brief_queue.py release in-the-loop-merge-intake-hardening` ends the hold.",
       "log_sha256": "88eecf31d34a4683122e765cced11c056f15b0c2b4781b4d4e7609260b69eb50"
     },
     {
       "change_id": "llnqwmvnyltsyvoxknnsrqovysopvzrz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b94e4983313ba7cfa7f44b09ec33ffce48943bcb",
+      "immutable": true,
       "summary": "Record turn 08's filter stop under VF-061",
       "body": "The queue's turn 08, in-the-loop-merge-intake-hardening (Codex Astra 6.2 max, shared product session abaf5e8b), was stopped by the provider's filter at 2026-12-10 19:54:26 UTC, 37 seconds into its first turn, after reading only its brief, llm-dlc/README.md and ARCHITECTURE.md. Per the user's no-fallback policy it is neither retried nor rerouted: the watcher held the entry under the provider-filter-stop policy, and this adds the update to VF-061, noting it is the first stop of a parent's own turn and the first in the shared product session.",
       "log_sha256": "7f412254ac065c981e9236c432cf256838f4f3a17c37faf83faeecb35153397f"
     },
     {
       "change_id": "ypzzqxkkkyzpnxoxwtmxlqrltqsporvt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e930f075f45ef647625f58ef17123812f2c30fb3",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "a60ecfed3e2882b28c1eedda6a07af5ebb21c28eaada37af6f6039fa12b6b70d"
     },
     {
       "change_id": "xkolmsomuokmystotprlyplrtupuvunp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ed9d355715ce8f745f389f0eb981e4ab626dbb14",
+      "immutable": true,
       "summary": "Hold merged-pr-effort-and-live-evaluation in the dead-letter list",
       "body": "merged-pr-effort-and-live-evaluation stays in the brief queue's dead-letter list whatever the line does: Its parent's first turn (Codex Astra 6.2 max, shared product session abaf5e8b) was stopped at 2026-12-10 19:57:37 UTC by the provider's filter, 'This content was flagged for possible cybersecurity risk' (error_during_execution), 11 seconds in, three minutes after turn 08's stop in the same session. Per the user's policy (VF-061) it is neither retried nor rerouted; recorded under VF-061.. `brief_queue.py release merged-pr-effort-and-live-evaluation` ends the hold.",
       "log_sha256": "fc19512efabebff1e7839d2db90a367dab088ddc558c1da1be9e73670725e7a6"
     },
     {
       "change_id": "xqoqpyupzvsllmyzuorwsoqpulwoqqop",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "8e8b93e3ef76a365972fd2037aba0a185cf5e4ea",
+      "immutable": true,
       "summary": "Record that the shared product session now trips the filter on resume",
       "body": "Turn 09, merged-pr-effort-and-live-evaluation, resumed the shared Codex product session abaf5e8b three minutes after turn 08's filter stop and was stopped after 0 steps and 0 tokens with the same 'possible cybersecurity risk' message, so the session's history itself now trips the provider's filter. The watcher held turn 09 under the provider-filter-stop policy and held the whole queue, since every remaining parent resumes the same session; VF-061 records both stops and that the routing of the remaining parents is the user's decision.",
       "log_sha256": "093f01d283a64bec41638f257e8339868f4bb78cf8c34dab5b029c5bbc4a25e5"
+    },
+    {
+      "change_id": "lvltssvlytxzqmuntpqolwzokqkopqum",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Take in-the-loop-merge-intake-hardening off the brief queue",
+      "body": "in-the-loop-merge-intake-hardening is taken off the brief queue (llm-dlc/tools/brief_queue.py remove). Its records and whatever of it landed stay as they are.",
+      "log_sha256": "9db56bcf1bcdffcbf75d8ef3587054b796397665b1f35aa80c1bc2372dbf68ac"
     }
   ],
   "logs": {
@@ -55769,6 +55777,12 @@
       "lines": 64446,
       "gzip_bytes": 16938948,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/9d95fbba9db3b0b6278764d7751bd108b7ca066775ec65bc2ca5b5b0bf4e3026.jsonl.gz"
+    },
+    "9db56bcf1bcdffcbf75d8ef3587054b796397665b1f35aa80c1bc2372dbf68ac": {
+      "bytes": 258269429,
+      "lines": 151577,
+      "gzip_bytes": 40911534,
+      "url": null
     },
     "9decbb1ff5058e936bead493e326e0daa17ab06f59870049f28f1047b9bf67dd": {
       "bytes": 135075693,
