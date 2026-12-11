@@ -18,7 +18,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-NEW-failed-job-outputs-counted-missing: a failed job that wrote none of its declared outputs is counted as a job-outputs original with custody `missing_input`
+### VF-130: a failed job that wrote none of its declared outputs is counted as a job-outputs original with custody `missing_input`
 
 - **Status**: open. The user asked for it to be recorded and not fixed for now (2026-12-11).
 - **Raised**: 2026-12-11 on `claude-vm`, by the queue's watcher. It comes from the dry run of the promotion of `develop` commit `76d884bd4061` (`sync.py release --rev 76d884bd406166511ed44d3416df8898fc43b37b --dry-run`).
