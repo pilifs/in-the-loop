@@ -1,0 +1,1398 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1772",
+  "kind": "landed",
+  "summary": "Does the first negative-length write reject the slice and leave an empty builder usable?",
+  "revisions": {
+    "parent": "8059e7453b3bb578ac48d3ea7e20d786fce2294e",
+    "fix": "7dafcba852a8d331cb9dc51dd644a05189fb06da"
+  },
+  "compare": "https://github.com/fasterxml/jackson-core/compare/8059e7453b3bb578ac48d3ea7e20d786fce2294e...7dafcba852a8d331cb9dc51dd644a05189fb06da",
+  "submittedHead": "fb21d5749d9fc902a8f34a6a9c5a3faefb728766",
+  "targetTip": "8059e7453b3bb578ac48d3ea7e20d786fce2294e",
+  "previousReport": "verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/review.md",
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "Q1",
+      "role": "Intent",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Call write(src, 0, -1).",
+      "statement": "ok/0/ → bounds/0/",
+      "basis": "Negative length is invalid. The parent loop exits before copying. The landed range check precedes the loop.",
+      "falsifier": "Any parent tuple other than ok/0/ or landed tuple other than bounds/0/, including an unexpected exception.",
+      "expected": {
+        "parent": {
+          "return": "ok/0/"
+        },
+        "fix": {
+          "return": "bounds/0/"
+        }
+      },
+      "deployment": "pins",
+      "observerChallenge": {
+        "alternative": "A negative length succeeds as an empty write.",
+        "observation": "Read designated outcome, size and complete ordered bytes: ok/0/ on parent, bounds/0/ on landing.",
+        "independentControl": "Q3 on a fresh builder. Call write(src, 1, 1)."
+      },
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "db543e54c998d5305291208a6a63b14dcd52639ed2ad06f65e35e0ab19147304",
+          "tools.jackson.core.util.ByteArrayBuilder": "e0ffee55fd0ae659202e45c575cb534687599b89903e7895d2d7fcba19e7782d"
+        },
+        "parent": {
+          "PublicCaller": "db543e54c998d5305291208a6a63b14dcd52639ed2ad06f65e35e0ab19147304",
+          "tools.jackson.core.util.ByteArrayBuilder": "29bc9fe49f3cc65253f62dbde87f26b4986eb098f10739b08ed4f7e9ac40de6c"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "ok/0/"
+          },
+          "receipt": "runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "bounds/0/"
+          },
+          "receipt": "runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "Q2",
+      "role": "Variation",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Reverse only the source byte order to cb and repeat Q1.",
+      "statement": "ok/0/ → bounds/0/",
+      "basis": "Changing byte order leaves the invalid length and the empty destination fixed.",
+      "falsifier": "Any parent tuple other than ok/0/ or landed tuple other than bounds/0/, including an unexpected exception.",
+      "expected": {
+        "parent": {
+          "return": "ok/0/"
+        },
+        "fix": {
+          "return": "bounds/0/"
+        }
+      },
+      "deployment": "pins",
+      "observerChallenge": {
+        "alternative": "The first source byte determines whether an invalid write is rejected.",
+        "observation": "Read designated outcome, size and complete ordered bytes: ok/0/ on parent, bounds/0/ on landing.",
+        "independentControl": "Q3 on a fresh builder. Call write(src, 1, 1)."
+      },
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "db543e54c998d5305291208a6a63b14dcd52639ed2ad06f65e35e0ab19147304",
+          "tools.jackson.core.util.ByteArrayBuilder": "e0ffee55fd0ae659202e45c575cb534687599b89903e7895d2d7fcba19e7782d"
+        },
+        "parent": {
+          "PublicCaller": "db543e54c998d5305291208a6a63b14dcd52639ed2ad06f65e35e0ab19147304",
+          "tools.jackson.core.util.ByteArrayBuilder": "29bc9fe49f3cc65253f62dbde87f26b4986eb098f10739b08ed4f7e9ac40de6c"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "ok/0/"
+          },
+          "receipt": "runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "bounds/0/"
+          },
+          "receipt": "runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "Q3",
+      "role": "Control",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q4",
+      "domain": "Call write(src, 1, 1).",
+      "statement": "ok/1/c → ok/1/c",
+      "basis": "The half-open slice [1,2) selects the second byte.",
+      "falsifier": "Any parent tuple other than ok/1/c or landed tuple other than ok/1/c, including an unexpected exception.",
+      "expected": {
+        "parent": {
+          "return": "ok/1/c"
+        },
+        "fix": {
+          "return": "ok/1/c"
+        }
+      },
+      "deployment": "pins",
+      "observerChallenge": {
+        "alternative": "The write ignores the offset and copies b.",
+        "observation": "Read designated outcome, size and complete ordered bytes: ok/1/c on parent, ok/1/c on landing.",
+        "independentControl": "Q4 on a fresh builder. Call write(src).",
+        "remainingQuestion": "Does the first negative-length write reject the slice and leave an empty builder usable?"
+      },
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "db543e54c998d5305291208a6a63b14dcd52639ed2ad06f65e35e0ab19147304",
+          "tools.jackson.core.util.ByteArrayBuilder": "e0ffee55fd0ae659202e45c575cb534687599b89903e7895d2d7fcba19e7782d"
+        },
+        "parent": {
+          "PublicCaller": "db543e54c998d5305291208a6a63b14dcd52639ed2ad06f65e35e0ab19147304",
+          "tools.jackson.core.util.ByteArrayBuilder": "29bc9fe49f3cc65253f62dbde87f26b4986eb098f10739b08ed4f7e9ac40de6c"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "ok/1/c"
+          },
+          "receipt": "runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "ok/1/c"
+          },
+          "receipt": "runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "Q4",
+      "role": "Control",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Call write(src).",
+      "statement": "ok/2/bc → ok/2/bc",
+      "basis": "A whole-array write selects both bytes in source order.",
+      "falsifier": "Any parent tuple other than ok/2/bc or landed tuple other than ok/2/bc, including an unexpected exception.",
+      "expected": {
+        "parent": {
+          "return": "ok/2/bc"
+        },
+        "fix": {
+          "return": "ok/2/bc"
+        }
+      },
+      "deployment": "pins",
+      "observerChallenge": {
+        "alternative": "The builder reverses the two bytes or drops one.",
+        "observation": "Read designated outcome, size and complete ordered bytes: ok/2/bc on parent, ok/2/bc on landing.",
+        "independentControl": "Q3 on a fresh builder. Call write(src, 1, 1).",
+        "remainingQuestion": "Does the first negative-length write reject the slice and leave an empty builder usable?"
+      },
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "db543e54c998d5305291208a6a63b14dcd52639ed2ad06f65e35e0ab19147304",
+          "tools.jackson.core.util.ByteArrayBuilder": "e0ffee55fd0ae659202e45c575cb534687599b89903e7895d2d7fcba19e7782d"
+        },
+        "parent": {
+          "PublicCaller": "db543e54c998d5305291208a6a63b14dcd52639ed2ad06f65e35e0ab19147304",
+          "tools.jackson.core.util.ByteArrayBuilder": "29bc9fe49f3cc65253f62dbde87f26b4986eb098f10739b08ed4f7e9ac40de6c"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "ok/2/bc"
+          },
+          "receipt": "runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "ok/2/bc"
+          },
+          "receipt": "runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "Q5",
+      "role": "Challenge",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Repeat Q1, then call write(src, 1, 1) on the same receiver after either exit.",
+      "statement": "ok/1/c → bounds/1/c",
+      "basis": "A rejected first write leaves position zero available to the next valid slice.",
+      "falsifier": "Any parent tuple other than ok/1/c or landed tuple other than bounds/1/c, including an unexpected exception.",
+      "expected": {
+        "parent": {
+          "return": "ok/1/c"
+        },
+        "fix": {
+          "return": "bounds/1/c"
+        }
+      },
+      "deployment": "pins",
+      "observerChallenge": {
+        "alternative": "Rejection leaves the cursor advanced or makes the next write fail.",
+        "observation": "Read designated outcome, size and complete ordered bytes: ok/1/c on parent, bounds/1/c on landing.",
+        "independentControl": "Q3 on a fresh builder. Call write(src, 1, 1)."
+      },
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "db543e54c998d5305291208a6a63b14dcd52639ed2ad06f65e35e0ab19147304",
+          "tools.jackson.core.util.ByteArrayBuilder": "e0ffee55fd0ae659202e45c575cb534687599b89903e7895d2d7fcba19e7782d"
+        },
+        "parent": {
+          "PublicCaller": "db543e54c998d5305291208a6a63b14dcd52639ed2ad06f65e35e0ab19147304",
+          "tools.jackson.core.util.ByteArrayBuilder": "29bc9fe49f3cc65253f62dbde87f26b4986eb098f10739b08ed4f7e9ac40de6c"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "ok/1/c"
+          },
+          "receipt": "runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "bounds/1/c"
+          },
+          "receipt": "runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q6",
+      "briefId": "Q6",
+      "role": "Control",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q4",
+      "domain": "Fresh ByteArrayBuilder(2), src contains decimal 17 then 34. Call write(src, 1, 1). Read size then the whole array in hex.",
+      "statement": "ok/1/22 on each revision.",
+      "basis": "Index 1 selects decimal 34, hex 22.",
+      "falsifier": "Any exit other than normal, size other than one, or hex other than 22.",
+      "expected": {
+        "parent": {
+          "return": "ok/1/22"
+        },
+        "fix": {
+          "return": "ok/1/22"
+        }
+      },
+      "deployment": "pins",
+      "observerChallenge": {
+        "alternative": "The slice ignores offset and copies decimal 17.",
+        "observation": "Read ok/1/22 on both. Copying the first marker yields ok/1/11.",
+        "independentControl": "Q4 on a fresh builder. Call write(src).",
+        "remainingQuestion": "Does the first negative-length write reject the slice and leave an empty builder usable?"
+      },
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "db543e54c998d5305291208a6a63b14dcd52639ed2ad06f65e35e0ab19147304",
+          "tools.jackson.core.util.ByteArrayBuilder": "e0ffee55fd0ae659202e45c575cb534687599b89903e7895d2d7fcba19e7782d"
+        },
+        "parent": {
+          "PublicCaller": "db543e54c998d5305291208a6a63b14dcd52639ed2ad06f65e35e0ab19147304",
+          "tools.jackson.core.util.ByteArrayBuilder": "29bc9fe49f3cc65253f62dbde87f26b4986eb098f10739b08ed4f7e9ac40de6c"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "ok/1/22"
+          },
+          "receipt": "runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "ok/1/22"
+          },
+          "receipt": "runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "negative-length-on-empty",
+      "role": "Challenge",
+      "method": "strict native checker with original-JVM readbacks",
+      "subjectId": "subject-717b9bb83eab",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "control": "q3",
+      "domain": "First write(src, offset, -1) with bc on a fresh ByteArrayBuilder(2), offset 0 or 1.",
+      "statement": "Reject with a bounds exception, leave size zero and materialize an empty array. False on parent, true on landing at each offset.",
+      "basis": "Negative length is invalid. The parent loop exits before copying. The landed range check precedes the loop.",
+      "falsifier": "A true parent readback or false landed readback at either offset.",
+      "observerChallenge": {
+        "alternative": "Treat negative length as an empty slice.",
+        "observation": "Check exception family, size and array length together. Replay offsets 0 and 1 on each original JVM deployment.",
+        "independentControl": "Q3 selects c at offset 1 and returns normally on both."
+      },
+      "sides": {
+        "parent": {
+          "claim": "negative-length-on-empty",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "receipt": "runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/native-parent.json",
+          "conclusion": "refuted by original JVM",
+          "witnesses": [
+            [
+              "0"
+            ],
+            [
+              "1"
+            ]
+          ],
+          "observations": [
+            {
+              "args": [
+                "0"
+              ],
+              "value": false
+            },
+            {
+              "args": [
+                "1"
+              ],
+              "value": false
+            }
+          ],
+          "formalConclusion": "refuted",
+          "checkerBlocker": "qualify the checker candidate violation independently",
+          "targetQualification": {
+            "status": "refuted",
+            "receipt": "runs/20261211-221134-pr-jackson-core-1772-review-74e877db/receipts/reject-negative-length-parent/20261211T232406Z-d6505a67/result.json",
+            "job": "20261211-221134-pr-jackson-core-1772-review-74e877db",
+            "checkedEntry": "EmptyBuilderRejectsNegativeLength#rejects(I)Z",
+            "engine": "native",
+            "bounds": {
+              "unwind": 32,
+              "maxArrayLength": 96
+            },
+            "assume": "offset >= 0 && offset <= 1",
+            "assert": "result",
+            "upstreamCommit": "8059e7453b3bb578ac48d3ea7e20d786fce2294e",
+            "upstreamJars": [
+              "2116a53417cf7f4d954e11d28992b96062ecdd5ff6353ab1811412ab8c24de15",
+              "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+            ],
+            "callerSha256": "6b1bb482348aacf058b7a88f1ad1f7075702bf3476c076ca74176a7cafd6ec15",
+            "jdk": "21.0.13+9-LTS",
+            "control": "q3",
+            "observations": 2,
+            "jvmClassOrigins": {
+              "EmptyBuilderRejectsNegativeLength": "6b1bb482348aacf058b7a88f1ad1f7075702bf3476c076ca74176a7cafd6ec15",
+              "tools.jackson.core.util.ByteArrayBuilder": "2116a53417cf7f4d954e11d28992b96062ecdd5ff6353ab1811412ab8c24de15",
+              "ch.randelshofer.fastdoubleparser.JavaDoubleParser": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+            },
+            "previousBounds": {
+              "unwind": 32,
+              "maxArrayLength": 96
+            },
+            "previousReceipt": "runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/native-parent.json",
+            "reason": "Check the same caller predicate with the original guard and bounds. Bind its concrete witness to independent JVM calls at both offsets, the valid second-byte control and each loaded archive.",
+            "counterexamples": [
+              [
+                {
+                  "name": "offset",
+                  "type": "int",
+                  "value": 0
+                }
+              ]
+            ],
+            "witnessReplay": "checker JVM replay"
+          }
+        },
+        "fix": {
+          "claim": "negative-length-on-empty",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "receipt": "runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/native-fix.json",
+          "conclusion": "matched on every replayed input",
+          "witnesses": [],
+          "observations": [
+            {
+              "args": [
+                "0"
+              ],
+              "value": true
+            },
+            {
+              "args": [
+                "1"
+              ],
+              "value": true
+            }
+          ],
+          "formalConclusion": "open",
+          "checkerBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(Ljava/util/function/BiFunction;III)Ljava/lang/RuntimeException;@jdk-21.0.13 (jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(java.util.function.BiFunction, int, int, int) at jdk.internal.util.Preconditions.checkFromIndexSize:397). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+          "targetQualification": {
+            "status": "unresolved",
+            "receipt": "runs/20261211-221134-pr-jackson-core-1772-review-74e877db/receipts/reject-negative-length-fix/20261211T232408Z-bf54e67b/result.json",
+            "job": "20261211-221134-pr-jackson-core-1772-review-74e877db",
+            "checkedEntry": "EmptyBuilderRejectsNegativeLength#rejects(I)Z",
+            "engine": "native",
+            "bounds": {
+              "unwind": 32,
+              "maxArrayLength": 96
+            },
+            "assume": "offset >= 0 && offset <= 1",
+            "assert": "result",
+            "upstreamCommit": "7dafcba852a8d331cb9dc51dd644a05189fb06da",
+            "upstreamJars": [
+              "e3331ec48caee74f9589cbaa60bdc201f6e4a8d699bd1cffe52f548c924bd3f1",
+              "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+            ],
+            "callerSha256": "6b1bb482348aacf058b7a88f1ad1f7075702bf3476c076ca74176a7cafd6ec15",
+            "jdk": "21.0.13+9-LTS",
+            "control": "q3",
+            "observations": 2,
+            "jvmClassOrigins": {
+              "EmptyBuilderRejectsNegativeLength": "6b1bb482348aacf058b7a88f1ad1f7075702bf3476c076ca74176a7cafd6ec15",
+              "tools.jackson.core.util.ByteArrayBuilder": "e3331ec48caee74f9589cbaa60bdc201f6e4a8d699bd1cffe52f548c924bd3f1",
+              "ch.randelshofer.fastdoubleparser.JavaDoubleParser": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+            },
+            "previousBounds": {
+              "unwind": 32,
+              "maxArrayLength": 96
+            },
+            "previousReceipt": "runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/native-fix.json",
+            "reason": "Check the same caller predicate with the original guard and bounds. Bind its concrete witness to independent JVM calls at both offsets, the valid second-byte control and each loaded archive.",
+            "firstOperation": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(Ljava/util/function/BiFunction;III)Ljava/lang/RuntimeException;@jdk-21.0.13 (jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(java.util.function.BiFunction, int, int, int) at jdk.internal.util.Preconditions.checkFromIndexSize:397). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+          }
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261211-221134-pr-jackson-core-1772-review-f2546d70",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "a648fd5f40245a09f6f931a30dff52dce908c7c2",
+      "finishedAt": "2026-12-11T23:07:06+00:00",
+      "receiptSha256": "5c9c4a330fc7a310491a59137c66830be64e3fd1acee0229b58f65b376eb5913",
+      "specification": "../../../../../../../jobs/2026/12/11/20261211-221134-pr-jackson-core-1772-review-f2546d70.json",
+      "wallSeconds": 90.3,
+      "previousRegistration": "recorded against the preceding version of the plan or setup",
+      "evidence": "runs/20261211-221134-pr-jackson-core-1772-review-f2546d70/execution.json",
+      "gradedAgainst": {
+        "revision": 0,
+        "planSha256": "38b4166af1c172c63172789a44dab92d9130541a4dbdb09cfaaf1faefc8f401d",
+        "rows": [
+          {
+            "claim": "q1",
+            "side": "parent",
+            "conclusion": "open",
+            "observation": {
+              "return": "ok/0/"
+            }
+          },
+          {
+            "claim": "q2",
+            "side": "parent",
+            "conclusion": "open",
+            "observation": {
+              "return": "ok/0/"
+            }
+          },
+          {
+            "claim": "q3",
+            "side": "parent",
+            "conclusion": "open",
+            "observation": {
+              "return": "ok/1/c"
+            }
+          },
+          {
+            "claim": "q4",
+            "side": "parent",
+            "conclusion": "open",
+            "observation": {
+              "return": "ok/2/bc"
+            }
+          },
+          {
+            "claim": "q5",
+            "side": "parent",
+            "conclusion": "open",
+            "observation": {
+              "return": "ok/1/c"
+            }
+          },
+          {
+            "claim": "q6",
+            "side": "parent",
+            "conclusion": "open",
+            "observation": {
+              "return": "ok/1/22"
+            }
+          },
+          {
+            "claim": "q1",
+            "side": "fix",
+            "conclusion": "open",
+            "observation": {
+              "return": "bounds/0/"
+            }
+          },
+          {
+            "claim": "q2",
+            "side": "fix",
+            "conclusion": "open",
+            "observation": {
+              "return": "bounds/0/"
+            }
+          },
+          {
+            "claim": "q3",
+            "side": "fix",
+            "conclusion": "open",
+            "observation": {
+              "return": "ok/1/c"
+            }
+          },
+          {
+            "claim": "q4",
+            "side": "fix",
+            "conclusion": "open",
+            "observation": {
+              "return": "ok/2/bc"
+            }
+          },
+          {
+            "claim": "q5",
+            "side": "fix",
+            "conclusion": "open",
+            "observation": {
+              "return": "bounds/1/c"
+            }
+          },
+          {
+            "claim": "q6",
+            "side": "fix",
+            "conclusion": "open",
+            "observation": {
+              "return": "ok/1/22"
+            }
+          }
+        ],
+        "basis": "the attempt's own collected outcomes, held to the predictions of the plan it ran under; its artifacts' binding to the setup is not checked again here"
+      },
+      "openPairedClaims": {}
+    },
+    {
+      "job": "20261211-221134-pr-jackson-core-1772-review-1d74b80b",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "f52ee23f534773b306737e3e18bb1d94e2bf3abb",
+      "finishedAt": "2026-12-11T23:14:32+00:00",
+      "receiptSha256": "7c23b42da80f556a8af0c97c1b5ed7ad969354e910a873b6cd253179f22e1040",
+      "specification": "../../../../../../../jobs/2026/12/11/20261211-221134-pr-jackson-core-1772-review-1d74b80b.json",
+      "wallSeconds": 87.5,
+      "evidence": "runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/execution.json"
+    },
+    {
+      "job": "20261211-221134-pr-jackson-core-1772-review-74e877db",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "60220fb3c51dcdaacc1677724c92c4b49ee4ee33",
+      "finishedAt": "2026-12-11T23:24:10+00:00",
+      "receiptSha256": "ba0347712068038af09fa3cc81cfc3368d5e3d8d7e19342c90e5d21bb779eb2e",
+      "specification": "../../../../../../../jobs/2026/12/11/20261211-221134-pr-jackson-core-1772-review-74e877db.json",
+      "wallSeconds": 87.0,
+      "evidence": "runs/20261211-221134-pr-jackson-core-1772-review-74e877db/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/pr-jackson-core-1772-bce355eb3961/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/a610eaca6311d4996f73fea41c3485317bd6274eba4bbacd5c37cb1a634da508.json",
+        "job": "20261211-074556-pr-jackson-core-1772-pr-1772-landed-tests-4eb29130",
+        "jobStatus": "passed",
+        "conditions": [
+          {
+            "kind": "reconstructed-input",
+            "side": "both",
+            "by": [
+              "receipt dab9ccad2008"
+            ],
+            "what": "an unreleased input is a reconstruction: jackson-bom at 204a5f43292d (3.3.0-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree 0dc36e0de6b1"
+          }
+        ]
+      },
+      {
+        "task": "rebuilt-inputs",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/dab9ccad20083162a7e1adf34d21bb8b8c26dd75d096b73767956083ad7af0dc.json",
+        "job": "20261211-074556-pr-jackson-core-1772-pr-1772-rebuilt-inpu-64983fb7",
+        "jobStatus": "passed"
+      },
+      {
+        "task": "caller-runtime",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/42a687ba234e88312c23d0286d9c0d67fe8f59b19a48313651d6a53f8b9e9ce0.json",
+        "job": "20261211-074556-pr-jackson-core-1772-pr-1772-caller-runti-36a4967c",
+        "jobStatus": "passed",
+        "conditions": [
+          {
+            "kind": "reconstructed-input",
+            "side": "both",
+            "by": [
+              "receipt dab9ccad2008"
+            ],
+            "what": "an unreleased input is a reconstruction: jackson-bom at 204a5f43292d (3.3.0-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree 0dc36e0de6b1"
+          }
+        ]
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3",
+      "q4",
+      "q6"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [
+      "negative-length-on-empty"
+    ],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 14
+    },
+    "timeToFirstUsefulSeconds": 3331.998581,
+    "maintainerQuestions": 0,
+    "callerTargetConclusions": {
+      "refuted": 1,
+      "unresolved": 1
+    },
+    "openFormalSides": 1
+  },
+  "questions": [],
+  "priorWork": "verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/review.md measured a prefixed builder. Reuse its caller-runtime receipt for the same pins and record the defining bytes.",
+  "planRevision": {
+    "revision": 1,
+    "planSha256": "4660a440622e297e523d7b6e986d22fd6b271476d33ec1ba7a253debab134311",
+    "frozenSha256": "38b4166af1c172c63172789a44dab92d9130541a4dbdb09cfaaf1faefc8f401d",
+    "revisions": [
+      {
+        "revision": 1,
+        "by": {
+          "phase": "domain",
+          "run": "proof-line-2e21bd26382a73fafd"
+        },
+        "at": "2026-12-11T23:09:40Z",
+        "what": "Bind each finite claim to the prepared caller and builder class digests registered in its public history.",
+        "why": "The first job measured matching loaded bytes, but the publisher left the claims open because the plan omitted the matching class pins. Copy the pre-run registrations from the public manifest and rerun with identical histories, predictions, controls, caller and archives.",
+        "kinds": [
+          "control",
+          "prediction"
+        ],
+        "planSha256": "4660a440622e297e523d7b6e986d22fd6b271476d33ec1ba7a253debab134311",
+        "registers": [
+          "q1",
+          "q2",
+          "q3",
+          "q4",
+          "q5",
+          "q6"
+        ],
+        "afterEvidence": true,
+        "evidenceSeen": [
+          "20261211-221134-pr-jackson-core-1772-review-f2546d70"
+        ]
+      }
+    ]
+  },
+  "planSha256": "4660a440622e297e523d7b6e986d22fd6b271476d33ec1ba7a253debab134311",
+  "assessment": "empty-builder-registered",
+  "previousAssessment": "../../review.md",
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "b26033364e78fd884e7d4151d8871980f899e4c8d671e755e2937a6b9e9aa66b"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/fasterxml/jackson-core/pull/1772",
+    "revisions": {
+      "parent": "8059e7453b3bb578ac48d3ea7e20d786fce2294e",
+      "fix": "7dafcba852a8d331cb9dc51dd644a05189fb06da"
+    },
+    "trees": {
+      "parent": "051061ff8ada54b23182c01d9ea2af5f097700ac",
+      "fix": "7d91481f4bda81216a5197dabab7507ea280aa27"
+    },
+    "changedFiles": 3,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-4ad396ecf24c",
+        "subject": "documentation",
+        "consumer": "API readers",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "changed source blobs",
+        "rationale": [
+          "The changed release note or changelog is read as project documentation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "release-notes/VERSION",
+            "blob": "32167e240b58d7f91c729644f7d8508db6a024e8",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "release-notes/VERSION",
+            "blob": "aaaa7df75fa50b0eee7db4f474031d4320d3be25",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      },
+      {
+        "id": "subject-717b9bb83eab",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/main/java/tools/jackson/core/util/ByteArrayBuilder.java",
+            "blob": "e4cfb0aee5f3bcbb1c94da8d19ea3e1196ac80ad",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "ba631b2092ab06741859b1ed9942272c861873ed"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/tools/jackson/core/util/ByteArrayBuilder.java",
+            "blob": "edcfed43ed7f6500dbb4fa0281cf5f8ca2cb5968",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "ba631b2092ab06741859b1ed9942272c861873ed"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-ce32392dd550",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/test/java/tools/jackson/core/unittest/util/ByteArrayBuilderTest.java",
+            "blob": "3c3ead31f1c9f3229fc23341601c9ba4171606b2",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "ba631b2092ab06741859b1ed9942272c861873ed"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/test/java/tools/jackson/core/unittest/util/ByteArrayBuilderTest.java",
+            "blob": "65509e98417c9f6697b0d4469025ad19b1101439",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "ba631b2092ab06741859b1ed9942272c861873ed"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "q1",
+      "domain": "Call write(src, 0, -1).",
+      "role": "Intent",
+      "population": "new",
+      "statement": "ok/0/ → bounds/0/",
+      "basis": "Negative length is invalid. The parent loop exits before copying. The landed range check precedes the loop.",
+      "falsifier": "Any parent tuple other than ok/0/ or landed tuple other than bounds/0/, including an unexpected exception.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "ok/0/"
+        },
+        "fix": {
+          "return": "bounds/0/"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/observations.json",
+          "observed": {
+            "return": "ok/0/"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/observations.json",
+          "observed": {
+            "return": "bounds/0/"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q2",
+      "domain": "Reverse only the source byte order to cb and repeat Q1.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "ok/0/ → bounds/0/",
+      "basis": "Changing byte order leaves the invalid length and the empty destination fixed.",
+      "falsifier": "Any parent tuple other than ok/0/ or landed tuple other than bounds/0/, including an unexpected exception.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "ok/0/"
+        },
+        "fix": {
+          "return": "bounds/0/"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/observations.json",
+          "observed": {
+            "return": "ok/0/"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/observations.json",
+          "observed": {
+            "return": "bounds/0/"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q3",
+      "domain": "Call write(src, 1, 1).",
+      "role": "Control",
+      "population": "new",
+      "statement": "ok/1/c → ok/1/c",
+      "basis": "The half-open slice [1,2) selects the second byte.",
+      "falsifier": "Any parent tuple other than ok/1/c or landed tuple other than ok/1/c, including an unexpected exception.",
+      "control": "q4",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "ok/1/c"
+        },
+        "fix": {
+          "return": "ok/1/c"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/observations.json",
+          "observed": {
+            "return": "ok/1/c"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/observations.json",
+          "observed": {
+            "return": "ok/1/c"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q4",
+      "domain": "Call write(src).",
+      "role": "Control",
+      "population": "new",
+      "statement": "ok/2/bc → ok/2/bc",
+      "basis": "A whole-array write selects both bytes in source order.",
+      "falsifier": "Any parent tuple other than ok/2/bc or landed tuple other than ok/2/bc, including an unexpected exception.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "ok/2/bc"
+        },
+        "fix": {
+          "return": "ok/2/bc"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/observations.json",
+          "observed": {
+            "return": "ok/2/bc"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/observations.json",
+          "observed": {
+            "return": "ok/2/bc"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q5",
+      "domain": "Repeat Q1, then call write(src, 1, 1) on the same receiver after either exit.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "ok/1/c → bounds/1/c",
+      "basis": "A rejected first write leaves position zero available to the next valid slice.",
+      "falsifier": "Any parent tuple other than ok/1/c or landed tuple other than bounds/1/c, including an unexpected exception.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "ok/1/c"
+        },
+        "fix": {
+          "return": "bounds/1/c"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/observations.json",
+          "observed": {
+            "return": "ok/1/c"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/observations.json",
+          "observed": {
+            "return": "bounds/1/c"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q6",
+      "domain": "Fresh ByteArrayBuilder(2), src contains decimal 17 then 34. Call write(src, 1, 1). Read size then the whole array in hex.",
+      "role": "Control",
+      "population": "new",
+      "statement": "ok/1/22 on each revision.",
+      "basis": "Index 1 selects decimal 34, hex 22.",
+      "falsifier": "Any exit other than normal, size other than one, or hex other than 22.",
+      "control": "q4",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "ok/1/22"
+        },
+        "fix": {
+          "return": "ok/1/22"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/observations.json",
+          "observed": {
+            "return": "ok/1/22"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/observations.json",
+          "observed": {
+            "return": "ok/1/22"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "negative-length-on-empty",
+      "domain": "First write(src, offset, -1) with bc on a fresh ByteArrayBuilder(2), offset 0 or 1.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Reject with a bounds exception, leave size zero and materialize an empty array. False on parent, true on landing at each offset.",
+      "basis": "Negative length is invalid. The parent loop exits before copying. The landed range check precedes the loop.",
+      "falsifier": "A true parent readback or false landed readback at either offset.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "refuted by original JVM",
+          "receipt": "runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/native-parent.json"
+        },
+        "fix": {
+          "outcome": "matched on every replayed input",
+          "receipt": "runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/native-fix.json"
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {
+        "parent": {
+          "status": "refuted",
+          "bounds": {
+            "unwind": 32,
+            "maxArrayLength": 96
+          },
+          "assume": "offset >= 0 && offset <= 1",
+          "assert": "result",
+          "checkedEntry": "EmptyBuilderRejectsNegativeLength#rejects(I)Z",
+          "jdk": "21.0.13+9-LTS",
+          "receipt": "runs/20261211-221134-pr-jackson-core-1772-review-74e877db/receipts/reject-negative-length-parent/20261211T232406Z-d6505a67/result.json"
+        },
+        "fix": {
+          "status": "unresolved",
+          "bounds": {
+            "unwind": 32,
+            "maxArrayLength": 96
+          },
+          "assume": "offset >= 0 && offset <= 1",
+          "assert": "result",
+          "checkedEntry": "EmptyBuilderRejectsNegativeLength#rejects(I)Z",
+          "jdk": "21.0.13+9-LTS",
+          "firstOperation": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(Ljava/util/function/BiFunction;III)Ljava/lang/RuntimeException;@jdk-21.0.13 (jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(java.util.function.BiFunction, int, int, int) at jdk.internal.util.Preconditions.checkFromIndexSize:397). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+          "receipt": "runs/20261211-221134-pr-jackson-core-1772-review-74e877db/receipts/reject-negative-length-fix/20261211T232408Z-bf54e67b/result.json"
+        }
+      },
+      "pairedFormal": false,
+      "firstOperation": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(Ljava/util/function/BiFunction;III)Ljava/lang/RuntimeException;@jdk-21.0.13 (jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(java.util.function.BiFunction, int, int, int) at jdk.internal.util.Preconditions.checkFromIndexSize:397). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 7
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "q1",
+      "q2",
+      "q3",
+      "q4",
+      "q5",
+      "q6",
+      "negative-length-on-empty"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "compatible",
+          "version": "21",
+          "prerequisite": "Public API and compatible JDK for separately compiled caller."
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "42a687ba234e88312c23d0286d9c0d67fe8f59b19a48313651d6a53f8b9e9ce0",
+        "jobReceiptSha256": "64f7ca48715f9dd2d660d1f3b8e524d2a7d684bdec77bc2c0fb8f2c7c0ac60ce",
+        "revisions": {
+          "parent": "8059e7453b3bb578ac48d3ea7e20d786fce2294e",
+          "fix": "7dafcba852a8d331cb9dc51dd644a05189fb06da"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "compatible",
+          "version": "21",
+          "prerequisite": "Original root module JAR for each pin, ordered runtime dependencies and identified JVM."
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "42a687ba234e88312c23d0286d9c0d67fe8f59b19a48313651d6a53f8b9e9ce0",
+        "jobReceiptSha256": "64f7ca48715f9dd2d660d1f3b8e524d2a7d684bdec77bc2c0fb8f2c7c0ac60ce",
+        "revisions": {
+          "parent": "8059e7453b3bb578ac48d3ea7e20d786fce2294e",
+          "fix": "7dafcba852a8d331cb9dc51dd644a05189fb06da"
+        }
+      },
+      "checker": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "compatible",
+          "version": "21",
+          "prerequisite": "Same original archives, ordered runtime dependencies, separately compiled predicate and independent JVM readbacks at both admitted offsets."
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "42a687ba234e88312c23d0286d9c0d67fe8f59b19a48313651d6a53f8b9e9ce0",
+        "jobReceiptSha256": "64f7ca48715f9dd2d660d1f3b8e524d2a7d684bdec77bc2c0fb8f2c7c0ac60ce",
+        "revisions": {
+          "parent": "8059e7453b3bb578ac48d3ea7e20d786fce2294e",
+          "fix": "7dafcba852a8d331cb9dc51dd644a05189fb06da"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(Ljava/util/function/BiFunction;III)Ljava/lang/RuntimeException;@jdk-21.0.13 (jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(java.util.function.BiFunction, int, int, int) at jdk.internal.util.Preconditions.checkFromIndexSize:397). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+  "findings": []
+}
