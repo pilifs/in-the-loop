@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T23:44:58.683Z",
-  "ended": "2026-12-11T12:27:53.498Z",
-  "duration_seconds": 304975,
+  "ended": "2026-12-11T12:29:11.169Z",
+  "duration_seconds": 305052,
   "stats": {
     "turns": 28,
-    "api_calls": 733,
-    "tool_calls": 1527,
-    "tool_errors": 41,
+    "api_calls": 738,
+    "tool_calls": 1540,
+    "tool_errors": 42,
     "compactions": 2,
     "peak_context_tokens": 516862,
     "usage": {
-      "input_tokens": 2898444,
-      "output_tokens": 359572,
-      "cache_read_input_tokens": 208512256,
+      "input_tokens": 2903419,
+      "output_tokens": 362920,
+      "cache_read_input_tokens": 211424640,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 817,
-    "exec": 684,
+    "Bash": 824,
+    "exec": 690,
     "wait": 18,
     "apply_patch": 6,
     "request_user_input_async": 2
@@ -72,24 +72,24 @@
     {
       "index": 2,
       "started": "2026-12-09T11:53:07.950Z",
-      "ended": "2026-12-11T12:27:53.498Z",
+      "ended": "2026-12-11T12:29:11.169Z",
       "turns": 12,
-      "api_calls": 213,
+      "api_calls": 218,
       "usage": {
-        "input_tokens": 1028484,
-        "output_tokens": 90180,
-        "cache_read_input_tokens": 60997632,
+        "input_tokens": 1033459,
+        "output_tokens": 93528,
+        "cache_read_input_tokens": 63910016,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 480711
+      "peak_context_tokens": 488601
     }
   ],
   "log": {
-    "sha256": "001b254b2290131469cfe06f00f53a40a5ec96bfe7a57377d47f2ce1335cb040",
-    "bytes": 14462915,
-    "lines": 5984,
-    "gzip_bytes": 2809792,
-    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/001b254b2290131469cfe06f00f53a40a5ec96bfe7a57377d47f2ce1335cb040.jsonl.gz"
+    "sha256": "4fdfc096a63438f31c93bc35c18b040717de01fc1e85206223ee3711fa5998d7",
+    "bytes": 14543762,
+    "lines": 6027,
+    "gzip_bytes": 2824117,
+    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/4fdfc096a63438f31c93bc35c18b040717de01fc1e85206223ee3711fa5998d7.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -1724,6 +1724,14 @@
       "summary": "Merge the single-agent run pr-commons-text-768-6142adec02c9-brief-set...",
       "body": "The single-agent run pr-commons-text-768-6142adec02c9-brief-setup (session 664be9c5-dbc6-4b76-acaf-6689144a1958) worked in the workspace proof-line-616a0b34171eb356ba while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "001b254b2290131469cfe06f00f53a40a5ec96bfe7a57377d47f2ce1335cb040"
+    },
+    {
+      "change_id": "xxuwxzxroqqssuswszorsxxtpnkolnxn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set the blocked entry pr-commons-text-768-6142adec02c9-brief aside",
+      "body": "pr-commons-text-768-6142adec02c9-brief is blocked at setup-land: single_run.py land pr-commons-text-768-6142adec02c9-brief-setup: single_run.py: the merge is made but its commit reported: og, and a merge brings that here\nERROR change ymkzvrrtunts: points at log e65378c930a9 of abb3e616-6c8a-4293-ad77-125d5f53045e, which this tree's manifest predates: workspace proof-line-f096b3e50b4d63dd94's copy of it lists the log, and a merge brings that here\n1161 session(s): 2 error(s), 10 warning(s) for a person to judge, 8726 note(s) needing no action (sync.py check lists them), archive snapshot byte verifications: 0, workspace snapshot byte verifications: 4, workspace bytes inflated for identification: 37107786\nthe check after commit kvympqtpsqzo found errors: fix them and commit the fix. It leaves the brief queue for the dead-letter list, with its state, its records and its place, so that the queue reaches what is behind it. After each landing its blocker is asked again against the landed line.",
+      "log_sha256": "4fdfc096a63438f31c93bc35c18b040717de01fc1e85206223ee3711fa5998d7"
     }
   ],
   "logs": {
@@ -1965,6 +1973,12 @@
       "bytes": 11341436,
       "lines": 4943,
       "gzip_bytes": 2160239,
+      "url": null
+    },
+    "4fdfc096a63438f31c93bc35c18b040717de01fc1e85206223ee3711fa5998d7": {
+      "bytes": 14543762,
+      "lines": 6027,
+      "gzip_bytes": 2824117,
       "url": null
     },
     "50aa9fb1472652535e01c4788e13ebe332c63494a1ffd143f5b0ba00b942dc89": {
