@@ -30,13 +30,13 @@ Written by `jobs/setup.py record` from `verification/setups/pr-jackson-core-1772
 
 ### What is ready, at which level, by which receipt
 
+- pr-1772: landed-tests at `tests-run`, by receipt `verification/readiness/receipts/a610eaca6311d4996f73fea41c3485317bd6274eba4bbacd5c37cb1a634da508.json` (1 fetch run and 1 offline run(s), 13 test(s) executed). Lock entries: `revision:jackson-core@7dafcba852a8d331cb9dc51dd644a05189fb06da`, `revision:jackson-core@8059e7453b3bb578ac48d3ea7e20d786fce2294e`, `tool:jdk-21.0.13-9-LTS`, `tool:maven-3.10.0`, `tool:maven-wrapper-3.9.11-0a8e45f9de5adff0`. Job `20261211-074556-pr-jackson-core-1772-pr-1772-landed-tests-4eb29130`: recorded-elsewhere.
 - pr-1772: rebuilt-inputs at `builds`, by receipt `verification/readiness/receipts/dab9ccad20083162a7e1adf34d21bb8b8c26dd75d096b73767956083ad7af0dc.json` (1 fetch run and 1 offline run(s)). Lock entries: `revision:jackson-bom@204a5f43292dd0405aaad0955fbc8be80ef6dfe3`, `revision:jackson-core@7dafcba852a8d331cb9dc51dd644a05189fb06da`, `revision:jackson-core@8059e7453b3bb578ac48d3ea7e20d786fce2294e`, `tool:jdk-21.0.13-9-LTS`, `tool:maven-3.10.0`, `tool:maven-wrapper-3.9.11-0a8e45f9de5adff0`. Job `20261211-074556-pr-jackson-core-1772-pr-1772-rebuilt-inpu-64983fb7`: recorded-elsewhere.
+- pr-1772: caller-runtime at `builds`, by receipt `verification/readiness/receipts/42a687ba234e88312c23d0286d9c0d67fe8f59b19a48313651d6a53f8b9e9ce0.json` (1 fetch run and 1 offline run(s)). Lock entries: `revision:jackson-core@7dafcba852a8d331cb9dc51dd644a05189fb06da`, `revision:jackson-core@8059e7453b3bb578ac48d3ea7e20d786fce2294e`, `tool:jdk-21.0.13-9-LTS`, `tool:maven-3.10.0`, `tool:maven-wrapper-3.9.11-0a8e45f9de5adff0`. Job `20261211-074556-pr-jackson-core-1772-pr-1772-caller-runti-36a4967c`: recorded-elsewhere.
 
 ### What was withheld, and why
 
-- pr-1772: landed-tests at `tests-run`: waiting: readiness a610eaca6311 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)
-- pr-1772: caller-runtime at `builds`: waiting: readiness 42a687ba234e has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)
-- pr-1772: caller-runtime: withheld at the plan stage (needed-by-every-claim): the plan's task `caller-runtime` (`route`, `compile`, `observation`) is asked for and not ready (waiting: readiness 42a687ba234e has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)): the proof stage admits no claim of the plan without it (it serves `compile`, `observation`, `route`), so the setup is not complete. Make it ready, map the name to a ready task that meets the role (`setup.py map`), or revise the plan (`project_plan.py revise`)
+Nothing.
 
 ### The judgment calls, and by whom
 
@@ -50,14 +50,25 @@ Written by `jobs/setup.py record` from `verification/setups/pr-jackson-core-1772
 
 **May rely on:**
 
+- pr-1772 landed-tests: ready at `tests-run` by receipt `a610eaca6311`: the task ran through with no network on the base and the bundle the receipt names, and 13 test(s) executed.
+- pr-1772 landed-tests: at the fix, the runtime closure was kept: .: 1 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write a610eaca6311 --module MODULE`), not by hand.
+- pr-1772 landed-tests: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).
+- pr-1772 landed-tests: at the parent, the runtime closure was kept: .: 1 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write a610eaca6311 --module MODULE`), not by hand.
+- pr-1772 landed-tests: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).
+- pr-1772 landed-tests: it starts from the build profile of fasterxml/jackson-core (package-version-template); each side's record says which of its settings applied to that tree.
 - pr-1772 rebuilt-inputs: ready at `builds` by receipt `dab9ccad2008`: the task ran through with no network on the base and the bundle the receipt names.
 - pr-1772 rebuilt-inputs: its inputs were rebuilt (jackson-bom at 204a5f43292d, committed 2026-10-01T19:48:50+00:00) and kept as the tree 0dc36e0de6b1 (2 file(s)), which the case's other tasks read at their door.
+- pr-1772 caller-runtime: ready at `builds` by receipt `42a687ba234e`: the task ran through with no network on the base and the bundle the receipt names.
+- pr-1772 caller-runtime: at the fix, the runtime closure was kept: .: 1 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 42a687ba234e --module MODULE`), not by hand.
+- pr-1772 caller-runtime: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).
+- pr-1772 caller-runtime: at the parent, the runtime closure was kept: .: 1 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 42a687ba234e --module MODULE`), not by hand.
+- pr-1772 caller-runtime: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).
+- pr-1772 caller-runtime: it starts from the build profile of fasterxml/jackson-core (package-version-template); each side's record says which of its settings applied to that tree.
 
 **May not rely on:**
 
-- pr-1772 landed-tests: no readiness yet (waiting).
-- pr-1772 caller-runtime: no readiness yet (waiting).
-- pr-1772: the plan's task `caller-runtime` (`route`, `compile`, `observation`) is asked for and not ready (waiting: readiness 42a687ba234e has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)): the proof stage admits no claim of the plan without it (it serves `compile`, `observation`, `route`), so the setup is not complete. Make it ready, map the name to a ready task that meets the role (`setup.py map`), or revise the plan (`project_plan.py revise`).
+- pr-1772 landed-tests: an unreleased input is a reconstruction: jackson-bom at 204a5f43292d (3.3.0-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree 0dc36e0de6b1. Both sides were built against that one tree. It is not what the project published under that version: a claim that depends on the exact bytes of those inputs rests on the reconstruction, and says so.
+- pr-1772 caller-runtime: an unreleased input is a reconstruction: jackson-bom at 204a5f43292d (3.3.0-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree 0dc36e0de6b1. Both sides were built against that one tree. It is not what the project published under that version: a claim that depends on the exact bytes of those inputs rests on the reconstruction, and says so.
 - revision `8059e7453b3bb578ac48d3ea7e20d786fce2294e` of jackson-core is pinned by its id alone: signed, key not held: not checked (key `B5690EEEBB952194`).
 - revision `7dafcba852a8d331cb9dc51dd644a05189fb06da` of jackson-core is pinned by its id alone: signed, key not held: not checked (key `B5690EEEBB952194`).
 - revision `204a5f43292dd0405aaad0955fbc8be80ef6dfe3` of jackson-bom is pinned by its id alone: signed, key not held: not checked (key `B5690EEEBB952194`).

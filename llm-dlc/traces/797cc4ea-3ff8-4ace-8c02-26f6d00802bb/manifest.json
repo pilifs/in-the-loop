@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-11T08:12:47.225Z",
-  "ended": "2026-12-11T08:44:10.781Z",
-  "duration_seconds": 1884,
+  "ended": "2026-12-11T09:13:14.756Z",
+  "duration_seconds": 3628,
   "stats": {
-    "turns": 6,
-    "api_calls": 47,
-    "tool_calls": 49,
-    "tool_errors": 1,
-    "compactions": 1,
+    "turns": 11,
+    "api_calls": 59,
+    "tool_calls": 60,
+    "tool_errors": 2,
+    "compactions": 2,
     "peak_context_tokens": 106947,
     "usage": {
-      "input_tokens": 96,
-      "output_tokens": 22831,
-      "cache_read_input_tokens": 3669705,
-      "cache_creation_input_tokens": 171886
+      "input_tokens": 122,
+      "output_tokens": 29549,
+      "cache_read_input_tokens": 4407342,
+      "cache_creation_input_tokens": 232466
     }
   },
   "tools": {
-    "Bash": 48,
+    "Bash": 59,
     "Write": 1
   },
   "files_touched": [
@@ -53,24 +53,38 @@
     {
       "index": 1,
       "started": "2026-12-11T08:23:19.242Z",
-      "ended": "2026-12-11T08:44:10.781Z",
+      "ended": "2026-12-11T08:44:46.217Z",
       "turns": 5,
-      "api_calls": 25,
+      "api_calls": 26,
       "usage": {
-        "input_tokens": 52,
-        "output_tokens": 10534,
-        "cache_read_input_tokens": 1783027,
-        "cache_creation_input_tokens": 76805
+        "input_tokens": 54,
+        "output_tokens": 11497,
+        "cache_read_input_tokens": 1873737,
+        "cache_creation_input_tokens": 77602
       },
-      "peak_context_tokens": 90712
+      "peak_context_tokens": 91509
+    },
+    {
+      "index": 2,
+      "started": "2026-12-11T08:45:32.526Z",
+      "ended": "2026-12-11T09:13:14.756Z",
+      "turns": 5,
+      "api_calls": 11,
+      "usage": {
+        "input_tokens": 24,
+        "output_tokens": 5755,
+        "cache_read_input_tokens": 646927,
+        "cache_creation_input_tokens": 59783
+      },
+      "peak_context_tokens": 73690
     }
   ],
   "log": {
-    "sha256": "2873a984276149c2dc0673114f4faae1e2f37aada7936d959771ed47316d72e2",
-    "bytes": 1897063,
-    "lines": 556,
-    "gzip_bytes": 404330,
-    "path": "llm-dlc/traces/797cc4ea-3ff8-4ace-8c02-26f6d00802bb/logs/2873a984276149c2dc0673114f4faae1e2f37aada7936d959771ed47316d72e2.jsonl.gz"
+    "sha256": "d972b157a536c287aa2df5fac9e4a8c4535c6c709d74464cf5e1eba9a7912dd6",
+    "bytes": 2555574,
+    "lines": 735,
+    "gzip_bytes": 569452,
+    "path": "llm-dlc/traces/797cc4ea-3ff8-4ace-8c02-26f6d00802bb/logs/d972b157a536c287aa2df5fac9e4a8c4535c6c709d74464cf5e1eba9a7912dd6.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -113,6 +127,14 @@
       "summary": "Record jackson-core #1772's rebuilt parent as ready while its two other tasks wait",
       "body": "The setup record (written by jobs/setup.py record --into) now shows rebuilt-inputs ready at builds by receipt dab9ccad2008: jackson-bom 204a5f43 (2026-10-01) rebuilt and kept as tree 0dc36e0de6b1, a reconstruction of the unreleased 3.3.0-SNAPSHOT parent. landed-tests (a610eaca6311) and caller-runtime (42a687ba234e) wait for the watcher to admit their resolution jobs; caller-runtime is the plan's task for every claim, so setup is not complete yet.",
       "log_sha256": "2873a984276149c2dc0673114f4faae1e2f37aada7936d959771ed47316d72e2"
+    },
+    {
+      "change_id": "vrmypnslzvrlknyqvnnvwuurvvqmmqsz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record jackson-core #1772's setup as complete: landed tests, rebuilt parent and caller runtime ready",
+      "body": "The resolution jobs for the landed tests (readiness a610eaca6311, tests-run, 13 tests executed) and the caller runtime (readiness 42a687ba234e, builds) came back ready, beside the rebuilt jackson-base/jackson-bom 3.3.0-SNAPSHOT parent (dab9ccad2008, builds). setup.py wait --phase tasks reported the batch settled with all three task jobs passed, and setup.py record --into rewrote the setup record and the setup page's Setup record section: 3 asked, 3 ready, 0 withheld, 5 judgments, plan complete (caller-runtime ready for its route, compile and observation roles). The rebuilt parent is a reconstruction from jackson-bom 204a5f43 and the record says so; the three revisions are pinned by id, their signatures (key B5690EEEBB952194) not checked.",
+      "log_sha256": "d972b157a536c287aa2df5fac9e4a8c4535c6c709d74464cf5e1eba9a7912dd6"
     }
   ],
   "logs": {
@@ -144,6 +166,12 @@
       "bytes": 882856,
       "lines": 200,
       "gzip_bytes": 191983,
+      "url": null
+    },
+    "d972b157a536c287aa2df5fac9e4a8c4535c6c709d74464cf5e1eba9a7912dd6": {
+      "bytes": 2555574,
+      "lines": 735,
+      "gzip_bytes": 569452,
       "url": null
     }
   },
