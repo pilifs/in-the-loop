@@ -1,0 +1,132 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1772",
+  "revisions": {
+    "parent": "8059e7453b3bb578ac48d3ea7e20d786fce2294e",
+    "fix": "7dafcba852a8d331cb9dc51dd644a05189fb06da"
+  },
+  "trees": {
+    "parent": "051061ff8ada54b23182c01d9ea2af5f097700ac",
+    "fix": "7d91481f4bda81216a5197dabab7507ea280aa27"
+  },
+  "changedFiles": 3,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-4ad396ecf24c",
+      "subject": "documentation",
+      "consumer": "API readers",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "changed source blobs",
+      "rationale": [
+        "The changed release note or changelog is read as project documentation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "release-notes/VERSION",
+          "blob": "32167e240b58d7f91c729644f7d8508db6a024e8",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "release-notes/VERSION",
+          "blob": "aaaa7df75fa50b0eee7db4f474031d4320d3be25",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    },
+    {
+      "id": "subject-717b9bb83eab",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/main/java/tools/jackson/core/util/ByteArrayBuilder.java",
+          "blob": "e4cfb0aee5f3bcbb1c94da8d19ea3e1196ac80ad",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "ba631b2092ab06741859b1ed9942272c861873ed"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/tools/jackson/core/util/ByteArrayBuilder.java",
+          "blob": "edcfed43ed7f6500dbb4fa0281cf5f8ca2cb5968",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "ba631b2092ab06741859b1ed9942272c861873ed"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-ce32392dd550",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/test/java/tools/jackson/core/unittest/util/ByteArrayBuilderTest.java",
+          "blob": "3c3ead31f1c9f3229fc23341601c9ba4171606b2",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "ba631b2092ab06741859b1ed9942272c861873ed"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/test/java/tools/jackson/core/unittest/util/ByteArrayBuilderTest.java",
+          "blob": "65509e98417c9f6697b0d4469025ad19b1101439",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "ba631b2092ab06741859b1ed9942272c861873ed"
+          }
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}
