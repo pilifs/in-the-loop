@@ -1,0 +1,576 @@
+{
+  "$schema": "../../schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261211-111155-pr-commons-text-768-pr-768-attached-test-a596572e",
+  "title": "pr-768: attached-test-jar on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 1m38s, peak 900.6 MiB (estimated 20m00s, 3.0 GiB); 2 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/11/20261211-111155-pr-commons-text-768-pr-768-attached-test-a596572e.json",
+    "sha256": "34039344d4b9cdf6219e53dc3590b642a8dfb798f7d03a75d5c97921661d6fb0",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261211-111155-pr-commons-text-768-pr-768-attached-test-a596572e",
+      "title": "pr-768: attached-test-jar on the prepared inputs",
+      "description": "A task of the setup pr-commons-text-768-6142adec02c9 (request verification/setups/pr-commons-text-768-6142adec02c9/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/bc39f23399165bbbfa2ddc052fb35bcd6e50bd10148643dc0ae7f535ab631aaf.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "pr-commons-text-768-6142adec02c9"
+        ],
+        "proof-line": [
+          "verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81"
+        ],
+        "proof-generation": [
+          "18e0fc890257b0832d024dbbab8c6cbd7ca60eea5addef7d472cb353e43a3019"
+        ],
+        "proof-producer": [
+          "pr-commons-text-768-6142adec02c9-brief-setup"
+        ],
+        "proof-setup": [
+          "verification/setups/pr-commons-text-768-6142adec02c9"
+        ],
+        "proof-family": [
+          "in-the-loop-merge-intake-hardening-2"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "pr-768",
+      "batch": {
+        "id": "pr-commons-text-768-6142adec02c9",
+        "row": "pr-768-attached-test-jar",
+        "work": "a596572ebbece091de9f1e09b8a04ae43e5ba003320ad9ab8cde20be28ac26b8"
+      },
+      "submitted": {
+        "by": "Proof Workflow",
+        "at": "2026-12-11T11:11:55.522293+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "bc39f23399165bbbfa2ddc052fb35bcd6e50bd10148643dc0ae7f535ab631aaf"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "3G",
+        "duration": "20m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars PR768_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-text.git\" PR768_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR768_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-text-768-6142adec02c9/attached_test_jar.py fix verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/attached-test-jar",
+          "phase": "build"
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars PR768_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-text.git\" PR768_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR768_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-text-768-6142adec02c9/attached_test_jar.py parent verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/attached-test-jar",
+          "phase": "build"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/attached-test-jar/artifacts-fix.json",
+        "verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/attached-test-jar/artifacts-parent.json"
+      ]
+    }
+  },
+  "sourceCommit": "472e983c5bf5962116c2e4ec3ab41f42cfe75b3f",
+  "runnerRoles": {
+    "source": "472e983c5bf5962116c2e4ec3ab41f42cfe75b3f",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "0b946b0b1ef162ef26ac77a6143e6821ab82ba14",
+        "digest": "3d0f39b64f9dc27771a8d636245beaa7b8c44d59f5015cff77822c6ea4a5b80f",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "bc39f23399165bbbfa2ddc052fb35bcd6e50bd10148643dc0ae7f535ab631aaf",
+          "bundleDigest": "e0ea202b89a1e8d7f1b46d634aec09ab65dd20446197131f4f6ea329d6d41363",
+          "resolvedBy": {
+            "job": "20261211-115243-resolve-bc39f2339916-pr-768-at-each-pin",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "0b946b0b1ef162ef26ac77a6143e6821ab82ba14",
+        "digest": "3d0f39b64f9dc27771a8d636245beaa7b8c44d59f5015cff77822c6ea4a5b80f",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-11T12:06:32+00:00",
+  "finishedAt": "2026-12-11T12:08:28+00:00",
+  "wallSeconds": 116.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 519822,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "3d0f39b64f9dc27771a8d636245beaa7b8c44d59f5015cff77822c6ea4a5b80f",
+      "commit": "0b946b0b1ef162ef26ac77a6143e6821ab82ba14",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 4800.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 1200.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 944324608,
+    "wallSeconds": 98.3,
+    "cpuSeconds": 100.3,
+    "memoryOfEstimate": 0.29,
+    "durationOfEstimate": 0.08
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars PR768_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-text.git\" PR768_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR768_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-text-768-6142adec02c9/attached_test_jar.py fix verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/attached-test-jar",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 4800.0,
+      "cancelled": false,
+      "wallSeconds": 48.986,
+      "cpuSeconds": 49.346,
+      "cpuThrottledSeconds": 5.643,
+      "peakMemoryBytes": 918654976,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 85,
+        "bytes": 7636,
+        "sha256": "9b18b485ac8744dd14d4811925762080092022c7619d9bbde64edbb3a7e1578b",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "== package: exit 0",
+        "== effective-pom: mvn -B -e --no-transfer-progress org.apache.maven.plugins:maven-help-plugin:3.5.1:effective-pom -Doutput=/home/filip/code/in-the-loop/verification/.state/attempts/20261211-111155-pr-commons-text-768-pr-768-attached-test-a596572e/001-d9f5bf/work/verification/setups/pr-commons-text-7",
+        "[INFO] Error stacktraces are turned on.",
+        "[INFO] Scanning for projects...",
+        "[INFO] ",
+        "[INFO] ------------------< org.apache.commons:commons-text >-------------------",
+        "[INFO] Building Apache Commons Text 1.15.1-SNAPSHOT",
+        "[INFO]   from pom.xml",
+        "[INFO] --------------------------------[ jar ]---------------------------------",
+        "[INFO] ",
+        "[INFO] --- help:3.5.1:effective-pom (default-cli) @ commons-text ---",
+        "[INFO] Effective-POM written to: /home/filip/code/in-the-loop/verification/.state/attempts/20261211-111155-pr-commons-text-768-pr-768-attached-test-a596572e/001-d9f5bf/work/verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/attached-test-jar/.testjar-fix-fuy97iog/effective-pom.xml",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  1.256 s",
+        "[INFO] Finished at: 2026-12-11T12:07:35Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "",
+        "== effective-pom: exit 0",
+        "== build-classpath-test: mvn -B -e --no-transfer-progress org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath -DincludeScope=test -Dmdep.outputFile=/home/filip/code/in-the-loop/verification/.state/attempts/20261211-111155-pr-commons-text-768-pr-768-attached-test-a596572e/001-d9f5b",
+        "[INFO] Error stacktraces are turned on.",
+        "[INFO] Scanning for projects...",
+        "[INFO] ",
+        "[INFO] ------------------< org.apache.commons:commons-text >-------------------",
+        "[INFO] Building Apache Commons Text 1.15.1-SNAPSHOT",
+        "[INFO]   from pom.xml",
+        "[INFO] --------------------------------[ jar ]---------------------------------",
+        "[INFO] ",
+        "[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ commons-text ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261211-111155-pr-commons-text-768-pr-768-attached-test-a596572e/001-d9f5bf/work/verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/attached-test-jar/.testjar-fix-fuy97iog/classpath-test.txt'.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  1.641 s",
+        "[INFO] Finished at: 2026-12-11T12:07:38Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "",
+        "== build-classpath-test: exit 0",
+        "jars: [('commons-text-1.15.1-SNAPSHOT.jar', '78eb404bc8c3'), ('commons-text-1.15.1-SNAPSHOT-tests.jar', 'f699fa44b550')]; test class path: 32 entries"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars PR768_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-text.git\" PR768_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" PR768_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/setups/pr-commons-text-768-6142adec02c9/attached_test_jar.py parent verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/attached-test-jar",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 4800.0,
+      "cancelled": false,
+      "wallSeconds": 49.338,
+      "cpuSeconds": 50.987,
+      "cpuThrottledSeconds": 6.361,
+      "peakMemoryBytes": 944324608,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 85,
+        "bytes": 7651,
+        "sha256": "7e6dbf97ef98514dc089e3e1d2fe9fa2d899ca839ebc7adb7ab0596a254293ae",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "== package: exit 0",
+        "== effective-pom: mvn -B -e --no-transfer-progress org.apache.maven.plugins:maven-help-plugin:3.5.1:effective-pom -Doutput=/home/filip/code/in-the-loop/verification/.state/attempts/20261211-111155-pr-commons-text-768-pr-768-attached-test-a596572e/001-d9f5bf/work/verification/setups/pr-commons-text-7",
+        "[INFO] Error stacktraces are turned on.",
+        "[INFO] Scanning for projects...",
+        "[INFO] ",
+        "[INFO] ------------------< org.apache.commons:commons-text >-------------------",
+        "[INFO] Building Apache Commons Text 1.15.1-SNAPSHOT",
+        "[INFO]   from pom.xml",
+        "[INFO] --------------------------------[ jar ]---------------------------------",
+        "[INFO] ",
+        "[INFO] --- help:3.5.1:effective-pom (default-cli) @ commons-text ---",
+        "[INFO] Effective-POM written to: /home/filip/code/in-the-loop/verification/.state/attempts/20261211-111155-pr-commons-text-768-pr-768-attached-test-a596572e/001-d9f5bf/work/verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/attached-test-jar/.testjar-parent-1dc6ompm/effective-pom.xml",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  1.322 s",
+        "[INFO] Finished at: 2026-12-11T12:08:25Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "",
+        "== effective-pom: exit 0",
+        "== build-classpath-test: mvn -B -e --no-transfer-progress org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath -DincludeScope=test -Dmdep.outputFile=/home/filip/code/in-the-loop/verification/.state/attempts/20261211-111155-pr-commons-text-768-pr-768-attached-test-a596572e/001-d9f5b",
+        "[INFO] Error stacktraces are turned on.",
+        "[INFO] Scanning for projects...",
+        "[INFO] ",
+        "[INFO] ------------------< org.apache.commons:commons-text >-------------------",
+        "[INFO] Building Apache Commons Text 1.15.1-SNAPSHOT",
+        "[INFO]   from pom.xml",
+        "[INFO] --------------------------------[ jar ]---------------------------------",
+        "[INFO] ",
+        "[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ commons-text ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261211-111155-pr-commons-text-768-pr-768-attached-test-a596572e/001-d9f5bf/work/verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/attached-test-jar/.testjar-parent-1dc6ompm/classpath-test.txt'.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  1.706 s",
+        "[INFO] Finished at: 2026-12-11T12:08:27Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "",
+        "== build-classpath-test: exit 0",
+        "jars: [('commons-text-1.15.1-SNAPSHOT.jar', '792679b8b40f'), ('commons-text-1.15.1-SNAPSHOT-tests.jar', 'b1ed1d50fe47')]; test class path: 32 entries"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/attached-test-jar/artifacts-fix.json",
+      "change": "added",
+      "bytes": 63196,
+      "sha256": "c8e22799f9908ee4c46f21a2aab2d7ac268f6dd26b46b7eca0de7bfeb0e782c0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/attached-test-jar/artifacts-parent.json",
+      "change": "added",
+      "bytes": 62926,
+      "sha256": "4c9ada5944235cc5947b57ee89ea040bf91f25dfca408265f52020b83fcb44e6",
+      "sourceSha256": null
+    }
+  ],
+  "collected": null,
+  "attempt": {
+    "id": "20261211-111155-pr-commons-text-768-pr-768-attached-test-a596572e.001.d9f5bf",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261211-111155-pr-commons-text-768-pr-768-attached-test-a596572e/001-d9f5bf",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "bc39f23399165bbbfa2ddc052fb35bcd6e50bd10148643dc0ae7f535ab631aaf",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261211-111155-pr-commons-text-768-pr-768-attached-test-a596572e/001-d9f5bf/readiness/bc39f23399165bbb",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261211-111155-pr-commons-text-768-pr-768-attached-test-a596572e/001-d9f5bf/readiness/bc39f23399165bbb/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261211-111155-pr-commons-text-768-pr-768-attached-test-a596572e/001-d9f5bf/readiness/bc39f23399165bbb/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261211-111155-pr-commons-text-768-pr-768-attached-test-a596572e/001-d9f5bf/readiness/bc39f23399165bbb/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "e0ea202b89a1e8d7f1b46d634aec09ab65dd20446197131f4f6ea329d6d41363",
+      "receiptAt": "2026-12-11T12:05:54+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-text.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261211-115243-resolve-bc39f2339916-pr-768-at-each-pin",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 16.9,
+  "declared": [
+    {
+      "path": "verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/attached-test-jar/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261211-111155-pr-commons-text-768-pr-768-attached-test-a596572e.001.d9f5bf"
+    },
+    {
+      "path": "verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/attached-test-jar/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261211-111155-pr-commons-text-768-pr-768-attached-test-a596572e.001.d9f5bf"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 3276.5,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 116.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 16.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 98.3,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 100.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "build": 98.3
+    },
+    "queue": {
+      "writtenAt": "2026-12-11T11:44:53+00:00",
+      "announcedAt": "2026-12-11T11:45:12+00:00",
+      "seenAt": "2026-12-11T11:55:14+00:00",
+      "admittedAt": "2026-12-11T12:06:32+00:00",
+      "startedAt": "2026-12-11T12:06:32+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 19.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 602.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 678.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 1299.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261211-115243-resolve-bc39f2339916-pr-768-at-each-pin for readiness bc39f2339916 has not finished",
+          "at": "2026-12-11T11:55:15+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261211T120828Z-3490805fc260107c",
+      "outputs": "20261211T120828Z-392453fa86fea2a6",
+      "diff": "20261211T120828Z-426146fc50423593"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 173796147200,
+    "peakBytes": 3595046912,
+    "endBytes": 3357102080,
+    "retainedBytes": 33804288,
+    "samples": 9,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

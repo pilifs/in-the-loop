@@ -1,0 +1,1096 @@
+--- /dev/null
++++ b/verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/assessments/recovered-handoff/runs/20261211-111305-pr-json-java-1078-bf-review-53599c3c/execution.json
+@@ -0,0 +1,229 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/stleary/json-java/pull/1078",
++  "revisions": {
++    "parent": "4f822e02928307e8388699f43c9579a510baea32",
++    "fix": "b55c69e65034e0531f643ae5670d645b15a1f721"
++  },
++  "job": "20261211-111305-pr-json-java-1078-bf-review-53599c3c",
++  "planSha256": "5275ff5a1e256fc531242b006910f3395ea286ffb0f67b95b4b74905d560e90e",
++  "handoffSha256": "8e10e1601c502ba5a932b5ec84dabcc07767117f49b8985bbde6f28e34be7bfd",
++  "rows": [
++    {
++      "claim": "intent",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "slash"
++      }
++    },
++    {
++      "claim": "reverse",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "slash-zero"
++      }
++    },
++    {
++      "claim": "ordinary",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "ordinary"
++      }
++    },
++    {
++      "claim": "representations",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "slash / slash / slash"
++      }
++    },
++    {
++      "claim": "fragment-roundtrip",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "#/%7E1 → slash"
++      }
++    },
++    {
++      "claim": "fragment-plus",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "space"
++      }
++    },
++    {
++      "claim": "intent",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "literal"
++      }
++    },
++    {
++      "claim": "reverse",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "slash-zero"
++      }
++    },
++    {
++      "claim": "ordinary",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "ordinary"
++      }
++    },
++    {
++      "claim": "representations",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "literal / literal / literal"
++      }
++    },
++    {
++      "claim": "fragment-roundtrip",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "#/%7E1 → slash"
++      }
++    },
++    {
++      "claim": "fragment-plus",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "space"
++      }
++    },
++    {
++      "claim": "intent",
++      "side": "fix",
++      "kind": "open",
++      "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.HashSet.<init>(Ljava/util/Collection;)V (java.util.HashSet.<init>(java.util.Collection) at org.json.JSONObject.<clinit>:152). With --gaps assume it assumes instead that java.util.HashSet.<init>(java.util.Collection) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
++      "receipt": "runs/20261211-111305-pr-json-java-1078-bf-review-53599c3c/native-fix.json"
++    },
++    {
++      "claim": "intent",
++      "side": "parent",
++      "kind": "open",
++      "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.HashSet.<init>(Ljava/util/Collection;)V (java.util.HashSet.<init>(java.util.Collection) at org.json.JSONObject.<clinit>:152). With --gaps assume it assumes instead that java.util.HashSet.<init>(java.util.Collection) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
++      "receipt": "runs/20261211-111305-pr-json-java-1078-bf-review-53599c3c/native-parent.json"
++    }
++  ],
++  "roleAdmission": {
++    "eligible": [
++      "intent",
++      "reverse",
++      "ordinary",
++      "representations",
++      "fragment-roundtrip",
++      "fragment-plus"
++    ],
++    "blocked": {},
++    "prepared": {
++      "compile": {
++        "requested": {
++          "task": "caller-runtime",
++          "match": "compatible",
++          "version": "8"
++        },
++        "resolved": {
++          "version": "1.8.0_512",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
++        },
++        "receiptKey": "5899e26373dc17acc28f9fa8bd29745ff622d74ce9bc101b2c4bae4bb404bed8",
++        "jobReceiptSha256": "7b2226f77f81cabaff702ea1252620209ed26a3796a3010b623ec191f63181bb",
++        "revisions": {
++          "parent": "4f822e02928307e8388699f43c9579a510baea32",
++          "fix": "b55c69e65034e0531f643ae5670d645b15a1f721"
++        }
++      },
++      "observation": {
++        "requested": {
++          "task": "caller-runtime",
++          "match": "compatible",
++          "version": "8"
++        },
++        "resolved": {
++          "version": "1.8.0_512",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
++        },
++        "receiptKey": "5899e26373dc17acc28f9fa8bd29745ff622d74ce9bc101b2c4bae4bb404bed8",
++        "jobReceiptSha256": "7b2226f77f81cabaff702ea1252620209ed26a3796a3010b623ec191f63181bb",
++        "revisions": {
++          "parent": "4f822e02928307e8388699f43c9579a510baea32",
++          "fix": "b55c69e65034e0531f643ae5670d645b15a1f721"
++        }
++      },
++      "checker": {
++        "requested": {
++          "task": "caller-runtime",
++          "match": "compatible",
++          "version": "8"
++        },
++        "resolved": {
++          "version": "1.8.0_512",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
++        },
++        "receiptKey": "5899e26373dc17acc28f9fa8bd29745ff622d74ce9bc101b2c4bae4bb404bed8",
++        "jobReceiptSha256": "7b2226f77f81cabaff702ea1252620209ed26a3796a3010b623ec191f63181bb",
++        "revisions": {
++          "parent": "4f822e02928307e8388699f43c9579a510baea32",
++          "fix": "b55c69e65034e0531f643ae5670d645b15a1f721"
++        }
++      }
++    },
++    "roleStops": {}
++  },
++  "freshBuilds": "fresh-builds.json",
++  "measurement": {
++    "schema": "project-measurement/v1",
++    "key": "e11b2cf534f2ffd8af28b36f5df36ae153cae1e39ec5bf4062769508b591cfff",
++    "fields": {
++      "plan": "aee30ad2f15d309736ccdc461d20f053fc51213cfc907043f1bcd6d7b4eeb1ec",
++      "handoff": "4cf636869c440334bfaf951a9a0662f1c81b051b4818b2eb7f54184f96334907",
++      "jdk": "19d9b344cc42a97ce5287cda62db4cba6dd9cd76324f8a8b8db521f7028a2068",
++      "orderedClasspaths": "b0e1d823992cb8bf464030bd2409b04e0c3cd54723a282063cba1c2d3f44b99c",
++      "caller": "9b2f851ddbb085d34b8a7dfbbe172a15da709eb1c674844bf5adf0a03807133f",
++      "inputs": "92983e4e8a83744735df95f82494df03559cf4b4f25099de40b3261af0832bb3",
++      "runtime": "2995f9c856720e7e655b810fc7fb6c9d36e8f628c6a78228742bf1565336fcc6",
++      "classOrigins": "d9719cb34f4e72337d1fef24e3f1343f616195d73efd06322dd5014b7104889d",
++      "measurement": "62d13a38b9a715c4f0ca03591d24557f8f76a9155762eceb7934a94ac0ed51ff"
++    },
++    "records": {
++      "observations.json": "0bbb4ba733b710cd4d6d21dfd673ada8d028dd0a73488f1deca202bc7eb1719d",
++      "runtime.json": "b29eb23a48a59e5151feebb97c2a369c13b9067b98ec09b634e3da2cce60837a"
++    }
++  },
++  "classpath": {
++    "pins": {
++      "fix": [
++        {
++          "file": "fix/json-20260814.jar",
++          "sha256": "d988f43ac1ada44ed6b8caaa055278c40f1151bc826c980aa6e4b85a26e5a72b"
++        }
++      ],
++      "parent": [
++        {
++          "file": "parent/json-20260814.jar",
++          "sha256": "8cdb589d9f1a85aa68fbe2dfb03f0c8bf44644abf29682f7a30eaab28f0e0ffc"
++        }
++      ]
++    }
++  },
++  "observations": "observations.json",
++  "jdk": "1.8.0_512"
++}
+--- /dev/null
++++ b/verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/assessments/recovered-handoff/runs/20261211-111305-pr-json-java-1078-bf-review-53599c3c/fresh-builds.json
+@@ -0,0 +1,34 @@
++[
++  {
++    "side": "fix",
++    "jar": "json-20260814.jar",
++    "setupSha256": "4b3215fedc228d108f5dc6027587ad2b4dba1fb3532de358fd269897ea26d9cc",
++    "executedSha256": "d988f43ac1ada44ed6b8caaa055278c40f1151bc826c980aa6e4b85a26e5a72b",
++    "level": "entries",
++    "entries": {
++      "count": 43,
++      "sha256": "c9e42f6c3f8088e2e02e4dcdf018be69228d2bc6ce234d0bcb7087d128673a2a"
++    },
++    "changedClasses": {
++      "org/json/JSONPointer$Builder.class": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259",
++      "org/json/JSONPointer.class": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860"
++    },
++    "memberChanges": {}
++  },
++  {
++    "side": "parent",
++    "jar": "json-20260814.jar",
++    "setupSha256": "b1cb80219d783f23c5741f9c5ab6ab1784912b34162bde0c8386d07123e99313",
++    "executedSha256": "8cdb589d9f1a85aa68fbe2dfb03f0c8bf44644abf29682f7a30eaab28f0e0ffc",
++    "level": "entries",
++    "entries": {
++      "count": 43,
++      "sha256": "68f244de652e8418dcc6f579c0c85034a13ff4fb4a9d44f27671d5bd5f9451bc"
++    },
++    "changedClasses": {
++      "org/json/JSONPointer$Builder.class": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259",
++      "org/json/JSONPointer.class": "4ce23bbab1611a24b3b9f2e1b6a2c6c692094db8d860cfecf7fbd16df6e01552"
++    },
++    "memberChanges": {}
++  }
++]
+--- /dev/null
++++ b/verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/assessments/recovered-handoff/runs/20261211-111305-pr-json-java-1078-bf-review-53599c3c/native-fix.json
+@@ -0,0 +1,210 @@
++{
++  "argv": [
++    "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/567045816fcf2772ad8c75c1d39cd105e5c6d9e1/jvmcontract",
++    "prove",
++    "PublicCaller#selectsLiteral(int)",
++    "--classes",
++    "/tmp/project-proof-uxno5p5g/checker-caller",
++    "--classpath",
++    "/tmp/project-proof-uxno5p5g/classpath/fix/json-20260814.jar",
++    "--engine",
++    "native",
++    "--gaps",
++    "strict",
++    "--assume",
++    "history == 0",
++    "--assert",
++    "result",
++    "--timeout",
++    "60",
++    "--unwind",
++    "32",
++    "--max-array-length",
++    "96",
++    "--json"
++  ],
++  "exitCode": 1,
++  "verdicts": [
++    {
++      "wire_version": 1,
++      "verdict": "unverifiable",
++      "target": "PublicCaller#selectsLiteral(int)",
++      "domain": "history: int",
++      "assume": "history == 0",
++      "assert": "result",
++      "throws": [],
++      "throws_checked": [],
++      "counterexample": null,
++      "proof": null,
++      "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.HashSet.<init>(Ljava/util/Collection;)V (java.util.HashSet.<init>(java.util.Collection) at org.json.JSONObject.<clinit>:152). With --gaps assume it assumes instead that java.util.HashSet.<init>(java.util.Collection) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
++      "statement": "/tmp/jvmcontract-property-565-1796991482237016767-0/harness/PropertyHarness.java",
++      "findings": [
++        {
++          "rule_id": "unverifiable",
++          "message": "PublicCaller#selectsLiteral(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.HashSet.<init>(Ljava/util/Collection;)V (java.util.HashSet.<init>(java.util.Collection) at org.json.JSONObject.<clinit>:152). With --gaps assume it assumes instead that java.util.HashSet.<init>(java.util.Collection) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
++          "uri": null,
++          "line": 13
++        }
++      ],
++      "output": "note: no JDK found (set JAVA_HOME); JBMC will use its own models of java.lang.Math\n✗ PublicCaller#selectsLiteral(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.HashSet.<init>(Ljava/util/Collection;)V (java.util.HashSet.<init>(java.util.Collection) at org.json.JSONObject.<clinit>:152). With --gaps assume it assumes instead that java.util.HashSet.<init>(java.util.Collection) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption\n",
++      "work": "/tmp/jvmcontract-property-565-1796991482237016767-0",
++      "search": {
++        "engine": "native",
++        "checker": "jvmcontract's own checker (CaDiCaL)",
++        "seconds": 0.040016555,
++        "properties": 1,
++        "unwind": 32,
++        "max_array_length": 96,
++        "stage": null,
++        "native": {
++          "paths": 2,
++          "merges": 0,
++          "solver_calls": 1,
++          "solving_seconds": 1.6762e-05,
++          "gates_evaluated": 63,
++          "evaluating_seconds": 3.917e-06,
++          "divisions": 0,
++          "divisions_built": 0,
++          "multiplications": 0,
++          "multiplications_built": 0,
++          "variables": 64,
++          "clauses": 94,
++          "seconds": 0.001821874,
++          "loading_seconds": 0.000891303,
++          "decoding_seconds": 8.9642e-05,
++          "encoding_seconds": 5.7266e-05,
++          "witness_seconds": 0.0
++        },
++        "gap_mode": "strict",
++        "gaps": [
++          {
++            "id": "jdk-constructor:java.util.HashSet.<init>(Ljava/util/Collection;)V",
++            "kind": "jdk-constructor",
++            "call": "java.util.HashSet.<init>(java.util.Collection)",
++            "sites": [
++              "org.json.JSONObject.<clinit>:152"
++            ],
++            "approximation": "constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments",
++            "treatment": "refused"
++          }
++        ],
++        "deadline_seconds": 60.0,
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 60.0,
++            "seconds": 0.002,
++            "ended": "no-verdict",
++            "ending": "no-verdict",
++            "phases": {
++              "loading": 0.001,
++              "lowering": 0.0,
++              "symbolic": 0.001,
++              "encoding": 0.0,
++              "solving": 0.0,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 64,
++              "clauses": 94
++            }
++          }
++        ],
++        "phases": {
++          "seconds": 0.079,
++          "setup": 0.002,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 0.002,
++          "replay": 0.0,
++          "jvm": 0.0,
++          "other": 0.074
++        }
++      },
++      "stated": {
++        "kind": "property",
++        "domain": {
++          "parameters": [
++            {
++              "name": "history",
++              "type": "int",
++              "kind": "primitive",
++              "null": false
++            }
++          ],
++          "shared_arrays": false,
++          "text": "history: int"
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "history == 0",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          }
++        ],
++        "observations": {
++          "result": "the result and the parameters, against result",
++          "exceptions": "none may be thrown"
++        },
++        "bounds": {
++          "unwind": 32,
++          "max_array_length": null,
++          "complete": false
++        },
++        "models": {
++          "used": true,
++          "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++          "classes": 40,
++          "jdk": null
++        },
++        "checker": {
++          "engine": "native",
++          "name": "jvmcontract's own checker (CaDiCaL)",
++          "solver": "CaDiCaL 1.9.5 (bundled)",
++          "fallback": null,
++          "sat": {
++            "solver": "CaDiCaL",
++            "version": "1.9.5",
++            "source": "bundled by the Rust crate cadical 0.1.16",
++            "configuration": [
++              "CaDiCaL's default options",
++              "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++              "the run's deadline through CaDiCaL's terminate callback",
++              "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
++            ]
++          }
++        },
++        "gap_mode": "strict",
++        "confirmation": null
++      }
++    }
++  ],
++  "jvmReadbacks": [
++    {
++      "args": [
++        "0"
++      ],
++      "value": true
++    }
++  ],
++  "callerClassSha256": {
++    "PublicCaller.class": "6685edb041c70455e895d1b6456faaa69815f261cc9aa6a35885a99ad85e0f0f"
++  },
++  "classpath": [
++    {
++      "file": "fix/json-20260814.jar",
++      "sha256": "d988f43ac1ada44ed6b8caaa055278c40f1151bc826c980aa6e4b85a26e5a72b"
++    }
++  ],
++  "stdout": "[\n  {\n    \"wire_version\": 1,\n    \"verdict\": \"unverifiable\",\n    \"target\": \"PublicCaller#selectsLiteral(int)\",\n    \"domain\": \"history: int\",\n    \"assume\": \"history == 0\",\n    \"assert\": \"result\",\n    \"throws\": [],\n    \"throws_checked\": [],\n    \"counterexample\": null,\n    \"proof\": null,\n    \"problem\": \"the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.HashSet.<init>(Ljava/util/Collection;)V (java.util.HashSet.<init>(java.util.Collection) at org.json.JSONObject.<clinit>:152). With --gaps assume it assumes instead that java.util.HashSet.<init>(java.util.Collection) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption\",\n    \"statement\": \"/tmp/jvmcontract-property-565-1796991482237016767-0/harness/PropertyHarness.java\",\n    \"findings\": [\n      {\n        \"rule_id\": \"unverifiable\",\n        \"message\": \"PublicCaller#selectsLiteral(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.HashSet.<init>(Ljava/util/Collection;)V (java.util.HashSet.<init>(java.util.Collection) at org.json.JSONObject.<clinit>:152). With --gaps assume it assumes instead that java.util.HashSet.<init>(java.util.Collection) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption\",\n        \"uri\": null,\n        \"line\": 13\n      }\n    ],\n    \"output\": \"note: no JDK found (set JAVA_HOME); JBMC will use its own models of java.lang.Math\\n✗ PublicCaller#selectsLiteral(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.HashSet.<init>(Ljava/util/Collection;)V (java.util.HashSet.<init>(java.util.Collection) at org.json.JSONObject.<clinit>:152). With --gaps assume it assumes instead that java.util.HashSet.<init>(java.util.Collection) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption\\n\",\n    \"work\": \"/tmp/jvmcontract-property-565-1796991482237016767-0\",\n    \"search\": {\n      \"engine\": \"native\",\n      \"checker\": \"jvmcontract's own checker (CaDiCaL)\",\n      \"seconds\": 0.040016555,\n      \"properties\": 1,\n      \"unwind\": 32,\n      \"max_array_length\": 96,\n      \"stage\": null,\n      \"native\": {\n        \"paths\": 2,\n        \"merges\": 0,\n        \"solver_calls\": 1,\n        \"solving_seconds\": 0.000016762,\n        \"gates_evaluated\": 63,\n        \"evaluating_seconds\": 3.917e-6,\n        \"divisions\": 0,\n        \"divisions_built\": 0,\n        \"multiplications\": 0,\n        \"multiplications_built\": 0,\n        \"variables\": 64,\n        \"clauses\": 94,\n        \"seconds\": 0.001821874,\n        \"loading_seconds\": 0.000891303,\n        \"decoding_seconds\": 0.000089642,\n        \"encoding_seconds\": 0.000057266,\n        \"witness_seconds\": 0.0\n      },\n      \"gap_mode\": \"strict\",\n      \"gaps\": [\n        {\n          \"id\": \"jdk-constructor:java.util.HashSet.<init>(Ljava/util/Collection;)V\",\n          \"kind\": \"jdk-constructor\",\n          \"call\": \"java.util.HashSet.<init>(java.util.Collection)\",\n          \"sites\": [\n            \"org.json.JSONObject.<clinit>:152\"\n          ],\n          \"approximation\": \"constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments\",\n          \"treatment\": \"refused\"\n        }\n      ],\n      \"deadline_seconds\": 60.0,\n      \"runs\": [\n        {\n          \"checker\": \"native\",\n          \"purpose\": \"proof\",\n          \"stage\": null,\n          \"budget_seconds\": 60.0,\n          \"seconds\": 0.002,\n          \"ended\": \"no-verdict\",\n          \"ending\": \"no-verdict\",\n          \"phases\": {\n            \"loading\": 0.001,\n            \"lowering\": 0.0,\n            \"symbolic\": 0.001,\n            \"encoding\": 0.0,\n            \"solving\": 0.0,\n            \"trace\": 0.0,\n            \"other\": 0.0\n          },\n          \"formula\": {\n            \"variables\": 64,\n            \"clauses\": 94\n          }\n        }\n      ],\n      \"phases\": {\n        \"seconds\": 0.079,\n        \"setup\": 0.002,\n        \"harness\": 0.0,\n        \"gaps\": 0.0,\n        \"contracts\": 0.0,\n        \"runs\": 0.002,\n        \"replay\": 0.0,\n        \"jvm\": 0.0,\n        \"other\": 0.074\n      }\n    },\n    \"stated\": {\n      \"kind\": \"property\",\n      \"domain\": {\n        \"parameters\": [\n          {\n            \"name\": \"history\",\n            \"type\": \"int\",\n            \"kind\": \"primitive\",\n            \"null\": false\n          }\n        ],\n        \"shared_arrays\": false,\n        \"text\": \"history: int\"\n      },\n      \"assumptions\": [\n        {\n          \"kind\": \"precondition\",\n          \"text\": \"history == 0\",\n          \"basis\": \"stated\"\n        },\n        {\n          \"kind\": \"initialization\",\n          \"text\": \"every JDK class is initialized already, its static initializer having run and thrown nothing\",\n          \"basis\": \"engine\"\n        }\n      ],\n      \"observations\": {\n        \"result\": \"the result and the parameters, against result\",\n        \"exceptions\": \"none may be thrown\"\n      },\n      \"bounds\": {\n        \"unwind\": 32,\n        \"max_array_length\": null,\n        \"complete\": false\n      },\n      \"models\": {\n        \"used\": true,\n        \"digest\": \"sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac\",\n        \"classes\": 40,\n        \"jdk\": null\n      },\n      \"checker\": {\n        \"engine\": \"native\",\n        \"name\": \"jvmcontract's own checker (CaDiCaL)\",\n        \"solver\": \"CaDiCaL 1.9.5 (bundled)\",\n        \"fallback\": null,\n        \"sat\": {\n          \"solver\": \"CaDiCaL\",\n          \"version\": \"1.9.5\",\n          \"source\": \"bundled by the Rust crate cadical 0.1.16\",\n          \"configuration\": [\n            \"CaDiCaL's default options\",\n            \"incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions\",\n            \"the run's deadline through CaDiCaL's terminate callback\",\n            \"a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback\"\n          ]\n        }\n      },\n      \"gap_mode\": \"strict\",\n      \"confirmation\": null\n    }\n  }\n]\n",
++  "stderr": ""
++}
+--- /dev/null
++++ b/verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/assessments/recovered-handoff/runs/20261211-111305-pr-json-java-1078-bf-review-53599c3c/native-parent.json
+@@ -0,0 +1,210 @@
++{
++  "argv": [
++    "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/567045816fcf2772ad8c75c1d39cd105e5c6d9e1/jvmcontract",
++    "prove",
++    "PublicCaller#selectsLiteral(int)",
++    "--classes",
++    "/tmp/project-proof-uxno5p5g/checker-caller",
++    "--classpath",
++    "/tmp/project-proof-uxno5p5g/classpath/parent/json-20260814.jar",
++    "--engine",
++    "native",
++    "--gaps",
++    "strict",
++    "--assume",
++    "history == 0",
++    "--assert",
++    "result",
++    "--timeout",
++    "60",
++    "--unwind",
++    "32",
++    "--max-array-length",
++    "96",
++    "--json"
++  ],
++  "exitCode": 1,
++  "verdicts": [
++    {
++      "wire_version": 1,
++      "verdict": "unverifiable",
++      "target": "PublicCaller#selectsLiteral(int)",
++      "domain": "history: int",
++      "assume": "history == 0",
++      "assert": "result",
++      "throws": [],
++      "throws_checked": [],
++      "counterexample": null,
++      "proof": null,
++      "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.HashSet.<init>(Ljava/util/Collection;)V (java.util.HashSet.<init>(java.util.Collection) at org.json.JSONObject.<clinit>:152). With --gaps assume it assumes instead that java.util.HashSet.<init>(java.util.Collection) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
++      "statement": "/tmp/jvmcontract-property-579-1796991482373313492-0/harness/PropertyHarness.java",
++      "findings": [
++        {
++          "rule_id": "unverifiable",
++          "message": "PublicCaller#selectsLiteral(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.HashSet.<init>(Ljava/util/Collection;)V (java.util.HashSet.<init>(java.util.Collection) at org.json.JSONObject.<clinit>:152). With --gaps assume it assumes instead that java.util.HashSet.<init>(java.util.Collection) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
++          "uri": null,
++          "line": 13
++        }
++      ],
++      "output": "note: no JDK found (set JAVA_HOME); JBMC will use its own models of java.lang.Math\n✗ PublicCaller#selectsLiteral(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.HashSet.<init>(Ljava/util/Collection;)V (java.util.HashSet.<init>(java.util.Collection) at org.json.JSONObject.<clinit>:152). With --gaps assume it assumes instead that java.util.HashSet.<init>(java.util.Collection) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption\n",
++      "work": "/tmp/jvmcontract-property-579-1796991482373313492-0",
++      "search": {
++        "engine": "native",
++        "checker": "jvmcontract's own checker (CaDiCaL)",
++        "seconds": 0.03972783,
++        "properties": 1,
++        "unwind": 32,
++        "max_array_length": 96,
++        "stage": null,
++        "native": {
++          "paths": 2,
++          "merges": 0,
++          "solver_calls": 1,
++          "solving_seconds": 1.2503e-05,
++          "gates_evaluated": 63,
++          "evaluating_seconds": 3.386e-06,
++          "divisions": 0,
++          "divisions_built": 0,
++          "multiplications": 0,
++          "multiplications_built": 0,
++          "variables": 64,
++          "clauses": 94,
++          "seconds": 0.005398975,
++          "loading_seconds": 0.000702838,
++          "decoding_seconds": 7.2578e-05,
++          "encoding_seconds": 4.9964e-05,
++          "witness_seconds": 0.0
++        },
++        "gap_mode": "strict",
++        "gaps": [
++          {
++            "id": "jdk-constructor:java.util.HashSet.<init>(Ljava/util/Collection;)V",
++            "kind": "jdk-constructor",
++            "call": "java.util.HashSet.<init>(java.util.Collection)",
++            "sites": [
++              "org.json.JSONObject.<clinit>:152"
++            ],
++            "approximation": "constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments",
++            "treatment": "refused"
++          }
++        ],
++        "deadline_seconds": 60.0,
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 60.0,
++            "seconds": 0.005,
++            "ended": "no-verdict",
++            "ending": "no-verdict",
++            "phases": {
++              "loading": 0.001,
++              "lowering": 0.0,
++              "symbolic": 0.005,
++              "encoding": 0.0,
++              "solving": 0.0,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 64,
++              "clauses": 94
++            }
++          }
++        ],
++        "phases": {
++          "seconds": 0.075,
++          "setup": 0.0,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 0.005,
++          "replay": 0.0,
++          "jvm": 0.0,
++          "other": 0.07
++        }
++      },
++      "stated": {
++        "kind": "property",
++        "domain": {
++          "parameters": [
++            {
++              "name": "history",
++              "type": "int",
++              "kind": "primitive",
++              "null": false
++            }
++          ],
++          "shared_arrays": false,
++          "text": "history: int"
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "history == 0",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          }
++        ],
++        "observations": {
++          "result": "the result and the parameters, against result",
++          "exceptions": "none may be thrown"
++        },
++        "bounds": {
++          "unwind": 32,
++          "max_array_length": null,
++          "complete": false
++        },
++        "models": {
++          "used": true,
++          "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++          "classes": 40,
++          "jdk": null
++        },
++        "checker": {
++          "engine": "native",
++          "name": "jvmcontract's own checker (CaDiCaL)",
++          "solver": "CaDiCaL 1.9.5 (bundled)",
++          "fallback": null,
++          "sat": {
++            "solver": "CaDiCaL",
++            "version": "1.9.5",
++            "source": "bundled by the Rust crate cadical 0.1.16",
++            "configuration": [
++              "CaDiCaL's default options",
++              "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++              "the run's deadline through CaDiCaL's terminate callback",
++              "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
++            ]
++          }
++        },
++        "gap_mode": "strict",
++        "confirmation": null
++      }
++    }
++  ],
++  "jvmReadbacks": [
++    {
++      "args": [
++        "0"
++      ],
++      "value": false
++    }
++  ],
++  "callerClassSha256": {
++    "PublicCaller.class": "6685edb041c70455e895d1b6456faaa69815f261cc9aa6a35885a99ad85e0f0f"
++  },
++  "classpath": [
++    {
++      "file": "parent/json-20260814.jar",
++      "sha256": "8cdb589d9f1a85aa68fbe2dfb03f0c8bf44644abf29682f7a30eaab28f0e0ffc"
++    }
++  ],
++  "stdout": "[\n  {\n    \"wire_version\": 1,\n    \"verdict\": \"unverifiable\",\n    \"target\": \"PublicCaller#selectsLiteral(int)\",\n    \"domain\": \"history: int\",\n    \"assume\": \"history == 0\",\n    \"assert\": \"result\",\n    \"throws\": [],\n    \"throws_checked\": [],\n    \"counterexample\": null,\n    \"proof\": null,\n    \"problem\": \"the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.HashSet.<init>(Ljava/util/Collection;)V (java.util.HashSet.<init>(java.util.Collection) at org.json.JSONObject.<clinit>:152). With --gaps assume it assumes instead that java.util.HashSet.<init>(java.util.Collection) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption\",\n    \"statement\": \"/tmp/jvmcontract-property-579-1796991482373313492-0/harness/PropertyHarness.java\",\n    \"findings\": [\n      {\n        \"rule_id\": \"unverifiable\",\n        \"message\": \"PublicCaller#selectsLiteral(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.HashSet.<init>(Ljava/util/Collection;)V (java.util.HashSet.<init>(java.util.Collection) at org.json.JSONObject.<clinit>:152). With --gaps assume it assumes instead that java.util.HashSet.<init>(java.util.Collection) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption\",\n        \"uri\": null,\n        \"line\": 13\n      }\n    ],\n    \"output\": \"note: no JDK found (set JAVA_HOME); JBMC will use its own models of java.lang.Math\\n✗ PublicCaller#selectsLiteral(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.HashSet.<init>(Ljava/util/Collection;)V (java.util.HashSet.<init>(java.util.Collection) at org.json.JSONObject.<clinit>:152). With --gaps assume it assumes instead that java.util.HashSet.<init>(java.util.Collection) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption\\n\",\n    \"work\": \"/tmp/jvmcontract-property-579-1796991482373313492-0\",\n    \"search\": {\n      \"engine\": \"native\",\n      \"checker\": \"jvmcontract's own checker (CaDiCaL)\",\n      \"seconds\": 0.03972783,\n      \"properties\": 1,\n      \"unwind\": 32,\n      \"max_array_length\": 96,\n      \"stage\": null,\n      \"native\": {\n        \"paths\": 2,\n        \"merges\": 0,\n        \"solver_calls\": 1,\n        \"solving_seconds\": 0.000012503,\n        \"gates_evaluated\": 63,\n        \"evaluating_seconds\": 3.386e-6,\n        \"divisions\": 0,\n        \"divisions_built\": 0,\n        \"multiplications\": 0,\n        \"multiplications_built\": 0,\n        \"variables\": 64,\n        \"clauses\": 94,\n        \"seconds\": 0.005398975,\n        \"loading_seconds\": 0.000702838,\n        \"decoding_seconds\": 0.000072578,\n        \"encoding_seconds\": 0.000049964,\n        \"witness_seconds\": 0.0\n      },\n      \"gap_mode\": \"strict\",\n      \"gaps\": [\n        {\n          \"id\": \"jdk-constructor:java.util.HashSet.<init>(Ljava/util/Collection;)V\",\n          \"kind\": \"jdk-constructor\",\n          \"call\": \"java.util.HashSet.<init>(java.util.Collection)\",\n          \"sites\": [\n            \"org.json.JSONObject.<clinit>:152\"\n          ],\n          \"approximation\": \"constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments\",\n          \"treatment\": \"refused\"\n        }\n      ],\n      \"deadline_seconds\": 60.0,\n      \"runs\": [\n        {\n          \"checker\": \"native\",\n          \"purpose\": \"proof\",\n          \"stage\": null,\n          \"budget_seconds\": 60.0,\n          \"seconds\": 0.005,\n          \"ended\": \"no-verdict\",\n          \"ending\": \"no-verdict\",\n          \"phases\": {\n            \"loading\": 0.001,\n            \"lowering\": 0.0,\n            \"symbolic\": 0.005,\n            \"encoding\": 0.0,\n            \"solving\": 0.0,\n            \"trace\": 0.0,\n            \"other\": 0.0\n          },\n          \"formula\": {\n            \"variables\": 64,\n            \"clauses\": 94\n          }\n        }\n      ],\n      \"phases\": {\n        \"seconds\": 0.075,\n        \"setup\": 0.0,\n        \"harness\": 0.0,\n        \"gaps\": 0.0,\n        \"contracts\": 0.0,\n        \"runs\": 0.005,\n        \"replay\": 0.0,\n        \"jvm\": 0.0,\n        \"other\": 0.07\n      }\n    },\n    \"stated\": {\n      \"kind\": \"property\",\n      \"domain\": {\n        \"parameters\": [\n          {\n            \"name\": \"history\",\n            \"type\": \"int\",\n            \"kind\": \"primitive\",\n            \"null\": false\n          }\n        ],\n        \"shared_arrays\": false,\n        \"text\": \"history: int\"\n      },\n      \"assumptions\": [\n        {\n          \"kind\": \"precondition\",\n          \"text\": \"history == 0\",\n          \"basis\": \"stated\"\n        },\n        {\n          \"kind\": \"initialization\",\n          \"text\": \"every JDK class is initialized already, its static initializer having run and thrown nothing\",\n          \"basis\": \"engine\"\n        }\n      ],\n      \"observations\": {\n        \"result\": \"the result and the parameters, against result\",\n        \"exceptions\": \"none may be thrown\"\n      },\n      \"bounds\": {\n        \"unwind\": 32,\n        \"max_array_length\": null,\n        \"complete\": false\n      },\n      \"models\": {\n        \"used\": true,\n        \"digest\": \"sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac\",\n        \"classes\": 40,\n        \"jdk\": null\n      },\n      \"checker\": {\n        \"engine\": \"native\",\n        \"name\": \"jvmcontract's own checker (CaDiCaL)\",\n        \"solver\": \"CaDiCaL 1.9.5 (bundled)\",\n        \"fallback\": null,\n        \"sat\": {\n          \"solver\": \"CaDiCaL\",\n          \"version\": \"1.9.5\",\n          \"source\": \"bundled by the Rust crate cadical 0.1.16\",\n          \"configuration\": [\n            \"CaDiCaL's default options\",\n            \"incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions\",\n            \"the run's deadline through CaDiCaL's terminate callback\",\n            \"a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback\"\n          ]\n        }\n      },\n      \"gap_mode\": \"strict\",\n      \"confirmation\": null\n    }\n  }\n]\n",
++  "stderr": ""
++}
+--- /dev/null
++++ b/verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/assessments/recovered-handoff/runs/20261211-111305-pr-json-java-1078-bf-review-53599c3c/observations.json
+@@ -0,0 +1,367 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "58ee5995b4fedb614fa42ae0ad9d75f8d19bcef0e08333bafb0a8ba78028fcfc",
++  "runtimeSha256": "b29eb23a48a59e5151feebb97c2a369c13b9067b98ec09b634e3da2cce60837a",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "7d35ddc9d89fc4045459f3f89d6cf2f3d23adc49756eda9287407dfea506264a"
++  },
++  "deployments": {
++    "pins": {
++      "callerClasses": {
++        "PublicCaller.class": "990764b443b89697761cd9e7e66baa6b78009a4850d29d311aa95a349ffd77e9",
++        "UpgradeObservation.class": "ed775b543e43d13db846274380b3c4f492822e170f05f403263a96bb09a9d2b8"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "intent",
++          "outcome": {
++            "return": "slash"
++          },
++          "classBindings": {
++            "org.json.JSONObject": {
++              "entry": "org/json/JSONObject.class",
++              "sha256": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "parent/json-20260814.jar"
++            },
++            "org.json.JSONPointer": {
++              "entry": "org/json/JSONPointer.class",
++              "sha256": "4ce23bbab1611a24b3b9f2e1b6a2c6c692094db8d860cfecf7fbd16df6e01552",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "parent/json-20260814.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "990764b443b89697761cd9e7e66baa6b78009a4850d29d311aa95a349ffd77e9",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "reverse",
++          "outcome": {
++            "return": "slash-zero"
++          },
++          "classBindings": {
++            "org.json.JSONObject": {
++              "entry": "org/json/JSONObject.class",
++              "sha256": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "parent/json-20260814.jar"
++            },
++            "org.json.JSONPointer": {
++              "entry": "org/json/JSONPointer.class",
++              "sha256": "4ce23bbab1611a24b3b9f2e1b6a2c6c692094db8d860cfecf7fbd16df6e01552",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "parent/json-20260814.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "990764b443b89697761cd9e7e66baa6b78009a4850d29d311aa95a349ffd77e9",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "ordinary",
++          "outcome": {
++            "return": "ordinary"
++          },
++          "classBindings": {
++            "org.json.JSONObject": {
++              "entry": "org/json/JSONObject.class",
++              "sha256": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "parent/json-20260814.jar"
++            },
++            "org.json.JSONPointer": {
++              "entry": "org/json/JSONPointer.class",
++              "sha256": "4ce23bbab1611a24b3b9f2e1b6a2c6c692094db8d860cfecf7fbd16df6e01552",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "parent/json-20260814.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "990764b443b89697761cd9e7e66baa6b78009a4850d29d311aa95a349ffd77e9",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "representations",
++          "outcome": {
++            "return": "slash / slash / slash"
++          },
++          "classBindings": {
++            "org.json.JSONObject": {
++              "entry": "org/json/JSONObject.class",
++              "sha256": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "parent/json-20260814.jar"
++            },
++            "org.json.JSONPointer": {
++              "entry": "org/json/JSONPointer.class",
++              "sha256": "4ce23bbab1611a24b3b9f2e1b6a2c6c692094db8d860cfecf7fbd16df6e01552",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "parent/json-20260814.jar"
++            },
++            "org.json.JSONPointer$Builder": {
++              "entry": "org/json/JSONPointer$Builder.class",
++              "sha256": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "parent/json-20260814.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "990764b443b89697761cd9e7e66baa6b78009a4850d29d311aa95a349ffd77e9",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "fragment-roundtrip",
++          "outcome": {
++            "return": "#/%7E1 → slash"
++          },
++          "classBindings": {
++            "org.json.JSONObject": {
++              "entry": "org/json/JSONObject.class",
++              "sha256": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "parent/json-20260814.jar"
++            },
++            "org.json.JSONPointer": {
++              "entry": "org/json/JSONPointer.class",
++              "sha256": "4ce23bbab1611a24b3b9f2e1b6a2c6c692094db8d860cfecf7fbd16df6e01552",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "parent/json-20260814.jar"
++            },
++            "org.json.JSONPointer$Builder": {
++              "entry": "org/json/JSONPointer$Builder.class",
++              "sha256": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "parent/json-20260814.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "990764b443b89697761cd9e7e66baa6b78009a4850d29d311aa95a349ffd77e9",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "fragment-plus",
++          "outcome": {
++            "return": "space"
++          },
++          "classBindings": {
++            "org.json.JSONObject": {
++              "entry": "org/json/JSONObject.class",
++              "sha256": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "parent/json-20260814.jar"
++            },
++            "org.json.JSONPointer": {
++              "entry": "org/json/JSONPointer.class",
++              "sha256": "4ce23bbab1611a24b3b9f2e1b6a2c6c692094db8d860cfecf7fbd16df6e01552",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "parent/json-20260814.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "990764b443b89697761cd9e7e66baa6b78009a4850d29d311aa95a349ffd77e9",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "intent",
++          "outcome": {
++            "return": "literal"
++          },
++          "classBindings": {
++            "org.json.JSONObject": {
++              "entry": "org/json/JSONObject.class",
++              "sha256": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "fix/json-20260814.jar"
++            },
++            "org.json.JSONPointer": {
++              "entry": "org/json/JSONPointer.class",
++              "sha256": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "fix/json-20260814.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "990764b443b89697761cd9e7e66baa6b78009a4850d29d311aa95a349ffd77e9",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "reverse",
++          "outcome": {
++            "return": "slash-zero"
++          },
++          "classBindings": {
++            "org.json.JSONObject": {
++              "entry": "org/json/JSONObject.class",
++              "sha256": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "fix/json-20260814.jar"
++            },
++            "org.json.JSONPointer": {
++              "entry": "org/json/JSONPointer.class",
++              "sha256": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "fix/json-20260814.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "990764b443b89697761cd9e7e66baa6b78009a4850d29d311aa95a349ffd77e9",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "ordinary",
++          "outcome": {
++            "return": "ordinary"
++          },
++          "classBindings": {
++            "org.json.JSONObject": {
++              "entry": "org/json/JSONObject.class",
++              "sha256": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "fix/json-20260814.jar"
++            },
++            "org.json.JSONPointer": {
++              "entry": "org/json/JSONPointer.class",
++              "sha256": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "fix/json-20260814.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "990764b443b89697761cd9e7e66baa6b78009a4850d29d311aa95a349ffd77e9",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "representations",
++          "outcome": {
++            "return": "literal / literal / literal"
++          },
++          "classBindings": {
++            "org.json.JSONObject": {
++              "entry": "org/json/JSONObject.class",
++              "sha256": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "fix/json-20260814.jar"
++            },
++            "org.json.JSONPointer": {
++              "entry": "org/json/JSONPointer.class",
++              "sha256": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "fix/json-20260814.jar"
++            },
++            "org.json.JSONPointer$Builder": {
++              "entry": "org/json/JSONPointer$Builder.class",
++              "sha256": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "fix/json-20260814.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "990764b443b89697761cd9e7e66baa6b78009a4850d29d311aa95a349ffd77e9",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "fragment-roundtrip",
++          "outcome": {
++            "return": "#/%7E1 → slash"
++          },
++          "classBindings": {
++            "org.json.JSONObject": {
++              "entry": "org/json/JSONObject.class",
++              "sha256": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "fix/json-20260814.jar"
++            },
++            "org.json.JSONPointer": {
++              "entry": "org/json/JSONPointer.class",
++              "sha256": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "fix/json-20260814.jar"
++            },
++            "org.json.JSONPointer$Builder": {
++              "entry": "org/json/JSONPointer$Builder.class",
++              "sha256": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "fix/json-20260814.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "990764b443b89697761cd9e7e66baa6b78009a4850d29d311aa95a349ffd77e9",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "fragment-plus",
++          "outcome": {
++            "return": "space"
++          },
++          "classBindings": {
++            "org.json.JSONObject": {
++              "entry": "org/json/JSONObject.class",
++              "sha256": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "fix/json-20260814.jar"
++            },
++            "org.json.JSONPointer": {
++              "entry": "org/json/JSONPointer.class",
++              "sha256": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
++              "provider": "json-20260814.jar",
++              "classpathEntry": "fix/json-20260814.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "990764b443b89697761cd9e7e66baa6b78009a4850d29d311aa95a349ffd77e9",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/assessments/recovered-handoff/runs/20261211-111305-pr-json-java-1078-bf-review-53599c3c/runtime.json
+@@ -0,0 +1,28 @@
++{
++  "cache": "prepared",
++  "jdk": "8.0.512.0+9-tem",
++  "jdkReleaseSha256": "b965ee876a40eb8b76e7146403b3efc54e309ebd573064a18c7b87665ce4d89e",
++  "sha256": {
++    "fix/json-20260814.jar": "d988f43ac1ada44ed6b8caaa055278c40f1151bc826c980aa6e4b85a26e5a72b",
++    "parent/json-20260814.jar": "8cdb589d9f1a85aa68fbe2dfb03f0c8bf44644abf29682f7a30eaab28f0e0ffc"
++  },
++  "deployments": {
++    "pins": {
++      "classpath": {
++        "fix": [
++          "fix/json-20260814.jar"
++        ],
++        "parent": [
++          "parent/json-20260814.jar"
++        ]
++      },
++      "providers": {
++        "org.json.JSONObject": 0,
++        "org.json.JSONPointer": 0,
++        "org.json.JSONPointer$Builder": 0
++      },
++      "parameterNames": true,
++      "compileAgainst": "parent"
++    }
++  }
++}

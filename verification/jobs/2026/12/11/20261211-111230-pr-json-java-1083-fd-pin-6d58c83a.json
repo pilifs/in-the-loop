@@ -1,0 +1,60 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261211-111230-pr-json-java-1083-fd-pin-6d58c83a",
+  "title": "Pin the inputs of the setup pr-json-java-1083-fdd889a05ba3",
+  "description": "The pin job of the setup request verification/setups/pr-json-java-1083-fdd889a05ba3/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "pr-json-java-1083-fdd889a05ba3"
+    ],
+    "proof-line": [
+      "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25"
+    ],
+    "proof-generation": [
+      "6abb1c4f7f3b4fbbd4fddec223dcd677074142219118db26811914ec3af92981"
+    ],
+    "proof-producer": [
+      "pr-json-java-1083-fdd889a05ba3-brief-setup"
+    ],
+    "proof-setup": [
+      "verification/setups/pr-json-java-1083-fdd889a05ba3"
+    ],
+    "proof-family": [
+      "in-the-loop-merge-intake-hardening-2"
+    ]
+  },
+  "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+  "case": "pin",
+  "batch": {
+    "id": "pr-json-java-1083-fdd889a05ba3-pin",
+    "row": "pin",
+    "work": "6d58c83a4ace6595bf04a41fde7a299ad4aa457a48692884e853e9cdf55b5a22"
+  },
+  "submitted": {
+    "by": "Proof Workflow",
+    "at": "2026-12-11T11:12:30.332347+00:00"
+  },
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "5m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "pin",
+      "phase": "fetch",
+      "run": "python3 jobs/setup.py pin verification/setups/pr-json-java-1083-fdd889a05ba3/request.json --run --out verification/setups/pr-json-java-1083-fdd889a05ba3/pins.json --inputs d653ea8fe0b7fda4c9996713908f4a23a9df47e1843c49009ad0fa12db3bf2d8"
+    }
+  ],
+  "outputs": [
+    "verification/setups/pr-json-java-1083-fdd889a05ba3/pins.json"
+  ]
+}

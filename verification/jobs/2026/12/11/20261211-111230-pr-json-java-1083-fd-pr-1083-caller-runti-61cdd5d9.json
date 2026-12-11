@@ -1,0 +1,71 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261211-111230-pr-json-java-1083-fd-pr-1083-caller-runti-61cdd5d9",
+  "title": "pr-1083: caller-runtime on the prepared inputs",
+  "description": "A task of the setup pr-json-java-1083-fdd889a05ba3 (request verification/setups/pr-json-java-1083-fdd889a05ba3/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/86c45447e7dd3e6b3ccca479008bf9e4455cdb2a7079cd176c82a4b03459b758.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "pr-json-java-1083-fdd889a05ba3"
+    ],
+    "proof-line": [
+      "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25"
+    ],
+    "proof-generation": [
+      "6abb1c4f7f3b4fbbd4fddec223dcd677074142219118db26811914ec3af92981"
+    ],
+    "proof-producer": [
+      "pr-json-java-1083-fdd889a05ba3-brief-setup"
+    ],
+    "proof-setup": [
+      "verification/setups/pr-json-java-1083-fdd889a05ba3"
+    ],
+    "proof-family": [
+      "in-the-loop-merge-intake-hardening-2"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "pr-1083",
+  "batch": {
+    "id": "pr-json-java-1083-fdd889a05ba3",
+    "row": "pr-1083-caller-runtime",
+    "work": "61cdd5d9d2d037c45ac7cd7eeb03ad08bd54cc887451e429115e0634182bb9e9"
+  },
+  "submitted": {
+    "by": "Proof Workflow",
+    "at": "2026-12-11T11:12:30.332347+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "86c45447e7dd3e6b3ccca479008bf9e4455cdb2a7079cd176c82a4b03459b758"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "mkdir -p verification/setups/pr-json-java-1083-fdd889a05ba3/out/pr-1083/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-json-java-1083-fdd889a05ba3/out/pr-1083/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-json-java-1083-fdd889a05ba3/cases/pr-1083.json fix \"$ITL_READINESS_OUT\"",
+      "phase": "build"
+    },
+    {
+      "name": "parent",
+      "run": "mkdir -p verification/setups/pr-json-java-1083-fdd889a05ba3/out/pr-1083/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-json-java-1083-fdd889a05ba3/out/pr-1083/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-json-java-1083-fdd889a05ba3/cases/pr-1083.json parent \"$ITL_READINESS_OUT\"",
+      "phase": "build"
+    }
+  ],
+  "outputs": [
+    "verification/setups/pr-json-java-1083-fdd889a05ba3/out/pr-1083/caller-runtime/tests-fix.json",
+    "verification/setups/pr-json-java-1083-fdd889a05ba3/out/pr-1083/caller-runtime/artifacts-fix.json",
+    "verification/setups/pr-json-java-1083-fdd889a05ba3/out/pr-1083/caller-runtime/tests-parent.json",
+    "verification/setups/pr-json-java-1083-fdd889a05ba3/out/pr-1083/caller-runtime/artifacts-parent.json"
+  ]
+}

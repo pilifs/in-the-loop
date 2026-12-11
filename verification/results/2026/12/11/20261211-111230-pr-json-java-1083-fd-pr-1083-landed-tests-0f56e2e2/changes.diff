@@ -1,0 +1,200 @@
+--- /dev/null
++++ b/verification/setups/pr-json-java-1083-fdd889a05ba3/out/pr-1083/landed-tests/tests-fix.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "pr-1083", "decisions": {"agentPreload": {"agents": [], "asked": true, "jvms": 0}, "buildOn": "jdk-1.8.0_512", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-1.8.0_512": {"feature": 8, "implementor": "Eclipse Adoptium", "version": "1.8.0_512"}}, "profile": [], "runtime": {".": {"entries": 0, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.json.junit.JSONPointerTest"], "reports": 1, "revision": "18e8ef6e610108be1558bfbfa148744d00d88f25", "skipped": 0, "step": "fix", "tests": 38}
+--- /dev/null
++++ b/verification/setups/pr-json-java-1083-fdd889a05ba3/out/pr-1083/landed-tests/artifacts-fix.json
+@@ -0,0 +1,91 @@
++{
++ "bindingControl": {
++  "archive": "json-20260814.jar",
++  "changed": null,
++  "differences": {
++   "added": [],
++   "changed": [
++    "org/json/JSONPointer$Builder.class"
++   ],
++   "removed": []
++  },
++  "entry": "org/json/JSONPointer$Builder.class",
++  "holds": true,
++  "repacked": "entries"
++ },
++ "case": "pr-1083",
++ "changedSources": [
++  "org/json/JSONPointer"
++ ],
++ "how": "maven on 1.8.0_512",
++ "jars": [
++  {
++   "bytes": 90271,
++   "changedClasses": {
++    "org/json/JSONPointer$Builder.class": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259",
++    "org/json/JSONPointer.class": "60a27d3ec5eaf56a459cd85a8c4882551fb309fab62cd5a2602c1a9aae588746"
++   },
++   "entries": {
++    "count": 43,
++    "sha256": "07ca6832d22626bc05de309d594cdf68e84b1ab92405592034d8683eab6e3197"
++   },
++   "members": {
++    "META-INF/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/MANIFEST.MF": "32bd7223d6c1f363d8adf7a9bbcbc8ccf6ddb3f5f525f02232486f05cb437dbb",
++    "META-INF/maven/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/maven/org.json/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/maven/org.json/json/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/maven/org.json/json/pom.properties": "272e2d4d75790e421169c9a1af9d050905a3a16dbdc9441c721ba7a68e85d725",
++    "META-INF/maven/org.json/json/pom.xml": "61937e25d261f93d16e8d9f5ccdb1b700780ec1ccb4876444654736628c62095",
++    "META-INF/versions/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/versions/9/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/versions/9/module-info.class": "1267ec2f35680a4ac20f6caf3715b31d81ae3f3ca180f5945e00889c117e0d0c",
++    "org/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/json/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/json/CDL.class": "b4f82a96f01de5ed8484e8fa5e94b3d448b67c2ff8fb900cdc7a97bf4b4d494a",
++    "org/json/Cookie.class": "1f54580cbf57a2b43ec70fc575eaa72f6e329d1c620c4ce3f581c4531061f819",
++    "org/json/CookieList.class": "ebdcd1d2f2d334b422d5d3f252bee1dd8ea55441a9b13f3d833cdd355003d23c",
++    "org/json/HTTP.class": "ef15f8e72e980d12f01f91727552abbe5692353af5117577fe5483e4912f7032",
++    "org/json/HTTPTokener.class": "485f5e185071a90f88bc800753ae53dff63c0003a9bd6e85c35921d8c4b3ee91",
++    "org/json/JSONArray.class": "21f46e06233902d93462c46bf337feaacedbea9ec5caf0bd6aadfebe3551bda0",
++    "org/json/JSONException.class": "755bfaf0ed87e1ddad7778d1a86cc00fd2206dd152d6c580de7c9112aa1c407f",
++    "org/json/JSONML.class": "02c999f83a441ea2a7e7f4ab40637e501a4c60b1919e9fa314db19ef7b38a00b",
++    "org/json/JSONMLParserConfiguration.class": "e2c17f11c8ad0680d26ffad21f66df08538cb61c6223f1c4ff8d2c34edd9fbd4",
++    "org/json/JSONObject$1.class": "72081c689de4567bcbb1203e0d77b2ea8215a92f6608c40f71b03b629c4265c6",
++    "org/json/JSONObject$Null.class": "c4ae7fdbcc96b590db464136d6ac0486a3ca044447f159a1b8b0a2d22206fc64",
++    "org/json/JSONObject.class": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
++    "org/json/JSONParserConfiguration.class": "c0240c7f76514e335abcc0712cf842ee2bb931dfeeb2be6f2953a8a32002d9a9",
++    "org/json/JSONPointer$Builder.class": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259",
++    "org/json/JSONPointer.class": "60a27d3ec5eaf56a459cd85a8c4882551fb309fab62cd5a2602c1a9aae588746",
++    "org/json/JSONPointerException.class": "d49793db807fed2efe12ed1d115dd2e17ded0fbe0d1a7f98a35ad169f7e01c51",
++    "org/json/JSONPropertyIgnore.class": "a3d103239c2d834f09dcff01e667381cf965443496826d7c15d3634e2314a722",
++    "org/json/JSONPropertyName.class": "2b3429054db8cbf422f7490ea33d88433d5a74bf6f86d89d9993e5875db71db7",
++    "org/json/JSONString.class": "2bf18f8028554a8dc09bf53caa4902350ddbb8ed1b4b29c65dcd3983ba6c15b8",
++    "org/json/JSONStringer.class": "6a6bc24f26af8f61c4d4f42dd5e60261acd41bf39ad32b88da6c488b43dc5e4c",
++    "org/json/JSONTokener.class": "54ceeaee80f0b6c6f99f3e222a3b25030ccb2d1ea419b708f75eee08b39504b2",
++    "org/json/JSONWriter.class": "5941215b3c93817da8b5bcd1291cfb00ca812b253b8d37d5115d8a67a0710890",
++    "org/json/ParserConfiguration.class": "c2ae9de85ef3f037b3aeb2972942e2baa9fb5dbe1c96cfe9de79a9800320aff1",
++    "org/json/Property.class": "1d30595ea3f8e75915aab18c32dbb15bae222aecc653b33143c2a1d76e5ad9c7",
++    "org/json/StringBuilderWriter.class": "1b84f3758bbf9b28ea430c0304fb74df36f40d27b9238fc4f270fd8a58996ca1",
++    "org/json/XML$1$1.class": "096f285f199a099953c278bbe53d86081b67a0a553ea43f86336902416c67432",
++    "org/json/XML$1.class": "ea89bef038cdab54b1af93e7c5d9da78db6b82ba07691c6d968b261ad834ef76",
++    "org/json/XML.class": "bd84be98019eecc1ff816484d975b511c65a09b0b632aeccd522e7b1545dbec7",
++    "org/json/XMLParserConfiguration.class": "75580de520b9c48fc949fd05eda667a440b2ad48c5ee5fa71e352a773622b43e",
++    "org/json/XMLTokener.class": "58ca94ec5b3595ec233ffc669475bb935bc39dd10db8d0caf79ef27d85f7520e",
++    "org/json/XMLXsiTypeConverter.class": "97511bcf4fbfe861b50f09d1722bda0ab71d9763aca68900c44ca91a203ab98a"
++   },
++   "name": "json-20260814.jar",
++   "sha256": "6ccdfda1f449b8c62ff072f6add58746be5f7052bb121e9c6e98682f85434183"
++  }
++ ],
++ "revision": "18e8ef6e610108be1558bfbfa148744d00d88f25",
++ "runtime": {
++  ".": {
++   "entries": [],
++   "own": [
++    "json-20260814.jar"
++   ]
++  }
++ },
++ "step": "fix"
++}
+--- /dev/null
++++ b/verification/setups/pr-json-java-1083-fdd889a05ba3/out/pr-1083/landed-tests/tests-parent.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "pr-1083", "decisions": {"agentPreload": {"agents": [], "asked": true, "jvms": 0}, "buildOn": "jdk-1.8.0_512", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-1.8.0_512": {"feature": 8, "implementor": "Eclipse Adoptium", "version": "1.8.0_512"}}, "parentSide": {"mode": "tests", "ran": 36}, "profile": [], "runtime": {".": {"entries": 0, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.json.junit.JSONPointerTest"], "reports": 1, "revision": "b55c69e65034e0531f643ae5670d645b15a1f721", "skipped": 0, "step": "parent", "tests": 36}
+--- /dev/null
++++ b/verification/setups/pr-json-java-1083-fdd889a05ba3/out/pr-1083/landed-tests/artifacts-parent.json
+@@ -0,0 +1,91 @@
++{
++ "bindingControl": {
++  "archive": "json-20260814.jar",
++  "changed": null,
++  "differences": {
++   "added": [],
++   "changed": [
++    "org/json/JSONPointer$Builder.class"
++   ],
++   "removed": []
++  },
++  "entry": "org/json/JSONPointer$Builder.class",
++  "holds": true,
++  "repacked": "entries"
++ },
++ "case": "pr-1083",
++ "changedSources": [
++  "org/json/JSONPointer"
++ ],
++ "how": "maven on 1.8.0_512",
++ "jars": [
++  {
++   "bytes": 90270,
++   "changedClasses": {
++    "org/json/JSONPointer$Builder.class": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259",
++    "org/json/JSONPointer.class": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860"
++   },
++   "entries": {
++    "count": 43,
++    "sha256": "c9e42f6c3f8088e2e02e4dcdf018be69228d2bc6ce234d0bcb7087d128673a2a"
++   },
++   "members": {
++    "META-INF/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/MANIFEST.MF": "32bd7223d6c1f363d8adf7a9bbcbc8ccf6ddb3f5f525f02232486f05cb437dbb",
++    "META-INF/maven/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/maven/org.json/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/maven/org.json/json/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/maven/org.json/json/pom.properties": "272e2d4d75790e421169c9a1af9d050905a3a16dbdc9441c721ba7a68e85d725",
++    "META-INF/maven/org.json/json/pom.xml": "61937e25d261f93d16e8d9f5ccdb1b700780ec1ccb4876444654736628c62095",
++    "META-INF/versions/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/versions/9/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/versions/9/module-info.class": "1267ec2f35680a4ac20f6caf3715b31d81ae3f3ca180f5945e00889c117e0d0c",
++    "org/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/json/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/json/CDL.class": "b4f82a96f01de5ed8484e8fa5e94b3d448b67c2ff8fb900cdc7a97bf4b4d494a",
++    "org/json/Cookie.class": "1f54580cbf57a2b43ec70fc575eaa72f6e329d1c620c4ce3f581c4531061f819",
++    "org/json/CookieList.class": "ebdcd1d2f2d334b422d5d3f252bee1dd8ea55441a9b13f3d833cdd355003d23c",
++    "org/json/HTTP.class": "ef15f8e72e980d12f01f91727552abbe5692353af5117577fe5483e4912f7032",
++    "org/json/HTTPTokener.class": "485f5e185071a90f88bc800753ae53dff63c0003a9bd6e85c35921d8c4b3ee91",
++    "org/json/JSONArray.class": "21f46e06233902d93462c46bf337feaacedbea9ec5caf0bd6aadfebe3551bda0",
++    "org/json/JSONException.class": "755bfaf0ed87e1ddad7778d1a86cc00fd2206dd152d6c580de7c9112aa1c407f",
++    "org/json/JSONML.class": "02c999f83a441ea2a7e7f4ab40637e501a4c60b1919e9fa314db19ef7b38a00b",
++    "org/json/JSONMLParserConfiguration.class": "e2c17f11c8ad0680d26ffad21f66df08538cb61c6223f1c4ff8d2c34edd9fbd4",
++    "org/json/JSONObject$1.class": "72081c689de4567bcbb1203e0d77b2ea8215a92f6608c40f71b03b629c4265c6",
++    "org/json/JSONObject$Null.class": "c4ae7fdbcc96b590db464136d6ac0486a3ca044447f159a1b8b0a2d22206fc64",
++    "org/json/JSONObject.class": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
++    "org/json/JSONParserConfiguration.class": "c0240c7f76514e335abcc0712cf842ee2bb931dfeeb2be6f2953a8a32002d9a9",
++    "org/json/JSONPointer$Builder.class": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259",
++    "org/json/JSONPointer.class": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
++    "org/json/JSONPointerException.class": "d49793db807fed2efe12ed1d115dd2e17ded0fbe0d1a7f98a35ad169f7e01c51",
++    "org/json/JSONPropertyIgnore.class": "a3d103239c2d834f09dcff01e667381cf965443496826d7c15d3634e2314a722",
++    "org/json/JSONPropertyName.class": "2b3429054db8cbf422f7490ea33d88433d5a74bf6f86d89d9993e5875db71db7",
++    "org/json/JSONString.class": "2bf18f8028554a8dc09bf53caa4902350ddbb8ed1b4b29c65dcd3983ba6c15b8",
++    "org/json/JSONStringer.class": "6a6bc24f26af8f61c4d4f42dd5e60261acd41bf39ad32b88da6c488b43dc5e4c",
++    "org/json/JSONTokener.class": "54ceeaee80f0b6c6f99f3e222a3b25030ccb2d1ea419b708f75eee08b39504b2",
++    "org/json/JSONWriter.class": "5941215b3c93817da8b5bcd1291cfb00ca812b253b8d37d5115d8a67a0710890",
++    "org/json/ParserConfiguration.class": "c2ae9de85ef3f037b3aeb2972942e2baa9fb5dbe1c96cfe9de79a9800320aff1",
++    "org/json/Property.class": "1d30595ea3f8e75915aab18c32dbb15bae222aecc653b33143c2a1d76e5ad9c7",
++    "org/json/StringBuilderWriter.class": "1b84f3758bbf9b28ea430c0304fb74df36f40d27b9238fc4f270fd8a58996ca1",
++    "org/json/XML$1$1.class": "096f285f199a099953c278bbe53d86081b67a0a553ea43f86336902416c67432",
++    "org/json/XML$1.class": "ea89bef038cdab54b1af93e7c5d9da78db6b82ba07691c6d968b261ad834ef76",
++    "org/json/XML.class": "bd84be98019eecc1ff816484d975b511c65a09b0b632aeccd522e7b1545dbec7",
++    "org/json/XMLParserConfiguration.class": "75580de520b9c48fc949fd05eda667a440b2ad48c5ee5fa71e352a773622b43e",
++    "org/json/XMLTokener.class": "58ca94ec5b3595ec233ffc669475bb935bc39dd10db8d0caf79ef27d85f7520e",
++    "org/json/XMLXsiTypeConverter.class": "97511bcf4fbfe861b50f09d1722bda0ab71d9763aca68900c44ca91a203ab98a"
++   },
++   "name": "json-20260814.jar",
++   "sha256": "81a697b4dc3d50da668899c70e02dcf2d2bf76d4f8c427f54e49ad351663fb58"
++  }
++ ],
++ "revision": "b55c69e65034e0531f643ae5670d645b15a1f721",
++ "runtime": {
++  ".": {
++   "entries": [],
++   "own": [
++    "json-20260814.jar"
++   ]
++  }
++ },
++ "step": "parent"
++}
+--- /dev/null
++++ b/verification/setups/pr-json-java-1083-fdd889a05ba3/out/pr-1083/landed-tests/tests-transplant.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "pr-1083", "decisions": {"agentPreload": {"agents": [], "asked": true, "jvms": 0}, "buildOn": "jdk-1.8.0_512", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-1.8.0_512": {"feature": 8, "implementor": "Eclipse Adoptium", "version": "1.8.0_512"}}, "profile": []}, "errors": 0, "failing": ["org.json.junit.JSONPointerTest.toURIFragment", "org.json.junit.JSONPointerTest.toURIFragmentEscaping", "org.json.junit.JSONPointerTest.toURIFragmentRoundTrip"], "failures": 3, "landedClasses": ["org.json.junit.JSONPointerTest"], "reports": 1, "revision": "b55c69e65034e0531f643ae5670d645b15a1f721", "skipped": 0, "step": "transplant", "tests": 38, "verdict": "fails"}

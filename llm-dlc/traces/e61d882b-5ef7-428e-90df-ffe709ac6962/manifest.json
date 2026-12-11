@@ -12,31 +12,31 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-11T12:03:36.153Z",
-  "duration_seconds": 2071553,
+  "ended": "2026-12-11T12:29:07.855Z",
+  "duration_seconds": 2073084,
   "stats": {
-    "turns": 820,
-    "api_calls": 9055,
-    "tool_calls": 7883,
-    "tool_errors": 71,
+    "turns": 822,
+    "api_calls": 9080,
+    "tool_calls": 7907,
+    "tool_errors": 73,
     "compactions": 32,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 121205,
-      "output_tokens": 6128591,
-      "cache_read_input_tokens": 2904887613,
-      "cache_creation_input_tokens": 17509133
+      "input_tokens": 121265,
+      "output_tokens": 6150008,
+      "cache_read_input_tokens": 2915139804,
+      "cache_creation_input_tokens": 17545177
     }
   },
   "tools": {
-    "Bash": 7085,
-    "SendMessage": 281,
-    "Edit": 130,
-    "Read": 103,
-    "Write": 98,
-    "ToolSearch": 51,
+    "Bash": 7103,
+    "SendMessage": 282,
+    "Edit": 131,
+    "Read": 104,
+    "Write": 99,
+    "ToolSearch": 52,
     "AskUserQuestion": 27,
-    "ListAgents": 21,
+    "ListAgents": 22,
     "TaskStop": 20,
     "Agent": 18,
     "CronCreate": 13,
@@ -129,6 +129,7 @@
     "~/code/in-the-loop-advisor-notes/llm-dlc/loops/verification-intake-fast-follow-10-brief.md",
     "~/code/in-the-loop-advisor-notes/verification/findings.md",
     "~/code/in-the-loop-advisor-notes/verification/vf-061/README.md",
+    "~/code/in-the-loop-advisor-notes/verification/vf-061/stops-2026-11-19-to-2026-12-10.md",
     "~/code/in-the-loop-brief-generation/llm-dlc/loops/brief-generation-template.md",
     "~/code/in-the-loop-brief-queue/.claude/skills/single-agent-run/SKILL.md",
     "~/code/in-the-loop-brief-queue/lib/README.md",
@@ -633,24 +634,24 @@
     {
       "index": 32,
       "started": "2026-12-10T13:59:38.512Z",
-      "ended": "2026-12-11T12:03:36.153Z",
-      "turns": 9,
-      "api_calls": 275,
+      "ended": "2026-12-11T12:29:07.855Z",
+      "turns": 11,
+      "api_calls": 300,
       "usage": {
-        "input_tokens": 648,
-        "output_tokens": 151715,
-        "cache_read_input_tokens": 59926976,
-        "cache_creation_input_tokens": 373346
+        "input_tokens": 708,
+        "output_tokens": 173132,
+        "cache_read_input_tokens": 70179167,
+        "cache_creation_input_tokens": 409390
       },
-      "peak_context_tokens": 388160
+      "peak_context_tokens": 424204
     }
   ],
   "log": {
-    "sha256": "680a021f68ae8d5a357789228ddd2387a3195232791e2893c1e76db71b9ec2cd",
-    "bytes": 165141199,
-    "lines": 80513,
-    "gzip_bytes": 28535769,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/680a021f68ae8d5a357789228ddd2387a3195232791e2893c1e76db71b9ec2cd.jsonl.gz"
+    "sha256": "5d055b8193814f77d04ae3a21efed5e30e0abed07a8050ba463eb33372e320b3",
+    "bytes": 165605917,
+    "lines": 80742,
+    "gzip_bytes": 28606058,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/5d055b8193814f77d04ae3a21efed5e30e0abed07a8050ba463eb33372e320b3.jsonl.gz"
   },
   "subagents": [
     {
@@ -40872,11 +40873,43 @@
       "log_sha256": "d45bcc3b8f6c38e45d2375825632ab0ce6347948a1d787f1763b24e898e5edc8"
     },
     {
+      "change_id": "smumttknvqowzrswsqlmlvvsupxvxput",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Request the setup of json-java#1083 and pin its inputs (verification pending)",
+      "body": "The setup request for pr-json-java-1083-fdd889a05ba3 now uses the task template (landed-tests, runtime closure kept, JDK 8) on the json-java profile's Maven 3.10.0 build, which expand turned into the plan's caller-runtime at builds and landed-tests at tests-run, resolving from the S-batch mirror on this machine and then Maven Central. Judgment J1 records why both pins are built afresh. The pin job 20261211-111230-pr-json-java-1083-fd-pin-6d58c83a pins both revisions, Temurin 1.8.0_512 and Maven 3.10.0. setup.py check and expand passed.",
+      "log_sha256": "e7833dee366ffd84dd7e1dfb69e06b0b0662c0fc7b26d193e3b6311d358deb62"
+    },
+    {
+      "change_id": "onskkuyxwvxowmuwzrnumzwsxpvnmzrp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Make the json-java#1083 tasks ready behind a Maven door (verification pending)",
+      "body": "The pin job 20261211-111230-pr-json-java-1083-fd-pin-6d58c83a passed (its result is on line c5a360ad967e, read there by setup.py wait), and the input lock has 5 entries and no problems. Two readiness operations are written: the plan's caller-runtime 86c45447e7dd at builds and landed-tests 7558ce8653db at tests-run, with jobs 20261211-111230-pr-json-java-1083-fd-pr-1083-caller-runti-61cdd5d9 and 20261211-111230-pr-json-java-1083-fd-pr-1083-landed-tests-0f56e2e2 waiting on them.",
+      "log_sha256": "e7833dee366ffd84dd7e1dfb69e06b0b0662c0fc7b26d193e3b6311d358deb62"
+    },
+    {
+      "change_id": "kszlzmynxwlssqkwslxnmwxvnoqtwvor",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the json-java#1083 setup: both tasks ready",
+      "body": "The setup of pr-json-java-1083-fdd889a05ba3 is complete. The plan's caller-runtime (route, compile, observation, checker) is ready at builds by receipt 86c45447e7dd, and landed-tests at tests-run by receipt 7558ce8653db (74 tests ran offline across both pins). Both pins were built with Maven 3.10.0 on Temurin 1.8.0_512, resolving from the S-batch mirror on this machine and Maven Central, with no warnings. setup.py record reports the plan complete with nothing withheld. Judgments J1 (build configuration, both pins built afresh) and J2 (levels are enough, setup complete) are in the record.",
+      "log_sha256": "e7833dee366ffd84dd7e1dfb69e06b0b0662c0fc7b26d193e3b6311d358deb62"
+    },
+    {
       "change_id": "xqvzlyzwtwlpkryxwrsvosnmuqwovsmw",
       "commit_id": null,
       "immutable": false,
       "summary": "Freeze the intake effort and its evidence before the phase",
       "body": "pr-json-java-1078-bfd2ae225d9a-brief-setup",
+      "log_sha256": "d330bd6ef11d24f19942725b974a61e30314266e0654bc60772247eabd50f532"
+    },
+    {
+      "change_id": "xuroyxmuywtokuoonrlylnuoqrzmoquv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up json-java #1078 (recovered-handoff) on the reused Maven setup",
+      "body": "The recovered-handoff assessment of stleary/json-java#1078 reuses setup request verification/setups/pr-json-java-1078-88baa33522f2/request.json, case pr-1078, as its comparison record says (setup.created: false). No pin, task or job was submitted. setup.py check found no problems. setup.py expand left the request unchanged and found no plan task missing: the plan names caller-runtime for route, compile, observation and checker, with JDK 8 compatible, and the request has it. The brief's routing index has the same bytes (f1ffaaa1) as the one the request pins. setup.py record --into wrote the setup page's Setup record section and the member-setup record in the assessment folder. The plan is complete: caller-runtime is ready at builds (receipt 5899e26373dc, job e93bf814 passed offline, Maven 3.10.0 on Temurin 1.8.0_512, empty runtime closure) and landed-tests at tests-run (receipt f68b381744d1, 69 tests). Decisions are on the page, not made with setup.py judge, because judge writes into the reused request's folder, which this phase may not land.",
       "log_sha256": "d330bd6ef11d24f19942725b974a61e30314266e0654bc60772247eabd50f532"
     },
     {
@@ -40893,14 +40926,6 @@
       "immutable": false,
       "summary": "Queue the resolution of 6 readiness request(s) (verification pending)",
       "body": "",
-      "log_sha256": "d330bd6ef11d24f19942725b974a61e30314266e0654bc60772247eabd50f532"
-    },
-    {
-      "change_id": "xuroyxmuywtokuoonrlylnuoqrzmoquv",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Set up json-java #1078 (recovered-handoff) on the reused Maven setup",
-      "body": "The recovered-handoff assessment of stleary/json-java#1078 reuses setup request verification/setups/pr-json-java-1078-88baa33522f2/request.json, case pr-1078, as its comparison record says (setup.created: false). No pin, task or job was submitted. setup.py check found no problems. setup.py expand left the request unchanged and found no plan task missing: the plan names caller-runtime for route, compile, observation and checker, with JDK 8 compatible, and the request has it. The brief's routing index has the same bytes (f1ffaaa1) as the one the request pins. setup.py record --into wrote the setup page's Setup record section and the member-setup record in the assessment folder. The plan is complete: caller-runtime is ready at builds (receipt 5899e26373dc, job e93bf814 passed offline, Maven 3.10.0 on Temurin 1.8.0_512, empty runtime closure) and landed-tests at tests-run (receipt f68b381744d1, 69 tests). Decisions are on the page, not made with setup.py judge, because judge writes into the reused request's folder, which this phase may not land.",
       "log_sha256": "d330bd6ef11d24f19942725b974a61e30314266e0654bc60772247eabd50f532"
     },
     {
@@ -40942,6 +40967,150 @@
       "summary": "Freeze the intake effort and its evidence before the phase",
       "body": "pr-json-java-1078-bfd2ae225d9a-brief",
       "log_sha256": "680a021f68ae8d5a357789228ddd2387a3195232791e2893c1e76db71b9ec2cd"
+    },
+    {
+      "change_id": "wroxntvnnmytpywovxqnxtzzvwsturuv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-json-java-1078-bfd2ae225d9a-brief owns the domain phase of its pinned comparison.",
+      "log_sha256": "680a021f68ae8d5a357789228ddd2387a3195232791e2893c1e76db71b9ec2cd"
+    },
+    {
+      "change_id": "lusuwszuvvwrrnzlwqsqknwvpwqoxoyl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the continued project phase",
+      "body": "pr-jackson-core-1769-eeec870d9d0e-brief-setup reads what its jobs returned.",
+      "log_sha256": "680a021f68ae8d5a357789228ddd2387a3195232791e2893c1e76db71b9ec2cd"
+    },
+    {
+      "change_id": "wqqsuuvpskmwvtmszxuwkmwswrzukwxn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 11 job(s)",
+      "body": "Outputs applied for 11 of the 11 job(s). 20261211-111040-pr-jackson-core-1769-pr-1769-rebuilt-inpu-53da7ac8: passed: 1 passed step(s) in 19.2s, peak 288.7 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261211-111155-pr-commons-text-768-pr-768-caller-runtim-2f639b3c: passed: 2 passed step(s) in 1m29s, peak 900.7 MiB (estimated 30m00s, 4.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261211-111155-pr-commons-text-768-pr-768-landed-tests-195f852b: passed: 3 passed step(s) in 2m09s, peak 839.1 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261211-111230-pr-json-java-1083-fd-pr-1083-caller-runti-61cdd5d9: passed: 2 passed step(s) in 1m02s, peak 675.3 MiB (estimated 30m00s, 4.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261211-111230-pr-json-java-1083-fd-pr-1083-landed-tests-0f56e2e2: passed: 3 passed step(s) in 1m26s, peak 664.7 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261211-115243-resolve-46e359015d62-pr-768-the-plan-s-t: passed: 1 passed step(s) in 1m56s, peak 1.8 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261211-115243-resolve-5d25dcc988e8-pr-768-build-the-ja: passed: 1 passed step(s) in 1m56s, peak 1.7 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261211-115243-resolve-7558ce8653db-pr-1083-build-the-j: passed: 1 passed step(s) in 1m22s, peak 1.3 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261211-115243-resolve-86c45447e7dd-pr-1083-the-plan-s: passed: 1 passed step(s) in 1m23s, peak 1.3 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261211-115243-resolve-bc39f2339916-pr-768-at-each-pin: passed: 1 passed step(s) in 2m42s, peak 1.8 GiB (estimated 20m00s, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261211-115243-resolve-c949cd2e5722-pr-1769-rebuild-its: passed: 1 passed step(s) in 42.3s, peak 766.6 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-json-java-1078-bfd2ae225d9a-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "38bb7279636713f445da9e258d1a40a6551f8ec81ae57277a5e66ed76d4074d8"
+    },
+    {
+      "change_id": "lusuwszuvvwrrnzlwqsqknwvpwqoxoyl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the continued project phase",
+      "body": "pr-jackson-core-1769-eeec870d9d0e-brief-setup reads what its jobs returned.",
+      "log_sha256": "680a021f68ae8d5a357789228ddd2387a3195232791e2893c1e76db71b9ec2cd"
+    },
+    {
+      "change_id": "yxnxmmswnlnumwknmsyzoouzrkxmzwpr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261211-111155-pr-commons-text-768-pr-768-attached-test-a596572e: passed: 2 passed step(s) in 1m38s, peak 900.6 MiB (estimated 20m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the watcher of the pr-json-java-1078-bfd2ae225d9a-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "38bb7279636713f445da9e258d1a40a6551f8ec81ae57277a5e66ed76d4074d8"
+    },
+    {
+      "change_id": "kqzutuzkmurxtxmquqpnkyxtzmoqvwkp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the continued project phase",
+      "body": "pr-commons-text-768-6142adec02c9-brief-setup reads what its jobs returned.",
+      "log_sha256": "38bb7279636713f445da9e258d1a40a6551f8ec81ae57277a5e66ed76d4074d8"
+    },
+    {
+      "change_id": "pyruosltonwzsrzqywwzsulsolzprurz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record all nineteen provider filter stops with their sessions and lead-ups (VF-061)",
+      "body": "At the user's request (2026-12-11), the advisor compiled every Codex filter stop from 2026-11-19 to 2026-12-10, VF-046's and VF-061's, into verification/vf-061/stops-2026-11-19-to-2026-12-10.md: harness session id, session state (fresh, restarted after a stop, resumed with a long history), size, outcome, and what each run log shows the agent narrating and running in the minutes before its stop. The run logs hold narration and commands only, so the outputs each agent read remain for the watcher's analyze. VF-061 gains an update that summarises what the record adds: session history behind six of the nineteen stops, four content clusters (raw class-file and bytecode work, an exploit's wording, direct outside fetches, concurrency-defect wording), generation stops seconds after the brief was written (one right after case_material.py check), and the gaps (no stop rate, 0-token reports, retry records missing for Flink, Ratis, Lucene and Collections #701). Verified with test_costs.py run --changed: 45 of 45 targets, 895 tests passed.",
+      "log_sha256": "129ea66d621c16732c4d05b419f52591da8fa3478359db4f44519023e92805b3"
+    },
+    {
+      "change_id": "vyoyokpopqlsnywpktnxklnsrxuwlyuv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for pr-json-java-1083-fdd889a05ba3-brief-setup",
+      "body": "Record the watcher’s progress on the single-agent run pr-json-java-1083-fdd889a05ba3-brief-setup before landing its work.",
+      "log_sha256": "e7833dee366ffd84dd7e1dfb69e06b0b0662c0fc7b26d193e3b6311d358deb62"
+    },
+    {
+      "change_id": "qxxwynvnxtuppyysuxpprxnsqmvltkoy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-json-java-1083-fdd889a05ba3-brief-setup...",
+      "body": "The single-agent run pr-json-java-1083-fdd889a05ba3-brief-setup (session 6fa9543a-c440-4265-b4ea-1f154e661f14) worked in the workspace proof-line-1686b57511adaa5dd6 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "e7833dee366ffd84dd7e1dfb69e06b0b0662c0fc7b26d193e3b6311d358deb62"
+    },
+    {
+      "change_id": "tnllmrvortkypxzuprlyzlkymyxlwtkw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set the blocked entry pr-json-java-1083-fdd889a05ba3-brief aside",
+      "body": "pr-json-java-1083-fdd889a05ba3-brief is blocked at setup-land: single_run.py land pr-json-java-1083-fdd889a05ba3-brief-setup: single_run.py: the merge is made but its commit reported: log, and a merge brings that here\nERROR change ymkzvrrtunts: points at log e65378c930a9 of abb3e616-6c8a-4293-ad77-125d5f53045e, which this tree's manifest predates: workspace proof-line-f096b3e50b4d63dd94's copy of it lists the log, and a merge brings that here\n1159 session(s): 2 error(s), 10 warning(s) for a person to judge, 8690 note(s) needing no action (sync.py check lists them), archive snapshot byte verifications: 0, workspace snapshot byte verifications: 2, workspace bytes inflated for identification: 7763084\nthe check after commit qxxwynvnxtup found errors: fix them and commit the fix. It leaves the brief queue for the dead-letter list, with its state, its records and its place, so that the queue reaches what is behind it. After each landing its blocker is asked again against the landed line.",
+      "log_sha256": "e7833dee366ffd84dd7e1dfb69e06b0b0662c0fc7b26d193e3b6311d358deb62"
+    },
+    {
+      "change_id": "yyqukstuwrwknkprornyszluwllnzmwu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261211-111305-pr-json-java-1078-bf-review-53599c3c: passed: 1 passed step(s) in 36.1s, peak 707.1 MiB (estimated 10m00s, 6.0 GiB); 6 output file(s) changed Applied 6 output(s). Collected by the watcher of the pr-json-java-1078-bfd2ae225d9a-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "80e0251a6c0b9f2c1ed8168590d2eb72027849d5c5339547e6e90afbbda6819b"
+    },
+    {
+      "change_id": "rqqyntkyumtsuxlzumxknnvyxtxxpqlw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for pr-commons-text-768-6142adec02c9-brief-setup",
+      "body": "Record the watcher’s progress on the single-agent run pr-commons-text-768-6142adec02c9-brief-setup before landing its work.",
+      "log_sha256": "63acfcc6f1f414bb96d204ea706b9e4a2e1e21f0116de1eea35087e4cb172765"
+    },
+    {
+      "change_id": "vunpqsoytmrxzwpztntvytmkuumyvxom",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Request the setup of commons-text #768 and pin its inputs (verification pending)",
+      "body": "Setup request for pr-commons-text-768-6142adec02c9 (case pr-768): the landed-tests template with the runtime closure, the plan's caller-runtime task, and attached-test-jar with a step of its own adapted from the #770 setup (each pin's main and tests JAR, member inventories and the ordered test class path). Source mirror corrected to the existing ~/.cache/in-the-loop/git-mirrors/commons-text.git, which holds both pins. Pin job 20261211-111155-pr-commons-text-768-pin-81ff5c92 (batch pr-commons-text-768-6142adec02c9-pin). Verified with jobs/setup.py check.",
+      "log_sha256": "63acfcc6f1f414bb96d204ea706b9e4a2e1e21f0116de1eea35087e4cb172765"
+    },
+    {
+      "change_id": "zwwxknsvrnkolswmxrkxoqsyyzzptwrv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Make the three tasks of commons-text #768 ready (verification pending)",
+      "body": "Input lock of pr-commons-text-768-6142adec02c9 composed from pin job 20261211-111155-pr-commons-text-768-pin-81ff5c92 (pinned, 5 entries, no problems). Readiness operations and jobs for pr-768's landed-tests (tests-run), caller-runtime (builds) and attached-test-jar (builds), batch pr-commons-text-768-6142adec02c9-tasks.",
+      "log_sha256": "63acfcc6f1f414bb96d204ea706b9e4a2e1e21f0116de1eea35087e4cb172765"
+    },
+    {
+      "change_id": "kqsxlylmktlkpwtvzymktrxymkuoymlk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the setup judgment calls of commons-text #768",
+      "body": "Four judgment calls for pr-commons-text-768-6142adec02c9 (case pr-768): the mirror path and routing index, the three tasks and why attached-test-jar has a step of its own, the build configuration (Maven 3.10.0 on Temurin 21.0.13 through a Maven door, S-batch mirror then Central), and that no earlier receipt is reused. The three task jobs wait for their resolutions to be admitted.",
+      "log_sha256": "63acfcc6f1f414bb96d204ea706b9e4a2e1e21f0116de1eea35087e4cb172765"
+    },
+    {
+      "change_id": "nznttrsxttlkkwllzukzzqlvmrsqsxmm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Write the setup record of commons-text #768: three tasks ready",
+      "body": "The three task jobs of batch pr-commons-text-768-6142adec02c9 passed on their prepared inputs: landed-tests at tests-run (receipt 5d25dcc988e8, 4 tests executed at the fix, parent build-only), caller-runtime at builds (46e359015d62) and attached-test-jar at builds (bc39f2339916), each resolved behind a closed Maven door from the S-batch mirror and Maven Central with nothing fetched from outside them. Judgment J5 records that each receipt is enough for the claims it serves (768.1-768.4 and the formal attempt; 768.5-768.6 from each pin's own tests JAR, main JAR and 32-entry test class path; the landed regression), read from the attached-test-jar job's archived artifacts-SIDE.json: StringMatcherTest and its nested RecordingMatcher are in the fix's tests JAR only, StringMatcherFactoryTest is in both with the same bytes. setup.py record --into wrote the page's Setup record section and exited 0 with every plan task ready under its plan name and the pinned JDK 21.0.13 met. Both revisions are pinned by id alone (signing keys not held).",
+      "log_sha256": "63acfcc6f1f414bb96d204ea706b9e4a2e1e21f0116de1eea35087e4cb172765"
+    },
+    {
+      "change_id": "kvympqtpsqzovnopouytllouutpsrvnt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-commons-text-768-6142adec02c9-brief-set...",
+      "body": "The single-agent run pr-commons-text-768-6142adec02c9-brief-setup (session 664be9c5-dbc6-4b76-acaf-6689144a1958) worked in the workspace proof-line-616a0b34171eb356ba while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "63acfcc6f1f414bb96d204ea706b9e4a2e1e21f0116de1eea35087e4cb172765"
+    },
+    {
+      "change_id": "xxuwxzxroqqssuswszorsxxtpnkolnxn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set the blocked entry pr-commons-text-768-6142adec02c9-brief aside",
+      "body": "pr-commons-text-768-6142adec02c9-brief is blocked at setup-land: single_run.py land pr-commons-text-768-6142adec02c9-brief-setup: single_run.py: the merge is made but its commit reported: og, and a merge brings that here\nERROR change ymkzvrrtunts: points at log e65378c930a9 of abb3e616-6c8a-4293-ad77-125d5f53045e, which this tree's manifest predates: workspace proof-line-f096b3e50b4d63dd94's copy of it lists the log, and a merge brings that here\n1161 session(s): 2 error(s), 10 warning(s) for a person to judge, 8726 note(s) needing no action (sync.py check lists them), archive snapshot byte verifications: 0, workspace snapshot byte verifications: 4, workspace bytes inflated for identification: 37107786\nthe check after commit kvympqtpsqzo found errors: fix them and commit the fix. It leaves the brief queue for the dead-letter list, with its state, its records and its place, so that the queue reaches what is behind it. After each landing its blocker is asked again against the landed line.",
+      "log_sha256": "5d055b8193814f77d04ae3a21efed5e30e0abed07a8050ba463eb33372e320b3"
     }
   ],
   "logs": {
@@ -41394,6 +41563,12 @@
       "lines": 38509,
       "gzip_bytes": 12960477,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/1221f3dcb5fc73800b791e35bd86719f44fefb7a18e933c97e4a940d5e883443.jsonl.gz"
+    },
+    "129ea66d621c16732c4d05b419f52591da8fa3478359db4f44519023e92805b3": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "12a2e11ddf2f5e3ac80b73be965cc341a583effbcf18abb17321ab7edd14ea2f": {
       "bytes": 16589580,
@@ -42442,6 +42617,12 @@
       "lines": 44178,
       "gzip_bytes": 15138172,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/3891f388a9e3c2c500f6283383f0979fc35157e7809edc242027fa77c0f6445c.jsonl.gz"
+    },
+    "38bb7279636713f445da9e258d1a40a6551f8ec81ae57277a5e66ed76d4074d8": {
+      "bytes": 165194846,
+      "lines": 80536,
+      "gzip_bytes": 28545254,
+      "url": null
     },
     "38ec4b6f9664bbbddd44589638e4d5a59d10546fbc9e6e6d68b6544518768187": {
       "bytes": 90473400,
@@ -43538,6 +43719,12 @@
       "gzip_bytes": 7312255,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/5c6b5aa41e13343903a2b3fb39cc44e6bbf330c2b36448ecc3ba5dcd23af66de.jsonl.gz"
     },
+    "5d055b8193814f77d04ae3a21efed5e30e0abed07a8050ba463eb33372e320b3": {
+      "bytes": 165605917,
+      "lines": 80742,
+      "gzip_bytes": 28606058,
+      "url": null
+    },
     "5dae5db9ab842400a6ccab9c7ba5ae8cc0feb5d974aeeb7dddb47be41d5e5025": {
       "bytes": 26411740,
       "lines": 10602,
@@ -43730,6 +43917,12 @@
       "lines": 13538,
       "gzip_bytes": 5703485,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/6398060689ed9553d78c99b90aa4aa604f65bc8f9f8d86f3333492d52ba47e08.jsonl.gz"
+    },
+    "63acfcc6f1f414bb96d204ea706b9e4a2e1e21f0116de1eea35087e4cb172765": {
+      "bytes": 165496171,
+      "lines": 80699,
+      "gzip_bytes": 28586964,
+      "url": null
     },
     "63c467b508efbbb9942c74a53d8aade688a229710c0cce31e384a8ac2dbc6806": {
       "bytes": 54021372,
@@ -44592,6 +44785,12 @@
       "bytes": 119768177,
       "lines": 58260,
       "gzip_bytes": 20265023,
+      "url": null
+    },
+    "80e0251a6c0b9f2c1ed8168590d2eb72027849d5c5339547e6e90afbbda6819b": {
+      "bytes": 165435179,
+      "lines": 80647,
+      "gzip_bytes": 28578750,
       "url": null
     },
     "813fbb094b5f2ef94537cd8611d8ef48518c9517e22f9190805b335ffb271051": {
@@ -47765,6 +47964,12 @@
       "lines": 34017,
       "gzip_bytes": 11589515,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/e779ae6ab6c870fe04fa7eef6b60476b3d32b8a58674ee4dd096e4b5ce011795.jsonl.gz"
+    },
+    "e7833dee366ffd84dd7e1dfb69e06b0b0662c0fc7b26d193e3b6311d358deb62": {
+      "bytes": 165319753,
+      "lines": 80594,
+      "gzip_bytes": 28560136,
+      "url": null
     },
     "e7dadfc7ec4057f693b49b666c855a89bb765185f07a6aad1a53d83fee9e6aa7": {
       "bytes": 25019450,

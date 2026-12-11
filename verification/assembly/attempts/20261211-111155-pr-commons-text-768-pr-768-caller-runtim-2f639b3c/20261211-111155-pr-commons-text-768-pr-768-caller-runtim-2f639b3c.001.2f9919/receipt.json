@@ -1,0 +1,609 @@
+{
+  "$schema": "../../schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261211-111155-pr-commons-text-768-pr-768-caller-runtim-2f639b3c",
+  "title": "pr-768: caller-runtime on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 1m29s, peak 900.7 MiB (estimated 30m00s, 4.0 GiB); 4 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/11/20261211-111155-pr-commons-text-768-pr-768-caller-runtim-2f639b3c.json",
+    "sha256": "9feefd8cbb4da338e95d81a35474900c3fe02a583db2ef9884eb054f4bd1b8f7",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261211-111155-pr-commons-text-768-pr-768-caller-runtim-2f639b3c",
+      "title": "pr-768: caller-runtime on the prepared inputs",
+      "description": "A task of the setup pr-commons-text-768-6142adec02c9 (request verification/setups/pr-commons-text-768-6142adec02c9/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/46e359015d6289ca1d039ebbb3798bcf0a297068a5b0e78ec723baf8531fc01c.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "pr-commons-text-768-6142adec02c9"
+        ],
+        "proof-line": [
+          "verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81"
+        ],
+        "proof-generation": [
+          "18e0fc890257b0832d024dbbab8c6cbd7ca60eea5addef7d472cb353e43a3019"
+        ],
+        "proof-producer": [
+          "pr-commons-text-768-6142adec02c9-brief-setup"
+        ],
+        "proof-setup": [
+          "verification/setups/pr-commons-text-768-6142adec02c9"
+        ],
+        "proof-family": [
+          "in-the-loop-merge-intake-hardening-2"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "pr-768",
+      "batch": {
+        "id": "pr-commons-text-768-6142adec02c9",
+        "row": "pr-768-caller-runtime",
+        "work": "2f639b3ca958c5dbed745a87e6463a2ed420b37ac5adf6eaf1f49f043079e206"
+      },
+      "submitted": {
+        "by": "Proof Workflow",
+        "at": "2026-12-11T11:11:55.522293+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "46e359015d6289ca1d039ebbb3798bcf0a297068a5b0e78ec723baf8531fc01c"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "mkdir -p verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-commons-text-768-6142adec02c9/cases/pr-768.json fix \"$ITL_READINESS_OUT\"",
+          "phase": "build"
+        },
+        {
+          "name": "parent",
+          "run": "mkdir -p verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-commons-text-768-6142adec02c9/cases/pr-768.json parent \"$ITL_READINESS_OUT\"",
+          "phase": "build"
+        }
+      ],
+      "outputs": [
+        "verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime/tests-fix.json",
+        "verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime/artifacts-fix.json",
+        "verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime/tests-parent.json",
+        "verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime/artifacts-parent.json"
+      ]
+    }
+  },
+  "sourceCommit": "472e983c5bf5962116c2e4ec3ab41f42cfe75b3f",
+  "runnerRoles": {
+    "source": "472e983c5bf5962116c2e4ec3ab41f42cfe75b3f",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "0b946b0b1ef162ef26ac77a6143e6821ab82ba14",
+        "digest": "3d0f39b64f9dc27771a8d636245beaa7b8c44d59f5015cff77822c6ea4a5b80f",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "46e359015d6289ca1d039ebbb3798bcf0a297068a5b0e78ec723baf8531fc01c",
+          "bundleDigest": "7fea48f308f60265b57a7e0d142425c4ac07318dbaf4b309f2b393269b147a39",
+          "resolvedBy": {
+            "job": "20261211-115243-resolve-46e359015d62-pr-768-the-plan-s-t",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "0b946b0b1ef162ef26ac77a6143e6821ab82ba14",
+        "digest": "3d0f39b64f9dc27771a8d636245beaa7b8c44d59f5015cff77822c6ea4a5b80f",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-11T11:58:36+00:00",
+  "finishedAt": "2026-12-11T12:00:40+00:00",
+  "wallSeconds": 124.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 519822,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "3d0f39b64f9dc27771a8d636245beaa7b8c44d59f5015cff77822c6ea4a5b80f",
+      "commit": "0b946b0b1ef162ef26ac77a6143e6821ab82ba14",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 944439296,
+    "wallSeconds": 89.5,
+    "cpuSeconds": 75.8,
+    "memoryOfEstimate": 0.22,
+    "durationOfEstimate": 0.05
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "mkdir -p verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-commons-text-768-6142adec02c9/cases/pr-768.json fix \"$ITL_READINESS_OUT\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 46.286,
+      "cpuSeconds": 38.838,
+      "cpuThrottledSeconds": 3.824,
+      "peakMemoryBytes": 944439296,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 125,
+        "bytes": 14723,
+        "sha256": "2ec0925099b85392b9d400d7465ab927494c867515eb574ad4abe817518c3683",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ commons-text ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261211-111155-pr-commons-text-768-pr-768-caller-runtim-2f639b3c/001-2f9919/work/verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime/.build-pr-768-fix-ye061qk7/tree/target/commons-text-1.15.1-S",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:test-jar (default) @ commons-text ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261211-111155-pr-commons-text-768-pr-768-caller-runtim-2f639b3c/001-2f9919/work/verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime/.build-pr-768-fix-ye061qk7/tree/target/commons-text-1.15.1-S",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ commons-text ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:test-jar-no-fork (attach-sources) @ commons-text ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.2:makeAggregateBom (build-sbom-cyclonedx) @ commons-text ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.4:createSPDX (build-sbom-spdx) @ commons-text ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-text ---",
+        "[INFO] Running jdeps --generate-module-info /home/filip/code/in-the-loop/verification/.state/attempts/20261211-111155-pr-commons-text-768-pr-768-caller-runtim-2f639b3c/001-2f9919/work/verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime/.build-pr-768-fix-ye061qk7/tree/targe",
+        "writing to /home/filip/code/in-the-loop/verification/.state/attempts/20261211-111155-pr-commons-text-768-pr-768-caller-runtim-2f639b3c/001-2f9919/work/verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime/.build-pr-768-fix-ye061qk7/tree/target/moditect/org.apache.commons.tex",
+        "[INFO] Created module descriptor at /home/filip/code/in-the-loop/verification/.state/attempts/20261211-111155-pr-commons-text-768-pr-768-caller-runtim-2f639b3c/001-2f9919/work/verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime/.build-pr-768-fix-ye061qk7/tree/target/modite",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-text ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ commons-text ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261211-111155-pr-commons-text-768-pr-768-caller-runtim-2f639b3c/001-2f9919/work/verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime/.build-pr-768-fix-ye061qk7/tree/target/itl-runtime-c",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  43.552 s",
+        "[INFO] Finished at: 2026-12-11T11:59:53Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"pr-768\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.18.13.jar\", \"sha256\": \"990c630297fb8c84fea5b16085a4b3035b81748084a94a98f0b9dc0c5d63d499\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from",
+        "binding control on commons-text-1.15.1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/commons/text/matcher/StringMatcher.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "mkdir -p verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-commons-text-768-6142adec02c9/cases/pr-768.json parent \"$ITL_READINESS_OUT\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 43.192,
+      "cpuSeconds": 36.986,
+      "cpuThrottledSeconds": 3.408,
+      "peakMemoryBytes": 858554368,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 111,
+        "bytes": 12701,
+        "sha256": "49e0d70629b9d78e5f167b976952d65415db2b6140e8ffbd5d251be264332d0d",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Tests are skipped.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ commons-text ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261211-111155-pr-commons-text-768-pr-768-caller-runtim-2f639b3c/001-2f9919/work/verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime/.build-pr-768-parent-dic3d4m1/tree/target/commons-text-1.15.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:test-jar (default) @ commons-text ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261211-111155-pr-commons-text-768-pr-768-caller-runtim-2f639b3c/001-2f9919/work/verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime/.build-pr-768-parent-dic3d4m1/tree/target/commons-text-1.15.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ commons-text ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:test-jar-no-fork (attach-sources) @ commons-text ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.2:makeAggregateBom (build-sbom-cyclonedx) @ commons-text ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.4:createSPDX (build-sbom-spdx) @ commons-text ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-text ---",
+        "[INFO] Running jdeps --generate-module-info /home/filip/code/in-the-loop/verification/.state/attempts/20261211-111155-pr-commons-text-768-pr-768-caller-runtim-2f639b3c/001-2f9919/work/verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime/.build-pr-768-parent-dic3d4m1/tree/ta",
+        "writing to /home/filip/code/in-the-loop/verification/.state/attempts/20261211-111155-pr-commons-text-768-pr-768-caller-runtim-2f639b3c/001-2f9919/work/verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime/.build-pr-768-parent-dic3d4m1/tree/target/moditect/org.apache.commons.",
+        "[INFO] Created module descriptor at /home/filip/code/in-the-loop/verification/.state/attempts/20261211-111155-pr-commons-text-768-pr-768-caller-runtim-2f639b3c/001-2f9919/work/verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime/.build-pr-768-parent-dic3d4m1/tree/target/mod",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-text ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ commons-text ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261211-111155-pr-commons-text-768-pr-768-caller-runtim-2f639b3c/001-2f9919/work/verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime/.build-pr-768-parent-dic3d4m1/tree/target/itl-runtim",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  41.628 s",
+        "[INFO] Finished at: 2026-12-11T12:00:36Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"pr-768\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": false, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LTS\": {\"f",
+        "binding control on commons-text-1.15.1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/commons/text/matcher/StringMatcher.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime/tests-fix.json",
+      "change": "added",
+      "bytes": 786,
+      "sha256": "76f6255f23cd87b945cc39f6f402495989b79acca1a3ed8d49c2e7ef8df00188",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime/artifacts-fix.json",
+      "change": "added",
+      "bytes": 25895,
+      "sha256": "27b35561154247d0b5f3f3c64bff26941249a7ca70911a29067c0a73d17cb519",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime/tests-parent.json",
+      "change": "added",
+      "bytes": 808,
+      "sha256": "3d3c4f7fb32b4c49dfd99c91e31384d941d91dafe7770d2bc2522fb1ec1e09a7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime/artifacts-parent.json",
+      "change": "added",
+      "bytes": 25898,
+      "sha256": "18c976507c1bd92c2b0cb0784623c437fdb4d0237461d2d91deec9871908397f",
+      "sourceSha256": null
+    }
+  ],
+  "collected": null,
+  "attempt": {
+    "id": "20261211-111155-pr-commons-text-768-pr-768-caller-runtim-2f639b3c.001.2f9919",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261211-111155-pr-commons-text-768-pr-768-caller-runtim-2f639b3c/001-2f9919",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "46e359015d6289ca1d039ebbb3798bcf0a297068a5b0e78ec723baf8531fc01c",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261211-111155-pr-commons-text-768-pr-768-caller-runtim-2f639b3c/001-2f9919/readiness/46e359015d6289ca",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261211-111155-pr-commons-text-768-pr-768-caller-runtim-2f639b3c/001-2f9919/readiness/46e359015d6289ca/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261211-111155-pr-commons-text-768-pr-768-caller-runtim-2f639b3c/001-2f9919/readiness/46e359015d6289ca/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261211-111155-pr-commons-text-768-pr-768-caller-runtim-2f639b3c/001-2f9919/readiness/46e359015d6289ca/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "7fea48f308f60265b57a7e0d142425c4ac07318dbaf4b309f2b393269b147a39",
+      "receiptAt": "2026-12-11T11:57:28+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-text.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261211-115243-resolve-46e359015d62-pr-768-the-plan-s-t",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 30.4,
+  "declared": [
+    {
+      "path": "verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261211-111155-pr-commons-text-768-pr-768-caller-runtim-2f639b3c.001.2f9919"
+    },
+    {
+      "path": "verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261211-111155-pr-commons-text-768-pr-768-caller-runtim-2f639b3c.001.2f9919"
+    },
+    {
+      "path": "verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261211-111155-pr-commons-text-768-pr-768-caller-runtim-2f639b3c.001.2f9919"
+    },
+    {
+      "path": "verification/setups/pr-commons-text-768-6142adec02c9/out/pr-768/caller-runtime/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261211-111155-pr-commons-text-768-pr-768-caller-runtim-2f639b3c.001.2f9919"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2800.5,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 124.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 30.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 89.5,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 75.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "build": 89.5
+    },
+    "queue": {
+      "writtenAt": "2026-12-11T11:44:53+00:00",
+      "announcedAt": "2026-12-11T11:45:12+00:00",
+      "seenAt": "2026-12-11T11:55:14+00:00",
+      "admittedAt": "2026-12-11T11:58:36+00:00",
+      "startedAt": "2026-12-11T11:58:36+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 19.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 602.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 202.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 823.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261211-115243-resolve-46e359015d62-pr-768-the-plan-s-t for readiness 46e359015d62 has not finished",
+          "at": "2026-12-11T11:55:15+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261211T120040Z-52599313f8dab773",
+      "outputs": "20261211T120040Z-605059a3bc50017a",
+      "diff": "20261211T120040Z-665686a741ae6792"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 188316213248,
+    "peakBytes": 3556618240,
+    "endBytes": 3356987392,
+    "retainedBytes": 33648640,
+    "samples": 7,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
