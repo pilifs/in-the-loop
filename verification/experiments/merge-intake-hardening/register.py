@@ -83,9 +83,77 @@ def include_handoff_repair(wave):
                         "and follow the separately named recovered handoff to a review.")
 
 
+def focused_reassessments(survey, reservation):
+    import effort_policy
+
+    family = Path("llm-dlc/loops/rounds") / survey["parent"]
+    keys = {"jackson-1772": "empty-builder", "text-770": "single-character", "text-768": "recording-matcher",
+            "json-1083": "fragment-spelling", "json-1078": "slash-control"}
+    originals, latest, held = {}, {}, set()
+    for n in ("1", "2"):
+        result, = (ROOT / family / n / "results").glob("*.json")
+        seal, _, _ = merge_wave_view.read_seal(ROOT, result.relative_to(ROOT), survey["parent"])
+        for member in seal["members"]:
+            pos = member["position"]
+            if member["attempt"] == "first":
+                originals[pos] = (seal["round"], member)
+            if member["outcome"]["state"] == "held-by-policy":
+                held.add(pos)
+            if member["outcome"].get("evidence"):
+                latest[pos] = member
+    if set(keys) & held or set(keys) - latest.keys():
+        raise ValueError("each focus needs a released prior review and an eligible position")
+    source = json.loads((HERE / "wave-1.json").read_bytes())
+    cfg = effort_policy.for_request(ROOT)
+    config = cfg["configRef"]
+    views, positions = {}, []
+    for pos, key in keys.items():
+        n, original = originals[pos]
+        registration = json.loads((ROOT / original["mergeIntake"]["path"]).read_bytes())
+        previous = next(p for p in registration["positions"] if p["position"] == pos)
+        previous = {k: v for k, v in previous.items() if k != "settings"}
+        evidence = latest[pos]["outcome"]["evidence"]
+        review = Path(evidence["review"])
+        if hashlib.sha256((ROOT / review).read_bytes()).hexdigest() != evidence["reviewSha256"]:
+            raise ValueError(f"the prior review for {pos} differs from its seal")
+        case = review.parent
+        hint = f"focused/{key}.md"
+        roles = {case / "review.md": "previous-report", case / "evidence-notes.md": "receipt",
+                 case / "plan.json": "registration", case / "public/runtime.json": "registration",
+                 case / "public/comparison.json": "registration", case / "public/caller/PublicCaller.java": "caller"}
+        # The qualifier reopens the readiness producer's receipt even in a narrowed checkout.
+        setup = json.loads((ROOT / case / "handoff.json").read_bytes())
+        for task in setup["tasks"]:
+            receipt = json.loads((ROOT / task["receipt"]).read_bytes())
+            job = receipt["resolvedBy"]["job"]
+            path = Path("verification/results") / job[:4] / job[4:6] / job[6:8] / job / "result.json"
+            roles[path] = "receipt"
+        views[key] = {"mode": "assisted-assets", "narrow": True, "snapshot": source["views"]["case-only"]["snapshot"],
+                      "assets": [asset(hint, "hint"), asset("qualification.md", "hint"),
+                                 *[asset(ROOT / path, role) for path, role in roles.items()]]}
+        title = (HERE / hint).read_text().splitlines()[0].removeprefix("# ")
+        positions.append({**previous, "question": title, "tier": "transfer",
+                          "scope": "Register the focused questions before measurement and qualify the bounded predicate on the original deployment.",
+                          "control": "Preregister and measure the independent preservation control in the supplied case note on each revision.",
+                          "effortBasis": {"generate": "Adapt a sealed caller and its upstream fixture to the narrower question.",
+                                          "setup": "Verify the same prepared inputs and case-specific deployment.",
+                                          "domain": "Bind fresh original-JVM observations and independently qualify the bounded claim."},
+                          "members": [{"view": key, "attempt": "reassessment", "assessment": key,
+                                       "of": {"round": n, "slot": original["slot"]}, "repairInformed": True,
+                                       "reason": title + ".",
+                                       "changedInputs": [str(HERE.relative_to(ROOT) / hint),
+                                                         f"Prior published evidence {evidence['reviewSha256']} from {latest[pos]['slot']}."]}]})
+    return {**survey, "round": "3", "requires": ["1", "2"], "views": views, "positions": positions,
+            "decision": "Can focused public calls close the remaining fixture and preservation questions and independently qualify the fix-side candidates?",
+            "accepts": "Retain each prior seal, one case owner per merge, per-revision grades, original class and archive bindings, costs and the first remaining operation.",
+            "policy": {"budget": "park"}, "phaseReservationsCents": reservation,
+            "effortPolicy": {"policy": cfg["policy"], "config": config["path"], "sha256": config["sha256"]},
+            "allowanceCents": {**survey["allowanceCents"], "evaluation": len(positions) * sum(reservation.values())}}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("ordinal", type=int, choices=(1, 2))
+    parser.add_argument("ordinal", type=int, choices=(1, 2, 3))
     args = parser.parse_args()
     destination = HERE / f"wave-{args.ordinal}.json"
     if destination.exists():
@@ -96,7 +164,10 @@ if __name__ == "__main__":
     policy = json.loads(subprocess.check_output(
         [sys.executable, str(ROOT / "llm-dlc/tools/brief_queue.py"), "assembly"], cwd=ROOT))["policy"]
     reserved = {stage: proof_line.reservation(policy, stage) for stage in ("generate", "setup", "domain")}
-    wave = register(base, merge_project.survey(ROOT, base), args.ordinal, snapshot, reserved)
-    if args.ordinal == 2:
-        include_handoff_repair(wave)
+    if args.ordinal == 3:
+        wave = focused_reassessments(base, reserved)
+    else:
+        wave = register(base, merge_project.survey(ROOT, base), args.ordinal, snapshot, reserved)
+        if args.ordinal == 2:
+            include_handoff_repair(wave)
     destination.write_text(json.dumps(wave, indent=2) + "\n")

@@ -522,7 +522,7 @@ def wave_table(repo, output):
             report = item["publication"]
             phases = {p["phase"]: p["invocation"]["effort"] for p in item["phases"]}
             efforts = " / ".join(phases.get(stage, "—") for stage in ("generate", "setup", "domain"))
-            evidence = "awaiting publication"
+            evidence = "policy disposition" if item["state"] == "held-by-policy" else "awaiting publication"
             if report:
                 link = os.path.relpath(merge_intake.ROOT / report["path"], output.parent) if output else report["path"]
                 evidence = f"[{report['basis']}]({link})"
@@ -563,7 +563,7 @@ def markdown(view, output=None):
         for row in repo["rows"]:
             backlog = row.get("backlog")
             reason = (f"{backlog['owner']} · {backlog['reason']} {backlog['nextAction']}" if backlog else
-                      (row.get("firstBlocker") or {}).get("reason") or row["nextAction"])
+                      (row.get("policyHold") or row.get("firstBlocker") or {}).get("reason") or row["nextAction"])
             reason = " ".join(reason.splitlines())
             kinds = ", ".join(s["kind"] for s in row["subjects"])
             pin = " → ".join(x[:10] for x in row["pin"]) if row["pin"] else "open"

@@ -121,6 +121,25 @@ class TheCheckoutHoldsOnlyTheView(unittest.TestCase):
         return folder
 
     @cost("tool")
+    def test_intake_view_keeps_its_declared_hint_and_hides_the_evaluators_census(self):
+        exp = "verification/experiments/census"
+        hint = f"{exp}/hint.md"
+        paths = [hint, f"{exp}/wave.json", f"{exp}/first/pins.json", "verification/experiments/another/sample.json"]
+        self.put({p: p for p in paths})
+        snap = self.commit("freeze the evaluator's records before the worker starts")
+        entry = self.entry("assisted-assets", [{"path": hint}])
+        entry["view"]["snapshot"] = snap
+        entry["member"]["mergeIntake"] = {"path": paths[1]}
+        hidden = worker_view.hidden(self.root, entry)["hide"]
+        def excluded(path):
+            return any(path == p or path.startswith(p + "/") for p in hidden)
+        self.assertEqual([excluded(p) for p in paths], [False, True, True, False])
+        entry["member"]["mergeIntake"]["path"] = "llm-dlc/loops/unrelated-brief.md"
+        hidden = worker_view.hidden(self.root, entry)["hide"]
+        self.assertTrue(excluded(entry["member"]["mergeIntake"]["path"]))
+        self.assertFalse(excluded("llm-dlc/loops/brief-generation-template.md"))
+
+    @cost("tool")
     def test_a_blind_view_hides_later_project_work_its_sibling_and_the_evaluators_records_and_keeps_what_stood_at_the_snapshot(self):
         tree = worker_view.hidden(self.root, self.entry("blind"))
         self.assertEqual(tree["hide"], sorted([

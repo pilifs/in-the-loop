@@ -1,0 +1,46 @@
+{
+  "schema": "merge-policy-readback-repair/v1",
+  "beforeProduct": "7dfeca96479883388cd3d6973d9433b1fbc949aa",
+  "registration": "verification/experiments/merge-intake-hardening/wave-2.json",
+  "seal": "f61399e75e020ed8bd28d35b58adfa8851500de7355b951e9daf74654a0f166e",
+  "activeCut": "7dedad9924298d40085fdfb7d61e1c0abbb4d9a5",
+  "queueEvent": "llm-dlc/loops/queue-journal/2026-12-11/20261211T183514.665106Z-2b7930aed6e9.json",
+  "before": {
+    "viewSha256": "911ebe1df2d708c9808da7258bc588110d516713ad62102d84b9cbab99bcab76",
+    "operatingState": "blocked",
+    "firstBlocker": {
+      "reason": "held by policy after a provider filter stop: Its domain phase (Codex Astra 6.2 high, fresh session 03e45809, round 2 of in-the-loop-merge-intake-hardening-2) was stopped at 2026-12-11 18:34:32 UTC by the provider's filter, 'This content was flagged for possible cybersecurity risk' (error_during_execution, 7 steps, 0.5 min, $0.20), after reading only its generated brief, llm-dlc/project-proof.md, the README's procedure for agents and the operating notes. Per the user's policy (VF-061) it is neither retried nor rerouted; recorded under VF-061.",
+      "stage": "held-by-policy"
+    },
+    "policyHold": null,
+    "nextAction": "Resolve the recorded first blocker before a named reassessment.",
+    "backlogOwner": "discovery operator",
+    "oldestUnfinishedMergeSeconds": 5070213
+  },
+  "repairedActive": {
+    "viewSha256": "a2afeb10c9b78005f59225386a12545f9ea6f4707006c8ed0d0f5ef094c7f044",
+    "operatingState": "held-by-policy",
+    "firstBlocker": null,
+    "policyHold": {
+      "policy": "provider-filter-stop",
+      "reason": "Its domain phase (Codex Astra 6.2 high, fresh session 03e45809, round 2 of in-the-loop-merge-intake-hardening-2) was stopped at 2026-12-11 18:34:32 UTC by the provider's filter, 'This content was flagged for possible cybersecurity risk' (error_during_execution, 7 steps, 0.5 min, $0.20), after reading only its generated brief, llm-dlc/project-proof.md, the README's procedure for agents and the operating notes. Per the user's policy (VF-061) it is neither retried nor rerouted; recorded under VF-061.",
+      "stage": "domain"
+    },
+    "nextAction": "the case is neither retried nor rerouted to another model or client (the user's policy; VF-061): replace the position, or work without it",
+    "backlogOwner": null,
+    "oldestUnfinishedMergeSeconds": null
+  },
+  "repairedSettled": {
+    "viewSha256": "255c46ba0afb92957a34385437713fdca55e2128e42a1748a452d85b7e90319e",
+    "operatingState": "held-by-policy",
+    "firstBlocker": null,
+    "policyHold": {
+      "policy": "provider-filter-stop",
+      "reason": "held by policy after a provider filter stop: Its domain phase (Codex Astra 6.2 high, fresh session 03e45809, round 2 of in-the-loop-merge-intake-hardening-2) was stopped at 2026-12-11 18:34:32 UTC by the provider's filter, 'This content was flagged for possible cybersecurity risk' (error_during_execution, 7 steps, 0.5 min, $0.20), after reading only its generated brief, llm-dlc/project-proof.md, the README's procedure for agents and the operating notes. Per the user's policy (VF-061) it is neither retried nor rerouted; recorded under VF-061.",
+      "stage": "domain"
+    },
+    "nextAction": "the case is neither retried nor rerouted to another model or client (the user's policy; VF-061): replace the position, or work without it",
+    "backlogOwner": null,
+    "oldestUnfinishedMergeSeconds": null
+  }
+}

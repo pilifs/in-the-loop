@@ -256,6 +256,63 @@ def pinned_runtime(root, plan):
     return runtime
 
 
+def task_receipt(root, task):
+    import classpath as scopes
+    path = root / str(task.get("receipt"))
+    try:
+        receipt = scopes.receipt_at(str(path) if path.is_file() else task["receiptKey"])
+    except scopes.Problem as exc:
+        raise project_pr.Problem(str(exc)) from None
+    if receipt["key"] != task["receiptKey"]:
+        raise project_pr.Problem("the runtime scope belongs to another readiness receipt")
+    return receipt
+
+
+def scoped_runtime(root, runtime, task, jars, result=None):
+    """A caller's runtime whose deployments take their class path from the task's readiness receipt, written out.
+
+    A deployment of `runtime.json` may say `"classpath": {"receipt": {"module": MODULE}}` (or `"modules": [...]`, each
+    module's own jar and scope in turn: what one leaves to its host as `provided`, another brings) in place of a list of jars
+    for each side: the class path is then the module's resolved runtime scope as the receipt of the task records it
+    (jobs/classpath.py): its own jar, its sibling modules' jars at the same revision, and its dependencies in the
+    build's order. Anything beside that scope is declared with its reason (`without`, `replace`, `extra`) and is
+    recorded with the run. Six observations of Tika #3543 threw NoClassDefFoundError over a hand-written list that
+    left out a jar the sealed bundle held, and Caffeine #2010's list lacked its sibling module (2026-12-02, -03).
+    A jar the task built is named by the digest of the task's own inventory, as a hand-written list names it; the
+    receipt's record of the same archive must be that build, by its bytes or its entries."""
+    asked = {name: d["classpath"]["receipt"] for name, d in ((runtime or {}).get("deployments") or {}).items()
+             if isinstance(d.get("classpath"), dict) and "receipt" in d["classpath"]}
+    if not asked:
+        return runtime
+    import archives
+    import classpath as scopes
+    runtime = json.loads(json.dumps(runtime))
+    try:
+        receipt = task_receipt(root, task)
+        for name, spec in asked.items():
+            document = scopes.written(receipt, spec.get("modules") or spec["module"], without=[tuple(x) for x in spec.get("without") or []],
+                                      replace=[tuple(x) for x in spec.get("replace") or []], extra=[tuple(x) for x in spec.get("extra") or []])
+            for side, rows in document["sides"].items():
+                products = {row["name"]: row for row in jars[side]}
+                for row in rows:
+                    if row["kind"] in ("own", "sibling"):
+                        mine = products.get(Path(row["file"]).name)
+                        if mine is None or archives.bound(row, mine) is None:
+                            raise project_pr.Problem(f"the task's inventory of the {side} does not hold {row['file']} as its receipt records it")
+                        expected = mine["sha256"]
+                    else:
+                        expected = row["sha256"]
+                    if runtime["sha256"].setdefault(row["file"], expected) != expected:
+                        raise project_pr.Problem(f"the runtime names {row['file']} by another digest than the receipt's scope")
+            runtime["deployments"][name]["classpath"] = document["classpath"]
+            if result is not None:
+                result.setdefault("classpathFrom", {})[name] = {"receipt": document["receipt"], "module": document["module"],
+                                                                **({"modules": document["modules"]} if document.get("modules") else {}), "exceptions": document["exceptions"]}
+    except scopes.Problem as e:
+        raise project_pr.Problem(str(e)) from None
+    return runtime
+
+
 def verify_public_runtime(registered, executed, changes):
     """Only an attested rebuild of the same side's registered archive can change a launch digest."""
     if registered is None:
@@ -307,6 +364,7 @@ def ordered_inputs(root, pair, plan, handoff):
         launches["pins"] = sides
     elif (asset / "runtime.json").is_file():
         runtime = pinned_runtime(root, plan) if "runtimeSha256" in route else load(asset / "runtime.json")
+        runtime = scoped_runtime(root, runtime, task, jars)
         selected = {c["id"]: c["deployment"] for c in plan.get("claims", []) if "deployment" in c}
         if selected or (asset / "comparison.json").is_file():
             trials = load(asset / "comparison.json").get("questions", [])
@@ -660,5 +718,10 @@ def job_manifest(root, pair):
         spec["labels"]["capability"] = ["jvmcontract:prove", "target:replay"]
         spec["steps"][0].update(name="Qualify the registered caller target on both original deployments", phase="proof")
         spec["expected"] = "A target receipt on each side with the registered bound, original caller bytecode and independent JVM controls."
+    elif native and checker and not formal:
+        public = load(within(root, plan["route"]["asset"]) / "comparison.json")
+        if any(q["id"] == native["claim"] for q in public["questions"]):
+            raise project_pr.Problem(f"register the native predicate separately from the public readback {native['claim']!r}: "
+                                     "the publisher needs one verdict per claim and revision")
     return {"schema": "itl-job-batch/v1", "batch": pair["entry"] + "-proof", "created": pair["submittedAt"],
             "title": spec["title"], "template": {}, "rows": [{"row": "review", "override": spec}]}

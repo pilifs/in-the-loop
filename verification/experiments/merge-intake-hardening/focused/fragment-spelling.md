@@ -1,0 +1,5 @@
+# Isolate the builder's fragment spelling
+
+The original slash challenge already observed a change in the encoded fragment. Its strict property also created a JSONObject and looked up a leaf. Isolate the builder's public serialization call on a single token and compare it with a single ordinary ASCII letter. Register the emitted strings and a separate bounded predicate before executing either pin. An ordinary control can be checked without looking up a document.
+
+The earlier strict route stopped during JSONObject initialization. Keep its receipt as the result for that compound property. For the narrower property, qualify any first strict candidate on the same caller, JDK and ordered original archives. The runtime can select the root module from its verified receipt at admission. If successive builds change the JAR container, obtain the exact ordered JARs for the numbered target through prepared inputs, or use a preregistered reproducible build on the pinned source for both new runs and disclose the build settings. Keep entry equivalence and whole-archive identity separately evidenced.
