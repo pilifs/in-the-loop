@@ -37,8 +37,7 @@
       "level": "builds"
     }
   ],
-  "ready": [],
-  "withheld": [
+  "ready": [
     {
       "case": "pr-1078",
       "task": "landed-tests",
@@ -47,12 +46,117 @@
       "operation": "verification/readiness/f68b381744d190673960c859397684b477697796fb311e0728b6b9e7e1520def.json",
       "job": {
         "id": "20261211-074740-pr-json-java-1078-88-pr-1078-landed-tests-8695e5d2",
-        "state": "waiting",
+        "state": "recorded-elsewhere",
         "status": null
       },
-      "stage": null,
-      "outcome": null,
-      "why": "waiting: readiness f68b381744d1 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)"
+      "receipt": "verification/readiness/receipts/f68b381744d190673960c859397684b477697796fb311e0728b6b9e7e1520def.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 805,
+        "bytes": 78271601,
+        "seconds": 59.656,
+        "reused": 731,
+        "reusedBytes": 68958156,
+        "outside": {
+          "files": 74,
+          "bytes": 9313445
+        },
+        "doorAsked": {
+          "questions": 1402,
+          "outside": 607
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0
+      },
+      "testsExecuted": 69,
+      "lock": [
+        "revision:json-java@4f822e02928307e8388699f43c9579a510baea32",
+        "revision:json-java@b55c69e65034e0531f643ae5670d645b15a1f721",
+        "tool:jdk-1.8.0_512",
+        "tool:maven-3.10.0"
+      ],
+      "bundle": "a64c100844b66117466a027c09b7e118e5105a9d23c67a598c245b3b16b0b25d",
+      "template": {
+        "profile": [],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [],
+            "asked": true,
+            "jvms": 0
+          },
+          "buildOn": "jdk-1.8.0_512",
+          "jdk": "1.8.0_512",
+          "jdks": {
+            "jdk-1.8.0_512": "1.8.0_512"
+          },
+          "profile": [],
+          "runtime": {
+            ".": {
+              "entries": 0,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 0,
+              "entries": 1
+            }
+          },
+          "bindingControl": {
+            "archive": "json-20260814.jar",
+            "entry": "org/json/JSONPointer$Builder.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 33
+          },
+          "agentPreload": {
+            "agents": [],
+            "asked": true,
+            "jvms": 0
+          },
+          "buildOn": "jdk-1.8.0_512",
+          "jdk": "1.8.0_512",
+          "jdks": {
+            "jdk-1.8.0_512": "1.8.0_512"
+          },
+          "profile": [],
+          "runtime": {
+            ".": {
+              "entries": 0,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 0,
+              "entries": 1
+            }
+          },
+          "bindingControl": {
+            "archive": "json-20260814.jar",
+            "entry": "org/json/JSONPointer$Builder.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
+      }
     },
     {
       "case": "pr-1078",
@@ -62,21 +166,119 @@
       "operation": "verification/readiness/5899e26373dc17acc28f9fa8bd29745ff622d74ce9bc101b2c4bae4bb404bed8.json",
       "job": {
         "id": "20261211-074740-pr-json-java-1078-88-pr-1078-caller-runti-e93bf814",
-        "state": "waiting",
+        "state": "recorded-elsewhere",
         "status": null
       },
-      "stage": null,
-      "outcome": null,
-      "why": "waiting: readiness 5899e26373dc has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)"
-    },
-    {
-      "case": "pr-1078",
-      "task": "caller-runtime",
-      "stage": "plan",
-      "outcome": "needed-by-every-claim",
-      "why": "the plan's task `caller-runtime` (`route`, `compile`, `observation`, `checker`) is asked for and not ready (waiting: readiness 5899e26373dc has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)): the proof stage admits no claim of the plan without it (it serves `compile`, `observation`, `route`), so the setup is not complete. Make it ready, map the name to a ready task that meets the role (`setup.py map`), or revise the plan (`project_plan.py revise`)"
+      "receipt": "verification/readiness/receipts/5899e26373dc17acc28f9fa8bd29745ff622d74ce9bc101b2c4bae4bb404bed8.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 805,
+        "bytes": 78271601,
+        "seconds": 59.437,
+        "reused": 734,
+        "reusedBytes": 65972537,
+        "outside": {
+          "files": 71,
+          "bytes": 12299064
+        },
+        "doorAsked": {
+          "questions": 1402,
+          "outside": 607
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0
+      },
+      "lock": [
+        "revision:json-java@4f822e02928307e8388699f43c9579a510baea32",
+        "revision:json-java@b55c69e65034e0531f643ae5670d645b15a1f721",
+        "tool:jdk-1.8.0_512",
+        "tool:maven-3.10.0"
+      ],
+      "bundle": "60f69c0d638be1be827ae1703e2f49db578eb07d6c2faa8f57f2d738388016bf",
+      "template": {
+        "profile": [],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [],
+            "asked": true,
+            "jvms": 0
+          },
+          "buildOn": "jdk-1.8.0_512",
+          "jdk": "1.8.0_512",
+          "jdks": {
+            "jdk-1.8.0_512": "1.8.0_512"
+          },
+          "profile": [],
+          "runtime": {
+            ".": {
+              "entries": 0,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 0,
+              "entries": 1
+            }
+          },
+          "bindingControl": {
+            "archive": "json-20260814.jar",
+            "entry": "org/json/JSONPointer$Builder.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 33
+          },
+          "agentPreload": {
+            "agents": [],
+            "asked": true,
+            "jvms": 0
+          },
+          "buildOn": "jdk-1.8.0_512",
+          "jdk": "1.8.0_512",
+          "jdks": {
+            "jdk-1.8.0_512": "1.8.0_512"
+          },
+          "profile": [],
+          "runtime": {
+            ".": {
+              "entries": 0,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 0,
+              "entries": 1
+            }
+          },
+          "bindingControl": {
+            "archive": "json-20260814.jar",
+            "entry": "org/json/JSONPointer$Builder.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
+      }
     }
   ],
+  "withheld": [],
   "judgments": [
     {
       "by": "setup agent (Claude Opus 5.5)",
@@ -124,23 +326,40 @@
       "supersedes": 4,
       "at": "2026-12-11T09:17:07+00:00",
       "n": 5
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "Fourth cycle: setup is complete. Both Maven readiness receipts came back ready, resolved by the watcher's jobs: the plan's caller-runtime 5899e26373dc at builds (route, compile, observation, checker) and landed-tests f68b381744d1 at tests-run (69 tests ran offline). The level builds is taken as enough for the plan's caller-runtime, and the empty runtime closure (0 entries at each pin) as the right one: a public caller of either pin needs the module's jar alone, made into a class path from the receipt with jobs/classpath.py, on the JDK 1.8.0_512 both receipts read.",
+      "why": "builds is the level the plan names for caller-runtime, and record --into reports the plan complete with the task ready under its own name. The pom declares junit, json-path and mockito-core at test scope only, as the brief's technical notes say, so a runtime closure of zero entries matches the build rather than a lost dependency. Both receipts read the pinned Temurin 8 and Maven 3.10.0 by digest, fetched from the local S-batch mirror and Maven Central only, and list no unlisted source. Both receipts, and the two jobs' results, are recorded on line e45090fe3f98 (jj change ppmnwrkk), not yet in this tree: setup.py wait read them there (recorded-elsewhere), and the landing brings them in. The Gradle jobs ece891a3 and c3ab69a7 stay blocked as they were; the Maven jobs supersede them.",
+      "case": "pr-1078",
+      "rely": "may",
+      "at": "2026-12-11T09:42:50+00:00",
+      "n": 6
     }
   ],
   "rely": {
     "may": [
-      "pr-1078: Third cycle: resume the setup, as J3 said, with the integrated Maven profile. Build both pins with Maven 3.10.0 on Temurin JDK 1.8.0_512 (the template's choice once jobs/profiles/stleary/json-java.json says tool: maven), keeping the runtime closure. Both readiness operations were written again with a Maven door: landed-tests f68b381744d1 (tests-run) and the plan's caller-runtime 5899e26373dc (builds). The Gradle 6.3 distribution is still in the input lock from the earlier request; no task uses it, and it is left there rather than pinned again a second time. (setup agent (Claude Opus 5.5): The integration writer took both proposals (ktlmuonn, the Maven profile c9d234a6e5c0; vlptktkp, the case_task.py flag fix 190c188b6c46), so the condition J3 set for resuming is met and J4's stop no longer holds. Maven is JSON-java's CI build (each Java of its matrix) and the build it publishes org.json:json from; JDK 8 is the plan's Java for compilation, observation and checker. setup.py expand, pin (job 20261211-074740-pr-json-java-1078-88-pin-9918ee49, passed) and lock (6 entries, no problems) went through on it. The resolutions wait for the watcher to admit them, so neither task has a receipt yet.)"
+      "pr-1078 landed-tests: ready at `tests-run` by receipt `f68b381744d1`: the task ran through with no network on the base and the bundle the receipt names, and 69 test(s) executed.",
+      "pr-1078 landed-tests: at the fix, the runtime closure was kept: .: 0 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write f68b381744d1 --module MODULE`), not by hand.",
+      "pr-1078 landed-tests: the job's build of the fix is bound to the build its resolution proved: 0 archive(s) by their bytes, 1 by their entries (the same names with the same contents, whatever their times and order).",
+      "pr-1078 landed-tests: at the parent, the runtime closure was kept: .: 0 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write f68b381744d1 --module MODULE`), not by hand.",
+      "pr-1078 landed-tests: the job's build of the parent is bound to the build its resolution proved: 0 archive(s) by their bytes, 1 by their entries (the same names with the same contents, whatever their times and order).",
+      "pr-1078 caller-runtime: ready at `builds` by receipt `5899e26373dc`: the task ran through with no network on the base and the bundle the receipt names.",
+      "pr-1078 caller-runtime: at the fix, the runtime closure was kept: .: 0 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 5899e26373dc --module MODULE`), not by hand.",
+      "pr-1078 caller-runtime: the job's build of the fix is bound to the build its resolution proved: 0 archive(s) by their bytes, 1 by their entries (the same names with the same contents, whatever their times and order).",
+      "pr-1078 caller-runtime: at the parent, the runtime closure was kept: .: 0 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 5899e26373dc --module MODULE`), not by hand.",
+      "pr-1078 caller-runtime: the job's build of the parent is bound to the build its resolution proved: 0 archive(s) by their bytes, 1 by their entries (the same names with the same contents, whatever their times and order).",
+      "pr-1078: Third cycle: resume the setup, as J3 said, with the integrated Maven profile. Build both pins with Maven 3.10.0 on Temurin JDK 1.8.0_512 (the template's choice once jobs/profiles/stleary/json-java.json says tool: maven), keeping the runtime closure. Both readiness operations were written again with a Maven door: landed-tests f68b381744d1 (tests-run) and the plan's caller-runtime 5899e26373dc (builds). The Gradle 6.3 distribution is still in the input lock from the earlier request; no task uses it, and it is left there rather than pinned again a second time. (setup agent (Claude Opus 5.5): The integration writer took both proposals (ktlmuonn, the Maven profile c9d234a6e5c0; vlptktkp, the case_task.py flag fix 190c188b6c46), so the condition J3 set for resuming is met and J4's stop no longer holds. Maven is JSON-java's CI build (each Java of its matrix) and the build it publishes org.json:json from; JDK 8 is the plan's Java for compilation, observation and checker. setup.py expand, pin (job 20261211-074740-pr-json-java-1078-88-pin-9918ee49, passed) and lock (6 entries, no problems) went through on it. The resolutions wait for the watcher to admit them, so neither task has a receipt yet.)",
+      "pr-1078: Fourth cycle: setup is complete. Both Maven readiness receipts came back ready, resolved by the watcher's jobs: the plan's caller-runtime 5899e26373dc at builds (route, compile, observation, checker) and landed-tests f68b381744d1 at tests-run (69 tests ran offline). The level builds is taken as enough for the plan's caller-runtime, and the empty runtime closure (0 entries at each pin) as the right one: a public caller of either pin needs the module's jar alone, made into a class path from the receipt with jobs/classpath.py, on the JDK 1.8.0_512 both receipts read. (setup agent (Claude Opus 5.5): builds is the level the plan names for caller-runtime, and record --into reports the plan complete with the task ready under its own name. The pom declares junit, json-path and mockito-core at test scope only, as the brief's technical notes say, so a runtime closure of zero entries matches the build rather than a lost dependency. Both receipts read the pinned Temurin 8 and Maven 3.10.0 by digest, fetched from the local S-batch mirror and Maven Central only, and list no unlisted source. Both receipts, and the two jobs' results, are recorded on line e45090fe3f98 (jj change ppmnwrkk), not yet in this tree: setup.py wait read them there (recorded-elsewhere), and the landing brings them in. The Gradle jobs ece891a3 and c3ab69a7 stay blocked as they were; the Maven jobs supersede them.)"
     ],
     "mayNot": [
-      "pr-1078 landed-tests: no readiness yet (waiting).",
-      "pr-1078 caller-runtime: no readiness yet (waiting).",
-      "pr-1078: the plan's task `caller-runtime` (`route`, `compile`, `observation`, `checker`) is asked for and not ready (waiting: readiness 5899e26373dc has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)): the proof stage admits no claim of the plan without it (it serves `compile`, `observation`, `route`), so the setup is not complete. Make it ready, map the name to a ready task that meets the role (`setup.py map`), or revise the plan (`project_plan.py revise`).",
       "revision `4f822e02928307e8388699f43c9579a510baea32` of json-java is pinned by its id alone: signed, key not held: not checked (key `B5690EEEBB952194`).",
       "revision `b55c69e65034e0531f643ae5670d645b15a1f721` of json-java is pinned by its id alone: signed, key not held: not checked (key `B5690EEEBB952194`).",
       "pr-1078: The Gradle 6.3 configuration of J1 is withdrawn: both readiness operations (caller-runtime 2616afcf0fc1, landed-tests edea38316429) stop before compiling, because the template's step (jobs/case_task.py, its Gradle command) always passes --no-configuration-cache, which Gradle 6.3 rejects as an unknown command-line option, on both pins. The case should be built with its Maven pom instead, on JDK 8, which needs a build profile naming the tool: proposed as verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/proposals/c9d234a6e5c0cf5893aeac4581b8082b88cb5308d96728d4c7011fdf9c42c38c (jobs/profiles/stleary/json-java.json, tool maven), for the integration writer. (setup agent (Claude Opus 5.5): Maven is the project's CI build (pipeline.yml, 'Java CI with Maven', a Java matrix that includes 8) and the build that makes the published org.json:json bundle the brief names, and Maven 3.10.0 (on this machine) runs on Java 8. The template picks Maven only by a profile, and this phase may not land a file under jobs/. Writing the profile in the working copy was refused by the auto-mode classifier, so the setup cannot switch the build here. No released-input fallback: the build is configurable from allowed sources, and the pins' only obstacle is a tool flag.)"
     ]
   },
   "plan": {
-    "complete": false,
+    "complete": true,
     "tasks": [
       {
         "case": "pr-1078",
@@ -151,10 +370,9 @@
           "observation",
           "checker"
         ],
-        "state": "withheld",
+        "state": "ready",
         "task": "caller-runtime",
-        "blocksEveryClaim": true,
-        "why": "the plan's task `caller-runtime` (`route`, `compile`, `observation`, `checker`) is asked for and not ready (waiting: readiness 5899e26373dc has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)): the proof stage admits no claim of the plan without it (it serves `compile`, `observation`, `route`), so the setup is not complete. Make it ready, map the name to a ready task that meets the role (`setup.py map`), or revise the plan (`project_plan.py revise`)"
+        "key": "5899e26373dc17acc28f9fa8bd29745ff622d74ce9bc101b2c4bae4bb404bed8"
       }
     ]
   }

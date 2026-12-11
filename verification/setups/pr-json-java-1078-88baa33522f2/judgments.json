@@ -38,5 +38,13 @@
     "rely": "may",
     "supersedes": 4,
     "at": "2026-12-11T09:17:07+00:00"
+  },
+  {
+    "by": "setup agent (Claude Opus 5.5)",
+    "what": "Fourth cycle: setup is complete. Both Maven readiness receipts came back ready, resolved by the watcher's jobs: the plan's caller-runtime 5899e26373dc at builds (route, compile, observation, checker) and landed-tests f68b381744d1 at tests-run (69 tests ran offline). The level builds is taken as enough for the plan's caller-runtime, and the empty runtime closure (0 entries at each pin) as the right one: a public caller of either pin needs the module's jar alone, made into a class path from the receipt with jobs/classpath.py, on the JDK 1.8.0_512 both receipts read.",
+    "why": "builds is the level the plan names for caller-runtime, and record --into reports the plan complete with the task ready under its own name. The pom declares junit, json-path and mockito-core at test scope only, as the brief's technical notes say, so a runtime closure of zero entries matches the build rather than a lost dependency. Both receipts read the pinned Temurin 8 and Maven 3.10.0 by digest, fetched from the local S-batch mirror and Maven Central only, and list no unlisted source. Both receipts, and the two jobs' results, are recorded on line e45090fe3f98 (jj change ppmnwrkk), not yet in this tree: setup.py wait read them there (recorded-elsewhere), and the landing brings them in. The Gradle jobs ece891a3 and c3ab69a7 stay blocked as they were; the Maven jobs supersede them.",
+    "case": "pr-1078",
+    "rely": "may",
+    "at": "2026-12-11T09:42:50+00:00"
   }
 ]
