@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-11T14:09:30.393Z",
-  "duration_seconds": 2234524,
+  "ended": "2026-12-11T14:11:40.581Z",
+  "duration_seconds": 2234654,
   "stats": {
     "turns": 3824,
-    "api_calls": 16785,
-    "tool_calls": 14610,
+    "api_calls": 16786,
+    "tool_calls": 14611,
     "tool_errors": 148,
     "compactions": 39,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 41640,
-      "output_tokens": 6799190,
-      "cache_read_input_tokens": 5332499031,
-      "cache_creation_input_tokens": 23564302
+      "input_tokens": 41642,
+      "output_tokens": 6799794,
+      "cache_read_input_tokens": 5332903601,
+      "cache_creation_input_tokens": 23565605
     }
   },
   "tools": {
-    "Bash": 14009,
+    "Bash": 14010,
     "SendMessage": 297,
     "Edit": 92,
     "ToolSearch": 48,
@@ -656,24 +656,24 @@
     {
       "index": 39,
       "started": "2026-12-11T08:23:25.971Z",
-      "ended": "2026-12-11T14:09:30.393Z",
+      "ended": "2026-12-11T14:11:40.581Z",
       "turns": 50,
-      "api_calls": 310,
+      "api_calls": 311,
       "usage": {
-        "input_tokens": 726,
-        "output_tokens": 132593,
-        "cache_read_input_tokens": 79038585,
-        "cache_creation_input_tokens": 390563
+        "input_tokens": 728,
+        "output_tokens": 133197,
+        "cache_read_input_tokens": 79443155,
+        "cache_creation_input_tokens": 391866
       },
-      "peak_context_tokens": 404572
+      "peak_context_tokens": 405875
     }
   ],
   "log": {
-    "sha256": "b18c8dd92f303a8a9c3f497d5446ce623ca460d8b8a79e5ab886f1ca5e7b239e",
-    "bytes": 265145540,
-    "lines": 155420,
-    "gzip_bytes": 42068267,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/b18c8dd92f303a8a9c3f497d5446ce623ca460d8b8a79e5ab886f1ca5e7b239e.jsonl.gz"
+    "sha256": "4ea63ec47ef2cb67a771fda43ed6ceac49c0ac95963574420ce9c639ce8561bc",
+    "bytes": 265199174,
+    "lines": 155435,
+    "gzip_bytes": 42080384,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/4ea63ec47ef2cb67a771fda43ed6ceac49c0ac95963574420ce9c639ce8561bc.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -47764,6 +47764,14 @@
       "summary": "Move durable-brief-records on the brief queue",
       "body": "durable-brief-records (queued) is moved after 17-one-session-per-brief-phase on the brief queue (llm-dlc/tools/brief_queue.py move). Until 2026-12-04 `move` wrote this line of the queue's log and committed nothing, so the line went into whichever commit came next. Its records, its runs and the steps it has taken stay as they are.",
       "log_sha256": "b18c8dd92f303a8a9c3f497d5446ce623ca460d8b8a79e5ab886f1ca5e7b239e"
+    },
+    {
+      "change_id": "kuolqrrtwkkqysyuxyyluotlsnttxksz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Park the family 17-one-session-per-brief-phase",
+      "body": "`brief_queue.py families park`: the family 17-one-session-per-brief-phase is given no turn until the queue entry in-the-loop-merge-intake-hardening-2 is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: The user's queue order of 2026-12-11: 08-2, 17, 16, 09-2, lean-live-hardening-5, proof-follow-ups, proof-backlog-sweep, bau, the transfer-10 round-3 handoff, Kafka. Parked behind the entry before it, so it takes no free family turn early (the admission rule, N136).",
+      "log_sha256": "4ea63ec47ef2cb67a771fda43ed6ceac49c0ac95963574420ce9c639ce8561bc"
     }
   ],
   "logs": {
@@ -48429,6 +48437,12 @@
       "lines": 110888,
       "gzip_bytes": 29295465,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/089e1f9affcd39e37d03116ff62a0e19822ed9a97b832a00538c0f5a7ca0b392.jsonl.gz"
+    },
+    "089f1a79cf9f30b89194433194a53a42ca160307e263ae531f1b7224677fa88f": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/089f1a79cf9f30b89194433194a53a42ca160307e263ae531f1b7224677fa88f.jsonl.gz"
     },
     "08d1f1d6970faac3f068d1272834de788ff21a64953b4c87860fdff80239d22e": {
       "bytes": 197681499,
@@ -52759,7 +52773,8 @@
       "bytes": 227813862,
       "lines": 131780,
       "gzip_bytes": 36256247,
-      "url": null
+      "url": null,
+      "resealed": "089f1a79cf9f30b89194433194a53a42ca160307e263ae531f1b7224677fa88f"
     },
     "4b8b3fd98a2fb44553ed97b345fecc3e6c49b44b84fa2998202a8775989d2f06": {
       "bytes": 140736771,
@@ -52964,6 +52979,12 @@
       "lines": 101916,
       "gzip_bytes": 26533111,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/4e9b75599a7af1bf5db90f2b93340f77002739cf923bce73d2f6b31d7ca6629b.jsonl.gz"
+    },
+    "4ea63ec47ef2cb67a771fda43ed6ceac49c0ac95963574420ce9c639ce8561bc": {
+      "bytes": 265199174,
+      "lines": 155435,
+      "gzip_bytes": 42080384,
+      "url": null
     },
     "4ec36004bf8a4947b5b0af9e8849e62aa4c868d862bd1068aa8c04898d33ce07": {
       "bytes": 106772779,
@@ -57715,6 +57736,12 @@
       "gzip_bytes": 14536980,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/9899a0cefdf6af291e7311a308eb96a5255471e51731036754a0cf3fdd682e50.jsonl.gz"
     },
+    "98b5105bfa99901bdb19b27c3da0270dc725a4c68e185a99e0d3a5a4f40fbfee": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/98b5105bfa99901bdb19b27c3da0270dc725a4c68e185a99e0d3a5a4f40fbfee.jsonl.gz"
+    },
     "98bb6fbb4b1cd527c86e187d0d9aa90d58dbde84517126d302a1f90799324563": {
       "bytes": 80661715,
       "lines": 43609,
@@ -58189,7 +58216,8 @@
       "bytes": 227733710,
       "lines": 131725,
       "gzip_bytes": 36246387,
-      "url": null
+      "url": null,
+      "resealed": "98b5105bfa99901bdb19b27c3da0270dc725a4c68e185a99e0d3a5a4f40fbfee"
     },
     "a0b9ef7d03d6054ced7cac27552f878970683d072aebdafbd6ff2593ffa1fac7": {
       "bytes": 197457037,

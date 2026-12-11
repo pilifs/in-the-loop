@@ -41255,6 +41255,14 @@
       "summary": "Move durable-brief-records on the brief queue",
       "body": "durable-brief-records (queued) is moved after 17-one-session-per-brief-phase on the brief queue (llm-dlc/tools/brief_queue.py move). Until 2026-12-04 `move` wrote this line of the queue's log and committed nothing, so the line went into whichever commit came next. Its records, its runs and the steps it has taken stay as they are.",
       "log_sha256": "ac41d103dc6c567ef86a8e0f291beb94c2351a69fadc6e9df03e7a5aab104448"
+    },
+    {
+      "change_id": "kuolqrrtwkkqysyuxyyluotlsnttxksz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Park the family 17-one-session-per-brief-phase",
+      "body": "`brief_queue.py families park`: the family 17-one-session-per-brief-phase is given no turn until the queue entry in-the-loop-merge-intake-hardening-2 is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: The user's queue order of 2026-12-11: 08-2, 17, 16, 09-2, lean-live-hardening-5, proof-follow-ups, proof-backlog-sweep, bau, the transfer-10 round-3 handoff, Kafka. Parked behind the entry before it, so it takes no free family turn early (the admission rule, N136).",
+      "log_sha256": "ac41d103dc6c567ef86a8e0f291beb94c2351a69fadc6e9df03e7a5aab104448"
     }
   ],
   "logs": {
@@ -41543,7 +41551,8 @@
       "bytes": 142099125,
       "lines": 68936,
       "gzip_bytes": 24257029,
-      "url": null
+      "url": null,
+      "resealed": "ff70dbe5f87d66e4e6ed6eed9e78a4e9031c7513465cfdf3872d5572d2ff70cd"
     },
     "0b514ebce5fb7a09777feb84f44819d1ccbc2c3a5d457fa143f6ad59466099c1": {
       "bytes": 96525630,
@@ -42788,6 +42797,12 @@
       "lines": 39556,
       "gzip_bytes": 13492107,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/379a676cefcd558d6031f39da2f452fb9d54a1e2e99e731f481f51a4c8072f4d.jsonl.gz"
+    },
+    "37c649ff768dfc058ca2fa7021b3ab9be233daf949919c05ba06d5ea11c14618": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/37c649ff768dfc058ca2fa7021b3ab9be233daf949919c05ba06d5ea11c14618.jsonl.gz"
     },
     "37d2c0845d39221d2106bbc68f85c9973792a5593707e3464836603b5ed616ab": {
       "bytes": 92258321,
@@ -47436,7 +47451,8 @@
       "bytes": 142186503,
       "lines": 69000,
       "gzip_bytes": 24269054,
-      "url": null
+      "url": null,
+      "resealed": "37c649ff768dfc058ca2fa7021b3ab9be233daf949919c05ba06d5ea11c14618"
     },
     "cdf1d329229622786639b3808f8f964ff43375495fa8104f21018cd5859d8ed4": {
       "bytes": 38756744,
@@ -49003,6 +49019,12 @@
       "lines": 24387,
       "gzip_bytes": 8604247,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/ff5d182e0a6d51cf17873d83a2d623f3939b3303ebd367e3f85f5293319d0907.jsonl.gz"
+    },
+    "ff70dbe5f87d66e4e6ed6eed9e78a4e9031c7513465cfdf3872d5572d2ff70cd": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/ff70dbe5f87d66e4e6ed6eed9e78a4e9031c7513465cfdf3872d5572d2ff70cd.jsonl.gz"
     },
     "ffdcc3cb0f42fbe14d210a6cd88155e82f774327dd84d847c3147763a90a9a3a": {
       "bytes": 48380729,
