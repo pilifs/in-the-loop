@@ -1,0 +1,260 @@
+{
+ "schema": "itl-earlier-work/v1",
+ "pullRequests": 1,
+ "repositories": [
+  {
+   "repository": "stleary/json-java",
+   "cases": [
+    {
+     "case": "stleary/json-java#1083",
+     "repository": "stleary/json-java",
+     "number": 1083,
+     "url": "https://github.com/stleary/json-java/pull/1083",
+     "before": "b55c69e65034e0531f643ae5670d645b15a1f721",
+     "after": "18e8ef6e610108be1558bfbfa148744d00d88f25",
+     "pinsFrom": "given",
+     "mirror": "json-java.git",
+     "changed": {
+      "production": [
+       "src/main/java/org/json/JSONPointer.java"
+      ],
+      "tests": [
+       "src/test/java/org/json/junit/JSONPointerTest.java"
+      ],
+      "other": 0
+     },
+     "notCompared": null
+    }
+   ],
+   "examples": [],
+   "projects": [
+    {
+     "pullRequest": "stleary/json-java#1078",
+     "number": 1078,
+     "folder": "verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721",
+     "title": "Decode JSONPointer tokens once only",
+     "before": "4f822e02928307e8388699f43c9579a510baea32",
+     "after": "b55c69e65034e0531f643ae5670d645b15a1f721",
+     "stoppedAt": null,
+     "review": null,
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/pr-json-java-1078-88baa33522f2/request.json",
+      "case": "pr-1078",
+      "record": "verification/setups/pr-json-java-1078-88baa33522f2/setup-record.json"
+     },
+     "entry": "Construct a fresh JSONObject with nested JSONObject values using put. The following ordered pairs of *literal* outer and inner keys identify String leaves: (\"~1\",\"~0\") = \"forward\", (\"/\",\"~\") = \"forward alias\", (\"~0\",\"~1\") = \"reverse\", (\"~\",\"/\") = \"reverse alias\", and (\"stable\",\"id\") = \"control\". Also put the top-level strings \"plus\" at \"a+b\" and \"space\" at \"a b\". Keep the object fixed throughout each history.",
+     "asset": "verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/public",
+     "runs": [],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "stleary/json-java#1083",
+     "number": 1083,
+     "folder": "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25",
+     "title": "Fix a parsing error in JSONPointer.toURIFragment()",
+     "before": "b55c69e65034e0531f643ae5670d645b15a1f721",
+     "after": "18e8ef6e610108be1558bfbfa148744d00d88f25",
+     "stoppedAt": null,
+     "review": null,
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/pr-json-java-1083-fdd889a05ba3/request.json",
+      "case": "pr-1083",
+      "record": "verification/setups/pr-json-java-1083-fdd889a05ba3/setup-record.json"
+     },
+     "entry": null,
+     "asset": null,
+     "runs": [],
+     "assessments": [],
+     "inInput": true
+    }
+   ],
+   "hints": [],
+   "setups": [
+    {
+     "batch": "merge-intake-hardening-trees",
+     "request": "verification/setups/merge-intake-hardening-trees/request.json",
+     "record": "verification/setups/merge-intake-hardening-trees/setup-record.json",
+     "title": "Pin the four source comparisons held at the first historical intake assessment",
+     "cases": [
+      {
+       "case": "json-1078",
+       "pullRequest": "stleary/json-java#1078",
+       "inInput": false,
+       "revisions": {
+        "parent": "4f822e02928307e8388699f43c9579a510baea32",
+        "fix": "b55c69e65034e0531f643ae5670d645b15a1f721"
+       },
+       "ready": [],
+       "withheld": [],
+       "judgments": []
+      },
+      {
+       "case": "json-1083",
+       "pullRequest": "stleary/json-java#1083",
+       "inInput": true,
+       "revisions": {
+        "parent": "b55c69e65034e0531f643ae5670d645b15a1f721",
+        "fix": "18e8ef6e610108be1558bfbfa148744d00d88f25"
+       },
+       "ready": [],
+       "withheld": [],
+       "judgments": []
+      }
+     ],
+     "judgments": []
+    },
+    {
+     "batch": "pr-json-java-1078-88baa33522f2",
+     "request": "verification/setups/pr-json-java-1078-88baa33522f2/request.json",
+     "record": "verification/setups/pr-json-java-1078-88baa33522f2/setup-record.json",
+     "title": "Decode JSONPointer tokens once only",
+     "cases": [
+      {
+       "case": "pr-1078",
+       "pullRequest": "stleary/json-java#1078",
+       "inInput": false,
+       "revisions": {
+        "parent": "4f822e02928307e8388699f43c9579a510baea32",
+        "fix": "b55c69e65034e0531f643ae5670d645b15a1f721"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/f68b381744d190673960c859397684b477697796fb311e0728b6b9e7e1520def.json"
+        },
+        {
+         "task": "caller-runtime",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/5899e26373dc17acc28f9fa8bd29745ff622d74ce9bc101b2c4bae4bb404bed8.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ]
+      }
+     ],
+     "judgments": [
+      {
+       "n": 1,
+       "what": "Build both pins with the template's detected build, the repository's own Gradle 6.3 wrapper build, on Temurin JDK 1.8.0_512 (template option jdk 8), with the runtime closure kept (runtime: true) for the public-caller route.",
+       "cases": [
+        "pr-1078"
+       ]
+      },
+      {
+       "n": 2,
+       "what": "The Gradle 6.3 configuration of J1 is withdrawn: both readiness operations (caller-runtime 2616afcf0fc1, landed-tests edea38316429) stop before compiling, because the template's step (jobs/case_task.py, its Gradle command) always passes --no-configuration-cache, which Gradle 6.3 rejects as an unkno\u2026",
+       "cases": [
+        "pr-1078"
+       ]
+      },
+      {
+       "n": 3,
+       "what": "Stop the setup and report: caller-runtime (route, compile, observation, checker) and landed-tests are withheld, so no claim of the plan has a ready task. Resume after the profile proposal is integrated (or the Gradle flag is made conditional on Gradle 6.6+): run setup.py expand (which then writes a\u2026",
+       "cases": [
+        "pr-1078"
+       ]
+      },
+      {
+       "n": 4,
+       "what": "Second cycle: the setup stays stopped, as J3 said, and a second way through is proposed. Neither fix had been integrated (jobs/profiles/stleary/json-java.json does not exist; jobs/case_task.py still passes --no-configuration-cache to every Gradle), and the tasks phase settled with both receipts wit\u2026",
+       "cases": [
+        "pr-1078"
+       ]
+      },
+      {
+       "n": 5,
+       "what": "Third cycle: resume the setup, as J3 said, with the integrated Maven profile. Build both pins with Maven 3.10.0 on Temurin JDK 1.8.0_512 (the template's choice once jobs/profiles/stleary/json-java.json says tool: maven), keeping the runtime closure. Both readiness operations were written again with\u2026",
+       "cases": [
+        "pr-1078"
+       ]
+      },
+      {
+       "n": 6,
+       "what": "Fourth cycle: setup is complete. Both Maven readiness receipts came back ready, resolved by the watcher's jobs: the plan's caller-runtime 5899e26373dc at builds (route, compile, observation, checker) and landed-tests f68b381744d1 at tests-run (69 tests ran offline). The level builds is taken as eno\u2026",
+       "cases": [
+        "pr-1078"
+       ]
+      }
+     ]
+    },
+    {
+     "batch": "pr-json-java-1083-fdd889a05ba3",
+     "request": "verification/setups/pr-json-java-1083-fdd889a05ba3/request.json",
+     "record": null,
+     "title": "Fix a parsing error in JSONPointer.toURIFragment()",
+     "cases": [
+      {
+       "case": "pr-1083",
+       "pullRequest": "stleary/json-java#1083",
+       "inInput": true,
+       "revisions": {
+        "parent": "b55c69e65034e0531f643ae5670d645b15a1f721",
+        "fix": "18e8ef6e610108be1558bfbfa148744d00d88f25"
+       },
+       "ready": [],
+       "withheld": [],
+       "judgments": []
+      }
+     ],
+     "judgments": []
+    }
+   ],
+   "profile": "jobs/profiles/stleary/json-java.json",
+   "results": [
+    {
+     "page": "llm-dlc/loops/organic-java-pr-capability-composition-fast-follow-results.md",
+     "pullRequests": [
+      552
+     ],
+     "inInput": []
+    }
+   ],
+   "other": [],
+   "sharedFixtures": [
+    {
+     "strength": "same-file",
+     "earlierRecord": true,
+     "cases": [
+      "stleary/json-java#1083"
+     ],
+     "earlier": [
+      {
+       "kind": "project",
+       "pullRequest": "stleary/json-java#1078",
+       "path": "verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721",
+       "revisions": {
+        "parent": "4f822e02928307e8388699f43c9579a510baea32",
+        "fix": "b55c69e65034e0531f643ae5670d645b15a1f721"
+       },
+       "basis": "its own revisions change this file, read from the mirror"
+      }
+     ],
+     "shared": {
+      "productionFiles": [
+       "src/main/java/org/json/JSONPointer.java"
+      ]
+     },
+     "suggestion": "Start from the earlier record's fixture rather than a new one. Say in the case what it reuses, from which path and at which revision, and what it adds.",
+     "id": "EW-1"
+    }
+   ],
+   "found": true
+  }
+ ],
+ "registry": {
+  "path": "verification/projects/earlier-evidence.json",
+  "problems": []
+ },
+ "askTheRunToRecord": "For each case, record in the results page what earlier evidence or fixture the run reused, from which path and at which revision, or that it reused none."
+}
