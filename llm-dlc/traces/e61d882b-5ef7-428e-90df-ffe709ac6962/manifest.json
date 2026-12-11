@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-11T13:25:46.978Z",
-  "duration_seconds": 2076484,
+  "ended": "2026-12-11T13:34:52.128Z",
+  "duration_seconds": 2077029,
   "stats": {
-    "turns": 827,
-    "api_calls": 9135,
-    "tool_calls": 7957,
+    "turns": 828,
+    "api_calls": 9146,
+    "tool_calls": 7967,
     "tool_errors": 73,
     "compactions": 33,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 121389,
-      "output_tokens": 6199916,
-      "cache_read_input_tokens": 2927964360,
-      "cache_creation_input_tokens": 17768100
+      "input_tokens": 121413,
+      "output_tokens": 6207496,
+      "cache_read_input_tokens": 2930250112,
+      "cache_creation_input_tokens": 17782430
     }
   },
   "tools": {
-    "Bash": 7152,
+    "Bash": 7162,
     "SendMessage": 282,
     "Edit": 131,
     "Read": 104,
@@ -649,24 +649,24 @@
     {
       "index": 33,
       "started": "2026-12-11T12:49:17.123Z",
-      "ended": "2026-12-11T13:25:46.978Z",
-      "turns": 3,
-      "api_calls": 41,
+      "ended": "2026-12-11T13:34:52.128Z",
+      "turns": 4,
+      "api_calls": 52,
       "usage": {
-        "input_tokens": 90,
-        "output_tokens": 26682,
-        "cache_read_input_tokens": 6551888,
-        "cache_creation_input_tokens": 187997
+        "input_tokens": 114,
+        "output_tokens": 34262,
+        "cache_read_input_tokens": 8837640,
+        "cache_creation_input_tokens": 202327
       },
-      "peak_context_tokens": 201731
+      "peak_context_tokens": 216061
     }
   ],
   "log": {
-    "sha256": "5bf34dcbcc873c5eafc3d4bbb7d9183f81395c92392c1c0ae11786493de89de8",
-    "bytes": 167808955,
-    "lines": 81383,
-    "gzip_bytes": 29107427,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/5bf34dcbcc873c5eafc3d4bbb7d9183f81395c92392c1c0ae11786493de89de8.jsonl.gz"
+    "sha256": "6c752d658a573ccfbc6cbbb5d974f298645a412e053aeb1568a748c23c310f7b",
+    "bytes": 167967147,
+    "lines": 81471,
+    "gzip_bytes": 29130925,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/6c752d658a573ccfbc6cbbb5d974f298645a412e053aeb1568a748c23c310f7b.jsonl.gz"
   },
   "subagents": [
     {
@@ -41158,6 +41158,14 @@
       "summary": "Park the family 17-one-session-per-brief-phase",
       "body": "`brief_queue.py families park`: the family 17-one-session-per-brief-phase is given no turn until the queue entry durable-brief-records is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: Queued at the end at the user's word (2026-12-11); the brief places itself as the next numbered product brief after 16. Parked behind durable-brief-records so it takes no free family turn before then (the user's admission rule of 2026-12-09, inventory N136).",
       "log_sha256": "5bf34dcbcc873c5eafc3d4bbb7d9183f81395c92392c1c0ae11786493de89de8"
+    },
+    {
+      "change_id": "tkotxmtqvtmwpksunmowqqllmtqmvtnu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record that failed jobs' absent outputs are counted as missing originals",
+      "body": "At the user's word (2026-12-11), from the dry run of the promotion of develop 76d884bd4061, a new open finding (provisional id VF-NEW-failed-job-outputs-counted-missing). The dry run's evidence counted 14 job-outputs originals as missing_input. Every one belongs to a job whose result is failed (13) or out of memory (1) and that wrote none of its declared outputs, so nothing was lost, but the state reads as a custody gap. It asks for a state of its own (not produced) keyed to the job's result. The user asked for no fix for now.",
+      "log_sha256": "6c752d658a573ccfbc6cbbb5d974f298645a412e053aeb1568a748c23c310f7b"
     }
   ],
   "logs": {
@@ -44168,6 +44176,12 @@
       "lines": 50640,
       "gzip_bytes": 17395568,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/6c37e20e5f890d34a93de4850cd206f2bbeee9a09d986a623179c79c7555287a.jsonl.gz"
+    },
+    "6c752d658a573ccfbc6cbbb5d974f298645a412e053aeb1568a748c23c310f7b": {
+      "bytes": 167967147,
+      "lines": 81471,
+      "gzip_bytes": 29130925,
+      "url": null
     },
     "6c9fc29580b8feb52b43af90a24515ac64f59cc8057d5b609b1291794e2e229f": {
       "bytes": 145763711,

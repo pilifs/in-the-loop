@@ -18,6 +18,31 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
+### VF-NEW-failed-job-outputs-counted-missing: a failed job that wrote none of its declared outputs is counted as a job-outputs original with custody `missing_input`
+
+- **Status**: open. The user asked for it to be recorded and not fixed for now (2026-12-11).
+- **Raised**: 2026-12-11 on `claude-vm`, by the queue's watcher. It comes from the dry run of the promotion of `develop` commit `76d884bd4061` (`sync.py release --rev 76d884bd406166511ed44d3416df8898fc43b37b --dry-run`).
+- **Found**:
+  - The dry run reported 0 blockers. Its evidence line counted `job-outputs 14 missing_input, 236 remote_verified`.
+  - The inventory (`sync.py release inventory --rev 76d884bd… --json`) lists the 14 as originals of kind `job-outputs`, each with `custody: missing_input` and `bytes: recorded-absent`.
+  - Every one belongs to a job whose result is `failed` (13) or `out-of-memory` (1). Each job declared between one and four outputs, and its result records none:
+    - `20261205-134737-concurrency-library-344-1170d141`
+    - `20261207-224406-pr-junit-framework-6-review-8a25fe46`
+    - `20261209-093303-recover-the-original-spring-t05-4-key-on-5503bf64938f`
+    - `20261209-094005-hold-and-resume-the-ordinary-queue-for-e-0f9313ddbf2a`
+    - `20261209-094732-verify-mounted-pilot-timers-and-rehearse-08f572797d17`
+    - `20261209-100255-check-the-actual-fstab-guard-without-exp-cd171d4cddef`
+    - `20261209-100520-check-the-actual-fstab-guard-without-exp`
+    - the three `20261209-13….-verify-the-runner-search-tool-in-isolate…` jobs
+    - `20261209-172537-exercise-integrated-writer-recovery-and-6addaf6a9081` (out of memory)
+    - the two `20261210-0…-publish-the-twelve-first-evidence-review…` jobs
+    - `20261210-161907-recover-a-pending-codec-review-and-reope-a5b695127222`
+  - Nothing was lost: no outputs folder existed for the capture to seal (`artifacts.py` records `status: missing` as `missing_input`).
+  - The trouble is the wording. The promotion's evidence and `artifacts.py status` show an absence that was expected in the same terms as an input that went missing. That is a custody gap a reader has to chase, and it will grow with every failed job.
+  - This is related to VF-097 item 2: `pipeline.py prune` cannot release a failed job whose outputs were never captured.
+- **Needs**: when a job ended without writing its declared outputs, `artifacts.py`'s capture of `job-outputs` and the promotion inventory should say so in a state of its own, for example `not_produced`, keyed to the job's result status. `missing_input` would then stay for an outputs folder that should exist and does not. The fix comes with a test: a failed job that wrote nothing counts as not produced, and a passed job whose outputs folder is gone still counts as `missing_input`. Owner: a later ops brief.
+- **Closes when**: a promotion dry run over a range with failed jobs counts their absent outputs as not produced, and `missing_input` counts only real losses.
+
 ### VF-127: the concurrency proof library closed after round 8 at the user's word; its open gates wait for the efficiency fixes, and this is what resuming needs
 
 - **Status**: open (parked by the user; resume after the round machinery is made efficient)

@@ -12,13 +12,13 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T23:44:58.683Z",
-  "ended": "2026-12-11T13:17:59.283Z",
-  "duration_seconds": 307981,
+  "ended": "2026-12-11T13:17:25.146Z",
+  "duration_seconds": 307946,
   "stats": {
     "turns": 30,
     "api_calls": 811,
-    "tool_calls": 1672,
-    "tool_errors": 43,
+    "tool_calls": 1673,
+    "tool_errors": 44,
     "compactions": 3,
     "peak_context_tokens": 549777,
     "usage": {
@@ -29,7 +29,7 @@
     }
   },
   "tools": {
-    "Bash": 887,
+    "Bash": 888,
     "exec": 759,
     "wait": 18,
     "apply_patch": 6,
@@ -86,7 +86,7 @@
     {
       "index": 3,
       "started": "2026-12-11T13:17:05.213Z",
-      "ended": "2026-12-11T13:17:59.283Z",
+      "ended": "2026-12-11T13:17:25.146Z",
       "turns": 0,
       "api_calls": 5,
       "usage": {
@@ -99,11 +99,11 @@
     }
   ],
   "log": {
-    "sha256": "b46a72cd03047df9e937220f3488deb2d3ef43bb2770351b83d6800f9b0bff18",
-    "bytes": 15683186,
-    "lines": 6595,
-    "gzip_bytes": 3059790,
-    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/b46a72cd03047df9e937220f3488deb2d3ef43bb2770351b83d6800f9b0bff18.jsonl.gz"
+    "sha256": "941fcc3c366114f0bb808fc1fb8b824047c0edc117d605cce9d174b28f58fdee",
+    "bytes": 15687687,
+    "lines": 6596,
+    "gzip_bytes": 3060316,
+    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/941fcc3c366114f0bb808fc1fb8b824047c0edc117d605cce9d174b28f58fdee.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -1786,6 +1786,14 @@
       "summary": "Park the family 17-one-session-per-brief-phase",
       "body": "`brief_queue.py families park`: the family 17-one-session-per-brief-phase is given no turn until the queue entry durable-brief-records is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: Queued at the end at the user's word (2026-12-11); the brief places itself as the next numbered product brief after 16. Parked behind durable-brief-records so it takes no free family turn before then (the user's admission rule of 2026-12-09, inventory N136).",
       "log_sha256": "b46a72cd03047df9e937220f3488deb2d3ef43bb2770351b83d6800f9b0bff18"
+    },
+    {
+      "change_id": "tkotxmtqvtmwpksunmowqqllmtqmvtnu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record that failed jobs' absent outputs are counted as missing originals",
+      "body": "At the user's word (2026-12-11), from the dry run of the promotion of develop 76d884bd4061, a new open finding (provisional id VF-NEW-failed-job-outputs-counted-missing). The dry run's evidence counted 14 job-outputs originals as missing_input. Every one belongs to a job whose result is failed (13) or out of memory (1) and that wrote none of its declared outputs, so nothing was lost, but the state reads as a custody gap. It asks for a state of its own (not produced) keyed to the job's result. The user asked for no fix for now.",
+      "log_sha256": "941fcc3c366114f0bb808fc1fb8b824047c0edc117d605cce9d174b28f58fdee"
     }
   ],
   "logs": {
@@ -2201,6 +2209,12 @@
       "bytes": 12075124,
       "lines": 5048,
       "gzip_bytes": 2365300,
+      "url": null
+    },
+    "941fcc3c366114f0bb808fc1fb8b824047c0edc117d605cce9d174b28f58fdee": {
+      "bytes": 15687687,
+      "lines": 6596,
+      "gzip_bytes": 3060316,
       "url": null
     },
     "99b3c622229f006940d4d2a372636976fc5b119ca2e175c09050515d558c558a": {

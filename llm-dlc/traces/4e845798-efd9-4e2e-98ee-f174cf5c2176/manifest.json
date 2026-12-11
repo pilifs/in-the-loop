@@ -12,28 +12,28 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-11T13:26:51Z",
-  "duration_seconds": 138582,
+  "ended": "2026-12-11T13:34:33Z",
+  "duration_seconds": 139044,
   "stats": {
     "turns": 11,
-    "api_calls": 413,
-    "tool_calls": 816,
-    "tool_errors": 52,
+    "api_calls": 424,
+    "tool_calls": 825,
+    "tool_errors": 56,
     "compactions": 3,
     "peak_context_tokens": 511158,
     "usage": {
-      "input_tokens": 3292030,
-      "output_tokens": 442856,
-      "cache_read_input_tokens": 108740260,
+      "input_tokens": 3321664,
+      "output_tokens": 448178,
+      "cache_read_input_tokens": 110819236,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 376,
+    "Bash": 383,
     "Read": 299,
     "Edit": 84,
-    "update_steps": 25,
-    "manage_task": 21,
+    "update_steps": 26,
+    "manage_task": 22,
     "Write": 6,
     "Agent": 3,
     "AskUserQuestion": 1,
@@ -145,24 +145,24 @@
     {
       "index": 3,
       "started": "2026-12-11T13:10:26Z",
-      "ended": "2026-12-11T13:26:51Z",
+      "ended": "2026-12-11T13:34:33Z",
       "turns": 0,
-      "api_calls": 44,
+      "api_calls": 55,
       "usage": {
-        "input_tokens": 224814,
-        "output_tokens": 63073,
-        "cache_read_input_tokens": 5290811,
+        "input_tokens": 254448,
+        "output_tokens": 68395,
+        "cache_read_input_tokens": 7369787,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 183331
+      "peak_context_tokens": 194825
     }
   ],
   "log": {
-    "sha256": "75e45e4246d0e539d2e5efc83d07a768237e66a2f5cfce69eac5929a53074e67",
-    "bytes": 4875090,
-    "lines": 1303,
-    "gzip_bytes": 1343491,
-    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/75e45e4246d0e539d2e5efc83d07a768237e66a2f5cfce69eac5929a53074e67.jsonl.gz"
+    "sha256": "56592d1f2994ae77c81d6094f68dccae277ba504ed559e0564c174aa4997040b",
+    "bytes": 4913896,
+    "lines": 1326,
+    "gzip_bytes": 1349937,
+    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/56592d1f2994ae77c81d6094f68dccae277ba504ed559e0564c174aa4997040b.jsonl.gz"
   },
   "subagents": [
     {
@@ -791,6 +791,22 @@
       "summary": "Park the family 17-one-session-per-brief-phase",
       "body": "`brief_queue.py families park`: the family 17-one-session-per-brief-phase is given no turn until the queue entry durable-brief-records is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: Queued at the end at the user's word (2026-12-11); the brief places itself as the next numbered product brief after 16. Parked behind durable-brief-records so it takes no free family turn before then (the user's admission rule of 2026-12-09, inventory N136).",
       "log_sha256": "75e45e4246d0e539d2e5efc83d07a768237e66a2f5cfce69eac5929a53074e67"
+    },
+    {
+      "change_id": "rktvuwxxvzmlyuuoxrlpslqvxlwkklrt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Scope legacy trailer stamping, harden lag diagnostics, and add single-digest adopt-logs",
+      "body": "Legacy link_commits() previously selected mutable ancestors by author_date overlap, which rewrote shared ancestors with a session's first trailer and caused sibling workspaces to inherit unbound trailers before receiving the manifest. link_commits() now stamps only the change the session produced (@ or BESIDE['change'] when current=True) plus earlier mutable ancestors with explicit producer evidence in commits-made.jsonl (commits_made_by), while still reading historical trailers as before.\n\ncheck_trailers() and listed_elsewhere() now establish inherited lag only when the commit is a shared ancestor of a specific unambiguous producer revision (preferring default or a unique earliest root among non-default holders) and name the affected change, producer workspace, producer revision, and remedy. Locally introduced unbound trailers, ambiguous non-default origins, previously bound digests removed from an otherwise intact manifest, and all strict admission checks (--trace-inputs --json, --rendered, --full, push, writer_checks) remain errors.\n\nsync.py adopt-logs gains repeatable --digest SHA for explicit single-digest materialization (creating only the requested verified file) and refuses withdrawn, resealed, closed, or unbound digests without materializing superseded payloads. Updated CLAUDE.md, llm-dlc/operating-notes.md, llm-dlc/specification.md, fork_record.py, test_shared_working_copy.py, test_workspaces.py (four acceptance tests), and lib/tests/costs.json.",
+      "log_sha256": "2436eb39911bdb77d9d3ed6970af6057445263f1beeacdb071bcc9cd9433a010"
+    },
+    {
+      "change_id": "tkotxmtqvtmwpksunmowqqllmtqmvtnu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record that failed jobs' absent outputs are counted as missing originals",
+      "body": "At the user's word (2026-12-11), from the dry run of the promotion of develop 76d884bd4061, a new open finding (provisional id VF-NEW-failed-job-outputs-counted-missing). The dry run's evidence counted 14 job-outputs originals as missing_input. Every one belongs to a job whose result is failed (13) or out of memory (1) and that wrote none of its declared outputs, so nothing was lost, but the state reads as a custody gap. It asks for a state of its own (not produced) keyed to the job's result. The user asked for no fix for now.",
+      "log_sha256": "56592d1f2994ae77c81d6094f68dccae277ba504ed559e0564c174aa4997040b"
     }
   ],
   "logs": {
@@ -824,6 +840,12 @@
       "gzip_bytes": 1081774,
       "url": null
     },
+    "2436eb39911bdb77d9d3ed6970af6057445263f1beeacdb071bcc9cd9433a010": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "2b1f565a2800e5f6cfbdfcd7cada5366b7d44473f0a9ec9e96c91d829c5582a4": {
       "bytes": 1331483,
       "lines": 245,
@@ -846,6 +868,12 @@
       "bytes": null,
       "lines": null,
       "gzip_bytes": null,
+      "url": null
+    },
+    "56592d1f2994ae77c81d6094f68dccae277ba504ed559e0564c174aa4997040b": {
+      "bytes": 4913896,
+      "lines": 1326,
+      "gzip_bytes": 1349937,
       "url": null
     },
     "591045f1fefb760f59c5553be255552f6092b8a77e876fbeddfbad7fac73b476": {
