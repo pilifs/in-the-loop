@@ -1,0 +1,85 @@
+case=pr-770 side=fix revision=14657580972a27e504d08c1057699aaa31e0e6bc door=http://127.0.0.1:18480/ phase=offline
+Apache Maven 3.10.0 (c43a36b8d67be7e0805a411bc0898af1a51f5472)
+Maven home: /home/filip/.sdkman/candidates/maven/3.10.0
+Java version: 21.0.13, vendor: Eclipse Adoptium, runtime: /home/filip/.sdkman/candidates/java/21.0.13.0+9-tem
+Default locale: en_US, platform encoding: UTF-8, time zone: Etc/UTC
+OS name: "linux", version: "7.0.0-43-generic", arch: "amd64", family: "unix"
+== package: mvn -B -e --no-transfer-progress -DskipTests package
+pache.maven.lifecycle.internal.MojoExecutor.doExecute (MojoExecutor.java:324)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:220)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:181)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.access$000 (MojoExecutor.java:79)
+    at org.apache.maven.lifecycle.internal.MojoExecutor$1.run (MojoExecutor.java:169)
+    at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute (DefaultMojosExecutionStrategy.java:39)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:166)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:106)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:74)
+    at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build (SingleThreadedBuilder.java:56)
+    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:121)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:267)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:179)
+    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:105)
+    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:1017)
+    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:299)
+    at org.apache.maven.cli.MavenCli.main (MavenCli.java:219)
+    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)
+    at java.lang.reflect.Method.invoke (Method.java:580)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)
+[INFO] 
+[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-text ---
+[INFO] Running jdeps --generate-module-info /home/filip/code/in-the-loop/verification/.state/attempts/20261211-074705-pr-commons-text-770-pr-770-attached-test-211fa331/001-22a670/work/verification/setups/pr-commons-text-770-f21c1d94a919/out/pr-770/attached-test-jar/.testjar-fix-9_ys7xrv/tree/target/moditect --add-modules org.apache.commons.lang3 --module-path /home/filip/.m2/repository/org/apache/commons/commons-lang3/3.20.0/commons-lang3-3.20.0.jar --multi-release=9 /home/filip/code/in-the-loop/verification/.state/attempts/20261211-074705-pr-commons-text-770-pr-770-attached-test-211fa331/001-22a670/work/verification/setups/pr-commons-text-770-f21c1d94a919/out/pr-770/attached-test-jar/.testjar-fix-9_ys7xrv/tree/target/commons-text-1.15.1-SNAPSHOT.jar
+writing to /home/filip/code/in-the-loop/verification/.state/attempts/20261211-074705-pr-commons-text-770-pr-770-attached-test-211fa331/001-22a670/work/verification/setups/pr-commons-text-770-f21c1d94a919/out/pr-770/attached-test-jar/.testjar-fix-9_ys7xrv/tree/target/moditect/org.apache.commons.text/versions/9/module-info.java
+[INFO] Created module descriptor at /home/filip/code/in-the-loop/verification/.state/attempts/20261211-074705-pr-commons-text-770-pr-770-attached-test-211fa331/001-22a670/work/verification/setups/pr-commons-text-770-f21c1d94a919/out/pr-770/attached-test-jar/.testjar-fix-9_ys7xrv/tree/target/moditect/generated-sources/org.apache.commons.text/module-info.java
+[INFO] 
+[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-text ---
+[INFO] Skipping because packaging 'jar' is not pom.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  42.665 s
+[INFO] Finished at: 2026-12-11T08:34:17Z
+[INFO] ------------------------------------------------------------------------
+
+== package: exit 0
+== effective-pom: mvn -B -e --no-transfer-progress org.apache.maven.plugins:maven-help-plugin:3.5.1:effective-pom -Doutput=/home/filip/code/in-the-loop/verification/.state/attempts/20261211-074705-pr-commons-text-770-pr-770-attached-test-211fa331/001-22a670/work/verification/setups/pr-commons-text-770-f21c1d94a919/out/pr-770/attached-test-jar/.testjar-fix-9_ys7xrv/effective-pom.xml
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------< org.apache.commons:commons-text >-------------------
+[INFO] Building Apache Commons Text 1.15.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- help:3.5.1:effective-pom (default-cli) @ commons-text ---
+[INFO] Effective-POM written to: /home/filip/code/in-the-loop/verification/.state/attempts/20261211-074705-pr-commons-text-770-pr-770-attached-test-211fa331/001-22a670/work/verification/setups/pr-commons-text-770-f21c1d94a919/out/pr-770/attached-test-jar/.testjar-fix-9_ys7xrv/effective-pom.xml
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  1.278 s
+[INFO] Finished at: 2026-12-11T08:34:20Z
+[INFO] ------------------------------------------------------------------------
+
+== effective-pom: exit 0
+== build-classpath-test: mvn -B -e --no-transfer-progress org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath -DincludeScope=test -Dmdep.outputFile=/home/filip/code/in-the-loop/verification/.state/attempts/20261211-074705-pr-commons-text-770-pr-770-attached-test-211fa331/001-22a670/work/verification/setups/pr-commons-text-770-f21c1d94a919/out/pr-770/attached-test-jar/.testjar-fix-9_ys7xrv/classpath-test.txt
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------< org.apache.commons:commons-text >-------------------
+[INFO] Building Apache Commons Text 1.15.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ commons-text ---
+[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261211-074705-pr-commons-text-770-pr-770-attached-test-211fa331/001-22a670/work/verification/setups/pr-commons-text-770-f21c1d94a919/out/pr-770/attached-test-jar/.testjar-fix-9_ys7xrv/classpath-test.txt'.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  1.583 s
+[INFO] Finished at: 2026-12-11T08:34:22Z
+[INFO] ------------------------------------------------------------------------
+
+== build-classpath-test: exit 0
+jars: [('commons-text-1.15.1-SNAPSHOT.jar', '7bf3598ccd50'), ('commons-text-1.15.1-SNAPSHOT-tests.jar', 'acd9173ab0e2')]; test class path: 32 entries
