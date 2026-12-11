@@ -14,7 +14,31 @@
     "asset": "verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/public",
     "module": ".",
     "provider": "tools.jackson.core.util.ByteArrayBuilder",
-    "setupTask": "caller-runtime"
+    "setupTask": "caller-runtime",
+    "runtimeSha256": "c817eca064594b6b955a4d0e84930a7ed9d81cacf4dd0fb6995680d943081644",
+    "formalAttempt": {
+      "claim": "overlong-preserves-any-prefix-byte",
+      "entry": "RejectedSlicePreservesPrefix#preserves(int)",
+      "assume": "prefix >= 0 && prefix <= 255",
+      "replay": {
+        "main": "RejectedSlicePreservesPrefix",
+        "inputs": [
+          [
+            "0"
+          ],
+          [
+            "65"
+          ],
+          [
+            "128"
+          ],
+          [
+            "255"
+          ]
+        ]
+      },
+      "assert": "result"
+    }
   },
   "environments": {
     "compile": {
@@ -28,6 +52,12 @@
       "match": "compatible",
       "version": "21",
       "prerequisite": "Original root module JAR for each pin, ordered runtime dependencies and identified JVM."
+    },
+    "checker": {
+      "task": "caller-runtime",
+      "match": "compatible",
+      "version": "21",
+      "prerequisite": "Original root JAR and ordered runtime closure for the strict native checker and its independent JVM prefix readbacks."
     }
   },
   "claims": [
@@ -272,6 +302,27 @@
         "observation": "Read the designated call outcome, size and full ordered content as specified in the public scenario. Expected ok/1/A → ok/1/A.",
         "independentControl": "Q3. Call write(src, 1, 1).",
         "remainingQuestion": "Does rejection of an invalid cross-block slice preserve previously written content (Q1)?"
+      }
+    },
+    {
+      "id": "overlong-preserves-any-prefix-byte",
+      "role": "Challenge",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "strict native checker with original-JVM readbacks",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "control": "q3",
+      "domain": "Fresh ByteArrayBuilder(2), one prefix byte supplied by write(int), 0 through 255 inclusive, source bc, write(src, 0, 3).",
+      "statement": "An overlong slice throws a bounds exception and leaves size one with exactly the original prefix byte. The parent violates this property and the landed change establishes it.",
+      "basis": "The first block has one free byte. Chunkwise copying can fill it before the invalid source range is detected. Whole-slice validation rejects before touching it.",
+      "falsifier": "Any normal return, other exception, changed size or changed full content on the landed revision, or retention of exactly the original prefix on the parent.",
+      "observerChallenge": {
+        "alternative": "Validate after copying the first byte or reset the builder after a failed copy.",
+        "observation": "Compare the exception family, size, array length and saved byte for each permitted prefix. Independent JVM samples use 0, 65, 128 and 255.",
+        "independentControl": "Q3 appends only the selected byte to the prefix and returns normally on both revisions."
       }
     }
   ],

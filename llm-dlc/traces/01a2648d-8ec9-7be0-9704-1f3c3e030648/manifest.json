@@ -1,0 +1,78 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2648d-8ec9-7be0-9704-1f3c3e030648",
+  "status": "open",
+  "title": null,
+  "first_prompt": null,
+  "client": {
+    "tool": "codex",
+    "version": "0.174.0"
+  },
+  "models": [
+    "codex-auto-review"
+  ],
+  "started": "2026-12-11T10:04:59.337Z",
+  "ended": "2026-12-11T10:05:03.278Z",
+  "duration_seconds": 4,
+  "stats": {
+    "turns": 0,
+    "api_calls": 1,
+    "tool_calls": 0,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 26513,
+    "usage": {
+      "input_tokens": 20625,
+      "output_tokens": 180,
+      "cache_read_input_tokens": 5888,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {},
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-11T10:04:59.337Z",
+      "ended": "2026-12-11T10:05:03.278Z",
+      "turns": 0,
+      "api_calls": 1,
+      "usage": {
+        "input_tokens": 20625,
+        "output_tokens": 180,
+        "cache_read_input_tokens": 5888,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 26513
+    }
+  ],
+  "log": {
+    "sha256": "509e217ebd775e2bc1ecec746448ab4142603094fd4889f1fd3cdab8756a805c",
+    "bytes": 186499,
+    "lines": 16,
+    "gzip_bytes": 39550,
+    "path": "llm-dlc/traces/01a2648d-8ec9-7be0-9704-1f3c3e030648/logs/509e217ebd775e2bc1ecec746448ab4142603094fd4889f1fd3cdab8756a805c.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "uuuqwoloxsvxropnmvyryrpkpvlokvps",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register Jackson slice rejection checks (verification pending)",
+      "body": "Job 20261211-074556-pr-jackson-core-1772-review-21d976b9 runs the eight registered caller histories on the exact parent and landed root JARs. It separately checks preservation of a single arbitrary prefix byte after a rejected overlong slice and replays four fixed prefixes on each original JVM. The launch order comes from the caller-runtime receipt. The project worker accepted the manifest and all 182 selected tests passed.",
+      "log_sha256": "509e217ebd775e2bc1ecec746448ab4142603094fd4889f1fd3cdab8756a805c"
+    }
+  ],
+  "logs": {
+    "509e217ebd775e2bc1ecec746448ab4142603094fd4889f1fd3cdab8756a805c": {
+      "bytes": 186499,
+      "lines": 16,
+      "gzip_bytes": 39550,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-10c6853f62e1dd5ce5"
+}

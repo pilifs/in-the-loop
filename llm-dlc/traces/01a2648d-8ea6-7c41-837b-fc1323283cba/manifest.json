@@ -1,0 +1,81 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2648d-8ea6-7c41-837b-fc1323283cba",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Complete the Proof Workflow for `~/code/in-the-loop/verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/pr-jackson-core-",
+  "client": {
+    "tool": "codex",
+    "version": "0.174.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-11T10:02:08.962Z",
+  "ended": "2026-12-11T10:06:29.502Z",
+  "duration_seconds": 261,
+  "stats": {
+    "turns": 1,
+    "api_calls": 32,
+    "tool_calls": 76,
+    "tool_errors": 2,
+    "compactions": 0,
+    "peak_context_tokens": 109928,
+    "usage": {
+      "input_tokens": 99799,
+      "output_tokens": 6764,
+      "cache_read_input_tokens": 2649600,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 44,
+    "exec": 32
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-11T10:02:08.962Z",
+      "ended": "2026-12-11T10:06:29.502Z",
+      "turns": 1,
+      "api_calls": 32,
+      "usage": {
+        "input_tokens": 99799,
+        "output_tokens": 6764,
+        "cache_read_input_tokens": 2649600,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 109928
+    }
+  ],
+  "log": {
+    "sha256": "40225ec829c4ea3358628ececc42874c36119e94983de157ec7e0dcbf20ecfe5",
+    "bytes": 1050028,
+    "lines": 221,
+    "gzip_bytes": 219976,
+    "path": "llm-dlc/traces/01a2648d-8ea6-7c41-837b-fc1323283cba/logs/40225ec829c4ea3358628ececc42874c36119e94983de157ec7e0dcbf20ecfe5.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "uuuqwoloxsvxropnmvyryrpkpvlokvps",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register Jackson slice rejection checks (verification pending)",
+      "body": "Job 20261211-074556-pr-jackson-core-1772-review-21d976b9 runs the eight registered caller histories on the exact parent and landed root JARs. It separately checks preservation of a single arbitrary prefix byte after a rejected overlong slice and replays four fixed prefixes on each original JVM. The launch order comes from the caller-runtime receipt. The project worker accepted the manifest and all 182 selected tests passed.",
+      "log_sha256": "40225ec829c4ea3358628ececc42874c36119e94983de157ec7e0dcbf20ecfe5"
+    }
+  ],
+  "logs": {
+    "40225ec829c4ea3358628ececc42874c36119e94983de157ec7e0dcbf20ecfe5": {
+      "bytes": 1050028,
+      "lines": 221,
+      "gzip_bytes": 219976,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-10c6853f62e1dd5ce5"
+}
