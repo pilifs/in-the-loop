@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-11T11:38:10.583Z",
-  "ended": "2026-12-11T11:49:26.659Z",
-  "duration_seconds": 676,
+  "ended": "2026-12-11T12:11:41.751Z",
+  "duration_seconds": 2011,
   "stats": {
-    "turns": 1,
-    "api_calls": 21,
-    "tool_calls": 24,
+    "turns": 6,
+    "api_calls": 31,
+    "tool_calls": 33,
     "tool_errors": 0,
-    "compactions": 0,
-    "peak_context_tokens": 105958,
+    "compactions": 1,
+    "peak_context_tokens": 107206,
     "usage": {
-      "input_tokens": 42,
-      "output_tokens": 12147,
-      "cache_read_input_tokens": 1777606,
-      "cache_creation_input_tokens": 94092
+      "input_tokens": 64,
+      "output_tokens": 18860,
+      "cache_read_input_tokens": 2401487,
+      "cache_creation_input_tokens": 153856
     }
   },
   "tools": {
-    "Bash": 23,
+    "Bash": 32,
     "Write": 1
   },
   "files_touched": [
@@ -39,24 +39,38 @@
     {
       "index": 0,
       "started": "2026-12-11T11:38:10.583Z",
-      "ended": "2026-12-11T11:49:26.659Z",
+      "ended": "2026-12-11T11:53:18.020Z",
       "turns": 1,
-      "api_calls": 21,
+      "api_calls": 22,
       "usage": {
-        "input_tokens": 42,
-        "output_tokens": 12147,
-        "cache_read_input_tokens": 1777606,
-        "cache_creation_input_tokens": 94092
+        "input_tokens": 44,
+        "output_tokens": 13526,
+        "cache_read_input_tokens": 1883562,
+        "cache_creation_input_tokens": 95340
       },
-      "peak_context_tokens": 105958
+      "peak_context_tokens": 107206
+    },
+    {
+      "index": 1,
+      "started": "2026-12-11T11:54:03.275Z",
+      "ended": "2026-12-11T12:11:41.751Z",
+      "turns": 5,
+      "api_calls": 9,
+      "usage": {
+        "input_tokens": 20,
+        "output_tokens": 5334,
+        "cache_read_input_tokens": 517925,
+        "cache_creation_input_tokens": 58516
+      },
+      "peak_context_tokens": 72423
     }
   ],
   "log": {
-    "sha256": "7672edd55c9d1c12e8dec384fa8605eddc41cc05d934526f63f85ffea1f644f8",
-    "bytes": 982131,
-    "lines": 239,
-    "gzip_bytes": 205443,
-    "path": "llm-dlc/traces/e934b9da-5ebd-4c29-870b-8a76648316db/logs/7672edd55c9d1c12e8dec384fa8605eddc41cc05d934526f63f85ffea1f644f8.jsonl.gz"
+    "sha256": "7b213c0997f3c766533a2cb85271e4998e414a1a913f7321d9c162b18a22d5ea",
+    "bytes": 1627819,
+    "lines": 411,
+    "gzip_bytes": 370928,
+    "path": "llm-dlc/traces/e934b9da-5ebd-4c29-870b-8a76648316db/logs/7b213c0997f3c766533a2cb85271e4998e414a1a913f7321d9c162b18a22d5ea.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -83,6 +97,14 @@
       "summary": "Record the interim setup of jackson-core#1769 (verification pending)",
       "body": "The setup record for pr-jackson-core-1769-eeec870d9d0e as it stands while the resolution of rebuilt-inputs (operation c949cd2e5722, job 20261211-111040-pr-jackson-core-1769-pr-1769-rebuilt-inpu-53da7ac8) waits for the watcher to admit it: nothing is ready yet, and landed-tests and caller-runtime are written once the rebuilt jackson-base parent is ready. setup.py record exits 1 until caller-runtime is ready.",
       "log_sha256": "7672edd55c9d1c12e8dec384fa8605eddc41cc05d934526f63f85ffea1f644f8"
+    },
+    {
+      "change_id": "myqkxkpozultltkzzotlluyzxkomuptk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for jackson-core#1769's landed tests and caller runtime (verification pending)",
+      "body": "The rebuild of the unreleased jackson-base/jackson-bom 3.3.0-SNAPSHOT parent (readiness c949cd2e5722, jobs 20261211-115243-resolve-c949cd2e5722-pr-1769-rebuild-its and 20261211-111040-pr-jackson-core-1769-pr-1769-rebuilt-inpu-53da7ac8) came back, so setup.py tasks now writes the case's other two tasks, which read the kept tree at their door: landed-tests at tests-run (readiness a333b9b3db8c, job 20261211-111040-pr-jackson-core-1769-pr-1769-landed-tests-cb19f2c4) and caller-runtime at builds, the task the plan's route and its compile, observation and checker roles name (readiness 50977fb46972, job 20261211-111040-pr-jackson-core-1769-pr-1769-caller-runti-6650f45b). Both are in batch pr-jackson-core-1769-eeec870d9d0e; whoever keeps the queue admits their resolution jobs.",
+      "log_sha256": "7b213c0997f3c766533a2cb85271e4998e414a1a913f7321d9c162b18a22d5ea"
     }
   ],
   "logs": {
@@ -96,6 +118,12 @@
       "bytes": 982131,
       "lines": 239,
       "gzip_bytes": 205443,
+      "url": null
+    },
+    "7b213c0997f3c766533a2cb85271e4998e414a1a913f7321d9c162b18a22d5ea": {
+      "bytes": 1627819,
+      "lines": 411,
+      "gzip_bytes": 370928,
       "url": null
     },
     "fb12831d0f8bb7a24395790a77ace7d5691f29d3354adcb29da00c183938727d": {
