@@ -1329,6 +1329,12 @@ Streams that remember a failure and rethrow the same instance make the first cas
     - long stopped turns report 0 tokens, so their spend is unknown;
     - only Kafka #24425 and Reactor #3707 have a retry record, not Flink #29386, Ratis #1617, Lucene #15590 or Commons Collections #701;
     - sub-agent stops do not appear in the run logs.
+- **Update 2026-12-11, a fresh case session stopped in its first turn (Jackson Core #1769, round 2 of `in-the-loop-merge-intake-hardening-2`)**:
+  - **What happened.** The domain phase of `pr-jackson-core-1769-eeec870d9d0e-brief` ran in a fresh Codex Astra 6.2 session at high effort (`03e45809`). The provider's filter stopped it at 18:34:32 UTC: "This content was flagged for possible cybersecurity risk" (`error_during_execution`, 7 steps, 0.5 min, $0.20).
+  - **Its lead-up.** Before the stop it had read only its generated brief, `llm-dlc/project-proof.md`, the README's procedure for agents, the first 160 lines of the operating notes and `jj status`. Its setup had completed. The PR registers claims on stream position and buffer ownership.
+  - **Not session history.** This is a new session's first turn, so session history is not the trigger here, unlike turns 08 and 09 in `abaf5e8b`.
+  - **The same round's other cases went through.** In the same round, fresh sessions for Commons Text #768, JSON-java #1083 and JSON-java #1078 completed their domain phases without a stop.
+  - **What was done.** The entry is held with `--policy provider-filter-stop`, neither retried nor rerouted.
 - **Closes when**: a later Lean or bytecode-level Codex run has followed these precautions and the outcome, stopped or not, is recorded here, or the user decides how such work is routed (for example to Claude Code runs).
 
 ### VF-060: a job can be exported from a conflicted revision and run on jj's conflict layout

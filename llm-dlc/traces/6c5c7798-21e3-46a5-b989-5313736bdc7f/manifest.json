@@ -12,28 +12,28 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-11T18:35:14.184Z",
-  "duration_seconds": 2250467,
+  "ended": "2026-12-11T18:36:17.128Z",
+  "duration_seconds": 2250530,
   "stats": {
     "turns": 3830,
-    "api_calls": 16830,
-    "tool_calls": 14654,
+    "api_calls": 16833,
+    "tool_calls": 14659,
     "tool_errors": 148,
     "compactions": 39,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 41742,
-      "output_tokens": 6820661,
-      "cache_read_input_tokens": 5351430699,
-      "cache_creation_input_tokens": 24006067
+      "input_tokens": 41748,
+      "output_tokens": 6822549,
+      "cache_read_input_tokens": 5352782306,
+      "cache_creation_input_tokens": 24007406
     }
   },
   "tools": {
-    "Bash": 14053,
+    "Bash": 14056,
     "SendMessage": 297,
-    "Edit": 92,
+    "Edit": 93,
     "ToolSearch": 48,
-    "Read": 45,
+    "Read": 46,
     "TaskStop": 34,
     "Write": 34,
     "AskUserQuestion": 24,
@@ -656,24 +656,24 @@
     {
       "index": 39,
       "started": "2026-12-11T08:23:25.971Z",
-      "ended": "2026-12-11T18:35:14.184Z",
+      "ended": "2026-12-11T18:36:17.128Z",
       "turns": 56,
-      "api_calls": 355,
+      "api_calls": 358,
       "usage": {
-        "input_tokens": 828,
-        "output_tokens": 154064,
-        "cache_read_input_tokens": 97970253,
-        "cache_creation_input_tokens": 832328
+        "input_tokens": 834,
+        "output_tokens": 155952,
+        "cache_read_input_tokens": 99321860,
+        "cache_creation_input_tokens": 833667
       },
-      "peak_context_tokens": 449942
+      "peak_context_tokens": 451281
     }
   ],
   "log": {
-    "sha256": "001f470e64052e0b40182e076d21f9c8fba96d2fc86a870df013576448000a37",
-    "bytes": 266097876,
-    "lines": 155917,
-    "gzip_bytes": 42221609,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/001f470e64052e0b40182e076d21f9c8fba96d2fc86a870df013576448000a37.jsonl.gz"
+    "sha256": "aef11f9b7296070383e877593b31a3d44109610698c43655591b37f452e2ed6d",
+    "bytes": 266150423,
+    "lines": 155944,
+    "gzip_bytes": 42228477,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/aef11f9b7296070383e877593b31a3d44109610698c43655591b37f452e2ed6d.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -48060,6 +48060,14 @@
       "summary": "Hold pr-jackson-core-1769-eeec870d9d0e-brief in the dead-letter list",
       "body": "pr-jackson-core-1769-eeec870d9d0e-brief stays in the brief queue's dead-letter list whatever the line does: Its domain phase (Codex Astra 6.2 high, fresh session 03e45809, round 2 of in-the-loop-merge-intake-hardening-2) was stopped at 2026-12-11 18:34:32 UTC by the provider's filter, 'This content was flagged for possible cybersecurity risk' (error_during_execution, 7 steps, 0.5 min, $0.20), after reading only its generated brief, llm-dlc/project-proof.md, the README's procedure for agents and the operating notes. Per the user's policy (VF-061) it is neither retried nor rerouted; recorded under VF-061.. `brief_queue.py release pr-jackson-core-1769-eeec870d9d0e-brief` ends the hold.",
       "log_sha256": "001f470e64052e0b40182e076d21f9c8fba96d2fc86a870df013576448000a37"
+    },
+    {
+      "change_id": "zozpkmrpkmqxyzwrwlzuyowxyltxtuou",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record Jackson Core #1769's first-turn filter stop under VF-061",
+      "body": "The domain phase of pr-jackson-core-1769-eeec870d9d0e-brief (round 2 of in-the-loop-merge-intake-hardening-2, a fresh Codex Astra 6.2 high session) was stopped by the provider's filter after 7 steps that read only its brief and the repository's procedure pages. Fresh sessions for the round's other three cases went through, so session history is not the trigger. The entry is held with --policy provider-filter-stop, neither retried nor rerouted (VF-061).",
+      "log_sha256": "aef11f9b7296070383e877593b31a3d44109610698c43655591b37f452e2ed6d"
     }
   ],
   "logs": {
@@ -60794,6 +60802,12 @@
       "lines": 103385,
       "gzip_bytes": 27135246,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/aee46401402eae77051e8c9d6d6372778abbc515e69ed3dd8bbccc9979b1db54.jsonl.gz"
+    },
+    "aef11f9b7296070383e877593b31a3d44109610698c43655591b37f452e2ed6d": {
+      "bytes": 266150423,
+      "lines": 155944,
+      "gzip_bytes": 42228477,
+      "url": null
     },
     "af0e93562eb7eb6658cebeb63b137bf310299eb446bfc1da22dc9787421a26e6": {
       "bytes": 74929975,
