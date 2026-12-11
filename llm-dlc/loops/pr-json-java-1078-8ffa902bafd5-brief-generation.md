@@ -1,0 +1,14 @@
+# Generation record for JSON-java #1078
+
+**Written — stleary/json-java#1078.** One distinct submitted PR, one case. The slash-control plan registers seven public histories before this assessment's execution. The recovered review had six. The added history reads both literal getters, then queries the slash member on the same fixture. The recovered-handoff plan (SHA-256 `c22182980bd4f21969923bb73fd3c863ca52d59675d38e1b72dfbf858e96d6e0`) is the predecessor for this assessment. The focused slash-control request supplies the basis for the extra control. No routing correction or audit requested.
+
+**Checks at authoring time.**
+
+- Read the recorded comparison and its two assessment hints. The mirror's merge parents matched the recorded before and submitted head. Compared both full revisions. The runtime edit removes the second unescape at object lookup. The other file adds three regressions. Local aggregate diff: `/home/filip/.cache/in-the-loop/agent-tmp/48a5a937-f239-46d4-a47e-238a2ddf412d/slash-comparison.diff`, SHA-256 `51766af2fc0cd2ad99946aefe39868452f3c8ee3f117abdc806448b23a64c03e`.
+- Read the PR report via the GitHub API, the linked backslash issue #561, the pinned implementation, public API comments, test assertions and RFC 6901 §§4 and 6. Applying the specified substitutions in order gives literal key ~1 for /~01, slash for /~1 and slash-zero's key /0 for /~10. These are source-derived predictions. No project build, test, checker or caller ran during authoring.
+- Classified the ordered pin record and checked its decision against the comparison-local routing, including both blobs on both sides. Ran earlier_work.py with the same pins and input list. One repository, six evidence paths and zero proposed shared fixtures. Read the owner’s lock, recovered receipt account, review, plan and caller to distinguish historical results from the new slash query.
+- Final review accounted for the only input URL and both routed subjects. Checked seven claim IDs and roles against the plan, including the one-input reversal, distinct controls, constructor challenge and separate fragment defect predictions. Every prediction names public readback and a falsifier. All ordered results are specified. The brief gives the historical sources, setup request, predecessor, limits and exact reuse-recording sentence. Local brief links resolve. The plan passed project_evidence.validated and case_material.py reported no findings.
+
+**Open.** The new slash control awaits measurement on each original deployment. The strict checker stopped during object initialization in the predecessor. Independently qualified strict evidence and the availability of the exact whole archives from that attempt remain open. Archive equivalence by entry alone did not satisfy the later qualification launch.
+
+**Counts.** 1 Variation row, 1 reversal, 0 orders left open, 0 observations needing more than public calls, 2 Remaining defect rows.
