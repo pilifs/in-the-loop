@@ -1,0 +1,1183 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/stleary/json-java/pull/1078",
+  "kind": "landed",
+  "summary": "Distinguish the literal ~1 and slash members through one-token public queries on the same object.",
+  "revisions": {
+    "parent": "4f822e02928307e8388699f43c9579a510baea32",
+    "fix": "b55c69e65034e0531f643ae5670d645b15a1f721"
+  },
+  "compare": "https://github.com/stleary/json-java/compare/4f822e02928307e8388699f43c9579a510baea32...b55c69e65034e0531f643ae5670d645b15a1f721",
+  "submittedHead": "775c98ea41a5236751f7284e76e3b9b4e5df5a0b",
+  "targetTip": "874673575807723d58bbec9ff1985668742940ce",
+  "previousReport": "verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/assessments/recovered-handoff/review.md",
+  "state": "reported",
+  "claims": [
+    {
+      "id": "intent",
+      "briefId": "1078.1",
+      "role": "Intent",
+      "subjectId": "subject-68978afb822a",
+      "method": "original-jvm",
+      "control": "slash",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "doc.query(\"/~01\")",
+      "statement": "doc.query(\"/~01\") Parent returns slash. Landing returns literal.",
+      "basis": "RFC 6901 §4 consumes ~1 before ~0. One decoding pass on ~01 yields the literal key ~1. The parent decodes that key again at lookup.",
+      "falsifier": "Any exception, null, wrong type or deviation from the listed readback on either revision.",
+      "expected": {
+        "parent": {
+          "return": "slash"
+        },
+        "fix": {
+          "return": "literal"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Decode a stored token again at object lookup.",
+        "observation": "doc.query(\"/~01\") Parent returns slash. Landing returns literal.",
+        "independentControl": "On each revision the keyed reads are literal then slash, and the query returns the String slash. On the unchanged document read doc.getString(\"~1\"), doc.getString(\"/\"), then doc.query(\"/~1\")."
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONObject",
+        "org.json.JSONPointer"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "4ce23bbab1611a24b3b9f2e1b6a2c6c692094db8d860cfecf7fbd16df6e01552"
+        },
+        "fix": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "intent",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "slash"
+          },
+          "receipt": "runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "intent",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "literal"
+          },
+          "receipt": "runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "reverse",
+      "briefId": "1078.2",
+      "role": "Variation",
+      "subjectId": "subject-68978afb822a",
+      "method": "original-jvm",
+      "control": "ordinary",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "doc.query(\"/~10\")",
+      "statement": "doc.query(\"/~10\") Parent returns slash-zero. Landing returns slash-zero.",
+      "basis": "Reverse only the digits in the pointer argument, keeping the tilde, receiver and members fixed. The leading ~1 becomes slash before the trailing 0, yielding the key /0. The parent’s extra pass leaves it intact.",
+      "falsifier": "Any exception, null, wrong type or deviation from the listed readback on either revision.",
+      "expected": {
+        "parent": {
+          "return": "slash-zero"
+        },
+        "fix": {
+          "return": "slash-zero"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Treat the digits in either order as the escape for literal ~1.",
+        "observation": "doc.query(\"/~10\") Parent returns slash-zero. Landing returns slash-zero.",
+        "independentControl": "On a fresh fixture, doc.query(\"/stable\") and doc.getString(\"stable\") both return the String ordinary.",
+        "remainingQuestion": "Does /~01 select literal on the landing and slash on the parent? The intent history distinguishes this separately."
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONObject",
+        "org.json.JSONPointer"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "4ce23bbab1611a24b3b9f2e1b6a2c6c692094db8d860cfecf7fbd16df6e01552"
+        },
+        "fix": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "reverse",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "slash-zero"
+          },
+          "receipt": "runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "reverse",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "slash-zero"
+          },
+          "receipt": "runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "ordinary",
+      "briefId": "1078.3",
+      "role": "Control",
+      "subjectId": "subject-68978afb822a",
+      "method": "original-jvm",
+      "control": "slash",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "Read doc.query(\"\") and require identity with doc, then compare doc.query(\"/stable\") with doc.getString(\"stable\").",
+      "statement": "Both revisions return doc by identity for the empty pointer, then the String ordinary for /stable.",
+      "basis": "An ordinary key requires no decoding. Its literal getter identifies the same String on each pin.",
+      "falsifier": "Any exception, null, wrong type or deviation from the listed readback on either revision.",
+      "expected": {
+        "parent": {
+          "return": "ordinary"
+        },
+        "fix": {
+          "return": "ordinary"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Return the literal-marker value for every pointer.",
+        "observation": "Read doc.query(\"\") and require identity with doc, then compare doc.query(\"/stable\") with doc.getString(\"stable\"). Both pins must satisfy the identity check and return ordinary.",
+        "independentControl": "On a fresh fixture read the literal ~1 and / getters, then /~1 through query. Expect literal, slash, slash in order on both revisions.",
+        "remainingQuestion": "Does /~01 select literal on the landing and slash on the parent? The intent history distinguishes this separately."
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONObject",
+        "org.json.JSONPointer"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "4ce23bbab1611a24b3b9f2e1b6a2c6c692094db8d860cfecf7fbd16df6e01552"
+        },
+        "fix": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "ordinary",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "ordinary"
+          },
+          "receipt": "runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "ordinary",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "ordinary"
+          },
+          "receipt": "runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "representations",
+      "briefId": "1078.4",
+      "role": "Challenge",
+      "subjectId": "subject-68978afb822a",
+      "method": "original-jvm",
+      "control": "ordinary",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "Read doc.query(\"#/~01\"), then JSONPointer.builder().append(\"~1\").build().queryFrom(doc), then new JSONPointer(Collections.singletonList(\"~1\")).queryFrom(doc).",
+      "statement": "Read doc.query(\"#/~01\"), then JSONPointer.builder().append(\"~1\").build().queryFrom(doc), then new JSONPointer(Collections.singletonList(\"~1\")).queryFrom(doc). Parent returns slash / slash / slash. Landing returns literal / literal / literal.",
+      "basis": "Hold the target fixed across three public constructors. Only the fragment argument carries an encoded token. Read the three Strings in the stated call order and compare each with the literal getter.",
+      "falsifier": "Any exception, null, wrong type or deviation from the listed readback on either revision.",
+      "expected": {
+        "parent": {
+          "return": "slash / slash / slash"
+        },
+        "fix": {
+          "return": "literal / literal / literal"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Repair only the plain pointer string, or decode builder and list arguments as encoded input.",
+        "observation": "Read doc.query(\"#/~01\"), then JSONPointer.builder().append(\"~1\").build().queryFrom(doc), then new JSONPointer(Collections.singletonList(\"~1\")).queryFrom(doc). Parent returns slash / slash / slash. Landing returns literal / literal / literal.",
+        "independentControl": "On a fresh fixture, doc.query(\"/stable\") and doc.getString(\"stable\") both return the String ordinary."
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONObject",
+        "org.json.JSONPointer",
+        "org.json.JSONPointer$Builder"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "4ce23bbab1611a24b3b9f2e1b6a2c6c692094db8d860cfecf7fbd16df6e01552",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        },
+        "fix": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "representations",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "slash / slash / slash"
+          },
+          "receipt": "runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "representations",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "literal / literal / literal"
+          },
+          "receipt": "runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "fragment-roundtrip",
+      "briefId": "1078.5",
+      "role": "Remaining defect",
+      "subjectId": "subject-68978afb822a",
+      "method": "original-jvm",
+      "control": "ordinary",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "Build p with JSONPointer.builder().append(\"~1\").build(). Read p.toURIFragment(), then doc.query(the returned fragment).",
+      "statement": "Build p with JSONPointer.builder().append(\"~1\").build(). Read p.toURIFragment(), then doc.query(the returned fragment). Parent returns #/%7E1 → slash. Landing returns #/%7E1 → slash.",
+      "basis": "RFC 6901 §6 requires a fragment to represent the pointer to the same member. Both emitters form-encode the raw token. After percent decoding, ~1 selects /, losing the literal target on both pins.",
+      "falsifier": "Any exception, null, wrong type or deviation from the listed readback on either revision.",
+      "expected": {
+        "parent": {
+          "return": "#/%7E1 → slash"
+        },
+        "fix": {
+          "return": "#/%7E1 → slash"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Escape the literal token before percent encoding and recover literal on fragment readback.",
+        "observation": "Build p with JSONPointer.builder().append(\"~1\").build(). Read p.toURIFragment(), then doc.query(the returned fragment). Parent returns #/%7E1 → slash. Landing returns #/%7E1 → slash.",
+        "independentControl": "On a fresh fixture, doc.query(\"/stable\") and doc.getString(\"stable\") both return the String ordinary.",
+        "remainingQuestion": "Does /~01 select literal on the landing and slash on the parent? The intent history distinguishes this separately."
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONObject",
+        "org.json.JSONPointer",
+        "org.json.JSONPointer$Builder"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "4ce23bbab1611a24b3b9f2e1b6a2c6c692094db8d860cfecf7fbd16df6e01552",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        },
+        "fix": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "fragment-roundtrip",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "#/%7E1 → slash"
+          },
+          "receipt": "runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "fragment-roundtrip",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "#/%7E1 → slash"
+          },
+          "receipt": "runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "fragment-plus",
+      "briefId": "1078.6",
+      "role": "Remaining defect",
+      "subjectId": "subject-68978afb822a",
+      "method": "original-jvm",
+      "control": "ordinary",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "doc.query(\"#/a+b\")",
+      "statement": "doc.query(\"#/a+b\") Parent returns space. Landing returns space.",
+      "basis": "A plus in the fragment denotes a literal plus under RFC 6901 §6. Form decoding turns it into a space on both pins, so both lack literal-plus selection.",
+      "falsifier": "Any exception, null, wrong type or deviation from the listed readback on either revision.",
+      "expected": {
+        "parent": {
+          "return": "space"
+        },
+        "fix": {
+          "return": "space"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Preserve the literal plus during fragment decoding and select plus.",
+        "observation": "doc.query(\"#/a+b\") Parent returns space. Landing returns space.",
+        "independentControl": "On a fresh fixture, doc.query(\"/stable\") and doc.getString(\"stable\") both return the String ordinary.",
+        "remainingQuestion": "Does /~01 select literal on the landing and slash on the parent? The intent history distinguishes this separately."
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONObject",
+        "org.json.JSONPointer"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "4ce23bbab1611a24b3b9f2e1b6a2c6c692094db8d860cfecf7fbd16df6e01552"
+        },
+        "fix": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "fragment-plus",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "space"
+          },
+          "receipt": "runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "fragment-plus",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "space"
+          },
+          "receipt": "runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "slash",
+      "briefId": "1078.7",
+      "role": "Control",
+      "subjectId": "subject-68978afb822a",
+      "method": "original-jvm",
+      "control": "ordinary",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "On the unchanged document read doc.getString(\"~1\"), doc.getString(\"/\"), then doc.query(\"/~1\").",
+      "statement": "On each revision the keyed reads are literal then slash, and the query returns the String slash.",
+      "basis": "RFC 6901 section 4 decodes ~1 to a single slash in a member name. The two keyed reads independently identify both colliding values.",
+      "falsifier": "Any exception, null, wrong type or deviation from the listed readback on either revision.",
+      "expected": {
+        "parent": {
+          "return": "literal / slash / slash"
+        },
+        "fix": {
+          "return": "literal / slash / slash"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Special-case the collision by sending both escaped pointers to the literal ~1 member.",
+        "observation": "On the unchanged document read doc.getString(\"~1\"), doc.getString(\"/\"), then doc.query(\"/~1\"). Require the ordered String values literal, slash, slash on both pins.",
+        "independentControl": "On a fresh fixture the empty pointer returns the document by identity and /stable agrees with the literal stable getter.",
+        "remainingQuestion": "Does /~01 select literal on the landing and slash on the parent? The intent history distinguishes this separately."
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONObject",
+        "org.json.JSONPointer"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "4ce23bbab1611a24b3b9f2e1b6a2c6c692094db8d860cfecf7fbd16df6e01552"
+        },
+        "fix": {
+          "PublicCaller": "c67c7f5d8bdc24d6d971ac0f0bc3d183e5665cf2cc832929dd1c5e778626097f",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "slash",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "literal / slash / slash"
+          },
+          "receipt": "runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "slash",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "literal / slash / slash"
+          },
+          "receipt": "runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261211-193247-pr-json-java-1078-8f-review-be39cbd2",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "6dd7ffe7ef510ec06f2a35ffa3ec6fa4391f5e90",
+      "finishedAt": "2026-12-11T21:08:18+00:00",
+      "receiptSha256": "9d43d4f6fe261667fcd80121a84bf80a16d059892f21b4ca1e5a7394c7eb99b2",
+      "specification": "../../../../../../../jobs/2026/12/11/20261211-193247-pr-json-java-1078-8f-review-be39cbd2.json",
+      "wallSeconds": 34.3,
+      "evidence": "runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/execution.json"
+    }
+  ],
+  "freshBuilds": [
+    "runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/fresh-builds.json"
+  ],
+  "jarComparisons": {
+    "runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/fresh-builds.json": [
+      "fix json-20260814.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries.",
+      "parent json-20260814.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries."
+    ]
+  },
+  "setup": {
+    "lock": "verification/setups/pr-json-java-1078-88baa33522f2/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-1.8.0_512",
+      "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+      "treeSha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/f68b381744d190673960c859397684b477697796fb311e0728b6b9e7e1520def.json",
+        "job": "20261211-074740-pr-json-java-1078-88-pr-1078-landed-tests-8695e5d2",
+        "jobStatus": "passed"
+      },
+      {
+        "task": "caller-runtime",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/5899e26373dc17acc28f9fa8bd29745ff622d74ce9bc101b2c4bae4bb404bed8.json",
+        "job": "20261211-074740-pr-json-java-1078-88-pr-1078-caller-runti-e93bf814",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "ordinary",
+      "slash"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 14
+    },
+    "timeToFirstUsefulSeconds": 5730.215812,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": null,
+  "planRevision": {
+    "revision": 1,
+    "planSha256": "02914afe305c2ed15aa1b37102f4b473752e53b65f556d6d1614f7a038e09570",
+    "frozenSha256": "d889fd6a012ce027f3536d0fc2711accf4fd01b868a167e0508613ada7a20d59",
+    "revisions": [
+      {
+        "revision": 1,
+        "by": {
+          "phase": "domain",
+          "run": "pr-json-java-1078-8ffa902bafd5"
+        },
+        "at": "2026-12-11T21:03:51Z",
+        "what": "Bind the seven caller histories to the parent-compiled caller and the loaded providers on each revision.",
+        "why": "Checking both values on the collision fixture requires the registered getter and pointer histories to run on the original classes in the receipt-derived order.",
+        "kinds": [
+          "control",
+          "observation",
+          "prediction"
+        ],
+        "planSha256": "02914afe305c2ed15aa1b37102f4b473752e53b65f556d6d1614f7a038e09570",
+        "registers": [
+          "fragment-plus",
+          "fragment-roundtrip",
+          "intent",
+          "ordinary",
+          "representations",
+          "reverse",
+          "slash"
+        ]
+      }
+    ]
+  },
+  "planSha256": "02914afe305c2ed15aa1b37102f4b473752e53b65f556d6d1614f7a038e09570",
+  "assessment": "slash-control",
+  "previousAssessment": "../recovered-handoff/review.md",
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "6025b8423cfde83eb69ce12fea5eee14464349aa8757dc880c776be7c0198147"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/stleary/json-java/pull/1078",
+    "revisions": {
+      "parent": "4f822e02928307e8388699f43c9579a510baea32",
+      "fix": "b55c69e65034e0531f643ae5670d645b15a1f721"
+    },
+    "trees": {
+      "parent": "eaa561f41c693a6352fd2965d3f23b92fc28f6dc",
+      "fix": "cf0a55fced4cf55d45ca5ff4d9c1c73731583577"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-68978afb822a",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/main/java/org/json/JSONPointer.java",
+            "blob": "34066c1aa186b33573f525126209c2ca6ccb15bc",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "json",
+              "type": "bundle",
+              "path": "pom.xml",
+              "blob": "127f9c017af8e2484abfdea45ed670fb2a5e2372"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/org/json/JSONPointer.java",
+            "blob": "f4cff541cc308d10657adb3f8c2de1d0ad25b9e3",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "json",
+              "type": "bundle",
+              "path": "pom.xml",
+              "blob": "127f9c017af8e2484abfdea45ed670fb2a5e2372"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-8ee0d969ab50",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/test/java/org/json/junit/JSONPointerTest.java",
+            "blob": "a420b297fb625353520c31d192d6e7e0efb2c498",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "json",
+              "type": "bundle",
+              "path": "pom.xml",
+              "blob": "127f9c017af8e2484abfdea45ed670fb2a5e2372"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/test/java/org/json/junit/JSONPointerTest.java",
+            "blob": "bbea5d2a375dceebca5d0ce31b7b3389f108d100",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "json",
+              "type": "bundle",
+              "path": "pom.xml",
+              "blob": "127f9c017af8e2484abfdea45ed670fb2a5e2372"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "intent",
+      "domain": "doc.query(\"/~01\")",
+      "role": "Intent",
+      "population": "new",
+      "statement": "doc.query(\"/~01\") Parent returns slash. Landing returns literal.",
+      "basis": "RFC 6901 §4 consumes ~1 before ~0. One decoding pass on ~01 yields the literal key ~1. The parent decodes that key again at lookup.",
+      "falsifier": "Any exception, null, wrong type or deviation from the listed readback on either revision.",
+      "control": "slash",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "slash"
+        },
+        "fix": {
+          "return": "literal"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/observations.json",
+          "observed": {
+            "return": "slash"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/observations.json",
+          "observed": {
+            "return": "literal"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "reverse",
+      "domain": "doc.query(\"/~10\")",
+      "role": "Variation",
+      "population": "new",
+      "statement": "doc.query(\"/~10\") Parent returns slash-zero. Landing returns slash-zero.",
+      "basis": "Reverse only the digits in the pointer argument, keeping the tilde, receiver and members fixed. The leading ~1 becomes slash before the trailing 0, yielding the key /0. The parent’s extra pass leaves it intact.",
+      "falsifier": "Any exception, null, wrong type or deviation from the listed readback on either revision.",
+      "control": "ordinary",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "slash-zero"
+        },
+        "fix": {
+          "return": "slash-zero"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/observations.json",
+          "observed": {
+            "return": "slash-zero"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/observations.json",
+          "observed": {
+            "return": "slash-zero"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "ordinary",
+      "domain": "Read doc.query(\"\") and require identity with doc, then compare doc.query(\"/stable\") with doc.getString(\"stable\").",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both revisions return doc by identity for the empty pointer, then the String ordinary for /stable.",
+      "basis": "An ordinary key requires no decoding. Its literal getter identifies the same String on each pin.",
+      "falsifier": "Any exception, null, wrong type or deviation from the listed readback on either revision.",
+      "control": "slash",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "ordinary"
+        },
+        "fix": {
+          "return": "ordinary"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/observations.json",
+          "observed": {
+            "return": "ordinary"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/observations.json",
+          "observed": {
+            "return": "ordinary"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "representations",
+      "domain": "Read doc.query(\"#/~01\"), then JSONPointer.builder().append(\"~1\").build().queryFrom(doc), then new JSONPointer(Collections.singletonList(\"~1\")).queryFrom(doc).",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Read doc.query(\"#/~01\"), then JSONPointer.builder().append(\"~1\").build().queryFrom(doc), then new JSONPointer(Collections.singletonList(\"~1\")).queryFrom(doc). Parent returns slash / slash / slash. Landing returns literal / literal / literal.",
+      "basis": "Hold the target fixed across three public constructors. Only the fragment argument carries an encoded token. Read the three Strings in the stated call order and compare each with the literal getter.",
+      "falsifier": "Any exception, null, wrong type or deviation from the listed readback on either revision.",
+      "control": "ordinary",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "slash / slash / slash"
+        },
+        "fix": {
+          "return": "literal / literal / literal"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/observations.json",
+          "observed": {
+            "return": "slash / slash / slash"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/observations.json",
+          "observed": {
+            "return": "literal / literal / literal"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "fragment-roundtrip",
+      "domain": "Build p with JSONPointer.builder().append(\"~1\").build(). Read p.toURIFragment(), then doc.query(the returned fragment).",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "Build p with JSONPointer.builder().append(\"~1\").build(). Read p.toURIFragment(), then doc.query(the returned fragment). Parent returns #/%7E1 → slash. Landing returns #/%7E1 → slash.",
+      "basis": "RFC 6901 §6 requires a fragment to represent the pointer to the same member. Both emitters form-encode the raw token. After percent decoding, ~1 selects /, losing the literal target on both pins.",
+      "falsifier": "Any exception, null, wrong type or deviation from the listed readback on either revision.",
+      "control": "ordinary",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "return": "#/%7E1 → slash"
+        },
+        "fix": {
+          "return": "#/%7E1 → slash"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/observations.json",
+          "observed": {
+            "return": "#/%7E1 → slash"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/observations.json",
+          "observed": {
+            "return": "#/%7E1 → slash"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "fragment-plus",
+      "domain": "doc.query(\"#/a+b\")",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "doc.query(\"#/a+b\") Parent returns space. Landing returns space.",
+      "basis": "A plus in the fragment denotes a literal plus under RFC 6901 §6. Form decoding turns it into a space on both pins, so both lack literal-plus selection.",
+      "falsifier": "Any exception, null, wrong type or deviation from the listed readback on either revision.",
+      "control": "ordinary",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "return": "space"
+        },
+        "fix": {
+          "return": "space"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/observations.json",
+          "observed": {
+            "return": "space"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/observations.json",
+          "observed": {
+            "return": "space"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "slash",
+      "domain": "On the unchanged document read doc.getString(\"~1\"), doc.getString(\"/\"), then doc.query(\"/~1\").",
+      "role": "Control",
+      "population": "new",
+      "statement": "On each revision the keyed reads are literal then slash, and the query returns the String slash.",
+      "basis": "RFC 6901 section 4 decodes ~1 to a single slash in a member name. The two keyed reads independently identify both colliding values.",
+      "falsifier": "Any exception, null, wrong type or deviation from the listed readback on either revision.",
+      "control": "ordinary",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "literal / slash / slash"
+        },
+        "fix": {
+          "return": "literal / slash / slash"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/observations.json",
+          "observed": {
+            "return": "literal / slash / slash"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/observations.json",
+          "observed": {
+            "return": "literal / slash / slash"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 7
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "intent",
+      "reverse",
+      "ordinary",
+      "representations",
+      "fragment-roundtrip",
+      "fragment-plus",
+      "slash"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "compatible",
+          "version": "8"
+        },
+        "resolved": {
+          "version": "1.8.0_512",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
+        },
+        "receiptKey": "5899e26373dc17acc28f9fa8bd29745ff622d74ce9bc101b2c4bae4bb404bed8",
+        "jobReceiptSha256": "7b2226f77f81cabaff702ea1252620209ed26a3796a3010b623ec191f63181bb",
+        "revisions": {
+          "parent": "4f822e02928307e8388699f43c9579a510baea32",
+          "fix": "b55c69e65034e0531f643ae5670d645b15a1f721"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "compatible",
+          "version": "8"
+        },
+        "resolved": {
+          "version": "1.8.0_512",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
+        },
+        "receiptKey": "5899e26373dc17acc28f9fa8bd29745ff622d74ce9bc101b2c4bae4bb404bed8",
+        "jobReceiptSha256": "7b2226f77f81cabaff702ea1252620209ed26a3796a3010b623ec191f63181bb",
+        "revisions": {
+          "parent": "4f822e02928307e8388699f43c9579a510baea32",
+          "fix": "b55c69e65034e0531f643ae5670d645b15a1f721"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Finite public histories on the six-member fixture. Strict checking previously stopped at HashSet(Collection) in JSONObject initialization. No materially different checker route or exact previous qualification archives have been established here.",
+  "findings": [
+    {
+      "id": "RC-42acfd78c7",
+      "kind": "remaining-defect",
+      "shape": "both",
+      "claim": "fragment-roundtrip",
+      "role": "Remaining defect",
+      "statement": "Build p with JSONPointer.builder().append(\"~1\").build(). Read p.toURIFragment(), then doc.query(the returned fragment). Parent returns #/%7E1 → slash. Landing returns #/%7E1 → slash.",
+      "domain": "Build p with JSONPointer.builder().append(\"~1\").build(). Read p.toURIFragment(), then doc.query(the returned fragment).",
+      "observed": {
+        "parent": {
+          "return": "#/%7E1 → slash"
+        },
+        "fix": {
+          "return": "#/%7E1 → slash"
+        }
+      },
+      "standing": {
+        "parent": "held",
+        "fix": "held"
+      },
+      "conclusions": {
+        "parent": "matched",
+        "fix": "matched"
+      },
+      "evidence": {
+        "parent": "runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/observations.json",
+        "fix": "runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/observations.json"
+      },
+      "observedSha256": "be9c321d05c470089f2bf41393113c38cb666b6b79b55c5258254a6b49e70bc8",
+      "expected": {
+        "parent": {
+          "return": "#/%7E1 → slash"
+        },
+        "fix": {
+          "return": "#/%7E1 → slash"
+        }
+      }
+    },
+    {
+      "id": "RC-27f240b215",
+      "kind": "remaining-defect",
+      "shape": "both",
+      "claim": "fragment-plus",
+      "role": "Remaining defect",
+      "statement": "doc.query(\"#/a+b\") Parent returns space. Landing returns space.",
+      "domain": "doc.query(\"#/a+b\")",
+      "observed": {
+        "parent": {
+          "return": "space"
+        },
+        "fix": {
+          "return": "space"
+        }
+      },
+      "standing": {
+        "parent": "held",
+        "fix": "held"
+      },
+      "conclusions": {
+        "parent": "matched",
+        "fix": "matched"
+      },
+      "evidence": {
+        "parent": "runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/observations.json",
+        "fix": "runs/20261211-193247-pr-json-java-1078-8f-review-be39cbd2/observations.json"
+      },
+      "observedSha256": "6b84ea384e4bafc357a35199c07e739fda34d155572680e2d5eb81a128a26748",
+      "expected": {
+        "parent": {
+          "return": "space"
+        },
+        "fix": {
+          "return": "space"
+        }
+      }
+    }
+  ]
+}
