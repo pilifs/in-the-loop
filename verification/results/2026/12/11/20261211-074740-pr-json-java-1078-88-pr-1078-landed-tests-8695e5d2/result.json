@@ -1,0 +1,786 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261211-074740-pr-json-java-1078-88-pr-1078-landed-tests-8695e5d2",
+  "title": "pr-1078: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 1m17s, peak 642.6 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/11/20261211-074740-pr-json-java-1078-88-pr-1078-landed-tests-8695e5d2.json",
+    "sha256": "ed234aee3cd74b645d0db83c4a2655a3fe04698f6e21897921cf99b5042272db",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261211-074740-pr-json-java-1078-88-pr-1078-landed-tests-8695e5d2",
+      "title": "pr-1078: landed-tests on the prepared inputs",
+      "description": "A task of the setup pr-json-java-1078-88baa33522f2 (request verification/setups/pr-json-java-1078-88baa33522f2/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/f68b381744d190673960c859397684b477697796fb311e0728b6b9e7e1520def.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "pr-json-java-1078-88baa33522f2"
+        ],
+        "proof-line": [
+          "verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721"
+        ],
+        "proof-generation": [
+          "ec38911818dafae429e353b2e736de2e28ddee2d1a0f5ab91c0e81a974321dfe"
+        ],
+        "proof-producer": [
+          "pr-json-java-1078-88baa33522f2-brief-setup"
+        ],
+        "proof-setup": [
+          "verification/setups/pr-json-java-1078-88baa33522f2"
+        ],
+        "proof-family": [
+          "in-the-loop-merge-intake-hardening-2"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "pr-1078",
+      "batch": {
+        "id": "pr-json-java-1078-88baa33522f2",
+        "row": "pr-1078-landed-tests",
+        "work": "8695e5d2ab6fccb6f1f16509699601dd992561ebfa287f35d84160ead7443ab6"
+      },
+      "submitted": {
+        "by": "Proof Workflow",
+        "at": "2026-12-11T07:47:40.725586+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "f68b381744d190673960c859397684b477697796fb311e0728b6b9e7e1520def"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-json-java-1078-88baa33522f2/cases/pr-1078.json fix verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-json-java-1078-88baa33522f2/cases/pr-1078.json parent verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-json-java-1078-88baa33522f2/cases/pr-1078.json transplant verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/tests-fix.json",
+        "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/artifacts-fix.json",
+        "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/tests-parent.json",
+        "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/artifacts-parent.json",
+        "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/tests-transplant.json"
+      ],
+      "supersedes": "20261211-074740-pr-json-java-1078-88-pr-1078-landed-tests-ece891a3"
+    }
+  },
+  "sourceCommit": "8512279eaa1f4d86bcdbe3b5d4b3fa83936ce8de",
+  "runnerRoles": {
+    "source": "8512279eaa1f4d86bcdbe3b5d4b3fa83936ce8de",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "dec6ef9f68468f6147394442aee532c54e13a8e0",
+        "digest": "8414f2627ef7b50d5abc02caf123473a8a5b1edcb2bf10799529d2e3a5b36cb8",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "f68b381744d190673960c859397684b477697796fb311e0728b6b9e7e1520def",
+          "bundleDigest": "a64c100844b66117466a027c09b7e118e5105a9d23c67a598c245b3b16b0b25d",
+          "resolvedBy": {
+            "job": "20261211-092853-resolve-f68b381744d1-pr-1078-build-the-j",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "dec6ef9f68468f6147394442aee532c54e13a8e0",
+        "digest": "8414f2627ef7b50d5abc02caf123473a8a5b1edcb2bf10799529d2e3a5b36cb8",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-11T09:32:49+00:00",
+  "finishedAt": "2026-12-11T09:34:25+00:00",
+  "wallSeconds": 96.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2985161,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "8414f2627ef7b50d5abc02caf123473a8a5b1edcb2bf10799529d2e3a5b36cb8",
+      "commit": "dec6ef9f68468f6147394442aee532c54e13a8e0",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 673845248,
+    "wallSeconds": 77.9,
+    "cpuSeconds": 62.3,
+    "memoryOfEstimate": 0.16,
+    "durationOfEstimate": 0.04
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-json-java-1078-88baa33522f2/cases/pr-1078.json fix verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 27.879,
+      "cpuSeconds": 22.158,
+      "cpuThrottledSeconds": 1.48,
+      "peakMemoryBytes": 667697152,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 115,
+        "bytes": 11738,
+        "sha256": "71d3cdd40eca68847912e5e11ba26465ed1cf97541aa32816d4eca6bf8810ba1",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Surefire report directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261211-074740-pr-json-java-1078-88-pr-1078-landed-tests-8695e5d2/001-997bee/work/verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/.build-pr-1078-fix-n6ghsxu0/tree/target/surefire-",
+        "[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider",
+        "[INFO] parallel='none', perCoreThreadCount=true, threadCount=0, useUnlimitedThreads=false, threadCountSuites=0, threadCountClasses=0, threadCountMethods=0, parallelOptimized=true, enableOutErrElements=true, enablePropertiesElement=true",
+        "[INFO] ",
+        "[INFO] -------------------------------------------------------",
+        "[INFO]  T E S T S",
+        "[INFO] -------------------------------------------------------",
+        "[INFO] Running org.json.junit.JSONPointerTest",
+        "[INFO] Tests run: 36, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.078 s -- in org.json.junit.JSONPointerTest",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 36, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- bundle:5.1.9:bundle (default-bundle) @ json ---",
+        "[INFO] Building bundle: /home/filip/code/in-the-loop/verification/.state/attempts/20261211-074740-pr-json-java-1078-88-pr-1078-landed-tests-8695e5d2/001-997bee/work/verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/.build-pr-1078-fix-n6ghsxu0/tree/target/json-20260814.jar",
+        "[INFO] Writing manifest: /home/filip/code/in-the-loop/verification/.state/attempts/20261211-074740-pr-json-java-1078-88-pr-1078-landed-tests-8695e5d2/001-997bee/work/verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/.build-pr-1078-fix-n6ghsxu0/tree/target/classes/META-INF/M",
+        "[INFO] ",
+        "[INFO] --- source:3.3.0:jar-no-fork (attach-sources) @ json ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- javadoc:3.5.0:jar (attach-javadocs) @ json ---",
+        "[INFO] Skipping javadoc generation",
+        "[INFO] ",
+        "[INFO] --- moditect:1.0.0.Final:add-module-info (add-module-infos) @ json ---",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ json ---",
+        "[INFO] No dependencies found.",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261211-074740-pr-json-java-1078-88-pr-1078-landed-tests-8695e5d2/001-997bee/work/verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/.build-pr-1078-fix-n6ghsxu0/tree/target/itl-runtime-cl",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  26.124 s",
+        "[INFO] Finished at: 2026-12-11T09:33:34Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"pr-1078\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-1.8.0_512\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-1.8.0_512\": {\"feature\":",
+        "binding control on json-20260814.jar: packed again it is bound at the level of its entries; with org/json/JSONPointer$Builder.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 2"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "org.json.junit.JSONPointerTest"
+          ],
+          "executed": 36,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-json-java-1078-88baa33522f2/cases/pr-1078.json parent verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 27.486,
+      "cpuSeconds": 21.863,
+      "cpuThrottledSeconds": 1.284,
+      "peakMemoryBytes": 673845248,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 115,
+        "bytes": 11824,
+        "sha256": "d40678b546f52e62fcd29104eef2327b9e0760f084ecf1f0c02ec508b6ac36c1",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Surefire report directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261211-074740-pr-json-java-1078-88-pr-1078-landed-tests-8695e5d2/001-997bee/work/verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/.build-pr-1078-parent-glyi06q5/tree/target/surefi",
+        "[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider",
+        "[INFO] parallel='none', perCoreThreadCount=true, threadCount=0, useUnlimitedThreads=false, threadCountSuites=0, threadCountClasses=0, threadCountMethods=0, parallelOptimized=true, enableOutErrElements=true, enablePropertiesElement=true",
+        "[INFO] ",
+        "[INFO] -------------------------------------------------------",
+        "[INFO]  T E S T S",
+        "[INFO] -------------------------------------------------------",
+        "[INFO] Running org.json.junit.JSONPointerTest",
+        "[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.065 s -- in org.json.junit.JSONPointerTest",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- bundle:5.1.9:bundle (default-bundle) @ json ---",
+        "[INFO] Building bundle: /home/filip/code/in-the-loop/verification/.state/attempts/20261211-074740-pr-json-java-1078-88-pr-1078-landed-tests-8695e5d2/001-997bee/work/verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/.build-pr-1078-parent-glyi06q5/tree/target/json-20260814.ja",
+        "[INFO] Writing manifest: /home/filip/code/in-the-loop/verification/.state/attempts/20261211-074740-pr-json-java-1078-88-pr-1078-landed-tests-8695e5d2/001-997bee/work/verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/.build-pr-1078-parent-glyi06q5/tree/target/classes/META-IN",
+        "[INFO] ",
+        "[INFO] --- source:3.3.0:jar-no-fork (attach-sources) @ json ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- javadoc:3.5.0:jar (attach-javadocs) @ json ---",
+        "[INFO] Skipping javadoc generation",
+        "[INFO] ",
+        "[INFO] --- moditect:1.0.0.Final:add-module-info (add-module-infos) @ json ---",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ json ---",
+        "[INFO] No dependencies found.",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261211-074740-pr-json-java-1078-88-pr-1078-landed-tests-8695e5d2/001-997bee/work/verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/.build-pr-1078-parent-glyi06q5/tree/target/itl-runtime",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  25.731 s",
+        "[INFO] Finished at: 2026-12-11T09:34:01Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"pr-1078\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-1.8.0_512\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-1.8.0_512\": {\"feature\":",
+        "binding control on json-20260814.jar: packed again it is bound at the level of its entries; with org/json/JSONPointer$Builder.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 2"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-json-java-1078-88baa33522f2/cases/pr-1078.json transplant verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 22.487,
+      "cpuSeconds": 18.276,
+      "cpuThrottledSeconds": 1.125,
+      "peakMemoryBytes": 582602752,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 140,
+        "bytes": 13409,
+        "sha256": "12bab6da09cfd69aff31a4de3add41eb8fa4ce40b1f5e841025299cf2d0670b1",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "org.junit.ComparisonFailure: expected:<[tilde one]> but was:<[slash]>",
+        "\tat org.junit.Assert.assertEquals(Assert.java:117)",
+        "\tat org.junit.Assert.assertEquals(Assert.java:146)",
+        "\tat org.json.junit.JSONPointerTest.escapeSequencesInObjectKeys(JSONPointerTest.java:105)",
+        "\tat java.lang.reflect.Method.invoke(Method.java:498)",
+        "",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[ERROR] Failures: ",
+        "[ERROR]   JSONPointerTest.builderPreservesLiteralTokens:115 expected:<[tilde one]> but was:<[slash]>",
+        "[ERROR]   JSONPointerTest.escapeSequencesInObjectKeys:105 expected:<[tilde one]> but was:<[slash]>",
+        "[ERROR]   JSONPointerTest.tokenListPreservesLiteralTokens:123 expected:<[tilde one]> but was:<[slash]>",
+        "[INFO] ",
+        "[ERROR] Tests run: 36, Failures: 3, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[ERROR] There are test failures.",
+        "",
+        "See /home/filip/code/in-the-loop/verification/.state/attempts/20261211-074740-pr-json-java-1078-88-pr-1078-landed-tests-8695e5d2/001-997bee/work/verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/.build-pr-1078-transplant-qp4qip9g/tree/target/surefire-reports for the individ",
+        "See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.",
+        "[INFO] ",
+        "[INFO] --- bundle:5.1.9:bundle (default-bundle) @ json ---",
+        "[INFO] Building bundle: /home/filip/code/in-the-loop/verification/.state/attempts/20261211-074740-pr-json-java-1078-88-pr-1078-landed-tests-8695e5d2/001-997bee/work/verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/.build-pr-1078-transplant-qp4qip9g/tree/target/json-2026081",
+        "[INFO] Writing manifest: /home/filip/code/in-the-loop/verification/.state/attempts/20261211-074740-pr-json-java-1078-88-pr-1078-landed-tests-8695e5d2/001-997bee/work/verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/.build-pr-1078-transplant-qp4qip9g/tree/target/classes/MET",
+        "[INFO] ",
+        "[INFO] --- source:3.3.0:jar-no-fork (attach-sources) @ json ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- javadoc:3.5.0:jar (attach-javadocs) @ json ---",
+        "[INFO] Skipping javadoc generation",
+        "[INFO] ",
+        "[INFO] --- moditect:1.0.0.Final:add-module-info (add-module-infos) @ json ---",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  20.593 s",
+        "[INFO] Finished at: 2026-12-11T09:34:25Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"pr-1078\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-1.8.0_512\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-1.8.0_512\": {\"feature\":"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 639,
+      "sha256": "a63acfb1f2d7e7f8d4cdd70f426433380d7b55b08edb1d0375f850f5b93ad1ca",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 5472,
+      "sha256": "c2c7fa1ba689d15199ca9cdd49813db80ee73c1775d73319d7953144f2329314",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 686,
+      "sha256": "365ee86e656efb8789fa12cdb11dbbd2ee6f31dd8b99495037ea7a12c4ca2e56",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 5475,
+      "sha256": "14cb3c845bb56fe8bd5ece0565fe33f0cb34f93dc67b0f6419cb832153fadce6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 806,
+      "sha256": "17bd3b0ad8a800b869168d685b9033f924fda0aa2e549889f2c5e051f28dcf64",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-11T09:36:40+00:00",
+    "applied": [
+      "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/tests-fix.json",
+      "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/artifacts-fix.json",
+      "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/tests-parent.json",
+      "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/artifacts-parent.json",
+      "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "513481dc0093278de697607c27103e200730fc8afd6820d84145cd0fb1d99c0a",
+    "disk": {
+      "resultBytes": 102400,
+      "retainedBytes": 20586496
+    }
+  },
+  "attempt": {
+    "id": "20261211-074740-pr-json-java-1078-88-pr-1078-landed-tests-8695e5d2.001.997bee",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261211-074740-pr-json-java-1078-88-pr-1078-landed-tests-8695e5d2/001-997bee",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "f68b381744d190673960c859397684b477697796fb311e0728b6b9e7e1520def",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261211-074740-pr-json-java-1078-88-pr-1078-landed-tests-8695e5d2/001-997bee/readiness/f68b381744d19067",
+      "env": "JJ1078_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261211-074740-pr-json-java-1078-88-pr-1078-landed-tests-8695e5d2/001-997bee/readiness/f68b381744d19067/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261211-074740-pr-json-java-1078-88-pr-1078-landed-tests-8695e5d2/001-997bee/readiness/f68b381744d19067/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261211-074740-pr-json-java-1078-88-pr-1078-landed-tests-8695e5d2/001-997bee/readiness/f68b381744d19067/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "a64c100844b66117466a027c09b7e118e5105a9d23c67a598c245b3b16b0b25d",
+      "receiptAt": "2026-12-11T09:32:05+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/stleary/json-java.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+          "verified": true,
+          "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7",
+          "files": 407,
+          "bytes": 205694412
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261211-092853-resolve-f68b381744d1-pr-1078-build-the-j",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 17.2,
+  "declared": [
+    {
+      "path": "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261211-074740-pr-json-java-1078-88-pr-1078-landed-tests-8695e5d2.001.997bee"
+    },
+    {
+      "path": "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261211-074740-pr-json-java-1078-88-pr-1078-landed-tests-8695e5d2.001.997bee"
+    },
+    {
+      "path": "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261211-074740-pr-json-java-1078-88-pr-1078-landed-tests-8695e5d2.001.997bee"
+    },
+    {
+      "path": "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261211-074740-pr-json-java-1078-88-pr-1078-landed-tests-8695e5d2.001.997bee"
+    },
+    {
+      "path": "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261211-074740-pr-json-java-1078-88-pr-1078-landed-tests-8695e5d2.001.997bee"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 6308.3,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 96.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 17.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 77.9,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 62.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 77.9
+    },
+    "queue": {
+      "writtenAt": "2026-12-11T09:12:49+00:00",
+      "announcedAt": "2026-12-11T09:13:18+00:00",
+      "seenAt": "2026-12-11T09:13:19+00:00",
+      "admittedAt": "2026-12-11T09:32:49+00:00",
+      "startedAt": "2026-12-11T09:32:49+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": 29.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 1170.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 1200.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "readiness f68b381744d1 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)",
+          "at": "2026-12-11T09:13:19+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261211T093425Z-410761b2dffb7c9f",
+      "outputs": "20261211T093425Z-4500352d632b1473",
+      "diff": "20261211T093425Z-48154142bb811f44"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 257776492544,
+    "peakBytes": 3381657600,
+    "endBytes": 3328008192,
+    "retainedBytes": 20549632,
+    "samples": 8,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

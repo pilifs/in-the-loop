@@ -1,0 +1,626 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261211-074740-pr-json-java-1078-88-pr-1078-caller-runti-e93bf814",
+  "title": "pr-1078: caller-runtime on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 55.6s, peak 661.9 MiB (estimated 30m00s, 4.0 GiB); 4 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/11/20261211-074740-pr-json-java-1078-88-pr-1078-caller-runti-e93bf814.json",
+    "sha256": "23b7d2cac03eabce927fd5e9251b4f907d9d1f0d460d652f19afd611d28065fc",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261211-074740-pr-json-java-1078-88-pr-1078-caller-runti-e93bf814",
+      "title": "pr-1078: caller-runtime on the prepared inputs",
+      "description": "A task of the setup pr-json-java-1078-88baa33522f2 (request verification/setups/pr-json-java-1078-88baa33522f2/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/5899e26373dc17acc28f9fa8bd29745ff622d74ce9bc101b2c4bae4bb404bed8.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "pr-json-java-1078-88baa33522f2"
+        ],
+        "proof-line": [
+          "verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721"
+        ],
+        "proof-generation": [
+          "ec38911818dafae429e353b2e736de2e28ddee2d1a0f5ab91c0e81a974321dfe"
+        ],
+        "proof-producer": [
+          "pr-json-java-1078-88baa33522f2-brief-setup"
+        ],
+        "proof-setup": [
+          "verification/setups/pr-json-java-1078-88baa33522f2"
+        ],
+        "proof-family": [
+          "in-the-loop-merge-intake-hardening-2"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "pr-1078",
+      "batch": {
+        "id": "pr-json-java-1078-88baa33522f2",
+        "row": "pr-1078-caller-runtime",
+        "work": "e93bf81432ea5f2554d544b9a7ca0957b00645cc1139247e74b5c08fe3db6a3e"
+      },
+      "submitted": {
+        "by": "Proof Workflow",
+        "at": "2026-12-11T07:47:40.725586+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "5899e26373dc17acc28f9fa8bd29745ff622d74ce9bc101b2c4bae4bb404bed8"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "mkdir -p verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-json-java-1078-88baa33522f2/cases/pr-1078.json fix \"$ITL_READINESS_OUT\"",
+          "phase": "build"
+        },
+        {
+          "name": "parent",
+          "run": "mkdir -p verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-json-java-1078-88baa33522f2/cases/pr-1078.json parent \"$ITL_READINESS_OUT\"",
+          "phase": "build"
+        }
+      ],
+      "outputs": [
+        "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime/tests-fix.json",
+        "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime/artifacts-fix.json",
+        "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime/tests-parent.json",
+        "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime/artifacts-parent.json"
+      ],
+      "supersedes": "20261211-074740-pr-json-java-1078-88-pr-1078-caller-runti-c3ab69a7"
+    }
+  },
+  "sourceCommit": "8512279eaa1f4d86bcdbe3b5d4b3fa83936ce8de",
+  "runnerRoles": {
+    "source": "8512279eaa1f4d86bcdbe3b5d4b3fa83936ce8de",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "dec6ef9f68468f6147394442aee532c54e13a8e0",
+        "digest": "8414f2627ef7b50d5abc02caf123473a8a5b1edcb2bf10799529d2e3a5b36cb8",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "5899e26373dc17acc28f9fa8bd29745ff622d74ce9bc101b2c4bae4bb404bed8",
+          "bundleDigest": "60f69c0d638be1be827ae1703e2f49db578eb07d6c2faa8f57f2d738388016bf",
+          "resolvedBy": {
+            "job": "20261211-092853-resolve-5899e26373dc-pr-1078-the-plan-s",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "dec6ef9f68468f6147394442aee532c54e13a8e0",
+        "digest": "8414f2627ef7b50d5abc02caf123473a8a5b1edcb2bf10799529d2e3a5b36cb8",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-11T09:32:47+00:00",
+  "finishedAt": "2026-12-11T09:34:00+00:00",
+  "wallSeconds": 73.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2985161,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "8414f2627ef7b50d5abc02caf123473a8a5b1edcb2bf10799529d2e3a5b36cb8",
+      "commit": "dec6ef9f68468f6147394442aee532c54e13a8e0",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 694005760,
+    "wallSeconds": 55.6,
+    "cpuSeconds": 44.5,
+    "memoryOfEstimate": 0.16,
+    "durationOfEstimate": 0.03
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "mkdir -p verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-json-java-1078-88baa33522f2/cases/pr-1078.json fix \"$ITL_READINESS_OUT\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 27.908,
+      "cpuSeconds": 22.149,
+      "cpuThrottledSeconds": 1.403,
+      "peakMemoryBytes": 685998080,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 115,
+        "bytes": 11756,
+        "sha256": "4377aef9af5a522f5eb2c66f621142b2f3d98b8141ba339f8ed01399fe0a6781",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Surefire report directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261211-074740-pr-json-java-1078-88-pr-1078-caller-runti-e93bf814/001-3afa7c/work/verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime/.build-pr-1078-fix-1751fajh/tree/target/surefir",
+        "[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider",
+        "[INFO] parallel='none', perCoreThreadCount=true, threadCount=0, useUnlimitedThreads=false, threadCountSuites=0, threadCountClasses=0, threadCountMethods=0, parallelOptimized=true, enableOutErrElements=true, enablePropertiesElement=true",
+        "[INFO] ",
+        "[INFO] -------------------------------------------------------",
+        "[INFO]  T E S T S",
+        "[INFO] -------------------------------------------------------",
+        "[INFO] Running org.json.junit.JSONPointerTest",
+        "[INFO] Tests run: 36, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.063 s -- in org.json.junit.JSONPointerTest",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 36, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- bundle:5.1.9:bundle (default-bundle) @ json ---",
+        "[INFO] Building bundle: /home/filip/code/in-the-loop/verification/.state/attempts/20261211-074740-pr-json-java-1078-88-pr-1078-caller-runti-e93bf814/001-3afa7c/work/verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime/.build-pr-1078-fix-1751fajh/tree/target/json-20260814.jar",
+        "[INFO] Writing manifest: /home/filip/code/in-the-loop/verification/.state/attempts/20261211-074740-pr-json-java-1078-88-pr-1078-caller-runti-e93bf814/001-3afa7c/work/verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime/.build-pr-1078-fix-1751fajh/tree/target/classes/META-INF",
+        "[INFO] ",
+        "[INFO] --- source:3.3.0:jar-no-fork (attach-sources) @ json ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- javadoc:3.5.0:jar (attach-javadocs) @ json ---",
+        "[INFO] Skipping javadoc generation",
+        "[INFO] ",
+        "[INFO] --- moditect:1.0.0.Final:add-module-info (add-module-infos) @ json ---",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ json ---",
+        "[INFO] No dependencies found.",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261211-074740-pr-json-java-1078-88-pr-1078-caller-runti-e93bf814/001-3afa7c/work/verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime/.build-pr-1078-fix-1751fajh/tree/target/itl-runtime-",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  25.962 s",
+        "[INFO] Finished at: 2026-12-11T09:33:32Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"pr-1078\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-1.8.0_512\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-1.8.0_512\": {\"feature\":",
+        "binding control on json-20260814.jar: packed again it is bound at the level of its entries; with org/json/JSONPointer$Builder.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 2"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "mkdir -p verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-json-java-1078-88baa33522f2/cases/pr-1078.json parent \"$ITL_READINESS_OUT\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 27.666,
+      "cpuSeconds": 22.361,
+      "cpuThrottledSeconds": 1.236,
+      "peakMemoryBytes": 694005760,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 115,
+        "bytes": 11842,
+        "sha256": "c10e749dd0b0d1466ed93a9db7ff68619e9438b6e39522554465e2632d2905ed",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Surefire report directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261211-074740-pr-json-java-1078-88-pr-1078-caller-runti-e93bf814/001-3afa7c/work/verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime/.build-pr-1078-parent-0zzj1863/tree/target/sure",
+        "[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider",
+        "[INFO] parallel='none', perCoreThreadCount=true, threadCount=0, useUnlimitedThreads=false, threadCountSuites=0, threadCountClasses=0, threadCountMethods=0, parallelOptimized=true, enableOutErrElements=true, enablePropertiesElement=true",
+        "[INFO] ",
+        "[INFO] -------------------------------------------------------",
+        "[INFO]  T E S T S",
+        "[INFO] -------------------------------------------------------",
+        "[INFO] Running org.json.junit.JSONPointerTest",
+        "[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.046 s -- in org.json.junit.JSONPointerTest",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- bundle:5.1.9:bundle (default-bundle) @ json ---",
+        "[INFO] Building bundle: /home/filip/code/in-the-loop/verification/.state/attempts/20261211-074740-pr-json-java-1078-88-pr-1078-caller-runti-e93bf814/001-3afa7c/work/verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime/.build-pr-1078-parent-0zzj1863/tree/target/json-20260814.",
+        "[INFO] Writing manifest: /home/filip/code/in-the-loop/verification/.state/attempts/20261211-074740-pr-json-java-1078-88-pr-1078-caller-runti-e93bf814/001-3afa7c/work/verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime/.build-pr-1078-parent-0zzj1863/tree/target/classes/META-",
+        "[INFO] ",
+        "[INFO] --- source:3.3.0:jar-no-fork (attach-sources) @ json ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- javadoc:3.5.0:jar (attach-javadocs) @ json ---",
+        "[INFO] Skipping javadoc generation",
+        "[INFO] ",
+        "[INFO] --- moditect:1.0.0.Final:add-module-info (add-module-infos) @ json ---",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ json ---",
+        "[INFO] No dependencies found.",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261211-074740-pr-json-java-1078-88-pr-1078-caller-runti-e93bf814/001-3afa7c/work/verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime/.build-pr-1078-parent-0zzj1863/tree/target/itl-runti",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  25.714 s",
+        "[INFO] Finished at: 2026-12-11T09:34:00Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"pr-1078\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-1.8.0_512\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-1.8.0_512\": {\"feature\":",
+        "binding control on json-20260814.jar: packed again it is bound at the level of its entries; with org/json/JSONPointer$Builder.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 2"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime/tests-fix.json",
+      "change": "added",
+      "bytes": 639,
+      "sha256": "a63acfb1f2d7e7f8d4cdd70f426433380d7b55b08edb1d0375f850f5b93ad1ca",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime/artifacts-fix.json",
+      "change": "added",
+      "bytes": 5472,
+      "sha256": "cda77f5977e3a39e42714c56bfd671263aac597a6ce84f36436e4be27d637bbf",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime/tests-parent.json",
+      "change": "added",
+      "bytes": 686,
+      "sha256": "365ee86e656efb8789fa12cdb11dbbd2ee6f31dd8b99495037ea7a12c4ca2e56",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime/artifacts-parent.json",
+      "change": "added",
+      "bytes": 5475,
+      "sha256": "c7a412266d810160bac801e5e93bb67fabf42c80b4b1d7fc08861df31f06db05",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-11T09:36:40+00:00",
+    "applied": [
+      "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime/tests-fix.json",
+      "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime/artifacts-fix.json",
+      "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime/tests-parent.json",
+      "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime/artifacts-parent.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "12c13afeea8db91fd3f495be384d2290cfcb448e6c9e956285366208e5451ac4",
+    "disk": {
+      "resultBytes": 77824,
+      "retainedBytes": 20553728
+    }
+  },
+  "attempt": {
+    "id": "20261211-074740-pr-json-java-1078-88-pr-1078-caller-runti-e93bf814.001.3afa7c",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261211-074740-pr-json-java-1078-88-pr-1078-caller-runti-e93bf814/001-3afa7c",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "5899e26373dc17acc28f9fa8bd29745ff622d74ce9bc101b2c4bae4bb404bed8",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261211-074740-pr-json-java-1078-88-pr-1078-caller-runti-e93bf814/001-3afa7c/readiness/5899e26373dc17ac",
+      "env": "JJ1078_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261211-074740-pr-json-java-1078-88-pr-1078-caller-runti-e93bf814/001-3afa7c/readiness/5899e26373dc17ac/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261211-074740-pr-json-java-1078-88-pr-1078-caller-runti-e93bf814/001-3afa7c/readiness/5899e26373dc17ac/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261211-074740-pr-json-java-1078-88-pr-1078-caller-runti-e93bf814/001-3afa7c/readiness/5899e26373dc17ac/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "60f69c0d638be1be827ae1703e2f49db578eb07d6c2faa8f57f2d738388016bf",
+      "receiptAt": "2026-12-11T09:32:05+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/stleary/json-java.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+          "verified": true,
+          "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7",
+          "files": 407,
+          "bytes": 205694412
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261211-092853-resolve-5899e26373dc-pr-1078-the-plan-s",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 16.5,
+  "declared": [
+    {
+      "path": "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261211-074740-pr-json-java-1078-88-pr-1078-caller-runti-e93bf814.001.3afa7c"
+    },
+    {
+      "path": "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261211-074740-pr-json-java-1078-88-pr-1078-caller-runti-e93bf814.001.3afa7c"
+    },
+    {
+      "path": "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261211-074740-pr-json-java-1078-88-pr-1078-caller-runti-e93bf814.001.3afa7c"
+    },
+    {
+      "path": "verification/setups/pr-json-java-1078-88baa33522f2/out/pr-1078/caller-runtime/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261211-074740-pr-json-java-1078-88-pr-1078-caller-runti-e93bf814.001.3afa7c"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 6306.3,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 73.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 16.5,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 55.6,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 44.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "build": 55.6
+    },
+    "queue": {
+      "writtenAt": "2026-12-11T09:12:49+00:00",
+      "announcedAt": "2026-12-11T09:13:18+00:00",
+      "seenAt": "2026-12-11T09:13:19+00:00",
+      "admittedAt": "2026-12-11T09:32:47+00:00",
+      "startedAt": "2026-12-11T09:32:47+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": 29.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 1168.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 1198.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "readiness 5899e26373dc has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)",
+          "at": "2026-12-11T09:13:19+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261211T093400Z-4703633805e765a7",
+      "outputs": "20261211T093400Z-492490c888ad9ce6",
+      "diff": "20261211T093400Z-523664451b0597a3"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 257089232896,
+    "peakBytes": 3390439424,
+    "endBytes": 3328163840,
+    "retainedBytes": 20525056,
+    "samples": 6,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
