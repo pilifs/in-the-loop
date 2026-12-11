@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "ended",
+  "status": "open",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-11T18:10:19.492Z",
-  "duration_seconds": 2248973,
+  "ended": "2026-12-11T18:35:14.184Z",
+  "duration_seconds": 2250467,
   "stats": {
-    "turns": 3829,
-    "api_calls": 16827,
-    "tool_calls": 14651,
+    "turns": 3830,
+    "api_calls": 16830,
+    "tool_calls": 14654,
     "tool_errors": 148,
     "compactions": 39,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 41734,
-      "output_tokens": 6819141,
-      "cache_read_input_tokens": 5350087742,
-      "cache_creation_input_tokens": 24002933
+      "input_tokens": 41742,
+      "output_tokens": 6820661,
+      "cache_read_input_tokens": 5351430699,
+      "cache_creation_input_tokens": 24006067
     }
   },
   "tools": {
-    "Bash": 14050,
+    "Bash": 14053,
     "SendMessage": 297,
     "Edit": 92,
     "ToolSearch": 48,
@@ -656,24 +656,24 @@
     {
       "index": 39,
       "started": "2026-12-11T08:23:25.971Z",
-      "ended": "2026-12-11T18:10:19.492Z",
-      "turns": 55,
-      "api_calls": 352,
+      "ended": "2026-12-11T18:35:14.184Z",
+      "turns": 56,
+      "api_calls": 355,
       "usage": {
-        "input_tokens": 820,
-        "output_tokens": 152544,
-        "cache_read_input_tokens": 96627296,
-        "cache_creation_input_tokens": 829194
+        "input_tokens": 828,
+        "output_tokens": 154064,
+        "cache_read_input_tokens": 97970253,
+        "cache_creation_input_tokens": 832328
       },
-      "peak_context_tokens": 446808
+      "peak_context_tokens": 449942
     }
   ],
   "log": {
-    "sha256": "284e6753473ab5629890566132a9c8c25eed91363146fadfa3e916a87d08b2d5",
-    "bytes": 266053774,
-    "lines": 155886,
-    "gzip_bytes": 42217639,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/284e6753473ab5629890566132a9c8c25eed91363146fadfa3e916a87d08b2d5.jsonl.gz"
+    "sha256": "001f470e64052e0b40182e076d21f9c8fba96d2fc86a870df013576448000a37",
+    "bytes": 266097876,
+    "lines": 155917,
+    "gzip_bytes": 42221609,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/001f470e64052e0b40182e076d21f9c8fba96d2fc86a870df013576448000a37.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -48052,6 +48052,14 @@
       "summary": "Record the admitted project phase",
       "body": "pr-jackson-core-1769-eeec870d9d0e-brief owns the domain phase of its pinned comparison.",
       "log_sha256": "284e6753473ab5629890566132a9c8c25eed91363146fadfa3e916a87d08b2d5"
+    },
+    {
+      "change_id": "tkupwqlqoptpxwklrvlylovxxysqusoq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold pr-jackson-core-1769-eeec870d9d0e-brief in the dead-letter list",
+      "body": "pr-jackson-core-1769-eeec870d9d0e-brief stays in the brief queue's dead-letter list whatever the line does: Its domain phase (Codex Astra 6.2 high, fresh session 03e45809, round 2 of in-the-loop-merge-intake-hardening-2) was stopped at 2026-12-11 18:34:32 UTC by the provider's filter, 'This content was flagged for possible cybersecurity risk' (error_during_execution, 7 steps, 0.5 min, $0.20), after reading only its generated brief, llm-dlc/project-proof.md, the README's procedure for agents and the operating notes. Per the user's policy (VF-061) it is neither retried nor rerouted; recorded under VF-061.. `brief_queue.py release pr-jackson-core-1769-eeec870d9d0e-brief` ends the hold.",
+      "log_sha256": "001f470e64052e0b40182e076d21f9c8fba96d2fc86a870df013576448000a37"
     }
   ],
   "logs": {
@@ -48066,6 +48074,12 @@
       "lines": 47813,
       "gzip_bytes": 13428644,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/00179b522dbe22e85f169db06ae971ad2cb9764bb6247b4d9e3701f7c897422b.jsonl.gz"
+    },
+    "001f470e64052e0b40182e076d21f9c8fba96d2fc86a870df013576448000a37": {
+      "bytes": 266097876,
+      "lines": 155917,
+      "gzip_bytes": 42221609,
+      "url": null
     },
     "0038b34f609c645c8cac533b5b21551deb38080e3f7d4b96103d91ad0e7e6346": {
       "bytes": null,
