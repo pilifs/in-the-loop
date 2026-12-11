@@ -1,0 +1,103 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/stleary/json-java/pull/1078",
+  "revisions": {
+    "parent": "4f822e02928307e8388699f43c9579a510baea32",
+    "fix": "b55c69e65034e0531f643ae5670d645b15a1f721"
+  },
+  "trees": {
+    "parent": "eaa561f41c693a6352fd2965d3f23b92fc28f6dc",
+    "fix": "cf0a55fced4cf55d45ca5ff4d9c1c73731583577"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-68978afb822a",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/main/java/org/json/JSONPointer.java",
+          "blob": "34066c1aa186b33573f525126209c2ca6ccb15bc",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "json",
+            "type": "bundle",
+            "path": "pom.xml",
+            "blob": "127f9c017af8e2484abfdea45ed670fb2a5e2372"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/org/json/JSONPointer.java",
+          "blob": "f4cff541cc308d10657adb3f8c2de1d0ad25b9e3",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "json",
+            "type": "bundle",
+            "path": "pom.xml",
+            "blob": "127f9c017af8e2484abfdea45ed670fb2a5e2372"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-8ee0d969ab50",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/test/java/org/json/junit/JSONPointerTest.java",
+          "blob": "a420b297fb625353520c31d192d6e7e0efb2c498",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "json",
+            "type": "bundle",
+            "path": "pom.xml",
+            "blob": "127f9c017af8e2484abfdea45ed670fb2a5e2372"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/test/java/org/json/junit/JSONPointerTest.java",
+          "blob": "bbea5d2a375dceebca5d0ce31b7b3389f108d100",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "json",
+            "type": "bundle",
+            "path": "pom.xml",
+            "blob": "127f9c017af8e2484abfdea45ed670fb2a5e2372"
+          }
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}
