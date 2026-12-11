@@ -247,30 +247,30 @@
       }
     },
     {
-      "agent": "1422a6ea-cfbd-4cbe-ac68-a9e29c6b6525",
+      "agent": "4460074c-6514-4bbe-bfe2-346f8849bfff",
       "models": [
         "gemini-4-neon"
       ],
       "stats": {
         "turns": 0,
-        "api_calls": 7,
-        "tool_calls": 25,
-        "tool_errors": 1,
+        "api_calls": 13,
+        "tool_calls": 65,
+        "tool_errors": 4,
         "compactions": 0,
-        "peak_context_tokens": 51880,
+        "peak_context_tokens": 187427,
         "usage": {
-          "input_tokens": 51889,
-          "output_tokens": 5218,
-          "cache_read_input_tokens": 133040,
+          "input_tokens": 187448,
+          "output_tokens": 12863,
+          "cache_read_input_tokens": 857943,
           "cache_creation_input_tokens": 0
         }
       },
       "log": {
-        "sha256": "d150404d8e5e61d05f23cad0ef44f2044425e0566e54b7a60ca91ff24d8ae896",
-        "bytes": 153686,
-        "lines": 32,
-        "gzip_bytes": 44662,
-        "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/d150404d8e5e61d05f23cad0ef44f2044425e0566e54b7a60ca91ff24d8ae896.jsonl.gz"
+        "sha256": "77a3aba2f845a670192d7bc1bf06cf719e3225571d06f7d855bb166e63d8f410",
+        "bytes": 615663,
+        "lines": 84,
+        "gzip_bytes": 187129,
+        "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/77a3aba2f845a670192d7bc1bf06cf719e3225571d06f7d855bb166e63d8f410.jsonl.gz"
       }
     },
     {
@@ -280,51 +280,51 @@
       ],
       "stats": {
         "turns": 0,
-        "api_calls": 10,
-        "tool_calls": 33,
+        "api_calls": 24,
+        "tool_calls": 71,
         "tool_errors": 0,
         "compactions": 0,
-        "peak_context_tokens": 127042,
+        "peak_context_tokens": 266400,
         "usage": {
-          "input_tokens": 129104,
-          "output_tokens": 4310,
-          "cache_read_input_tokens": 485959,
+          "input_tokens": 268490,
+          "output_tokens": 13893,
+          "cache_read_input_tokens": 3359161,
           "cache_creation_input_tokens": 0
         }
       },
       "log": {
-        "sha256": "f036d9e14554bdc0c1882b1cc494d4b57fc03ef13cdc40381df313c2e5faba2c",
-        "bytes": 453269,
-        "lines": 44,
-        "gzip_bytes": 135122,
-        "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/f036d9e14554bdc0c1882b1cc494d4b57fc03ef13cdc40381df313c2e5faba2c.jsonl.gz"
+        "sha256": "497ade4ede82128483194e815ce262956ecd92c172845d96799b68ef4b0ca41e",
+        "bytes": 821929,
+        "lines": 97,
+        "gzip_bytes": 234168,
+        "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/497ade4ede82128483194e815ce262956ecd92c172845d96799b68ef4b0ca41e.jsonl.gz"
       }
     },
     {
-      "agent": "4460074c-6514-4bbe-bfe2-346f8849bfff",
+      "agent": "1422a6ea-cfbd-4cbe-ac68-a9e29c6b6525",
       "models": [
         "gemini-4-neon"
       ],
       "stats": {
         "turns": 0,
-        "api_calls": 5,
-        "tool_calls": 25,
-        "tool_errors": 4,
+        "api_calls": 18,
+        "tool_calls": 67,
+        "tool_errors": 1,
         "compactions": 0,
-        "peak_context_tokens": 36044,
+        "peak_context_tokens": 190641,
         "usage": {
-          "input_tokens": 36049,
-          "output_tokens": 3779,
-          "cache_read_input_tokens": 74292,
+          "input_tokens": 190672,
+          "output_tokens": 15157,
+          "cache_read_input_tokens": 1402716,
           "cache_creation_input_tokens": 0
         }
       },
       "log": {
-        "sha256": "81895f3d093ea96f46f2c632827b680a81eb2a7e0d056d0aca1452101ef8f43e",
-        "bytes": 103271,
-        "lines": 32,
-        "gzip_bytes": 25419,
-        "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/81895f3d093ea96f46f2c632827b680a81eb2a7e0d056d0aca1452101ef8f43e.jsonl.gz"
+        "sha256": "a42c897bbe2b775a51908d61a0242a5b7f3413c39bd7c8a823843ab0178ac512",
+        "bytes": 583527,
+        "lines": 88,
+        "gzip_bytes": 166374,
+        "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/a42c897bbe2b775a51908d61a0242a5b7f3413c39bd7c8a823843ab0178ac512.jsonl.gz"
       }
     }
   ],
@@ -896,6 +896,14 @@
       "summary": "Land the log fixes: manifest lag as a note, adopt-logs that checks published copies first",
       "body": "Merges rktvuwxxvzml (0a1ec6a7e8e8) and the two commits under it, wrqrswlvpzkq and tnrzuuyutkpw, from the in-the-loop-low-hanging-fixes workspace, at the user's word (2026-12-11). They treat cross-workspace manifest lag as a note on commits instead of an error (the N148 refusals that set round-1 and round-2 landings aside), stop adopt-logs from duplicating its spool, make adopt-logs check published URLs and retained archive copies first and take a single digest, scope the stamping of legacy trailers, and harden the lag diagnostics. The only conflict was 4e845798's trace manifest, which was regenerated from the merged session files. The tests of what the merge changes passed, 96 of 96 targets.",
       "log_sha256": "2a4e4c39b5b37adeea2d445d3e2ebcf3c312427424c47a13e47d3c6ab1c58241"
+    },
+    {
+      "change_id": "yorvuuyuzttkkuwsyqluksyyomquxrvv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Release pr-json-java-1083-fdd889a05ba3-brief from its hold in the dead-letter list",
+      "body": "`brief_queue.py release pr-json-java-1083-fdd889a05ba3-brief`: it returns to the brief queue at its place, at the line's 218efdb2c204.",
+      "log_sha256": "2a4e4c39b5b37adeea2d445d3e2ebcf3c312427424c47a13e47d3c6ab1c58241"
     }
   ],
   "logs": {
@@ -959,6 +967,12 @@
       "gzip_bytes": 665215,
       "url": "https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/3c054be5ed104dd98f0d73211c2d5e0b2b203080866982f8a9f5db3a364d16d9.jsonl.gz"
     },
+    "497ade4ede82128483194e815ce262956ecd92c172845d96799b68ef4b0ca41e": {
+      "bytes": 821929,
+      "lines": 97,
+      "gzip_bytes": 234168,
+      "url": null
+    },
     "53ec1835ab4d8437b7dacb5e71260aa855a8955c5dc282784a639e7b3c1686a6": {
       "bytes": 4274959,
       "lines": 1143,
@@ -1019,10 +1033,10 @@
       "gzip_bytes": 1343491,
       "url": null
     },
-    "81895f3d093ea96f46f2c632827b680a81eb2a7e0d056d0aca1452101ef8f43e": {
-      "bytes": 103271,
-      "lines": 32,
-      "gzip_bytes": 25419,
+    "77a3aba2f845a670192d7bc1bf06cf719e3225571d06f7d855bb166e63d8f410": {
+      "bytes": 615663,
+      "lines": 84,
+      "gzip_bytes": 187129,
       "url": null
     },
     "8b304e0850c7be4ba497474fe0a8fbf446ba7886c3bbee5938b3eb7fd0308c6d": {
@@ -1091,6 +1105,12 @@
       "gzip_bytes": 669655,
       "url": "https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/a2d15eeb1143950c11403b0f591602bd32e3d2872fbfd29c7e26caab4078c4a8.jsonl.gz"
     },
+    "a42c897bbe2b775a51908d61a0242a5b7f3413c39bd7c8a823843ab0178ac512": {
+      "bytes": 583527,
+      "lines": 88,
+      "gzip_bytes": 166374,
+      "url": null
+    },
     "a51dae547f90557d1974d28cc1e1114a288159820377d719d82bf7d1fdc027c0": {
       "bytes": 1263534,
       "lines": 227,
@@ -1120,12 +1140,6 @@
       "lines": 1052,
       "gzip_bytes": 1143333,
       "url": "https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/c5811f949ff1a33a5ac4af4deb120c6e5d769a6ae7cf617b2f902f5bd97e1848.jsonl.gz"
-    },
-    "d150404d8e5e61d05f23cad0ef44f2044425e0566e54b7a60ca91ff24d8ae896": {
-      "bytes": 153686,
-      "lines": 32,
-      "gzip_bytes": 44662,
-      "url": null
     },
     "d64609fd19ef7a1310d6be60fc113e1472b081a79886d8b9b5af89282f03ba45": {
       "bytes": 2477934,
@@ -1168,12 +1182,6 @@
       "lines": 608,
       "gzip_bytes": 756118,
       "url": "https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/ef6cc3c2a4f87b20ce0861a4623b433d12bdbb44c54cddc2e1e6109d8c056ac5.jsonl.gz"
-    },
-    "f036d9e14554bdc0c1882b1cc494d4b57fc03ef13cdc40381df313c2e5faba2c": {
-      "bytes": 453269,
-      "lines": 44,
-      "gzip_bytes": 135122,
-      "url": null
     },
     "fa67446a5abc5e4a2d71ea6572ea905f9d5dea8565f7685d48790718f237e392": {
       "bytes": 2707124,
