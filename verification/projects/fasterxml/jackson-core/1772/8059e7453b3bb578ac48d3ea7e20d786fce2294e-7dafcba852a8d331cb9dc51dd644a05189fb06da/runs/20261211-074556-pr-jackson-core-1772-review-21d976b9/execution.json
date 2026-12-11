@@ -1,0 +1,274 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1772",
+  "revisions": {
+    "parent": "8059e7453b3bb578ac48d3ea7e20d786fce2294e",
+    "fix": "7dafcba852a8d331cb9dc51dd644a05189fb06da"
+  },
+  "job": "20261211-074556-pr-jackson-core-1772-review-21d976b9",
+  "planSha256": "29627f5e6bafdfebf1a5f5c22e5ab56f8a63cb9c4c8fa399c164b8461b601d19",
+  "handoffSha256": "ed42e2032f8b25bb76d67d04df870296c0dc0748524da63cc6544ced8a1da993",
+  "rows": [
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "bounds/2/Ab"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "bounds/2/Ac"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "ok/2/Ac"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "ok/3/Abc"
+      }
+    },
+    {
+      "claim": "q5",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "bounds/3/AbZ"
+      }
+    },
+    {
+      "claim": "q6",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "ok/1/A"
+      }
+    },
+    {
+      "claim": "q7",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "ok/1/A"
+      }
+    },
+    {
+      "claim": "q8",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "ok/1/A"
+      }
+    },
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "bounds/1/A"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "bounds/1/A"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "ok/2/Ac"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "ok/3/Abc"
+      }
+    },
+    {
+      "claim": "q5",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "bounds/2/AZ"
+      }
+    },
+    {
+      "claim": "q6",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "bounds/1/A"
+      }
+    },
+    {
+      "claim": "q7",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "bounds/1/A"
+      }
+    },
+    {
+      "claim": "q8",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "ok/1/A"
+      }
+    },
+    {
+      "claim": "overlong-preserves-any-prefix-byte",
+      "side": "fix",
+      "kind": "open",
+      "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(Ljava/util/function/BiFunction;III)Ljava/lang/RuntimeException;@jdk-21.0.13 (jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(java.util.function.BiFunction, int, int, int) at jdk.internal.util.Preconditions.checkFromIndexSize:397). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+      "receipt": "runs/20261211-074556-pr-jackson-core-1772-review-21d976b9/native-fix.json"
+    },
+    {
+      "claim": "overlong-preserves-any-prefix-byte",
+      "side": "parent",
+      "kind": "open",
+      "blocker": "qualify the checker candidate violation independently",
+      "receipt": "runs/20261211-074556-pr-jackson-core-1772-review-21d976b9/native-parent.json"
+    }
+  ],
+  "roleAdmission": {
+    "eligible": [
+      "q1",
+      "q2",
+      "q3",
+      "q4",
+      "q5",
+      "q6",
+      "q7",
+      "q8",
+      "overlong-preserves-any-prefix-byte"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "compatible",
+          "version": "21",
+          "prerequisite": "Public API and compatible JDK for separately compiled caller."
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "42a687ba234e88312c23d0286d9c0d67fe8f59b19a48313651d6a53f8b9e9ce0",
+        "jobReceiptSha256": "64f7ca48715f9dd2d660d1f3b8e524d2a7d684bdec77bc2c0fb8f2c7c0ac60ce",
+        "revisions": {
+          "parent": "8059e7453b3bb578ac48d3ea7e20d786fce2294e",
+          "fix": "7dafcba852a8d331cb9dc51dd644a05189fb06da"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "compatible",
+          "version": "21",
+          "prerequisite": "Original root module JAR for each pin, ordered runtime dependencies and identified JVM."
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "42a687ba234e88312c23d0286d9c0d67fe8f59b19a48313651d6a53f8b9e9ce0",
+        "jobReceiptSha256": "64f7ca48715f9dd2d660d1f3b8e524d2a7d684bdec77bc2c0fb8f2c7c0ac60ce",
+        "revisions": {
+          "parent": "8059e7453b3bb578ac48d3ea7e20d786fce2294e",
+          "fix": "7dafcba852a8d331cb9dc51dd644a05189fb06da"
+        }
+      },
+      "checker": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "compatible",
+          "version": "21",
+          "prerequisite": "Original root JAR and ordered runtime closure for the strict native checker and its independent JVM prefix readbacks."
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "42a687ba234e88312c23d0286d9c0d67fe8f59b19a48313651d6a53f8b9e9ce0",
+        "jobReceiptSha256": "64f7ca48715f9dd2d660d1f3b8e524d2a7d684bdec77bc2c0fb8f2c7c0ac60ce",
+        "revisions": {
+          "parent": "8059e7453b3bb578ac48d3ea7e20d786fce2294e",
+          "fix": "7dafcba852a8d331cb9dc51dd644a05189fb06da"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "measurement": {
+    "schema": "project-measurement/v1",
+    "key": "c7014f07ddf9d0ee94211e510e99c45c3f322d0ae91ce469474214b248994c8f",
+    "fields": {
+      "plan": "88e374a862685ba88f4068d7e4028043e94248fa2238a8c4ea2d958af2c560f1",
+      "handoff": "2fc77ba3a3f65930297f00dff851ac36e4835ecd35b6a167c84f81202882690b",
+      "jdk": "f642a1d96f0205454e4a3b7e54d29c411cafba122776421056f082b22b9e27ee",
+      "orderedClasspaths": "42b9c067ece57d60e921b91ed52839938f5632d42a6a0344973a508e49e16612",
+      "caller": "ccad6013df0785e29c8deff310e0efa5b32040fb82e4607f42542adeb4278c8a",
+      "inputs": "39b55d400a0cb1fec434c7eb34b8034b6b3e3e2a5e29dc32e56b8ed9da3c1ced",
+      "runtime": "477bf3d162e3083318b7693e857fb247bd667b21b7bac7aeb6843fd178a2ef95",
+      "classOrigins": "3efd71a48e35379675f7da4372dac290c1e888f72345e45ca34732bc15766d6f",
+      "measurement": "f21fa65ff7928916a0e6b82d4a44ff10585428ee68ab2202bbf6be55e05ea9c9"
+    },
+    "records": {
+      "observations.json": "73d9e9b088638c1c42706dd7c86f7879ddadab1441c21c7cbd1c4645ae07e0c2",
+      "runtime.json": "c817eca064594b6b955a4d0e84930a7ed9d81cacf4dd0fb6995680d943081644"
+    }
+  },
+  "classpath": {
+    "pins": {
+      "fix": [
+        {
+          "file": "fix/jackson-core-3.3.0-SNAPSHOT.jar",
+          "sha256": "e3331ec48caee74f9589cbaa60bdc201f6e4a8d699bd1cffe52f548c924bd3f1"
+        },
+        {
+          "file": "dependencies/fastdoubleparser-2.0.1.jar",
+          "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+        }
+      ],
+      "parent": [
+        {
+          "file": "parent/jackson-core-3.3.0-SNAPSHOT.jar",
+          "sha256": "2116a53417cf7f4d954e11d28992b96062ecdd5ff6353ab1811412ab8c24de15"
+        },
+        {
+          "file": "dependencies/fastdoubleparser-2.0.1.jar",
+          "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json",
+  "jdk": "21.0.13"
+}

@@ -18,7 +18,7 @@
       ],
       "control": "q3",
       "domain": "Call write(src, 0, 3).",
-      "statement": "bounds/2/Ab \u2192 bounds/1/A",
+      "statement": "bounds/2/Ab → bounds/1/A",
       "basis": "The source has two bytes. The first block has one free slot. The parent copies b there before the next copy fails. The landed contract requires rejection before appending anything.",
       "falsifier": "Any parent readback other than bounds/2/Ab or landed readback other than bounds/1/A.",
       "expected": {
@@ -32,7 +32,7 @@
       "deployment": "pins",
       "observerChallenge": {
         "alternative": "Validate each chunk only when it is copied.",
-        "observation": "Read the designated call outcome, size and full ordered content as specified in the public scenario. Expected bounds/2/Ab \u2192 bounds/1/A.",
+        "observation": "Read the designated call outcome, size and full ordered content as specified in the public scenario. Expected bounds/2/Ab → bounds/1/A.",
         "independentControl": "Q3. Call write(src, 1, 1)."
       },
       "args": [
@@ -51,7 +51,7 @@
       ],
       "control": "q3",
       "domain": "Reverse only the source order to cb and repeat Q1.",
-      "statement": "bounds/2/Ac \u2192 bounds/1/A",
+      "statement": "bounds/2/Ac → bounds/1/A",
       "basis": "The first source byte is now c. Rejection of the whole slice must be independent of byte values.",
       "falsifier": "Any parent readback other than bounds/2/Ac or landed readback other than bounds/1/A.",
       "expected": {
@@ -65,7 +65,7 @@
       "deployment": "pins",
       "observerChallenge": {
         "alternative": "Append the first available source byte before rejecting the rest.",
-        "observation": "Read the designated call outcome, size and full ordered content as specified in the public scenario. Expected bounds/2/Ac \u2192 bounds/1/A.",
+        "observation": "Read the designated call outcome, size and full ordered content as specified in the public scenario. Expected bounds/2/Ac → bounds/1/A.",
         "independentControl": "Q3. Call write(src, 1, 1)."
       },
       "args": [
@@ -84,7 +84,7 @@
       ],
       "control": "q4",
       "domain": "Call write(src, 1, 1).",
-      "statement": "ok/2/Ac \u2192 ok/2/Ac",
+      "statement": "ok/2/Ac → ok/2/Ac",
       "basis": "The half-open slice selects only c and fits the last free slot.",
       "falsifier": "Any parent readback other than ok/2/Ac or landed readback other than ok/2/Ac.",
       "expected": {
@@ -98,7 +98,7 @@
       "deployment": "pins",
       "observerChallenge": {
         "alternative": "Ignore the offset and append b.",
-        "observation": "Read the designated call outcome, size and full ordered content as specified in the public scenario. Expected ok/2/Ac \u2192 ok/2/Ac.",
+        "observation": "Read the designated call outcome, size and full ordered content as specified in the public scenario. Expected ok/2/Ac → ok/2/Ac.",
         "independentControl": "Q4. Call the whole-array overload write(src).",
         "remainingQuestion": "Does rejection of an invalid cross-block slice preserve previously written content (Q1)?"
       },
@@ -118,7 +118,7 @@
       ],
       "control": "q3",
       "domain": "Call the whole-array overload write(src).",
-      "statement": "ok/3/Abc \u2192 ok/3/Abc",
+      "statement": "ok/3/Abc → ok/3/Abc",
       "basis": "Writing the entire array must append b then c across the block boundary.",
       "falsifier": "Any parent readback other than ok/3/Abc or landed readback other than ok/3/Abc.",
       "expected": {
@@ -132,7 +132,7 @@
       "deployment": "pins",
       "observerChallenge": {
         "alternative": "Drop the first byte in the new block.",
-        "observation": "Read the designated call outcome, size and full ordered content as specified in the public scenario. Expected ok/3/Abc \u2192 ok/3/Abc.",
+        "observation": "Read the designated call outcome, size and full ordered content as specified in the public scenario. Expected ok/3/Abc → ok/3/Abc.",
         "independentControl": "Q3. Call write(src, 1, 1).",
         "remainingQuestion": "Does rejection of an invalid cross-block slice preserve previously written content (Q1)?"
       },
@@ -152,7 +152,7 @@
       ],
       "control": "q3",
       "domain": "Repeat Q1. After catching the exception, call write(int) with ASCII Z before readback.",
-      "statement": "bounds/3/AbZ \u2192 bounds/2/AZ",
+      "statement": "bounds/3/AbZ → bounds/2/AZ",
       "basis": "A usable builder appends Z immediately after the content retained at failure.",
       "falsifier": "Any parent readback other than bounds/3/AbZ or landed readback other than bounds/2/AZ.",
       "expected": {
@@ -166,7 +166,7 @@
       "deployment": "pins",
       "observerChallenge": {
         "alternative": "Clear the preexisting prefix or leave the cursor past a byte of rejected data.",
-        "observation": "Read the designated call outcome, size and full ordered content as specified in the public scenario. Expected bounds/3/AbZ \u2192 bounds/2/AZ.",
+        "observation": "Read the designated call outcome, size and full ordered content as specified in the public scenario. Expected bounds/3/AbZ → bounds/2/AZ.",
         "independentControl": "Q3. Call write(src, 1, 1)."
       },
       "args": [
@@ -185,7 +185,7 @@
       ],
       "control": "q3",
       "domain": "Call write(src, 0, -1).",
-      "statement": "ok/1/A \u2192 bounds/1/A",
+      "statement": "ok/1/A → bounds/1/A",
       "basis": "Negative length names no slice. The parent skips the copy and exits. The landed method documents a bounds exception.",
       "falsifier": "Any parent readback other than ok/1/A or landed readback other than bounds/1/A.",
       "expected": {
@@ -199,7 +199,7 @@
       "deployment": "pins",
       "observerChallenge": {
         "alternative": "Treat every nonpositive length as a successful empty write.",
-        "observation": "Read the designated call outcome, size and full ordered content as specified in the public scenario. Expected ok/1/A \u2192 bounds/1/A.",
+        "observation": "Read the designated call outcome, size and full ordered content as specified in the public scenario. Expected ok/1/A → bounds/1/A.",
         "independentControl": "Q3. Call write(src, 1, 1)."
       },
       "args": [
@@ -218,7 +218,7 @@
       ],
       "control": "q3",
       "domain": "Call write(src, 3, 0).",
-      "statement": "ok/1/A \u2192 bounds/1/A",
+      "statement": "ok/1/A → bounds/1/A",
       "basis": "An empty slice may start at the exclusive end (2), but 3 lies beyond it.",
       "falsifier": "Any parent readback other than ok/1/A or landed readback other than bounds/1/A.",
       "expected": {
@@ -232,7 +232,7 @@
       "deployment": "pins",
       "observerChallenge": {
         "alternative": "Short-circuit zero length without validating the offset.",
-        "observation": "Read the designated call outcome, size and full ordered content as specified in the public scenario. Expected ok/1/A \u2192 bounds/1/A.",
+        "observation": "Read the designated call outcome, size and full ordered content as specified in the public scenario. Expected ok/1/A → bounds/1/A.",
         "independentControl": "Q3. Call write(src, 1, 1)."
       },
       "args": [
@@ -251,7 +251,7 @@
       ],
       "control": "q3",
       "domain": "Call write(src, 2, 0).",
-      "statement": "ok/1/A \u2192 ok/1/A",
+      "statement": "ok/1/A → ok/1/A",
       "basis": "The empty slice at the exclusive end is valid and preserves the prefix.",
       "falsifier": "Any parent readback other than ok/1/A or landed readback other than ok/1/A.",
       "expected": {
@@ -265,7 +265,7 @@
       "deployment": "pins",
       "observerChallenge": {
         "alternative": "Reject all offsets equal to the source length.",
-        "observation": "Read the designated call outcome, size and full ordered content as specified in the public scenario. Expected ok/1/A \u2192 ok/1/A.",
+        "observation": "Read the designated call outcome, size and full ordered content as specified in the public scenario. Expected ok/1/A → ok/1/A.",
         "independentControl": "Q3. Call write(src, 1, 1).",
         "remainingQuestion": "Does rejection of an invalid cross-block slice preserve previously written content (Q1)?"
       },
