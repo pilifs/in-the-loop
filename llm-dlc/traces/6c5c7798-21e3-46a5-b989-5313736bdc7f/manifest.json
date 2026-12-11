@@ -12,26 +12,26 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-11T06:48:48.511Z",
-  "duration_seconds": 2208082,
+  "ended": "2026-12-11T06:52:18.022Z",
+  "duration_seconds": 2208291,
   "stats": {
     "turns": 3762,
-    "api_calls": 16437,
-    "tool_calls": 14308,
+    "api_calls": 16438,
+    "tool_calls": 14310,
     "tool_errors": 144,
     "compactions": 38,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 40814,
-      "output_tokens": 6654538,
-      "cache_read_input_tokens": 5236132185,
-      "cache_creation_input_tokens": 23149688
+      "input_tokens": 40816,
+      "output_tokens": 6655994,
+      "cache_read_input_tokens": 5236574882,
+      "cache_creation_input_tokens": 23151052
     }
   },
   "tools": {
-    "Bash": 13714,
+    "Bash": 13715,
     "SendMessage": 295,
-    "Edit": 90,
+    "Edit": 91,
     "ToolSearch": 47,
     "Read": 43,
     "TaskStop": 34,
@@ -642,24 +642,24 @@
     {
       "index": 38,
       "started": "2026-12-10T13:51:15.776Z",
-      "ended": "2026-12-11T06:48:48.511Z",
+      "ended": "2026-12-11T06:52:18.022Z",
       "turns": 69,
-      "api_calls": 359,
+      "api_calls": 360,
       "usage": {
-        "input_tokens": 860,
-        "output_tokens": 169675,
-        "cache_read_input_tokens": 105842256,
-        "cache_creation_input_tokens": 815668
+        "input_tokens": 862,
+        "output_tokens": 171131,
+        "cache_read_input_tokens": 106284953,
+        "cache_creation_input_tokens": 817032
       },
-      "peak_context_tokens": 442699
+      "peak_context_tokens": 444063
     }
   ],
   "log": {
-    "sha256": "df7addbd08fb38dda597a37d6638bc5253c3cd5db5d5266b2acb498599a569a0",
-    "bytes": 258438540,
-    "lines": 151697,
-    "gzip_bytes": 40931434,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/df7addbd08fb38dda597a37d6638bc5253c3cd5db5d5266b2acb498599a569a0.jsonl.gz"
+    "sha256": "fd59e092ec168c35737c74eb2eb7ce9561eaf39ccc956f035d3a8b70b1719dd1",
+    "bytes": 258470042,
+    "lines": 151714,
+    "gzip_bytes": 40935551,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/fd59e092ec168c35737c74eb2eb7ce9561eaf39ccc956f035d3a8b70b1719dd1.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -46038,6 +46038,14 @@
       "summary": "Change the settings of durable-brief-records on the brief queue",
       "body": "`brief_queue.py set durable-brief-records`: {\"session\": \"d338b519-2940-401f-ae58-7a6af38bc9dc\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "df7addbd08fb38dda597a37d6638bc5253c3cd5db5d5266b2acb498599a569a0"
+    },
+    {
+      "change_id": "yzormtxrmkqunqpsvwzwnvnxtywpzyzz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the move of the queue's parents to a fresh Codex session",
+      "body": "At the user's word (2026-12-11, 'resume the queue with a fresh Codex session'), the watcher took turns 08 and 09 off the brief queue and added them back as in-the-loop-merge-intake-hardening-2 and merged-pr-effort-and-live-evaluation-2 with session=new, re-pointed the parks of proof-backlog-sweep and bau at the new turn 09, and, once turn 08 had run past 46 steps in the new session d338b519 without a filter stop, set turns 09, 11, 12, 13, 15 and 16 to that session. VF-061 records the decision and that the old session's history, not turn 08's brief, was what the filter stopped.",
+      "log_sha256": "fd59e092ec168c35737c74eb2eb7ce9561eaf39ccc956f035d3a8b70b1719dd1"
     }
   ],
   "logs": {
@@ -62052,6 +62060,12 @@
       "bytes": 233949205,
       "lines": 135631,
       "gzip_bytes": 37243777,
+      "url": null
+    },
+    "fd59e092ec168c35737c74eb2eb7ce9561eaf39ccc956f035d3a8b70b1719dd1": {
+      "bytes": 258470042,
+      "lines": 151714,
+      "gzip_bytes": 40935551,
       "url": null
     },
     "fd64e383db1219d66ca5903f6eea04cc09d3f8d8aad6555346c7349206f48e2d": {
