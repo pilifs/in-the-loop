@@ -16,7 +16,7 @@
     "provider": "org.json.JSONPointer",
     "setupTask": "caller-runtime",
     "formalAttempt": {
-      "claim": "intent",
+      "claim": "strict-literal-selection",
       "entry": "PublicCaller#selectsLiteral(int)",
       "assume": "history == 0",
       "replay": {
@@ -60,7 +60,8 @@
       "ordinary",
       "representations",
       "fragment-roundtrip",
-      "fragment-plus"
+      "fragment-plus",
+      "strict-literal-selection"
     ],
     "subject-8ee0d969ab50": "Pinned JSONPointerTest source. Three added regressions exercise string/fragment, builder and token list entry points."
   },
@@ -350,7 +351,33 @@
           "org.json.JSONPointer": "4ce23bbab1611a24b3b9f2e1b6a2c6c692094db8d860cfecf7fbd16df6e01552"
         }
       }
+    },
+    {
+      "id": "strict-literal-selection",
+      "briefId": "1078.1 / strict qualification",
+      "role": "Formal obligation",
+      "subjectId": "subject-68978afb822a",
+      "method": "original-jvm",
+      "control": "ordinary",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "domain": "PublicCaller.selectsLiteral(0) on the six-member fixture, from method entry including JSONObject initialization. Unwind 32, maximum array length 96.",
+      "statement": "The query selects the literal ~1 member. At history zero the public predicate returns false on the parent and true on the landing.",
+      "basis": "RFC 6901 §4 consumes ~1 before ~0. One decoding pass on ~01 yields the literal key ~1. The parent decodes that key again at lookup.",
+      "falsifier": "A true predicate on the parent or a false predicate on the landing falsifies the paired prediction. An unsupported operation leaves strict qualification open.",
+      "observerChallenge": {
+        "alternative": "Reinterpret the already-decoded member token during object lookup.",
+        "observation": "At history zero compare the result to getString(\"~1\") on the same object.",
+        "independentControl": "On a fresh fixture, doc.query(\"/stable\") and doc.getString(\"stable\") both return the String ordinary.",
+        "remainingQuestion": "Can the strict checker establish literal selection from public caller entry on the landing and replay the counterexample on the parent?"
+      }
     }
   ],
-  "assessment": "recovered-handoff"
+  "assessment": "recovered-handoff",
+  "limitations": [
+    "The finite readbacks cover six histories on the registered fixture and JVM. Strict qualification from caller entry remains open."
+  ]
 }
