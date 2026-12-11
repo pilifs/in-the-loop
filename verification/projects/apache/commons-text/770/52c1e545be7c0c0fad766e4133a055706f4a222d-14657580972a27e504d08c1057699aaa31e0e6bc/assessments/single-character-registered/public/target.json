@@ -1,0 +1,91 @@
+{
+  "schema": "example-target/v1",
+  "identity": {
+    "case": "commons-text-770-equal-accent",
+    "family": "commons-text",
+    "role": "control",
+    "sourceConfidence": "reproduced"
+  },
+  "history": {
+    "repository": "https://github.com/pilifs/in-the-loop",
+    "revisions": {
+      "parent": {
+        "fixture": "caller",
+        "fixtureCompiler": {
+          "jdk": "21",
+          "flags": [
+            "-parameters"
+          ]
+        },
+        "compileLibraries": [
+          "text-parent",
+          "lang-parent"
+        ],
+        "runtimeLibraries": [
+          "text-parent",
+          "lang-parent"
+        ]
+      },
+      "fix": {
+        "fixture": "caller",
+        "fixtureCompiler": {
+          "jdk": "21",
+          "flags": [
+            "-parameters"
+          ]
+        },
+        "compileLibraries": [
+          "text-fix",
+          "lang-fix"
+        ],
+        "runtimeLibraries": [
+          "text-fix",
+          "lang-fix"
+        ]
+      }
+    }
+  },
+  "preparation": {
+    "route": "fixture",
+    "jdks": [
+      "21"
+    ],
+    "libraryCatalog": "controls/libraries.json"
+  },
+  "tasks": [
+    {
+      "id": "equal-accent-zero-parent",
+      "kind": "prove",
+      "relation": "calibration",
+      "revision": "parent",
+      "target": "PublicCaller#accentScoreIsZero(I)Z",
+      "claim": "claims/accent-score-is-zero.json",
+      "engine": "native",
+      "gaps": "strict",
+      "expected": "refuted"
+    },
+    {
+      "id": "equal-accent-zero-fix",
+      "kind": "prove",
+      "relation": "calibration",
+      "revision": "fix",
+      "target": "PublicCaller#accentScoreIsZero(I)Z",
+      "claim": "claims/accent-score-is-zero.json",
+      "engine": "native",
+      "gaps": "strict",
+      "expected": "established"
+    }
+  ],
+  "controls": [
+    {
+      "id": "accent-and-ascii-scores",
+      "kind": "driver",
+      "path": "controls/AccentScoreControl.java"
+    },
+    {
+      "id": "singleton-edit-cost",
+      "kind": "oracle",
+      "path": "controls/singleton_edit_cost.py"
+    }
+  ]
+}

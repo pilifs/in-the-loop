@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "72f3d4df-25e6-4cfd-a7cb-e9a77453214e",
-  "status": "open",
+  "status": "ended",
   "title": null,
   "first_prompt": "You are the SETUP AGENT for `verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/single-character-registered/pr-",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-11T22:38:05.155Z",
-  "ended": "2026-12-11T22:40:27.183Z",
-  "duration_seconds": 142,
+  "ended": "2026-12-11T22:43:42.622Z",
+  "duration_seconds": 337,
   "stats": {
-    "turns": 1,
-    "api_calls": 23,
-    "tool_calls": 24,
+    "turns": 5,
+    "api_calls": 28,
+    "tool_calls": 29,
     "tool_errors": 0,
-    "compactions": 0,
-    "peak_context_tokens": 114866,
+    "compactions": 1,
+    "peak_context_tokens": 117630,
     "usage": {
-      "input_tokens": 46,
-      "output_tokens": 10079,
-      "cache_read_input_tokens": 1901943,
-      "cache_creation_input_tokens": 103000
+      "input_tokens": 56,
+      "output_tokens": 14428,
+      "cache_read_input_tokens": 2259122,
+      "cache_creation_input_tokens": 157551
     }
   },
   "tools": {
-    "Bash": 22,
+    "Bash": 27,
     "Read": 1,
     "Write": 1
   },
@@ -40,31 +40,45 @@
     {
       "index": 0,
       "started": "2026-12-11T22:38:05.155Z",
-      "ended": "2026-12-11T22:40:27.183Z",
+      "ended": "2026-12-11T22:41:14.709Z",
       "turns": 1,
-      "api_calls": 23,
+      "api_calls": 25,
       "usage": {
-        "input_tokens": 46,
-        "output_tokens": 10079,
-        "cache_read_input_tokens": 1901943,
-        "cache_creation_input_tokens": 103000
+        "input_tokens": 50,
+        "output_tokens": 11628,
+        "cache_read_input_tokens": 2133594,
+        "cache_creation_input_tokens": 105764
       },
-      "peak_context_tokens": 114866
+      "peak_context_tokens": 117630
+    },
+    {
+      "index": 1,
+      "started": "2026-12-11T22:41:50.145Z",
+      "ended": "2026-12-11T22:43:42.622Z",
+      "turns": 4,
+      "api_calls": 3,
+      "usage": {
+        "input_tokens": 6,
+        "output_tokens": 2800,
+        "cache_read_input_tokens": 125528,
+        "cache_creation_input_tokens": 51787
+      },
+      "peak_context_tokens": 65694
     }
   ],
   "log": {
-    "sha256": "4e967f9b9e9480cd56f24d2c48f18323db26d7ebb6943b4e01eb7519b3849463",
-    "bytes": 981919,
-    "lines": 212,
-    "gzip_bytes": 223708,
-    "path": "llm-dlc/traces/72f3d4df-25e6-4cfd-a7cb-e9a77453214e/logs/4e967f9b9e9480cd56f24d2c48f18323db26d7ebb6943b4e01eb7519b3849463.jsonl.gz"
+    "sha256": "f159a4c1eed28c9f3db887e8a66f27d5e0f222d5b0057cde1b8d3eb099b624d1",
+    "bytes": 1537478,
+    "lines": 335,
+    "gzip_bytes": 375790,
+    "path": "llm-dlc/traces/72f3d4df-25e6-4cfd-a7cb-e9a77453214e/logs/f159a4c1eed28c9f3db887e8a66f27d5e0f222d5b0057cde1b8d3eb099b624d1.jsonl.gz"
   },
   "subagents": [],
   "commits": [
     {
       "change_id": "ltrznqrltsuxttoqxpolonypysyqqvzr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9b2640c5b9b882264a3c390d0b9896f621c30cfe",
+      "immutable": true,
       "summary": "Record the setup of the single-character-registered assessment of Commons Text #770",
       "body": "The brief reuses the shared setup request verification/setups/pr-commons-text-770-f21c1d94a919 (case pr-770) and its immutable pair (parent 52c1e545be7c, fix 14657580972a). The plan's two tasks, attached-test-jar (route, compile) and caller-runtime (observation, checker), are ready under those names by receipts 62b8f72e4402 and 4ed259a23b00 at builds on Temurin 21.0.13 and Maven 3.10.0, and landed-tests is ready at tests-run (886 tests, receipt 2dbc4f53acb6). No job was submitted and nothing in the shared request's folder changed: expand would have rewritten the template digest there, and that edit was restored. Checked: every JAR digest in this assessment's runtime manifest (c398c1b6...) is named in the receipts, readiness.py entries passes on all three receipts, this brief's routing file differs from the indexed one only in its author block, and setup.py record --into exits 0 with the plan complete.",
       "log_sha256": "4e967f9b9e9480cd56f24d2c48f18323db26d7ebb6943b4e01eb7519b3849463"
@@ -75,6 +89,12 @@
       "bytes": 981919,
       "lines": 212,
       "gzip_bytes": 223708,
+      "url": null
+    },
+    "f159a4c1eed28c9f3db887e8a66f27d5e0f222d5b0057cde1b8d3eb099b624d1": {
+      "bytes": 1537478,
+      "lines": 335,
+      "gzip_bytes": 375790,
       "url": null
     }
   },
