@@ -184,6 +184,10 @@ def wave_table(repo, output):
              f"merges and {coverage['eligiblePairedFormalPRs']}/{coverage['eligibleMerges']} eligible merges. "
              f"They contain {counts['finiteOnly']} finite-only claims, {counts['boundedFormal']} bounded formal claims, "
              f"{counts['refuted']} refuted claims and {counts['open']} open claims.", ""]
+    checks = coverage.get("openChecksByRevision", {})
+    if any(checks.values()):
+        lines.extend([f"The parent has {checks['parent']} open formal checks and the landed revision has {checks['fix']}. "
+                      "A claim with finite JVM observations can also have an open formal check.", ""])
     if not any(row.get("waveHistory") for row in repo["rows"]):
         return lines
     lines.extend(["| PR | Round disposition | Generation / setup / domain effort | Cited jobs | Evidence | Settled USD |",

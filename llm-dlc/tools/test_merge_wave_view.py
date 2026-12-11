@@ -171,6 +171,12 @@ class WaveView(unittest.TestCase):
         self.assertEqual(counts["claims"]["finiteOnly"], 1)
         self.assertEqual(counts["sides"]["fix"]["withheld pending recheck"], 1)
         self.assertEqual(view.yield_counts(repo, include_imports=False)["claims"]["open"], 0)
+        claim = checked["publication"]["claims"][0]
+        claim.update(verdict="open", openChecks={"fix": "qualify the checker candidate independently"})
+        counts = view.yield_counts(repo, include_imports=False)
+        self.assertEqual((counts["claims"]["finiteOnly"], counts["claims"]["open"]), (1, 1))
+        self.assertEqual(counts["openChecksByRevision"], {"parent": 0, "fix": 1})
+        del claim["verdict"], claim["openChecks"]
         checked["publication"]["claims"][0]["sides"].pop("fix")
         counts = view.yield_counts(repo, include_imports=False)["claims"]
         self.assertEqual((counts["open"], counts["finiteOnly"]), (1, 0))

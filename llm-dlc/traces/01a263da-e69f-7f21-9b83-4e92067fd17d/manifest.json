@@ -12,27 +12,27 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-11T06:47:00.510Z",
-  "ended": "2026-12-11T10:36:29.958Z",
-  "duration_seconds": 13769,
+  "ended": "2026-12-11T10:48:06.508Z",
+  "duration_seconds": 14466,
   "stats": {
     "turns": 2,
-    "api_calls": 238,
-    "tool_calls": 672,
-    "tool_errors": 24,
+    "api_calls": 288,
+    "tool_calls": 794,
+    "tool_errors": 25,
     "compactions": 1,
     "peak_context_tokens": 317416,
     "usage": {
-      "input_tokens": 399312,
-      "output_tokens": 121234,
-      "cache_read_input_tokens": 49195008,
+      "input_tokens": 431634,
+      "output_tokens": 146347,
+      "cache_read_input_tokens": 60204672,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 423,
-    "exec": 220,
-    "wait": 16,
-    "apply_patch": 13
+    "Bash": 489,
+    "exec": 270,
+    "apply_patch": 19,
+    "wait": 16
   },
   "files_touched": [
     "ARCHITECTURE.md",
@@ -41,9 +41,12 @@
     "llm-dlc/loops/in-the-loop-merge-intake-hardening-brief-results.md",
     "llm-dlc/tools/merge_project.py",
     "llm-dlc/tools/merge_wave_view.py",
+    "llm-dlc/tools/project_reuse.py",
     "llm-dlc/tools/round_handoff.py",
     "llm-dlc/tools/test_merge_wave_view.py",
+    "llm-dlc/tools/test_project_reuse.py",
     "llm-dlc/tools/test_round_handoff.py",
+    "verification/experiments/merge-intake-hardening/first_setups.py",
     "verification/experiments/merge-intake-hardening/register.py",
     "verification/experiments/merge-intake-hardening/replay.py",
     "verification/experiments/merge-intake-hardening/windows.json"
@@ -66,24 +69,24 @@
     {
       "index": 1,
       "started": "2026-12-11T07:42:21.068Z",
-      "ended": "2026-12-11T10:36:29.958Z",
+      "ended": "2026-12-11T10:48:06.508Z",
       "turns": 1,
-      "api_calls": 48,
+      "api_calls": 98,
       "usage": {
-        "input_tokens": 158488,
-        "output_tokens": 27961,
-        "cache_read_input_tokens": 7084672,
+        "input_tokens": 190810,
+        "output_tokens": 53074,
+        "cache_read_input_tokens": 18094336,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 195083
+      "peak_context_tokens": 247198
     }
   ],
   "log": {
-    "sha256": "1567f95147812d8635ef525b8b445811a98ce7290e07a919e190e1fcba63e441",
-    "bytes": 5254143,
-    "lines": 2150,
-    "gzip_bytes": 1124334,
-    "path": "llm-dlc/traces/01a263da-e69f-7f21-9b83-4e92067fd17d/logs/1567f95147812d8635ef525b8b445811a98ce7290e07a919e190e1fcba63e441.jsonl.gz"
+    "sha256": "7449d0e765d4079d6dfce3c88a42123ebcc00fce8731061adb649ab4276a8958",
+    "bytes": 5879208,
+    "lines": 2544,
+    "gzip_bytes": 1219477,
+    "path": "llm-dlc/traces/01a263da-e69f-7f21-9b83-4e92067fd17d/logs/7449d0e765d4079d6dfce3c88a42123ebcc00fce8731061adb649ab4276a8958.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -214,6 +217,14 @@
       "summary": "Reopen superseded pins from their collected output",
       "body": "The first JSON-java #1078 handoff compared its newer Maven pin file with the earlier Gradle pin result after both landed in one checkout. The setup reader now reopens superseded outputs from their collector, while the current pin still rejects edits. Both original digests, the unchanged input lock and both ready tasks were recovered without another setup job. The original blocked membership remains sealed.\n\nThe JSON-java window replay reproduced both observations and zero on repeat. The regression exercises the authentic earlier output, a changed current file and a corrupt historical patch. All 98 selected suites passed, with 1,835 tests.",
       "log_sha256": "1567f95147812d8635ef525b8b445811a98ce7290e07a919e190e1fcba63e441"
+    },
+    {
+      "change_id": "uykwmylxnsoknoxvvlpputozsnvkvwmw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Count open checker results and freeze first-wave preparations",
+      "body": "Round 1 returned Jackson Core #1772 and Commons Text #770 with original JVM observations and left JSON-java #1078 blocked at handoff. Freeze each original plan, owner setup, revision inventory and runner cost from the seal. All four collector jobs bound and matched sixteen registered observations each. The two published cases preserve their setup record bytes across publication.\n\nThe project view now counts the four open checker sides alongside their finite observations. The reuse reader rejects a zero-sized population, and the worker view hides the evaluator’s results page under the recorded brief filename. The report keeps witnessed refutations separate from checker qualification. The follow-up registration can name the recovered handoff as a distinct assisted assessment. All 85 selected suites passed with 1,592 tests.",
+      "log_sha256": "7449d0e765d4079d6dfce3c88a42123ebcc00fce8731061adb649ab4276a8958"
     }
   ],
   "logs": {
@@ -233,6 +244,12 @@
       "bytes": 2843884,
       "lines": 1222,
       "gzip_bytes": 616267,
+      "url": null
+    },
+    "7449d0e765d4079d6dfce3c88a42123ebcc00fce8731061adb649ab4276a8958": {
+      "bytes": 5879208,
+      "lines": 2544,
+      "gzip_bytes": 1219477,
       "url": null
     },
     "bbafe0e525114c5f19ecc097a3c66fe72f51a82b19fcabaddf796e103b3a5a63": {

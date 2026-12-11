@@ -708,6 +708,7 @@ def bind(q, data: dict, child: dict, declaration: dict, member: dict, family: st
         parent_copy = (named(q, data, parent) or {}).get("copy")
         if parent_copy:
             withheld.add(parent_copy)
+            withheld.add(f"llm-dlc/loops/{Path(parent_copy).stem}-results.md")
         if withheld - mine:
             resolved_view["withheld"] = sorted(withheld - mine)
     if view["mode"] == "fork":   # reached only with `fallback: fresh` (view_refusal): the fork itself is not built

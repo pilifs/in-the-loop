@@ -269,6 +269,16 @@ class AnEarlierAttemptsObservations(unittest.TestCase):
         self.assertEqual(ran, 4)
         self.assertEqual(self.why(record), [("its observations are not one for each history asked", None)])
 
+        # A retained empty result can have consistent digests and still supply no evidence.
+        path = self.w.public / "comparison.json"
+        comparison = json.loads(path.read_bytes())
+        put(path, {**comparison, "questions": []})
+        self.w.attempt("20261204-000003-empty-first")
+        record, ran = self.again("20261204-000004-empty-repeat")
+        self.assertEqual(ran, 0)
+        self.assertNotIn("reused", record)
+        self.assertIn(("no registered JVM histories to reuse", None), self.why(record))
+
     def test_an_attempt_no_receipt_is_collected_for_is_not_taken(self):
         shutil.rmtree(self.w.root / "verification/results/20261204-000001-review-aaaa")
         record, ran = self.again()
