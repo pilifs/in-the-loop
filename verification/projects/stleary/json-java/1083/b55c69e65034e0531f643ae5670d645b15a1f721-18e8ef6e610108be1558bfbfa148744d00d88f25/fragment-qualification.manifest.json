@@ -1,0 +1,58 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-json-java-1083-fdd889a05ba3-proof",
+  "created": "2026-12-11T11:12:30.332347+00:00",
+  "title": "Review https://github.com/stleary/json-java/pull/1083 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Qualify literal member selection after JSON Pointer fragment serialization",
+        "description": "After the standard registered worker succeeds, independently run the six histories through the application change plan on the same original root archives. Verify the worker input key, source pins, setup receipt and caller bytes before accepting the result.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-json-java-1083-fdd889a05ba3",
+        "labels": {
+          "capability": [
+            "public:jvm",
+            "change-plan:upgrade",
+            "jvmcontract:prove"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "readiness": "86c45447e7dd3e6b3ccca479008bf9e4455cdb2a7079cd176c82a4b03459b758"
+          },
+          {
+            "job": "20261211-111230-pr-json-java-1083-fd-review-521e1882"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "10m"
+        },
+        "steps": [
+          {
+            "name": "Independently qualify the six URI fragment readbacks on the same caller and deployments",
+            "phase": "proof",
+            "run": "python3 verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/public/adapter/qualify_fragments.py 24c25cb6456d64a0f042580e3c0e5159de568c0d46fd225244dd48abd1660659"
+          }
+        ],
+        "outputs": [
+          "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    }
+  ]
+}

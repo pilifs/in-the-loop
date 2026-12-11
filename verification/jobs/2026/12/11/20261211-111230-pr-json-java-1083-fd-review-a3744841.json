@@ -1,0 +1,73 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261211-111230-pr-json-java-1083-fd-review-a3744841",
+  "title": "Qualify literal member selection after JSON Pointer fragment serialization",
+  "description": "After the standard registered worker succeeds, independently run the six histories through the application change plan on the same original root archives. Verify the worker input key, source pins, setup receipt and caller bytes before accepting the result.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "public:jvm",
+      "change-plan:upgrade",
+      "jvmcontract:prove"
+    ],
+    "proof-line": [
+      "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25"
+    ],
+    "proof-generation": [
+      "6abb1c4f7f3b4fbbd4fddec223dcd677074142219118db26811914ec3af92981"
+    ],
+    "proof-producer": [
+      "pr-json-java-1083-fdd889a05ba3-brief"
+    ],
+    "proof-setup": [
+      "verification/setups/pr-json-java-1083-fdd889a05ba3"
+    ],
+    "proof-family": [
+      "in-the-loop-merge-intake-hardening-2"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-json-java-1083-fdd889a05ba3",
+  "batch": {
+    "id": "pr-json-java-1083-fdd889a05ba3-proof",
+    "row": "review",
+    "work": "a3744841c884777b0d271e412ad6f9b1cdda383cbe799c801fd4a83b9446772d"
+  },
+  "submitted": {
+    "at": "2026-12-11T11:12:30.332347+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "86c45447e7dd3e6b3ccca479008bf9e4455cdb2a7079cd176c82a4b03459b758"
+    },
+    {
+      "job": "20261211-111230-pr-json-java-1083-fd-review-521e1882"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Independently qualify the six URI fragment readbacks on the same caller and deployments",
+      "phase": "proof",
+      "run": "python3 verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/public/adapter/qualify_fragments.py 24c25cb6456d64a0f042580e3c0e5159de568c0d46fd225244dd48abd1660659"
+    }
+  ],
+  "outputs": [
+    "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/runs"
+  ],
+  "supersedes": "20261211-111230-pr-json-java-1083-fd-review-521e1882"
+}

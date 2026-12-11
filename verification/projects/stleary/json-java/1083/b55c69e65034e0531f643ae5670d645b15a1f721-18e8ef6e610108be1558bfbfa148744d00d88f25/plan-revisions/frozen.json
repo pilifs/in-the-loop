@@ -1,0 +1,245 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/stleary/json-java/pull/1083",
+  "revisions": {
+    "parent": "b55c69e65034e0531f643ae5670d645b15a1f721",
+    "fix": "18e8ef6e610108be1558bfbfa148744d00d88f25"
+  },
+  "routingSha256": "f43dfe6b16931d1f474177face1d4b985bab8d8973b4d413ed26607e0a12b488",
+  "brief": "llm-dlc/loops/pr-json-java-1083-fdd889a05ba3-brief.md",
+  "summary": "Preserve ordered literal member names across JSON Pointer fragment serialization and readback.",
+  "entry": "Construct a fresh JSONObject with nested JSONObject values using put. The following ordered pairs of *literal* outer and inner keys identify String leaves: (\"~1\",\"~0\") = \"forward\", (\"/\",\"~\") = \"forward alias\", (\"~0\",\"~1\") = \"reverse\", (\"~\",\"/\") = \"reverse alias\", and (\"stable\",\"id\") = \"control\". Also put the top-level strings \"plus\" at \"a+b\" and \"space\" at \"a b\". Keep the object fixed throughout each history. Use fresh objects for the separate slash and empty-key history below.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/public",
+    "module": ".",
+    "provider": "org.json.JSONPointer",
+    "setupTask": "caller-runtime",
+    "formalAttempt": {
+      "claim": "intent",
+      "entry": "PublicCaller#roundTripsForward(int)",
+      "assume": "history == 0",
+      "replay": {
+        "main": "PublicCaller",
+        "inputs": [
+          [
+            "0"
+          ]
+        ]
+      },
+      "assert": "result"
+    }
+  },
+  "environments": {
+    "compile": {
+      "task": "caller-runtime",
+      "match": "compatible",
+      "version": "8"
+    },
+    "observation": {
+      "task": "caller-runtime",
+      "match": "compatible",
+      "version": "8"
+    },
+    "checker": {
+      "task": "caller-runtime",
+      "match": "compatible",
+      "version": "8"
+    }
+  },
+  "prerequisites": {
+    "compile": "Original root module at each pin and a compatible JDK for a separately compiled caller.",
+    "observation": "Both original org.json artifacts, ordered classpaths and the observation JVM.",
+    "checker": "Checker-supported classfile target, original classes and caller asserting the intent result is the String forward."
+  },
+  "subjectCoverage": {
+    "subject-68978afb822a": [
+      "intent",
+      "reverse",
+      "ordinary",
+      "slash",
+      "space",
+      "plus"
+    ],
+    "subject-8ee0d969ab50": "Pinned JSONPointerTest updates the tilde spelling and adds mixed-path and colliding-key round trips."
+  },
+  "claims": [
+    {
+      "id": "intent",
+      "briefId": "1083.1",
+      "role": "Intent",
+      "subjectId": "subject-68978afb822a",
+      "method": "original-jvm",
+      "control": "ordinary",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "Serialize the ordered literal tokens (\"~1\",\"~0\") and query the resulting fragment.",
+      "statement": "Serialize the ordered literal tokens (\"~1\",\"~0\") and query the resulting fragment. Parent: #/%7E1/%7E0 → forward alias. Landing: #/%7E01/%7E00 → forward.",
+      "basis": "The first key begins with a literal tilde, as does the second. Each tilde needs ~0 before percent encoding. Direct nested member access identifies forward.",
+      "falsifier": "An exception, non-String leaf, or any difference from the stated fragment or selected leaf.",
+      "expected": {
+        "parent": {
+          "return": "#/%7E1/%7E0 → forward alias"
+        },
+        "fix": {
+          "return": "#/%7E01/%7E00 → forward"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Percent-encode literal tokens without pointer escaping.",
+        "observation": "Serialize the ordered literal tokens (\"~1\",\"~0\") and query the resulting fragment. Parent: #/%7E1/%7E0 → forward alias. Landing: #/%7E01/%7E00 → forward.",
+        "independentControl": "On a fresh fixture doc.query(\"/stable/id\") and doc.getJSONObject(\"stable\").getString(\"id\") both return the String control."
+      }
+    },
+    {
+      "id": "reverse",
+      "briefId": "1083.2",
+      "role": "Variation",
+      "subjectId": "subject-68978afb822a",
+      "method": "original-jvm",
+      "control": "ordinary",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "Repeat the intent history changing only token order to (\"~0\",\"~1\").",
+      "statement": "Repeat the intent history changing only token order to (\"~0\",\"~1\"). Parent: #/%7E0/%7E1 → reverse alias. Landing: #/%7E00/%7E01 → reverse.",
+      "basis": "Reversing traversal visits the other nested object. The four distinct leaf labels make order observable.",
+      "falsifier": "An exception, non-String leaf, or any difference from the stated fragment or selected leaf.",
+      "expected": {
+        "parent": {
+          "return": "#/%7E0/%7E1 → reverse alias"
+        },
+        "fix": {
+          "return": "#/%7E00/%7E01 → reverse"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Sort tokens before serialization or always emit the forward path.",
+        "observation": "Repeat the intent history changing only token order to (\"~0\",\"~1\"). Parent: #/%7E0/%7E1 → reverse alias. Landing: #/%7E00/%7E01 → reverse.",
+        "independentControl": "On a fresh fixture doc.query(\"/stable/id\") and doc.getJSONObject(\"stable\").getString(\"id\") both return the String control."
+      }
+    },
+    {
+      "id": "ordinary",
+      "briefId": "1083.3",
+      "role": "Control",
+      "subjectId": "subject-68978afb822a",
+      "method": "original-jvm",
+      "control": "ordinary",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "Serialize (\"stable\",\"id\") and query the fragment.",
+      "statement": "Serialize (\"stable\",\"id\") and query the fragment. Parent: #/stable/id → control. Landing: #/stable/id → control.",
+      "basis": "These ordinary tokens are unchanged by either escape step. Direct nested member access identifies control.",
+      "falsifier": "An exception, non-String leaf, or any difference from the stated fragment or selected leaf.",
+      "expected": {
+        "parent": {
+          "return": "#/stable/id → control"
+        },
+        "fix": {
+          "return": "#/stable/id → control"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Escape a structural separator along with the token characters.",
+        "observation": "Serialize (\"stable\",\"id\") and query the fragment. Parent: #/stable/id → control. Landing: #/stable/id → control.",
+        "independentControl": "On a fresh object doc.query(\"\") returns the root by identity. Direct member reads independently give control.",
+        "remainingQuestion": "Does the emitted fragment recover the forward literal keys on the landing? See 1083.1."
+      }
+    },
+    {
+      "id": "slash",
+      "briefId": "1083.4",
+      "role": "Challenge",
+      "subjectId": "subject-68978afb822a",
+      "method": "original-jvm",
+      "control": "ordinary",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "On a fresh object put \"slash\" at literal key \"/\" and put a nested object at key \"\" containing \"split\" at key \"\". Serialize the single literal token \"/\" and query the fragment.",
+      "statement": "On a fresh object put \"slash\" at literal key \"/\" and put a nested object at key \"\" containing \"split\" at key \"\". Serialize the single literal token \"/\" and query the fragment. Parent: #/%2F → split. Landing: #/%7E1 → slash.",
+      "basis": "The intended path has one member. Percent-decoding %2F before splitting instead traverses two empty keys. Both paths resolve to distinguishable Strings.",
+      "falsifier": "An exception, non-String leaf, or any difference from the stated fragment or selected leaf.",
+      "expected": {
+        "parent": {
+          "return": "#/%2F → split"
+        },
+        "fix": {
+          "return": "#/%7E1 → slash"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Escape tildes only, leaving a literal slash to become a structural delimiter.",
+        "observation": "On a fresh object put \"slash\" at literal key \"/\" and put a nested object at key \"\" containing \"split\" at key \"\". Serialize the single literal token \"/\" and query the fragment. Parent: #/%2F → split. Landing: #/%7E1 → slash.",
+        "independentControl": "On a fresh fixture doc.query(\"/stable/id\") and doc.getJSONObject(\"stable\").getString(\"id\") both return the String control."
+      }
+    },
+    {
+      "id": "space",
+      "briefId": "1083.5",
+      "role": "Remaining defect",
+      "subjectId": "subject-68978afb822a",
+      "method": "original-jvm",
+      "control": "ordinary",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "Build the single token \"a b\", serialize it, then query that emitted fragment with an independent URI reader: use java.net.URI.create(fragment).getFragment(), prefix nothing, and pass that decoded plain pointer to doc.query.",
+      "statement": "Build the single token \"a b\", serialize it, then query that emitted fragment with an independent URI reader: use java.net.URI.create(fragment).getFragment(), prefix nothing, and pass that decoded plain pointer to doc.query. Parent: #/a+b → plus. Landing: #/a+b → plus.",
+      "basis": "RFC 6901 §6 and RFC 3986 §2.1 require encoding the space as %20. A URI fragment preserves literal +. Both serializers should lack interoperable space encoding.",
+      "falsifier": "An exception, non-String leaf, or any difference from the stated fragment or selected leaf.",
+      "expected": {
+        "parent": {
+          "return": "#/a+b → plus"
+        },
+        "fix": {
+          "return": "#/a+b → plus"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "A URI-compatible serializer emits #/a%20b, so the independent reader selects space.",
+        "observation": "Build the single token \"a b\", serialize it, then query that emitted fragment with an independent URI reader: use java.net.URI.create(fragment).getFragment(), prefix nothing, and pass that decoded plain pointer to doc.query. Parent: #/a+b → plus. Landing: #/a+b → plus.",
+        "independentControl": "On a fresh fixture doc.query(\"/stable/id\") and doc.getJSONObject(\"stable\").getString(\"id\") both return the String control.",
+        "remainingQuestion": "Does the emitted fragment recover the forward literal keys on the landing? See 1083.1."
+      }
+    },
+    {
+      "id": "plus",
+      "briefId": "1083.6",
+      "role": "Remaining defect",
+      "subjectId": "subject-68978afb822a",
+      "method": "original-jvm",
+      "control": "ordinary",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "Supply the external fragment \"#/a+b\" directly to doc.query on the same two literal keys.",
+      "statement": "Supply the external fragment \"#/a+b\" directly to doc.query on the same two literal keys. Parent: space. Landing: space.",
+      "basis": "A plus is permitted as a literal fragment character under RFC 3986. The form decoder treats it as a space. Both readers should lack literal-plus selection.",
+      "falsifier": "An exception, non-String leaf, or any difference from the stated selected leaf.",
+      "expected": {
+        "parent": {
+          "return": "space"
+        },
+        "fix": {
+          "return": "space"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "A URI-compatible reader preserves + and returns plus.",
+        "observation": "Supply the external fragment \"#/a+b\" directly to doc.query on the same two literal keys. Parent: space. Landing: space.",
+        "independentControl": "On a fresh fixture doc.query(\"/stable/id\") and doc.getJSONObject(\"stable\").getString(\"id\") both return the String control.",
+        "remainingQuestion": "Does the emitted fragment recover the forward literal keys on the landing? See 1083.1."
+      }
+    }
+  ]
+}

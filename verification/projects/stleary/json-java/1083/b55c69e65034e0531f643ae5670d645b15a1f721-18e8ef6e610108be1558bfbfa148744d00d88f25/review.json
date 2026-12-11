@@ -1,0 +1,1432 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/stleary/json-java/pull/1083",
+  "kind": "landed",
+  "summary": "Preserve ordered literal member names across JSON Pointer fragment serialization and readback.",
+  "revisions": {
+    "parent": "b55c69e65034e0531f643ae5670d645b15a1f721",
+    "fix": "18e8ef6e610108be1558bfbfa148744d00d88f25"
+  },
+  "compare": "https://github.com/stleary/json-java/compare/b55c69e65034e0531f643ae5670d645b15a1f721...18e8ef6e610108be1558bfbfa148744d00d88f25",
+  "submittedHead": "f875ab2fc781ad77a12f35a74d8345e836bb5dfe",
+  "targetTip": "b55c69e65034e0531f643ae5670d645b15a1f721",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "intent",
+      "briefId": "1083.1",
+      "role": "Intent",
+      "subjectId": "subject-68978afb822a",
+      "method": "original-jvm",
+      "control": "ordinary",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "Serialize the ordered literal tokens (\"~1\",\"~0\") and query the resulting fragment.",
+      "statement": "Serialize the ordered literal tokens (\"~1\",\"~0\") and query the resulting fragment. Parent: #/%7E1/%7E0 → forward alias. Landing: #/%7E01/%7E00 → forward.",
+      "basis": "The first key begins with a literal tilde, as does the second. Each tilde needs ~0 before percent encoding. Direct nested member access identifies forward.",
+      "falsifier": "An exception, non-String leaf, or any difference from the stated fragment or selected leaf.",
+      "expected": {
+        "parent": {
+          "return": "#/%7E1/%7E0 → forward alias"
+        },
+        "fix": {
+          "return": "#/%7E01/%7E00 → forward"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Percent-encode literal tokens without pointer escaping.",
+        "observation": "Serialize the ordered literal tokens (\"~1\",\"~0\") and query the resulting fragment. Parent: #/%7E1/%7E0 → forward alias. Landing: #/%7E01/%7E00 → forward.",
+        "independentControl": "On a fresh fixture doc.query(\"/stable/id\") and doc.getJSONObject(\"stable\").getString(\"id\") both return the String control."
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONPointer",
+        "org.json.JSONObject",
+        "org.json.JSONPointer$Builder"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "0849cdbf4aa59bf143f8727598256491536599cc3b8c32325f326eb4a3cc9910",
+          "org.json.JSONPointer": "60a27d3ec5eaf56a459cd85a8c4882551fb309fab62cd5a2602c1a9aae588746",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        },
+        "parent": {
+          "PublicCaller": "0849cdbf4aa59bf143f8727598256491536599cc3b8c32325f326eb4a3cc9910",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "intent",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "#/%7E1/%7E0 → forward alias"
+          },
+          "receipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "intent",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "#/%7E01/%7E00 → forward"
+          },
+          "receipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261211-111230-pr-json-java-1083-fd-review-a3744841",
+        "receipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/change-plan/receipts/d2ceb7245c25a23028ce849534fe694192fef8ff756da3942e233860945b26ac.json",
+        "changePlan": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/change-plan/result.json"
+      }
+    },
+    {
+      "id": "reverse",
+      "briefId": "1083.2",
+      "role": "Variation",
+      "subjectId": "subject-68978afb822a",
+      "method": "original-jvm",
+      "control": "ordinary",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "Repeat the intent history changing only token order to (\"~0\",\"~1\").",
+      "statement": "Repeat the intent history changing only token order to (\"~0\",\"~1\"). Parent: #/%7E0/%7E1 → reverse alias. Landing: #/%7E00/%7E01 → reverse.",
+      "basis": "Reversing traversal visits the other nested object. The four distinct leaf labels make order observable.",
+      "falsifier": "An exception, non-String leaf, or any difference from the stated fragment or selected leaf.",
+      "expected": {
+        "parent": {
+          "return": "#/%7E0/%7E1 → reverse alias"
+        },
+        "fix": {
+          "return": "#/%7E00/%7E01 → reverse"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Sort tokens before serialization or always emit the forward path.",
+        "observation": "Repeat the intent history changing only token order to (\"~0\",\"~1\"). Parent: #/%7E0/%7E1 → reverse alias. Landing: #/%7E00/%7E01 → reverse.",
+        "independentControl": "On a fresh fixture doc.query(\"/stable/id\") and doc.getJSONObject(\"stable\").getString(\"id\") both return the String control."
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONPointer",
+        "org.json.JSONObject",
+        "org.json.JSONPointer$Builder"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "0849cdbf4aa59bf143f8727598256491536599cc3b8c32325f326eb4a3cc9910",
+          "org.json.JSONPointer": "60a27d3ec5eaf56a459cd85a8c4882551fb309fab62cd5a2602c1a9aae588746",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        },
+        "parent": {
+          "PublicCaller": "0849cdbf4aa59bf143f8727598256491536599cc3b8c32325f326eb4a3cc9910",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "reverse",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "#/%7E0/%7E1 → reverse alias"
+          },
+          "receipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "reverse",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "#/%7E00/%7E01 → reverse"
+          },
+          "receipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261211-111230-pr-json-java-1083-fd-review-a3744841",
+        "receipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/change-plan/receipts/ad5eeb374b28bc7c914d20cf1eed4e6a4058672ab96c5502d3948904ee5da2b8.json",
+        "changePlan": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/change-plan/result.json"
+      }
+    },
+    {
+      "id": "ordinary",
+      "briefId": "1083.3",
+      "role": "Control",
+      "subjectId": "subject-68978afb822a",
+      "method": "original-jvm",
+      "control": "ordinary",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "Serialize (\"stable\",\"id\") and query the fragment.",
+      "statement": "Serialize (\"stable\",\"id\") and query the fragment. Parent: #/stable/id → control. Landing: #/stable/id → control.",
+      "basis": "These ordinary tokens are unchanged by either escape step. Direct nested member access identifies control.",
+      "falsifier": "An exception, non-String leaf, or any difference from the stated fragment or selected leaf.",
+      "expected": {
+        "parent": {
+          "return": "#/stable/id → control"
+        },
+        "fix": {
+          "return": "#/stable/id → control"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Escape a structural separator along with the token characters.",
+        "observation": "Serialize (\"stable\",\"id\") and query the fragment. Parent: #/stable/id → control. Landing: #/stable/id → control.",
+        "independentControl": "On a fresh object doc.query(\"\") returns the root by identity. Direct member reads independently give control.",
+        "remainingQuestion": "Does the emitted fragment recover the forward literal keys on the landing? See 1083.1."
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONPointer",
+        "org.json.JSONObject",
+        "org.json.JSONPointer$Builder"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "0849cdbf4aa59bf143f8727598256491536599cc3b8c32325f326eb4a3cc9910",
+          "org.json.JSONPointer": "60a27d3ec5eaf56a459cd85a8c4882551fb309fab62cd5a2602c1a9aae588746",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        },
+        "parent": {
+          "PublicCaller": "0849cdbf4aa59bf143f8727598256491536599cc3b8c32325f326eb4a3cc9910",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "ordinary",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "#/stable/id → control"
+          },
+          "receipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "ordinary",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "#/stable/id → control"
+          },
+          "receipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261211-111230-pr-json-java-1083-fd-review-a3744841",
+        "receipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/change-plan/receipts/ea07b2a31a35a41b8abe71c045816d2264e07f239a2e66ffd33c64049974fcfd.json",
+        "changePlan": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/change-plan/result.json"
+      }
+    },
+    {
+      "id": "slash",
+      "briefId": "1083.4",
+      "role": "Challenge",
+      "subjectId": "subject-68978afb822a",
+      "method": "original-jvm",
+      "control": "ordinary",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "On a fresh object put \"slash\" at literal key \"/\" and put a nested object at key \"\" containing \"split\" at key \"\". Serialize the single literal token \"/\" and query the fragment.",
+      "statement": "On a fresh object put \"slash\" at literal key \"/\" and put a nested object at key \"\" containing \"split\" at key \"\". Serialize the single literal token \"/\" and query the fragment. Parent: #/%2F → split. Landing: #/%7E1 → slash.",
+      "basis": "The intended path has one member. Percent-decoding %2F before splitting instead traverses two empty keys. Both paths resolve to distinguishable Strings.",
+      "falsifier": "An exception, non-String leaf, or any difference from the stated fragment or selected leaf.",
+      "expected": {
+        "parent": {
+          "return": "#/%2F → split"
+        },
+        "fix": {
+          "return": "#/%7E1 → slash"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Escape tildes only, leaving a literal slash to become a structural delimiter.",
+        "observation": "On a fresh object put \"slash\" at literal key \"/\" and put a nested object at key \"\" containing \"split\" at key \"\". Serialize the single literal token \"/\" and query the fragment. Parent: #/%2F → split. Landing: #/%7E1 → slash.",
+        "independentControl": "On a fresh fixture doc.query(\"/stable/id\") and doc.getJSONObject(\"stable\").getString(\"id\") both return the String control."
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONPointer",
+        "org.json.JSONObject",
+        "org.json.JSONPointer$Builder"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "0849cdbf4aa59bf143f8727598256491536599cc3b8c32325f326eb4a3cc9910",
+          "org.json.JSONPointer": "60a27d3ec5eaf56a459cd85a8c4882551fb309fab62cd5a2602c1a9aae588746",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        },
+        "parent": {
+          "PublicCaller": "0849cdbf4aa59bf143f8727598256491536599cc3b8c32325f326eb4a3cc9910",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "slash",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "#/%2F → split"
+          },
+          "receipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "slash",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "#/%7E1 → slash"
+          },
+          "receipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261211-111230-pr-json-java-1083-fd-review-a3744841",
+        "receipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/change-plan/receipts/5ee06e94fe469e5acc7e44a8d523133de5ec81cf030343b610514e341b691dd1.json",
+        "changePlan": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/change-plan/result.json"
+      }
+    },
+    {
+      "id": "space",
+      "briefId": "1083.5",
+      "role": "Remaining defect",
+      "subjectId": "subject-68978afb822a",
+      "method": "original-jvm",
+      "control": "ordinary",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "Build the single token \"a b\", serialize it, then query that emitted fragment with an independent URI reader: use java.net.URI.create(fragment).getFragment(), prefix nothing, and pass that decoded plain pointer to doc.query.",
+      "statement": "Build the single token \"a b\", serialize it, then query that emitted fragment with an independent URI reader: use java.net.URI.create(fragment).getFragment(), prefix nothing, and pass that decoded plain pointer to doc.query. Parent: #/a+b → plus. Landing: #/a+b → plus.",
+      "basis": "RFC 6901 §6 and RFC 3986 §2.1 require encoding the space as %20. A URI fragment preserves literal +. Both serializers should lack interoperable space encoding.",
+      "falsifier": "An exception, non-String leaf, or any difference from the stated fragment or selected leaf.",
+      "expected": {
+        "parent": {
+          "return": "#/a+b → plus"
+        },
+        "fix": {
+          "return": "#/a+b → plus"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "A URI-compatible serializer emits #/a%20b, so the independent reader selects space.",
+        "observation": "Build the single token \"a b\", serialize it, then query that emitted fragment with an independent URI reader: use java.net.URI.create(fragment).getFragment(), prefix nothing, and pass that decoded plain pointer to doc.query. Parent: #/a+b → plus. Landing: #/a+b → plus.",
+        "independentControl": "On a fresh fixture doc.query(\"/stable/id\") and doc.getJSONObject(\"stable\").getString(\"id\") both return the String control.",
+        "remainingQuestion": "Does the emitted fragment recover the forward literal keys on the landing? See 1083.1."
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONPointer",
+        "org.json.JSONObject",
+        "org.json.JSONPointer$Builder"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "0849cdbf4aa59bf143f8727598256491536599cc3b8c32325f326eb4a3cc9910",
+          "org.json.JSONPointer": "60a27d3ec5eaf56a459cd85a8c4882551fb309fab62cd5a2602c1a9aae588746",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        },
+        "parent": {
+          "PublicCaller": "0849cdbf4aa59bf143f8727598256491536599cc3b8c32325f326eb4a3cc9910",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "space",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "#/a+b → plus"
+          },
+          "receipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "space",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "#/a+b → plus"
+          },
+          "receipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261211-111230-pr-json-java-1083-fd-review-a3744841",
+        "receipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/change-plan/receipts/5dc30913e7b9d91b874496bf0570b41c573b7ff998a89508a45833e9753d60cd.json",
+        "changePlan": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/change-plan/result.json"
+      }
+    },
+    {
+      "id": "plus",
+      "briefId": "1083.6",
+      "role": "Remaining defect",
+      "subjectId": "subject-68978afb822a",
+      "method": "original-jvm",
+      "control": "ordinary",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "Supply the external fragment \"#/a+b\" directly to doc.query on the same two literal keys.",
+      "statement": "Supply the external fragment \"#/a+b\" directly to doc.query on the same two literal keys. Parent: space. Landing: space.",
+      "basis": "A plus is permitted as a literal fragment character under RFC 3986. The form decoder treats it as a space. Both readers should lack literal-plus selection.",
+      "falsifier": "An exception, non-String leaf, or any difference from the stated selected leaf.",
+      "expected": {
+        "parent": {
+          "return": "space"
+        },
+        "fix": {
+          "return": "space"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "A URI-compatible reader preserves + and returns plus.",
+        "observation": "Supply the external fragment \"#/a+b\" directly to doc.query on the same two literal keys. Parent: space. Landing: space.",
+        "independentControl": "On a fresh fixture doc.query(\"/stable/id\") and doc.getJSONObject(\"stable\").getString(\"id\") both return the String control.",
+        "remainingQuestion": "Does the emitted fragment recover the forward literal keys on the landing? See 1083.1."
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONPointer",
+        "org.json.JSONObject"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "0849cdbf4aa59bf143f8727598256491536599cc3b8c32325f326eb4a3cc9910",
+          "org.json.JSONPointer": "60a27d3ec5eaf56a459cd85a8c4882551fb309fab62cd5a2602c1a9aae588746",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91"
+        },
+        "parent": {
+          "PublicCaller": "0849cdbf4aa59bf143f8727598256491536599cc3b8c32325f326eb4a3cc9910",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "plus",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "space"
+          },
+          "receipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "plus",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "space"
+          },
+          "receipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261211-111230-pr-json-java-1083-fd-review-a3744841",
+        "receipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/change-plan/receipts/ce2f14fe89db13e44fc761130aa4a3f931eb2f0778c606492b870b265d363598.json",
+        "changePlan": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/change-plan/result.json"
+      }
+    },
+    {
+      "id": "forward-property",
+      "parentQuestions": [
+        "intent"
+      ],
+      "role": "Formal obligation",
+      "subjectId": "subject-68978afb822a",
+      "method": "strict-native with original-JVM predicate readbacks",
+      "control": "ordinary",
+      "requiresRoles": [
+        "compile",
+        "checker",
+        "observation"
+      ],
+      "statement": "For history 0 the emitted fragment spells #/%7E01/%7E00 and queries the literal nested member (~1, ~0). The parent should violate this property and the landed revision should satisfy it.",
+      "domain": "PublicCaller.roundTripsForward(history), history == 0, original root artifact on JDK 8, strict unwind 32 and maximum array length 96.",
+      "basis": "The first key begins with a literal tilde, as does the second. Each tilde needs ~0 before percent encoding. Direct nested member access identifies forward.",
+      "observerChallenge": {
+        "alternative": "Percent-encode literal tokens without pointer escaping.",
+        "observation": "Serialize the ordered literal tokens (\"~1\",\"~0\") and query the resulting fragment. Parent: #/%7E1/%7E0 → forward alias. Landing: #/%7E01/%7E00 → forward.",
+        "independentControl": "On a fresh fixture doc.query(\"/stable/id\") and doc.getJSONObject(\"stable\").getString(\"id\") both return the String control."
+      },
+      "falsifier": "Parent returns true, landing returns false, or either JVM replay throws. A checker stop leaves formal qualification open.",
+      "sides": {
+        "parent": {
+          "claim": "forward-property",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "receipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/native-parent.json",
+          "conclusion": "refuted by original JVM",
+          "witnesses": [
+            [
+              "0"
+            ]
+          ],
+          "observations": [
+            {
+              "args": [
+                "0"
+              ],
+              "value": false
+            }
+          ],
+          "formalConclusion": "open",
+          "checkerBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.HashSet.<init>(Ljava/util/Collection;)V (java.util.HashSet.<init>(java.util.Collection) at org.json.JSONObject.<clinit>:152). With --gaps assume it assumes instead that java.util.HashSet.<init>(java.util.Collection) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+        },
+        "fix": {
+          "claim": "forward-property",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "receipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/native-fix.json",
+          "conclusion": "matched on every replayed input",
+          "witnesses": [],
+          "observations": [
+            {
+              "args": [
+                "0"
+              ],
+              "value": true
+            }
+          ],
+          "formalConclusion": "open",
+          "checkerBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.HashSet.<init>(Ljava/util/Collection;)V (java.util.HashSet.<init>(java.util.Collection) at org.json.JSONObject.<clinit>:152). With --gaps assume it assumes instead that java.util.HashSet.<init>(java.util.Collection) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261211-111230-pr-json-java-1083-fd-review-e69a7ddc",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "e9d97bb04e852430ef74e61288a93aa925a6f3f6",
+      "finishedAt": "2026-12-11T17:52:21+00:00",
+      "receiptSha256": "512c8610301ff4e349df1bde1e1c2aff0166a1ee410e71bfa3f5fa61e8a13bf7",
+      "specification": "../../../../../jobs/2026/12/11/20261211-111230-pr-json-java-1083-fd-review-e69a7ddc.json",
+      "wallSeconds": 36.0,
+      "previousRegistration": "recorded against the preceding version of the plan or setup",
+      "evidence": "runs/20261211-111230-pr-json-java-1083-fd-review-e69a7ddc/execution.json",
+      "gradedAgainst": {
+        "revision": 2,
+        "planSha256": "23e42df9972a40362186778876046e19d837d01bb856b664b1e7cdea6a72e896",
+        "rows": [
+          {
+            "claim": "intent",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "#/%7E1/%7E0 → forward alias"
+            }
+          },
+          {
+            "claim": "reverse",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "#/%7E0/%7E1 → reverse alias"
+            }
+          },
+          {
+            "claim": "ordinary",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "#/stable/id → control"
+            }
+          },
+          {
+            "claim": "slash",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "#/%2F → split"
+            }
+          },
+          {
+            "claim": "space",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "#/a+b → plus"
+            }
+          },
+          {
+            "claim": "plus",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "space"
+            }
+          },
+          {
+            "claim": "intent",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "#/%7E01/%7E00 → forward"
+            }
+          },
+          {
+            "claim": "reverse",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "#/%7E00/%7E01 → reverse"
+            }
+          },
+          {
+            "claim": "ordinary",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "#/stable/id → control"
+            }
+          },
+          {
+            "claim": "slash",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "#/%7E1 → slash"
+            }
+          },
+          {
+            "claim": "space",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "#/a+b → plus"
+            }
+          },
+          {
+            "claim": "plus",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "space"
+            }
+          }
+        ],
+        "basis": "the attempt's own collected outcomes, held to the predictions of the plan it ran under; its artifacts' binding to the setup is not checked again here"
+      },
+      "openPairedClaims": {}
+    },
+    {
+      "job": "20261211-111230-pr-json-java-1083-fd-review-deca08a1",
+      "state": "invalid",
+      "blocker": "the project worker command differs from its registered directory or work key"
+    },
+    {
+      "job": "20261211-111230-pr-json-java-1083-fd-review-521e1882",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 1,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "7c2d3c3a1444bb0d7b9f271b8dd1da40ccf1be5b",
+      "finishedAt": "2026-12-11T17:52:20+00:00",
+      "receiptSha256": "325d4dd4d2ff9ca14b2c6ea49919dce34fdfe963a46c430a5089ecb2b7eb5468",
+      "specification": "../../../../../jobs/2026/12/11/20261211-111230-pr-json-java-1083-fd-review-521e1882.json",
+      "wallSeconds": 35.6,
+      "evidence": "runs/20261211-111230-pr-json-java-1083-fd-review-521e1882/execution.json"
+    },
+    {
+      "job": "20261211-111230-pr-json-java-1083-fd-review-a3744841",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "7c2d3c3a1444bb0d7b9f271b8dd1da40ccf1be5b",
+      "finishedAt": "2026-12-11T17:58:39+00:00",
+      "receiptSha256": "b1df9304701d05321e1ad38c632dbf02cf240763857098370c0e33cb8cf16454",
+      "specification": "../../../../../jobs/2026/12/11/20261211-111230-pr-json-java-1083-fd-review-a3744841.json",
+      "wallSeconds": 52.5,
+      "changePlan": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/change-plan/result.json",
+      "evidence": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [
+    "runs/20261211-111230-pr-json-java-1083-fd-review-521e1882/fresh-builds.json",
+    "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/fresh-builds.json"
+  ],
+  "jarComparisons": {
+    "runs/20261211-111230-pr-json-java-1083-fd-review-521e1882/fresh-builds.json": [
+      "fix json-20260814.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries.",
+      "parent json-20260814.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries."
+    ],
+    "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/fresh-builds.json": [
+      "fix json-20260814.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries.",
+      "parent json-20260814.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries."
+    ]
+  },
+  "setup": {
+    "lock": "verification/setups/pr-json-java-1083-fdd889a05ba3/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-1.8.0_512",
+      "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+      "treeSha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/7558ce8653db2e386a479b270477927e0c984b2af916dbfe60089004ff2bba64.json",
+        "job": "20261211-111230-pr-json-java-1083-fd-pr-1083-landed-tests-0f56e2e2",
+        "jobStatus": "passed"
+      },
+      {
+        "task": "caller-runtime",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/86c45447e7dd3e6b3ccca479008bf9e4455cdb2a7079cd176c82a4b03459b758.json",
+        "job": "20261211-111230-pr-json-java-1083-fd-pr-1083-caller-runti-61cdd5d9",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "ordinary"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [
+      "forward-property"
+    ],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 14
+    },
+    "timeToFirstUsefulSeconds": 23990.667653,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "planRevision": {
+    "revision": 3,
+    "planSha256": "44e3cb047d5b643997fc5431dd7921e7260cd41271ca0f133e7e112f88767055",
+    "frozenSha256": "cc9f4d17bc54c58aae887e29ba2ffaf13de6d8e52974ddac3ed9280b7ca25335",
+    "revisions": [
+      {
+        "revision": 1,
+        "by": {
+          "phase": "domain",
+          "run": "pr-json-java-1083-fdd889a05ba3-brief"
+        },
+        "at": "2026-12-11T14:11:28Z",
+        "what": "Bind each history to the prepared caller and its loaded JSON classes on the receipt-derived root classpath.",
+        "why": "Exact class origins and digests distinguish observations on the two original releases. Each history also checks direct member controls.",
+        "kinds": [
+          "check",
+          "control",
+          "observation",
+          "prediction"
+        ],
+        "planSha256": "4d70679833c8308f2fcb304a11e8d002804670406749e71b61c6e113727284b9",
+        "registers": [
+          "intent",
+          "ordinary",
+          "plus",
+          "reverse",
+          "slash",
+          "space"
+        ]
+      },
+      {
+        "revision": 2,
+        "by": {
+          "phase": "domain",
+          "run": "pr-json-java-1083-fdd889a05ba3-brief"
+        },
+        "at": "2026-12-11T14:11:40Z",
+        "what": "Expand the root classpath of receipt 86c45447e7dd into its parent and fix entries before admission.",
+        "why": "project-job stopped in ordered_inputs on the receipt key. jobs/classpath.py write resolved the same scope to one original jar per revision.",
+        "kinds": [
+          "observation"
+        ],
+        "planSha256": "23e42df9972a40362186778876046e19d837d01bb856b664b1e7cdea6a72e896"
+      },
+      {
+        "revision": 3,
+        "by": {
+          "phase": "domain",
+          "run": "pr-json-java-1083-fdd889a05ba3-brief"
+        },
+        "at": "2026-12-11T14:15:20Z",
+        "what": "Give the strict forward predicate its own verdict and bind the separate change-plan replays for all six observations.",
+        "why": "The worker emits a Boolean checker verdict and a String observation for the forward path. The publisher requires one kind per claim and revision. The predicate, caller bytes, domain, control, predictions and bounds stay the same.",
+        "kinds": [
+          "check",
+          "question"
+        ],
+        "planSha256": "44e3cb047d5b643997fc5431dd7921e7260cd41271ca0f133e7e112f88767055",
+        "registers": [
+          "*",
+          "forward-property",
+          "intent"
+        ]
+      }
+    ]
+  },
+  "planSha256": "44e3cb047d5b643997fc5431dd7921e7260cd41271ca0f133e7e112f88767055",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "1c66a227ab1569bc12dc59da051bf008c34187fb21101c4e97cbd0fcae57b534"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/stleary/json-java/pull/1083",
+    "revisions": {
+      "parent": "b55c69e65034e0531f643ae5670d645b15a1f721",
+      "fix": "18e8ef6e610108be1558bfbfa148744d00d88f25"
+    },
+    "trees": {
+      "parent": "cf0a55fced4cf55d45ca5ff4d9c1c73731583577",
+      "fix": "c1a02d11dc2fb4ba3d4a860361e7352e80adba8e"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-68978afb822a",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/main/java/org/json/JSONPointer.java",
+            "blob": "f4cff541cc308d10657adb3f8c2de1d0ad25b9e3",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "json",
+              "type": "bundle",
+              "path": "pom.xml",
+              "blob": "127f9c017af8e2484abfdea45ed670fb2a5e2372"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/org/json/JSONPointer.java",
+            "blob": "83a0690d7a3d691439fba127e8cb801b7ada743f",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "json",
+              "type": "bundle",
+              "path": "pom.xml",
+              "blob": "127f9c017af8e2484abfdea45ed670fb2a5e2372"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-8ee0d969ab50",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/test/java/org/json/junit/JSONPointerTest.java",
+            "blob": "bbea5d2a375dceebca5d0ce31b7b3389f108d100",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "json",
+              "type": "bundle",
+              "path": "pom.xml",
+              "blob": "127f9c017af8e2484abfdea45ed670fb2a5e2372"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/test/java/org/json/junit/JSONPointerTest.java",
+            "blob": "7095d45da8aa50a10652f1650b9aee8143463b50",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "json",
+              "type": "bundle",
+              "path": "pom.xml",
+              "blob": "127f9c017af8e2484abfdea45ed670fb2a5e2372"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "intent",
+      "domain": "Serialize the ordered literal tokens (\"~1\",\"~0\") and query the resulting fragment.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Serialize the ordered literal tokens (\"~1\",\"~0\") and query the resulting fragment. Parent: #/%7E1/%7E0 → forward alias. Landing: #/%7E01/%7E00 → forward.",
+      "basis": "The first key begins with a literal tilde, as does the second. Each tilde needs ~0 before percent encoding. Direct nested member access identifies forward.",
+      "falsifier": "An exception, non-String leaf, or any difference from the stated fragment or selected leaf.",
+      "control": "ordinary",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "#/%7E1/%7E0 → forward alias"
+        },
+        "fix": {
+          "return": "#/%7E01/%7E00 → forward"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json",
+          "observed": {
+            "return": "#/%7E1/%7E0 → forward alias"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json",
+          "observed": {
+            "return": "#/%7E01/%7E00 → forward"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/change-plan/receipts/d2ceb7245c25a23028ce849534fe694192fef8ff756da3942e233860945b26ac.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "reverse",
+      "domain": "Repeat the intent history changing only token order to (\"~0\",\"~1\").",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Repeat the intent history changing only token order to (\"~0\",\"~1\"). Parent: #/%7E0/%7E1 → reverse alias. Landing: #/%7E00/%7E01 → reverse.",
+      "basis": "Reversing traversal visits the other nested object. The four distinct leaf labels make order observable.",
+      "falsifier": "An exception, non-String leaf, or any difference from the stated fragment or selected leaf.",
+      "control": "ordinary",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "#/%7E0/%7E1 → reverse alias"
+        },
+        "fix": {
+          "return": "#/%7E00/%7E01 → reverse"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json",
+          "observed": {
+            "return": "#/%7E0/%7E1 → reverse alias"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json",
+          "observed": {
+            "return": "#/%7E00/%7E01 → reverse"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/change-plan/receipts/ad5eeb374b28bc7c914d20cf1eed4e6a4058672ab96c5502d3948904ee5da2b8.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "ordinary",
+      "domain": "Serialize (\"stable\",\"id\") and query the fragment.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Serialize (\"stable\",\"id\") and query the fragment. Parent: #/stable/id → control. Landing: #/stable/id → control.",
+      "basis": "These ordinary tokens are unchanged by either escape step. Direct nested member access identifies control.",
+      "falsifier": "An exception, non-String leaf, or any difference from the stated fragment or selected leaf.",
+      "control": "ordinary",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "#/stable/id → control"
+        },
+        "fix": {
+          "return": "#/stable/id → control"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json",
+          "observed": {
+            "return": "#/stable/id → control"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json",
+          "observed": {
+            "return": "#/stable/id → control"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/change-plan/receipts/ea07b2a31a35a41b8abe71c045816d2264e07f239a2e66ffd33c64049974fcfd.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "slash",
+      "domain": "On a fresh object put \"slash\" at literal key \"/\" and put a nested object at key \"\" containing \"split\" at key \"\". Serialize the single literal token \"/\" and query the fragment.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "On a fresh object put \"slash\" at literal key \"/\" and put a nested object at key \"\" containing \"split\" at key \"\". Serialize the single literal token \"/\" and query the fragment. Parent: #/%2F → split. Landing: #/%7E1 → slash.",
+      "basis": "The intended path has one member. Percent-decoding %2F before splitting instead traverses two empty keys. Both paths resolve to distinguishable Strings.",
+      "falsifier": "An exception, non-String leaf, or any difference from the stated fragment or selected leaf.",
+      "control": "ordinary",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "#/%2F → split"
+        },
+        "fix": {
+          "return": "#/%7E1 → slash"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json",
+          "observed": {
+            "return": "#/%2F → split"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json",
+          "observed": {
+            "return": "#/%7E1 → slash"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/change-plan/receipts/5ee06e94fe469e5acc7e44a8d523133de5ec81cf030343b610514e341b691dd1.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "space",
+      "domain": "Build the single token \"a b\", serialize it, then query that emitted fragment with an independent URI reader: use java.net.URI.create(fragment).getFragment(), prefix nothing, and pass that decoded plain pointer to doc.query.",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "Build the single token \"a b\", serialize it, then query that emitted fragment with an independent URI reader: use java.net.URI.create(fragment).getFragment(), prefix nothing, and pass that decoded plain pointer to doc.query. Parent: #/a+b → plus. Landing: #/a+b → plus.",
+      "basis": "RFC 6901 §6 and RFC 3986 §2.1 require encoding the space as %20. A URI fragment preserves literal +. Both serializers should lack interoperable space encoding.",
+      "falsifier": "An exception, non-String leaf, or any difference from the stated fragment or selected leaf.",
+      "control": "ordinary",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "return": "#/a+b → plus"
+        },
+        "fix": {
+          "return": "#/a+b → plus"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json",
+          "observed": {
+            "return": "#/a+b → plus"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json",
+          "observed": {
+            "return": "#/a+b → plus"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/change-plan/receipts/5dc30913e7b9d91b874496bf0570b41c573b7ff998a89508a45833e9753d60cd.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "plus",
+      "domain": "Supply the external fragment \"#/a+b\" directly to doc.query on the same two literal keys.",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "Supply the external fragment \"#/a+b\" directly to doc.query on the same two literal keys. Parent: space. Landing: space.",
+      "basis": "A plus is permitted as a literal fragment character under RFC 3986. The form decoder treats it as a space. Both readers should lack literal-plus selection.",
+      "falsifier": "An exception, non-String leaf, or any difference from the stated selected leaf.",
+      "control": "ordinary",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "return": "space"
+        },
+        "fix": {
+          "return": "space"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json",
+          "observed": {
+            "return": "space"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json",
+          "observed": {
+            "return": "space"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/change-plan/receipts/ce2f14fe89db13e44fc761130aa4a3f931eb2f0778c606492b870b265d363598.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "forward-property",
+      "domain": "PublicCaller.roundTripsForward(history), history == 0, original root artifact on JDK 8, strict unwind 32 and maximum array length 96.",
+      "role": "Formal obligation",
+      "population": "new",
+      "statement": "For history 0 the emitted fragment spells #/%7E01/%7E00 and queries the literal nested member (~1, ~0). The parent should violate this property and the landed revision should satisfy it.",
+      "basis": "The first key begins with a literal tilde, as does the second. Each tilde needs ~0 before percent encoding. Direct nested member access identifies forward.",
+      "falsifier": "Parent returns true, landing returns false, or either JVM replay throws. A checker stop leaves formal qualification open.",
+      "control": "ordinary",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "refuted by original JVM",
+          "receipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/native-parent.json"
+        },
+        "fix": {
+          "outcome": "matched on every replayed input",
+          "receipt": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/native-fix.json"
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.HashSet.<init>(Ljava/util/Collection;)V (java.util.HashSet.<init>(java.util.Collection) at org.json.JSONObject.<clinit>:152). With --gaps assume it assumes instead that java.util.HashSet.<init>(java.util.Collection) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 7
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "intent",
+      "reverse",
+      "ordinary",
+      "slash",
+      "space",
+      "plus",
+      "forward-property"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "compatible",
+          "version": "8"
+        },
+        "resolved": {
+          "version": "1.8.0_512",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
+        },
+        "receiptKey": "86c45447e7dd3e6b3ccca479008bf9e4455cdb2a7079cd176c82a4b03459b758",
+        "jobReceiptSha256": "491f4ca50c2e7c70d1ab4d51e6bddd921a3c62593d9fdc0a54190d2dfd4a973d",
+        "revisions": {
+          "parent": "b55c69e65034e0531f643ae5670d645b15a1f721",
+          "fix": "18e8ef6e610108be1558bfbfa148744d00d88f25"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "compatible",
+          "version": "8"
+        },
+        "resolved": {
+          "version": "1.8.0_512",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
+        },
+        "receiptKey": "86c45447e7dd3e6b3ccca479008bf9e4455cdb2a7079cd176c82a4b03459b758",
+        "jobReceiptSha256": "491f4ca50c2e7c70d1ab4d51e6bddd921a3c62593d9fdc0a54190d2dfd4a973d",
+        "revisions": {
+          "parent": "b55c69e65034e0531f643ae5670d645b15a1f721",
+          "fix": "18e8ef6e610108be1558bfbfa148744d00d88f25"
+        }
+      },
+      "checker": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "compatible",
+          "version": "8"
+        },
+        "resolved": {
+          "version": "1.8.0_512",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
+        },
+        "receiptKey": "86c45447e7dd3e6b3ccca479008bf9e4455cdb2a7079cd176c82a4b03459b758",
+        "jobReceiptSha256": "491f4ca50c2e7c70d1ab4d51e6bddd921a3c62593d9fdc0a54190d2dfd4a973d",
+        "revisions": {
+          "parent": "b55c69e65034e0531f643ae5670d645b15a1f721",
+          "fix": "18e8ef6e610108be1558bfbfa148744d00d88f25"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.HashSet.<init>(Ljava/util/Collection;)V (java.util.HashSet.<init>(java.util.Collection) at org.json.JSONObject.<clinit>:152). With --gaps assume it assumes instead that java.util.HashSet.<init>(java.util.Collection) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
+  "findings": [
+    {
+      "id": "RC-a89f1bbbfa",
+      "kind": "remaining-defect",
+      "shape": "both",
+      "claim": "space",
+      "role": "Remaining defect",
+      "statement": "Build the single token \"a b\", serialize it, then query that emitted fragment with an independent URI reader: use java.net.URI.create(fragment).getFragment(), prefix nothing, and pass that decoded plain pointer to doc.query. Parent: #/a+b → plus. Landing: #/a+b → plus.",
+      "domain": "Build the single token \"a b\", serialize it, then query that emitted fragment with an independent URI reader: use java.net.URI.create(fragment).getFragment(), prefix nothing, and pass that decoded plain pointer to doc.query.",
+      "observed": {
+        "parent": {
+          "return": "#/a+b → plus"
+        },
+        "fix": {
+          "return": "#/a+b → plus"
+        }
+      },
+      "standing": {
+        "parent": "held",
+        "fix": "held"
+      },
+      "conclusions": {
+        "parent": "matched",
+        "fix": "matched"
+      },
+      "evidence": {
+        "parent": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json",
+        "fix": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json"
+      },
+      "observedSha256": "15bba26f6730240c563f1662459037d8b20840fbdb02dc224737d3e91c705840",
+      "expected": {
+        "parent": {
+          "return": "#/a+b → plus"
+        },
+        "fix": {
+          "return": "#/a+b → plus"
+        }
+      }
+    },
+    {
+      "id": "RC-e3880f4d91",
+      "kind": "remaining-defect",
+      "shape": "both",
+      "claim": "plus",
+      "role": "Remaining defect",
+      "statement": "Supply the external fragment \"#/a+b\" directly to doc.query on the same two literal keys. Parent: space. Landing: space.",
+      "domain": "Supply the external fragment \"#/a+b\" directly to doc.query on the same two literal keys.",
+      "observed": {
+        "parent": {
+          "return": "space"
+        },
+        "fix": {
+          "return": "space"
+        }
+      },
+      "standing": {
+        "parent": "held",
+        "fix": "held"
+      },
+      "conclusions": {
+        "parent": "matched",
+        "fix": "matched"
+      },
+      "evidence": {
+        "parent": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json",
+        "fix": "runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json"
+      },
+      "observedSha256": "6b84ea384e4bafc357a35199c07e739fda34d155572680e2d5eb81a128a26748",
+      "expected": {
+        "parent": {
+          "return": "space"
+        },
+        "fix": {
+          "return": "space"
+        }
+      }
+    }
+  ]
+}
