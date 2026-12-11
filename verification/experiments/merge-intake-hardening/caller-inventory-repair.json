@@ -1,0 +1,114 @@
+{
+  "schema": "merge-caller-inventory-repair/v1",
+  "seal": "ca1f74d837dd86fbe0386d4fc321b44d6c82ba9a1cc679bdea5cdbe07ce152ee",
+  "sealedLine": "ad40ca23733afeefe8a488d5b3b3a4a141f2ba68",
+  "product": "9570e4eeffbf857ef931b884828221827fc8d393",
+  "repairWindowReplay": {
+    "label": "packaged-caller-and-readback-pins",
+    "command": "verification/experiments/merge-intake-hardening/replay.py REPOSITORY --offline",
+    "windows": {
+      "jackson": {
+        "originalPasses": "verification/experiments/merge-intake-hardening/jackson-passes.json",
+        "snapshotDigest": "226d65980272cea850c53faf56e0ceb570715ed4024aee2f76b06a64efb316ed",
+        "newObservations": [
+          1,
+          1,
+          0
+        ],
+        "separateInventory": {
+          "1769": "2026-10-14T02:15:02Z",
+          "1772": "2026-10-14T02:01:32Z"
+        }
+      },
+      "text": {
+        "originalPasses": "verification/experiments/merge-intake-hardening/text-passes.json",
+        "snapshotDigest": "8fe65add0ced1eb131881fb31996a8eb15a11815dbe831cbffdfbae3f5bd0fce",
+        "newObservations": [
+          1,
+          1,
+          0
+        ],
+        "separateInventory": {
+          "768": "2026-09-04T13:49:28Z",
+          "770": "2026-09-03T11:22:57Z"
+        }
+      },
+      "json": {
+        "originalPasses": "verification/experiments/merge-intake-hardening/json-passes.json",
+        "snapshotDigest": "2027a1f77eec25f5d8c10fac443f83dc543d4451924248000ad7ff2c4ae13ac3",
+        "newObservations": [
+          1,
+          1,
+          0
+        ],
+        "separateInventory": {
+          "1078": "2026-09-23T17:09:16Z",
+          "1083": "2026-09-30T13:09:18Z"
+        }
+      }
+    }
+  },
+  "packagedCaller": {
+    "slot": "text-770--single-character-registered",
+    "sourceJob": "20261211-221252-pr-commons-text-770-review-5d37589d",
+    "sealedGrade": {
+      "parent": "refuted",
+      "fix": "open"
+    },
+    "nativeInventory": {
+      "PublicCaller.class": "f38160aad68224d1fe56b6a72720b71b4c8e7d7285fee41a91cc98cf92cf76d9",
+      "PublicCaller$Singleton.class": "dcff426b8d90c6efca00058abdf8d4be402468e7b25461f037c43e7a19f33ce5",
+      "PackagedDistanceCases.class": "6a07e96a3c7ee8756424ace9c7977c72428684f83bbd5bd0621d090e4f6cf520"
+    },
+    "numberedTargetLoadedClasses": {
+      "PublicCaller.class": "f38160aad68224d1fe56b6a72720b71b4c8e7d7285fee41a91cc98cf92cf76d9",
+      "PublicCaller$Singleton.class": "dcff426b8d90c6efca00058abdf8d4be402468e7b25461f037c43e7a19f33ce5",
+      "org/apache/commons/text/similarity/PackagedDistanceCases.class": "6a07e96a3c7ee8756424ace9c7977c72428684f83bbd5bd0621d090e4f6cf520"
+    },
+    "sameCallerJarOnBothTargets": "52a6cd63ffdc83ac1a1a9ac7da739d27cec46486c84e20f38d0517e962a15362",
+    "targetReceipts": {
+      "parent": {
+        "job": "20261211-221252-pr-commons-text-770-review-835374d8",
+        "receipt": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/single-character-registered/runs/20261211-221252-pr-commons-text-770-review-835374d8/receipts/equal-accent-zero-parent/20261211T231407Z-450637f9/result.json",
+        "receiptSha256": "e5b6d46bbd8b601d0ab27b63193c7deb6bec8af677ca06ad2d22c50e7ece1439",
+        "publishedJobStop": "the parent target compiled different caller bytecode",
+        "localTargetStatus": "refuted"
+      },
+      "fix": {
+        "job": "20261211-221252-pr-commons-text-770-review-8868a867",
+        "receipt": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/single-character-registered/runs/20261211-221252-pr-commons-text-770-review-8868a867/receipts/equal-accent-zero-fix/20261211T232343Z-af3015d0/result.json",
+        "receiptSha256": "06234036359323d7e2c74915c4ae670f30aa131cc13ae45f49ca7a1c23b71b3f",
+        "publishedJobStop": "the fix target compiled different caller bytecode",
+        "localTargetStatus": "established"
+      }
+    },
+    "regression": "TheWorkersRow.test_native_receipt_preserves_the_jar_member_name_of_each_compiled_class",
+    "historicalLimit": "The first receipt kept only filenames. A new native attempt must supply its own complete package-relative inventory."
+  },
+  "readbackPins": {
+    "slot": "jackson-1772--empty-builder-registered",
+    "firstSubmission": {
+      "job": "20261211-221134-pr-jackson-core-1772-review-f2546d70",
+      "source": "a648fd5f40245a09f6f931a30dff52dce908c7c2",
+      "rawPlan": "38b4166af1c172c63172789a44dab92d9130541a4dbdb09cfaaf1faefc8f401d",
+      "refusal": "q1, q2, q3, q4, q5, q6: copy the public readback's preparedClasses into the registered claim"
+    },
+    "revisedSubmission": {
+      "job": "20261211-221134-pr-jackson-core-1772-review-1d74b80b",
+      "source": "f52ee23f534773b306737e3e18bb1d94e2bf3abb",
+      "rawPlan": "4660a440622e297e523d7b6e986d22fd6b271476d33ec1ba7a253debab134311",
+      "registered": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5",
+        "q6",
+        "negative-length-on-empty"
+      ]
+    },
+    "historicalRowsUnderFirstPlan": 12,
+    "regression": "Revisions.test_job_refuses_class_pins_present_only_on_the_public_readback"
+  },
+  "receiptReadback": "verification/experiments/merge-intake-hardening/registration-evidence.json"
+}

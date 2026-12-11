@@ -220,9 +220,90 @@ def registration_reassessments(survey, reservation):
             "allowanceCents": {**survey["allowanceCents"], "evaluation": len(positions) * sum(reservation.values())}}
 
 
+def packaged_caller_reassessment(survey, reservation):
+    import effort_policy
+    import merge_intake
+    from project_evidence import JobOutput
+
+    family = Path("llm-dlc/loops/rounds") / survey["parent"]
+    result, = (family / "4/results").glob("*.json")
+    seal, _, line = merge_wave_view.read_seal(ROOT, result, survey["parent"])
+    record = json.loads((HERE / "registration-evidence.json").read_bytes())
+    row, = [r for r in record["members"] if r["failedTargetJobs"]]
+    member, = [m for m in seal["members"] if m["slot"] == row["slot"]]
+    if not (record["seal"] == seal["sealSha256"] and member["outcome"]["state"] == "reported"
+            and row["publication"] == member["outcome"]["evidence"]
+            and row["failedTargetJobs"]["fix"]["localTargetStatus"] == "established"
+            and row["formal"]["sides"]["fix"]["qualifiedTarget"] is None):
+        raise ValueError("a packaged-caller replay needs the sealed publication and the stopped landed target")
+    prior = merge_intake.registration(ROOT, member["mergeIntake"])
+    position, = [p for p in prior["positions"] if p["position"] == member["position"]]
+    previous = prior["views"][member["assessment"]]
+    case = Path(member["case"])
+    key = "packaged-caller-qualification"
+    hint = asset("recovery/packaged-caller.md", "hint")
+    assets = {a["path"]: a for a in previous["assets"] if a["path"].startswith(
+              ("verification/jobs/", "verification/results/", "verification/batches/")) or a["path"].endswith(".routing.json")}
+
+    def add(path, role):
+        item = asset(ROOT / path, role)
+        assets[item["path"]] = item
+        return item["sha256"]
+
+    for path, role in (("plan.json", "registration"), ("caller-target.json", "registration"),
+                       ("handoff.json", "receipt"), ("review.md", "previous-report"), ("evidence-notes.md", "receipt"),
+                       ("public/comparison.json", "registration"), ("public/runtime.json", "registration")):
+        add(case / path, role)
+    anchor = json.loads((ROOT / case / "caller-target.json").read_bytes())
+    for name, sha in anchor["targetInputs"].items():
+        if add(case / "public" / name, "caller" if name.startswith("caller/") else "registration") != sha:
+            raise ValueError(f"the sibling's registered target input differs: {name}")
+    for item in anchor["previousReceipts"].values():
+        if add(case / item["path"], "receipt") != item["sha256"]:
+            raise ValueError("the first native receipt differs from the sibling registration")
+    for task in json.loads((ROOT / case / "handoff.json").read_bytes())["tasks"]:
+        job = JobOutput(ROOT, task["job"], {"where": "other-head", "commit": line})
+        if add(job.directory / "result.json", "receipt") != task["jobReceiptSha256"]:
+            raise ValueError("the setup producer's collector receipt changed")
+        ready = json.loads((ROOT / task["receipt"]).read_bytes())
+        resolver = JobOutput(ROOT, ready["resolvedBy"]["job"], {"where": "other-head", "commit": line})
+        if add(task["receipt"], "receipt") != hashlib.sha256(resolver.output(task["receipt"])).hexdigest():
+            raise ValueError("the readiness receipt differs from its resolver")
+        add(resolver.directory / "result.json", "receipt")
+        # Allocate only the files the collector needs for this case's inventories, including a patch
+        # when the producer's output exists only as a hunk in that patch.
+        for output in task["outputs"]:
+            name = output["path"]
+            if hashlib.sha256(job.output(name)).hexdigest() != output["sha256"]:
+                raise ValueError(f"the handoff and collector disagree on {name}")
+            for path in (job.directory / "outputs" / name, Path(name)):
+                if (ROOT / path).is_file() and hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == output["sha256"]:
+                    add(path, "receipt")
+                    break
+            else:
+                add(job.directory / (job.receipt.get("changesDiff") or "changes.diff"), "receipt")
+    assets[hint["path"]] = hint
+    view = {**previous, "assets": list(assets.values())}
+    arm = {"view": key, "attempt": "reassessment", "assessment": key, "of": {"round": "4", "slot": member["slot"]},
+           "repairInformed": True, "reason": "The first checker now records package-relative caller identities for the independent target.",
+           "changedInputs": [hint["path"], f"Sealed predecessor review {row['publication']['reviewSha256']}.",
+                             "The sibling caller, target inputs and the collector bytes of its original setup inventories are allocated."]}
+    position = {**position, "members": [arm], "question": "Can the packaged singleton caller qualify the fix-side edit-distance result?",
+                "control": "Observe the ASCII equal and unequal scores independently on each revision.",
+                "scope": "Exercise the repaired caller inventory on the same pins, source, guard and bounds. Publish the independent target through its ordinary receipt checks."}
+    config = effort_policy.for_request(ROOT)
+    return {**survey, "round": "5", "requires": ["1", "2", "3", "4"], "positions": [position], "views": {key: view},
+            "decision": "Does recording the packaged caller by its full JAR member name let the independent target qualify the landed singleton score?",
+            "accepts": "Keep the sealed predecessor, bind both fresh native receipts to the original deployments, and report the published verdicts, independent JVM controls and first remaining operation.",
+            "effortPolicy": {"policy": config["policy"], "config": config["configRef"]["path"], "sha256": config["configRef"]["sha256"]},
+            "policy": {"budget": "park"}, "phaseReservationsCents": reservation,
+            "allowanceCents": {**survey["allowanceCents"], "evaluation": sum(reservation.values())}}
+
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("ordinal", type=int, choices=(1, 2, 3, 4))
+    parser.add_argument("ordinal", type=int, choices=(1, 2, 3, 4, 5))
     args = parser.parse_args()
     destination = HERE / f"wave-{args.ordinal}.json"
     if destination.exists():
@@ -233,7 +314,9 @@ if __name__ == "__main__":
     policy = json.loads(subprocess.check_output(
         [sys.executable, str(ROOT / "llm-dlc/tools/brief_queue.py"), "assembly"], cwd=ROOT))["policy"]
     reserved = {stage: proof_line.reservation(policy, stage) for stage in ("generate", "setup", "domain")}
-    if args.ordinal == 4:
+    if args.ordinal == 5:
+        wave = packaged_caller_reassessment(base, reserved)
+    elif args.ordinal == 4:
         wave = registration_reassessments(base, reserved)
     elif args.ordinal == 3:
         wave = focused_reassessments(base, reserved)
