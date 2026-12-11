@@ -16,3 +16,22 @@ The shared setup’s caller-runtime producer supplied the per-pin main archive i
 | Tests JAR, DamerauLevenshteinDistanceTest.class | `fb1444a9a3d845b0b8035c8da6c893126c6bb1e93e547c0fab50309912245640` | `08aaaf0e5645ea2c08658c621ab08342a2c5d9500c3990659cbe7a1ef973403f` |
 
 The claim about unrestricted distance uses a two-edit witness. Transposing C and A yields AC, then inserting B yields ABC. A single insertion preserves the order of the original characters, so two edits are necessary. The plan records the contract question separately. The finite results concern the registered inputs and this JVM. Arbitrary UTF-16 sequences, generic element types and thresholds remain open.
+
+## Integer scores and archive readbacks
+
+The original JVM returned **3 on each revision** for `apply("CA", "ABC")`. The equal accented singleton changed from **1 to 0**. The next call on the same receiver changed only the right accent and returned **1** on each revision. [All sixteen readbacks](runs/20261211-221252-pr-commons-text-770-review-5d37589d/observations.json)
+
+| Unlimited public call | Parent | Landing |
+|---|---:|---:|
+| `apply("é", "é")` | 1 | 0 |
+| `apply("é", "è")` after the equal call | 1 | 1 |
+| `apply("a", "a")` | 0 | 0 |
+| Two singleton inputs with separately allocated equal String values | 1 | 0 |
+| `apply("CA", "ABC")` | 3 | 3 |
+| `apply("a", "b")` | 1 | 1 |
+
+The parent tests JAR yielded an empty non-ASCII selection. The landing yielded all five registered rows in order. Both limited and unlimited providers retained their first empty-to-test tuple. For every trial, the JVM observer checked the defining archive of the registered provider. The executed archive digests matched the setup inventories, which bind the class member digests above. [Executed deployment](runs/20261211-221252-pr-commons-text-770-review-5d37589d/runtime.json) · [Setup archive inventory](handoff.json)
+
+At selector zero the independent Boolean readbacks were false on the parent and true on the landing. The first native attempts reported a violation and a verification candidate respectively at unwind 32 and maximum array length 96. [Parent native receipt](runs/20261211-221252-pr-commons-text-770-review-5d37589d/native-parent.json) · [Landing native receipt](runs/20261211-221252-pr-commons-text-770-review-5d37589d/native-fix.json)
+
+The first publication stopped when it tried to reopen the classifier producer’s inventory in this phase checkout. The publisher recovered after reading the six original inventory files from the shared setup, each checked against its recorded SHA-256 and handoff contents. [First publication stop](first-publication-stop.json)
