@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a26415-a6cf-7a60-86d5-2945edae3f84",
-  "status": "open",
+  "status": "ended",
   "title": null,
   "first_prompt": "You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/pr-json-java-10",
   "client": {
@@ -12,56 +12,70 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-11T07:51:10.762Z",
-  "ended": "2026-12-11T07:54:39.996Z",
-  "duration_seconds": 209,
+  "ended": "2026-12-11T07:56:55.331Z",
+  "duration_seconds": 345,
   "stats": {
-    "turns": 1,
-    "api_calls": 19,
-    "tool_calls": 34,
+    "turns": 2,
+    "api_calls": 32,
+    "tool_calls": 53,
     "tool_errors": 2,
-    "compactions": 0,
-    "peak_context_tokens": 64623,
+    "compactions": 1,
+    "peak_context_tokens": 67085,
     "usage": {
-      "input_tokens": 53217,
-      "output_tokens": 6386,
-      "cache_read_input_tokens": 881152,
+      "input_tokens": 84530,
+      "output_tokens": 8379,
+      "cache_read_input_tokens": 1488512,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 19,
-    "Bash": 15
+    "exec": 29,
+    "Bash": 24
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-11T07:51:10.762Z",
-      "ended": "2026-12-11T07:54:39.996Z",
+      "ended": "2026-12-11T07:55:23.120Z",
       "turns": 1,
-      "api_calls": 19,
+      "api_calls": 24,
       "usage": {
-        "input_tokens": 53217,
-        "output_tokens": 6386,
-        "cache_read_input_tokens": 881152,
+        "input_tokens": 55823,
+        "output_tokens": 6841,
+        "cache_read_input_tokens": 1206912,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 64623
+      "peak_context_tokens": 67085
+    },
+    {
+      "index": 1,
+      "started": "2026-12-11T07:55:23.126Z",
+      "ended": "2026-12-11T07:56:55.331Z",
+      "turns": 1,
+      "api_calls": 8,
+      "usage": {
+        "input_tokens": 28707,
+        "output_tokens": 1538,
+        "cache_read_input_tokens": 281600,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 41742
     }
   ],
   "log": {
-    "sha256": "7527da0a61699f7d4f22af1258bea2d24ac8b911233ee0204447ee9dc0e33e72",
-    "bytes": 579101,
-    "lines": 123,
-    "gzip_bytes": 117276,
-    "path": "llm-dlc/traces/01a26415-a6cf-7a60-86d5-2945edae3f84/logs/7527da0a61699f7d4f22af1258bea2d24ac8b911233ee0204447ee9dc0e33e72.jsonl.gz"
+    "sha256": "da77cb0f4971edffd9f120528814453b81e8969cb48d76464ecfec575b301ccf",
+    "bytes": 1060284,
+    "lines": 216,
+    "gzip_bytes": 225890,
+    "path": "llm-dlc/traces/01a26415-a6cf-7a60-86d5-2945edae3f84/logs/da77cb0f4971edffd9f120528814453b81e8969cb48d76464ecfec575b301ccf.jsonl.gz"
   },
   "subagents": [],
   "commits": [
     {
       "change_id": "rmowurvxnwmyvrpwoqknqzymmtqyqwzq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3829cc0603e02d954501862e66f8906ed7524f2b",
+      "immutable": true,
       "summary": "Register JSON Pointer member-selection claims for JSON-java #1078",
       "body": "Freeze six predictions for the pinned merge, including reversed token order and two URI fragment readbacks. Checked the complete routing against the frozen inventory, validated the claim plan and local links, and ran the case-material check. The changed-file selector selected no tests.",
       "log_sha256": "7527da0a61699f7d4f22af1258bea2d24ac8b911233ee0204447ee9dc0e33e72"
@@ -72,6 +86,12 @@
       "bytes": 579101,
       "lines": 123,
       "gzip_bytes": 117276,
+      "url": null
+    },
+    "da77cb0f4971edffd9f120528814453b81e8969cb48d76464ecfec575b301ccf": {
+      "bytes": 1060284,
+      "lines": 216,
+      "gzip_bytes": 225890,
       "url": null
     }
   },
