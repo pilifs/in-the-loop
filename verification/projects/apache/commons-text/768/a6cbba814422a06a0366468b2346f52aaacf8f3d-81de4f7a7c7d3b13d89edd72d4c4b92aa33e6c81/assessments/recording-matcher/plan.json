@@ -27,7 +27,8 @@
         ]
       },
       "assert": "result"
-    }
+    },
+    "runtimeSha256": "cd0e6162d38e09868ad0f0895b858b347675f768fc8b8e7dfcf4ca45d22ecb8f"
   },
   "environments": {
     "compile": {
@@ -225,7 +226,7 @@
       "id": "exterior-reads",
       "role": "Remaining defect",
       "domain": "Call isMatch on a charAt-recording CharSequence containing z@x!, at position 2 in [1,3), using an array matcher that only returns zero.",
-      "statement": "The default CharSequence adapter reads outside the caller\u2019s active window. With z@x! at position 2 in [1,3), both revisions return zero and call charAt outside [1,3) before the no-read matcher returns.",
+      "statement": "The default CharSequence adapter reads outside the caller’s active window. With z@x! at position 2 in [1,3), both revisions return zero and call charAt outside [1,3) before the no-read matcher returns.",
       "expected": {
         "parent": {
           "return": "0 / exterior charAt=true"
