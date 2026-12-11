@@ -1,0 +1,27 @@
+{
+  "schema": "effort-policy/v1",
+  "policy": "merged-subject-effort/v2",
+  "about": "Maps each complexity tier (scope, routine, transfer, novel) to phase effort levels for generate, setup, and domain. A phase value may be null, an effort string, or an object with effort and optional client/model/session overrides; omitted client and model fall back to llm-dlc/loops/brief-kinds.json (proof-generate, proof-setup, proof-domain). Freeze this file's path and SHA-256 in wave preregistrations and assessments.",
+  "tiers": {
+    "scope": {
+      "generate": null,
+      "setup": null,
+      "domain": null
+    },
+    "routine": {
+      "generate": "low",
+      "setup": "high",
+      "domain": "low"
+    },
+    "transfer": {
+      "generate": "medium",
+      "setup": "high",
+      "domain": "high"
+    },
+    "novel": {
+      "generate": "high",
+      "setup": "high",
+      "domain": "max"
+    }
+  }
+}

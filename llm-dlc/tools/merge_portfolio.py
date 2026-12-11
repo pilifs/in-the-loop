@@ -10,6 +10,18 @@ import subprocess
 import earlier_work
 
 
+def _readback_sides(doc):
+    counts = Counter()
+    deployments = doc.get("deployments") if isinstance(doc, dict) else None
+    if isinstance(deployments, dict):
+        for entry in deployments.values():
+            if isinstance(entry, dict):
+                for obs in entry.get("observations") or []:
+                    if isinstance(obs, dict) and obs.get("side") in ("parent", "fix"):
+                        counts[obs["side"]] += 1
+    return dict(counts)
+
+
 def prior_assessments(root, repo, cutoff, registrations):
     """One entry per original or named registration on this line, including those without a review."""
     def git(*args):
@@ -19,16 +31,30 @@ def prior_assessments(root, repo, cutoff, registrations):
     def recorded_setup(path):
         return json.loads(git("show", cutoff + ":" + path))
 
-    branches = {tuple(r["pin"]): r["branch"] for r in repo["rows"] if r["pin"]}
+    branches = {
+        tuple(r.get("pin") or r.get("comparison") or ()): (r.get("branch") or r.get("baseBranch"))
+        for r in repo.get("rows", [])
+        if (r.get("pin") or r.get("comparison"))
+    }
     records = []
     for group in registrations:
         for name in [None, *group["assessments"]]:
             path = group["folder"] if name is None else group["folder"] + "/assessments/" + name
             files = {}
-            for line in git("ls-tree", cutoff + ":" + path).decode().splitlines():
-                header, filename = line.split("\t", 1)
-                if header.split()[1] == "blob":
-                    files[filename] = header.split()[2]
+            obs_blobs = {}
+            prefix = path + "/"
+            for raw_line in git("ls-tree", "-rz", cutoff, "--", path).split(b"\0"):
+                if not raw_line:
+                    continue
+                header, full_path = raw_line.decode().split("\t", 1)
+                parts = header.split()
+                if len(parts) < 3 or parts[1] != "blob" or not full_path.startswith(prefix):
+                    continue
+                rel = full_path[len(prefix):]
+                if "/" not in rel:
+                    files[rel] = parts[2]
+                elif rel.startswith("runs/") and rel.endswith("/observations.json"):
+                    obs_blobs[rel] = parts[2]
             def read(filename):
                 return json.loads(git("cat-file", "blob", files[filename])) if filename in files else {}
             pair = read("comparison.json")
@@ -41,6 +67,8 @@ def prior_assessments(root, repo, cutoff, registrations):
                     raise ValueError(f"historical evidence belongs to another comparison: {path}")
             route = plan.get("route") or {}
             provider = route.get("provider")
+            route_kind = route.get("kind")
+            entry_text = plan.get("entry") if isinstance(plan.get("entry"), str) else None
             modules, families = set(), set()
             for deployment in artifacts.get("orderedClasspaths", {}).values():
                 for jars in deployment.values():
@@ -52,6 +80,8 @@ def prior_assessments(root, repo, cutoff, registrations):
                                 families.add(coordinate[2] + ".x")
             routing = read("routing.json")
             runtime = [f for s in routing.get("rows", []) if s.get("subject") == "shipped-runtime" for f in s.get("files", [])]
+            routing_files = sorted({f["path"] for s in routing.get("rows", [])
+                                    if s.get("decision") != "scope" for f in s.get("files", []) if f.get("path")})
             modules.update(f["module"]["id"] for f in runtime if (f.get("module") or {}).get("id"))
             components = sorted({Path(f["path"]).stem for f in runtime if f["path"].endswith(".java")})
             if not components and provider:
@@ -64,43 +94,104 @@ def prior_assessments(root, repo, cutoff, registrations):
                      if setup_record else [])
             profiles = {setting for task in ready for setting in (task.get("template") or {}).get("profile", [])}
             profile = (" + ".join(sorted(profiles)) if profiles else "no named profile in readiness" if ready else None)
-            side_counts = Counter(side.get("kind", "open") for claim in review.get("claims", [])
+            claims = review.get("claims", [])
+            side_counts = Counter(side.get("kind", "open") for claim in claims
                                   for side in claim.get("sides", {}).values())
+            control_ids = {c.get("id") for c in claims if str(c.get("role", "")).lower() == "control"}
+            control_ids |= {c.get("control") for c in claims if c.get("control")}
+            def _paired_ok(claim):
+                sides = claim.get("sides") or {}
+                return all(sides.get(s, {}).get("kind") not in (None, "open") for s in ("parent", "fix"))
+            def _paired_formal(claim):
+                sides = claim.get("sides") or {}
+                return all(sides.get(s, {}).get("kind") not in (None, "open", "finite original JVM") for s in ("parent", "fix"))
+            qualified_claims = sum(1 for c in claims if c.get("id") not in control_ids and _paired_ok(c))
+            qualified_controls = sum(1 for c in claims if c.get("id") in control_ids and _paired_ok(c))
+            open_claims = sum(1 for c in claims if not _paired_ok(c))
+            formal_qualified = sum(1 for c in claims if c.get("id") not in control_ids and _paired_formal(c))
+            caller_readbacks = []
+            for rel, oid in sorted(obs_blobs.items()):
+                try:
+                    obs_doc = json.loads(git("cat-file", "blob", oid))
+                except ValueError:
+                    continue
+                obs_sides = _readback_sides(obs_doc)
+                if obs_sides.get("parent", 0) > 0 and obs_sides.get("fix", 0) > 0:
+                    caller_readbacks.append({"path": f"{path}/{rel}", "blob": oid, "sides": obs_sides})
+            state = review.get("state", "no published review at cutoff")
+            setup_stop = read("setup-stop.json").get("firstBlocker")
+            pub_stop = read("first-publication-stop.json").get("firstBlocker")
+            first_blocker = review.get("firstBlocker") or pub_stop or (setup_stop if state != "reported" else None) or pair.get("blocker")
+            setup_stopped = bool(setup_stop) and state != "reported"
+            stopped = (state != "reported") or bool(first_blocker)
+            has_deployment = "original-deployment.json" in files and bool(artifacts.get("orderedClasspaths"))
+            handoff_passed = bool(hand.get("tasks")) and all(
+                t.get("jobStatus") == "passed" and bool(t.get("jobReceiptSha256")) for t in hand.get("tasks", [])
+            )
+            readback_qualified = (
+                state == "reported" and not first_blocker and has_deployment and handoff_passed
+                and bool(caller_readbacks) and qualified_claims >= 1 and qualified_controls >= 1
+                and bool(provider or entry_text) and route_kind != "pinned-source"
+            )
             records.append({"number": group["number"], "assessment": name, "case": path, "pin": pins,
-                            "state": review.get("state", "no published review at cutoff"),
-                            "firstBlocker": review.get("firstBlocker") or read("first-publication-stop.json").get("firstBlocker") or pair.get("blocker"),
+                            "state": state, "firstBlocker": first_blocker,
+                            "setupStopBlocker": setup_stop, "setupStopped": setup_stopped, "stopped": stopped,
                             "modules": sorted(modules), "components": components, "provider": provider,
+                            "entry": entry_text, "routeKind": route_kind, "routingFiles": routing_files,
                             "branch": branches.get(tuple(pins or [])), "artifactReleaseFamilies": sorted(families),
                             "setupRequest": setup_request, "setupRecord": setup_record, "buildProfile": profile, "jdkTree": role.get("treeSha256"),
+                            "hasOriginalDeployment": has_deployment, "handoffPassed": handoff_passed,
+                            "callerReadbacks": caller_readbacks, "qualifiedClaims": qualified_claims,
+                            "qualifiedControls": qualified_controls, "openClaims": open_claims,
+                            "formalQualified": formal_qualified, "readbackQualified": readback_qualified,
                             "sideEvidence": dict(side_counts), "jobs": [a["job"] for a in review.get("attempts", []) if a.get("job")],
                             "evidenceBlobs": {n: files[n] for n in ("plan.json", "review.json", "handoff.json", "original-deployment.json",
-                                                                    "routing.json", "first-publication-stop.json") if n in files}})
+                                                                    "routing.json", "first-publication-stop.json", "setup-stop.json") if n in files}})
     return records
 
 
-def history(root, repo, cutoff, registrations=None):
+def prior_index(root, repo_key, rows, cutoff, registrations=None):
+    """Build the full cutoff-bound prior experience index before subject rating."""
+    key = repo_key.lower()
     if registrations is None:
-        registrations = earlier_work.comparison_index(root, repo["repository"].lower(), cutoff)
-    records = prior_assessments(root, repo, cutoff, registrations)
+        registrations = earlier_work.comparison_index(root, key, cutoff)
+    records = prior_assessments(root, {"rows": rows}, cutoff, registrations)
+    profile_blob = earlier_work.profile_at(root, key, cutoff)
+    catalog_examples = earlier_work.catalog_at(root, key, cutoff)
     def counts(values):
         return dict(sorted(Counter(values).items()))
-    repo["priorAttempts"] = {"cutoffRevision": cutoff, "comparisons": len(registrations),
-                             "registrations": len(records), "named": sum(r["assessment"] is not None for r in records),
-                             "withOpenSide": sum(r["sideEvidence"].get("open", 0) > 0 for r in records),
-                             "byState": counts(r["state"] for r in records),
-                             "byModule": counts(v for r in records for v in r["modules"] or ["unrecorded"]),
-                             "byComponent": counts(v for r in records for v in r["components"] or ["unrecorded"]),
-                             "byReleaseFamily": counts(v for r in records for v in r["artifactReleaseFamilies"] or
-                                                        ([r["branch"].split(".")[0] + ".x"] if r["branch"] else ["unrecorded"])),
-                             "byBuildProfile": counts(r["buildProfile"] or "unrecorded" for r in records),
-                             "byJdkTree": counts(r["jdkTree"] or "unrecorded" for r in records), "records": records}
+    summary = {"cutoffRevision": cutoff, "comparisons": len(registrations),
+               "registrations": len(records), "named": sum(r["assessment"] is not None for r in records),
+               "withOpenSide": sum(r["sideEvidence"].get("open", 0) > 0 for r in records),
+               "stopped": sum(bool(r["stopped"]) for r in records),
+               "readbackQualified": sum(bool(r["readbackQualified"]) for r in records),
+               "buildProfileAtCutoff": profile_blob,
+               "byState": counts(r["state"] for r in records),
+               "byModule": counts(v for r in records for v in r["modules"] or ["unrecorded"]),
+               "byComponent": counts(v for r in records for v in r["components"] or ["unrecorded"]),
+               "byReleaseFamily": counts(v for r in records for v in r["artifactReleaseFamilies"] or
+                                         ([r["branch"].split(".")[0] + ".x"] if r["branch"] else ["unrecorded"])),
+               "byBuildProfile": counts(r["buildProfile"] or "unrecorded" for r in records),
+               "byJdkTree": counts(r["jdkTree"] or "unrecorded" for r in records), "records": records}
+    return {"records": records, "summary": summary, "profileAtCutoff": profile_blob, "catalogExamples": catalog_examples}
+
+
+def attach_precedents(repo, index):
+    """Attach priorAttempts summary and per-subject precedent links to a repository view."""
+    records = index["records"]
+    catalog_examples = index.get("catalogExamples") or []
+    repo["priorAttempts"] = index["summary"]
     for row in repo["rows"]:
         for subject in row["subjects"]:
             if "rating" not in subject:
                 continue
-            names = {Path(f["path"]).stem for f in subject["files"] if f["path"].endswith(".java")}
+            java_files = sorted({f["path"] for f in subject["files"] if f["path"].endswith(".java")})
+            names = {Path(p).stem for p in java_files}
             exact = [r for r in records if r["pin"] == row["pin"] and r["number"] == row["number"]]
-            related = [r for r in records if names.intersection(r["components"]) and r not in exact]
+            related = [r for r in records if r not in exact and (
+                names.intersection(r["components"]) or any(earlier_work.matches_subject_file(r, p) for p in java_files)
+            )]
+            examples = [ex["folder"] for ex in catalog_examples if any(earlier_work.names_file(ex.get("symbol"), p) for p in java_files)]
             if checks := [c["control"] for c in subject.get("sourceChecks", []) if c.get("control")]:
                 subject["controlToRegister"] = " ".join(dict.fromkeys(checks))
             else:
@@ -113,8 +204,14 @@ def history(root, repo, cutoff, registrations=None):
                 }.get(subject["method"], "Identify the consumer before registering its independent preservation control.")
             subject["precedents"] = {"exactRegistrations": [r["case"] for r in exact],
                                      "otherComponentMatches": [r["case"] for r in related],
+                                     **({"catalogExamples": examples} if examples else {}),
                                      "scope": ("Reopen this subject's predicate, caller order, original archives, observation, bounds and control from the linked plans and reviews."
-                                               if exact or related else "No exact pair or matching Java component in the cutoff index.")}
+                                               if exact or related or examples else "No exact pair or matching Java component in the cutoff index.")}
+
+
+def history(root, repo, cutoff, registrations=None):
+    index = prior_index(root, repo["repository"], repo["rows"], cutoff, registrations=registrations)
+    attach_precedents(repo, index)
 
 
 def timing(values):

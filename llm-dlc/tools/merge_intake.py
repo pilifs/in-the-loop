@@ -14,6 +14,7 @@ import sys
 
 import merge_discovery as discovery
 from merge_provider import GitHub, Unavailable, digest, instant, utc
+import effort_policy
 import project_pr
 import rounds
 import agent_client
@@ -170,13 +171,57 @@ def registration(root, ref):
         raise ValueError("a registered wave repeats a position")
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", str(request.get("stateName", ""))):
         raise ValueError("the wave must name its private discovery enrollment store")
+    if any(k in request for k in ("effortPolicy", "effortOverrides")) or any(
+            "effortOverride" in p for p in request["positions"]):
+        effort_policy.for_request(root, request)
     return request
+
+
+def _position_settings(root, request, position, origin, roster, policy_cfg):
+    """Resolve declared settings for a position, honoring explicit settings, tier, and per-work overrides."""
+    observe_only = all(m.get("operation") == "observe" for m in position.get("members") or [{}])
+    has_explicit = "settings" in position and position["settings"] is not None
+    has_override = position.get("effortOverride") is not None
+    matched = effort_policy.match_override(
+        policy_cfg,
+        repo_name=position.get("repository"),
+        repo_key=roster["currentName"].lower(),
+        identity=origin["merge"],
+        number=position.get("number"),
+        position=position.get("position"),
+        subject_id=position.get("subject"),
+    )
+    tier = position.get("tier")
+    if observe_only:
+        return position.get("settings")
+    if has_explicit and not matched and not tier:
+        return position["settings"]
+    if has_explicit:
+        settings = {phase: dict(fields) for phase, fields in position["settings"].items()}
+        if matched and matched.get("phases"):
+            for phase, patch in matched["phases"].items():
+                if phase in settings and "effort" in patch and patch["effort"] is not None:
+                    if settings[phase].get("effort") != patch["effort"]:
+                        raise ValueError(
+                            f"position {position['position']}: settings.{phase}.effort ({settings[phase].get('effort')}) "
+                            f"disagrees with effortOverride ({patch['effort']})"
+                        )
+        return settings
+    if tier is None and not (matched and matched.get("tier")):
+        if has_override:
+            raise ValueError(
+                f"position {position['position']}: supply `settings` or a base `tier` alongside `effortOverride`"
+            )
+        return None
+    base_tier = tier or matched["tier"]
+    return effort_policy.position_settings(root, policy_cfg, base_tier, override=matched)
 
 
 def declaration(root, path):
     content = local(root, path).read_bytes()
     ref = {"path": str(path), "sha256": hashlib.sha256(content).hexdigest()}
     request = registration(root, ref)
+    policy_cfg = effort_policy.for_request(root, request)
     rosters = {name: snapshot(root, src, request["at"]) for name, src in request["sources"].items()}
     out = {k: request[k] for k in ("parent", "round", "decision", "accepts", "requires", "views", "policy") if k in request}
     out["positions"] = []
@@ -184,7 +229,11 @@ def declaration(root, path):
         if not p.get("question") or not p.get("control") or not p.get("scope"):
             raise ValueError("each selected position needs its question, preservation control and scope")
         origin, pair = select(root, request, p, rosters)
-        out["positions"].append({**{k: p[k] for k in ("position", "members", "settings", "after") if k in p},
+        resolved_settings = _position_settings(root, request, p, origin, rosters[p["repository"]], policy_cfg)
+        entry = {k: p[k] for k in ("position", "members", "after") if k in p}
+        if resolved_settings is not None:
+            entry["settings"] = resolved_settings
+        out["positions"].append({**entry,
                                  "url": pair["url"], "revisions": {"parent": pair["before"], "fix": pair["after"]},
                                  "mergeIntake": {**ref, **origin}})
     return rounds.declared(out)
@@ -304,24 +353,84 @@ def effort_at(root, entry, stage):
             raise ValueError("a previous launch decision on this generation has different evidence or settings")
         return relative, old
     directory = root / project_pr.folder({k: pair[k] for k in ("url", "before", "after", "kind", "variant") if k in pair})
-    paths = [*directory.glob("assembly/*/effort-*.json"), *directory.glob("assessments/*/assembly/*/effort-*.json")]
+    paths = sorted([*directory.glob("assembly/*/effort-*.json"), *directory.glob("assessments/*/assembly/*/effort-*.json")])
     history = [json.loads(p.read_bytes()) for p in paths]
     past = [d for d in history if d.get("subject") == subject]
     increased = [d for d in past if d.get("automaticIncrease")]
     gen = next((d for d in past if d["stage"] == "generate" and d["wave"] == link["sha256"]), None)
     if stage == "domain" and gen is None:
         raise ValueError("recover the initial generation effort receipt before domain admission")
-    increase = (stage == "domain" and gen is not None and agent_client.EFFORTS.index(invocation["effort"])
-                > agent_client.EFFORTS.index(gen["selectedInvocation"]["effort"]))
-    if increase and (len(increased) >= 2 or any(d["evidence"].get("handoff") == evidence["handoff"] for d in increased)):
+
+    policy_cfg = effort_policy.for_request(root, request)
+    legacy_v1 = (
+        policy_cfg["policy"] == effort_policy.LEGACY_POLICY
+        or (gen is not None and gen.get("policy") == effort_policy.LEGACY_POLICY)
+    )
+    requested_settings = (selected.get("settings") or {}).get(stage) or settings
+    if legacy_v1:
+        increase = (stage == "domain" and gen is not None and agent_client.EFFORTS.index(invocation["effort"])
+                    > agent_client.EFFORTS.index(gen["selectedInvocation"]["effort"]))
+        if increase and (len(increased) >= 2 or any(d["evidence"].get("handoff") == evidence["handoff"] for d in increased)):
+            raise ValueError("automatic effort increase withheld: the subject needs new deployment evidence and has at most two increases")
+        return relative, {"schema": "merge-intake-effort/v1", "policy": effort_policy.LEGACY_POLICY, "subject": subject,
+                          "stage": stage, "wave": link["sha256"], "observation": link["observation"], "at": utc(),
+                          "question": selected["question"], "control": selected["control"], "scope": selected["scope"],
+                          "revisions": {"parent": pair["before"], "fix": pair["after"]}, "requested": requested_settings,
+                          "selectedInvocation": invocation, "evidence": evidence, "evidenceCutoff": request["at"],
+                          "reason": selected["effortBasis"][stage], "automaticIncrease": increase,
+                          "increasesForSubject": len(increased) + int(increase), "priorDecision": digest(gen) if increase else None}
+
+    matched_override = effort_policy.match_override(
+        policy_cfg,
+        repo_name=selected.get("repository"),
+        identity=link.get("merge"),
+        number=selected.get("number"),
+        position=selected.get("position"),
+        subject_id=selected.get("subject"),
+    )
+    stage_override = None
+    if matched_override and (matched_override.get("tier") is not None or stage in (matched_override.get("phases") or {})):
+        stage_override = {
+            "source": matched_override["source"],
+            "reason": matched_override["reason"],
+            **({"targets": matched_override["targets"]} if matched_override.get("targets") else {}),
+            **({"tier": matched_override["tier"]} if matched_override.get("tier") is not None else {}),
+            **({"phase": matched_override["phases"][stage]} if stage in (matched_override.get("phases") or {}) else {}),
+        }
+
+    same_stage = sorted(
+        (d for d in past if d.get("stage") == stage),
+        key=lambda d: (
+            d.get("phaseAttempt") if isinstance(d.get("phaseAttempt"), int)
+            else (1 if not d.get("automaticIncrease") and not d.get("priorDecision") else 2),
+            d.get("at", ""),
+        ),
+    )
+    first_for_stage = same_stage[0] if same_stage else None
+    increase = (
+        first_for_stage is not None
+        and stage_override is None
+        and agent_client.EFFORTS.index(invocation["effort"])
+            > agent_client.EFFORTS.index(first_for_stage["selectedInvocation"]["effort"])
+    )
+    prior_handoffs = {d["evidence"]["handoff"] for d in same_stage if (d.get("evidence") or {}).get("handoff")}
+    if increase and (len(increased) >= 2 or not evidence.get("handoff") or evidence["handoff"] in prior_handoffs):
         raise ValueError("automatic effort increase withheld: the subject needs new deployment evidence and has at most two increases")
-    return relative, {"schema": "merge-intake-effort/v1", "policy": "merged-subject-effort/v1", "subject": subject,
-                      "stage": stage, "wave": link["sha256"], "observation": link["observation"], "at": utc(),
+    basis = (selected.get("effortBasis") or {}).get(stage) or (
+        stage_override["reason"] if stage_override else f"{policy_cfg['policy']} {stage} decision"
+    )
+    return relative, {"schema": "merge-intake-effort/v1", "policy": policy_cfg["policy"],
+                      "policyConfig": policy_cfg["configRef"], "subject": subject,
+                      "stage": stage, "phaseAttempt": len(same_stage) + 1,
+                      "wave": link["sha256"], "observation": link["observation"], "at": utc(),
                       "question": selected["question"], "control": selected["control"], "scope": selected["scope"],
-                      "revisions": {"parent": pair["before"], "fix": pair["after"]}, "requested": selected["settings"][stage],
+                      "revisions": {"parent": pair["before"], "fix": pair["after"]}, "requested": requested_settings,
                       "selectedInvocation": invocation, "evidence": evidence, "evidenceCutoff": request["at"],
-                      "reason": selected["effortBasis"][stage], "automaticIncrease": increase,
-                      "increasesForSubject": len(increased) + int(increase), "priorDecision": digest(gen) if increase else None}
+                      "reason": basis, "automaticIncrease": increase,
+                      "increasesForSubject": len(increased) + int(increase),
+                      "priorDecision": digest(first_for_stage) if increase else None,
+                      "operatorOverride": bool(stage_override),
+                      **({"override": stage_override} if stage_override else {})}
 
 
 def issue(ledger, plan):

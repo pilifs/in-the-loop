@@ -215,6 +215,78 @@ def comparison_index(root: Path, key: str, revision: str) -> list[dict]:
     return list(rows.values())
 
 
+def catalog_at(root: Path, key: str, revision: str) -> list[dict]:
+    """Catalog examples for repository KEY as held at Git REVISION (cutoff-bound)."""
+    if not re.fullmatch(r"[0-9a-f]{40}", revision):
+        raise ValueError("the earlier-work cutoff requires its full Git revision")
+    wanted = key.lower()
+    grep = subprocess.run(
+        ["git", "-C", str(root), "grep", "-l", "-i", "-F", wanted, revision, "--", ":(glob)examples/[0-9]*/example.json"],
+        capture_output=True, text=True,
+    )
+    if grep.returncode != 0 or not grep.stdout.strip():
+        return []
+    out = []
+    for line in sorted(grep.stdout.splitlines()):
+        _, _, rel = line.partition(":")
+        if not rel:
+            continue
+        blob = subprocess.run(["git", "-C", str(root), "show", f"{revision}:{rel}"], capture_output=True)
+        if blob.returncode != 0:
+            continue
+        try:
+            doc = json.loads(blob.stdout)
+        except ValueError:
+            continue
+        source = doc.get("source") if isinstance(doc, dict) else None
+        if not isinstance(source, dict):
+            continue
+        found_key = repository_key(str(source.get("repository") or "")) or repository_key(str(source.get("url") or ""))
+        if found_key != wanted:
+            continue
+        folder = str(Path(rel).parent)
+        subject = doc.get("subject") if isinstance(doc.get("subject"), dict) else {}
+        out.append({
+            "example": str(doc.get("id") or Path(folder).name.split("-")[0]),
+            "folder": folder,
+            "symbol": subject.get("symbol"),
+            "url": source.get("url"),
+        })
+    return out
+
+
+def profile_at(root: Path, key: str, revision: str) -> str | None:
+    """Git blob SHA of jobs/profiles/OWNER/REPO.json at REVISION, or None."""
+    if not re.fullmatch(r"[0-9a-f]{40}", revision):
+        raise ValueError("the earlier-work cutoff requires its full Git revision")
+    path = f"jobs/profiles/{key.lower()}.json"
+    found = subprocess.run(
+        ["git", "-C", str(root), "rev-parse", "--verify", f"{revision}:{path}"],
+        capture_output=True, text=True,
+    )
+    return found.stdout.strip() if found.returncode == 0 and found.stdout.strip() else None
+
+
+def matches_subject_file(record: dict, path: str) -> str | None:
+    """How closely an indexed prior project record matches a changed source file path."""
+    if path in (record.get("routingFiles") or ()):
+        return "exact-file"
+    stem, suffix = os.path.splitext(os.path.basename(path))
+    if suffix not in SOURCE:
+        return None
+    provider = record.get("provider")
+    if isinstance(provider, str) and "." in provider and names_file(provider, path):
+        return "provider-class"
+    entry = record.get("entry")
+    if isinstance(entry, str):
+        for package, name in symbol_classes(entry):
+            if package and name == stem and ("/" + path).endswith("/" + package + name + suffix):
+                return "entry-class"
+    if stem in (record.get("components") or ()):
+        return "component-name"
+    return None
+
+
 def setup_requests(root: Path) -> list[dict]:
     """Every setup request with its record, read once whatever the number of repositories asked about."""
     out = []
