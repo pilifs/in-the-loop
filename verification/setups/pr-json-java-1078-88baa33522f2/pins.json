@@ -1,0 +1,109 @@
+{
+  "schema": "itl-input-pins/v1",
+  "batch": "pr-json-java-1078-88baa33522f2",
+  "state": "pinned",
+  "pinnedAt": "2026-12-11T08:17:57+00:00",
+  "sourceHistoryVersion": 1,
+  "job": "20261211-074740-pr-json-java-1078-88-pin-02271c38",
+  "inputs": "91c09ee66fb4826b74da2a02fa10664ddfdc4f7cd2522ebd01f7ac8f37d7de21",
+  "keys": null,
+  "entries": [
+    {
+      "id": "source:json-java",
+      "kind": "git-mirror",
+      "name": "json-java",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/stleary/json-java.git",
+      "url": "https://github.com/stleary/json-java.git",
+      "how": "held"
+    },
+    {
+      "id": "revision:json-java@4f822e02928307e8388699f43c9579a510baea32",
+      "kind": "revision",
+      "source": "json-java",
+      "commit": "4f822e02928307e8388699f43c9579a510baea32",
+      "cases": [
+        {
+          "case": "pr-1078",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "eaa561f41c693a6352fd2965d3f23b92fc28f6dc",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-6.3-bin.zip",
+        "buildPins": false,
+        "pinnedAs": "tool:gradle-6.3"
+      },
+      "signature": {
+        "state": "not-checked",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "why": "its key is not among the batch's keys, and no key is looked up outside"
+      }
+    },
+    {
+      "id": "revision:json-java@b55c69e65034e0531f643ae5670d645b15a1f721",
+      "kind": "revision",
+      "source": "json-java",
+      "commit": "b55c69e65034e0531f643ae5670d645b15a1f721",
+      "cases": [
+        {
+          "case": "pr-1078",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "cf0a55fced4cf55d45ca5ff4d9c1c73731583577",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-6.3-bin.zip",
+        "buildPins": false,
+        "pinnedAs": "tool:gradle-6.3"
+      },
+      "signature": {
+        "state": "not-checked",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "why": "its key is not among the batch's keys, and no key is looked up outside"
+      }
+    },
+    {
+      "id": "tool:jdk-1.8.0_512",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+      "tree": {
+        "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7",
+        "files": 407,
+        "bytes": 205694412
+      },
+      "release": {
+        "JAVA_VERSION": "1.8.0_512",
+        "IMPLEMENTOR": "Eclipse Adoptium"
+      }
+    },
+    {
+      "id": "tool:gradle-6.3",
+      "kind": "gradle-distribution",
+      "version": "6.3",
+      "wrapperOf": {
+        "source": "json-java",
+        "revision": "4f822e02928307e8388699f43c9579a510baea32",
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-6.3-bin.zip",
+        "buildPins": false
+      },
+      "url": "https://services.gradle.org/distributions/gradle-6.3-bin.zip",
+      "sha256": "038794feef1f4745c6347107b6726279d1c824f3fc634b60f86ace1e9fbd1768",
+      "pinnedBy": [
+        "the publisher's checksum at https://services.gradle.org/distributions/gradle-6.3-bin.zip.sha256"
+      ],
+      "as": "downloads/gradle-6.3-bin.zip"
+    }
+  ],
+  "problems": [],
+  "redirects": [
+    {
+      "from": "https://services.gradle.org/distributions/gradle-6.3-bin.zip.sha256",
+      "to": "https://downloads.gradle.org/distributions/gradle-6.3-bin.zip.sha256",
+      "code": 301
+    }
+  ]
+}
