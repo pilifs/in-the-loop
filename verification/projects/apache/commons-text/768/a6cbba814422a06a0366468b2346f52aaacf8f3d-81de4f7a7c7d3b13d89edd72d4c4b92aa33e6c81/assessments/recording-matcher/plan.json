@@ -28,7 +28,7 @@
       },
       "assert": "result"
     },
-    "runtimeSha256": "cd0e6162d38e09868ad0f0895b858b347675f768fc8b8e7dfcf4ca45d22ecb8f"
+    "runtimeSha256": "552404e0c2a0f9066d9c4c3b349be9e2aff382312c990fc6fbe680f61dd038e6"
   },
   "environments": {
     "compile": {
@@ -98,7 +98,20 @@
         "observation": "Call m.isMatch((CharSequence)\"abcdef\", 2, 1, 5). Parent (0,5,5). Landing (1,1,5).",
         "independentControl": "Direct char[] call with the same pattern, text and (2,1,5) gives (1,1,5) on both."
       },
-      "briefId": "768.1"
+      "briefId": "768.1",
+      "preparedClasses": {
+        "parent": {
+          "org.apache.commons.text.matcher.StringMatcher": "1b10a539ed1641a211ae19fff6cf386ef8c5f908f56d69e57602f8eafcf779c4",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        },
+        "fix": {
+          "org.apache.commons.text.matcher.StringMatcher": "5cc91b2b925ac277a388cdf4b79350139731b3e66b5b2dee952f94ee7a744c7f",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        }
+      },
+      "callProviders": [
+        "org.apache.commons.text.matcher.StringMatcher"
+      ]
     },
     {
       "id": "moved-position",
@@ -128,7 +141,20 @@
         "observation": "Repeat the intent call changing only position from 2 to 3. Parent (0,5,5). Landing (0,1,5).",
         "independentControl": "Direct char[] call at position 3 gives (0,1,5) on both."
       },
-      "briefId": "768.2"
+      "briefId": "768.2",
+      "preparedClasses": {
+        "parent": {
+          "org.apache.commons.text.matcher.StringMatcher": "1b10a539ed1641a211ae19fff6cf386ef8c5f908f56d69e57602f8eafcf779c4",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        },
+        "fix": {
+          "org.apache.commons.text.matcher.StringMatcher": "5cc91b2b925ac277a388cdf4b79350139731b3e66b5b2dee952f94ee7a744c7f",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        }
+      },
+      "callProviders": [
+        "org.apache.commons.text.matcher.StringMatcher"
+      ]
     },
     {
       "id": "array-c",
@@ -159,7 +185,20 @@
         "independentControl": "Direct char[] call at position 3 gives (0,1,5) on both.",
         "remainingQuestion": "Does the CharSequence adapter convey the same active window and length?"
       },
-      "briefId": "768.3"
+      "briefId": "768.3",
+      "preparedClasses": {
+        "parent": {
+          "org.apache.commons.text.matcher.StringMatcher": "1b10a539ed1641a211ae19fff6cf386ef8c5f908f56d69e57602f8eafcf779c4",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        },
+        "fix": {
+          "org.apache.commons.text.matcher.StringMatcher": "5cc91b2b925ac277a388cdf4b79350139731b3e66b5b2dee952f94ee7a744c7f",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        }
+      },
+      "callProviders": [
+        "org.apache.commons.text.matcher.StringMatcher"
+      ]
     },
     {
       "id": "builder",
@@ -189,7 +228,20 @@
         "observation": "Call m.isMatch((CharSequence)new StringBuilder(\"abcdef\"), 2, 1, 5). Parent (0,5,5). Landing (1,1,5).",
         "independentControl": "Direct char[] call with the same pattern, text and (2,1,5) gives (1,1,5) on both."
       },
-      "briefId": "768.4"
+      "briefId": "768.4",
+      "preparedClasses": {
+        "parent": {
+          "org.apache.commons.text.matcher.StringMatcher": "1b10a539ed1641a211ae19fff6cf386ef8c5f908f56d69e57602f8eafcf779c4",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        },
+        "fix": {
+          "org.apache.commons.text.matcher.StringMatcher": "5cc91b2b925ac277a388cdf4b79350139731b3e66b5b2dee952f94ee7a744c7f",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        }
+      },
+      "callProviders": [
+        "org.apache.commons.text.matcher.StringMatcher"
+      ]
     },
     {
       "id": "array-d",
@@ -220,7 +272,20 @@
         "independentControl": "Direct char[] call with the same pattern, text and (2,1,5) gives (1,1,5) on both.",
         "remainingQuestion": "Does the CharSequence adapter convey the same active window and length?"
       },
-      "briefId": "768.5"
+      "briefId": "768.5",
+      "preparedClasses": {
+        "parent": {
+          "org.apache.commons.text.matcher.StringMatcher": "1b10a539ed1641a211ae19fff6cf386ef8c5f908f56d69e57602f8eafcf779c4",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        },
+        "fix": {
+          "org.apache.commons.text.matcher.StringMatcher": "5cc91b2b925ac277a388cdf4b79350139731b3e66b5b2dee952f94ee7a744c7f",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        }
+      },
+      "callProviders": [
+        "org.apache.commons.text.matcher.StringMatcher"
+      ]
     },
     {
       "id": "exterior-reads",
@@ -250,7 +315,20 @@
         "independentControl": "The same caller with [0,4) records zero and no exterior charAt on both."
       },
       "deployment": "pins",
-      "briefId": "768.6"
+      "briefId": "768.6",
+      "preparedClasses": {
+        "parent": {
+          "org.apache.commons.text.matcher.StringMatcher": "1b10a539ed1641a211ae19fff6cf386ef8c5f908f56d69e57602f8eafcf779c4",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        },
+        "fix": {
+          "org.apache.commons.text.matcher.StringMatcher": "5cc91b2b925ac277a388cdf4b79350139731b3e66b5b2dee952f94ee7a744c7f",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        }
+      },
+      "callProviders": [
+        "org.apache.commons.text.matcher.StringMatcher"
+      ]
     },
     {
       "id": "whole-window",
@@ -281,7 +359,20 @@
         "remainingQuestion": "Does narrowing the window expose an exterior read?"
       },
       "deployment": "pins",
-      "briefId": "768.7"
+      "briefId": "768.7",
+      "preparedClasses": {
+        "parent": {
+          "org.apache.commons.text.matcher.StringMatcher": "1b10a539ed1641a211ae19fff6cf386ef8c5f908f56d69e57602f8eafcf779c4",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        },
+        "fix": {
+          "org.apache.commons.text.matcher.StringMatcher": "5cc91b2b925ac277a388cdf4b79350139731b3e66b5b2dee952f94ee7a744c7f",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        }
+      },
+      "callProviders": [
+        "org.apache.commons.text.matcher.StringMatcher"
+      ]
     },
     {
       "id": "archive",
@@ -311,7 +402,20 @@
         "observation": "With only the selected tests JAR providing test classes, load org.apache.commons.text.matcher.StringMatcherTest by name. Construct it and invoke testIsMatchCharSequencePassesBufferStartThrough() by its public name if present. Parent ClassNotFoundException. Landing normal void return.",
         "independentControl": "In the same archive JarFile.getJarEntry finds the unchanged StringMatcherFactoryTest.class member on both."
       },
-      "deployment": "test-archive"
+      "deployment": "test-archive",
+      "preparedClasses": {
+        "parent": {
+          "org.apache.commons.text.matcher.StringMatcherFactoryTest": "4e3bab32b295763ee7f053c53152b2b5f15493fdb60e0d536f680b16607c6596",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        },
+        "fix": {
+          "org.apache.commons.text.matcher.StringMatcherFactoryTest": "4e3bab32b295763ee7f053c53152b2b5f15493fdb60e0d536f680b16607c6596",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        }
+      },
+      "callProviders": [
+        "org.apache.commons.text.matcher.StringMatcherFactoryTest"
+      ]
     },
     {
       "id": "archive-control",
@@ -342,7 +446,20 @@
         "independentControl": "Independently look up org/apache/commons/text/matcher/StringMatcherOnCharArrayTest.class in the same JarFile on both pins and require its exact name.",
         "remainingQuestion": "Can a downstream consumer actually execute the newly packaged matcher regression?"
       },
-      "deployment": "test-archive"
+      "deployment": "test-archive",
+      "preparedClasses": {
+        "parent": {
+          "org.apache.commons.text.matcher.StringMatcherFactoryTest": "4e3bab32b295763ee7f053c53152b2b5f15493fdb60e0d536f680b16607c6596",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        },
+        "fix": {
+          "org.apache.commons.text.matcher.StringMatcherFactoryTest": "4e3bab32b295763ee7f053c53152b2b5f15493fdb60e0d536f680b16607c6596",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        }
+      },
+      "callProviders": [
+        "org.apache.commons.text.matcher.StringMatcherFactoryTest"
+      ]
     },
     {
       "id": "other-member",
@@ -373,7 +490,20 @@
         "remainingQuestion": "Can the consumer execute the new packaged regression?"
       },
       "deployment": "test-archive",
-      "briefId": "768.10"
+      "briefId": "768.10",
+      "preparedClasses": {
+        "parent": {
+          "org.apache.commons.text.matcher.StringMatcherFactoryTest": "4e3bab32b295763ee7f053c53152b2b5f15493fdb60e0d536f680b16607c6596",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        },
+        "fix": {
+          "org.apache.commons.text.matcher.StringMatcherFactoryTest": "4e3bab32b295763ee7f053c53152b2b5f15493fdb60e0d536f680b16607c6596",
+          "PublicCaller": "2208942fb563ccbcd45708f295f7b51ccd208e4e39ce3d5bbe4fa01dc88dd970"
+        }
+      },
+      "callProviders": [
+        "org.apache.commons.text.matcher.StringMatcherFactoryTest"
+      ]
     },
     {
       "id": "recorded-window-predicate",
