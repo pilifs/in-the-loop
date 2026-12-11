@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-11T17:48:15.289Z",
-  "duration_seconds": 2247649,
+  "ended": "2026-12-11T17:49:17.422Z",
+  "duration_seconds": 2247711,
   "stats": {
     "turns": 3826,
-    "api_calls": 16814,
-    "tool_calls": 14642,
+    "api_calls": 16818,
+    "tool_calls": 14645,
     "tool_errors": 148,
     "compactions": 39,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 41702,
-      "output_tokens": 6815826,
-      "cache_read_input_tokens": 5344348085,
-      "cache_creation_input_tokens": 23993765
+      "input_tokens": 41710,
+      "output_tokens": 6817019,
+      "cache_read_input_tokens": 5346100997,
+      "cache_creation_input_tokens": 23996198
     }
   },
   "tools": {
-    "Bash": 14041,
+    "Bash": 14044,
     "SendMessage": 297,
     "Edit": 92,
     "ToolSearch": 48,
@@ -656,24 +656,24 @@
     {
       "index": 39,
       "started": "2026-12-11T08:23:25.971Z",
-      "ended": "2026-12-11T17:48:15.289Z",
+      "ended": "2026-12-11T17:49:17.422Z",
       "turns": 52,
-      "api_calls": 339,
+      "api_calls": 343,
       "usage": {
-        "input_tokens": 788,
-        "output_tokens": 149229,
-        "cache_read_input_tokens": 90887639,
-        "cache_creation_input_tokens": 820026
+        "input_tokens": 796,
+        "output_tokens": 150422,
+        "cache_read_input_tokens": 92640551,
+        "cache_creation_input_tokens": 822459
       },
-      "peak_context_tokens": 437316
+      "peak_context_tokens": 439749
     }
   ],
   "log": {
-    "sha256": "5b10475c0e5a4acf7c24035aa7773df7acee91758be308d5912cb0f83c902a67",
-    "bytes": 265840877,
-    "lines": 155765,
-    "gzip_bytes": 42187529,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/5b10475c0e5a4acf7c24035aa7773df7acee91758be308d5912cb0f83c902a67.jsonl.gz"
+    "sha256": "440b14afe564343b15aba30c6974a40122a3b2bd576d61b033c3f04ab94bdb89",
+    "bytes": 265963588,
+    "lines": 155810,
+    "gzip_bytes": 42207676,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/440b14afe564343b15aba30c6974a40122a3b2bd576d61b033c3f04ab94bdb89.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -47844,6 +47844,14 @@
       "summary": "Queue the resolution of 2 readiness request(s) for Jackson Core #1769 (verification pending)",
       "body": "Jobs 20261211-174809-resolve-50977fb46972-pr-1769-the-plan-s and 20261211-174809-resolve-a333b9b3db8c-pr-1769-build-the-j resolve the readiness that #1769's caller-runtime and landed-tests jobs (round 2 of in-the-loop-merge-intake-hardening-2) wait on. They were admitted by the watcher with pipeline.py resolve, because no wait was running to admit them while the queue was held for the log fixes.",
       "log_sha256": "5b10475c0e5a4acf7c24035aa7773df7acee91758be308d5912cb0f83c902a67"
+    },
+    {
+      "change_id": "qtqzrrwprrrwuzwwnkwvwpxroqworskz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 7 job(s)",
+      "body": "Outputs applied for 6 of the 7 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261211-111155-pr-commons-text-768-review-9a231c50: passed: 1 passed step(s) in 1m09s, peak 930.4 MiB (estimated 10m00s, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261211-111230-pr-json-java-1083-fd-review-521e1882: passed: 1 passed step(s) in 35.6s, peak 719.2 MiB (estimated 10m00s, 6.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261211-111230-pr-json-java-1083-fd-review-e69a7ddc: passed: 1 passed step(s) in 36.0s, peak 709.7 MiB (estimated 10m00s, 6.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261211-111305-pr-json-java-1078-bf-review-8c6bf9e1: failed: 1 failed step(s) in 34.3s, peak 713.2 MiB (estimated 10m00s, 6.0 GiB); 2 output file(s) changed 20261211-111305-pr-json-java-1078-bf-review-ed73b085: passed: 1 passed step(s) in 36.0s, peak 730.8 MiB (estimated 10m00s, 6.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261211-174809-resolve-50977fb46972-pr-1769-the-plan-s: passed: 1 passed step(s) in 3m07s, peak 1.6 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261211-174809-resolve-a333b9b3db8c-pr-1769-build-the-j: passed: 1 passed step(s) in 3m07s, peak 1.7 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the queue watcher (`brief_queue.py watch`).",
+      "log_sha256": "440b14afe564343b15aba30c6974a40122a3b2bd576d61b033c3f04ab94bdb89"
     }
   ],
   "logs": {
@@ -53027,6 +53035,12 @@
       "lines": 88360,
       "gzip_bytes": 22621406,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/440958ff97984f7b3435f5ff3a4a058c0db37c29134bed041588227d8ad804cb.jsonl.gz"
+    },
+    "440b14afe564343b15aba30c6974a40122a3b2bd576d61b033c3f04ab94bdb89": {
+      "bytes": 265963588,
+      "lines": 155810,
+      "gzip_bytes": 42207676,
+      "url": null
     },
     "442b2d292fb31cd7f2cca789bbe8cbb482065eb9a9bbc64d5c2e3d3dc1e26a88": {
       "bytes": 243486363,

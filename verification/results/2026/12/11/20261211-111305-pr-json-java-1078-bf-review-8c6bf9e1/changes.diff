@@ -1,0 +1,123 @@
+--- /dev/null
++++ b/verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/assessments/recovered-handoff/runs/20261211-111305-pr-json-java-1078-bf-review-8c6bf9e1/execution.json
+@@ -0,0 +1,83 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/stleary/json-java/pull/1078",
++  "revisions": {
++    "parent": "4f822e02928307e8388699f43c9579a510baea32",
++    "fix": "b55c69e65034e0531f643ae5670d645b15a1f721"
++  },
++  "job": "20261211-111305-pr-json-java-1078-bf-review-8c6bf9e1",
++  "planSha256": "5275ff5a1e256fc531242b006910f3395ea286ffb0f67b95b4b74905d560e90e",
++  "handoffSha256": "8e10e1601c502ba5a932b5ec84dabcc07767117f49b8985bbde6f28e34be7bfd",
++  "rows": [],
++  "roleAdmission": {
++    "eligible": [
++      "intent",
++      "reverse",
++      "ordinary",
++      "representations",
++      "fragment-roundtrip",
++      "fragment-plus"
++    ],
++    "blocked": {},
++    "prepared": {
++      "compile": {
++        "requested": {
++          "task": "caller-runtime",
++          "match": "compatible",
++          "version": "8"
++        },
++        "resolved": {
++          "version": "1.8.0_512",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
++        },
++        "receiptKey": "5899e26373dc17acc28f9fa8bd29745ff622d74ce9bc101b2c4bae4bb404bed8",
++        "jobReceiptSha256": "7b2226f77f81cabaff702ea1252620209ed26a3796a3010b623ec191f63181bb",
++        "revisions": {
++          "parent": "4f822e02928307e8388699f43c9579a510baea32",
++          "fix": "b55c69e65034e0531f643ae5670d645b15a1f721"
++        }
++      },
++      "observation": {
++        "requested": {
++          "task": "caller-runtime",
++          "match": "compatible",
++          "version": "8"
++        },
++        "resolved": {
++          "version": "1.8.0_512",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
++        },
++        "receiptKey": "5899e26373dc17acc28f9fa8bd29745ff622d74ce9bc101b2c4bae4bb404bed8",
++        "jobReceiptSha256": "7b2226f77f81cabaff702ea1252620209ed26a3796a3010b623ec191f63181bb",
++        "revisions": {
++          "parent": "4f822e02928307e8388699f43c9579a510baea32",
++          "fix": "b55c69e65034e0531f643ae5670d645b15a1f721"
++        }
++      },
++      "checker": {
++        "requested": {
++          "task": "caller-runtime",
++          "match": "compatible",
++          "version": "8"
++        },
++        "resolved": {
++          "version": "1.8.0_512",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
++        },
++        "receiptKey": "5899e26373dc17acc28f9fa8bd29745ff622d74ce9bc101b2c4bae4bb404bed8",
++        "jobReceiptSha256": "7b2226f77f81cabaff702ea1252620209ed26a3796a3010b623ec191f63181bb",
++        "revisions": {
++          "parent": "4f822e02928307e8388699f43c9579a510baea32",
++          "fix": "b55c69e65034e0531f643ae5670d645b15a1f721"
++        }
++      }
++    },
++    "roleStops": {}
++  },
++  "freshBuilds": "fresh-builds.json",
++  "qualificationSha256": "d36b2ea50c2cc0004fce053872ba75ecac023720e548708b4d66a7aad4725eb1",
++  "blocker": "the parent native receipt or its ordered original JARs changed"
++}
+--- /dev/null
++++ b/verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/assessments/recovered-handoff/runs/20261211-111305-pr-json-java-1078-bf-review-8c6bf9e1/fresh-builds.json
+@@ -0,0 +1,34 @@
++[
++  {
++    "side": "fix",
++    "jar": "json-20260814.jar",
++    "setupSha256": "4b3215fedc228d108f5dc6027587ad2b4dba1fb3532de358fd269897ea26d9cc",
++    "executedSha256": "f057e32f9d7bbbb59421f3720a3b83eaadac7b1cdb836cc650084c3d5ef1baf9",
++    "level": "entries",
++    "entries": {
++      "count": 43,
++      "sha256": "c9e42f6c3f8088e2e02e4dcdf018be69228d2bc6ce234d0bcb7087d128673a2a"
++    },
++    "changedClasses": {
++      "org/json/JSONPointer$Builder.class": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259",
++      "org/json/JSONPointer.class": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860"
++    },
++    "memberChanges": {}
++  },
++  {
++    "side": "parent",
++    "jar": "json-20260814.jar",
++    "setupSha256": "b1cb80219d783f23c5741f9c5ab6ab1784912b34162bde0c8386d07123e99313",
++    "executedSha256": "6db0cbf8e77870afda694a3272bbcf15a1b0fd20bdb1d1ab6e9fc4a0ee018cff",
++    "level": "entries",
++    "entries": {
++      "count": 43,
++      "sha256": "68f244de652e8418dcc6f579c0c85034a13ff4fb4a9d44f27671d5bd5f9451bc"
++    },
++    "changedClasses": {
++      "org/json/JSONPointer$Builder.class": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259",
++      "org/json/JSONPointer.class": "4ce23bbab1611a24b3b9f2e1b6a2c6c692094db8d860cfecf7fbd16df6e01552"
++    },
++    "memberChanges": {}
++  }
++]
