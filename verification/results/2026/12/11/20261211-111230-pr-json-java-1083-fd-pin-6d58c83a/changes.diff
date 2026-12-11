@@ -1,0 +1,98 @@
+--- /dev/null
++++ b/verification/setups/pr-json-java-1083-fdd889a05ba3/pins.json
+@@ -0,0 +1,95 @@
++{
++  "schema": "itl-input-pins/v1",
++  "batch": "pr-json-java-1083-fdd889a05ba3",
++  "state": "pinned",
++  "pinnedAt": "2026-12-11T11:42:54+00:00",
++  "sourceHistoryVersion": 1,
++  "job": "20261211-111230-pr-json-java-1083-fd-pin-6d58c83a",
++  "inputs": "d653ea8fe0b7fda4c9996713908f4a23a9df47e1843c49009ad0fa12db3bf2d8",
++  "keys": null,
++  "entries": [
++    {
++      "id": "source:json-java",
++      "kind": "git-mirror",
++      "name": "json-java",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/stleary/json-java.git",
++      "url": "https://github.com/stleary/json-java.git",
++      "how": "held"
++    },
++    {
++      "id": "revision:json-java@b55c69e65034e0531f643ae5670d645b15a1f721",
++      "kind": "revision",
++      "source": "json-java",
++      "commit": "b55c69e65034e0531f643ae5670d645b15a1f721",
++      "cases": [
++        {
++          "case": "pr-1083",
++          "as": "parent"
++        }
++      ],
++      "inMirror": true,
++      "tree": "cf0a55fced4cf55d45ca5ff4d9c1c73731583577",
++      "wrapper": {
++        "distributionUrl": "https://services.gradle.org/distributions/gradle-6.3-bin.zip",
++        "buildPins": false,
++        "pinnedAs": null
++      },
++      "signature": {
++        "state": "not-checked",
++        "kind": "openpgp",
++        "key": "B5690EEEBB952194",
++        "why": "its key is not among the batch's keys, and no key is looked up outside"
++      }
++    },
++    {
++      "id": "revision:json-java@18e8ef6e610108be1558bfbfa148744d00d88f25",
++      "kind": "revision",
++      "source": "json-java",
++      "commit": "18e8ef6e610108be1558bfbfa148744d00d88f25",
++      "cases": [
++        {
++          "case": "pr-1083",
++          "as": "fix"
++        }
++      ],
++      "inMirror": true,
++      "tree": "c1a02d11dc2fb4ba3d4a860361e7352e80adba8e",
++      "wrapper": {
++        "distributionUrl": "https://services.gradle.org/distributions/gradle-6.3-bin.zip",
++        "buildPins": false,
++        "pinnedAs": null
++      },
++      "signature": {
++        "state": "not-checked",
++        "kind": "openpgp",
++        "key": "B5690EEEBB952194",
++        "why": "its key is not among the batch's keys, and no key is looked up outside"
++      }
++    },
++    {
++      "id": "tool:jdk-1.8.0_512",
++      "kind": "jdk",
++      "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
++      "tree": {
++        "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7",
++        "files": 407,
++        "bytes": 205694412
++      },
++      "release": {
++        "JAVA_VERSION": "1.8.0_512",
++        "IMPLEMENTOR": "Eclipse Adoptium"
++      }
++    },
++    {
++      "id": "tool:maven-3.10.0",
++      "kind": "tree",
++      "path": "~/.sdkman/candidates/maven/3.10.0",
++      "tree": {
++        "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
++        "files": 113,
++        "bytes": 11784219
++      }
++    }
++  ],
++  "problems": []
++}

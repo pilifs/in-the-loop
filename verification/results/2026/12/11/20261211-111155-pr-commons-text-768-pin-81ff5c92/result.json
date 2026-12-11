@@ -1,0 +1,324 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261211-111155-pr-commons-text-768-pin-81ff5c92",
+  "title": "Pin the inputs of the setup pr-commons-text-768-6142adec02c9",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 0.6s, peak 61.0 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/11/20261211-111155-pr-commons-text-768-pin-81ff5c92.json",
+    "sha256": "aa584bedc560f345196f6f51ffd5b6415ac6d6fe452c132323d371f86bdb80a7",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261211-111155-pr-commons-text-768-pin-81ff5c92",
+      "title": "Pin the inputs of the setup pr-commons-text-768-6142adec02c9",
+      "description": "The pin job of the setup request verification/setups/pr-commons-text-768-6142adec02c9/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "pr-commons-text-768-6142adec02c9"
+        ],
+        "proof-line": [
+          "verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81"
+        ],
+        "proof-generation": [
+          "18e0fc890257b0832d024dbbab8c6cbd7ca60eea5addef7d472cb353e43a3019"
+        ],
+        "proof-producer": [
+          "pr-commons-text-768-6142adec02c9-brief-setup"
+        ],
+        "proof-setup": [
+          "verification/setups/pr-commons-text-768-6142adec02c9"
+        ],
+        "proof-family": [
+          "in-the-loop-merge-intake-hardening-2"
+        ]
+      },
+      "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+      "case": "pin",
+      "batch": {
+        "id": "pr-commons-text-768-6142adec02c9-pin",
+        "row": "pin",
+        "work": "81ff5c926453fe1804afc5ba1a352e09118f8beb6899d93889e4064ecf915ed2"
+      },
+      "submitted": {
+        "by": "Proof Workflow",
+        "at": "2026-12-11T11:11:55.522293+00:00"
+      },
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "1G",
+        "duration": "5m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "pin",
+          "phase": "fetch",
+          "run": "python3 jobs/setup.py pin verification/setups/pr-commons-text-768-6142adec02c9/request.json --run --out verification/setups/pr-commons-text-768-6142adec02c9/pins.json --inputs c9cb4a400627d32c6302a27110f0438de29f440ac7bb400d986a65485fbdf0d6"
+        }
+      ],
+      "outputs": [
+        "verification/setups/pr-commons-text-768-6142adec02c9/pins.json"
+      ]
+    }
+  },
+  "sourceCommit": "8997344d2bfffb204672533a85157c8ac07f0c08",
+  "runnerRoles": {
+    "source": "8997344d2bfffb204672533a85157c8ac07f0c08",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "7d31da1bf59a0a634b6b8a5b495d92acfb37ad96",
+        "digest": "3d0f39b64f9dc27771a8d636245beaa7b8c44d59f5015cff77822c6ea4a5b80f",
+        "formatLevel": 7
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "7d31da1bf59a0a634b6b8a5b495d92acfb37ad96",
+        "digest": "3d0f39b64f9dc27771a8d636245beaa7b8c44d59f5015cff77822c6ea4a5b80f",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-11T11:41:30+00:00",
+  "finishedAt": "2026-12-11T11:41:46+00:00",
+  "wallSeconds": 16.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 405998,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "3d0f39b64f9dc27771a8d636245beaa7b8c44d59f5015cff77822c6ea4a5b80f",
+      "commit": "7d31da1bf59a0a634b6b8a5b495d92acfb37ad96",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 1610612736,
+    "timeoutSeconds": 1200.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 1073741824,
+    "durationSeconds": 300.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 64000000,
+    "wallSeconds": 0.6,
+    "cpuSeconds": 0.5,
+    "memoryOfEstimate": 0.06,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "pin",
+      "run": "python3 jobs/setup.py pin verification/setups/pr-commons-text-768-6142adec02c9/request.json --run --out verification/setups/pr-commons-text-768-6142adec02c9/pins.json --inputs c9cb4a400627d32c6302a27110f0438de29f440ac7bb400d986a65485fbdf0d6",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 1200.0,
+      "cancelled": false,
+      "wallSeconds": 0.603,
+      "cpuSeconds": 0.538,
+      "cpuThrottledSeconds": 0.007,
+      "peakMemoryBytes": 64000000,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-pin.log",
+        "lines": 1,
+        "bytes": 18,
+        "sha256": "b65e531a3f63447f3c639a583ea45f87ef0d52d608f003c8c0ee2ef2a915b802",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pinned: 5 entries"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "fetch",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/pr-commons-text-768-6142adec02c9/pins.json",
+      "change": "added",
+      "bytes": 2544,
+      "sha256": "ae575f9cfb44414d0e8678a2e2f3a3c0a75e3780d908e8e5ac38a169399cf53a",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-11T11:43:26+00:00",
+    "applied": [
+      "verification/setups/pr-commons-text-768-6142adec02c9/pins.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "d7e95114c76b2a67fb2286049e2913415e4d1efadc10f3a6bd232a35d8684bff",
+    "disk": {
+      "resultBytes": 28672,
+      "retainedBytes": 69632
+    }
+  },
+  "attempt": {
+    "id": "20261211-111155-pr-commons-text-768-pin-81ff5c92.001.7a53b9",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261211-111155-pr-commons-text-768-pin-81ff5c92/001-7a53b9",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 15.4,
+  "declared": [
+    {
+      "path": "verification/setups/pr-commons-text-768-6142adec02c9/pins.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261211-111155-pr-commons-text-768-pin-81ff5c92.001.7a53b9"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1774.5,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 16.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 15.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 0.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "fetch": 0.6
+    },
+    "queue": {
+      "writtenAt": "2026-12-11T11:38:36+00:00",
+      "announcedAt": "2026-12-11T11:39:12+00:00",
+      "seenAt": "2026-12-11T11:41:30+00:00",
+      "admittedAt": "2026-12-11T11:41:30+00:00",
+      "startedAt": "2026-12-11T11:41:30+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 36.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 138.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 174.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261211T114146Z-695853aa1d0562ef",
+      "outputs": "20261211T114146Z-7421143dea392b3e",
+      "diff": "20261211T114146Z-775273023dbd47b9"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 242120617984,
+    "peakBytes": 3323895808,
+    "endBytes": 3323895808,
+    "retainedBytes": 57344,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
