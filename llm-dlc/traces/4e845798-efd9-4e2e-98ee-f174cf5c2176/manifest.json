@@ -12,25 +12,25 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-11T12:19:20Z",
-  "duration_seconds": 134531,
+  "ended": "2026-12-11T12:20:12Z",
+  "duration_seconds": 134583,
   "stats": {
     "turns": 8,
-    "api_calls": 303,
-    "tool_calls": 633,
-    "tool_errors": 35,
+    "api_calls": 307,
+    "tool_calls": 640,
+    "tool_errors": 36,
     "compactions": 2,
     "peak_context_tokens": 510225,
     "usage": {
-      "input_tokens": 2821902,
-      "output_tokens": 303464,
-      "cache_read_input_tokens": 75272896,
+      "input_tokens": 2837343,
+      "output_tokens": 308162,
+      "cache_read_input_tokens": 76608506,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 309,
-    "Read": 227,
+    "Bash": 314,
+    "Read": 229,
     "Edit": 59,
     "update_steps": 15,
     "manage_task": 12,
@@ -121,24 +121,24 @@
     {
       "index": 2,
       "started": "2026-12-10T12:56:35Z",
-      "ended": "2026-12-11T12:19:20Z",
+      "ended": "2026-12-11T12:20:12Z",
       "turns": 4,
-      "api_calls": 87,
+      "api_calls": 91,
       "usage": {
-        "input_tokens": 705198,
-        "output_tokens": 102370,
-        "cache_read_input_tokens": 15488329,
+        "input_tokens": 720639,
+        "output_tokens": 107068,
+        "cache_read_input_tokens": 16823939,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 328760
+      "peak_context_tokens": 342146
     }
   ],
   "log": {
-    "sha256": "1dbd9f5c238cabbfa213120cf2721ff552d47355217c39a02356c79defc40431",
-    "bytes": 3881542,
-    "lines": 989,
-    "gzip_bytes": 1081774,
-    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/1dbd9f5c238cabbfa213120cf2721ff552d47355217c39a02356c79defc40431.jsonl.gz"
+    "sha256": "116d79d19e32a16f38712d85f05108c4df0350a5912cd8574e42e69fb5f89dd3",
+    "bytes": 3905186,
+    "lines": 1000,
+    "gzip_bytes": 1088312,
+    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/116d79d19e32a16f38712d85f05108c4df0350a5912cd8574e42e69fb5f89dd3.jsonl.gz"
   },
   "subagents": [
     {
@@ -631,6 +631,14 @@
       "summary": "Merge the single-agent run pr-json-java-1083-fdd889a05ba3-brief-setup...",
       "body": "The single-agent run pr-json-java-1083-fdd889a05ba3-brief-setup (session 6fa9543a-c440-4265-b4ea-1f154e661f14) worked in the workspace proof-line-1686b57511adaa5dd6 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "1dbd9f5c238cabbfa213120cf2721ff552d47355217c39a02356c79defc40431"
+    },
+    {
+      "change_id": "tnllmrvortkypxzuprlyzlkymyxlwtkw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set the blocked entry pr-json-java-1083-fdd889a05ba3-brief aside",
+      "body": "pr-json-java-1083-fdd889a05ba3-brief is blocked at setup-land: single_run.py land pr-json-java-1083-fdd889a05ba3-brief-setup: single_run.py: the merge is made but its commit reported: log, and a merge brings that here\nERROR change ymkzvrrtunts: points at log e65378c930a9 of abb3e616-6c8a-4293-ad77-125d5f53045e, which this tree's manifest predates: workspace proof-line-f096b3e50b4d63dd94's copy of it lists the log, and a merge brings that here\n1159 session(s): 2 error(s), 10 warning(s) for a person to judge, 8690 note(s) needing no action (sync.py check lists them), archive snapshot byte verifications: 0, workspace snapshot byte verifications: 2, workspace bytes inflated for identification: 7763084\nthe check after commit qxxwynvnxtup found errors: fix them and commit the fix. It leaves the brief queue for the dead-letter list, with its state, its records and its place, so that the queue reaches what is behind it. After each landing its blocker is asked again against the landed line.",
+      "log_sha256": "116d79d19e32a16f38712d85f05108c4df0350a5912cd8574e42e69fb5f89dd3"
     }
   ],
   "logs": {
@@ -638,6 +646,12 @@
       "bytes": 3673621,
       "lines": 944,
       "gzip_bytes": 1022156,
+      "url": null
+    },
+    "116d79d19e32a16f38712d85f05108c4df0350a5912cd8574e42e69fb5f89dd3": {
+      "bytes": 3905186,
+      "lines": 1000,
+      "gzip_bytes": 1088312,
       "url": null
     },
     "1a6fbdad137c1de77d9bce5136cc427dee546932d765a6f5e578d0173105f99f": {
