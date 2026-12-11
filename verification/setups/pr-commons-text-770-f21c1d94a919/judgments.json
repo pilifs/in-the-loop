@@ -30,5 +30,13 @@
     "case": "pr-770",
     "rely": "may",
     "at": "2026-12-11T08:16:14+00:00"
+  },
+  {
+    "by": "setup agent of llm-dlc/loops/pr-commons-text-770-f21c1d94a919-brief.md (Claude Opus 5.5)",
+    "what": "Each of the three receipts is enough for the claims it serves, and setup stops here: landed-tests at tests-run (receipt 2dbc4f53acb6) for the build and the landed regression; caller-runtime at builds (4ed259a23b00) for 770.1-770.5, 770.8 and the formal attempt, each pin's original main JAR and its runtime scope (commons-lang3 3.20.0) on JDK 21.0.13; attached-test-jar at builds (62b8f72e4402) for 770.6-770.7, each pin's own commons-text-1.15.1-SNAPSHOT-tests.jar and main JAR with member inventories and the ordered 32-entry test class path (junit-jupiter-params 5.14.4 among them). No fallback, no released input and no further task.",
+    "why": "All three resolutions ran through in one round, then offline with the network namespace enforced and the door closed, fetching nothing from outside the two named sources; each task job then passed on the prepared inputs (landed-tests: 886 tests executed). The tests JARs carry org/apache/commons/text/similarity/DamerauLevenshteinDistanceTest.class on both sides with different digests (fix 08aaaf0e5645..., parent fb1444a9a3d8...), and the main JARs DamerauLevenshteinDistance.class (fix 6892f393138b..., parent 9a158f753f4e...), so the consumer for 770.6-770.7 can load each side's packaged provider; which tuples it yields is the domain agent's observation. Limits to keep: each task built its own JARs, so pair the tests JAR with the main JAR and class path from the same attached-test-jar artifacts file (archives staged under SIDE/main/ and SIDE/tests/, named in each row's staged), and take 770.1-770.5's class path from the caller-runtime receipt (jobs/classpath.py write). Both revisions are pinned by commit id alone: their signing keys are not among the batch's keys. Whether the observation JVM returns distinct boxes for Character.valueOf of the CJK fixtures is for the domain agent to record, as the brief asks.",
+    "case": "pr-770",
+    "rely": "may",
+    "at": "2026-12-11T08:39:10+00:00"
   }
 ]
