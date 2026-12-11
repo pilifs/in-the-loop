@@ -2,7 +2,13 @@
 
 Does the CharSequence matcher preserve both active bounds, and can an attached-test consumer execute the new regression?
 
-**Primary intent — open on both revisions.** awaiting a collected job receipt
+## What this review found
+
+**Left in place by the pull request — 1.** The plan registered each as a defect, and the original JVM observed the same on both revisions.
+
+- `exterior-reads` · The default CharSequence adapter reads outside the caller’s active window. With z@x! at position 2 in [1,3), both revisions return zero and call charAt outside [1,3) before the no-read matcher returns. Both revisions returned `0 / exterior charAt=true`. [Claim](#remaining-defect--exterior-reads) · [Evidence](runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json) · candidate [`RC-4feff91ad0`](../../../../../review-candidates.md#rc-4feff91ad0)
+
+**Primary intent — the change was observed as predicted, on the parent and on the merge.** qualify the checker candidate violation independently
 
 | Subject | Registered method |
 |---|---|
@@ -19,9 +25,9 @@ Does the CharSequence matcher preserve both active bounds, and can an attached-t
 
 - Does the active-window access rule in StringMatcher.isMatch(CharSequence, int, int, int) cover reads by the default adapter itself, or only reads by the matcher after conversion?
 
-**Parent `a6cbba814422`.** Open. awaiting a collected job receipt
+**Parent `a6cbba814422`.** The original JVM observation was `{"return": "0 / (2,3,3)"}`.
 
-**Landed revision `81de4f7a7c7d`.** Open. awaiting a collected job receipt
+**Landed revision `81de4f7a7c7d`.** The original JVM observation was `{"return": "1 / (2,1,3)"}`.
 
 [Landed comparison](https://github.com/apache/commons-text/compare/a6cbba814422a06a0366468b2346f52aaacf8f3d...81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81) · [Submitted PR](https://github.com/apache/commons-text/pull/768) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 
@@ -45,8 +51,8 @@ Independent control — A fresh matcher called with "z@x!".toCharArray(), 2, 1, 
 
 Independent control — array
 
-- **parent** · open · open. awaiting a collected job receipt
-- **fix** · open · open. awaiting a collected job receipt
+- **parent** · finite original JVM · matched. {"return": "0 / (2,3,3)"} [Evidence](runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json)
+- **fix** · finite original JVM · matched. {"return": "1 / (2,1,3)"} [Evidence](runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json)
 
 ### Variation · lower-bound
 
@@ -66,8 +72,8 @@ Independent control — A fresh matcher called with "z@x!".toCharArray(), 2, 1, 
 
 Independent control — array
 
-- **parent** · open · open. awaiting a collected job receipt
-- **fix** · open · open. awaiting a collected job receipt
+- **parent** · finite original JVM · matched. {"return": "0 / (2,3,3)"} [Evidence](runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json)
+- **fix** · finite original JVM · matched. {"return": "0 / (2,2,3)"} [Evidence](runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json)
 
 ### Control · array
 
@@ -89,8 +95,8 @@ Remaining central question — Does the CharSequence entry preserve both bounds 
 
 Independent control — other-predecessor
 
-- **parent** · open · open. awaiting a collected job receipt
-- **fix** · open · open. awaiting a collected job receipt
+- **parent** · finite original JVM · matched. {"return": "1 / (2,1,3)"} [Evidence](runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json)
+- **fix** · finite original JVM · matched. {"return": "1 / (2,1,3)"} [Evidence](runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json)
 
 ### Challenge · substitution
 
@@ -110,8 +116,8 @@ Independent control — With the same custom prefix and map, replace("a key b") 
 
 Independent control — no-prefix
 
-- **parent** · open · open. awaiting a collected job receipt
-- **fix** · open · open. awaiting a collected job receipt
+- **parent** · finite original JVM · matched. {"return": "a ${key} b"} [Evidence](runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json)
+- **fix** · finite original JVM · matched. {"return": "a value b"} [Evidence](runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json)
 
 ### Artifact intent · archive
 
@@ -131,8 +137,8 @@ Independent control — In the same archive JarFile.getJarEntry finds the unchan
 
 Independent control — archive-control
 
-- **parent** · open · open. awaiting a collected job receipt
-- **fix** · open · open. awaiting a collected job receipt
+- **parent** · finite original JVM · matched. {"throws": "java.lang.ClassNotFoundException"} [Evidence](runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json)
+- **fix** · finite original JVM · matched. {"return": "normal void return"} [Evidence](runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json)
 
 ### Control · archive-control
 
@@ -154,8 +160,8 @@ Remaining central question — Can a downstream consumer actually execute the ne
 
 Independent control — other-member
 
-- **parent** · open · open. awaiting a collected job receipt
-- **fix** · open · open. awaiting a collected job receipt
+- **parent** · finite original JVM · matched. {"return": "org/apache/commons/text/matcher/StringMatcherFactoryTest.class"} [Evidence](runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json)
+- **fix** · finite original JVM · matched. {"return": "org/apache/commons/text/matcher/StringMatcherFactoryTest.class"} [Evidence](runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json)
 
 ### Control · other-predecessor
 
@@ -175,8 +181,8 @@ Independent control — Changing ! back to @ gives one character on both.
 
 Independent control — array
 
-- **parent** · open · open. awaiting a collected job receipt
-- **fix** · open · open. awaiting a collected job receipt
+- **parent** · finite original JVM · matched. {"return": "0 / (2,1,3)"} [Evidence](runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json)
+- **fix** · finite original JVM · matched. {"return": "0 / (2,1,3)"} [Evidence](runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json)
 
 ### Control · no-prefix
 
@@ -196,8 +202,8 @@ Independent control — The direct array match confirms that caller-defined arra
 
 Independent control — array
 
-- **parent** · open · open. awaiting a collected job receipt
-- **fix** · open · open. awaiting a collected job receipt
+- **parent** · finite original JVM · matched. {"return": "a key b"} [Evidence](runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json)
+- **fix** · finite original JVM · matched. {"return": "a key b"} [Evidence](runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json)
 
 ### Control · other-member
 
@@ -217,8 +223,8 @@ Independent control — The factory test lookup returns its own name on both.
 
 Independent control — archive-control
 
-- **parent** · open · open. awaiting a collected job receipt
-- **fix** · open · open. awaiting a collected job receipt
+- **parent** · finite original JVM · matched. {"return": "org/apache/commons/text/matcher/StringMatcherOnCharArrayTest.class"} [Evidence](runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json)
+- **fix** · finite original JVM · matched. {"return": "org/apache/commons/text/matcher/StringMatcherOnCharArrayTest.class"} [Evidence](runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json)
 
 ### Control · whole-window
 
@@ -238,8 +244,8 @@ Independent control — The direct array history independently checks positive m
 
 Independent control — array
 
-- **parent** · open · open. awaiting a collected job receipt
-- **fix** · open · open. awaiting a collected job receipt
+- **parent** · finite original JVM · matched. {"return": "0 / exterior charAt=false"} [Evidence](runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json)
+- **fix** · finite original JVM · matched. {"return": "0 / exterior charAt=false"} [Evidence](runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json)
 
 ### Remaining defect · exterior-reads
 
@@ -259,8 +265,8 @@ Independent control — The same caller with [0,4) records zero and no exterior 
 
 Independent control — whole-window
 
-- **parent** · open · open. awaiting a collected job receipt
-- **fix** · open · open. awaiting a collected job receipt
+- **parent** · finite original JVM · matched. {"return": "0 / exterior charAt=true"} [Evidence](runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json)
+- **fix** · finite original JVM · matched. {"return": "0 / exterior charAt=true"} [Evidence](runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json)
 
 ### Formal obligation · active-predecessor-predicate
 
@@ -274,14 +280,16 @@ Falsifier — A true parent or false landed JVM replay, or a qualified checker v
 
 Independent control — array
 
-- **parent** · open · open. awaiting a collected job receipt
-- **fix** · open · open. awaiting a collected job receipt
+- **parent** · finite original JVM · refuted by original JVM. 1 direct predicate readbacks. Violating input(s) 0. The strict checker remains open at `qualify the checker candidate violation independently`. [Evidence](runs/20261211-111155-pr-commons-text-768-review-9a231c50/native-parent.json)
+- **fix** · finite original JVM · matched on every replayed input. 1 direct predicate readbacks. The strict checker remains open at `qualify the checker candidate verified independently`. [Evidence](runs/20261211-111155-pr-commons-text-768-review-9a231c50/native-fix.json)
 
 ## Preservation and coverage
 
 Registered controls include array, archive-control, other-predecessor, no-prefix, other-member, whole-window.
 
 The finite observations recorded 0 unexpected differences.
+
+Direct JVM counterexamples refuted the proposed property active-predecessor-predicate.
 
 The changed-method denominator is unknown.
 
@@ -290,8 +298,11 @@ The changed-method denominator is unknown.
 1 job attempt(s). 1 maintainer question(s).
 
 [Setup-bound original artifacts in launch order, JDK and task receipt](original-deployment.json)
+The first useful job result arrived 401.1 minutes after submission.
 
-Earlier stop in `20261211-111155-pr-commons-text-768-review-9a231c50`. awaiting a collected job receipt
+[`20261211-111155-pr-commons-text-768-review-9a231c50` job specification](../../../../../jobs/2026/12/11/20261211-111155-pr-commons-text-768-review-9a231c50.json)
+
+[Execution record and original classpath](runs/20261211-111155-pr-commons-text-768-review-9a231c50/execution.json)
 
 [Original obligations, independent controls and supporting receipts](evidence-notes.md)
 

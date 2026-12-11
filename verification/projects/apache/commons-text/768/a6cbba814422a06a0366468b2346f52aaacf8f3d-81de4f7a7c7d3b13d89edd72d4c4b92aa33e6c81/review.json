@@ -12,7 +12,7 @@
   "submittedHead": "4933c6a59a5ef2571e689b5a8255fa16f45124d6",
   "targetTip": "52c1e545be7c0c0fad766e4133a055706f4a222d",
   "previousReport": null,
-  "state": "waiting for jobs",
+  "state": "reported",
   "claims": [
     {
       "id": "match",
@@ -45,14 +45,26 @@
       "deployment": "pins",
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "awaiting a collected job receipt"
+          "claim": "match",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "0 / (2,3,3)"
+          },
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "deployment": "pins"
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "awaiting a collected job receipt"
+          "claim": "match",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1 / (2,1,3)"
+          },
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "deployment": "pins"
         }
       }
     },
@@ -87,14 +99,26 @@
       "deployment": "pins",
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "awaiting a collected job receipt"
+          "claim": "lower-bound",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "0 / (2,3,3)"
+          },
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "deployment": "pins"
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "awaiting a collected job receipt"
+          "claim": "lower-bound",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "0 / (2,2,3)"
+          },
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "deployment": "pins"
         }
       }
     },
@@ -130,14 +154,26 @@
       "deployment": "pins",
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "awaiting a collected job receipt"
+          "claim": "array",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1 / (2,1,3)"
+          },
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "deployment": "pins"
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "awaiting a collected job receipt"
+          "claim": "array",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1 / (2,1,3)"
+          },
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "deployment": "pins"
         }
       }
     },
@@ -172,14 +208,26 @@
       "deployment": "pins",
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "awaiting a collected job receipt"
+          "claim": "substitution",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "a ${key} b"
+          },
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "deployment": "pins"
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "awaiting a collected job receipt"
+          "claim": "substitution",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "a value b"
+          },
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "deployment": "pins"
         }
       }
     },
@@ -214,14 +262,32 @@
       "deployment": "test-archive",
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "awaiting a collected job receipt"
+          "claim": "archive",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "throws": "java.lang.ClassNotFoundException"
+          },
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "deployment": "test-archive",
+          "exceptionContext": {
+            "types": [
+              "java.lang.ClassNotFoundException"
+            ],
+            "missingClass": "org.apache.commons.text.matcher.StringMatcherTest"
+          }
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "awaiting a collected job receipt"
+          "claim": "archive",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "normal void return"
+          },
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "deployment": "test-archive"
         }
       }
     },
@@ -257,14 +323,26 @@
       "deployment": "test-archive",
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "awaiting a collected job receipt"
+          "claim": "archive-control",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "org/apache/commons/text/matcher/StringMatcherFactoryTest.class"
+          },
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "deployment": "test-archive"
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "awaiting a collected job receipt"
+          "claim": "archive-control",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "org/apache/commons/text/matcher/StringMatcherFactoryTest.class"
+          },
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "deployment": "test-archive"
         }
       }
     },
@@ -298,14 +376,26 @@
       "deployment": "pins",
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "awaiting a collected job receipt"
+          "claim": "other-predecessor",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "0 / (2,1,3)"
+          },
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "deployment": "pins"
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "awaiting a collected job receipt"
+          "claim": "other-predecessor",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "0 / (2,1,3)"
+          },
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "deployment": "pins"
         }
       }
     },
@@ -339,14 +429,26 @@
       "deployment": "pins",
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "awaiting a collected job receipt"
+          "claim": "no-prefix",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "a key b"
+          },
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "deployment": "pins"
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "awaiting a collected job receipt"
+          "claim": "no-prefix",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "a key b"
+          },
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "deployment": "pins"
         }
       }
     },
@@ -380,14 +482,26 @@
       "deployment": "test-archive",
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "awaiting a collected job receipt"
+          "claim": "other-member",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "org/apache/commons/text/matcher/StringMatcherOnCharArrayTest.class"
+          },
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "deployment": "test-archive"
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "awaiting a collected job receipt"
+          "claim": "other-member",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "org/apache/commons/text/matcher/StringMatcherOnCharArrayTest.class"
+          },
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "deployment": "test-archive"
         }
       }
     },
@@ -421,14 +535,26 @@
       "deployment": "pins",
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "awaiting a collected job receipt"
+          "claim": "whole-window",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "0 / exterior charAt=false"
+          },
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "deployment": "pins"
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "awaiting a collected job receipt"
+          "claim": "whole-window",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "0 / exterior charAt=false"
+          },
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "deployment": "pins"
         }
       }
     },
@@ -462,14 +588,26 @@
       "deployment": "pins",
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "awaiting a collected job receipt"
+          "claim": "exterior-reads",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "0 / exterior charAt=true"
+          },
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "deployment": "pins"
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "awaiting a collected job receipt"
+          "claim": "exterior-reads",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "0 / exterior charAt=true"
+          },
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "deployment": "pins"
         }
       }
     },
@@ -493,14 +631,44 @@
       ],
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "awaiting a collected job receipt"
+          "claim": "active-predecessor-predicate",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/native-parent.json",
+          "conclusion": "refuted by original JVM",
+          "witnesses": [
+            [
+              "0"
+            ]
+          ],
+          "observations": [
+            {
+              "args": [
+                "0"
+              ],
+              "value": false
+            }
+          ],
+          "formalConclusion": "open",
+          "checkerBlocker": "qualify the checker candidate violation independently"
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "awaiting a collected job receipt"
+          "claim": "active-predecessor-predicate",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/native-fix.json",
+          "conclusion": "matched on every replayed input",
+          "witnesses": [],
+          "observations": [
+            {
+              "args": [
+                "0"
+              ],
+              "value": true
+            }
+          ],
+          "formalConclusion": "open",
+          "checkerBlocker": "qualify the checker candidate verified independently"
         }
       }
     }
@@ -508,8 +676,30 @@
   "attempts": [
     {
       "job": "20261211-111155-pr-commons-text-768-review-9a231c50",
-      "state": "queued",
-      "blocker": "awaiting a collected job receipt"
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "f025a86067c14e8d16d5fbf982f574af4133b9af",
+      "finishedAt": "2026-12-11T17:52:59+00:00",
+      "receiptSha256": "47e7eecb474f0ba994990cceeea7c923532db7d3f195f769127049e49e33c1f7",
+      "specification": "../../../../../jobs/2026/12/11/20261211-111155-pr-commons-text-768-review-9a231c50.json",
+      "wallSeconds": 69.5,
+      "evidence": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/execution.json"
     }
   ],
   "freshBuilds": [],
@@ -555,16 +745,18 @@
       "whole-window"
     ],
     "unexpectedDifferences": [],
-    "contradictedProperties": [],
+    "contradictedProperties": [
+      "active-predecessor-predicate"
+    ],
     "changedMethodDenominator": null,
     "inventory": null,
     "untiedChanges": null
   },
   "metrics": {
     "sideConclusions": {
-      "open": 24
+      "finite original JVM": 24
     },
-    "timeToFirstUsefulSeconds": null,
+    "timeToFirstUsefulSeconds": 24063.477707,
     "maintainerQuestions": 1,
     "openFormalSides": 2
   },
@@ -616,7 +808,7 @@
   "originalDeployment": "original-deployment.json",
   "evidenceNotes": {
     "path": "evidence-notes.md",
-    "sha256": "0c9514d2a307c4b5a262291b3a961c0f43f402b02f5f292c98d19c7f13661873"
+    "sha256": "aa445642711eb1dc910b53a70471900d59f446880ef2fc75329dba6076f2d3c8"
   },
   "routing": {
     "schema": "project-routing/v1",
@@ -720,7 +912,7 @@
       "falsifier": "An exception outside the specified outcome or any readback different from 0 / (2,3,3) on the parent or 1 / (2,1,3) on the landing.",
       "control": "array",
       "subject": "shipped-runtime",
-      "evidenceClass": "unmeasured",
+      "evidenceClass": "finite original JVM",
       "expectedRelation": "predicted difference",
       "adverseBehavior": "not asserted",
       "expected": {
@@ -733,19 +925,25 @@
       },
       "sides": {
         "parent": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "observed": {
+            "return": "0 / (2,3,3)"
+          }
         },
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "observed": {
+            "return": "1 / (2,1,3)"
+          }
         }
       },
-      "verdict": "open",
+      "verdict": "established",
       "pairedReceipt": null,
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "awaiting a collected job receipt"
+      "firstOperation": null
     },
     {
       "id": "lower-bound",
@@ -757,7 +955,7 @@
       "falsifier": "An exception outside the specified outcome or any readback different from 0 / (2,3,3) on the parent or 0 / (2,2,3) on the landing.",
       "control": "array",
       "subject": "shipped-runtime",
-      "evidenceClass": "unmeasured",
+      "evidenceClass": "finite original JVM",
       "expectedRelation": "predicted difference",
       "adverseBehavior": "not asserted",
       "expected": {
@@ -770,19 +968,25 @@
       },
       "sides": {
         "parent": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "observed": {
+            "return": "0 / (2,3,3)"
+          }
         },
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "observed": {
+            "return": "0 / (2,2,3)"
+          }
         }
       },
-      "verdict": "open",
+      "verdict": "established",
       "pairedReceipt": null,
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "awaiting a collected job receipt"
+      "firstOperation": null
     },
     {
       "id": "array",
@@ -794,7 +998,7 @@
       "falsifier": "An exception outside the specified outcome or any readback different from 1 / (2,1,3) on the parent or 1 / (2,1,3) on the landing.",
       "control": "other-predecessor",
       "subject": "shipped-runtime",
-      "evidenceClass": "unmeasured",
+      "evidenceClass": "finite original JVM",
       "expectedRelation": "supporting control",
       "adverseBehavior": "not asserted",
       "expected": {
@@ -807,19 +1011,25 @@
       },
       "sides": {
         "parent": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "observed": {
+            "return": "1 / (2,1,3)"
+          }
         },
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "observed": {
+            "return": "1 / (2,1,3)"
+          }
         }
       },
-      "verdict": "open",
+      "verdict": "established",
       "pairedReceipt": null,
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "awaiting a collected job receipt"
+      "firstOperation": null
     },
     {
       "id": "substitution",
@@ -831,7 +1041,7 @@
       "falsifier": "An exception outside the specified outcome or any readback different from a ${key} b on the parent or a value b on the landing.",
       "control": "no-prefix",
       "subject": "shipped-runtime",
-      "evidenceClass": "unmeasured",
+      "evidenceClass": "finite original JVM",
       "expectedRelation": "predicted difference",
       "adverseBehavior": "not asserted",
       "expected": {
@@ -844,19 +1054,25 @@
       },
       "sides": {
         "parent": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "observed": {
+            "return": "a ${key} b"
+          }
         },
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "observed": {
+            "return": "a value b"
+          }
         }
       },
-      "verdict": "open",
+      "verdict": "established",
       "pairedReceipt": null,
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "awaiting a collected job receipt"
+      "firstOperation": null
     },
     {
       "id": "archive",
@@ -868,7 +1084,7 @@
       "falsifier": "An exception outside the specified outcome or any readback different from ClassNotFoundException on the parent or normal void return on the landing.",
       "control": "archive-control",
       "subject": "published-test-tooling",
-      "evidenceClass": "unmeasured",
+      "evidenceClass": "published test oracle",
       "expectedRelation": "predicted difference",
       "adverseBehavior": "not asserted",
       "expected": {
@@ -881,19 +1097,25 @@
       },
       "sides": {
         "parent": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "observed": {
+            "throws": "java.lang.ClassNotFoundException"
+          }
         },
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "observed": {
+            "return": "normal void return"
+          }
         }
       },
-      "verdict": "open",
+      "verdict": "established",
       "pairedReceipt": null,
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "awaiting a collected job receipt"
+      "firstOperation": null
     },
     {
       "id": "archive-control",
@@ -905,7 +1127,7 @@
       "falsifier": "An exception outside the specified outcome or any readback different from org/apache/commons/text/matcher/StringMatcherFactoryTest.class on the parent or org/apache/commons/text/matcher/StringMatcherFactoryTest.class on the landing.",
       "control": "other-member",
       "subject": "published-test-tooling",
-      "evidenceClass": "unmeasured",
+      "evidenceClass": "published test oracle",
       "expectedRelation": "supporting control",
       "adverseBehavior": "not asserted",
       "expected": {
@@ -918,19 +1140,25 @@
       },
       "sides": {
         "parent": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "observed": {
+            "return": "org/apache/commons/text/matcher/StringMatcherFactoryTest.class"
+          }
         },
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "observed": {
+            "return": "org/apache/commons/text/matcher/StringMatcherFactoryTest.class"
+          }
         }
       },
-      "verdict": "open",
+      "verdict": "established",
       "pairedReceipt": null,
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "awaiting a collected job receipt"
+      "firstOperation": null
     },
     {
       "id": "other-predecessor",
@@ -942,7 +1170,7 @@
       "falsifier": "A different return value or exception on either revision.",
       "control": "array",
       "subject": "shipped-runtime",
-      "evidenceClass": "unmeasured",
+      "evidenceClass": "finite original JVM",
       "expectedRelation": "supporting control",
       "adverseBehavior": "not asserted",
       "expected": {
@@ -955,19 +1183,25 @@
       },
       "sides": {
         "parent": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "observed": {
+            "return": "0 / (2,1,3)"
+          }
         },
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "observed": {
+            "return": "0 / (2,1,3)"
+          }
         }
       },
-      "verdict": "open",
+      "verdict": "established",
       "pairedReceipt": null,
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "awaiting a collected job receipt"
+      "firstOperation": null
     },
     {
       "id": "no-prefix",
@@ -979,7 +1213,7 @@
       "falsifier": "A different return value or exception on either revision.",
       "control": "array",
       "subject": "shipped-runtime",
-      "evidenceClass": "unmeasured",
+      "evidenceClass": "finite original JVM",
       "expectedRelation": "supporting control",
       "adverseBehavior": "not asserted",
       "expected": {
@@ -992,19 +1226,25 @@
       },
       "sides": {
         "parent": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "observed": {
+            "return": "a key b"
+          }
         },
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "observed": {
+            "return": "a key b"
+          }
         }
       },
-      "verdict": "open",
+      "verdict": "established",
       "pairedReceipt": null,
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "awaiting a collected job receipt"
+      "firstOperation": null
     },
     {
       "id": "other-member",
@@ -1016,7 +1256,7 @@
       "falsifier": "A different return value or exception on either revision.",
       "control": "archive-control",
       "subject": "published-test-tooling",
-      "evidenceClass": "unmeasured",
+      "evidenceClass": "published test oracle",
       "expectedRelation": "supporting control",
       "adverseBehavior": "not asserted",
       "expected": {
@@ -1029,19 +1269,25 @@
       },
       "sides": {
         "parent": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "observed": {
+            "return": "org/apache/commons/text/matcher/StringMatcherOnCharArrayTest.class"
+          }
         },
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "observed": {
+            "return": "org/apache/commons/text/matcher/StringMatcherOnCharArrayTest.class"
+          }
         }
       },
-      "verdict": "open",
+      "verdict": "established",
       "pairedReceipt": null,
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "awaiting a collected job receipt"
+      "firstOperation": null
     },
     {
       "id": "whole-window",
@@ -1053,7 +1299,7 @@
       "falsifier": "A different return value or exception on either revision.",
       "control": "array",
       "subject": "shipped-runtime",
-      "evidenceClass": "unmeasured",
+      "evidenceClass": "finite original JVM",
       "expectedRelation": "supporting control",
       "adverseBehavior": "not asserted",
       "expected": {
@@ -1066,19 +1312,25 @@
       },
       "sides": {
         "parent": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "observed": {
+            "return": "0 / exterior charAt=false"
+          }
         },
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "observed": {
+            "return": "0 / exterior charAt=false"
+          }
         }
       },
-      "verdict": "open",
+      "verdict": "established",
       "pairedReceipt": null,
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "awaiting a collected job receipt"
+      "firstOperation": null
     },
     {
       "id": "exterior-reads",
@@ -1090,7 +1342,7 @@
       "falsifier": "A different return value or exception on either revision.",
       "control": "whole-window",
       "subject": "shipped-runtime",
-      "evidenceClass": "unmeasured",
+      "evidenceClass": "finite original JVM",
       "expectedRelation": "predicted preservation",
       "adverseBehavior": "not adjudicated",
       "expected": {
@@ -1103,19 +1355,25 @@
       },
       "sides": {
         "parent": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "observed": {
+            "return": "0 / exterior charAt=true"
+          }
         },
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+          "observed": {
+            "return": "0 / exterior charAt=true"
+          }
         }
       },
-      "verdict": "open",
+      "verdict": "established",
       "pairedReceipt": null,
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "awaiting a collected job receipt"
+      "firstOperation": null
     },
     {
       "id": "active-predecessor-predicate",
@@ -1127,30 +1385,31 @@
       "falsifier": "A true parent or false landed JVM replay, or a qualified checker verdict contradicting it.",
       "control": "array",
       "subject": "shipped-runtime",
-      "evidenceClass": "unmeasured",
+      "evidenceClass": "finite original JVM",
       "expectedRelation": "unmeasured",
       "adverseBehavior": "not asserted",
       "expected": null,
       "sides": {
         "parent": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "refuted by original JVM",
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/native-parent.json"
         },
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched on every replayed input",
+          "receipt": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/native-fix.json"
         }
       },
       "verdict": "open",
       "pairedReceipt": null,
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "awaiting a collected job receipt"
+      "firstOperation": "qualify the checker candidate violation independently"
     }
   ],
-  "primaryOutcome": "open",
+  "primaryOutcome": "covered",
   "evidenceClasses": {
-    "unmeasured": 12
+    "finite original JVM": 9,
+    "published test oracle": 3
   },
   "pairedProductProofs": 0,
   "environmentAdmission": {
@@ -1227,6 +1486,52 @@
     },
     "roleStops": {}
   },
-  "limitation": "awaiting a collected job receipt",
-  "findings": []
+  "limitation": "qualify the checker candidate violation independently",
+  "findings": [
+    {
+      "id": "RC-4feff91ad0",
+      "kind": "remaining-defect",
+      "shape": "both",
+      "claim": "exterior-reads",
+      "role": "Remaining defect",
+      "statement": "The default CharSequence adapter reads outside the caller’s active window. With z@x! at position 2 in [1,3), both revisions return zero and call charAt outside [1,3) before the no-read matcher returns.",
+      "domain": "Call isMatch on a charAt-recording CharSequence containing z@x!, at position 2 in [1,3), using an array matcher that only returns zero.",
+      "observed": {
+        "parent": {
+          "return": "0 / exterior charAt=true"
+        },
+        "fix": {
+          "return": "0 / exterior charAt=true"
+        }
+      },
+      "standing": {
+        "parent": "held",
+        "fix": "held"
+      },
+      "conclusions": {
+        "parent": "matched",
+        "fix": "matched"
+      },
+      "evidence": {
+        "parent": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json",
+        "fix": "runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json"
+      },
+      "observedSha256": "ab1938a90bcdeed3319fd7adf35a28d05422ee43180ae7a354e23b192c7ba211",
+      "expected": {
+        "parent": {
+          "return": "0 / exterior charAt=true"
+        },
+        "fix": {
+          "return": "0 / exterior charAt=true"
+        }
+      }
+    },
+    {
+      "id": "RC-c007745cc8",
+      "kind": "question",
+      "shape": "question",
+      "question": "Does the active-window access rule in StringMatcher.isMatch(CharSequence, int, int, int) cover reads by the default adapter itself, or only reads by the matcher after conversion?",
+      "observedSha256": "eaec9797285d32c4324992440e5054a51be16416a2e2b37fd1014725853264f5"
+    }
+  ]
 }

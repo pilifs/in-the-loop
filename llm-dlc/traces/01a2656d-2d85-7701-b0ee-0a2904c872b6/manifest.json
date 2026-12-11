@@ -12,50 +12,65 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-11T14:06:24.215Z",
-  "ended": "2026-12-11T14:17:29.759Z",
-  "duration_seconds": 666,
+  "ended": "2026-12-11T18:07:41.452Z",
+  "duration_seconds": 14477,
   "stats": {
-    "turns": 1,
-    "api_calls": 79,
-    "tool_calls": 143,
-    "tool_errors": 4,
-    "compactions": 0,
-    "peak_context_tokens": 145243,
+    "turns": 3,
+    "api_calls": 120,
+    "tool_calls": 220,
+    "tool_errors": 5,
+    "compactions": 1,
+    "peak_context_tokens": 148797,
     "usage": {
-      "input_tokens": 124321,
-      "output_tokens": 15587,
-      "cache_read_input_tokens": 9119744,
+      "input_tokens": 226703,
+      "output_tokens": 26347,
+      "cache_read_input_tokens": 12124800,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 78,
-    "Bash": 64,
-    "send_message_to_user_async": 1
+    "exec": 115,
+    "Bash": 103,
+    "send_message_to_user_async": 1,
+    "wait": 1
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-11T14:06:24.215Z",
-      "ended": "2026-12-11T14:17:29.759Z",
+      "ended": "2026-12-11T14:20:15.651Z",
       "turns": 1,
-      "api_calls": 79,
+      "api_calls": 85,
       "usage": {
-        "input_tokens": 124321,
-        "output_tokens": 15587,
-        "cache_read_input_tokens": 9119744,
+        "input_tokens": 127752,
+        "output_tokens": 18952,
+        "cache_read_input_tokens": 9998976,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 145243
+      "peak_context_tokens": 148797
+    },
+    {
+      "index": 1,
+      "started": "2026-12-11T14:20:15.661Z",
+      "ended": "2026-12-11T18:07:41.452Z",
+      "turns": 2,
+      "api_calls": 35,
+      "usage": {
+        "input_tokens": 98951,
+        "output_tokens": 7395,
+        "cache_read_input_tokens": 2125824,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 86395
     }
   ],
   "log": {
-    "sha256": "fb3df92a227d89e841453b583a782fb07c7b0e3aefc5f118fbaf1c0ee2b59230",
-    "bytes": 1456313,
-    "lines": 578,
-    "gzip_bytes": 280798,
-    "path": "llm-dlc/traces/01a2656d-2d85-7701-b0ee-0a2904c872b6/logs/fb3df92a227d89e841453b583a782fb07c7b0e3aefc5f118fbaf1c0ee2b59230.jsonl.gz"
+    "sha256": "54eebd5e032febbdb3d8852117560bf3d687c6431e5e5fb0e4146e7694b27f5f",
+    "bytes": 2412751,
+    "lines": 883,
+    "gzip_bytes": 469842,
+    "path": "llm-dlc/traces/01a2656d-2d85-7701-b0ee-0a2904c872b6/logs/54eebd5e032febbdb3d8852117560bf3d687c6431e5e5fb0e4146e7694b27f5f.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -82,9 +97,23 @@
       "summary": "Publish the pending PR 768 review with its first job",
       "body": "The project publisher retained all 12 registered claims on both revisions and the maintainer question. Job 20261211-111155-pr-commons-text-768-review-9a231c50 is queued and the review awaits its collector receipt. The host queue confirmed the first attempt and changed-file selection found no inline tests.",
       "log_sha256": "fb3df92a227d89e841453b583a782fb07c7b0e3aefc5f118fbaf1c0ee2b59230"
+    },
+    {
+      "change_id": "mxmwvwpznxrrvtwxpqnwuluyoouvtmxv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish the observed matcher window and packaged regression for PR 768",
+      "body": "Recover the passed comparison on a6cbba814422 and 81de4f7a7c7d. The landed matcher forwards the active lower bound, expands the custom prefix and supplies the executable packaged regression. Both adapters still read outside the active window before delegation. Preserve the maintainer question and the unchanged controls.\n\nConfirmed all five collector output digests and all 24 finite side outcomes against the 12 registered claims. Preserve the first strict checker candidates and their matching JVM readbacks. Independent target qualification remains open because the matcher deployment and classifier task contain different dependency sets on each side. The changed-file selector found no inline tests.",
+      "log_sha256": "54eebd5e032febbdb3d8852117560bf3d687c6431e5e5fb0e4146e7694b27f5f"
     }
   ],
   "logs": {
+    "54eebd5e032febbdb3d8852117560bf3d687c6431e5e5fb0e4146e7694b27f5f": {
+      "bytes": 2412751,
+      "lines": 883,
+      "gzip_bytes": 469842,
+      "url": null
+    },
     "c2efb672714d3812eed8d316b4c15f0bb9afa96c27824311fb103121599ecbbc": {
       "bytes": 1300241,
       "lines": 382,
