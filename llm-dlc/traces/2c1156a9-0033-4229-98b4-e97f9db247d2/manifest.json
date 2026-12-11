@@ -1,0 +1,80 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "2c1156a9-0033-4229-98b4-e97f9db247d2",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/assessments/empty-builder/pr-jackson-co",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.341"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-11T19:54:04.374Z",
+  "ended": "2026-12-11T19:59:41.763Z",
+  "duration_seconds": 337,
+  "stats": {
+    "turns": 1,
+    "api_calls": 45,
+    "tool_calls": 46,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 134492,
+    "usage": {
+      "input_tokens": 90,
+      "output_tokens": 23546,
+      "cache_read_input_tokens": 4519244,
+      "cache_creation_input_tokens": 122626
+    }
+  },
+  "tools": {
+    "Bash": 46
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-11T19:54:04.374Z",
+      "ended": "2026-12-11T19:59:41.763Z",
+      "turns": 1,
+      "api_calls": 45,
+      "usage": {
+        "input_tokens": 90,
+        "output_tokens": 23546,
+        "cache_read_input_tokens": 4519244,
+        "cache_creation_input_tokens": 122626
+      },
+      "peak_context_tokens": 134492
+    }
+  ],
+  "log": {
+    "sha256": "be5f89815eb9814a3dddf6703f54abdedbcb1404c99d54e7e1adb607d4969e9c",
+    "bytes": 1211636,
+    "lines": 440,
+    "gzip_bytes": 222569,
+    "path": "llm-dlc/traces/2c1156a9-0033-4229-98b4-e97f9db247d2/logs/be5f89815eb9814a3dddf6703f54abdedbcb1404c99d54e7e1adb607d4969e9c.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "wunvtrnyrnwvkklzuyptuzllokqtlzxp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up the empty-builder assessment of Jackson Core #1772 from its reused request",
+      "body": "This later assessment reuses the setup request verification/setups/pr-jackson-core-1772-bce355eb3961 (case pr-1772, setup.created false). Its receipts already serve the plan's one task, caller-runtime, for the route and the compile, observation and checker roles: 42a687ba at builds, with the runtime closure, on JDK 21.0.13+9. landed-tests (a610eaca, tests-run, 13 tests) and rebuilt-inputs (dab9ccad, the jackson-base 3.3.0-SNAPSHOT reconstruction) are ready too. So no new request, pin or job was made. expand's rewrite of the reused request's templateSha256 was reverted, because that folder is not this phase's to land. The setup page records the decisions. Its Setup record section is not written yet: setup.py record cannot see the reused batch's maps, jobs or routing index in this narrowed assisted-assets checkout (verified by a scratch-page run), so the page names the command the watcher or the queue's notes step runs from the full checkout.",
+      "log_sha256": "be5f89815eb9814a3dddf6703f54abdedbcb1404c99d54e7e1adb607d4969e9c"
+    }
+  ],
+  "logs": {
+    "be5f89815eb9814a3dddf6703f54abdedbcb1404c99d54e7e1adb607d4969e9c": {
+      "bytes": 1211636,
+      "lines": 440,
+      "gzip_bytes": 222569,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-caa79a0026d45ea41e"
+}
