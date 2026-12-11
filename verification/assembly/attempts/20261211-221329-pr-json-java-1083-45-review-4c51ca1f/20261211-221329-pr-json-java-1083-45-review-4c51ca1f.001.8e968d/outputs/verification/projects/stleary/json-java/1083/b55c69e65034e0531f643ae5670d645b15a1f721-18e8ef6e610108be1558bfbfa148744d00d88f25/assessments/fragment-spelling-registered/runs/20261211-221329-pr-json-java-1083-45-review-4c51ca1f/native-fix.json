@@ -1,0 +1,210 @@
+{
+  "argv": [
+    "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/fdec361ed18d0c997d15a4c8838319feda95338b/jvmcontract",
+    "prove",
+    "PublicCaller#slashSpelling(int)",
+    "--classes",
+    "/tmp/json-pointer-fragments-59zzi491/checker-caller",
+    "--classpath",
+    "/tmp/json-pointer-fragments-59zzi491/classpath/fix/json-20260814.jar",
+    "--engine",
+    "native",
+    "--gaps",
+    "strict",
+    "--assume",
+    "selector == 0",
+    "--assert",
+    "result",
+    "--timeout",
+    "60",
+    "--unwind",
+    "32",
+    "--max-array-length",
+    "96",
+    "--json"
+  ],
+  "exitCode": 1,
+  "verdicts": [
+    {
+      "wire_version": 1,
+      "verdict": "unverifiable",
+      "target": "PublicCaller#slashSpelling(int)",
+      "domain": "selector: int",
+      "assume": "selector == 0",
+      "assert": "result",
+      "throws": [],
+      "throws_checked": [],
+      "counterexample": null,
+      "proof": null,
+      "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-primitive-method:java.util.List.add(Ljava/lang/Object;)Z (java.util.List.add(java.lang.Object) at org.json.JSONPointer$Builder.append:79). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+      "statement": "/tmp/jvmcontract-property-591-1797030466947779554-0/harness/PropertyHarness.java",
+      "findings": [
+        {
+          "rule_id": "unverifiable",
+          "message": "PublicCaller#slashSpelling(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-primitive-method:java.util.List.add(Ljava/lang/Object;)Z (java.util.List.add(java.lang.Object) at org.json.JSONPointer$Builder.append:79). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+          "uri": null,
+          "line": 23
+        }
+      ],
+      "output": "note: no JDK found (set JAVA_HOME); JBMC will use its own models of java.lang.Math\n✗ PublicCaller#slashSpelling(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-primitive-method:java.util.List.add(Ljava/lang/Object;)Z (java.util.List.add(java.lang.Object) at org.json.JSONPointer$Builder.append:79). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\n",
+      "work": "/tmp/jvmcontract-property-591-1797030466947779554-0",
+      "search": {
+        "engine": "native",
+        "checker": "jvmcontract's own checker (CaDiCaL)",
+        "seconds": 0.030637019,
+        "properties": 1,
+        "unwind": 32,
+        "max_array_length": 96,
+        "stage": null,
+        "native": {
+          "paths": 2,
+          "merges": 0,
+          "solver_calls": 1,
+          "solving_seconds": 1.3404e-05,
+          "gates_evaluated": 63,
+          "evaluating_seconds": 3.086e-06,
+          "divisions": 0,
+          "divisions_built": 0,
+          "multiplications": 0,
+          "multiplications_built": 0,
+          "variables": 64,
+          "clauses": 94,
+          "seconds": 0.000654932,
+          "loading_seconds": 0.0001566,
+          "decoding_seconds": 3.7881e-05,
+          "encoding_seconds": 3.2722e-05,
+          "witness_seconds": 0.0
+        },
+        "gap_mode": "strict",
+        "gaps": [
+          {
+            "id": "jdk-primitive-method:java.util.List.add(Ljava/lang/Object;)Z",
+            "kind": "jdk-primitive-method",
+            "call": "java.util.List.add(java.lang.Object)",
+            "sites": [
+              "org.json.JSONPointer$Builder.append:79"
+            ],
+            "approximation": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)",
+            "treatment": "refused"
+          }
+        ],
+        "deadline_seconds": 60.0,
+        "runs": [
+          {
+            "checker": "native",
+            "purpose": "proof",
+            "stage": null,
+            "budget_seconds": 60.0,
+            "seconds": 0.001,
+            "ended": "no-verdict",
+            "ending": "no-verdict",
+            "phases": {
+              "loading": 0.0,
+              "lowering": 0.0,
+              "symbolic": 0.0,
+              "encoding": 0.0,
+              "solving": 0.0,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 64,
+              "clauses": 94
+            }
+          }
+        ],
+        "phases": {
+          "seconds": 0.064,
+          "setup": 0.0,
+          "harness": 0.0,
+          "gaps": 0.0,
+          "contracts": 0.0,
+          "runs": 0.001,
+          "replay": 0.0,
+          "jvm": 0.0,
+          "other": 0.062
+        }
+      },
+      "stated": {
+        "kind": "property",
+        "domain": {
+          "parameters": [
+            {
+              "name": "selector",
+              "type": "int",
+              "kind": "primitive",
+              "null": false
+            }
+          ],
+          "shared_arrays": false,
+          "text": "selector: int"
+        },
+        "assumptions": [
+          {
+            "kind": "precondition",
+            "text": "selector == 0",
+            "basis": "stated"
+          },
+          {
+            "kind": "initialization",
+            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+            "basis": "engine"
+          }
+        ],
+        "observations": {
+          "result": "the result and the parameters, against result",
+          "exceptions": "none may be thrown"
+        },
+        "bounds": {
+          "unwind": 32,
+          "max_array_length": null,
+          "complete": false
+        },
+        "models": {
+          "used": true,
+          "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+          "classes": 40,
+          "jdk": null
+        },
+        "checker": {
+          "engine": "native",
+          "name": "jvmcontract's own checker (CaDiCaL)",
+          "solver": "CaDiCaL 1.9.5 (bundled)",
+          "fallback": null,
+          "sat": {
+            "solver": "CaDiCaL",
+            "version": "1.9.5",
+            "source": "bundled by the Rust crate cadical 0.1.16",
+            "configuration": [
+              "CaDiCaL's default options",
+              "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+              "the run's deadline through CaDiCaL's terminate callback",
+              "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+            ]
+          }
+        },
+        "gap_mode": "strict",
+        "confirmation": null
+      }
+    }
+  ],
+  "jvmReadbacks": [
+    {
+      "args": [
+        "0"
+      ],
+      "value": true
+    }
+  ],
+  "callerClassSha256": {
+    "PublicCaller.class": "99a6c86a6c1ae03b28e6792e5e3777e2f538518d9d34bc25770c1f478f31c1bb"
+  },
+  "classpath": [
+    {
+      "file": "fix/json-20260814.jar",
+      "sha256": "f5dfe322ae0bbb64fa9271f431f7717d123738663257aa29f4040b0a8bce8c00"
+    }
+  ],
+  "stdout": "[\n  {\n    \"wire_version\": 1,\n    \"verdict\": \"unverifiable\",\n    \"target\": \"PublicCaller#slashSpelling(int)\",\n    \"domain\": \"selector: int\",\n    \"assume\": \"selector == 0\",\n    \"assert\": \"result\",\n    \"throws\": [],\n    \"throws_checked\": [],\n    \"counterexample\": null,\n    \"proof\": null,\n    \"problem\": \"the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-primitive-method:java.util.List.add(Ljava/lang/Object;)Z (java.util.List.add(java.lang.Object) at org.json.JSONPointer$Builder.append:79). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\",\n    \"statement\": \"/tmp/jvmcontract-property-591-1797030466947779554-0/harness/PropertyHarness.java\",\n    \"findings\": [\n      {\n        \"rule_id\": \"unverifiable\",\n        \"message\": \"PublicCaller#slashSpelling(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-primitive-method:java.util.List.add(Ljava/lang/Object;)Z (java.util.List.add(java.lang.Object) at org.json.JSONPointer$Builder.append:79). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\",\n        \"uri\": null,\n        \"line\": 23\n      }\n    ],\n    \"output\": \"note: no JDK found (set JAVA_HOME); JBMC will use its own models of java.lang.Math\\n✗ PublicCaller#slashSpelling(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-primitive-method:java.util.List.add(Ljava/lang/Object;)Z (java.util.List.add(java.lang.Object) at org.json.JSONPointer$Builder.append:79). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\\n\",\n    \"work\": \"/tmp/jvmcontract-property-591-1797030466947779554-0\",\n    \"search\": {\n      \"engine\": \"native\",\n      \"checker\": \"jvmcontract's own checker (CaDiCaL)\",\n      \"seconds\": 0.030637019,\n      \"properties\": 1,\n      \"unwind\": 32,\n      \"max_array_length\": 96,\n      \"stage\": null,\n      \"native\": {\n        \"paths\": 2,\n        \"merges\": 0,\n        \"solver_calls\": 1,\n        \"solving_seconds\": 0.000013404,\n        \"gates_evaluated\": 63,\n        \"evaluating_seconds\": 3.086e-6,\n        \"divisions\": 0,\n        \"divisions_built\": 0,\n        \"multiplications\": 0,\n        \"multiplications_built\": 0,\n        \"variables\": 64,\n        \"clauses\": 94,\n        \"seconds\": 0.000654932,\n        \"loading_seconds\": 0.0001566,\n        \"decoding_seconds\": 0.000037881,\n        \"encoding_seconds\": 0.000032722,\n        \"witness_seconds\": 0.0\n      },\n      \"gap_mode\": \"strict\",\n      \"gaps\": [\n        {\n          \"id\": \"jdk-primitive-method:java.util.List.add(Ljava/lang/Object;)Z\",\n          \"kind\": \"jdk-primitive-method\",\n          \"call\": \"java.util.List.add(java.lang.Object)\",\n          \"sites\": [\n            \"org.json.JSONPointer$Builder.append:79\"\n          ],\n          \"approximation\": \"has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)\",\n          \"treatment\": \"refused\"\n        }\n      ],\n      \"deadline_seconds\": 60.0,\n      \"runs\": [\n        {\n          \"checker\": \"native\",\n          \"purpose\": \"proof\",\n          \"stage\": null,\n          \"budget_seconds\": 60.0,\n          \"seconds\": 0.001,\n          \"ended\": \"no-verdict\",\n          \"ending\": \"no-verdict\",\n          \"phases\": {\n            \"loading\": 0.0,\n            \"lowering\": 0.0,\n            \"symbolic\": 0.0,\n            \"encoding\": 0.0,\n            \"solving\": 0.0,\n            \"trace\": 0.0,\n            \"other\": 0.0\n          },\n          \"formula\": {\n            \"variables\": 64,\n            \"clauses\": 94\n          }\n        }\n      ],\n      \"phases\": {\n        \"seconds\": 0.064,\n        \"setup\": 0.0,\n        \"harness\": 0.0,\n        \"gaps\": 0.0,\n        \"contracts\": 0.0,\n        \"runs\": 0.001,\n        \"replay\": 0.0,\n        \"jvm\": 0.0,\n        \"other\": 0.062\n      }\n    },\n    \"stated\": {\n      \"kind\": \"property\",\n      \"domain\": {\n        \"parameters\": [\n          {\n            \"name\": \"selector\",\n            \"type\": \"int\",\n            \"kind\": \"primitive\",\n            \"null\": false\n          }\n        ],\n        \"shared_arrays\": false,\n        \"text\": \"selector: int\"\n      },\n      \"assumptions\": [\n        {\n          \"kind\": \"precondition\",\n          \"text\": \"selector == 0\",\n          \"basis\": \"stated\"\n        },\n        {\n          \"kind\": \"initialization\",\n          \"text\": \"every JDK class is initialized already, its static initializer having run and thrown nothing\",\n          \"basis\": \"engine\"\n        }\n      ],\n      \"observations\": {\n        \"result\": \"the result and the parameters, against result\",\n        \"exceptions\": \"none may be thrown\"\n      },\n      \"bounds\": {\n        \"unwind\": 32,\n        \"max_array_length\": null,\n        \"complete\": false\n      },\n      \"models\": {\n        \"used\": true,\n        \"digest\": \"sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac\",\n        \"classes\": 40,\n        \"jdk\": null\n      },\n      \"checker\": {\n        \"engine\": \"native\",\n        \"name\": \"jvmcontract's own checker (CaDiCaL)\",\n        \"solver\": \"CaDiCaL 1.9.5 (bundled)\",\n        \"fallback\": null,\n        \"sat\": {\n          \"solver\": \"CaDiCaL\",\n          \"version\": \"1.9.5\",\n          \"source\": \"bundled by the Rust crate cadical 0.1.16\",\n          \"configuration\": [\n            \"CaDiCaL's default options\",\n            \"incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions\",\n            \"the run's deadline through CaDiCaL's terminate callback\",\n            \"a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback\"\n          ]\n        }\n      },\n      \"gap_mode\": \"strict\",\n      \"confirmation\": null\n    }\n  }\n]\n",
+  "stderr": ""
+}
