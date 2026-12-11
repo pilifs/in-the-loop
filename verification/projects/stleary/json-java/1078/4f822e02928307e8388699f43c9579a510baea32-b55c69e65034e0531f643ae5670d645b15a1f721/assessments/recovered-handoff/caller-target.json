@@ -1,0 +1,67 @@
+{
+  "schema": "project-caller-target/v2",
+  "url": "https://github.com/stleary/json-java/pull/1078",
+  "revisions": {
+    "parent": "4f822e02928307e8388699f43c9579a510baea32",
+    "fix": "b55c69e65034e0531f643ae5670d645b15a1f721"
+  },
+  "claim": "intent",
+  "control": "ordinary",
+  "domain": "doc.query(\"/~01\")",
+  "falsifier": "Any exception, null, wrong type or deviation from the listed readback on either revision.",
+  "sourceJob": "20261211-111305-pr-json-java-1078-bf-review-53599c3c",
+  "sourceJobReceiptSha256": "53448dd613df4c74e96a2d096366745b5e88559a89cd33596c2f6aaab63cd96f",
+  "planSha256": "5275ff5a1e256fc531242b006910f3395ea286ffb0f67b95b4b74905d560e90e",
+  "handoffSha256": "8e10e1601c502ba5a932b5ec84dabcc07767117f49b8985bbde6f28e34be7bfd",
+  "callerSha256": "7d35ddc9d89fc4045459f3f89d6cf2f3d23adc49756eda9287407dfea506264a",
+  "tasks": {
+    "parent": "select-literal-member-parent",
+    "fix": "select-literal-member-fix"
+  },
+  "previousBounds": {
+    "unwind": 32,
+    "maxArrayLength": 96
+  },
+  "bounds": {
+    "unwind": 32,
+    "maxArrayLength": 96
+  },
+  "seconds": 60,
+  "reason": "Qualify the first literal-member predicate at history zero with the original caller bytes, JDK, ordered archives, strict bounds, independent getter and unchanged query.",
+  "previousReceipts": {
+    "parent": {
+      "path": "runs/20261211-111305-pr-json-java-1078-bf-review-53599c3c/native-parent.json",
+      "sha256": "d0ee1b701514dd5dfb6b3df0e1c89d1bc657f11287b1678ccc3b7d7a3def531d",
+      "callerClasses": {
+        "PublicCaller.class": "6685edb041c70455e895d1b6456faaa69815f261cc9aa6a35885a99ad85e0f0f"
+      },
+      "classpath": [
+        {
+          "file": "parent/json-20260814.jar",
+          "sha256": "8cdb589d9f1a85aa68fbe2dfb03f0c8bf44644abf29682f7a30eaab28f0e0ffc"
+        }
+      ]
+    },
+    "fix": {
+      "path": "runs/20261211-111305-pr-json-java-1078-bf-review-53599c3c/native-fix.json",
+      "sha256": "8e346a64cf38217fe7fa3a0bf03cd4b661fab95791c12e9b522c8f43e439a660",
+      "callerClasses": {
+        "PublicCaller.class": "6685edb041c70455e895d1b6456faaa69815f261cc9aa6a35885a99ad85e0f0f"
+      },
+      "classpath": [
+        {
+          "file": "fix/json-20260814.jar",
+          "sha256": "d988f43ac1ada44ed6b8caaa055278c40f1151bc826c980aa6e4b85a26e5a72b"
+        }
+      ]
+    }
+  },
+  "targetInputs": {
+    "target.json": "a18ffc6090d66deaeb82108772b975058275fd4dbd72af142fb2e693140545bf",
+    "caller/PublicCaller.java": "7d35ddc9d89fc4045459f3f89d6cf2f3d23adc49756eda9287407dfea506264a",
+    "claims/literal-member.json": "4dc5caac1729e7d354fc03f57c8306d3c6a133b5716798e7d3debeb6b0f62b74",
+    "controls/MemberSelectionControl.java": "d10a609511ebbb1dda2bc500e807c0500919296af98154ba39a60492a08883f5",
+    "controls/member_oracle.py": "383ab2a56dd088e0eff88cc000ce670999964f04083a9c6cb2bf7db489ddc32d",
+    "controls/libraries.json": "f71d4161728f4010570158831d1ee62d934dfb203340664bc58fc4f2047c199f"
+  }
+}

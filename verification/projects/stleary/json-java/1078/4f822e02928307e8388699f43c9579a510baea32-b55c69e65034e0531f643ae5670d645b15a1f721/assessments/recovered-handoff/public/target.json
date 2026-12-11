@@ -1,0 +1,87 @@
+{
+  "schema": "example-target/v1",
+  "identity": {
+    "case": "json-java-1078-literal-member",
+    "family": "json-java",
+    "role": "control",
+    "sourceConfidence": "reproduced"
+  },
+  "history": {
+    "repository": "https://github.com/pilifs/in-the-loop",
+    "revisions": {
+      "parent": {
+        "fixture": "caller",
+        "fixtureCompiler": {
+          "jdk": "8",
+          "flags": [
+            "-parameters"
+          ]
+        },
+        "compileLibraries": [
+          "json-parent"
+        ],
+        "runtimeLibraries": [
+          "json-parent"
+        ]
+      },
+      "fix": {
+        "fixture": "caller",
+        "fixtureCompiler": {
+          "jdk": "8",
+          "flags": [
+            "-parameters"
+          ]
+        },
+        "compileLibraries": [
+          "json-fix"
+        ],
+        "runtimeLibraries": [
+          "json-fix"
+        ]
+      }
+    }
+  },
+  "preparation": {
+    "route": "fixture",
+    "jdks": [
+      "8"
+    ],
+    "libraryCatalog": "controls/libraries.json"
+  },
+  "tasks": [
+    {
+      "id": "select-literal-member-parent",
+      "kind": "prove",
+      "relation": "calibration",
+      "revision": "parent",
+      "target": "PublicCaller#selectsLiteral(I)Z",
+      "claim": "claims/literal-member.json",
+      "engine": "native",
+      "gaps": "strict",
+      "expected": "refuted"
+    },
+    {
+      "id": "select-literal-member-fix",
+      "kind": "prove",
+      "relation": "calibration",
+      "revision": "fix",
+      "target": "PublicCaller#selectsLiteral(I)Z",
+      "claim": "claims/literal-member.json",
+      "engine": "native",
+      "gaps": "strict",
+      "expected": "established"
+    }
+  ],
+  "controls": [
+    {
+      "id": "literal-member-and-ordinary-control",
+      "kind": "driver",
+      "path": "controls/MemberSelectionControl.java"
+    },
+    {
+      "id": "member-getter-oracle",
+      "kind": "oracle",
+      "path": "controls/member_oracle.py"
+    }
+  ]
+}

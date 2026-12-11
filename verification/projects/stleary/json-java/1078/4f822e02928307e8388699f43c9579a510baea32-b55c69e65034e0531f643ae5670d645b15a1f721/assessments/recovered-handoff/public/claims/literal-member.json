@@ -1,0 +1,16 @@
+{
+  "schema": "example-target-claim/v1",
+  "kind": "property",
+  "property": "intent",
+  "statement": "doc.query(\"/~01\") Parent returns slash. Landing returns literal.",
+  "assume": "history == 0",
+  "observations": [
+    "result",
+    "exception"
+  ],
+  "bounds": {
+    "unwind": 32,
+    "maxArrayLength": 96
+  },
+  "assert": "result"
+}
