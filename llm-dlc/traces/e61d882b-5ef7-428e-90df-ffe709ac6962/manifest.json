@@ -40518,6 +40518,54 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261211-074740-pr-json-java-1078-88-pin-9918ee49: passed: 1 passed step(s) in 0.8s, peak 258.6 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-json-java-1078-88baa33522f2-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "92d0f08d1a2bd23f1af3161351d0899a6c55e9732a29e0866bf85e50ad5021f5"
+    },
+    {
+      "change_id": "wppvmywowsplpumozyqlkzkmukylvxyy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up jackson-core #1772: request, template tasks and pin job (verification pending)",
+      "body": "The setup request for pr-jackson-core-1772-bce355eb3961 names both pins of fasterxml/jackson-core#1772 from the local bare mirror, the task template with the runtime closure (landed-tests at tests-run, caller-runtime at builds for the plan's route, compile and observation roles), and a rebuild of the jackson-base 3.3.0-SNAPSHOT parent from jackson-bom's 3.3 branch. Judgment calls J1-J5 recorded. Pin job 20261211-074556-pr-jackson-core-1772-pin-d7787c2c, batch pr-jackson-core-1772-bce355eb3961-pin.",
+      "log_sha256": "92d0f08d1a2bd23f1af3161351d0899a6c55e9732a29e0866bf85e50ad5021f5"
+    },
+    {
+      "change_id": "pknlmrwttrnvqsxvlxxzxonnqwprqpxq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin jackson-core #1772 and ask for its rebuilt parent POMs (verification pending)",
+      "body": "The pin job passed: both jackson-core pins and jackson-bom at 204a5f43 (the last 3.3 commit stating 3.3.0-SNAPSHOT before the fix) are in the input lock, 8 entries, no problems. The rebuilt-inputs readiness operation dab9ccad2008 is submitted; landed-tests and caller-runtime wait for it.",
+      "log_sha256": "92d0f08d1a2bd23f1af3161351d0899a6c55e9732a29e0866bf85e50ad5021f5"
+    },
+    {
+      "change_id": "nlplzzusunlzrnrmrtumsluznztrvqus",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the interim setup of jackson-core #1772 while its rebuild waits",
+      "body": "The setup record for pr-jackson-core-1772-bce355eb3961 now holds what was asked, the five judgment calls and the input lock; nothing is ready yet. rebuilt-inputs (readiness dab9ccad2008, job 20261211-074556-pr-jackson-core-1772-pr-1772-rebuilt-inpu-64983fb7) waits for the watcher to admit its resolution; landed-tests and caller-runtime are written once it is ready (setup.py tasks again).",
+      "log_sha256": "92d0f08d1a2bd23f1af3161351d0899a6c55e9732a29e0866bf85e50ad5021f5"
+    },
+    {
+      "change_id": "yupoptwzxymmroklzxpspznztyyostry",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for the landed tests and the caller runtime of jackson-core #1772 on its rebuilt parent (verification pending)",
+      "body": "The rebuild of the unreleased jackson-base/jackson-bom 3.3.0-SNAPSHOT parent (readiness dab9ccad2008, resolution job 20261211-082237-resolve-dab9ccad2008-pr-1772-rebuild-its, task job 20261211-074556-pr-jackson-core-1772-pr-1772-rebuilt-inpu-64983fb7) finished, so setup.py tasks wrote the case's other two readiness operations: landed-tests at tests-run (a610eaca6311) and caller-runtime at builds (42a687ba234e), the task the plan names for every claim. Both read the rebuilt tree at their repository door.",
+      "log_sha256": "92d0f08d1a2bd23f1af3161351d0899a6c55e9732a29e0866bf85e50ad5021f5"
+    },
+    {
+      "change_id": "ppzwsvnunormkrwzwswxrlypqwmyxzmp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record jackson-core #1772's rebuilt parent as ready while its two other tasks wait",
+      "body": "The setup record (written by jobs/setup.py record --into) now shows rebuilt-inputs ready at builds by receipt dab9ccad2008: jackson-bom 204a5f43 (2026-10-01) rebuilt and kept as tree 0dc36e0de6b1, a reconstruction of the unreleased 3.3.0-SNAPSHOT parent. landed-tests (a610eaca6311) and caller-runtime (42a687ba234e) wait for the watcher to admit their resolution jobs; caller-runtime is the plan's task for every claim, so setup is not complete yet.",
+      "log_sha256": "92d0f08d1a2bd23f1af3161351d0899a6c55e9732a29e0866bf85e50ad5021f5"
+    },
+    {
+      "change_id": "kpkowrmnskxxotnwpnrnxqppwllnpzos",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-jackson-core-1772-bce355eb3961-brief-se...",
+      "body": "The single-agent run pr-jackson-core-1772-bce355eb3961-brief-setup (session 797cc4ea-3ff8-4ace-8c02-26f6d00802bb) worked in the workspace proof-line-10c6853f62e1dd5ce5 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "92d0f08d1a2bd23f1af3161351d0899a6c55e9732a29e0866bf85e50ad5021f5"
     }
   ],
   "logs": {

@@ -1,0 +1,63 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261211-074556-pr-jackson-core-1772-pr-1772-rebuilt-inpu-64983fb7",
+  "title": "pr-1772: rebuilt-inputs on the prepared inputs",
+  "description": "A task of the setup pr-jackson-core-1772-bce355eb3961 (request verification/setups/pr-jackson-core-1772-bce355eb3961/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/dab9ccad20083162a7e1adf34d21bb8b8c26dd75d096b73767956083ad7af0dc.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "pr-jackson-core-1772-bce355eb3961"
+    ],
+    "proof-line": [
+      "verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da"
+    ],
+    "proof-generation": [
+      "b3b1dac0a34fb36ac4cdd6815c70dbad9819e24f36e71429c0e7514efd6cd426"
+    ],
+    "proof-producer": [
+      "pr-jackson-core-1772-bce355eb3961-brief-setup"
+    ],
+    "proof-setup": [
+      "verification/setups/pr-jackson-core-1772-bce355eb3961"
+    ],
+    "proof-family": [
+      "in-the-loop-merge-intake-hardening-2"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "pr-1772",
+  "batch": {
+    "id": "pr-jackson-core-1772-bce355eb3961",
+    "row": "pr-1772-rebuilt-inputs",
+    "work": "64983fb779139667de7882a37a854369ed1872315a8f0c8063c44b553bc0439a"
+  },
+  "submitted": {
+    "by": "Proof Workflow",
+    "at": "2026-12-11T07:45:56.482464+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "dab9ccad20083162a7e1adf34d21bb8b8c26dd75d096b73767956083ad7af0dc"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "rebuild",
+      "run": "REBUILT_TREE_TO=/tmp/rebuilt python3 jobs/rebuild.py verification/setups/pr-jackson-core-1772-bce355eb3961/cases/pr-1772.rebuild.json verification/setups/pr-jackson-core-1772-bce355eb3961/out/pr-1772/rebuilt-inputs",
+      "phase": "build"
+    }
+  ],
+  "outputs": [
+    "verification/setups/pr-jackson-core-1772-bce355eb3961/out/pr-1772/rebuilt-inputs/rebuilt.json"
+  ]
+}

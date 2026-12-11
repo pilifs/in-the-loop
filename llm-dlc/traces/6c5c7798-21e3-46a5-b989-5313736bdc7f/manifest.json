@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-11T09:12:28.554Z",
-  "duration_seconds": 2216702,
+  "ended": "2026-12-11T09:15:08.190Z",
+  "duration_seconds": 2216861,
   "stats": {
-    "turns": 3786,
-    "api_calls": 16550,
-    "tool_calls": 14402,
+    "turns": 3787,
+    "api_calls": 16554,
+    "tool_calls": 14405,
     "tool_errors": 145,
     "compactions": 39,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 41086,
-      "output_tokens": 6696368,
-      "cache_read_input_tokens": 5264836162,
-      "cache_creation_input_tokens": 23347456
+      "input_tokens": 41096,
+      "output_tokens": 6697657,
+      "cache_read_input_tokens": 5265589532,
+      "cache_creation_input_tokens": 23349663
     }
   },
   "tools": {
-    "Bash": 13807,
+    "Bash": 13810,
     "SendMessage": 295,
     "Edit": 91,
     "ToolSearch": 47,
@@ -656,24 +656,24 @@
     {
       "index": 39,
       "started": "2026-12-11T08:23:25.971Z",
-      "ended": "2026-12-11T09:12:28.554Z",
-      "turns": 12,
-      "api_calls": 75,
+      "ended": "2026-12-11T09:15:08.190Z",
+      "turns": 13,
+      "api_calls": 79,
       "usage": {
-        "input_tokens": 172,
-        "output_tokens": 29771,
-        "cache_read_input_tokens": 11375716,
-        "cache_creation_input_tokens": 173717
+        "input_tokens": 182,
+        "output_tokens": 31060,
+        "cache_read_input_tokens": 12129086,
+        "cache_creation_input_tokens": 175924
       },
-      "peak_context_tokens": 187451
+      "peak_context_tokens": 189658
     }
   ],
   "log": {
-    "sha256": "c072c67cc435d784f20ba1db8aab2d895db345fe155e7180effbf80ff91a0a2e",
-    "bytes": 261445904,
-    "lines": 153008,
-    "gzip_bytes": 41557023,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/c072c67cc435d784f20ba1db8aab2d895db345fe155e7180effbf80ff91a0a2e.jsonl.gz"
+    "sha256": "1eeb467a6885e680ec9e5575ab2842ebf30bf8a8a05f83f3fa56b29d70ac62bf",
+    "bytes": 261484911,
+    "lines": 153045,
+    "gzip_bytes": 41561778,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/1eeb467a6885e680ec9e5575ab2842ebf30bf8a8a05f83f3fa56b29d70ac62bf.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -46644,6 +46644,62 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261211-074740-pr-json-java-1078-88-pin-9918ee49: passed: 1 passed step(s) in 0.8s, peak 258.6 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-json-java-1078-88baa33522f2-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "c072c67cc435d784f20ba1db8aab2d895db345fe155e7180effbf80ff91a0a2e"
+    },
+    {
+      "change_id": "wppvmywowsplpumozyqlkzkmukylvxyy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up jackson-core #1772: request, template tasks and pin job (verification pending)",
+      "body": "The setup request for pr-jackson-core-1772-bce355eb3961 names both pins of fasterxml/jackson-core#1772 from the local bare mirror, the task template with the runtime closure (landed-tests at tests-run, caller-runtime at builds for the plan's route, compile and observation roles), and a rebuild of the jackson-base 3.3.0-SNAPSHOT parent from jackson-bom's 3.3 branch. Judgment calls J1-J5 recorded. Pin job 20261211-074556-pr-jackson-core-1772-pin-d7787c2c, batch pr-jackson-core-1772-bce355eb3961-pin.",
+      "log_sha256": "1eeb467a6885e680ec9e5575ab2842ebf30bf8a8a05f83f3fa56b29d70ac62bf"
+    },
+    {
+      "change_id": "pknlmrwttrnvqsxvlxxzxonnqwprqpxq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin jackson-core #1772 and ask for its rebuilt parent POMs (verification pending)",
+      "body": "The pin job passed: both jackson-core pins and jackson-bom at 204a5f43 (the last 3.3 commit stating 3.3.0-SNAPSHOT before the fix) are in the input lock, 8 entries, no problems. The rebuilt-inputs readiness operation dab9ccad2008 is submitted; landed-tests and caller-runtime wait for it.",
+      "log_sha256": "1eeb467a6885e680ec9e5575ab2842ebf30bf8a8a05f83f3fa56b29d70ac62bf"
+    },
+    {
+      "change_id": "nlplzzusunlzrnrmrtumsluznztrvqus",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the interim setup of jackson-core #1772 while its rebuild waits",
+      "body": "The setup record for pr-jackson-core-1772-bce355eb3961 now holds what was asked, the five judgment calls and the input lock; nothing is ready yet. rebuilt-inputs (readiness dab9ccad2008, job 20261211-074556-pr-jackson-core-1772-pr-1772-rebuilt-inpu-64983fb7) waits for the watcher to admit its resolution; landed-tests and caller-runtime are written once it is ready (setup.py tasks again).",
+      "log_sha256": "1eeb467a6885e680ec9e5575ab2842ebf30bf8a8a05f83f3fa56b29d70ac62bf"
+    },
+    {
+      "change_id": "yupoptwzxymmroklzxpspznztyyostry",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for the landed tests and the caller runtime of jackson-core #1772 on its rebuilt parent (verification pending)",
+      "body": "The rebuild of the unreleased jackson-base/jackson-bom 3.3.0-SNAPSHOT parent (readiness dab9ccad2008, resolution job 20261211-082237-resolve-dab9ccad2008-pr-1772-rebuild-its, task job 20261211-074556-pr-jackson-core-1772-pr-1772-rebuilt-inpu-64983fb7) finished, so setup.py tasks wrote the case's other two readiness operations: landed-tests at tests-run (a610eaca6311) and caller-runtime at builds (42a687ba234e), the task the plan names for every claim. Both read the rebuilt tree at their repository door.",
+      "log_sha256": "1eeb467a6885e680ec9e5575ab2842ebf30bf8a8a05f83f3fa56b29d70ac62bf"
+    },
+    {
+      "change_id": "ppzwsvnunormkrwzwswxrlypqwmyxzmp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record jackson-core #1772's rebuilt parent as ready while its two other tasks wait",
+      "body": "The setup record (written by jobs/setup.py record --into) now shows rebuilt-inputs ready at builds by receipt dab9ccad2008: jackson-bom 204a5f43 (2026-10-01) rebuilt and kept as tree 0dc36e0de6b1, a reconstruction of the unreleased 3.3.0-SNAPSHOT parent. landed-tests (a610eaca6311) and caller-runtime (42a687ba234e) wait for the watcher to admit their resolution jobs; caller-runtime is the plan's task for every claim, so setup is not complete yet.",
+      "log_sha256": "1eeb467a6885e680ec9e5575ab2842ebf30bf8a8a05f83f3fa56b29d70ac62bf"
+    },
+    {
+      "change_id": "vrmypnslzvrlknyqvnnvwuurvvqmmqsz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record jackson-core #1772's setup as complete: landed tests, rebuilt parent and caller runtime ready",
+      "body": "The resolution jobs for the landed tests (readiness a610eaca6311, tests-run, 13 tests executed) and the caller runtime (readiness 42a687ba234e, builds) came back ready, beside the rebuilt jackson-base/jackson-bom 3.3.0-SNAPSHOT parent (dab9ccad2008, builds). setup.py wait --phase tasks reported the batch settled with all three task jobs passed, and setup.py record --into rewrote the setup record and the setup page's Setup record section: 3 asked, 3 ready, 0 withheld, 5 judgments, plan complete (caller-runtime ready for its route, compile and observation roles). The rebuilt parent is a reconstruction from jackson-bom 204a5f43 and the record says so; the three revisions are pinned by id, their signatures (key B5690EEEBB952194) not checked.",
+      "log_sha256": "1eeb467a6885e680ec9e5575ab2842ebf30bf8a8a05f83f3fa56b29d70ac62bf"
+    },
+    {
+      "change_id": "kpkowrmnskxxotnwpnrnxqppwllnpzos",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-jackson-core-1772-bce355eb3961-brief-se...",
+      "body": "The single-agent run pr-jackson-core-1772-bce355eb3961-brief-setup (session 797cc4ea-3ff8-4ace-8c02-26f6d00802bb) worked in the workspace proof-line-10c6853f62e1dd5ce5 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "1eeb467a6885e680ec9e5575ab2842ebf30bf8a8a05f83f3fa56b29d70ac62bf"
     }
   ],
   "logs": {
@@ -48740,6 +48796,12 @@
       "lines": 59597,
       "gzip_bytes": 16325990,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/1ed6a469d2e74c7bb6c90497dd526ef0cb4f1f50ef7aa6791bd2a6f9f4f49ddf.jsonl.gz"
+    },
+    "1eeb467a6885e680ec9e5575ab2842ebf30bf8a8a05f83f3fa56b29d70ac62bf": {
+      "bytes": 261484911,
+      "lines": 153045,
+      "gzip_bytes": 41561778,
+      "url": null
     },
     "1f0b226f628c77a1df5d6005e6a74da0affc0fa08dc1b6ec19803b3b38d988cd": {
       "bytes": 189332220,

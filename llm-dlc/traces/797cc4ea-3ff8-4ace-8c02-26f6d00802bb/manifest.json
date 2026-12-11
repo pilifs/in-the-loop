@@ -1,0 +1,181 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "797cc4ea-3ff8-4ace-8c02-26f6d00802bb",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/pr-jackson-core-1772-bce355eb3961-brief",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.341"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-11T08:12:47.225Z",
+  "ended": "2026-12-11T09:13:14.756Z",
+  "duration_seconds": 3628,
+  "stats": {
+    "turns": 11,
+    "api_calls": 59,
+    "tool_calls": 60,
+    "tool_errors": 2,
+    "compactions": 2,
+    "peak_context_tokens": 106947,
+    "usage": {
+      "input_tokens": 122,
+      "output_tokens": 29549,
+      "cache_read_input_tokens": 4407342,
+      "cache_creation_input_tokens": 232466
+    }
+  },
+  "tools": {
+    "Bash": 59,
+    "Write": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-jackson-core-1772-bce355eb3961-brief-setup.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-11T08:12:47.225Z",
+      "ended": "2026-12-11T08:22:32.625Z",
+      "turns": 1,
+      "api_calls": 22,
+      "usage": {
+        "input_tokens": 44,
+        "output_tokens": 12297,
+        "cache_read_input_tokens": 1886678,
+        "cache_creation_input_tokens": 95081
+      },
+      "peak_context_tokens": 106947
+    },
+    {
+      "index": 1,
+      "started": "2026-12-11T08:23:19.242Z",
+      "ended": "2026-12-11T08:44:46.217Z",
+      "turns": 5,
+      "api_calls": 26,
+      "usage": {
+        "input_tokens": 54,
+        "output_tokens": 11497,
+        "cache_read_input_tokens": 1873737,
+        "cache_creation_input_tokens": 77602
+      },
+      "peak_context_tokens": 91509
+    },
+    {
+      "index": 2,
+      "started": "2026-12-11T08:45:32.526Z",
+      "ended": "2026-12-11T09:13:14.756Z",
+      "turns": 5,
+      "api_calls": 11,
+      "usage": {
+        "input_tokens": 24,
+        "output_tokens": 5755,
+        "cache_read_input_tokens": 646927,
+        "cache_creation_input_tokens": 59783
+      },
+      "peak_context_tokens": 73690
+    }
+  ],
+  "log": {
+    "sha256": "d972b157a536c287aa2df5fac9e4a8c4535c6c709d74464cf5e1eba9a7912dd6",
+    "bytes": 2555574,
+    "lines": 735,
+    "gzip_bytes": 569452,
+    "path": "llm-dlc/traces/797cc4ea-3ff8-4ace-8c02-26f6d00802bb/logs/d972b157a536c287aa2df5fac9e4a8c4535c6c709d74464cf5e1eba9a7912dd6.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "wppvmywowsplpumozyqlkzkmukylvxyy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up jackson-core #1772: request, template tasks and pin job (verification pending)",
+      "body": "The setup request for pr-jackson-core-1772-bce355eb3961 names both pins of fasterxml/jackson-core#1772 from the local bare mirror, the task template with the runtime closure (landed-tests at tests-run, caller-runtime at builds for the plan's route, compile and observation roles), and a rebuild of the jackson-base 3.3.0-SNAPSHOT parent from jackson-bom's 3.3 branch. Judgment calls J1-J5 recorded. Pin job 20261211-074556-pr-jackson-core-1772-pin-d7787c2c, batch pr-jackson-core-1772-bce355eb3961-pin.",
+      "log_sha256": "05ad05cbc5275b54ec1d3a5536f0a0b0d99e6ff8a4ed683dec696434f12d390c"
+    },
+    {
+      "change_id": "pknlmrwttrnvqsxvlxxzxonnqwprqpxq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin jackson-core #1772 and ask for its rebuilt parent POMs (verification pending)",
+      "body": "The pin job passed: both jackson-core pins and jackson-bom at 204a5f43 (the last 3.3 commit stating 3.3.0-SNAPSHOT before the fix) are in the input lock, 8 entries, no problems. The rebuilt-inputs readiness operation dab9ccad2008 is submitted; landed-tests and caller-runtime wait for it.",
+      "log_sha256": "bdad03f9fdebd130b4bb4566b899608ec2315910ab6c30e107f7f611f52d70d8"
+    },
+    {
+      "change_id": "nlplzzusunlzrnrmrtumsluznztrvqus",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the interim setup of jackson-core #1772 while its rebuild waits",
+      "body": "The setup record for pr-jackson-core-1772-bce355eb3961 now holds what was asked, the five judgment calls and the input lock; nothing is ready yet. rebuilt-inputs (readiness dab9ccad2008, job 20261211-074556-pr-jackson-core-1772-pr-1772-rebuilt-inpu-64983fb7) waits for the watcher to admit its resolution; landed-tests and caller-runtime are written once it is ready (setup.py tasks again).",
+      "log_sha256": "a747a6aa76c8bbbc633f2071cd4cef7fe595d99f16f4ba775f02a328d0895465"
+    },
+    {
+      "change_id": "yupoptwzxymmroklzxpspznztyyostry",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for the landed tests and the caller runtime of jackson-core #1772 on its rebuilt parent (verification pending)",
+      "body": "The rebuild of the unreleased jackson-base/jackson-bom 3.3.0-SNAPSHOT parent (readiness dab9ccad2008, resolution job 20261211-082237-resolve-dab9ccad2008-pr-1772-rebuild-its, task job 20261211-074556-pr-jackson-core-1772-pr-1772-rebuilt-inpu-64983fb7) finished, so setup.py tasks wrote the case's other two readiness operations: landed-tests at tests-run (a610eaca6311) and caller-runtime at builds (42a687ba234e), the task the plan names for every claim. Both read the rebuilt tree at their repository door.",
+      "log_sha256": "347c6aef3fda876036aba725b75f26c05d38d63e81b5cd2ca801ad90d3a90ea4"
+    },
+    {
+      "change_id": "ppzwsvnunormkrwzwswxrlypqwmyxzmp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record jackson-core #1772's rebuilt parent as ready while its two other tasks wait",
+      "body": "The setup record (written by jobs/setup.py record --into) now shows rebuilt-inputs ready at builds by receipt dab9ccad2008: jackson-bom 204a5f43 (2026-10-01) rebuilt and kept as tree 0dc36e0de6b1, a reconstruction of the unreleased 3.3.0-SNAPSHOT parent. landed-tests (a610eaca6311) and caller-runtime (42a687ba234e) wait for the watcher to admit their resolution jobs; caller-runtime is the plan's task for every claim, so setup is not complete yet.",
+      "log_sha256": "2873a984276149c2dc0673114f4faae1e2f37aada7936d959771ed47316d72e2"
+    },
+    {
+      "change_id": "vrmypnslzvrlknyqvnnvwuurvvqmmqsz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record jackson-core #1772's setup as complete: landed tests, rebuilt parent and caller runtime ready",
+      "body": "The resolution jobs for the landed tests (readiness a610eaca6311, tests-run, 13 tests executed) and the caller runtime (readiness 42a687ba234e, builds) came back ready, beside the rebuilt jackson-base/jackson-bom 3.3.0-SNAPSHOT parent (dab9ccad2008, builds). setup.py wait --phase tasks reported the batch settled with all three task jobs passed, and setup.py record --into rewrote the setup record and the setup page's Setup record section: 3 asked, 3 ready, 0 withheld, 5 judgments, plan complete (caller-runtime ready for its route, compile and observation roles). The rebuilt parent is a reconstruction from jackson-bom 204a5f43 and the record says so; the three revisions are pinned by id, their signatures (key B5690EEEBB952194) not checked.",
+      "log_sha256": "d972b157a536c287aa2df5fac9e4a8c4535c6c709d74464cf5e1eba9a7912dd6"
+    }
+  ],
+  "logs": {
+    "05ad05cbc5275b54ec1d3a5536f0a0b0d99e6ff8a4ed683dec696434f12d390c": {
+      "bytes": 803838,
+      "lines": 165,
+      "gzip_bytes": 180058,
+      "url": null
+    },
+    "2873a984276149c2dc0673114f4faae1e2f37aada7936d959771ed47316d72e2": {
+      "bytes": 1897063,
+      "lines": 556,
+      "gzip_bytes": 404330,
+      "url": null
+    },
+    "347c6aef3fda876036aba725b75f26c05d38d63e81b5cd2ca801ad90d3a90ea4": {
+      "bytes": 1809793,
+      "lines": 523,
+      "gzip_bytes": 392726,
+      "url": null
+    },
+    "a747a6aa76c8bbbc633f2071cd4cef7fe595d99f16f4ba775f02a328d0895465": {
+      "bytes": 982442,
+      "lines": 232,
+      "gzip_bytes": 203028,
+      "url": null
+    },
+    "bdad03f9fdebd130b4bb4566b899608ec2315910ab6c30e107f7f611f52d70d8": {
+      "bytes": 882856,
+      "lines": 200,
+      "gzip_bytes": 191983,
+      "url": null
+    },
+    "d972b157a536c287aa2df5fac9e4a8c4535c6c709d74464cf5e1eba9a7912dd6": {
+      "bytes": 2555574,
+      "lines": 735,
+      "gzip_bytes": 569452,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-10c6853f62e1dd5ce5"
+}
