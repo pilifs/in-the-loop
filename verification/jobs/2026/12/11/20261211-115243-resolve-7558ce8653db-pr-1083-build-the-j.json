@@ -1,0 +1,72 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261211-115243-resolve-7558ce8653db-pr-1083-build-the-j",
+  "title": "Resolve readiness 7558ce8653db: pr-1083: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/7558ce8653db2e386a479b270477927e0c984b2af916dbfe60089004ff2bba64.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261211-111230-pr-json-java-1083-fd-pr-1083-landed-tests-0f56e2e2.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "7558ce8653db2e386a479b270477927e0c984b2af916dbfe60089004ff2bba64"
+    ],
+    "proof-line": [
+      "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25"
+    ],
+    "proof-generation": [
+      "6abb1c4f7f3b4fbbd4fddec223dcd677074142219118db26811914ec3af92981"
+    ],
+    "proof-producer": [
+      "pr-json-java-1083-fdd889a05ba3-brief-setup"
+    ],
+    "proof-family": [
+      "in-the-loop-merge-intake-hardening-2"
+    ],
+    "proof-operation": [
+      "7558ce8653db2e386a479b270477927e0c984b2af916dbfe60089004ff2bba64"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261211-111230-pr-json-java-1083-fd-pr-1083-landed-tests-0f56e2e2"
+    ],
+    "paths": [
+      "verification/readiness/7558ce8653db2e386a479b270477927e0c984b2af916dbfe60089004ff2bba64.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "pr-1083",
+  "submitted": {
+    "at": "2026-12-11T11:52:43+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the pr-jackson-core-1769-eeec870d9d0e-brief-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "6cd0018ded1acad701d3c34e55a5d277167a84ff"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/7558ce8653db2e386a479b270477927e0c984b2af916dbfe60089004ff2bba64.json --receipt verification/readiness/receipts/7558ce8653db2e386a479b270477927e0c984b2af916dbfe60089004ff2bba64.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/7558ce8653db2e386a479b270477927e0c984b2af916dbfe60089004ff2bba64.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

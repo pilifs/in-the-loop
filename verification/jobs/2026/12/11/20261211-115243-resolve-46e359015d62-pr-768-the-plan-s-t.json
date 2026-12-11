@@ -1,0 +1,72 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261211-115243-resolve-46e359015d62-pr-768-the-plan-s-t",
+  "title": "Resolve readiness 46e359015d62: pr-768: the plan's task caller-runtime (route, observation, checker): the task template's step on the same spec, at the level builds",
+  "description": "Makes the operation in verification/readiness/46e359015d6289ca1d039ebbb3798bcf0a297068a5b0e78ec723baf8531fc01c.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261211-111155-pr-commons-text-768-pr-768-caller-runtim-2f639b3c.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "46e359015d6289ca1d039ebbb3798bcf0a297068a5b0e78ec723baf8531fc01c"
+    ],
+    "proof-line": [
+      "verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81"
+    ],
+    "proof-generation": [
+      "18e0fc890257b0832d024dbbab8c6cbd7ca60eea5addef7d472cb353e43a3019"
+    ],
+    "proof-producer": [
+      "pr-commons-text-768-6142adec02c9-brief-setup"
+    ],
+    "proof-family": [
+      "in-the-loop-merge-intake-hardening-2"
+    ],
+    "proof-operation": [
+      "46e359015d6289ca1d039ebbb3798bcf0a297068a5b0e78ec723baf8531fc01c"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261211-111155-pr-commons-text-768-pr-768-caller-runtim-2f639b3c"
+    ],
+    "paths": [
+      "verification/readiness/46e359015d6289ca1d039ebbb3798bcf0a297068a5b0e78ec723baf8531fc01c.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "pr-768",
+  "submitted": {
+    "at": "2026-12-11T11:52:43+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the pr-jackson-core-1769-eeec870d9d0e-brief-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "472e983c5bf5962116c2e4ec3ab41f42cfe75b3f"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/46e359015d6289ca1d039ebbb3798bcf0a297068a5b0e78ec723baf8531fc01c.json --receipt verification/readiness/receipts/46e359015d6289ca1d039ebbb3798bcf0a297068a5b0e78ec723baf8531fc01c.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/46e359015d6289ca1d039ebbb3798bcf0a297068a5b0e78ec723baf8531fc01c.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

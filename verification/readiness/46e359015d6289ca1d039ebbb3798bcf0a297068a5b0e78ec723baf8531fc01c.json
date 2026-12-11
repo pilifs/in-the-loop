@@ -1,0 +1,112 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, and every dependency and plugin through the door (this machine's S-batch Maven mirror first, then Maven Central)."
+  },
+  "door": {
+    "tools": [
+      "maven"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "pr-768: the plan's task caller-runtime (route, observation, checker): the task template's step on the same spec, at the level builds",
+  "consumer": "pr-768",
+  "describes": {
+    "batch": "pr-commons-text-768-6142adec02c9",
+    "case": "pr-768",
+    "project": "https://github.com/apache/commons-text.git",
+    "pullRequest": "https://github.com/apache/commons-text/pull/768",
+    "revisions": {
+      "parent": "a6cbba814422a06a0366468b2346f52aaacf8f3d",
+      "fix": "81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81"
+    },
+    "task": "caller-runtime",
+    "jdk": "jdk-21.0.13-9-LTS",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "template": "jobs/case_task.py",
+    "templateSha256": "25396b1b5773ff28b13666d0b08cebe12c060e0ab6a672070269ed5dbd85b6ac",
+    "spec": {
+      "path": "verification/setups/pr-commons-text-768-6142adec02c9/cases/pr-768.json",
+      "sha256": "8d90968499664cc163e84dfc71a574c0257e7ccf2b1123c06dc0bf23f78d112f"
+    },
+    "build": "maven on JDK 21",
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+    "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+    "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+    "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+    "profile": {
+      "repository": "apache/commons-text",
+      "settings": []
+    },
+    "fromPlan": {
+      "task": "caller-runtime",
+      "roles": [
+        "route",
+        "observation",
+        "checker"
+      ],
+      "is": "the task template's step under the name the registered plan looks it up by, with a receipt of its own; the landed tests' own result is the task landed-tests"
+    }
+  },
+  "level": "builds",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/commons-text.git",
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/pr-commons-text-768-6142adec02c9/input-lock.json",
+    "entries": [
+      "revision:commons-text@81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81",
+      "revision:commons-text@a6cbba814422a06a0366468b2346f52aaacf8f3d",
+      "tool:jdk-21.0.13-9-LTS",
+      "tool:maven-3.10.0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "python3 jobs/case_task.py verification/setups/pr-commons-text-768-6142adec02c9/cases/pr-768.json fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "python3 jobs/case_task.py verification/setups/pr-commons-text-768-6142adec02c9/cases/pr-768.json parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 3600,
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "artifacts-fix.json",
+      "archives": true
+    },
+    {
+      "path": "tests-parent.json"
+    },
+    {
+      "path": "artifacts-parent.json",
+      "archives": true
+    }
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  }
+}

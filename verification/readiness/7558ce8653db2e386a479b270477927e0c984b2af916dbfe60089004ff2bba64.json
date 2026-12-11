@@ -1,0 +1,112 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, Maven 3.10.0 and Temurin 8 are pinned by the pin job as trees this machine holds, and every dependency comes through the Maven door (this machine's S-batch mirror first, then Maven Central), as for the earlier #1078 setup."
+  },
+  "view": {
+    "env": "JJ1083_VIEW"
+  },
+  "door": {
+    "tools": [
+      "maven"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "pr-1083: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "consumer": "pr-1083",
+  "describes": {
+    "batch": "pr-json-java-1083-fdd889a05ba3",
+    "case": "pr-1083",
+    "project": "https://github.com/stleary/json-java.git",
+    "pullRequest": "https://github.com/stleary/json-java/pull/1083",
+    "revisions": {
+      "parent": "b55c69e65034e0531f643ae5670d645b15a1f721",
+      "fix": "18e8ef6e610108be1558bfbfa148744d00d88f25"
+    },
+    "task": "landed-tests",
+    "jdk": "jdk-1.8.0_512",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "template": "jobs/case_task.py",
+    "templateSha256": "25396b1b5773ff28b13666d0b08cebe12c060e0ab6a672070269ed5dbd85b6ac",
+    "spec": {
+      "path": "verification/setups/pr-json-java-1083-fdd889a05ba3/cases/pr-1083.json",
+      "sha256": "855be509294d45d10a50dea4db9e7e26657b02858e8e77a24d7dc5c458d059ea"
+    },
+    "build": "maven on JDK 8",
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+    "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+    "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+    "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+    "profile": {
+      "repository": "stleary/json-java",
+      "settings": []
+    }
+  },
+  "level": "tests-run",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/stleary/json-java.git",
+    {
+      "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+      "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/pr-json-java-1083-fdd889a05ba3/input-lock.json",
+    "entries": [
+      "revision:json-java@18e8ef6e610108be1558bfbfa148744d00d88f25",
+      "revision:json-java@b55c69e65034e0531f643ae5670d645b15a1f721",
+      "tool:jdk-1.8.0_512",
+      "tool:maven-3.10.0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "python3 jobs/case_task.py verification/setups/pr-json-java-1083-fdd889a05ba3/cases/pr-1083.json fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "python3 jobs/case_task.py verification/setups/pr-json-java-1083-fdd889a05ba3/cases/pr-1083.json parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 3600,
+    "tests": {
+      "reports": [
+        "reports/**/TEST-*.xml"
+      ],
+      "min": 1
+    },
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "artifacts-fix.json",
+      "archives": true
+    },
+    {
+      "path": "tests-parent.json"
+    },
+    {
+      "path": "artifacts-parent.json",
+      "archives": true
+    }
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  }
+}

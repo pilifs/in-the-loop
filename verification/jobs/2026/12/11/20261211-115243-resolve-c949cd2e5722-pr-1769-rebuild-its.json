@@ -1,0 +1,72 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261211-115243-resolve-c949cd2e5722-pr-1769-rebuild-its",
+  "title": "Resolve readiness c949cd2e5722: pr-1769: rebuild its unreleased inputs (jackson-bom) from their own repositories",
+  "description": "Makes the operation in verification/readiness/c949cd2e5722a80b8a6fbbd1c91d26b6fb602029e714c44a5a7a06be05d04c99.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261211-111040-pr-jackson-core-1769-pr-1769-rebuilt-inpu-53da7ac8.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "c949cd2e5722a80b8a6fbbd1c91d26b6fb602029e714c44a5a7a06be05d04c99"
+    ],
+    "proof-line": [
+      "verification/projects/fasterxml/jackson-core/1769/7dafcba852a8d331cb9dc51dd644a05189fb06da-db41da2847bb84169e9f9f35562ccc8eec4de386"
+    ],
+    "proof-generation": [
+      "9bf083f58f522aac8d41108d76edb1a0cf6b1d491d64246948050ee3a7d9884f"
+    ],
+    "proof-producer": [
+      "pr-jackson-core-1769-eeec870d9d0e-brief-setup"
+    ],
+    "proof-family": [
+      "in-the-loop-merge-intake-hardening-2"
+    ],
+    "proof-operation": [
+      "c949cd2e5722a80b8a6fbbd1c91d26b6fb602029e714c44a5a7a06be05d04c99"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261211-111040-pr-jackson-core-1769-pr-1769-rebuilt-inpu-53da7ac8"
+    ],
+    "paths": [
+      "verification/readiness/c949cd2e5722a80b8a6fbbd1c91d26b6fb602029e714c44a5a7a06be05d04c99.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "pr-1769",
+  "submitted": {
+    "at": "2026-12-11T11:52:43+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the pr-jackson-core-1769-eeec870d9d0e-brief-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "85fa4c6196f9717790a499d2ccacc9f0f7336707"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/c949cd2e5722a80b8a6fbbd1c91d26b6fb602029e714c44a5a7a06be05d04c99.json --receipt verification/readiness/receipts/c949cd2e5722a80b8a6fbbd1c91d26b6fb602029e714c44a5a7a06be05d04c99.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/c949cd2e5722a80b8a6fbbd1c91d26b6fb602029e714c44a5a7a06be05d04c99.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
