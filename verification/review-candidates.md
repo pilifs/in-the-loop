@@ -6,7 +6,7 @@ A candidate is something a review found beyond the pull request's own question: 
 
 To record what a candidate is: `python3 llm-dlc/tools/review_candidates.py classify ID --as KIND --why TEXT [--evidence LINK] [--entry N]`, where KIND is one of `regression` (a regression introduced by the change), `left-in-place` (a defect the pull request left in place), `artefact` (a harness or fixture artefact), `intended` (intended behaviour), `question` (a question for the maintainers), and `--entry N` names the entry of VF-065 that holds it. An entry of VF-065 that cites a candidate's id is recognised without the command.
 
-**128 candidates** from 71 reviews of 65 pull requests: 33 regression candidate(s) on a merged revision, 76 more to classify, 4 classified, 9 in the register, 6 registered prediction(s) that nothing observed.
+**130 candidates** from 72 reviews of 66 pull requests: 33 regression candidate(s) on a merged revision, 78 more to classify, 4 classified, 9 in the register, 6 registered prediction(s) that nothing observed.
 
 ## Regression candidates on a merged revision
 
@@ -151,7 +151,7 @@ The merge changed each of these. One classified a regression is ready to be conf
 
 Nobody has decided what these are.
 
-### The same on both revisions (49)
+### The same on both revisions (50)
 
 - <a id="rc-c7fd1b8a57"></a>**`RC-c7fd1b8a57`** · [apache/commons-codec #434](https://github.com/apache/commons-codec/pull/434) · `B16.10` (Remaining defect) · registered as a defect; the same on both revisions
   Distinct one-byte values lack a lossless String representation through this codec on both revisions for the binary symbols in T.
@@ -209,6 +209,10 @@ Nobody has decided what these are.
   Both revisions lose a usable slot when passivation throws during a preload. No caller obtained A, yet the pool counts it active.
   Parent `baa9891e9d05` returned `add=marker|created=1|active=1|idle=0|destroyed=[]|borrow1=B|borrow2=NoSuchElementException`. Merge `e2c3d1f7eefb` returned `add=marker|created=1|active=1|idle=0|destroyed=[]|borrow1=B|borrow2=NoSuchElementException`.
   [Review](projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/review.md#remaining-defect--t118) · [Evidence](projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/observations.json)
+- <a id="rc-4feff91ad0"></a>**`RC-4feff91ad0`** · [apache/commons-text #768](https://github.com/apache/commons-text/pull/768) · `exterior-reads` (Remaining defect) · registered as a defect; the same on both revisions
+  The default CharSequence adapter reads outside the caller’s active window. With z@x! at position 2 in [1,3), both revisions return zero and call charAt outside [1,3) before the no-read matcher returns.
+  Parent `a6cbba814422` returned `0 / exterior charAt=true`. Merge `81de4f7a7c7d` returned `0 / exterior charAt=true`.
+  [Review](projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/review.md#remaining-defect--exterior-reads) · [Evidence](projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/runs/20261211-111155-pr-commons-text-768-review-9a231c50/observations.json)
 - <a id="rc-c4a3740349"></a>**`RC-c4a3740349`** · [apache/commons-text #770](https://github.com/apache/commons-text/pull/770) · `q5` (Remaining defect) · registered as a defect; the same on both revisions
   The unlimited apply("CA", "ABC") overcounts the minimum of two edits on both revisions. Parent returns 3. Landing returns 3.
   Parent `52c1e545be7c` returned `3`. Merge `14657580972a` returned `3`.
@@ -391,7 +395,7 @@ Nobody has decided what these are.
   Parent `340b50c30ef3` violated the property at `3`, `4`, `6`, `7`, `8`. Submitted revision `b263d66d990f` violated the property at `6`, `7`, `8`.
   [Review](projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/review.md#formal-obligation--all-padding) · [Evidence](projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs/20261130-001320-pr-commons-cli-443-4-review-fa3238f9/native-fix.json) · [Evidence](projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs/20261130-001320-pr-commons-cli-443-4-review-fa3238f9/native-parent.json)
 
-### Questions for the maintainers (19)
+### Questions for the maintainers (20)
 
 - <a id="rc-025dfb9d52"></a>**`RC-025dfb9d52`** · [apache/commons-codec #434](https://github.com/apache/commons-codec/pull/434) · a question for the maintainers
   Should the String API state that a custom table with non-UTF-8 wire symbols can lose information even when the byte API is invertible?
@@ -408,6 +412,9 @@ Nobody has decided what these are.
 - <a id="rc-530a3aa23c"></a>**`RC-530a3aa23c`** · [apache/commons-pool #452](https://github.com/apache/commons-pool/pull/452) · a question for the maintainers
   Is maxIdle meant to bound the idle objects when two preparePool() calls, or two returnObject() calls, overlap, as this change makes it for two addObject() calls? This comparison's first review observed two idle objects at maxIdle=1 on both revisions for each (T1.13, T1.9). If the bound is meant only for calls made one after the other on those two paths, the two observations are the intended behavior and not defects the change left in place.
   [Review](projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/review.md)
+- <a id="rc-c007745cc8"></a>**`RC-c007745cc8`** · [apache/commons-text #768](https://github.com/apache/commons-text/pull/768) · a question for the maintainers
+  Does the active-window access rule in StringMatcher.isMatch(CharSequence, int, int, int) cover reads by the default adapter itself, or only reads by the matcher after conversion?
+  [Review](projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/review.md)
 - <a id="rc-962eaacc4f"></a>**`RC-962eaacc4f`** · [apache/commons-text #770](https://github.com/apache/commons-text/pull/770) · a question for the maintainers
   Does the public edit description promise unrestricted distance for overlapping edits, or is optimal string alignment the intended contract?
   [Review](projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/review.md)
