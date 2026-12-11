@@ -8,14 +8,16 @@
     {
       "row": "review",
       "override": {
-        "title": "Review https://github.com/stleary/json-java/pull/1083 on the pinned landed change",
+        "title": "Compare literal member selection across JSON Pointer fragment serialization",
         "description": "Preserve ordered literal member names across JSON Pointer fragment serialization and readback.",
         "purpose": "verify",
         "workload": "verification",
         "case": "pr-json-java-1083-fdd889a05ba3",
         "labels": {
           "capability": [
-            "public:jvm"
+            "public:jvm",
+            "jvmcontract:prove",
+            "change-plan:upgrade"
           ]
         },
         "requires": [
@@ -30,10 +32,10 @@
         ],
         "projectWork": {
           "directory": "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25",
-          "key": "d840288db1535dd22b01cc89360f62ac1cab3974ab02ad74d012c04afe0e1144",
+          "key": "24c25cb6456d64a0f042580e3c0e5159de568c0d46fd225244dd48abd1660659",
           "inputs": {
             "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/comparison.json": "01a64b92c34703f23cdcf6e6083e3f5571cfb8bfb5c14398925ad4418bf4a483",
-            "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/plan.json": "23e42df9972a40362186778876046e19d837d01bb856b664b1e7cdea6a72e896",
+            "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/plan.json": "44e3cb047d5b643997fc5431dd7921e7260cd41271ca0f133e7e112f88767055",
             "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/handoff.json": "68de015c3f91b76c8bece6c3589a239ac31d874cbdf24c1dd99a779e51fe9f3b",
             "llm-dlc/tools/project_worker.py": "23cad888baed9d42b33009cc401bda4352fb91521be3beb2db2d78792f8fcc5f",
             "llm-dlc/tools/project_evidence.py": "50948cebdf98f355b6bbd60d5cd96ae00f096c09eaab2098b54329566457e068",
@@ -44,9 +46,10 @@
             "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
             "llm-dlc/tools/project_environment.py": "4aed8d286ab3fcfcbf35d9774e36d3aaeb1468d94d288c8d4f1bda2fd24342a1",
             "llm-dlc/tools/project_routing.py": "177c29e569a3caf4564af7af3c1034d7a3c12163f2282ea90a513f104f9e3ff6",
-            "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/public/comparison.json": "1d7c726b86ade5e7fc73bdaf0883c77d8e8d8d7ccf1dd89d381f1192e0d64bbf",
+            "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/public/comparison.json": "a084cad5aac7cb2834f7c3d7a76bdd629afb287b1ab8f46f9e037c54a2759d7b",
             "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/public/runtime.json": "d98bb382d0e09ed3b0fdfe2c4a2a06b23dca962d3282efd3336eeae0e03dd84a",
-            "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/public/caller/PublicCaller.java": "e95714435e37f932aa8f8f521ba01852d68dfdfc9c686db84252551d76f3fda5"
+            "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/public/caller/PublicCaller.java": "e95714435e37f932aa8f8f521ba01852d68dfdfc9c686db84252551d76f3fda5",
+            "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/public/adapter/qualify_fragments.py": "119f257dac4de17f98a4e65395e2f24aa5b960aabbb0c7c4abbd94a8eb85b4ba"
           }
         },
         "environment": {
@@ -59,15 +62,15 @@
         },
         "steps": [
           {
-            "name": "Check registered project claims",
-            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25 d840288db1535dd22b01cc89360f62ac1cab3974ab02ad74d012c04afe0e1144",
-            "phase": "other"
+            "name": "Check literal tilde, slash, space and plus fragment selection on both original revisions",
+            "run": "python3 verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/public/adapter/qualify_fragments.py 24c25cb6456d64a0f042580e3c0e5159de568c0d46fd225244dd48abd1660659",
+            "phase": "proof"
           }
         ],
         "outputs": [
           "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/runs"
         ],
-        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+        "expected": "Independent JVM observations and change-plan receipts for six histories, plus the native checker and direct forward predicate on each revision."
       }
     }
   ]

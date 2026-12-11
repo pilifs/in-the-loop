@@ -56,7 +56,8 @@
       },
       "args": [
         "intent"
-      ]
+      ],
+      "history": "Serialize the ordered literal tokens (\"~1\",\"~0\") and query the resulting fragment."
     },
     {
       "id": "reverse",
@@ -108,7 +109,8 @@
       },
       "args": [
         "reverse"
-      ]
+      ],
+      "history": "Repeat the intent history changing only token order to (\"~0\",\"~1\")."
     },
     {
       "id": "ordinary",
@@ -161,7 +163,8 @@
       },
       "args": [
         "ordinary"
-      ]
+      ],
+      "history": "Serialize (\"stable\",\"id\") and query the fragment."
     },
     {
       "id": "slash",
@@ -213,7 +216,8 @@
       },
       "args": [
         "slash"
-      ]
+      ],
+      "history": "On a fresh object put \"slash\" at literal key \"/\" and put a nested object at key \"\" containing \"split\" at key \"\". Serialize the single literal token \"/\" and query the fragment."
     },
     {
       "id": "space",
@@ -266,7 +270,8 @@
       },
       "args": [
         "space"
-      ]
+      ],
+      "history": "Build the single token \"a b\", serialize it, then query that emitted fragment with an independent URI reader: use java.net.URI.create(fragment).getFragment(), prefix nothing, and pass that decoded plain pointer to doc.query."
     },
     {
       "id": "plus",
@@ -316,7 +321,8 @@
       },
       "args": [
         "plus"
-      ]
+      ],
+      "history": "Supply the external fragment \"#/a+b\" directly to doc.query on the same two literal keys."
     }
   ]
 }

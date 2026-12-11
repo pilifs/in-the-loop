@@ -12,49 +12,49 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-11T14:08:07.275Z",
-  "ended": "2026-12-11T14:12:50.827Z",
-  "duration_seconds": 284,
+  "ended": "2026-12-11T14:16:03.014Z",
+  "duration_seconds": 476,
   "stats": {
     "turns": 1,
-    "api_calls": 28,
-    "tool_calls": 91,
-    "tool_errors": 3,
+    "api_calls": 48,
+    "tool_calls": 131,
+    "tool_errors": 4,
     "compactions": 0,
-    "peak_context_tokens": 96914,
+    "peak_context_tokens": 125433,
     "usage": {
-      "input_tokens": 80461,
-      "output_tokens": 7642,
-      "cache_read_input_tokens": 2068864,
+      "input_tokens": 107054,
+      "output_tokens": 12356,
+      "cache_read_input_tokens": 4314624,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 63,
-    "exec": 28
+    "Bash": 83,
+    "exec": 48
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-11T14:08:07.275Z",
-      "ended": "2026-12-11T14:12:50.827Z",
+      "ended": "2026-12-11T14:16:03.014Z",
       "turns": 1,
-      "api_calls": 28,
+      "api_calls": 48,
       "usage": {
-        "input_tokens": 80461,
-        "output_tokens": 7642,
-        "cache_read_input_tokens": 2068864,
+        "input_tokens": 107054,
+        "output_tokens": 12356,
+        "cache_read_input_tokens": 4314624,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 96914
+      "peak_context_tokens": 125433
     }
   ],
   "log": {
-    "sha256": "675675cfd5f1ca0831885ae95cebc8ff9c64e745d27673dc86482b44c7fc775b",
-    "bytes": 981361,
-    "lines": 224,
-    "gzip_bytes": 222439,
-    "path": "llm-dlc/traces/01a2656e-c051-7172-ab24-d61fc8c18a07/logs/675675cfd5f1ca0831885ae95cebc8ff9c64e745d27673dc86482b44c7fc775b.jsonl.gz"
+    "sha256": "b5a89114338ac2246cb68b8aa50687218b5b8be71b765d533e4d799e6ab409df",
+    "bytes": 1280399,
+    "lines": 364,
+    "gzip_bytes": 268041,
+    "path": "llm-dlc/traces/01a2656e-c051-7172-ab24-d61fc8c18a07/logs/b5a89114338ac2246cb68b8aa50687218b5b8be71b765d533e4d799e6ab409df.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -65,6 +65,14 @@
       "summary": "Check literal JSON Pointer fragment readbacks (verification pending)",
       "body": "Job 20261211-111230-pr-json-java-1083-fd-review-e69a7ddc runs the six registered histories on the original parent and landed root Maven artifacts. It checks direct member reads and the loaded caller, JSONObject and JSONPointer bytes, and attempts the strict forward readback with a separate JVM replay. The caller compiled on the pinned JDK. Changed-file selection found no inline tests.",
       "log_sha256": "675675cfd5f1ca0831885ae95cebc8ff9c64e745d27673dc86482b44c7fc775b"
+    },
+    {
+      "change_id": "vyzkzwnkrnyrvpsynkzsluysuotpmprn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Qualify both fragment readers on the pins (verification pending)",
+      "body": "Job 20261211-111230-pr-json-java-1083-fd-review-deca08a1 uses the shared application change plan to independently replay the six fragment histories. A distinct verdict records the native check on the forward predicate. The batch keeps the first job and the plan keeps every prediction. All 60 selected tests passed.",
+      "log_sha256": "b5a89114338ac2246cb68b8aa50687218b5b8be71b765d533e4d799e6ab409df"
     }
   ],
   "logs": {
@@ -72,6 +80,12 @@
       "bytes": 981361,
       "lines": 224,
       "gzip_bytes": 222439,
+      "url": null
+    },
+    "b5a89114338ac2246cb68b8aa50687218b5b8be71b765d533e4d799e6ab409df": {
+      "bytes": 1280399,
+      "lines": 364,
+      "gzip_bytes": 268041,
       "url": null
     }
   },

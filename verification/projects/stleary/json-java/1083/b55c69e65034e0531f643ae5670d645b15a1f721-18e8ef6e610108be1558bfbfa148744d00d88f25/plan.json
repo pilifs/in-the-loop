@@ -16,7 +16,7 @@
     "provider": "org.json.JSONPointer",
     "setupTask": "caller-runtime",
     "formalAttempt": {
-      "claim": "intent",
+      "claim": "forward-property",
       "entry": "PublicCaller#roundTripsForward(int)",
       "assume": "history == 0",
       "replay": {
@@ -60,7 +60,8 @@
       "ordinary",
       "slash",
       "space",
-      "plus"
+      "plus",
+      "forward-property"
     ],
     "subject-8ee0d969ab50": "Pinned JSONPointerTest updates the tilde spelling and adds mixed-path and colliding-key round trips."
   },
@@ -358,6 +359,36 @@
           "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91"
         }
       }
+    },
+    {
+      "id": "forward-property",
+      "parentQuestions": [
+        "intent"
+      ],
+      "role": "Formal obligation",
+      "subjectId": "subject-68978afb822a",
+      "method": "strict-native with original-JVM predicate readbacks",
+      "control": "ordinary",
+      "requiresRoles": [
+        "compile",
+        "checker",
+        "observation"
+      ],
+      "statement": "For history 0 the emitted fragment spells #/%7E01/%7E00 and queries the literal nested member (~1, ~0). The parent should violate this property and the landed revision should satisfy it.",
+      "domain": "PublicCaller.roundTripsForward(history), history == 0, original root artifact on JDK 8, strict unwind 32 and maximum array length 96.",
+      "basis": "The first key begins with a literal tilde, as does the second. Each tilde needs ~0 before percent encoding. Direct nested member access identifies forward.",
+      "observerChallenge": {
+        "alternative": "Percent-encode literal tokens without pointer escaping.",
+        "observation": "Serialize the ordered literal tokens (\"~1\",\"~0\") and query the resulting fragment. Parent: #/%7E1/%7E0 → forward alias. Landing: #/%7E01/%7E00 → forward.",
+        "independentControl": "On a fresh fixture doc.query(\"/stable/id\") and doc.getJSONObject(\"stable\").getString(\"id\") both return the String control."
+      },
+      "falsifier": "Parent returns true, landing returns false, or either JVM replay throws. A checker stop leaves formal qualification open."
     }
-  ]
+  ],
+  "pairedQualification": {
+    "tools": {
+      "verification/experiments/java-pr-fast-follow/measure.py": "4c3cdad60d5bffed30930b80b2f3ad763734e30f14314517e92ff93cfdfe51af",
+      "verification/experiments/java-pr-fast-follow/UpgradeProbe.java": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60"
+    }
+  }
 }
