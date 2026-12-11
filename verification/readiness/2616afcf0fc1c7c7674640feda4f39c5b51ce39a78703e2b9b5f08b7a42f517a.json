@@ -1,0 +1,120 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, the Gradle 6.3 distribution is pinned by the pin job, and every dependency comes through the door (this machine's S-batch mirror first, then Maven Central)."
+  },
+  "view": {
+    "env": "JJ1078_VIEW"
+  },
+  "door": {
+    "tools": [
+      "gradle"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "pr-1078: the plan's task caller-runtime (route, compile, observation, checker): the task template's step on the same spec, at the level builds",
+  "consumer": "pr-1078",
+  "describes": {
+    "batch": "pr-json-java-1078-88baa33522f2",
+    "case": "pr-1078",
+    "project": "https://github.com/stleary/json-java.git",
+    "pullRequest": "https://github.com/stleary/json-java/pull/1078",
+    "revisions": {
+      "parent": "4f822e02928307e8388699f43c9579a510baea32",
+      "fix": "b55c69e65034e0531f643ae5670d645b15a1f721"
+    },
+    "task": "caller-runtime",
+    "jdk": "jdk-1.8.0_512",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "template": "jobs/case_task.py",
+    "templateSha256": "b1168c7e0804aca58b1109c83a70250b662157fccd61d40cd9cc0785547e72f8",
+    "spec": {
+      "path": "verification/setups/pr-json-java-1078-88baa33522f2/cases/pr-1078.json",
+      "sha256": "f15dd154a8f49093b4ce69dbfef314a6d4c64cab8cafe09109c432feba11236c"
+    },
+    "build": "gradle on JDK 8",
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+    "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+    "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+    "gradleHome": "the step's own, kept between a resolution's rounds",
+    "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+    "profile": {
+      "repository": "stleary/json-java",
+      "settings": []
+    },
+    "fromPlan": {
+      "task": "caller-runtime",
+      "roles": [
+        "route",
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "is": "the task template's step under the name the registered plan looks it up by, with a receipt of its own; the landed tests' own result is the task landed-tests"
+    }
+  },
+  "level": "builds",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/stleary/json-java.git",
+    {
+      "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+      "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
+    }
+  ],
+  "pinned": [
+    {
+      "path": "downloads/gradle-6.3-bin.zip",
+      "url": "https://services.gradle.org/distributions/gradle-6.3-bin.zip",
+      "sha256": "038794feef1f4745c6347107b6726279d1c824f3fc634b60f86ace1e9fbd1768"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/pr-json-java-1078-88baa33522f2/input-lock.json",
+    "entries": [
+      "revision:json-java@4f822e02928307e8388699f43c9579a510baea32",
+      "revision:json-java@b55c69e65034e0531f643ae5670d645b15a1f721",
+      "tool:gradle-6.3",
+      "tool:jdk-1.8.0_512"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "python3 jobs/case_task.py verification/setups/pr-json-java-1078-88baa33522f2/cases/pr-1078.json fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "python3 jobs/case_task.py verification/setups/pr-json-java-1078-88baa33522f2/cases/pr-1078.json parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 5400,
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "artifacts-fix.json",
+      "archives": true
+    },
+    {
+      "path": "tests-parent.json"
+    },
+    {
+      "path": "artifacts-parent.json",
+      "archives": true
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  }
+}
