@@ -1,0 +1,67 @@
+{
+  "schema": "itl-setup-request/v1",
+  "batch": "merge-intake-hardening-trees",
+  "created": "2026-12-11T06:56:47Z",
+  "title": "Pin the four source comparisons held at the first historical intake assessment",
+  "askedBy": "Brief 08 historical merge intake",
+  "pinNetwork": "fetch",
+  "pinResources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "3m"
+  },
+  "sources": [
+    {
+      "name": "json",
+      "url": "https://github.com/stleary/JSON-java.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/stleary/json-java.git"
+    },
+    {
+      "name": "text",
+      "url": "https://github.com/apache/commons-text.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-text.git"
+    }
+  ],
+  "cases": [
+    {
+      "case": "json-1078",
+      "source": "json",
+      "pullRequest": "https://github.com/stleary/JSON-java/pull/1078",
+      "revisions": {
+        "parent": "4f822e02928307e8388699f43c9579a510baea32",
+        "fix": "b55c69e65034e0531f643ae5670d645b15a1f721"
+      },
+      "tasks": []
+    },
+    {
+      "case": "json-1083",
+      "source": "json",
+      "pullRequest": "https://github.com/stleary/JSON-java/pull/1083",
+      "revisions": {
+        "parent": "b55c69e65034e0531f643ae5670d645b15a1f721",
+        "fix": "18e8ef6e610108be1558bfbfa148744d00d88f25"
+      },
+      "tasks": []
+    },
+    {
+      "case": "text-768",
+      "source": "text",
+      "pullRequest": "https://github.com/apache/commons-text/pull/768",
+      "revisions": {
+        "parent": "a6cbba814422a06a0366468b2346f52aaacf8f3d",
+        "fix": "81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81"
+      },
+      "tasks": []
+    },
+    {
+      "case": "text-770",
+      "source": "text",
+      "pullRequest": "https://github.com/apache/commons-text/pull/770",
+      "revisions": {
+        "parent": "52c1e545be7c0c0fad766e4133a055706f4a222d",
+        "fix": "14657580972a27e504d08c1057699aaa31e0e6bc"
+      },
+      "tasks": []
+    }
+  ]
+}

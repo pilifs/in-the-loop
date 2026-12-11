@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261211-065647-merge-intake-hardeni-pin-56bc0a7a",
+  "title": "Pin the inputs of the setup merge-intake-hardening-trees",
+  "description": "The pin job of the setup request verification/setups/merge-intake-hardening-trees/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "merge-intake-hardening-trees"
+    ]
+  },
+  "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+  "case": "pin",
+  "batch": {
+    "id": "merge-intake-hardening-trees-pin",
+    "row": "pin",
+    "work": "56bc0a7af82461362c5b9249f49e59eebdf6dc86def0edcd4995a7e2c6948b16"
+  },
+  "submitted": {
+    "by": "Brief 08 historical merge intake",
+    "at": "2026-12-11T06:56:47Z"
+  },
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "3m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "pin",
+      "phase": "fetch",
+      "run": "python3 jobs/setup.py pin verification/setups/merge-intake-hardening-trees/request.json --run --out verification/setups/merge-intake-hardening-trees/pins.json --inputs f16d6512afe2abfbc4029581ec1b91a7291859e486b538cec6a0e781a20824be"
+    }
+  ],
+  "outputs": [
+    "verification/setups/merge-intake-hardening-trees/pins.json"
+  ]
+}
