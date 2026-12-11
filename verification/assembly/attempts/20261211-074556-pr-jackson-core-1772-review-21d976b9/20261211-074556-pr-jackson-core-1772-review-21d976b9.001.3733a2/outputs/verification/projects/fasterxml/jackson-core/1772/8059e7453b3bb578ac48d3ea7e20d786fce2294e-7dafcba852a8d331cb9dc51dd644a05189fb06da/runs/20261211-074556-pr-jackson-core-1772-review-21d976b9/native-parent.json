@@ -1,0 +1,263 @@
+{
+  "argv": [
+    "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/9f058c8dfae518d59c55f21501b141c36435e56c/jvmcontract",
+    "prove",
+    "RejectedSlicePreservesPrefix#preserves(int)",
+    "--classes",
+    "/tmp/project-proof-6rqpp6br/checker-caller",
+    "--classpath",
+    "/tmp/project-proof-6rqpp6br/classpath/parent/jackson-core-3.3.0-SNAPSHOT.jar:/tmp/project-proof-6rqpp6br/classpath/dependencies/fastdoubleparser-2.0.1.jar",
+    "--engine",
+    "native",
+    "--gaps",
+    "strict",
+    "--assume",
+    "prefix >= 0 && prefix <= 255",
+    "--assert",
+    "result",
+    "--timeout",
+    "60",
+    "--unwind",
+    "32",
+    "--max-array-length",
+    "96",
+    "--json"
+  ],
+  "exitCode": 1,
+  "verdicts": [
+    {
+      "wire_version": 1,
+      "verdict": "violation",
+      "target": "RejectedSlicePreservesPrefix#preserves(int)",
+      "domain": "prefix: int",
+      "assume": "prefix >= 0 && prefix <= 255",
+      "assert": "result",
+      "throws": [],
+      "throws_checked": [],
+      "counterexample": {
+        "input": "preserves(prefix=0)",
+        "outcome": "false",
+        "values": [
+          "0"
+        ],
+        "found": "preserves(prefix=20)",
+        "shrink_runs": 1,
+        "inputs": [
+          {
+            "name": "prefix",
+            "type": "int",
+            "value": 0
+          }
+        ],
+        "found_inputs": [
+          {
+            "name": "prefix",
+            "type": "int",
+            "value": 20
+          }
+        ],
+        "call": {
+          "class": "RejectedSlicePreservesPrefix",
+          "class_file": "RejectedSlicePreservesPrefix.class",
+          "classes": "after",
+          "method": "preserves",
+          "descriptor": "(I)Z",
+          "static": true,
+          "arguments": [
+            {
+              "name": "prefix",
+              "type": "int",
+              "value": 0,
+              "from": "prefix"
+            }
+          ]
+        }
+      },
+      "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20] as preserves(prefix=20), shrunk to the input above in 1 interpreter runs, replayed in the interpreter; domain prefix: int",
+      "problem": null,
+      "statement": "/tmp/jvmcontract-property-933-1796983776241600546-0/harness/PropertyHarness.java",
+      "findings": [
+        {
+          "rule_id": "property-violated",
+          "message": "Property of RejectedSlicePreservesPrefix#preserves(int) violated: `result` where prefix >= 0 && prefix <= 255:\n  preserves(prefix=0)\n    outcome: false",
+          "uri": null,
+          "line": 5
+        }
+      ],
+      "output": "✗ Property of RejectedSlicePreservesPrefix#preserves(int) violated: `result` where prefix >= 0 && prefix <= 255:\n  preserves(prefix=0)\n    outcome: false\n  (found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20] as preserves(prefix=20), shrunk to the input above in 1 interpreter runs, replayed in the interpreter; domain prefix: int)\n\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\n",
+      "work": "/tmp/jvmcontract-property-933-1796983776241600546-0",
+      "search": {
+        "engine": "native",
+        "checker": "jvmcontract's own checker (CaDiCaL)",
+        "seconds": 0.00630971,
+        "properties": 1,
+        "unwind": 32,
+        "max_array_length": 96,
+        "stage": "[0:20]",
+        "native": {
+          "paths": 1,
+          "merges": 0,
+          "solver_calls": 4,
+          "solving_seconds": 4.8873e-05,
+          "gates_evaluated": 48,
+          "evaluating_seconds": 2.957e-06,
+          "divisions": 0,
+          "divisions_built": 0,
+          "multiplications": 0,
+          "multiplications_built": 0,
+          "variables": 146,
+          "clauses": 394,
+          "seconds": 0.005217361,
+          "loading_seconds": 0.000611916,
+          "decoding_seconds": 0.00012793,
+          "encoding_seconds": 0.000102264,
+          "witness_seconds": 1.1711e-05
+        },
+        "gap_mode": "strict",
+        "deadline_seconds": 60.0,
+        "runs": [
+          {
+            "checker": "native",
+            "purpose": "proof",
+            "stage": null,
+            "budget_seconds": 60.0,
+            "seconds": 0.005,
+            "ended": "violation",
+            "ending": "counterexample",
+            "phases": {
+              "loading": 0.001,
+              "lowering": 0.0,
+              "symbolic": 0.004,
+              "encoding": 0.0,
+              "solving": 0.0,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 146,
+              "clauses": 394
+            }
+          }
+        ],
+        "phases": {
+          "seconds": 0.022,
+          "setup": 0.001,
+          "harness": 0.0,
+          "gaps": 0.0,
+          "contracts": 0.0,
+          "runs": 0.005,
+          "replay": 0.006,
+          "jvm": 0.0,
+          "other": 0.01
+        }
+      },
+      "replay": {
+        "by": "interpreter",
+        "reproduced": true
+      },
+      "stated": {
+        "kind": "property",
+        "domain": {
+          "parameters": [
+            {
+              "name": "prefix",
+              "type": "int",
+              "kind": "primitive",
+              "null": false
+            }
+          ],
+          "shared_arrays": false,
+          "text": "prefix: int"
+        },
+        "assumptions": [
+          {
+            "kind": "precondition",
+            "text": "prefix >= 0 && prefix <= 255",
+            "basis": "stated"
+          },
+          {
+            "kind": "initialization",
+            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+            "basis": "engine"
+          }
+        ],
+        "observations": {
+          "result": "the result and the parameters, against result",
+          "exceptions": "none may be thrown"
+        },
+        "bounds": {
+          "unwind": 32,
+          "max_array_length": null,
+          "complete": false
+        },
+        "models": {
+          "used": true,
+          "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+          "classes": 40,
+          "jdk": "21.0.13"
+        },
+        "checker": {
+          "engine": "native",
+          "name": "jvmcontract's own checker (CaDiCaL)",
+          "solver": "CaDiCaL 1.9.5 (bundled)",
+          "fallback": null,
+          "sat": {
+            "solver": "CaDiCaL",
+            "version": "1.9.5",
+            "source": "bundled by the Rust crate cadical 0.1.16",
+            "configuration": [
+              "CaDiCaL's default options",
+              "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+              "the run's deadline through CaDiCaL's terminate callback",
+              "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+            ]
+          }
+        },
+        "gap_mode": "strict",
+        "confirmation": null
+      }
+    }
+  ],
+  "jvmReadbacks": [
+    {
+      "args": [
+        "0"
+      ],
+      "value": false
+    },
+    {
+      "args": [
+        "65"
+      ],
+      "value": false
+    },
+    {
+      "args": [
+        "128"
+      ],
+      "value": false
+    },
+    {
+      "args": [
+        "255"
+      ],
+      "value": false
+    }
+  ],
+  "callerClassSha256": {
+    "PublicCaller.class": "075501f7d28ac8fb2c8ba5aeb3ef7b31f467c426ebb1ee949c6b5dd7a316973b",
+    "RejectedSlicePreservesPrefix.class": "fbfc2db1092d6f4fd2462d25bd8d537d1cac8d740c945f385161a0634b80a3aa"
+  },
+  "classpath": [
+    {
+      "file": "parent/jackson-core-3.3.0-SNAPSHOT.jar",
+      "sha256": "2116a53417cf7f4d954e11d28992b96062ecdd5ff6353ab1811412ab8c24de15"
+    },
+    {
+      "file": "dependencies/fastdoubleparser-2.0.1.jar",
+      "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+    }
+  ],
+  "stdout": "[\n  {\n    \"wire_version\": 1,\n    \"verdict\": \"violation\",\n    \"target\": \"RejectedSlicePreservesPrefix#preserves(int)\",\n    \"domain\": \"prefix: int\",\n    \"assume\": \"prefix >= 0 && prefix <= 255\",\n    \"assert\": \"result\",\n    \"throws\": [],\n    \"throws_checked\": [],\n    \"counterexample\": {\n      \"input\": \"preserves(prefix=0)\",\n      \"outcome\": \"false\",\n      \"values\": [\n        \"0\"\n      ],\n      \"found\": \"preserves(prefix=20)\",\n      \"shrink_runs\": 1,\n      \"inputs\": [\n        {\n          \"name\": \"prefix\",\n          \"type\": \"int\",\n          \"value\": 0\n        }\n      ],\n      \"found_inputs\": [\n        {\n          \"name\": \"prefix\",\n          \"type\": \"int\",\n          \"value\": 20\n        }\n      ],\n      \"call\": {\n        \"class\": \"RejectedSlicePreservesPrefix\",\n        \"class_file\": \"RejectedSlicePreservesPrefix.class\",\n        \"classes\": \"after\",\n        \"method\": \"preserves\",\n        \"descriptor\": \"(I)Z\",\n        \"static\": true,\n        \"arguments\": [\n          {\n            \"name\": \"prefix\",\n            \"type\": \"int\",\n            \"value\": 0,\n            \"from\": \"prefix\"\n          }\n        ]\n      }\n    },\n    \"proof\": \"found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20] as preserves(prefix=20), shrunk to the input above in 1 interpreter runs, replayed in the interpreter; domain prefix: int\",\n    \"problem\": null,\n    \"statement\": \"/tmp/jvmcontract-property-933-1796983776241600546-0/harness/PropertyHarness.java\",\n    \"findings\": [\n      {\n        \"rule_id\": \"property-violated\",\n        \"message\": \"Property of RejectedSlicePreservesPrefix#preserves(int) violated: `result` where prefix >= 0 && prefix <= 255:\\n  preserves(prefix=0)\\n    outcome: false\",\n        \"uri\": null,\n        \"line\": 5\n      }\n    ],\n    \"output\": \"✗ Property of RejectedSlicePreservesPrefix#preserves(int) violated: `result` where prefix >= 0 && prefix <= 255:\\n  preserves(prefix=0)\\n    outcome: false\\n  (found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20] as preserves(prefix=20), shrunk to the input above in 1 interpreter runs, replayed in the interpreter; domain prefix: int)\\n\\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\\n\",\n    \"work\": \"/tmp/jvmcontract-property-933-1796983776241600546-0\",\n    \"search\": {\n      \"engine\": \"native\",\n      \"checker\": \"jvmcontract's own checker (CaDiCaL)\",\n      \"seconds\": 0.00630971,\n      \"properties\": 1,\n      \"unwind\": 32,\n      \"max_array_length\": 96,\n      \"stage\": \"[0:20]\",\n      \"native\": {\n        \"paths\": 1,\n        \"merges\": 0,\n        \"solver_calls\": 4,\n        \"solving_seconds\": 0.000048873,\n        \"gates_evaluated\": 48,\n        \"evaluating_seconds\": 2.957e-6,\n        \"divisions\": 0,\n        \"divisions_built\": 0,\n        \"multiplications\": 0,\n        \"multiplications_built\": 0,\n        \"variables\": 146,\n        \"clauses\": 394,\n        \"seconds\": 0.005217361,\n        \"loading_seconds\": 0.000611916,\n        \"decoding_seconds\": 0.00012793,\n        \"encoding_seconds\": 0.000102264,\n        \"witness_seconds\": 0.000011711\n      },\n      \"gap_mode\": \"strict\",\n      \"deadline_seconds\": 60.0,\n      \"runs\": [\n        {\n          \"checker\": \"native\",\n          \"purpose\": \"proof\",\n          \"stage\": null,\n          \"budget_seconds\": 60.0,\n          \"seconds\": 0.005,\n          \"ended\": \"violation\",\n          \"ending\": \"counterexample\",\n          \"phases\": {\n            \"loading\": 0.001,\n            \"lowering\": 0.0,\n            \"symbolic\": 0.004,\n            \"encoding\": 0.0,\n            \"solving\": 0.0,\n            \"trace\": 0.0,\n            \"other\": 0.0\n          },\n          \"formula\": {\n            \"variables\": 146,\n            \"clauses\": 394\n          }\n        }\n      ],\n      \"phases\": {\n        \"seconds\": 0.022,\n        \"setup\": 0.001,\n        \"harness\": 0.0,\n        \"gaps\": 0.0,\n        \"contracts\": 0.0,\n        \"runs\": 0.005,\n        \"replay\": 0.006,\n        \"jvm\": 0.0,\n        \"other\": 0.01\n      }\n    },\n    \"replay\": {\n      \"by\": \"interpreter\",\n      \"reproduced\": true\n    },\n    \"stated\": {\n      \"kind\": \"property\",\n      \"domain\": {\n        \"parameters\": [\n          {\n            \"name\": \"prefix\",\n            \"type\": \"int\",\n            \"kind\": \"primitive\",\n            \"null\": false\n          }\n        ],\n        \"shared_arrays\": false,\n        \"text\": \"prefix: int\"\n      },\n      \"assumptions\": [\n        {\n          \"kind\": \"precondition\",\n          \"text\": \"prefix >= 0 && prefix <= 255\",\n          \"basis\": \"stated\"\n        },\n        {\n          \"kind\": \"initialization\",\n          \"text\": \"every JDK class is initialized already, its static initializer having run and thrown nothing\",\n          \"basis\": \"engine\"\n        }\n      ],\n      \"observations\": {\n        \"result\": \"the result and the parameters, against result\",\n        \"exceptions\": \"none may be thrown\"\n      },\n      \"bounds\": {\n        \"unwind\": 32,\n        \"max_array_length\": null,\n        \"complete\": false\n      },\n      \"models\": {\n        \"used\": true,\n        \"digest\": \"sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac\",\n        \"classes\": 40,\n        \"jdk\": \"21.0.13\"\n      },\n      \"checker\": {\n        \"engine\": \"native\",\n        \"name\": \"jvmcontract's own checker (CaDiCaL)\",\n        \"solver\": \"CaDiCaL 1.9.5 (bundled)\",\n        \"fallback\": null,\n        \"sat\": {\n          \"solver\": \"CaDiCaL\",\n          \"version\": \"1.9.5\",\n          \"source\": \"bundled by the Rust crate cadical 0.1.16\",\n          \"configuration\": [\n            \"CaDiCaL's default options\",\n            \"incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions\",\n            \"the run's deadline through CaDiCaL's terminate callback\",\n            \"a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback\"\n          ]\n        }\n      },\n      \"gap_mode\": \"strict\",\n      \"confirmation\": null\n    }\n  }\n]\n",
+  "stderr": ""
+}
