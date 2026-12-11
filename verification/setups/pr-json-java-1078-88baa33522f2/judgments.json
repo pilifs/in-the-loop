@@ -29,5 +29,14 @@
     "why": "Nothing this phase may land gets past the flag. A case's set can add Gradle flags but cannot take one away. The template's tool comes only from the profile, which is shared code under jobs/. The skill's step 1a says a merged PR's two pins use the template and its task is not written. A hand-written caller-runtime would also not carry the runtime closure the plan's public-caller route needs. The case_task.py fix is general: any project whose wrapper is older than Gradle 6.6 fails the same way. Its helper was checked on 6.3, 6.5.1, 6.6, 6.6-rc-1, 7.0-rc-1, 8.14.3, a snapshot version and an unreadable one. The Maven profile remains my preference for this case (J2): Maven is the project's CI build and the one that publishes the bundle. Under the case_task.py fix alone, the Gradle 6.3 build would still have to resolve behind the door, which no job has shown. After either integration: expand, pin, lock, tasks, record.",
     "case": "pr-1078",
     "at": "2026-12-11T08:43:58+00:00"
+  },
+  {
+    "by": "setup agent (Claude Opus 5.5)",
+    "what": "Third cycle: resume the setup, as J3 said, with the integrated Maven profile. Build both pins with Maven 3.10.0 on Temurin JDK 1.8.0_512 (the template's choice once jobs/profiles/stleary/json-java.json says tool: maven), keeping the runtime closure. Both readiness operations were written again with a Maven door: landed-tests f68b381744d1 (tests-run) and the plan's caller-runtime 5899e26373dc (builds). The Gradle 6.3 distribution is still in the input lock from the earlier request; no task uses it, and it is left there rather than pinned again a second time.",
+    "why": "The integration writer took both proposals (ktlmuonn, the Maven profile c9d234a6e5c0; vlptktkp, the case_task.py flag fix 190c188b6c46), so the condition J3 set for resuming is met and J4's stop no longer holds. Maven is JSON-java's CI build (each Java of its matrix) and the build it publishes org.json:json from; JDK 8 is the plan's Java for compilation, observation and checker. setup.py expand, pin (job 20261211-074740-pr-json-java-1078-88-pin-9918ee49, passed) and lock (6 entries, no problems) went through on it. The resolutions wait for the watcher to admit them, so neither task has a receipt yet.",
+    "case": "pr-1078",
+    "rely": "may",
+    "supersedes": 4,
+    "at": "2026-12-11T09:17:07+00:00"
   }
 ]
