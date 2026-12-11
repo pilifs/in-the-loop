@@ -28,7 +28,8 @@
         ]
       },
       "assert": "result"
-    }
+    },
+    "runtimeSha256": "d98bb382d0e09ed3b0fdfe2c4a2a06b23dca962d3282efd3336eeae0e03dd84a"
   },
   "environments": {
     "compile": {
@@ -91,6 +92,26 @@
         "alternative": "Percent-encode literal tokens without pointer escaping.",
         "observation": "Serialize the ordered literal tokens (\"~1\",\"~0\") and query the resulting fragment. Parent: #/%7E1/%7E0 → forward alias. Landing: #/%7E01/%7E00 → forward.",
         "independentControl": "On a fresh fixture doc.query(\"/stable/id\") and doc.getJSONObject(\"stable\").getString(\"id\") both return the String control."
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONPointer",
+        "org.json.JSONObject",
+        "org.json.JSONPointer$Builder"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "0849cdbf4aa59bf143f8727598256491536599cc3b8c32325f326eb4a3cc9910",
+          "org.json.JSONPointer": "60a27d3ec5eaf56a459cd85a8c4882551fb309fab62cd5a2602c1a9aae588746",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        },
+        "parent": {
+          "PublicCaller": "0849cdbf4aa59bf143f8727598256491536599cc3b8c32325f326eb4a3cc9910",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        }
       }
     },
     {
@@ -120,6 +141,26 @@
         "alternative": "Sort tokens before serialization or always emit the forward path.",
         "observation": "Repeat the intent history changing only token order to (\"~0\",\"~1\"). Parent: #/%7E0/%7E1 → reverse alias. Landing: #/%7E00/%7E01 → reverse.",
         "independentControl": "On a fresh fixture doc.query(\"/stable/id\") and doc.getJSONObject(\"stable\").getString(\"id\") both return the String control."
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONPointer",
+        "org.json.JSONObject",
+        "org.json.JSONPointer$Builder"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "0849cdbf4aa59bf143f8727598256491536599cc3b8c32325f326eb4a3cc9910",
+          "org.json.JSONPointer": "60a27d3ec5eaf56a459cd85a8c4882551fb309fab62cd5a2602c1a9aae588746",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        },
+        "parent": {
+          "PublicCaller": "0849cdbf4aa59bf143f8727598256491536599cc3b8c32325f326eb4a3cc9910",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        }
       }
     },
     {
@@ -150,6 +191,26 @@
         "observation": "Serialize (\"stable\",\"id\") and query the fragment. Parent: #/stable/id → control. Landing: #/stable/id → control.",
         "independentControl": "On a fresh object doc.query(\"\") returns the root by identity. Direct member reads independently give control.",
         "remainingQuestion": "Does the emitted fragment recover the forward literal keys on the landing? See 1083.1."
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONPointer",
+        "org.json.JSONObject",
+        "org.json.JSONPointer$Builder"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "0849cdbf4aa59bf143f8727598256491536599cc3b8c32325f326eb4a3cc9910",
+          "org.json.JSONPointer": "60a27d3ec5eaf56a459cd85a8c4882551fb309fab62cd5a2602c1a9aae588746",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        },
+        "parent": {
+          "PublicCaller": "0849cdbf4aa59bf143f8727598256491536599cc3b8c32325f326eb4a3cc9910",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        }
       }
     },
     {
@@ -179,6 +240,26 @@
         "alternative": "Escape tildes only, leaving a literal slash to become a structural delimiter.",
         "observation": "On a fresh object put \"slash\" at literal key \"/\" and put a nested object at key \"\" containing \"split\" at key \"\". Serialize the single literal token \"/\" and query the fragment. Parent: #/%2F → split. Landing: #/%7E1 → slash.",
         "independentControl": "On a fresh fixture doc.query(\"/stable/id\") and doc.getJSONObject(\"stable\").getString(\"id\") both return the String control."
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONPointer",
+        "org.json.JSONObject",
+        "org.json.JSONPointer$Builder"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "0849cdbf4aa59bf143f8727598256491536599cc3b8c32325f326eb4a3cc9910",
+          "org.json.JSONPointer": "60a27d3ec5eaf56a459cd85a8c4882551fb309fab62cd5a2602c1a9aae588746",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        },
+        "parent": {
+          "PublicCaller": "0849cdbf4aa59bf143f8727598256491536599cc3b8c32325f326eb4a3cc9910",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        }
       }
     },
     {
@@ -209,6 +290,26 @@
         "observation": "Build the single token \"a b\", serialize it, then query that emitted fragment with an independent URI reader: use java.net.URI.create(fragment).getFragment(), prefix nothing, and pass that decoded plain pointer to doc.query. Parent: #/a+b → plus. Landing: #/a+b → plus.",
         "independentControl": "On a fresh fixture doc.query(\"/stable/id\") and doc.getJSONObject(\"stable\").getString(\"id\") both return the String control.",
         "remainingQuestion": "Does the emitted fragment recover the forward literal keys on the landing? See 1083.1."
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONPointer",
+        "org.json.JSONObject",
+        "org.json.JSONPointer$Builder"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "0849cdbf4aa59bf143f8727598256491536599cc3b8c32325f326eb4a3cc9910",
+          "org.json.JSONPointer": "60a27d3ec5eaf56a459cd85a8c4882551fb309fab62cd5a2602c1a9aae588746",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        },
+        "parent": {
+          "PublicCaller": "0849cdbf4aa59bf143f8727598256491536599cc3b8c32325f326eb4a3cc9910",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        }
       }
     },
     {
@@ -239,6 +340,23 @@
         "observation": "Supply the external fragment \"#/a+b\" directly to doc.query on the same two literal keys. Parent: space. Landing: space.",
         "independentControl": "On a fresh fixture doc.query(\"/stable/id\") and doc.getJSONObject(\"stable\").getString(\"id\") both return the String control.",
         "remainingQuestion": "Does the emitted fragment recover the forward literal keys on the landing? See 1083.1."
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONPointer",
+        "org.json.JSONObject"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "0849cdbf4aa59bf143f8727598256491536599cc3b8c32325f326eb4a3cc9910",
+          "org.json.JSONPointer": "60a27d3ec5eaf56a459cd85a8c4882551fb309fab62cd5a2602c1a9aae588746",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91"
+        },
+        "parent": {
+          "PublicCaller": "0849cdbf4aa59bf143f8727598256491536599cc3b8c32325f326eb4a3cc9910",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
+          "org.json.JSONObject": "03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91"
+        }
       }
     }
   ]

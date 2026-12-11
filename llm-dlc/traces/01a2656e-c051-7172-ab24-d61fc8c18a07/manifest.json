@@ -1,0 +1,81 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2656e-c051-7172-ab24-d61fc8c18a07",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Complete the Proof Workflow for `~/code/in-the-loop/verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/pr-json-java-1083-fdd",
+  "client": {
+    "tool": "codex",
+    "version": "0.174.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-11T14:08:07.275Z",
+  "ended": "2026-12-11T14:12:50.827Z",
+  "duration_seconds": 284,
+  "stats": {
+    "turns": 1,
+    "api_calls": 28,
+    "tool_calls": 91,
+    "tool_errors": 3,
+    "compactions": 0,
+    "peak_context_tokens": 96914,
+    "usage": {
+      "input_tokens": 80461,
+      "output_tokens": 7642,
+      "cache_read_input_tokens": 2068864,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 63,
+    "exec": 28
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-11T14:08:07.275Z",
+      "ended": "2026-12-11T14:12:50.827Z",
+      "turns": 1,
+      "api_calls": 28,
+      "usage": {
+        "input_tokens": 80461,
+        "output_tokens": 7642,
+        "cache_read_input_tokens": 2068864,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 96914
+    }
+  ],
+  "log": {
+    "sha256": "675675cfd5f1ca0831885ae95cebc8ff9c64e745d27673dc86482b44c7fc775b",
+    "bytes": 981361,
+    "lines": 224,
+    "gzip_bytes": 222439,
+    "path": "llm-dlc/traces/01a2656e-c051-7172-ab24-d61fc8c18a07/logs/675675cfd5f1ca0831885ae95cebc8ff9c64e745d27673dc86482b44c7fc775b.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "utyqsmlpqtoynstznpkksoqtznpoqmpo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check literal JSON Pointer fragment readbacks (verification pending)",
+      "body": "Job 20261211-111230-pr-json-java-1083-fd-review-e69a7ddc runs the six registered histories on the original parent and landed root Maven artifacts. It checks direct member reads and the loaded caller, JSONObject and JSONPointer bytes, and attempts the strict forward readback with a separate JVM replay. The caller compiled on the pinned JDK. Changed-file selection found no inline tests.",
+      "log_sha256": "675675cfd5f1ca0831885ae95cebc8ff9c64e745d27673dc86482b44c7fc775b"
+    }
+  ],
+  "logs": {
+    "675675cfd5f1ca0831885ae95cebc8ff9c64e745d27673dc86482b44c7fc775b": {
+      "bytes": 981361,
+      "lines": 224,
+      "gzip_bytes": 222439,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-1686b57511adaa5dd6"
+}
