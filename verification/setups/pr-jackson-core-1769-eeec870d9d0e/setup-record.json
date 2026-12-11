@@ -49,8 +49,7 @@
       "level": "builds"
     }
   ],
-  "ready": [],
-  "withheld": [
+  "ready": [
     {
       "case": "pr-1769",
       "task": "rebuilt-inputs",
@@ -59,33 +58,87 @@
       "operation": "verification/readiness/c949cd2e5722a80b8a6fbbd1c91d26b6fb602029e714c44a5a7a06be05d04c99.json",
       "job": {
         "id": "20261211-111040-pr-jackson-core-1769-pr-1769-rebuilt-inpu-53da7ac8",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/c949cd2e5722a80b8a6fbbd1c91d26b6fb602029e714c44a5a7a06be05d04c99.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 635,
+        "bytes": 62669625,
+        "seconds": 0.621,
+        "reused": 635,
+        "reusedBytes": 62669625,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 1114,
+          "outside": 480
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0
+      },
+      "lock": [
+        "revision:jackson-bom@204a5f43292dd0405aaad0955fbc8be80ef6dfe3",
+        "revision:jackson-core@7dafcba852a8d331cb9dc51dd644a05189fb06da",
+        "revision:jackson-core@db41da2847bb84169e9f9f35562ccc8eec4de386",
+        "tool:jdk-21.0.13-9-LTS",
+        "tool:maven-3.10.0",
+        "tool:maven-wrapper-3.9.11-0a8e45f9de5adff0"
+      ],
+      "bundle": "d9bfac15995f907c482fded46b3b932b35036dc928fae227cbb8a9b76da68c17",
+      "tree": {
+        "sha256": "0dc36e0de6b1e26f9d6fe48f3a80b752265f378606b9b2bbdf013803e92ccd4f",
+        "files": 2,
+        "bytes": 36818,
+        "kept": "~/.cache/in-the-loop/readiness/produced/0dc36e0de6b1e26f9d6fe48f3a80b752265f378606b9b2bbdf013803e92ccd4f"
+      }
+    }
+  ],
+  "withheld": [
+    {
+      "case": "pr-1769",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "a333b9b3db8cbd18c7060e215e340a802a00561c4a379b952ecbb542c0d1b332",
+      "operation": "verification/readiness/a333b9b3db8cbd18c7060e215e340a802a00561c4a379b952ecbb542c0d1b332.json",
+      "job": {
+        "id": "20261211-111040-pr-jackson-core-1769-pr-1769-landed-tests-cb19f2c4",
         "state": "waiting",
         "status": null
       },
       "stage": null,
       "outcome": null,
-      "why": "waiting: readiness c949cd2e5722 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)"
-    },
-    {
-      "case": "pr-1769",
-      "task": "landed-tests",
-      "stage": null,
-      "outcome": null,
-      "why": "its rebuilt inputs are not ready: the task rebuilt-inputs (operation c949cd2e5722) is not resolved yet"
+      "why": "waiting: readiness a333b9b3db8c has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)"
     },
     {
       "case": "pr-1769",
       "task": "caller-runtime",
+      "level": "builds",
+      "key": "50977fb46972beaebf10a5b9181358441edc62b35feb2b054a54162e50073bca",
+      "operation": "verification/readiness/50977fb46972beaebf10a5b9181358441edc62b35feb2b054a54162e50073bca.json",
+      "job": {
+        "id": "20261211-111040-pr-jackson-core-1769-pr-1769-caller-runti-6650f45b",
+        "state": "waiting",
+        "status": null
+      },
       "stage": null,
       "outcome": null,
-      "why": "its rebuilt inputs are not ready: the task rebuilt-inputs (operation c949cd2e5722) is not resolved yet"
+      "why": "waiting: readiness 50977fb46972 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)"
     },
     {
       "case": "pr-1769",
       "task": "caller-runtime",
       "stage": "plan",
       "outcome": "needed-by-every-claim",
-      "why": "the plan's task `caller-runtime` (`route`, `compile`, `observation`, `checker`) is asked for and not ready (its rebuilt inputs are not ready: the task rebuilt-inputs (operation c949cd2e5722) is not resolved yet): the proof stage admits no claim of the plan without it (it serves `compile`, `observation`, `route`), so the setup is not complete. Make it ready, map the name to a ready task that meets the role (`setup.py map`), or revise the plan (`project_plan.py revise`)"
+      "why": "the plan's task `caller-runtime` (`route`, `compile`, `observation`, `checker`) is asked for and not ready (waiting: readiness 50977fb46972 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)): the proof stage admits no claim of the plan without it (it serves `compile`, `observation`, `route`), so the setup is not complete. Make it ready, map the name to a ready task that meets the role (`setup.py map`), or revise the plan (`project_plan.py revise`)"
     }
   ],
   "judgments": [
@@ -131,12 +184,14 @@
     }
   ],
   "rely": {
-    "may": [],
+    "may": [
+      "pr-1769 rebuilt-inputs: ready at `builds` by receipt `c949cd2e5722`: the task ran through with no network on the base and the bundle the receipt names.",
+      "pr-1769 rebuilt-inputs: its inputs were rebuilt (jackson-bom at 204a5f43292d, committed 2026-10-01T19:48:50+00:00) and kept as the tree 0dc36e0de6b1 (2 file(s)), which the case's other tasks read at their door."
+    ],
     "mayNot": [
-      "pr-1769 rebuilt-inputs: no readiness yet (waiting).",
-      "pr-1769 landed-tests: no readiness yet (its rebuilt inputs are not ready: the task rebuilt-inputs (operation c949cd2e5722) is not resolved yet).",
-      "pr-1769 caller-runtime: no readiness yet (its rebuilt inputs are not ready: the task rebuilt-inputs (operation c949cd2e5722) is not resolved yet).",
-      "pr-1769: the plan's task `caller-runtime` (`route`, `compile`, `observation`, `checker`) is asked for and not ready (its rebuilt inputs are not ready: the task rebuilt-inputs (operation c949cd2e5722) is not resolved yet): the proof stage admits no claim of the plan without it (it serves `compile`, `observation`, `route`), so the setup is not complete. Make it ready, map the name to a ready task that meets the role (`setup.py map`), or revise the plan (`project_plan.py revise`).",
+      "pr-1769 landed-tests: no readiness yet (waiting).",
+      "pr-1769 caller-runtime: no readiness yet (waiting).",
+      "pr-1769: the plan's task `caller-runtime` (`route`, `compile`, `observation`, `checker`) is asked for and not ready (waiting: readiness 50977fb46972 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)): the proof stage admits no claim of the plan without it (it serves `compile`, `observation`, `route`), so the setup is not complete. Make it ready, map the name to a ready task that meets the role (`setup.py map`), or revise the plan (`project_plan.py revise`).",
       "revision `7dafcba852a8d331cb9dc51dd644a05189fb06da` of jackson-core is pinned by its id alone: signed, key not held: not checked (key `B5690EEEBB952194`).",
       "revision `db41da2847bb84169e9f9f35562ccc8eec4de386` of jackson-core is pinned by its id alone: signed, key not held: not checked (key `B5690EEEBB952194`).",
       "revision `204a5f43292dd0405aaad0955fbc8be80ef6dfe3` of jackson-bom is pinned by its id alone: signed, key not held: not checked (key `B5690EEEBB952194`).",
@@ -158,7 +213,7 @@
         "state": "withheld",
         "task": "caller-runtime",
         "blocksEveryClaim": true,
-        "why": "the plan's task `caller-runtime` (`route`, `compile`, `observation`, `checker`) is asked for and not ready (its rebuilt inputs are not ready: the task rebuilt-inputs (operation c949cd2e5722) is not resolved yet): the proof stage admits no claim of the plan without it (it serves `compile`, `observation`, `route`), so the setup is not complete. Make it ready, map the name to a ready task that meets the role (`setup.py map`), or revise the plan (`project_plan.py revise`)"
+        "why": "the plan's task `caller-runtime` (`route`, `compile`, `observation`, `checker`) is asked for and not ready (waiting: readiness 50977fb46972 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)): the proof stage admits no claim of the plan without it (it serves `compile`, `observation`, `route`), so the setup is not complete. Make it ready, map the name to a ready task that meets the role (`setup.py map`), or revise the plan (`project_plan.py revise`)"
       }
     ]
   }
