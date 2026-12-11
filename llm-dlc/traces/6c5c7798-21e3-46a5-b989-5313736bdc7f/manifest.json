@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-11T09:47:41.859Z",
-  "duration_seconds": 2218815,
+  "ended": "2026-12-11T09:52:50.060Z",
+  "duration_seconds": 2219123,
   "stats": {
     "turns": 3799,
-    "api_calls": 16604,
-    "tool_calls": 14447,
-    "tool_errors": 145,
+    "api_calls": 16623,
+    "tool_calls": 14466,
+    "tool_errors": 146,
     "compactions": 39,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 41220,
-      "output_tokens": 6717589,
-      "cache_read_input_tokens": 5276180045,
-      "cache_creation_input_tokens": 23393258
+      "input_tokens": 41258,
+      "output_tokens": 6723668,
+      "cache_read_input_tokens": 5280764671,
+      "cache_creation_input_tokens": 23408626
     }
   },
   "tools": {
-    "Bash": 13852,
+    "Bash": 13871,
     "SendMessage": 295,
     "Edit": 91,
     "ToolSearch": 47,
@@ -656,24 +656,24 @@
     {
       "index": 39,
       "started": "2026-12-11T08:23:25.971Z",
-      "ended": "2026-12-11T09:47:41.859Z",
+      "ended": "2026-12-11T09:52:50.060Z",
       "turns": 25,
-      "api_calls": 129,
+      "api_calls": 148,
       "usage": {
-        "input_tokens": 306,
-        "output_tokens": 50992,
-        "cache_read_input_tokens": 22719599,
-        "cache_creation_input_tokens": 219519
+        "input_tokens": 344,
+        "output_tokens": 57071,
+        "cache_read_input_tokens": 27304225,
+        "cache_creation_input_tokens": 234887
       },
-      "peak_context_tokens": 233253
+      "peak_context_tokens": 248621
     }
   ],
   "log": {
-    "sha256": "2a413a2afaef50cfcca34a5c08e8c4898bd6d294abecc4d25e5e21f2c69ca944",
-    "bytes": 262190006,
-    "lines": 153549,
-    "gzip_bytes": 41649572,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/2a413a2afaef50cfcca34a5c08e8c4898bd6d294abecc4d25e5e21f2c69ca944.jsonl.gz"
+    "sha256": "2e98db9bc34518ce6c2e66785429a0676d727e69b44494b4b28ee0446fac09e5",
+    "bytes": 262457093,
+    "lines": 153734,
+    "gzip_bytes": 41685569,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/2e98db9bc34518ce6c2e66785429a0676d727e69b44494b4b28ee0446fac09e5.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -46876,6 +46876,30 @@
       "summary": "Record the completed project phase",
       "body": "pr-json-java-1078-88baa33522f2-brief-setup finished its pinned setup phase.",
       "log_sha256": "2a413a2afaef50cfcca34a5c08e8c4898bd6d294abecc4d25e5e21f2c69ca944"
+    },
+    {
+      "change_id": "urnkwpvwlsntyrpmqozrxsmwznsknrvx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put the setup record of pr-json-java-1078-88baa33522f2-brief into its brief",
+      "body": "The setup run pr-json-java-1078-88baa33522f2-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/pr-json-java-1078-88baa33522f2-brief.md and ~/code/in-the-loop/verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/pr-json-java-1078-88baa33522f2-brief.md, for the domain agent.",
+      "log_sha256": "2e98db9bc34518ce6c2e66785429a0676d727e69b44494b4b28ee0446fac09e5"
+    },
+    {
+      "change_id": "ssztrlkyzoxpsqmnsxplkqtqtprrnkov",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set the blocked entry pr-json-java-1078-88baa33522f2-brief aside",
+      "body": "pr-json-java-1078-88baa33522f2-brief is blocked at domain-start: verification/setups/pr-json-java-1078-88baa33522f2/pins.json is not what the job 20261211-074740-pr-json-java-1078-88-pin-02271c38 wrote: its result records another digest. A job's output is never edited: put the request right and have the job run again. It leaves the brief queue for the dead-letter list, with its state, its records and its place, so that the queue reaches what is behind it. After each landing its blocker is asked again against the landed line.",
+      "log_sha256": "2e98db9bc34518ce6c2e66785429a0676d727e69b44494b4b28ee0446fac09e5"
+    },
+    {
+      "change_id": "qtwolvqkwyktsqvrqnxxmsvkwulqqqmu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Release pr-json-java-1078-88baa33522f2-brief from its hold in the dead-letter list",
+      "body": "`brief_queue.py release pr-json-java-1078-88baa33522f2-brief`: it stays in the list (verification/setups/pr-json-java-1078-88baa33522f2/pins.json is not what the job 20261211-074740-pr-json-java-1078-88-pin-02271c38 wrote: its result records another digest. A job's output is never edited: put the request right and have the job run again).",
+      "log_sha256": "2e98db9bc34518ce6c2e66785429a0676d727e69b44494b4b28ee0446fac09e5"
     }
   ],
   "logs": {
@@ -49867,6 +49891,12 @@
       "lines": 87059,
       "gzip_bytes": 22411188,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/2e9319dcb439dfbfbfe84eda1844d68beea21c9114c2b3099edf2f1dd36abee9.jsonl.gz"
+    },
+    "2e98db9bc34518ce6c2e66785429a0676d727e69b44494b4b28ee0446fac09e5": {
+      "bytes": 262457093,
+      "lines": 153734,
+      "gzip_bytes": 41685569,
+      "url": null
     },
     "2eca64a42b0172370c9bb21438e22dedf84b690d1d753c4d14732b10096ed34d": {
       "bytes": 142276535,
