@@ -1,0 +1,7 @@
+# Qualify the equal-character score with the packaged caller
+
+Use the sibling `../single-character-registered` as the source of the registered caller, its packaged fixture reader, the exact runtime manifest and the independent ASCII controls. The original comparison owns the three ready setup tasks. The allocated collector receipts and patches contain the six original archive inventories. The ordinary setup reader can reopen them by digest.
+
+Keep the nine questions, caller sources, ordered deployments, selector zero, unwind 32 and array bound 96 from the sibling. Give the successor its own plan, asset paths and target registration. Run the generation check for this assessment. The predicate is `PublicCaller#accentScoreIsZero(int)`. The independent driver reads the integer score on the pinned JVM and checks the unchanged equal and unequal ASCII scores.
+
+Run the first native attempt under the successor and use its own `native-parent.json` and `native-fix.json` in the numbered-target registration. The repaired worker records the full member name of each compiled class, including the packaged test reader. Copy each complete digest map exactly. Qualify both revisions through the ordinary project worker and publisher. Record the target and the publication separately if either stops. Attribute the setup and Java source to their original owners and identify which observations ran anew.

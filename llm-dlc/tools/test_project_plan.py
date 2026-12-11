@@ -201,6 +201,24 @@ class TheGate(Checkout):
 
 
 class Revisions(Checkout):
+    def test_job_refuses_class_pins_present_only_on_the_public_readback(self):
+        document = plan()
+        pins = {side: {"PublicCaller": sha(side.encode())} for side in ("parent", "fix")}
+        project_evidence.write(self.root / "public/comparison.json",
+                               {"questions": [{"id": "q1", "preparedClasses": pins}, {"id": "c1"}]})
+        self.receipt("caller-runtime", "builds", runtime=True)
+        project_evidence.write(self.directory / "handoff.json", self.handoff(("caller-runtime",)))
+        pair = {**PAIR, "submittedAt": "2026-12-11T00:00:00Z"}
+        # Historical publication can still read and grade the registration as it stood.
+        self.assertEqual(project_evidence.registered_plan(self.directory, PAIR), document)
+        with self.assertRaisesRegex(project_pr.Problem, "q1.*preparedClasses"):
+            project_evidence.job_manifest(self.root, pair)
+        document["claims"][0]["preparedClasses"] = pins
+        self.write_plan(document)
+        with unittest.mock.patch.object(project_evidence, "work_key", return_value="bound-key"):
+            spec = project_evidence.job_manifest(self.root, pair)
+        self.assertEqual(spec["rows"][0]["override"]["projectWork"]["key"], "bound-key")
+
     def test_generation_check_reports_bad_control_references_and_missing_or_changed_runtime(self):
         from contextlib import redirect_stderr, redirect_stdout
         from io import StringIO

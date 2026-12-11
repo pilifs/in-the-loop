@@ -575,13 +575,14 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 
 | Role | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|---|
-| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 3847 | 6076 | ended |
-| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 838 | 5048 | ended |
+| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 3852 | 6085 | open |
+| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 838 | 5049 | ended |
 
 **Every other session:**
 
 | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|
+| 2026-12-11 23:44 UTC | [01a2677e-2288-7da3-b268-d0ac102d7ac5](traces/01a2677e-2288-7da3-b268-d0ac102d7ac5/summary.md) | 13 | 4 | open |
 | 2026-12-11 22:59 UTC | [01a26754-a517-78e2-9cb5-62fd37d2cc34](traces/01a26754-a517-78e2-9cb5-62fd37d2cc34/summary.md) | 3 | 2 | open |
 | 2026-12-11 22:58 UTC | [01a26753-d4de-7e02-83a4-d46c49c1b670](traces/01a26753-d4de-7e02-83a4-d46c49c1b670/summary.md) | 17 | 4 | open |
 | 2026-12-11 22:58 UTC | [01a26754-a4ed-75a2-8516-859e25e12bad](traces/01a26754-a4ed-75a2-8516-859e25e12bad/summary.md) | 1 | 2 | open |
@@ -600,7 +601,8 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 | 2026-12-11 22:16 UTC | [01a2672e-442c-7cc1-a701-f2465ce9bafe](traces/01a2672e-442c-7cc1-a701-f2465ce9bafe/summary.md) | 2 | 1 | ended |
 | 2026-12-11 22:15 UTC | [01a2672d-675b-7400-a93d-80f4a3418f58](traces/01a2672d-675b-7400-a93d-80f4a3418f58/summary.md) | 2 | 1 | ended |
 | 2026-12-11 22:15 UTC | [01a2672c-8f4b-7050-9ada-0751fb1d0d77](traces/01a2672c-8f4b-7050-9ada-0751fb1d0d77/summary.md) | 2 | 1 | ended |
-| 2026-12-11 21:29 UTC | [01a26702-b093-7150-922f-c2c3157f5cb1](traces/01a26702-b093-7150-922f-c2c3157f5cb1/summary.md) | 9 | 3 | open |
+| 2026-12-11 22:05 UTC | [01a26723-7179-7e71-8803-224bde3be79e](traces/01a26723-7179-7e71-8803-224bde3be79e/summary.md) | 0 | 0 | ended |
+| 2026-12-11 21:29 UTC | [01a26702-b093-7150-922f-c2c3157f5cb1](traces/01a26702-b093-7150-922f-c2c3157f5cb1/summary.md) | 9 | 3 | ended |
 | 2026-12-11 21:04 UTC | [01a266e8-f546-73b2-8263-c79e749b250b](traces/01a266e8-f546-73b2-8263-c79e749b250b/summary.md) | 4 | 2 | open |
 | 2026-12-11 21:01 UTC | [01a266e8-f524-7651-929d-744eb2e08342](traces/01a266e8-f524-7651-929d-744eb2e08342/summary.md) | 1 | 2 | open |
 | 2026-12-11 20:54 UTC | [01a266e0-51ed-7ed3-88f4-c7d3d57ff59e](traces/01a266e0-51ed-7ed3-88f4-c7d3d57ff59e/summary.md) | 5 | 4 | open |
@@ -678,7 +680,7 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 | 2026-12-11 07:50 UTC | [01a26414-d3ab-7863-99a4-feedddeeee7e](traces/01a26414-d3ab-7863-99a4-feedddeeee7e/summary.md) | 2 | 1 | ended |
 | 2026-12-11 07:49 UTC | [01a26414-0765-76f1-b3f8-636446a8ec50](traces/01a26414-0765-76f1-b3f8-636446a8ec50/summary.md) | 2 | 1 | ended |
 | 2026-12-11 06:57 UTC | [01a263da-e6bb-72c3-a609-5bc1ab689559](traces/01a263da-e6bb-72c3-a609-5bc1ab689559/summary.md) | 8 | 5 | ended |
-| 2026-12-11 06:47 UTC | [01a263da-e69f-7f21-9b83-4e92067fd17d](traces/01a263da-e69f-7f21-9b83-4e92067fd17d/summary.md) | 4 | 30 | open |
+| 2026-12-11 06:47 UTC | [01a263da-e69f-7f21-9b83-4e92067fd17d](traces/01a263da-e69f-7f21-9b83-4e92067fd17d/summary.md) | 5 | 35 | open |
 | 2026-12-10 19:57 UTC | [01a26188-3d65-71b1-97b9-aa2666ff4897](traces/01a26188-3d65-71b1-97b9-aa2666ff4897/summary.md) | 0 | 0 | ended |
 | 2026-12-10 19:53 UTC | [01a26184-e3c9-7740-a569-9ac3b26f65fd](traces/01a26184-e3c9-7740-a569-9ac3b26f65fd/summary.md) | 0 | 0 | ended |
 | 2026-12-10 19:45 UTC | [01a2617d-38b3-74d3-95f2-99305c4e9427](traces/01a2617d-38b3-74d3-95f2-99305c4e9427/summary.md) | 1 | 0 | ended |

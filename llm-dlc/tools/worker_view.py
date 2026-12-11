@@ -327,13 +327,32 @@ def hidden(root: Path, entry: dict) -> dict | None:
     if parent:
         hide.add(f"{ROUNDS}/{parent}")
         others = {parent}
+        peer_cases = set()
         for record in sorted((loops / "rounds" / parent).glob("*/members/*.json")):
             try:
-                other = json.loads(record.read_bytes()).get("entry")
+                member = json.loads(record.read_bytes())
             except (OSError, ValueError):
                 continue
+            other = member.get("entry")
             if other and other not in mine:
                 others.update((other, other + "-brief"))
+            peer = member.get("case")
+            if (registration and view.get("snapshot") and isinstance(peer, str) and CASE.fullmatch(peer)
+                    and ".." not in Path(peer).parts and not peer.startswith(project + "/")):
+                peer_cases.add(peer)
+        # A cross-repository intake family can return a peer's results before this member starts.
+        # Apply the same snapshot and asset boundaries to those case owners. A named assessment
+        # belongs to its own membership, even when its original comparison is also in the family.
+        for peer in sorted(peer_cases):
+            current = blobs(root, "HEAD", peer)
+            previous = blobs(root, view["snapshot"], peer)
+            if current is None or previous is None:
+                raise Problem(f"the intake peer's case cannot be read at the line and its snapshot: {peer}")
+            for path, blob in current.items():
+                if not path.startswith(peer + "/assessments/") and previous.get(path) != blob and not shown(path):
+                    take(path)
+            listing.update(current)
+            roots.append(peer)
         for name in sorted(others):
             for path in list(loops.glob(f"{name}-*")) + [loops / f"{name}.md"]:
                 relative = str(path.relative_to(root))

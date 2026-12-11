@@ -125,15 +125,27 @@ class TheCheckoutHoldsOnlyTheView(unittest.TestCase):
         exp = "verification/experiments/census"
         hint = f"{exp}/hint.md"
         paths = [hint, f"{exp}/wave.json", f"{exp}/first/pins.json", "verification/experiments/another/sample.json"]
-        self.put({p: p for p in paths})
+        peer = "verification/projects/other/library/11/x-y"
+        arm = peer + "/assessments/earlier"
+        self.put({p: p for p in [*paths, peer + "/before.md", arm + "/changed.md"]})
         snap = self.commit("freeze the evaluator's records before the worker starts")
-        entry = self.entry("assisted-assets", [{"path": hint}])
+        allocated = arm + "/caller.java"
+        unrelated = peer + "/assessments/another-family/review.md"
+        foreign = [peer + "/review.md", arm + "/review.md", arm + "/changed.md"]
+        self.put({p: "a later result" for p in [*foreign, allocated, unrelated]})
+        for slot, case in (("original", peer), ("assisted", arm)):
+            self.put({f"llm-dlc/loops/rounds/campaign/3/members/peer--{slot}.json":
+                      json.dumps({"entry": f"pr-library-11-{slot}", "case": case})})
+        self.commit("publish an earlier round's other-repository cases")
+        entry = self.entry("assisted-assets", [{"path": hint}, {"path": allocated}])
         entry["view"]["snapshot"] = snap
         entry["member"]["mergeIntake"] = {"path": paths[1]}
         hidden = worker_view.hidden(self.root, entry)["hide"]
         def excluded(path):
             return any(path == p or path.startswith(p + "/") for p in hidden)
         self.assertEqual([excluded(p) for p in paths], [False, True, True, False])
+        self.assertEqual([excluded(p) for p in foreign], [True, True, True])
+        self.assertFalse(any(excluded(p) for p in [peer + "/before.md", allocated, unrelated]))
         entry["member"]["mergeIntake"]["path"] = "llm-dlc/loops/unrelated-brief.md"
         hidden = worker_view.hidden(self.root, entry)["hide"]
         self.assertTrue(excluded(entry["member"]["mergeIntake"]["path"]))
