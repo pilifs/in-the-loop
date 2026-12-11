@@ -1,0 +1,442 @@
+{
+  "schema": "itl-setup-record/v1",
+  "batch": "pr-commons-text-768-6142adec02c9",
+  "request": "verification/setups/pr-commons-text-768-6142adec02c9/request.json",
+  "folder": "verification/setups/pr-commons-text-768-6142adec02c9",
+  "askedBy": "Proof Workflow",
+  "lock": {
+    "path": "verification/setups/pr-commons-text-768-6142adec02c9/input-lock.json",
+    "state": "pinned",
+    "entries": 5
+  },
+  "resolveFrom": [
+    "file://~/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/"
+  ],
+  "asked": [
+    {
+      "case": "pr-768",
+      "source": "commons-text",
+      "pullRequest": "https://github.com/apache/commons-text/pull/768",
+      "revisions": {
+        "parent": "a6cbba814422a06a0366468b2346f52aaacf8f3d",
+        "fix": "81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "pr-768",
+      "source": "commons-text",
+      "pullRequest": "https://github.com/apache/commons-text/pull/768",
+      "revisions": {
+        "parent": "a6cbba814422a06a0366468b2346f52aaacf8f3d",
+        "fix": "81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81"
+      },
+      "task": "caller-runtime",
+      "level": "builds"
+    },
+    {
+      "case": "pr-768",
+      "source": "commons-text",
+      "pullRequest": "https://github.com/apache/commons-text/pull/768",
+      "revisions": {
+        "parent": "a6cbba814422a06a0366468b2346f52aaacf8f3d",
+        "fix": "81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81"
+      },
+      "task": "attached-test-jar",
+      "level": "builds"
+    }
+  ],
+  "ready": [
+    {
+      "case": "pr-768",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "5d25dcc988e8dfe4d49c2d510bb5005938fe3df18ca91fbf8a11f079199710fa",
+      "operation": "verification/readiness/5d25dcc988e8dfe4d49c2d510bb5005938fe3df18ca91fbf8a11f079199710fa.json",
+      "job": {
+        "id": "20261211-111155-pr-commons-text-768-pr-768-landed-tests-195f852b",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/5d25dcc988e8dfe4d49c2d510bb5005938fe3df18ca91fbf8a11f079199710fa.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1314,
+        "bytes": 227088279,
+        "seconds": 1.335,
+        "reused": 1314,
+        "reusedBytes": 227088279,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 2336,
+          "outside": 1022
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0
+      },
+      "testsExecuted": 4,
+      "lock": [
+        "revision:commons-text@81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81",
+        "revision:commons-text@a6cbba814422a06a0366468b2346f52aaacf8f3d",
+        "tool:jdk-21.0.13-9-LTS",
+        "tool:maven-3.10.0"
+      ],
+      "bundle": "7fea48f308f60265b57a7e0d142425c4ac07318dbaf4b309f2b393269b147a39",
+      "template": {
+        "profile": [],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.18.13.jar",
+                "sha256": "990c630297fb8c84fea5b16085a4b3035b81748084a94a98f0b9dc0c5d63d499"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS"
+          },
+          "profile": [],
+          "runtime": {
+            ".": {
+              "entries": 1,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "commons-text-1.15.1-SNAPSHOT.jar",
+            "entry": "org/apache/commons/text/matcher/StringMatcher.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "build-only",
+            "said": "the parent holds none of the landed test classes",
+            "why": "absent"
+          },
+          "agentPreload": {
+            "agents": [],
+            "asked": false,
+            "jvms": 0
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS"
+          },
+          "profile": [],
+          "runtime": {
+            ".": {
+              "entries": 1,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "commons-text-1.15.1-SNAPSHOT.jar",
+            "entry": "org/apache/commons/text/matcher/StringMatcher.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
+      }
+    },
+    {
+      "case": "pr-768",
+      "task": "caller-runtime",
+      "level": "builds",
+      "key": "46e359015d6289ca1d039ebbb3798bcf0a297068a5b0e78ec723baf8531fc01c",
+      "operation": "verification/readiness/46e359015d6289ca1d039ebbb3798bcf0a297068a5b0e78ec723baf8531fc01c.json",
+      "job": {
+        "id": "20261211-111155-pr-commons-text-768-pr-768-caller-runtim-2f639b3c",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/46e359015d6289ca1d039ebbb3798bcf0a297068a5b0e78ec723baf8531fc01c.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1314,
+        "bytes": 227088279,
+        "seconds": 1.459,
+        "reused": 1314,
+        "reusedBytes": 227088279,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 2336,
+          "outside": 1022
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0
+      },
+      "lock": [
+        "revision:commons-text@81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81",
+        "revision:commons-text@a6cbba814422a06a0366468b2346f52aaacf8f3d",
+        "tool:jdk-21.0.13-9-LTS",
+        "tool:maven-3.10.0"
+      ],
+      "bundle": "7fea48f308f60265b57a7e0d142425c4ac07318dbaf4b309f2b393269b147a39",
+      "template": {
+        "profile": [],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.18.13.jar",
+                "sha256": "990c630297fb8c84fea5b16085a4b3035b81748084a94a98f0b9dc0c5d63d499"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS"
+          },
+          "profile": [],
+          "runtime": {
+            ".": {
+              "entries": 1,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "commons-text-1.15.1-SNAPSHOT.jar",
+            "entry": "org/apache/commons/text/matcher/StringMatcher.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "build-only",
+            "said": "the parent holds none of the landed test classes",
+            "why": "absent"
+          },
+          "agentPreload": {
+            "agents": [],
+            "asked": false,
+            "jvms": 0
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS"
+          },
+          "profile": [],
+          "runtime": {
+            ".": {
+              "entries": 1,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "commons-text-1.15.1-SNAPSHOT.jar",
+            "entry": "org/apache/commons/text/matcher/StringMatcher.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
+      }
+    },
+    {
+      "case": "pr-768",
+      "task": "attached-test-jar",
+      "level": "builds",
+      "key": "bc39f23399165bbbfa2ddc052fb35bcd6e50bd10148643dc0ae7f535ab631aaf",
+      "operation": "verification/readiness/bc39f23399165bbbfa2ddc052fb35bcd6e50bd10148643dc0ae7f535ab631aaf.json",
+      "job": {
+        "id": "20261211-111155-pr-commons-text-768-pr-768-attached-test-a596572e",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/bc39f23399165bbbfa2ddc052fb35bcd6e50bd10148643dc0ae7f535ab631aaf.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1316,
+        "bytes": 232625685,
+        "seconds": 2.248,
+        "reused": 1316,
+        "reusedBytes": 232625685,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 2337,
+          "outside": 1021
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0
+      },
+      "lock": [
+        "revision:commons-text@81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81",
+        "revision:commons-text@a6cbba814422a06a0366468b2346f52aaacf8f3d",
+        "tool:jdk-21.0.13-9-LTS",
+        "tool:maven-3.10.0"
+      ],
+      "bundle": "e0ea202b89a1e8d7f1b46d634aec09ab65dd20446197131f4f6ea329d6d41363"
+    }
+  ],
+  "withheld": [],
+  "judgments": [
+    {
+      "by": "setup agent of llm-dlc/loops/pr-commons-text-768-6142adec02c9-brief.md (Claude Opus 5.5)",
+      "what": "Keep the Proof Workflow's request and immutable pair (parent a6cbba814422, fix 81de4f7a7c7d) and point its source at this machine's existing bare mirror ~/.cache/in-the-loop/git-mirrors/commons-text.git in place of ~/.cache/in-the-loop/git-mirrors/apache/commons-text.git; routingIndex names llm-dlc/loops/pr-commons-text-768-6142adec02c9-brief.routing.json by its SHA-256 (315ba220ea5c...).",
+      "why": "The path the generated request named does not exist here; the existing mirror holds both pins as commits (the same mirror the #770 setup and the merge-intake-hardening-trees text-768 row pinned from), so the revisions are unchanged. The routing file is the brief's .routing.json sibling; the comparison folder's routing.json is a different rendering (digest be1c8efa2fb9..., named in the brief as its decision digest).",
+      "case": "pr-768",
+      "at": "2026-12-11T11:45:32+00:00",
+      "n": 1
+    },
+    {
+      "by": "setup agent of llm-dlc/loops/pr-commons-text-768-6142adec02c9-brief.md (Claude Opus 5.5)",
+      "what": "Three tasks: landed-tests at tests-run (the task template, runtime closure kept), caller-runtime at builds (the template step on the same spec under the plan's route/observation/checker name, routing subject subject-35d5acf78d59), and attached-test-jar at builds with its own step attached_test_jar.py beside the request (the plan's compile task, routing subject subject-a01f163e392e), replacing the template step expand first wrote under that name.",
+      "why": "The landing changes StringMatcher.java and adds StringMatcherTest.java, which the parent lacks, so the template runs the landed test class at the fix and builds the parent only: the landed regression seen to run on the landed code (the parent cannot run a class it does not have; its absence there is claim 768.5's parent expectation). 768.1-768.4 and the formal attempt need each pin's original main JAR and ordered runtime closure (commons-lang3) on JDK 21, which caller-runtime's inventory gives. The template keeps no -tests.jar, so 768.5-768.6's original tests classifier, its members and the test class path a consumer needs to load and invoke StringMatcherTest (JUnit Jupiter among the test-scope dependencies) come from the #770 step, unchanged but for the case; it packages each pin's own test tree (no overlay) and decides no claim.",
+      "case": "pr-768",
+      "at": "2026-12-11T11:45:32+00:00",
+      "n": 2
+    },
+    {
+      "by": "setup agent of llm-dlc/loops/pr-commons-text-768-6142adec02c9-brief.md (Claude Opus 5.5)",
+      "what": "Build configuration: Maven 3.10.0 (sdkman tree) on Temurin JDK 21.0.13 for every task and both pins, the POM's own Java 8 release, the project's checks left on; attached-test-jar runs mvn -B -e --no-transfer-progress -DskipTests package, maven-help-plugin 3.5.1:effective-pom and maven-dependency-plugin 3.8.1:build-classpath -DincludeScope=test. Resolve through a Maven door from this machine's S-batch mirror first, then Maven Central.",
+      "why": "The plan pins feature 21 (compatible) for compile, observation and checker; expand found 21.0.13 on this machine. There is no commons-text build profile; the pinned POM's parent is commons-parent 104, the same as at #770, where this configuration became ready in one round. Central is the project's own repository for its releases and commons-parent; no unlisted source is named.",
+      "case": "pr-768",
+      "at": "2026-12-11T11:45:33+00:00",
+      "n": 3
+    },
+    {
+      "by": "setup agent of llm-dlc/loops/pr-commons-text-768-6142adec02c9-brief.md (Claude Opus 5.5)",
+      "what": "No earlier receipt or fixture reused for setup.",
+      "why": "The brief's earlier-work lookup found no prior matcher observation or shared fixture; the text-768 row of merge-intake-hardening-trees supplies the same pins but no prepared task, the #770 receipts are at other revisions, and examples 308 and 349 concern other APIs. Only the #770 step script is reused, adapted to these pins.",
+      "case": "pr-768",
+      "at": "2026-12-11T11:45:33+00:00",
+      "n": 4
+    },
+    {
+      "by": "setup agent of llm-dlc/loops/pr-commons-text-768-6142adec02c9-brief.md (Claude Opus 5.5)",
+      "what": "Each of the three receipts is enough for the claims it serves, and setup stops here: landed-tests at tests-run (receipt 5d25dcc988e8) for the build and the landed regression; caller-runtime at builds (46e359015d62) for 768.1-768.4 and the formal attempt, each pin's original main JAR and its runtime scope (commons-lang3 3.20.0) on JDK 21.0.13; attached-test-jar at builds (bc39f2339916) for 768.5-768.6, each pin's own commons-text-1.15.1-SNAPSHOT-tests.jar and main JAR with member inventories (staged tests/ and main/ per row of artifacts-SIDE.json) and the ordered 32-entry test class path, the same on both sides (commons-lang3 3.20.0 first, JUnit Jupiter 5.14.4). No fallback, no released input and no further task.",
+      "why": "All three resolutions ran through offline behind the closed door, fetching nothing outside the two named sources, and each task job then passed on the prepared inputs (landed-tests: 4 tests executed at the fix; the parent side is build-only because StringMatcherTest is absent there). The fix's tests JAR holds org/apache/commons/text/matcher/StringMatcherTest.class (0eae418b8263...) and its nested StringMatcherTest$RecordingMatcher.class (256cf2750c9f...); the parent's holds neither, which is what 768.5 predicts and is the domain agent's to observe. Both tests JARs hold org/apache/commons/text/matcher/StringMatcherFactoryTest.class with the same bytes (4e3bab32b295...), the control of 768.6. The main JARs differ in StringMatcher.class (fix 5cc91b2b925a..., parent 1b10a539ed16...). Limits to keep: each task built its own JARs, so pair a tests JAR with the main JAR of the same task and side; both revisions are pinned by id alone (signing keys not held).",
+      "case": "pr-768",
+      "rely": "may",
+      "at": "2026-12-11T12:16:12+00:00",
+      "n": 5
+    }
+  ],
+  "rely": {
+    "may": [
+      "pr-768 landed-tests: ready at `tests-run` by receipt `5d25dcc988e8`: the task ran through with no network on the base and the bundle the receipt names, and 4 test(s) executed.",
+      "pr-768 landed-tests: at the fix, the runtime closure was kept: .: 1 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 5d25dcc988e8 --module MODULE`), not by hand.",
+      "pr-768 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.18.13.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "pr-768 landed-tests: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "pr-768 landed-tests: at the parent, the runtime closure was kept: .: 1 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 5d25dcc988e8 --module MODULE`), not by hand.",
+      "pr-768 landed-tests: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "pr-768 caller-runtime: ready at `builds` by receipt `46e359015d62`: the task ran through with no network on the base and the bundle the receipt names.",
+      "pr-768 caller-runtime: at the fix, the runtime closure was kept: .: 1 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 46e359015d62 --module MODULE`), not by hand.",
+      "pr-768 caller-runtime: at the fix, Byte Buddy's agent (byte-buddy-agent-1.18.13.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "pr-768 caller-runtime: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "pr-768 caller-runtime: at the parent, the runtime closure was kept: .: 1 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 46e359015d62 --module MODULE`), not by hand.",
+      "pr-768 caller-runtime: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "pr-768 attached-test-jar: ready at `builds` by receipt `bc39f2339916`: the task ran through with no network on the base and the bundle the receipt names.",
+      "pr-768: Each of the three receipts is enough for the claims it serves, and setup stops here: landed-tests at tests-run (receipt 5d25dcc988e8) for the build and the landed regression; caller-runtime at builds (46e359015d62) for 768.1-768.4 and the formal attempt, each pin's original main JAR and its runtime scope (commons-lang3 3.20.0) on JDK 21.0.13; attached-test-jar at builds (bc39f2339916) for 768.5-768.6, each pin's own commons-text-1.15.1-SNAPSHOT-tests.jar and main JAR with member inventories (staged tests/ and main/ per row of artifacts-SIDE.json) and the ordered 32-entry test class path, the same on both sides (commons-lang3 3.20.0 first, JUnit Jupiter 5.14.4). No fallback, no released input and no further task. (setup agent of llm-dlc/loops/pr-commons-text-768-6142adec02c9-brief.md (Claude Opus 5.5): All three resolutions ran through offline behind the closed door, fetching nothing outside the two named sources, and each task job then passed on the prepared inputs (landed-tests: 4 tests executed at the fix; the parent side is build-only because StringMatcherTest is absent there). The fix's tests JAR holds org/apache/commons/text/matcher/StringMatcherTest.class (0eae418b8263...) and its nested StringMatcherTest$RecordingMatcher.class (256cf2750c9f...); the parent's holds neither, which is what 768.5 predicts and is the domain agent's to observe. Both tests JARs hold org/apache/commons/text/matcher/StringMatcherFactoryTest.class with the same bytes (4e3bab32b295...), the control of 768.6. The main JARs differ in StringMatcher.class (fix 5cc91b2b925a..., parent 1b10a539ed16...). Limits to keep: each task built its own JARs, so pair a tests JAR with the main JAR of the same task and side; both revisions are pinned by id alone (signing keys not held).)"
+    ],
+    "mayNot": [
+      "pr-768 landed-tests: its parent side is build-only, decided by the task template and not set by hand: the parent holds none of the landed test classes. No test ran at the parent; the transplant step is what runs the fix's tests on the parent's code.",
+      "pr-768 caller-runtime: its parent side is build-only, decided by the task template and not set by hand: the parent holds none of the landed test classes. No test ran at the parent; the transplant step is what runs the fix's tests on the parent's code.",
+      "revision `a6cbba814422a06a0366468b2346f52aaacf8f3d` of commons-text is pinned by its id alone: signed, key not held: not checked (key `530AA5F25C25011F`).",
+      "revision `81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81` of commons-text is pinned by its id alone: signed, key not held: not checked (key `B5690EEEBB952194`)."
+    ]
+  },
+  "plan": {
+    "complete": true,
+    "tasks": [
+      {
+        "case": "pr-768",
+        "planTask": "caller-runtime",
+        "roles": [
+          "route",
+          "observation",
+          "checker"
+        ],
+        "state": "ready",
+        "task": "caller-runtime",
+        "key": "46e359015d6289ca1d039ebbb3798bcf0a297068a5b0e78ec723baf8531fc01c"
+      },
+      {
+        "case": "pr-768",
+        "planTask": "attached-test-jar",
+        "roles": [
+          "compile"
+        ],
+        "state": "ready",
+        "task": "attached-test-jar",
+        "key": "bc39f23399165bbbfa2ddc052fb35bcd6e50bd10148643dc0ae7f535ab631aaf"
+      }
+    ]
+  }
+}
