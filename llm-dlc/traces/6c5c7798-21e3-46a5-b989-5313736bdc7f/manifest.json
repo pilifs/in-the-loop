@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "ended",
+  "status": "open",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -48657,6 +48657,30 @@
       "immutable": false,
       "summary": "Record the completed project phase",
       "body": "pr-commons-text-770-044564c8d5a3-brief-setup finished its pinned setup phase.",
+      "log_sha256": "5b8b992c2fe6510eeac1c9d966c926aff23ced5818859a5feddbb124a3cd7965"
+    },
+    {
+      "change_id": "xrpmlppmtvypnskywpnkpzwxstswqlqr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put the setup record of pr-commons-text-770-044564c8d5a3-brief into its brief",
+      "body": "The setup run pr-commons-text-770-044564c8d5a3-brief-setup landed without a 'Setup record' section, so brief_queue.py had jobs/setup.py write it from the request, the lock and the receipts (llm-dlc/loops/pr-commons-text-770-044564c8d5a3-brief-setup.md), and put it into verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/single-character/pr-commons-text-770-044564c8d5a3-brief.md and ~/code/in-the-loop/verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/single-character/pr-commons-text-770-044564c8d5a3-brief.md, for the domain agent.",
+      "log_sha256": "5b8b992c2fe6510eeac1c9d966c926aff23ced5818859a5feddbb124a3cd7965"
+    },
+    {
+      "change_id": "svunvwovywykptqmlkzmptzxooovynmr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set the blocked entry pr-commons-text-770-044564c8d5a3-brief aside",
+      "body": "pr-commons-text-770-044564c8d5a3-brief is blocked at domain-start: the public runtime manifest differs from the registered runtimeSha256. It leaves the brief queue for the dead-letter list, with its state, its records and its place, so that the queue reaches what is behind it. After each landing its blocker is asked again against the landed line.",
+      "log_sha256": "5b8b992c2fe6510eeac1c9d966c926aff23ced5818859a5feddbb124a3cd7965"
+    },
+    {
+      "change_id": "pxvponuqmoouksvszlpunqntkpxvkuzk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for pr-commons-text-768-634bebf69569-brief-setup",
+      "body": "Record the watcher’s progress on the single-agent run pr-commons-text-768-634bebf69569-brief-setup before landing its work.",
       "log_sha256": "5b8b992c2fe6510eeac1c9d966c926aff23ced5818859a5feddbb124a3cd7965"
     }
   ],
