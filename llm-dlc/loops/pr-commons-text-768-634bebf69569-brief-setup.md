@@ -58,3 +58,17 @@ were not committed. The record should be written from the whole line, where both
     ITL_SETUP_COMPARISON=verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/assessments/recording-matcher/comparison.json \
       python3 jobs/setup.py record verification/setups/pr-commons-text-768-6142adec02c9/request.json \
       --into llm-dlc/loops/pr-commons-text-768-634bebf69569-brief-setup.md
+
+### Second cycle (2026-12-11)
+
+The run was continued with the checkout unchanged. No setup job of this assessment was pending, and none had come
+back: none was submitted, because the reused receipts serve the plan. `setup.py check` on the request passes.
+`setup.py record ... --into` is refused again before it writes anything (exit 2): the request's routing index is not
+in this checkout, and this brief's sibling holds other bytes. The run's watch state still gives no routing index.
+The three batch maps (`pr-commons-text-768-6142adec02c9{,-pin,-proof}.json`) and the first brief's files are in this
+line's tree but outside the workspace's sparse patterns.
+
+Decision: this setup does not widen its own sparse checkout or copy the hidden files out of the tree to satisfy
+`record`. The narrowing is the `assisted-assets` view's boundary (`worker_view.py`, "WHAT ITS CHECKOUT HIDES"), so
+moving it is for the watcher or a person to decide. The record is owed from the whole line, with the command above,
+or from this workspace once its view is widened. Until then setup is not complete.
