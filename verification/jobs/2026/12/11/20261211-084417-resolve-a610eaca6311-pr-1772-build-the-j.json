@@ -1,0 +1,72 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261211-084417-resolve-a610eaca6311-pr-1772-build-the-j",
+  "title": "Resolve readiness a610eaca6311: pr-1772: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/a610eaca6311d4996f73fea41c3485317bd6274eba4bbacd5c37cb1a634da508.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261211-074556-pr-jackson-core-1772-pr-1772-landed-tests-4eb29130.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "a610eaca6311d4996f73fea41c3485317bd6274eba4bbacd5c37cb1a634da508"
+    ],
+    "proof-line": [
+      "verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da"
+    ],
+    "proof-generation": [
+      "b3b1dac0a34fb36ac4cdd6815c70dbad9819e24f36e71429c0e7514efd6cd426"
+    ],
+    "proof-producer": [
+      "pr-jackson-core-1772-bce355eb3961-brief-setup"
+    ],
+    "proof-family": [
+      "in-the-loop-merge-intake-hardening-2"
+    ],
+    "proof-operation": [
+      "a610eaca6311d4996f73fea41c3485317bd6274eba4bbacd5c37cb1a634da508"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261211-074556-pr-jackson-core-1772-pr-1772-landed-tests-4eb29130"
+    ],
+    "paths": [
+      "verification/readiness/a610eaca6311d4996f73fea41c3485317bd6274eba4bbacd5c37cb1a634da508.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "pr-1772",
+  "submitted": {
+    "at": "2026-12-11T08:44:17+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the pr-json-java-1078-88baa33522f2-brief-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "54321e8618845b7d14ac27a13ba773605d640bc2"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/a610eaca6311d4996f73fea41c3485317bd6274eba4bbacd5c37cb1a634da508.json --receipt verification/readiness/receipts/a610eaca6311d4996f73fea41c3485317bd6274eba4bbacd5c37cb1a634da508.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/a610eaca6311d4996f73fea41c3485317bd6274eba4bbacd5c37cb1a634da508.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
