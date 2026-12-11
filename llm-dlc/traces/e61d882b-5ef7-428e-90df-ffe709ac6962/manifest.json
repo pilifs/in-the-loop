@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-11T06:25:22.270Z",
-  "duration_seconds": 2051259,
+  "ended": "2026-12-11T07:01:38.217Z",
+  "duration_seconds": 2053435,
   "stats": {
     "turns": 818,
-    "api_calls": 8986,
-    "tool_calls": 7825,
+    "api_calls": 8991,
+    "tool_calls": 7829,
     "tool_errors": 71,
     "compactions": 32,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 121041,
-      "output_tokens": 6077027,
-      "cache_read_input_tokens": 2883281039,
-      "cache_creation_input_tokens": 17394312
+      "input_tokens": 121053,
+      "output_tokens": 6080216,
+      "cache_read_input_tokens": 2884656960,
+      "cache_creation_input_tokens": 17399442
     }
   },
   "tools": {
-    "Bash": 7029,
+    "Bash": 7033,
     "SendMessage": 281,
     "Edit": 130,
     "Read": 101,
@@ -633,24 +633,24 @@
     {
       "index": 32,
       "started": "2026-12-10T13:59:38.512Z",
-      "ended": "2026-12-11T06:25:22.270Z",
+      "ended": "2026-12-11T07:01:38.217Z",
       "turns": 7,
-      "api_calls": 206,
+      "api_calls": 211,
       "usage": {
-        "input_tokens": 484,
-        "output_tokens": 100151,
-        "cache_read_input_tokens": 38320402,
-        "cache_creation_input_tokens": 258525
+        "input_tokens": 496,
+        "output_tokens": 103340,
+        "cache_read_input_tokens": 39696323,
+        "cache_creation_input_tokens": 263655
       },
-      "peak_context_tokens": 273339
+      "peak_context_tokens": 278469
     }
   ],
   "log": {
-    "sha256": "457b742b65b661626f63245d097996e59ec8805b6dc46da3baac877a7a90dfda",
-    "bytes": 164148867,
-    "lines": 79922,
-    "gzip_bytes": 28376696,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/457b742b65b661626f63245d097996e59ec8805b6dc46da3baac877a7a90dfda.jsonl.gz"
+    "sha256": "0ccc0fa863bb67ef17620e8470114eab7765d527a7d56f7fab8d48faf05ad4e5",
+    "bytes": 164205161,
+    "lines": 79966,
+    "gzip_bytes": 28382951,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/0ccc0fa863bb67ef17620e8470114eab7765d527a7d56f7fab8d48faf05ad4e5.jsonl.gz"
   },
   "subagents": [
     {
@@ -40006,6 +40006,166 @@
       "summary": "Recover sealed source publications across watcher history rewrites",
       "body": "Round 2 reported the README, workflow and JUnit reassessments under seal 553efde6c8be. The landed release has the same tree but new Git commit IDs. Reopen the seal's landed parent, bind each exact review to the original manual submission, plan, handoff, admission and empty queue generation, and retain the source completion time. Round 1's refusals and spending stay on the original merge rows.\n\nVerified the three returned digests and zero-start completions, rejected a changed owner, a paid run and a changed review, and ran 1,581 affected tests in 84 suites with zero skips (7479d3275b7d4a33b675e1b814302811). Next, finish the operational view, dated shadow estimate and successor handoff. The collected guarded writer job is 20261210-184046-reopen-pending-and-published-jackson-rev-a0366d7e00ec.",
       "log_sha256": "75c2bc42046b5bda67c592bc77cdf34c29876a40714a1b08c026060c451726ab"
+    },
+    {
+      "change_id": "lvltssvlytxzqmuntpqolwzokqkopqum",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Take in-the-loop-merge-intake-hardening off the brief queue",
+      "body": "in-the-loop-merge-intake-hardening is taken off the brief queue (llm-dlc/tools/brief_queue.py remove). Its records and whatever of it landed stay as they are.",
+      "log_sha256": "0ccc0fa863bb67ef17620e8470114eab7765d527a7d56f7fab8d48faf05ad4e5"
+    },
+    {
+      "change_id": "wzqtlyxvwnonqkrtvtoksquytzktqtuk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Take merged-pr-effort-and-live-evaluation off the brief queue",
+      "body": "merged-pr-effort-and-live-evaluation is taken off the brief queue (llm-dlc/tools/brief_queue.py remove). Its records and whatever of it landed stay as they are.",
+      "log_sha256": "0ccc0fa863bb67ef17620e8470114eab7765d527a7d56f7fab8d48faf05ad4e5"
+    },
+    {
+      "change_id": "knrrksqyvsvqvmlyyymyqtkyqqsklvlm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the brief in-the-loop-merge-intake-hardening-2",
+      "body": "The brief ~/code/scripts/analysis/in-the-loop-merge-intake-hardening-brief.md is copied unchanged to llm-dlc/loops/in-the-loop-merge-intake-hardening-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the head, with its own settings {\"kind\": \"product\", \"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"session\": \"new\", \"proofMode\": \"as-briefed\", \"setup\": \"none\", \"generate\": \"none\", \"prompt\": \"aspirational-product\"}.",
+      "log_sha256": "0ccc0fa863bb67ef17620e8470114eab7765d527a7d56f7fab8d48faf05ad4e5"
+    },
+    {
+      "change_id": "rxnrvtvyxvwnlwpqkruvmtoykoqvmwrz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the brief merged-pr-effort-and-live-evaluation-2",
+      "body": "The brief ~/code/scripts/analysis/09-merged-pr-effort-and-live-evaluation.md is copied unchanged to llm-dlc/loops/09-merged-pr-effort-and-live-evaluation.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after in-the-loop-merge-intake-hardening-2, with its own settings {\"kind\": \"product\", \"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"session\": \"new\", \"proofMode\": \"as-briefed\", \"setup\": \"none\", \"generate\": \"none\", \"prompt\": \"aspirational-product\"}.",
+      "log_sha256": "0ccc0fa863bb67ef17620e8470114eab7765d527a7d56f7fab8d48faf05ad4e5"
+    },
+    {
+      "change_id": "qpxpkxuuylyzuyuuzynrqksnxpuqmryk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Park the family proof-backlog-sweep",
+      "body": "`brief_queue.py families park`: the family proof-backlog-sweep is given no turn until the queue entry merged-pr-effort-and-live-evaluation-2 is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: Re-pointed by the watcher at the user's word (2026-12-11): turn 09 was taken off and re-added as merged-pr-effort-and-live-evaluation-2 to run in a fresh Codex session after the shared session abaf5e8b began tripping the provider's filter; this family keeps its place after turn 09 as the execution order has it.",
+      "log_sha256": "0ccc0fa863bb67ef17620e8470114eab7765d527a7d56f7fab8d48faf05ad4e5"
+    },
+    {
+      "change_id": "plxsltrzpzttzrrzvqxlutoyostktozz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Park the family bau",
+      "body": "`brief_queue.py families park`: the family bau is given no turn until the queue entry merged-pr-effort-and-live-evaluation-2 is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: Re-pointed by the watcher at the user's word (2026-12-11): turn 09 was taken off and re-added as merged-pr-effort-and-live-evaluation-2 to run in a fresh Codex session after the shared session abaf5e8b began tripping the provider's filter; this family keeps its place after turn 09 as the execution order has it.",
+      "log_sha256": "0ccc0fa863bb67ef17620e8470114eab7765d527a7d56f7fab8d48faf05ad4e5"
+    },
+    {
+      "change_id": "umnxpluptrntzpxnvlrtormplqutvxqt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of in-the-loop-lean-live-hardening-5 on the brief queue",
+      "body": "`brief_queue.py set in-the-loop-lean-live-hardening-5`: {\"session\": \"new\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "0ccc0fa863bb67ef17620e8470114eab7765d527a7d56f7fab8d48faf05ad4e5"
+    },
+    {
+      "change_id": "rqnntwxktsttxvxknlszpxwpuuzxklxo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of proof-follow-ups-brief on the brief queue",
+      "body": "`brief_queue.py set proof-follow-ups-brief`: {\"session\": \"new\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "0ccc0fa863bb67ef17620e8470114eab7765d527a7d56f7fab8d48faf05ad4e5"
+    },
+    {
+      "change_id": "xwtyuusrvttyxrqvzxulzskowxqptuut",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of proof-backlog-sweep on the brief queue",
+      "body": "`brief_queue.py set proof-backlog-sweep`: {\"session\": \"new\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "0ccc0fa863bb67ef17620e8470114eab7765d527a7d56f7fab8d48faf05ad4e5"
+    },
+    {
+      "change_id": "rmtxysrtsuroxwwnqxtrwkppuwvruomx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of apache-kafka-30-pr-project-affinity on the brief queue",
+      "body": "`brief_queue.py set apache-kafka-30-pr-project-affinity`: {\"session\": \"new\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "0ccc0fa863bb67ef17620e8470114eab7765d527a7d56f7fab8d48faf05ad4e5"
+    },
+    {
+      "change_id": "snvpwypsuuuutvlpssomsulttvytrtqr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of durable-brief-records on the brief queue",
+      "body": "`brief_queue.py set durable-brief-records`: {\"session\": \"new\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "0ccc0fa863bb67ef17620e8470114eab7765d527a7d56f7fab8d48faf05ad4e5"
+    },
+    {
+      "change_id": "usuolmvnlpztpokxuvxrzttkprvwsqmy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "0ccc0fa863bb67ef17620e8470114eab7765d527a7d56f7fab8d48faf05ad4e5"
+    },
+    {
+      "change_id": "orywwkpmqrxmrmolqtvluqzumoswvxmq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of merged-pr-effort-and-live-evaluation-2 on the brief queue",
+      "body": "`brief_queue.py set merged-pr-effort-and-live-evaluation-2`: {\"session\": \"d338b519-2940-401f-ae58-7a6af38bc9dc\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "0ccc0fa863bb67ef17620e8470114eab7765d527a7d56f7fab8d48faf05ad4e5"
+    },
+    {
+      "change_id": "xwsrsmotmppsvuozxolsxsrswrvpmrpx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of in-the-loop-lean-live-hardening-5 on the brief queue",
+      "body": "`brief_queue.py set in-the-loop-lean-live-hardening-5`: {\"session\": \"d338b519-2940-401f-ae58-7a6af38bc9dc\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "0ccc0fa863bb67ef17620e8470114eab7765d527a7d56f7fab8d48faf05ad4e5"
+    },
+    {
+      "change_id": "wrqtsqrumqspqnwoywssnlnzmzwnkqpt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of proof-follow-ups-brief on the brief queue",
+      "body": "`brief_queue.py set proof-follow-ups-brief`: {\"session\": \"d338b519-2940-401f-ae58-7a6af38bc9dc\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "0ccc0fa863bb67ef17620e8470114eab7765d527a7d56f7fab8d48faf05ad4e5"
+    },
+    {
+      "change_id": "wluslotoumqoxwysummrkzltyyvrqwym",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of proof-backlog-sweep on the brief queue",
+      "body": "`brief_queue.py set proof-backlog-sweep`: {\"session\": \"d338b519-2940-401f-ae58-7a6af38bc9dc\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "0ccc0fa863bb67ef17620e8470114eab7765d527a7d56f7fab8d48faf05ad4e5"
+    },
+    {
+      "change_id": "lxttmmnuxmrrwvlnnqkqpxwtqyskvqvk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of apache-kafka-30-pr-project-affinity on the brief queue",
+      "body": "`brief_queue.py set apache-kafka-30-pr-project-affinity`: {\"session\": \"d338b519-2940-401f-ae58-7a6af38bc9dc\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "0ccc0fa863bb67ef17620e8470114eab7765d527a7d56f7fab8d48faf05ad4e5"
+    },
+    {
+      "change_id": "zmxwsnoupytpxswkxnmxzzwnqpylkwkx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of durable-brief-records on the brief queue",
+      "body": "`brief_queue.py set durable-brief-records`: {\"session\": \"d338b519-2940-401f-ae58-7a6af38bc9dc\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "0ccc0fa863bb67ef17620e8470114eab7765d527a7d56f7fab8d48faf05ad4e5"
+    },
+    {
+      "change_id": "yzormtxrmkqunqpsvwzwnvnxtywpzyzz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the move of the queue's parents to a fresh Codex session",
+      "body": "At the user's word (2026-12-11, 'resume the queue with a fresh Codex session'), the watcher took turns 08 and 09 off the brief queue and added them back as in-the-loop-merge-intake-hardening-2 and merged-pr-effort-and-live-evaluation-2 with session=new, re-pointed the parks of proof-backlog-sweep and bau at the new turn 09, and, once turn 08 had run past 46 steps in the new session d338b519 without a filter stop, set turns 09, 11, 12, 13, 15 and 16 to that session. VF-061 records the decision and that the old session's history, not turn 08's brief, was what the filter stopped.",
+      "log_sha256": "0ccc0fa863bb67ef17620e8470114eab7765d527a7d56f7fab8d48faf05ad4e5"
+    },
+    {
+      "change_id": "nurqoulsrrymmvrxllxywlkvkmwsptpv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261211-065647-merge-intake-hardeni-pin-56bc0a7a: passed: 1 passed step(s) in 2.2s, peak 82.7 MiB (estimated 3m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-merge-intake-hardening-2 run, which keeps the queue while the run is under way.",
+      "log_sha256": "0ccc0fa863bb67ef17620e8470114eab7765d527a7d56f7fab8d48faf05ad4e5"
     }
   ],
   "logs": {
@@ -40306,6 +40466,12 @@
       "bytes": 144357621,
       "lines": 69719,
       "gzip_bytes": 24735965,
+      "url": null
+    },
+    "0ccc0fa863bb67ef17620e8470114eab7765d527a7d56f7fab8d48faf05ad4e5": {
+      "bytes": 164205161,
+      "lines": 79966,
+      "gzip_bytes": 28382951,
       "url": null
     },
     "0d161fd377ae40afab3ea32252095d51e362749b2a24f892a581518d709aba20": {
@@ -41930,12 +42096,6 @@
       "bytes": 121016932,
       "lines": 58500,
       "gzip_bytes": 20602662,
-      "url": null
-    },
-    "457b742b65b661626f63245d097996e59ec8805b6dc46da3baac877a7a90dfda": {
-      "bytes": 164148867,
-      "lines": 79922,
-      "gzip_bytes": 28376696,
       "url": null
     },
     "458751d57dfcd9cd0ab98d5b3c874db6f88b58a6ec0acafdee8fceccb3c9ff54": {
