@@ -16,7 +16,7 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "llm-dlc/tools"))
-from merge_provider import GitHub, instant, next_page, save, utc
+from merge_provider import GitHub, digest, instant, next_page, save, utc
 import merge_discovery as discovery
 import project_pr
 
@@ -183,7 +183,14 @@ def collect(name, window, state, *, offline):
         commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
         at = utc()
         output = target
-    snapshot = command(state, "export", ident, *bounds, "--as-of", at, "--out", output, "--revision", commit)
+    # Trace attachment can rewrite a commit. Export with the installed revision and
+    # require every implementation digest and every output to match the original.
+    installed = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip() if offline else commit
+    snapshot = command(state, "export", ident, *bounds, "--as-of", at, "--out", output, "--revision", installed)
+    if offline:
+        reproduced = {k: v for k, v in snapshot.items() if k != "snapshotDigest"}
+        reproduced["revision"] = commit
+        snapshot = {**reproduced, "snapshotDigest": digest(reproduced)}
     result = {"repositoryId": ident, "enrollment": snapshot["enrollment"], "passes": passage,
               "reconciliation": reconciled["id"], "independent": reconciled["independent"],
               "snapshotDigest": snapshot["snapshotDigest"], "productRevision": commit}
@@ -191,6 +198,7 @@ def collect(name, window, state, *, offline):
     if offline:
         if result != read(route) or snapshot != read(target / "manifest.json"):
             raise ValueError("the retained upstream evidence did not reproduce the original passes and snapshot")
+        return {**result, "replayedAtRevision": installed}
     else:
         save(route, result)
     return result

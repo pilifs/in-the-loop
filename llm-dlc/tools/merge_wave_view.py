@@ -405,16 +405,29 @@ def yield_counts(repo, *, include_imports):
                       if include_imports else "latest available wave review per merge")}
 
 
+def check_initial_census(root, request, view):
+    if view["watermark"] != request["watermark"] or view["asOf"] != request["at"] or view.get("waves"):
+        raise ValueError("use the initial assessment of the same registration and watermark")
+    sources = request["sources"]
+    if not sources or view["repositories"].keys() != sources.keys():
+        raise ValueError("the initial project view must include every registered repository exactly once")
+    for name, repo in view["repositories"].items():
+        roster = merge_intake.snapshot(root, sources[name], request["at"])
+        if (repo["population"] != len(roster["rows"]) or
+                [(r["identity"], r["observation"], r["pin"]) for r in repo["rows"]] !=
+                [(r["identity"], r["receipt"], r["comparison"]) for r in roster["rows"]]):
+            raise ValueError(f"the initial project rows disagree with the frozen discovery export: {name}")
+        if repo["frontier"] != roster["lastCompleteFrontier"]:
+            raise ValueError(f"the initial project frontier differs from its discovery export: {name}")
+    if isinstance(request["watermark"], dict) and request["watermark"] != {
+            name: repo["frontier"] for name, repo in view["repositories"].items()}:
+        raise ValueError("the registered repository watermarks differ from the confirmed frontiers")
+
+
 def settled_view(root, registration, initial, paths, *, active=None, revision="HEAD"):
     request = committed(root, registration)
     view = committed(root, initial)
-    if view["watermark"] != request["watermark"] or view["asOf"] != request["at"] or view.get("waves"):
-        raise ValueError("use the initial assessment of the same registration and watermark")
-    for name, repo in view["repositories"].items():
-        roster = merge_intake.snapshot(root, request["sources"][name], request["at"])
-        if ([(r["identity"], r["observation"], r["pin"]) for r in repo["rows"]] !=
-                [(r["identity"], r["receipt"], r["comparison"]) for r in roster["rows"]]):
-            raise ValueError(f"the initial project rows disagree with the frozen discovery export: {name}")
+    check_initial_census(root, request, view)
     view.update(waves=[], stage="sealed watcher results", initialView=str(initial))
     for path in paths:
         apply_round(root, view, request, path)

@@ -1,0 +1,49 @@
+{
+  "cut": "Reader controls on in-memory copies of the original six-case assessment before worker release.",
+  "firstProduct": "0537bc7ab156a2f744d146dd6596f64d391366ad",
+  "readerFile": "llm-dlc/tools/merge_wave_view.py",
+  "repairSha256": "8781e7663a12c386da721af1bc4882e9835d51f8dbc6bf52622e7e8a7ea6e600",
+  "assessment": "verification/experiments/merge-intake-hardening/first-assessment.json",
+  "assessmentSha256": "e5f100c004c8abafc9b2a5aeaa4cdab4255b6ab1ccfd9c3216152778d4bd8708",
+  "checks": [
+    {
+      "removedRepositories": [],
+      "firstPass": {
+        "accepted": true,
+        "merges": 6
+      },
+      "readerRepair": {
+        "accepted": true,
+        "merges": 6
+      }
+    },
+    {
+      "removedRepositories": [
+        "json"
+      ],
+      "firstPass": {
+        "accepted": true,
+        "merges": 4
+      },
+      "readerRepair": {
+        "accepted": false,
+        "firstBlocker": "the initial project view must include every registered repository exactly once"
+      }
+    },
+    {
+      "removedRepositories": [
+        "jackson",
+        "text",
+        "json"
+      ],
+      "firstPass": {
+        "accepted": true,
+        "merges": 0
+      },
+      "readerRepair": {
+        "accepted": false,
+        "firstBlocker": "the initial project view must include every registered repository exactly once"
+      }
+    }
+  ]
+}

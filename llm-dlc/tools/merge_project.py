@@ -204,8 +204,11 @@ def wave_table(repo, output):
 
 
 def markdown(view, output=None):
-    lines = ["# Merged PR project view", "", f"First assessments completed {view['assessmentFinishedAt']}. Merge coverage through {view['watermark']}.",
-             "", view["prospectiveSelection"], ""]
+    timing = f"First assessments completed {view['assessmentFinishedAt']}."
+    separate_frontiers = isinstance(view["watermark"], dict)
+    if not separate_frontiers:
+        timing += f" Merge coverage through {view['watermark']}."
+    lines = ["# Merged PR project view", "", timing, "", view["prospectiveSelection"], ""]
     if current := view.get("activeWave"):
         lines.extend([f"Active round {current['round']} at watcher revision `{current['revision']}`. "
                       f"Usage settles with its round receipt.", ""])
@@ -220,7 +223,10 @@ def markdown(view, output=None):
                          f"{totals['actualUsd']:.6f} | {totals['reservedUsd']:.2f} |")
         lines.append("")
     for repo in view["repositories"].values():
-        lines.extend([f"## {repo['repository']}", "",
+        lines.extend([f"## {repo['repository']}", ""])
+        if separate_frontiers:
+            lines.extend([f"Merge coverage through {repo['frontier']}.", ""])
+        lines.extend([
                       f"{repo['completeInventories']} complete pinned inventories across {repo['population']} merged pull requests.",
                       "", *(wave_table(repo, output) if view.get("waves") else []),
                       "| PR | Branch | Pinned range | State | Subjects | Requested generation / domain | Published evidence · cited jobs | Settled USD | First blocker or next action |",
