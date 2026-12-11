@@ -48818,6 +48818,14 @@
       "summary": "Merge the single-agent run pr-commons-text-768-634bebf69569-brief int...",
       "body": "The single-agent run pr-commons-text-768-634bebf69569-brief (session 110b97b9-e3aa-4441-a6e8-6b75a7b2707f) worked in the workspace proof-line-132a3f3e3f713d4435 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "07c63bc1bf627b2b721c5e9c1632609bf5a7798d2b3802da676f14d62167e7b1"
+    },
+    {
+      "change_id": "vxkoukrspvzxvrmkpqstnwromkrvmnop",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the script inventory up to the landed scripts",
+      "body": "The landing of the workspace proof-line-132a3f3e3f713d4435 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/assessments/recording-matcher/public/controls/recorded_window_oracle.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
+      "log_sha256": "07c63bc1bf627b2b721c5e9c1632609bf5a7798d2b3802da676f14d62167e7b1"
     }
   ],
   "logs": {
