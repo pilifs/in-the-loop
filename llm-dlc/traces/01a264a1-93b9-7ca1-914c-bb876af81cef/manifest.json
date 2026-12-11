@@ -1,0 +1,78 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a264a1-93b9-7ca1-914c-bb876af81cef",
+  "status": "open",
+  "title": null,
+  "first_prompt": null,
+  "client": {
+    "tool": "codex",
+    "version": "0.174.0"
+  },
+  "models": [
+    "codex-auto-review"
+  ],
+  "started": "2026-12-11T10:24:00.466Z",
+  "ended": "2026-12-11T10:30:52.642Z",
+  "duration_seconds": 412,
+  "stats": {
+    "turns": 0,
+    "api_calls": 1,
+    "tool_calls": 0,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 30722,
+    "usage": {
+      "input_tokens": 30722,
+      "output_tokens": 120,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {},
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-11T10:24:00.466Z",
+      "ended": "2026-12-11T10:30:52.642Z",
+      "turns": 0,
+      "api_calls": 1,
+      "usage": {
+        "input_tokens": 30722,
+        "output_tokens": 120,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 30722
+    }
+  ],
+  "log": {
+    "sha256": "1ed93fa9cdd49fac744bcc9f13ea3e53cb3f2ebb260a6aaae248f9ec1a8b778c",
+    "bytes": 198946,
+    "lines": 19,
+    "gzip_bytes": 47268,
+    "path": "llm-dlc/traces/01a264a1-93b9-7ca1-914c-bb876af81cef/logs/1ed93fa9cdd49fac744bcc9f13ea3e53cb3f2ebb260a6aaae248f9ec1a8b778c.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "kywmxqwysnxqskkywssrkqttwoyztumu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reopen superseded pins from their collected output",
+      "body": "The first JSON-java #1078 handoff compared its newer Maven pin file with the earlier Gradle pin result after both landed in one checkout. The setup reader now reopens superseded outputs from their collector, while the current pin still rejects edits. Both original digests, the unchanged input lock and both ready tasks were recovered without another setup job. The original blocked membership remains sealed.\n\nThe JSON-java window replay reproduced both observations and zero on repeat. The regression exercises the authentic earlier output, a changed current file and a corrupt historical patch. All 98 selected suites passed, with 1,835 tests.",
+      "log_sha256": "1ed93fa9cdd49fac744bcc9f13ea3e53cb3f2ebb260a6aaae248f9ec1a8b778c"
+    }
+  ],
+  "logs": {
+    "1ed93fa9cdd49fac744bcc9f13ea3e53cb3f2ebb260a6aaae248f9ec1a8b778c": {
+      "bytes": 198946,
+      "lines": 19,
+      "gzip_bytes": 47268,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}

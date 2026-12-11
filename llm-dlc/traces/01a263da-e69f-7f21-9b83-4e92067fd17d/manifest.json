@@ -12,29 +12,32 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-11T06:47:00.510Z",
-  "ended": "2026-12-11T07:39:25.236Z",
-  "duration_seconds": 3145,
+  "ended": "2026-12-11T10:36:29.958Z",
+  "duration_seconds": 13769,
   "stats": {
-    "turns": 1,
-    "api_calls": 185,
-    "tool_calls": 476,
-    "tool_errors": 21,
-    "compactions": 0,
-    "peak_context_tokens": 314895,
+    "turns": 2,
+    "api_calls": 238,
+    "tool_calls": 672,
+    "tool_errors": 24,
+    "compactions": 1,
+    "peak_context_tokens": 317416,
     "usage": {
-      "input_tokens": 239205,
-      "output_tokens": 88634,
-      "cache_read_input_tokens": 40530048,
+      "input_tokens": 399312,
+      "output_tokens": 121234,
+      "cache_read_input_tokens": 49195008,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 282,
-    "exec": 171,
-    "wait": 14,
-    "apply_patch": 9
+    "Bash": 423,
+    "exec": 220,
+    "wait": 16,
+    "apply_patch": 13
   },
   "files_touched": [
+    "ARCHITECTURE.md",
+    "jobs/setup.py",
+    "jobs/test_setup.py",
     "llm-dlc/loops/in-the-loop-merge-intake-hardening-brief-results.md",
     "llm-dlc/tools/merge_project.py",
     "llm-dlc/tools/merge_wave_view.py",
@@ -49,141 +52,177 @@
     {
       "index": 0,
       "started": "2026-12-11T06:47:00.510Z",
-      "ended": "2026-12-11T07:39:25.236Z",
+      "ended": "2026-12-11T07:42:21.062Z",
       "turns": 1,
-      "api_calls": 185,
+      "api_calls": 190,
       "usage": {
-        "input_tokens": 239205,
-        "output_tokens": 88634,
-        "cache_read_input_tokens": 40530048,
+        "input_tokens": 240824,
+        "output_tokens": 93273,
+        "cache_read_input_tokens": 42110336,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 314895
+      "peak_context_tokens": 317416
+    },
+    {
+      "index": 1,
+      "started": "2026-12-11T07:42:21.068Z",
+      "ended": "2026-12-11T10:36:29.958Z",
+      "turns": 1,
+      "api_calls": 48,
+      "usage": {
+        "input_tokens": 158488,
+        "output_tokens": 27961,
+        "cache_read_input_tokens": 7084672,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 195083
     }
   ],
   "log": {
-    "sha256": "de674d0645198cb3b40e3424a6926357449912679cc8cd951d7d974e92332814",
-    "bytes": 3279111,
-    "lines": 1630,
-    "gzip_bytes": 677660,
-    "path": "llm-dlc/traces/01a263da-e69f-7f21-9b83-4e92067fd17d/logs/de674d0645198cb3b40e3424a6926357449912679cc8cd951d7d974e92332814.jsonl.gz"
+    "sha256": "1567f95147812d8635ef525b8b445811a98ce7290e07a919e190e1fcba63e441",
+    "bytes": 5254143,
+    "lines": 2150,
+    "gzip_bytes": 1124334,
+    "path": "llm-dlc/traces/01a263da-e69f-7f21-9b83-4e92067fd17d/logs/1567f95147812d8635ef525b8b445811a98ce7290e07a919e190e1fcba63e441.jsonl.gz"
   },
   "subagents": [],
   "commits": [
     {
-      "change_id": "rwktzmwtyvspvzmyvlmrzvspkkukwqww",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Freeze six historical merge observations (verification pending)",
-      "body": "Replayed three complete repository windows through the landed collector with independent GitHub merge-time reconciliation. All six comparisons reopened from the original upstream reads and each restarted journal added one observation before a full repeat added zero. Fresh offline journals reproduced all three snapshot digests.\n\nThe first source assessment completed for both Jackson Core merges. Job 20261211-065647-merge-intake-hardeni-pin-56bc0a7a requests the missing trees for four Commons Text and JSON-java comparisons. The frozen-input test run passed all 83 selected suites with 1,735 executed tests and two skips.",
-      "log_sha256": "27c2be33c930c1a325994347a7994c247e5fccb1de8b6ff66733e954785c70fc"
-    },
-    {
       "change_id": "usuolmvnlpztpokxuvxrzttkprvwsqmy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "8d07068195389ca36dcd21d884d86986d77aa1a5",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "ced39f7a76710df6e065bec0c0351c67e56651d818f4124fba68fd63d945522a"
     },
     {
       "change_id": "orywwkpmqrxmrmolqtvluqzumoswvxmq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "74c72901a51c09498947447f1b919b94d4e387f9",
+      "immutable": true,
       "summary": "Change the settings of merged-pr-effort-and-live-evaluation-2 on the brief queue",
       "body": "`brief_queue.py set merged-pr-effort-and-live-evaluation-2`: {\"session\": \"d338b519-2940-401f-ae58-7a6af38bc9dc\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "ced39f7a76710df6e065bec0c0351c67e56651d818f4124fba68fd63d945522a"
     },
     {
       "change_id": "xwsrsmotmppsvuozxolsxsrswrvpmrpx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "712fbfbaa2043bc74dc550f91e2ececa6142aedf",
+      "immutable": true,
       "summary": "Change the settings of in-the-loop-lean-live-hardening-5 on the brief queue",
       "body": "`brief_queue.py set in-the-loop-lean-live-hardening-5`: {\"session\": \"d338b519-2940-401f-ae58-7a6af38bc9dc\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "ced39f7a76710df6e065bec0c0351c67e56651d818f4124fba68fd63d945522a"
     },
     {
       "change_id": "wrqtsqrumqspqnwoywssnlnzmzwnkqpt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e7958c0ceb2f508300d080a8f24f4154a50af93b",
+      "immutable": true,
       "summary": "Change the settings of proof-follow-ups-brief on the brief queue",
       "body": "`brief_queue.py set proof-follow-ups-brief`: {\"session\": \"d338b519-2940-401f-ae58-7a6af38bc9dc\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "ced39f7a76710df6e065bec0c0351c67e56651d818f4124fba68fd63d945522a"
     },
     {
       "change_id": "wluslotoumqoxwysummrkzltyyvrqwym",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "65bd319f80e50a1f7d1bdb680ecd422dde04b359",
+      "immutable": true,
       "summary": "Change the settings of proof-backlog-sweep on the brief queue",
       "body": "`brief_queue.py set proof-backlog-sweep`: {\"session\": \"d338b519-2940-401f-ae58-7a6af38bc9dc\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "ced39f7a76710df6e065bec0c0351c67e56651d818f4124fba68fd63d945522a"
     },
     {
       "change_id": "lxttmmnuxmrrwvlnnqkqpxwtqyskvqvk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0c9d5c1d808cb16ec2608aa02bb16f3f59346f9d",
+      "immutable": true,
       "summary": "Change the settings of apache-kafka-30-pr-project-affinity on the brief queue",
       "body": "`brief_queue.py set apache-kafka-30-pr-project-affinity`: {\"session\": \"d338b519-2940-401f-ae58-7a6af38bc9dc\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "ced39f7a76710df6e065bec0c0351c67e56651d818f4124fba68fd63d945522a"
     },
     {
       "change_id": "zmxwsnoupytpxswkxnmxzzwnqpylkwkx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "5614e35a03b429d2145b30d218c4930e348494cf",
+      "immutable": true,
       "summary": "Change the settings of durable-brief-records on the brief queue",
       "body": "`brief_queue.py set durable-brief-records`: {\"session\": \"d338b519-2940-401f-ae58-7a6af38bc9dc\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "ced39f7a76710df6e065bec0c0351c67e56651d818f4124fba68fd63d945522a"
     },
     {
       "change_id": "yzormtxrmkqunqpsvwzwnvnxtywpzyzz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4e0fb818a72be21dcfa322abaff0226fd73f1151",
+      "immutable": true,
       "summary": "Record the move of the queue's parents to a fresh Codex session",
       "body": "At the user's word (2026-12-11, 'resume the queue with a fresh Codex session'), the watcher took turns 08 and 09 off the brief queue and added them back as in-the-loop-merge-intake-hardening-2 and merged-pr-effort-and-live-evaluation-2 with session=new, re-pointed the parks of proof-backlog-sweep and bau at the new turn 09, and, once turn 08 had run past 46 steps in the new session d338b519 without a filter stop, set turns 09, 11, 12, 13, 15 and 16 to that session. VF-061 records the decision and that the old session's history, not turn 08's brief, was what the filter stopped.",
       "log_sha256": "ced39f7a76710df6e065bec0c0351c67e56651d818f4124fba68fd63d945522a"
     },
     {
       "change_id": "nurqoulsrrymmvrxllxywlkvkmwsptpv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "286245e617f4f025d50cce5384abf60425d4c418",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261211-065647-merge-intake-hardeni-pin-56bc0a7a: passed: 1 passed step(s) in 2.2s, peak 82.7 MiB (estimated 3m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-merge-intake-hardening-2 run, which keeps the queue while the run is under way.",
       "log_sha256": "ced39f7a76710df6e065bec0c0351c67e56651d818f4124fba68fd63d945522a"
     },
     {
       "change_id": "ytkyvsykqsomouwkpvmwrwqltqnonukz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0e1766ef52eb6f9541c5ed98f34e9e5ec10ad01d",
+      "immutable": true,
       "summary": "Stage round 1 of in-the-loop-merge-intake-hardening-2",
       "body": "The brief in-the-loop-merge-intake-hardening-2 declared its round 1 (3 position(s), 3 membership(s), plan b676e4b826bc). It is staged: nothing of it is released until the brief's phase has landed with the declaration.",
       "log_sha256": "ced39f7a76710df6e065bec0c0351c67e56651d818f4124fba68fd63d945522a"
     },
     {
+      "change_id": "rwktzmwtyvspvzmyvlmrzvspkkukwqww",
+      "commit_id": "24a92e88ff546409a10d6da1cef663b0d745e071",
+      "immutable": true,
+      "summary": "Freeze six historical merge observations (verification pending)",
+      "body": "Replayed three complete repository windows through the landed collector with independent GitHub merge-time reconciliation. All six comparisons reopened from the original upstream reads and each restarted journal added one observation before a full repeat added zero. Fresh offline journals reproduced all three snapshot digests.\n\nThe first source assessment completed for both Jackson Core merges. Job 20261211-065647-merge-intake-hardeni-pin-56bc0a7a requests the missing trees for four Commons Text and JSON-java comparisons. The frozen-input test run passed all 83 selected suites with 1,735 executed tests and two skips.",
+      "log_sha256": "27c2be33c930c1a325994347a7994c247e5fccb1de8b6ff66733e954785c70fc"
+    },
+    {
       "change_id": "vtmrnnwmltwotzmptzppyzqpkkuwnoxp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "23ff1f4ab3d894a4da729b253b4acb132a2e7e33",
+      "immutable": true,
       "summary": "Bind merge census totals and worker views to registered inputs",
       "body": "The project reader used to accept four merges when one of three registered repositories was omitted and zero when every repository was omitted. It now verifies the enrollment set, rows, counts and frontiers before reading a wave. The human view renders each distinct frontier. Offline replay checks the original input and output digests even after trace attachment rewrites a revision.\n\nNarrowed workers also withhold the actual parent brief named by the queue when its entry name differs from the filename. All three historical snapshots reproduced, both omission controls were refused and the original Jackson presentation was preserved. The changed-test run passed all 89 suites and 1,681 tests.",
       "log_sha256": "3d355f319c1c08a1c39c40a0e20fcfc5a547f797903c979d747ffb88522c20d6"
     },
     {
       "change_id": "zzpykxlxvnvwvkwwvwwvupqwkuvyurqr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a4c465b4e0d14078254d0666410617fdde76aaf6",
+      "immutable": true,
       "summary": "Stage the first historical merge from each repository",
       "body": "The source pin job recovered the four missing inventories under their original merge observations. All six assessments qualify for review. Register the earliest merge from each repository first so its setup and publication records can be fixed before the second case uses them.\n\nRound 1 was staged under command 262763ff456b. Reoffering it returned the same receipt with one settled delivery. All three pin pairs and narrowed fresh worker views passed preflight. The wave allowance of 312 dollars uses the existing phase reservations. All 89 selected suites passed.",
       "log_sha256": "bbafe0e525114c5f19ecc097a3c66fe72f51a82b19fcabaddf796e103b3a5a63"
     },
     {
       "change_id": "ympqowrtyysrylzsrnuqnotoylkkrulp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3a5115c0163d97c2e425173dd03533da6333af67",
+      "immutable": true,
       "summary": "Merge the pin collector receipt into the historical replay",
       "body": "The four recovered comparisons now carry the original pin output on the same line as the assessment. Its digest matches the input lock. The collector commit also supplies the watcher manifest that binds eleven earlier trace references. Regenerated the merged projections and indexed both historical replay scripts.\n\nThe source-recovery view still accounts for all six observations, and the staged declaration matches its settled delivery receipt. The merge tests passed all 46 selected suites with 896 tests, including the verification script inventory.",
       "log_sha256": "de674d0645198cb3b40e3424a6926357449912679cc8cd951d7d974e92332814"
+    },
+    {
+      "change_id": "vpyzovkuyuvklrtuymqlykkoupnzkulq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Seal round 1 of in-the-loop-merge-intake-hardening-2",
+      "body": "Every membership of round 1 of the brief in-the-loop-merge-intake-hardening-2 has a landed report or a recorded disposition (1 blocked, 2 reported). The results receipt llm-dlc/loops/rounds/in-the-loop-merge-intake-hardening-2/1/results/6bb252ba92e8e48937811fc676c71aac4584a1163cf9dafe85cd4bebf832cb85.json is the round's one record of them, and llm-dlc/loops/rounds/in-the-loop-merge-intake-hardening-2/1/results/6bb252ba92e8e48937811fc676c71aac4584a1163cf9dafe85cd4bebf832cb85.md is what the brief's next phase is given.",
+      "log_sha256": "1567f95147812d8635ef525b8b445811a98ce7290e07a919e190e1fcba63e441"
+    },
+    {
+      "change_id": "kywmxqwysnxqskkywssrkqttwoyztumu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reopen superseded pins from their collected output",
+      "body": "The first JSON-java #1078 handoff compared its newer Maven pin file with the earlier Gradle pin result after both landed in one checkout. The setup reader now reopens superseded outputs from their collector, while the current pin still rejects edits. Both original digests, the unchanged input lock and both ready tasks were recovered without another setup job. The original blocked membership remains sealed.\n\nThe JSON-java window replay reproduced both observations and zero on repeat. The regression exercises the authentic earlier output, a changed current file and a corrupt historical patch. All 98 selected suites passed, with 1,835 tests.",
+      "log_sha256": "1567f95147812d8635ef525b8b445811a98ce7290e07a919e190e1fcba63e441"
     }
   ],
   "logs": {
+    "1567f95147812d8635ef525b8b445811a98ce7290e07a919e190e1fcba63e441": {
+      "bytes": 5254143,
+      "lines": 2150,
+      "gzip_bytes": 1124334,
+      "url": null
+    },
     "27c2be33c930c1a325994347a7994c247e5fccb1de8b6ff66733e954785c70fc": {
       "bytes": 2238654,
       "lines": 747,

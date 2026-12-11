@@ -78,6 +78,29 @@ def lock(**over) -> dict:
 
 
 class TheRequestAndTheRecord(unittest.TestCase):
+    def test_repin_reads_superseded_source_evidence_after_collection(self):
+        path = "verification/setups/made-up/pins.json"
+        old, new = b'{"batch":"made-up","state":"blocked"}\n', b'{"batch":"made-up","state":"pinned"}\n'
+        job = {"id": "first-pin", "result": {"where": "collected", "status": "passed", "path": "verification/results/first-pin"}}
+        folder = job["result"]["path"]
+        receipt = json.dumps({"status": "passed", "outputs": [{"path": path, "sha256": setup.sha256(old)}]}).encode()
+        delta = b"--- /dev/null\n+++ b/" + path.encode() + b"\n@@ -0,0 +1 @@\n+" + old
+        history = {folder + "/result.json": receipt, folder + "/changes.diff": delta, path: new}
+        with tempfile.TemporaryDirectory() as tmp, unittest.mock.patch.object(setup, "ROOT", Path(tmp)), \
+             unittest.mock.patch.object(setup, "shown", side_effect=lambda rev, name: history.get(name)):
+            (Path(tmp) / path).parent.mkdir(parents=True)
+            (Path(tmp) / path).write_bytes(new)
+            (Path(tmp) / folder).mkdir(parents=True)
+            (Path(tmp) / folder / "result.json").write_bytes(receipt)
+            self.assertEqual(setup.output_of(job, path, historical=True), (old, "passed"))
+            with self.assertRaisesRegex(setup.Problem, "another digest"):
+                setup.output_of(job, path)
+            # The same digest is required if the historical output cannot be recovered.
+            history[folder + "/changes.diff"] = delta.replace(old, new)
+            with unittest.mock.patch.object(setup.subprocess, "run", return_value=subprocess.CompletedProcess([], 1, "", "")):
+                with self.assertRaisesRegex(setup.Problem, "another digest"):
+                    setup.output_of(job, path, historical=True)
+
     def test_transfer_10_short_pin_rounds_return_in_the_same_cycle(self):
         # Replay D003–D007. The two long batches were still out; the three pins already had results on another line.
         source = HERE / "fixtures/transfer-10-waits.json"

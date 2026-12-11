@@ -1509,19 +1509,21 @@ def recorded_result(commit: str, folders: list[str]) -> tuple[str, bytes] | None
     return None
 
 
-def output_of(job: dict | None, path: str) -> tuple[bytes | None, str | None]:
+def output_of(job: dict | None, path: str, *, historical=False) -> tuple[bytes | None, str | None]:
     """A file a job wrote, and its result's status, wherever the result is recorded: in this working copy, or in a
     commit this working copy is not on (a run's jobs are collected on the watcher's line). A job that passed has its
     outputs applied at their paths; one that did not keeps them under its result's `outputs/`. An output applied at
     a path the repository ignores is in no commit, and is read back from the result's own diff (`from_diff`).
-    Whichever copy is read, it is the bytes the job's result recorded (`as_written`)."""
+    A superseded pin is read from its own collector evidence, including after its collection commit lands here.
+    The current pin still checks the applied working copy. Whichever copy is read, its recorded digest decides."""
     result = (job or {}).get("result") or {}
     folders = result_folders(job["id"]) if job else []
-    if result.get("where") == "other-head":
-        commit = result["commit"]
-        located = recorded_result(commit, folders)
-        if located is None:
-            return None, None
+    elsewhere = result.get("where") == "other-head"
+    commit = result.get("commit") if elsewhere else "HEAD"
+    located = recorded_result(commit, folders) if elsewhere or (historical and result.get("where") == "collected") else None
+    if elsewhere and located is None:
+        return None, None
+    if located is not None:
         folder, said = located
         result_path = f"{folder}/result.json"
         status = json.loads(said).get("status")
@@ -1547,6 +1549,8 @@ def output_of(job: dict | None, path: str) -> tuple[bytes | None, str | None]:
             return as_written(job["id"], path, saved, said), status
         if mismatch:
             raise mismatch
+        if historical and any(o.get("path") == path for o in json.loads(said).get("outputs", [])):
+            raise Problem(f"recover {path} at the digest recorded by the superseded job {job['id']}")
         return None, status
     if not result:
         return None, None
@@ -1554,16 +1558,26 @@ def output_of(job: dict | None, path: str) -> tuple[bytes | None, str | None]:
     held = Path(result["root"] if result.get("where") == "staged-elsewhere" else ROOT) / "verification/.state/results" / job["id"]
     kept = [ROOT / f for f in ([result["path"]] if result.get("path") else folders)]
     applied = [(ROOT / path, folder) for folder in kept] if result.get("where") == "collected" and result.get("status") == "passed" else []
+    mismatch = None
     for candidate, folder in ((held / "outputs" / path, held), *((folder / "outputs" / path, folder) for folder in kept), *applied):
         if candidate.is_file():
             said = (folder / "result.json").read_bytes() if (folder / "result.json").is_file() else None
-            return as_written(job["id"], path, candidate.read_bytes(), said), result.get("status")
+            try:
+                return as_written(job["id"], path, candidate.read_bytes(), said), result.get("status")
+            except Problem as exc:
+                if not historical or (candidate, folder) not in applied:
+                    raise
+                mismatch = exc
     for folder in (held, *kept):      # applied at an ignored path by another working copy's collect: the result's diff has it
         said = (folder / "result.json").read_bytes() if (folder / "result.json").is_file() else None
         for name in ("changes.diff", "changes.diff.gz"):
             data = from_diff((folder / name).read_bytes() if (folder / name).is_file() else None, path, said)
             if data is not None:
                 return data, result.get("status")
+        if historical and said and any(o.get("path") == path for o in json.loads(said).get("outputs", [])):
+            mismatch = mismatch or Problem(f"recover {path} at the digest recorded by the superseded job {job['id']}")
+    if mismatch:
+        raise mismatch
     return None, result.get("status")
 
 
@@ -1646,7 +1660,7 @@ def source_history(request, view, current, current_raw):
     known = {row["id"]:row for row in view["jobs"]}
     history = []
     for job in ids:
-        raw = current_raw if job == current else output_of(known.get(job) or {"id":job}, f"{folder_of(request)}/pins.json")[0]
+        raw = current_raw if job == current else output_of(known.get(job) or {"id":job}, f"{folder_of(request)}/pins.json", historical=True)[0]
         if not raw:
             continue  # an attempt may have ended before producing pins
         pins = json.loads(raw)
