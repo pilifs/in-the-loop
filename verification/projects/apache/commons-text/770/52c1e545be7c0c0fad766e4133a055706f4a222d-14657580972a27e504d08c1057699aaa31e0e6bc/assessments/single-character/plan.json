@@ -1,0 +1,322 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/commons-text/pull/770",
+  "revisions": {
+    "parent": "52c1e545be7c0c0fad766e4133a055706f4a222d",
+    "fix": "14657580972a27e504d08c1057699aaa31e0e6bc"
+  },
+  "routingSha256": "bce1c44fbc0768f69bdd5169e20159edacaa79d5d7745f3ab3b9044257a0b068",
+  "brief": "llm-dlc/loops/pr-commons-text-770-044564c8d5a3-brief.md",
+  "summary": "Does a single equal accented character cost zero on the public CharSequence overload?",
+  "entry": "On the unlimited CharSequence overload, compare precomposed one-character strings. Read the Integer on the original pins deployment.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/single-character/public",
+    "provider": "org.apache.commons.text.similarity.DamerauLevenshteinDistance",
+    "setupTask": "attached-test-jar",
+    "formalAttempt": {
+      "claim": "accent-score-is-zero",
+      "entry": "PublicCaller#accentScoreIsZero(int)",
+      "assume": "selector == 0",
+      "replay": {
+        "main": "PublicCaller",
+        "inputs": [
+          [
+            "0"
+          ]
+        ]
+      },
+      "assert": "result"
+    },
+    "runtimeSha256": "c398c1b600c58516c93371b6e3e3eb6ac3a95f5e5e21af3db8d4173f1fbd119c"
+  },
+  "environments": {
+    "observation": {
+      "task": "caller-runtime",
+      "match": "compatible",
+      "version": "21"
+    },
+    "compile": {
+      "task": "attached-test-jar",
+      "match": "compatible",
+      "version": "21"
+    },
+    "checker": {
+      "task": "caller-runtime",
+      "match": "compatible",
+      "version": "21"
+    }
+  },
+  "prerequisites": {
+    "observation": "Original main JAR on each pin, ordered dependencies and a pinned OpenJDK 21 runtime with uncached fixture Characters.",
+    "compile": "Both attached tests archives and inventories, matching main jars and JUnit parameterized-test dependencies for the consumer.",
+    "checker": "Same original main class paths, separately compiled singleton caller and recorded checker/JDK semantics."
+  },
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "770.1",
+      "role": "Intent",
+      "domain": "apply(\"é\", \"é\")",
+      "statement": "Parent returns 1. Landing returns 0.",
+      "basis": "Equal sequences require no edits. The pinned adapter boxes each UTF-16 unit, and the parent compares identities.",
+      "falsifier": "Any exception or returned Integer other than 1 on the parent or 0 on the landing.",
+      "control": "q8",
+      "subjectId": "subject-35d5acf78d59",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "1"
+        },
+        "fix": {
+          "return": "0"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Repair the swap guard alone and continue charging for an equal uncached singleton.",
+        "observation": "apply(\"é\", \"é\") Read 1 then 0 across the revisions.",
+        "independentControl": "Unlimited apply(\"a\", \"b\") costs one on both."
+      },
+      "deployment": "pins"
+    },
+    {
+      "id": "q2",
+      "briefId": "770.2",
+      "role": "Variation",
+      "domain": "On the same receiver change only the right argument from \"é\" to \"è\" and repeat apply(\"é\", \"è\").",
+      "statement": "Parent returns 1. Landing returns 1.",
+      "basis": "One substitution suffices and zero edits cannot change U+00E9 into U+00E8.",
+      "falsifier": "Any exception or returned Integer other than 1 on the parent or 1 on the landing.",
+      "control": "q8",
+      "subjectId": "subject-35d5acf78d59",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "1"
+        },
+        "fix": {
+          "return": "1"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Treat all non-ASCII characters as equal.",
+        "observation": "On the same receiver change only the right argument from \"é\" to \"è\" and repeat apply(\"é\", \"è\"). Read 1 then 1 across the revisions.",
+        "independentControl": "Unlimited apply(\"a\", \"b\") costs one on both.",
+        "remainingQuestion": "Does the equal accented singleton cost zero?"
+      },
+      "deployment": "pins"
+    },
+    {
+      "id": "q3",
+      "briefId": "770.3",
+      "role": "Control",
+      "domain": "apply(\"a\", \"a\")",
+      "statement": "Parent returns 0. Landing returns 0.",
+      "basis": "Empty edit history suffices for identical ASCII characters, whose boxes are cached.",
+      "falsifier": "Any exception or returned Integer other than 0 on the parent or 0 on the landing.",
+      "control": "q8",
+      "subjectId": "subject-35d5acf78d59",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "0"
+        },
+        "fix": {
+          "return": "0"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Charge a substitution even for identical cached characters.",
+        "observation": "apply(\"a\", \"a\") Read 0 then 0 across the revisions.",
+        "independentControl": "Unlimited apply(\"a\", \"b\") costs one on both.",
+        "remainingQuestion": "Does the equal accented singleton cost zero?"
+      },
+      "deployment": "pins"
+    },
+    {
+      "id": "q4",
+      "briefId": "770.4",
+      "role": "Challenge",
+      "domain": "Without a threshold call the generic apply with two one-element `SimilarityInput<String>` arguments. Each holds its own new String(\"tile\").",
+      "statement": "Parent returns 1. Landing returns 0.",
+      "basis": "The two stored tokens are distinct objects with equal String values. Equal singleton sequences require zero edits.",
+      "falsifier": "The unlimited generic call returns 1 on the landing or 0 on the parent.",
+      "control": "q8",
+      "subjectId": "subject-35d5acf78d59",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "1"
+        },
+        "fix": {
+          "return": "0"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Fix Character comparison only, or use identity for non-Character tokens.",
+        "observation": "Without a threshold call the generic apply with two one-element `SimilarityInput<String>` arguments. Each holds its own new String(\"tile\"). Read 1 on the parent and 0 on the landing.",
+        "independentControl": "Both pins score \"a\" against \"b\" as 1 without a threshold."
+      },
+      "deployment": "pins"
+    },
+    {
+      "id": "q5",
+      "briefId": "770.5",
+      "role": "Remaining defect",
+      "domain": "Without a threshold, apply(\"CA\", \"ABC\").",
+      "statement": "The unlimited apply(\"CA\", \"ABC\") overcounts the minimum of two edits on both revisions. Parent returns 3. Landing returns 3.",
+      "basis": "Under the public edit description, CA → AC → ABC takes two operations. One insertion cannot both grow the string and reverse C and A. The implementation uses optimal string alignment, which excludes this overlapping history.",
+      "falsifier": "A score of 2 on either side refutes the predicted missing unrestricted-distance property there.",
+      "control": "q8",
+      "subjectId": "subject-35d5acf78d59",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "3"
+        },
+        "fix": {
+          "return": "3"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "The implementation permits a letter moved by transposition to participate in an overlapping edit as in unrestricted distance.",
+        "observation": "Without a threshold, apply(\"CA\", \"ABC\"). Read 3 on the parent and 3 on the landing.",
+        "independentControl": "Unlimited apply(\"a\", \"b\") costs one on both."
+      },
+      "deployment": "pins"
+    },
+    {
+      "id": "q6",
+      "briefId": "770.6",
+      "role": "Artifact intent",
+      "domain": "Read the limited String argument provider from the attached tests archive. Retain tuples with any non-ASCII char in the left input, in stream order.",
+      "statement": "Parent returns []. Landing returns [(café,café,1,0),(你好,你好,1,0),(naïve,naïve,1,0),(caféè,cafèé,1,1),(你好,好你,1,1)].",
+      "basis": "The landed provider appends five tuples to its formerly ASCII-only sequence. Each tuple gives left, right, threshold and expected score.",
+      "falsifier": "Any missing, extra, reordered or unequal tuple, or a different parent selection.",
+      "control": "q7",
+      "subjectId": "subject-a01f163e392e",
+      "method": "artifact-check",
+      "requiresRoles": [
+        "observation",
+        "compile"
+      ],
+      "expected": {
+        "parent": {
+          "return": "[]"
+        },
+        "fix": {
+          "return": "[(café,café,1,0),(你好,你好,1,0),(naïve,naïve,1,0),(caféè,cafèé,1,1),(你好,好你,1,1)]"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Ship the old provider or omit or reorder a new case despite updating the source.",
+        "observation": "Read the limited String argument provider from the attached tests archive. Retain tuples with any non-ASCII char in the left input, in stream order. Read [] on the parent and [(café,café,1,0),(你好,你好,1,0),(naïve,naïve,1,0),(caféè,cafèé,1,1),(你好,好你,1,1)] on the landing.",
+        "independentControl": "The first limited tuple in the same packaged provider is (\"\",\"test\",10,4) on both."
+      },
+      "deployment": "test-archive"
+    },
+    {
+      "id": "q7",
+      "briefId": "770.7",
+      "role": "Control",
+      "domain": "From the attached tests archive read the first tuple of the limited String provider, then the first of the unlimited String provider.",
+      "statement": "Parent returns (\"\",test,10,4) / (\"\",test,4). Landing returns (\"\",test,10,4) / (\"\",test,4).",
+      "basis": "The original empty-to-four-character case remains first on both pins.",
+      "falsifier": "A missing or different first tuple.",
+      "control": "q8",
+      "subjectId": "subject-a01f163e392e",
+      "method": "artifact-check",
+      "requiresRoles": [
+        "observation",
+        "compile"
+      ],
+      "expected": {
+        "parent": {
+          "return": "(\"\",test,10,4) / (\"\",test,4)"
+        },
+        "fix": {
+          "return": "(\"\",test,10,4) / (\"\",test,4)"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Replace the original provider with just the new cases.",
+        "observation": "From the attached tests archive read the first tuple of the limited String provider, then the first of the unlimited String provider. Read (\"\",test,10,4) / (\"\",test,4) on the parent and (\"\",test,10,4) / (\"\",test,4) on the landing.",
+        "independentControl": "On both pins the unlimited String provider begins with (\"\",\"test\",4).",
+        "remainingQuestion": "Does the archive also expose all five newly added limited rows in order?"
+      },
+      "deployment": "test-archive"
+    },
+    {
+      "id": "q8",
+      "briefId": "770.8",
+      "role": "Control",
+      "domain": "Without a threshold, apply(\"a\", \"b\").",
+      "statement": "Parent returns 1. Landing returns 1.",
+      "basis": "One substitution is necessary and sufficient.",
+      "falsifier": "Any return other than one.",
+      "control": "q3",
+      "subjectId": "subject-35d5acf78d59",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "1"
+        },
+        "fix": {
+          "return": "1"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Count every comparison as equal, including unequal tokens.",
+        "observation": "Without a threshold, apply(\"a\", \"b\"). Read 1 on the parent and 1 on the landing.",
+        "independentControl": "Unlimited apply(\"a\", \"a\") costs zero on both.",
+        "remainingQuestion": "Does value equality also govern uncached characters and generic tokens in the changed calls?"
+      },
+      "deployment": "pins"
+    },
+    {
+      "id": "accent-score-is-zero",
+      "role": "Formal obligation",
+      "subjectId": "subject-35d5acf78d59",
+      "method": "strict bounded bytecode",
+      "parentQuestions": [
+        "q1"
+      ],
+      "statement": "The public score equals zero. Predict false on the parent and true on the landing.",
+      "domain": "PublicCaller#accentScoreIsZero(int), selector == 0. Use the unlimited CharSequence call on U+00E9 against itself. Unwind 32 and maximum array length 96.",
+      "basis": "An empty edit sequence maps the singleton to itself.",
+      "falsifier": "A true parent readback or false landed readback contradicts the corresponding prediction. A checker result without independent qualification leaves the formal conclusion open.",
+      "control": "q8",
+      "requiresRoles": [
+        "observation",
+        "checker"
+      ],
+      "observerChallenge": {
+        "alternative": "Special-case equal ASCII and retain identity comparison elsewhere.",
+        "observation": "Replay selector 0 through the separately compiled caller on pins and compare its Boolean with the independent Integer readback.",
+        "independentControl": "Unlimited apply(\"a\", \"b\") costs one on both."
+      }
+    }
+  ],
+  "questions": [
+    "Does the public edit description promise unrestricted distance for overlapping edits, or is optimal string alignment the intended contract?"
+  ],
+  "assessment": "single-character"
+}

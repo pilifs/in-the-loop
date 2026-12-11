@@ -1,0 +1,294 @@
+{
+ "schema": "itl-earlier-work/v1",
+ "pullRequests": 1,
+ "repositories": [
+  {
+   "repository": "apache/commons-text",
+   "cases": [
+    {
+     "case": "apache/commons-text#770",
+     "repository": "apache/commons-text",
+     "number": 770,
+     "url": "https://github.com/apache/commons-text/pull/770",
+     "before": "52c1e545be7c0c0fad766e4133a055706f4a222d",
+     "after": "14657580972a27e504d08c1057699aaa31e0e6bc",
+     "pinsFrom": "given",
+     "mirror": "commons-text.git",
+     "changed": {
+      "production": [
+       "src/main/java/org/apache/commons/text/similarity/DamerauLevenshteinDistance.java"
+      ],
+      "tests": [
+       "src/test/java/org/apache/commons/text/similarity/DamerauLevenshteinDistanceTest.java"
+      ],
+      "other": 0
+     },
+     "notCompared": null
+    }
+   ],
+   "examples": [
+    {
+     "example": "308",
+     "folder": "examples/308-commons-text-longest-common-subsequence",
+     "title": "Apache Commons Text longest common subsequence on two distinct score rows",
+     "symbol": "org.apache.commons.text.similarity.LongestCommonSubsequence#apply",
+     "url": "https://github.com/apache/commons-text/blob/a70c34e028ab279bb89565606e1ab09011a41bc2/src/main/java/org/apache/commons/text/similarity/LongestCommonSubsequence.java",
+     "revisions": null,
+     "tags": [
+      "aliasing",
+      "external-target",
+      "open-source-libraries",
+      "own-checker"
+     ],
+     "bearsOn": []
+    },
+    {
+     "example": "349",
+     "folder": "examples/349-commons-text-csv-upgrade",
+     "title": "Commons Text CSV field quoting across a Commons Lang upgrade",
+     "symbol": "org.apache.commons.text.StringEscapeUtils#escapeCsv(Ljava/lang/String;)Ljava/lang/String;",
+     "url": "https://github.com/apache/commons-text/pull/586",
+     "revisions": null,
+     "tags": [
+      "dropped-case",
+      "external-target",
+      "open-source-libraries",
+      "own-checker",
+      "pull-request-review",
+      "text-encoding"
+     ],
+     "bearsOn": []
+    }
+   ],
+   "projects": [
+    {
+     "pullRequest": "apache/commons-text#770",
+     "number": 770,
+     "folder": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc",
+     "title": "Compare characters by value in DamerauLevenshteinDistance",
+     "before": "52c1e545be7c0c0fad766e4133a055706f4a222d",
+     "after": "14657580972a27e504d08c1057699aaa31e0e6bc",
+     "stoppedAt": null,
+     "review": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/pr-commons-text-770-f21c1d94a919/request.json",
+      "case": "pr-770",
+      "record": "verification/setups/pr-commons-text-770-f21c1d94a919/setup-record.json"
+     },
+     "entry": "Use fresh DamerauLevenshteinDistance(1) or the no-argument constructor as specified. Record the returned Integer. For the generic singleton use length() = 1 and at(0) returning the stored String. For the archive consumer compile a same-package adapter on the class path and call limitedDamerauLevenshteinDistanceTestCases() on the packaged test class, reading each Arguments.get() array in encounter order.",
+     "asset": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/public",
+     "runs": [],
+     "assessments": [
+      "single-character"
+     ],
+     "inInput": true
+    }
+   ],
+   "hints": [],
+   "setups": [
+    {
+     "batch": "merge-intake-hardening-trees",
+     "request": "verification/setups/merge-intake-hardening-trees/request.json",
+     "record": "verification/setups/merge-intake-hardening-trees/setup-record.json",
+     "title": "Pin the four source comparisons held at the first historical intake assessment",
+     "cases": [
+      {
+       "case": "text-768",
+       "pullRequest": "apache/commons-text#768",
+       "inInput": false,
+       "revisions": {
+        "parent": "a6cbba814422a06a0366468b2346f52aaacf8f3d",
+        "fix": "81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81"
+       },
+       "ready": [],
+       "withheld": [],
+       "judgments": []
+      },
+      {
+       "case": "text-770",
+       "pullRequest": "apache/commons-text#770",
+       "inInput": true,
+       "revisions": {
+        "parent": "52c1e545be7c0c0fad766e4133a055706f4a222d",
+        "fix": "14657580972a27e504d08c1057699aaa31e0e6bc"
+       },
+       "ready": [],
+       "withheld": [],
+       "judgments": []
+      }
+     ],
+     "judgments": []
+    },
+    {
+     "batch": "pr-commons-text-768-6142adec02c9",
+     "request": "verification/setups/pr-commons-text-768-6142adec02c9/request.json",
+     "record": "verification/setups/pr-commons-text-768-6142adec02c9/setup-record.json",
+     "title": "StringMatcher.isMatch(CharSequence, int, int, int) forwards bufferEnd as bufferStart",
+     "cases": [
+      {
+       "case": "pr-768",
+       "pullRequest": "apache/commons-text#768",
+       "inInput": false,
+       "revisions": {
+        "parent": "a6cbba814422a06a0366468b2346f52aaacf8f3d",
+        "fix": "81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/5d25dcc988e8dfe4d49c2d510bb5005938fe3df18ca91fbf8a11f079199710fa.json"
+        },
+        {
+         "task": "caller-runtime",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/46e359015d6289ca1d039ebbb3798bcf0a297068a5b0e78ec723baf8531fc01c.json"
+        },
+        {
+         "task": "attached-test-jar",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/bc39f23399165bbbfa2ddc052fb35bcd6e50bd10148643dc0ae7f535ab631aaf.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ]
+      }
+     ],
+     "judgments": [
+      {
+       "n": 1,
+       "what": "Keep the Proof Workflow's request and immutable pair (parent a6cbba814422, fix 81de4f7a7c7d) and point its source at this machine's existing bare mirror ~/.cache/in-the-loop/git-mirrors/commons-text.git in place of ~/.cache/in-the-loop/git-mirrors/apache/commons-text.git; routingIndex names llm-dlc\u2026",
+       "cases": [
+        "pr-768"
+       ]
+      },
+      {
+       "n": 2,
+       "what": "Three tasks: landed-tests at tests-run (the task template, runtime closure kept), caller-runtime at builds (the template step on the same spec under the plan's route/observation/checker name, routing subject subject-35d5acf78d59), and attached-test-jar at builds with its own step attached_test_jar.\u2026",
+       "cases": [
+        "pr-768"
+       ]
+      },
+      {
+       "n": 3,
+       "what": "Build configuration: Maven 3.10.0 (sdkman tree) on Temurin JDK 21.0.13 for every task and both pins, the POM's own Java 8 release, the project's checks left on; attached-test-jar runs mvn -B -e --no-transfer-progress -DskipTests package, maven-help-plugin 3.5.1:effective-pom and maven-dependency-pl\u2026",
+       "cases": [
+        "pr-768"
+       ]
+      },
+      {
+       "n": 4,
+       "what": "No earlier receipt or fixture reused for setup.",
+       "cases": [
+        "pr-768"
+       ]
+      },
+      {
+       "n": 5,
+       "what": "Each of the three receipts is enough for the claims it serves, and setup stops here: landed-tests at tests-run (receipt 5d25dcc988e8) for the build and the landed regression; caller-runtime at builds (46e359015d62) for 768.1-768.4 and the formal attempt, each pin's original main JAR and its runtime\u2026",
+       "cases": [
+        "pr-768"
+       ]
+      }
+     ]
+    },
+    {
+     "batch": "pr-commons-text-770-f21c1d94a919",
+     "request": "verification/setups/pr-commons-text-770-f21c1d94a919/request.json",
+     "record": "verification/setups/pr-commons-text-770-f21c1d94a919/setup-record.json",
+     "title": "Compare characters by value in DamerauLevenshteinDistance",
+     "cases": [
+      {
+       "case": "pr-770",
+       "pullRequest": "apache/commons-text#770",
+       "inInput": true,
+       "revisions": {
+        "parent": "52c1e545be7c0c0fad766e4133a055706f4a222d",
+        "fix": "14657580972a27e504d08c1057699aaa31e0e6bc"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/2dbc4f53acb654e3de5745339fc31ff275ec4597980724f0b5688db8a439d03f.json"
+        },
+        {
+         "task": "caller-runtime",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/4ed259a23b008e9c526c54e645aebc5406d77e150193c01a085433f385e28f12.json"
+        },
+        {
+         "task": "attached-test-jar",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/62b8f72e4402c0a199d9f6b17bdd7f2bb7545b337a33a66e4664062aec0b0d2a.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ]
+      }
+     ],
+     "judgments": [
+      {
+       "n": 1,
+       "what": "Keep the Proof Workflow's request and immutable pair (parent 52c1e545be7c, fix 14657580972a) and point its source at this machine's existing bare mirror ~/.cache/in-the-loop/git-mirrors/commons-text.git in place of ~/.cache/in-the-loop/git-mirrors/apache/commons-text.git; routingIndex names llm-dlc\u2026",
+       "cases": [
+        "pr-770"
+       ]
+      },
+      {
+       "n": 2,
+       "what": "Three tasks: landed-tests at tests-run (the task template, runtime closure kept), caller-runtime at builds (the template step on the same spec, under the plan's route/observation/checker task name, routing subject subject-35d5acf78d59), and attached-test-jar at builds with its own step attached_tes\u2026",
+       "cases": [
+        "pr-770"
+       ]
+      },
+      {
+       "n": 3,
+       "what": "Build configuration: Maven 3.10.0 (sdkman tree) on Temurin JDK 21.0.13 for every task and both pins, the POM's own Java 8 release, the project's checks left on; attached-test-jar runs mvn -B -e --no-transfer-progress -DskipTests package, maven-help-plugin 3.5.1:effective-pom and maven-dependency-pl\u2026",
+       "cases": [
+        "pr-770"
+       ]
+      },
+      {
+       "n": 4,
+       "what": "No earlier receipt or fixture reused for setup.",
+       "cases": [
+        "pr-770"
+       ]
+      },
+      {
+       "n": 5,
+       "what": "Each of the three receipts is enough for the claims it serves, and setup stops here: landed-tests at tests-run (receipt 2dbc4f53acb6) for the build and the landed regression; caller-runtime at builds (4ed259a23b00) for 770.1-770.5, 770.8 and the formal attempt, each pin's original main JAR and its\u2026",
+       "cases": [
+        "pr-770"
+       ]
+      }
+     ]
+    }
+   ],
+   "profile": null,
+   "results": [],
+   "other": [],
+   "sharedFixtures": [],
+   "found": true
+  }
+ ],
+ "registry": {
+  "path": "verification/projects/earlier-evidence.json",
+  "problems": []
+ },
+ "askTheRunToRecord": "For each case, record in the results page what earlier evidence or fixture the run reused, from which path and at which revision, or that it reused none."
+}
