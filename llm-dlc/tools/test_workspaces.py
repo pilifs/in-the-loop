@@ -525,13 +525,22 @@ class Workspaces(unittest.TestCase):
         with self.at(self.a), mock.patch.dict(os.environ):
             os.environ.pop("ITL_ORIGINALS_OFF")
             self.run_jj("new", self.line_a, self.line_b)
+            # Bulk adopt-logs verifies host archive custody without copying logs into the workspace.
             code, result, err = self.adopt()
-            self.assertEqual((code, result["counts"]["adopted"], result["counts"]["missing"]), (1, 1, 1), err)  # session-a's made-up log is nowhere
+            self.assertEqual((code, result["counts"]["archived"], result["counts"]["adopted"], result["counts"]["missing"]),
+                             (1, 1, 0, 1), err)  # session-a's made-up log is nowhere
+            self.assertFalse(sync.log_path("session-b", sha).exists())
+            # --session SID materializes only the requested session locally.
+            code, result, err = self.adopt("--session", "session-b")
+            self.assertEqual((code, result["counts"]["adopted"], result["counts"]["missing"]), (0, 1, 0), err)
             self.assertEqual([(r["session"], r["sha256"], r.get("from")) for r in result["logs"] if r["state"] == "adopted"],
                              [("session-b", sha, "the private archive on this machine")])
             self.assertEqual(gzip.decompress(sync.log_path("session-b", sha).read_bytes()), data)  # the same identity
+            with mock.patch("sys.stderr", io.StringIO()):
+                self.assertEqual(sync.cmd_adopt_logs(["--session", "no-such-session"]), 2)
             self.assertEqual((sync.adoption()["counts"]["present"], sync.adoption()["counts"]["public"]), (1, 1))  # not taken twice
-            # Another machine, with nothing but the store: the same digest, read by its key, with no listing.
+            # Another machine, with nothing but the store: default adopt-logs recovers into shared host custody
+            # without writing into the checkout, and --materialize writes locally when explicitly asked.
             archive = artifacts.Archive()
             self.assertEqual(archive.upload()["objects"], {"remote_verified": 2})
             archive.close()
@@ -539,7 +548,10 @@ class Workspaces(unittest.TestCase):
             listed = mock.patch.object(artifacts.DirStore, "list", side_effect=AssertionError("the store was listed"))
             with mock.patch.dict(os.environ, {"ITL_ORIGINALS_HOME": str(self.base_dir / "another-machine")}), listed:
                 code, result, _ = self.adopt()
-            self.assertEqual([r["from"] for r in result["logs"] if r["state"] == "adopted"], ["the private archive's store"])
+                self.assertEqual([r["from"] for r in result["logs"] if r["state"] == "archived"], ["the private archive's store"])
+                self.assertFalse(sync.log_path("session-b", sha).exists())
+                code, result, _ = self.adopt("--materialize")
+            self.assertEqual([r["from"] for r in result["logs"] if r["state"] == "adopted"], ["the private archive on this machine"])
             self.assertEqual(gzip.decompress(sync.log_path("session-b", sha).read_bytes()), data)
 
     def test_check_takes_a_log_another_line_sealed_from_the_archive_before_calling_it_missing(self):
@@ -759,7 +771,7 @@ class Workspaces(unittest.TestCase):
             self.assertEqual((code, result["counts"]["adopted"], result["counts"]["damaged"]), (0, 1, 1), err)
             self.assertEqual(gzip.decompress(here.read_bytes()), data)
             self.assertEqual(gzip.decompress(here.with_name(here.name + ".damaged").read_bytes()), b"not that log\n")  # kept, apart
-            self.assertEqual(self.adopt()[1]["counts"], {"present": 1, "adopted": 0, "public": 0, "withdrawn": 0, "missing": 0, "damaged": 0})
+            self.assertEqual(self.adopt()[1]["counts"], {"present": 1, "archived": 0, "adopted": 0, "public": 0, "resealed": 0, "withdrawn": 0, "missing": 0, "damaged": 0})
             # Nothing holds the log any more: the answer names the digest in full, and the command fails.
             here.write_bytes(b"cut short")
             (b / here.relative_to(self.a)).unlink()
@@ -820,7 +832,7 @@ class Workspaces(unittest.TestCase):
         self.assertEqual(len(errors), 1)
         self.assertIn("session session-b has no manifest", errors[0])
 
-    def restamped_under_b(self, listed_in_a: bool) -> tuple[list, list]:
+    def restamped_under_b(self, listed_in_a: bool, *, strict_elsewhere: bool = True) -> tuple[list, list]:
         """A's change, shared by b's line, stamped again in a with a newer log of session-a (as a session
         still at work there does), with a's manifest listing that log or not: what b's check makes of it."""
         with self.at(self.a):
@@ -836,12 +848,22 @@ class Workspaces(unittest.TestCase):
             self.run_jj("describe", "-r", self.line_a, "-m", f"A's change\n\n{sync.TRAILER}: session-a sha256:{'e' * 64}\n")
         with self.at(b):
             self.run_jj("workspace", "update-stale")
-            return sync.check_trailers(sync.all_manifests())
+            return sync.check_trailers(sync.all_manifests(), strict_elsewhere=strict_elsewhere)
 
     def test_a_sibling_can_diagnose_but_cannot_supply_a_missing_binding(self):
         errors, notes = self.restamped_under_b(listed_in_a=True)
         self.assertEqual(len(errors), 1)
         self.assertEqual(len([n for n in errors if "workspace default's copy of it lists the log" in n]), 1, notes)
+
+    def test_side_workspace_check_downgrades_sibling_manifest_lag_to_a_note(self):
+        errors, notes = self.restamped_under_b(listed_in_a=True, strict_elsewhere=False)
+        self.assertEqual(errors, [])
+        self.assertEqual(len([n for n in notes if "workspace default's copy of it lists the log" in n and "do not run adopt-logs" in n]), 1, notes)
+
+    def test_side_workspace_check_still_errors_when_no_workspace_lists_log(self):
+        errors, _ = self.restamped_under_b(listed_in_a=False, strict_elsewhere=False)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("points at log eeeeeeeeeeee that the manifest does not list", errors[0])
 
     def test_a_shared_change_stamped_with_a_log_no_manifest_lists_is_still_an_error(self):
         errors, _ = self.restamped_under_b(listed_in_a=False)
@@ -873,6 +895,250 @@ class Workspaces(unittest.TestCase):
         errors, _ = self.stamped_by_another_session_under_b(listed_in_a=False)
         self.assertEqual(len(errors), 1)
         self.assertIn("session session-c has no manifest", errors[0])
+
+    def test_side_commit_leaves_shared_ancestor_unchanged_and_binds_own_trailer(self):
+        # Acceptance 1: legacy link_commits binds trailer and manifest on the change the session produced,
+        # never rewriting a shared mutable ancestor merely because its author date falls in the session span.
+        with self.at(self.a):
+            (self.a / "shared.txt").write_text("shared\n")
+            shared = self.commit("Shared ancestor")
+            b = self.base_dir / "b"
+            self.run_jj("workspace", "add", "--name", "b", "-r", shared, str(b))
+        sha_b = "b" * 64
+        with self.at(b):
+            (b / "side.txt").write_text("side\n")
+            self.run_jj("describe", "-m", "Side work")
+            self.add_session("session-b", sha_b, "Made-up B")
+            m = sync.load_manifest("session-b")
+            m["started"], m["ended"] = "2000-01-01T00:00:00Z", "2100-01-01T00:00:00Z"
+            sync.link_commits("session-b", m, current=True)
+            side_change = self.run_jj("log", "-r", "@", "--no-graph", "-T", "change_id").strip()
+            self.run_jj("new")
+            self.assertEqual(self.run_jj("log", "-r", shared, "--no-graph", "-T", "description"), "Shared ancestor\n")
+            self.assertIn(f"{sync.TRAILER}: session-b sha256:{sha_b}",
+                          self.run_jj("log", "-r", side_change, "--no-graph", "-T", "description"))
+            self.assertEqual([c["change_id"] for c in m["commits"]], [side_change])
+            self.assertIn(sha_b, sync.load_manifest("session-b")["logs"])
+            self.assertEqual(sync.check_trailers(sync.all_manifests())[0], [])
+            # Explicit producer evidence in commits-made.jsonl allows stamping an earlier unstamped change of the session.
+            (b / "earlier.txt").write_text("earlier\n")
+            earlier = self.commit("Earlier unstamped side work")
+            sync.note_commit_made(earlier, "session-b")
+            sync.link_commits("session-b", m, current=False)
+            self.assertIn(f"{sync.TRAILER}: session-b sha256:{sha_b}",
+                          self.run_jj("log", "-r", earlier, "--no-graph", "-T", "description"))
+            self.assertEqual(self.run_jj("log", "-r", shared, "--no-graph", "-T", "description"), "Shared ancestor\n")
+        with self.at(self.a):
+            self.assertEqual(sync.check_trailers(sync.all_manifests())[0], [])
+
+    def test_inherited_lag_names_producer_while_strict_check_dropped_digest_and_local_trailer_stay_errors(self):
+        # Acceptance 2: inherited lag names affected change, producer workspace, producer rev, and remedy;
+        # strict checks still fail (no advisory cache leak); local unbound trailers, ambiguous producers, and
+        # removing a single digest from an intact manifest all remain errors.
+        sha1, sha2 = "a" * 64, "e" * 64
+        with self.at(self.a):
+            self.add_session("session-a", sha1, "Made-up A")
+            line_a = self.traced("A's change", "session-a", sha1)
+            b = self.base_dir / "b"
+            self.run_jj("workspace", "add", "--name", "b", "-r", line_a, str(b))
+            m = sync.load_manifest("session-a")
+            m["logs"][sha2] = {"bytes": 1, "lines": 1, "gzip_bytes": 1, "url": None}
+            sync.manifest_path("session-a").write_text(json.dumps(m, indent=2) + "\n")
+            self.run_jj("describe", "-r", line_a, "-m", f"A's change\n\n{sync.TRAILER}: session-a sha256:{sha2}\n")
+            producer_rev = self.run_jj("log", "-r", "@", "--no-graph", "-T", "commit_id").strip()
+        with self.at(b):
+            self.run_jj("workspace", "update-stale")
+            # Advisory check downgrades inherited lag to a precise note naming change, producer workspace, rev, and remedy.
+            errors, notes = sync.check_trailers(sync.all_manifests(), strict_elsewhere=False)
+            self.assertEqual(errors, [])
+            lag = [n for n in notes if line_a[:12] in n and "workspace default's copy of it lists the log" in n]
+            self.assertEqual(len(lag), 1, notes)
+            self.assertIn(producer_rev[:12], lag[0])
+            self.assertIn("land default's manifest and recheck (do not run adopt-logs)", lag[0])
+            # Immediately following strict check MUST still fail: advisory result never satisfies strict admission.
+            strict_errors, _ = sync.check_trailers(sync.all_manifests(), strict_elsewhere=True)
+            self.assertEqual(len(strict_errors), 1)
+            self.assertIn(producer_rev[:12], strict_errors[0])
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = sync.cmd_check(["--trace-inputs", "--json", "--at", "@"])
+            self.assertEqual(code, 1)
+            payload = json.loads(out.getvalue())
+            self.assertTrue(any(producer_rev[:12] in p and "workspace default's copy" in p for p in payload["problems"]), payload)
+            # A local unshared commit introducing an unbound trailer stays an ERROR even under strict_elsewhere=False.
+            (b / "local.txt").write_text("local\n")
+            local_c = self.commit(f"Local unbound\n\n{sync.TRAILER}: session-a sha256:{sha2}\n")
+            errors, notes = sync.check_trailers(sync.all_manifests(), strict_elsewhere=False)
+            self.assertEqual(len(errors), 1, errors)
+            self.assertIn(local_c[:12], errors[0])
+            self.assertIn("introduces unbound trailer", errors[0])
+            self.run_jj("abandon", local_c)
+            # Removing one digest from an otherwise intact manifest stays an ERROR even if default still lists it.
+            # First commit a second bound digest in default and bring both into b, then drop only sha1 in b.
+        with self.at(self.a):
+            (self.a / "a2.txt").write_text("a2\n")
+            m = sync.load_manifest("session-a")
+            m["log"]["sha256"] = sha2
+            sync.manifest_path("session-a").write_text(json.dumps(m, indent=2) + "\n")
+            self.run_jj("describe", "-r", line_a, "-m", f"A's change\n\n{sync.TRAILER}: session-a sha256:{sha1}\n")
+            line_a2 = self.commit(f"A's second change\n\n{sync.TRAILER}: session-a sha256:{sha2}\n")
+        with self.at(b):
+            self.run_jj("new", line_a2)
+            # Landed producer clears both advisory and strict checks.
+            self.assertEqual(sync.check_trailers(sync.all_manifests(), strict_elsewhere=False)[0], [])
+            self.assertEqual(sync.check_trailers(sync.all_manifests(), strict_elsewhere=True)[0], [])
+            # Now remove ONLY sha1 while keeping session-a's manifest intact with sha2.
+            m = sync.load_manifest("session-a")
+            del m["logs"][sha1]
+            sync.manifest_path("session-a").write_text(json.dumps(m, indent=2) + "\n")
+            for strict in (False, True):
+                errors, _ = sync.check_trailers(sync.all_manifests(), strict_elsewhere=strict)
+                self.assertEqual(len(errors), 1, (strict, errors))
+                self.assertIn(f"points at log {sha1[:12]} that the manifest does not list", errors[0])
+        # Ambiguous producer origin across two divergent non-default workspaces stays an ERROR.
+        sha_amb = "f" * 64
+        with self.at(self.a):
+            (self.a / "amb.txt").write_text("amb\n")
+            shared_amb = self.commit("Shared amb")
+            w1, w2, reader_ws = self.base_dir / "w1", self.base_dir / "w2", self.base_dir / "reader"
+            for name, path in (("w1", w1), ("w2", w2), ("reader", reader_ws)):
+                self.run_jj("workspace", "add", "--name", name, "-r", shared_amb, str(path))
+        for w, tag in ((w1, "one"), (w2, "two")):
+            with self.at(w):
+                (w / f"{tag}.txt").write_text(tag)
+                self.add_session("session-amb", sha_amb, f"Amb {tag}")
+                self.run_jj("status")
+        with self.at(self.a):
+            self.run_jj("describe", "-r", shared_amb, "-m", f"Shared amb\n\n{sync.TRAILER}: session-amb sha256:{sha_amb}\n")
+        with self.at(reader_ws):
+            self.run_jj("workspace", "update-stale")
+            errors, _ = sync.check_trailers(sync.all_manifests(), strict_elsewhere=False)
+            self.assertEqual(len(errors), 1, errors)
+            self.assertIn("producer origin is ambiguous", errors[0])
+
+    def test_resolving_one_host_object_writes_zero_workspace_files_and_skips_unrelated_object(self):
+        # Acceptance 3: resolving one verified host object creates zero workspace payload files
+        # and does not touch or read the unrelated host object.
+        import artifacts, gzip
+        data1, data2 = b'{"obj": 1}\n', b'{"obj": 2}\n'
+        with self.at(self.a):
+            b = self.base_dir / "b"
+            self.run_jj("workspace", "add", "--name", "b", "-r", self.base, str(b))
+        with self.at(b), mock.patch.dict(os.environ):
+            os.environ.pop("ITL_ORIGINALS_OFF")
+            (b / ".gitignore").write_text("llm-dlc/traces/*/logs/\n")
+            sha1 = self.stored_log("session-b", data1)
+            sha2 = sync.sha256(data2)
+            sync.log_path("session-b", sha2).write_bytes(gzip.compress(data2))
+            m = sync.load_manifest("session-b")
+            m["logs"][sha2] = {"bytes": len(data2), "lines": 1, "gzip_bytes": sync.log_path("session-b", sha2).stat().st_size, "url": None}
+            sync.manifest_path("session-b").write_text(json.dumps(m, indent=2) + "\n")
+            own = Path.home() / ".claude" / "projects" / "made-up-project" / "session.jsonl"
+            self.assertEqual(sync.seal_logs("session-b", sync.load_manifest("session-b"), own, sync.Redactor()), 2)
+            line_b = self.traced("B two objects", "session-b", sha1)
+            sync.log_path("session-b", sha1).unlink()
+            sync.log_path("session-b", sha2).unlink()
+        with self.at(self.a), mock.patch.dict(os.environ):
+            os.environ.pop("ITL_ORIGINALS_OFF")
+            self.run_jj("new", self.base, line_b)
+            logs_dir = sync.session_dir("session-b") / "logs"
+            self.assertFalse(logs_dir.exists())
+            m = sync.load_manifest("session-b")
+            reader = sync.TraceReader()
+            with mock.patch.object(artifacts, "ordinary_log_paths", wraps=artifacts.ordinary_log_paths) as paths_fn, \
+                    mock.patch.object(artifacts, "verified_trace", wraps=artifacts.verified_trace) as verify_fn:
+                resolved = reader.resolve("session-b", sha1, m["logs"], "trace check")
+            self.assertTrue(str(resolved).startswith(str(artifacts.home())))
+            self.assertEqual(gzip.decompress(resolved.read_bytes()), data1)
+            self.assertEqual(list(logs_dir.glob("*")) if logs_dir.exists() else [], [])
+            self.assertEqual({call.args[0] for call in paths_fn.call_args_list}, {sha1})
+            self.assertEqual({call.args[1] for call in verify_fn.call_args_list}, {sha1})
+
+    def test_single_digest_materialization_and_corrupt_evicted_withdrawn_resealed_handling(self):
+        # Acceptance 4: explicit single-digest materialization creates exactly one verified file,
+        # and corrupt, evicted, withdrawn, or resealed inputs receive the appropriate recovery or refusal.
+        import artifacts, gzip
+        data1, data2, data3 = b'{"n": 1}\n', b'{"n": 2}\n', b'{"n": 3}\n'
+        with self.at(self.a):
+            b = self.base_dir / "b"
+            self.run_jj("workspace", "add", "--name", "b", "-r", self.base, str(b))
+        with self.at(b), mock.patch.dict(os.environ):
+            os.environ.pop("ITL_ORIGINALS_OFF")
+            (b / ".gitignore").write_text("llm-dlc/traces/*/logs/\n")
+            sha1 = self.stored_log("session-b", data1)
+            sha2, sha3 = sync.sha256(data2), sync.sha256(data3)
+            m = sync.load_manifest("session-b")
+            for sha, raw in ((sha2, data2), (sha3, data3)):
+                p = sync.log_path("session-b", sha)
+                p.write_bytes(gzip.compress(raw))
+                m["logs"][sha] = {"bytes": len(raw), "lines": 1, "gzip_bytes": p.stat().st_size, "url": None}
+            sync.manifest_path("session-b").write_text(json.dumps(m, indent=2) + "\n")
+            own = Path.home() / ".claude" / "projects" / "made-up-project" / "session.jsonl"
+            self.assertEqual(sync.seal_logs("session-b", sync.load_manifest("session-b"), own, sync.Redactor()), 3)
+            archive = artifacts.Archive()
+            self.assertEqual(archive.upload()["objects"]["remote_verified"], 6)
+            archive.close()
+            line_b = self.traced("B three objects", "session-b", sha1)
+            for sha in (sha1, sha2, sha3):
+                sync.log_path("session-b", sha).unlink()
+        with self.at(self.a), mock.patch.dict(os.environ):
+            os.environ.pop("ITL_ORIGINALS_OFF")
+            self.run_jj("new", self.base, line_b)
+            logs_dir = sync.session_dir("session-b") / "logs"
+            # 1. Single-digest materialization creates exactly one verified file (leaving sha2 and sha3 untouched).
+            code, result, err = self.adopt("--session", "session-b", "--digest", sha1)
+            self.assertEqual((code, result["counts"]["adopted"], result["digests"]), (0, 1, [sha1]), err)
+            self.assertEqual([p.name for p in logs_dir.iterdir()], [f"{sha1}.jsonl.gz"])
+            self.assertEqual(gzip.decompress(sync.log_path("session-b", sha1).read_bytes()), data1)
+            # 2. Corrupt local file is set aside as .damaged and recovered from verified host custody.
+            dest1 = sync.log_path("session-b", sha1)
+            dest1.unlink()  # materialized files are read-only (0o444)
+            dest1.write_bytes(gzip.compress(b"corrupt\n"))
+            code, result, err = self.adopt("--session", "session-b", "--digest", sha1)
+            self.assertEqual((code, result["counts"]["damaged"], result["counts"]["adopted"]), (0, 1, 1), err)
+            self.assertEqual(gzip.decompress(dest1.read_bytes()), data1)
+            self.assertEqual(gzip.decompress(dest1.with_name(dest1.name + ".damaged").read_bytes()), b"corrupt\n")
+            dest1.with_name(dest1.name + ".damaged").unlink()
+            # 3. Evicted input: missing from workspace and host spool/retained -> --local fails, remote recovers from store.
+            dest1.unlink()
+            for p in artifacts.ordinary_log_paths(sha1):
+                p.unlink(missing_ok=True)
+            code, result, _ = self.adopt("--local", "--session", "session-b", "--digest", sha1)
+            self.assertEqual((code, result["counts"]["missing"]), (1, 1))
+            self.assertFalse(dest1.exists())
+            code, result, err = self.adopt("--session", "session-b", "--digest", sha1)
+            self.assertEqual((code, result["counts"]["adopted"]), (0, 1), err)
+            self.assertEqual(result["logs"][0]["from"], "the private archive's store")
+            self.assertEqual(gzip.decompress(dest1.read_bytes()), data1)
+            # 4. Withdrawn input: refused for explicit single-digest materialization, zero files created.
+            m = sync.load_manifest("session-b")
+            m["logs"][sha2]["withdrawn"] = "made-up withdrawal"
+            sync.manifest_path("session-b").write_text(json.dumps(m, indent=2) + "\n")
+            code, result, _ = self.adopt("--session", "session-b", "--digest", sha2)
+            self.assertEqual((code, result["counts"]["withdrawn"]), (1, 1))
+            self.assertEqual(result["logs"][0].get("refused"), "withdrawn")
+            self.assertIn("is withdrawn and cannot be materialized", "\n".join(result["problems"]))
+            self.assertFalse(sync.log_path("session-b", sha2).exists())
+            # 5. Resealed input: refused even while spool bytes still exist; successor digest materializes cleanly.
+            m["logs"][sha2].pop("withdrawn")
+            m["logs"][sha2]["resealed"] = sha3
+            sync.manifest_path("session-b").write_text(json.dumps(m, indent=2) + "\n")
+            code, bulk, err = self.adopt()
+            self.assertEqual((code, bulk["counts"]["resealed"]), (0, 1), err)
+            self.assertFalse(sync.log_path("session-b", sha2).exists())
+            code, result, _ = self.adopt("--session", "session-b", "--digest", sha2)
+            self.assertEqual((code, result["counts"]["resealed"]), (1, 1))
+            self.assertEqual((result["logs"][0].get("refused"), result["logs"][0].get("resealed")), ("resealed", sha3))
+            self.assertIn(f"was resealed as {sha3} and cannot be materialized", "\n".join(result["problems"]))
+            self.assertFalse(sync.log_path("session-b", sha2).exists())
+            code, result, err = self.adopt("--session", "session-b", "--digest", sha3)
+            self.assertEqual((code, result["counts"]["adopted"]), (0, 1), err)
+            self.assertEqual(gzip.decompress(sync.log_path("session-b", sha3).read_bytes()), data3)
+            # 6. Unbound digest is refused at CLI with exit code 2.
+            stderr = io.StringIO()
+            with contextlib.redirect_stderr(stderr):
+                self.assertEqual(sync.cmd_adopt_logs(["--session", "session-b", "--digest", "9" * 64]), 2)
+            self.assertIn("adopt-logs cannot add a manifest binding", stderr.getvalue())
 
     # regenerate: the generated files after a merge
 

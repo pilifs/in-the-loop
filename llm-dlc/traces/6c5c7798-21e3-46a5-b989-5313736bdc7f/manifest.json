@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-11T13:35:19.975Z",
-  "duration_seconds": 2232473,
+  "ended": "2026-12-11T13:48:04.924Z",
+  "duration_seconds": 2233238,
   "stats": {
-    "turns": 3820,
-    "api_calls": 16746,
-    "tool_calls": 14574,
+    "turns": 3821,
+    "api_calls": 16753,
+    "tool_calls": 14580,
     "tool_errors": 148,
     "compactions": 39,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 41552,
-      "output_tokens": 6774549,
-      "cache_read_input_tokens": 5317637213,
-      "cache_creation_input_tokens": 23517501
+      "input_tokens": 41570,
+      "output_tokens": 6778905,
+      "cache_read_input_tokens": 5320169628,
+      "cache_creation_input_tokens": 23525359
     }
   },
   "tools": {
-    "Bash": 13974,
+    "Bash": 13980,
     "SendMessage": 297,
     "Edit": 92,
     "ToolSearch": 48,
@@ -656,24 +656,24 @@
     {
       "index": 39,
       "started": "2026-12-11T08:23:25.971Z",
-      "ended": "2026-12-11T13:35:19.975Z",
-      "turns": 46,
-      "api_calls": 271,
+      "ended": "2026-12-11T13:48:04.924Z",
+      "turns": 47,
+      "api_calls": 278,
       "usage": {
-        "input_tokens": 638,
-        "output_tokens": 107952,
-        "cache_read_input_tokens": 64176767,
-        "cache_creation_input_tokens": 343762
+        "input_tokens": 656,
+        "output_tokens": 112308,
+        "cache_read_input_tokens": 66709182,
+        "cache_creation_input_tokens": 351620
       },
-      "peak_context_tokens": 357771
+      "peak_context_tokens": 365631
     }
   ],
   "log": {
-    "sha256": "892b66de11b4609cfd0a17b59780129f9a3253463082f6797d3167dc001201ce",
-    "bytes": 264432225,
-    "lines": 154996,
-    "gzip_bytes": 41958009,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/892b66de11b4609cfd0a17b59780129f9a3253463082f6797d3167dc001201ce.jsonl.gz"
+    "sha256": "7e66451b45d97281bc7c3df094704dc38c3b0ec18249e9ce08f95b3e8b6d6137",
+    "bytes": 264646211,
+    "lines": 155090,
+    "gzip_bytes": 41995921,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/7e66451b45d97281bc7c3df094704dc38c3b0ec18249e9ce08f95b3e8b6d6137.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -47636,6 +47636,14 @@
       "summary": "Record that failed jobs' absent outputs are counted as missing originals",
       "body": "At the user's word (2026-12-11), from the dry run of the promotion of develop 76d884bd4061, a new open finding (provisional id VF-NEW-failed-job-outputs-counted-missing). The dry run's evidence counted 14 job-outputs originals as missing_input. Every one belongs to a job whose result is failed (13) or out of memory (1) and that wrote none of its declared outputs, so nothing was lost, but the state reads as a custody gap. It asks for a state of its own (not produced) keyed to the job's result. The user asked for no fix for now.",
       "log_sha256": "892b66de11b4609cfd0a17b59780129f9a3253463082f6797d3167dc001201ce"
+    },
+    {
+      "change_id": "xmllzyzvnrkpxoptomomulkmwnvqqvtu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Land the log fixes: manifest lag as a note, adopt-logs that checks published copies first",
+      "body": "Merges rktvuwxxvzml (0a1ec6a7e8e8) and the two commits under it, wrqrswlvpzkq and tnrzuuyutkpw, from the in-the-loop-low-hanging-fixes workspace, at the user's word (2026-12-11). They treat cross-workspace manifest lag as a note on commits instead of an error (the N148 refusals that set round-1 and round-2 landings aside), stop adopt-logs from duplicating its spool, make adopt-logs check published URLs and retained archive copies first and take a single digest, scope the stamping of legacy trailers, and harden the lag diagnostics. The only conflict was 4e845798's trace manifest, which was regenerated from the merged session files. The tests of what the merge changes passed, 96 of 96 targets.",
+      "log_sha256": "7e66451b45d97281bc7c3df094704dc38c3b0ec18249e9ce08f95b3e8b6d6137"
     }
   ],
   "logs": {
@@ -47679,7 +47687,7 @@
       "bytes": 255680264,
       "lines": 149413,
       "gzip_bytes": 40626353,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/00960245b48b1b64edab6da809c7565e22a1e05783615ad347d7586e6d1dda38.jsonl.gz"
     },
     "00dccee4459ceee822c3983481873853039d3844c03466b6446e32dc65a003d9": {
       "bytes": 120156328,
@@ -47691,7 +47699,7 @@
       "bytes": 254840162,
       "lines": 148667,
       "gzip_bytes": 40535805,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/0107a2faba91f18bed0276c6faaf9ac67beb9449ef334ea7426b77a9b950e6a3.jsonl.gz"
     },
     "011d93f108fb748ac90c41e4867fecd6ce34ce19444bf2fcbaa498af3540a895": {
       "bytes": 87205625,
@@ -47757,7 +47765,7 @@
       "bytes": 249804242,
       "lines": 146191,
       "gzip_bytes": 39619569,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/027dd0539b233a95734e928bbfc5c73f7f667c440d046f2e22a8cc3d8f31dade.jsonl.gz"
     },
     "029ba47668fa68abd9af2a5eff65482ee32362ba097ff6567298a405ede50ce8": {
       "bytes": 76664329,
@@ -47811,7 +47819,7 @@
       "bytes": 244142520,
       "lines": 143042,
       "gzip_bytes": 38660150,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/03560fa9ea71b8ebf92f9925eb7734836e7de732ec6366836c99d5a009d34283.jsonl.gz"
     },
     "03695e5763ce9c2f6885ed6b3777e2599260a5752264cbd8a039511c59283cb4": {
       "bytes": 145071276,
@@ -47859,7 +47867,7 @@
       "bytes": 256674088,
       "lines": 150270,
       "gzip_bytes": 40732201,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/03fcc4a8a457d16ebc62ce4511013e1e98b0bed55c5361bf614baccb02ee607c.jsonl.gz"
     },
     "03fdf84112cc6f4cbeff85156af85234a8b623e775d328e0662c98e8e75d0569": {
       "bytes": 81417286,
@@ -48184,7 +48192,7 @@
       "bytes": 263481998,
       "lines": 154473,
       "gzip_bytes": 41816801,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/06a7ddc6bcc55a1c825d466379f1b6e61633dc20c8b70008f9ab56b808a185ef.jsonl.gz"
     },
     "06dafd8746340b349005e00ba18dab6df6d392813586534a0abee946e3e0ed78": {
       "bytes": 127243560,
@@ -48257,7 +48265,7 @@
       "bytes": 262085116,
       "lines": 153456,
       "gzip_bytes": 41638476,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/07ad00051c46a36be961165806ebc52ade848d23e0db554df1c01bdcd65e09a7.jsonl.gz"
     },
     "07ad902d0d852421dd685fa0a878b7dca6cb7ded82e3435ed3d46d11f3de0607": {
       "bytes": 58570914,
@@ -48269,7 +48277,7 @@
       "bytes": 251100947,
       "lines": 147142,
       "gzip_bytes": 39781087,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/07f6577031a656203576fa0a06130bb47317d7dda87d4c416b6f671c1a2bea73.jsonl.gz"
     },
     "0823b481f7935f15baa3029359ae10e69899b8d341cb94133454667f56fa33dd": {
       "bytes": 70059211,
@@ -48330,13 +48338,13 @@
       "bytes": 257032443,
       "lines": 150596,
       "gzip_bytes": 40768704,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/0936e75e1fa1dceb0dfe948ef22450f0e64446f5dd5575b74ce8145554acc9fe.jsonl.gz"
     },
     "093f01d283a64bec41638f257e8339868f4bb78cf8c34dab5b029c5bbc4a25e5": {
       "bytes": 257741053,
       "lines": 151151,
       "gzip_bytes": 40853053,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/093f01d283a64bec41638f257e8339868f4bb78cf8c34dab5b029c5bbc4a25e5.jsonl.gz"
     },
     "094f2676061c3cc093d0b0744a056c8a20f98cbdca8ef61ba7874ee8892e45cd": {
       "bytes": 61670684,
@@ -48373,7 +48381,7 @@
       "bytes": 247277021,
       "lines": 144196,
       "gzip_bytes": 39316734,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/097d7e5524c37a5ac2727628f69c95c381d1d358d3e9a4db68b15ac1d344d402.jsonl.gz"
     },
     "0996d5a2ea66f404adef29c1eb621cb84baf7a671578ff66c64fd646984c5906": {
       "bytes": 53906364,
@@ -48523,7 +48531,7 @@
       "bytes": 240012049,
       "lines": 139651,
       "gzip_bytes": 38177441,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/0b87c8e2cfac8b50c70152b8cd9917025ba09caa39b6cc8fc15b5b4af9bfc992.jsonl.gz"
     },
     "0b98e6f250a897e8c292af33c2d188878b7c37ed0b7d0ccb1c6822c6ea133eac": {
       "bytes": 93321966,
@@ -48595,7 +48603,7 @@
       "bytes": 243268041,
       "lines": 142344,
       "gzip_bytes": 38556124,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/0c99cc2c021fd0efbcac2622c5f2a12b6f5fbf5bbb1695974853a2188931120e.jsonl.gz"
     },
     "0cabd02c2423d82d6dea41fb6ac201b4dd8ffd8c99586f4558e6855732682a94": {
       "bytes": 160869742,
@@ -48643,7 +48651,7 @@
       "bytes": 250349880,
       "lines": 146520,
       "gzip_bytes": 39696016,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/0cfa7fcaab9f8ba73d2987691077bd977ae7e3fdd4179fb7faa19563c4328f49.jsonl.gz"
     },
     "0d132640acc6b75c548722faec1e617f5a28d7cc1d6aee4f97322ffff660f72b": {
       "bytes": 41734452,
@@ -48655,7 +48663,7 @@
       "bytes": 255364359,
       "lines": 149113,
       "gzip_bytes": 40594592,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/0d14245b2d8011cf10e87802ca66420896952c3226491850c316c439e79d63c2.jsonl.gz"
     },
     "0d14867291210066cc2e5a331726619c1653e0fc17af931c583569a5df0271b6": {
       "bytes": 226958207,
@@ -48685,7 +48693,7 @@
       "bytes": 248406494,
       "lines": 145096,
       "gzip_bytes": 39449469,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/0d54d31f75e57c0b6d1dfa9f39b9df61a17198aedae00b40b7d408e84e9b5114.jsonl.gz"
     },
     "0d64cdbf9eb2c370ab11db2f4f771d4411d09a3bdc576712a765266f041f2cd3": {
       "bytes": 236265720,
@@ -48740,7 +48748,7 @@
       "bytes": 249127048,
       "lines": 145574,
       "gzip_bytes": 39549341,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/0dee04fb491ceb0198c1ae511054ea7f57532ae303c5de795fd37028e3dffd65.jsonl.gz"
     },
     "0deffe6324fdee74766ce5977c8f3109c381a2a382ccb7e16b7c554f01e0012c": {
       "bytes": 34663372,
@@ -48771,7 +48779,7 @@
       "bytes": 241251296,
       "lines": 140571,
       "gzip_bytes": 38334476,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/0e264e3e7c0a7de67c2472b707345571562113634c860bd991d51409a1e3f52b.jsonl.gz"
     },
     "0e425745552df769700f93857d7f089ff2a6d615162d69299a5ce80454264afe": {
       "bytes": 22088288,
@@ -48801,7 +48809,7 @@
       "bytes": 254959804,
       "lines": 148746,
       "gzip_bytes": 40553011,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/0e724992d5417f28f6f9a329abb62f3a506dcf4174d220060db660d0a3ffa323.jsonl.gz"
     },
     "0e8019be6b97daf594cdeb67087af0a6461281e736737f362bd1dac6381c0acb": {
       "bytes": 107627486,
@@ -49019,7 +49027,7 @@
       "bytes": 240091698,
       "lines": 139730,
       "gzip_bytes": 38184587,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/11460c6ea6ccddbf3497bd80850f9ace1568980618c2e5a6e5de432a53d3f42a.jsonl.gz"
     },
     "114dc1895fadd0d5a546a870e2f38fe70f1db5bb248896e0c3192912cdec9198": {
       "bytes": 119006677,
@@ -49141,7 +49149,7 @@
       "bytes": 263173763,
       "lines": 154242,
       "gzip_bytes": 41778404,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/1398af4fcc7145572deebcc1dee20f85afb776498e404a75ffd957b8080615d2.jsonl.gz"
     },
     "139d072c48eee529bf03d2fef024e4ddea7912abb5ad914f3769ee31ec5314d6": {
       "bytes": 142252322,
@@ -49213,13 +49221,13 @@
       "bytes": 237420149,
       "lines": 138582,
       "gzip_bytes": 37621787,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/143db65907a701a940fc7903af5ae39e332645a5a8d9b7832eeff4411dd73d05.jsonl.gz"
     },
     "14624c2c0268eff06a5487e1b719f326556c69aee7b58d8da35fc3dd09254444": {
       "bytes": 255401176,
       "lines": 149149,
       "gzip_bytes": 40599415,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/14624c2c0268eff06a5487e1b719f326556c69aee7b58d8da35fc3dd09254444.jsonl.gz"
     },
     "14831cbdeb915bb069f11b41a17fa55ff8acf957e7c58edfe3c524f97593e65c": {
       "bytes": 163053131,
@@ -49286,7 +49294,7 @@
       "bytes": 263642478,
       "lines": 154583,
       "gzip_bytes": 41837784,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/158b3f553a81df74def9c5dca14d1e5e98e62c462d23a9e9beb730fada49b517.jsonl.gz"
     },
     "158fabcf2d9c83f0f99b5e9bbbf935ff6903dde165ab4d9c86a8ab6eef16fd75": {
       "bytes": 121120110,
@@ -49310,7 +49318,7 @@
       "bytes": 251383910,
       "lines": 147369,
       "gzip_bytes": 39821446,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/160e47b4f52d4d56e9407d3d95d4c82c7152b2f0df0b02a4fe475af37ad1e495.jsonl.gz"
     },
     "16396f0f6268e7e02d94605655906e670444bd4729be7dcd4720c68e9d2ca47f": {
       "bytes": 218261960,
@@ -49346,7 +49354,7 @@
       "bytes": 249919752,
       "lines": 146247,
       "gzip_bytes": 39633995,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/16ce7c4762bc7f9940f394f7a38b84713fb2361ea4930949ec624d7bce35f01c.jsonl.gz"
     },
     "16d9364a18b41f710b8e72d44f039f82001cc31e8f40bc759ff17361b16ae046": {
       "bytes": 14925226,
@@ -49382,7 +49390,7 @@
       "bytes": 263947696,
       "lines": 154701,
       "gzip_bytes": 41890358,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/1758b0d9f6f7321f5e8f34dc5c0e181565b255007947387602fec1dbf060f787.jsonl.gz"
     },
     "176b6440f65e2734797a267e2ab5fe23b56681bf372f6b54d02799730471a51c": {
       "bytes": 215457752,
@@ -49484,7 +49492,7 @@
       "bytes": 263074452,
       "lines": 154140,
       "gzip_bytes": 41769524,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/195e8bf41202b8c9e41f25d8fab8229acb36964a8195c0693e30611ef601f29d.jsonl.gz"
     },
     "19791f13b15fd1efb924db12a7690babd9b9cb3b9c8216344d96b2aab6332488": {
       "bytes": 95339830,
@@ -49514,7 +49522,7 @@
       "bytes": 248433109,
       "lines": 145125,
       "gzip_bytes": 39451606,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/19fef04f368007e21c42850d2ec24061fd95c9b52383c505bd5219209e3a27e0.jsonl.gz"
     },
     "1a0dce3db20ce78ffb7e9e65200ad18200ebe70d3a5834451fdc08afc7019ef5": {
       "bytes": 78858405,
@@ -49581,7 +49589,7 @@
       "bytes": 243550239,
       "lines": 142602,
       "gzip_bytes": 38586424,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/1b19f572e1dc73b639d03228ee23a80f5844511210e59e22e9a81279d98c4407.jsonl.gz"
     },
     "1b39c1a2e05c3b650cb6f47b3a5b4b296b957475ccec64d5789f69eab9948d04": {
       "bytes": 148423362,
@@ -49689,7 +49697,7 @@
       "bytes": 236844422,
       "lines": 138206,
       "gzip_bytes": 37541811,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/1d1bac0881dc40b3df3d08a3b9aba351d32c0a290ab9bdc109585adae366011d.jsonl.gz"
     },
     "1d25d655298dfba225cf0b4f22c90fdad027e5e737be01ad8c8d696ba9e0e1c1": {
       "bytes": 122413279,
@@ -49707,7 +49715,7 @@
       "bytes": 249228677,
       "lines": 145672,
       "gzip_bytes": 39559119,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/1d2ba732ddd956302534e6adb2ea4343557598b974db8eaf3a3ae36045822e4b.jsonl.gz"
     },
     "1d4fb39e3de80f90b2f0354c608d53eb5c1ba80c120ed212abc3b1f6a516aa85": {
       "bytes": 115201315,
@@ -49779,7 +49787,7 @@
       "bytes": 261484911,
       "lines": 153045,
       "gzip_bytes": 41561778,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/1eeb467a6885e680ec9e5575ab2842ebf30bf8a8a05f83f3fa56b29d70ac62bf.jsonl.gz"
     },
     "1f0b226f628c77a1df5d6005e6a74da0affc0fa08dc1b6ec19803b3b38d988cd": {
       "bytes": 189332220,
@@ -49924,13 +49932,13 @@
       "bytes": 242585283,
       "lines": 141782,
       "gzip_bytes": 38476304,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/217084de987a26bcb96dbf7d8d1510b76cf7206c4cbcf3d287b5842f48f0b7d3.jsonl.gz"
     },
     "2181aa152364c521a77ed298a12a1d4ebdc2d5d51e6b9efaa3a631aa566fab5a": {
       "bytes": 248867825,
       "lines": 145417,
       "gzip_bytes": 39510610,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/2181aa152364c521a77ed298a12a1d4ebdc2d5d51e6b9efaa3a631aa566fab5a.jsonl.gz"
     },
     "21ff530481544926162ea5e344990af9454405ad83ad6ddca717d46e3dceb5c0": {
       "bytes": 92093191,
@@ -49985,7 +49993,7 @@
       "bytes": 263213292,
       "lines": 154279,
       "gzip_bytes": 41782879,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/22ba8a06d61ab8929f7efdae69b60f0b45e0c96ba25d5a01aade1e7e643c3a1d.jsonl.gz"
     },
     "22c51aa3cae1490f8c012ebe114f8cad32a0f26eae71a656270c3e21d9c9e45e": {
       "bytes": 95990208,
@@ -50076,7 +50084,7 @@
       "bytes": 237816140,
       "lines": 138888,
       "gzip_bytes": 37669814,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/23c06a0f0f51813a076823602014aacc21f153934da5e75ffd2bc4948ac959e7.jsonl.gz"
     },
     "23c0903ea6ff6fcff087b8f1016049e71ea1ba6482f8897df6b8cb9b8cbeaa84": {
       "bytes": 79690307,
@@ -50266,7 +50274,7 @@
       "bytes": 256066312,
       "lines": 149718,
       "gzip_bytes": 40669862,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/27889ca15430d90726cd2b06797b1a9bf57941fa08549b2b354e5d51068b4e84.jsonl.gz"
     },
     "27971696767ca758fbd0b11be5c863581f35299c4083155630d0c7a52d07277e": {
       "bytes": 12951071,
@@ -50290,7 +50298,7 @@
       "bytes": 255064332,
       "lines": 148845,
       "gzip_bytes": 40563688,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/27fb884ea291d7b1244e16e4a7f5fdab1686d7ed13e6271f7cd4bd2b4e9d97ad.jsonl.gz"
     },
     "280745c28f249263f676272851a7d6b6c744a7b8e936ed298cae595b4e8929cd": {
       "bytes": 205555289,
@@ -50332,7 +50340,7 @@
       "bytes": 255735519,
       "lines": 149471,
       "gzip_bytes": 40631359,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/28aba1555d41ff5a7277272ccbbc9baa38f4ee5b780701936a63bcc2459f56c0.jsonl.gz"
     },
     "28b077024a19a8e8cc00186fb24b8b95e6c07390a5b9498fa4b5304fe0983460": {
       "bytes": 162857506,
@@ -50350,7 +50358,7 @@
       "bytes": 239908901,
       "lines": 139558,
       "gzip_bytes": 38166722,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/29424f0557eb94a4dfdeff9dd027514d88f5d1bf476635ac0012cb125b8779d2.jsonl.gz"
     },
     "294873b0c7c8347b02bd643e0ae9b135c58c5f96c14f6b1d00cc0dda3d8d7ef9": {
       "bytes": 168407014,
@@ -50362,7 +50370,7 @@
       "bytes": 240038723,
       "lines": 139680,
       "gzip_bytes": 38180186,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/294f869729b081b8e0db94ab6665a4f26d0409f8b85e70cf4bc14a4a5182eaf2.jsonl.gz"
     },
     "29588d7e0d601960480e586d1fb62931c7deba38ab58512f1eb6102f9ca4d906": {
       "bytes": 208170267,
@@ -50440,7 +50448,7 @@
       "bytes": 262190006,
       "lines": 153549,
       "gzip_bytes": 41649572,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/2a413a2afaef50cfcca34a5c08e8c4898bd6d294abecc4d25e5e21f2c69ca944.jsonl.gz"
     },
     "2a66a2804e0bfbdeb26982352f0306db5b8b801c7c296071fda4e59c34c0cad4": {
       "bytes": 146913134,
@@ -50452,7 +50460,7 @@
       "bytes": 255147224,
       "lines": 148933,
       "gzip_bytes": 40570331,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/2a828b7e60f984ea4f2c5d27839d4fb67f396ed3c68df737826c90a60c225325.jsonl.gz"
     },
     "2a96a5f30de47059b34acd9500ae9fdcdeb6eb5f43aa605ed6d46b5e816ebcd1": {
       "bytes": 203883462,
@@ -50584,7 +50592,7 @@
       "bytes": 246433335,
       "lines": 143709,
       "gzip_bytes": 39197633,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/2c0e20f4569955588a3a6f775d6a9e6082b9c52040af80990fea7bb5cb71cdb2.jsonl.gz"
     },
     "2c132bfc28155b464c24499d1647fbfa0266d895b9738d0d65ad5e11a04df834": {
       "bytes": 109160971,
@@ -50674,7 +50682,7 @@
       "bytes": 262457093,
       "lines": 153734,
       "gzip_bytes": 41685569,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/2e98db9bc34518ce6c2e66785429a0676d727e69b44494b4b28ee0446fac09e5.jsonl.gz"
     },
     "2eca64a42b0172370c9bb21438e22dedf84b690d1d753c4d14732b10096ed34d": {
       "bytes": 142276535,
@@ -50712,7 +50720,7 @@
       "bytes": 243227957,
       "lines": 142310,
       "gzip_bytes": 38551507,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/2f1edaabfae5e5f4793ed319fd65f517a6267ab5fc9f4fed30dfba25d46c0421.jsonl.gz"
     },
     "2f3c31af4edb4e58a8717d6c3d7954b7ec334eac7266d5a99d4a126743149da6": {
       "bytes": 79353785,
@@ -50730,7 +50738,7 @@
       "bytes": 250256896,
       "lines": 146459,
       "gzip_bytes": 39683288,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/2f4ec9e10a312f5eca147a3d3f2aebe425be3ac1b0c4627964f3d9b1026d5929.jsonl.gz"
     },
     "2f5cb4ab5ae8ec94f7ac7f10db8970a925273139fac3d93be5d124a6c3aa8d09": {
       "bytes": 187957334,
@@ -50920,7 +50928,7 @@
       "bytes": 248902905,
       "lines": 145447,
       "gzip_bytes": 39514689,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/3231887e93ab88b7c5af8bff6863b1326d4b5f928172cb09d1eb0567cbdee89d.jsonl.gz"
     },
     "323cffcee77d90d39467e3026ea716c816bbec85006201600a6c5628be6c0d76": {
       "bytes": 100171042,
@@ -51214,7 +51222,7 @@
       "bytes": 254979048,
       "lines": 148763,
       "gzip_bytes": 40554834,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/3633c9af41e5c1119617a99c289f02137b43b4130f0d05d4fb0457409b457a0b.jsonl.gz"
     },
     "368d1e6abb428e19e7fb0d8d879365bdd5c491e73b63e6dbf37cc77d656cbfb2": {
       "bytes": 22333309,
@@ -51268,7 +51276,7 @@
       "bytes": 261239271,
       "lines": 152871,
       "gzip_bytes": 41528313,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/3756958dd430d1cf22fc2f59e4c040e86c42197cbc321e3ab3ebf1cfbd091de1.jsonl.gz"
     },
     "376b0222b0b8a7055eaaeca2f22b22ed07507638835b1e2ca3e4555c37c38abe": {
       "bytes": 102065034,
@@ -51359,7 +51367,7 @@
       "bytes": 255797327,
       "lines": 149531,
       "gzip_bytes": 40636285,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/38aefb852c0a69e613420ed8280de4d8e50a5261ae7db248043166307293d1e0.jsonl.gz"
     },
     "38ba9750dc3ac9295c18d11ec869e2a76a0dd22ee13f8b0a5ea4992ffa14366c": {
       "bytes": 232572180,
@@ -51377,7 +51385,7 @@
       "bytes": 242369843,
       "lines": 141565,
       "gzip_bytes": 38458033,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/38faaccd6973d92f8e7ac3e9013a2a3aafd2cd51da9a980bbaaab1518b99b5fc.jsonl.gz"
     },
     "390bc5b5301d59f0c978c42e871a50f896b0264601acbe9e3dd79b9dd9226d91": {
       "bytes": 167291146,
@@ -51395,7 +51403,7 @@
       "bytes": 255120092,
       "lines": 148904,
       "gzip_bytes": 40568167,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/3935c74622482e422d098865a0c3cc4912eac83e1ddb4cb27ccb9fbe52e8bffb.jsonl.gz"
     },
     "3939034edd4b5d1f93de73f27e25ca48c7cf524983562302c19f830fdb4d7f22": {
       "bytes": 235734342,
@@ -51553,7 +51561,7 @@
       "bytes": 257331223,
       "lines": 150856,
       "gzip_bytes": 40802366,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/3b9ed345459716f728caadd9c15701ae720c3f50c0eb5e23b7ce6d224a1c6cb6.jsonl.gz"
     },
     "3ba32965946e1b3d5b3f40a812b289d06bde621fd08278e01070720acbd35b48": {
       "bytes": 80618333,
@@ -51659,7 +51667,7 @@
       "bytes": 248208771,
       "lines": 144909,
       "gzip_bytes": 39430136,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/3c877c4da319655089b87378aad0e5069881b5cf46c861d15a29c2e7d38cb1df.jsonl.gz"
     },
     "3c88d4ac6922bca2b160845f057ed7074888f55be415ee6fa1c44516194e037e": {
       "bytes": 82868615,
@@ -51834,7 +51842,7 @@
       "bytes": 250623350,
       "lines": 146799,
       "gzip_bytes": 39722426,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/3f02bc4947faad6707371e0d8e6a5e9046b742eb70426f1b45815b42ca7da7f0.jsonl.gz"
     },
     "3f0dc3e4c10762b6ab93c22b90cff9054ac880ff1a7e8f7768f2aa57a7e7d29d": {
       "bytes": 58328163,
@@ -52002,7 +52010,7 @@
       "bytes": 258576125,
       "lines": 151811,
       "gzip_bytes": 40947345,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/41665e0f25797e396c29772debb4904f9f33cf86b0e3befb65a99c1519d2ce49.jsonl.gz"
     },
     "416ef55176d5f94613d21a21209117f40a7e73366a634d3be4d9538677feacb7": {
       "bytes": 189844811,
@@ -52124,7 +52132,7 @@
       "bytes": 258301502,
       "lines": 151597,
       "gzip_bytes": 40916082,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/43278569a22303456e927a8234d276478326177a721d88ffc277688ce23bf035.jsonl.gz"
     },
     "4330d0505f42f5062209210f3c88debb1a9208b27fd495a75137f114bfc18ba9": {
       "bytes": 61140502,
@@ -52179,7 +52187,7 @@
       "bytes": 237278459,
       "lines": 138497,
       "gzip_bytes": 37604677,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/43ac2c478bff9845a1e851cad31c0cada63aaef1ec1b6c98a2dfc4c50874fe41.jsonl.gz"
     },
     "43de8defae6d6f54bd3b41bd85cd16fc1220ea0a36e122a2590c0f886af349a1": {
       "bytes": 142489265,
@@ -52209,7 +52217,7 @@
       "bytes": 243486363,
       "lines": 142542,
       "gzip_bytes": 38578847,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/442b2d292fb31cd7f2cca789bbe8cbb482065eb9a9bbc64d5c2e3d3dc1e26a88.jsonl.gz"
     },
     "4434d28e5a35be24e2f4bc1736d01a57eed63ee17b95a2c831a22c8b8dfaba5c": {
       "bytes": 135169820,
@@ -52325,13 +52333,13 @@
       "bytes": 256909371,
       "lines": 150479,
       "gzip_bytes": 40757294,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/4665266763977a8bde6bf028538bd1fff46fc5ebb88550df0540d45389e72829.jsonl.gz"
     },
     "4675c8b95e1f92dc09f54a4ddfead1c9d789950956e1bd16730782e337bbb6c7": {
       "bytes": 254281763,
       "lines": 148397,
       "gzip_bytes": 40447329,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/4675c8b95e1f92dc09f54a4ddfead1c9d789950956e1bd16730782e337bbb6c7.jsonl.gz"
     },
     "468f01c2b612f3b1b72d8649dce7140f11e5edbb33ac485dd1eb2603e1cfb9ea": {
       "bytes": 47722655,
@@ -52385,7 +52393,7 @@
       "bytes": 256283700,
       "lines": 149922,
       "gzip_bytes": 40692620,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/47ee20ae11fcc9a9b036ec78b6ca4ee859b709c9c282da1e7307f19337fe27fe.jsonl.gz"
     },
     "48075bd2480ca62993c73f0b3128bc5ca8beaebb941a1d5b02258f538a3c6b11": {
       "bytes": 194389693,
@@ -52501,7 +52509,7 @@
       "bytes": 262640811,
       "lines": 153866,
       "gzip_bytes": 41705898,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/4aa222643c86707dfe8228b776be39fdf14698f6b44b73a978c14370c1e7fbae.jsonl.gz"
     },
     "4aa381a7b5dfd93e1e23eb5dca59d62cc314e92fa138e46b29f4d0e4b463b32b": {
       "bytes": 144815397,
@@ -52609,7 +52617,7 @@
       "bytes": 241147895,
       "lines": 140493,
       "gzip_bytes": 38320937,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/4bade081f2b1e035595dbc01ce25dea05a36bfe17780e55a6a76a3ac89706b5c.jsonl.gz"
     },
     "4bcdde7845cd9551e594cf41b13a63b3caf2761fc618fd8bb584350ceb320d9f": {
       "bytes": 85860251,
@@ -52723,7 +52731,7 @@
       "bytes": 254192943,
       "lines": 148346,
       "gzip_bytes": 40432770,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/4d4e6723e4065b9b0550645945867de5d8183bee872ea52d9911a25fd4dab035.jsonl.gz"
     },
     "4d9e7fbcea00bfd3a63612784f04951cb2cc1e8eb555a58607154234c3ce7c2a": {
       "bytes": 13872009,
@@ -52873,7 +52881,7 @@
       "bytes": 249068175,
       "lines": 145528,
       "gzip_bytes": 39543682,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/50dfccdf6054aea1ceab710f3bcdd7916cfcf47728657fdba2a2c5befa603320.jsonl.gz"
     },
     "50fba7659817554653ce04569888f07cb4b536ed32574ad4b004b2af022f32ed": {
       "bytes": 129422782,
@@ -52954,7 +52962,7 @@
       "bytes": 260689250,
       "lines": 152424,
       "gzip_bytes": 41463684,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/51e5de3ee4ca57e2ff89d5b94d59953e773544a7b1b3d96b2349b0c8a76a26b2.jsonl.gz"
     },
     "51e9ae5d437f453a3c29fbdc6c9853f1fd9279816b82258cd80f157cccad3c86": {
       "bytes": 47638442,
@@ -52966,7 +52974,7 @@
       "bytes": 258887340,
       "lines": 152055,
       "gzip_bytes": 40984405,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/524dabf3dfae337d4aef709c3d5855627cae481e9db296d97bb3b87cd83f7db0.jsonl.gz"
     },
     "5253a58c1b3fa4626d171948c1b846ee59bc598616d95cc46d829346849a978b": {
       "bytes": 190747509,
@@ -53033,7 +53041,7 @@
       "bytes": 248774232,
       "lines": 145370,
       "gzip_bytes": 39495290,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/530930613c7f7197531dfeea5618c3f1e2c74b4afe6e82c91b59b82d6fcbca42.jsonl.gz"
     },
     "530c24c8503b330587bf74650955f1391da4a24cdf160ca5e3909dcba447d5b7": {
       "bytes": 43946123,
@@ -53336,13 +53344,13 @@
       "bytes": 258285956,
       "lines": 151591,
       "gzip_bytes": 40913810,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/57fbc091c4aaad1203b3366069943ed5948d408ba83652b4fde87d969252573c.jsonl.gz"
     },
     "580da2f1d3a9877a365652c2cc889424fcf975557188da64a096d330587431ac": {
       "bytes": 256962912,
       "lines": 150537,
       "gzip_bytes": 40761880,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/580da2f1d3a9877a365652c2cc889424fcf975557188da64a096d330587431ac.jsonl.gz"
     },
     "58205ac65c172534c149f9812415772cfe82c57057bcb6fe1d2f7e6adc4ceca2": {
       "bytes": 214356627,
@@ -53426,7 +53434,7 @@
       "bytes": 243060611,
       "lines": 142169,
       "gzip_bytes": 38533258,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/59473ddeda66262b22eeef370f18b782d393db964e5e13f6dea9c88d522b998e.jsonl.gz"
     },
     "5957c55fc7d2a3660efe566165be6217b5d4c1547d394b12d7f327e835ffcd93": {
       "bytes": 186067224,
@@ -53547,7 +53555,7 @@
       "bytes": 261090485,
       "lines": 152774,
       "gzip_bytes": 41507585,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/5b4787735d78ab20a8600eceed152426d7842682e1398f62c58536691889879e.jsonl.gz"
     },
     "5b480415f828baf8e759858accce9a001a659f366c25ae4df77f0b301ac7e29d": {
       "bytes": 202623684,
@@ -53583,7 +53591,7 @@
       "bytes": 237123768,
       "lines": 138406,
       "gzip_bytes": 37581011,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/5bb8b4f0f645e4bc8c26f0003fffcbf761c9191ee68ad03ed8a5e2e4c60f391d.jsonl.gz"
     },
     "5bc0fbefd5edd517e3cf2396d677fd1219a710c20193fbd9279a69f9ebd4a797": {
       "bytes": 113903172,
@@ -53607,7 +53615,7 @@
       "bytes": 246099978,
       "lines": 143500,
       "gzip_bytes": 39143870,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/5c19cc75a9c5408165ee06f798ec931b4e3e009b17ed1eeadd2f3e5e039415c0.jsonl.gz"
     },
     "5c2bab54603107643bba70615b9de942e2208f0baebb29335238ba24c2584c38": {
       "bytes": 33394163,
@@ -53619,7 +53627,7 @@
       "bytes": 262907269,
       "lines": 154032,
       "gzip_bytes": 41743210,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/5c47a1f9a982c8f6425316cf23c3ca3880bba7fdbf70f7429fb3ec01301d433c.jsonl.gz"
     },
     "5c5ebe41f9abf1a8e770fb8423036bfa8ad71bec2349c8d9dcbc8121f7d717e1": {
       "bytes": 89485200,
@@ -53667,7 +53675,7 @@
       "bytes": 246496546,
       "lines": 143723,
       "gzip_bytes": 39205525,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/5cdc407eb57178db14fe3b9b3728dda63e5f8270ab5fbe6544cb28a0d72d1ebd.jsonl.gz"
     },
     "5cfd49164fe5a505013908ddf15848dcb149e053293602d1b50ee7a56411f8fb": {
       "bytes": 119399080,
@@ -53691,7 +53699,7 @@
       "bytes": 249614164,
       "lines": 146038,
       "gzip_bytes": 39595494,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/5d3bbfa421db8d761f32aa353c82b66cd387a5e3e0fb23bfd97f613ce48c6286.jsonl.gz"
     },
     "5d5466f6145afa0573ebb207573e79f95ff223bea4d1580b2a4aa40faac9b139": {
       "bytes": 76274653,
@@ -53752,7 +53760,7 @@
       "bytes": 240304253,
       "lines": 139936,
       "gzip_bytes": 38204825,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/5dcfac9aa5bfcae6738e183b97cc6d644112be98cbf04efd34bdf154cda582a7.jsonl.gz"
     },
     "5ddd729ed56ed85d447907ee6825c2fcf0bdc5e678dd51f521148aaa5f638657": {
       "bytes": 162653702,
@@ -53764,7 +53772,7 @@
       "bytes": 263049466,
       "lines": 154119,
       "gzip_bytes": 41767487,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/5e04130f0eef8b03c3b117d592a12457e3b56ee1ccde7aff6a982f2d43366625.jsonl.gz"
     },
     "5e24c3edd00a4f9e27659e4701383896b4007cb03550f85411acedcc3e73ffd3": {
       "bytes": 104124644,
@@ -53975,7 +53983,7 @@
       "bytes": 251509289,
       "lines": 147423,
       "gzip_bytes": 39841597,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/617b491d19fa8583cd2c2f987a82aeac77c4bfed04c042bc7b4e195aa57a1928.jsonl.gz"
     },
     "6185f7817f70f061ca3fc74018b0e7bdb22a560bd987a48441e9cb8c5afd9ec3": {
       "bytes": 222778481,
@@ -53994,7 +54002,7 @@
       "bytes": 249493220,
       "lines": 145941,
       "gzip_bytes": 39582932,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/61a8fd14a314a710aa65d8e8201e7188670ec191bfcc7a2521f5f341fdbf0383.jsonl.gz"
     },
     "61b75270183c62ade23dd2ecce7131eda65333c7c0c77c6183ffc16fb84f2d5a": {
       "bytes": 108840938,
@@ -54024,7 +54032,7 @@
       "bytes": 246846098,
       "lines": 144002,
       "gzip_bytes": 39252045,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/61ed9fad02ed8c5d9ebe0a1db7b7889716b787561d4d22322b0a9db754220bae.jsonl.gz"
     },
     "6215436a6551bc118ac7d6ca4807a9985bb44c1f553a528b55fc346eb49d015f": {
       "bytes": 105591050,
@@ -54060,7 +54068,7 @@
       "bytes": 254977794,
       "lines": 148761,
       "gzip_bytes": 40554526,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/6290ec009d5c1e93d847f1540fd4d24cd95defe72e3ba86533628ea9a024c23e.jsonl.gz"
     },
     "62a374a66f32e260f65e8fac407c1c45973df9bf7c88832fc653194983a9e9ec": {
       "bytes": 230787063,
@@ -54236,7 +54244,7 @@
       "bytes": 249057617,
       "lines": 145514,
       "gzip_bytes": 39542662,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/6549bed4ba64cf51b1e2f98c45b80c2da67ddf41695a0df591074b4b32cc38dc.jsonl.gz"
     },
     "655ea456c1e3a93af24e6a6f6318213bff179cc75cc15afab27afb89736eeb23": {
       "bytes": 177969570,
@@ -54302,7 +54310,7 @@
       "bytes": 248273759,
       "lines": 144959,
       "gzip_bytes": 39438449,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/6656db6e24e5cd597e801a7a25f434e0c9dfda0b4f3c3f2f685edb057ecd9ca5.jsonl.gz"
     },
     "666166d51da89ae871de950924803601f214a7dd95612e95866e3f567d588920": {
       "bytes": 219982679,
@@ -54338,7 +54346,7 @@
       "bytes": 255707531,
       "lines": 149442,
       "gzip_bytes": 40628853,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/66a4e9ad16201fc843cdbd39cd50d3b3e45450a42e502fff3822d696fa0c362e.jsonl.gz"
     },
     "66b559b3c18e277696251d2ca2c86295f41f885bca171af81d96daa2197d321d": {
       "bytes": 146346495,
@@ -54380,7 +54388,7 @@
       "bytes": 249869381,
       "lines": 146217,
       "gzip_bytes": 39628831,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/67619d2f6ac8589a9c4edd87c7a5b29948d7e0482631ba6c5a7c8337953f57d9.jsonl.gz"
     },
     "676314a4e6204c954331fbfbb1837a2662bdbd3f3a903f00083d1258443b7827": {
       "bytes": 233357789,
@@ -54464,7 +54472,7 @@
       "bytes": 240914659,
       "lines": 140344,
       "gzip_bytes": 38284972,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/68f612cd843e5502b1aa7678b310b5f04254e53a21b078225e964568fcd1721a.jsonl.gz"
     },
     "6915046237d94600185e33291a3079dd15627c1df550c1021414bcce300fa830": {
       "bytes": 151312342,
@@ -54488,7 +54496,7 @@
       "bytes": 245846294,
       "lines": 143321,
       "gzip_bytes": 39111154,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/69e250fec013ee653a12bb47fb5a27a553621ada01b138eacbaf4552378de335.jsonl.gz"
     },
     "69e9d5269d63690362ec48cd337192c34c5cb14a59f5b187a9777423ae823fa3": {
       "bytes": 69837265,
@@ -54500,7 +54508,7 @@
       "bytes": 262723365,
       "lines": 153901,
       "gzip_bytes": 41720163,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/6a0a7179ec5d214df88537081bc2cabff3d67d0ffa050a466a681b536fd0bfe4.jsonl.gz"
     },
     "6a568f9c9337b81174c57293732b6769d1157c498c0b6bb4f493382bb26ac5fa": {
       "bytes": 69188613,
@@ -54518,7 +54526,7 @@
       "bytes": 250571639,
       "lines": 146741,
       "gzip_bytes": 39717848,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/6a759ae9bd66fd422ded0320c693ef9fb93625ad48f06b322e928fd4fd3a611b.jsonl.gz"
     },
     "6a87bfaae340b6ac01ac4ba52728844a5d9f312fb949f01567577ffd189de0f2": {
       "bytes": 184334360,
@@ -54611,7 +54619,7 @@
       "bytes": 237058108,
       "lines": 138360,
       "gzip_bytes": 37573074,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/6b83cf8aaca94d283bfd05cd025820646a58b9b0dc8b8a5d6232f60d7a93d3f2.jsonl.gz"
     },
     "6b95453f7116d72a2a5b00b27f41d3a708d8b2e19f13588132e4dc5634a6fb76": {
       "bytes": 167715158,
@@ -54659,7 +54667,7 @@
       "bytes": 242480519,
       "lines": 141674,
       "gzip_bytes": 38467246,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/6c50dda77a231a39abd501d80c6d17011c9ccb5290e9bbf41420ceb62cea09fb.jsonl.gz"
     },
     "6c5b16fa258a1ced520515d0b55c02dff23ce6c50a22842a627ac03d980bfef4": {
       "bytes": 61521290,
@@ -54830,7 +54838,7 @@
       "bytes": 251073547,
       "lines": 147113,
       "gzip_bytes": 39777800,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/6eff473edb1657b985847788e15a04b3c4c7705e283fe9f1043a513d27d21f12.jsonl.gz"
     },
     "6f0b0d6656e1e9473227896f0255d9efcb74d6350b2a4fd157f4f262eae0ff55": {
       "bytes": 59731715,
@@ -54905,7 +54913,7 @@
       "bytes": 251799444,
       "lines": 147645,
       "gzip_bytes": 39877272,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/703ea09dd7910b29caaf4629fa8ece441bb5ada4988c805faf092b75a57051d5.jsonl.gz"
     },
     "7047b9085876d82630861031d445ec6deae88faa354dd460a973ae34d3fa7fb7": {
       "bytes": 66229093,
@@ -54923,7 +54931,7 @@
       "bytes": 254624576,
       "lines": 148575,
       "gzip_bytes": 40501813,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/706257c65a02d22c2dcc6c4c8651b52b14b032c244d75db8a79a493b02ac46b5.jsonl.gz"
     },
     "708f3c7d3caaac6fc1faaa26e61c53bef52455b583fb050cc77d0ef7f5bcd702": {
       "bytes": 89629695,
@@ -54965,7 +54973,7 @@
       "bytes": 263840013,
       "lines": 154665,
       "gzip_bytes": 41875887,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/71474f3e2fb04ed7f994e58855051351f0f1a99bb62a488583a27e8f3277ecce.jsonl.gz"
     },
     "715259bc591b7e4fa9d86bfc4266e3585225234d69248edffb4f01d54248b7de": {
       "bytes": 171281789,
@@ -55049,7 +55057,7 @@
       "bytes": 258753352,
       "lines": 151919,
       "gzip_bytes": 40972745,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/72f2c9f036733552db6eb1af151a26ef12b9fc07ffca55ed1c335e6e98829577.jsonl.gz"
     },
     "730798a3721df7e6a5bf7075ae0d71ede49a8d0eacdac73b367ecbc73d7a0e59": {
       "bytes": 184307508,
@@ -55091,7 +55099,7 @@
       "bytes": 255541097,
       "lines": 149283,
       "gzip_bytes": 40612563,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/73ca1c3113f425a66da25a583ce260fac4b9510c733ba70647e530e5f6bfd0c8.jsonl.gz"
     },
     "73e438fa8059333f8d73c5c0e558d44655f50cc143a5e410dddd30acd75f1e02": {
       "bytes": 58479416,
@@ -55115,7 +55123,7 @@
       "bytes": 248903451,
       "lines": 145448,
       "gzip_bytes": 39514872,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/74444b432577524bd5bdba673217c287d8b686d75daa76ca37cfcc2300349cbe.jsonl.gz"
     },
     "744474c1ba3497352df41d93dd4b17c2b8190275680528f4be159e6f0f27f6dd": {
       "bytes": 124635271,
@@ -55145,13 +55153,13 @@
       "bytes": 246617002,
       "lines": 143812,
       "gzip_bytes": 39221995,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/74be615dae121d118c751bf9cffb3842b72775510aa317f7084dc3d43b8c8a98.jsonl.gz"
     },
     "752bd3984ed88ec98df0685da0c493e949dd8419300afd5b52f94fd0ef648c03": {
       "bytes": 241343329,
       "lines": 140618,
       "gzip_bytes": 38351663,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/752bd3984ed88ec98df0685da0c493e949dd8419300afd5b52f94fd0ef648c03.jsonl.gz"
     },
     "753edb353732a12a70dd1c0419129dc6118f210ecd5b03bfcae1b676d714b300": {
       "bytes": 200256103,
@@ -55188,7 +55196,7 @@
       "bytes": 258861170,
       "lines": 152026,
       "gzip_bytes": 40982357,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/75d9974cb5bd26e6a632ef0d319f8093590ceabd4569a8a90ab5f231411284d2.jsonl.gz"
     },
     "75ecb5f019e78cd0cea418f2db0bbc7f62a54779fb084a7add62260a5decd0e2": {
       "bytes": 124974959,
@@ -55345,13 +55353,13 @@
       "bytes": 241991527,
       "lines": 141189,
       "gzip_bytes": 38423980,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/78bccb9f235001f4c8967751590cb00d379774294d500a3a4dd94077ab2e46a4.jsonl.gz"
     },
     "78d5b79dfcbc0dea786ddadc65666c6598dc56bc5bbccd3f8309b723cf348f64": {
       "bytes": 236492291,
       "lines": 137893,
       "gzip_bytes": 37504409,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/78d5b79dfcbc0dea786ddadc65666c6598dc56bc5bbccd3f8309b723cf348f64.jsonl.gz"
     },
     "790d957a5ae9d360097a40995020b827cf7cc08be1069a0ba2fe5385d6b7d1a4": {
       "bytes": 58910373,
@@ -55611,7 +55619,7 @@
       "bytes": 239847213,
       "lines": 139504,
       "gzip_bytes": 38159566,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/7ca64e90ce9f018a52b8159b8014e540ec7b33e81adff887397b1994465b8b35.jsonl.gz"
     },
     "7cb00a5c2c05f4ee5ca7bc41dffb352c72798b387c4dad8bd7f6835e80c6a476": {
       "bytes": 52199616,
@@ -55725,13 +55733,19 @@
       "bytes": 250969588,
       "lines": 147073,
       "gzip_bytes": 39761190,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/7e4394787ea01d6a1f32dfb516f796d640d9f07ec7b526ff89557941465eae1d.jsonl.gz"
     },
     "7e4e78814d7446f54b13196dc0711054c55c77cd0802a9716d950b94f00a6c92": {
       "bytes": 103542250,
       "lines": 58315,
       "gzip_bytes": 16172114,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/7e4e78814d7446f54b13196dc0711054c55c77cd0802a9716d950b94f00a6c92.jsonl.gz"
+    },
+    "7e66451b45d97281bc7c3df094704dc38c3b0ec18249e9ce08f95b3e8b6d6137": {
+      "bytes": 264646211,
+      "lines": 155090,
+      "gzip_bytes": 41995921,
+      "url": null
     },
     "7e66c5a44d9ecb1ab2363afac37e515ebbe04cd95bbc28fecbaff82e5253692c": {
       "bytes": 167777306,
@@ -55800,7 +55814,7 @@
       "bytes": 263272561,
       "lines": 154339,
       "gzip_bytes": 41788904,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/7f1f07fddda06a524f4038877322deda405617dc111a7fa3e9eeac439266dded.jsonl.gz"
     },
     "7f2d05607ac693a704248cfa79e032e167a0089c02091389114aef5f78ce4b17": {
       "bytes": 52039112,
@@ -55812,7 +55826,7 @@
       "bytes": 257626868,
       "lines": 151072,
       "gzip_bytes": 40839015,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/7f412254ac065c981e9236c432cf256838f4f3a17c37faf83faeecb35153397f.jsonl.gz"
     },
     "7f4954142e6a5c663ec61eb663fa4bb489ae702efefed43482abc0b653358da7": {
       "bytes": 141571452,
@@ -55860,7 +55874,7 @@
       "bytes": 241692976,
       "lines": 140935,
       "gzip_bytes": 38390762,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/80404f05ac7116048ce6c994aff69c785f089dbbbab842ce79ad7f18a36ddf89.jsonl.gz"
     },
     "806c0331eee47f460e65dbc23da9431e23d6be31d15be9d08f79b85eab04f7e7": {
       "bytes": 156577651,
@@ -55902,7 +55916,7 @@
       "bytes": 243334541,
       "lines": 142410,
       "gzip_bytes": 38563572,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/8167461f03a880b86c156732b1425d7cca8610ae98e0c67fba69448962501b4c.jsonl.gz"
     },
     "818813079313b16b0da3e5cc2e014981e02b1602ad2495383ddd19c2eb53e27b": {
       "bytes": 188312971,
@@ -55926,7 +55940,7 @@
       "bytes": 257481060,
       "lines": 150972,
       "gzip_bytes": 40821955,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/81b20eba9b4b334107c424a1a771cc2b9f554ccc5d7552a5cec704e200d663d5.jsonl.gz"
     },
     "81b9e0f60bda0fc527777ad5d4a9112b2c322fb7eb54f081d47b98bf9e3eb996": {
       "bytes": 102801338,
@@ -56248,13 +56262,13 @@
       "bytes": 261627018,
       "lines": 153125,
       "gzip_bytes": 41581465,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/86ba947d483c2e098b103b9e72be01033de84b6ff7bb008c09b1bf2925206a84.jsonl.gz"
     },
     "86cfa7fd039560206ac5dccdf879661b2a959c4cdab0c1401b9067f527ce1db2": {
       "bytes": 236658961,
       "lines": 138059,
       "gzip_bytes": 37518811,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/86cfa7fd039560206ac5dccdf879661b2a959c4cdab0c1401b9067f527ce1db2.jsonl.gz"
     },
     "8703a403e4456b8c58330199683a6c113612c21281abd0ffec4f4ff45be0c614": {
       "bytes": 169986381,
@@ -56266,7 +56280,7 @@
       "bytes": 241433541,
       "lines": 140709,
       "gzip_bytes": 38361034,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/870879643d3664320e1364577f1d4eb9aa71ae0f99d0031b4aae2b17780599f4.jsonl.gz"
     },
     "8725151818efde763a479c969068b03ddafdad44533cb828505c5f6e9b10279b": {
       "bytes": 159758665,
@@ -56278,7 +56292,7 @@
       "bytes": 262513242,
       "lines": 153772,
       "gzip_bytes": 41692446,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/872f356c65c1afd012c650f75bbf9aabd242f9ec057320bc8d07535d3a825ad7.jsonl.gz"
     },
     "8741962a9d1b9f947fb0f636d5fccf312b2007d8f29d85c0de9b9c9d23b8490c": {
       "bytes": 4117081,
@@ -56369,7 +56383,7 @@
       "bytes": 261356659,
       "lines": 152940,
       "gzip_bytes": 41547946,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/88c91811160025f417229dc3bb62f1a2753f8e0e2d4c62b380df04fe7173067e.jsonl.gz"
     },
     "88d544c26c95ac0e92c33576e489f614cd165cd160aa17e0123f5c774baa5d5b": {
       "bytes": 188715626,
@@ -56394,7 +56408,7 @@
       "bytes": 257607284,
       "lines": 151066,
       "gzip_bytes": 40835935,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/88eecf31d34a4683122e765cced11c056f15b0c2b4781b4d4e7609260b69eb50.jsonl.gz"
     },
     "88f3aad98d1d46f2b28f06c8ac0fa4ae42f5891453ef2488379ec5a8cb2dfa57": {
       "bytes": 201514016,
@@ -56580,13 +56594,13 @@
       "bytes": 239570778,
       "lines": 139265,
       "gzip_bytes": 38128672,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/8b80e91ec6091da0e37b49c78181e3b63d5badac548f645c40bd7be03d076a72.jsonl.gz"
     },
     "8b8578018f5020f09270df00cd65d3b2c137d9a8dc2b69229ed5dc76fb64c1b1": {
       "bytes": 243114213,
       "lines": 142217,
       "gzip_bytes": 38538351,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/8b8578018f5020f09270df00cd65d3b2c137d9a8dc2b69229ed5dc76fb64c1b1.jsonl.gz"
     },
     "8b8e0dd02122070a5d809d1489d176a0e6db80a0dd02ac08bc6c6d51d34002d3": {
       "bytes": 107037140,
@@ -56622,7 +56636,7 @@
       "bytes": 236370936,
       "lines": 137779,
       "gzip_bytes": 37493307,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/8bb30ba5a26e624ae316f7e6330255dd0f10025d961abc4cc5612476ca26ac13.jsonl.gz"
     },
     "8be6df300c99b1bc3f5eab107d5c0ebfca0ab372f2be78651488f61851471b6c": {
       "bytes": 88149161,
@@ -56676,7 +56690,7 @@
       "bytes": 241006209,
       "lines": 140383,
       "gzip_bytes": 38301581,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/8c5e6abe886122bc90663a1ee9c74a01b50b5df0381fd534bd61e5eb53022dc0.jsonl.gz"
     },
     "8c637497a6313f1c026e98ba568a1d2e6714888f11e6b55dbe036df4ec2a6195": {
       "bytes": 158909815,
@@ -56757,7 +56771,7 @@
       "bytes": 262990719,
       "lines": 154060,
       "gzip_bytes": 41760916,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/8d55c8e37a3fc5ace46fd510b8cc2e106344c4882e243625f94a2129ace19c56.jsonl.gz"
     },
     "8d56d1fffbe95af44808a507594dc69e3bf0a541ebff813a2cbc93b1ec39091d": {
       "bytes": 158296149,
@@ -56799,7 +56813,7 @@
       "bytes": 256857002,
       "lines": 150429,
       "gzip_bytes": 40751998,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/8dac0976f824dee68a9e983b9ea2482588b11e03699026bad1f5769951169c8b.jsonl.gz"
     },
     "8dad84c9a35573d2eb8fdd1649885fabee5cb1315ebc895cd28a0dfbc9fc4295": {
       "bytes": 173019663,
@@ -56925,7 +56939,7 @@
       "bytes": 237301161,
       "lines": 138504,
       "gzip_bytes": 37607521,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/8fd61b052ed02708d79e3fbb21d1a7be9966627f2f214510788c5909a452a875.jsonl.gz"
     },
     "9007d56d426046d63cb706ec4d4e8cad4d1b0e6906e84fad752558dd9d4512aa": {
       "bytes": 220029816,
@@ -56967,7 +56981,7 @@
       "bytes": 258518858,
       "lines": 151759,
       "gzip_bytes": 40942752,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/90a726363ae21ffdb9d1c5cf77cf1fc7c5003893eb86163a30e837d00906153a.jsonl.gz"
     },
     "90a8f36f579d9e8d429e11bd97bbd8486b023326b099972d5cdff2398c50711e": {
       "bytes": 43713146,
@@ -57009,7 +57023,7 @@
       "bytes": 256809989,
       "lines": 150390,
       "gzip_bytes": 40747303,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/9132eb8bbf155795ac84bf5005a7624d9c81437d65a30bd6c280b295817902cf.jsonl.gz"
     },
     "916c811c23a8773c84f14f57d0c22bda5294ab3b3cafd579e267dc07d5441047": {
       "bytes": 123502665,
@@ -57057,7 +57071,7 @@
       "bytes": 247758091,
       "lines": 144627,
       "gzip_bytes": 39367709,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/92391efd2132947c6e60e4bb054157d6d7bd85668079a501da675814b045f06a.jsonl.gz"
     },
     "925ff322c17882e50c7d3a92cf86420df82e3ed120c8d021db7ba6296df24775": {
       "bytes": 151184508,
@@ -57081,7 +57095,7 @@
       "bytes": 258361300,
       "lines": 151637,
       "gzip_bytes": 40922601,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/92921833e23ce74df5b53e22c83aca7faeac33eea15cebc7e7560ddb8c0b58ab.jsonl.gz"
     },
     "9296065b6afd0d70db7e65ab0cad3bf943617e020a36d052f903514a06ae62f8": {
       "bytes": 62065878,
@@ -57171,7 +57185,7 @@
       "bytes": 249300912,
       "lines": 145740,
       "gzip_bytes": 39566743,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/94126923990eb8e04caf64b6a7bc0181121952d45a320535d06dd8d796951013.jsonl.gz"
     },
     "941996bf10f346d6700604102ccd416e5578549a124bf251a2f2c73c7e1f449d": {
       "bytes": 222621833,
@@ -57232,13 +57246,13 @@
       "bytes": 256778030,
       "lines": 150361,
       "gzip_bytes": 40744361,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/94f65101e619d01a30423a853e7d35a6fa38cd2a5cd58084c96e4c72a35be47d.jsonl.gz"
     },
     "952d32f8db8436463990eb61ccd1308737677dc7e9da88f4df9b88a2fb8c94c8": {
       "bytes": 257307539,
       "lines": 150835,
       "gzip_bytes": 40799724,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/952d32f8db8436463990eb61ccd1308737677dc7e9da88f4df9b88a2fb8c94c8.jsonl.gz"
     },
     "9535ee2ce698169acf5c36561bffed25c2a3ec01dac904984551cc669620a954": {
       "bytes": 177596384,
@@ -57280,7 +57294,7 @@
       "bytes": 236454756,
       "lines": 137858,
       "gzip_bytes": 37500412,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/95c9bb21f56c9b0392539eaaa9dc5b54b3e7176de3145f3491ce33c25612021c.jsonl.gz"
     },
     "95ddce54a87e1664af34fa54b43b7eb739cd0636a86b9b828226f6735755ba11": {
       "bytes": 4409352,
@@ -57316,7 +57330,7 @@
       "bytes": 258638797,
       "lines": 151859,
       "gzip_bytes": 40955105,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/967631c26b05759f828057df1a326eae940b6eb88612a304455afc84b1f88b25.jsonl.gz"
     },
     "9682e6aa7cdc43e8b6b123e64bb4f1d6febba6a977435057e07cbb8467f956fc": {
       "bytes": 136380695,
@@ -57467,7 +57481,7 @@
       "bytes": 250079378,
       "lines": 146355,
       "gzip_bytes": 39655314,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/9959823cacb151204d85b3219de159438101ddf85e47df5f4b218035659f277d.jsonl.gz"
     },
     "9998ab8f0c960bd3bcd745d40dfbb1c5aa68e2344f2bf5aa9000520cf6853ad0": {
       "bytes": 110880854,
@@ -57551,7 +57565,7 @@
       "bytes": 248582406,
       "lines": 145255,
       "gzip_bytes": 39468018,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/9af5a5a5155eafde751fdd1a287daf6ba8bacb438e5fef025a0b0160300f4a15.jsonl.gz"
     },
     "9af78fcff0f052e3c03f2fc6eaa7ecd341bfa3226b20bfd7c77d12742e3724d2": {
       "bytes": 118842887,
@@ -57593,7 +57607,7 @@
       "bytes": 256212634,
       "lines": 149861,
       "gzip_bytes": 40683762,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/9b5670aada163bc7a95dae7690979a3f59bed32790b1fa59dc141fa340009171.jsonl.gz"
     },
     "9b5f561af93e99fce831102c27ab5e6b2d22bf6e436fd2f1e0d73f0e4adafcfc": {
       "bytes": 146222875,
@@ -57726,7 +57740,7 @@
       "bytes": 258269429,
       "lines": 151577,
       "gzip_bytes": 40911534,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/9db56bcf1bcdffcbf75d8ef3587054b796397665b1f35aa80c1bc2372dbf68ac.jsonl.gz"
     },
     "9decbb1ff5058e936bead493e326e0daa17ab06f59870049f28f1047b9bf67dd": {
       "bytes": 135075693,
@@ -57738,13 +57752,13 @@
       "bytes": 236519705,
       "lines": 137922,
       "gzip_bytes": 37507426,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/9e314a29c509420726d9dc6bd273cacedf83dbcf9ce5554ad67ad5c4be8928bf.jsonl.gz"
     },
     "9e45daadfbbfca8de4d9c82d15f406019de41328c20c7132fb25135be2e21f52": {
       "bytes": 237246479,
       "lines": 138475,
       "gzip_bytes": 37600583,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/9e45daadfbbfca8de4d9c82d15f406019de41328c20c7132fb25135be2e21f52.jsonl.gz"
     },
     "9e470b90ab6fbdb1547d1c2f22877a9f30ade4d11d1ea3b599b9a9b5705989e7": {
       "bytes": 147961279,
@@ -57786,7 +57800,7 @@
       "bytes": 241901803,
       "lines": 141098,
       "gzip_bytes": 38415075,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/9ea81b1935f438a49299dc7090a9ef1aba60a2a066b209823ccfd24854f0631a.jsonl.gz"
     },
     "9eb64ea6669f5d8788794ade9f7afff447e222c28abd61731c777685afdcd422": {
       "bytes": 167002835,
@@ -57865,7 +57879,7 @@
       "bytes": 250930507,
       "lines": 147051,
       "gzip_bytes": 39755523,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/a010487f8e7e376eef0870c67ab261be6e73c312f36466bc14b65d328702ab0a.jsonl.gz"
     },
     "a0392b4eedeae0a06982abf8758a5d51333baa57124ce7313b1e9c3debd97777": {
       "bytes": 125432295,
@@ -57973,7 +57987,7 @@
       "bytes": 256093096,
       "lines": 149747,
       "gzip_bytes": 40672086,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/a216144e242ae12b8b5054fa252f7f236ce41e6052541c6dc084086e679cec3f.jsonl.gz"
     },
     "a280610af629dc1b909679e3810ab6c49e35823731faccd59a24acd6d34c3805": {
       "bytes": 219611911,
@@ -58084,7 +58098,7 @@
       "bytes": 258374964,
       "lines": 151644,
       "gzip_bytes": 40923781,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/a4158a0783a0ff1ce60a3c302fe6610e424327069625b944f22c45c283fbbd51.jsonl.gz"
     },
     "a425f62026d28224d0c9a76d86e8fb048ebcf65eccd5ac70dca4d48909e406d2": {
       "bytes": 190443082,
@@ -58108,13 +58122,13 @@
       "bytes": 255033353,
       "lines": 148814,
       "gzip_bytes": 40560960,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/a4896135b15666c724a735f58c89422835f7536be29a23ee8f90131f809ae8f6.jsonl.gz"
     },
     "a4943e8a71f0ef6dc6999ece4a769383ccedd8fd2c97f7b739a6513f886c282a": {
       "bytes": 249637041,
       "lines": 146044,
       "gzip_bytes": 39599904,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/a4943e8a71f0ef6dc6999ece4a769383ccedd8fd2c97f7b739a6513f886c282a.jsonl.gz"
     },
     "a4d9585bf6c53ef5b1fe33bac10e988b0e2ce97003fbb841efcb7f7af3997f85": {
       "bytes": 197911210,
@@ -58192,7 +58206,7 @@
       "bytes": 261962559,
       "lines": 153350,
       "gzip_bytes": 41625436,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/a5daed71951f56f91ea8842ce0ac3c9c91530d2cabfa8579834528386888ed85.jsonl.gz"
     },
     "a5f1c89a112534151f972e0b04678d91eb9048b36c41ae60a72b83587aa43a8f": {
       "bytes": 88400472,
@@ -58204,13 +58218,13 @@
       "bytes": 243871142,
       "lines": 142870,
       "gzip_bytes": 38621575,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/a5fe07f503390ecc063f332c28014d26150856e480491ff306ef78231381256f.jsonl.gz"
     },
     "a60ecfed3e2882b28c1eedda6a07af5ebb21c28eaada37af6f6039fa12b6b70d": {
       "bytes": 257656291,
       "lines": 151097,
       "gzip_bytes": 40842827,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/a60ecfed3e2882b28c1eedda6a07af5ebb21c28eaada37af6f6039fa12b6b70d.jsonl.gz"
     },
     "a61df2a9dabc4c5ebd2f947721626982c46418c329145b0f3a249439a448c8c3": {
       "bytes": 145593644,
@@ -58276,7 +58290,7 @@
       "bytes": 254282202,
       "lines": 148398,
       "gzip_bytes": 40447524,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/a703e579e00a49dd65b99f4b7ecc1f7b4aea7fad2ff021047d37c4f45f7fdf3e.jsonl.gz"
     },
     "a706d10aeaedc1ab8d74099548938bbf173415195861cb7657807f77288dd3ad": {
       "bytes": 21114333,
@@ -58342,7 +58356,7 @@
       "bytes": 249407174,
       "lines": 145848,
       "gzip_bytes": 39575628,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/a82cc371c353c1e3d6ab26619ff1c761e0dfacaff2d6fc8536e692c1aeb9572b.jsonl.gz"
     },
     "a853357f3251fe12408d7acba8423a491a2f80a2bede14c82b75409898e0c671": {
       "bytes": 79285425,
@@ -58397,7 +58411,7 @@
       "bytes": 261856862,
       "lines": 153310,
       "gzip_bytes": 41608942,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/a8e608a96e988c1e8d8969602794492ccc900c2fbe836dc389fa56cd270cf687.jsonl.gz"
     },
     "a90adf78512ffa7a38d256eca1b94293fe5bacd5845faef5adacaf0ce8d898b4": {
       "bytes": 52399859,
@@ -58445,7 +58459,7 @@
       "bytes": 247536370,
       "lines": 144416,
       "gzip_bytes": 39344669,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/a97faccaa01f4943c9aeba47768676b7490b0260b7e66d154709162b276463c1.jsonl.gz"
     },
     "a988354b9f55d05a8db550e769acc67cc27dafddc5bca9f52f3217f5d8d4ec5d": {
       "bytes": 74055321,
@@ -58475,7 +58489,7 @@
       "bytes": 248379884,
       "lines": 145067,
       "gzip_bytes": 39447334,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/a9c6fbfa25b5fc7d00fde93bd76f494a999f55027ab85fae7c6d7f0a478c5bb8.jsonl.gz"
     },
     "a9f05ad82d23b937f542eabf053ecc9a6b49a5245600bf54717f745872bdc79d": {
       "bytes": 190574614,
@@ -58967,7 +58981,7 @@
       "bytes": 242096414,
       "lines": 141297,
       "gzip_bytes": 38433503,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/b244ee45dfdca5fc4eab8dff50ac2b849ef7891b1a5dd31dadbef255057e6fb4.jsonl.gz"
     },
     "b249d47ca8a18113c5012c713c6e420ebb3f3f20891fe7999d5117cd1a5025e5": {
       "bytes": 41324008,
@@ -59155,7 +59169,7 @@
       "bytes": 240147825,
       "lines": 139788,
       "gzip_bytes": 38189780,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/b581ece0042fe70002a6e64169048c449a699d738258c834e1e70a023b472beb.jsonl.gz"
     },
     "b5add7911ef77854762de3a24b847990730b310929396b80a3033fea35a22a27": {
       "bytes": 143581942,
@@ -59299,7 +59313,7 @@
       "bytes": 251021463,
       "lines": 147088,
       "gzip_bytes": 39769016,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/b7579c8a186cfa2a4e8fea67c073414ea78a7d4a4b5b3e020c288a757dca5ae8.jsonl.gz"
     },
     "b758883399e188a0a17a85b97e4550b3e6d43ae804ffb0f19ade248185dcd7f1": {
       "bytes": 192326006,
@@ -59354,13 +59368,13 @@
       "bytes": 240121256,
       "lines": 139759,
       "gzip_bytes": 38187531,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/b855d0943677d3e5fc7c49135ea36e971a9e2782e595bafae784c3df87ce88c0.jsonl.gz"
     },
     "b85d92de901bb141c161cb0d686b08156f7cd82d6c2019cc1bb40231a5883746": {
       "bytes": 263239921,
       "lines": 154308,
       "gzip_bytes": 41785676,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/b85d92de901bb141c161cb0d686b08156f7cd82d6c2019cc1bb40231a5883746.jsonl.gz"
     },
     "b85ed21138a076b79762730e1a117f0c75d23aa7bea265aece9b0df5861710bd": {
       "bytes": 45440881,
@@ -59414,7 +59428,7 @@
       "bytes": 248300776,
       "lines": 144988,
       "gzip_bytes": 39440775,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/b91a3f5ea09cc26dc7733628c5409ec76075d8b4463d6f6cd1157afa99ae7b2b.jsonl.gz"
     },
     "b92009f64a22618c7fc45731f63a417d06d4d887418c156b452a76d6dbcb966f": {
       "bytes": 59981544,
@@ -59451,7 +59465,7 @@
       "bytes": 248139361,
       "lines": 144872,
       "gzip_bytes": 39419147,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/b9bf18f515cd2b9353c4fc51515e1f55e5aa71c06661b1acf0128f2bf34295ab.jsonl.gz"
     },
     "b9cfe1bb95f02d94839df77255f88fe35d9d7118e1dc79a5903413bc150532fd": {
       "bytes": 160095284,
@@ -59571,7 +59585,7 @@
       "bytes": 247898128,
       "lines": 144753,
       "gzip_bytes": 39383961,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/bb9269a363277cfac58500c9982d8c1d249ed81f9b28b26c5857378d3db96951.jsonl.gz"
     },
     "bb9afbc55a617ae33f1133dd10802ff9a95af05b30600eadc68250c8f1d019b4": {
       "bytes": 184614211,
@@ -59692,7 +59706,7 @@
       "bytes": 245940545,
       "lines": 143383,
       "gzip_bytes": 39122409,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/bce96d4b08893c621ea338b65a02e107539937d461a77fe9df19925726c919e8.jsonl.gz"
     },
     "bcf06cae283442aa7ca94efda522530d0e4d4e397a25fd8372eb998b1c7c6ce8": {
       "bytes": 86476205,
@@ -59704,7 +59718,7 @@
       "bytes": 262704256,
       "lines": 153888,
       "gzip_bytes": 41717678,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/bcf1d087aa2945e819c44b5f7fb623e3de90fbde8f95cad4e06767cb06def5ef.jsonl.gz"
     },
     "bd23e8824248f20923022928c9a1921305707df85d8b9ea471f681cd36dc89b4": {
       "bytes": 73704910,
@@ -59716,13 +59730,13 @@
       "bytes": 258834574,
       "lines": 151997,
       "gzip_bytes": 40980149,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/bd2b3dcfea708ec012311965c6623efa9fe6f6c9c3152cca2f933669076952a4.jsonl.gz"
     },
     "bdaf10b465c02c90172626fe27df35c0712a34add1f38f86f47485f456fd074d": {
       "bytes": 240267296,
       "lines": 139904,
       "gzip_bytes": 38200406,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/bdaf10b465c02c90172626fe27df35c0712a34add1f38f86f47485f456fd074d.jsonl.gz"
     },
     "bdb6b5dbf3c124241f2d5f048a9c58488fbd4ceab562fc4d77e2e6cb1acaee13": {
       "bytes": 179198077,
@@ -59770,7 +59784,7 @@
       "bytes": 242942642,
       "lines": 142072,
       "gzip_bytes": 38517755,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/beae854938254c3fd69ec63bad24c1ad8a0b377e21897211a34b8a4689a7f04e.jsonl.gz"
     },
     "beb2285aec5bccbd4590cec7de3102d24e50d183297e685799523ae4562b1515": {
       "bytes": 114810804,
@@ -59782,7 +59796,7 @@
       "bytes": 257176413,
       "lines": 150715,
       "gzip_bytes": 40785269,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/bec8c270bc7fa8c4d09ba9d1d66f5632b6b1660abbaa15448e96a3f73fee9392.jsonl.gz"
     },
     "beda18378f2a0e85938af68af48dc8fd2dba6ed0ce4f6f9927abe45fc4afdd94": {
       "bytes": 158047571,
@@ -59836,13 +59850,13 @@
       "bytes": 250495101,
       "lines": 146662,
       "gzip_bytes": 39710337,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/bf7539afbcf0805fddcb6769f0aaac5b9b7a9624ebfe81af140b02a2269ab354.jsonl.gz"
     },
     "bf75c9bf8a8ad4a7fd4245ab5af439ecbe54c9ae04c01ba29c18b9b1a07c3bc6": {
       "bytes": 261927689,
       "lines": 153324,
       "gzip_bytes": 41620237,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/bf75c9bf8a8ad4a7fd4245ab5af439ecbe54c9ae04c01ba29c18b9b1a07c3bc6.jsonl.gz"
     },
     "bf8978d763a57044d69bca16bd858422ccae1e8f74ee9dc8845c2804f631e26f": {
       "bytes": 85824662,
@@ -59896,7 +59910,7 @@
       "bytes": 261445904,
       "lines": 153008,
       "gzip_bytes": 41557023,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/c072c67cc435d784f20ba1db8aab2d895db345fe155e7180effbf80ff91a0a2e.jsonl.gz"
     },
     "c07377aacd4d53700ed9e2705062cfdead3f8820044a11714d28f488bb38084d": {
       "bytes": 203828197,
@@ -59914,7 +59928,7 @@
       "bytes": 255458141,
       "lines": 149209,
       "gzip_bytes": 40604637,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/c0d53658395519aa6598068dcb0e81cfccc9ea3f803aeb91a8bf21f7a4d9d8a5.jsonl.gz"
     },
     "c0d572604f81ee3acaf721f7c594886c95392bbb6ecc35e0f3ca448a183c0c3d": {
       "bytes": 168001912,
@@ -59938,7 +59952,7 @@
       "bytes": 243518720,
       "lines": 142572,
       "gzip_bytes": 38582729,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/c0fe57fb8143ef465b997b65f269ae4ea42508f1f997a3d896cb5078563fa42f.jsonl.gz"
     },
     "c0feafea43f6c36b66a6a41ffbafd11f6f33d3a8f804163f8489bc015fd8dc0a": {
       "bytes": 143407155,
@@ -59968,7 +59982,7 @@
       "bytes": 249327875,
       "lines": 145769,
       "gzip_bytes": 39569079,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/c17a921983dfc1517f003c0833d09b0701b9f9c5890de05868231c8640d14372.jsonl.gz"
     },
     "c180056679b96ef93d59ceda4353226b3222ce4745e46e13410b9cc35bd14d0a": {
       "bytes": 50799827,
@@ -60058,7 +60072,7 @@
       "bytes": 249890186,
       "lines": 146231,
       "gzip_bytes": 39631794,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/c25fbc3f1f2faf2ec05981430732badb0baded86bf0ff70b2c9857a97c313c91.jsonl.gz"
     },
     "c26a2d2a20dc0b2d0349cf62886952aeeaa72e3f4e6bcb6c01ea9e4122dcdec1": {
       "bytes": 107365490,
@@ -60095,13 +60109,13 @@
       "bytes": 237528707,
       "lines": 138671,
       "gzip_bytes": 37636501,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/c2bbe5d22d92f35f58e3556142dd142f6757251678a1072295639804ee93ce3d.jsonl.gz"
     },
     "c2c0f3870f64206326270d85c9766c728baa19eac3fbc16c7734850945b55713": {
       "bytes": 250315333,
       "lines": 146495,
       "gzip_bytes": 39691242,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/c2c0f3870f64206326270d85c9766c728baa19eac3fbc16c7734850945b55713.jsonl.gz"
     },
     "c2e1c3f737bcee4fb7dc83bc308fd8ecde5fc362b0fd7135ac4abc0423368fae": {
       "bytes": 99602094,
@@ -60239,7 +60253,7 @@
       "bytes": 251561329,
       "lines": 147473,
       "gzip_bytes": 39845929,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/c46b8a5674df6d33f020b4a5b9e4f9d8c9364a0f07c71be96cf09bbbfcf4e9bf.jsonl.gz"
     },
     "c4aa7b99cfdef39a1c60e96802e1117078f8df039a8acea87300d42a1434c34c": {
       "bytes": 78111149,
@@ -60269,7 +60283,7 @@
       "bytes": 251622025,
       "lines": 147521,
       "gzip_bytes": 39852764,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/c500a25c253651fe2cb8061dfcda734b5d52f9811d12ece6d4383e889ceb12e9.jsonl.gz"
     },
     "c52ec8283749f73162bbe57d5b64120e0fd2d1f151decbb0a7cdae4a6c620c37": {
       "bytes": 178989587,
@@ -60335,7 +60349,7 @@
       "bytes": 247642079,
       "lines": 144513,
       "gzip_bytes": 39356235,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/c5f1e10bd39d654cb20e0c78be4ea8f472bf8066f001b64cfaecaecec4e9b1ab.jsonl.gz"
     },
     "c5f3773146c8b0ea4d1253ddccf140d09a13dc4ef95cd93f04fd2d959ed1e6ae": {
       "bytes": 124908785,
@@ -60612,7 +60626,7 @@
       "bytes": 240510370,
       "lines": 140097,
       "gzip_bytes": 38232134,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/cacbdb24d2b4e8480c9c48aed45cb79d241e774786fad089a7b7a4b503804047.jsonl.gz"
     },
     "cafbb21fe9855f98d6b2b581ab1c36af97db05a6010618d66b5f561b19019a0c": {
       "bytes": 76478820,
@@ -60643,7 +60657,7 @@
       "bytes": 250427993,
       "lines": 146601,
       "gzip_bytes": 39703517,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/cb2755a9e356756742f492feeb97f2a7049af04aa5dad4f95f9b7a3b4deb87ea.jsonl.gz"
     },
     "cb3085f3dde44030805b025ceab994d782098a482317b2383a5ee295e7d8b483": {
       "bytes": 106958635,
@@ -60673,7 +60687,7 @@
       "bytes": 260661976,
       "lines": 152395,
       "gzip_bytes": 41460591,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/cbadf4de2d4530be47d3fa6d51500fed7c4162c9f8e218b20417215f1c2f1e01.jsonl.gz"
     },
     "cbc35961b7227126264c3ee18df22714a996bc9ff039e5ece515f9905296142c": {
       "bytes": 116239427,
@@ -60721,7 +60735,7 @@
       "bytes": 242533469,
       "lines": 141732,
       "gzip_bytes": 38471971,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/cc8276f9ea388695dbbe63c68be20db249b49a233569e816b4c29a8040010c34.jsonl.gz"
     },
     "cc8dd6fedb2d2d08f382fc626261ea9eeab043e88d14ed4e9c454dffc0eb522d": {
       "bytes": 80899764,
@@ -60739,7 +60753,7 @@
       "bytes": 263340488,
       "lines": 154397,
       "gzip_bytes": 41796030,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/cca20aa4b4c1a7be8c65f315231b99a8c6d74d52ccc25088b2a6c5d5e8caec2e.jsonl.gz"
     },
     "cccabf1f4bdcd622818d45f1624f05d0fa5b98aca837364550cb66ddc71db21b": {
       "bytes": 125339185,
@@ -60757,7 +60771,7 @@
       "bytes": 250376692,
       "lines": 146543,
       "gzip_bytes": 39699238,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/cce30eaaead792e1ad6f395b7a4becad9979d111fda2f86578bf7ad6063f07f3.jsonl.gz"
     },
     "cd0afb1d473d05be90daf1db2ec1c5643fb43e3688e7175733bda835d72b1a9f": {
       "bytes": 194946938,
@@ -60823,7 +60837,7 @@
       "bytes": 256312182,
       "lines": 149951,
       "gzip_bytes": 40695194,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/ce296064dcf6be6ccd7d3a2d4a9d8c4206dd69fcae35abf531b9088ea555bb2a.jsonl.gz"
     },
     "ce669e3cd6cfe9d0dc8b83f2d340a56fb394d6295de857a3c951bd8ff6b30fa3": {
       "bytes": 190363496,
@@ -60860,7 +60874,7 @@
       "bytes": 247177399,
       "lines": 144159,
       "gzip_bytes": 39303467,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/ced10a1a46c25359075c099042a439b23e36d77e01b0d85d41067838f2e578d1.jsonl.gz"
     },
     "cedd182d1a6973507dae815d214f8b0e17a87519aa9cb38d7132cbda1e6a5546": {
       "bytes": 123025719,
@@ -60909,7 +60923,7 @@
       "bytes": 249538840,
       "lines": 145977,
       "gzip_bytes": 39587394,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/cfb11824b2c0e5c6f1d16554bcb0699fd58a524072095c16c631d173693f2698.jsonl.gz"
     },
     "cfdb3ee613e82eae9a6c64d5c99449cc8952728f20fb87a48b72b031c62bc1c9": {
       "bytes": 146128808,
@@ -61023,7 +61037,7 @@
       "bytes": 260832929,
       "lines": 152556,
       "gzip_bytes": 41477985,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/d1aff107978b93ab73b958c24c7511d9e15d2c6bc0adad40ed85fc81f17ed99c.jsonl.gz"
     },
     "d1cfb7ac48509ee25c3fb0574ffb78d360870e8113aad10eca28030fe9d21e0a": {
       "bytes": 85372682,
@@ -61077,7 +61091,7 @@
       "bytes": 240200030,
       "lines": 139838,
       "gzip_bytes": 38194043,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/d27998101ea073c58e649d538e8b1935d4a8dbd69b9d9c0b72cab92a8a4417b7.jsonl.gz"
     },
     "d2855c5cfde72753a498a2e42f29e2d8f6bf4636897aa27c6eafc85a976d142e": {
       "bytes": 68545157,
@@ -61175,7 +61189,7 @@
       "bytes": 260571556,
       "lines": 152308,
       "gzip_bytes": 41451541,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/d4b35c60afbffc3285afb6b2709c39e3d7c24f88c94addf49557d38b3be4c023.jsonl.gz"
     },
     "d4f0f9823f6abf3d95dae0afcdcccec87395c98b9dadd4f282d013085e06a4fe": {
       "bytes": 27382623,
@@ -61351,7 +61365,7 @@
       "bytes": 260859972,
       "lines": 152585,
       "gzip_bytes": 41480875,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/d7aaf1d83c0a0c719a74065c706f8e3757bc5623e49c8c3fbc9c229e964cc3b9.jsonl.gz"
     },
     "d8553e8f0560d6882bb838007de82fe5e56ed7692f459c33c3394c8963a81330": {
       "bytes": 4300225,
@@ -61405,7 +61419,7 @@
       "bytes": 261283907,
       "lines": 152893,
       "gzip_bytes": 41534641,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/d8b6430350c1599e234f3d34ed9cb6102fc9c3c879e37b06218bb345b86f9ddd.jsonl.gz"
     },
     "d8b78c59f72fcf261fe18989969a2aed0b9e9e78f2e38787aabf407671a67e48": {
       "bytes": 124705702,
@@ -61441,7 +61455,7 @@
       "bytes": 240592522,
       "lines": 140154,
       "gzip_bytes": 38242088,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/d94060c58a4f66407451bebb1e5199b8289c11945628c16c0bfb05f3e00b9202.jsonl.gz"
     },
     "d96c84aa7a61f92233f986e476f1bd4a96527b30dc0580bcdddc6697b4aba0d3": {
       "bytes": 120145405,
@@ -61472,7 +61486,7 @@
       "bytes": 261740004,
       "lines": 153226,
       "gzip_bytes": 41595214,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/d99bc62636abca350bbe6ef3d9a6ccab3405d69ceae84fd560ff81da178226d7.jsonl.gz"
     },
     "d9a25537b6ddf6ce78abf5f3c75e089c660afa9fa0718ecb203811a4214ae3d1": {
       "bytes": 36050455,
@@ -61484,7 +61498,7 @@
       "bytes": 237144392,
       "lines": 138414,
       "gzip_bytes": 37584685,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/d9c0ce4b34c40f7c62eab29caf076129f23dddffeeeb428bd42d9d79deea39f1.jsonl.gz"
     },
     "d9db3ac05066d9bf5c104f196d2f9752f116793cf40b30b2b581b380ddd70fbd": {
       "bytes": 49518427,
@@ -61588,7 +61602,7 @@
       "bytes": 243577726,
       "lines": 142631,
       "gzip_bytes": 38588733,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/db5c44a873dc1668f580c352b0234a118c9e56b044486e746b24adcbae21e223.jsonl.gz"
     },
     "db66f3ccd0bcd4d3da81739f1f9eb6a0af453c6f5fb0639cedb269309a8d226b": {
       "bytes": 116072071,
@@ -61820,7 +61834,7 @@
       "bytes": 262808365,
       "lines": 153952,
       "gzip_bytes": 41730860,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/ddf7935d8382ddd03a68f510217ec31eafcdc80e108796062dc41a430de52e89.jsonl.gz"
     },
     "de06b57af0427e3a9db00cfc87ecfb52bee0b1ee0c2de63c5eac4345e59fb1ee": {
       "bytes": 172157548,
@@ -61880,7 +61894,7 @@
       "bytes": 249068724,
       "lines": 145529,
       "gzip_bytes": 39543750,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/df3e8821f1abdaf78bfb3d16c8cf31df00ba2fe78ea438eea336f06ba80f0311.jsonl.gz"
     },
     "df4e0726d7432b277e3e85ba7d92f29087c1688829569445963f0b5549b73840": {
       "bytes": 158000486,
@@ -61904,7 +61918,7 @@
       "bytes": 258438540,
       "lines": 151697,
       "gzip_bytes": 40931434,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/df7addbd08fb38dda597a37d6638bc5253c3cd5db5d5266b2acb498599a569a0.jsonl.gz"
     },
     "dfb69bfadf525d7488ac85de7d3452b8a2274b9428c78a49d72a580d09a665a8": {
       "bytes": 146009963,
@@ -61929,13 +61943,13 @@
       "bytes": 256452739,
       "lines": 150090,
       "gzip_bytes": 40707917,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/e024691a0c1e7ce498e916f3d05ba080a8bada781bb8b1a269b227fb65ef174b.jsonl.gz"
     },
     "e046f824b8655d95e641c692d801f05f5cb142acb79504842242568f3619539e": {
       "bytes": 256392793,
       "lines": 150030,
       "gzip_bytes": 40701888,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/e046f824b8655d95e641c692d801f05f5cb142acb79504842242568f3619539e.jsonl.gz"
     },
     "e05aa3a74c3445fa49c9a05e037756bd632b09ebd2af6b5d190b734e0b40a457": {
       "bytes": 92962798,
@@ -62278,7 +62292,7 @@
       "bytes": 246242356,
       "lines": 143578,
       "gzip_bytes": 39168894,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/e4a546c398fb39591ee17740fdb9e42f74fcb7af025d2c321f9edd6bc43c6c83.jsonl.gz"
     },
     "e4c42675414829c61a2f57d7ec40b29f650bb09c5e7ac05242b7a709bcb7bd11": {
       "bytes": 114886093,
@@ -62338,7 +62352,7 @@
       "bytes": 242178682,
       "lines": 141376,
       "gzip_bytes": 38440102,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/e55dbbb6ce0f8d344ac0dc4859d8cbbbe2cfcf28ddf2ccb21876ce55751b1833.jsonl.gz"
     },
     "e56a5fee18ce94a9dab44a0682b1fdfbe4bcf71792f91821de580bf20fd93ea0": {
       "bytes": 95882467,
@@ -62668,7 +62682,7 @@
       "bytes": 260717879,
       "lines": 152453,
       "gzip_bytes": 41466173,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/eafc060fd0351cf03347ec76ed5a8a2ea43d36705d9cacccaa328d1cb496b89f.jsonl.gz"
     },
     "eb0754e8c0d05b030b87b6043fb262865a97b5f4030dc5a527312b95bf5955a4": {
       "bytes": 36150626,
@@ -62773,7 +62787,7 @@
       "bytes": 248354287,
       "lines": 145046,
       "gzip_bytes": 39445306,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/ec2fe8f5f87a8f144b4b370ada84072d6e2ea8f8075b3cf55a0d56328fc62df9.jsonl.gz"
     },
     "ec5356a7375e73089d4e4f5b646ba8e25ab631a7ea5b3dab349537be9bfc0eb1": {
       "bytes": 50136996,
@@ -62821,7 +62835,7 @@
       "bytes": 256039234,
       "lines": 149697,
       "gzip_bytes": 40666636,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/ed1edaf3373401fec98b2bd183b200e50c599a1a770ef7783730b07aa3881aa0.jsonl.gz"
     },
     "ed250db835be8b72961df8b063e5e1bb4966fa4cb710ea924ddb30c75707281e": {
       "bytes": 24897803,
@@ -62851,7 +62865,7 @@
       "bytes": 239978300,
       "lines": 139620,
       "gzip_bytes": 38173393,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/ed4d69f52d99019f4b180df48ed6dd78d1fbb752da8d928a1a8c2723861e32cb.jsonl.gz"
     },
     "ed4f46d6384a341086db279687a40b0b05084e42414d7bd09367aba80a693861": {
       "bytes": 171765493,
@@ -63020,7 +63034,7 @@
       "bytes": 249460860,
       "lines": 145906,
       "gzip_bytes": 39580184,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/f00bb38a8890939a02dd6d292706c79baa3d13f67c3b1b543cdf0ff8254ef5c3.jsonl.gz"
     },
     "f014dacf7d2fd4fd591dfdd091e277360ee5c5193fcefcaf4fecc49c54be0195": {
       "bytes": 48382047,
@@ -63133,7 +63147,7 @@
       "bytes": 243192245,
       "lines": 142279,
       "gzip_bytes": 38547397,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/f218591fffc2b43e7c9158f332d4c7b1aae75d99ad3ec7ee61fa0fd53cdb80a2.jsonl.gz"
     },
     "f21b32a7e642c883873b437eb8f9a5d521a7c882b3ad0273816bb05932ca2846": {
       "bytes": 57986486,
@@ -63145,7 +63159,7 @@
       "bytes": 246766910,
       "lines": 143923,
       "gzip_bytes": 39244656,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/f22d213f7287f892210ff077fc9f8b1188c382eb086c3873512cfd33d1fc63f8.jsonl.gz"
     },
     "f248c5d3134937eb6b73d6d57748b56264d52e7a5ec4b7371cacaa28f84c56cc": {
       "bytes": 75976644,
@@ -63218,7 +63232,7 @@
       "bytes": 255875129,
       "lines": 149585,
       "gzip_bytes": 40646022,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/f2ff179a13ee7c8e0790f364bbea9241172dfadbf4c9268cbe1c615c1af5c8fc.jsonl.gz"
     },
     "f309e02b98ee4002eeb4b629800741643a85586411cfb5c1ca8187acbea03f20": {
       "bytes": 146293853,
@@ -63230,7 +63244,7 @@
       "bytes": 236576454,
       "lines": 137980,
       "gzip_bytes": 37512095,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/f313ff84732f871e5786a57778d02b0e5ba9ffb74ab33b4f357b03a063595f0e.jsonl.gz"
     },
     "f34618a13b12893e8d9b957ab76cd4ca318bed83089c5d2df834bf18c7100da7": {
       "bytes": 185255230,
@@ -63249,7 +63263,7 @@
       "bytes": 239714416,
       "lines": 139394,
       "gzip_bytes": 38143362,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/f37e65e161696616868cc5f35bcfc037bd89ee6b84f63f646d997a94a57887ac.jsonl.gz"
     },
     "f3886f29525e8d2057ec7d25872f7e80620bb45a26932c41ab63a3aa3e54ba53": {
       "bytes": 108965372,
@@ -63269,7 +63283,7 @@
       "bytes": 239940800,
       "lines": 139587,
       "gzip_bytes": 38169555,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/f3d5831dc1336252efd623736ce8f4aa399d25d14a69d245fd921c63f9073491.jsonl.gz"
     },
     "f3e9ec59cc19fa73b0e464f8628f6afccfc953902b4de170c14d94ae2202babd": {
       "bytes": 112763993,
@@ -63349,7 +63363,7 @@
       "bytes": 242287290,
       "lines": 141484,
       "gzip_bytes": 38449125,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/f5418a6d51d31092a3ea63e2bfb42fd345182b13a3ae9f382678c64f7570ea5d.jsonl.gz"
     },
     "f54e542940cfe5519fe736f1b8c43a9052f96ce42c28054a894280676cbcb3bb": {
       "bytes": 53686510,
@@ -63403,7 +63417,7 @@
       "bytes": 241292586,
       "lines": 140588,
       "gzip_bytes": 38344486,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/f63b0e51c3d385240ef1d500dbd731109e8eb147e206b2beec99cc0f5e04b7c2.jsonl.gz"
     },
     "f64a06c744b06f8572f34034597e4095091e14d06ea0cf138f0b7e49f541d6c8": {
       "bytes": 124460671,
@@ -63507,7 +63521,7 @@
       "bytes": 263100777,
       "lines": 154170,
       "gzip_bytes": 41771937,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/f7cf66acc2bb7c85dd3341ff3fd8f7ce140df5fad457eba68efc8851c27e0b04.jsonl.gz"
     },
     "f7d5e29b5ee701e0b76a2f0131c3f03eb6a645f8e3831267301a5a31f6308756": {
       "bytes": 58551094,
@@ -63519,7 +63533,7 @@
       "bytes": 242069863,
       "lines": 141268,
       "gzip_bytes": 38431153,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/f7dafa7734bb8edc532f948fbf87f45545cf24d48c18b70700c18873fd8a541b.jsonl.gz"
     },
     "f7f4f32ced425ffa7f352e1753eb9384aadaa172c5aaf7afe197c77f8e0528e4": {
       "bytes": 212904364,
@@ -63787,7 +63801,7 @@
       "bytes": 255431539,
       "lines": 149180,
       "gzip_bytes": 40602468,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/fb7e03aa6daffcfcf1e960ac4190c2d09b626a86b77fab4d27632dd731eedd12.jsonl.gz"
     },
     "fb7e810904d96200c7932b31c5a08d153343710aa3a2b1b51af32aa8d176f1c5": {
       "bytes": 132941185,
@@ -63847,7 +63861,7 @@
       "bytes": 257690956,
       "lines": 151126,
       "gzip_bytes": 40846723,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/fc19512efabebff1e7839d2db90a367dab088ddc558c1da1be9e73670725e7a6.jsonl.gz"
     },
     "fc315e83cc673fd47c55127f054a5e307599099d778f428e0a6b9d0e07fd9028": {
       "bytes": 22453465,
@@ -63914,7 +63928,7 @@
       "bytes": 236629002,
       "lines": 138030,
       "gzip_bytes": 37516362,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/fd083fb731865296fae68e8436f852b625a82d8f11e7a8004a73bcc62b03d1f4.jsonl.gz"
     },
     "fd0beacb9d2cca87bd6542235b0f6c84f17a1e3cd1befcb36e76e3a0d7f8ea26": {
       "bytes": 105977964,
@@ -63950,7 +63964,7 @@
       "bytes": 258470042,
       "lines": 151714,
       "gzip_bytes": 40935551,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/fd59e092ec168c35737c74eb2eb7ce9561eaf39ccc956f035d3a8b70b1719dd1.jsonl.gz"
     },
     "fd64e383db1219d66ca5903f6eea04cc09d3f8d8aad6555346c7349206f48e2d": {
       "bytes": 55833827,
@@ -64046,7 +64060,7 @@
       "bytes": 255318775,
       "lines": 149083,
       "gzip_bytes": 40588530,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/feedf7897a264d8f6db926656fcdd045f80898966b50f4b386f45c11ffa9b4d1.jsonl.gz"
     },
     "ff05a29bf279144337ea433fed2eebfa17057087ee39322cd97bfc7f4d3a8aaa": {
       "bytes": 51241963,
@@ -64082,7 +64096,7 @@
       "bytes": 236783669,
       "lines": 138153,
       "gzip_bytes": 37535144,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/ff7eb89fbd8cce5800f51356ea3e9bcad500305d3c6429d32c572023d663684b.jsonl.gz"
     },
     "ff8c349b1a7cd7783917560332df5ed502db827588231a735dfbcdc07b8ca76a": {
       "bytes": 14851953,
@@ -64094,7 +64108,7 @@
       "bytes": 258339497,
       "lines": 151621,
       "gzip_bytes": 40919772,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/ff9df457a22f963604e051586ba04ffba9e1829bce17ac178884a3b50a97a1b2.jsonl.gz"
     },
     "ffa4616029208c8b940c02e4e5bc659c80328724dd3144d6fad0b88f4cca8452": {
       "bytes": 14454998,
@@ -64118,7 +64132,7 @@
       "bytes": 251229917,
       "lines": 147259,
       "gzip_bytes": 39795675,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/ffe7d2e8572be14a24317edb02f86ac589fbdc6283736ecbca02aedc8cf464f4.jsonl.gz"
     },
     "fffe08ea204d5e266f7dc525a5348c4f96755b37743b8b1fa9c96c7abe593ca5": {
       "bytes": 190025916,

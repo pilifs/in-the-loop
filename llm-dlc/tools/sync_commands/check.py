@@ -49,7 +49,7 @@ def run(services: Services, args: list[str]=(), redact=None, notes_listed: bool=
         trusted = not services.state.full_audit(args)
         checks, scans = services.state.CheckCache(redact, trusted=trusted), services.state.ScanCache(redact, trusted=trusted)
         errors, warnings, _, _ = services.operations.check_sessions(manifests, redact, False, scans, checks, rendered=False, view=view, bound=services)
-        bindings, _ = services.operations.check_trailers(manifests, full=not trusted, revision=revision)
+        bindings, _ = services.operations.check_trailers(manifests, full=not trusted, revision=revision, strict_elsewhere=True)
         checks.save()
         scans.save()
         problems = errors + bindings
@@ -76,7 +76,7 @@ def run(services: Services, args: list[str]=(), redact=None, notes_listed: bool=
     warnings += found_warnings
     notes += found_notes
     with perf.phase("trailers"):
-        found_errors, found_notes = services.operations.check_trailers(manifests, full)
+        found_errors, found_notes = services.operations.check_trailers(manifests, full, strict_elsewhere=rendered or full)
         found_warnings, unbound_notes = services.repo.unbound_commits()
     errors += found_errors
     warnings += found_warnings

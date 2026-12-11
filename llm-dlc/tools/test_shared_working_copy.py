@@ -314,7 +314,9 @@ class TheSyncStampsTheCommitBeside(SharedCheckout):
             self.assertEqual((made["working"], made["merge"], made["own"], made["theirs"]), (merge, True, [BRIEF], [FINDINGS]))
             # A session whose span covers every commit here, the run's and the merge in progress included.
             m = {"started": "2000-01-01T00:00:00Z", "ended": "2100-01-01T00:00:00Z", "log": {"sha256": log}}
-            with mock.patch.object(sync, "TRACES", self.tmp / "traces"), mock.patch.object(sync, "BESIDE", made):
+            with mock.patch.object(sync, "TRACES", self.tmp / "traces"), \
+                    mock.patch.object(sync, "STATE", self.tmp / "state"), \
+                    mock.patch.object(sync, "BESIDE", made):
                 sync.link_commits(sid, m, current=True)
         trailer = f"{sync.TRAILER}: {sid} sha256:{log}"
         self.assertIn(trailer, self.at(made["change"], "description"))
@@ -328,7 +330,18 @@ class TheSyncStampsTheCommitBeside(SharedCheckout):
         the_runs = 'description(substring:"The run\'s work")'  # the commit as it is now, not the one its old id still finds
         self.assertEqual(self.at(the_runs, "description"), "The run's work\n", "no trailer of this session on it")
         self.assertNotIn(self.at(self.theirs, "change_id"), [c["change_id"] for c in m["commits"]])
-        self.assertEqual(len(m["commits"]), 3, "the commit made and the two under it on the line")
+        # Earlier ancestors are not stamped by author-date overlap alone: only the scoped commit made beside @.
+        self.assertEqual([c["change_id"] for c in m["commits"]], [made["change"]])
+        # Explicit producer evidence in commits-made.jsonl allows stamping an earlier ancestor made by this session.
+        parent = self.at(f"parents({made['change']})", "change_id")
+        with mock.patch.object(sync, "jj", jj), \
+                mock.patch.object(sync, "TRACES", self.tmp / "traces"), \
+                mock.patch.object(sync, "STATE", self.tmp / "state"), \
+                mock.patch.object(sync, "BESIDE", made):
+            sync.note_commit_made(parent, sid)
+            sync.link_commits(sid, m, current=True)
+        self.assertIn(trailer, self.at(parent, "description"))
+        self.assertEqual([c["change_id"] for c in m["commits"]], [parent, made["change"]])
 
 
 class TheQueuesCommands(SharedCheckout):
