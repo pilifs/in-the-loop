@@ -1,0 +1,7 @@
+# Generation record — JSON-java fragment spelling
+
+**Written** · stleary/json-java#1083 (1 of 1). The ordered pin list came from the fragment-spelling comparison. Classification covered both changed files and matched its frozen decision digest. Earlier-work lookup found one repository, six evidence paths and zero shared-fixture proposals.
+
+Read the PR and linked issue through GitHub’s API. The merge in the local mirror has target tip b55c69e65034e0531f643ae5670d645b15a1f721 and submitted head f875ab2fc781ad77a12f35a74d8345e836bb5dfe as parents. Read its aggregate difference, builder, escaping sequence and changed tests. The landed encoder receives the escaped token. The regression adds toURIFragmentEscaping and toURIFragmentRoundTrip. Consulted the setup, prior review, deployment and both assessment hints. The earlier JVM slash history returned #/%2F before and #/%7E1 after. The strict compound property stopped during JSONObject initialization. No build, proof or caller ran during authoring.
+
+Open questions are the actual isolated predicate verdict and identity of the ordered archives used for independent qualification. The current assessment plan registers these as future work. Final review covered the single input PR, revision pair, routing, earlier evidence, observers, falsifiers and controls. Counts: 1 Variation, 0 reversals, 0 orders left open, 0 observations needing more than public calls, 2 Remaining defect rows.

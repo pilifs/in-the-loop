@@ -1,0 +1,44 @@
+{
+  "schema": "llm-trace-metrics/v2",
+  "session_id": "01a266ad-e9d6-7791-9862-867bd94448fa",
+  "source": {"log_sha256":"ac711dfc0628ab4ff944e032e9bd1dbad4d1f842ce8952acca71eeeb4e364e14","log_lines":105,"redaction_policy":11},
+  "pricing_as_of": "2026-11-15",
+  "totals": {"prompts":1,"commands":0,"commits":1,"compactions":0,"subagents":0,"tool_errors":2,"peak_context_tokens":63115,"api_calls":16,"tool_calls":27,"input_tokens":45971,"output_tokens":5489,"thinking_tokens":100,"cache_read_tokens":764416,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.893094,"uncached_usd":6.702656,"unpriced_calls":0},
+  "after_last_commit": {"api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0},
+  "time": {"elapsed_ms":183285,"agent_ms":182533,"model_ms":155709,"tool_ms":42616,"busy_ms":182533,"compaction_ms":0,"paused_ms":0},
+  "reported": null,
+  "by_model": [
+    {"model":"gpt-6.2-astra","api_calls":16,"tool_calls":27,"input_tokens":45971,"output_tokens":5489,"thinking_tokens":100,"cache_read_tokens":764416,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.893094,"uncached_usd":6.702656,"unpriced_calls":0}
+  ],
+  "by_effort": [
+    {"effort":"medium","api_calls":16,"tool_calls":27,"input_tokens":45971,"output_tokens":5489,"thinking_tokens":100,"cache_read_tokens":764416,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.893094,"uncached_usd":6.702656,"unpriced_calls":0}
+  ],
+  "by_tool": [
+    {"name":"exec","calls":16,"errors":0,"no_result":0,"total_ms":42616,"median_ms":920,"max_ms":14072,"result_chars":97760},
+    {"name":"Bash","calls":11,"errors":2,"no_result":0,"total_ms":16995,"median_ms":305,"max_ms":13918,"result_chars":78404}
+  ],
+  "by_bash_family": [
+    {"family":"cat","calls":3,"errors":1,"no_result":0,"total_ms":409,"median_ms":104,"max_ms":305,"result_chars":17051},
+    {"family":"other","calls":3,"errors":0,"no_result":0,"total_ms":1151,"median_ms":290,"max_ms":757,"result_chars":41652},
+    {"family":"jq","calls":2,"errors":0,"no_result":0,"total_ms":851,"median_ms":484,"max_ms":484,"result_chars":14685},
+    {"family":"python3","calls":2,"errors":0,"no_result":0,"total_ms":13918,"median_ms":13918,"max_ms":13918,"result_chars":1589},
+    {"family":"git-mirrors","calls":1,"errors":1,"no_result":0,"total_ms":666,"median_ms":666,"max_ms":666,"result_chars":3427}
+  ],
+  "by_cache_cause": [],
+  "by_day": [
+    {"date":"2026-12-11","api_calls":16,"tool_calls":27,"input_tokens":45971,"output_tokens":5489,"thinking_tokens":100,"cache_read_tokens":764416,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.893094,"uncached_usd":6.702656,"unpriced_calls":0}
+  ],
+  "windows": [
+    {"index":0,"started":"2026-12-11T19:56:44.858Z","ended":"2026-12-11T19:59:42.438Z","prompts":1,"peak_context_tokens":63115,"api_calls":16,"tool_calls":27,"input_tokens":45971,"output_tokens":5489,"thinking_tokens":100,"cache_read_tokens":764416,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.893094,"uncached_usd":6.702656,"unpriced_calls":0}
+  ],
+  "compactions": [],
+  "pauses": [],
+  "commits": [
+    {"index":0,"change_id":"ryomulknnmsnwrqwxkyrqnwlnqrxuuvk","summary":"Register the JSON Pointer fragment spelling assessment","log_sha256":"ac711dfc0628ab4ff944e032e9bd1dbad4d1f842ce8952acca71eeeb4e364e14","log_lines":105,"log_bytes":529479,"log_gzip_bytes":108654,"ts":"2026-12-11T19:59:47.394Z","api_calls":16,"tool_calls":27,"input_tokens":45971,"output_tokens":5489,"thinking_tokens":100,"cache_read_tokens":764416,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.893094,"uncached_usd":6.702656,"unpriced_calls":0,"prompts":1,"agent_ms":182533,"tool_errors":2}
+  ],
+  "prompts": [
+    {"index":0,"kind":"human","ts":"2026-12-11T19:56:44.858Z","end":"2026-12-11T19:59:47.391Z","line":13,"window":0,"commit":0,"chars":14192,"text":"You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/assessments/fr…","api_calls":16,"tool_calls":27,"input_tokens":45971,"output_tokens":5489,"thinking_tokens":100,"cache_read_tokens":764416,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.893094,"uncached_usd":6.702656,"unpriced_calls":0,"tool_errors":2,"models":["gpt-6.2-astra"],"agent_ms":182533,"model_ms":155709,"tool_ms":42616,"busy_ms":182533,"peak_context_tokens":63115,"efforts":["medium"],"by_model":[{"model":"gpt-6.2-astra","api_calls":16,"usd":0.893094}]}
+  ],
+  "events": {"schema":"llm-trace-metrics-events/v1","calls":16,"tools":27,"bytes":16956,"sha256":"e57314224f99ebbf124067fdfa8bc6af1cd27a45467689f109923faed0ed8f22"},
+  "cache_events": []
+}
