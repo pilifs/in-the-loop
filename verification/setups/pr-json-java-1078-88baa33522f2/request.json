@@ -253,5 +253,18 @@
       },
       "as": "downloads/gradle-6.3-bin.zip"
     }
-  ]
+  ],
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, the Gradle 6.3 distribution is pinned by the pin job, and every dependency comes through the door (this machine's S-batch mirror first, then Maven Central)."
+    },
+    "view": {
+      "env": "JJ1078_VIEW"
+    },
+    "describes": {
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first"
+    }
+  }
 }
