@@ -58,9 +58,36 @@ file is not in this checkout.
 
 ## What waits for the user
 
-Nothing. The watcher or queue writes this page's `## Setup record` from a whole checkout, with
-`ITL_SETUP_COMPARISON` set to this assessment's `comparison.json`:
+A person or the watcher must write this page's `## Setup record` from a whole checkout, with
+`ITL_SETUP_COMPARISON` set to this assessment's `comparison.json` and `ITL_SETUP_ROUTING_INDEX` set to this brief's
+routing copy (or from a checkout that holds the first brief's copy):
 `python3 jobs/setup.py record verification/setups/pr-commons-text-770-f21c1d94a919/request.json --into llm-dlc/loops/pr-commons-text-770-044564c8d5a3-brief-setup.md`.
 The watcher should also know that shared `jobs/case_task.py` now has another digest (`b2e9b243…`) than the one
 the reused request's template tasks were filed with (`b1168c7e…`). The receipts were made with the older template;
 whether the proof stage still accepts them is not for this setup to decide.
+
+## Continued: the record still owed (2026-12-11)
+
+The queue continued this setup because the page has no `## Setup record` (`run_record.setup_record_owed` reads it in
+this checkout before the landing). The queue's own `write_setup_record` would write it from a whole checkout, but it
+runs only after the landing, so the setup and the queue each wait for the other.
+
+- **What I could not do: write a true record from this checkout.** I ran `record` again, into a scratch copy of this
+  page, with this brief's routing index. It still says *Nothing ready*, with the pin withheld because "the batch
+  pr-commons-text-770-f21c1d94a919-pin has no map here". `jobs/batch.py` `read_map` reads batch maps from disk
+  alone, and the view hides them. `llm-dlc/tools/worker_view.py` `hidden()` hides a batch map that changed after the
+  view's snapshot unless its name is this entry's own. The reused request's maps are named for the first
+  assessment's entry (`pr-commons-text-770-f21c1d94a919`), so they are hidden, while `verification/setups/` and the
+  receipts are shown. That record would tell the domain agent the setup is empty, and once the page held it, the
+  queue would never write the right one. So I did not commit it, and I deleted the `member-setup.*` files it wrote. I did not widen the
+  checkout, and I did not read the hidden maps another way, such as `jj file show` or an export.
+- **What I left instead: a proposal for the integration writer:**
+  `verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/single-character/proposals/4fec842a6ade8046141f08bfd6bda9fb17b26c89084190ad413f528d1b37c898/`
+  (`proof-line-patch/v1`, base `0b97db2aa638`, one file: `llm-dlc/tools/worker_view.py`). It treats the
+  batch and pin-batch maps of a setup request that the comparison reuses (`setup.created: false`) as the worker's own,
+  so a narrowed view shows them. The first assessment's `-proof` batch stays hidden. The patch parses. I did not run it or
+  its tests: this phase runs none, and a view made from it is the only real test. It cannot help this checkout, whose
+  view was made before it.
+- **The setup itself is unchanged:** all three tasks are ready by their receipts and nothing is withheld, as the first
+  setup's record (`verification/setups/pr-commons-text-770-f21c1d94a919/setup-record.md`) shows. Only the rendering
+  of that fact on this page is missing.
