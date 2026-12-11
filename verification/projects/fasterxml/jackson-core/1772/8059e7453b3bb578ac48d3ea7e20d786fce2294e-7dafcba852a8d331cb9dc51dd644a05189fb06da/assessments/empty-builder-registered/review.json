@@ -450,8 +450,51 @@
               "value": false
             }
           ],
-          "formalConclusion": "open",
-          "checkerBlocker": "qualify the checker candidate violation independently"
+          "formalConclusion": "refuted",
+          "checkerBlocker": "qualify the checker candidate violation independently",
+          "targetQualification": {
+            "status": "refuted",
+            "receipt": "runs/20261211-221134-pr-jackson-core-1772-review-74e877db/receipts/reject-negative-length-parent/20261211T232406Z-d6505a67/result.json",
+            "job": "20261211-221134-pr-jackson-core-1772-review-74e877db",
+            "checkedEntry": "EmptyBuilderRejectsNegativeLength#rejects(I)Z",
+            "engine": "native",
+            "bounds": {
+              "unwind": 32,
+              "maxArrayLength": 96
+            },
+            "assume": "offset >= 0 && offset <= 1",
+            "assert": "result",
+            "upstreamCommit": "8059e7453b3bb578ac48d3ea7e20d786fce2294e",
+            "upstreamJars": [
+              "2116a53417cf7f4d954e11d28992b96062ecdd5ff6353ab1811412ab8c24de15",
+              "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+            ],
+            "callerSha256": "6b1bb482348aacf058b7a88f1ad1f7075702bf3476c076ca74176a7cafd6ec15",
+            "jdk": "21.0.13+9-LTS",
+            "control": "q3",
+            "observations": 2,
+            "jvmClassOrigins": {
+              "EmptyBuilderRejectsNegativeLength": "6b1bb482348aacf058b7a88f1ad1f7075702bf3476c076ca74176a7cafd6ec15",
+              "tools.jackson.core.util.ByteArrayBuilder": "2116a53417cf7f4d954e11d28992b96062ecdd5ff6353ab1811412ab8c24de15",
+              "ch.randelshofer.fastdoubleparser.JavaDoubleParser": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+            },
+            "previousBounds": {
+              "unwind": 32,
+              "maxArrayLength": 96
+            },
+            "previousReceipt": "runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/native-parent.json",
+            "reason": "Check the same caller predicate with the original guard and bounds. Bind its concrete witness to independent JVM calls at both offsets, the valid second-byte control and each loaded archive.",
+            "counterexamples": [
+              [
+                {
+                  "name": "offset",
+                  "type": "int",
+                  "value": 0
+                }
+              ]
+            ],
+            "witnessReplay": "checker JVM replay"
+          }
         },
         "fix": {
           "claim": "negative-length-on-empty",
@@ -475,7 +518,41 @@
             }
           ],
           "formalConclusion": "open",
-          "checkerBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(Ljava/util/function/BiFunction;III)Ljava/lang/RuntimeException;@jdk-21.0.13 (jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(java.util.function.BiFunction, int, int, int) at jdk.internal.util.Preconditions.checkFromIndexSize:397). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+          "checkerBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(Ljava/util/function/BiFunction;III)Ljava/lang/RuntimeException;@jdk-21.0.13 (jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(java.util.function.BiFunction, int, int, int) at jdk.internal.util.Preconditions.checkFromIndexSize:397). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+          "targetQualification": {
+            "status": "unresolved",
+            "receipt": "runs/20261211-221134-pr-jackson-core-1772-review-74e877db/receipts/reject-negative-length-fix/20261211T232408Z-bf54e67b/result.json",
+            "job": "20261211-221134-pr-jackson-core-1772-review-74e877db",
+            "checkedEntry": "EmptyBuilderRejectsNegativeLength#rejects(I)Z",
+            "engine": "native",
+            "bounds": {
+              "unwind": 32,
+              "maxArrayLength": 96
+            },
+            "assume": "offset >= 0 && offset <= 1",
+            "assert": "result",
+            "upstreamCommit": "7dafcba852a8d331cb9dc51dd644a05189fb06da",
+            "upstreamJars": [
+              "e3331ec48caee74f9589cbaa60bdc201f6e4a8d699bd1cffe52f548c924bd3f1",
+              "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+            ],
+            "callerSha256": "6b1bb482348aacf058b7a88f1ad1f7075702bf3476c076ca74176a7cafd6ec15",
+            "jdk": "21.0.13+9-LTS",
+            "control": "q3",
+            "observations": 2,
+            "jvmClassOrigins": {
+              "EmptyBuilderRejectsNegativeLength": "6b1bb482348aacf058b7a88f1ad1f7075702bf3476c076ca74176a7cafd6ec15",
+              "tools.jackson.core.util.ByteArrayBuilder": "e3331ec48caee74f9589cbaa60bdc201f6e4a8d699bd1cffe52f548c924bd3f1",
+              "ch.randelshofer.fastdoubleparser.JavaDoubleParser": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+            },
+            "previousBounds": {
+              "unwind": 32,
+              "maxArrayLength": 96
+            },
+            "previousReceipt": "runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/native-fix.json",
+            "reason": "Check the same caller predicate with the original guard and bounds. Bind its concrete witness to independent JVM calls at both offsets, the valid second-byte control and each loaded archive.",
+            "firstOperation": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(Ljava/util/function/BiFunction;III)Ljava/lang/RuntimeException;@jdk-21.0.13 (jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(java.util.function.BiFunction, int, int, int) at jdk.internal.util.Preconditions.checkFromIndexSize:397). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+          }
         }
       }
     }
@@ -639,6 +716,33 @@
       "specification": "../../../../../../../jobs/2026/12/11/20261211-221134-pr-jackson-core-1772-review-1d74b80b.json",
       "wallSeconds": 87.5,
       "evidence": "runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/execution.json"
+    },
+    {
+      "job": "20261211-221134-pr-jackson-core-1772-review-74e877db",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "60220fb3c51dcdaacc1677724c92c4b49ee4ee33",
+      "finishedAt": "2026-12-11T23:24:10+00:00",
+      "receiptSha256": "ba0347712068038af09fa3cc81cfc3368d5e3d8d7e19342c90e5d21bb779eb2e",
+      "specification": "../../../../../../../jobs/2026/12/11/20261211-221134-pr-jackson-core-1772-review-74e877db.json",
+      "wallSeconds": 87.0,
+      "evidence": "runs/20261211-221134-pr-jackson-core-1772-review-74e877db/execution.json"
     }
   ],
   "freshBuilds": [],
@@ -714,7 +818,11 @@
     },
     "timeToFirstUsefulSeconds": 3331.998581,
     "maintainerQuestions": 0,
-    "openFormalSides": 2
+    "callerTargetConclusions": {
+      "refuted": 1,
+      "unresolved": 1
+    },
+    "openFormalSides": 1
   },
   "questions": [],
   "priorWork": "verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/review.md measured a prefixed builder. Reuse its caller-runtime receipt for the same pins and record the defining bytes.",
@@ -758,7 +866,7 @@
   "originalDeployment": "original-deployment.json",
   "evidenceNotes": {
     "path": "evidence-notes.md",
-    "sha256": "c2fcd922ff820bb56d743864eb45e2e3db596796efb67814ad00cd375d0e1ab9"
+    "sha256": "b26033364e78fd884e7d4151d8871980f899e4c8d671e755e2937a6b9e9aa66b"
   },
   "routing": {
     "schema": "project-routing/v1",
@@ -1177,9 +1285,35 @@
       },
       "verdict": "open",
       "pairedReceipt": null,
-      "formal": {},
+      "formal": {
+        "parent": {
+          "status": "refuted",
+          "bounds": {
+            "unwind": 32,
+            "maxArrayLength": 96
+          },
+          "assume": "offset >= 0 && offset <= 1",
+          "assert": "result",
+          "checkedEntry": "EmptyBuilderRejectsNegativeLength#rejects(I)Z",
+          "jdk": "21.0.13+9-LTS",
+          "receipt": "runs/20261211-221134-pr-jackson-core-1772-review-74e877db/receipts/reject-negative-length-parent/20261211T232406Z-d6505a67/result.json"
+        },
+        "fix": {
+          "status": "unresolved",
+          "bounds": {
+            "unwind": 32,
+            "maxArrayLength": 96
+          },
+          "assume": "offset >= 0 && offset <= 1",
+          "assert": "result",
+          "checkedEntry": "EmptyBuilderRejectsNegativeLength#rejects(I)Z",
+          "jdk": "21.0.13+9-LTS",
+          "firstOperation": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(Ljava/util/function/BiFunction;III)Ljava/lang/RuntimeException;@jdk-21.0.13 (jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(java.util.function.BiFunction, int, int, int) at jdk.internal.util.Preconditions.checkFromIndexSize:397). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+          "receipt": "runs/20261211-221134-pr-jackson-core-1772-review-74e877db/receipts/reject-negative-length-fix/20261211T232408Z-bf54e67b/result.json"
+        }
+      },
       "pairedFormal": false,
-      "firstOperation": "qualify the checker candidate violation independently"
+      "firstOperation": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(Ljava/util/function/BiFunction;III)Ljava/lang/RuntimeException;@jdk-21.0.13 (jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(java.util.function.BiFunction, int, int, int) at jdk.internal.util.Preconditions.checkFromIndexSize:397). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
     }
   ],
   "primaryOutcome": "covered",
@@ -1259,6 +1393,6 @@
     },
     "roleStops": {}
   },
-  "limitation": "qualify the checker candidate violation independently",
+  "limitation": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(Ljava/util/function/BiFunction;III)Ljava/lang/RuntimeException;@jdk-21.0.13 (jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(java.util.function.BiFunction, int, int, int) at jdk.internal.util.Preconditions.checkFromIndexSize:397). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
   "findings": []
 }

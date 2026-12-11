@@ -76,8 +76,8 @@
   "commits": [
     {
       "change_id": "kxznpuxswxkoxqoplpxnqstwzyomoqrl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "27b18ae6b22822262a38299d71a0ed1849b1d664",
+      "immutable": true,
       "summary": "Set up pr-jackson-core-1772-b7ba8f1855be on the reused #1772 request",
       "body": "The empty-builder-registered assessment of Jackson Core #1772 (parent 8059e745, fix 7dafcba8) reuses the comparison's setup request verification/setups/pr-jackson-core-1772-bce355eb3961/request.json, case pr-1772 (setup.created: false). No new request, pin or task job was made. The plan names one task, caller-runtime, for the route and the compile, observation and checker roles, all on a compatible JDK 21. jobs/setup.py expand finds it in the request. jobs/setup.py record then finds the plan complete: caller-runtime is ready at builds (receipt 42a687ba234e), landed-tests at tests-run with 13 tests executed (a610eaca6311), and rebuilt-inputs at builds (dab9ccad2008). All were built on Temurin 21.0.13+9 against the rebuilt jackson-bom 3.3.0-SNAPSHOT (204a5f43), which is a reconstruction. The caller-runtime receipt's two JARs (fix e3331ec4, parent 2116a534) are the ones this assessment's public/runtime.json names. expand's edit to the reused request (templateSha256 of jobs/case_task.py) was reverted, because a later assessment may not land that folder. For the same reason the judgment calls are in the page's prose, not in setup.py judge. The setup page's Setup record section and the assessment's member-setup.* were written by setup.py record.",
       "log_sha256": "6a82b3c9a683a85b309034645ee8b8608afa24dde8c39f52ea7a710f007ce656"

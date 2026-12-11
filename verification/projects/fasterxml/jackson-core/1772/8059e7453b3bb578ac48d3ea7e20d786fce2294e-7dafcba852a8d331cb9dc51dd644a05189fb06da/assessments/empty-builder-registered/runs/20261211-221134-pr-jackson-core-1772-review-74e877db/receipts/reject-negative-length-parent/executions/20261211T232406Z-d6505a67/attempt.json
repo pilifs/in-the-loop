@@ -1,0 +1,404 @@
+{
+  "schema": "target-execution/v1",
+  "id": "20261211T232406Z-d6505a67",
+  "task": "reject-negative-length-parent",
+  "claimKey": "7b1754584c3ba47f",
+  "revisions": [
+    "parent"
+  ],
+  "startedAt": "2026-12-11T23:24:06.877829+00:00",
+  "retryOf": null,
+  "retryBinding": null,
+  "budget": {
+    "checkerSeconds": 60
+  },
+  "strategy": {
+    "engine": "native",
+    "gaps": "strict"
+  },
+  "host": {
+    "machine": "x86_64",
+    "kernel": "7.0.0-43-generic",
+    "node": "claude-vm"
+  },
+  "job": "20261211-221134-pr-jackson-core-1772-review-74e877db",
+  "sourceCommit": "60220fb3c51dcdaacc1677724c92c4b49ee4ee33",
+  "cache": "fresh verifier work directory",
+  "stages": [
+    {
+      "stage": "planned",
+      "elapsedSeconds": 0.0
+    },
+    {
+      "stage": "artifacts-ready",
+      "elapsedSeconds": 1.1576
+    },
+    {
+      "stage": "controls-returned",
+      "elapsedSeconds": 1.282
+    },
+    {
+      "stage": "invocation-bound",
+      "elapsedSeconds": 1.3334
+    },
+    {
+      "stage": "candidate-recorded",
+      "elapsedSeconds": 1.3663
+    },
+    {
+      "stage": "witness-qualification",
+      "elapsedSeconds": 1.7181
+    },
+    {
+      "stage": "receipt-published",
+      "elapsedSeconds": 1.9005
+    }
+  ],
+  "status": "completed",
+  "lastCompletedStage": "receipt-published",
+  "bindings": {
+    "parent": {
+      "revision": "fixture:caller",
+      "target": {
+        "class": "EmptyBuilderRejectsNegativeLength",
+        "method": "rejects",
+        "descriptor": "(I)Z",
+        "loadedFrom": "parent.jar",
+        "classSha256": "3d667e0474e5c55462c85cb637692f94be6408f6b5c4142a573cc5f61c28682c"
+      },
+      "jdk": {
+        "feature": "21",
+        "version": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+        "home": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "release": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        }
+      },
+      "classpath": [
+        {
+          "path": "driver.jar",
+          "sha256": "deddd5ce8ad92588832df3797865dd04b5445e22d868de0a4d357fe23ccf6e5f",
+          "role": "driver",
+          "coordinates": null,
+          "origin": "built from controls"
+        },
+        {
+          "path": "parent.jar",
+          "sha256": "6b1bb482348aacf058b7a88f1ad1f7075702bf3476c076ca74176a7cafd6ec15",
+          "role": "original",
+          "coordinates": null,
+          "origin": "built from caller by the fixture recipe"
+        },
+        {
+          "path": "libraries/jackson-parent.jar",
+          "sha256": "2116a53417cf7f4d954e11d28992b96062ecdd5ff6353ab1811412ab8c24de15",
+          "role": "dependency",
+          "coordinates": null,
+          "origin": "full maven build of https://github.com/FasterXML/jackson-core at 8059e7453b3bb578ac48d3ea7e20d786fce2294e"
+        },
+        {
+          "path": "libraries/fastdoubleparser-parent.jar",
+          "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1",
+          "role": "dependency",
+          "coordinates": null,
+          "origin": "full maven build of https://github.com/FasterXML/jackson-core at 8059e7453b3bb578ac48d3ea7e20d786fce2294e"
+        }
+      ],
+      "originalCompiler": {
+        "jdk": {
+          "feature": "21",
+          "version": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+          "home": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "release": {
+            "JAVA_VERSION": "21.0.13",
+            "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+            "OS_ARCH": "x86_64"
+          }
+        },
+        "flags": [
+          "-parameters"
+        ]
+      }
+    }
+  },
+  "bindingId": "c8aa47590d11eaa331c8454fa0ab12d198b71d476d5c0b1dc2943ee8e5729dda",
+  "argv": [
+    "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/fdec361ed18d0c997d15a4c8838319feda95338b/jvmcontract",
+    "prove",
+    "EmptyBuilderRejectsNegativeLength#rejects(int)",
+    "--classes",
+    "prepare/parent/parent.jar",
+    "--classpath",
+    "prepare/parent/libraries/jackson-parent.jar",
+    "--classpath",
+    "prepare/parent/libraries/fastdoubleparser-parent.jar",
+    "--assume",
+    "offset >= 0 && offset <= 1",
+    "--assert",
+    "result",
+    "--engine",
+    "native",
+    "--gaps",
+    "strict",
+    "--unwind",
+    "32",
+    "--max-array-length",
+    "96",
+    "--timeout",
+    "60",
+    "--work",
+    "verifier/work",
+    "--report",
+    "verifier/report",
+    "--json"
+  ],
+  "checker": {
+    "jvmcontract": "4ad9cf01f402d96579f8c736bc5d76b25701c3e629460d6e9f4807cda1c5a44e",
+    "commit": "60220fb3c51dcdaacc1677724c92c4b49ee4ee33",
+    "libTree": "fdec361ed18d0c997d15a4c8838319feda95338b",
+    "command": "prove",
+    "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+    "jdkFeature": "21",
+    "jdkHome": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "jdkRelease": {
+      "JAVA_VERSION": "21.0.13",
+      "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+      "IMPLEMENTOR": "Eclipse Adoptium",
+      "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+      "OS_ARCH": "x86_64"
+    },
+    "engine": "native",
+    "gaps": "strict",
+    "bounds": {
+      "unwind": 32,
+      "maxArrayLength": 96
+    },
+    "timeout": 60,
+    "scope": {
+      "label": "constructed-fixture",
+      "meaning": "a fixture revision: constructed control code built locally, never an upstream result",
+      "method": "EmptyBuilderRejectsNegativeLength#rejects(I)Z",
+      "revisions": {
+        "parent": {
+          "commit": "fixture:caller",
+          "loadedFrom": "parent.jar",
+          "classSha256": "3d667e0474e5c55462c85cb637692f94be6408f6b5c4142a573cc5f61c28682c",
+          "origin": "built from caller by the fixture recipe",
+          "parameters": {
+            "names": [
+              "offset"
+            ],
+            "recordedIn": "MethodParameters"
+          }
+        }
+      },
+      "adapter": "not on the verifier's classpath: the verifier calls the selected original method itself; the adapter serves the concrete controls",
+      "models": [],
+      "assumptions": []
+    },
+    "classpath": {
+      "parent": [
+        {
+          "path": "parent.jar",
+          "sha256": "6b1bb482348aacf058b7a88f1ad1f7075702bf3476c076ca74176a7cafd6ec15",
+          "role": "original"
+        },
+        {
+          "path": "libraries/jackson-parent.jar",
+          "sha256": "2116a53417cf7f4d954e11d28992b96062ecdd5ff6353ab1811412ab8c24de15",
+          "role": "dependency"
+        },
+        {
+          "path": "libraries/fastdoubleparser-parent.jar",
+          "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1",
+          "role": "dependency"
+        }
+      ]
+    },
+    "checkedEntry": "EmptyBuilderRejectsNegativeLength#rejects(I)Z",
+    "entryBindings": {
+      "parent": {
+        "entry": "EmptyBuilderRejectsNegativeLength#rejects(I)Z",
+        "classSha256": "3d667e0474e5c55462c85cb637692f94be6408f6b5c4142a573cc5f61c28682c",
+        "loadedFrom": "parent.jar",
+        "subject": "EmptyBuilderRejectsNegativeLength#rejects(I)Z",
+        "subjectClassSha256": "3d667e0474e5c55462c85cb637692f94be6408f6b5c4142a573cc5f61c28682c"
+      }
+    },
+    "recipe": {
+      "kind": "direct-method",
+      "command": "prove",
+      "subject": "EmptyBuilderRejectsNegativeLength#rejects(I)Z",
+      "checkedEntry": "EmptyBuilderRejectsNegativeLength#rejects(I)Z",
+      "arguments": [
+        {
+          "field": "assume",
+          "flag": "--assume",
+          "value": "offset >= 0 && offset <= 1"
+        },
+        {
+          "field": "assert",
+          "flag": "--assert",
+          "value": "result"
+        },
+        {
+          "field": "engine",
+          "flag": "--engine",
+          "value": "native"
+        },
+        {
+          "field": "gaps",
+          "flag": "--gaps",
+          "value": "strict"
+        },
+        {
+          "field": "bounds.unwind",
+          "flag": "--unwind",
+          "value": "32"
+        },
+        {
+          "field": "bounds.maxArrayLength",
+          "flag": "--max-array-length",
+          "value": "96"
+        }
+      ],
+      "checkerDefaults": {
+        "observations": {
+          "values": [
+            "result",
+            "exception"
+          ],
+          "evidence": "stated.observations"
+        },
+        "nullable": {
+          "values": [],
+          "evidence": "stated.domain"
+        },
+        "mayAlias": {
+          "values": [],
+          "evidence": "stated.domain"
+        }
+      },
+      "preparation": "Bind each original class and the ordered classpath of its revision by digest."
+    },
+    "commits": {
+      "parent": "fixture:caller"
+    },
+    "environment": {
+      "LANG": "C.UTF-8",
+      "LC_ALL": "C.UTF-8",
+      "TZ": "UTC",
+      "JAVA_HOME": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "JVMCONTRACT_JBMC_MEMORY_MB": "8704",
+      "JVMCONTRACT_JAVA_OPTS": "-Xmx5529m",
+      "JVMCONTRACT_JAR_RELEASE": "21"
+    },
+    "cwd": "the attempt directory",
+    "probe": {
+      "parent": {
+        "argv": [
+          "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/fdec361ed18d0c997d15a4c8838319feda95338b/jvmcontract",
+          "gaps",
+          "--target",
+          "EmptyBuilderRejectsNegativeLength#rejects(int)",
+          "--classes",
+          "prepare/parent/parent.jar",
+          "--classpath",
+          "prepare/parent/libraries/jackson-parent.jar",
+          "--classpath",
+          "prepare/parent/libraries/fastdoubleparser-parent.jar",
+          "--json"
+        ],
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.016,
+        "stdout": "verifier/probe-parent.stdout",
+        "stderr": "verifier/probe-parent.stderr",
+        "gaps": [
+          {
+            "id": "jdk-void-method:java.util.List.clear()V@jdk-21.0.13",
+            "kind": "jdk-void-method",
+            "call": "java.util.List.clear()",
+            "sites": [
+              "tools.jackson.core.util.ByteArrayBuilder.reset:84"
+            ]
+          },
+          {
+            "id": "jdk-reference-method:java.util.Iterator.next()Ljava/lang/Object;@jdk-21.0.13",
+            "kind": "jdk-reference-method",
+            "call": "java.util.Iterator.next()",
+            "sites": [
+              "tools.jackson.core.util.ByteArrayBuilder.toByteArray:171"
+            ]
+          },
+          {
+            "id": "jdk-reference-method:java.util.List.iterator()Ljava/util/Iterator;@jdk-21.0.13",
+            "kind": "jdk-reference-method",
+            "call": "java.util.List.iterator()",
+            "sites": [
+              "tools.jackson.core.util.ByteArrayBuilder.toByteArray:171"
+            ]
+          },
+          {
+            "id": "jdk-reference-method:java.util.concurrent.atomic.AtomicReferenceArray.getAndSet(ILjava/lang/Object;)Ljava/lang/Object;@jdk-21.0.13",
+            "kind": "jdk-reference-method",
+            "call": "java.util.concurrent.atomic.AtomicReferenceArray.getAndSet(int, java.lang.Object)",
+            "sites": [
+              "tools.jackson.core.util.BufferRecycler.allocByteBuffer:163"
+            ]
+          },
+          {
+            "id": "jdk-primitive-method:java.util.Iterator.hasNext()Z@jdk-21.0.13",
+            "kind": "jdk-primitive-method",
+            "call": "java.util.Iterator.hasNext()",
+            "sites": [
+              "tools.jackson.core.util.ByteArrayBuilder.toByteArray:171"
+            ]
+          },
+          {
+            "id": "jdk-primitive-method:java.util.List.add(Ljava/lang/Object;)Z@jdk-21.0.13",
+            "kind": "jdk-primitive-method",
+            "call": "java.util.List.add(java.lang.Object)",
+            "sites": [
+              "tools.jackson.core.util.ByteArrayBuilder._allocMore:340"
+            ]
+          },
+          {
+            "id": "jdk-primitive-method:java.util.List.isEmpty()Z@jdk-21.0.13",
+            "kind": "jdk-primitive-method",
+            "call": "java.util.List.isEmpty()",
+            "sites": [
+              "tools.jackson.core.util.ByteArrayBuilder.toByteArray:183"
+            ]
+          }
+        ]
+      }
+    },
+    "usage": {
+      "cpuSeconds": 0.0257,
+      "peakRssBytes": 71405568,
+      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+    }
+  },
+  "budgetExhausted": false,
+  "usage": {
+    "cpuSeconds": 0.0257,
+    "peakRssBytes": 71405568,
+    "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+  },
+  "checkerEvidence": "checker.json",
+  "checkerStatus": "exited",
+  "checkerSeconds": 0.031,
+  "missing": [],
+  "replayEvidence": "replay.json",
+  "receipt": "receipts/reject-negative-length-parent/20261211T232406Z-d6505a67/result.json",
+  "preparedClaim": "c27cfc2668b703f7",
+  "firstBlocker": null,
+  "endedAt": "2026-12-11T23:24:08.778390+00:00"
+}

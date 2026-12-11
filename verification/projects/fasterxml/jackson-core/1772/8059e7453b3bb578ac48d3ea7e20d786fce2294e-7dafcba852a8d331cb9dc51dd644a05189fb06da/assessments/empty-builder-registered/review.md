@@ -4,7 +4,7 @@ Does the first negative-length write reject the slice and leave an empty builder
 
 [Previous assessment](../../review.md)
 
-**Primary intent — the change was observed as predicted, on the parent and on the merge.** qualify the checker candidate violation independently
+**Primary intent — the change was observed as predicted, on the parent and on the merge.** The strict caller target used unwind 32 after the earlier attempt at 32. [parent refuted](runs/20261211-221134-pr-jackson-core-1772-review-74e877db/receipts/reject-negative-length-parent/20261211T232406Z-d6505a67/result.json) · [fix unresolved](runs/20261211-221134-pr-jackson-core-1772-review-74e877db/receipts/reject-negative-length-fix/20261211T232408Z-bf54e67b/result.json) · [Original plan and scope](plan.json)
 
 | Subject | Registered method |
 |---|---|
@@ -180,8 +180,8 @@ Independent control — Q3 selects c at offset 1 and returns normally on both.
 
 Independent control — q3
 
-- **parent** · finite original JVM · refuted by original JVM. 2 direct predicate readbacks. Violating input(s) 0, 1. The strict checker remains open at `qualify the checker candidate violation independently`. [Evidence](runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/native-parent.json)
-- **fix** · finite original JVM · matched on every replayed input. 2 direct predicate readbacks. The strict checker remains open at `the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(Ljava/util/function/BiFunction;III)Ljava/lang/RuntimeException;@jdk-21.0.13 (jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(java.util.function.BiFunction, int, int, int) at jdk.internal.util.Preconditions.checkFromIndexSize:397). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)`. [Evidence](runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/native-fix.json)
+- **parent** · finite original JVM · refuted by original JVM. 2 direct predicate readbacks. Violating input(s) 0, 1. The strict native target is **refuted** under `offset >= 0 && offset <= 1` on 21.0.13+9-LTS. [Qualified target receipt](runs/20261211-221134-pr-jackson-core-1772-review-74e877db/receipts/reject-negative-length-parent/20261211T232406Z-d6505a67/result.json) The retry used unwind 32 and array bound 96. [Earlier attempt at unwind 32](runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/native-parent.json) [Evidence](runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/native-parent.json)
+- **fix** · finite original JVM · matched on every replayed input. 2 direct predicate readbacks. The strict native target is **unresolved** under `offset >= 0 && offset <= 1` on 21.0.13+9-LTS. [Qualified target receipt](runs/20261211-221134-pr-jackson-core-1772-review-74e877db/receipts/reject-negative-length-fix/20261211T232408Z-bf54e67b/result.json) The retry used unwind 32 and array bound 96. [Earlier attempt at unwind 32](runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/native-fix.json) First unresolved operation — the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(Ljava/util/function/BiFunction;III)Ljava/lang/RuntimeException;@jdk-21.0.13 (jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(java.util.function.BiFunction, int, int, int) at jdk.internal.util.Preconditions.checkFromIndexSize:397). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised). [Evidence](runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/native-fix.json)
 
 ## Preservation and coverage
 
@@ -195,7 +195,7 @@ The changed-method denominator is unknown.
 
 ## Execution
 
-2 job attempt(s). 0 maintainer question(s).
+3 job attempt(s). 0 maintainer question(s).
 
 [Setup-bound original artifacts in launch order, JDK and task receipt](original-deployment.json)
 The first useful job result arrived 55.5 minutes after submission.
@@ -208,7 +208,9 @@ Attempt `20261211-221134-pr-jackson-core-1772-review-f2546d70` ran under the pla
 
 [`20261211-221134-pr-jackson-core-1772-review-1d74b80b` job specification](../../../../../../../jobs/2026/12/11/20261211-221134-pr-jackson-core-1772-review-1d74b80b.json)
 
-[Execution record and original classpath](runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/execution.json)
+[`20261211-221134-pr-jackson-core-1772-review-74e877db` job specification](../../../../../../../jobs/2026/12/11/20261211-221134-pr-jackson-core-1772-review-74e877db.json)
+
+[Execution record and original classpath](runs/20261211-221134-pr-jackson-core-1772-review-74e877db/execution.json)
 
 verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/review.md measured a prefixed builder. Reuse its caller-runtime receipt for the same pins and record the defining bytes.
 

@@ -1,0 +1,567 @@
+{
+  "task": "reject-negative-length-fix",
+  "records": [
+    {
+      "kind": "jvm-control",
+      "revision": "fix",
+      "argv": [
+        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+        "-Xmx512m",
+        "-Dfile.encoding=UTF-8",
+        "-Dstdout.encoding=UTF-8",
+        "-Dstderr.encoding=UTF-8",
+        "-Duser.language=en",
+        "-Duser.country=US",
+        "-Duser.timezone=UTC",
+        "-Djava.io.tmpdir=/tmp",
+        "-cp",
+        "driver.jar:fix.jar:libraries/jackson-fix.jar:libraries/fastdoubleparser-fix.jar",
+        "EmptyBuilderControl",
+        "0",
+        "1"
+      ],
+      "status": "exited",
+      "exitCode": 0,
+      "seconds": 0.114,
+      "stdout": "controls/control-fix-jdk21.stdout",
+      "stderr": "controls/control-fix-jdk21.stderr",
+      "identities": {
+        "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+        "jdkFeature": "21",
+        "jdkHome": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "jdkRelease": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        },
+        "commit": "fixture:caller",
+        "classpath": [
+          {
+            "path": "driver.jar",
+            "sha256": "deddd5ce8ad92588832df3797865dd04b5445e22d868de0a4d357fe23ccf6e5f",
+            "role": "driver"
+          },
+          {
+            "path": "fix.jar",
+            "sha256": "6b1bb482348aacf058b7a88f1ad1f7075702bf3476c076ca74176a7cafd6ec15",
+            "role": "original"
+          },
+          {
+            "path": "libraries/jackson-fix.jar",
+            "sha256": "e3331ec48caee74f9589cbaa60bdc201f6e4a8d699bd1cffe52f548c924bd3f1",
+            "role": "dependency"
+          },
+          {
+            "path": "libraries/fastdoubleparser-fix.jar",
+            "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1",
+            "role": "dependency"
+          }
+        ],
+        "driver": {
+          "control": "fresh-second-byte",
+          "main": "EmptyBuilderControl"
+        },
+        "inputs": {
+          "from": "PROBES",
+          "oracle": "controls/empty_builder_oracle.py",
+          "oracleSha256": "08c2ccbaf99ced1fa858e94a4c6031e3f838da092be8246348ef455ccdd5fe76"
+        },
+        "environment": {
+          "LANG": "C.UTF-8",
+          "LC_ALL": "C.UTF-8",
+          "TZ": "UTC"
+        },
+        "flags": [
+          "-Xmx512m",
+          "-Dfile.encoding=UTF-8",
+          "-Dstdout.encoding=UTF-8",
+          "-Dstderr.encoding=UTF-8",
+          "-Duser.language=en",
+          "-Duser.country=US",
+          "-Duser.timezone=UTC",
+          "-Djava.io.tmpdir=/tmp"
+        ],
+        "replay": "original-jvm",
+        "executionId": "20261211T232408Z-bf54e67b",
+        "startedAt": "2026-12-11T23:24:08.783694+00:00"
+      },
+      "observations": [
+        {
+          "input": 0,
+          "exit": "bounds",
+          "size": 0,
+          "length": 0,
+          "valid": "ok/1/c",
+          "predicate": true,
+          "origins": {
+            "EmptyBuilderRejectsNegativeLength": "6b1bb482348aacf058b7a88f1ad1f7075702bf3476c076ca74176a7cafd6ec15",
+            "tools.jackson.core.util.ByteArrayBuilder": "e3331ec48caee74f9589cbaa60bdc201f6e4a8d699bd1cffe52f548c924bd3f1",
+            "ch.randelshofer.fastdoubleparser.JavaDoubleParser": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+          }
+        },
+        {
+          "input": 1,
+          "exit": "bounds",
+          "size": 0,
+          "length": 0,
+          "valid": "ok/1/c",
+          "predicate": true,
+          "origins": {
+            "EmptyBuilderRejectsNegativeLength": "6b1bb482348aacf058b7a88f1ad1f7075702bf3476c076ca74176a7cafd6ec15",
+            "tools.jackson.core.util.ByteArrayBuilder": "e3331ec48caee74f9589cbaa60bdc201f6e4a8d699bd1cffe52f548c924bd3f1",
+            "ch.randelshofer.fastdoubleparser.JavaDoubleParser": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+          }
+        }
+      ],
+      "control": "fresh-second-byte",
+      "record": "controls/controls.json",
+      "reason": null
+    },
+    {
+      "kind": "verifier",
+      "revision": "fix",
+      "argv": [
+        "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/fdec361ed18d0c997d15a4c8838319feda95338b/jvmcontract",
+        "prove",
+        "EmptyBuilderRejectsNegativeLength#rejects(int)",
+        "--classes",
+        "prepare/fix/fix.jar",
+        "--classpath",
+        "prepare/fix/libraries/jackson-fix.jar",
+        "--classpath",
+        "prepare/fix/libraries/fastdoubleparser-fix.jar",
+        "--assume",
+        "offset >= 0 && offset <= 1",
+        "--assert",
+        "result",
+        "--engine",
+        "native",
+        "--gaps",
+        "strict",
+        "--unwind",
+        "32",
+        "--max-array-length",
+        "96",
+        "--timeout",
+        "60",
+        "--work",
+        "verifier/work",
+        "--report",
+        "verifier/report",
+        "--json"
+      ],
+      "status": "exited",
+      "exitCode": 1,
+      "seconds": 0.021,
+      "stdout": "verifier/verifier.stdout",
+      "stderr": "verifier/verifier.stderr",
+      "identities": {
+        "jvmcontract": "4ad9cf01f402d96579f8c736bc5d76b25701c3e629460d6e9f4807cda1c5a44e",
+        "commit": "60220fb3c51dcdaacc1677724c92c4b49ee4ee33",
+        "libTree": "fdec361ed18d0c997d15a4c8838319feda95338b",
+        "command": "prove",
+        "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+        "jdkFeature": "21",
+        "jdkHome": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "jdkRelease": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        },
+        "engine": "native",
+        "gaps": "strict",
+        "bounds": {
+          "unwind": 32,
+          "maxArrayLength": 96
+        },
+        "timeout": 60,
+        "scope": {
+          "label": "constructed-fixture",
+          "meaning": "a fixture revision: constructed control code built locally, never an upstream result",
+          "method": "EmptyBuilderRejectsNegativeLength#rejects(I)Z",
+          "revisions": {
+            "fix": {
+              "commit": "fixture:caller",
+              "loadedFrom": "fix.jar",
+              "classSha256": "3d667e0474e5c55462c85cb637692f94be6408f6b5c4142a573cc5f61c28682c",
+              "origin": "built from caller by the fixture recipe",
+              "parameters": {
+                "names": [
+                  "offset"
+                ],
+                "recordedIn": "MethodParameters"
+              }
+            }
+          },
+          "adapter": "not on the verifier's classpath: the verifier calls the selected original method itself; the adapter serves the concrete controls",
+          "models": [],
+          "assumptions": []
+        },
+        "classpath": {
+          "fix": [
+            {
+              "path": "fix.jar",
+              "sha256": "6b1bb482348aacf058b7a88f1ad1f7075702bf3476c076ca74176a7cafd6ec15",
+              "role": "original"
+            },
+            {
+              "path": "libraries/jackson-fix.jar",
+              "sha256": "e3331ec48caee74f9589cbaa60bdc201f6e4a8d699bd1cffe52f548c924bd3f1",
+              "role": "dependency"
+            },
+            {
+              "path": "libraries/fastdoubleparser-fix.jar",
+              "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1",
+              "role": "dependency"
+            }
+          ]
+        },
+        "checkedEntry": "EmptyBuilderRejectsNegativeLength#rejects(I)Z",
+        "entryBindings": {
+          "fix": {
+            "entry": "EmptyBuilderRejectsNegativeLength#rejects(I)Z",
+            "classSha256": "3d667e0474e5c55462c85cb637692f94be6408f6b5c4142a573cc5f61c28682c",
+            "loadedFrom": "fix.jar",
+            "subject": "EmptyBuilderRejectsNegativeLength#rejects(I)Z",
+            "subjectClassSha256": "3d667e0474e5c55462c85cb637692f94be6408f6b5c4142a573cc5f61c28682c"
+          }
+        },
+        "recipe": {
+          "kind": "direct-method",
+          "command": "prove",
+          "subject": "EmptyBuilderRejectsNegativeLength#rejects(I)Z",
+          "checkedEntry": "EmptyBuilderRejectsNegativeLength#rejects(I)Z",
+          "arguments": [
+            {
+              "field": "assume",
+              "flag": "--assume",
+              "value": "offset >= 0 && offset <= 1"
+            },
+            {
+              "field": "assert",
+              "flag": "--assert",
+              "value": "result"
+            },
+            {
+              "field": "engine",
+              "flag": "--engine",
+              "value": "native"
+            },
+            {
+              "field": "gaps",
+              "flag": "--gaps",
+              "value": "strict"
+            },
+            {
+              "field": "bounds.unwind",
+              "flag": "--unwind",
+              "value": "32"
+            },
+            {
+              "field": "bounds.maxArrayLength",
+              "flag": "--max-array-length",
+              "value": "96"
+            }
+          ],
+          "checkerDefaults": {
+            "observations": {
+              "values": [
+                "result",
+                "exception"
+              ],
+              "evidence": "stated.observations"
+            },
+            "nullable": {
+              "values": [],
+              "evidence": "stated.domain"
+            },
+            "mayAlias": {
+              "values": [],
+              "evidence": "stated.domain"
+            }
+          },
+          "preparation": "Bind each original class and the ordered classpath of its revision by digest."
+        },
+        "commits": {
+          "fix": "fixture:caller"
+        },
+        "environment": {
+          "LANG": "C.UTF-8",
+          "LC_ALL": "C.UTF-8",
+          "TZ": "UTC",
+          "JAVA_HOME": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "JVMCONTRACT_JBMC_MEMORY_MB": "8704",
+          "JVMCONTRACT_JAVA_OPTS": "-Xmx5529m",
+          "JVMCONTRACT_JAR_RELEASE": "21"
+        },
+        "cwd": "the attempt directory",
+        "probe": {
+          "fix": {
+            "argv": [
+              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/fdec361ed18d0c997d15a4c8838319feda95338b/jvmcontract",
+              "gaps",
+              "--target",
+              "EmptyBuilderRejectsNegativeLength#rejects(int)",
+              "--classes",
+              "prepare/fix/fix.jar",
+              "--classpath",
+              "prepare/fix/libraries/jackson-fix.jar",
+              "--classpath",
+              "prepare/fix/libraries/fastdoubleparser-fix.jar",
+              "--json"
+            ],
+            "status": "exited",
+            "exitCode": 0,
+            "seconds": 0.016,
+            "stdout": "verifier/probe-fix.stdout",
+            "stderr": "verifier/probe-fix.stderr",
+            "gaps": [
+              {
+                "id": "jdk-void-method:java.util.List.clear()V@jdk-21.0.13",
+                "kind": "jdk-void-method",
+                "call": "java.util.List.clear()",
+                "sites": [
+                  "tools.jackson.core.util.ByteArrayBuilder.reset:84"
+                ]
+              },
+              {
+                "id": "jdk-reference-method:java.util.Iterator.next()Ljava/lang/Object;@jdk-21.0.13",
+                "kind": "jdk-reference-method",
+                "call": "java.util.Iterator.next()",
+                "sites": [
+                  "tools.jackson.core.util.ByteArrayBuilder.toByteArray:171"
+                ]
+              },
+              {
+                "id": "jdk-reference-method:java.util.List.iterator()Ljava/util/Iterator;@jdk-21.0.13",
+                "kind": "jdk-reference-method",
+                "call": "java.util.List.iterator()",
+                "sites": [
+                  "tools.jackson.core.util.ByteArrayBuilder.toByteArray:171"
+                ]
+              },
+              {
+                "id": "jdk-reference-method:java.util.concurrent.atomic.AtomicReferenceArray.getAndSet(ILjava/lang/Object;)Ljava/lang/Object;@jdk-21.0.13",
+                "kind": "jdk-reference-method",
+                "call": "java.util.concurrent.atomic.AtomicReferenceArray.getAndSet(int, java.lang.Object)",
+                "sites": [
+                  "tools.jackson.core.util.BufferRecycler.allocByteBuffer:163"
+                ]
+              },
+              {
+                "id": "jdk-primitive-method:java.util.Iterator.hasNext()Z@jdk-21.0.13",
+                "kind": "jdk-primitive-method",
+                "call": "java.util.Iterator.hasNext()",
+                "sites": [
+                  "tools.jackson.core.util.ByteArrayBuilder.toByteArray:171"
+                ]
+              },
+              {
+                "id": "jdk-primitive-method:java.util.List.add(Ljava/lang/Object;)Z@jdk-21.0.13",
+                "kind": "jdk-primitive-method",
+                "call": "java.util.List.add(java.lang.Object)",
+                "sites": [
+                  "tools.jackson.core.util.ByteArrayBuilder._allocMore:356"
+                ]
+              },
+              {
+                "id": "jdk-primitive-method:java.util.List.isEmpty()Z@jdk-21.0.13",
+                "kind": "jdk-primitive-method",
+                "call": "java.util.List.isEmpty()",
+                "sites": [
+                  "tools.jackson.core.util.ByteArrayBuilder.toByteArray:183"
+                ]
+              },
+              {
+                "id": "jdk-static-method:jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(Ljava/util/function/BiFunction;III)Ljava/lang/RuntimeException;@jdk-21.0.13",
+                "kind": "jdk-static-method",
+                "call": "jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(java.util.function.BiFunction, int, int, int)",
+                "sites": [
+                  "jdk.internal.util.Preconditions.checkFromIndexSize:397"
+                ]
+              }
+            ]
+          }
+        },
+        "usage": {
+          "cpuSeconds": 0.0139,
+          "peakRssBytes": 78405632,
+          "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+        },
+        "executionId": "20261211T232408Z-bf54e67b",
+        "startedAt": "2026-12-11T23:24:08.783694+00:00"
+      },
+      "observations": [
+        {
+          "wire_version": 1,
+          "verdict": "unverifiable",
+          "target": "EmptyBuilderRejectsNegativeLength#rejects(int)",
+          "domain": "offset: int",
+          "assume": "offset >= 0 && offset <= 1",
+          "assert": "result",
+          "throws": [],
+          "throws_checked": [],
+          "counterexample": null,
+          "proof": null,
+          "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(Ljava/util/function/BiFunction;III)Ljava/lang/RuntimeException;@jdk-21.0.13 (jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(java.util.function.BiFunction, int, int, int) at jdk.internal.util.Preconditions.checkFromIndexSize:397). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+          "statement": "verifier/work/harness/PropertyHarness.java",
+          "findings": [
+            {
+              "rule_id": "unverifiable",
+              "message": "EmptyBuilderRejectsNegativeLength#rejects(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(Ljava/util/function/BiFunction;III)Ljava/lang/RuntimeException;@jdk-21.0.13 (jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(java.util.function.BiFunction, int, int, int) at jdk.internal.util.Preconditions.checkFromIndexSize:397). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+              "uri": null,
+              "line": 5
+            }
+          ],
+          "output": "✗ EmptyBuilderRejectsNegativeLength#rejects(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(Ljava/util/function/BiFunction;III)Ljava/lang/RuntimeException;@jdk-21.0.13 (jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(java.util.function.BiFunction, int, int, int) at jdk.internal.util.Preconditions.checkFromIndexSize:397). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\n",
+          "work": "verifier/work",
+          "search": {
+            "engine": "native",
+            "checker": "jvmcontract's own checker (CaDiCaL)",
+            "seconds": 0.003598823,
+            "properties": 1,
+            "unwind": 32,
+            "max_array_length": 96,
+            "stage": null,
+            "native": {
+              "paths": 3,
+              "merges": 0,
+              "solver_calls": 2,
+              "solving_seconds": 3.9464e-05,
+              "gates_evaluated": 62,
+              "evaluating_seconds": 2.986e-06,
+              "divisions": 0,
+              "divisions_built": 0,
+              "multiplications": 0,
+              "multiplications_built": 0,
+              "variables": 94,
+              "clauses": 214,
+              "seconds": 0.002710608,
+              "loading_seconds": 0.000143457,
+              "decoding_seconds": 4.1534e-05,
+              "encoding_seconds": 3.3705e-05,
+              "witness_seconds": 0.0
+            },
+            "gap_mode": "strict",
+            "gaps": [
+              {
+                "id": "jdk-static-method:jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(Ljava/util/function/BiFunction;III)Ljava/lang/RuntimeException;@jdk-21.0.13",
+                "kind": "jdk-static-method",
+                "call": "jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(java.util.function.BiFunction, int, int, int)",
+                "sites": [
+                  "jdk.internal.util.Preconditions.checkFromIndexSize:397"
+                ],
+                "approximation": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)",
+                "treatment": "refused"
+              }
+            ],
+            "deadline_seconds": 60.0,
+            "runs": [
+              {
+                "checker": "native",
+                "purpose": "proof",
+                "stage": null,
+                "budget_seconds": 60.0,
+                "seconds": 0.003,
+                "ended": "no-verdict",
+                "ending": "no-verdict",
+                "phases": {
+                  "loading": 0.0,
+                  "lowering": 0.0,
+                  "symbolic": 0.002,
+                  "encoding": 0.0,
+                  "solving": 0.0,
+                  "trace": 0.0,
+                  "other": 0.0
+                },
+                "formula": {
+                  "variables": 94,
+                  "clauses": 214
+                }
+              }
+            ],
+            "phases": {
+              "seconds": 0.012,
+              "setup": 0.001,
+              "harness": 0.0,
+              "gaps": 0.0,
+              "contracts": 0.0,
+              "runs": 0.003,
+              "replay": 0.0,
+              "jvm": 0.0,
+              "other": 0.008
+            }
+          },
+          "stated": {
+            "kind": "property",
+            "domain": {
+              "parameters": [
+                {
+                  "name": "offset",
+                  "type": "int",
+                  "kind": "primitive",
+                  "null": false
+                }
+              ],
+              "shared_arrays": false,
+              "text": "offset: int"
+            },
+            "assumptions": [
+              {
+                "kind": "precondition",
+                "text": "offset >= 0 && offset <= 1",
+                "basis": "stated"
+              },
+              {
+                "kind": "initialization",
+                "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+                "basis": "engine"
+              }
+            ],
+            "observations": {
+              "result": "the result and the parameters, against result",
+              "exceptions": "none may be thrown"
+            },
+            "bounds": {
+              "unwind": 32,
+              "max_array_length": null,
+              "complete": false
+            },
+            "models": {
+              "used": true,
+              "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+              "classes": 40,
+              "jdk": "21.0.13"
+            },
+            "checker": {
+              "engine": "native",
+              "name": "jvmcontract's own checker (CaDiCaL)",
+              "solver": "CaDiCaL 1.9.5 (bundled)",
+              "fallback": null,
+              "sat": {
+                "solver": "CaDiCaL",
+                "version": "1.9.5",
+                "source": "bundled by the Rust crate cadical 0.1.16",
+                "configuration": [
+                  "CaDiCaL's default options",
+                  "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+                  "the run's deadline through CaDiCaL's terminate callback",
+                  "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+                ]
+              }
+            },
+            "gap_mode": "strict",
+            "confirmation": null
+          }
+        }
+      ],
+      "control": null,
+      "record": "verifier/verifier.json",
+      "reason": null
+    }
+  ]
+}
