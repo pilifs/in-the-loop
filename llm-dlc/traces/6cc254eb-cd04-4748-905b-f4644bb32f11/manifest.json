@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-11T08:14:24.966Z",
-  "ended": "2026-12-11T09:09:37.494Z",
-  "duration_seconds": 3313,
+  "ended": "2026-12-11T09:12:57.368Z",
+  "duration_seconds": 3512,
   "stats": {
-    "turns": 11,
-    "api_calls": 96,
-    "tool_calls": 96,
+    "turns": 12,
+    "api_calls": 104,
+    "tool_calls": 103,
     "tool_errors": 2,
     "compactions": 2,
     "peak_context_tokens": 149323,
     "usage": {
-      "input_tokens": 196,
-      "output_tokens": 55057,
-      "cache_read_input_tokens": 9093538,
-      "cache_creation_input_tokens": 296638
+      "input_tokens": 214,
+      "output_tokens": 57757,
+      "cache_read_input_tokens": 9785810,
+      "cache_creation_input_tokens": 303482
     }
   },
   "tools": {
-    "Bash": 92,
+    "Bash": 99,
     "Read": 2,
     "Edit": 1,
     "Write": 1
@@ -69,24 +69,24 @@
     {
       "index": 2,
       "started": "2026-12-11T08:46:07.786Z",
-      "ended": "2026-12-11T09:09:37.494Z",
-      "turns": 5,
-      "api_calls": 13,
+      "ended": "2026-12-11T09:12:57.368Z",
+      "turns": 6,
+      "api_calls": 21,
       "usage": {
-        "input_tokens": 28,
-        "output_tokens": 6303,
-        "cache_read_input_tokens": 872290,
-        "cache_creation_input_tokens": 69326
+        "input_tokens": 46,
+        "output_tokens": 9003,
+        "cache_read_input_tokens": 1564562,
+        "cache_creation_input_tokens": 76170
       },
-      "peak_context_tokens": 83233
+      "peak_context_tokens": 90077
     }
   ],
   "log": {
-    "sha256": "5921879aa9f3aea4038b5045bcf0e9a621da892619bc7bd6f8e10cd144b0db5b",
-    "bytes": 3083762,
-    "lines": 1074,
-    "gzip_bytes": 634039,
-    "path": "llm-dlc/traces/6cc254eb-cd04-4748-905b-f4644bb32f11/logs/5921879aa9f3aea4038b5045bcf0e9a621da892619bc7bd6f8e10cd144b0db5b.jsonl.gz"
+    "sha256": "ac0da1595e0aacfe442d1ebf72ca590d89a1e93b4e1c80e206ff18867106733c",
+    "bytes": 3232610,
+    "lines": 1147,
+    "gzip_bytes": 654371,
+    "path": "llm-dlc/traces/6cc254eb-cd04-4748-905b-f4644bb32f11/logs/ac0da1595e0aacfe442d1ebf72ca590d89a1e93b4e1c80e206ff18867106733c.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -313,6 +313,14 @@
       "summary": "Set up json-java#1078: Maven profile integrated, request expanded and pinned again (verification pending)",
       "body": "The integration writer took both proposals: jobs/profiles/stleary/json-java.json now builds JSON-java with Maven, its CI's build, and jobs/case_task.py passes --no-configuration-cache only to Gradle 6.6 and later. setup.py expand now gives case pr-1078 Maven 3.10.0 on JDK 1.8.0_512 in place of the Gradle 6.3 wrapper, with a door for Maven, and the template's digest is the integrated case_task.py. The request's tools changed, so the inputs are pinned again.\n\nPin job: 20261211-074740-pr-json-java-1078-88-pin-9918ee49 (batch pr-json-java-1078-88baa33522f2-pin). setup.py check accepted the request before the pin manifest was written.",
       "log_sha256": "5921879aa9f3aea4038b5045bcf0e9a621da892619bc7bd6f8e10cd144b0db5b"
+    },
+    {
+      "change_id": "nqlqltmnyuuxwrzrpyytmnlorqrsyxxq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up json-java#1078: input lock and two Maven readiness tasks (verification pending)",
+      "body": "The pin job 20261211-074740-pr-json-java-1078-88-pin-9918ee49 passed, and setup.py lock composed the input lock from it: 6 entries, no problems. Both revisions carry an OpenPGP signature by key B5690EEEBB952194, which is not among the batch's keys, so they are pinned by commit id alone. The Gradle 6.3 distribution is still pinned from the earlier request but no task uses it now. setup.py tasks wrote two readiness operations with a Maven door: landed-tests (f68b381744d1, level tests-run) and the plan's caller-runtime (5899e26373dc, level builds), both on Maven 3.10.0 and JDK 1.8.0_512.",
+      "log_sha256": "ac0da1595e0aacfe442d1ebf72ca590d89a1e93b4e1c80e206ff18867106733c"
     }
   ],
   "logs": {
@@ -326,6 +334,12 @@
       "bytes": 904580,
       "lines": 269,
       "gzip_bytes": 193196,
+      "url": null
+    },
+    "ac0da1595e0aacfe442d1ebf72ca590d89a1e93b4e1c80e206ff18867106733c": {
+      "bytes": 3232610,
+      "lines": 1147,
+      "gzip_bytes": 654371,
       "url": null
     },
     "f30637ccca22548c3176dc3af3c3142e86ad8b09b59346e37c93a54015f9cfef": {
