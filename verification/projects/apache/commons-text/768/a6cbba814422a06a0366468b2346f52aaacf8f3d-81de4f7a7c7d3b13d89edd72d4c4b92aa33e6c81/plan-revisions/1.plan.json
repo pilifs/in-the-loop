@@ -1,0 +1,424 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/commons-text/pull/768",
+  "revisions": {
+    "parent": "a6cbba814422a06a0366468b2346f52aaacf8f3d",
+    "fix": "81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81"
+  },
+  "routingSha256": "be1c8efa2fb9c6ed81352e438ce9396f165cb41e9860e0b53d155a09df262b75",
+  "brief": "llm-dlc/loops/pr-commons-text-768-6142adec02c9-brief.md",
+  "summary": "Does the CharSequence matcher preserve both active bounds, and can an attached-test consumer execute the new regression?",
+  "entry": "Use a fresh caller-defined StringMatcher implementing only isMatch(char[], pos, lo, hi). Record the tuple (pos, lo, hi) at entry. Return 1 exactly when lo < pos < hi, the preceding character is @ and the character at pos is x. Otherwise return 0. Test bounds before indexing. The matcher recognizes one x with an active @ to its left. For substitution, the custom matcher inherits both CharSequence defaults, reports size 2, and returns 2 only for a complete literal prefix inside the supplied window, otherwise 0.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/public",
+    "provider": "org.apache.commons.text.matcher.StringMatcher",
+    "setupTask": "attached-test-jar",
+    "formalAttempt": {
+      "claim": "active-predecessor-predicate",
+      "entry": "PublicCaller#activePredecessor(int)",
+      "assume": "selector == 0",
+      "replay": {
+        "main": "PublicCaller",
+        "inputs": [
+          [
+            "0"
+          ]
+        ]
+      },
+      "assert": "result"
+    },
+    "runtimeSha256": "6fb24ee768b36cc18d121d78837b065023d74e79b98acf8d2b6f958c76c8fe99"
+  },
+  "environments": {
+    "compile": {
+      "task": "attached-test-jar",
+      "match": "compatible",
+      "version": "21"
+    },
+    "observation": {
+      "task": "caller-runtime",
+      "match": "compatible",
+      "version": "21"
+    },
+    "checker": {
+      "task": "caller-runtime",
+      "match": "compatible",
+      "version": "21"
+    }
+  },
+  "prerequisites": {
+    "compile": "Java 8-compatible caller, pinned main artifacts and Commons Lang 3.20.0. For archive readback also prepare both tests JARs, inventories and test runtime dependencies.",
+    "observation": "Original per-pin deployment on the observation JVM. Archive observations additionally require the matching attached-test-jar outputs and JUnit runtime.",
+    "checker": "Checker supporting original Java 8 classfiles, the separate caller, concrete guarded input and identical public predicate."
+  },
+  "subjectCoverage": {
+    "subject-35d5acf78d59": [
+      "match",
+      "lower-bound",
+      "array",
+      "substitution",
+      "other-predecessor",
+      "no-prefix",
+      "whole-window",
+      "exterior-reads",
+      "active-predecessor-predicate"
+    ],
+    "subject-a01f163e392e": [
+      "archive",
+      "archive-control",
+      "other-member"
+    ]
+  },
+  "claims": [
+    {
+      "id": "match",
+      "briefId": "768.1",
+      "role": "Intent",
+      "subjectId": "subject-35d5acf78d59",
+      "method": "original-jvm",
+      "domain": "Call m.isMatch((CharSequence)\"z@x!\", 2, 1, 3). Read the length and callback tuple.",
+      "statement": "Parent 0 / (2,3,3). Landing 1 / (2,1,3).",
+      "expected": {
+        "parent": {
+          "return": "0 / (2,3,3)"
+        },
+        "fix": {
+          "return": "1 / (2,1,3)"
+        }
+      },
+      "basis": "Index 1 is active and contains @. Index 2 contains x. The Javadoc permits lookbehind inside the active window.",
+      "falsifier": "An exception outside the specified outcome or any readback different from 0 / (2,3,3) on the parent or 1 / (2,1,3) on the landing.",
+      "control": "array",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "observerChallenge": {
+        "alternative": "Forward the exclusive end in both bound slots.",
+        "observation": "Call m.isMatch((CharSequence)\"z@x!\", 2, 1, 3). Read the length and callback tuple. Parent 0 / (2,3,3). Landing 1 / (2,1,3).",
+        "independentControl": "A fresh matcher called with \"z@x!\".toCharArray(), 2, 1, 3 returns 1 and receives (2,1,3) on both."
+      },
+      "deployment": "pins"
+    },
+    {
+      "id": "lower-bound",
+      "briefId": "768.2",
+      "role": "Variation",
+      "subjectId": "subject-35d5acf78d59",
+      "method": "original-jvm",
+      "domain": "Repeat 768.1 with only bufferStart changed from 1 to 2.",
+      "statement": "Parent 0 / (2,3,3). Landing 0 / (2,2,3).",
+      "expected": {
+        "parent": {
+          "return": "0 / (2,3,3)"
+        },
+        "fix": {
+          "return": "0 / (2,2,3)"
+        }
+      },
+      "basis": "The match position remains valid. The preceding @ now lies outside the active window.",
+      "falsifier": "An exception outside the specified outcome or any readback different from 0 / (2,3,3) on the parent or 0 / (2,2,3) on the landing.",
+      "control": "array",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "observerChallenge": {
+        "alternative": "Always forward zero as the lower bound, admitting the excluded @.",
+        "observation": "Repeat 768.1 with only bufferStart changed from 1 to 2. Parent 0 / (2,3,3). Landing 0 / (2,2,3).",
+        "independentControl": "A fresh matcher called with \"z@x!\".toCharArray(), 2, 1, 3 returns 1 and receives (2,1,3) on both."
+      },
+      "deployment": "pins"
+    },
+    {
+      "id": "array",
+      "briefId": "768.3",
+      "role": "Control",
+      "subjectId": "subject-35d5acf78d59",
+      "method": "original-jvm",
+      "domain": "Call m.isMatch(\"z@x!\".toCharArray(), 2, 1, 3) directly.",
+      "statement": "Parent 1 / (2,1,3). Landing 1 / (2,1,3).",
+      "expected": {
+        "parent": {
+          "return": "1 / (2,1,3)"
+        },
+        "fix": {
+          "return": "1 / (2,1,3)"
+        }
+      },
+      "basis": "The direct call supplies the window to the same implementation and independently checks the fixture.",
+      "falsifier": "An exception outside the specified outcome or any readback different from 1 / (2,1,3) on the parent or 1 / (2,1,3) on the landing.",
+      "control": "other-predecessor",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "observerChallenge": {
+        "alternative": "Read the character at pos as its own predecessor.",
+        "observation": "Call m.isMatch(\"z@x!\".toCharArray(), 2, 1, 3) directly. Parent 1 / (2,1,3). Landing 1 / (2,1,3).",
+        "independentControl": "Call the same array overload on \"z!x!\" at (2,1,3). It returns 0 on both.",
+        "remainingQuestion": "Does the CharSequence entry preserve both bounds for this same matcher?"
+      },
+      "deployment": "pins"
+    },
+    {
+      "id": "substitution",
+      "briefId": "768.4",
+      "role": "Challenge",
+      "subjectId": "subject-35d5acf78d59",
+      "method": "original-jvm",
+      "domain": "Construct StringSubstitutor with the singleton mapping key to value. Install a fresh literal \"${\" prefix matcher. Call replace(\"a ${key} b\").",
+      "statement": "Parent a ${key} b. Landing a value b.",
+      "expected": {
+        "parent": {
+          "return": "a ${key} b"
+        },
+        "fix": {
+          "return": "a value b"
+        }
+      },
+      "basis": "The active prefix opens key, whose mapped value replaces exactly the delimited expression. StringSubstitutor dispatches through a TextStringBuilder.",
+      "falsifier": "An exception outside the specified outcome or any readback different from a ${key} b on the parent or a value b on the landing.",
+      "control": "no-prefix",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "observerChallenge": {
+        "alternative": "Repair calls on String only, leaving the builder path with an empty window.",
+        "observation": "Construct StringSubstitutor with the singleton mapping key to value. Install a fresh literal \"${\" prefix matcher. Call replace(\"a ${key} b\"). Parent a ${key} b. Landing a value b.",
+        "independentControl": "With the same custom prefix and map, replace(\"a key b\") returns \"a key b\" on both."
+      },
+      "deployment": "pins"
+    },
+    {
+      "id": "archive",
+      "briefId": "768.5",
+      "role": "Artifact intent",
+      "subjectId": "subject-a01f163e392e",
+      "method": "artifact-check",
+      "domain": "With only the selected tests JAR providing test classes, load org.apache.commons.text.matcher.StringMatcherTest by name. Construct it and invoke testIsMatchCharSequencePassesBufferStartThrough() by its public name if present.",
+      "statement": "Parent ClassNotFoundException. Landing normal void return.",
+      "expected": {
+        "parent": {
+          "throws": "java.lang.ClassNotFoundException"
+        },
+        "fix": {
+          "return": "normal void return"
+        }
+      },
+      "basis": "The test class and public method are added on the landing. The test executes assertions and uses its packaged nested matcher.",
+      "falsifier": "An exception outside the specified outcome or any readback different from ClassNotFoundException on the parent or normal void return on the landing.",
+      "control": "archive-control",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "observerChallenge": {
+        "alternative": "Package only the outer class and omit the nested matcher.",
+        "observation": "With only the selected tests JAR providing test classes, load org.apache.commons.text.matcher.StringMatcherTest by name. Construct it and invoke testIsMatchCharSequencePassesBufferStartThrough() by its public name if present. Parent ClassNotFoundException. Landing normal void return.",
+        "independentControl": "In the same archive JarFile.getJarEntry finds the unchanged StringMatcherFactoryTest.class member on both."
+      },
+      "deployment": "test-archive"
+    },
+    {
+      "id": "archive-control",
+      "briefId": "768.6",
+      "role": "Control",
+      "subjectId": "subject-a01f163e392e",
+      "method": "artifact-check",
+      "domain": "Call JarFile.getJarEntry for org/apache/commons/text/matcher/StringMatcherFactoryTest.class in each tests JAR and read the entry name.",
+      "statement": "Parent org/apache/commons/text/matcher/StringMatcherFactoryTest.class. Landing org/apache/commons/text/matcher/StringMatcherFactoryTest.class.",
+      "expected": {
+        "parent": {
+          "return": "org/apache/commons/text/matcher/StringMatcherFactoryTest.class"
+        },
+        "fix": {
+          "return": "org/apache/commons/text/matcher/StringMatcherFactoryTest.class"
+        }
+      },
+      "basis": "Both source trees contain this test in the package attached by the same POM.",
+      "falsifier": "An exception outside the specified outcome or any readback different from org/apache/commons/text/matcher/StringMatcherFactoryTest.class on the parent or org/apache/commons/text/matcher/StringMatcherFactoryTest.class on the landing.",
+      "control": "other-member",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "observerChallenge": {
+        "alternative": "Use the main artifact in place of the tests archive.",
+        "observation": "Call JarFile.getJarEntry for org/apache/commons/text/matcher/StringMatcherFactoryTest.class in each tests JAR and read the entry name. Parent org/apache/commons/text/matcher/StringMatcherFactoryTest.class. Landing org/apache/commons/text/matcher/StringMatcherFactoryTest.class.",
+        "independentControl": "Independently look up org/apache/commons/text/matcher/StringMatcherOnCharArrayTest.class in the same JarFile on both pins and require its exact name.",
+        "remainingQuestion": "Can a downstream consumer actually execute the newly packaged matcher regression?"
+      },
+      "deployment": "test-archive"
+    },
+    {
+      "id": "other-predecessor",
+      "role": "Control",
+      "domain": "Call the array overload on z!x! at (2,1,3).",
+      "statement": "Both revisions return 0 / (2,1,3).",
+      "expected": {
+        "parent": {
+          "return": "0 / (2,1,3)"
+        },
+        "fix": {
+          "return": "0 / (2,1,3)"
+        }
+      },
+      "basis": "The preceding ! differs from @.",
+      "falsifier": "A different return value or exception on either revision.",
+      "control": "array",
+      "subjectId": "subject-35d5acf78d59",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "observerChallenge": {
+        "alternative": "Match x independently of its predecessor.",
+        "observation": "Call the array overload on z!x! at (2,1,3). Read 0 / (2,1,3) on each revision.",
+        "independentControl": "Changing ! back to @ gives one character on both."
+      },
+      "deployment": "pins"
+    },
+    {
+      "id": "no-prefix",
+      "role": "Control",
+      "domain": "Replace a key b with the registered literal prefix and singleton map.",
+      "statement": "Both revisions return a key b.",
+      "expected": {
+        "parent": {
+          "return": "a key b"
+        },
+        "fix": {
+          "return": "a key b"
+        }
+      },
+      "basis": "The text contains a bare key and no delimiter.",
+      "falsifier": "A different return value or exception on either revision.",
+      "control": "array",
+      "subjectId": "subject-35d5acf78d59",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "observerChallenge": {
+        "alternative": "Expand a bare key.",
+        "observation": "Replace a key b with the registered literal prefix and singleton map. Read a key b on each revision.",
+        "independentControl": "The direct array match confirms that caller-defined array matchers can return a positive length on both."
+      },
+      "deployment": "pins"
+    },
+    {
+      "id": "other-member",
+      "role": "Control",
+      "domain": "Look up the unchanged StringMatcherOnCharArrayTest member in the selected tests JAR.",
+      "statement": "Both revisions return org/apache/commons/text/matcher/StringMatcherOnCharArrayTest.class.",
+      "expected": {
+        "parent": {
+          "return": "org/apache/commons/text/matcher/StringMatcherOnCharArrayTest.class"
+        },
+        "fix": {
+          "return": "org/apache/commons/text/matcher/StringMatcherOnCharArrayTest.class"
+        }
+      },
+      "basis": "Both pinned test archives list the second class.",
+      "falsifier": "A different return value or exception on either revision.",
+      "control": "archive-control",
+      "subjectId": "subject-a01f163e392e",
+      "method": "artifact-check",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "observerChallenge": {
+        "alternative": "Return the factory member for any lookup.",
+        "observation": "Look up the unchanged StringMatcherOnCharArrayTest member in the selected tests JAR. Read org/apache/commons/text/matcher/StringMatcherOnCharArrayTest.class on each revision.",
+        "independentControl": "The factory test lookup returns its own name on both."
+      },
+      "deployment": "test-archive"
+    },
+    {
+      "id": "whole-window",
+      "role": "Control",
+      "domain": "Pass the charAt-recording z@x! sequence at position 2 with the full [0,4) window to a matcher that returns zero.",
+      "statement": "Both revisions return 0 / exterior charAt=false.",
+      "expected": {
+        "parent": {
+          "return": "0 / exterior charAt=false"
+        },
+        "fix": {
+          "return": "0 / exterior charAt=false"
+        }
+      },
+      "basis": "Every valid character index lies inside this window.",
+      "falsifier": "A different return value or exception on either revision.",
+      "control": "array",
+      "subjectId": "subject-35d5acf78d59",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "observerChallenge": {
+        "alternative": "The source records an exterior read on every match.",
+        "observation": "Pass the charAt-recording z@x! sequence at position 2 with the full [0,4) window to a matcher that returns zero. Read 0 / exterior charAt=false on each revision.",
+        "independentControl": "The direct array history independently checks positive matching on both revisions."
+      },
+      "deployment": "pins"
+    },
+    {
+      "id": "exterior-reads",
+      "role": "Remaining defect",
+      "domain": "Call isMatch on a charAt-recording CharSequence containing z@x!, at position 2 in [1,3), using an array matcher that only returns zero.",
+      "statement": "The default CharSequence adapter reads outside the caller’s active window. With z@x! at position 2 in [1,3), both revisions return zero and call charAt outside [1,3) before the no-read matcher returns.",
+      "expected": {
+        "parent": {
+          "return": "0 / exterior charAt=true"
+        },
+        "fix": {
+          "return": "0 / exterior charAt=true"
+        }
+      },
+      "basis": "On both revisions the default converts the entire CharSequence before invoking the array matcher. Its Javadoc restricts buffer access to the active indices.",
+      "falsifier": "A different return value or exception on either revision.",
+      "control": "whole-window",
+      "subjectId": "subject-35d5acf78d59",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "observerChallenge": {
+        "alternative": "Convert only characters inside the active window.",
+        "observation": "Call isMatch on a charAt-recording CharSequence containing z@x!, at position 2 in [1,3), using an array matcher that only returns zero. Read 0 / exterior charAt=true on each revision.",
+        "independentControl": "The same caller with [0,4) records zero and no exterior charAt on both."
+      },
+      "deployment": "pins"
+    },
+    {
+      "id": "active-predecessor-predicate",
+      "role": "Formal obligation",
+      "subjectId": "subject-35d5acf78d59",
+      "method": "strict bounded bytecode",
+      "parentQuestions": [
+        "match"
+      ],
+      "statement": "For selector zero the positive match and callback tuple predicate fails on the parent and holds on the landing.",
+      "domain": "PublicCaller.activePredecessor(0) calls the CharSequence overload on z@x! at (2,1,3) and requires length 1 and tuple (2,1,3). Unwind 32 and array bound 96.",
+      "basis": "Index 1 is active and contains @. Index 2 contains x. The Javadoc permits lookbehind inside the active window.",
+      "falsifier": "A true parent or false landed JVM replay, or a qualified checker verdict contradicting it.",
+      "control": "array",
+      "requiresRoles": [
+        "compile",
+        "checker",
+        "observation"
+      ]
+    }
+  ],
+  "questions": [
+    "Does the active-window access rule in StringMatcher.isMatch(CharSequence, int, int, int) cover reads by the default adapter itself, or only reads by the matcher after conversion?"
+  ]
+}
