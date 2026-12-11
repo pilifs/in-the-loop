@@ -1,0 +1,116 @@
+{
+  "task": "equal-accent-zero-fix",
+  "records": [
+    {
+      "kind": "jvm-control",
+      "revision": "fix",
+      "argv": [
+        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+        "-Xmx512m",
+        "-Dfile.encoding=UTF-8",
+        "-Dstdout.encoding=UTF-8",
+        "-Dstderr.encoding=UTF-8",
+        "-Duser.language=en",
+        "-Duser.country=US",
+        "-Duser.timezone=UTC",
+        "-Djava.io.tmpdir=/tmp",
+        "-cp",
+        "driver.jar:fix.jar:libraries/text-fix.jar:libraries/lang-fix.jar",
+        "AccentScoreControl",
+        "0"
+      ],
+      "status": "exited",
+      "exitCode": 0,
+      "seconds": 0.114,
+      "stdout": "controls/control-fix-jdk21.stdout",
+      "stderr": "controls/control-fix-jdk21.stderr",
+      "identities": {
+        "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+        "jdkFeature": "21",
+        "jdkHome": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "jdkRelease": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        },
+        "commit": "fixture:caller",
+        "classpath": [
+          {
+            "path": "driver.jar",
+            "sha256": "d2fb849f9beaef859b71f87c7f7c83e18947f8443f3f76e4fd40b1adf386cbef",
+            "role": "driver"
+          },
+          {
+            "path": "fix.jar",
+            "sha256": "52a6cd63ffdc83ac1a1a9ac7da739d27cec46486c84e20f38d0517e962a15362",
+            "role": "original"
+          },
+          {
+            "path": "libraries/text-fix.jar",
+            "sha256": "7bf3598ccd501d452f6dd1cad8dfb4bd29ba02615170f1d3b9edcf4ed82356c2",
+            "role": "dependency"
+          },
+          {
+            "path": "libraries/lang-fix.jar",
+            "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4",
+            "role": "dependency"
+          }
+        ],
+        "driver": {
+          "control": "accent-and-ascii-scores",
+          "main": "AccentScoreControl"
+        },
+        "inputs": {
+          "from": "PROBES",
+          "oracle": "controls/singleton_edit_cost.py",
+          "oracleSha256": "600c629ffe7c0816a5f9dba6d320bfc0059acd1ee1925689a8ed94d9ac5a8944"
+        },
+        "environment": {
+          "LANG": "C.UTF-8",
+          "LC_ALL": "C.UTF-8",
+          "TZ": "UTC"
+        },
+        "flags": [
+          "-Xmx512m",
+          "-Dfile.encoding=UTF-8",
+          "-Dstdout.encoding=UTF-8",
+          "-Dstderr.encoding=UTF-8",
+          "-Duser.language=en",
+          "-Duser.country=US",
+          "-Duser.timezone=UTC",
+          "-Djava.io.tmpdir=/tmp"
+        ],
+        "replay": "original-jvm"
+      },
+      "observations": [
+        {
+          "input": 0,
+          "predicate": true,
+          "accent": 0,
+          "equalAscii": 0,
+          "unequalAscii": 1,
+          "callerClasses": {
+            "PublicCaller.class": "f38160aad68224d1fe56b6a72720b71b4c8e7d7285fee41a91cc98cf92cf76d9",
+            "PublicCaller$Singleton.class": "dcff426b8d90c6efca00058abdf8d4be402468e7b25461f037c43e7a19f33ce5",
+            "org/apache/commons/text/similarity/PackagedDistanceCases.class": "6a07e96a3c7ee8756424ace9c7977c72428684f83bbd5bd0621d090e4f6cf520"
+          },
+          "distinctAccentBoxes": true,
+          "origins": {
+            "PublicCaller": "52a6cd63ffdc83ac1a1a9ac7da739d27cec46486c84e20f38d0517e962a15362",
+            "org.apache.commons.text.similarity.DamerauLevenshteinDistance": "7bf3598ccd501d452f6dd1cad8dfb4bd29ba02615170f1d3b9edcf4ed82356c2",
+            "org.apache.commons.lang3.StringUtils": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4"
+          }
+        }
+      ],
+      "control": "accent-and-ascii-scores",
+      "directory": "/tmp/project-proof-y_2tw9q1/target/20261211T232343Z-af3015d0",
+      "record": "controls/controls.json",
+      "reason": null,
+      "log": {
+        "cwd": "/tmp/project-proof-y_2tw9q1/target/20261211T232343Z-af3015d0/prepare/fix"
+      }
+    }
+  ]
+}

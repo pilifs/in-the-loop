@@ -240,12 +240,20 @@ The changed-method denominator is unknown.
 
 ## Execution
 
-1 job attempt(s). 1 maintainer question(s).
+3 job attempt(s). 1 maintainer question(s).
 
 [Setup-bound original artifacts in launch order, JDK and task receipt](original-deployment.json)
 The first useful job result arrived 53.8 minutes after submission.
 
 [`20261211-221252-pr-commons-text-770-review-5d37589d` job specification](../../../../../../../jobs/2026/12/11/20261211-221252-pr-commons-text-770-review-5d37589d.json)
+
+Earlier stop in `20261211-221252-pr-commons-text-770-review-835374d8`. the parent target compiled different caller bytecode
+
+[`20261211-221252-pr-commons-text-770-review-835374d8` job specification](../../../../../../../jobs/2026/12/11/20261211-221252-pr-commons-text-770-review-835374d8.json)
+
+Earlier stop in `20261211-221252-pr-commons-text-770-review-8868a867`. the fix target compiled different caller bytecode
+
+[`20261211-221252-pr-commons-text-770-review-8868a867` job specification](../../../../../../../jobs/2026/12/11/20261211-221252-pr-commons-text-770-review-8868a867.json)
 
 [Execution record and original classpath](runs/20261211-221252-pr-commons-text-770-review-5d37589d/execution.json)
 
