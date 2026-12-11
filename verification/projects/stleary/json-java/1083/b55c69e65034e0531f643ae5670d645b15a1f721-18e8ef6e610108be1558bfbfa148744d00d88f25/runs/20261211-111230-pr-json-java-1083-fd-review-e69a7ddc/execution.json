@@ -1,0 +1,229 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/stleary/json-java/pull/1083",
+  "revisions": {
+    "parent": "b55c69e65034e0531f643ae5670d645b15a1f721",
+    "fix": "18e8ef6e610108be1558bfbfa148744d00d88f25"
+  },
+  "job": "20261211-111230-pr-json-java-1083-fd-review-e69a7ddc",
+  "planSha256": "23e42df9972a40362186778876046e19d837d01bb856b664b1e7cdea6a72e896",
+  "handoffSha256": "68de015c3f91b76c8bece6c3589a239ac31d874cbdf24c1dd99a779e51fe9f3b",
+  "rows": [
+    {
+      "claim": "intent",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "#/%7E1/%7E0 → forward alias"
+      }
+    },
+    {
+      "claim": "reverse",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "#/%7E0/%7E1 → reverse alias"
+      }
+    },
+    {
+      "claim": "ordinary",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "#/stable/id → control"
+      }
+    },
+    {
+      "claim": "slash",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "#/%2F → split"
+      }
+    },
+    {
+      "claim": "space",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "#/a+b → plus"
+      }
+    },
+    {
+      "claim": "plus",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "space"
+      }
+    },
+    {
+      "claim": "intent",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "#/%7E01/%7E00 → forward"
+      }
+    },
+    {
+      "claim": "reverse",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "#/%7E00/%7E01 → reverse"
+      }
+    },
+    {
+      "claim": "ordinary",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "#/stable/id → control"
+      }
+    },
+    {
+      "claim": "slash",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "#/%7E1 → slash"
+      }
+    },
+    {
+      "claim": "space",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "#/a+b → plus"
+      }
+    },
+    {
+      "claim": "plus",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "space"
+      }
+    },
+    {
+      "claim": "intent",
+      "side": "fix",
+      "kind": "open",
+      "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.HashSet.<init>(Ljava/util/Collection;)V (java.util.HashSet.<init>(java.util.Collection) at org.json.JSONObject.<clinit>:152). With --gaps assume it assumes instead that java.util.HashSet.<init>(java.util.Collection) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
+      "receipt": "runs/20261211-111230-pr-json-java-1083-fd-review-e69a7ddc/native-fix.json"
+    },
+    {
+      "claim": "intent",
+      "side": "parent",
+      "kind": "open",
+      "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.HashSet.<init>(Ljava/util/Collection;)V (java.util.HashSet.<init>(java.util.Collection) at org.json.JSONObject.<clinit>:152). With --gaps assume it assumes instead that java.util.HashSet.<init>(java.util.Collection) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
+      "receipt": "runs/20261211-111230-pr-json-java-1083-fd-review-e69a7ddc/native-parent.json"
+    }
+  ],
+  "roleAdmission": {
+    "eligible": [
+      "intent",
+      "reverse",
+      "ordinary",
+      "slash",
+      "space",
+      "plus"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "compatible",
+          "version": "8"
+        },
+        "resolved": {
+          "version": "1.8.0_512",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
+        },
+        "receiptKey": "86c45447e7dd3e6b3ccca479008bf9e4455cdb2a7079cd176c82a4b03459b758",
+        "jobReceiptSha256": "491f4ca50c2e7c70d1ab4d51e6bddd921a3c62593d9fdc0a54190d2dfd4a973d",
+        "revisions": {
+          "parent": "b55c69e65034e0531f643ae5670d645b15a1f721",
+          "fix": "18e8ef6e610108be1558bfbfa148744d00d88f25"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "compatible",
+          "version": "8"
+        },
+        "resolved": {
+          "version": "1.8.0_512",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
+        },
+        "receiptKey": "86c45447e7dd3e6b3ccca479008bf9e4455cdb2a7079cd176c82a4b03459b758",
+        "jobReceiptSha256": "491f4ca50c2e7c70d1ab4d51e6bddd921a3c62593d9fdc0a54190d2dfd4a973d",
+        "revisions": {
+          "parent": "b55c69e65034e0531f643ae5670d645b15a1f721",
+          "fix": "18e8ef6e610108be1558bfbfa148744d00d88f25"
+        }
+      },
+      "checker": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "compatible",
+          "version": "8"
+        },
+        "resolved": {
+          "version": "1.8.0_512",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
+        },
+        "receiptKey": "86c45447e7dd3e6b3ccca479008bf9e4455cdb2a7079cd176c82a4b03459b758",
+        "jobReceiptSha256": "491f4ca50c2e7c70d1ab4d51e6bddd921a3c62593d9fdc0a54190d2dfd4a973d",
+        "revisions": {
+          "parent": "b55c69e65034e0531f643ae5670d645b15a1f721",
+          "fix": "18e8ef6e610108be1558bfbfa148744d00d88f25"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "freshBuilds": "fresh-builds.json",
+  "measurement": {
+    "schema": "project-measurement/v1",
+    "key": "e0d47cd124262478a71b3e9ae085f2f3d5790cd9070c1a249a43e986d26ce8d0",
+    "fields": {
+      "plan": "cc472ab55e2a516570210cf2ac09ba6b3cb3318a65bf933fa82b2b0cc032cb32",
+      "handoff": "b0a8dda716e6c55e570f59f2308bc4bd93bd8a4c2ed8589fc843f6b795ea9f0b",
+      "jdk": "19d9b344cc42a97ce5287cda62db4cba6dd9cd76324f8a8b8db521f7028a2068",
+      "orderedClasspaths": "848eb21b4cc7fdefd247de72999a533849acb9b4166f542aa168f023064956dd",
+      "caller": "54b5a9a2022787ec9e4c3e83257dd591a5c26b4ba1e2e1bf85f829f2cb352345",
+      "inputs": "9288c50197fb92069f97929d9bbb5c61d2af44b5f9e4c142671e3aa106faf92c",
+      "runtime": "762726de92fb0578f8477d8f78f49d83870da653291acef9adffeef33af23f57",
+      "classOrigins": "dd920bb5f4ac9c73f7038b2a696355bfc9d044a45918d83e4397d877c955354b",
+      "measurement": "62d13a38b9a715c4f0ca03591d24557f8f76a9155762eceb7934a94ac0ed51ff"
+    },
+    "records": {
+      "observations.json": "d3dbb379867c27f0a565d309ef509012f902cfee85863e597fb02a1ec2ad2ab3",
+      "runtime.json": "ae5d54f632b1513119b27910c2b6b891cc519c4875370b0c89f4c19e370d2a06"
+    }
+  },
+  "classpath": {
+    "pins": {
+      "fix": [
+        {
+          "file": "fix/json-20260814.jar",
+          "sha256": "eaac63b3a4ab47f78d833184a34f93f0885365f896b31cd0ba19f419dd43a1a1"
+        }
+      ],
+      "parent": [
+        {
+          "file": "parent/json-20260814.jar",
+          "sha256": "c40b11e9f969bf5c9137467b9186d7a745a94df7017477eb6719a186a9ec531d"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json",
+  "jdk": "1.8.0_512"
+}

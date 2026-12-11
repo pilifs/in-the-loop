@@ -19,3 +19,20 @@ The first attempt to put the change-plan adapter in the standard worker step was
 ## Scope
 
 Each history observes one registered input on these two deployments. The strict forward predicate asks whether history zero both spells the two escaped tokens correctly and selects the directly indexed leaf. Its native attempt and Boolean JVM replay have their own verdict. Arbitrary tokens, other URI readers, and other JVMs remain outside the six finite comparisons. [Registered claims](plan.json)
+
+## Loaded classes for the six fragment readbacks
+
+The independent replay used the same compiled caller on Temurin 8u512 for both pins. Its SHA-256 was `0849cdbf4aa59bf143f8727598256491536599cc3b8c32325f326eb4a3cc9910`. Each revision supplied the JSON classes from its own root module JAR, the sole project archive on its runtime classpath. All six histories matched the registered pair of outcomes, including the ordinary control. [Loaded class bindings and readbacks](runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json) · [Independent replay receipts](runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/change-plan/result.preservation.md)
+
+| Loaded artifact or class (SHA-256) | Parent | Landed |
+|---|---|---|
+| `json-20260814.jar` | `14d64dafee15d230bd9d5c1e1f1b9c2844833fdc464aa3ad531b0032bca530b5` | `db04a324ed9b544fbdded51de79016526436ecff5fad49d4a4c360d8b487344d` |
+| `org.json.JSONPointer` | `dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860` | `60a27d3ec5eaf56a459cd85a8c4882551fb309fab62cd5a2602c1a9aae588746` |
+| `org.json.JSONObject` | `03a2c39c6b37e6bc6b15f20e118c758a3f89177a7d988cfb83bfb39e3ebe9f91` | Same as parent |
+| `org.json.JSONPointer$Builder` | `1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259` | Same as parent |
+
+The replay's rebuilt JAR on each side matched the setup archive by member names and contents. [Ordered runtime archives](runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/runtime.json) · [Comparison against the setup archives](runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/fresh-builds.json)
+
+## Strict forward round trip on history zero
+
+On the original JVM, `roundTripsForward(0)` returned `false` on the parent and `true` on the landing. On both revisions the first strict attempt stopped in `org.json.JSONObject.<clinit>:152` at `java.util.HashSet(Collection)`. The checker lacks the constructor's collection-copying behavior. A strict retry needs support for that operation while retaining the original caller, independent control, precondition `history == 0`, assertion `result`, unwind limit 32 and maximum array length 96. [First parent stop](runs/20261211-111230-pr-json-java-1083-fd-review-e69a7ddc/native-parent.json) · [First landed stop](runs/20261211-111230-pr-json-java-1083-fd-review-e69a7ddc/native-fix.json) · [Parent predicate replay](runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/native-parent.json) · [Landed predicate replay](runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/native-fix.json)

@@ -2,7 +2,14 @@
 
 Preserve ordered literal member names across JSON Pointer fragment serialization and readback.
 
-**Primary intent — open on both revisions.** 20261211-111230-pr-json-java-1083-fd-review-521e1882 has not finished
+## What this review found
+
+**Left in place by the pull request — 2.** The plan registered each as a defect, and the original JVM observed the same on both revisions.
+
+- `space` · Build the single token "a b", serialize it, then query that emitted fragment with an independent URI reader: use java.net.URI.create(fragment).getFragment(), prefix nothing, and pass that decoded plain pointer to doc.query. Parent: #/a+b → plus. Landing: #/a+b → plus. Both revisions returned `#/a+b → plus`. [Claim](#remaining-defect--space) · [Evidence](runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json) · candidate [`RC-a89f1bbbfa`](../../../../../review-candidates.md#rc-a89f1bbbfa)
+- `plus` · Supply the external fragment "#/a+b" directly to doc.query on the same two literal keys. Parent: space. Landing: space. Both revisions returned `space`. [Claim](#remaining-defect--plus) · [Evidence](runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json) · candidate [`RC-e3880f4d91`](../../../../../review-candidates.md#rc-e3880f4d91)
+
+**Primary intent — the change was observed as predicted, on the parent and on the merge.** the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.HashSet.<init>(Ljava/util/Collection;)V (java.util.HashSet.<init>(java.util.Collection) at org.json.JSONObject.<clinit>:152). With --gaps assume it assumes instead that java.util.HashSet.<init>(java.util.Collection) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption
 
 | Subject | Registered method |
 |---|---|
@@ -17,9 +24,9 @@ Preserve ordered literal member names across JSON Pointer fragment serialization
 - Revision 2, by the domain phase (`pr-json-java-1083-fdd889a05ba3-brief`), 2026-12-11T14:11:40Z: Expand the root classpath of receipt 86c45447e7dd into its parent and fix entries before admission. Why: project-job stopped in ordered_inputs on the receipt key. jobs/classpath.py write resolved the same scope to one original jar per revision. Changes: observation. [Record](plan-revisions/2.json)
 - Revision 3, by the domain phase (`pr-json-java-1083-fdd889a05ba3-brief`), 2026-12-11T14:15:20Z: Give the strict forward predicate its own verdict and bind the separate change-plan replays for all six observations. Why: The worker emits a Boolean checker verdict and a String observation for the forward path. The publisher requires one kind per claim and revision. The predicate, caller bytes, domain, control, predictions and bounds stay the same. Changes: check, question. [Record](plan-revisions/3.json)
 
-**Parent `b55c69e65034`.** Open. 20261211-111230-pr-json-java-1083-fd-review-521e1882 has not finished
+**Parent `b55c69e65034`.** The original JVM observation was `{"return": "#/%7E1/%7E0 → forward alias"}`.
 
-**Landed revision `18e8ef6e6101`.** Open. 20261211-111230-pr-json-java-1083-fd-review-521e1882 has not finished
+**Landed revision `18e8ef6e6101`.** The original JVM observation was `{"return": "#/%7E01/%7E00 → forward"}`.
 
 [Landed comparison](https://github.com/stleary/json-java/compare/b55c69e65034e0531f643ae5670d645b15a1f721...18e8ef6e610108be1558bfbfa148744d00d88f25) · [Submitted PR](https://github.com/stleary/json-java/pull/1083) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 
@@ -43,8 +50,10 @@ Independent control — On a fresh fixture doc.query("/stable/id") and doc.getJS
 
 Independent control — ordinary
 
-- **parent** · open · open. 20261211-111230-pr-json-java-1083-fd-review-521e1882 has not finished
-- **fix** · open · open. 20261211-111230-pr-json-java-1083-fd-review-521e1882 has not finished
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/change-plan/receipts/d2ceb7245c25a23028ce849534fe694192fef8ff756da3942e233860945b26ac.json) · [Change plan](runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/change-plan/result.json)
+
+- **parent** · finite original JVM · matched. {"return": "#/%7E1/%7E0 → forward alias"} [Evidence](runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json)
+- **fix** · finite original JVM · matched. {"return": "#/%7E01/%7E00 → forward"} [Evidence](runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json)
 
 ### Variation · reverse
 
@@ -64,8 +73,10 @@ Independent control — On a fresh fixture doc.query("/stable/id") and doc.getJS
 
 Independent control — ordinary
 
-- **parent** · open · open. 20261211-111230-pr-json-java-1083-fd-review-521e1882 has not finished
-- **fix** · open · open. 20261211-111230-pr-json-java-1083-fd-review-521e1882 has not finished
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/change-plan/receipts/ad5eeb374b28bc7c914d20cf1eed4e6a4058672ab96c5502d3948904ee5da2b8.json) · [Change plan](runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/change-plan/result.json)
+
+- **parent** · finite original JVM · matched. {"return": "#/%7E0/%7E1 → reverse alias"} [Evidence](runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json)
+- **fix** · finite original JVM · matched. {"return": "#/%7E00/%7E01 → reverse"} [Evidence](runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json)
 
 ### Control · ordinary
 
@@ -87,8 +98,10 @@ Remaining central question — Does the emitted fragment recover the forward lit
 
 Independent control — ordinary
 
-- **parent** · open · open. 20261211-111230-pr-json-java-1083-fd-review-521e1882 has not finished
-- **fix** · open · open. 20261211-111230-pr-json-java-1083-fd-review-521e1882 has not finished
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/change-plan/receipts/ea07b2a31a35a41b8abe71c045816d2264e07f239a2e66ffd33c64049974fcfd.json) · [Change plan](runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/change-plan/result.json)
+
+- **parent** · finite original JVM · matched. {"return": "#/stable/id → control"} [Evidence](runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json)
+- **fix** · finite original JVM · matched. {"return": "#/stable/id → control"} [Evidence](runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json)
 
 ### Challenge · slash
 
@@ -108,8 +121,10 @@ Independent control — On a fresh fixture doc.query("/stable/id") and doc.getJS
 
 Independent control — ordinary
 
-- **parent** · open · open. 20261211-111230-pr-json-java-1083-fd-review-521e1882 has not finished
-- **fix** · open · open. 20261211-111230-pr-json-java-1083-fd-review-521e1882 has not finished
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/change-plan/receipts/5ee06e94fe469e5acc7e44a8d523133de5ec81cf030343b610514e341b691dd1.json) · [Change plan](runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/change-plan/result.json)
+
+- **parent** · finite original JVM · matched. {"return": "#/%2F → split"} [Evidence](runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json)
+- **fix** · finite original JVM · matched. {"return": "#/%7E1 → slash"} [Evidence](runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json)
 
 ### Remaining defect · space
 
@@ -131,8 +146,10 @@ Remaining central question — Does the emitted fragment recover the forward lit
 
 Independent control — ordinary
 
-- **parent** · open · open. 20261211-111230-pr-json-java-1083-fd-review-521e1882 has not finished
-- **fix** · open · open. 20261211-111230-pr-json-java-1083-fd-review-521e1882 has not finished
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/change-plan/receipts/5dc30913e7b9d91b874496bf0570b41c573b7ff998a89508a45833e9753d60cd.json) · [Change plan](runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/change-plan/result.json)
+
+- **parent** · finite original JVM · matched. {"return": "#/a+b → plus"} [Evidence](runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json)
+- **fix** · finite original JVM · matched. {"return": "#/a+b → plus"} [Evidence](runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json)
 
 ### Remaining defect · plus
 
@@ -154,8 +171,10 @@ Remaining central question — Does the emitted fragment recover the forward lit
 
 Independent control — ordinary
 
-- **parent** · open · open. 20261211-111230-pr-json-java-1083-fd-review-521e1882 has not finished
-- **fix** · open · open. 20261211-111230-pr-json-java-1083-fd-review-521e1882 has not finished
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/change-plan/receipts/ce2f14fe89db13e44fc761130aa4a3f931eb2f0778c606492b870b265d363598.json) · [Change plan](runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/change-plan/result.json)
+
+- **parent** · finite original JVM · matched. {"return": "space"} [Evidence](runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json)
+- **fix** · finite original JVM · matched. {"return": "space"} [Evidence](runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/observations.json)
 
 ### Formal obligation · forward-property
 
@@ -175,14 +194,16 @@ Independent control — On a fresh fixture doc.query("/stable/id") and doc.getJS
 
 Independent control — ordinary
 
-- **parent** · open · open. 20261211-111230-pr-json-java-1083-fd-review-521e1882 has not finished
-- **fix** · open · open. 20261211-111230-pr-json-java-1083-fd-review-521e1882 has not finished
+- **parent** · finite original JVM · refuted by original JVM. 1 direct predicate readbacks. Violating input(s) 0. The strict checker remains open at `the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.HashSet.<init>(Ljava/util/Collection;)V (java.util.HashSet.<init>(java.util.Collection) at org.json.JSONObject.<clinit>:152). With --gaps assume it assumes instead that java.util.HashSet.<init>(java.util.Collection) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption`. [Evidence](runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/native-parent.json)
+- **fix** · finite original JVM · matched on every replayed input. 1 direct predicate readbacks. The strict checker remains open at `the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.HashSet.<init>(Ljava/util/Collection;)V (java.util.HashSet.<init>(java.util.Collection) at org.json.JSONObject.<clinit>:152). With --gaps assume it assumes instead that java.util.HashSet.<init>(java.util.Collection) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption`. [Evidence](runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/native-fix.json)
 
 ## Preservation and coverage
 
 Registered controls include ordinary.
 
 The finite observations recorded 0 unexpected differences.
+
+Direct JVM counterexamples refuted the proposed property forward-property.
 
 The changed-method denominator is unknown.
 
@@ -191,14 +212,33 @@ The changed-method denominator is unknown.
 4 job attempt(s). 0 maintainer question(s).
 
 [Setup-bound original artifacts in launch order, JDK and task receipt](original-deployment.json)
+The first useful job result arrived 399.8 minutes after submission.
 
-Earlier stop in `20261211-111230-pr-json-java-1083-fd-review-e69a7ddc`. awaiting a collected job receipt
+Attempt `20261211-111230-pr-json-java-1083-fd-review-e69a7ddc` used an earlier registration. [Original execution](runs/20261211-111230-pr-json-java-1083-fd-review-e69a7ddc/execution.json)
+
+Attempt `20261211-111230-pr-json-java-1083-fd-review-e69a7ddc` ran under revision 2 of the plan, and is graded against it: none of its 12 finite observation(s) contradicts that plan's predictions. This grades the attempt's own collected outcomes, held to the predictions of the plan it ran under; its artifacts' binding to the setup is not checked again here.
+
+[`20261211-111230-pr-json-java-1083-fd-review-e69a7ddc` job specification](../../../../../jobs/2026/12/11/20261211-111230-pr-json-java-1083-fd-review-e69a7ddc.json)
 
 Earlier stop in `20261211-111230-pr-json-java-1083-fd-review-deca08a1`. the project worker command differs from its registered directory or work key
 
-Earlier stop in `20261211-111230-pr-json-java-1083-fd-review-521e1882`. awaiting a collected job receipt
+[`20261211-111230-pr-json-java-1083-fd-review-521e1882` job specification](../../../../../jobs/2026/12/11/20261211-111230-pr-json-java-1083-fd-review-521e1882.json)
 
-Earlier stop in `20261211-111230-pr-json-java-1083-fd-review-a3744841`. 20261211-111230-pr-json-java-1083-fd-review-521e1882 has not finished
+[Change-plan attempt 20261211-111230-pr-json-java-1083-fd-review-a3744841](runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/change-plan/result.json)
+
+[`20261211-111230-pr-json-java-1083-fd-review-a3744841` job specification](../../../../../jobs/2026/12/11/20261211-111230-pr-json-java-1083-fd-review-a3744841.json)
+
+The rerun recorded the exact rebuilt archives used by the caller and checked their changed classes. [Build differences](runs/20261211-111230-pr-json-java-1083-fd-review-521e1882/fresh-builds.json)
+
+- fix json-20260814.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries.
+- parent json-20260814.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries.
+
+The rerun recorded the exact rebuilt archives used by the caller and checked their changed classes. [Build differences](runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/fresh-builds.json)
+
+- fix json-20260814.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries.
+- parent json-20260814.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries.
+
+[Execution record and original classpath](runs/20261211-111230-pr-json-java-1083-fd-review-a3744841/execution.json)
 
 [Original obligations, independent controls and supporting receipts](evidence-notes.md)
 
