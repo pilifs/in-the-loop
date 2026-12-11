@@ -1,0 +1,40 @@
+--- /dev/null
++++ b/verification/setups/pr-jackson-core-1772-bce355eb3961/out/pr-1772/rebuilt-inputs/rebuilt.json
+@@ -0,0 +1,37 @@
++{
++ "case": "pr-1772",
++ "files": [
++  {
++   "bytes": 16940,
++   "module": "tools.jackson:jackson-base:3.3.0-SNAPSHOT",
++   "path": "tools/jackson/jackson-base/3.3.0-SNAPSHOT/jackson-base-3.3.0-SNAPSHOT.pom",
++   "sha256": "d51bba0a25a935d7702d078ccf5e59974759225b5710a288c2c147341bcde101"
++  },
++  {
++   "bytes": 19878,
++   "module": "tools.jackson:jackson-bom:3.3.0-SNAPSHOT",
++   "path": "tools/jackson/jackson-bom/3.3.0-SNAPSHOT/jackson-bom-3.3.0-SNAPSHOT.pom",
++   "sha256": "488e181d2b2e11df7c5ccb54f7a6225aeba6dc1067563ec940f7306323ab024d"
++  }
++ ],
++ "inputs": [
++  {
++   "commit": "204a5f43292dd0405aaad0955fbc8be80ef6dfe3",
++   "commitTime": "2026-10-01T19:48:50+00:00",
++   "installed": [
++    "tools.jackson:jackson-base:3.3.0-SNAPSHOT",
++    "tools.jackson:jackson-bom:3.3.0-SNAPSHOT"
++   ],
++   "source": "jackson-bom",
++   "version": "3.3.0-SNAPSHOT"
++  }
++ ],
++ "is": "a reconstruction: what each input's own repository builds at the chosen revision, not what its project published",
++ "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
++ "schema": "itl-rebuilt/v1",
++ "tree": {
++  "bytes": 36818,
++  "files": 2,
++  "sha256": "0dc36e0de6b1e26f9d6fe48f3a80b752265f378606b9b2bbdf013803e92ccd4f"
++ }
++}

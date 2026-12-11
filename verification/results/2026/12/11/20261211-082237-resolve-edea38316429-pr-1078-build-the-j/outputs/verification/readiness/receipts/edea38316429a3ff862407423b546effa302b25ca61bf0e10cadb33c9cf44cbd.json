@@ -1,0 +1,374 @@
+{
+  "schema": "itl-readiness-receipt/v1",
+  "key": "edea38316429a3ff862407423b546effa302b25ca61bf0e10cadb33c9cf44cbd",
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, the Gradle 6.3 distribution is pinned by the pin job, and every dependency comes through the door (this machine's S-batch mirror first, then Maven Central)."
+    },
+    "view": {
+      "env": "JJ1078_VIEW"
+    },
+    "door": {
+      "tools": [
+        "gradle"
+      ]
+    },
+    "schema": "itl-readiness-operation/v1",
+    "title": "pr-1078: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+    "consumer": "pr-1078",
+    "describes": {
+      "batch": "pr-json-java-1078-88baa33522f2",
+      "case": "pr-1078",
+      "project": "https://github.com/stleary/json-java.git",
+      "pullRequest": "https://github.com/stleary/json-java/pull/1078",
+      "revisions": {
+        "parent": "4f822e02928307e8388699f43c9579a510baea32",
+        "fix": "b55c69e65034e0531f643ae5670d645b15a1f721"
+      },
+      "task": "landed-tests",
+      "jdk": "jdk-1.8.0_512",
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first",
+      "template": "jobs/case_task.py",
+      "templateSha256": "b1168c7e0804aca58b1109c83a70250b662157fccd61d40cd9cc0785547e72f8",
+      "spec": {
+        "path": "verification/setups/pr-json-java-1078-88baa33522f2/cases/pr-1078.json",
+        "sha256": "f15dd154a8f49093b4ce69dbfef314a6d4c64cab8cafe09109c432feba11236c"
+      },
+      "build": "gradle on JDK 8",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+      "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+      "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+      "gradleHome": "the step's own, kept between a resolution's rounds",
+      "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+      "profile": {
+        "repository": "stleary/json-java",
+        "settings": []
+      }
+    },
+    "level": "tests-run",
+    "repositories": [
+      "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+      "https://repo.maven.apache.org/maven2/"
+    ],
+    "reads": [
+      "~/.cache/in-the-loop/git-mirrors/stleary/json-java.git",
+      {
+        "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+        "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
+      }
+    ],
+    "pinned": [
+      {
+        "path": "downloads/gradle-6.3-bin.zip",
+        "url": "https://services.gradle.org/distributions/gradle-6.3-bin.zip",
+        "sha256": "038794feef1f4745c6347107b6726279d1c824f3fc634b60f86ace1e9fbd1768"
+      }
+    ],
+    "lock": {
+      "file": "verification/setups/pr-json-java-1078-88baa33522f2/input-lock.json",
+      "entries": [
+        "revision:json-java@4f822e02928307e8388699f43c9579a510baea32",
+        "revision:json-java@b55c69e65034e0531f643ae5670d645b15a1f721",
+        "tool:gradle-6.3",
+        "tool:jdk-1.8.0_512"
+      ]
+    },
+    "task": {
+      "steps": [
+        {
+          "name": "fix",
+          "run": "python3 jobs/case_task.py verification/setups/pr-json-java-1078-88baa33522f2/cases/pr-1078.json fix \"$ITL_READINESS_OUT\""
+        },
+        {
+          "name": "parent",
+          "run": "python3 jobs/case_task.py verification/setups/pr-json-java-1078-88baa33522f2/cases/pr-1078.json parent \"$ITL_READINESS_OUT\""
+        }
+      ],
+      "timeout": 5400,
+      "tests": {
+        "reports": [
+          "reports/**/TEST-*.xml"
+        ],
+        "min": 1
+      },
+      "independent": true
+    },
+    "outputs": [
+      {
+        "path": "tests-fix.json"
+      },
+      {
+        "path": "artifacts-fix.json",
+        "archives": true
+      },
+      {
+        "path": "tests-parent.json"
+      },
+      {
+        "path": "artifacts-parent.json",
+        "archives": true
+      }
+    ],
+    "resources": {
+      "cpus": 4,
+      "memory": "6G",
+      "duration": "60m"
+    }
+  },
+  "level": "tests-run",
+  "state": "failed",
+  "stage": "consumer",
+  "outcome": "undiagnosed",
+  "why": "step fix exited 1 offline: named nothing it lacks: Values are 'all', 'fail', 'summary'(default) or 'none' --write-locks Persists dependency resolution for locked configurations, ignoring existing locking information if it exists [incubating] -x, --exclude-task Specify a task to be excluded from execution. build-exit=1 0 jar(s) kept; changed classes found: 0",
+  "bundle": null,
+  "offline": {
+    "network": {
+      "mode": "none",
+      "enforced": true,
+      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+      "probe": {
+        "interfaces": [
+          "lo"
+        ],
+        "connect": "OSError: Network is unreachable",
+        "lookup": "gaierror: Temporary failure in name resolution",
+        "processes": 2,
+        "sockets": []
+      },
+      "alone": {
+        "home": "empty, of this run",
+        "tmp": "empty, of this run",
+        "reads": [
+          "/usr/share/base-files",
+          "/home/filip/.cache/in-the-loop/readiness/staging/edea38316429a3ff-05680898",
+          "/home/filip/.cache/in-the-loop/git-mirrors/stleary/json-java.git",
+          "/home/filip/.sdkman/candidates/java/8.0.512.0+9-tem"
+        ],
+        "workTree": "the task's own, as each round leaves it for the next"
+      },
+      "door": {
+        "state": "closed",
+        "address": "http://127.0.0.1:18480/",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "door": "closed",
+          "connect": "OSError: Network is unreachable"
+        },
+        "enforced": true
+      }
+    },
+    "steps": [
+      {
+        "name": "fix",
+        "run": "python3 jobs/case_task.py verification/setups/pr-json-java-1078-88baa33522f2/cases/pr-1078.json fix \"$ITL_READINESS_OUT\"",
+        "exitCode": 1,
+        "seconds": 1.0,
+        "logStart": 8,
+        "logEnd": 7381
+      },
+      {
+        "name": "parent",
+        "run": "python3 jobs/case_task.py verification/setups/pr-json-java-1078-88baa33522f2/cases/pr-1078.json parent \"$ITL_READINESS_OUT\"",
+        "exitCode": 1,
+        "seconds": 0.7,
+        "logStart": 7392,
+        "logEnd": 14910
+      }
+    ],
+    "round": 1,
+    "log": "/home/filip/.cache/in-the-loop/readiness/work/edea38316429a3ff-3c3ce84c/consumer-1.log"
+  },
+  "rounds": [
+    {
+      "n": 1,
+      "fetched": [],
+      "missing": [],
+      "result": "failed",
+      "offlineSeconds": 1.9,
+      "askedNew": 0,
+      "door": {
+        "paths": 0,
+        "held": 0,
+        "staged": 0,
+        "notFound": 0
+      }
+    }
+  ],
+  "fetch": {
+    "files": 1,
+    "bytes": 101755602,
+    "seconds": 0.219,
+    "reused": 1,
+    "reusedBytes": 101755602,
+    "outside": {
+      "files": 0,
+      "bytes": 0
+    },
+    "doorAsked": {
+      "questions": 0,
+      "outside": 0
+    },
+    "unlistedMode": "warn",
+    "unlisted": [],
+    "redirects": [],
+    "downloadWaitSeconds": 0
+  },
+  "base": {
+    "path": "/usr/share/base-files",
+    "without": [],
+    "reconstructed": false,
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, the Gradle 6.3 distribution is pinned by the pin job, and every dependency comes through the door (this machine's S-batch mirror first, then Maven Central)."
+  },
+  "reads": [
+    {
+      "path": "~/.cache/in-the-loop/git-mirrors/stleary/json-java.git",
+      "verified": false
+    },
+    {
+      "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+      "verified": true,
+      "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7",
+      "files": 407,
+      "bytes": 205694412
+    }
+  ],
+  "resolvedBy": {
+    "job": "20261211-082237-resolve-edea38316429-pr-1078-build-the-j",
+    "host": "claude-vm"
+  },
+  "startedAt": "2026-12-11T08:30:01+00:00",
+  "at": "2026-12-11T08:30:05+00:00",
+  "attempts": [],
+  "lock": {
+    "file": "verification/setups/pr-json-java-1078-88baa33522f2/input-lock.json",
+    "entries": [
+      "revision:json-java@4f822e02928307e8388699f43c9579a510baea32",
+      "revision:json-java@b55c69e65034e0531f643ae5670d645b15a1f721",
+      "tool:gradle-6.3",
+      "tool:jdk-1.8.0_512"
+    ]
+  },
+  "fetchRun": {
+    "exitedZero": false,
+    "seconds": 1.9,
+    "slot": {
+      "slot": 1,
+      "of": 10,
+      "waitedSeconds": 0.0
+    },
+    "steps": [
+      {
+        "name": "fix",
+        "run": "python3 jobs/case_task.py verification/setups/pr-json-java-1078-88baa33522f2/cases/pr-1078.json fix \"$ITL_READINESS_OUT\"",
+        "exitCode": 1,
+        "seconds": 1.0,
+        "logStart": 8,
+        "logEnd": 7407
+      },
+      {
+        "name": "parent",
+        "run": "python3 jobs/case_task.py verification/setups/pr-json-java-1078-88baa33522f2/cases/pr-1078.json parent \"$ITL_READINESS_OUT\"",
+        "exitCode": 1,
+        "seconds": 0.7,
+        "logStart": 7418,
+        "logEnd": 14962
+      }
+    ],
+    "network": {
+      "mode": "none",
+      "enforced": true,
+      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+      "probe": {
+        "interfaces": [
+          "lo"
+        ],
+        "connect": "OSError: Network is unreachable",
+        "lookup": "gaierror: Temporary failure in name resolution",
+        "processes": 2,
+        "sockets": []
+      },
+      "alone": {
+        "home": "empty, of this run",
+        "tmp": "empty, of this run",
+        "reads": [
+          "/usr/share/base-files",
+          "/home/filip/.cache/in-the-loop/readiness/staging/edea38316429a3ff-05680898",
+          "/home/filip/.cache/in-the-loop/git-mirrors/stleary/json-java.git",
+          "/home/filip/.sdkman/candidates/java/8.0.512.0+9-tem"
+        ],
+        "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away"
+      },
+      "door": {
+        "state": "open",
+        "address": "http://127.0.0.1:18480/",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "door": "open",
+          "connect": "OSError: Network is unreachable"
+        },
+        "enforced": true
+      }
+    },
+    "log": "/home/filip/.cache/in-the-loop/readiness/work/edea38316429a3ff-3c3ce84c/consumer-fetch.log",
+    "door": {
+      "requests": 0,
+      "paths": 0,
+      "served": {
+        "held": 0,
+        "staged": 0,
+        "upstream": 0,
+        "unverified": 0
+      },
+      "unverifiable": [],
+      "refused": [],
+      "notFound": 0
+    },
+    "upstream": {
+      "asked": 0,
+      "fetched": 0,
+      "reused": 0,
+      "absent": 0,
+      "outside": []
+    },
+    "fetched": [
+      {
+        "path": "downloads/gradle-6.3-bin.zip",
+        "source": "https://services.gradle.org/distributions/gradle-6.3-bin.zip",
+        "bytes": 101755602,
+        "verifiedBy": "the operation's sha256",
+        "reused": true,
+        "seconds": 0.219,
+        "phase": "pinned"
+      }
+    ]
+  },
+  "starts": {
+    "fetchRun": 1,
+    "offline": 1
+  },
+  "resolution": {
+    "rounds": 1,
+    "fetchRuns": 1,
+    "ceiling": 50,
+    "ceilingFrom": "the resolver's backstop",
+    "askedNew": [
+      0
+    ],
+    "stopped": "nothing-new",
+    "why": "round 1 failed and asked for nothing a repository of the operation could still bring"
+  },
+  "disk": {
+    "peakBytes": 116436992,
+    "endBytes": 116436992,
+    "samples": 2,
+    "seconds": 15.0,
+    "of": "the resolution's work folder and what it staged",
+    "bundleBytes": 0
+  }
+}
