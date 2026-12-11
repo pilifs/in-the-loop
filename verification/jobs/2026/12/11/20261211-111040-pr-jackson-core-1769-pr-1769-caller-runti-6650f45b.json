@@ -1,0 +1,72 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261211-111040-pr-jackson-core-1769-pr-1769-caller-runti-6650f45b",
+  "title": "pr-1769: caller-runtime on the prepared inputs",
+  "description": "A task of the setup pr-jackson-core-1769-eeec870d9d0e (request verification/setups/pr-jackson-core-1769-eeec870d9d0e/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/50977fb46972beaebf10a5b9181358441edc62b35feb2b054a54162e50073bca.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "pr-jackson-core-1769-eeec870d9d0e"
+    ],
+    "proof-line": [
+      "verification/projects/fasterxml/jackson-core/1769/7dafcba852a8d331cb9dc51dd644a05189fb06da-db41da2847bb84169e9f9f35562ccc8eec4de386"
+    ],
+    "proof-generation": [
+      "9bf083f58f522aac8d41108d76edb1a0cf6b1d491d64246948050ee3a7d9884f"
+    ],
+    "proof-producer": [
+      "pr-jackson-core-1769-eeec870d9d0e-brief-setup"
+    ],
+    "proof-setup": [
+      "verification/setups/pr-jackson-core-1769-eeec870d9d0e"
+    ],
+    "proof-family": [
+      "in-the-loop-merge-intake-hardening-2"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "pr-1769",
+  "batch": {
+    "id": "pr-jackson-core-1769-eeec870d9d0e",
+    "row": "pr-1769-caller-runtime",
+    "work": "6650f45b3dec7d85dc5d71718e94fbd3a472b1a3beaf2931831bb4dbc59ffc08"
+  },
+  "submitted": {
+    "by": "Proof Workflow",
+    "at": "2026-12-11T11:10:40.644400+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "50977fb46972beaebf10a5b9181358441edc62b35feb2b054a54162e50073bca"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "mkdir -p verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-jackson-core-1769-eeec870d9d0e/cases/pr-1769.json fix \"$ITL_READINESS_OUT\"",
+      "phase": "build"
+    },
+    {
+      "name": "parent",
+      "run": "mkdir -p verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-jackson-core-1769-eeec870d9d0e/cases/pr-1769.json parent \"$ITL_READINESS_OUT\"",
+      "phase": "build"
+    }
+  ],
+  "outputs": [
+    "verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/caller-runtime/tests-fix.json",
+    "verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/caller-runtime/artifacts-fix.json",
+    "verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/caller-runtime/tests-parent.json",
+    "verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/caller-runtime/artifacts-parent.json"
+  ],
+  "format": 4
+}

@@ -1,0 +1,475 @@
+{
+  "schema": "itl-setup-record/v1",
+  "batch": "pr-jackson-core-1769-eeec870d9d0e",
+  "request": "verification/setups/pr-jackson-core-1769-eeec870d9d0e/request.json",
+  "folder": "verification/setups/pr-jackson-core-1769-eeec870d9d0e",
+  "askedBy": "Proof Workflow",
+  "lock": {
+    "path": "verification/setups/pr-jackson-core-1769-eeec870d9d0e/input-lock.json",
+    "state": "pinned",
+    "entries": 8
+  },
+  "resolveFrom": [
+    "file://~/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://central.sonatype.com/repository/maven-snapshots/"
+  ],
+  "asked": [
+    {
+      "case": "pr-1769",
+      "source": "jackson-core",
+      "pullRequest": "https://github.com/fasterxml/jackson-core/pull/1769",
+      "revisions": {
+        "parent": "7dafcba852a8d331cb9dc51dd644a05189fb06da",
+        "fix": "db41da2847bb84169e9f9f35562ccc8eec4de386"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "pr-1769",
+      "source": "jackson-core",
+      "pullRequest": "https://github.com/fasterxml/jackson-core/pull/1769",
+      "revisions": {
+        "parent": "7dafcba852a8d331cb9dc51dd644a05189fb06da",
+        "fix": "db41da2847bb84169e9f9f35562ccc8eec4de386"
+      },
+      "task": "rebuilt-inputs",
+      "level": "builds"
+    },
+    {
+      "case": "pr-1769",
+      "source": "jackson-core",
+      "pullRequest": "https://github.com/fasterxml/jackson-core/pull/1769",
+      "revisions": {
+        "parent": "7dafcba852a8d331cb9dc51dd644a05189fb06da",
+        "fix": "db41da2847bb84169e9f9f35562ccc8eec4de386"
+      },
+      "task": "caller-runtime",
+      "level": "builds"
+    }
+  ],
+  "ready": [
+    {
+      "case": "pr-1769",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "a333b9b3db8cbd18c7060e215e340a802a00561c4a379b952ecbb542c0d1b332",
+      "operation": "verification/readiness/a333b9b3db8cbd18c7060e215e340a802a00561c4a379b952ecbb542c0d1b332.json",
+      "job": {
+        "id": "20261211-111040-pr-jackson-core-1769-pr-1769-landed-tests-cb19f2c4",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/a333b9b3db8cbd18c7060e215e340a802a00561c4a379b952ecbb542c0d1b332.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1021,
+        "bytes": 124761808,
+        "seconds": 1.53,
+        "reused": 1021,
+        "reusedBytes": 124761808,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 1792,
+          "outside": 772
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0
+      },
+      "testsExecuted": 7,
+      "lock": [
+        "revision:jackson-core@7dafcba852a8d331cb9dc51dd644a05189fb06da",
+        "revision:jackson-core@db41da2847bb84169e9f9f35562ccc8eec4de386",
+        "tool:jdk-21.0.13-9-LTS",
+        "tool:maven-3.10.0",
+        "tool:maven-wrapper-3.9.11-0a8e45f9de5adff0"
+      ],
+      "bundle": "82dab71d8c8f5b24d93c5f0da4ed0bb64a10b0b7192175d6e7932a575ada5584",
+      "template": {
+        "profile": [
+          "package-version-template"
+        ],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [],
+            "asked": true,
+            "jvms": 0
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS"
+          },
+          "profile": [
+            "package-version-template"
+          ],
+          "runtime": {
+            ".": {
+              "entries": 1,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "jackson-core-3.3.0-SNAPSHOT.jar",
+            "entry": "tools/jackson/core/io/MergedStream.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 2
+          },
+          "agentPreload": {
+            "agents": [],
+            "asked": true,
+            "jvms": 0
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS"
+          },
+          "profile": [
+            "package-version-template"
+          ],
+          "runtime": {
+            ".": {
+              "entries": 1,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "jackson-core-3.3.0-SNAPSHOT.jar",
+            "entry": "tools/jackson/core/io/MergedStream.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
+      },
+      "conditions": [
+        {
+          "kind": "reconstructed-input",
+          "side": "both",
+          "by": [
+            "receipt c949cd2e5722"
+          ],
+          "what": "an unreleased input is a reconstruction: jackson-bom at 204a5f43292d (3.3.0-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree 0dc36e0de6b1"
+        }
+      ]
+    },
+    {
+      "case": "pr-1769",
+      "task": "rebuilt-inputs",
+      "level": "builds",
+      "key": "c949cd2e5722a80b8a6fbbd1c91d26b6fb602029e714c44a5a7a06be05d04c99",
+      "operation": "verification/readiness/c949cd2e5722a80b8a6fbbd1c91d26b6fb602029e714c44a5a7a06be05d04c99.json",
+      "job": {
+        "id": "20261211-111040-pr-jackson-core-1769-pr-1769-rebuilt-inpu-53da7ac8",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/c949cd2e5722a80b8a6fbbd1c91d26b6fb602029e714c44a5a7a06be05d04c99.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 635,
+        "bytes": 62669625,
+        "seconds": 0.621,
+        "reused": 635,
+        "reusedBytes": 62669625,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 1114,
+          "outside": 480
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0
+      },
+      "lock": [
+        "revision:jackson-bom@204a5f43292dd0405aaad0955fbc8be80ef6dfe3",
+        "revision:jackson-core@7dafcba852a8d331cb9dc51dd644a05189fb06da",
+        "revision:jackson-core@db41da2847bb84169e9f9f35562ccc8eec4de386",
+        "tool:jdk-21.0.13-9-LTS",
+        "tool:maven-3.10.0",
+        "tool:maven-wrapper-3.9.11-0a8e45f9de5adff0"
+      ],
+      "bundle": "d9bfac15995f907c482fded46b3b932b35036dc928fae227cbb8a9b76da68c17",
+      "tree": {
+        "sha256": "0dc36e0de6b1e26f9d6fe48f3a80b752265f378606b9b2bbdf013803e92ccd4f",
+        "files": 2,
+        "bytes": 36818,
+        "kept": "~/.cache/in-the-loop/readiness/produced/0dc36e0de6b1e26f9d6fe48f3a80b752265f378606b9b2bbdf013803e92ccd4f"
+      }
+    },
+    {
+      "case": "pr-1769",
+      "task": "caller-runtime",
+      "level": "builds",
+      "key": "50977fb46972beaebf10a5b9181358441edc62b35feb2b054a54162e50073bca",
+      "operation": "verification/readiness/50977fb46972beaebf10a5b9181358441edc62b35feb2b054a54162e50073bca.json",
+      "job": {
+        "id": "20261211-111040-pr-jackson-core-1769-pr-1769-caller-runti-6650f45b",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/50977fb46972beaebf10a5b9181358441edc62b35feb2b054a54162e50073bca.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1021,
+        "bytes": 124761808,
+        "seconds": 0.979,
+        "reused": 1021,
+        "reusedBytes": 124761808,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 1792,
+          "outside": 772
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0
+      },
+      "lock": [
+        "revision:jackson-core@7dafcba852a8d331cb9dc51dd644a05189fb06da",
+        "revision:jackson-core@db41da2847bb84169e9f9f35562ccc8eec4de386",
+        "tool:jdk-21.0.13-9-LTS",
+        "tool:maven-3.10.0",
+        "tool:maven-wrapper-3.9.11-0a8e45f9de5adff0"
+      ],
+      "bundle": "82dab71d8c8f5b24d93c5f0da4ed0bb64a10b0b7192175d6e7932a575ada5584",
+      "template": {
+        "profile": [
+          "package-version-template"
+        ],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [],
+            "asked": true,
+            "jvms": 0
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS"
+          },
+          "profile": [
+            "package-version-template"
+          ],
+          "runtime": {
+            ".": {
+              "entries": 1,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "jackson-core-3.3.0-SNAPSHOT.jar",
+            "entry": "tools/jackson/core/io/MergedStream.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 2
+          },
+          "agentPreload": {
+            "agents": [],
+            "asked": true,
+            "jvms": 0
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS"
+          },
+          "profile": [
+            "package-version-template"
+          ],
+          "runtime": {
+            ".": {
+              "entries": 1,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "jackson-core-3.3.0-SNAPSHOT.jar",
+            "entry": "tools/jackson/core/io/MergedStream.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
+      },
+      "conditions": [
+        {
+          "kind": "reconstructed-input",
+          "side": "both",
+          "by": [
+            "receipt c949cd2e5722"
+          ],
+          "what": "an unreleased input is a reconstruction: jackson-bom at 204a5f43292d (3.3.0-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree 0dc36e0de6b1"
+        }
+      ]
+    }
+  ],
+  "withheld": [],
+  "judgments": [
+    {
+      "by": "setup agent of llm-dlc/loops/pr-jackson-core-1769-eeec870d9d0e-brief.md (Claude Opus 5.5)",
+      "what": "Kept the Proof Workflow's request and immutable pair (parent 7dafcba852a8d331cb9dc51dd644a05189fb06da, fix db41da2847bb84169e9f9f35562ccc8eec4de386), with two corrections: the source's mirror is this machine's existing bare mirror ~/.cache/in-the-loop/git-mirrors/jackson-core.git (the named fasterxml/jackson-core.git does not exist), and its url uses the FasterXML organisation as the runner's source list spells it",
+      "why": "That mirror holds both pins by their commit ids (read with git cat-file), so the pin job clones nothing for jackson-core; #1772's setup made the same correction. The submitted head 84eebe4a is not needed: the comparison records that the complete PR patch matches the single-parent landing",
+      "case": "pr-1769",
+      "at": "2026-12-11T11:39:17+00:00",
+      "n": 1
+    },
+    {
+      "by": "setup agent of llm-dlc/loops/pr-jackson-core-1769-eeec870d9d0e-brief.md (Claude Opus 5.5)",
+      "what": "Build configuration: the task template (landed-tests) with the runtime closure kept, Maven on this machine's JDK 21.0.13+9 (the build profile's JDK 21 and the plan's compatible version 21 for the compile, observation and checker roles), resolving from the local S mirror, Maven Central, then Central's snapshot repository (the Jackson profile's)",
+      "why": "The same configuration readied #1772 (whose fix is this case's parent, 7dafcba8) earlier today, and #1693, #1698, #1775 and #1825 before it; both pins are the single-module Maven build of tools.jackson.core:jackson-core 3.3.0-SNAPSHOT, and the landing changes five files of the root module only (MergedStream.java, ByteSourceJsonBootstrapper.java, two test classes, release-notes/VERSION), so no jarModules limit is needed",
+      "case": "pr-1769",
+      "at": "2026-12-11T11:39:17+00:00",
+      "n": 2
+    },
+    {
+      "by": "setup agent of llm-dlc/loops/pr-jackson-core-1769-eeec870d9d0e-brief.md (Claude Opus 5.5)",
+      "what": "Rebuild the parent tools.jackson:jackson-base (with tools.jackson:jackson-bom) at 3.3.0-SNAPSHOT from FasterXML/jackson-bom, branch 3.3, by the one rule (skill step 4), from the start rather than fetching whatever Central's snapshot repository serves under that version",
+      "why": "Both pins name that SNAPSHOT parent and no repository on this machine holds it; jackson-bom 3.3.0 was released 2026-11-07, after the fix (2026-10-13), and Central expires and replaces such snapshots (VF-097 item 12). #1772 rebuilt it by the same rule (jackson-bom 204a5f43); the pin job chooses this case's revision by the rule. The parent POM is then a reconstruction, and every record says so",
+      "case": "pr-1769",
+      "at": "2026-12-11T11:39:17+00:00",
+      "n": 3
+    },
+    {
+      "by": "setup agent of llm-dlc/loops/pr-jackson-core-1769-eeec870d9d0e-brief.md (Claude Opus 5.5)",
+      "what": "routingIndex names llm-dlc/loops/pr-jackson-core-1769-eeec870d9d0e-brief.routing.json by its SHA-256 (22c3372b...); no routingSubject",
+      "why": "Its one position is this pair with the aggregate decision build-proof (decision 413def1f...), not focused. The executable row the claims Q1-Q7 need is subject-717b9bb83eab (shipped runtime: MergedStream.java, ByteSourceJsonBootstrapper.java), which caller-runtime serves for the plan's route and its compile, observation and checker roles; the scope rows (release-notes/VERSION, MergedStreamTest.java, ByteSourceBootstrapper1768Test.java) need only the pinned blobs the mirror holds, and the test row's report comes from landed-tests",
+      "case": "pr-1769",
+      "at": "2026-12-11T11:39:17+00:00",
+      "n": 4
+    },
+    {
+      "by": "setup agent of llm-dlc/loops/pr-jackson-core-1769-eeec870d9d0e-brief.md (Claude Opus 5.5)",
+      "what": "Three tasks: landed-tests at tests-run (MergedStreamTest and ByteSourceBootstrapper1768Test at the fix and, where the parent's copies run, at the parent: the template decides), rebuilt-inputs at builds (the parent POMs), and caller-runtime at builds with the runtime closure, written by expand under the name the plan uses for its route and its compile, observation and checker roles. #1772's caller-runtime receipt (42a687ba), whose fix side is this case's parent 7dafcba8, is not mapped in: both sides are built afresh in this request",
+      "why": "The claims Q1-Q7 are call outcomes from public MergedStream, IOContext and ByteSourceJsonBootstrapper on each side, which need each side's original jackson-core JAR, its ordered runtime closure and a JDK 21, looked up by the plan's task name caller-runtime for both sides; a mapping can only name a task of this request, and #1772's receipt has no side at db41da28. Rebuilding the parent is one more Maven build. The brief asks the domain agent to compare #1772's fix-side JAR (artifacts-fix.json of receipt 42a687ba) with this setup's parent-side JAR by loaded-class digests and record reuse; that comparison is theirs",
+      "case": "pr-1769",
+      "at": "2026-12-11T11:39:17+00:00",
+      "n": 5
+    },
+    {
+      "by": "setup agent of llm-dlc/loops/pr-jackson-core-1769-eeec870d9d0e-brief.md (Claude Opus 5.5)",
+      "what": "Setup is complete at these three receipts and stops here: caller-runtime (50977fb46972, builds) serves the plan's route and its compile, observation and checker roles for Q1-Q7 on both sides; landed-tests (a333b9b3db8c, tests-run) serves the test row; nothing further is asked, and #1772's caller-runtime receipt is still not mapped in",
+      "why": "Both receipts ran their offline proof with no network (bwrap, loopback only) on JDK 21.0.13+9 (the plan's version 21) and Maven 3.10.0, against the rebuilt jackson-bom tree 0dc36e0de6b1; their fetch runs took all 1021 files from the door's listed sources, with no unlisted source and no redirect. caller-runtime kept the runtime closure at the parent and at the fix, each side's archive bound by its bytes to the build the resolution proved, so a caller's class path comes from classpath.py write 50977fb46972. landed-tests executed 7 tests in 3 JUnit reports, none failed or skipped (MergedStreamTest and ByteSourceBootstrapper1768Test at the fix; at the parent the new bootstrap test does not exist, so only MergedStreamTest's report is there). setup.py record reports the plan complete (caller-runtime ready under the plan's name). Comparing #1772's fix-side JAR with this parent side's by loaded-class digests is the domain agent's, as the brief asks",
+      "case": "pr-1769",
+      "rely": "may",
+      "at": "2026-12-11T18:10:42+00:00",
+      "n": 6
+    }
+  ],
+  "rely": {
+    "may": [
+      "pr-1769 landed-tests: ready at `tests-run` by receipt `a333b9b3db8c`: the task ran through with no network on the base and the bundle the receipt names, and 7 test(s) executed.",
+      "pr-1769 landed-tests: at the fix, the runtime closure was kept: .: 1 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write a333b9b3db8c --module MODULE`), not by hand.",
+      "pr-1769 landed-tests: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "pr-1769 landed-tests: at the parent, the runtime closure was kept: .: 1 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write a333b9b3db8c --module MODULE`), not by hand.",
+      "pr-1769 landed-tests: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "pr-1769 landed-tests: it starts from the build profile of fasterxml/jackson-core (package-version-template); each side's record says which of its settings applied to that tree.",
+      "pr-1769 rebuilt-inputs: ready at `builds` by receipt `c949cd2e5722`: the task ran through with no network on the base and the bundle the receipt names.",
+      "pr-1769 rebuilt-inputs: its inputs were rebuilt (jackson-bom at 204a5f43292d, committed 2026-10-01T19:48:50+00:00) and kept as the tree 0dc36e0de6b1 (2 file(s)), which the case's other tasks read at their door.",
+      "pr-1769 caller-runtime: ready at `builds` by receipt `50977fb46972`: the task ran through with no network on the base and the bundle the receipt names.",
+      "pr-1769 caller-runtime: at the fix, the runtime closure was kept: .: 1 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 50977fb46972 --module MODULE`), not by hand.",
+      "pr-1769 caller-runtime: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "pr-1769 caller-runtime: at the parent, the runtime closure was kept: .: 1 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 50977fb46972 --module MODULE`), not by hand.",
+      "pr-1769 caller-runtime: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "pr-1769 caller-runtime: it starts from the build profile of fasterxml/jackson-core (package-version-template); each side's record says which of its settings applied to that tree.",
+      "pr-1769: Setup is complete at these three receipts and stops here: caller-runtime (50977fb46972, builds) serves the plan's route and its compile, observation and checker roles for Q1-Q7 on both sides; landed-tests (a333b9b3db8c, tests-run) serves the test row; nothing further is asked, and #1772's caller-runtime receipt is still not mapped in (setup agent of llm-dlc/loops/pr-jackson-core-1769-eeec870d9d0e-brief.md (Claude Opus 5.5): Both receipts ran their offline proof with no network (bwrap, loopback only) on JDK 21.0.13+9 (the plan's version 21) and Maven 3.10.0, against the rebuilt jackson-bom tree 0dc36e0de6b1; their fetch runs took all 1021 files from the door's listed sources, with no unlisted source and no redirect. caller-runtime kept the runtime closure at the parent and at the fix, each side's archive bound by its bytes to the build the resolution proved, so a caller's class path comes from classpath.py write 50977fb46972. landed-tests executed 7 tests in 3 JUnit reports, none failed or skipped (MergedStreamTest and ByteSourceBootstrapper1768Test at the fix; at the parent the new bootstrap test does not exist, so only MergedStreamTest's report is there). setup.py record reports the plan complete (caller-runtime ready under the plan's name). Comparing #1772's fix-side JAR with this parent side's by loaded-class digests is the domain agent's, as the brief asks)"
+    ],
+    "mayNot": [
+      "pr-1769 landed-tests: an unreleased input is a reconstruction: jackson-bom at 204a5f43292d (3.3.0-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree 0dc36e0de6b1. Both sides were built against that one tree. It is not what the project published under that version: a claim that depends on the exact bytes of those inputs rests on the reconstruction, and says so.",
+      "pr-1769 caller-runtime: an unreleased input is a reconstruction: jackson-bom at 204a5f43292d (3.3.0-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree 0dc36e0de6b1. Both sides were built against that one tree. It is not what the project published under that version: a claim that depends on the exact bytes of those inputs rests on the reconstruction, and says so.",
+      "revision `7dafcba852a8d331cb9dc51dd644a05189fb06da` of jackson-core is pinned by its id alone: signed, key not held: not checked (key `B5690EEEBB952194`).",
+      "revision `db41da2847bb84169e9f9f35562ccc8eec4de386` of jackson-core is pinned by its id alone: signed, key not held: not checked (key `B5690EEEBB952194`).",
+      "revision `204a5f43292dd0405aaad0955fbc8be80ef6dfe3` of jackson-bom is pinned by its id alone: signed, key not held: not checked (key `B5690EEEBB952194`).",
+      "revision `204a5f43292dd0405aaad0955fbc8be80ef6dfe3` of jackson-bom: its Maven wrapper names `https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.zip`, which neither the build nor the lock pins: a task that lets the wrapper run takes whatever it is given (name the distribution as a tool with `wrapperOf`)."
+    ]
+  },
+  "plan": {
+    "complete": true,
+    "tasks": [
+      {
+        "case": "pr-1769",
+        "planTask": "caller-runtime",
+        "roles": [
+          "route",
+          "compile",
+          "observation",
+          "checker"
+        ],
+        "state": "ready",
+        "task": "caller-runtime",
+        "key": "50977fb46972beaebf10a5b9181358441edc62b35feb2b054a54162e50073bca"
+      }
+    ]
+  }
+}

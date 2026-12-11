@@ -1,0 +1,45 @@
+[
+  {
+    "by": "setup agent of llm-dlc/loops/pr-jackson-core-1769-eeec870d9d0e-brief.md (Claude Opus 5.5)",
+    "what": "Kept the Proof Workflow's request and immutable pair (parent 7dafcba852a8d331cb9dc51dd644a05189fb06da, fix db41da2847bb84169e9f9f35562ccc8eec4de386), with two corrections: the source's mirror is this machine's existing bare mirror ~/.cache/in-the-loop/git-mirrors/jackson-core.git (the named fasterxml/jackson-core.git does not exist), and its url uses the FasterXML organisation as the runner's source list spells it",
+    "why": "That mirror holds both pins by their commit ids (read with git cat-file), so the pin job clones nothing for jackson-core; #1772's setup made the same correction. The submitted head 84eebe4a is not needed: the comparison records that the complete PR patch matches the single-parent landing",
+    "case": "pr-1769",
+    "at": "2026-12-11T11:39:17+00:00"
+  },
+  {
+    "by": "setup agent of llm-dlc/loops/pr-jackson-core-1769-eeec870d9d0e-brief.md (Claude Opus 5.5)",
+    "what": "Build configuration: the task template (landed-tests) with the runtime closure kept, Maven on this machine's JDK 21.0.13+9 (the build profile's JDK 21 and the plan's compatible version 21 for the compile, observation and checker roles), resolving from the local S mirror, Maven Central, then Central's snapshot repository (the Jackson profile's)",
+    "why": "The same configuration readied #1772 (whose fix is this case's parent, 7dafcba8) earlier today, and #1693, #1698, #1775 and #1825 before it; both pins are the single-module Maven build of tools.jackson.core:jackson-core 3.3.0-SNAPSHOT, and the landing changes five files of the root module only (MergedStream.java, ByteSourceJsonBootstrapper.java, two test classes, release-notes/VERSION), so no jarModules limit is needed",
+    "case": "pr-1769",
+    "at": "2026-12-11T11:39:17+00:00"
+  },
+  {
+    "by": "setup agent of llm-dlc/loops/pr-jackson-core-1769-eeec870d9d0e-brief.md (Claude Opus 5.5)",
+    "what": "Rebuild the parent tools.jackson:jackson-base (with tools.jackson:jackson-bom) at 3.3.0-SNAPSHOT from FasterXML/jackson-bom, branch 3.3, by the one rule (skill step 4), from the start rather than fetching whatever Central's snapshot repository serves under that version",
+    "why": "Both pins name that SNAPSHOT parent and no repository on this machine holds it; jackson-bom 3.3.0 was released 2026-11-07, after the fix (2026-10-13), and Central expires and replaces such snapshots (VF-097 item 12). #1772 rebuilt it by the same rule (jackson-bom 204a5f43); the pin job chooses this case's revision by the rule. The parent POM is then a reconstruction, and every record says so",
+    "case": "pr-1769",
+    "at": "2026-12-11T11:39:17+00:00"
+  },
+  {
+    "by": "setup agent of llm-dlc/loops/pr-jackson-core-1769-eeec870d9d0e-brief.md (Claude Opus 5.5)",
+    "what": "routingIndex names llm-dlc/loops/pr-jackson-core-1769-eeec870d9d0e-brief.routing.json by its SHA-256 (22c3372b...); no routingSubject",
+    "why": "Its one position is this pair with the aggregate decision build-proof (decision 413def1f...), not focused. The executable row the claims Q1-Q7 need is subject-717b9bb83eab (shipped runtime: MergedStream.java, ByteSourceJsonBootstrapper.java), which caller-runtime serves for the plan's route and its compile, observation and checker roles; the scope rows (release-notes/VERSION, MergedStreamTest.java, ByteSourceBootstrapper1768Test.java) need only the pinned blobs the mirror holds, and the test row's report comes from landed-tests",
+    "case": "pr-1769",
+    "at": "2026-12-11T11:39:17+00:00"
+  },
+  {
+    "by": "setup agent of llm-dlc/loops/pr-jackson-core-1769-eeec870d9d0e-brief.md (Claude Opus 5.5)",
+    "what": "Three tasks: landed-tests at tests-run (MergedStreamTest and ByteSourceBootstrapper1768Test at the fix and, where the parent's copies run, at the parent: the template decides), rebuilt-inputs at builds (the parent POMs), and caller-runtime at builds with the runtime closure, written by expand under the name the plan uses for its route and its compile, observation and checker roles. #1772's caller-runtime receipt (42a687ba), whose fix side is this case's parent 7dafcba8, is not mapped in: both sides are built afresh in this request",
+    "why": "The claims Q1-Q7 are call outcomes from public MergedStream, IOContext and ByteSourceJsonBootstrapper on each side, which need each side's original jackson-core JAR, its ordered runtime closure and a JDK 21, looked up by the plan's task name caller-runtime for both sides; a mapping can only name a task of this request, and #1772's receipt has no side at db41da28. Rebuilding the parent is one more Maven build. The brief asks the domain agent to compare #1772's fix-side JAR (artifacts-fix.json of receipt 42a687ba) with this setup's parent-side JAR by loaded-class digests and record reuse; that comparison is theirs",
+    "case": "pr-1769",
+    "at": "2026-12-11T11:39:17+00:00"
+  },
+  {
+    "by": "setup agent of llm-dlc/loops/pr-jackson-core-1769-eeec870d9d0e-brief.md (Claude Opus 5.5)",
+    "what": "Setup is complete at these three receipts and stops here: caller-runtime (50977fb46972, builds) serves the plan's route and its compile, observation and checker roles for Q1-Q7 on both sides; landed-tests (a333b9b3db8c, tests-run) serves the test row; nothing further is asked, and #1772's caller-runtime receipt is still not mapped in",
+    "why": "Both receipts ran their offline proof with no network (bwrap, loopback only) on JDK 21.0.13+9 (the plan's version 21) and Maven 3.10.0, against the rebuilt jackson-bom tree 0dc36e0de6b1; their fetch runs took all 1021 files from the door's listed sources, with no unlisted source and no redirect. caller-runtime kept the runtime closure at the parent and at the fix, each side's archive bound by its bytes to the build the resolution proved, so a caller's class path comes from classpath.py write 50977fb46972. landed-tests executed 7 tests in 3 JUnit reports, none failed or skipped (MergedStreamTest and ByteSourceBootstrapper1768Test at the fix; at the parent the new bootstrap test does not exist, so only MergedStreamTest's report is there). setup.py record reports the plan complete (caller-runtime ready under the plan's name). Comparing #1772's fix-side JAR with this parent side's by loaded-class digests is the domain agent's, as the brief asks",
+    "case": "pr-1769",
+    "rely": "may",
+    "at": "2026-12-11T18:10:42+00:00"
+  }
+]

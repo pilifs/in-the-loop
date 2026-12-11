@@ -8,8 +8,13 @@
   "sources": [
     {
       "name": "jackson-core",
-      "url": "https://github.com/fasterxml/jackson-core.git",
-      "mirror": "~/.cache/in-the-loop/git-mirrors/fasterxml/jackson-core.git"
+      "url": "https://github.com/FasterXML/jackson-core.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-core.git"
+    },
+    {
+      "name": "jackson-bom",
+      "url": "https://github.com/FasterXML/jackson-bom.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-bom.git"
     }
   ],
   "cases": [
@@ -22,7 +27,346 @@
         "parent": "7dafcba852a8d331cb9dc51dd644a05189fb06da",
         "fix": "db41da2847bb84169e9f9f35562ccc8eec4de386"
       },
-      "tasks": []
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      },
+      "rebuild": [
+        {
+          "source": "jackson-bom",
+          "branch": "3.3",
+          "version": "3.3.0-SNAPSHOT",
+          "provides": [
+            "tools.jackson:jackson-bom",
+            "tools.jackson:jackson-base"
+          ],
+          "why": "Both pins (parent 7dafcba8, 2026-10-13; fix db41da28, 2026-10-13) name the parent tools.jackson:jackson-base:3.3.0-SNAPSHOT. No repository on this machine holds it (the S mirror has jackson-base 3.1.x only), jackson-bom 3.3.0 was released 2026-11-07, after the fix, and Central's snapshot repository expires and replaces such snapshots (the profile's note, VF-097 item 12). #1772's setup, whose fix is this case's parent, rebuilt it by the same rule (jackson-bom 204a5f43, 2026-10-01); the pin job chooses this case's revision by the rule."
+        }
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://central.sonatype.com/repository/maven-snapshots/"
+        ]
+      },
+      "planPins": [
+        {
+          "role": "compile",
+          "task": "caller-runtime",
+          "match": "compatible",
+          "version": "21",
+          "feature": 21
+        },
+        {
+          "role": "observation",
+          "task": "caller-runtime",
+          "match": "compatible",
+          "version": "21",
+          "feature": 21
+        },
+        {
+          "role": "checker",
+          "task": "caller-runtime",
+          "match": "compatible",
+          "version": "21",
+          "feature": 21
+        }
+      ],
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-wrapper-3.9.11-0a8e45f9de5adff0",
+        "maven-3.10.0"
+      ],
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "pr-1769: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/pr-jackson-core-1769-eeec870d9d0e/cases/pr-1769.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/pr-jackson-core-1769-eeec870d9d0e/cases/pr-1769.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "25396b1b5773ff28b13666d0b08cebe12c060e0ab6a672070269ed5dbd85b6ac",
+            "spec": {
+              "path": "verification/setups/pr-jackson-core-1769-eeec870d9d0e/cases/pr-1769.json",
+              "sha256": "08ebe9ac0c73e786a7e8c6dbb86477feadb19e2ca8d355657bd1ca2d8ae2958b"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "fasterxml/jackson-core",
+              "settings": [
+                "package-version-template"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-jackson-core-1769-eeec870d9d0e/cases/pr-1769.json fix verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-jackson-core-1769-eeec870d9d0e/cases/pr-1769.json parent verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-jackson-core-1769-eeec870d9d0e/cases/pr-1769.json transplant verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/landed-tests/tests-fix.json",
+              "verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/landed-tests/artifacts-fix.json",
+              "verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/landed-tests/tests-parent.json",
+              "verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/landed-tests/artifacts-parent.json",
+              "verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/landed-tests/tests-transplant.json"
+            ]
+          }
+        },
+        {
+          "name": "rebuilt-inputs",
+          "level": "builds",
+          "timeout": 3600,
+          "tools": [
+            "jdk-21.0.13-9-LTS",
+            "maven-3.10.0"
+          ],
+          "title": "pr-1769: rebuild its unreleased inputs (jackson-bom) from their own repositories",
+          "steps": [
+            {
+              "name": "rebuild",
+              "run": "python3 jobs/rebuild.py verification/setups/pr-jackson-core-1769-eeec870d9d0e/cases/pr-1769.rebuild.json \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "outputs": [
+            {
+              "path": "rebuilt.json"
+            },
+            {
+              "path": "rebuilt",
+              "tree": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "operation": {
+            "door": {
+              "tools": [
+                "maven"
+              ]
+            }
+          },
+          "describes": {
+            "template": "jobs/rebuild.py",
+            "templateSha256": "0ba0b3ac9dde251a540f7145cca8c1576b1e772ec1e9bcad9631b7ba62a33737",
+            "spec": {
+              "path": "verification/setups/pr-jackson-core-1769-eeec870d9d0e/cases/pr-1769.rebuild.json",
+              "sha256": "906ce8cc4ca50417a212b34154dca2fb08c9fd2a96f8f0785bcf36e99f236709"
+            },
+            "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+            "inputs": [
+              {
+                "source": "jackson-bom",
+                "branch": "3.3",
+                "version": "3.3.0-SNAPSHOT",
+                "provides": [
+                  "tools.jackson:jackson-bom",
+                  "tools.jackson:jackson-base"
+                ],
+                "why": "Both pins (parent 7dafcba8, 2026-10-13; fix db41da28, 2026-10-13) name the parent tools.jackson:jackson-base:3.3.0-SNAPSHOT. No repository on this machine holds it (the S mirror has jackson-base 3.1.x only), jackson-bom 3.3.0 was released 2026-11-07, after the fix, and Central's snapshot repository expires and replaces such snapshots (the profile's note, VF-097 item 12). #1772's setup, whose fix is this case's parent, rebuilt it by the same rule (jackson-bom 204a5f43, 2026-10-01); the pin job chooses this case's revision by the rule."
+              }
+            ],
+            "is": "a reconstruction: what the inputs' own repositories build at the chosen revisions, not what their project published"
+          },
+          "consumer": {
+            "steps": [
+              {
+                "name": "rebuild",
+                "run": "REBUILT_TREE_TO=/tmp/rebuilt python3 jobs/rebuild.py verification/setups/pr-jackson-core-1769-eeec870d9d0e/cases/pr-1769.rebuild.json verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/rebuilt-inputs",
+                "phase": "build"
+              }
+            ],
+            "outputs": [
+              "verification/setups/pr-jackson-core-1769-eeec870d9d0e/out/pr-1769/rebuilt-inputs/rebuilt.json"
+            ]
+          }
+        },
+        {
+          "name": "caller-runtime",
+          "level": "builds",
+          "independent": true,
+          "timeout": 3600,
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/pr-jackson-core-1769-eeec870d9d0e/cases/pr-1769.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/pr-jackson-core-1769-eeec870d9d0e/cases/pr-1769.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "title": "pr-1769: the plan's task caller-runtime (route, compile, observation, checker): the task template's step on the same spec, at the level builds",
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "25396b1b5773ff28b13666d0b08cebe12c060e0ab6a672070269ed5dbd85b6ac",
+            "spec": {
+              "path": "verification/setups/pr-jackson-core-1769-eeec870d9d0e/cases/pr-1769.json",
+              "sha256": "08ebe9ac0c73e786a7e8c6dbb86477feadb19e2ca8d355657bd1ca2d8ae2958b"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "fasterxml/jackson-core",
+              "settings": [
+                "package-version-template"
+              ]
+            },
+            "fromPlan": {
+              "task": "caller-runtime",
+              "roles": [
+                "route",
+                "compile",
+                "observation",
+                "checker"
+              ],
+              "is": "the task template's step under the name the registered plan looks it up by, with a receipt of its own; the landed tests' own result is the task landed-tests"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "routingIndex": {
+    "path": "llm-dlc/loops/pr-jackson-core-1769-eeec870d9d0e-brief.routing.json",
+    "sha256": "22c3372bfdb4d13fa8ab11fb7d1bae1af9565e4bea02b3d5c91ef9f88030fae6"
+  },
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://central.sonatype.com/repository/maven-snapshots/"
+  ],
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, and every dependency through the door (this machine's S-batch mirror first, then Maven Central, then Central's snapshots, the Jackson profile's repository); the jackson-base 3.3.0-SNAPSHOT parent is rebuilt from jackson-bom."
+    },
+    "view": {
+      "env": "JC1769_VIEW"
+    },
+    "describes": {
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first"
+    }
+  },
+  "tools": [
+    {
+      "id": "jdk-21.0.13-9-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    },
+    {
+      "id": "maven-wrapper-3.9.11-0a8e45f9de5adff0",
+      "kind": "maven-distribution",
+      "version": "3.9.11",
+      "as": "downloads/maven-wrapper-3.9.11-0a8e45f9de5adff0/apache-maven-3.9.11-bin.zip",
+      "wrapperOf": {
+        "source": "jackson-core",
+        "revision": "7dafcba852a8d331cb9dc51dd644a05189fb06da"
+      },
+      "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.11/apache-maven-3.9.11-bin.zip"
+    },
+    {
+      "id": "maven-3.10.0",
+      "kind": "tree",
+      "path": "~/.sdkman/candidates/maven/3.10.0"
     }
   ]
 }
