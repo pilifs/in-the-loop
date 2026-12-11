@@ -1,0 +1,1026 @@
+--- /dev/null
++++ b/verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/assessments/empty-builder-registered/runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/execution.json
+@@ -0,0 +1,246 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/fasterxml/jackson-core/pull/1772",
++  "revisions": {
++    "parent": "8059e7453b3bb578ac48d3ea7e20d786fce2294e",
++    "fix": "7dafcba852a8d331cb9dc51dd644a05189fb06da"
++  },
++  "job": "20261211-221134-pr-jackson-core-1772-review-1d74b80b",
++  "planSha256": "4660a440622e297e523d7b6e986d22fd6b271476d33ec1ba7a253debab134311",
++  "handoffSha256": "339ba3667f71dd72828ea689cb854c86dd5ed4c1a2254d47f749ba4b9e0ed2cb",
++  "rows": [
++    {
++      "claim": "q1",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "ok/0/"
++      }
++    },
++    {
++      "claim": "q2",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "ok/0/"
++      }
++    },
++    {
++      "claim": "q3",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "ok/1/c"
++      }
++    },
++    {
++      "claim": "q4",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "ok/2/bc"
++      }
++    },
++    {
++      "claim": "q5",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "ok/1/c"
++      }
++    },
++    {
++      "claim": "q6",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "ok/1/22"
++      }
++    },
++    {
++      "claim": "q1",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "bounds/0/"
++      }
++    },
++    {
++      "claim": "q2",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "bounds/0/"
++      }
++    },
++    {
++      "claim": "q3",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "ok/1/c"
++      }
++    },
++    {
++      "claim": "q4",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "ok/2/bc"
++      }
++    },
++    {
++      "claim": "q5",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "bounds/1/c"
++      }
++    },
++    {
++      "claim": "q6",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "ok/1/22"
++      }
++    },
++    {
++      "claim": "negative-length-on-empty",
++      "side": "fix",
++      "kind": "open",
++      "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(Ljava/util/function/BiFunction;III)Ljava/lang/RuntimeException;@jdk-21.0.13 (jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(java.util.function.BiFunction, int, int, int) at jdk.internal.util.Preconditions.checkFromIndexSize:397). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++      "receipt": "runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/native-fix.json"
++    },
++    {
++      "claim": "negative-length-on-empty",
++      "side": "parent",
++      "kind": "open",
++      "blocker": "qualify the checker candidate violation independently",
++      "receipt": "runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/native-parent.json"
++    }
++  ],
++  "roleAdmission": {
++    "eligible": [
++      "q1",
++      "q2",
++      "q3",
++      "q4",
++      "q5",
++      "q6",
++      "negative-length-on-empty"
++    ],
++    "blocked": {},
++    "prepared": {
++      "compile": {
++        "requested": {
++          "task": "caller-runtime",
++          "match": "compatible",
++          "version": "21",
++          "prerequisite": "Public API and compatible JDK for separately compiled caller."
++        },
++        "resolved": {
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++        },
++        "receiptKey": "42a687ba234e88312c23d0286d9c0d67fe8f59b19a48313651d6a53f8b9e9ce0",
++        "jobReceiptSha256": "64f7ca48715f9dd2d660d1f3b8e524d2a7d684bdec77bc2c0fb8f2c7c0ac60ce",
++        "revisions": {
++          "parent": "8059e7453b3bb578ac48d3ea7e20d786fce2294e",
++          "fix": "7dafcba852a8d331cb9dc51dd644a05189fb06da"
++        }
++      },
++      "observation": {
++        "requested": {
++          "task": "caller-runtime",
++          "match": "compatible",
++          "version": "21",
++          "prerequisite": "Original root module JAR for each pin, ordered runtime dependencies and identified JVM."
++        },
++        "resolved": {
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++        },
++        "receiptKey": "42a687ba234e88312c23d0286d9c0d67fe8f59b19a48313651d6a53f8b9e9ce0",
++        "jobReceiptSha256": "64f7ca48715f9dd2d660d1f3b8e524d2a7d684bdec77bc2c0fb8f2c7c0ac60ce",
++        "revisions": {
++          "parent": "8059e7453b3bb578ac48d3ea7e20d786fce2294e",
++          "fix": "7dafcba852a8d331cb9dc51dd644a05189fb06da"
++        }
++      },
++      "checker": {
++        "requested": {
++          "task": "caller-runtime",
++          "match": "compatible",
++          "version": "21",
++          "prerequisite": "Same original archives, ordered runtime dependencies, separately compiled predicate and independent JVM readbacks at both admitted offsets."
++        },
++        "resolved": {
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++        },
++        "receiptKey": "42a687ba234e88312c23d0286d9c0d67fe8f59b19a48313651d6a53f8b9e9ce0",
++        "jobReceiptSha256": "64f7ca48715f9dd2d660d1f3b8e524d2a7d684bdec77bc2c0fb8f2c7c0ac60ce",
++        "revisions": {
++          "parent": "8059e7453b3bb578ac48d3ea7e20d786fce2294e",
++          "fix": "7dafcba852a8d331cb9dc51dd644a05189fb06da"
++        }
++      }
++    },
++    "roleStops": {}
++  },
++  "measurement": {
++    "schema": "project-measurement/v1",
++    "key": "21e6159d514f42d294ba5a457119ebefbf2bb8bc50f44d685161b99f5b0662eb",
++    "fields": {
++      "plan": "3dbd0124e3a22bc77db7e462c38833f56f1ece2a867571992a54a27960eea6fe",
++      "handoff": "593d0abebee1d03f0a1ca318894955966ef399d2a326a3e98beac5a5063ca756",
++      "jdk": "f642a1d96f0205454e4a3b7e54d29c411cafba122776421056f082b22b9e27ee",
++      "orderedClasspaths": "42b9c067ece57d60e921b91ed52839938f5632d42a6a0344973a508e49e16612",
++      "caller": "74ec328a2de0ad24420969b9b0e3f3e000e4a72e5eb320ba1a631b9717b5cda7",
++      "inputs": "6133a331d2266e3a3cc0a86547fc6d506ca527be1ace056a89887bcf70861ced",
++      "runtime": "477bf3d162e3083318b7693e857fb247bd667b21b7bac7aeb6843fd178a2ef95",
++      "classOrigins": "3efd71a48e35379675f7da4372dac290c1e888f72345e45ca34732bc15766d6f",
++      "measurement": "b5b4dab06b1ae9d5733b2fe1a3f5666b060b047e88c3424bf58427f944ed13bf"
++    },
++    "measuredAnew": [
++      {
++        "job": "20261211-221134-pr-jackson-core-1772-review-f2546d70",
++        "why": "no collected receipt vouches for its execution record: collect the receipt for job 20261211-221134-pr-jackson-core-1772-review-f2546d70"
++      }
++    ],
++    "records": {
++      "observations.json": "6a6f00e57f5ff99d3fdf90e3587b2613f83f1f7609e9bed11184ad5f95865b91",
++      "runtime.json": "c817eca064594b6b955a4d0e84930a7ed9d81cacf4dd0fb6995680d943081644"
++    }
++  },
++  "classpath": {
++    "pins": {
++      "fix": [
++        {
++          "file": "fix/jackson-core-3.3.0-SNAPSHOT.jar",
++          "sha256": "e3331ec48caee74f9589cbaa60bdc201f6e4a8d699bd1cffe52f548c924bd3f1"
++        },
++        {
++          "file": "dependencies/fastdoubleparser-2.0.1.jar",
++          "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
++        }
++      ],
++      "parent": [
++        {
++          "file": "parent/jackson-core-3.3.0-SNAPSHOT.jar",
++          "sha256": "2116a53417cf7f4d954e11d28992b96062ecdd5ff6353ab1811412ab8c24de15"
++        },
++        {
++          "file": "dependencies/fastdoubleparser-2.0.1.jar",
++          "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
++        }
++      ]
++    }
++  },
++  "observations": "observations.json",
++  "jdk": "21.0.13"
++}
+--- /dev/null
++++ b/verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/assessments/empty-builder-registered/runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/native-fix.json
+@@ -0,0 +1,221 @@
++{
++  "argv": [
++    "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/fdec361ed18d0c997d15a4c8838319feda95338b/jvmcontract",
++    "prove",
++    "EmptyBuilderRejectsNegativeLength#rejects(int)",
++    "--classes",
++    "/tmp/project-proof-aawgj6m6/checker-caller",
++    "--classpath",
++    "/tmp/project-proof-aawgj6m6/classpath/fix/jackson-core-3.3.0-SNAPSHOT.jar:/tmp/project-proof-aawgj6m6/classpath/dependencies/fastdoubleparser-2.0.1.jar",
++    "--engine",
++    "native",
++    "--gaps",
++    "strict",
++    "--assume",
++    "offset >= 0 && offset <= 1",
++    "--assert",
++    "result",
++    "--timeout",
++    "60",
++    "--unwind",
++    "32",
++    "--max-array-length",
++    "96",
++    "--json"
++  ],
++  "exitCode": 1,
++  "verdicts": [
++    {
++      "wire_version": 1,
++      "verdict": "unverifiable",
++      "target": "EmptyBuilderRejectsNegativeLength#rejects(int)",
++      "domain": "offset: int",
++      "assume": "offset >= 0 && offset <= 1",
++      "assert": "result",
++      "throws": [],
++      "throws_checked": [],
++      "counterexample": null,
++      "proof": null,
++      "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(Ljava/util/function/BiFunction;III)Ljava/lang/RuntimeException;@jdk-21.0.13 (jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(java.util.function.BiFunction, int, int, int) at jdk.internal.util.Preconditions.checkFromIndexSize:397). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++      "statement": "/tmp/jvmcontract-property-752-1797030872260517205-0/harness/PropertyHarness.java",
++      "findings": [
++        {
++          "rule_id": "unverifiable",
++          "message": "EmptyBuilderRejectsNegativeLength#rejects(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(Ljava/util/function/BiFunction;III)Ljava/lang/RuntimeException;@jdk-21.0.13 (jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(java.util.function.BiFunction, int, int, int) at jdk.internal.util.Preconditions.checkFromIndexSize:397). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++          "uri": null,
++          "line": 5
++        }
++      ],
++      "output": "✗ EmptyBuilderRejectsNegativeLength#rejects(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(Ljava/util/function/BiFunction;III)Ljava/lang/RuntimeException;@jdk-21.0.13 (jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(java.util.function.BiFunction, int, int, int) at jdk.internal.util.Preconditions.checkFromIndexSize:397). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\n",
++      "work": "/tmp/jvmcontract-property-752-1797030872260517205-0",
++      "search": {
++        "engine": "native",
++        "checker": "jvmcontract's own checker (CaDiCaL)",
++        "seconds": 0.005360919,
++        "properties": 1,
++        "unwind": 32,
++        "max_array_length": 96,
++        "stage": null,
++        "native": {
++          "paths": 3,
++          "merges": 0,
++          "solver_calls": 2,
++          "solving_seconds": 5.5334e-05,
++          "gates_evaluated": 62,
++          "evaluating_seconds": 3.297e-06,
++          "divisions": 0,
++          "divisions_built": 0,
++          "multiplications": 0,
++          "multiplications_built": 0,
++          "variables": 94,
++          "clauses": 214,
++          "seconds": 0.004225561,
++          "loading_seconds": 0.000218674,
++          "decoding_seconds": 6.8988e-05,
++          "encoding_seconds": 5.394e-05,
++          "witness_seconds": 0.0
++        },
++        "gap_mode": "strict",
++        "gaps": [
++          {
++            "id": "jdk-static-method:jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(Ljava/util/function/BiFunction;III)Ljava/lang/RuntimeException;@jdk-21.0.13",
++            "kind": "jdk-static-method",
++            "call": "jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(java.util.function.BiFunction, int, int, int)",
++            "sites": [
++              "jdk.internal.util.Preconditions.checkFromIndexSize:397"
++            ],
++            "approximation": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)",
++            "treatment": "refused"
++          }
++        ],
++        "deadline_seconds": 60.0,
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 60.0,
++            "seconds": 0.004,
++            "ended": "no-verdict",
++            "ending": "no-verdict",
++            "phases": {
++              "loading": 0.0,
++              "lowering": 0.0,
++              "symbolic": 0.004,
++              "encoding": 0.0,
++              "solving": 0.0,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 94,
++              "clauses": 214
++            }
++          }
++        ],
++        "phases": {
++          "seconds": 0.017,
++          "setup": 0.001,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 0.004,
++          "replay": 0.0,
++          "jvm": 0.0,
++          "other": 0.012
++        }
++      },
++      "stated": {
++        "kind": "property",
++        "domain": {
++          "parameters": [
++            {
++              "name": "offset",
++              "type": "int",
++              "kind": "primitive",
++              "null": false
++            }
++          ],
++          "shared_arrays": false,
++          "text": "offset: int"
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "offset >= 0 && offset <= 1",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          }
++        ],
++        "observations": {
++          "result": "the result and the parameters, against result",
++          "exceptions": "none may be thrown"
++        },
++        "bounds": {
++          "unwind": 32,
++          "max_array_length": null,
++          "complete": false
++        },
++        "models": {
++          "used": true,
++          "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++          "classes": 40,
++          "jdk": "21.0.13"
++        },
++        "checker": {
++          "engine": "native",
++          "name": "jvmcontract's own checker (CaDiCaL)",
++          "solver": "CaDiCaL 1.9.5 (bundled)",
++          "fallback": null,
++          "sat": {
++            "solver": "CaDiCaL",
++            "version": "1.9.5",
++            "source": "bundled by the Rust crate cadical 0.1.16",
++            "configuration": [
++              "CaDiCaL's default options",
++              "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++              "the run's deadline through CaDiCaL's terminate callback",
++              "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
++            ]
++          }
++        },
++        "gap_mode": "strict",
++        "confirmation": null
++      }
++    }
++  ],
++  "jvmReadbacks": [
++    {
++      "args": [
++        "0"
++      ],
++      "value": true
++    },
++    {
++      "args": [
++        "1"
++      ],
++      "value": true
++    }
++  ],
++  "callerClassSha256": {
++    "PublicCaller.class": "494291a6d713369ce04fa91d14683f3b0e41ce262c776eb117bc298f8ab66a92",
++    "EmptyBuilderRejectsNegativeLength.class": "3d667e0474e5c55462c85cb637692f94be6408f6b5c4142a573cc5f61c28682c"
++  },
++  "classpath": [
++    {
++      "file": "fix/jackson-core-3.3.0-SNAPSHOT.jar",
++      "sha256": "e3331ec48caee74f9589cbaa60bdc201f6e4a8d699bd1cffe52f548c924bd3f1"
++    },
++    {
++      "file": "dependencies/fastdoubleparser-2.0.1.jar",
++      "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
++    }
++  ],
++  "stdout": "[\n  {\n    \"wire_version\": 1,\n    \"verdict\": \"unverifiable\",\n    \"target\": \"EmptyBuilderRejectsNegativeLength#rejects(int)\",\n    \"domain\": \"offset: int\",\n    \"assume\": \"offset >= 0 && offset <= 1\",\n    \"assert\": \"result\",\n    \"throws\": [],\n    \"throws_checked\": [],\n    \"counterexample\": null,\n    \"proof\": null,\n    \"problem\": \"the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(Ljava/util/function/BiFunction;III)Ljava/lang/RuntimeException;@jdk-21.0.13 (jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(java.util.function.BiFunction, int, int, int) at jdk.internal.util.Preconditions.checkFromIndexSize:397). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\",\n    \"statement\": \"/tmp/jvmcontract-property-752-1797030872260517205-0/harness/PropertyHarness.java\",\n    \"findings\": [\n      {\n        \"rule_id\": \"unverifiable\",\n        \"message\": \"EmptyBuilderRejectsNegativeLength#rejects(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(Ljava/util/function/BiFunction;III)Ljava/lang/RuntimeException;@jdk-21.0.13 (jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(java.util.function.BiFunction, int, int, int) at jdk.internal.util.Preconditions.checkFromIndexSize:397). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\",\n        \"uri\": null,\n        \"line\": 5\n      }\n    ],\n    \"output\": \"✗ EmptyBuilderRejectsNegativeLength#rejects(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(Ljava/util/function/BiFunction;III)Ljava/lang/RuntimeException;@jdk-21.0.13 (jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(java.util.function.BiFunction, int, int, int) at jdk.internal.util.Preconditions.checkFromIndexSize:397). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\\n\",\n    \"work\": \"/tmp/jvmcontract-property-752-1797030872260517205-0\",\n    \"search\": {\n      \"engine\": \"native\",\n      \"checker\": \"jvmcontract's own checker (CaDiCaL)\",\n      \"seconds\": 0.005360919,\n      \"properties\": 1,\n      \"unwind\": 32,\n      \"max_array_length\": 96,\n      \"stage\": null,\n      \"native\": {\n        \"paths\": 3,\n        \"merges\": 0,\n        \"solver_calls\": 2,\n        \"solving_seconds\": 0.000055334,\n        \"gates_evaluated\": 62,\n        \"evaluating_seconds\": 3.297e-6,\n        \"divisions\": 0,\n        \"divisions_built\": 0,\n        \"multiplications\": 0,\n        \"multiplications_built\": 0,\n        \"variables\": 94,\n        \"clauses\": 214,\n        \"seconds\": 0.004225561,\n        \"loading_seconds\": 0.000218674,\n        \"decoding_seconds\": 0.000068988,\n        \"encoding_seconds\": 0.00005394,\n        \"witness_seconds\": 0.0\n      },\n      \"gap_mode\": \"strict\",\n      \"gaps\": [\n        {\n          \"id\": \"jdk-static-method:jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(Ljava/util/function/BiFunction;III)Ljava/lang/RuntimeException;@jdk-21.0.13\",\n          \"kind\": \"jdk-static-method\",\n          \"call\": \"jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(java.util.function.BiFunction, int, int, int)\",\n          \"sites\": [\n            \"jdk.internal.util.Preconditions.checkFromIndexSize:397\"\n          ],\n          \"approximation\": \"has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)\",\n          \"treatment\": \"refused\"\n        }\n      ],\n      \"deadline_seconds\": 60.0,\n      \"runs\": [\n        {\n          \"checker\": \"native\",\n          \"purpose\": \"proof\",\n          \"stage\": null,\n          \"budget_seconds\": 60.0,\n          \"seconds\": 0.004,\n          \"ended\": \"no-verdict\",\n          \"ending\": \"no-verdict\",\n          \"phases\": {\n            \"loading\": 0.0,\n            \"lowering\": 0.0,\n            \"symbolic\": 0.004,\n            \"encoding\": 0.0,\n            \"solving\": 0.0,\n            \"trace\": 0.0,\n            \"other\": 0.0\n          },\n          \"formula\": {\n            \"variables\": 94,\n            \"clauses\": 214\n          }\n        }\n      ],\n      \"phases\": {\n        \"seconds\": 0.017,\n        \"setup\": 0.001,\n        \"harness\": 0.0,\n        \"gaps\": 0.0,\n        \"contracts\": 0.0,\n        \"runs\": 0.004,\n        \"replay\": 0.0,\n        \"jvm\": 0.0,\n        \"other\": 0.012\n      }\n    },\n    \"stated\": {\n      \"kind\": \"property\",\n      \"domain\": {\n        \"parameters\": [\n          {\n            \"name\": \"offset\",\n            \"type\": \"int\",\n            \"kind\": \"primitive\",\n            \"null\": false\n          }\n        ],\n        \"shared_arrays\": false,\n        \"text\": \"offset: int\"\n      },\n      \"assumptions\": [\n        {\n          \"kind\": \"precondition\",\n          \"text\": \"offset >= 0 && offset <= 1\",\n          \"basis\": \"stated\"\n        },\n        {\n          \"kind\": \"initialization\",\n          \"text\": \"every JDK class is initialized already, its static initializer having run and thrown nothing\",\n          \"basis\": \"engine\"\n        }\n      ],\n      \"observations\": {\n        \"result\": \"the result and the parameters, against result\",\n        \"exceptions\": \"none may be thrown\"\n      },\n      \"bounds\": {\n        \"unwind\": 32,\n        \"max_array_length\": null,\n        \"complete\": false\n      },\n      \"models\": {\n        \"used\": true,\n        \"digest\": \"sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac\",\n        \"classes\": 40,\n        \"jdk\": \"21.0.13\"\n      },\n      \"checker\": {\n        \"engine\": \"native\",\n        \"name\": \"jvmcontract's own checker (CaDiCaL)\",\n        \"solver\": \"CaDiCaL 1.9.5 (bundled)\",\n        \"fallback\": null,\n        \"sat\": {\n          \"solver\": \"CaDiCaL\",\n          \"version\": \"1.9.5\",\n          \"source\": \"bundled by the Rust crate cadical 0.1.16\",\n          \"configuration\": [\n            \"CaDiCaL's default options\",\n            \"incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions\",\n            \"the run's deadline through CaDiCaL's terminate callback\",\n            \"a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback\"\n          ]\n        }\n      },\n      \"gap_mode\": \"strict\",\n      \"confirmation\": null\n    }\n  }\n]\n",
++  "stderr": ""
++}
+--- /dev/null
++++ b/verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/assessments/empty-builder-registered/runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/native-parent.json
+@@ -0,0 +1,243 @@
++{
++  "argv": [
++    "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/fdec361ed18d0c997d15a4c8838319feda95338b/jvmcontract",
++    "prove",
++    "EmptyBuilderRejectsNegativeLength#rejects(int)",
++    "--classes",
++    "/tmp/project-proof-aawgj6m6/checker-caller",
++    "--classpath",
++    "/tmp/project-proof-aawgj6m6/classpath/parent/jackson-core-3.3.0-SNAPSHOT.jar:/tmp/project-proof-aawgj6m6/classpath/dependencies/fastdoubleparser-2.0.1.jar",
++    "--engine",
++    "native",
++    "--gaps",
++    "strict",
++    "--assume",
++    "offset >= 0 && offset <= 1",
++    "--assert",
++    "result",
++    "--timeout",
++    "60",
++    "--unwind",
++    "32",
++    "--max-array-length",
++    "96",
++    "--json"
++  ],
++  "exitCode": 1,
++  "verdicts": [
++    {
++      "wire_version": 1,
++      "verdict": "violation",
++      "target": "EmptyBuilderRejectsNegativeLength#rejects(int)",
++      "domain": "offset: int",
++      "assume": "offset >= 0 && offset <= 1",
++      "assert": "result",
++      "throws": [],
++      "throws_checked": [],
++      "counterexample": {
++        "input": "rejects(offset=0)",
++        "outcome": "false",
++        "values": [
++          "0"
++        ],
++        "shrink_runs": 0,
++        "inputs": [
++          {
++            "name": "offset",
++            "type": "int",
++            "value": 0
++          }
++        ],
++        "call": {
++          "class": "EmptyBuilderRejectsNegativeLength",
++          "class_file": "EmptyBuilderRejectsNegativeLength.class",
++          "classes": "after",
++          "method": "rejects",
++          "descriptor": "(I)Z",
++          "static": true,
++          "arguments": [
++            {
++              "name": "offset",
++              "type": "int",
++              "value": 0,
++              "from": "offset"
++            }
++          ]
++        }
++      },
++      "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], replayed in the interpreter; domain offset: int",
++      "problem": null,
++      "statement": "/tmp/jvmcontract-property-789-1797030872339263931-0/harness/PropertyHarness.java",
++      "findings": [
++        {
++          "rule_id": "property-violated",
++          "message": "Property of EmptyBuilderRejectsNegativeLength#rejects(int) violated: `result` where offset >= 0 && offset <= 1:\n  rejects(offset=0)\n    outcome: false",
++          "uri": null,
++          "line": 5
++        }
++      ],
++      "output": "✗ Property of EmptyBuilderRejectsNegativeLength#rejects(int) violated: `result` where offset >= 0 && offset <= 1:\n  rejects(offset=0)\n    outcome: false\n  (found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], replayed in the interpreter; domain offset: int)\n\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\n",
++      "work": "/tmp/jvmcontract-property-789-1797030872339263931-0",
++      "search": {
++        "engine": "native",
++        "checker": "jvmcontract's own checker (CaDiCaL)",
++        "seconds": 0.004428369,
++        "properties": 1,
++        "unwind": 32,
++        "max_array_length": 96,
++        "stage": "[0:20]",
++        "native": {
++          "paths": 1,
++          "merges": 0,
++          "solver_calls": 4,
++          "solving_seconds": 5.0734e-05,
++          "gates_evaluated": 62,
++          "evaluating_seconds": 3.036e-06,
++          "divisions": 0,
++          "divisions_built": 0,
++          "multiplications": 0,
++          "multiplications_built": 0,
++          "variables": 160,
++          "clauses": 443,
++          "seconds": 0.003499517,
++          "loading_seconds": 0.000220605,
++          "decoding_seconds": 6.5643e-05,
++          "encoding_seconds": 6.9464e-05,
++          "witness_seconds": 9.669e-06
++        },
++        "gap_mode": "strict",
++        "deadline_seconds": 60.0,
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 60.0,
++            "seconds": 0.003,
++            "ended": "violation",
++            "ending": "counterexample",
++            "phases": {
++              "loading": 0.0,
++              "lowering": 0.0,
++              "symbolic": 0.003,
++              "encoding": 0.0,
++              "solving": 0.0,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 160,
++              "clauses": 443
++            }
++          }
++        ],
++        "phases": {
++          "seconds": 0.02,
++          "setup": 0.001,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 0.003,
++          "replay": 0.005,
++          "jvm": 0.0,
++          "other": 0.01
++        }
++      },
++      "replay": {
++        "by": "interpreter",
++        "reproduced": true
++      },
++      "stated": {
++        "kind": "property",
++        "domain": {
++          "parameters": [
++            {
++              "name": "offset",
++              "type": "int",
++              "kind": "primitive",
++              "null": false
++            }
++          ],
++          "shared_arrays": false,
++          "text": "offset: int"
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "offset >= 0 && offset <= 1",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          }
++        ],
++        "observations": {
++          "result": "the result and the parameters, against result",
++          "exceptions": "none may be thrown"
++        },
++        "bounds": {
++          "unwind": 32,
++          "max_array_length": null,
++          "complete": false
++        },
++        "models": {
++          "used": true,
++          "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++          "classes": 40,
++          "jdk": "21.0.13"
++        },
++        "checker": {
++          "engine": "native",
++          "name": "jvmcontract's own checker (CaDiCaL)",
++          "solver": "CaDiCaL 1.9.5 (bundled)",
++          "fallback": null,
++          "sat": {
++            "solver": "CaDiCaL",
++            "version": "1.9.5",
++            "source": "bundled by the Rust crate cadical 0.1.16",
++            "configuration": [
++              "CaDiCaL's default options",
++              "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++              "the run's deadline through CaDiCaL's terminate callback",
++              "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
++            ]
++          }
++        },
++        "gap_mode": "strict",
++        "confirmation": null
++      }
++    }
++  ],
++  "jvmReadbacks": [
++    {
++      "args": [
++        "0"
++      ],
++      "value": false
++    },
++    {
++      "args": [
++        "1"
++      ],
++      "value": false
++    }
++  ],
++  "callerClassSha256": {
++    "PublicCaller.class": "494291a6d713369ce04fa91d14683f3b0e41ce262c776eb117bc298f8ab66a92",
++    "EmptyBuilderRejectsNegativeLength.class": "3d667e0474e5c55462c85cb637692f94be6408f6b5c4142a573cc5f61c28682c"
++  },
++  "classpath": [
++    {
++      "file": "parent/jackson-core-3.3.0-SNAPSHOT.jar",
++      "sha256": "2116a53417cf7f4d954e11d28992b96062ecdd5ff6353ab1811412ab8c24de15"
++    },
++    {
++      "file": "dependencies/fastdoubleparser-2.0.1.jar",
++      "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
++    }
++  ],
++  "stdout": "[\n  {\n    \"wire_version\": 1,\n    \"verdict\": \"violation\",\n    \"target\": \"EmptyBuilderRejectsNegativeLength#rejects(int)\",\n    \"domain\": \"offset: int\",\n    \"assume\": \"offset >= 0 && offset <= 1\",\n    \"assert\": \"result\",\n    \"throws\": [],\n    \"throws_checked\": [],\n    \"counterexample\": {\n      \"input\": \"rejects(offset=0)\",\n      \"outcome\": \"false\",\n      \"values\": [\n        \"0\"\n      ],\n      \"shrink_runs\": 0,\n      \"inputs\": [\n        {\n          \"name\": \"offset\",\n          \"type\": \"int\",\n          \"value\": 0\n        }\n      ],\n      \"call\": {\n        \"class\": \"EmptyBuilderRejectsNegativeLength\",\n        \"class_file\": \"EmptyBuilderRejectsNegativeLength.class\",\n        \"classes\": \"after\",\n        \"method\": \"rejects\",\n        \"descriptor\": \"(I)Z\",\n        \"static\": true,\n        \"arguments\": [\n          {\n            \"name\": \"offset\",\n            \"type\": \"int\",\n            \"value\": 0,\n            \"from\": \"offset\"\n          }\n        ]\n      }\n    },\n    \"proof\": \"found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], replayed in the interpreter; domain offset: int\",\n    \"problem\": null,\n    \"statement\": \"/tmp/jvmcontract-property-789-1797030872339263931-0/harness/PropertyHarness.java\",\n    \"findings\": [\n      {\n        \"rule_id\": \"property-violated\",\n        \"message\": \"Property of EmptyBuilderRejectsNegativeLength#rejects(int) violated: `result` where offset >= 0 && offset <= 1:\\n  rejects(offset=0)\\n    outcome: false\",\n        \"uri\": null,\n        \"line\": 5\n      }\n    ],\n    \"output\": \"✗ Property of EmptyBuilderRejectsNegativeLength#rejects(int) violated: `result` where offset >= 0 && offset <= 1:\\n  rejects(offset=0)\\n    outcome: false\\n  (found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], replayed in the interpreter; domain offset: int)\\n\\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\\n\",\n    \"work\": \"/tmp/jvmcontract-property-789-1797030872339263931-0\",\n    \"search\": {\n      \"engine\": \"native\",\n      \"checker\": \"jvmcontract's own checker (CaDiCaL)\",\n      \"seconds\": 0.004428369,\n      \"properties\": 1,\n      \"unwind\": 32,\n      \"max_array_length\": 96,\n      \"stage\": \"[0:20]\",\n      \"native\": {\n        \"paths\": 1,\n        \"merges\": 0,\n        \"solver_calls\": 4,\n        \"solving_seconds\": 0.000050734,\n        \"gates_evaluated\": 62,\n        \"evaluating_seconds\": 3.036e-6,\n        \"divisions\": 0,\n        \"divisions_built\": 0,\n        \"multiplications\": 0,\n        \"multiplications_built\": 0,\n        \"variables\": 160,\n        \"clauses\": 443,\n        \"seconds\": 0.003499517,\n        \"loading_seconds\": 0.000220605,\n        \"decoding_seconds\": 0.000065643,\n        \"encoding_seconds\": 0.000069464,\n        \"witness_seconds\": 9.669e-6\n      },\n      \"gap_mode\": \"strict\",\n      \"deadline_seconds\": 60.0,\n      \"runs\": [\n        {\n          \"checker\": \"native\",\n          \"purpose\": \"proof\",\n          \"stage\": null,\n          \"budget_seconds\": 60.0,\n          \"seconds\": 0.003,\n          \"ended\": \"violation\",\n          \"ending\": \"counterexample\",\n          \"phases\": {\n            \"loading\": 0.0,\n            \"lowering\": 0.0,\n            \"symbolic\": 0.003,\n            \"encoding\": 0.0,\n            \"solving\": 0.0,\n            \"trace\": 0.0,\n            \"other\": 0.0\n          },\n          \"formula\": {\n            \"variables\": 160,\n            \"clauses\": 443\n          }\n        }\n      ],\n      \"phases\": {\n        \"seconds\": 0.02,\n        \"setup\": 0.001,\n        \"harness\": 0.0,\n        \"gaps\": 0.0,\n        \"contracts\": 0.0,\n        \"runs\": 0.003,\n        \"replay\": 0.005,\n        \"jvm\": 0.0,\n        \"other\": 0.01\n      }\n    },\n    \"replay\": {\n      \"by\": \"interpreter\",\n      \"reproduced\": true\n    },\n    \"stated\": {\n      \"kind\": \"property\",\n      \"domain\": {\n        \"parameters\": [\n          {\n            \"name\": \"offset\",\n            \"type\": \"int\",\n            \"kind\": \"primitive\",\n            \"null\": false\n          }\n        ],\n        \"shared_arrays\": false,\n        \"text\": \"offset: int\"\n      },\n      \"assumptions\": [\n        {\n          \"kind\": \"precondition\",\n          \"text\": \"offset >= 0 && offset <= 1\",\n          \"basis\": \"stated\"\n        },\n        {\n          \"kind\": \"initialization\",\n          \"text\": \"every JDK class is initialized already, its static initializer having run and thrown nothing\",\n          \"basis\": \"engine\"\n        }\n      ],\n      \"observations\": {\n        \"result\": \"the result and the parameters, against result\",\n        \"exceptions\": \"none may be thrown\"\n      },\n      \"bounds\": {\n        \"unwind\": 32,\n        \"max_array_length\": null,\n        \"complete\": false\n      },\n      \"models\": {\n        \"used\": true,\n        \"digest\": \"sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac\",\n        \"classes\": 40,\n        \"jdk\": \"21.0.13\"\n      },\n      \"checker\": {\n        \"engine\": \"native\",\n        \"name\": \"jvmcontract's own checker (CaDiCaL)\",\n        \"solver\": \"CaDiCaL 1.9.5 (bundled)\",\n        \"fallback\": null,\n        \"sat\": {\n          \"solver\": \"CaDiCaL\",\n          \"version\": \"1.9.5\",\n          \"source\": \"bundled by the Rust crate cadical 0.1.16\",\n          \"configuration\": [\n            \"CaDiCaL's default options\",\n            \"incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions\",\n            \"the run's deadline through CaDiCaL's terminate callback\",\n            \"a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback\"\n          ]\n        }\n      },\n      \"gap_mode\": \"strict\",\n      \"confirmation\": null\n    }\n  }\n]\n",
++  "stderr": ""
++}
+--- /dev/null
++++ b/verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/assessments/empty-builder-registered/runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/observations.json
+@@ -0,0 +1,273 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "93942ed5b7cbba02b359d67ca81953744332e5312577cc9d3aaf253d3bf02220",
++  "runtimeSha256": "c817eca064594b6b955a4d0e84930a7ed9d81cacf4dd0fb6995680d943081644",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/EmptyBuilderRejectsNegativeLength.java": "fcf18031d4111ee156ea86b25afb236acc6e25b309a05a792d1f1d7a9d9711b8",
++    "caller/PublicCaller.java": "8055b2d1c8cacd4c4205a5c259a72de044082291541b2174e8c46dbcadd5c59a"
++  },
++  "deployments": {
++    "pins": {
++      "callerClasses": {
++        "EmptyBuilderRejectsNegativeLength.class": "94ff4f1edeb27db05deb7222e66894254dd704c0d8610dac699285c6a4eea522",
++        "PublicCaller.class": "db543e54c998d5305291208a6a63b14dcd52639ed2ad06f65e35e0ab19147304",
++        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "q1",
++          "outcome": {
++            "return": "ok/0/"
++          },
++          "classBindings": {
++            "tools.jackson.core.util.ByteArrayBuilder": {
++              "entry": "tools/jackson/core/util/ByteArrayBuilder.class",
++              "sha256": "29bc9fe49f3cc65253f62dbde87f26b4986eb098f10739b08ed4f7e9ac40de6c",
++              "provider": "jackson-core-3.3.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/jackson-core-3.3.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "db543e54c998d5305291208a6a63b14dcd52639ed2ad06f65e35e0ab19147304",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q2",
++          "outcome": {
++            "return": "ok/0/"
++          },
++          "classBindings": {
++            "tools.jackson.core.util.ByteArrayBuilder": {
++              "entry": "tools/jackson/core/util/ByteArrayBuilder.class",
++              "sha256": "29bc9fe49f3cc65253f62dbde87f26b4986eb098f10739b08ed4f7e9ac40de6c",
++              "provider": "jackson-core-3.3.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/jackson-core-3.3.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "db543e54c998d5305291208a6a63b14dcd52639ed2ad06f65e35e0ab19147304",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q3",
++          "outcome": {
++            "return": "ok/1/c"
++          },
++          "classBindings": {
++            "tools.jackson.core.util.ByteArrayBuilder": {
++              "entry": "tools/jackson/core/util/ByteArrayBuilder.class",
++              "sha256": "29bc9fe49f3cc65253f62dbde87f26b4986eb098f10739b08ed4f7e9ac40de6c",
++              "provider": "jackson-core-3.3.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/jackson-core-3.3.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "db543e54c998d5305291208a6a63b14dcd52639ed2ad06f65e35e0ab19147304",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q4",
++          "outcome": {
++            "return": "ok/2/bc"
++          },
++          "classBindings": {
++            "tools.jackson.core.util.ByteArrayBuilder": {
++              "entry": "tools/jackson/core/util/ByteArrayBuilder.class",
++              "sha256": "29bc9fe49f3cc65253f62dbde87f26b4986eb098f10739b08ed4f7e9ac40de6c",
++              "provider": "jackson-core-3.3.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/jackson-core-3.3.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "db543e54c998d5305291208a6a63b14dcd52639ed2ad06f65e35e0ab19147304",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q5",
++          "outcome": {
++            "return": "ok/1/c"
++          },
++          "classBindings": {
++            "tools.jackson.core.util.ByteArrayBuilder": {
++              "entry": "tools/jackson/core/util/ByteArrayBuilder.class",
++              "sha256": "29bc9fe49f3cc65253f62dbde87f26b4986eb098f10739b08ed4f7e9ac40de6c",
++              "provider": "jackson-core-3.3.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/jackson-core-3.3.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "db543e54c998d5305291208a6a63b14dcd52639ed2ad06f65e35e0ab19147304",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q6",
++          "outcome": {
++            "return": "ok/1/22"
++          },
++          "classBindings": {
++            "tools.jackson.core.util.ByteArrayBuilder": {
++              "entry": "tools/jackson/core/util/ByteArrayBuilder.class",
++              "sha256": "29bc9fe49f3cc65253f62dbde87f26b4986eb098f10739b08ed4f7e9ac40de6c",
++              "provider": "jackson-core-3.3.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/jackson-core-3.3.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "db543e54c998d5305291208a6a63b14dcd52639ed2ad06f65e35e0ab19147304",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q1",
++          "outcome": {
++            "return": "bounds/0/"
++          },
++          "classBindings": {
++            "tools.jackson.core.util.ByteArrayBuilder": {
++              "entry": "tools/jackson/core/util/ByteArrayBuilder.class",
++              "sha256": "e0ffee55fd0ae659202e45c575cb534687599b89903e7895d2d7fcba19e7782d",
++              "provider": "jackson-core-3.3.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/jackson-core-3.3.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "db543e54c998d5305291208a6a63b14dcd52639ed2ad06f65e35e0ab19147304",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q2",
++          "outcome": {
++            "return": "bounds/0/"
++          },
++          "classBindings": {
++            "tools.jackson.core.util.ByteArrayBuilder": {
++              "entry": "tools/jackson/core/util/ByteArrayBuilder.class",
++              "sha256": "e0ffee55fd0ae659202e45c575cb534687599b89903e7895d2d7fcba19e7782d",
++              "provider": "jackson-core-3.3.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/jackson-core-3.3.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "db543e54c998d5305291208a6a63b14dcd52639ed2ad06f65e35e0ab19147304",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q3",
++          "outcome": {
++            "return": "ok/1/c"
++          },
++          "classBindings": {
++            "tools.jackson.core.util.ByteArrayBuilder": {
++              "entry": "tools/jackson/core/util/ByteArrayBuilder.class",
++              "sha256": "e0ffee55fd0ae659202e45c575cb534687599b89903e7895d2d7fcba19e7782d",
++              "provider": "jackson-core-3.3.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/jackson-core-3.3.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "db543e54c998d5305291208a6a63b14dcd52639ed2ad06f65e35e0ab19147304",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q4",
++          "outcome": {
++            "return": "ok/2/bc"
++          },
++          "classBindings": {
++            "tools.jackson.core.util.ByteArrayBuilder": {
++              "entry": "tools/jackson/core/util/ByteArrayBuilder.class",
++              "sha256": "e0ffee55fd0ae659202e45c575cb534687599b89903e7895d2d7fcba19e7782d",
++              "provider": "jackson-core-3.3.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/jackson-core-3.3.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "db543e54c998d5305291208a6a63b14dcd52639ed2ad06f65e35e0ab19147304",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q5",
++          "outcome": {
++            "return": "bounds/1/c"
++          },
++          "classBindings": {
++            "tools.jackson.core.util.ByteArrayBuilder": {
++              "entry": "tools/jackson/core/util/ByteArrayBuilder.class",
++              "sha256": "e0ffee55fd0ae659202e45c575cb534687599b89903e7895d2d7fcba19e7782d",
++              "provider": "jackson-core-3.3.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/jackson-core-3.3.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "db543e54c998d5305291208a6a63b14dcd52639ed2ad06f65e35e0ab19147304",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q6",
++          "outcome": {
++            "return": "ok/1/22"
++          },
++          "classBindings": {
++            "tools.jackson.core.util.ByteArrayBuilder": {
++              "entry": "tools/jackson/core/util/ByteArrayBuilder.class",
++              "sha256": "e0ffee55fd0ae659202e45c575cb534687599b89903e7895d2d7fcba19e7782d",
++              "provider": "jackson-core-3.3.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/jackson-core-3.3.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "db543e54c998d5305291208a6a63b14dcd52639ed2ad06f65e35e0ab19147304",
++              "provider": "parent"
++            }
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/assessments/empty-builder-registered/runs/20261211-221134-pr-jackson-core-1772-review-1d74b80b/runtime.json
+@@ -0,0 +1,28 @@
++{
++  "cache": "prepared",
++  "jdk": "21.0.13.0+9-tem",
++  "jdkReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
++  "sha256": {
++    "dependencies/fastdoubleparser-2.0.1.jar": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1",
++    "fix/jackson-core-3.3.0-SNAPSHOT.jar": "e3331ec48caee74f9589cbaa60bdc201f6e4a8d699bd1cffe52f548c924bd3f1",
++    "parent/jackson-core-3.3.0-SNAPSHOT.jar": "2116a53417cf7f4d954e11d28992b96062ecdd5ff6353ab1811412ab8c24de15"
++  },
++  "deployments": {
++    "pins": {
++      "classpath": {
++        "fix": [
++          "fix/jackson-core-3.3.0-SNAPSHOT.jar",
++          "dependencies/fastdoubleparser-2.0.1.jar"
++        ],
++        "parent": [
++          "parent/jackson-core-3.3.0-SNAPSHOT.jar",
++          "dependencies/fastdoubleparser-2.0.1.jar"
++        ]
++      },
++      "providers": {
++        "tools.jackson.core.util.ByteArrayBuilder": 0
++      },
++      "compileAgainst": "parent"
++    }
++  }
++}
