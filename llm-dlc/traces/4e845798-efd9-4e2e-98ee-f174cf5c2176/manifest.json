@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "Review recent work executed in this repository (read-only!) Where do you see opportunities to improve product and process? Low hanging fruit would be ideal. Check upcoming briefs as well to ensure tha",
   "client": {
@@ -12,27 +12,27 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-11T13:57:14Z",
-  "duration_seconds": 140405,
+  "ended": "2026-12-11T14:13:06Z",
+  "duration_seconds": 141357,
   "stats": {
-    "turns": 12,
-    "api_calls": 430,
-    "tool_calls": 830,
-    "tool_errors": 56,
+    "turns": 13,
+    "api_calls": 435,
+    "tool_calls": 841,
+    "tool_errors": 57,
     "compactions": 3,
     "peak_context_tokens": 511158,
     "usage": {
-      "input_tokens": 3363156,
-      "output_tokens": 459808,
-      "cache_read_input_tokens": 112066238,
+      "input_tokens": 3381206,
+      "output_tokens": 462411,
+      "cache_read_input_tokens": 113277516,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 383,
-    "Read": 301,
+    "Bash": 387,
+    "Read": 306,
     "Edit": 84,
-    "update_steps": 26,
+    "update_steps": 28,
     "manage_task": 22,
     "Agent": 6,
     "Write": 6,
@@ -145,24 +145,24 @@
     {
       "index": 3,
       "started": "2026-12-11T13:10:26Z",
-      "ended": "2026-12-11T13:57:14Z",
-      "turns": 1,
-      "api_calls": 61,
+      "ended": "2026-12-11T14:13:06Z",
+      "turns": 2,
+      "api_calls": 66,
       "usage": {
-        "input_tokens": 295940,
-        "output_tokens": 80025,
-        "cache_read_input_tokens": 8616789,
+        "input_tokens": 313990,
+        "output_tokens": 82628,
+        "cache_read_input_tokens": 9828067,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 236317
+      "peak_context_tokens": 246969
     }
   ],
   "log": {
-    "sha256": "eb0cc586e519829f2c4c0bb47350721be9dc13ce8ff4ec5147bd7b3055248505",
-    "bytes": 5057694,
-    "lines": 1341,
-    "gzip_bytes": 1398422,
-    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/eb0cc586e519829f2c4c0bb47350721be9dc13ce8ff4ec5147bd7b3055248505.jsonl.gz"
+    "sha256": "d743d976f4186e6d7b54a33b3b6fb521c2c1bc38f2f0699a13e1fedd42795ddd",
+    "bytes": 5096254,
+    "lines": 1358,
+    "gzip_bytes": 1410457,
+    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/d743d976f4186e6d7b54a33b3b6fb521c2c1bc38f2f0699a13e1fedd42795ddd.jsonl.gz"
   },
   "subagents": [
     {
@@ -944,6 +944,14 @@
       "summary": "Put the setup record of pr-commons-text-768-6142adec02c9-brief into its brief",
       "body": "The setup run pr-commons-text-768-6142adec02c9-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/pr-commons-text-768-6142adec02c9-brief.md and ~/code/in-the-loop/verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/pr-commons-text-768-6142adec02c9-brief.md, for the domain agent.",
       "log_sha256": "eb0cc586e519829f2c4c0bb47350721be9dc13ce8ff4ec5147bd7b3055248505"
+    },
+    {
+      "change_id": "szqoqlolzypnlqywnqnwzzxonnlymlpr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Park the family durable-brief-records",
+      "body": "`brief_queue.py families park`: the family durable-brief-records is given no turn until the queue entry 17-one-session-per-brief-phase is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: The user's queue order of 2026-12-11: 08-2, 17, 16, 09-2, lean-live-hardening-5, proof-follow-ups, proof-backlog-sweep, bau, the transfer-10 round-3 handoff, Kafka. Parked behind the entry before it, so it takes no free family turn early (the admission rule, N136).",
+      "log_sha256": "d743d976f4186e6d7b54a33b3b6fb521c2c1bc38f2f0699a13e1fedd42795ddd"
     }
   ],
   "logs": {
@@ -1192,6 +1200,12 @@
       "lines": 504,
       "gzip_bytes": 697492,
       "url": "https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/d64609fd19ef7a1310d6be60fc113e1472b081a79886d8b9b5af89282f03ba45.jsonl.gz"
+    },
+    "d743d976f4186e6d7b54a33b3b6fb521c2c1bc38f2f0699a13e1fedd42795ddd": {
+      "bytes": 5096254,
+      "lines": 1358,
+      "gzip_bytes": 1410457,
+      "url": null
     },
     "da151a51847a8f104aadac17e278260c78342ffd441b7ba12f51a2966a14ee12": {
       "bytes": 2751612,
