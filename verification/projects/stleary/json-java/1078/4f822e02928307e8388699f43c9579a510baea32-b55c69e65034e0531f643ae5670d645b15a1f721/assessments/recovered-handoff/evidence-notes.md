@@ -16,6 +16,8 @@ Writing the job with the receipt selector first stopped in `ordered_inputs` with
 
 ## Repository test scope
 
+The earlier collision fixture came from the comparison plan at repository revision `3829cc0603e02d954501862e66f8906ed7524f2b` (plan SHA-256 `48c66c53c03b82499e3b8b779f1ed7296181052cdba21546c5db0aef91cec340`). [Earlier plan](../../plan.json)
+
 The landed test blob adds `escapeSequencesInObjectKeys`, `builderPreservesLiteralTokens` and `tokenListPreservesLiteralTokens`. They distinguish literal keys `~1` and `~0` from their aliases by asserting distinct leaf strings after plain, URI-fragment, builder and token-list calls. The parent test blob lacks those three methods. The frozen routing assigns these tests to upstream test authors. [Both pinned test blobs](routing.json)
 
 ## Scope of the caller
@@ -53,3 +55,11 @@ On each pin the rebuilt JAR matched all 43 setup entries by name and digest. The
 At history zero the independent JVM predicate was false on the parent and true on the landing. Both first native attempts returned `unverifiable` at unwind 32 and maximum array length 96. Their first unsupported operation was `java.util.HashSet.<init>(Collection)` during `org.json.JSONObject.<clinit>` at line 152. Static initialization precedes the query. A strict proof from caller entry remains open on both pins. [Parent checker and replay](runs/20261211-111305-pr-json-java-1078-bf-review-53599c3c/native-parent.json) · [Landing checker and replay](runs/20261211-111305-pr-json-java-1078-bf-review-53599c3c/native-fix.json)
 
 The first publication stopped while combining two records for `intent` on the same revision. The public caller supplied a String readback and the strict attempt supplied a Boolean replay and a checker refusal. The publisher treated their differing evidence kinds as disagreement. Revision 3 assigns the strict obligation its own ID and keeps every original prediction, caller, checker argument and control. [First publication diagnostic](qualification/first-publication-stop.json) · [Original qualification registration](qualification/first-caller-target.json) · [Plan revision](plan-revisions/3.json)
+
+### Independent qualification on the original JARs
+
+The target worker checked the parent deployment first and stopped before running either target. The first parent native receipt still matched its registered digest. The registered parent JAR had SHA-256 `8cdb589d9f1a85aa68fbe2dfb03f0c8bf44644abf29682f7a30eaab28f0e0ffc`. Maven’s rebuild for qualification produced `6db0cbf8e77870afda694a3272bbcf15a1b0fd20bdb1d1ab6e9fc4a0ee018cff`. Both JARs matched all 43 setup entries by name and content. The landing rebuild also differed from its registered whole-file digest. To pass this check the worker needs the exact ordered JARs used by the first native attempt on each pin. The original caller, bounds and control remain registered. [Qualification failure](runs/20261211-111305-pr-json-java-1078-bf-review-8c6bf9e1/execution.json) · [Rebuilt JARs](runs/20261211-111305-pr-json-java-1078-bf-review-8c6bf9e1/fresh-builds.json) · [Registered receipt and JAR digests](qualification/first-caller-target.json)
+
+### Repeat of the public calls and strict check
+
+The final job repeated all six histories on both original revisions. All twelve String readbacks matched the registered predictions again, including both fragment defects. At history zero the parent again returned false for literal-member selection and the landing returned true. Each strict checker again stopped at `HashSet(Collection)` in `JSONObject.<clinit>` with unwind 32 and maximum array length 96. The parent has a concrete counterexample, and the landing has a matching JVM readback. Strict checking from caller entry remains open on both revisions. [Repeated JVM observations](runs/20261211-111305-pr-json-java-1078-bf-review-ed73b085/observations.json) · [Parent strict receipt](runs/20261211-111305-pr-json-java-1078-bf-review-ed73b085/native-parent.json) · [Landing strict receipt](runs/20261211-111305-pr-json-java-1078-bf-review-ed73b085/native-fix.json)
