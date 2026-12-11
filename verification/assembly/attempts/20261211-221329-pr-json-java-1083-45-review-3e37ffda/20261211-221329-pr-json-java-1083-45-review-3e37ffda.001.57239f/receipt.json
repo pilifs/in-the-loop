@@ -1,0 +1,531 @@
+{
+  "$schema": "../../schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261211-221329-pr-json-java-1083-45-review-3e37ffda",
+  "title": "Compare literal slash and tilde fragment spelling on the parent and merge",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 35.0s, peak 714.4 MiB (estimated 10m00s, 6.0 GiB); 6 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/11/20261211-221329-pr-json-java-1083-45-review-3e37ffda.json",
+    "sha256": "bb94cb512b6d713e7a0a1cbdf718baa9bbded2cc4daf5b5d76527c5bf7c7a218",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261211-221329-pr-json-java-1083-45-review-3e37ffda",
+      "title": "Compare literal slash and tilde fragment spelling on the parent and merge",
+      "description": "Does a builder holding one literal slash emit a fragment spelling that identifies one token?",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "public:jvm"
+        ],
+        "proof-line": [
+          "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/assessments/fragment-spelling-registered"
+        ],
+        "proof-generation": [
+          "b12df50540aa3455dd856c60a379fdfd72de2737d5304a169891bac0ccb2eff2"
+        ],
+        "proof-producer": [
+          "pr-json-java-1083-451f3bde3756-brief"
+        ],
+        "proof-family": [
+          "in-the-loop-merge-intake-hardening-2"
+        ]
+      },
+      "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+      "case": "pr-json-java-1083-451f3bde3756",
+      "batch": {
+        "id": "pr-json-java-1083-451f3bde3756-proof",
+        "row": "review",
+        "work": "3e37ffda9f5a6d50ff878b6aa77ea163bf17d9a95a578a75d4586b21f7342559"
+      },
+      "submitted": {
+        "at": "2026-12-11T22:13:29.388143+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "86c45447e7dd3e6b3ccca479008bf9e4455cdb2a7079cd176c82a4b03459b758"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 3,
+        "memory": "6G",
+        "duration": "10m"
+      },
+      "environment": {
+        "network": "none",
+        "variables": {
+          "SOURCE_DATE_EPOCH": "1704067200",
+          "MAVEN_ARGS": "-Dproject.build.outputTimestamp=2024-01-01T00:00:00Z"
+        }
+      },
+      "steps": [
+        {
+          "name": "Read seven registered Strings and check the isolated literal-slash predicate",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/assessments/fragment-spelling-registered 31cc443899213a995307727009cf886d86112daf79b82667047c39c321715135",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/assessments/fragment-spelling-registered/runs"
+      ],
+      "projectWork": {
+        "directory": "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/assessments/fragment-spelling-registered",
+        "key": "31cc443899213a995307727009cf886d86112daf79b82667047c39c321715135",
+        "inputs": {
+          "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/assessments/fragment-spelling-registered/comparison.json": "8e243a207d333a8f4666417fc337c73e80783e76fe90a8b023b8e8cb8e29805e",
+          "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/assessments/fragment-spelling-registered/plan.json": "0905450bb2e84dd373ab8c25daeaa56761f75f594cd1c414928b9c051313f0c8",
+          "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/assessments/fragment-spelling-registered/handoff.json": "c193557bd16b8f9b692409024ef42e58037479b4261ddf8ffaad6fbc4a09989c",
+          "llm-dlc/tools/project_worker.py": "3b3c6feb667eb3d339fcbef7ecdb96d630101c74f5c76d71511a9f7d7039bedd",
+          "llm-dlc/tools/project_evidence.py": "a233aa70713faf351062e4bac5f98e378ea4f968f4516ded5337a0931a1d1a71",
+          "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+          "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+          "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+          "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+          "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+          "llm-dlc/tools/project_environment.py": "88e56a6a58c7401b65067c7be04ba8423ff159bb996f56c06bb940c35019d1d9",
+          "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+          "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/assessments/fragment-spelling-registered/public/comparison.json": "b201942b711e9bd9296f20b4cf1571031e19839be07c3921bebd59efa183bcb6",
+          "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/assessments/fragment-spelling-registered/public/runtime.json": "d98bb382d0e09ed3b0fdfe2c4a2a06b23dca962d3282efd3336eeae0e03dd84a",
+          "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/assessments/fragment-spelling-registered/public/caller/PublicCaller.java": "e7b0629438f92130d3e21af1699e9a294def7b6186b88e3926adcc1dab29483e",
+          "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/assessments/fragment-spelling-registered/public/adapter/qualify_spelling.py": "27d2f96e2303bc23be79df2c524f90c5fec4b1f28969f21cbb9c03fc867f8468"
+        }
+      },
+      "format": 6
+    }
+  },
+  "sourceCommit": "9270a2077137f99567a6b56923e16951bbf8f5e9",
+  "runnerRoles": {
+    "source": "9270a2077137f99567a6b56923e16951bbf8f5e9",
+    "requiredLevel": 6,
+    "capabilities": [
+      "projectWork"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "168ac8f111b2a064340511a15138850b9fe6df97",
+        "digest": "845ce329b48c2ae69099de554223db8476faa218bfe606062d6adf84f9249c04",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "86c45447e7dd3e6b3ccca479008bf9e4455cdb2a7079cd176c82a4b03459b758",
+          "bundleDigest": "61cfb72a558b15eb239922aa8bb84a2d1f8be1e60ec7084b7b174de97bbd5406",
+          "resolvedBy": {
+            "job": "20261211-115243-resolve-86c45447e7dd-pr-1083-the-plan-s",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "168ac8f111b2a064340511a15138850b9fe6df97",
+        "digest": "845ce329b48c2ae69099de554223db8476faa218bfe606062d6adf84f9249c04",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-11T23:04:27+00:00",
+  "finishedAt": "2026-12-11T23:06:09+00:00",
+  "wallSeconds": 102.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3617922,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "845ce329b48c2ae69099de554223db8476faa218bfe606062d6adf84f9249c04",
+      "commit": "168ac8f111b2a064340511a15138850b9fe6df97",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 2400.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 749056000,
+    "wallSeconds": 35.0,
+    "cpuSeconds": 38.6,
+    "memoryOfEstimate": 0.12,
+    "durationOfEstimate": 0.06
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Read seven registered Strings and check the isolated literal-slash predicate",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/assessments/fragment-spelling-registered 31cc443899213a995307727009cf886d86112daf79b82667047c39c321715135",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2400.0,
+      "cancelled": false,
+      "wallSeconds": 34.954,
+      "cpuSeconds": 38.605,
+      "cpuThrottledSeconds": 0.55,
+      "peakMemoryBytes": 749056000,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-read-seven-registered-strings.log",
+        "lines": 244,
+        "bytes": 19665,
+        "sha256": "d3b4cab07d475433966552ed3b4ceee3d55253c606afdfd7d14eb997549f76ca",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[INFO] --- bundle:5.1.9:bundle (default-bundle) @ json ---",
+        "[INFO] Building bundle: /tmp/project-proof-u39ruiod/build/.build-pr-1083-parent-nppiylx2/tree/target/json-20260814.jar",
+        "[INFO] Writing manifest: /tmp/project-proof-u39ruiod/build/.build-pr-1083-parent-nppiylx2/tree/target/classes/META-INF/MANIFEST.MF",
+        "[INFO] ",
+        "[INFO] --- source:3.3.0:jar-no-fork (attach-sources) @ json ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- javadoc:3.5.0:jar (attach-javadocs) @ json ---",
+        "[INFO] Skipping javadoc generation",
+        "[INFO] ",
+        "[INFO] --- moditect:1.0.0.Final:add-module-info (add-module-infos) @ json ---",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ json ---",
+        "[INFO] No dependencies found.",
+        "[INFO] Wrote classpath file '/tmp/project-proof-u39ruiod/build/.build-pr-1083-parent-nppiylx2/tree/target/itl-runtime-classpath.txt'.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  3.861 s",
+        "[INFO] Finished at: 2026-12-11T23:06:07Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"pr-1083\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-1.8.0_512\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-1.8.0_512\": {\"feature\":",
+        "binding control on json-20260814.jar: packed again it is bound at the level of its entries; with org/json/JSONPointer$Builder.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 2",
+        "pins parent slash {'return': '#/%2F'}",
+        "pins parent single-tilde {'return': '#/%7E'}",
+        "pins parent letter {'return': '#/a'}",
+        "pins parent root {'return': '#'}",
+        "pins parent tilde {'return': '/~1'}",
+        "pins parent space {'return': '#/a+b'}",
+        "pins parent plus {'return': '/a b'}",
+        "pins fix slash {'return': '#/%7E1'}",
+        "pins fix single-tilde {'return': '#/%7E0'}",
+        "pins fix letter {'return': '#/a'}",
+        "pins fix root {'return': '#'}",
+        "pins fix tilde {'return': '/~01'}",
+        "pins fix space {'return': '#/a+b'}",
+        "pins fix plus {'return': '/a b'}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/assessments/fragment-spelling-registered/runs/20261211-221329-pr-json-java-1083-45-review-3e37ffda/execution.json",
+      "change": "added",
+      "bytes": 7560,
+      "sha256": "529fec0d3282f10eddd59fcea19b1bb2fc67bf5c4c2a9f6e77ed8f39ddf70889",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/assessments/fragment-spelling-registered/runs/20261211-221329-pr-json-java-1083-45-review-3e37ffda/fresh-builds.json",
+      "change": "added",
+      "bytes": 1320,
+      "sha256": "752a386faa40c4c9757fee78e68b6be5de15fc42a6da82db5c913c41aa7ad143",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/assessments/fragment-spelling-registered/runs/20261211-221329-pr-json-java-1083-45-review-3e37ffda/native-fix.json",
+      "change": "added",
+      "bytes": 14000,
+      "sha256": "bec0e8016d0501e43044d41693a2ebd758409cda68e7861e4a80cea47e1d4b23",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/assessments/fragment-spelling-registered/runs/20261211-221329-pr-json-java-1083-45-review-3e37ffda/native-parent.json",
+      "change": "added",
+      "bytes": 14007,
+      "sha256": "5a7f833605087be1215c4b04891886aebcffe069d0d191bae49008a540026977",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/assessments/fragment-spelling-registered/runs/20261211-221329-pr-json-java-1083-45-review-3e37ffda/observations.json",
+      "change": "added",
+      "bytes": 14773,
+      "sha256": "c10e630889b5ddf1df4ecaced9863eaa37851df2232fc546982387b053d24425",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/assessments/fragment-spelling-registered/runs/20261211-221329-pr-json-java-1083-45-review-3e37ffda/runtime.json",
+      "change": "added",
+      "bytes": 732,
+      "sha256": "f2196f79867269cc5602bef522e1d6a8e026f47b48cc7f7a3b46f36445066e72",
+      "sourceSha256": null
+    }
+  ],
+  "collected": null,
+  "attempt": {
+    "id": "20261211-221329-pr-json-java-1083-45-review-3e37ffda.001.57239f",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261211-221329-pr-json-java-1083-45-review-3e37ffda/001-57239f",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "86c45447e7dd3e6b3ccca479008bf9e4455cdb2a7079cd176c82a4b03459b758",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261211-221329-pr-json-java-1083-45-review-3e37ffda/001-57239f/readiness/86c45447e7dd3e6b",
+      "env": "JJ1083_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261211-221329-pr-json-java-1083-45-review-3e37ffda/001-57239f/readiness/86c45447e7dd3e6b/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261211-221329-pr-json-java-1083-45-review-3e37ffda/001-57239f/readiness/86c45447e7dd3e6b/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261211-221329-pr-json-java-1083-45-review-3e37ffda/001-57239f/readiness/86c45447e7dd3e6b/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "61cfb72a558b15eb239922aa8bb84a2d1f8be1e60ec7084b7b174de97bbd5406",
+      "receiptAt": "2026-12-11T12:00:23+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/stleary/json-java.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+          "verified": true,
+          "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7",
+          "files": 407,
+          "bytes": 205694412
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261211-115243-resolve-86c45447e7dd-pr-1083-the-plan-s",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "fdec361ed18d0c997d15a4c8838319feda95338b",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/fdec361ed18d0c997d15a4c8838319feda95338b/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 66.6,
+  "declared": [
+    {
+      "path": "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/assessments/fragment-spelling-registered/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 6
+      },
+      "producer": "20261211-221329-pr-json-java-1083-45-review-3e37ffda.001.57239f"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 3057.6,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 102.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 66.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 35.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 38.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 35.0
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-11T23:03:53+00:00",
+      "seenAt": "2026-12-11T23:04:27+00:00",
+      "admittedAt": "2026-12-11T23:04:27+00:00",
+      "startedAt": "2026-12-11T23:04:27+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 34.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261211T230609Z-675597c774eeb87b",
+      "outputs": "20261211T230609Z-71183517aacd5315",
+      "diff": "20261211T230609Z-7430498bb3dacc24"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 365126561792,
+    "peakBytes": 3477131264,
+    "endBytes": 3385688064,
+    "retainedBytes": 20619264,
+    "samples": 9,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
