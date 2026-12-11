@@ -1,0 +1,114 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "ced8af67-189a-4707-9aa0-6b3e376657cd",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/single-character/pr-commons-tex",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.341"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-11T19:54:46.806Z",
+  "ended": "2026-12-11T20:25:34.446Z",
+  "duration_seconds": 1848,
+  "stats": {
+    "turns": 6,
+    "api_calls": 71,
+    "tool_calls": 75,
+    "tool_errors": 1,
+    "compactions": 1,
+    "peak_context_tokens": 126859,
+    "usage": {
+      "input_tokens": 144,
+      "output_tokens": 36952,
+      "cache_read_input_tokens": 6548408,
+      "cache_creation_input_tokens": 226111
+    }
+  },
+  "tools": {
+    "Bash": 70,
+    "Edit": 2,
+    "Read": 1,
+    "TaskStop": 1,
+    "Write": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-commons-text-770-044564c8d5a3-brief-setup.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-11T19:54:46.806Z",
+      "ended": "2026-12-11T20:01:49.322Z",
+      "turns": 1,
+      "api_calls": 36,
+      "usage": {
+        "input_tokens": 72,
+        "output_tokens": 18062,
+        "cache_read_input_tokens": 3253571,
+        "cache_creation_input_tokens": 113159
+      },
+      "peak_context_tokens": 125025
+    },
+    {
+      "index": 1,
+      "started": "2026-12-11T20:02:30.653Z",
+      "ended": "2026-12-11T20:25:34.446Z",
+      "turns": 5,
+      "api_calls": 35,
+      "usage": {
+        "input_tokens": 72,
+        "output_tokens": 18890,
+        "cache_read_input_tokens": 3294837,
+        "cache_creation_input_tokens": 112952
+      },
+      "peak_context_tokens": 126859
+    }
+  ],
+  "log": {
+    "sha256": "c167015f8347082f0504c270270de414f5ceb1928e9478064fd71a8cf90f4ea2",
+    "bytes": 2372348,
+    "lines": 798,
+    "gzip_bytes": 460189,
+    "path": "llm-dlc/traces/ced8af67-189a-4707-9aa0-6b3e376657cd/logs/c167015f8347082f0504c270270de414f5ceb1928e9478064fd71a8cf90f4ea2.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "ypvknptzvqkmsnuntwunwmqwmxtxuwtv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the single-character setup of Commons Text #770 as a reuse of its first request",
+      "body": "The brief and comparison record name the existing request verification/setups/pr-commons-text-770-f21c1d94a919/request.json (case pr-770) with all three tasks ready (landed-tests at tests-run, caller-runtime and attached-test-jar at builds). expand confirmed that this assessment's plan names no task the request lacks and pins feature 21, which the request's Temurin 21.0.13 meets. expand's rewrite of the reused request (a refreshed template digest) was reverted, because that folder is not this phase's to land. The ## Setup record section is not written here: this checkout's narrowed view hides the reused batch's pin map, so record rendered 'Nothing ready'. The queue's write_setup_record writes it from a whole checkout when the page holds none. No job was submitted and nothing was fetched or built.",
+      "log_sha256": "1473f4eb0b9faa1d1a7dc2db1aef2b4c117221f935aa3790df80ee1a23566d12"
+    },
+    {
+      "change_id": "nvtzqkyzkottutsrosttqlsqxnsqrnxo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say why the single-character setup of Commons Text #770 cannot write its record here, and propose the view fix",
+      "body": "The queue continued this setup because its page has no Setup record. From this narrowed checkout, setup.py record still says the reused setup is not pinned and has nothing ready: the view hides the reused request's batch maps, which setup.py reads from disk. The setup itself is unchanged: all three tasks are ready by their receipts, nothing is withheld. The false record and its member-setup files were not committed, and the view was neither widened nor read around. The page says the record must be written from a whole checkout. A proposal for the integration writer (proposals/4fec842a..., one file, llm-dlc/tools/worker_view.py) makes a narrowed view show a reused setup request's batch and pin-batch maps, and keeps its -proof batch hidden. Verified: the patch parses and its manifest digest is its id. It was not run or tested: this phase runs no tests.",
+      "log_sha256": "c167015f8347082f0504c270270de414f5ceb1928e9478064fd71a8cf90f4ea2"
+    }
+  ],
+  "logs": {
+    "1473f4eb0b9faa1d1a7dc2db1aef2b4c117221f935aa3790df80ee1a23566d12": {
+      "bytes": 1185224,
+      "lines": 367,
+      "gzip_bytes": 226612,
+      "url": null
+    },
+    "c167015f8347082f0504c270270de414f5ceb1928e9478064fd71a8cf90f4ea2": {
+      "bytes": 2372348,
+      "lines": 798,
+      "gzip_bytes": 460189,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-bdbf8db660a2e73672"
+}
