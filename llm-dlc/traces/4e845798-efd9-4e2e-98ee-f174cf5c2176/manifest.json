@@ -12,25 +12,25 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-11T14:35:07Z",
-  "duration_seconds": 142678,
+  "ended": "2026-12-11T14:37:21Z",
+  "duration_seconds": 142812,
   "stats": {
     "turns": 13,
-    "api_calls": 490,
-    "tool_calls": 932,
-    "tool_errors": 61,
+    "api_calls": 499,
+    "tool_calls": 945,
+    "tool_errors": 63,
     "compactions": 3,
     "peak_context_tokens": 511158,
     "usage": {
-      "input_tokens": 3593941,
-      "output_tokens": 521250,
-      "cache_read_input_tokens": 131919966,
+      "input_tokens": 3624928,
+      "output_tokens": 527361,
+      "cache_read_input_tokens": 135710568,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 408,
-    "Read": 351,
+    "Bash": 415,
+    "Read": 357,
     "Edit": 106,
     "update_steps": 30,
     "manage_task": 23,
@@ -154,24 +154,24 @@
     {
       "index": 3,
       "started": "2026-12-11T13:10:26Z",
-      "ended": "2026-12-11T14:35:07Z",
+      "ended": "2026-12-11T14:37:21Z",
       "turns": 2,
-      "api_calls": 121,
+      "api_calls": 130,
       "usage": {
-        "input_tokens": 526725,
-        "output_tokens": 141467,
-        "cache_read_input_tokens": 28470517,
+        "input_tokens": 557712,
+        "output_tokens": 147578,
+        "cache_read_input_tokens": 32261119,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 410489
+      "peak_context_tokens": 429699
     }
   ],
   "log": {
-    "sha256": "906de6779d3216c32036530c2cbf4ca40924f984e579a9767401acc7eb5489d8",
-    "bytes": 5581664,
-    "lines": 1510,
-    "gzip_bytes": 1526701,
-    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/906de6779d3216c32036530c2cbf4ca40924f984e579a9767401acc7eb5489d8.jsonl.gz"
+    "sha256": "dd114d4b00ff8d007a1da9d2bf0068182e8fab7c203c2853971937d25652de10",
+    "bytes": 5633554,
+    "lines": 1533,
+    "gzip_bytes": 1541955,
+    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/dd114d4b00ff8d007a1da9d2bf0068182e8fab7c203c2853971937d25652de10.jsonl.gz"
   },
   "subagents": [
     {
@@ -1009,6 +1009,14 @@
       "summary": "Harden setup task selection, plan validation, batch checks, and landing script inventory",
       "body": "jobs/case_task.py: parse Maven <modules> recursively from pom.xml (honoring top-level and activeByDefault profiles, ignoring comments) and intersect auto-detected Maven modules and tests with the reactor so standalone subprojects (Jackson Core #1775 jmh/pom.xml) are not passed to -pl; keep root '.' in -pl when both root and a submodule change. Added unit tests for reactor filtering and gradle_cache_flags (#1078).\n\njobs/template.py: add optional per-case template.tool override ('maven' or 'gradle') and pass preferred tool into detect() so dual-build repos can pick Maven without waiting for a shared profile commit.\n\njobs/setup.py and llm-dlc/tools/project_environment.py: avoid raw KeyError('match') in qualify() when a plan environment omits match/version (Jackson Core #1847), stop setup.py record via runtime_stops() on missing match/version, and surface missing tasks in external environments.ROLE.setup (#701). Extended from_diff() and output_of(..., historical=True) to reconstruct modified pins.json across multi-pin history and batched collections.\n\njobs/batch.py, jobs/assembly_records.py, llm-dlc/tools/landing.py, and writer_projections.py: validate manifest['batch'] against worker PHASE_RULES['batches'] at submit time (Codec #434 / N153) with the exact required {entry}-* prefix; always update script_inventory() when a merge commit landed even if post-commit check fails (Commons Text #768 / oopyyzlk); tolerate pre-existing trace check errors on script-inventory and test-costs commits (Collections #701); and schedule script-inventory projections for 100755 executable verification scripts.",
       "log_sha256": "906de6779d3216c32036530c2cbf4ca40924f984e579a9767401acc7eb5489d8"
+    },
+    {
+      "change_id": "oolxtqmwpqzrpwvkqmzuqskkomltnrpn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Restore sibling manifests from parent szqoqlolzypn",
+      "body": "Restored llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/manifest.json and 6c5c7798-21e3-46a5-b989-5313736bdc7f/manifest.json from parent szqoqlolzypn after rxorzkyosorl's working copy snapshotted pre-rewrite copies when default updated szqoqlolzypn.",
+      "log_sha256": "dd114d4b00ff8d007a1da9d2bf0068182e8fab7c203c2853971937d25652de10"
     }
   ],
   "logs": {
@@ -1311,6 +1319,12 @@
       "lines": 121,
       "gzip_bytes": 307574,
       "url": "https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/db04133d8556790411c8612f58088bd3586efd4d62e6538946faed3934ec8a97.jsonl.gz"
+    },
+    "dd114d4b00ff8d007a1da9d2bf0068182e8fab7c203c2853971937d25652de10": {
+      "bytes": 5633554,
+      "lines": 1533,
+      "gzip_bytes": 1541955,
+      "url": null
     },
     "e567cc4b4bde6d087920178471b4720e509eb2c2fc5786c76f49e181311633a8": {
       "bytes": 919483,
