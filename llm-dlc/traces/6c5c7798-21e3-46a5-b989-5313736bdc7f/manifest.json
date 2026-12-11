@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-11T12:38:31.235Z",
-  "duration_seconds": 2229065,
+  "ended": "2026-12-11T12:40:54.393Z",
+  "duration_seconds": 2229208,
   "stats": {
     "turns": 3818,
-    "api_calls": 16714,
-    "tool_calls": 14543,
+    "api_calls": 16717,
+    "tool_calls": 14546,
     "tool_errors": 147,
     "compactions": 39,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 41484,
-      "output_tokens": 6759015,
-      "cache_read_input_tokens": 5306818468,
-      "cache_creation_input_tokens": 23480396
+      "input_tokens": 41490,
+      "output_tokens": 6760071,
+      "cache_read_input_tokens": 5307784024,
+      "cache_creation_input_tokens": 23483209
     }
   },
   "tools": {
-    "Bash": 13946,
+    "Bash": 13949,
     "SendMessage": 296,
     "Edit": 91,
     "ToolSearch": 48,
@@ -656,24 +656,24 @@
     {
       "index": 39,
       "started": "2026-12-11T08:23:25.971Z",
-      "ended": "2026-12-11T12:38:31.235Z",
+      "ended": "2026-12-11T12:40:54.393Z",
       "turns": 44,
-      "api_calls": 239,
+      "api_calls": 242,
       "usage": {
-        "input_tokens": 570,
-        "output_tokens": 92418,
-        "cache_read_input_tokens": 53358022,
-        "cache_creation_input_tokens": 306657
+        "input_tokens": 576,
+        "output_tokens": 93474,
+        "cache_read_input_tokens": 54323578,
+        "cache_creation_input_tokens": 309470
       },
-      "peak_context_tokens": 320666
+      "peak_context_tokens": 323479
     }
   ],
   "log": {
-    "sha256": "71474f3e2fb04ed7f994e58855051351f0f1a99bb62a488583a27e8f3277ecce",
-    "bytes": 263840013,
-    "lines": 154665,
-    "gzip_bytes": 41875887,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/71474f3e2fb04ed7f994e58855051351f0f1a99bb62a488583a27e8f3277ecce.jsonl.gz"
+    "sha256": "1758b0d9f6f7321f5e8f34dc5c0e181565b255007947387602fec1dbf060f787",
+    "bytes": 263947696,
+    "lines": 154701,
+    "gzip_bytes": 41890358,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/1758b0d9f6f7321f5e8f34dc5c0e181565b255007947387602fec1dbf060f787.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -47604,6 +47604,14 @@
       "summary": "Land the advisor's VF-061 record of all nineteen provider filter stops",
       "body": "Merges pyruosltonwz (8223b8a06126, later 4d5a7821bb) from the advisor-notes workspace at the user's word (2026-12-11): a new VF-061 update in verification/findings.md and verification/vf-061/stops-2026-11-19-to-2026-12-10.md, which lists every provider filter stop from 2026-11-19 to 2026-12-10 with its session and lead-up. The only conflict was e61d882b's trace manifest, regenerated from the merged session files. The changed-file tests passed 44 of 45 targets; the one failure, jobs/test_script_inventory.py, predates this merge (Commons Text #768's setup landed a script without an inventory row) and is fixed in the next commit.",
       "log_sha256": "71474f3e2fb04ed7f994e58855051351f0f1a99bb62a488583a27e8f3277ecce"
+    },
+    {
+      "change_id": "oopyyzlkltqmwumsrvnxsynztlnpzxww",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "List Commons Text #768's attached-test script in the script inventory",
+      "body": "The setup of Commons Text #768 (round 2 of in-the-loop-merge-intake-hardening-2) landed verification/setups/pr-commons-text-768-6142adec02c9/attached_test_jar.py, which one passed job ran, without its row in verification/scripts.md and scripts.json, so jobs/test_script_inventory.py failed on the line. jobs/script_inventory.py --write adds it as a supported campaign replay beside the like script of Commons Text #770; the inventory test passes again.",
+      "log_sha256": "1758b0d9f6f7321f5e8f34dc5c0e181565b255007947387602fec1dbf060f787"
     }
   ],
   "logs": {
@@ -49339,6 +49347,12 @@
       "lines": 105188,
       "gzip_bytes": 27474717,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/170de60c737e3b48f98fd1a25d7abf5f6431c17076dd4e1cd34f38796b14f480.jsonl.gz"
+    },
+    "1758b0d9f6f7321f5e8f34dc5c0e181565b255007947387602fec1dbf060f787": {
+      "bytes": 263947696,
+      "lines": 154701,
+      "gzip_bytes": 41890358,
+      "url": null
     },
     "176b6440f65e2734797a267e2ab5fe23b56681bf372f6b54d02799730471a51c": {
       "bytes": 215457752,

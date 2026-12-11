@@ -735,6 +735,14 @@
       "summary": "Land the advisor's VF-061 record of all nineteen provider filter stops",
       "body": "Merges pyruosltonwz (8223b8a06126, later 4d5a7821bb) from the advisor-notes workspace at the user's word (2026-12-11): a new VF-061 update in verification/findings.md and verification/vf-061/stops-2026-11-19-to-2026-12-10.md, which lists every provider filter stop from 2026-11-19 to 2026-12-10 with its session and lead-up. The only conflict was e61d882b's trace manifest, regenerated from the merged session files. The changed-file tests passed 44 of 45 targets; the one failure, jobs/test_script_inventory.py, predates this merge (Commons Text #768's setup landed a script without an inventory row) and is fixed in the next commit.",
       "log_sha256": "a0495652af6ce3702f9f73dc5d2cb60d9dd3bd7c7730d3cd243782088cd135de"
+    },
+    {
+      "change_id": "oopyyzlkltqmwumsrvnxsynztlnpzxww",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "List Commons Text #768's attached-test script in the script inventory",
+      "body": "The setup of Commons Text #768 (round 2 of in-the-loop-merge-intake-hardening-2) landed verification/setups/pr-commons-text-768-6142adec02c9/attached_test_jar.py, which one passed job ran, without its row in verification/scripts.md and scripts.json, so jobs/test_script_inventory.py failed on the line. jobs/script_inventory.py --write adds it as a supported campaign replay beside the like script of Commons Text #770; the inventory test passes again.",
+      "log_sha256": "a0495652af6ce3702f9f73dc5d2cb60d9dd3bd7c7730d3cd243782088cd135de"
     }
   ],
   "logs": {

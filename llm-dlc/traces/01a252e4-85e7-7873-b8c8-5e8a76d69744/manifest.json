@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T23:44:58.683Z",
-  "ended": "2026-12-11T12:38:42.400Z",
-  "duration_seconds": 305624,
+  "ended": "2026-12-11T12:41:38.362Z",
+  "duration_seconds": 305800,
   "stats": {
     "turns": 28,
-    "api_calls": 768,
-    "tool_calls": 1595,
+    "api_calls": 773,
+    "tool_calls": 1605,
     "tool_errors": 42,
     "compactions": 2,
-    "peak_context_tokens": 516862,
+    "peak_context_tokens": 519534,
     "usage": {
-      "input_tokens": 2915335,
-      "output_tokens": 382846,
-      "cache_read_input_tokens": 226544512,
+      "input_tokens": 2916772,
+      "output_tokens": 385520,
+      "cache_read_input_tokens": 229133440,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 849,
-    "exec": 720,
+    "Bash": 854,
+    "exec": 725,
     "wait": 18,
     "apply_patch": 6,
     "request_user_input_async": 2
@@ -72,24 +72,24 @@
     {
       "index": 2,
       "started": "2026-12-09T11:53:07.950Z",
-      "ended": "2026-12-11T12:38:42.400Z",
+      "ended": "2026-12-11T12:41:38.362Z",
       "turns": 12,
-      "api_calls": 248,
+      "api_calls": 253,
       "usage": {
-        "input_tokens": 1045375,
-        "output_tokens": 113454,
-        "cache_read_input_tokens": 79029888,
+        "input_tokens": 1046812,
+        "output_tokens": 116128,
+        "cache_read_input_tokens": 81618816,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 516035
+      "peak_context_tokens": 519534
     }
   ],
   "log": {
-    "sha256": "d758f972e11ed421f7c1e4019d3beb5407554ebf4f7b021a6173475ed33e5819",
-    "bytes": 14844951,
-    "lines": 6266,
-    "gzip_bytes": 2871051,
-    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/d758f972e11ed421f7c1e4019d3beb5407554ebf4f7b021a6173475ed33e5819.jsonl.gz"
+    "sha256": "e4bd46de832b5233bb34a6aa210bae1b7e3f1d5cd0a522543c7451825602b60c",
+    "bytes": 14901684,
+    "lines": 6309,
+    "gzip_bytes": 2879107,
+    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/e4bd46de832b5233bb34a6aa210bae1b7e3f1d5cd0a522543c7451825602b60c.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -1748,6 +1748,14 @@
       "summary": "Land the advisor's VF-061 record of all nineteen provider filter stops",
       "body": "Merges pyruosltonwz (8223b8a06126, later 4d5a7821bb) from the advisor-notes workspace at the user's word (2026-12-11): a new VF-061 update in verification/findings.md and verification/vf-061/stops-2026-11-19-to-2026-12-10.md, which lists every provider filter stop from 2026-11-19 to 2026-12-10 with its session and lead-up. The only conflict was e61d882b's trace manifest, regenerated from the merged session files. The changed-file tests passed 44 of 45 targets; the one failure, jobs/test_script_inventory.py, predates this merge (Commons Text #768's setup landed a script without an inventory row) and is fixed in the next commit.",
       "log_sha256": "d758f972e11ed421f7c1e4019d3beb5407554ebf4f7b021a6173475ed33e5819"
+    },
+    {
+      "change_id": "oopyyzlkltqmwumsrvnxsynztlnpzxww",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "List Commons Text #768's attached-test script in the script inventory",
+      "body": "The setup of Commons Text #768 (round 2 of in-the-loop-merge-intake-hardening-2) landed verification/setups/pr-commons-text-768-6142adec02c9/attached_test_jar.py, which one passed job ran, without its row in verification/scripts.md and scripts.json, so jobs/test_script_inventory.py failed on the line. jobs/script_inventory.py --write adds it as a supported campaign replay beside the like script of Commons Text #770; the inventory test passes again.",
+      "log_sha256": "e4bd46de832b5233bb34a6aa210bae1b7e3f1d5cd0a522543c7451825602b60c"
     }
   ],
   "logs": {
@@ -2313,6 +2321,12 @@
       "bytes": 14844951,
       "lines": 6266,
       "gzip_bytes": 2871051,
+      "url": null
+    },
+    "e4bd46de832b5233bb34a6aa210bae1b7e3f1d5cd0a522543c7451825602b60c": {
+      "bytes": 14901684,
+      "lines": 6309,
+      "gzip_bytes": 2879107,
       "url": null
     },
     "ec406828a11b0c15484e60ccd9525dbbec5890f09805494e56166547af40f473": {

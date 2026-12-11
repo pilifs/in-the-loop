@@ -12,20 +12,20 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-11T12:31:32.129Z",
-  "duration_seconds": 2073229,
+  "ended": "2026-12-11T12:41:18.130Z",
+  "duration_seconds": 2073815,
   "stats": {
-    "turns": 822,
-    "api_calls": 9089,
-    "tool_calls": 7915,
+    "turns": 823,
+    "api_calls": 9091,
+    "tool_calls": 7916,
     "tool_errors": 73,
     "compactions": 32,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 121283,
-      "output_tokens": 6166744,
-      "cache_read_input_tokens": 2919096138,
-      "cache_creation_input_tokens": 17573237
+      "input_tokens": 121289,
+      "output_tokens": 6172174,
+      "cache_read_input_tokens": 2920015507,
+      "cache_creation_input_tokens": 17578494
     }
   },
   "tools": {
@@ -33,7 +33,7 @@
     "SendMessage": 282,
     "Edit": 131,
     "Read": 104,
-    "Write": 99,
+    "Write": 100,
     "ToolSearch": 52,
     "AskUserQuestion": 27,
     "ListAgents": 22,
@@ -180,6 +180,7 @@
     "~/code/scripts/analysis/in-the-loop-workflow-integrity-brief.md",
     "~/code/scripts/analysis/organic-java-pr-capability-composition-fast-follow.md",
     "~/code/scripts/analysis/proof-follow-ups-planning-handoff-2026-12-05.md",
+    "~/code/scripts/analysis/recent-domain-briefs-workflow-2026-12-11.md",
     "~/code/scripts/analysis/verification-intake-fast-follow-10-brief.md"
   ],
   "context_windows": [
@@ -634,24 +635,24 @@
     {
       "index": 32,
       "started": "2026-12-10T13:59:38.512Z",
-      "ended": "2026-12-11T12:31:32.129Z",
-      "turns": 11,
-      "api_calls": 309,
+      "ended": "2026-12-11T12:41:18.130Z",
+      "turns": 12,
+      "api_calls": 311,
       "usage": {
-        "input_tokens": 726,
-        "output_tokens": 189868,
-        "cache_read_input_tokens": 74135501,
-        "cache_creation_input_tokens": 437450
+        "input_tokens": 732,
+        "output_tokens": 195298,
+        "cache_read_input_tokens": 75054870,
+        "cache_creation_input_tokens": 442707
       },
-      "peak_context_tokens": 452264
+      "peak_context_tokens": 464932
     }
   ],
   "log": {
-    "sha256": "ef4ab5f27307b8ac38eff673282303da06a05fbbdddea4c416344dc358e2eabe",
-    "bytes": 165778651,
-    "lines": 80831,
-    "gzip_bytes": 28630599,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/ef4ab5f27307b8ac38eff673282303da06a05fbbdddea4c416344dc358e2eabe.jsonl.gz"
+    "sha256": "571eaf865efdf2ea06907373e3367b85adeb7130b47006f8295645ec12cf2363",
+    "bytes": 165857168,
+    "lines": 80861,
+    "gzip_bytes": 28644643,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/571eaf865efdf2ea06907373e3367b85adeb7130b47006f8295645ec12cf2363.jsonl.gz"
   },
   "subagents": [
     {
@@ -41119,6 +41120,14 @@
       "summary": "Land the advisor's VF-061 record of all nineteen provider filter stops",
       "body": "Merges pyruosltonwz (8223b8a06126, later 4d5a7821bb) from the advisor-notes workspace at the user's word (2026-12-11): a new VF-061 update in verification/findings.md and verification/vf-061/stops-2026-11-19-to-2026-12-10.md, which lists every provider filter stop from 2026-11-19 to 2026-12-10 with its session and lead-up. The only conflict was e61d882b's trace manifest, regenerated from the merged session files. The changed-file tests passed 44 of 45 targets; the one failure, jobs/test_script_inventory.py, predates this merge (Commons Text #768's setup landed a script without an inventory row) and is fixed in the next commit.",
       "log_sha256": "ef4ab5f27307b8ac38eff673282303da06a05fbbdddea4c416344dc358e2eabe"
+    },
+    {
+      "change_id": "oopyyzlkltqmwumsrvnxsynztlnpzxww",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "List Commons Text #768's attached-test script in the script inventory",
+      "body": "The setup of Commons Text #768 (round 2 of in-the-loop-merge-intake-hardening-2) landed verification/setups/pr-commons-text-768-6142adec02c9/attached_test_jar.py, which one passed job ran, without its row in verification/scripts.md and scripts.json, so jobs/test_script_inventory.py failed on the line. jobs/script_inventory.py --write adds it as a supported campaign replay beside the like script of Commons Text #770; the inventory test passes again.",
+      "log_sha256": "571eaf865efdf2ea06907373e3367b85adeb7130b47006f8295645ec12cf2363"
     }
   ],
   "logs": {
@@ -43569,6 +43578,12 @@
       "lines": 17493,
       "gzip_bytes": 6957447,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/57163bbb7bbf0f614d388c052f8f262dda882e8652afaab72cfe76948cf871ae.jsonl.gz"
+    },
+    "571eaf865efdf2ea06907373e3367b85adeb7130b47006f8295645ec12cf2363": {
+      "bytes": 165857168,
+      "lines": 80861,
+      "gzip_bytes": 28644643,
+      "url": null
     },
     "5743c0f8d3df3cf56d2a8d4176e65a2f36ce448031091c5f7b5149b507902ef8": {
       "bytes": 78523453,
