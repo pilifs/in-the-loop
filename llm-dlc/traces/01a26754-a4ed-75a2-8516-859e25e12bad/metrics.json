@@ -1,0 +1,49 @@
+{
+  "schema": "llm-trace-metrics/v2",
+  "session_id": "01a26754-a4ed-75a2-8516-859e25e12bad",
+  "source": {"log_sha256":"9202e26a57efedd8b3fa66ccc443cf8d7fa9c8ade9730064d1bddbaf17e23b66","log_lines":244,"redaction_policy":11},
+  "pricing_as_of": "2026-11-15",
+  "totals": {"prompts":1,"commands":0,"commits":1,"compactions":0,"subagents":0,"tool_errors":5,"peak_context_tokens":123040,"api_calls":30,"tool_calls":85,"input_tokens":104590,"output_tokens":8249,"thinking_tokens":1198,"cache_read_tokens":2761344,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.271219,"uncached_usd":23.257432,"unpriced_calls":0},
+  "after_last_commit": {"api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0},
+  "time": {"elapsed_ms":276259,"agent_ms":275209,"model_ms":220163,"tool_ms":98916,"busy_ms":275209,"compaction_ms":0,"paused_ms":0},
+  "reported": null,
+  "by_model": [
+    {"model":"gpt-6.2-astra","api_calls":30,"tool_calls":85,"input_tokens":104590,"output_tokens":8249,"thinking_tokens":1198,"cache_read_tokens":2761344,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.271219,"uncached_usd":23.257432,"unpriced_calls":0}
+  ],
+  "by_effort": [
+    {"effort":"high","api_calls":30,"tool_calls":85,"input_tokens":104590,"output_tokens":8249,"thinking_tokens":1198,"cache_read_tokens":2761344,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.271219,"uncached_usd":23.257432,"unpriced_calls":0}
+  ],
+  "by_tool": [
+    {"name":"Bash","calls":55,"errors":5,"no_result":0,"total_ms":96657,"median_ms":1,"max_ms":38203,"result_chars":390073},
+    {"name":"exec","calls":30,"errors":0,"no_result":1,"total_ms":58415,"median_ms":442,"max_ms":14023,"result_chars":327713}
+  ],
+  "by_bash_family": [
+    {"family":"cat","calls":12,"errors":1,"no_result":0,"total_ms":362,"median_ms":0,"max_ms":142,"result_chars":166162},
+    {"family":"rg","calls":12,"errors":0,"no_result":0,"total_ms":4790,"median_ms":1,"max_ms":3607,"result_chars":68008},
+    {"family":"python3","calls":9,"errors":3,"no_result":0,"total_ms":54022,"median_ms":163,"max_ms":38203,"result_chars":23295},
+    {"family":"jj","calls":6,"errors":0,"no_result":0,"total_ms":37188,"median_ms":466,"max_ms":31745,"result_chars":16031},
+    {"family":"sed","calls":6,"errors":0,"no_result":0,"total_ms":26,"median_ms":0,"max_ms":25,"result_chars":79226},
+    {"family":"head","calls":3,"errors":1,"no_result":0,"total_ms":64,"median_ms":1,"max_ms":63,"result_chars":27255},
+    {"family":"ls","calls":3,"errors":0,"no_result":0,"total_ms":4,"median_ms":1,"max_ms":2,"result_chars":2039},
+    {"family":"mkdir","calls":2,"errors":0,"no_result":0,"total_ms":201,"median_ms":200,"max_ms":200,"result_chars":1349},
+    {"family":"git","calls":1,"errors":0,"no_result":0,"total_ms":0,"median_ms":0,"max_ms":0,"result_chars":3760},
+    {"family":"jq","calls":1,"errors":0,"no_result":0,"total_ms":0,"median_ms":0,"max_ms":0,"result_chars":2948}
+  ],
+  "by_cache_cause": [],
+  "by_day": [
+    {"date":"2026-12-11","api_calls":30,"tool_calls":85,"input_tokens":104590,"output_tokens":8249,"thinking_tokens":1198,"cache_read_tokens":2761344,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.271219,"uncached_usd":23.257432,"unpriced_calls":0}
+  ],
+  "windows": [
+    {"index":0,"started":"2026-12-11T22:58:51.742Z","ended":"2026-12-11T23:03:26.951Z","prompts":1,"peak_context_tokens":123040,"api_calls":30,"tool_calls":85,"input_tokens":104590,"output_tokens":8249,"thinking_tokens":1198,"cache_read_tokens":2761344,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.271219,"uncached_usd":23.257432,"unpriced_calls":0}
+  ],
+  "compactions": [],
+  "pauses": [],
+  "commits": [
+    {"index":0,"change_id":"otmrtprruqppqvrkkxvolvpntoulozoo","summary":"Check JSON Pointer fragment spelling (verification pending)","log_sha256":"9202e26a57efedd8b3fa66ccc443cf8d7fa9c8ade9730064d1bddbaf17e23b66","log_lines":244,"log_bytes":1176212,"log_gzip_bytes":273947,"ts":"2026-12-11T23:03:26.951Z","api_calls":30,"tool_calls":85,"input_tokens":104590,"output_tokens":8249,"thinking_tokens":1198,"cache_read_tokens":2761344,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.271219,"uncached_usd":23.257432,"unpriced_calls":0,"prompts":1,"agent_ms":275209,"tool_errors":5}
+  ],
+  "prompts": [
+    {"index":0,"kind":"human","ts":"2026-12-11T22:58:51.742Z","end":"2026-12-11T23:03:26.951Z","line":13,"window":0,"commit":0,"chars":5634,"text":"Complete the Proof Workflow for `~/code/in-the-loop/verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/assessments/fragment…","api_calls":30,"tool_calls":85,"input_tokens":104590,"output_tokens":8249,"thinking_tokens":1198,"cache_read_tokens":2761344,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.271219,"uncached_usd":23.257432,"unpriced_calls":0,"tool_errors":5,"models":["gpt-6.2-astra"],"agent_ms":275209,"model_ms":220163,"tool_ms":98916,"busy_ms":275209,"peak_context_tokens":123040,"efforts":["high"],"by_model":[{"model":"gpt-6.2-astra","api_calls":30,"usd":2.271219}]}
+  ],
+  "events": {"schema":"llm-trace-metrics-events/v1","calls":30,"tools":85,"bytes":42711,"sha256":"6e26d0b7013d71bd6dab97546b8b3598020ecf94c31ce4cfb56c710b76f29eb4"},
+  "cache_events": []
+}

@@ -94,6 +94,23 @@
         "alternative": "Encode the slash directly, losing the distinction from a separator.",
         "observation": "F(\"/\") returns #/%2F on the parent and #/%7E1 on the landing.",
         "independentControl": "A fresh empty builder serializes the root as # on both."
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONPointer",
+        "org.json.JSONPointer$Builder"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "3490bcf671d27d85713f515407d8dde6d6676ec27457542867d8899b626fb7c1",
+          "org.json.JSONPointer": "60a27d3ec5eaf56a459cd85a8c4882551fb309fab62cd5a2602c1a9aae588746",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        },
+        "parent": {
+          "PublicCaller": "3490bcf671d27d85713f515407d8dde6d6676ec27457542867d8899b626fb7c1",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        }
       }
     },
     {
@@ -123,6 +140,23 @@
         "alternative": "Escape slash only and encode the bare tilde.",
         "observation": "F(\"~\") returns #/%7E on the parent and #/%7E0 on the landing.",
         "independentControl": "A fresh F(\"a\") returns #/a on both."
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONPointer",
+        "org.json.JSONPointer$Builder"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "3490bcf671d27d85713f515407d8dde6d6676ec27457542867d8899b626fb7c1",
+          "org.json.JSONPointer": "60a27d3ec5eaf56a459cd85a8c4882551fb309fab62cd5a2602c1a9aae588746",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        },
+        "parent": {
+          "PublicCaller": "3490bcf671d27d85713f515407d8dde6d6676ec27457542867d8899b626fb7c1",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        }
       }
     },
     {
@@ -153,6 +187,23 @@
         "observation": "F(\"a\") returns #/a on the parent and #/a on the landing.",
         "independentControl": "A fresh empty builder serializes the root as # on both.",
         "remainingQuestion": "Does the slash spelling change from #/%2F to #/%7E1?"
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONPointer",
+        "org.json.JSONPointer$Builder"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "3490bcf671d27d85713f515407d8dde6d6676ec27457542867d8899b626fb7c1",
+          "org.json.JSONPointer": "60a27d3ec5eaf56a459cd85a8c4882551fb309fab62cd5a2602c1a9aae588746",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        },
+        "parent": {
+          "PublicCaller": "3490bcf671d27d85713f515407d8dde6d6676ec27457542867d8899b626fb7c1",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        }
       }
     },
     {
@@ -183,6 +234,23 @@
         "observation": "JSONPointer.builder().build().toURIFragment() returns # on the parent and # on the landing.",
         "independentControl": "A fresh F(\"a\") returns #/a on both.",
         "remainingQuestion": "Does the slash spelling change from #/%2F to #/%7E1?"
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONPointer",
+        "org.json.JSONPointer$Builder"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "3490bcf671d27d85713f515407d8dde6d6676ec27457542867d8899b626fb7c1",
+          "org.json.JSONPointer": "60a27d3ec5eaf56a459cd85a8c4882551fb309fab62cd5a2602c1a9aae588746",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        },
+        "parent": {
+          "PublicCaller": "3490bcf671d27d85713f515407d8dde6d6676ec27457542867d8899b626fb7c1",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        }
       }
     },
     {
@@ -212,6 +280,23 @@
         "alternative": "Special-case the slash but leave an existing tilde-digit pair untouched.",
         "observation": "new JSONPointer(F(\"~1\")).toString() returns /~1 on the parent and /~01 on the landing.",
         "independentControl": "A fresh empty builder serializes the root as # on both."
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONPointer",
+        "org.json.JSONPointer$Builder"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "3490bcf671d27d85713f515407d8dde6d6676ec27457542867d8899b626fb7c1",
+          "org.json.JSONPointer": "60a27d3ec5eaf56a459cd85a8c4882551fb309fab62cd5a2602c1a9aae588746",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        },
+        "parent": {
+          "PublicCaller": "3490bcf671d27d85713f515407d8dde6d6676ec27457542867d8899b626fb7c1",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        }
       }
     },
     {
@@ -242,6 +327,23 @@
         "observation": "F(\"a b\") returns #/a+b on the parent and #/a+b on the landing.",
         "independentControl": "A fresh empty builder serializes the root as # on both.",
         "remainingQuestion": "Does the slash spelling change from #/%2F to #/%7E1?"
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONPointer",
+        "org.json.JSONPointer$Builder"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "3490bcf671d27d85713f515407d8dde6d6676ec27457542867d8899b626fb7c1",
+          "org.json.JSONPointer": "60a27d3ec5eaf56a459cd85a8c4882551fb309fab62cd5a2602c1a9aae588746",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        },
+        "parent": {
+          "PublicCaller": "3490bcf671d27d85713f515407d8dde6d6676ec27457542867d8899b626fb7c1",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860",
+          "org.json.JSONPointer$Builder": "1c8f3b0bacf4bf620b900f677dd9c979c8b345f76c66a5bd0914ba973f2be259"
+        }
       }
     },
     {
@@ -272,6 +374,20 @@
         "observation": "new JSONPointer(\"#/a+b\").toString() returns /a b on the parent and /a b on the landing.",
         "independentControl": "A fresh empty builder serializes the root as # on both.",
         "remainingQuestion": "Does the slash spelling change from #/%2F to #/%7E1?"
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.json.JSONPointer"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "3490bcf671d27d85713f515407d8dde6d6676ec27457542867d8899b626fb7c1",
+          "org.json.JSONPointer": "60a27d3ec5eaf56a459cd85a8c4882551fb309fab62cd5a2602c1a9aae588746"
+        },
+        "parent": {
+          "PublicCaller": "3490bcf671d27d85713f515407d8dde6d6676ec27457542867d8899b626fb7c1",
+          "org.json.JSONPointer": "dce30430c05f72f889e1d7882fc06382c3484712067d26c9b410559d9f56e860"
+        }
       }
     },
     {
@@ -302,5 +418,12 @@
   "assessment": "fragment-spelling-registered",
   "questions": [
     "Does the isolated predicate receive an independently qualified strict verdict on the exact registered deployment?"
-  ]
+  ],
+  "pairedQualification": {
+    "tools": {
+      "verification/experiments/java-pr-fast-follow/measure.py": "4c3cdad60d5bffed30930b80b2f3ad763734e30f14314517e92ff93cfdfe51af",
+      "verification/experiments/java-pr-fast-follow/UpgradeProbe.java": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60"
+    }
+  },
+  "priorWork": "The new String-only caller uses the two original #1083 pins and the caller-runtime producer from the [setup handoff](handoff.json). The earlier compound lookup at these same pins remains open at JSONObject initialization on both sides. [Earlier compound property and first receipts](../../evidence-notes.md#strict-forward-round-trip-on-history-zero)"
 }

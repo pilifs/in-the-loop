@@ -1,0 +1,62 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-json-java-1083-451f3bde3756-proof",
+  "created": "2026-12-11T22:13:29.388143+00:00",
+  "title": "Review https://github.com/stleary/json-java/pull/1083 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Independently replay the seven JSON Pointer spelling and readback predictions",
+        "description": "Qualify every registered String against the change plan on the same ordered JARs and caller class as its JVM observation. Retain the separate slash equality and ordinary-token control.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-json-java-1083-451f3bde3756",
+        "labels": {
+          "capability": [
+            "public:jvm",
+            "change-plan:upgrade",
+            "jvmcontract:prove"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "readiness": "86c45447e7dd3e6b3ccca479008bf9e4455cdb2a7079cd176c82a4b03459b758"
+          },
+          {
+            "job": "20261211-221329-pr-json-java-1083-45-review-3e37ffda"
+          }
+        ],
+        "environment": {
+          "network": "none",
+          "variables": {
+            "SOURCE_DATE_EPOCH": "1704067200",
+            "MAVEN_ARGS": "-Dproject.build.outputTimestamp=2024-01-01T00:00:00Z"
+          }
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "10m"
+        },
+        "steps": [
+          {
+            "name": "Compare seven exact String results in the independent change-plan replay",
+            "phase": "proof",
+            "run": "python3 verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/assessments/fragment-spelling-registered/public/adapter/qualify_spelling.py 31cc443899213a995307727009cf886d86112daf79b82667047c39c321715135"
+          }
+        ],
+        "outputs": [
+          "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/assessments/fragment-spelling-registered/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    }
+  ]
+}
