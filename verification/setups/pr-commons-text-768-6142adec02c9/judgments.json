@@ -1,0 +1,30 @@
+[
+  {
+    "by": "setup agent of llm-dlc/loops/pr-commons-text-768-6142adec02c9-brief.md (Claude Opus 5.5)",
+    "what": "Keep the Proof Workflow's request and immutable pair (parent a6cbba814422, fix 81de4f7a7c7d) and point its source at this machine's existing bare mirror ~/.cache/in-the-loop/git-mirrors/commons-text.git in place of ~/.cache/in-the-loop/git-mirrors/apache/commons-text.git; routingIndex names llm-dlc/loops/pr-commons-text-768-6142adec02c9-brief.routing.json by its SHA-256 (315ba220ea5c...).",
+    "why": "The path the generated request named does not exist here; the existing mirror holds both pins as commits (the same mirror the #770 setup and the merge-intake-hardening-trees text-768 row pinned from), so the revisions are unchanged. The routing file is the brief's .routing.json sibling; the comparison folder's routing.json is a different rendering (digest be1c8efa2fb9..., named in the brief as its decision digest).",
+    "case": "pr-768",
+    "at": "2026-12-11T11:45:32+00:00"
+  },
+  {
+    "by": "setup agent of llm-dlc/loops/pr-commons-text-768-6142adec02c9-brief.md (Claude Opus 5.5)",
+    "what": "Three tasks: landed-tests at tests-run (the task template, runtime closure kept), caller-runtime at builds (the template step on the same spec under the plan's route/observation/checker name, routing subject subject-35d5acf78d59), and attached-test-jar at builds with its own step attached_test_jar.py beside the request (the plan's compile task, routing subject subject-a01f163e392e), replacing the template step expand first wrote under that name.",
+    "why": "The landing changes StringMatcher.java and adds StringMatcherTest.java, which the parent lacks, so the template runs the landed test class at the fix and builds the parent only: the landed regression seen to run on the landed code (the parent cannot run a class it does not have; its absence there is claim 768.5's parent expectation). 768.1-768.4 and the formal attempt need each pin's original main JAR and ordered runtime closure (commons-lang3) on JDK 21, which caller-runtime's inventory gives. The template keeps no -tests.jar, so 768.5-768.6's original tests classifier, its members and the test class path a consumer needs to load and invoke StringMatcherTest (JUnit Jupiter among the test-scope dependencies) come from the #770 step, unchanged but for the case; it packages each pin's own test tree (no overlay) and decides no claim.",
+    "case": "pr-768",
+    "at": "2026-12-11T11:45:32+00:00"
+  },
+  {
+    "by": "setup agent of llm-dlc/loops/pr-commons-text-768-6142adec02c9-brief.md (Claude Opus 5.5)",
+    "what": "Build configuration: Maven 3.10.0 (sdkman tree) on Temurin JDK 21.0.13 for every task and both pins, the POM's own Java 8 release, the project's checks left on; attached-test-jar runs mvn -B -e --no-transfer-progress -DskipTests package, maven-help-plugin 3.5.1:effective-pom and maven-dependency-plugin 3.8.1:build-classpath -DincludeScope=test. Resolve through a Maven door from this machine's S-batch mirror first, then Maven Central.",
+    "why": "The plan pins feature 21 (compatible) for compile, observation and checker; expand found 21.0.13 on this machine. There is no commons-text build profile; the pinned POM's parent is commons-parent 104, the same as at #770, where this configuration became ready in one round. Central is the project's own repository for its releases and commons-parent; no unlisted source is named.",
+    "case": "pr-768",
+    "at": "2026-12-11T11:45:33+00:00"
+  },
+  {
+    "by": "setup agent of llm-dlc/loops/pr-commons-text-768-6142adec02c9-brief.md (Claude Opus 5.5)",
+    "what": "No earlier receipt or fixture reused for setup.",
+    "why": "The brief's earlier-work lookup found no prior matcher observation or shared fixture; the text-768 row of merge-intake-hardening-trees supplies the same pins but no prepared task, the #770 receipts are at other revisions, and examples 308 and 349 concern other APIs. Only the #770 step script is reused, adapted to these pins.",
+    "case": "pr-768",
+    "at": "2026-12-11T11:45:33+00:00"
+  }
+]
