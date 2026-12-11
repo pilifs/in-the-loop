@@ -176,6 +176,15 @@ class WaveView(unittest.TestCase):
         counts = view.yield_counts(repo, include_imports=False)
         self.assertEqual((counts["claims"]["finiteOnly"], counts["claims"]["open"]), (1, 1))
         self.assertEqual(counts["openChecksByRevision"], {"parent": 0, "fix": 1})
+        claim["formal"] = {"parent": {"status": "refuted", "receipt": "parent.json"},
+                           "fix": {"status": "established", "bounds": {"unwind": 32}, "receipt": "fix.json"}}
+        claim["role"] = "Formal obligation"
+        counts = view.yield_counts(repo, include_imports=False)
+        self.assertEqual((counts["fixSideProofPRs"], counts["pairedFormalPRs"]), (1, 0))
+        self.assertEqual((counts["claims"]["boundedFormal"], counts["claims"]["finiteOnly"]), (1, 0))
+        claim["role"] = "Control"
+        self.assertEqual(view.yield_counts(repo, include_imports=False)["fixSideProofPRs"], 0)
+        del claim["formal"]
         del claim["verdict"], claim["openChecks"]
         checked["publication"]["claims"][0]["sides"].pop("fix")
         counts = view.yield_counts(repo, include_imports=False)["claims"]

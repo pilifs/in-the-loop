@@ -364,7 +364,7 @@ def registered_questions(root, entry, brief):
         if not (directory / "plan.json").is_file():
             raise ValueError("freeze the routed project plan, prerequisites and controls before setup")
     if (directory / "plan.json").is_file():
-        from project_evidence import registered_plan
+        from project_evidence import pinned_runtime, registered_plan
         plan = registered_plan(directory, pair)
         if plan.get("route", {}).get("kind") == "pinned-source":
             return {"disposition": "pinned-source", "routingSha256": pair["routingSha256"], "questions": []}
@@ -372,6 +372,7 @@ def registered_questions(root, entry, brief):
                       if k in r} for r in plan["claims"]]
         if plan.get("blocker"):
             return {"firstBlocker": plan["blocker"], "questions": questions}
+        pinned_runtime(root, plan)
     else:
         questions = []
         for row in brief.splitlines():

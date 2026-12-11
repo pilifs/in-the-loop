@@ -151,9 +151,78 @@ def focused_reassessments(survey, reservation):
             "allowanceCents": {**survey["allowanceCents"], "evaluation": len(positions) * sum(reservation.values())}}
 
 
+def registration_reassessments(survey, reservation):
+    import effort_policy
+    import merge_intake
+
+    family = Path("llm-dlc/loops/rounds") / survey["parent"]
+    seals = [merge_wave_view.read_seal(ROOT, next((family / n / "results").glob("*.json")), survey["parent"])[0]
+             for n in ("1", "2", "3")]
+    held = {m["mergeIntake"]["merge"] for s in seals for m in s["members"] if m["outcome"]["state"] == "held-by-policy"}
+    last = seals[-1]
+    repair = json.loads((HERE / "registration-repair.json").read_bytes())
+    replays = {r["slot"]: r for r in repair["replays"]}
+    stops = {m["slot"]: m for m in last["members"] if m["outcome"]["state"] == "blocked"}
+    if last["sealSha256"] != repair["seal"] or not stops or set(stops) != set(replays):
+        raise ValueError("the registration replays must identify the blocked memberships of the third seal")
+
+    positions, views = [], {}
+    for slot, m in stops.items():
+        replay = replays[slot]
+        if m["mergeIntake"]["merge"] in held or replay["sealedStop"] != m["outcome"]["why"] or not replay["eligible"]:
+            raise ValueError("a successor needs a released subject and a reproduced change in eligibility")
+        prior = merge_intake.registration(ROOT, m["mergeIntake"])
+        position, = [p for p in prior["positions"] if p["position"] == m["position"]]
+        key = m["assessment"] + "-registered"
+        hint = asset(f"recovery/{m['assessment']}.md", "hint")
+        previous_view = prior["views"][m["requested"]["view"]]
+        paths = {a["path"]: a for a in previous_view["assets"]}
+        def add(path, role):
+            item = asset(ROOT / path, role)
+            paths[item["path"]] = item
+
+        add(Path(m["case"]) / "plan.json", "registration")
+        if paths[m["case"] + "/plan.json"]["sha256"] != replay["planSha256"]:
+            raise ValueError("the unanswered plan changed after the seal")
+        setup = json.loads((ROOT / replay["setup"]["request"]).read_bytes())
+        case, = setup["cases"]
+        if case["revisions"] != replay["revisions"] or case["pullRequest"].lower() != m["url"]:
+            raise ValueError("only this PR's single-case setup inputs belong in its view")
+        routing = setup["routingIndex"]
+        add(routing["path"], "registration")
+        if paths[routing["path"]]["sha256"] != routing["sha256"]:
+            raise ValueError("the original setup routing index differs from the request")
+        for name in (setup["batch"] + "-pin", setup["batch"]):
+            mapping = Path("verification/batches") / (name + ".json")
+            add(mapping, "receipt")
+            for path in sorted((ROOT / mapping.parent / "history" / name / "views").glob("*.json")):
+                add(path, "receipt")
+            for row in json.loads((ROOT / mapping).read_bytes())["rows"].values():
+                for attempt in row["history"]:
+                    job = attempt["job"]
+                    day = Path(job[:4]) / job[4:6] / job[6:8]
+                    add(Path("verification/jobs") / day / (job + ".json"), "registration")
+                    add(Path("verification/results") / day / job / "result.json", "receipt")
+        paths[hint["path"]] = hint
+        views[key] = {**previous_view, "assets": list(paths.values())}
+        positions.append({**position, "members": [{"view": key, "attempt": "reassessment", "assessment": key,
+                          "of": {"round": last["round"], "slot": slot}, "repairInformed": True,
+                          "reason": f"The registration replay admitted all {len(replay['eligible'])} previously unexecuted claims against the original setup.",
+                          "changedInputs": [hint["path"], f"Sealed plan SHA-256 {replay['planSha256']}.",
+                                            "The earlier registration, its case-specific routing index, batch maps and collectors are allocated."]}],
+                          "scope": "Check the repaired registration before setup. Exercise the public fixture and its preservation control on both revisions, then qualify the bounded target or record its first unsupported operation."})
+    config = effort_policy.for_request(ROOT)
+    return {**survey, "round": "4", "requires": [s["round"] for s in seals], "positions": positions, "views": views,
+            "decision": "Do the three admitted registration repairs reach the original JVM fixtures and a qualified fix-side verdict?",
+            "accepts": "Account for the two original pins, actual caller and control bytes, checker result, qualified target or first stop, unchanged setup owner, and fresh work under each named successor.",
+            "effortPolicy": {"policy": config["policy"], "config": config["configRef"]["path"], "sha256": config["configRef"]["sha256"]},
+            "policy": {"budget": "park"}, "phaseReservationsCents": reservation,
+            "allowanceCents": {**survey["allowanceCents"], "evaluation": len(positions) * sum(reservation.values())}}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("ordinal", type=int, choices=(1, 2, 3))
+    parser.add_argument("ordinal", type=int, choices=(1, 2, 3, 4))
     args = parser.parse_args()
     destination = HERE / f"wave-{args.ordinal}.json"
     if destination.exists():
@@ -164,7 +233,9 @@ if __name__ == "__main__":
     policy = json.loads(subprocess.check_output(
         [sys.executable, str(ROOT / "llm-dlc/tools/brief_queue.py"), "assembly"], cwd=ROOT))["policy"]
     reserved = {stage: proof_line.reservation(policy, stage) for stage in ("generate", "setup", "domain")}
-    if args.ordinal == 3:
+    if args.ordinal == 4:
+        wave = registration_reassessments(base, reserved)
+    elif args.ordinal == 3:
         wave = focused_reassessments(base, reserved)
     else:
         wave = register(base, merge_project.survey(ROOT, base), args.ordinal, snapshot, reserved)
