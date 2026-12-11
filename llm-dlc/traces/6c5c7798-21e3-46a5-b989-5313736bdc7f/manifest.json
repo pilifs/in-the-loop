@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-11T17:43:09.968Z",
-  "duration_seconds": 2247343,
+  "ended": "2026-12-11T17:48:15.289Z",
+  "duration_seconds": 2247649,
   "stats": {
-    "turns": 3825,
-    "api_calls": 16802,
-    "tool_calls": 14630,
+    "turns": 3826,
+    "api_calls": 16814,
+    "tool_calls": 14642,
     "tool_errors": 148,
     "compactions": 39,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 41676,
-      "output_tokens": 6809796,
-      "cache_read_input_tokens": 5339168624,
-      "cache_creation_input_tokens": 23984133
+      "input_tokens": 41702,
+      "output_tokens": 6815826,
+      "cache_read_input_tokens": 5344348085,
+      "cache_creation_input_tokens": 23993765
     }
   },
   "tools": {
-    "Bash": 14029,
+    "Bash": 14041,
     "SendMessage": 297,
     "Edit": 92,
     "ToolSearch": 48,
@@ -656,24 +656,24 @@
     {
       "index": 39,
       "started": "2026-12-11T08:23:25.971Z",
-      "ended": "2026-12-11T17:43:09.968Z",
-      "turns": 51,
-      "api_calls": 327,
+      "ended": "2026-12-11T17:48:15.289Z",
+      "turns": 52,
+      "api_calls": 339,
       "usage": {
-        "input_tokens": 762,
-        "output_tokens": 143199,
-        "cache_read_input_tokens": 85708178,
-        "cache_creation_input_tokens": 810394
+        "input_tokens": 788,
+        "output_tokens": 149229,
+        "cache_read_input_tokens": 90887639,
+        "cache_creation_input_tokens": 820026
       },
-      "peak_context_tokens": 427684
+      "peak_context_tokens": 437316
     }
   ],
   "log": {
-    "sha256": "7451468851da01bdf77004dcc4103b94229dbdae9be58d7effd00eb94d78ef99",
-    "bytes": 265659952,
-    "lines": 155633,
-    "gzip_bytes": 42163109,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/7451468851da01bdf77004dcc4103b94229dbdae9be58d7effd00eb94d78ef99.jsonl.gz"
+    "sha256": "5b10475c0e5a4acf7c24035aa7773df7acee91758be308d5912cb0f83c902a67",
+    "bytes": 265840877,
+    "lines": 155765,
+    "gzip_bytes": 42187529,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/5b10475c0e5a4acf7c24035aa7773df7acee91758be308d5912cb0f83c902a67.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -47615,227 +47615,235 @@
     },
     {
       "change_id": "pvwzmkzypttltrxyqwyvxmzvmwlmmlmq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0920485620db9e0ac99f3ebd4aa2a9f55233d8eb",
+      "immutable": true,
       "summary": "Queue the brief 17-one-session-per-brief-phase",
       "body": "The brief ~/code/scripts/analysis/17-one-session-per-brief-phase.md is copied unchanged to llm-dlc/loops/17-one-session-per-brief-phase.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end, with its own settings {\"kind\": \"product\", \"generate\": \"none\", \"setup\": \"none\", \"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"session\": \"previous\", \"proofMode\": \"single-parent\"}.",
       "log_sha256": "7b190247be2390a1e01fe6040742ff542d298cd6f95e69007ab8c52e703ea074"
     },
     {
       "change_id": "vvotxlntskwqpplutzpmoollvlukywrl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "8a5db4ea17b6db8c96188eca5a3f551e730e730c",
+      "immutable": true,
       "summary": "Park the family 17-one-session-per-brief-phase",
       "body": "`brief_queue.py families park`: the family 17-one-session-per-brief-phase is given no turn until the queue entry durable-brief-records is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: Queued at the end at the user's word (2026-12-11); the brief places itself as the next numbered product brief after 16. Parked behind durable-brief-records so it takes no free family turn before then (the user's admission rule of 2026-12-09, inventory N136).",
       "log_sha256": "0e882528c1288929118a9151b2573c723a4e5dd699e5d1a93c09d0b7a6d9610e"
     },
     {
       "change_id": "tkotxmtqvtmwpksunmowqqllmtqmvtnu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "8a30eb6a8e0f6a6252de95e27b96560063d22ec8",
+      "immutable": true,
       "summary": "Record that failed jobs' absent outputs are counted as missing originals",
       "body": "At the user's word (2026-12-11), from the dry run of the promotion of develop 76d884bd4061, a new open finding (provisional id VF-NEW-failed-job-outputs-counted-missing). The dry run's evidence counted 14 job-outputs originals as missing_input. Every one belongs to a job whose result is failed (13) or out of memory (1) and that wrote none of its declared outputs, so nothing was lost, but the state reads as a custody gap. It asks for a state of its own (not produced) keyed to the job's result. The user asked for no fix for now.",
       "log_sha256": "892b66de11b4609cfd0a17b59780129f9a3253463082f6797d3167dc001201ce"
     },
     {
       "change_id": "xmllzyzvnrkpxoptomomulkmwnvqqvtu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "218efdb2c2047cdc6bf68d3aaeab37f952f96b97",
+      "immutable": true,
       "summary": "Land the log fixes: manifest lag as a note, adopt-logs that checks published copies first",
       "body": "Merges rktvuwxxvzml (0a1ec6a7e8e8) and the two commits under it, wrqrswlvpzkq and tnrzuuyutkpw, from the in-the-loop-low-hanging-fixes workspace, at the user's word (2026-12-11). They treat cross-workspace manifest lag as a note on commits instead of an error (the N148 refusals that set round-1 and round-2 landings aside), stop adopt-logs from duplicating its spool, make adopt-logs check published URLs and retained archive copies first and take a single digest, scope the stamping of legacy trailers, and harden the lag diagnostics. The only conflict was 4e845798's trace manifest, which was regenerated from the merged session files. The tests of what the merge changes passed, 96 of 96 targets.",
       "log_sha256": "7e66451b45d97281bc7c3df094704dc38c3b0ec18249e9ce08f95b3e8b6d6137"
     },
     {
       "change_id": "yorvuuyuzttkkuwsyqluksyyomquxrvv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9eceaebadd04e94c35602e00da3e3207a44b4a87",
+      "immutable": true,
       "summary": "Release pr-json-java-1083-fdd889a05ba3-brief from its hold in the dead-letter list",
       "body": "`brief_queue.py release pr-json-java-1083-fdd889a05ba3-brief`: it returns to the brief queue at its place, at the line's 218efdb2c204.",
       "log_sha256": "e1f93c4465e0dd144608a765180680d52bed66c16d496996ed59dd60f2f8c705"
     },
     {
       "change_id": "sotrzvloxklzvnywkppvvpmmnuqrxozt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "674de3f313c5b689c2424b70086679b493b063d5",
+      "immutable": true,
       "summary": "Release pr-commons-text-768-6142adec02c9-brief from its hold in the dead-letter list",
       "body": "`brief_queue.py release pr-commons-text-768-6142adec02c9-brief`: it returns to the brief queue at its place, at the line's 9eceaebadd04.",
       "log_sha256": "e1f93c4465e0dd144608a765180680d52bed66c16d496996ed59dd60f2f8c705"
     },
     {
       "change_id": "qtxwqpmzwulzlpoknpskpzruttwytnln",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "5adc97329d12be71c725fd9424557ca3638aeb2a",
+      "immutable": true,
       "summary": "Change the settings of in-the-loop-merge-intake-hardening-2 on the brief queue",
       "body": "`brief_queue.py set in-the-loop-merge-intake-hardening-2`: {\"holdAfter\": \"yes\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "8434940b91f6936ee821aca3f58b0c645224f412968ffc52e9ecb6ac929f74e2"
     },
     {
       "change_id": "tytnnuoxuwnsqqwwukkqmwmsmxpqmpnn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f26efc50fe212a457aec59a46c0e7aafe7c9ef80",
+      "immutable": true,
       "summary": "Number the findings the landing brought",
       "body": "A finding is written under a provisional id and numbered on the line, where one writer works at a time, so that two sessions never take the same number (llm-dlc/tools/finding_numbers.py): VF-NEW-failed-job-outputs-counted-missing is VF-130. The ids were rewritten in 1 file(s), and verification/finding-ids.json records each, for the commit messages and logs that keep the provisional id.",
       "log_sha256": "a32760186ba8fb5f1153262951c7875abf479b12a9a43e31eb2ead71f0889f69"
     },
     {
       "change_id": "zkroulqqtsqmwylsksrurvuotollrsxq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "247e14d451375f49e76025a796c0a4d17b377fad",
+      "immutable": true,
       "summary": "Record the completed project phase",
       "body": "pr-commons-text-768-6142adec02c9-brief-setup finished its pinned setup phase.",
       "log_sha256": "a32760186ba8fb5f1153262951c7875abf479b12a9a43e31eb2ead71f0889f69"
     },
     {
       "change_id": "mlkuyukrvsmyqyvmlmpnmppqvzksnnnn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "23a1b184650c8c466f5e70b1dd45f117444e48ac",
+      "immutable": true,
       "summary": "Put the setup record of pr-commons-text-768-6142adec02c9-brief into its brief",
       "body": "The setup run pr-commons-text-768-6142adec02c9-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/pr-commons-text-768-6142adec02c9-brief.md and ~/code/in-the-loop/verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/pr-commons-text-768-6142adec02c9-brief.md, for the domain agent.",
       "log_sha256": "a32760186ba8fb5f1153262951c7875abf479b12a9a43e31eb2ead71f0889f69"
     },
     {
       "change_id": "quxwkouqtyvtkulvlskylnzrmumsyprk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6ebf5fac58445f1b1f3c7d408fca63f2ce66d927",
+      "immutable": true,
       "summary": "Record the watcher’s decisions and queue log for pr-json-java-1083-fdd889a05ba3-brief-setup",
       "body": "Record the watcher’s progress on the single-agent run pr-json-java-1083-fdd889a05ba3-brief-setup before landing its work.",
       "log_sha256": "d7e0cf187140263e4cd369e715877a41bbec062a8981364b0522d044e924fb62"
     },
     {
       "change_id": "npnzqquspzxyxupumxlqrysmmmpzvqyz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "cc821c4497e36a03976d50d194ad4cabcb7cc320",
+      "immutable": true,
       "summary": "Record the completed project phase",
       "body": "pr-json-java-1083-fdd889a05ba3-brief-setup finished its pinned setup phase.",
       "log_sha256": "6f96b26b7831b6c25328e81af4bd381939754f9a2bdadbef882aebb40c2e3a53"
     },
     {
       "change_id": "tttpstnkrllolzmklxqvkkwokqnlmtop",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "bb9681d43292dde9899463c14bd31d7bcb81b67a",
+      "immutable": true,
       "summary": "Put the setup record of pr-json-java-1083-fdd889a05ba3-brief into its brief",
       "body": "The setup run pr-json-java-1083-fdd889a05ba3-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/pr-json-java-1083-fdd889a05ba3-brief.md and ~/code/in-the-loop/verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/pr-json-java-1083-fdd889a05ba3-brief.md, for the domain agent.",
       "log_sha256": "6f96b26b7831b6c25328e81af4bd381939754f9a2bdadbef882aebb40c2e3a53"
     },
     {
       "change_id": "rmyvxumtwkorlvqwpzvvomvoqqzrswtx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "8e654755966452c61530fca3f164123e345d563e",
+      "immutable": true,
       "summary": "Freeze the intake effort and its evidence before the phase",
       "body": "pr-commons-text-768-6142adec02c9-brief",
       "log_sha256": "b18c8dd92f303a8a9c3f497d5446ce623ca460d8b8a79e5ab886f1ca5e7b239e"
     },
     {
       "change_id": "smpwspnsutpsstqkzporpovqmwnkpqvr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "392ba81c6f46ff5931277209debf1a5f338ab6fd",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-commons-text-768-6142adec02c9-brief owns the domain phase of its pinned comparison.",
       "log_sha256": "b18c8dd92f303a8a9c3f497d5446ce623ca460d8b8a79e5ab886f1ca5e7b239e"
     },
     {
       "change_id": "tmuoppvmmnpmvmoxlomwsmvprlxsswnr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "173792ce54aa170f061f2c22b836cbf8d5e5a81d",
+      "immutable": true,
       "summary": "Freeze the intake effort and its evidence before the phase",
       "body": "pr-json-java-1083-fdd889a05ba3-brief",
       "log_sha256": "b18c8dd92f303a8a9c3f497d5446ce623ca460d8b8a79e5ab886f1ca5e7b239e"
     },
     {
       "change_id": "lptrlopsoxpwusrlokotnwqxzwmpqwmn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2f951710adef9c419756f8fd74f247166a1e4a7f",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-json-java-1083-fdd889a05ba3-brief owns the domain phase of its pinned comparison.",
       "log_sha256": "b18c8dd92f303a8a9c3f497d5446ce623ca460d8b8a79e5ab886f1ca5e7b239e"
     },
     {
       "change_id": "sqszzpluntornwwmvnvrpwpnuxmmxsqo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2b68699225a8571ed26417c94efab05402ddb2e0",
+      "immutable": true,
       "summary": "Move 17-one-session-per-brief-phase on the brief queue",
       "body": "17-one-session-per-brief-phase (queued) is moved before merged-pr-effort-and-live-evaluation-2 on the brief queue (llm-dlc/tools/brief_queue.py move). Until 2026-12-04 `move` wrote this line of the queue's log and committed nothing, so the line went into whichever commit came next. Its records, its runs and the steps it has taken stay as they are.",
       "log_sha256": "b18c8dd92f303a8a9c3f497d5446ce623ca460d8b8a79e5ab886f1ca5e7b239e"
     },
     {
       "change_id": "xrrpollsmolovxspnxuqzukurlquzzww",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b1a87096416e05cc5793a5c9488901eb2c77f9ad",
+      "immutable": true,
       "summary": "Move durable-brief-records on the brief queue",
       "body": "durable-brief-records (queued) is moved after 17-one-session-per-brief-phase on the brief queue (llm-dlc/tools/brief_queue.py move). Until 2026-12-04 `move` wrote this line of the queue's log and committed nothing, so the line went into whichever commit came next. Its records, its runs and the steps it has taken stay as they are.",
       "log_sha256": "b18c8dd92f303a8a9c3f497d5446ce623ca460d8b8a79e5ab886f1ca5e7b239e"
     },
     {
       "change_id": "kuolqrrtwkkqysyuxyyluotlsnttxksz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "dba5c98bb2de798f231f2fe3d0334e84d764ab80",
+      "immutable": true,
       "summary": "Park the family 17-one-session-per-brief-phase",
       "body": "`brief_queue.py families park`: the family 17-one-session-per-brief-phase is given no turn until the queue entry in-the-loop-merge-intake-hardening-2 is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: The user's queue order of 2026-12-11: 08-2, 17, 16, 09-2, lean-live-hardening-5, proof-follow-ups, proof-backlog-sweep, bau, the transfer-10 round-3 handoff, Kafka. Parked behind the entry before it, so it takes no free family turn early (the admission rule, N136).",
       "log_sha256": "4ea63ec47ef2cb67a771fda43ed6ceac49c0ac95963574420ce9c639ce8561bc"
     },
     {
       "change_id": "szqoqlolzypnlqywnqnwzzxonnlymlpr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7a5edad4eca58765009f1c0257acc58c32603198",
+      "immutable": true,
       "summary": "Park the family durable-brief-records",
       "body": "`brief_queue.py families park`: the family durable-brief-records is given no turn until the queue entry 17-one-session-per-brief-phase is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: The user's queue order of 2026-12-11: 08-2, 17, 16, 09-2, lean-live-hardening-5, proof-follow-ups, proof-backlog-sweep, bau, the transfer-10 round-3 handoff, Kafka. Parked behind the entry before it, so it takes no free family turn early (the admission rule, N136).",
       "log_sha256": "4ea63ec47ef2cb67a771fda43ed6ceac49c0ac95963574420ce9c639ce8561bc"
     },
     {
       "change_id": "lkwyktxxzowtnzsvoxlmkonlxxmmzwnp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "25185005c741bf7e6cc6c8c5e6771af012cd365c",
+      "immutable": true,
       "summary": "Park the family merged-pr-effort-and-live-evaluation-2",
       "body": "`brief_queue.py families park`: the family merged-pr-effort-and-live-evaluation-2 is given no turn until the queue entry durable-brief-records is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: The user's queue order of 2026-12-11: 08-2, 17, 16, 09-2, lean-live-hardening-5, proof-follow-ups, proof-backlog-sweep, bau, the transfer-10 round-3 handoff, Kafka. Parked behind the entry before it, so it takes no free family turn early (the admission rule, N136).",
       "log_sha256": "4ea63ec47ef2cb67a771fda43ed6ceac49c0ac95963574420ce9c639ce8561bc"
     },
     {
       "change_id": "nwnwkmknnzyqwqyswvqzqpnxuvupkrsw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2c4f22bc8cb5cd26282d52ea5ffaee9646b5a494",
+      "immutable": true,
       "summary": "Park the family in-the-loop-lean-live-hardening-5",
       "body": "`brief_queue.py families park`: the family in-the-loop-lean-live-hardening-5 is given no turn until the queue entry merged-pr-effort-and-live-evaluation-2 is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: The user's queue order of 2026-12-11: 08-2, 17, 16, 09-2, lean-live-hardening-5, proof-follow-ups, proof-backlog-sweep, bau, the transfer-10 round-3 handoff, Kafka. Parked behind the entry before it, so it takes no free family turn early (the admission rule, N136).",
       "log_sha256": "4ea63ec47ef2cb67a771fda43ed6ceac49c0ac95963574420ce9c639ce8561bc"
     },
     {
       "change_id": "xlwsrntorortxqwsozxuyqymnrkqmumv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "341702c8e555a9fccaa615cfb99b5fe9c9f9cdda",
+      "immutable": true,
       "summary": "Park the family proof-follow-ups",
       "body": "`brief_queue.py families park`: the family proof-follow-ups is given no turn until the queue entry in-the-loop-lean-live-hardening-5 is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: The user's queue order of 2026-12-11: 08-2, 17, 16, 09-2, lean-live-hardening-5, proof-follow-ups, proof-backlog-sweep, bau, the transfer-10 round-3 handoff, Kafka. Parked behind the entry before it, so it takes no free family turn early (the admission rule, N136).",
       "log_sha256": "4ea63ec47ef2cb67a771fda43ed6ceac49c0ac95963574420ce9c639ce8561bc"
     },
     {
       "change_id": "nnsuzqzwlmrllqnvztullpkopknqxwuo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a17a66fa6d4f63fa5bc54239bf6b8f31c0412a19",
+      "immutable": true,
       "summary": "Park the family proof-backlog-sweep",
       "body": "`brief_queue.py families park`: the family proof-backlog-sweep is given no turn until the queue entry proof-follow-ups-brief is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: The user's queue order of 2026-12-11: 08-2, 17, 16, 09-2, lean-live-hardening-5, proof-follow-ups, proof-backlog-sweep, bau, the transfer-10 round-3 handoff, Kafka. Parked behind the entry before it, so it takes no free family turn early (the admission rule, N136).",
       "log_sha256": "4ea63ec47ef2cb67a771fda43ed6ceac49c0ac95963574420ce9c639ce8561bc"
     },
     {
       "change_id": "msowsumolwsoszqrrovqtyzwkntqroun",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2a60439835ff2171e0b4496aee0d48fb3cf4efb8",
+      "immutable": true,
       "summary": "Park the family bau",
       "body": "`brief_queue.py families park`: the family bau is given no turn until the queue entry proof-backlog-sweep is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: The user's queue order of 2026-12-11: 08-2, 17, 16, 09-2, lean-live-hardening-5, proof-follow-ups, proof-backlog-sweep, bau, the transfer-10 round-3 handoff, Kafka. Parked behind the entry before it, so it takes no free family turn early (the admission rule, N136).",
       "log_sha256": "4ea63ec47ef2cb67a771fda43ed6ceac49c0ac95963574420ce9c639ce8561bc"
     },
     {
       "change_id": "osnxvnrmpzrsrpmnkvmvlulnxzwrkokx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2e2c7a6999e86775cd29baf2f8e6aecab38a711d",
+      "immutable": true,
       "summary": "Land main:9's setup hardening, blocked-setup auto-resume and runner tending",
       "body": "Merges mrpopvxrswwu (3203a9f25914), oolxtqmwpqzr and rxorzkyosorl from the in-the-loop-low-hanging-fixes workspace (agy, main:9), at the user's word (2026-12-11). They harden setup task selection (Maven reactor filtering, the Gradle cache flag gate, a per-case template.tool), validate plan match and version declarations and batch names at submit, recover a re-pinned pins.json across pin history, keep the script inventory current when a landing's check fails, exclude superseded jobs and auto-resume a setup phase whose readiness returns, label attention as the watcher's or a person's, and have brief_queue.py watch tend the runner. The only conflict was 4e845798's trace manifest, which was regenerated. The tests of what the merge changes passed, 115 of 115 targets.",
       "log_sha256": "61836315a5ba88a575d5e2779dcb0fef336463419fb13a46c8ba402f5fcd9791"
     },
     {
       "change_id": "ynnnuoruzrtukwlmtmrnkosxotsnxvym",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "205bf572161db1aa9369433c3a83d8bb30bcadaf",
+      "immutable": true,
       "summary": "Land main:14's merged-subject-effort/v2 policy (N164)",
       "body": "Merges oywxuywmroox (05599dcc51) from the in-the-loop-effort-policy workspace (agy, main:14), at the user's word (2026-12-11). It replaces the v1 subject-kind lookup with merged-subject-effort/v2 and a configurable llm-dlc/effort-policy.json: routine is reachable from qualified earlier reviews, tiers read project experience, confidence and consequence, novel no longer comes from a keyword regex on changed Java lines, automatic increases are counted per phase with operator overrides recorded apart, and v1 waves replay as before. Re-rating 07's 132 merges moves the tiers from 16 scope, 0 routine, 104 transfer, 12 novel to 16 scope, 13 routine, 95 transfer, 8 novel. It also pins v2 in the preregistration of llm-dlc/loops/09-merged-pr-effort-and-live-evaluation.md. The only conflicts were fd6bbba7's trace files, regenerated from the merged session files. The tests of what the merge changes passed, 85 of 85 targets.",
       "log_sha256": "7451468851da01bdf77004dcc4103b94229dbdae9be58d7effd00eb94d78ef99"
+    },
+    {
+      "change_id": "nponrxlwsvwowlkowmqvqsxwqzpzuxzk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 2 readiness request(s) for Jackson Core #1769 (verification pending)",
+      "body": "Jobs 20261211-174809-resolve-50977fb46972-pr-1769-the-plan-s and 20261211-174809-resolve-a333b9b3db8c-pr-1769-build-the-j resolve the readiness that #1769's caller-runtime and landed-tests jobs (round 2 of in-the-loop-merge-intake-hardening-2) wait on. They were admitted by the watcher with pipeline.py resolve, because no wait was running to admit them while the queue was held for the log fixes.",
+      "log_sha256": "5b10475c0e5a4acf7c24035aa7773df7acee91758be308d5912cb0f83c902a67"
     }
   ],
   "logs": {
@@ -54522,6 +54530,12 @@
       "lines": 97746,
       "gzip_bytes": 25391530,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/5b02fd452dcec03719079d0bf467ae514491fd77d743e4e1ddbedf009e5828bd.jsonl.gz"
+    },
+    "5b10475c0e5a4acf7c24035aa7773df7acee91758be308d5912cb0f83c902a67": {
+      "bytes": 265840877,
+      "lines": 155765,
+      "gzip_bytes": 42187529,
+      "url": null
     },
     "5b1881f02c4703770b3dcdec0424b34ab4db1e04cdbfcf6c342b617ea9351488": {
       "bytes": 160142977,

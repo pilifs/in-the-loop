@@ -859,176 +859,176 @@
     },
     {
       "change_id": "tnrzuuyutkpwqmrrokqxwykylpuktoou",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0acbb3204349442b4f89eb2cbbde8afa43cc9d7a",
+      "immutable": true,
       "summary": "Treat cross-workspace manifest lag as a note on commits and stop adopt-logs spool duplication",
       "body": "Keep check_trailers strict_elsewhere=True for integration (--trace-inputs), --rendered, --full, and push, while downgrading sibling-listed manifest lag on ordinary side-workspace commit/check to a note that tells agents not to run adopt-logs. Update sync.py adopt-logs (adoption/LogSources) to verify host archive custody (state=archived) and recover missing logs into shared host custody instead of copying ~96 GiB of historical logs into worker checkouts, while adding --session SID (materializes only named session(s)) and --materialize for explicit local copies; cache TraceClosures per run. Update CLAUDE.md, operating-notes.md, specification.md, fork_record.py, and committed fork records to point at --session SID rather than bulk adopt-logs. Verified with test_workspaces.py (34/34), test_fork_record.py (62/62), agent_client.py instructions (--client agy and codex, 0 problems), test_costs.py lint (0 problems), and test_costs.py run --changed (91/91 Python suites, 1,764 tests passed, 0 skipped; 1 unrelated verified-retry flake in verification/test_pipeline.py).",
       "log_sha256": "a0fe10c6437bca10615c988b5145ee3bc949c8aab706d120249cbd65c2ec6f4b"
     },
     {
       "change_id": "wrqrswlvpzkqwxrkkoprlwwulynpvsws",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "af1cb0e3267521e3382f5244a94bd3cb4eae61d5",
+      "immutable": true,
       "summary": "Check published URLs and retained archive copies first in adopt-logs",
       "body": "In sync.py adoption(materialize=False), classify published/resealed logs before probing the host archive and iterate ordinary_log_paths(sha) in reverse (retained first, matching TraceReader.resolve) so receipted nlink==1 retained copies avoid decompressing legacy hard-linked spool files. Cuts live adopt-logs --local on 8,883 logs from >60s (legacy spool gunzip) to 12.6s with 0 files copied into the workspace. Verified with test_workspaces.py (34/34 passed) and live sync.py adopt-logs --local.",
       "log_sha256": "53ec1835ab4d8437b7dacb5e71260aa855a8955c5dc282784a639e7b3c1686a6"
     },
     {
       "change_id": "pvwzmkzypttltrxyqwyvxmzvmwlmmlmq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0920485620db9e0ac99f3ebd4aa2a9f55233d8eb",
+      "immutable": true,
       "summary": "Queue the brief 17-one-session-per-brief-phase",
       "body": "The brief ~/code/scripts/analysis/17-one-session-per-brief-phase.md is copied unchanged to llm-dlc/loops/17-one-session-per-brief-phase.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end, with its own settings {\"kind\": \"product\", \"generate\": \"none\", \"setup\": \"none\", \"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"session\": \"previous\", \"proofMode\": \"single-parent\"}.",
       "log_sha256": "e5d01e9fbb22c417ed503a0aa2f851cf6b5b34e93e1aeb8320d95c61388d87c6"
     },
     {
       "change_id": "vvotxlntskwqpplutzpmoollvlukywrl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "8a5db4ea17b6db8c96188eca5a3f551e730e730c",
+      "immutable": true,
       "summary": "Park the family 17-one-session-per-brief-phase",
       "body": "`brief_queue.py families park`: the family 17-one-session-per-brief-phase is given no turn until the queue entry durable-brief-records is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: Queued at the end at the user's word (2026-12-11); the brief places itself as the next numbered product brief after 16. Parked behind durable-brief-records so it takes no free family turn before then (the user's admission rule of 2026-12-09, inventory N136).",
       "log_sha256": "75e45e4246d0e539d2e5efc83d07a768237e66a2f5cfce69eac5929a53074e67"
     },
     {
       "change_id": "rktvuwxxvzmlyuuoxrlpslqvxlwkklrt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0a1ec6a7e8e8a86ecc7df3a7d4fd2f6962df66c2",
+      "immutable": true,
       "summary": "Scope legacy trailer stamping, harden lag diagnostics, and add single-digest adopt-logs",
       "body": "Legacy link_commits() previously selected mutable ancestors by author_date overlap, which rewrote shared ancestors with a session's first trailer and caused sibling workspaces to inherit unbound trailers before receiving the manifest. link_commits() now stamps only the change the session produced (@ or BESIDE['change'] when current=True) plus earlier mutable ancestors with explicit producer evidence in commits-made.jsonl (commits_made_by), while still reading historical trailers as before.\n\ncheck_trailers() and listed_elsewhere() now establish inherited lag only when the commit is a shared ancestor of a specific unambiguous producer revision (preferring default or a unique earliest root among non-default holders) and name the affected change, producer workspace, producer revision, and remedy. Locally introduced unbound trailers, ambiguous non-default origins, previously bound digests removed from an otherwise intact manifest, and all strict admission checks (--trace-inputs --json, --rendered, --full, push, writer_checks) remain errors.\n\nsync.py adopt-logs gains repeatable --digest SHA for explicit single-digest materialization (creating only the requested verified file) and refuses withdrawn, resealed, closed, or unbound digests without materializing superseded payloads. Updated CLAUDE.md, llm-dlc/operating-notes.md, llm-dlc/specification.md, fork_record.py, test_shared_working_copy.py, test_workspaces.py (four acceptance tests), and lib/tests/costs.json.",
       "log_sha256": "2436eb39911bdb77d9d3ed6970af6057445263f1beeacdb071bcc9cd9433a010"
     },
     {
       "change_id": "tkotxmtqvtmwpksunmowqqllmtqmvtnu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "8a30eb6a8e0f6a6252de95e27b96560063d22ec8",
+      "immutable": true,
       "summary": "Record that failed jobs' absent outputs are counted as missing originals",
       "body": "At the user's word (2026-12-11), from the dry run of the promotion of develop 76d884bd4061, a new open finding (provisional id VF-NEW-failed-job-outputs-counted-missing). The dry run's evidence counted 14 job-outputs originals as missing_input. Every one belongs to a job whose result is failed (13) or out of memory (1) and that wrote none of its declared outputs, so nothing was lost, but the state reads as a custody gap. It asks for a state of its own (not produced) keyed to the job's result. The user asked for no fix for now.",
       "log_sha256": "56592d1f2994ae77c81d6094f68dccae277ba504ed559e0564c174aa4997040b"
     },
     {
       "change_id": "xmllzyzvnrkpxoptomomulkmwnvqqvtu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "218efdb2c2047cdc6bf68d3aaeab37f952f96b97",
+      "immutable": true,
       "summary": "Land the log fixes: manifest lag as a note, adopt-logs that checks published copies first",
       "body": "Merges rktvuwxxvzml (0a1ec6a7e8e8) and the two commits under it, wrqrswlvpzkq and tnrzuuyutkpw, from the in-the-loop-low-hanging-fixes workspace, at the user's word (2026-12-11). They treat cross-workspace manifest lag as a note on commits instead of an error (the N148 refusals that set round-1 and round-2 landings aside), stop adopt-logs from duplicating its spool, make adopt-logs check published URLs and retained archive copies first and take a single digest, scope the stamping of legacy trailers, and harden the lag diagnostics. The only conflict was 4e845798's trace manifest, which was regenerated from the merged session files. The tests of what the merge changes passed, 96 of 96 targets.",
       "log_sha256": "2a4e4c39b5b37adeea2d445d3e2ebcf3c312427424c47a13e47d3c6ab1c58241"
     },
     {
       "change_id": "yorvuuyuzttkkuwsyqluksyyomquxrvv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9eceaebadd04e94c35602e00da3e3207a44b4a87",
+      "immutable": true,
       "summary": "Release pr-json-java-1083-fdd889a05ba3-brief from its hold in the dead-letter list",
       "body": "`brief_queue.py release pr-json-java-1083-fdd889a05ba3-brief`: it returns to the brief queue at its place, at the line's 218efdb2c204.",
       "log_sha256": "2a4e4c39b5b37adeea2d445d3e2ebcf3c312427424c47a13e47d3c6ab1c58241"
     },
     {
       "change_id": "sotrzvloxklzvnywkppvvpmmnuqrxozt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "674de3f313c5b689c2424b70086679b493b063d5",
+      "immutable": true,
       "summary": "Release pr-commons-text-768-6142adec02c9-brief from its hold in the dead-letter list",
       "body": "`brief_queue.py release pr-commons-text-768-6142adec02c9-brief`: it returns to the brief queue at its place, at the line's 9eceaebadd04.",
       "log_sha256": "2a4e4c39b5b37adeea2d445d3e2ebcf3c312427424c47a13e47d3c6ab1c58241"
     },
     {
       "change_id": "qtxwqpmzwulzlpoknpskpzruttwytnln",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "5adc97329d12be71c725fd9424557ca3638aeb2a",
+      "immutable": true,
       "summary": "Change the settings of in-the-loop-merge-intake-hardening-2 on the brief queue",
       "body": "`brief_queue.py set in-the-loop-merge-intake-hardening-2`: {\"holdAfter\": \"yes\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "2a4e4c39b5b37adeea2d445d3e2ebcf3c312427424c47a13e47d3c6ab1c58241"
     },
     {
       "change_id": "tytnnuoxuwnsqqwwukkqmwmsmxpqmpnn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f26efc50fe212a457aec59a46c0e7aafe7c9ef80",
+      "immutable": true,
       "summary": "Number the findings the landing brought",
       "body": "A finding is written under a provisional id and numbered on the line, where one writer works at a time, so that two sessions never take the same number (llm-dlc/tools/finding_numbers.py): VF-NEW-failed-job-outputs-counted-missing is VF-130. The ids were rewritten in 1 file(s), and verification/finding-ids.json records each, for the commit messages and logs that keep the provisional id.",
       "log_sha256": "b9859cd0b17c7d9f86a12177065e6ed6383c01cad48f58c85fb8788bc644cf4d"
     },
     {
       "change_id": "zkroulqqtsqmwylsksrurvuotollrsxq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "247e14d451375f49e76025a796c0a4d17b377fad",
+      "immutable": true,
       "summary": "Record the completed project phase",
       "body": "pr-commons-text-768-6142adec02c9-brief-setup finished its pinned setup phase.",
       "log_sha256": "66ea7a51c4d66345706c537fc827dc21004c60c13d742bb7d2c9650bc7d18444"
     },
     {
       "change_id": "mlkuyukrvsmyqyvmlmpnmppqvzksnnnn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "23a1b184650c8c466f5e70b1dd45f117444e48ac",
+      "immutable": true,
       "summary": "Put the setup record of pr-commons-text-768-6142adec02c9-brief into its brief",
       "body": "The setup run pr-commons-text-768-6142adec02c9-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/pr-commons-text-768-6142adec02c9-brief.md and ~/code/in-the-loop/verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/pr-commons-text-768-6142adec02c9-brief.md, for the domain agent.",
       "log_sha256": "eb0cc586e519829f2c4c0bb47350721be9dc13ce8ff4ec5147bd7b3055248505"
     },
     {
       "change_id": "szqoqlolzypnlqywnqnwzzxonnlymlpr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7a5edad4eca58765009f1c0257acc58c32603198",
+      "immutable": true,
       "summary": "Park the family durable-brief-records",
       "body": "`brief_queue.py families park`: the family durable-brief-records is given no turn until the queue entry 17-one-session-per-brief-phase is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: The user's queue order of 2026-12-11: 08-2, 17, 16, 09-2, lean-live-hardening-5, proof-follow-ups, proof-backlog-sweep, bau, the transfer-10 round-3 handoff, Kafka. Parked behind the entry before it, so it takes no free family turn early (the admission rule, N136).",
       "log_sha256": "d743d976f4186e6d7b54a33b3b6fb521c2c1bc38f2f0699a13e1fedd42795ddd"
     },
     {
       "change_id": "lkwyktxxzowtnzsvoxlmkonlxxmmzwnp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "25185005c741bf7e6cc6c8c5e6771af012cd365c",
+      "immutable": true,
       "summary": "Park the family merged-pr-effort-and-live-evaluation-2",
       "body": "`brief_queue.py families park`: the family merged-pr-effort-and-live-evaluation-2 is given no turn until the queue entry durable-brief-records is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: The user's queue order of 2026-12-11: 08-2, 17, 16, 09-2, lean-live-hardening-5, proof-follow-ups, proof-backlog-sweep, bau, the transfer-10 round-3 handoff, Kafka. Parked behind the entry before it, so it takes no free family turn early (the admission rule, N136).",
       "log_sha256": "1d98fa5bd6fa2a3a9650c66eb28c26307d022afda05509f1c88403e542aac6ee"
     },
     {
       "change_id": "nwnwkmknnzyqwqyswvqzqpnxuvupkrsw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2c4f22bc8cb5cd26282d52ea5ffaee9646b5a494",
+      "immutable": true,
       "summary": "Park the family in-the-loop-lean-live-hardening-5",
       "body": "`brief_queue.py families park`: the family in-the-loop-lean-live-hardening-5 is given no turn until the queue entry merged-pr-effort-and-live-evaluation-2 is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: The user's queue order of 2026-12-11: 08-2, 17, 16, 09-2, lean-live-hardening-5, proof-follow-ups, proof-backlog-sweep, bau, the transfer-10 round-3 handoff, Kafka. Parked behind the entry before it, so it takes no free family turn early (the admission rule, N136).",
       "log_sha256": "c7662c5ad8382e7dbd6376805cc65a98d6a3d15b875ee4bdf9b549489f7f37db"
     },
     {
       "change_id": "xlwsrntorortxqwsozxuyqymnrkqmumv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "341702c8e555a9fccaa615cfb99b5fe9c9f9cdda",
+      "immutable": true,
       "summary": "Park the family proof-follow-ups",
       "body": "`brief_queue.py families park`: the family proof-follow-ups is given no turn until the queue entry in-the-loop-lean-live-hardening-5 is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: The user's queue order of 2026-12-11: 08-2, 17, 16, 09-2, lean-live-hardening-5, proof-follow-ups, proof-backlog-sweep, bau, the transfer-10 round-3 handoff, Kafka. Parked behind the entry before it, so it takes no free family turn early (the admission rule, N136).",
       "log_sha256": "a00f9f688a5dfeacf107a59a48676faeb45200793e09b28b63c08a6a261f7655"
     },
     {
       "change_id": "nnsuzqzwlmrllqnvztullpkopknqxwuo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a17a66fa6d4f63fa5bc54239bf6b8f31c0412a19",
+      "immutable": true,
       "summary": "Park the family proof-backlog-sweep",
       "body": "`brief_queue.py families park`: the family proof-backlog-sweep is given no turn until the queue entry proof-follow-ups-brief is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: The user's queue order of 2026-12-11: 08-2, 17, 16, 09-2, lean-live-hardening-5, proof-follow-ups, proof-backlog-sweep, bau, the transfer-10 round-3 handoff, Kafka. Parked behind the entry before it, so it takes no free family turn early (the admission rule, N136).",
       "log_sha256": "46d7e8edd6e7cb8162c0a77da913756e65183fdc7b002f56b255fbdf5a0f82e2"
     },
     {
       "change_id": "msowsumolwsoszqrrovqtyzwkntqroun",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2a60439835ff2171e0b4496aee0d48fb3cf4efb8",
+      "immutable": true,
       "summary": "Park the family bau",
       "body": "`brief_queue.py families park`: the family bau is given no turn until the queue entry proof-backlog-sweep is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: The user's queue order of 2026-12-11: 08-2, 17, 16, 09-2, lean-live-hardening-5, proof-follow-ups, proof-backlog-sweep, bau, the transfer-10 round-3 handoff, Kafka. Parked behind the entry before it, so it takes no free family turn early (the admission rule, N136).",
       "log_sha256": "7833ac7ca26c0ba7eefc6e821f5bd69251f6876ec160800c063b15aa3167eb73"
     },
     {
       "change_id": "rxorzkyosorluumwpoklppnnloxluoqy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "621fd958977bcd4cf5418568527786b562429a97",
+      "immutable": true,
       "summary": "Harden setup task selection, plan validation, batch checks, and landing script inventory",
       "body": "jobs/case_task.py: parse Maven <modules> recursively from pom.xml (honoring top-level and activeByDefault profiles, ignoring comments) and intersect auto-detected Maven modules and tests with the reactor so standalone subprojects (Jackson Core #1775 jmh/pom.xml) are not passed to -pl; keep root '.' in -pl when both root and a submodule change. Added unit tests for reactor filtering and gradle_cache_flags (#1078).\n\njobs/template.py: add optional per-case template.tool override ('maven' or 'gradle') and pass preferred tool into detect() so dual-build repos can pick Maven without waiting for a shared profile commit.\n\njobs/setup.py and llm-dlc/tools/project_environment.py: avoid raw KeyError('match') in qualify() when a plan environment omits match/version (Jackson Core #1847), stop setup.py record via runtime_stops() on missing match/version, and surface missing tasks in external environments.ROLE.setup (#701). Extended from_diff() and output_of(..., historical=True) to reconstruct modified pins.json across multi-pin history and batched collections.\n\njobs/batch.py, jobs/assembly_records.py, llm-dlc/tools/landing.py, and writer_projections.py: validate manifest['batch'] against worker PHASE_RULES['batches'] at submit time (Codec #434 / N153) with the exact required {entry}-* prefix; always update script_inventory() when a merge commit landed even if post-commit check fails (Commons Text #768 / oopyyzlk); tolerate pre-existing trace check errors on script-inventory and test-costs commits (Collections #701); and schedule script-inventory projections for 100755 executable verification scripts.",
       "log_sha256": "906de6779d3216c32036530c2cbf4ca40924f984e579a9767401acc7eb5489d8"
     },
     {
       "change_id": "oolxtqmwpqzrpwvkqmzuqskkomltnrpn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "421261d6212cf0b5b82915681612da3bf467efbf",
+      "immutable": true,
       "summary": "Restore sibling manifests from parent szqoqlolzypn",
       "body": "Restored llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/manifest.json and 6c5c7798-21e3-46a5-b989-5313736bdc7f/manifest.json from parent szqoqlolzypn after rxorzkyosorl's working copy snapshotted pre-rewrite copies when default updated szqoqlolzypn.",
       "log_sha256": "dd114d4b00ff8d007a1da9d2bf0068182e8fab7c203c2853971937d25652de10"
     },
     {
       "change_id": "mrpopvxrswwuxkslrlprmlwkpxtrunnl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3203a9f25914d14ce4e432ebc6bf54b28516a841",
+      "immutable": true,
       "summary": "Auto-resume blocked setup retries, split watcher attention label, and tend runner from queue watch",
       "body": "llm-dlc/tools/proof_line.py: exclude superseded jobs (supersededBy) in jobs_of() so replaced Gradle/jmh failures never permanently poison stuck/attention (#1775, #1078); during setup, auto-resume once per distinct blocked-only job set (up to OWED_LIMIT times per run, recorded in entry['continued']) when a readiness resolution returns and blocks dependent tasks; record structured actor ('person' only for sign-in stops, 'watcher' otherwise) on entry['attention'].\n\nllm-dlc/tools/families.py: add 'watcher' to OUTSIDE and return attention_actor(attention) in stand() and signature() so brief_queue.py families/status displays 'waits for a watcher' instead of misleadingly showing 'waits for a person' for watcher-actionable stops (#1775, #1078).\n\nllm-dlc/tools/queue_keeping.py & brief_queue.py: factor run-independent ensure_runner() and tend_watch() (collecting finished jobs, admitting unanswered readiness resolutions, and starting/nudging jobs/pipeline.py run on the host side while respecting drain and unanswered readiness) and call tend_watch() inside brief_queue.py watch_look() so setup pin/resolution jobs do not sit idle waiting for another run's single_run.py wait.",
       "log_sha256": "9c3fef06ea71f7df232a2d4926af959702751ded1df38a0c77498304889c39c0"
