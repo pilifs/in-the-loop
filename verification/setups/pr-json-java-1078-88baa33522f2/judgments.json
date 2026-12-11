@@ -22,5 +22,12 @@
     "why": "Every claim requires the compile and observation roles, which the plan serves with caller-runtime alone. The two fixes both lie outside this phase (a profile under jobs/profiles, or a change to jobs/case_task.py), and the direct write was refused.",
     "case": "pr-1078",
     "at": "2026-12-11T08:34:29+00:00"
+  },
+  {
+    "by": "setup agent (Claude Opus 5.5)",
+    "what": "Second cycle: the setup stays stopped, as J3 said, and a second way through is proposed. Neither fix had been integrated (jobs/profiles/stleary/json-java.json does not exist; jobs/case_task.py still passes --no-configuration-cache to every Gradle), and the tasks phase settled with both receipts withheld as before (edea38316429 landed-tests, 2616afcf0fc1 caller-runtime). I did not hand-write a Maven task in place of the template. I also did not edit the spec cases/pr-1078.json that expand writes. Proposal 190c188b6c465428a637d615f6e82fca60ac8ad556f35c3512265399cf83c595 (jobs/case_task.py, base 1198c68eea) passes --no-configuration-cache only to Gradle 6.6 and later. It sits beside proposal c9d234a6e5c0 (the build profile naming Maven). The integration writer takes either.",
+    "why": "Nothing this phase may land gets past the flag. A case's set can add Gradle flags but cannot take one away. The template's tool comes only from the profile, which is shared code under jobs/. The skill's step 1a says a merged PR's two pins use the template and its task is not written. A hand-written caller-runtime would also not carry the runtime closure the plan's public-caller route needs. The case_task.py fix is general: any project whose wrapper is older than Gradle 6.6 fails the same way. Its helper was checked on 6.3, 6.5.1, 6.6, 6.6-rc-1, 7.0-rc-1, 8.14.3, a snapshot version and an unreadable one. The Maven profile remains my preference for this case (J2): Maven is the project's CI build and the one that publishes the bundle. Under the case_task.py fix alone, the Gradle 6.3 build would still have to resolve behind the door, which no job has shown. After either integration: expand, pin, lock, tasks, record.",
+    "case": "pr-1078",
+    "at": "2026-12-11T08:43:58+00:00"
   }
 ]
