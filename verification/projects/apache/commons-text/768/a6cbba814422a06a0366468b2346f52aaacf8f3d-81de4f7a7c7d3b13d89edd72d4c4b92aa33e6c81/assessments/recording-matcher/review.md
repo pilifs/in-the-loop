@@ -10,7 +10,7 @@ Does the default overload preserve the recorded window and the length of a liter
 
 [Previous assessment](../../review.md)
 
-**Primary intent — the change was observed as predicted, on the parent and on the merge.** qualify the checker candidate violation independently
+**Primary intent — the change was observed as predicted, on the parent and on the merge.** The strict caller target used unwind 32 after the earlier attempt at 32. [parent refuted](runs/20261211-193136-pr-commons-text-768-review-f6661295/receipts/recorded-window-parent/20261211T210846Z-d26603f7/result.json) · [fix established](runs/20261211-193136-pr-commons-text-768-review-f6661295/receipts/recorded-window-fix/20261211T210848Z-dda0d830/result.json) · [Original plan and scope](plan.json)
 
 | Subject | Registered method |
 |---|---|
@@ -274,8 +274,8 @@ Independent control — Direct char[] call with the same pattern, text and (2,1,
 
 Independent control — array-c
 
-- **parent** · finite original JVM · refuted by original JVM. 1 direct predicate readbacks. Violating input(s) 0. The strict checker remains open at `qualify the checker candidate violation independently`. [Evidence](runs/20261211-193136-pr-commons-text-768-review-fa1b3235/native-parent.json)
-- **fix** · finite original JVM · matched on every replayed input. 1 direct predicate readbacks. The strict checker remains open at `qualify the checker candidate verified independently`. [Evidence](runs/20261211-193136-pr-commons-text-768-review-fa1b3235/native-fix.json)
+- **parent** · finite original JVM · refuted by original JVM. 1 direct predicate readbacks. Violating input(s) 0. The strict native target is **refuted** under `selector == 0` on 21.0.13+9-LTS. [Qualified target receipt](runs/20261211-193136-pr-commons-text-768-review-f6661295/receipts/recorded-window-parent/20261211T210846Z-d26603f7/result.json) The retry used unwind 32 and array bound 96. [Earlier attempt at unwind 32](runs/20261211-193136-pr-commons-text-768-review-fa1b3235/native-parent.json) [Evidence](runs/20261211-193136-pr-commons-text-768-review-fa1b3235/native-parent.json)
+- **fix** · finite original JVM · matched on every replayed input. 1 direct predicate readbacks. The strict native target is **established** under `selector == 0` on 21.0.13+9-LTS. [Qualified target receipt](runs/20261211-193136-pr-commons-text-768-review-f6661295/receipts/recorded-window-fix/20261211T210848Z-dda0d830/result.json) The retry used unwind 32 and array bound 96. [Earlier attempt at unwind 32](runs/20261211-193136-pr-commons-text-768-review-fa1b3235/native-fix.json) [Evidence](runs/20261211-193136-pr-commons-text-768-review-fa1b3235/native-fix.json)
 
 ## Preservation and coverage
 
@@ -289,7 +289,7 @@ The changed-method denominator is unknown.
 
 ## Execution
 
-2 job attempt(s). 1 maintainer question(s).
+3 job attempt(s). 1 maintainer question(s).
 
 [Setup-bound original artifacts in launch order, JDK and task receipt](original-deployment.json)
 The first useful job result arrived 90.0 minutes after submission.
@@ -302,7 +302,9 @@ Attempt `20261211-193136-pr-commons-text-768-review-c35d4614` ran under revision
 
 [`20261211-193136-pr-commons-text-768-review-fa1b3235` job specification](../../../../../../../jobs/2026/12/11/20261211-193136-pr-commons-text-768-review-fa1b3235.json)
 
-[Execution record and original classpath](runs/20261211-193136-pr-commons-text-768-review-fa1b3235/execution.json)
+[`20261211-193136-pr-commons-text-768-review-f6661295` job specification](../../../../../../../jobs/2026/12/11/20261211-193136-pr-commons-text-768-review-f6661295.json)
+
+[Execution record and original classpath](runs/20261211-193136-pr-commons-text-768-review-f6661295/execution.json)
 
 [Original obligations, independent controls and supporting receipts](evidence-notes.md)
 

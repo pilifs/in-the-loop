@@ -739,8 +739,51 @@
               "value": false
             }
           ],
-          "formalConclusion": "open",
-          "checkerBlocker": "qualify the checker candidate violation independently"
+          "formalConclusion": "refuted",
+          "checkerBlocker": "qualify the checker candidate violation independently",
+          "targetQualification": {
+            "status": "refuted",
+            "receipt": "runs/20261211-193136-pr-commons-text-768-review-f6661295/receipts/recorded-window-parent/20261211T210846Z-d26603f7/result.json",
+            "job": "20261211-193136-pr-commons-text-768-review-f6661295",
+            "checkedEntry": "PublicCaller#recordedWindow(I)Z",
+            "engine": "native",
+            "bounds": {
+              "unwind": 32,
+              "maxArrayLength": 96
+            },
+            "assume": "selector == 0",
+            "assert": "result",
+            "upstreamCommit": "a6cbba814422a06a0366468b2346f52aaacf8f3d",
+            "upstreamJars": [
+              "792679b8b40f3a2f109cd929acea8156e5a9f22682a992f85310a695fb770239",
+              "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4"
+            ],
+            "callerSha256": "9c20cc800b0f979c5a8851d96257a362137ff4831f70f9639400506590b8b143",
+            "jdk": "21.0.13+9-LTS",
+            "control": "array-c",
+            "observations": 1,
+            "jvmClassOrigins": {
+              "PublicCaller": "9c20cc800b0f979c5a8851d96257a362137ff4831f70f9639400506590b8b143",
+              "org.apache.commons.text.matcher.StringMatcher": "792679b8b40f3a2f109cd929acea8156e5a9f22682a992f85310a695fb770239",
+              "org.apache.commons.lang3.CharSequenceUtils": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4"
+            },
+            "previousBounds": {
+              "unwind": 32,
+              "maxArrayLength": 96
+            },
+            "previousReceipt": "runs/20261211-193136-pr-commons-text-768-review-fa1b3235/native-parent.json",
+            "reason": "Keep the original selector, predicate, caller bytes, strict rules and bounds. Qualify each candidate against the length and both callback bounds, direct array hit and miss, and JVM class origins on the prepared ordered deployment.",
+            "counterexamples": [
+              [
+                {
+                  "name": "selector",
+                  "type": "int",
+                  "value": 0
+                }
+              ]
+            ],
+            "witnessReplay": "checker JVM replay"
+          }
         },
         "fix": {
           "claim": "recorded-window-predicate",
@@ -757,8 +800,41 @@
               "value": true
             }
           ],
-          "formalConclusion": "open",
-          "checkerBlocker": "qualify the checker candidate verified independently"
+          "formalConclusion": "established",
+          "checkerBlocker": "qualify the checker candidate verified independently",
+          "targetQualification": {
+            "status": "established",
+            "receipt": "runs/20261211-193136-pr-commons-text-768-review-f6661295/receipts/recorded-window-fix/20261211T210848Z-dda0d830/result.json",
+            "job": "20261211-193136-pr-commons-text-768-review-f6661295",
+            "checkedEntry": "PublicCaller#recordedWindow(I)Z",
+            "engine": "native",
+            "bounds": {
+              "unwind": 32,
+              "maxArrayLength": 96
+            },
+            "assume": "selector == 0",
+            "assert": "result",
+            "upstreamCommit": "81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81",
+            "upstreamJars": [
+              "78eb404bc8c3e8c30f9350ec2e5faee66bea1f7953eb354f9e74b4350cc0dd7e",
+              "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4"
+            ],
+            "callerSha256": "9c20cc800b0f979c5a8851d96257a362137ff4831f70f9639400506590b8b143",
+            "jdk": "21.0.13+9-LTS",
+            "control": "array-c",
+            "observations": 1,
+            "jvmClassOrigins": {
+              "PublicCaller": "9c20cc800b0f979c5a8851d96257a362137ff4831f70f9639400506590b8b143",
+              "org.apache.commons.text.matcher.StringMatcher": "78eb404bc8c3e8c30f9350ec2e5faee66bea1f7953eb354f9e74b4350cc0dd7e",
+              "org.apache.commons.lang3.CharSequenceUtils": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4"
+            },
+            "previousBounds": {
+              "unwind": 32,
+              "maxArrayLength": 96
+            },
+            "previousReceipt": "runs/20261211-193136-pr-commons-text-768-review-fa1b3235/native-fix.json",
+            "reason": "Keep the original selector, predicate, caller bytes, strict rules and bounds. Qualify each candidate against the length and both callback bounds, direct array hit and miss, and JVM class origins on the prepared ordered deployment."
+          }
         }
       }
     }
@@ -986,6 +1062,33 @@
       "specification": "../../../../../../../jobs/2026/12/11/20261211-193136-pr-commons-text-768-review-fa1b3235.json",
       "wallSeconds": 66.8,
       "evidence": "runs/20261211-193136-pr-commons-text-768-review-fa1b3235/execution.json"
+    },
+    {
+      "job": "20261211-193136-pr-commons-text-768-review-f6661295",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "620e70ac7a072e97663347acf714c115943d3f88",
+      "finishedAt": "2026-12-11T21:08:50+00:00",
+      "receiptSha256": "6d9f10ab29d7f921232bc5535a8c09205034f2511668d6f12c12e2af0474dd00",
+      "specification": "../../../../../../../jobs/2026/12/11/20261211-193136-pr-commons-text-768-review-f6661295.json",
+      "wallSeconds": 65.5,
+      "evidence": "runs/20261211-193136-pr-commons-text-768-review-f6661295/execution.json"
     }
   ],
   "freshBuilds": [],
@@ -1043,7 +1146,11 @@
     },
     "timeToFirstUsefulSeconds": 5399.069719,
     "maintainerQuestions": 1,
-    "openFormalSides": 2
+    "callerTargetConclusions": {
+      "refuted": 1,
+      "established": 1
+    },
+    "openFormalSides": 0
   },
   "questions": [
     "Does the active-window access rule in StringMatcher.isMatch(CharSequence, int, int, int) cover reads by the default adapter itself, or only reads by the matcher after conversion?"
@@ -1638,8 +1745,8 @@
       "falsifier": "A true parent or false landed JVM replay, or a qualified checker verdict contradicting it.",
       "control": "array-c",
       "subject": "shipped-runtime",
-      "evidenceClass": "finite original JVM",
-      "expectedRelation": "unmeasured",
+      "evidenceClass": "strict bounded bytecode with JVM controls",
+      "expectedRelation": "same property on both revisions",
       "adverseBehavior": "not asserted",
       "expected": null,
       "sides": {
@@ -1652,17 +1759,43 @@
           "receipt": "runs/20261211-193136-pr-commons-text-768-review-fa1b3235/native-fix.json"
         }
       },
-      "verdict": "open",
+      "verdict": "refuted",
       "pairedReceipt": null,
-      "formal": {},
+      "formal": {
+        "parent": {
+          "status": "refuted",
+          "bounds": {
+            "unwind": 32,
+            "maxArrayLength": 96
+          },
+          "assume": "selector == 0",
+          "assert": "result",
+          "checkedEntry": "PublicCaller#recordedWindow(I)Z",
+          "jdk": "21.0.13+9-LTS",
+          "receipt": "runs/20261211-193136-pr-commons-text-768-review-f6661295/receipts/recorded-window-parent/20261211T210846Z-d26603f7/result.json"
+        },
+        "fix": {
+          "status": "established",
+          "bounds": {
+            "unwind": 32,
+            "maxArrayLength": 96
+          },
+          "assume": "selector == 0",
+          "assert": "result",
+          "checkedEntry": "PublicCaller#recordedWindow(I)Z",
+          "jdk": "21.0.13+9-LTS",
+          "receipt": "runs/20261211-193136-pr-commons-text-768-review-f6661295/receipts/recorded-window-fix/20261211T210848Z-dda0d830/result.json"
+        }
+      },
       "pairedFormal": false,
-      "firstOperation": "qualify the checker candidate violation independently"
+      "firstOperation": null
     }
   ],
   "primaryOutcome": "covered",
   "evidenceClasses": {
-    "finite original JVM": 8,
-    "published test oracle": 3
+    "finite original JVM": 7,
+    "published test oracle": 3,
+    "strict bounded bytecode with JVM controls": 1
   },
   "pairedProductProofs": 0,
   "environmentAdmission": {
@@ -1738,7 +1871,7 @@
     },
     "roleStops": {}
   },
-  "limitation": "qualify the checker candidate violation independently",
+  "limitation": "The evidence covers the registered inputs and environments.",
   "findings": [
     {
       "id": "RC-4feff91ad0",

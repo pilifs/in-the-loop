@@ -1,0 +1,262 @@
+{
+  "plan": {
+    "example": "pr-commons-text-768-634bebf69569",
+    "task": "recorded-window-parent",
+    "kind": "prove",
+    "relation": "calibration",
+    "target": "PublicCaller#recordedWindow(I)Z",
+    "revisions": [
+      "parent"
+    ],
+    "claim": {
+      "task": "recorded-window-parent",
+      "kind": "prove",
+      "relation": "calibration",
+      "target": "PublicCaller#recordedWindow(I)Z",
+      "file": "claims/recorded-window.json",
+      "sha256": "b968b7a77e66e40d74060c5ce96a2b7dd41e48778865992200cc349533b30c7e",
+      "property": "recorded-window-predicate",
+      "claimKind": "property",
+      "statement": "The predicate requiring the ordered readback (1,1,5) is false on the parent and true on the landing.",
+      "assume": "selector == 0",
+      "assert": "result",
+      "throws": [],
+      "nullable": [],
+      "mayAlias": [],
+      "observations": [
+        "result",
+        "exception"
+      ],
+      "assumptions": [],
+      "allowedChange": null,
+      "bounds": {
+        "unwind": 32,
+        "maxArrayLength": 96
+      },
+      "explicitBounds": {
+        "unwind": 32,
+        "maxArrayLength": 96
+      },
+      "defaultBounds": [],
+      "models": [],
+      "plan": null,
+      "contracts": null,
+      "gaps": "strict",
+      "parent": null,
+      "controls": [
+        {
+          "id": "recorded-window-readbacks",
+          "kind": "driver",
+          "path": "controls/RecordedWindowControl.java",
+          "sha256": "e6f49c295f21ca4529bcc191442bdd41ef708a6c29c7b13eade912f2ca6350ca"
+        },
+        {
+          "id": "literal-window-oracle",
+          "kind": "oracle",
+          "path": "controls/recorded_window_oracle.py",
+          "sha256": "fce075b78df462daee92fa0c380b7f536f34ea0b3b57c4ab8be40d500bd33eed"
+        }
+      ],
+      "key": "af2e0ef3ca6b3f72"
+    },
+    "prerequisites": [],
+    "artifacts": [
+      {
+        "revision": "parent",
+        "route": "fixture",
+        "repository": "https://github.com/pilifs/in-the-loop",
+        "fixture": "caller",
+        "fixtureCompiler": {
+          "jdk": "21",
+          "flags": [
+            "-parameters"
+          ]
+        },
+        "compileLibraries": [
+          "text-parent",
+          "lang-parent"
+        ],
+        "runtimeLibraries": [
+          "text-parent",
+          "lang-parent"
+        ],
+        "libraries": {
+          "text-parent": {
+            "class": "org.apache.commons.text.matcher.StringMatcher",
+            "repository": "https://github.com/apache/commons-text",
+            "commit": "a6cbba814422a06a0366468b2346f52aaacf8f3d",
+            "build": {
+              "tool": "maven",
+              "argv": [
+                "mvn",
+                "-DskipTests",
+                "package"
+              ],
+              "jdk": "21"
+            },
+            "sha256": "792679b8b40f3a2f109cd929acea8156e5a9f22682a992f85310a695fb770239"
+          },
+          "lang-parent": {
+            "class": "org.apache.commons.lang3.CharSequenceUtils",
+            "repository": "https://github.com/apache/commons-text",
+            "commit": "a6cbba814422a06a0366468b2346f52aaacf8f3d",
+            "build": {
+              "tool": "maven",
+              "argv": [
+                "mvn",
+                "org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath",
+                "-DincludeScope=test"
+              ],
+              "jdk": "21"
+            },
+            "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4"
+          }
+        },
+        "adapters": [],
+        "jdks": [
+          "21"
+        ]
+      }
+    ],
+    "tools": {
+      "required": [
+        "java",
+        "javac",
+        "git",
+        "maven",
+        "python3",
+        "jvmcontract"
+      ],
+      "optional": []
+    },
+    "engine": "native",
+    "gaps": "strict",
+    "expected": "refuted",
+    "outputs": {
+      "receipts": "receipts/recorded-window-parent"
+    },
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261211-193136-pr-commons-text-768-review-f6661295/001-c7a347/work/verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/assessments/recording-matcher/public",
+    "network": true
+  },
+  "inputs": {
+    "example": "pr-commons-text-768-634bebf69569",
+    "task": "recorded-window-parent",
+    "kind": "prove",
+    "relation": "calibration",
+    "target": "PublicCaller#recordedWindow(I)Z",
+    "revisions": [
+      "parent"
+    ],
+    "claim": {
+      "task": "recorded-window-parent",
+      "kind": "prove",
+      "relation": "calibration",
+      "target": "PublicCaller#recordedWindow(I)Z",
+      "file": "claims/recorded-window.json",
+      "sha256": "b968b7a77e66e40d74060c5ce96a2b7dd41e48778865992200cc349533b30c7e",
+      "property": "recorded-window-predicate",
+      "claimKind": "property",
+      "statement": "The predicate requiring the ordered readback (1,1,5) is false on the parent and true on the landing.",
+      "assume": "selector == 0",
+      "assert": "result",
+      "throws": [],
+      "nullable": [],
+      "mayAlias": [],
+      "observations": [
+        "result",
+        "exception"
+      ],
+      "assumptions": [],
+      "allowedChange": null,
+      "bounds": {
+        "unwind": 32,
+        "maxArrayLength": 96
+      },
+      "explicitBounds": {
+        "unwind": 32,
+        "maxArrayLength": 96
+      },
+      "defaultBounds": [],
+      "models": [],
+      "plan": null,
+      "contracts": null,
+      "gaps": "strict",
+      "parent": null,
+      "controls": [
+        {
+          "id": "recorded-window-readbacks",
+          "kind": "driver",
+          "path": "controls/RecordedWindowControl.java",
+          "sha256": "e6f49c295f21ca4529bcc191442bdd41ef708a6c29c7b13eade912f2ca6350ca"
+        },
+        {
+          "id": "literal-window-oracle",
+          "kind": "oracle",
+          "path": "controls/recorded_window_oracle.py",
+          "sha256": "fce075b78df462daee92fa0c380b7f536f34ea0b3b57c4ab8be40d500bd33eed"
+        }
+      ],
+      "key": "af2e0ef3ca6b3f72"
+    },
+    "artifacts": [
+      {
+        "revision": "parent",
+        "route": "fixture",
+        "repository": "https://github.com/pilifs/in-the-loop",
+        "fixture": "caller",
+        "fixtureCompiler": {
+          "jdk": "21",
+          "flags": [
+            "-parameters"
+          ]
+        },
+        "compileLibraries": [
+          "text-parent",
+          "lang-parent"
+        ],
+        "runtimeLibraries": [
+          "text-parent",
+          "lang-parent"
+        ],
+        "libraries": {
+          "text-parent": {
+            "class": "org.apache.commons.text.matcher.StringMatcher",
+            "repository": "https://github.com/apache/commons-text",
+            "commit": "a6cbba814422a06a0366468b2346f52aaacf8f3d",
+            "build": {
+              "tool": "maven",
+              "argv": [
+                "mvn",
+                "-DskipTests",
+                "package"
+              ],
+              "jdk": "21"
+            },
+            "sha256": "792679b8b40f3a2f109cd929acea8156e5a9f22682a992f85310a695fb770239"
+          },
+          "lang-parent": {
+            "class": "org.apache.commons.lang3.CharSequenceUtils",
+            "repository": "https://github.com/apache/commons-text",
+            "commit": "a6cbba814422a06a0366468b2346f52aaacf8f3d",
+            "build": {
+              "tool": "maven",
+              "argv": [
+                "mvn",
+                "org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath",
+                "-DincludeScope=test"
+              ],
+              "jdk": "21"
+            },
+            "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4"
+          }
+        },
+        "adapters": [],
+        "jdks": [
+          "21"
+        ]
+      }
+    ],
+    "adapters": []
+  },
+  "key": "19de2f1e84c7d9ff42baec91e75e6b320504a345496de0ec287c7d47c7ed5b73"
+}
