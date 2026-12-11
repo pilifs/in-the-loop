@@ -72,3 +72,29 @@ checkout, but only after the landing, so the setup and the queue each wait for t
 The shared `jobs/case_task.py` now has another digest (`b2e9b243…`) than the one the reused request's template
 tasks were filed with (`25396b1b…`). The receipts were made with the older template. Whether the proof stage still
 accepts them is not for this setup to decide.
+
+## Second pass (2026-12-11, continued by the queue)
+
+The queue continued this setup because the page still has no `## Setup record`. I re-read the brief. Its technical
+notes still name the reused request and case `pr-1078`, so the plan and the reuse are unchanged.
+
+- **The record still cannot be written here.** This checkout has the same narrowed view: the reused batch maps are
+  in the tree but not on disk. `compose_lock` reads `verification/batches/pr-json-java-1078-88baa33522f2-pin.json`
+  from disk (`jobs/setup.py`, `batch_rows`), so `record` would again write "nothing ready". `worker_view.py` hides
+  these files on purpose. Widening the checkout would count as an exposure, so I left the view as it is.
+- **The pair-level `setup-stop.json` is out of date.** The pair's folder (one level above `assessments/`, not this
+  brief's folder) holds a stop from the first setup, written at 09:53 by `urnkwpvw`. It names the pin job
+  `20261211-074740-pr-json-java-1078-88-pin-02271c38`. That pin row has since been rerun: the batch map's current job
+  is `…-pin-9918ee49`, and the reused request's lock is `pinned` with 6 entries. This brief's folder has no
+  `setup-stop.json` and no `handoff.json`.
+- **The command works where the batch maps are on disk.** The recovered-handoff assessment reused the same request
+  and wrote its record that way (`xuroyxmu`, 12:26).
+- **Two old jobs are still pending, and neither blocks this setup.** Both come from the first setup's Gradle
+  attempt, whose inputs were withheld (readiness `2616afcf0fc1` and `edea38316429`), and the Maven receipts above
+  replaced them:
+  - `20261211-074740-pr-json-java-1078-88-pr-1078-caller-runti-c3ab69a7`
+  - `20261211-074740-pr-json-java-1078-88-pr-1078-landed-tests-ece891a3`
+
+  Cancelling them is the watcher's call.
+
+What still waits is the one command above, run from a whole checkout.
