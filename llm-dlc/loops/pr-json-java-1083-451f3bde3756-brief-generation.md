@@ -1,0 +1,11 @@
+# Generation record — JSON-java fragment spelling
+
+**Written — stleary/json-java#1083.** The one listed PR has a complete case. The merge's first and second parents match the recorded target tip and submitted head. Read the PR and issue #1082 through GitHub's API and inspected the pinned builder, writer, reader and test assertions in the local mirror. The two-file aggregate diff is `$TMPDIR/1083.diff` in this session's scratch directory, SHA-256 `3e40d1e22de341cd7c72a141d7eee6a55efe9aa6707192384dbc6f6befad6e8f`. The PR reports the escaping fix. The added regressions exercise an ordered mixed path and distinct colliding member names.
+
+Classified the ordered one-record pin array. The decision matches the comparison-local routing digest. The earlier-work lookup found the original review, both relevant Maven preparations and the tree preparation, with zero fixture proposals. The #552 results concern a different PR. The review documents the slash and URI interoperability outcomes and the strict compound-predicate stop. For the new single-tilde variation the pinned writer yields the prediction `#/%7E` → `#/%7E0`. Authoring used source inspection only.
+
+Revised the sibling assessment's plan (predecessor file SHA-256 `4d8b2578840cf096373f026ed84ba9b3f98879d44996519d7bba5fae6b94f4a8`) in this assessment as specified by the recovery note. Registered the letter as a Control and the single tilde as its own Variation. Preserved the independent reader challenge and both defect predictions. Copied the original prepared runtime manifest byte for byte. The assessment-specific project-plan check lists all eight questions successfully. The material check reports no findings.
+
+**Final check.** One case in input order. Each row has a public, refutable prediction on both pins, with historical observations attributed to the prior review. One Variation, zero reversals (one token), zero orders left open, zero observations requiring more than an in-process public API history, two Remaining defect rows. The strict method is an additional qualification of the same public Boolean readback. The reuse sentence is present verbatim.
+
+**Open.** Whether the checker reaches the isolated writer and whether its first candidate independently qualifies on the same deployment. Exact caller bytes and new execution measurements belong to the domain assessment.
