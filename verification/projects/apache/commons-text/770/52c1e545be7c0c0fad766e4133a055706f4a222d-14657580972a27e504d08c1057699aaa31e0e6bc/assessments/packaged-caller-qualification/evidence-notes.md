@@ -1,0 +1,27 @@
+# Inputs and scope of the Commons Text #770 caller review
+
+This assessment compares parent `52c1e545be7c0c0fad766e4133a055706f4a222d` with landing `14657580972a27e504d08c1057699aaa31e0e6bc`. The setup pinned both by commit ID. It lacked the signing keys to verify their signatures. The generation check accepted all nine registered claims against the two frozen routing subjects. [Comparison](comparison.json) · [Routing](routing.json) · [Plan and maintainer question](plan.json)
+
+| Claims | Inputs reused on this pair |
+|---|---|
+| 770.1–770.5 and 770.8 | The sibling assessment supplied the unlimited public caller, its two-call accent variation and the equal-value generic singleton fixture. The runtime deployment loads the pin’s main JAR, then Commons Lang 3.20.0. [Caller](../single-character-registered/public/caller/PublicCaller.java) · [Deployments](original-deployment.json) |
+| 770.6 and 770.7 | The unchanged same-package reader opens the pin’s own tests archive and reads the provider streams in encounter order. Its class path uses the tests JAR, matching main JAR and 32 test dependencies from the same setup task. The reader SHA-256 is `57c384e3dc93feafe3811ec207afe45886693de7d192acffa2c9374ef988e646`. [Packaged reader](../single-character-registered/public/caller/org/apache/commons/text/similarity/PackagedDistanceCases.java) · [Ordered runtime manifest](public/runtime.json) |
+| accent-score-is-zero | The sibling supplied the selector-zero predicate, numbered target, independent Java driver and edit-cost oracle. The driver reads the public integer and both ASCII controls directly on each deployment. [Target](public/target.json) · [Driver](public/controls/AccentScoreControl.java) · [Oracle](public/controls/singleton_edit_cost.py) |
+
+The caller sources, runtime manifest and target assets here match the sibling files byte for byte at this assessment’s input revision `e2e307a5`. The original setup supplied the six per-pin archive inventories and three ready tasks. Its landed-tests task recorded 886 test executions. The caller-runtime and attached-test-jar tasks identify the binaries and dependencies for this review. [Verified handoff](handoff.json) · [Original setup record](../../../../../../../setups/pr-commons-text-770-f21c1d94a919/setup-record.json)
+
+On the handoff’s Temurin 21.0.13+9-LTS, two calls to `Character.valueOf(unit)` yielded distinct objects for U+00E9, U+4F60 and U+597D and the same object for U+0061. This environment check used each UTF-16 unit separately. The unrestricted two-edit witness is `CA → AC → ABC`. One insertion cannot reverse the order of the two existing letters. Whether overlapping edits belong to the API contract determines how to classify the observed score. Other strings, thresholds and generic token sequences remain outside the registered bounded predicate.
+
+## Measurements made for this assessment
+
+The first job ran eight public histories anew on each revision. Its two native attempts separately replayed `PublicCaller#accentScoreIsZero(0)`. The next job ran the numbered targets and independent Java controls anew on both pins. The eight public histories in the review come from the first job. [First execution](runs/20261212-002413-pr-commons-text-770-review-db71bb57/execution.json) · [Public observations](runs/20261212-002413-pr-commons-text-770-review-db71bb57/observations.json) · [Target registration](caller-target.json) · [Second execution](runs/20261212-002413-pr-commons-text-770-review-219cf136/execution.json)
+
+| Selector-zero result | Parent | Landing |
+|---|---|---|
+| First native attempt and JVM predicate | Violation candidate, false | Verification candidate, true |
+| Independent numbered target | Counterexample reproduced on the JVM | Zero score established, non-vacuously |
+| Independent driver, in order of accent score, ASCII equality, ASCII substitution | 1, 0, 1 | 0, 0, 1 |
+
+Both targets checked the same separately compiled caller at unwind 32 and maximum array length 96. Each bound all three compiled members to its own first receipt, including `org/apache/commons/text/similarity/PackagedDistanceCases.class`. The parent counterexample takes the admitted selector 0. [First parent receipt](runs/20261212-002413-pr-commons-text-770-review-db71bb57/native-parent.json) · [First landing receipt](runs/20261212-002413-pr-commons-text-770-review-db71bb57/native-fix.json) · [Parent target](runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-parent/20261212T010123Z-404416e0/result.json) · [Landing target](runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-fix/20261212T010125Z-284cac35/result.json)
+
+The sibling assessment’s first numbered-target stop occurred while matching the parent’s compiled caller members. Job `20261211-221252-pr-commons-text-770-review-835374d8` recorded “the parent target compiled different caller bytecode” in its `execution.json`. The checker had indexed the packaged reader by its filename while the target indexed it by its full member path. The sibling retains that receipt. On this assessment’s receipts the ordinary publisher qualified the parent as refuted and the landing as established. Both conclusions apply to selector zero under the registered bounds. [Earlier failed operation and receipt](../single-character-registered/evidence-notes.md#where-independent-qualification-stopped) · [Published per-pin conclusions](review.md#formal-obligation--accent-score-is-zero)

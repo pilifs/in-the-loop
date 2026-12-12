@@ -1,0 +1,92 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261212-002413-pr-commons-text-770-review-db71bb57",
+  "title": "Review https://github.com/apache/commons-text/pull/770 on the pinned landed change",
+  "description": "Does a single equal accented character cost zero on the public CharSequence overload?",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ],
+    "proof-line": [
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification"
+    ],
+    "proof-generation": [
+      "bd6a7eec8cd69d82a4a63cbab7aee0f1bff6d2c29e10d626d01415e56caee0eb"
+    ],
+    "proof-producer": [
+      "pr-commons-text-770-14083ddc97d3-brief"
+    ],
+    "proof-family": [
+      "in-the-loop-merge-intake-hardening-2"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-commons-text-770-14083ddc97d3",
+  "batch": {
+    "id": "pr-commons-text-770-14083ddc97d3-proof",
+    "row": "review",
+    "work": "db71bb57a1b9ebe2f086c3d9e2ef750651587bb518694cc71187514bff97d15a"
+  },
+  "submitted": {
+    "at": "2026-12-12T00:24:13.443086+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "62b8f72e4402c0a199d9f6b17bdd7f2bb7545b337a33a66e4664062aec0b0d2a"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification c463563264920f5f8f522eb43d34877ec9940ed9c2af5f5e8a5b15d7475ce0a8",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs"
+  ],
+  "projectWork": {
+    "directory": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification",
+    "key": "c463563264920f5f8f522eb43d34877ec9940ed9c2af5f5e8a5b15d7475ce0a8",
+    "inputs": {
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/comparison.json": "5ab7b7440497e465f1539746f092fbb73e8aeec0c10ed2601b9a690584c841ea",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/plan.json": "7046b320d4879c0ef81ff292320ee3e1e3a354def51d123b84d96b2dad5fc613",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/handoff.json": "b439f93a151071291261814aa863babb1727ea1928ecfced7ae1d5c67249655f",
+      "llm-dlc/tools/project_worker.py": "cce3070e85d75592bb3c6ff5fb91c686025d5dfedd46bddd2c5017a8c02b9c80",
+      "llm-dlc/tools/project_evidence.py": "576163f04f2470ad824b71ad0d3fb0411ce8714604cb06231e76ade19d20f7ed",
+      "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+      "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+      "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+      "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+      "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+      "llm-dlc/tools/project_environment.py": "88e56a6a58c7401b65067c7be04ba8423ff159bb996f56c06bb940c35019d1d9",
+      "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/public/comparison.json": "c21e9ad5a91a03f3e65dafe8ce8afc769223d115c102d5dc661157555e359f3e",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/public/runtime.json": "c398c1b600c58516c93371b6e3e3eb6ac3a95f5e5e21af3db8d4173f1fbd119c",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/public/target.json": "afa7b30485669750ff053c0cd7b43e2ee516d19bead329040709303c07532b93",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/public/caller/PublicCaller.java": "648cdce749abee040a059e65fcbbefe3ff5865f809e1690f0e032b8baf24ca0b",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/public/caller/org/apache/commons/text/similarity/PackagedDistanceCases.java": "57c384e3dc93feafe3811ec207afe45886693de7d192acffa2c9374ef988e646",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/public/claims/accent-score-is-zero.json": "c855445e586c32c8af48392ce0bd0d077e65df5a720c86b83eff600815af81c3",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/public/controls/AccentScoreControl.java": "39c87a5d24ce89f4922719d5498cb178d5c2e4f1a8d3293b28875455c7b199ba",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/public/controls/libraries.json": "b2f615074de16d57ef3f5134f761ce95623b7d5fb0a7cfad5293ddda8bc7d5e2",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/public/controls/singleton_edit_cost.py": "600c629ffe7c0816a5f9dba6d320bfc0059acd1ee1925689a8ed94d9ac5a8944"
+    }
+  },
+  "format": 6
+}
