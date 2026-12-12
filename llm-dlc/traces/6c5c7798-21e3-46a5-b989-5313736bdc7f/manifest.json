@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-12T22:14:30.536Z",
-  "duration_seconds": 2350024,
+  "ended": "2026-12-12T22:16:04.717Z",
+  "duration_seconds": 2350118,
   "stats": {
     "turns": 3863,
-    "api_calls": 17060,
-    "tool_calls": 14864,
+    "api_calls": 17061,
+    "tool_calls": 14865,
     "tool_errors": 152,
     "compactions": 40,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 42270,
-      "output_tokens": 6933570,
-      "cache_read_input_tokens": 5408336541,
-      "cache_creation_input_tokens": 24611634
+      "input_tokens": 42272,
+      "output_tokens": 6934050,
+      "cache_read_input_tokens": 5408676168,
+      "cache_creation_input_tokens": 24612724
     }
   },
   "tools": {
-    "Bash": 14256,
+    "Bash": 14257,
     "SendMessage": 297,
     "Edit": 95,
     "ToolSearch": 49,
@@ -671,24 +671,24 @@
     {
       "index": 40,
       "started": "2026-12-11T20:24:14.623Z",
-      "ended": "2026-12-12T22:14:30.536Z",
+      "ended": "2026-12-12T22:16:04.717Z",
       "turns": 27,
-      "api_calls": 208,
+      "api_calls": 209,
       "usage": {
-        "input_tokens": 472,
-        "output_tokens": 104446,
-        "cache_read_input_tokens": 46831083,
-        "cache_creation_input_tokens": 588961
+        "input_tokens": 474,
+        "output_tokens": 104926,
+        "cache_read_input_tokens": 47170710,
+        "cache_creation_input_tokens": 590051
       },
-      "peak_context_tokens": 339629
+      "peak_context_tokens": 340719
     }
   ],
   "log": {
-    "sha256": "40e521ed55dc6785c96d5ad1ce221a309b18c64c28fc131311598d42b1b25d91",
-    "bytes": 271083903,
-    "lines": 158463,
-    "gzip_bytes": 43116193,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/40e521ed55dc6785c96d5ad1ce221a309b18c64c28fc131311598d42b1b25d91.jsonl.gz"
+    "sha256": "30731cce57e5c45afb52fd91129e44862d5295a6587c4cfb96ebfa7f1864ab96",
+    "bytes": 271119721,
+    "lines": 158478,
+    "gzip_bytes": 43123448,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/30731cce57e5c45afb52fd91129e44862d5295a6587c4cfb96ebfa7f1864ab96.jsonl.gz"
   },
   "subagents": [
     {
@@ -49711,6 +49711,14 @@
       "summary": "Run Astra 6.3 wherever Astra 6.2 was the default",
       "body": "At the user's word (2026-12-12), every brief and session that ran gpt-6.2-astra runs gpt-6.3-astra. The kinds pull-requests, proof-generate and proof-domain and the queue's own default were changed with brief_queue.py defaults, and the seven queued entries whose briefs pinned 6.2 in front matter with brief_queue.py set (committed separately). This commit moves the code's defaults to match: run_record.GENERATE_MODEL, queue_settings' domain model and agent_client.MODELS, the Codex model a brief naming Fable 5.2 runs, with the README line on equivalences. pricing.json gains gpt-6.3-astra at the prices on OpenAI's model page (the same as 6.2's, long context above 272k included). Codex 0.174 lists the model with the same context window and effort levels. Every Codex turn passes -m, so a resumed session such as the shared parent d338b519 continues on 6.3. Tests that asserted the old default now assert the new one. The workflow replay baseline changes in five cases and two format-v1 overlay values, each differing only by the default model, and all 25 cases match. The tests chosen from the change passed (88 targets, with test_effort_policy rerun after its last assertion was updated). Brief files keep their queue.model front-matter lines, which are read only when an entry is added.",
       "log_sha256": "40e521ed55dc6785c96d5ad1ce221a309b18c64c28fc131311598d42b1b25d91"
+    },
+    {
+      "change_id": "pkwqxzponrulnyplxmtxmuotsokwnvxv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "30731cce57e5c45afb52fd91129e44862d5295a6587c4cfb96ebfa7f1864ab96"
     }
   ],
   "logs": {
@@ -53458,6 +53466,12 @@
       "lines": 80590,
       "gzip_bytes": 20864442,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/306cf21ff9d3babba407e6832f86a303da3e5e07765d581b5e068510f0fb4f30.jsonl.gz"
+    },
+    "30731cce57e5c45afb52fd91129e44862d5295a6587c4cfb96ebfa7f1864ab96": {
+      "bytes": 271119721,
+      "lines": 158478,
+      "gzip_bytes": 43123448,
+      "url": null
     },
     "3093b65307db087d63e8318679c96e494416bdf507f21b23be142970f15622e1": {
       "bytes": 189117394,
