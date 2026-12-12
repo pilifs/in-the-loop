@@ -6,6 +6,7 @@ import io
 import json
 import os
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
@@ -14,6 +15,7 @@ from unittest import mock
 import batch_commands
 import batch_evidence
 import batch_queue
+import batch_rollout
 import brief_batch as batch
 import brief_queue as queue
 import proof_line
@@ -144,6 +146,11 @@ class WholeBrief(unittest.TestCase):
         self.assertEqual(updated["previous"], seal)
         self.assertEqual(updated["positions"][1], accepted["receipt"]["positions"][1])
         self.assertNotEqual(updated["positions"][0]["inputKey"], accepted["receipt"]["positions"][0]["inputKey"])
+        self.source(self.case(2), self.case(1))
+        self.assertEqual(self.cli(*cmd)["receipt"]["seal"], seal)
+        self.assertEqual(batch.generation(self.root / ref["path"])["seal"], updated["seal"])
+        with self.assertRaisesRegex(Problem, "live gate"):
+            batch_rollout.qualify(queue, self.root, self.entry())
 
     def test_watcher_barriers_session_recovery_and_withheld_closure(self):
         self.next()
@@ -243,6 +250,7 @@ class WholeBrief(unittest.TestCase):
         self.assertEqual(self.entry()["done"], ["generate-start", "generate-land"])
 
     def test_isolation_known_pins_and_scope_precede_paid_admission(self):
+        self.assertEqual(batch.urls("First example/library#2, then " + self.urls[1] + " and example/library#7."), self.urls)
         with self.assertRaisesRegex(Problem, "isolated"):
             self.add("paired", {"positions": [{**self.options["positions"][0], "view": "blind"}, self.options["positions"][1]]})
         with self.assertRaisesRegex(Problem, "different domain profile"):
@@ -251,6 +259,8 @@ class WholeBrief(unittest.TestCase):
         entry = {"name": "independent", "project": str(batch.project_pr.folder({"url": self.urls[0],
                  "before": self.pins["parent"], "after": self.pins["fix"]})), "deadLetter": {"hold": {"policy": "provider-filter-stop"}}}
         self.assertIn("hold", batch_queue.exclusion(self.root, {"deadLetter": [entry]}, self.options["positions"]))
+        entry["deadLetter"]["blocker"] = {"policy": "provider-filter-stop", "given": [{"sha256": "a" * 64}]}
+        self.assertIn("policy hold", batch_queue.protected_material({"deadLetter": [entry]}, {"a" * 64}))
         self.assertIsNone(batch_queue.exclusion(self.root, {"deadLetter": [entry]}, [
             {**self.options["positions"][0], "revisions": {**self.pins, "fix": "3" * 40}}]))
         folder, roster = batch.reopen(self.root, self.entry()["wholeBrief"])
@@ -265,6 +275,50 @@ class WholeBrief(unittest.TestCase):
         rows[1]["shared"] = True
         self.assertEqual(batch_evidence.barrier(rows, "setup")["state"], "blocked")
         self.assertEqual(batch_evidence.barrier([*rows, {"position": 3, "state": "waiting"}], "setup")["pending"], [3])
+
+    def test_runner_accepts_the_registered_manifest_once_and_expires_its_wait(self):
+        import pipeline
+        with mock.patch.object(pipeline, "ROOT", self.root), mock.patch.dict(os.environ, {"ITL_ORIGINALS_OFF": "1"}):
+            ref = self.entry()["wholeBrief"]
+            folder, roster = batch.reopen(self.root, ref)
+            generated = batch.land_generation(self.root, ref, self.source(self.case(1), self.case(2)), origin="internal",
+                                              author="fixture", importer="fixture", now=queue.now(), parent="fixture")
+            plan = generated["positions"][0]
+            case = batch.project_pr.folder(batch.pair_for(plan))
+            batch.put(self.root / case / "comparison.json", batch.encoded(batch.pair_for(plan)))
+            owner = {"run": "test-setup", "phase": "setup", "entry": "sample", "input": generated["seal"], "commission": ref}
+            sample = batch.document(Path(__file__).resolve().parents[2] / "jobs/fixtures/batch-49.json")
+            sample["rows"] = sample["rows"][:1]
+            sample["template"]["outputs"] = [str(case / "runs/{row}/observation.json")]
+            manifest = self.root / "test-manifest.json"
+            manifest.write_bytes(batch.encoded(sample))
+            with self.assertRaisesRegex(Problem, "batch submit"):
+                batch_evidence.submission_guard(self.root, owner, manifest, manifest.read_bytes(), sample)
+            original = subprocess.run
+            calls = []
+            def submit(argv, **kwargs):
+                if "--manifest" not in argv:
+                    return original(argv, **kwargs)
+                path = Path(argv[argv.index("--manifest") + 1])
+                scoped = batch.document(path)
+                batch_evidence.submission_guard(self.root, owner, path, path.read_bytes(), scoped)
+                result = pipeline.batch.submit(scoped, pipeline)
+                calls.append(result)
+                return subprocess.CompletedProcess(argv, 0, json.dumps(result), "")
+            with mock.patch.object(subprocess, "run", submit), mock.patch.object(queue, "now", lambda: "2026-12-12T00:00:00Z"):
+                waiting = batch_commands.submit_jobs(queue, self.root, folder, plan, "setup", manifest, owner, "fixture", 0)
+                replayed = batch_commands.submit_jobs(queue, self.root, folder, plan, "setup", manifest, owner, "fixture", 0)
+            self.assertEqual(waiting["seal"], replayed["seal"])
+            self.assertEqual(len(calls), 1)
+            job, = calls[0]["jobs"]
+            current, paths = batch_evidence.expired_jobs(self.root, folder, generated, "2026-12-12T00:03:01Z", "test-setup",
+                                                         {"outstanding": [job]})
+            self.assertFalse(current["outstanding"])
+            self.assertEqual(len(paths), 1)
+            withheld = batch_evidence.current(folder, "setup", plan)["event"]
+            self.assertEqual((withheld["state"], withheld["retiredJobs"]), ("withheld", [job]))
+            self.assertEqual(batch_evidence.expired_jobs(self.root, folder, generated, "2026-12-12T00:04:00Z", "test-setup",
+                                                        {"outstanding": [job]})[1], [])
 
 
 def families_active(root):

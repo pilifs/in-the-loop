@@ -36,7 +36,7 @@ python3 "$q" batch import library-batch corrected.json --revision "$revision" --
 python3 "$q" batch revise library-batch --revision "$revision" --roster changed-pins.json --reason "The second comparison was repinned"
 ```
 
-The queue handover lock arbitrates an import against an internal start. Redelivery of accepted bytes returns the original receipt. Incomplete packets remain drafts with diagnostics. A changed submission names its predecessor. Unchanged position inputs retain their work records. A started domain or a withdrawn commission needs a successor for changed scope. Every setup and domain launch reopens its landed inputs.
+The queue handover lock arbitrates an import against an internal start. Redelivery of accepted bytes returns the original receipt and its canonical revision, even after a later amendment. Incomplete packets remain drafts with diagnostics. A changed submission names its predecessor. Unchanged position inputs retain their work records. A started domain or a withdrawn commission needs a successor for changed scope. Every setup and domain launch reopens its landed inputs. The importer can record measured landing effort with `--landing-cost-usd`, separately from `--cost-usd`.
 
 ## Set up and prove
 
@@ -58,3 +58,9 @@ python3 "$q" batch inspect "$directory"
 The setup row has `state: ready` and a `handoff` reference. The domain row has `state: reviewed` and a `review` reference. Named assessments take `--assessment KEY` on the project setup and publication commands. A stopped row has `state: withheld`, `route`, `firstBlocker`, `owner` and `retryWhen`. Set `shared: true` for a missing prerequisite that blocks the roster. Omit `--after` for a position's first record. Commit the row histories and jobs before ending the turn. The watcher waits on outstanding runner jobs and resumes the same session for new results. A repeated poll cannot consume another attempt for the same setup request.
 
 When every required row is accounted for, independent ready cases receive the complete setup handoff including its withheld rows. Set `"allReady": true` in the commission to block domain when any position is withheld. A wholly reused or withheld roster can finish with zero domain starts. The operator can deliver a materially changed input to an unfinished cleanly stopped phase with `python3 "$q" batch resume library-batch setup --input corrected-request.json --reason "The pinned build now includes the required module"`. The watcher checks the allowance and hold again. A provider-policy stop follows its existing operator procedure.
+
+The runner checks each admitted setup manifest against its saved request and the position's original source, time and spend allowance. If a stopped setup reaches its time limit, the watcher records the retired job IDs and the reason to reopen the position. An outstanding job can wake only the phase that still needs it.
+
+## Enable ordinary admission
+
+After a due live commission finishes, `python3 "$q" batch rollout library-batch` reopens the provider turn records, phase landings, interleaved positions and collected reviews. Two distinct PRs need job receipts produced by that domain run. A watcher or operator can add `--apply` to commit the qualified policy. New ordinary multi-PR commissions then select whole-brief execution. `prove FILE --per-pr` selects individual admission. Product briefs, previously admitted cases and explicit execution settings retain their recorded owners.

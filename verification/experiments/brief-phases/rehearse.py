@@ -2,9 +2,11 @@
 """Reopen the disclosed 04/07 inputs and exercise the queue in a disposable checkout."""
 import argparse
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 import contextlib
 from functools import cache
 import gzip
+import hashlib
 import io
 import json
 import os
@@ -75,7 +77,25 @@ def command(root, *args):
 
 @cache
 def original_job_view():
-    return batch_evidence.collector()()
+    from project_evidence import JobOutput
+    ids = set()
+    for row in source_rows()[-3:]:
+        directory = ROOT / Path(row["review"]["path"]).parent
+        handoff = batch.document(directory / "handoff.json")
+        ids.update(task["job"] for task in handoff["tasks"])
+        ids.update(item["job"] for item in batch.document(ROOT / handoff["lock"])["from"])
+        ids.update(row["jobs"])
+        for task in handoff["tasks"]:
+            receipt = batch.document(ROOT / "verification/readiness/receipts" / (task["receiptKey"] + ".json"))
+            if job := (receipt.get("resolvedBy") or {}).get("job"):
+                ids.add(job)
+    jobs = []
+    for job in sorted(ids):
+        output = JobOutput(ROOT, job)
+        receipt = output.receipt
+        jobs.append({"id": job, "state": "collected", "case": receipt["job"]["spec"].get("case"),
+                     "result": {"where": "collected", "status": receipt["status"], "sourceCommit": receipt["sourceCommit"]}})
+    return {"jobs": jobs}
 
 
 @contextlib.contextmanager
@@ -198,15 +218,19 @@ def historical(rows):
         rig.next()
         assert len(queue.single_run.Run(rig.root, domain).read()["legs"]) == 1
         rig.budget.outstanding, rig.budget.returned = [], [domain_job]
-        rig.next()
+        with ThreadPoolExecutor(max_workers=2) as watchers:
+            list(watchers.map(lambda _: rig.next(), range(2)))
         assert len(queue.single_run.Run(rig.root, domain).read()["legs"]) == 2
         row(14, "domain", {"state": "reviewed", "review": rows[13]["review"]}, flight["seal"],
             lambda: {"jobs": [{"id": domain_job, "state": "collected"}]})
         trace.append({"event": "same domain owner returned to position 14", "sha256": rows[13]["review"]["sha256"],
-                      "session": queue.single_run.Run(rig.root, domain).read()["session"], "job": domain_job})
+                      "session": queue.single_run.Run(rig.root, domain).read()["session"], "job": domain_job, "resumePolls": 2})
         rig.budget.returned = []
         rig.stops(rig.starts[-1][1])
         next_until(rig, lambda: rig.entry("disclosed-15")["state"] == "done")
+        final = batch.receipt(folder, "domain")
+        rig.next()
+        assert batch.receipt(folder, "domain") == final and len(batch.history(folder, "domain")) == 1
         assert all(batch.sha((ROOT / r["review"]["path"]).read_bytes()) == r["review"]["sha256"] for r in rows)
         return {"positions": rows, "timeline": trace, "controllerStarts": instant_counts(rig), "setupContinuations": 1, "domainContinuations": 1,
                 "actualProviderSessions": dict.fromkeys(batch.STAGES, 0), "newRunnerJobs": 0, "providerCostUsd": 0,
@@ -225,9 +249,13 @@ def external(rows, destination):
         plans = []
         for pos, (row, tag) in enumerate(zip(rows, ("Core #1846 and #1847", "Core #1825")), 1):
             excerpt, = [line for line in source.decode().splitlines() if line.startswith(f"| {tag} |")]
-            sentences = excerpt.split(" | ")[1].split(". ")
+            observation, control = (
+                ("Requalify namespace, original inputs, deployment, caller and token history, including an excluded sibling.",
+                 "including an excluded sibling") if pos == 1 else
+                ("Register BufferRecycler pool linking/release, competing operations, lifecycle property and schedule bounds.",
+                 "Distinguish a witnessed interleaving from schedule coverage."))
             plans.append({**meta(row, "work", True), "position": pos, "file": "reviewed.md", "section": excerpt,
-                          "observation": sentences[0], "control": sentences[1].strip(" |")})
+                          "observation": observation, "control": control})
         packet = rig.root / "packet.json"
         packet.write_bytes(batch.encoded({"files": ["reviewed.md"], "positions": plans}))
         args = ("import", "reviewed-two", packet, "--revision", ref["revision"], "--author", "Operator-supplied brief 07",
@@ -313,6 +341,12 @@ def preparation(rows):
         batch_evidence.record(root, folder, plan, "setup", hold, by="stand-in setup owner", now=queue.now(), view=None)
         rig.stops(selected("later-02")["runs"]["setup"])
         run8 = selected("later-08")["runs"]["setup"]
+        old8 = root / selected("later-08")["wholeBrief"]["path"]
+        plan8 = batch.generation(old8)["positions"][0]
+        attempt = batch_evidence.record(root, old8, plan8, "setup", {"state": "attempt", "requestSha256": plan8["inputKey"],
+            "route": "verify the transferred inventories", "sources": [], "reservedCents": 0}, by=run8, now=queue.now(), view=None)
+        held8 = batch_evidence.record(root, old8, plan8, "setup", {"state": "waiting", "jobs": ["fixture-transfer-job"]},
+                                      by=run8, now=queue.now(), view=None, after=attempt["seal"])
         rig.stops(run8)
         begun_wait = time.monotonic()
         rig.budget.outstanding = ["fixture-transfer-job"]
@@ -330,6 +364,38 @@ def preparation(rows):
         rig.next()
         rig.next()
         assert rig.starts == before
+        atomic = batch_evidence.record(root, old8, plan8, "setup",
+            {"state": "ready", "handoff": meta(selections["later-08"][0], "work", True)["setup"]},
+            by=run8, now=queue.now(), view=lambda: {"jobs": [{"id": "fixture-transfer-job", "state": "collected"}]},
+            after=held8["seal"])
+        rig.stops(run8)
+        next_until(rig, lambda: batch.receipt(old8, "setup"))
+        old_gen = batch.generation(old8)
+        previous = selected("later-08")["wholeBrief"]["revision"]
+        changed_rows = [{k: r[k] for k in ("url", "assessment", "revisions")} for r in selections["later-08"]]
+        changed_rows[1]["revisions"] = dict(changed_rows[1]["revisions"], fix="e" * 40)
+        changed = root / "changed-pins.json"
+        changed.write_bytes(batch.encoded({"positions": changed_rows, "after": {"domain": ["current-01"]}}))
+        revised = rig.cli("revise", "later-08", "--roster", changed, "--revision", previous,
+                          "--reason", "Isolated wrong-fix control for position two")
+        assert revised["changed"] == [2]
+        new_folder = root / selected("later-08")["wholeBrief"]["path"]
+        ordinary = section(selections["later-08"][0], 1, "work")
+        wrong = root / "wrong.md"
+        wrong.write_bytes(b"# Old pins\n" + ordinary + section(selections["later-08"][1], 2, "prior"))
+        args = ("import", "later-08", wrong, "--revision", revised["revision"], "--author", "rehearsal fixture")
+        assert any("pins" in d for d in rig.cli(*args, "--preview")["errors"])
+        row2 = {**changed_rows[1], "kind": "withheld", "owner": "comparison resolver", "reason": "wrong-fix control",
+                "retryWhen": "supply the authorized comparison", "routing": {"schema": "project-routing/v1",
+                "url": changed_rows[1]["url"], "revisions": changed_rows[1]["revisions"], "decision": "open"}}
+        wrong.write_bytes(b"# Amended input\n" + ordinary + b"## Case 2\n\n```json\n" + json.dumps(row2).encode() + b"\n```\n")
+        rig.cli(*args)
+        next_until(rig, lambda: batch.receipt(new_folder, "setup"))
+        revised_setup = batch.receipt(new_folder, "setup")
+        assert revised_setup["positions"][0]["rowSeal"] == atomic["seal"] and revised_setup["withheld"] == [2]
+        assert old_gen["positions"][0]["inputKey"] == batch.generation(new_folder)["positions"][0]["inputKey"]
+        trace.append({"event": "altered position two rejects its old pins", "oldRoster": previous, "newRoster": revised["revision"],
+                      "unchangedPositionOneSetup": atomic["seal"], "withheld": [2], "additionalSetupStarts": 0})
         with contextlib.redirect_stdout(io.StringIO()):
             assert queue.main(["move", "later-05", "--before", "later-02"], root) == 0
         ready = root / selected("later-05")["wholeBrief"]["path"]
@@ -346,7 +412,7 @@ def preparation(rows):
                       "brief": "later-05", "setupSeal": ready_seal, "repeatPreparationStarts": 0})
         return {"laterBriefs": 5, "timeline": trace, "controllerStarts": instant_counts(rig),
                 "actualProviderSessions": dict.fromkeys(batch.STAGES, 0), "newRunnerJobs": 0, "providerCostUsd": 0,
-                "logAdoptionBytes": 0, "restoredSetupTasks": 3, "setupWaitSeconds": round(waited, 3),
+                "logAdoptionBytes": 0, "restoredSetupTasks": 6, "setupWaitSeconds": round(waited, 3),
                 "preparationLeadSeconds": lead, "freshProofs": 0, "freshRefutations": 0}
 
 
@@ -354,6 +420,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, help="save the trace and portable external receipt in this directory")
     parser.add_argument("--trial", choices=("historical", "external", "preparation", "all"), default="all")
+    parser.add_argument("--jj", type=Path, help="installed jj executable available to a non-login runner")
+    parser.add_argument("--jj-sha256", help="required digest when selecting an explicit runner tool")
     args = parser.parse_args()
     rows = source_rows()
     started = time.monotonic()
@@ -361,9 +429,21 @@ def main():
               "preparation": lambda: preparation(rows)}
     result = {"schema": "whole-brief-rehearsal/v1", "transport":
               "isolated queue and jj line, stand-in provider and pending-job notification, original collector inputs"}
-    for name, trial in trials.items():
-        if args.trial in ("all", name):
-            result[name] = trial()
+    with tempfile.TemporaryDirectory(prefix="brief-phase-tools-") as tools:
+        if args.jj or args.jj_sha256:
+            if not args.jj or not args.jj.is_file() or not os.access(args.jj, os.X_OK):
+                parser.error("--jj needs the installed executable")
+            with args.jj.open("rb") as source:
+                digest = hashlib.file_digest(source, "sha256").hexdigest()
+            if args.jj_sha256 != digest:
+                parser.error("the installed jj executable differs from the requested SHA-256")
+            (Path(tools) / "jj").symlink_to(args.jj.resolve())
+            result["runnerTool"] = {"sha256": digest, "version": command(HERE, str(args.jj), "--version").decode().strip()}
+        with mock.patch.dict(os.environ, {"PATH": tools + os.pathsep + os.environ["PATH"],
+                                          "JJ_USER": "Whole-brief rehearsal", "JJ_EMAIL": "rehearsal@localhost"}):
+            for name, trial in trials.items():
+                if args.trial in ("all", name):
+                    result[name] = trial()
     result["elapsedSeconds"] = round(time.monotonic() - started, 3)
     if args.output:
         args.output.mkdir(parents=True, exist_ok=True)

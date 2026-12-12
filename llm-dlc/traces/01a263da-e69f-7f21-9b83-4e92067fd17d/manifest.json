@@ -12,32 +12,33 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-11T06:47:00.510Z",
-  "ended": "2026-12-12T23:31:58.737Z",
-  "duration_seconds": 146698,
+  "ended": "2026-12-12T23:55:39.548Z",
+  "duration_seconds": 148119,
   "stats": {
     "turns": 9,
-    "api_calls": 1100,
-    "tool_calls": 3200,
-    "tool_errors": 89,
+    "api_calls": 1168,
+    "tool_calls": 3351,
+    "tool_errors": 91,
     "compactions": 6,
-    "peak_context_tokens": 436078,
+    "peak_context_tokens": 521227,
     "usage": {
-      "input_tokens": 2204249,
-      "output_tokens": 578874,
-      "cache_read_input_tokens": 259345408,
+      "input_tokens": 2241892,
+      "output_tokens": 633670,
+      "cache_read_input_tokens": 292484480,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2012,
-    "exec": 1036,
-    "apply_patch": 102,
+    "Bash": 2074,
+    "exec": 1105,
+    "apply_patch": 122,
     "wait": 50
   },
   "files_touched": [
     ".claude/skills/orchestrate-run/queue.md",
     "ARCHITECTURE.md",
     "jobs/assembly_capacity.py",
+    "jobs/pipeline.py",
     "jobs/setup.py",
     "jobs/test_setup.py",
     "llm-dlc/loops/brief-generation-template.md",
@@ -66,6 +67,7 @@
     "llm-dlc/tools/queue_state.py",
     "llm-dlc/tools/round_handoff.py",
     "llm-dlc/tools/run_record.py",
+    "llm-dlc/tools/single_run.py",
     "llm-dlc/tools/test_brief_batch.py",
     "llm-dlc/tools/test_exhausted_unwinding.py",
     "llm-dlc/tools/test_merge_wave_view.py",
@@ -83,6 +85,7 @@
     "verification/experiments/merge-intake-hardening/register.py",
     "verification/experiments/merge-intake-hardening/replay.py",
     "verification/experiments/merge-intake-hardening/windows.json",
+    "~/.cache/in-the-loop/agent-tmp/d338b519-2940-401f-ae58-7a6af38bc9dc/brief17-results-draft.md",
     "~/.cache/in-the-loop/agent-tmp/d338b519-2940-401f-ae58-7a6af38bc9dc/brief17-rollout.py",
     "~/.cache/in-the-loop/agent-tmp/d338b519-2940-401f-ae58-7a6af38bc9dc/intake-4-repair-readback.py",
     "~/.cache/in-the-loop/agent-tmp/d338b519-2940-401f-ae58-7a6af38bc9dc/intake-four-report.py",
@@ -182,24 +185,24 @@
     {
       "index": 6,
       "started": "2026-12-12T01:39:50.831Z",
-      "ended": "2026-12-12T23:31:58.737Z",
+      "ended": "2026-12-12T23:55:39.548Z",
       "turns": 3,
-      "api_calls": 164,
+      "api_calls": 232,
       "usage": {
-        "input_tokens": 405868,
-        "output_tokens": 131270,
-        "cache_read_input_tokens": 49813504,
+        "input_tokens": 443511,
+        "output_tokens": 186066,
+        "cache_read_input_tokens": 82952576,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 436078
+      "peak_context_tokens": 521227
     }
   ],
   "log": {
-    "sha256": "b3ee3843e621827372f815824603e6482a94b58df4d87ad87d6884e6cdbb4e1f",
-    "bytes": 22487343,
-    "lines": 9764,
-    "gzip_bytes": 4485698,
-    "path": "llm-dlc/traces/01a263da-e69f-7f21-9b83-4e92067fd17d/logs/b3ee3843e621827372f815824603e6482a94b58df4d87ad87d6884e6cdbb4e1f.jsonl.gz"
+    "sha256": "f47b8098cba350c63a8c9ef2711d17764819ca920ae64407c31d5409b78ea3d4",
+    "bytes": 23305466,
+    "lines": 10389,
+    "gzip_bytes": 4626669,
+    "path": "llm-dlc/traces/01a263da-e69f-7f21-9b83-4e92067fd17d/logs/f47b8098cba350c63a8c9ef2711d17764819ca920ae64407c31d5409b78ea3d4.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -506,6 +509,14 @@
       "summary": "Run a proof roster in one session per phase (verification pending)",
       "body": "The ordinary watcher can admit an opt-in multi-PR commission, validate internal or external case plans against its frozen roster, and reserve one owner for each required phase. Selected later briefs may prepare under the host budget. Each case retains its own plan, setup receipts, submitted jobs, first outcome and review. A historical rehearsal reopens the published evidence without commissioning new upstream proof work.\n\nThe changed suites passed 2,251 checks before the inventory check identified the new rehearsal script. Regenerated its index and passed all 8 inventory checks. The 15-position and external readbacks passed on isolated controllers. Job 20261212-231629-rehearse-whole-brief-phase-barriers-and-acd81b25559c exercises all watcher barriers, recovery, five later briefs and clean archive restoration.",
       "log_sha256": "b3ee3843e621827372f815824603e6482a94b58df4d87ad87d6884e6cdbb4e1f"
+    },
+    {
+      "change_id": "swqszympkqmvzlstskrurwmklpqopkpz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Require live evidence for whole-brief rollout (verification pending)",
+      "body": "Bind each setup and domain manifest to the owner, accepted case input and runner budget. Retain expired jobs and the first blocker. Reimporting reviewed bytes returns their original receipt and landing revision. Ordinary multi-PR admission can become the default only after actual provider turns, interleaving and two job-backed reviews qualify.\n\nAll 2,367 checks in 121 selected suites passed. Replayed the final fifteen-position, five-brief and external-generation controls in 9.4 seconds using 26 archived receipts and the pinned jj binary. Job 20261212-234248-qualify-whole-brief-handoffs-with-the-pi-2ddf4a5b1c35 takes that corrected prerequisite to the proof host. The first job lacked jj on its service PATH.",
+      "log_sha256": "f47b8098cba350c63a8c9ef2711d17764819ca920ae64407c31d5409b78ea3d4"
     }
   ],
   "logs": {
@@ -670,6 +681,12 @@
       "lines": 1630,
       "gzip_bytes": 677660,
       "url": "https://terminalvalue.net/raw-traces/01a263da-e69f-7f21-9b83-4e92067fd17d/de674d0645198cb3b40e3424a6926357449912679cc8cd951d7d974e92332814.jsonl.gz"
+    },
+    "f47b8098cba350c63a8c9ef2711d17764819ca920ae64407c31d5409b78ea3d4": {
+      "bytes": 23305466,
+      "lines": 10389,
+      "gzip_bytes": 4626669,
+      "url": null
     }
   },
   "redaction_policy": 11,

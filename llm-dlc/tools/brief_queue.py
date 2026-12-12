@@ -183,6 +183,7 @@ import conductor
 import brief_batch
 import batch_queue
 import batch_commands
+import batch_rollout
 import dead_letter
 import queue_blockers
 import families
@@ -738,7 +739,8 @@ def make_entry(root: Path, data: dict, source: Path, name: str | None = None, wh
     checked(over, root=root if (root / LOOPS).is_dir() else None, source=str(source))
     generating = over.get("generate", "none") != "none"
     planning = generating and over.get("generateKind", DEFAULTS["generateKind"]) != "pull-requests"
-    if generating and not planning and not pull_requests(text):
+    whole = over.get("proofMode") == brief_batch.MODE
+    if generating and not planning and not (brief_batch.urls(text) if whole else pull_requests(text)):
         raise Problem(f"{shown(source)} names no GitHub pull request (https://github.com/OWNER/REPO/pull/N): a "
                       f"generation phase writes a brief from a list of them")
     copy = f"{LOOPS}/{source.name}"
@@ -754,7 +756,6 @@ def make_entry(root: Path, data: dict, source: Path, name: str | None = None, wh
     name = name or name_for(source, taken)
     if name in taken:
         raise Problem(f"a brief named {name} is on the queue already")
-    whole = over.get("proofMode") == brief_batch.MODE
     single_run.Run(root, name if whole else name + "-setup")
     extra = {}
     if generating and not whole:
@@ -845,7 +846,8 @@ def add(root: Path, source: Path, name: str | None = None, where: str | None = N
         over: dict | None = None, auto: tuple = (), *, roster=None) -> dict:
     if not source.expanduser().is_file():
         raise Problem(f"no brief at {source}")
-    if {**front_matter(source.expanduser().read_text()), **(over or {})}.get("proofMode") == brief_batch.MODE:
+    selected = {**front_matter(source.expanduser().read_text()), **(over or {})}
+    if selected.get("proofMode") == brief_batch.MODE or batch_rollout.ordinary(sys.modules[__name__], root, source.expanduser(), selected):
         return batch_queue.register(sys.modules[__name__], root, source.expanduser(), name, over or {},
                                     options=roster, where=where, other=other)
     if roster is not None:
@@ -2897,6 +2899,8 @@ def next_steps(root: Path, finished: bool, carried: dict | None = None, *, ackno
                     action = batch_results[batch_head]
                     report["next"] = action.get("reason") or action.get("blocked") or f"watch the whole-brief phases of {batch_head}"
                     break
+                if named and any(named in e.get("runs", {}).values() for e in data["entries"] if e.get("wholeBrief")):
+                    finished, named = False, None
                 working = lane(data)
             several = len(working) > 1
             if finished and speaks_for is None and working and not (working[0].get("project") and data.get("assembly")):
@@ -3859,7 +3863,14 @@ def cli_classify(root: Path, args: argparse.Namespace):
 
 
 def cli_prove(root: Path, args: argparse.Namespace):
-    if getattr(args, "whole_brief", False):
+    default_batch = False
+    if (args.command == "prove" and not getattr(args, "whole_brief", False) and not getattr(args, "per_pr", False)
+            and not args.url_or_list.startswith(("http:", "https:"))
+            and not any(getattr(args, k, None) for k in ("reassess", "revision", "audit", "reuse_from", "routing_index", "correction"))):
+        source = Path(args.url_or_list).expanduser()
+        if source.is_file():
+            default_batch = batch_rollout.ordinary(sys.modules[__name__], root, source, front_matter(source.read_text()), proof=True)
+    if getattr(args, "whole_brief", False) or default_batch:
         if any(getattr(args, key, None) for key in ("reassess", "revision", "audit", "reuse_from", "routing_index", "correction")):
             raise Problem("give whole-brief positions their own assessment keys and revisions in --roster")
         return print(json.dumps(add(root, Path(args.url_or_list), args.name,
@@ -4634,7 +4645,9 @@ def queue_parser() -> argparse.ArgumentParser:
     route.add_argument("--output", type=Path, help="save this generation's immutable routing record")
     proof = sub.add_parser("prove", help="Proof Workflow: generate a brief and review each PR")
     proof.add_argument("url_or_list")
-    proof.add_argument("--whole-brief", action="store_true", help="one owner per phase for this ordinary multi-PR commission")
+    execution = proof.add_mutually_exclusive_group()
+    execution.add_argument("--whole-brief", action="store_true", help="one owner per phase for this ordinary multi-PR commission")
+    execution.add_argument("--per-pr", action="store_true", help="retain individual project admission for this list")
     proof.add_argument("--name", help="whole-brief queue identity")
     proof.add_argument("--roster", type=Path, help="confirmed positions for --whole-brief")
     proof.add_argument("--json", action="store_true")

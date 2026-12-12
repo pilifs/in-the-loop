@@ -5,6 +5,7 @@ import json
 from collections import Counter
 from copy import deepcopy
 from pathlib import Path
+import subprocess
 
 import batch_evidence
 import brief_batch as batch
@@ -12,6 +13,7 @@ import dead_letter
 import families
 import project_pr
 import proof_line
+import proving
 import queue_state
 from queue_settings import Problem
 
@@ -21,6 +23,16 @@ def named(data, name):
     if not found or not found[1].get("wholeBrief"):
         raise Problem(f"no whole-brief commission named {name}")
     return found[1]
+
+
+def protected_material(data, digests):
+    for entry in queue_state.everywhere(data):
+        mark = entry.get("deadLetter") or {}
+        cause = mark.get("blocker") or {}
+        if cause.get("policy") == "provider-filter-stop" and any(
+                item.get("sha256") in digests for item in cause.get("given", [])):
+            return f"the supplied material is covered by the recorded provider-policy hold of {entry['name']}"
+    return None
 
 
 def exclusion(root, data, rows):
@@ -55,14 +67,18 @@ def register(api, root, source, name, over, *, options=None, where=None, other=N
         settings.setdefault("generate", api.single_run.GENERATE_MODEL)
         name = name or api.name_for(source, {e["name"] for e in queue_state.everywhere(data)})
         family = settings.get("family", name)
-        urls = [f"https://github.com/{o}/{r}/pull/{n}" for o, r, n in project_pr.PULL.findall(source.read_text())]
+        urls = batch.urls(source.read_text())
         if stopped := exclusion(root, data, options["positions"] if options and "positions" in options else urls):
             raise Problem(stopped)
         roster = batch.commission(root, source, name, family, api.line(root), options)
+        if reason := protected_material(data, {roster["briefSha256"]}):
+            raise Problem(reason)
+        projection = {"name": name, "kind": "pull-requests", "settings": settings,
+                      **({api.SETTINGS_BY: "kind"} if data.get("kinds") else {})}
+        check_profiles(roster, api.effective(data, projection))
         entry = api.make_entry(root, data, source, name, where, other, settings)
         ref = batch.freeze(root, roster, source.read_bytes())
         queue_state.update_entry(entry, wholeBrief=ref, brief=str(Path(ref["path"]) / "incoming.md"))
-        check_profiles(roster, api.effective(data, entry))
         api.log(root, "whole-brief", name, revision=ref["revision"], rosterSha256=roster["rosterSha256"], family=family)
         api.commit(root, [ref["path"], entry["copy"], api.LOG], f"Freeze the proof roster for {name}"[:72],
                    f"One disclosed session owns each required phase of {len(roster['positions'])} positions.")
@@ -138,13 +154,16 @@ def state(api, root, entry):
         display.update(attempts=measured, sessions=sorted({r["session"] for r in measured if r["session"]}),
                        starts=sum(bool(r["session"]) for r in measured),
                        continuations=sum(max(0, r["legs"] - 1) for r in measured))
-        if claim.get("blocker"):
+        if claim.get("recovery") == "watcher":
+            display["resume"] = f"single_run.py status {run}"
+        elif claim.get("blocker"):
             display["resume"] = f"brief_queue.py batch resume {entry['name']} {stage} --input FILE --reason TEXT"
         if valid:
             display["positions"] = phase["positions"]
             display["receipt"] = str(batch.history(folder, stage)[-1].relative_to(root))
             if phase.get("origin") == "external":
-                display.update(author=phase["author"], importer=phase["importer"], externalCostUsd=phase["externalCostUsd"])
+                display.update(owner=phase["importer"], author=phase["author"], importer=phase["importer"],
+                               externalCostUsd=phase["externalCostUsd"], landingCostUsd=phase.get("landingCostUsd"))
         elif active and stage != "generate" and generation:
             work = Path(rec.get("folder") or root)
             if (work / ref["path"]).is_dir():
@@ -306,6 +325,8 @@ def start(api, root, data, entry, stage, settings, budget, head):
         selected = earlier[-1].get("session")
     if old and old["input"] != upstream:
         selected = old.get("session")
+    if proving.flag_of(data, selected):
+        return {"blocked": "the selected provider session has a recorded policy stop"}
     if selected and api.session_holder(root, data, selected, entry):
         return {"blocked": f"provider session {selected} is already owned"}
     if holder := workspace_holder(api, root, data, workspace, entry):
@@ -368,8 +389,24 @@ def bind(api, data, entry, stage, run, record, session):
 
 
 def commit_handoff(api, root, ref, stage, result):
-    api.commit(root, [ref["path"]], f"Seal the whole-brief {stage} handoff",
+    folder = Path(ref["path"])
+    receipt = folder / stage / f"{result['sequence']:08}.json"
+    files = [str(receipt)]
+    if stage == "generate":
+        digests = {*result["submittedFiles"].values(), result["routingSha256"], *(p["planSha256"] for p in result["positions"])}
+        files.extend(str(folder / "objects" / digest) for digest in sorted(digests))
+    api.commit(root, files, f"Seal the whole-brief {stage} handoff",
                f"Revision {ref['revision']} has one {stage} receipt {result['seal']} covering every authorized position.")
+    head = api.line(root)
+    if api.landed_bytes(root, str(receipt), head) != batch.encoded(result):
+        raise Problem("the writer has yet to acknowledge this phase receipt")
+    if (root / ".jj").exists():
+        commit = subprocess.run(["git", "log", "-1", "--format=%H", "--diff-filter=A", head, "--", str(receipt)],
+                                cwd=root, check=True, capture_output=True, text=True)
+        if not commit.stdout.strip():
+            raise Problem("the phase receipt lacks its canonical landing revision")
+        return commit.stdout.strip()
+    return head
 
 
 def landed_inputs(api, root, ref, folder, stage):
@@ -420,6 +457,8 @@ def advance(api, root, data, entry, budget, *, head, finished=False):
             return {"blocked": claim.get("blocker") or "the admitted controller has no session acknowledgement", "run": run}
         if (rec.get("queue") or {}).get("input") != claim["input"]:
             raise Problem(f"{run} belongs to another phase input")
+        if proving.flag_of(data, rec["session"]):
+            return {"blocked": "the phase owner has a recorded provider-policy stop", "run": run}
         if entry["runs"].get(stage) != run:
             bind(api, data, entry, stage, run, rec["queue"], rec["session"])
         claim["session"] = rec["session"]
@@ -427,6 +466,12 @@ def advance(api, root, data, entry, budget, *, head, finished=False):
             return {"running": run}
         end = api.run_end(root, run)
         jobs = budget.jobs(run, end.get("ended") if end else None)
+        work = Path(rec.get("folder") or root)
+        if stage == "setup" and jobs is not None and end and end.get("status") == 0 and not end.get("stopAsked"):
+            jobs, expired = batch_evidence.expired_jobs(work, work / ref["path"], generation, api.now(), run, jobs)
+            if expired:
+                api.commit(work, expired, "Record the expired setup allowances",
+                           "The stopped phase retains the attempted routes, job identities and conditions for a later amendment.")
         status, why = proof_line.phase_of(root, {**entry, "generation": ref["revision"]}, stage, run, end, jobs)
         claim["jobs"] = (jobs or {}).get("outstanding", [])
         if status in ("waiting", "attention"):
@@ -434,8 +479,9 @@ def advance(api, root, data, entry, budget, *, head, finished=False):
             claim.update(state="waiting on jobs" if status == "waiting" else "waiting on a decision", blocker=why)
             if status == "waiting":
                 queue_state.update_entry(entry, waiting={"run": run, "legs": end["legs"]})
+            else:
+                claim["recovery"] = "watcher"
             return {"waiting": run, "reason": why}
-        work = Path(rec.get("folder") or root)
         batch.reopen(work, ref)
         batch.preserve(work, roster)
         if stage == "generate":
@@ -465,6 +511,7 @@ def advance(api, root, data, entry, budget, *, head, finished=False):
                 api.run_tool(root, "start", run)
                 return {"continued": run, "session": rec["session"]}
             why = f"{stage} still owes positions {outstanding}"
+            claim.pop("recovery", None)
             claim.update(state="waiting on a decision", blocker=why)
             return {"blocked": why, "run": run}
         if stop := api.land_phase(root, data, entry, stage + "-land", True):
@@ -474,8 +521,8 @@ def advance(api, root, data, entry, budget, *, head, finished=False):
                                            importer=run, now=api.now(), parent=api.line(root))
         else:
             result = batch_evidence.seal(root, folder, roster, generation, stage, view=view, now=api.now(), owner=rec["session"])
-        commit_handoff(api, root, ref, stage, result)
-        claim.update(landed=api.line(root), state=result["state"], seal=result["seal"], blocker=None)
+        accepted = commit_handoff(api, root, ref, stage, result)
+        claim.update(landed=accepted, state=result["state"], seal=result["seal"], blocker=None)
         queue_state.transition(entry, "step-finished", "queue", "the aggregate landed", step=stage + "-land")
         queue_state.discard_field(entry, "waiting", None)
         ledger = queue_state.assembly_ledger(data)

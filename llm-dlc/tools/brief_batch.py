@@ -16,6 +16,16 @@ STAGES = ("generate", "setup", "domain")
 MODE = "whole-brief"
 HEX = re.compile(r"[0-9a-f]{64}")
 CASE = re.compile(rb"^## Case ([1-9][0-9]*)[ \t]*\r?$")
+PR = re.compile(r"https?://github\.com/([\w.-]+)/([\w.-]+)/pull/([1-9]\d*)|"
+                r"(?<![\w./-])([a-z\d][a-z\d-]*)/([\w.-]+)#([1-9]\d*)\b", re.I)
+
+
+def urls(text):
+    found = []
+    for match in PR.finditer(text):
+        owner, repo, number = match.groups()[:3] if match[1] else match.groups()[3:]
+        found.append(project_pr.canonical(f"https://github.com/{owner}/{repo}/pull/{number}"))
+    return list(dict.fromkeys(found))
 
 
 def encoded(value):
@@ -55,16 +65,15 @@ def text_field(row, field):
 def commission(root, source, name, family, product, options=None):
     options = options or {}
     body = source.read_bytes()
-    urls = list(dict.fromkeys(project_pr.canonical(f"https://github.com/{o}/{r}/pull/{n}")
-                              for o, r, n in project_pr.PULL.findall(body.decode())))
-    requested = options.get("positions", [{"url": url} for url in urls])
+    supplied = urls(body.decode())
+    requested = options.get("positions", [{"url": url} for url in supplied])
     if len(requested) < 2:
         raise Problem("whole-brief execution needs at least two authorized PR positions")
     rows, identities = [], set()
     for i, item in enumerate(requested, 1):
         url = project_pr.canonical(item["url"])
         key = project_pr.assessment_key(item.get("assessment", "original"))
-        if item.get("position", i) != i or url not in urls or (url, key) in identities:
+        if item.get("position", i) != i or url not in supplied or (url, key) in identities:
             raise Problem(f"duplicate, unrequested or out-of-order case {i}: {url} ({key})")
         if item.get("view", "ordinary") != "ordinary" or item.get("independent"):
             raise Problem(f"position {i} requires an isolated workflow")
@@ -250,6 +259,7 @@ def check_section(root, frozen, raw, supplied=None):
             if original is not None and original != route:
                 raise Problem("the source routing differs from the registered pinned comparison")
     row["routingSha256"] = project_routing.digest(route)
+    row["sourceDecision"] = route["decision"]
     if supplied:
         row["instructions"] = {k: supplied[k] for k in ("observation", "control") if k in supplied}
     row["inputKey"] = sha(encoded(row))
@@ -264,6 +274,8 @@ def preview(root, roster, packet):
         if not isinstance(bundle, dict) or not isinstance(bundle.get("files"), list):
             raise Problem("a plan bundle needs an ordered list of supplied Markdown files")
         for name in bundle["files"]:
+            if not isinstance(name, str) or Path(name).suffix.lower() not in (".md", ".markdown"):
+                raise Problem("a plan bundle references supplied Markdown documents")
             if name in files:
                 raise Problem(f"duplicate submitted file {name}")
             content = inside(packet.parent, name).read_bytes()
@@ -340,21 +352,27 @@ def append(folder, phase, fields):
     return value
 
 
-def land_generation(root, ref, packet, *, origin, author, importer, now, parent, amend=None, cost=None, source=None):
+def previous_delivery(folder, digest):
+    return next((r for path in reversed(history(folder, "generate"))
+                 if (r := document(path)).get("submissionSha256") == digest), None)
+
+
+def land_generation(root, ref, packet, *, origin, author, importer, now, parent, amend=None, cost=None,
+                    source=None, landing_cost=None, validated=None):
     folder, roster = reopen(root, ref)
-    result, objects = preview(root, roster, packet)
+    result, objects = validated if validated is not None else preview(root, roster, packet)
     if result["state"] != "complete":
         raise Problem(f"generation draft: missing positions {result['missing']}, diagnostics {result['errors']}")
     old = receipt(folder, "generate")
-    if old and old["submissionSha256"] == result["submissionSha256"]:
-        return old
+    if prior := previous_delivery(folder, result["submissionSha256"]):
+        return prior
     if (old and old["seal"]) != amend:
         raise Problem("a changed generation must name the current handoff with --amend")
     for digest, raw in objects.items():
         put(folder / "objects" / digest, raw)
     return append(folder, "generate", {**result, "origin": origin, "author": author, "importer": importer,
                   "at": now, "parentRevision": parent, "source": source or packet.name, "externalCostUsd": cost,
-                  "rosterSha256": roster["rosterSha256"]})
+                  "landingCostUsd": landing_cost, "rosterSha256": roster["rosterSha256"]})
 
 
 def generation(folder):

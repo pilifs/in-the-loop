@@ -16,8 +16,41 @@ def worker_row(folder, phase, plan):
     return folder / "rows" / str(plan["position"]) / plan["inputKey"] / phase
 
 
+def submission_guard(root, owner, path, raw, manifest):
+    folder, roster = batch.reopen(root, owner["commission"])
+    gen = batch.generation(folder)
+    stage = owner["phase"]
+    upstream = gen if stage == "setup" else batch.receipt(folder, "setup")
+    if not upstream or upstream["seal"] != owner["input"] or stage not in ("setup", "domain"):
+        raise Problem("the submitted job no longer belongs to the admitted phase input")
+    digest = batch.sha(raw)
+    plan = next((r for r in gen["positions"] if r["kind"] == "work" and path.resolve() ==
+                 (worker_row(folder, stage, r) / "manifests" / (digest + ".json")).resolve()), None)
+    if not plan:
+        raise Problem(f"use brief_queue.py batch submit {owner['entry']} {stage} POSITION {path} to bind the job to its case")
+    if stage == "domain" and upstream["positions"][plan["position"] - 1]["state"] != "ready":
+        raise Problem("the submitted job's position was withheld")
+    history = events(folder, stage, plan)
+    if history and history[-1]["event"]["state"] in ("ready", "reviewed", "withheld"):
+        raise Problem("a position with a recorded first disposition cannot submit another job")
+    if stage == "setup" and not any(r["event"].get("requestSha256") == digest for r in history):
+        raise Problem("the submitted setup manifest lacks its bounded request")
+    case = str(project_pr.folder(batch.pair_for(plan)))
+    for job in [manifest["template"], *(r["override"] for r in manifest["rows"] if "labels" in r.get("override", {}))]:
+        labels = job.get("labels", {})
+        for name, wanted in (("proof-line", case), ("proof-producer", owner["run"]),
+                             ("proof-generation", plan["inputKey"]), ("proof-family", roster["family"])):
+            if labels.get(name) != [wanted]:
+                raise Problem(f"the submitted manifest's {name} differs from the phase owner")
+
+
 def events(folder, phase, plan):
     return [batch.document(path) for path in sorted(worker_row(folder, phase, plan).glob("[0-9]*.json"))]
+
+
+def time_used(history, now):
+    first = next((r for r in history if r["event"]["state"] == "attempt"), None)
+    return (datetime.fromisoformat(now) - datetime.fromisoformat(first["at"])).total_seconds() if first else 0
 
 
 def verified_setup(root, plan, reference, view):
@@ -28,7 +61,7 @@ def verified_setup(root, plan, reference, view):
     pair = batch.document(root / directory / "comparison.json")
     if (str(directory / "handoff.json") != reference["path"] or
             any(pair.get(k) != v for k, v in batch.pair_for(plan).items()) or
-            pair.get("routingSha256") != plan.get("routingSha256") or
+            pair.get("routingSha256") and pair["routingSha256"] != plan.get("routingSha256") or
             handoff.get("revisions") != plan["revisions"] or handoff.get("url") != plan["url"]):
         raise Problem("setup belongs to another comparison or assessment")
     current = project_evidence.handoff(root, pair, view())
@@ -97,7 +130,7 @@ def record(root, folder, plan, phase, event, *, by, now, view, after=None):
             raise Problem("the setup request exceeds the position's spend allowance")
         if len(attempts) >= limits["attempts"] or any(r["event"]["requestSha256"] == fingerprint for r in attempts):
             raise Problem(f"the attempt allowance or unchanged setup request prevents another start for {route}")
-        if attempts and (datetime.fromisoformat(now) - datetime.fromisoformat(attempts[0]["at"])).total_seconds() >= limits["seconds"]:
+        if time_used(past, now) >= limits["seconds"]:
             raise Problem("the setup time allowance is exhausted")
     elif state == "waiting":
         if not event.get("jobs") or not all(isinstance(i, str) and i for i in event["jobs"]):
@@ -111,7 +144,9 @@ def record(root, folder, plan, phase, event, *, by, now, view, after=None):
     else:
         raise Problem(f"unsupported {phase} row state {state}")
     waited = {job for r in past for job in r["event"].get("jobs", [])}
-    if waited and state in ("ready", "reviewed", "withheld"):
+    expired = (phase == "setup" and state == "withheld" and event.get("allowance") == "time"
+               and time_used(past, now) >= plan["limits"]["seconds"] and waited <= set(event.get("retiredJobs", [])))
+    if waited and state in ("ready", "reviewed", "withheld") and not expired:
         indexed = {r["id"]: r for r in view()["jobs"]}
         if any(indexed.get(i, {}).get("state") in (None, "waiting", "deferred", "queued", "running", "finished")
                for i in waited):
@@ -121,6 +156,33 @@ def record(root, folder, plan, phase, event, *, by, now, view, after=None):
     row["seal"] = batch.sha(batch.encoded(row))
     batch.put(worker_row(folder, phase, plan) / f"{len(past) + 1:08}.json", batch.encoded(row))
     return row
+
+
+def expired_jobs(root, folder, generation, now, run, jobs):
+    retired, written = set(), []
+    for plan in generation["positions"]:
+        if plan["kind"] != "work":
+            continue
+        past = events(folder, "setup", plan)
+        if not past:
+            continue
+        last = past[-1]["event"]
+        if last["state"] in ("withheld", "ready"):
+            retired.update(last.get("retiredJobs", []))
+        elif time_used(past, now) >= plan["limits"]["seconds"]:
+            assigned = sorted({job for r in past for job in r["event"].get("jobs", [])})
+            row = {"state": "withheld", "allowance": "time", "retiredJobs": assigned, "owner": run,
+                   "route": next(r["event"]["route"] for r in past if r["event"]["state"] == "attempt"),
+                   "firstBlocker": f"setup exceeded its {plan['limits']['seconds']}-second allowance",
+                   "retryWhen": "a changed request or time allowance is authorized for this position"}
+            record(root, folder, plan, "setup", row, by="watcher", now=now, view=None, after=past[-1]["seal"])
+            written.append(str(worker_row(folder, "setup", plan).relative_to(root)))
+            retired.update(assigned)
+    if retired:
+        jobs = {**jobs, "outstanding": [j for j in jobs.get("outstanding", []) if j not in retired],
+                "returnedSince": [j for j in jobs.get("returnedSince", []) if j not in retired],
+                "stuck": [j for j in jobs.get("stuck", []) if j.split(" ", 1)[0] not in retired]}
+    return jobs, written
 
 
 def current(folder, phase, plan):
@@ -169,6 +231,19 @@ def rows(root, folder, generation, phase, *, view, check=True):
                     verified_setup(root, plan, plan["setup"], view)
                 outcome = {"state": "ready" if check else "reuse requested", "handoff": plan["setup"], "reused": True}
             except (Problem, OSError, ValueError, KeyError, project_evidence.job_setup.Problem) as exc:
+                outcome = {"state": "pending", "firstBlocker": str(exc)}
+        elif phase == "setup" and plan.get("sourceDecision") == "scope" and not plan.get("prerequisites") and not check:
+            outcome = {"state": "source disposition requested"}
+        elif phase == "setup" and plan.get("sourceDecision") == "scope" and not plan.get("prerequisites"):
+            try:
+                directory = root / project_pr.folder(batch.pair_for(plan))
+                pair = batch.document(directory / "comparison.json")
+                if pair.get("routingSha256") != plan["routingSha256"]:
+                    raise Problem("the source-only route differs from the pinned comparison")
+                handoff = project_evidence.project_routing.source_handoff(directory, pair)
+                outcome = {"state": "ready", "reason": "verified source-only disposition",
+                           "setupRequired": False, "sourceHandoffSha256": batch.sha(batch.encoded(handoff))}
+            except (Problem, OSError, ValueError, KeyError) as exc:
                 outcome = {"state": "pending", "firstBlocker": str(exc)}
         else:
             outcome = {"state": "pending"}

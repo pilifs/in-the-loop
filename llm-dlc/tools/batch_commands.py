@@ -10,8 +10,10 @@ from pathlib import Path
 
 import batch_evidence
 import batch_queue
+import batch_rollout
 import brief_batch as batch
 import families
+import project_pr
 import queue_state
 from queue_settings import Problem
 
@@ -43,6 +45,7 @@ def parser(sub):
     external.add_argument("--author", required=True)
     external.add_argument("--source")
     external.add_argument("--cost-usd", type=float)
+    external.add_argument("--landing-cost-usd", type=float)
     external.add_argument("--amend")
     external.add_argument("--preview", action="store_true")
     row = actions.add_parser("row", help="record one position in the owning phase's workspace")
@@ -68,6 +71,9 @@ def parser(sub):
     revise.add_argument("--revision", required=True)
     revise.add_argument("--reason", required=True)
     revise.add_argument("--source", type=Path)
+    rollout = actions.add_parser("rollout", help="verify a completed live batch before enabling the ordinary multi-PR default")
+    rollout.add_argument("name")
+    rollout.add_argument("--apply", action="store_true")
 
 
 def prepare(api, root, data, args):
@@ -122,27 +128,35 @@ def submit_jobs(api, root, folder, plan, phase, manifest_path, claim, session, c
         if "labels" in row.get("override", {}):
             assembly_records.attach(row["override"], scope)
     manifest["submitted"] = {**manifest.get("submitted", {}), "run": claim["run"], "phase": phase}
-    raw = batch.encoded(manifest)
-    fingerprint = batch.sha(raw)
-    target = batch_evidence.worker_row(folder, phase, plan) / "manifests" / (fingerprint + ".json")
-    prior = batch_evidence.events(folder, phase, plan)
-    if prior and prior[-1]["event"]["state"] in ("ready", "reviewed", "withheld"):
-        raise Problem("this position already has a disposition")
-    if delivered := next((r for r in prior if r["event"].get("manifest") == fingerprint), None):
-        return delivered
     if phase == "setup":
-        for job in pipeline.batch.expand(manifest, pipeline):
+        try:
+            jobs = pipeline.batch.expand(manifest, pipeline)
+        except pipeline.batch.Problem as exc:
+            raise Problem(str(exc)) from exc
+        for row, job in zip(manifest["rows"], jobs, strict=True):
             for need in job.get("needs") or []:
                 if not isinstance(need, dict) or not (key := need.get("readiness")):
                     continue
                 op = batch.document(batch.inside(root, f"verification/readiness/{key}.json"))
-                if (op.get("describes", {}).get("revisions") != plan["revisions"] or
+                if (pipeline.readiness.key(op) != key or op.get("describes", {}).get("revisions") != plan["revisions"] or
                         op["describes"].get("pullRequest") != plan["url"]):
                     raise Problem("the readiness operation is for a different position")
                 sources.extend(s for s in op.get("repositories", []) if s not in sources)
             resources = job.get("resources", {})
             if pipeline.parse_seconds(resources.get("duration", pipeline.DEFAULTS["defaults"]["duration"])) > plan["limits"]["seconds"]:
                 raise Problem("the job duration exceeds the position's setup allowance")
+            cap = min(plan["limits"]["seconds"], pipeline.parse_seconds(resources["timeout"]) if "timeout" in resources
+                      else plan["limits"]["seconds"])
+            row.setdefault("override", {})["resources"] = {**resources, "timeout": f"{cap:g}s"}
+    raw = batch.encoded(manifest)
+    fingerprint = batch.sha(raw)
+    target = batch_evidence.worker_row(folder, phase, plan) / "manifests" / (fingerprint + ".json")
+    prior = batch_evidence.events(folder, phase, plan)
+    if delivered := next((r for r in prior if r["event"].get("manifest") == fingerprint), None):
+        return delivered
+    if prior and prior[-1]["event"]["state"] in ("ready", "reviewed", "withheld"):
+        raise Problem("this position already has a disposition")
+    if phase == "setup":
         event = {"state": "attempt", "requestSha256": fingerprint, "route": manifest["batch"],
                  "reservedCents": cents, "sources": sources}
         if not any(r["event"] == event for r in prior):
@@ -184,7 +198,7 @@ def execute(api, root, args):
         entries = [batch_queue.named(data, args.name)] if args.name else [
             e for e in queue_state.everywhere(data) if e.get("wholeBrief")]
         return [batch_queue.state(api, home, e) for e in entries]
-    preview = getattr(args, "preview", False)
+    preview = getattr(args, "preview", False) or args.operation == "rollout" and not args.apply
     with nullcontext() if preview else api.handover_lock(home):
         data = api.read(home)
         if args.operation == "prepare":
@@ -204,6 +218,14 @@ def execute(api, root, args):
             raise Problem("the commission is held or withdrawn")
         if reason := batch_queue.exclusion(home, data, roster["positions"]):
             raise Problem(reason)
+        if args.operation == "rollout":
+            result = batch_rollout.qualify(api, home, entry)
+            if args.apply:
+                api.person_or_watcher("enabling whole-brief admission for new ordinary multi-PR commissions")
+                batch.put(home / batch_rollout.POLICY, batch.encoded(result))
+                api.commit(home, [str(batch_rollout.POLICY)], "Enable whole-brief ownership for ordinary multi-PR commissions",
+                           f"The real provider sessions and collected case reviews of {args.name} passed the live gate.")
+            return {**result, "applied": args.apply}
         if args.operation == "revise":
             api.person_or_watcher("amending the authorized proof roster")
             if (args.revision != ref["revision"] or not args.reason.strip() or entry["state"] in ("done", "domain") or
@@ -231,13 +253,15 @@ def execute(api, root, args):
         if args.operation == "import":
             if ref["revision"] != args.revision:
                 raise Problem("the supplied brief revision differs from the queued revision")
-            if not args.author.strip() or args.cost_usd is not None and (not math.isfinite(args.cost_usd) or args.cost_usd < 0):
+            if not args.author.strip() or any(n is not None and (not math.isfinite(n) or n < 0)
+                                               for n in (args.cost_usd, args.landing_cost_usd)):
                 raise Problem("external generation needs an author and a nonnegative known cost or an unpriced cost")
-            result, _ = batch.preview(home, roster, args.file)
+            result, objects = batch.preview(home, roster, args.file)
+            if reason := batch_queue.protected_material(data, objects.keys()):
+                raise Problem(reason)
             if preview:
                 return {**result, "revision": ref["revision"]}
             if result["state"] == "draft":
-                result, objects = batch.preview(home, roster, args.file)
                 draft = folder / "drafts" / result["submissionSha256"]
                 for key in result["submittedFiles"].values():
                     batch.put(draft / key, objects[key])
@@ -245,30 +269,35 @@ def execute(api, root, args):
                 api.commit(home, [str(draft.relative_to(home))], "Retain a partial external generation",
                            "The case diagnostics identify which positions still need a corrected submission.")
                 return {"revision": ref["revision"], **result}
-            old = batch.generation(folder)
-            same = old and old["submissionSha256"] == result["submissionSha256"]
+            same = batch.previous_delivery(folder, result["submissionSha256"])
             claims = ref.get("claims", {})
             if not same and (any(not c.get("landed") for c in claims.values()) or claims.get("domain") or entry["state"] == "done"):
                 raise Problem("a phase owns this revision: keep its receipt or submit a linked successor")
             landed = batch.land_generation(home, ref, args.file, origin="external", author=args.author, importer=api.who(),
                                            now=api.now(), parent=api.line(home), amend=args.amend, cost=args.cost_usd,
-                                           source=args.source or args.file.name)
-            batch_queue.commit_handoff(api, home, ref, "generate", landed)
+                                           source=args.source or args.file.name, landing_cost=args.landing_cost_usd,
+                                           validated=(result, objects))
+            accepted = batch_queue.commit_handoff(api, home, ref, "generate", landed)
             return {"revision": ref["revision"], "state": "complete · " + landed["origin"], "receipt": landed,
-                    "landedRevision": api.line(home), "newGeneratorStarts": 0}
+                    "landedRevision": accepted, "newGeneratorStarts": 0}
         claim = ref.get("claims", {}).get(args.phase) or {}
         if not claim or claim.get("landed"):
             raise Problem("this phase has no open owner")
         rec = api.single_run.Run(home, claim["run"]).read()
         if args.operation == "resume":
             api.person_or_watcher("authorizing a blocked phase continuation")
-            if not claim.get("blocker") or not args.reason.strip() or not rec.get("session"):
-                raise Problem("resume needs the original session, a recorded blocker and an authorization reason")
+            if not claim.get("blocker") or not args.reason.strip():
+                raise Problem("resume needs the original claim, a recorded blocker and an authorization reason")
+            if rec:
+                end = api.run_end(home, claim["run"])
+                if (not rec.get("session") or api.run_state(home, claim["run"]) == "running" or not end or
+                        end.get("status") != 0 or end.get("stopAsked") or end.get("signIn")):
+                    raise Problem("the stopped controller needs its existing watcher recovery or hold procedure")
             raw = args.input.read_bytes()
             change = batch.sha(raw)
             if not raw or any(item["sha256"] == change for item in claim.get("authorizations", [])):
                 raise Problem("unchanged input cannot authorize another attempt")
-            if "policy" in str(claim.get("blocker", "")).lower():
+            if api.proving.flag_of(data, rec.get("session")) or batch_queue.protected_material(data, {change}):
                 raise Problem("use the recorded operator procedure for a policy hold")
             batch.put(folder / "authorizations" / change, raw)
             api.commit(home, [str((folder / "authorizations").relative_to(home))], "Record the changed input for a stopped phase",
@@ -278,6 +307,8 @@ def execute(api, root, args):
                 active.setdefault("authorizations", []).append({"sha256": change, "reason": args.reason,
                                                                "by": api.who(), "at": api.now()})
                 active["resumeInput"] = change
+                if not rec:
+                    active.pop("blocker", None)
             return {"run": claim["run"], "input": change, "resume": "the watcher rechecks the admission policy"}
         owner = api.enclosing_run(root, home)
         if (not owner or owner["run"] != claim["run"] or Path(rec.get("folder") or home).resolve() != root.resolve()
