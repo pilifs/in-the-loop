@@ -15,7 +15,8 @@
         "case": "pr-commons-text-770-14083ddc97d3",
         "labels": {
           "capability": [
-            "public:jvm"
+            "jvmcontract:prove",
+            "target:replay"
           ]
         },
         "requires": [
@@ -30,11 +31,12 @@
         ],
         "projectWork": {
           "directory": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification",
-          "key": "c463563264920f5f8f522eb43d34877ec9940ed9c2af5f5e8a5b15d7475ce0a8",
+          "key": "ecc8ae3dabb4ab8aaef915104c1bb21eb59ed87adb96324b689265d917166c20",
           "inputs": {
             "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/comparison.json": "5ab7b7440497e465f1539746f092fbb73e8aeec0c10ed2601b9a690584c841ea",
             "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/plan.json": "7046b320d4879c0ef81ff292320ee3e1e3a354def51d123b84d96b2dad5fc613",
             "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/handoff.json": "b439f93a151071291261814aa863babb1727ea1928ecfced7ae1d5c67249655f",
+            "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/caller-target.json": "fb6c83bd6dec4697323c5be0703a27b751f5625501d866a44cd8dc169bc2f46a",
             "llm-dlc/tools/project_worker.py": "cce3070e85d75592bb3c6ff5fb91c686025d5dfedd46bddd2c5017a8c02b9c80",
             "llm-dlc/tools/project_evidence.py": "576163f04f2470ad824b71ad0d3fb0411ce8714604cb06231e76ade19d20f7ed",
             "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
@@ -65,15 +67,15 @@
         },
         "steps": [
           {
-            "name": "Check registered project claims",
-            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification c463563264920f5f8f522eb43d34877ec9940ed9c2af5f5e8a5b15d7475ce0a8",
-            "phase": "other"
+            "name": "Qualify the registered caller target on both original deployments",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification ecc8ae3dabb4ab8aaef915104c1bb21eb59ed87adb96324b689265d917166c20",
+            "phase": "proof"
           }
         ],
         "outputs": [
           "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs"
         ],
-        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+        "expected": "A target receipt on each side with the registered bound, original caller bytecode and independent JVM controls."
       }
     }
   ]
