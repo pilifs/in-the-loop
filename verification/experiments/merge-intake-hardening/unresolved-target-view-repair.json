@@ -1,0 +1,91 @@
+{
+  "schema": "merge-intake-open-target-replay/v1",
+  "label": "unresolved-numbered-target-in-project-view",
+  "reader": "llm-dlc/tools/merge_wave_view.py",
+  "seals": [
+    "6bb252ba92e8e48937811fc676c71aac4584a1163cf9dafe85cd4bebf832cb85",
+    "f61399e75e020ed8bd28d35b58adfa8851500de7355b951e9daf74654a0f166e",
+    "7bb68d19d9e497697830012538b601cada5b22037d6feac81b7a5dfca86fa9ad",
+    "ca1f74d837dd86fbe0386d4fc321b44d6c82ba9a1cc679bdea5cdbe07ce152ee",
+    "ab6c4ae6579614a9b5dcc3c09d0610100f6ef558a2c290e9a09cf47e45a0b850"
+  ],
+  "publication": {
+    "path": "verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/assessments/empty-builder-registered/review.json",
+    "revision": "ad40ca23733afeefe8a488d5b3b3a4a141f2ba68",
+    "sha256": "2cb187bdb961494f851a74f5320eef68686988992ca4000d53d634f3fb02bd21"
+  },
+  "claim": "negative-length-on-empty",
+  "formalStatus": {
+    "parent": "refuted",
+    "fix": "unresolved"
+  },
+  "firstOperation": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(Ljava/util/function/BiFunction;III)Ljava/lang/RuntimeException;@jdk-21.0.13 (jdk.internal.util.Preconditions.outOfBoundsCheckFromIndexSize(java.util.function.BiFunction, int, int, int) at jdk.internal.util.Preconditions.checkFromIndexSize:397). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+  "before": {
+    "revision": "20ef8eeae1ded13d15b2c56a6c555652e3dfdf8d",
+    "readerSha256": "989ab7fb2d285b03a513eaee085f26d5517e4ebefcfddd63e0423ba8a6ab86b7",
+    "settledViewSha256": "78691a11e08d5066844ab08dc004b24626c4d3a09a43e3c43600285a436913c3",
+    "openFormalChecks": {
+      "fix": 0,
+      "parent": 0
+    }
+  },
+  "after": {
+    "revision": "56f66773cc91286a6141f837f28e2041f8cc97b1",
+    "readerSha256": "a8a0010598780cd595ed6ec244466a670a32b9ca2c04316b80ab2c7d09c11a66",
+    "settledViewSha256": "84d9917103041e37649e15dfe558f612b847633c57c30255b1122e0e2e15f32b",
+    "openFormalChecks": {
+      "fix": 1,
+      "parent": 0
+    }
+  },
+  "changedViewFields": [
+    "repositories/jackson/populationYield/openChecksByRevision/fix",
+    "repositories/jackson/rows/1/waveHistory/2/publication/claims/6/openChecks",
+    "repositories/jackson/waveYield/openChecksByRevision/fix"
+  ],
+  "viewRegistration": "verification/experiments/merge-intake-hardening/wave-1.json",
+  "initialView": "verification/experiments/merge-intake-hardening/source-recovery-view.json",
+  "settledView": "verification/experiments/merge-intake-hardening/round-5-view.json",
+  "discoveryReplay": "verification/experiments/merge-intake-hardening/replay.py REPOSITORY --offline",
+  "windows": {
+    "jackson": {
+      "passes": "verification/experiments/merge-intake-hardening/jackson-passes.json",
+      "snapshotDigest": "226d65980272cea850c53faf56e0ceb570715ed4024aee2f76b06a64efb316ed",
+      "newObservations": [
+        1,
+        1,
+        0
+      ],
+      "independentMergeTimes": {
+        "1769": "2026-10-14T02:15:02Z",
+        "1772": "2026-10-14T02:01:32Z"
+      }
+    },
+    "json": {
+      "passes": "verification/experiments/merge-intake-hardening/json-passes.json",
+      "snapshotDigest": "2027a1f77eec25f5d8c10fac443f83dc543d4451924248000ad7ff2c4ae13ac3",
+      "newObservations": [
+        1,
+        1,
+        0
+      ],
+      "independentMergeTimes": {
+        "1078": "2026-09-23T17:09:16Z",
+        "1083": "2026-09-30T13:09:18Z"
+      }
+    },
+    "text": {
+      "passes": "verification/experiments/merge-intake-hardening/text-passes.json",
+      "snapshotDigest": "8fe65add0ced1eb131881fb31996a8eb15a11815dbe831cbffdfbae3f5bd0fce",
+      "newObservations": [
+        1,
+        1,
+        0
+      ],
+      "independentMergeTimes": {
+        "768": "2026-09-04T13:49:28Z",
+        "770": "2026-09-03T11:22:57Z"
+      }
+    }
+  }
+}
