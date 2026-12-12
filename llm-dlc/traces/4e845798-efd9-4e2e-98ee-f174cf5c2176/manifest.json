@@ -12,48 +12,35 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-12T22:43:13Z",
-  "duration_seconds": 258364,
+  "ended": "2026-12-12T22:44:34Z",
+  "duration_seconds": 258445,
   "stats": {
     "turns": 18,
-    "api_calls": 650,
-    "tool_calls": 1183,
+    "api_calls": 654,
+    "tool_calls": 1186,
     "tool_errors": 81,
     "compactions": 4,
     "peak_context_tokens": 511158,
     "usage": {
-      "input_tokens": 4707311,
-      "output_tokens": 685981,
-      "cache_read_input_tokens": 182206092,
+      "input_tokens": 4718708,
+      "output_tokens": 688566,
+      "cache_read_input_tokens": 183695661,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 520,
+    "Bash": 521,
     "Read": 439,
     "Edit": 134,
-    "update_steps": 39,
+    "update_steps": 40,
     "manage_task": 33,
     "Agent": 6,
     "Write": 6,
-    "schedule": 3,
+    "schedule": 4,
     "AskUserQuestion": 2,
     "send_message": 1
   },
   "files_touched": [
-    "ARCHITECTURE.md",
-    "llm-dlc/tools/capture_store.py",
-    "llm-dlc/tools/single_run.py",
-    "llm-dlc/tools/sync_commands/writer.py",
-    "llm-dlc/tools/test_capture_store.py",
-    "llm-dlc/tools/test_performance.py",
-    "llm-dlc/tools/test_rehearsal.py",
-    "llm-dlc/tools/test_single_run.py",
-    "llm-dlc/tools/test_worker_view.py",
-    "llm-dlc/tools/test_writer_cutover.py",
-    "llm-dlc/tools/test_writer_recovery.py",
-    "llm-dlc/tools/trace_cut.py",
-    "llm-dlc/tools/writer_recovery.py",
     "~/.cache/in-the-loop/migrate-cache-bind-mounts.sh",
     "~/.cargo/bin/rustc-cached",
     "~/.cargo/config.toml.pending",
@@ -127,7 +114,20 @@
     "~/code/in-the-loop-low-hanging-fixes/llm-dlc/tools/test_workspaces.py",
     "~/code/in-the-loop-low-hanging-fixes/llm-dlc/tools/writer_projections.py",
     "~/code/in-the-loop-low-hanging-fixes/verification/README.md",
-    "~/code/in-the-loop-low-hanging-fixes/verification/example-targets-runtime/mutant/attempt/slice.json"
+    "~/code/in-the-loop-low-hanging-fixes/verification/example-targets-runtime/mutant/attempt/slice.json",
+    "~/code/in-the-loop-n166-writer-repair/ARCHITECTURE.md",
+    "~/code/in-the-loop-n166-writer-repair/llm-dlc/tools/capture_store.py",
+    "~/code/in-the-loop-n166-writer-repair/llm-dlc/tools/single_run.py",
+    "~/code/in-the-loop-n166-writer-repair/llm-dlc/tools/sync_commands/writer.py",
+    "~/code/in-the-loop-n166-writer-repair/llm-dlc/tools/test_capture_store.py",
+    "~/code/in-the-loop-n166-writer-repair/llm-dlc/tools/test_performance.py",
+    "~/code/in-the-loop-n166-writer-repair/llm-dlc/tools/test_rehearsal.py",
+    "~/code/in-the-loop-n166-writer-repair/llm-dlc/tools/test_single_run.py",
+    "~/code/in-the-loop-n166-writer-repair/llm-dlc/tools/test_worker_view.py",
+    "~/code/in-the-loop-n166-writer-repair/llm-dlc/tools/test_writer_cutover.py",
+    "~/code/in-the-loop-n166-writer-repair/llm-dlc/tools/test_writer_recovery.py",
+    "~/code/in-the-loop-n166-writer-repair/llm-dlc/tools/trace_cut.py",
+    "~/code/in-the-loop-n166-writer-repair/llm-dlc/tools/writer_recovery.py"
   ],
   "context_windows": [
     {
@@ -189,24 +189,24 @@
     {
       "index": 4,
       "started": "2026-12-12T21:33:36Z",
-      "ended": "2026-12-12T22:43:13Z",
+      "ended": "2026-12-12T22:44:34Z",
       "turns": 4,
-      "api_calls": 106,
+      "api_calls": 110,
       "usage": {
-        "input_tokens": 451517,
-        "output_tokens": 127407,
-        "cache_read_input_tokens": 25983642,
+        "input_tokens": 462914,
+        "output_tokens": 129992,
+        "cache_read_input_tokens": 27473211,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 372602
+      "peak_context_tokens": 376466
     }
   ],
   "log": {
-    "sha256": "2e239be1672f88d31d3084e72e702d068a1c5f3f5ff4dc8e8b4135827bdba937",
-    "bytes": 6923159,
-    "lines": 1950,
-    "gzip_bytes": 1866037,
-    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/2e239be1672f88d31d3084e72e702d068a1c5f3f5ff4dc8e8b4135827bdba937.jsonl.gz"
+    "sha256": "66c7858e8cf89d2e380b50537e95b7447113f3442d56883ecf679b702d8a9917",
+    "bytes": 6939259,
+    "lines": 1959,
+    "gzip_bytes": 1869237,
+    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/66c7858e8cf89d2e380b50537e95b7447113f3442d56883ecf679b702d8a9917.jsonl.gz"
   },
   "subagents": [
     {
@@ -1063,147 +1063,155 @@
     },
     {
       "change_id": "xqlupvzrxrsqpyxplwzkwrxmqpntkryp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "62285559b944483b083e302a5e27e8c9dbad5146",
+      "immutable": true,
       "summary": "Name a writer-retained brief by its absolute path for a run in a workspace",
       "body": "With the local commit writer active (initialized and activated at the family boundary on 2026-12-12, at the user's word), brief_queue.prompt_files handed single_run.py start the writer's retained copy of an approved brief, .git/itl-writer-v1/run-inputs/DIGEST under the checkout. single_run.brief_named looked for it at the same path in the run's workspace, where no .git exists, and refused, so the first start after the cutover (17-one-session-per-brief-phase in foundation-domain-streams) failed at domain-start. A file under .git or .jj is now named by its absolute path, as a file outside the checkout is. A unit test covers it. The cutover was then rolled back for other reasons (Claude Code record types the writer's capture does not know, backlog N166), so this matters again when the writer returns; main:9 plans to narrow the exception to the run-inputs folder in its N166 work. The tests chosen from the change passed apart from three files that failed only while the writer was installed on this host (test_rehearsal, test_worker_view, test_performance).",
       "log_sha256": "ec03b680c1d31013cf8da1b5aa2781dad96d6321448b4be48582badf6bdf7afa"
     },
     {
       "change_id": "lpoonrozrwwrnwkrqqtyuvtywtumrrlm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0b274e206f06673a78202d25eeb30740d2c43fd2",
+      "immutable": true,
       "summary": "Change the settings of the kind pull-requests",
       "body": "`brief_queue.py defaults --kind pull-requests` changed what a brief or phase of the kind pull-requests is started with when nothing is given with its entry (llm-dlc/loops/brief-kinds.json): {\"model\": \"gpt-6.3-astra\", \"generate\": \"gpt-6.3-astra\"}; before, {\"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"session\": \"previous\", \"handover\": \"compact\", \"handoverCompactAt\": \"450k\", \"setup\": \"claude-opus-5-5\", \"setupEffort\": \"high\", \"prompt\": \"aspirational\", \"generateClient\": \"codex\", \"generate\": \"gpt-6.2-astra\", \"generateEffort\": \"ultra\", \"generateSession\": \"previous\", \"generateCompactAt\": \"600k\"}. An entry's own settings still stand over its kind's, and the queue's defaults under them.",
       "log_sha256": "5fbbba9f6660fea6a65ae565d151dc59114afef94f8ee0a8746b42b0f2abe5c7"
     },
     {
       "change_id": "qvsltqwztyuzyqqwqqvsyqruzortwlwq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e4c3fb6197e701de663573cdda0e5f6f0d23d3ce",
+      "immutable": true,
       "summary": "Change the settings of durable-brief-records on the brief queue",
       "body": "`brief_queue.py set durable-brief-records`: {\"model\": \"gpt-6.3-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "b23b98d1136230eb2208c22c630255a0021822c898afbaea3cd391dba8968e03"
     },
     {
       "change_id": "luxlywmxmzxuyuwwtuvzmykkmsvnqutm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f7fb94cacfc53868caf8ecb179f64dd286478e0d",
+      "immutable": true,
       "summary": "Change the settings of merged-pr-effort-and-live-evaluation-2 on the brief queue",
       "body": "`brief_queue.py set merged-pr-effort-and-live-evaluation-2`: {\"model\": \"gpt-6.3-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "b23b98d1136230eb2208c22c630255a0021822c898afbaea3cd391dba8968e03"
     },
     {
       "change_id": "mxupmtqsuqprytzskuvxlynqnlrzvkyq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7cf1a59263952468afa20077a92c00c391226eb0",
+      "immutable": true,
       "summary": "Change the settings of in-the-loop-lean-live-hardening-5 on the brief queue",
       "body": "`brief_queue.py set in-the-loop-lean-live-hardening-5`: {\"model\": \"gpt-6.3-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "211c817cc0a0d65aba49bddc4c025686f2a86a4ca89443a01779d5c8c99fd79c"
     },
     {
       "change_id": "tqmtyopqosonnyuyywlmnnlkwkuywyvk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "886869416ee71f4cf96fd651ed2251bd7e21b21f",
+      "immutable": true,
       "summary": "Change the settings of proof-follow-ups-brief on the brief queue",
       "body": "`brief_queue.py set proof-follow-ups-brief`: {\"model\": \"gpt-6.3-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "211c817cc0a0d65aba49bddc4c025686f2a86a4ca89443a01779d5c8c99fd79c"
     },
     {
       "change_id": "mxoqmrksuzmuromnlqryzzvrmurtoxtn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b7ad882f8fdd4269e33adc6640b92d497abdb3d1",
+      "immutable": true,
       "summary": "Change the settings of the kind pull-requests",
       "body": "`brief_queue.py defaults --kind pull-requests` changed what a brief or phase of the kind pull-requests is started with when nothing is given with its entry (llm-dlc/loops/brief-kinds.json): {\"model\": \"gpt-6.2-astra\", \"generate\": \"gpt-6.2-astra\"}; before, {\"client\": \"codex\", \"model\": \"gpt-6.3-astra\", \"effort\": \"max\", \"session\": \"previous\", \"handover\": \"compact\", \"handoverCompactAt\": \"450k\", \"setup\": \"claude-opus-5-5\", \"setupEffort\": \"high\", \"prompt\": \"aspirational\", \"generateClient\": \"codex\", \"generate\": \"gpt-6.3-astra\", \"generateEffort\": \"ultra\", \"generateSession\": \"previous\", \"generateCompactAt\": \"600k\"}. An entry's own settings still stand over its kind's, and the queue's defaults under them.",
       "log_sha256": "1d4b2854f7fb14cec88bf42cdd3d31654d77836154ff35a30552fb6e57659c04"
     },
     {
       "change_id": "xopxwmtotztkuvxvvusktzxokzklxrmq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "fde0faf99570e111f36a2a9ab4e1d1b03ceba485",
+      "immutable": true,
       "summary": "Change the settings of the kind proof-generate",
       "body": "`brief_queue.py defaults --kind proof-generate` changed what a brief or phase of the kind proof-generate is started with when nothing is given with its entry (llm-dlc/loops/brief-kinds.json): {\"generate\": \"gpt-6.2-astra\"}; before, {\"generateClient\": \"codex\", \"generate\": \"gpt-6.3-astra\", \"generateEffort\": \"ultra\", \"generateCompactAt\": \"600k\"}. An entry's own settings still stand over its kind's, and the queue's defaults under them.",
       "log_sha256": "d4096074e187d662e1e2718a1d6739f6a0990ec20374de8b280313687864b810"
     },
     {
       "change_id": "okqkpwokvmorrkooqvypwvkknpmqtknw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a76e0061ea2021fc8a1710b43f3e058649c0a827",
+      "immutable": true,
       "summary": "Change the settings of the kind proof-domain",
       "body": "`brief_queue.py defaults --kind proof-domain` changed what a brief or phase of the kind proof-domain is started with when nothing is given with its entry (llm-dlc/loops/brief-kinds.json): {\"model\": \"gpt-6.2-astra\"}; before, {\"client\": \"codex\", \"model\": \"gpt-6.3-astra\", \"effort\": \"max\", \"prompt\": \"project\"}. An entry's own settings still stand over its kind's, and the queue's defaults under them.",
       "log_sha256": "835415cd7c5cee9ad578fa9c79ded12ce60686ed9c784d16366949f0a87e267a"
     },
     {
       "change_id": "xnqyoyzpukprtwlkymnmopzvztwylsul",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "db1bfefebe17e5bb559a61a384a1175bb03f554c",
+      "immutable": true,
       "summary": "Change the settings of 17-one-session-per-brief-phase on the brief queue",
       "body": "`brief_queue.py set 17-one-session-per-brief-phase`: {\"model\": \"gpt-6.2-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "1c87746488464920dcc344ddf3f108c4300db2605175dd49100a10fd4e3aaf88"
     },
     {
       "change_id": "lmqqlrlszwqrwtkyvuurlkzoznwvqntn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ddc43b2acb7c52868aa629b88f7d3afc80529f90",
+      "immutable": true,
       "summary": "Change the settings of durable-brief-records on the brief queue",
       "body": "`brief_queue.py set durable-brief-records`: {\"model\": \"gpt-6.2-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "d45dfddc81760f854a09eb8e1d1188ea5050f54934a3b109af786846ad606d2b"
     },
     {
       "change_id": "nqnltqokuxmmqmvoyrnvoowroxlnquvz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "60c3a517e932bc5f7033d05a46152b1d524719e5",
+      "immutable": true,
       "summary": "Change the settings of merged-pr-effort-and-live-evaluation-2 on the brief queue",
       "body": "`brief_queue.py set merged-pr-effort-and-live-evaluation-2`: {\"model\": \"gpt-6.2-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "074d0d4b39e82b8abcc6e3b83010522ed0cb10c4342739382de2c2e4f858afaf"
     },
     {
       "change_id": "oupolmzxtklxyrvprrtrpymvmolwkmtn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b554b67815e1636d896c743b3706432744790cdc",
+      "immutable": true,
       "summary": "Change the settings of in-the-loop-lean-live-hardening-5 on the brief queue",
       "body": "`brief_queue.py set in-the-loop-lean-live-hardening-5`: {\"model\": \"gpt-6.2-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "3cffbb2dbfab27eb832551b652fc9c985a563e6c7c4f345c4365160b28e3fc42"
     },
     {
       "change_id": "xwpskpvvytxrwtyslmurrzqklpwzzqpk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c3634fdff82c0ebfac4b0fdf70dd7e559614f40b",
+      "immutable": true,
       "summary": "Change the settings of proof-follow-ups-brief on the brief queue",
       "body": "`brief_queue.py set proof-follow-ups-brief`: {\"model\": \"gpt-6.2-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "f41fbcc1d2a295db2f4f00fcf4ed8546ab80b0b84177694f817109ccfa22565a"
     },
     {
       "change_id": "mmuwmvurktkrzrsttvsnzlzulxxmomox",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "fcbb74fad659e56754ba2b5040c2c6b91617df56",
+      "immutable": true,
       "summary": "Change the settings of proof-backlog-sweep on the brief queue",
       "body": "`brief_queue.py set proof-backlog-sweep`: {\"model\": \"gpt-6.2-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "7f479775fdc453b163228a293acb864456fe68183a9ddd04c08bfa28c554c9f6"
     },
     {
       "change_id": "mvztvopolkqkntqwruwxwwqmzrrytxuo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "678650e2cd5955beba24b3a9a9bc088283306c1d",
+      "immutable": true,
       "summary": "Change the settings of apache-kafka-30-pr-project-affinity on the brief queue",
       "body": "`brief_queue.py set apache-kafka-30-pr-project-affinity`: {\"model\": \"gpt-6.2-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "7435a37392014f092734736d7b6782cd7bbd756131305ff74fc69dc8beeda1d7"
     },
     {
       "change_id": "yqvuyluxmquunznvsvwptxtromqkytmz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7f4dfc380940e1eb216e3eb24e6d565e24865c98",
+      "immutable": true,
       "summary": "Go back to Astra 6.2: Codex refuses 6.3 on a ChatGPT account",
       "body": "The first Astra 6.3 turn (17-one-session-per-brief-phase, 2026-12-12 22:16Z) failed at once, at 0 tokens: 'The gpt-6.3-astra model is not supported when using Codex with a ChatGPT account', which is how this machine's Codex signs in. At the user's word, the defaults go back to gpt-6.2-astra. This commit restores the code, tests and replay baseline that tupvtvkw changed, and the queue's kinds, queue default and seven entries went back with brief_queue.py defaults and set. pricing.json keeps its gpt-6.3-astra entry for when the model can be used. The replay matches all 25 cases, and test_agent_client, test_effort_policy and test_queue_kinds pass. The files are as they were before tupvtvkw, whose tests had passed on 6.2.",
       "log_sha256": "ac1e63827778bfbfdaaa0dc650a32c701d8a735dd930c93dede608318d42d3bb"
     },
     {
       "change_id": "ptkyqtkqmqkxswsoprxykylklzrtnqqw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e5a7f1e3803bc38980892a428628a848e66c4734",
+      "immutable": true,
       "summary": "Repair canonical writer capture, retained-brief scope, test isolation, and pre-admission rollback (N166)",
       "body": "Addresses the N166 pre-cutover gaps discovered during the 2026-12-12 writer cutover:\n\n- trace_cut.py & capture_store.py: classify all 15 reviewed Claude Code internal/wire/telemetry/UI record types (including api-request and cost-state) as cleanly dropped (None), preserve validated compact_boundary/compactMetadata, ai-title/aiTitle, and safe user/assistant metrics scalars, validate metadata timestamp/field shapes strictly, and drop unrecognized Claude Code and Antigravity record types cleanly (0 bytes emitted) while warning to stderr and recording sanitized unknownRecordTypes in capture state without exposing record bodies.\n- single_run.py: narrow the retained-brief exception in brief_named() from all of .git/.jj to strictly non-symlink .git/itl-writer-v1/run-inputs/<64-hex> files and refuse other repository metadata paths.\n- test_rehearsal.py, test_worker_view.py, test_performance.py: isolate sync.REPO to per-fixture temp directories so tests do not read the host checkout's writer state.\n- writer_recovery.py, sync_commands/writer.py, ARCHITECTURE.md: add narrow pre-admission sync.py writer rollback --backup DIR that verifies the paused backup (bundle, digests, SQLite, exact baseline refs), reconciles unstarted ContinueRun commands and pending launch deliveries under writer_migration.old_writers() + writer locks, removes the four baseline refs atomically while preserving .git/itl-writer-v1/, and refuses after any commit attempt, line advance, or in-flight/completed effect.\n- test_capture_store.py, test_single_run.py, test_writer_recovery.py, test_writer_cutover.py, lib/tests/costs.json: add synthetic Claude/Agy capture regressions, retained-brief metadata/symlink boundary tests, rollback refusal/recovery tests, and a disposable end-to-end cutover rehearsal (install, retained-brief worker launch + interrupted handoff asserting one launch, Claude commit, watcher landing, private transfer, and queued stand-in publication).",
       "log_sha256": "2e239be1672f88d31d3084e72e702d068a1c5f3f5ff4dc8e8b4135827bdba937"
+    },
+    {
+      "change_id": "mnsssokywkwvkynzyntomtkqxkkozvyw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of 17-one-session-per-brief-phase on the brief queue",
+      "body": "`brief_queue.py set 17-one-session-per-brief-phase`: {\"holdAfter\": \"yes\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "66c7858e8cf89d2e380b50537e95b7447113f3442d56883ecf679b702d8a9917"
     }
   ],
   "logs": {
@@ -1362,6 +1370,12 @@
       "lines": 1070,
       "gzip_bytes": 1152887,
       "url": "https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/663a426fbab50df7ba873953f0d5d8a6590648c8d3289a324dfb36161587d0b2.jsonl.gz"
+    },
+    "66c7858e8cf89d2e380b50537e95b7447113f3442d56883ecf679b702d8a9917": {
+      "bytes": 6939259,
+      "lines": 1959,
+      "gzip_bytes": 1869237,
+      "url": null
     },
     "66ea7a51c4d66345706c537fc827dc21004c60c13d742bb7d2c9650bc7d18444": {
       "bytes": 5044592,

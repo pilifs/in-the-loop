@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-12T22:29:07.138Z",
-  "duration_seconds": 2195484,
+  "ended": "2026-12-12T22:50:39.636Z",
+  "duration_seconds": 2196776,
   "stats": {
-    "turns": 843,
-    "api_calls": 9439,
-    "tool_calls": 8183,
+    "turns": 844,
+    "api_calls": 9443,
+    "tool_calls": 8187,
     "tool_errors": 76,
     "compactions": 34,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 122155,
-      "output_tokens": 6338825,
-      "cache_read_input_tokens": 3037432607,
-      "cache_creation_input_tokens": 18143436
+      "input_tokens": 122165,
+      "output_tokens": 6342138,
+      "cache_read_input_tokens": 3037951460,
+      "cache_creation_input_tokens": 18155321
     }
   },
   "tools": {
-    "Bash": 7375,
+    "Bash": 7379,
     "SendMessage": 282,
     "Edit": 131,
     "Read": 105,
@@ -665,24 +665,24 @@
     {
       "index": 34,
       "started": "2026-12-12T22:28:47.392Z",
-      "ended": "2026-12-12T22:29:07.138Z",
-      "turns": 1,
-      "api_calls": 2,
+      "ended": "2026-12-12T22:50:39.636Z",
+      "turns": 2,
+      "api_calls": 6,
       "usage": {
-        "input_tokens": 4,
-        "output_tokens": 970,
-        "cache_read_input_tokens": 138770,
-        "cache_creation_input_tokens": 112220
+        "input_tokens": 14,
+        "output_tokens": 4283,
+        "cache_read_input_tokens": 657623,
+        "cache_creation_input_tokens": 124105
       },
-      "peak_context_tokens": 125954
+      "peak_context_tokens": 138303
     }
   ],
   "log": {
-    "sha256": "92aa62c2310b6296fe70b1d093cb84abe5e2809bd5ffeeb49055e118c95de938",
-    "bytes": 172784221,
-    "lines": 84120,
-    "gzip_bytes": 29941915,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/92aa62c2310b6296fe70b1d093cb84abe5e2809bd5ffeeb49055e118c95de938.jsonl.gz"
+    "sha256": "382e80f3b856b8910073708e55f136d3b5e6c5e3f740ad47ce0a449ec3eb4a6d",
+    "bytes": 172914464,
+    "lines": 84171,
+    "gzip_bytes": 29967137,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/382e80f3b856b8910073708e55f136d3b5e6c5e3f740ad47ce0a449ec3eb4a6d.jsonl.gz"
   },
   "subagents": [
     {
@@ -41809,75 +41809,83 @@
     },
     {
       "change_id": "tupvtvkwkvtmtnyvwwokowstwoouqpvs",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f2b2281809f6daba0a5a820715177fbc19565b88",
+      "immutable": true,
       "summary": "Run Astra 6.3 wherever Astra 6.2 was the default",
       "body": "At the user's word (2026-12-12), every brief and session that ran gpt-6.2-astra runs gpt-6.3-astra. The kinds pull-requests, proof-generate and proof-domain and the queue's own default were changed with brief_queue.py defaults, and the seven queued entries whose briefs pinned 6.2 in front matter with brief_queue.py set (committed separately). This commit moves the code's defaults to match: run_record.GENERATE_MODEL, queue_settings' domain model and agent_client.MODELS, the Codex model a brief naming Fable 5.2 runs, with the README line on equivalences. pricing.json gains gpt-6.3-astra at the prices on OpenAI's model page (the same as 6.2's, long context above 272k included). Codex 0.174 lists the model with the same context window and effort levels. Every Codex turn passes -m, so a resumed session such as the shared parent d338b519 continues on 6.3. Tests that asserted the old default now assert the new one. The workflow replay baseline changes in five cases and two format-v1 overlay values, each differing only by the default model, and all 25 cases match. The tests chosen from the change passed (88 targets, with test_effort_policy rerun after its last assertion was updated). Brief files keep their queue.model front-matter lines, which are read only when an entry is added.",
       "log_sha256": "a9b3046472c6b1ea5a10054996f07f870c953a9f9bde19640edcad3e17579d1e"
     },
     {
       "change_id": "xnqyoyzpukprtwlkymnmopzvztwylsul",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "db1bfefebe17e5bb559a61a384a1175bb03f554c",
+      "immutable": true,
       "summary": "Change the settings of 17-one-session-per-brief-phase on the brief queue",
       "body": "`brief_queue.py set 17-one-session-per-brief-phase`: {\"model\": \"gpt-6.2-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "b914812550874eefd4f60b796a9ff5715e928cbf0b5721702d5f556d8043c5d2"
     },
     {
       "change_id": "lmqqlrlszwqrwtkyvuurlkzoznwvqntn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ddc43b2acb7c52868aa629b88f7d3afc80529f90",
+      "immutable": true,
       "summary": "Change the settings of durable-brief-records on the brief queue",
       "body": "`brief_queue.py set durable-brief-records`: {\"model\": \"gpt-6.2-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "c78bbf90f3b6e6a25dfddc862573abb5e29a8a8ae4eba31854047fac24305087"
     },
     {
       "change_id": "nqnltqokuxmmqmvoyrnvoowroxlnquvz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "60c3a517e932bc5f7033d05a46152b1d524719e5",
+      "immutable": true,
       "summary": "Change the settings of merged-pr-effort-and-live-evaluation-2 on the brief queue",
       "body": "`brief_queue.py set merged-pr-effort-and-live-evaluation-2`: {\"model\": \"gpt-6.2-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "eb2ad1fe3d75c4e29bb5e6310057eac13ef0515c38c42cd143674b7753324d08"
     },
     {
       "change_id": "oupolmzxtklxyrvprrtrpymvmolwkmtn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b554b67815e1636d896c743b3706432744790cdc",
+      "immutable": true,
       "summary": "Change the settings of in-the-loop-lean-live-hardening-5 on the brief queue",
       "body": "`brief_queue.py set in-the-loop-lean-live-hardening-5`: {\"model\": \"gpt-6.2-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "898f9af67a0a2e3202f65c5b0d74b627981890df0639426da97e10f38d10bf56"
     },
     {
       "change_id": "xwpskpvvytxrwtyslmurrzqklpwzzqpk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c3634fdff82c0ebfac4b0fdf70dd7e559614f40b",
+      "immutable": true,
       "summary": "Change the settings of proof-follow-ups-brief on the brief queue",
       "body": "`brief_queue.py set proof-follow-ups-brief`: {\"model\": \"gpt-6.2-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "92aa62c2310b6296fe70b1d093cb84abe5e2809bd5ffeeb49055e118c95de938"
     },
     {
       "change_id": "mmuwmvurktkrzrsttvsnzlzulxxmomox",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "fcbb74fad659e56754ba2b5040c2c6b91617df56",
+      "immutable": true,
       "summary": "Change the settings of proof-backlog-sweep on the brief queue",
       "body": "`brief_queue.py set proof-backlog-sweep`: {\"model\": \"gpt-6.2-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "92aa62c2310b6296fe70b1d093cb84abe5e2809bd5ffeeb49055e118c95de938"
     },
     {
       "change_id": "mvztvopolkqkntqwruwxwwqmzrrytxuo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "678650e2cd5955beba24b3a9a9bc088283306c1d",
+      "immutable": true,
       "summary": "Change the settings of apache-kafka-30-pr-project-affinity on the brief queue",
       "body": "`brief_queue.py set apache-kafka-30-pr-project-affinity`: {\"model\": \"gpt-6.2-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "92aa62c2310b6296fe70b1d093cb84abe5e2809bd5ffeeb49055e118c95de938"
     },
     {
       "change_id": "yqvuyluxmquunznvsvwptxtromqkytmz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7f4dfc380940e1eb216e3eb24e6d565e24865c98",
+      "immutable": true,
       "summary": "Go back to Astra 6.2: Codex refuses 6.3 on a ChatGPT account",
       "body": "The first Astra 6.3 turn (17-one-session-per-brief-phase, 2026-12-12 22:16Z) failed at once, at 0 tokens: 'The gpt-6.3-astra model is not supported when using Codex with a ChatGPT account', which is how this machine's Codex signs in. At the user's word, the defaults go back to gpt-6.2-astra. This commit restores the code, tests and replay baseline that tupvtvkw changed, and the queue's kinds, queue default and seven entries went back with brief_queue.py defaults and set. pricing.json keeps its gpt-6.3-astra entry for when the model can be used. The replay matches all 25 cases, and test_agent_client, test_effort_policy and test_queue_kinds pass. The files are as they were before tupvtvkw, whose tests had passed on 6.2.",
       "log_sha256": "92aa62c2310b6296fe70b1d093cb84abe5e2809bd5ffeeb49055e118c95de938"
+    },
+    {
+      "change_id": "mnsssokywkwvkynzyntomtkqxkkozvyw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of 17-one-session-per-brief-phase on the brief queue",
+      "body": "`brief_queue.py set 17-one-session-per-brief-phase`: {\"holdAfter\": \"yes\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "382e80f3b856b8910073708e55f136d3b5e6c5e3f740ad47ce0a449ec3eb4a6d"
     }
   ],
   "logs": {
@@ -43833,6 +43841,12 @@
       "lines": 9696,
       "gzip_bytes": 4534854,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/37f556fbfdca76ed4df7da35abe2fd9110734b0aa0f85f2746ee2fe724a5315b.jsonl.gz"
+    },
+    "382e80f3b856b8910073708e55f136d3b5e6c5e3f740ad47ce0a449ec3eb4a6d": {
+      "bytes": 172914464,
+      "lines": 84171,
+      "gzip_bytes": 29967137,
+      "url": null
     },
     "3844a57854431230998957e32fbccd8a3986c7b5f8c895d30b5ee40834854410": {
       "bytes": null,
