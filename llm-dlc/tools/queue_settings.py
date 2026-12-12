@@ -65,8 +65,16 @@ DEFAULTS = {
     # `auto`: what `add` made of the brief's text when it was queued.
     "kind": "auto",
     # Texts of the entry's own, given inline (`set NAME first="..." continue="..."`), each in place of the
-    # template's: the domain run's two, and the setup run's two. Empty: the template's.
+    # template's: the domain run's two, the setup run's two, and the pre-landing review run's two. Empty: the template's.
     "first": "", "continue": "", "setupFirst": "", "setupContinue": "",
+    "review": "none",                         # `auto` (opposing family to domain), explicit model, or `none` to skip
+    "reviewClient": run_record.REVIEW_AUTO,
+    "reviewEffort": run_record.REVIEW_AUTO,
+    "reviewSession": "previous",              # previous (persistent review session per client), new, or a session id
+    "reviewCycles": run_record.REVIEW_CYCLES, # default 1 cycle; 0 for no limit
+    "reviewHandover": "compact",              # compact, new, or off when persistent review session nears reviewCompactAt
+    "reviewCompactAt": run_record.REVIEW_COMPACT,
+    "reviewFirst": "", "reviewContinue": "",
 }
 # The domain texts a brief gets when nothing names any (the user, 2026-12-02): a brief that proves pull requests
 # keeps the texts with "The last few runs have gone quite well"; for product work that sentence suggests that
@@ -86,7 +94,8 @@ SETTINGS_BY = "settingsBy"
 # What a kind of brief may settle: who runs it and in which session, its setup phase, its template, and its brief
 # author. `generate` here is the author's model for an entry that has a generation phase, never the switch for one.
 KIND_KEYS = ("proofMode", "client", "model", "effort", "session", "handover", "handoverCompactAt", "setup", "setupEffort", "prompt",
-             "generate", "generateClient", "generateEffort", "generateSession", "generateCompactAt")
+             "generate", "generateClient", "generateEffort", "generateSession", "generateCompactAt",
+             "review", "reviewClient", "reviewEffort", "reviewSession", "reviewCycles", "reviewHandover", "reviewCompactAt")
 # The Proof Workflow's phases are kinds too, each with the settings its phase reads. Their sessions are not among
 # them: the dispatcher starts every phase of a project in a session of its own (proof_line.py, `settings`).
 PROOF_KINDS = {"proof-generate": ("generate", "generateClient", "generateEffort", "generateCompactAt"),
@@ -107,9 +116,12 @@ AGENTS = "agents"
 # What a run's record names of the settings it ran with, by phase.
 PHASE_KEYS = {"generate": ("generateClient", "generate", "generateEffort", "generateSession", "generateCompactAt", "generateKind"),
               "setup": ("setup", "setupEffort"),
-              "domain": ("client", "model", "effort", "session", "handover", "handoverCompactAt", "prompt", "proofMode")}
+              "domain": ("client", "model", "effort", "session", "handover", "handoverCompactAt", "prompt", "proofMode"),
+              "review": ("reviewClient", "review", "reviewEffort", "reviewSession", "reviewCycles", "reviewHandover", "reviewCompactAt")}
 # The inline texts, and what each may have filled in.
-TEXT_KEYS = {"first": ("brief",), "continue": ("brief",), "setupFirst": ("brief", "record"), "setupContinue": ("brief", "record")}
+TEXT_KEYS = {"first": ("brief",), "continue": ("brief",), "setupFirst": ("brief", "record"), "setupContinue": ("brief", "record"),
+             "reviewFirst": ("brief", "base", "head", "commits", "domain_run", "section"),
+             "reviewContinue": ("brief", "base", "head", "commits", "domain_run", "section")}
 TEXT_MAX = 6000
 # A brief that tells the agent working it to queue it (briefs 46 and 47 began so, and were mended by hand).
 def name_for(path: Path, taken: set[str]) -> str:
@@ -159,6 +171,18 @@ def checked(over: dict, allow_run: bool = False, root: Path | None = None, sourc
         raise Problem("proofMode is single-parent, two-pr-fork or as-briefed")
     if "cycles" in over and not str(over["cycles"]).isdigit():
         raise Problem("cycles is a count, 0 for no limit")
+    if "reviewClient" in over and over["reviewClient"] not in (run_record.REVIEW_AUTO, *agent_client.CLIENTS):
+        raise Problem(f"reviewClient is {run_record.REVIEW_AUTO} or one of {', '.join(agent_client.CLIENTS)}")
+    if "reviewCycles" in over and not str(over["reviewCycles"]).isdigit():
+        raise Problem("reviewCycles is a count, 0 for no limit")
+    if "reviewHandover" in over and over["reviewHandover"] not in HANDOVER:
+        raise Problem(f"reviewHandover is {', '.join(HANDOVER)}: what a review start does with a persistent review session near reviewCompactAt")
+    if "reviewCompactAt" in over:
+        try:
+            if agent_client.tokens(over["reviewCompactAt"]) is None:
+                raise Problem("reviewCompactAt is a count of tokens (450k)")
+        except agent_client.Problem as e:
+            raise Problem(f"reviewCompactAt: {e}") from None
     if "holdAfter" in over and over["holdAfter"] not in ("yes", "no"):
         raise Problem("holdAfter is yes (hold the queue once this brief is done) or no")
     if "generateKind" in over and over["generateKind"] not in run_record.GENERATE_KINDS:
@@ -269,6 +293,17 @@ def resolved(data: dict, entry: dict) -> tuple[dict, dict]:
             s["setup"], origin["setup"] = of_kind.get("setup", (run_record.SETUP_MODEL,))[0], "workflow"
     elif entry.get("project") and s["generate"] == "none":
         s["generate"], origin["generate"] = run_record.GENERATE_MODEL, "workflow"
+    if entry.get("project"):
+        s["review"], origin["review"] = "none", "workflow"
+    elif s["review"] != "none":
+        raw_client, raw_model, raw_effort = s["reviewClient"], s["review"], s["reviewEffort"]
+        r_client, r_model, r_effort = run_record.resolve_review(raw_client, raw_model, raw_effort, s["client"], s["model"])
+        if raw_model == run_record.REVIEW_AUTO:
+            s["review"], origin["review"] = r_model, f"opposing family ({origin['review']})"
+        if raw_client == run_record.REVIEW_AUTO:
+            s["reviewClient"], origin["reviewClient"] = r_client, f"opposing family ({origin['reviewClient']})"
+        if raw_effort == run_record.REVIEW_AUTO:
+            s["reviewEffort"], origin["reviewEffort"] = r_effort, f"opposing family ({origin['reviewEffort']})"
     s["kind"], origin["kind"] = kind, "entry"
     if s["prompt"] == BY_KIND:  # nothing names a template: the one of the brief's kind
         s["prompt"], origin["prompt"] = KIND_PROMPT.get(kind, KIND_PROMPT["pull-requests"]), f"kind {kind}"
@@ -329,6 +364,14 @@ def checked_kind(name: str, over: dict, root: Path | None = None) -> dict:
                 agent_client.plan(client, model, effort)
             except agent_client.Problem as e:
                 raise Problem(f"the kind {name}: its {what} would be {client} {model} {effort}, and {e}. Give the "
+                              f"client, the model and the effort that go together in one command") from None
+        if set(("reviewClient", "review", "reviewEffort")) & set(over) and base["review"] != "none":
+            r_client, r_model, r_effort = run_record.resolve_review(
+                base["reviewClient"], base["review"], base["reviewEffort"], base["client"], base["model"])
+            try:
+                agent_client.plan(r_client, r_model, r_effort)
+            except agent_client.Problem as e:
+                raise Problem(f"the kind {name}: its review fixer would be {r_client} {r_model} {r_effort}, and {e}. Give the "
                               f"client, the model and the effort that go together in one command") from None
     return over
 

@@ -476,7 +476,7 @@ def _settings(q, data: dict, child: dict) -> dict:
     where it overrides (proof_line.admit: every phase of a case starts a session of its own, whatever the kind's
     session policy says for a brief)."""
     s = {**q.effective(data, child), "session": proving.key_of(child) or "new", "generateSession": "new"}
-    return {phase: {k: s.get(k) for k in keys} for phase, keys in q.PHASE_KEYS.items()}
+    return {phase: {k: s.get(k) for k in q.PHASE_KEYS[phase]} for phase in ("generate", "setup", "domain")}
 
 
 def parent_domain(q, data: dict, parent: str | None) -> dict | None:

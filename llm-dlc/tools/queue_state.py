@@ -215,7 +215,7 @@ def everywhere(data: dict) -> list[dict]:
 # phase so returning a blocked entry can resume the original run. nextStep is derived.
 
 Actor = Literal["person", "watcher", "run", "queue"]
-PHASES = ("generate", "setup", "domain")
+PHASES = ("generate", "setup", "domain", "review")
 STEPS = frozenset([*(f"{p}-{edge}" for p in PHASES for edge in ("start", "land")),
                    "brief", "notes", "checkpoint", "cleanup", "classify", "source-handoff", "reuse-handoff", "publish"])
 ACTIVE = frozenset(("queued", *PHASES))
@@ -288,7 +288,7 @@ def transition(entry: dict, event: str, actor: Actor, reason: str, *, phase=None
             raise Problem(f"unknown queue phase {phase!r}")
         if state in PHASES and PHASES.index(phase) < PHASES.index(state):
             raise Problem(f"cannot start {phase} after {state}")
-        if state in PHASES and state != phase and state + "-land" not in entry["done"]:
+        if state in PHASES and state != phase and state + "-land" not in entry["done"] and not (state == "domain" and phase == "review"):
             raise Problem(f"cannot start {phase} before {state} lands")
         entry["state"] = phase
     elif event == "step-finished":
@@ -297,7 +297,9 @@ def transition(entry: dict, event: str, actor: Actor, reason: str, *, phase=None
         if step in entry["done"]:
             return
         phase_name, _, edge = step.partition("-")
-        if phase_name in PHASES and not (phase_name == "generate" and entry.get("recoveredGeneration")):
+        if (phase_name in PHASES
+                and not (phase_name == "generate" and entry.get("recoveredGeneration"))
+                and not (phase_name == "review" and entry.get("reviewNote"))):
             if edge == "land" and phase_name + "-start" not in entry["done"]:
                 raise Problem(f"{step} requires its start")
             if edge == "start" and not entry["runs"].get(phase_name):
@@ -321,7 +323,10 @@ def transition(entry: dict, event: str, actor: Actor, reason: str, *, phase=None
                 or not {"domain-start", "domain-land"} <= set(entry["done"])):
             raise Problem("a round handoff requires its round")
         entry["awaiting"] = record
-        entry["done"] = [s for s in entry["done"] if s not in ("domain-start", "domain-land")]
+        entry["done"] = [s for s in entry["done"] if s not in ("domain-start", "review-start", "domain-land")]
+        entry["runs"].pop("review", None)
+        entry.pop("reviewNote", None)
+        entry.pop("reviewHandover", None)
         entry["state"] = "awaiting"
     elif event == "round-seal":
         if (not isinstance(record, dict) or not re.fullmatch("[0-9a-f]{64}", record.get("sealSha256") or "")
@@ -457,6 +462,8 @@ class EntryFields(TypedDict, total=False):
     reported: dict
     resumeReady: str
     retries: int
+    reviewHandover: dict
+    reviewNote: dict
     rounds: dict
     routingFile: str
     routingSha256: str
@@ -619,6 +626,23 @@ def remember_generation(data, settings, session):
     row.pop("legacy", None)
     row["last"] = session
     row.setdefault("clients", {})[settings.get("generateClient", "codex")] = session
+
+
+def review_session(data, settings):
+    requested = settings["reviewSession"]
+    if requested != "previous":
+        return None if requested == "new" else requested
+    row = session_history(data).get("review", {}).get(settings.get("reviewClient", run_record.REVIEW_CLIENT), {})
+    return row.get("last")
+
+
+def remember_review(data, settings, session):
+    if not session:
+        return
+    row = data.setdefault("sessionHistory", session_history(data)).setdefault("review", {}).setdefault(
+        settings.get("reviewClient", run_record.REVIEW_CLIENT), {}
+    )
+    row["last"] = session
 
 
 def last_kind_of(data: dict, client: str) -> str | None:

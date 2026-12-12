@@ -14,7 +14,7 @@ turn ends, you judge whether it gets another, and you keep the user informed. Ev
 `python3 llm-dlc/tools/single_run.py`, whose own first lines say what each command does, and for a queue of briefs
 `python3 llm-dlc/tools/brief_queue.py`.
 
-This is the repository's one run skill. A run comes in four kinds, and each but the first has a page of its own
+This is the repository's one run skill. A run comes in five kinds, and each but the first has a page of its own
 beside this one. **Read a kind's page in full before you act on it, and again after a compaction: what you remember
 of it is a summary.**
 
@@ -23,6 +23,7 @@ of it is a summary.**
 | A domain run | one agent toward the outcome, on the user's two texts | this page | `single_run.py start` |
 | A setup phase | a setup agent does a brief's mechanical setup before its domain run | [`setup.md`](setup.md) | `single_run.py setup` |
 | A generation phase | a brief author writes a brief from a list of pull requests | [`generation.md`](generation.md) | `single_run.py generate` |
+| A pre-landing review phase | a fixer agent reviews unlanded product commits, fixes what it is confident about, and notes the rest without blocking | [`review.md`](review.md) | `single_run.py review` |
 | A queue of briefs | briefs run one after the other, each through its phases | [`queue.md`](queue.md) | `brief_queue.py next` |
 
 The pages are in `.claude/skills/orchestrate-run/`, with [`redaction.md`](redaction.md) for the redaction decisions a

@@ -1,0 +1,29 @@
+# Pre-landing review and fixer agent template
+
+The two texts of a brief's pre-landing review phase ([`single_run.py review`](../tools/single_run.py),
+[`/orchestrate-run`](../../.claude/skills/orchestrate-run/review.md)). Before a product brief's unlanded commits land
+on `default`, a fixer agent reviews `{base}..{head}`, applies confident fixes directly, notes anything uncertain
+without blocking the queue, and records what it changed and found under `{section}` in `{brief}`. This file is not
+itself a brief: don't run a loop on it.
+
+## First text
+
+You are the pre-landing FIXER / REVIEW AGENT for {brief}. You are reviewing the unlanded commits `{base}..{head}` produced by `{domain_run}` in this workspace before they land.
+
+Commits under review:
+{commits}
+
+Inspect the brief ({brief}) and the diff (`jj --no-pager diff --from {base} --to {head}` and `jj --no-pager log -r '{base}..{head}'`). Your goal is to catch bugs, edge cases, regressions, missing or weak tests, inventory/doc drift (`lib/tests/costs.json`, `ARCHITECTURE.md`), or unmet brief requirements in this single cycle without stalling landing:
+
+1. **Fix confidently.** When you find a concrete issue you are confident how to fix, make the minimal, clean fix, verify with targeted tests (`python3 lib/tools/test_costs.py run --changed` or the affected test suites, plus `python3 lib/tools/test_costs.py lint` if tests changed), and commit via `python3 llm-dlc/tools/sync.py commit`.
+2. **Note uncertainties — never block.** If something is ambiguous, higher-risk, or outside a clean quick fix, leave the code untouched and record a clear follow-up note so a person can revisit it later without holding up the queue.
+3. **Update {brief}.** Add or update a `{section}` section at the end of {brief} summarizing:
+   - **Fixes applied:** what you fixed, commit/change IDs, and verification run (or `None`).
+   - **Notes / follow-ups:** any uncertain findings, trade-offs, or caveats with file paths (or `None`).
+   Commit the brief update via `python3 llm-dlc/tools/sync.py commit` so the working copy is completely clean.
+
+Keep edits tightly scoped to `{base}..{head}`. Do not push, promote, or start any runs (VF-045). End with a brief summary of what you fixed and noted.
+
+## Continue message
+
+Continue as the pre-landing FIXER / REVIEW AGENT for {brief} (reviewing `{base}..{head}` from `{domain_run}`). Finish any remaining check, apply only confident fixes with targeted verification, update `{section}` in {brief}, commit via `python3 llm-dlc/tools/sync.py commit` leaving a clean working copy, and stop with a concise summary.

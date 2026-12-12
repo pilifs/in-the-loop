@@ -96,6 +96,16 @@ is feature-loop.sh's `single-agent`, with this run's directory as its conductor.
         (--record; by default llm-dlc/loops/OUTPUT-generation.md) says which pull requests are written and what is
         open. Run again on a generation run that has stopped, it continues it, as `start` does. The brief it
         writes then goes through a setup phase and a domain run like any other (brief_queue.py does all three).
+    single_run.py review NAME --brief FILE [--workspace WS] [--base REV] [--head REV] [--domain-run RUN]
+                        [start's options, but the texts]
+        start a brief's pre-landing review / fixer phase as the run NAME: an opposing-family fixer agent (Antigravity
+        Gemini 4 Neon at xhigh effort for Claude/Codex domain runs, or Codex Astra 6.2 at max effort for Gemini domain
+        runs; 1 cycle by default, unless --client, --model, --effort or --cycles override) that inspects the unlanded
+        commits (`base..head`) in the domain run's workspace before landing, applies confident fixes, notes anything
+        uncertain without blocking landing, and updates `## Review & Fixer Notes` in the brief.
+        Its two texts are REVIEW_TEMPLATE's, with `{brief}`, `{base}`, `{head}`, `{commits}`, `{domain_run}` and
+        `{section}` filled in (or custom texts that name `{brief}`). Run again on a stopped review run, it continues
+        it, as `start` does, without resetting the unlanded workspace.
     single_run.py notes NAME [--to FILE ...]
         put a setup run's SETUP_RECORD section into the brief it set up, and into each FILE (another copy of the
         brief, such as the user's original): appended, or in place of the section already there, so that running it
@@ -137,9 +147,11 @@ import queue_keeping
 import run_common
 from run_record import (single_parent, unfinished_setup, record_gaps, GENERATE_CLIENT, GENERATE_COMPACT, GENERATE_EFFORT, GENERATE_HANDOFF, GENERATE_KINDS,
                         GENERATE_MODEL, GENERATE_TEMPLATE, NAME, PLANNING_HANDOFF, PLANNING_TEMPLATE, Problem,
-                        Run, SETUP_CLIENT, SETUP_EFFORT, SETUP_MODEL, SETUP_NOTES, SETUP_RECORD,
+                        REVIEW_AUTO, REVIEW_CLIENT, REVIEW_COMPACT, REVIEW_CYCLES, REVIEW_EFFORT, REVIEW_MODEL, REVIEW_SECTION,
+                        REVIEW_TEMPLATE, Run, SETUP_CLIENT, SETUP_EFFORT, SETUP_MODEL, SETUP_NOTES, SETUP_RECORD,
                         SETUP_SECTIONS, SETUP_TEMPLATE, SIGN_IN_STATUS, needs_now, notes_of,
-                        person_at_terminal, record_state, template_texts, text_of, thread_named, write)
+                        person_at_terminal, record_state, resolve_review, review_notes_of, template_texts, text_of, thread_named,
+                        with_review_notes, write)
 import session_costs
 import proving
 import rounds
@@ -537,15 +549,21 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
                       f"a run of another name works elsewhere")
     brief = brief_named(run, a.brief, workspace) if a.brief else data.get("brief")
     workspace_began = time.time()
+    is_review = bool((extra or {}).get("review") or data.get("review"))
     selected_parent = ticket[1]["payload"]["parent"] if ticket else None
-    folder, made = ((workspace_folder(run, workspace, selected_parent) if ticket else workspace_folder(run, workspace))
+    folder, made = ((workspace_folder(run, workspace, None if is_review else selected_parent) if ticket else workspace_folder(run, workspace))
                     if workspace else (run.root, False))
     workspace_seconds = time.time() - workspace_began
     claimed, narrowed, prompt, given = claim_start_scope(run, folder, workspace, data, new, extra, prompt, given)
     onto = (ready_start_workspace(run, folder, workspace, new, made, pinned=True) if ticket else
-            ready_start_workspace(run, folder, workspace, new, made))
-    if ticket and run_common.working_parents(folder) != [selected_parent]:
-        raise Problem("the opened workspace does not have the authorized parent")
+            ready_start_workspace(run, folder, workspace, new, made, pinned=is_review))
+    if ticket:
+        parents = run_common.working_parents(folder)
+        if is_review:
+            if not parents or not landing.is_ancestor(run.root, selected_parent, parents[0]):
+                raise Problem("the review workspace does not descend from the authorized parent")
+        elif parents != [selected_parent]:
+            raise Problem("the opened workspace does not have the authorized parent")
     client, resolved, fork_folder = start_client(run, a, data, new, folder)
     session = data.get("session") or a.session or str(uuid.uuid4())
     # A session that is continued near its compaction point is compacted before the leg's first text, not in the
@@ -1879,6 +1897,76 @@ def cmd_generate(run: Run, a: argparse.Namespace) -> int:
                                                      f"setup phase (`single_run.py setup`) and a domain run, as any brief"})
 
 
+def review_range(root: Path, folder: Path, base: str | None = None, head: str | None = None) -> tuple[str, str, str]:
+    """The revision range a pre-landing fixer inspects in FOLDER: (base_id, head_id, commit_bullets)."""
+    def rev_id(expr: str) -> str | None:
+        r = subprocess.run(["jj", "--ignore-working-copy", "log", "-r", expr, "--no-graph", "-T", "commit_id"],
+                           cwd=folder, capture_output=True, text=True)
+        out = [line.strip() for line in r.stdout.splitlines() if line.strip()]
+        return out[0] if r.returncode == 0 and out else None
+
+    head_id = (rev_id(head) or head) if head else (rev_id("@-") or "@-")
+    if base:
+        base_id = rev_id(base) or base
+    else:
+        base_id = rev_id("fork_point(default@- | @-)") or rev_id("default@-") or rev_id("@--") or "default@-"
+    r = subprocess.run(
+        ["jj", "--ignore-working-copy", "log", "-r", f"({base_id}..{head_id})", "--no-graph",
+         "-T", 'change_id.shortest(8) ++ " " ++ commit_id.shortest(12) ++ " " ++ description.first_line() ++ "\\n"'],
+        cwd=folder, capture_output=True, text=True,
+    )
+    lines = [line.strip() for line in r.stdout.splitlines() if line.strip()] if r.returncode == 0 else []
+    commits = "\n".join(f"- {line}" for line in reversed(lines)) if lines else "(no commits listed in range)"
+    return base_id, head_id, commits
+
+
+def review_texts(template: str, fills: dict[str, str]) -> tuple[str, str]:
+    """The pre-landing fixer agent's first text and continue message, with the review range and brief filled in."""
+    return template_texts(template, fills, REVIEW_TEMPLATE)
+
+
+def cmd_review(run: Run, a: argparse.Namespace) -> int:
+    data = run.read()
+    texts = a.prompt or a.prompt_file or getattr(a, "continue") or a.continue_file
+    if data.get("session"):  # a review run that has stopped: continued as `start` continues any run
+        if not data.get("review"):
+            raise Problem(f"the run {run.name} is not a review run: `single_run.py start {run.name}` continues it")
+        if texts or getattr(a, "base", None) or getattr(a, "head", None) or getattr(a, "domain_run", None):
+            raise Problem(f"the review run {run.name} has its texts and review range: `review` only continues it")
+        return cmd_start(run, a)
+    if not a.brief:
+        raise Problem("a review phase is for a brief: --brief FILE")
+    try:
+        template = (run.root / REVIEW_TEMPLATE).read_text()
+    except OSError:
+        raise Problem(f"no {REVIEW_TEMPLATE} in {run.root}: this checkout is on a line from before pre-landing review phases")
+    brief = brief_named(run, a.brief, a.workspace)
+    folder = (run_common.workspaces(run.root).get(a.workspace) if a.workspace else None) or run.root
+    base_id, head_id, commits = review_range(run.root, folder, getattr(a, "base", None), getattr(a, "head", None))
+    short = lambda rev: rev[:12] if re.fullmatch(r"[0-9a-f]{12,}", rev) else rev
+    domain_run = getattr(a, "domain_run", None) or run.name.removesuffix("-review")
+    fills = {"brief": f"`{brief}`", "base": short(base_id), "head": short(head_id),
+             "commits": commits, "domain_run": domain_run, "section": REVIEW_SECTION}
+    first, cont = review_texts(template, fills)
+    own = lambda text: template_texts(f"## First text\n\n{text}\n\n## Continue message\n\n-\n", fills, REVIEW_TEMPLATE)[0]
+    given = text_of(a.prompt, a.prompt_file, "--prompt"), text_of(getattr(a, "continue"), a.continue_file, "--continue")
+    if (given[0] and "{brief}" not in given[0]) or (given[1] and "{brief}" not in given[1]):
+        raise Problem(f"a review run's texts are {REVIEW_TEMPLATE}'s unless its own name the brief ({{brief}})")
+    a.prompt, a.prompt_file = own(given[0]) if given[0] else first, None
+    setattr(a, "continue", own(given[1]) if given[1] else cont)
+    a.continue_file = None
+    domain_data = {}
+    if domain_run and NAME.fullmatch(domain_run):
+        domain_data = Run(run.root, domain_run).read()
+    a.client, a.model, a.effort = resolve_review(
+        a.client, a.model, a.effort, domain_data.get("client"), domain_data.get("model"))
+    if a.cycles is None:
+        a.cycles = int(REVIEW_CYCLES)
+    review_meta = {"brief": brief, "base": base_id, "head": head_id, "domainRun": domain_run, "section": REVIEW_SECTION}
+    return cmd_start(run, a, extra={"review": review_meta,
+                                    "afterReview": f"when {run.name} finishes, land {domain_run}'s workspace (never block landing on review findings)"})
+
+
 def cmd_notes(run: Run, targets: list[str]) -> int:
     setup = run.read().get("setup")
     if not setup:
@@ -1965,7 +2053,11 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
     g.add_argument("--record", help="the generation's record (default llm-dlc/loops/OUTPUT-generation.md)")
     g.add_argument("--kind", choices=tuple(GENERATE_KINDS), default="pull-requests",
                    help="what the input is: a list of pull requests (the default), or any other handoff to plan from")
-    for p in (s, u, g):  # setup and generate take start's options; their texts are refused there
+    r = named("review", "start a brief's pre-landing review / fixer phase on the domain run's unlanded commits")
+    r.add_argument("--base", help="base revision of the unlanded diff to review (default: fork_point(default@- | @-))")
+    r.add_argument("--head", help="head revision of the unlanded diff to review (default: @-)")
+    r.add_argument("--domain-run", help="name of the domain run whose commits are being reviewed")
+    for p in (s, u, g, r):  # setup, generate and review take start's options
         p.add_argument("--prompt")
         p.add_argument("--prompt-file")
         p.add_argument("--continue")
@@ -2054,6 +2146,10 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
             if args.cycles is not None and args.cycles < 0:
                 raise Problem("--cycles takes a count of 1 or more, or 0 for no limit")
             return cmd_generate(run, args)
+        if args.command == "review":
+            if args.cycles is not None and args.cycles < 0:
+                raise Problem("--cycles takes a count of 1 or more, or 0 for no limit")
+            return cmd_review(run, args)
         if args.command == "notes":
             return cmd_notes(run, args.to)
         if args.command == "handoff-summary":

@@ -375,8 +375,14 @@ def reserve(authority, run, command, folder=None):
             return False
         if reason := blocked(authority, ledger, run, current):
             raise WriterError(reason)
-        if folder is not None and run_common.working_parents(folder) != [current["payload"]["parent"]]:
-            raise WriterError("prepared workspace parent changed at launch authorization")
+        if folder is not None:
+            parents = run_common.working_parents(folder)
+            expected = current["payload"]["parent"]
+            if current["payload"].get("phase") == "review":
+                if not parents or not authority.ancestor(expected, parents[0]):
+                    raise WriterError("prepared review workspace does not descend from authorized parent")
+            elif parents != [expected]:
+                raise WriterError("prepared workspace parent changed at launch authorization")
         payload = current["payload"]
         data = queue_state.read(run.root)
         if data.get("assembly") and payload.get("entry") and payload.get("phase") in ("domain", "generate", "setup"):

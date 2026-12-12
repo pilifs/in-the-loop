@@ -19,9 +19,13 @@ watcher's place reads `brief_queue.py status` and carries on.
     campaign that names them) has an Opus 5.5 setup phase, then Codex Astra 6.2 at max effort, and the texts of
     `llm-dlc/loops/domain-prompt-aspirational.md`;
   - a product brief (`product`: work on this repository's tooling) has no setup phase, Claude Fable 5.2 at high
-    effort, and the texts of `domain-prompt-aspirational-product.md`, the same without "The last few runs have
-    gone quite well" (the user, 2026-12-02). Until 2026-12-04 its client, model, effort and session were typed
-    by hand with every such brief, and what was not typed was Codex Astra at max;
+    effort, the texts of `domain-prompt-aspirational-product.md` (the same without "The last few runs have
+    gone quite well", the user, 2026-12-02), and a pre-landing fixer review phase before `domain-land` on an
+    opposing-family persistent session (`review=auto`: Antigravity Gemini 4 Neon at `xhigh` for Claude/Codex domain
+    runs, Codex Astra 6.2 at `max` for Gemini domain runs, 1 cycle, overridable and non-blocking:
+    [`review.md`](review.md)). Until 2026-12-04 its
+    client, model, effort and session were typed by hand with every such brief, and what was not typed was Codex Astra
+    at max;
   - both continue the last session of **the same kind and client** (`session=previous`), so a product brief
     never continues a pull-request campaign's session; both run in the workspace the domain runs share, with no
     limit on cycles.
@@ -31,9 +35,10 @@ watcher's place reads `brief_queue.py status` and carries on.
 - **The settings of a kind** are in one committed file beside the texts,
   [`llm-dlc/loops/brief-kinds.json`](../../../llm-dlc/loops/brief-kinds.json): the client, model and effort
   (`effort` is the client's reasoning effort; there is no second setting for reasoning), the session policy, the
-  handover and its compaction point, the setup model and effort, the template, and the brief author's settings
-  for a list. It covers `pull-requests`, `product`, and the Proof Workflow's three phases (`proof-generate`,
-  `proof-setup`, `proof-domain`), which were constants in `single_run.py` until then.
+  handover and its compaction point, the setup model and effort, the pre-landing review settings (`reviewClient`,
+  `review`, `reviewEffort`, `reviewSession`, `reviewCycles`, `reviewHandover`, `reviewCompactAt`), the template, and the
+  brief author's settings for a list. It covers `pull-requests`, `product`, and the Proof Workflow's three phases
+  (`proof-generate`, `proof-setup`, `proof-domain`), which were constants in `single_run.py` until then.
   - An entry's settings resolve in this order: its own (`KEY=VALUE` with `add` or `set`, or `queue.KEY: VALUE`
     lines in a `---` block at the brief's top), then its kind's, then the queue's defaults (`defaults KEY=VALUE`).
   - `brief_queue.py defaults` shows every kind, with what an entry of it resolves to and where each value comes
@@ -54,7 +59,9 @@ watcher's place reads `brief_queue.py status` and carries on.
     Claude Fable as well.
 - **A queued brief's texts** are changed in one step, with the entry: `brief_queue.py set NAME first="..."
   continue="..."` gives the domain run's two texts inline (`{brief}` stands for the brief's path), and
-  `setupFirst="..." setupContinue="..."` the setup run's (`{brief}` and `{record}`). Each is checked when it is
+  `setupFirst="..." setupContinue="..."` the setup run's (`{brief}` and `{record}`), and
+  `reviewFirst="..." reviewContinue="..."` the pre-landing review run's (`{brief}`, `{base}`, `{head}`, `{commits}`,
+  `{domain_run}`, `{section}`). Each is checked when it is
   set: it must name the brief, hold no placeholder that is not filled in, and a setup's first text must say where
   the record goes. One text may be given and the other left to the template; `first=` with nothing after it takes
   a text away again. `set NAME prompt=X` names a template instead, which must be there with its two sections. An
@@ -100,6 +107,11 @@ watcher's place reads `brief_queue.py status` and carries on.
   - move the workspace onto the line;
   - start the next brief's setup run. After the setup run: land it, put its notes into both copies of the brief,
     and start the domain run.
+  - When a brief's domain run finishes and `review` is enabled (default for `product`, skipped on intermediate
+    `await-round` pauses or when `review=none` / `--no-review`): start the pre-landing fixer run (`review-start`,
+    [`review.md`](review.md)) in the same workspace on top of the unlanded commits. When it finishes (or non-blockingly
+    warns/skips on error or failure to start), land the workspace once (`domain-land`), mirror `## Review & Fixer Notes`
+    back to the external brief if one exists, checkpoint develop, and move on to the next brief.
   - For a list of pull requests: start its generation run. After it: land it, check the brief (the `brief` step),
     put its copy beside the list, queue that right after the list (or at the end), and checkpoint develop.
 
