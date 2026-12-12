@@ -1,0 +1,238 @@
+{
+  "argv": [
+    "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/01b427e1afbda135500fb5dd39b2964e9a3cb6d8/jvmcontract",
+    "prove",
+    "PublicCaller#accentScoreIsZero(int)",
+    "--classes",
+    "/tmp/project-proof-ol7f04d1/checker-caller",
+    "--classpath",
+    "/tmp/project-proof-ol7f04d1/classpath/parent/commons-text-1.15.1-SNAPSHOT.jar:/tmp/project-proof-ol7f04d1/classpath/dependencies/commons-lang3-3.20.0.jar",
+    "--engine",
+    "native",
+    "--gaps",
+    "strict",
+    "--assume",
+    "selector == 0",
+    "--assert",
+    "result",
+    "--timeout",
+    "60",
+    "--unwind",
+    "32",
+    "--max-array-length",
+    "96",
+    "--json"
+  ],
+  "exitCode": 1,
+  "verdicts": [
+    {
+      "wire_version": 1,
+      "verdict": "violation",
+      "target": "PublicCaller#accentScoreIsZero(int)",
+      "domain": "selector: int",
+      "assume": "selector == 0",
+      "assert": "result",
+      "throws": [],
+      "throws_checked": [],
+      "counterexample": {
+        "input": "accentScoreIsZero(selector=0)",
+        "outcome": "false",
+        "values": [
+          "0"
+        ],
+        "shrink_runs": 0,
+        "inputs": [
+          {
+            "name": "selector",
+            "type": "int",
+            "value": 0
+          }
+        ],
+        "call": {
+          "class": "PublicCaller",
+          "class_file": "PublicCaller.class",
+          "classes": "after",
+          "method": "accentScoreIsZero",
+          "descriptor": "(I)Z",
+          "static": true,
+          "arguments": [
+            {
+              "name": "selector",
+              "type": "int",
+              "value": 0,
+              "from": "selector"
+            }
+          ]
+        }
+      },
+      "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], replayed in the interpreter; domain selector: int",
+      "problem": null,
+      "statement": "/tmp/jvmcontract-property-1101-1797036988810534366-0/harness/PropertyHarness.java",
+      "findings": [
+        {
+          "rule_id": "property-violated",
+          "message": "Property of PublicCaller#accentScoreIsZero(int) violated: `result` where selector == 0:\n  accentScoreIsZero(selector=0)\n    outcome: false",
+          "uri": null,
+          "line": 22
+        }
+      ],
+      "output": "✗ Property of PublicCaller#accentScoreIsZero(int) violated: `result` where selector == 0:\n  accentScoreIsZero(selector=0)\n    outcome: false\n  (found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], replayed in the interpreter; domain selector: int)\n\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\n",
+      "work": "/tmp/jvmcontract-property-1101-1797036988810534366-0",
+      "search": {
+        "engine": "native",
+        "checker": "jvmcontract's own checker (CaDiCaL)",
+        "seconds": 0.004545573,
+        "properties": 1,
+        "unwind": 32,
+        "max_array_length": 96,
+        "stage": "[0:20]",
+        "native": {
+          "paths": 1,
+          "merges": 0,
+          "solver_calls": 3,
+          "solving_seconds": 2.6659e-05,
+          "gates_evaluated": 63,
+          "evaluating_seconds": 2.895e-06,
+          "divisions": 0,
+          "divisions_built": 0,
+          "multiplications": 0,
+          "multiplications_built": 0,
+          "variables": 129,
+          "clauses": 320,
+          "seconds": 0.003301556,
+          "loading_seconds": 0.000551829,
+          "decoding_seconds": 8.3365e-05,
+          "encoding_seconds": 8.0368e-05,
+          "witness_seconds": 1.7202e-05
+        },
+        "gap_mode": "strict",
+        "deadline_seconds": 60.0,
+        "runs": [
+          {
+            "checker": "native",
+            "purpose": "proof",
+            "stage": null,
+            "budget_seconds": 60.0,
+            "seconds": 0.003,
+            "ended": "violation",
+            "ending": "counterexample",
+            "phases": {
+              "loading": 0.001,
+              "lowering": 0.0,
+              "symbolic": 0.003,
+              "encoding": 0.0,
+              "solving": 0.0,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 129,
+              "clauses": 320
+            }
+          }
+        ],
+        "phases": {
+          "seconds": 0.023,
+          "setup": 0.001,
+          "harness": 0.0,
+          "gaps": 0.0,
+          "contracts": 0.0,
+          "runs": 0.003,
+          "replay": 0.007,
+          "jvm": 0.0,
+          "other": 0.011
+        }
+      },
+      "replay": {
+        "by": "interpreter",
+        "reproduced": true
+      },
+      "stated": {
+        "kind": "property",
+        "domain": {
+          "parameters": [
+            {
+              "name": "selector",
+              "type": "int",
+              "kind": "primitive",
+              "null": false
+            }
+          ],
+          "shared_arrays": false,
+          "text": "selector: int"
+        },
+        "assumptions": [
+          {
+            "kind": "precondition",
+            "text": "selector == 0",
+            "basis": "stated"
+          },
+          {
+            "kind": "initialization",
+            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+            "basis": "engine"
+          }
+        ],
+        "observations": {
+          "result": "the result and the parameters, against result",
+          "exceptions": "none may be thrown"
+        },
+        "bounds": {
+          "unwind": 32,
+          "max_array_length": null,
+          "complete": false
+        },
+        "models": {
+          "used": true,
+          "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+          "classes": 40,
+          "jdk": "21.0.13"
+        },
+        "checker": {
+          "engine": "native",
+          "name": "jvmcontract's own checker (CaDiCaL)",
+          "solver": "CaDiCaL 1.9.5 (bundled)",
+          "fallback": null,
+          "sat": {
+            "solver": "CaDiCaL",
+            "version": "1.9.5",
+            "source": "bundled by the Rust crate cadical 0.1.16",
+            "configuration": [
+              "CaDiCaL's default options",
+              "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+              "the run's deadline through CaDiCaL's terminate callback",
+              "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+            ]
+          }
+        },
+        "gap_mode": "strict",
+        "confirmation": null
+      }
+    }
+  ],
+  "jvmReadbacks": [
+    {
+      "args": [
+        "0"
+      ],
+      "value": false
+    }
+  ],
+  "callerClassSha256": {
+    "PublicCaller$Singleton.class": "dcff426b8d90c6efca00058abdf8d4be402468e7b25461f037c43e7a19f33ce5",
+    "PublicCaller.class": "f38160aad68224d1fe56b6a72720b71b4c8e7d7285fee41a91cc98cf92cf76d9",
+    "org/apache/commons/text/similarity/PackagedDistanceCases.class": "6a07e96a3c7ee8756424ace9c7977c72428684f83bbd5bd0621d090e4f6cf520"
+  },
+  "classpath": [
+    {
+      "file": "parent/commons-text-1.15.1-SNAPSHOT.jar",
+      "sha256": "771b64d6695c8d3d4b8bc8aafaa57fbd6a09e100effb6f2f4c636e2ceee08ac0"
+    },
+    {
+      "file": "dependencies/commons-lang3-3.20.0.jar",
+      "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4"
+    }
+  ],
+  "stdout": "[\n  {\n    \"wire_version\": 1,\n    \"verdict\": \"violation\",\n    \"target\": \"PublicCaller#accentScoreIsZero(int)\",\n    \"domain\": \"selector: int\",\n    \"assume\": \"selector == 0\",\n    \"assert\": \"result\",\n    \"throws\": [],\n    \"throws_checked\": [],\n    \"counterexample\": {\n      \"input\": \"accentScoreIsZero(selector=0)\",\n      \"outcome\": \"false\",\n      \"values\": [\n        \"0\"\n      ],\n      \"shrink_runs\": 0,\n      \"inputs\": [\n        {\n          \"name\": \"selector\",\n          \"type\": \"int\",\n          \"value\": 0\n        }\n      ],\n      \"call\": {\n        \"class\": \"PublicCaller\",\n        \"class_file\": \"PublicCaller.class\",\n        \"classes\": \"after\",\n        \"method\": \"accentScoreIsZero\",\n        \"descriptor\": \"(I)Z\",\n        \"static\": true,\n        \"arguments\": [\n          {\n            \"name\": \"selector\",\n            \"type\": \"int\",\n            \"value\": 0,\n            \"from\": \"selector\"\n          }\n        ]\n      }\n    },\n    \"proof\": \"found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], replayed in the interpreter; domain selector: int\",\n    \"problem\": null,\n    \"statement\": \"/tmp/jvmcontract-property-1101-1797036988810534366-0/harness/PropertyHarness.java\",\n    \"findings\": [\n      {\n        \"rule_id\": \"property-violated\",\n        \"message\": \"Property of PublicCaller#accentScoreIsZero(int) violated: `result` where selector == 0:\\n  accentScoreIsZero(selector=0)\\n    outcome: false\",\n        \"uri\": null,\n        \"line\": 22\n      }\n    ],\n    \"output\": \"✗ Property of PublicCaller#accentScoreIsZero(int) violated: `result` where selector == 0:\\n  accentScoreIsZero(selector=0)\\n    outcome: false\\n  (found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], replayed in the interpreter; domain selector: int)\\n\\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\\n\",\n    \"work\": \"/tmp/jvmcontract-property-1101-1797036988810534366-0\",\n    \"search\": {\n      \"engine\": \"native\",\n      \"checker\": \"jvmcontract's own checker (CaDiCaL)\",\n      \"seconds\": 0.004545573,\n      \"properties\": 1,\n      \"unwind\": 32,\n      \"max_array_length\": 96,\n      \"stage\": \"[0:20]\",\n      \"native\": {\n        \"paths\": 1,\n        \"merges\": 0,\n        \"solver_calls\": 3,\n        \"solving_seconds\": 0.000026659,\n        \"gates_evaluated\": 63,\n        \"evaluating_seconds\": 2.895e-6,\n        \"divisions\": 0,\n        \"divisions_built\": 0,\n        \"multiplications\": 0,\n        \"multiplications_built\": 0,\n        \"variables\": 129,\n        \"clauses\": 320,\n        \"seconds\": 0.003301556,\n        \"loading_seconds\": 0.000551829,\n        \"decoding_seconds\": 0.000083365,\n        \"encoding_seconds\": 0.000080368,\n        \"witness_seconds\": 0.000017202\n      },\n      \"gap_mode\": \"strict\",\n      \"deadline_seconds\": 60.0,\n      \"runs\": [\n        {\n          \"checker\": \"native\",\n          \"purpose\": \"proof\",\n          \"stage\": null,\n          \"budget_seconds\": 60.0,\n          \"seconds\": 0.003,\n          \"ended\": \"violation\",\n          \"ending\": \"counterexample\",\n          \"phases\": {\n            \"loading\": 0.001,\n            \"lowering\": 0.0,\n            \"symbolic\": 0.003,\n            \"encoding\": 0.0,\n            \"solving\": 0.0,\n            \"trace\": 0.0,\n            \"other\": 0.0\n          },\n          \"formula\": {\n            \"variables\": 129,\n            \"clauses\": 320\n          }\n        }\n      ],\n      \"phases\": {\n        \"seconds\": 0.023,\n        \"setup\": 0.001,\n        \"harness\": 0.0,\n        \"gaps\": 0.0,\n        \"contracts\": 0.0,\n        \"runs\": 0.003,\n        \"replay\": 0.007,\n        \"jvm\": 0.0,\n        \"other\": 0.011\n      }\n    },\n    \"replay\": {\n      \"by\": \"interpreter\",\n      \"reproduced\": true\n    },\n    \"stated\": {\n      \"kind\": \"property\",\n      \"domain\": {\n        \"parameters\": [\n          {\n            \"name\": \"selector\",\n            \"type\": \"int\",\n            \"kind\": \"primitive\",\n            \"null\": false\n          }\n        ],\n        \"shared_arrays\": false,\n        \"text\": \"selector: int\"\n      },\n      \"assumptions\": [\n        {\n          \"kind\": \"precondition\",\n          \"text\": \"selector == 0\",\n          \"basis\": \"stated\"\n        },\n        {\n          \"kind\": \"initialization\",\n          \"text\": \"every JDK class is initialized already, its static initializer having run and thrown nothing\",\n          \"basis\": \"engine\"\n        }\n      ],\n      \"observations\": {\n        \"result\": \"the result and the parameters, against result\",\n        \"exceptions\": \"none may be thrown\"\n      },\n      \"bounds\": {\n        \"unwind\": 32,\n        \"max_array_length\": null,\n        \"complete\": false\n      },\n      \"models\": {\n        \"used\": true,\n        \"digest\": \"sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac\",\n        \"classes\": 40,\n        \"jdk\": \"21.0.13\"\n      },\n      \"checker\": {\n        \"engine\": \"native\",\n        \"name\": \"jvmcontract's own checker (CaDiCaL)\",\n        \"solver\": \"CaDiCaL 1.9.5 (bundled)\",\n        \"fallback\": null,\n        \"sat\": {\n          \"solver\": \"CaDiCaL\",\n          \"version\": \"1.9.5\",\n          \"source\": \"bundled by the Rust crate cadical 0.1.16\",\n          \"configuration\": [\n            \"CaDiCaL's default options\",\n            \"incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions\",\n            \"the run's deadline through CaDiCaL's terminate callback\",\n            \"a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback\"\n          ]\n        }\n      },\n      \"gap_mode\": \"strict\",\n      \"confirmation\": null\n    }\n  }\n]\n",
+  "stderr": ""
+}
