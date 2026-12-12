@@ -1,0 +1,87 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "78e2c021-8333-4beb-b18f-0367ab6e4f79",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Can you fix the warning shown on startup for all agy sessions in this project? Here: ⚠ Warning\n  ⎿  Invalid \"unsandboxed\" permission rules found; they are ignored and grant nothing:\n       ~/.gemini/a",
+  "client": {
+    "tool": "agy",
+    "version": null
+  },
+  "models": [
+    "gemini-4-neon"
+  ],
+  "started": "2026-12-12T23:10:00Z",
+  "ended": "2026-12-12T23:29:34Z",
+  "duration_seconds": 1174,
+  "stats": {
+    "turns": 1,
+    "api_calls": 25,
+    "tool_calls": 48,
+    "tool_errors": 3,
+    "compactions": 0,
+    "peak_context_tokens": 130291,
+    "usage": {
+      "input_tokens": 148759,
+      "output_tokens": 22593,
+      "cache_read_input_tokens": 2092379,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 33,
+    "Read": 10,
+    "Edit": 2,
+    "update_steps": 2,
+    "manage_task": 1
+  },
+  "files_touched": [
+    "llm-dlc/tools/agy_client.py",
+    "llm-dlc/tools/test_agy.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-12T23:10:00Z",
+      "ended": "2026-12-12T23:29:34Z",
+      "turns": 1,
+      "api_calls": 25,
+      "usage": {
+        "input_tokens": 148759,
+        "output_tokens": 22593,
+        "cache_read_input_tokens": 2092379,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 130291
+    }
+  ],
+  "log": {
+    "sha256": "11521764f311203b2c4eff07165423af66932c21035d51d7f1f7a1f92c86e18c",
+    "bytes": 351030,
+    "lines": 77,
+    "gzip_bytes": 100471,
+    "path": "llm-dlc/traces/78e2c021-8333-4beb-b18f-0367ab6e4f79/logs/11521764f311203b2c4eff07165423af66932c21035d51d7f1f7a1f92c86e18c.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "movkovnzknskuzmxtpswvlyntmpknost",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261212-231629-rehearse-whole-brief-phase-barriers-and-acd81b25559c: failed: 1 failed step(s) in 0.6s, peak 55.4 MiB (estimated 3m00s, 2.0 GiB); not fulfilled: required output verification/experiments/brief-phases/barriers.json is not there (missing) (and 1 more) Collected by the watcher of the 17-one-session-per-brief-phase run, which keeps the queue while the run is under way.",
+      "log_sha256": "11521764f311203b2c4eff07165423af66932c21035d51d7f1f7a1f92c86e18c"
+    }
+  ],
+  "logs": {
+    "11521764f311203b2c4eff07165423af66932c21035d51d7f1f7a1f92c86e18c": {
+      "bytes": 351030,
+      "lines": 77,
+      "gzip_bytes": 100471,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}

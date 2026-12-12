@@ -1,0 +1,37 @@
+Traceback (most recent call last):
+  File "/srv/in-the-loop/proof-data/work/20261212-231629-rehearse-whole-brief-phase-barriers-and-acd81b25559c/20261212-231629-rehearse-whole-brief-phase-barriers-and-acd81b25559c.001.357fac/work/verification/experiments/brief-phases/rehearse.py", line 376, in <module>
+    main()
+    ~~~~^^
+  File "/srv/in-the-loop/proof-data/work/20261212-231629-rehearse-whole-brief-phase-barriers-and-acd81b25559c/20261212-231629-rehearse-whole-brief-phase-barriers-and-acd81b25559c.001.357fac/work/verification/experiments/brief-phases/rehearse.py", line 366, in main
+    result[name] = trial()
+                   ~~~~~^^
+  File "/srv/in-the-loop/proof-data/work/20261212-231629-rehearse-whole-brief-phase-barriers-and-acd81b25559c/20261212-231629-rehearse-whole-brief-phase-barriers-and-acd81b25559c.001.357fac/work/verification/experiments/brief-phases/rehearse.py", line 360, in <lambda>
+    trials = {"historical": lambda: historical(rows), "external": lambda: external(rows[-2:], args.output),
+                                    ~~~~~~~~~~^^^^^^
+  File "/srv/in-the-loop/proof-data/work/20261212-231629-rehearse-whole-brief-phase-barriers-and-acd81b25559c/20261212-231629-rehearse-whole-brief-phase-barriers-and-acd81b25559c.001.357fac/work/verification/experiments/brief-phases/rehearse.py", line 140, in historical
+    with host(rows, "disclosed-15") as rig:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 141, in __enter__
+    return next(self.gen)
+  File "/srv/in-the-loop/proof-data/work/20261212-231629-rehearse-whole-brief-phase-barriers-and-acd81b25559c/20261212-231629-rehearse-whole-brief-phase-barriers-and-acd81b25559c.001.357fac/work/verification/experiments/brief-phases/rehearse.py", line 98, in host
+    command(root, "jj", "git", "init", "--colocate", ".")
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/in-the-loop/proof-data/work/20261212-231629-rehearse-whole-brief-phase-barriers-and-acd81b25559c/20261212-231629-rehearse-whole-brief-phase-barriers-and-acd81b25559c.001.357fac/work/verification/experiments/brief-phases/rehearse.py", line 73, in command
+    return subprocess.run(args, cwd=root, capture_output=True, check=True).stdout
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 555, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 1990, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'jj'
