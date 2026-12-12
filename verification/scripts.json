@@ -3432,7 +3432,7 @@
   {
    "script": "verification/experiments/merge-intake-hardening/focused_evidence.py",
    "class": "historical-only tool",
-   "why": "a run's record names it, and no job, test, code or live page does: it stays for that record's reader",
+   "why": "nothing but historical tools call it: it stays with them",
    "owner": "experiments",
    "jobs": 0,
    "lastJob": null,
@@ -3443,13 +3443,13 @@
     "by": null
    },
    "tests": [],
-   "code": [],
+   "code": [
+    "verification/experiments/merge-intake-hardening/registration_evidence.py"
+   ],
    "pages": [],
    "pagesCount": 0,
-   "records": [
-    "llm-dlc/loops/in-the-loop-merge-intake-hardening-brief-results.md"
-   ],
-   "recordsCount": 1
+   "records": [],
+   "recordsCount": 0
   },
   {
    "script": "verification/experiments/merge-intake-hardening/pair_evidence.py",
@@ -3466,8 +3466,29 @@
    },
    "tests": [],
    "code": [
-    "verification/experiments/merge-intake-hardening/focused_evidence.py"
+    "verification/experiments/merge-intake-hardening/focused_evidence.py",
+    "verification/experiments/merge-intake-hardening/redelivery.py"
    ],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/merge-intake-hardening/redelivery.py",
+   "class": "orphan candidate",
+   "why": "no caller of any kind was found",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
    "pages": [],
    "pagesCount": 0,
    "records": [],
@@ -3494,7 +3515,7 @@
    "recordsCount": 0
   },
   {
-   "script": "verification/experiments/merge-intake-hardening/replay.py",
+   "script": "verification/experiments/merge-intake-hardening/registration_evidence.py",
    "class": "historical-only tool",
    "why": "a run's record names it, and no job, test, code or live page does: it stays for that record's reader",
    "owner": "experiments",
@@ -3510,6 +3531,30 @@
    "code": [],
    "pages": [],
    "pagesCount": 0,
+   "records": [
+    "llm-dlc/loops/in-the-loop-merge-intake-hardening-brief-results.md"
+   ],
+   "recordsCount": 1
+  },
+  {
+   "script": "verification/experiments/merge-intake-hardening/replay.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/experiments/merge-intake-hardening/caller-inventory-repair.json"
+   ],
+   "pagesCount": 1,
    "records": [
     "llm-dlc/loops/in-the-loop-merge-intake-hardening-brief-results.md"
    ],
@@ -6793,8 +6838,11 @@
     "verification/assembly/attempts/20261211-193136-pr-commons-text-768-review-f6661295/20261211-193136-pr-commons-text-768-review-f6661295.001.c7a347/outputs/verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/assessments/recording-matcher/runs/20261211-193136-pr-commons-text-768-review-f6661295/receipts/recorded-window-parent/20261211T210846Z-d26603f7/records/controls.json"
    ],
    "pagesCount": 22,
-   "records": [],
-   "recordsCount": 0
+   "records": [
+    "llm-dlc/loops/rounds/in-the-loop-merge-intake-hardening-2/4/results/ca1f74d837dd86fbe0386d4fc321b44d6c82ba9a1cc679bdea5cdbe07ce152ee.json",
+    "llm-dlc/loops/rounds/in-the-loop-merge-intake-hardening-2/4/results/ca1f74d837dd86fbe0386d4fc321b44d6c82ba9a1cc679bdea5cdbe07ce152ee.md"
+   ],
+   "recordsCount": 2
   },
   {
    "script": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/single-character-registered/public/controls/singleton_edit_cost.py",
@@ -6819,9 +6867,11 @@
     "verification/assembly/attempts/20261211-221252-pr-commons-text-770-review-835374d8/20261211-221252-pr-commons-text-770-review-835374d8.001.4cd544/receipt.json",
     "verification/assembly/attempts/20261211-221252-pr-commons-text-770-review-835374d8/20261211-221252-pr-commons-text-770-review-835374d8.001.4cd544/spec.json"
    ],
-   "pagesCount": 24,
-   "records": [],
-   "recordsCount": 0
+   "pagesCount": 25,
+   "records": [
+    "llm-dlc/loops/rounds/in-the-loop-merge-intake-hardening-2/5/declaration.json"
+   ],
+   "recordsCount": 1
   },
   {
    "script": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/public/adapter/review_larger_zero_buffer_schedules.py",
@@ -9697,14 +9747,14 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 357,
+  "of": 359,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 9,
-   "supported campaign replay": 227,
+   "supported campaign replay": 228,
    "historical-only tool": 89,
-   "orphan candidate": 29
+   "orphan candidate": 30
   }
  }
 }

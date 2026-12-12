@@ -49378,6 +49378,14 @@
       "summary": "Merge the single-agent run in-the-loop-merge-intake-hardening-2 into...",
       "body": "The single-agent run in-the-loop-merge-intake-hardening-2 (session d338b519-2940-401f-ae58-7a6af38bc9dc) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "2387c36f2d5dc5edbef8fd212fc5554b4bd95eb0ad2bbbed4facd948ed22daf6"
+    },
+    {
+      "change_id": "xuuoukksxlwlxkwoylxzuqznuvmpvntr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the script inventory up to the landed scripts",
+      "body": "The landing of the workspace foundation-domain-streams left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/experiments/merge-intake-hardening/redelivery.py, verification/experiments/merge-intake-hardening/registration_evidence.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
+      "log_sha256": "2387c36f2d5dc5edbef8fd212fc5554b4bd95eb0ad2bbbed4facd948ed22daf6"
     }
   ],
   "logs": {
