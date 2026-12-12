@@ -12,26 +12,26 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-12T22:26:31Z",
-  "duration_seconds": 257362,
+  "ended": "2026-12-12T22:27:15Z",
+  "duration_seconds": 257406,
   "stats": {
     "turns": 18,
-    "api_calls": 602,
-    "tool_calls": 1124,
+    "api_calls": 605,
+    "tool_calls": 1131,
     "tool_errors": 79,
     "compactions": 4,
     "peak_context_tokens": 511158,
     "usage": {
-      "input_tokens": 4568660,
-      "output_tokens": 649496,
-      "cache_read_input_tokens": 165993661,
+      "input_tokens": 4576916,
+      "output_tokens": 655322,
+      "cache_read_input_tokens": 166892996,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
     "Bash": 488,
-    "Read": 436,
-    "Edit": 120,
+    "Read": 438,
+    "Edit": 125,
     "update_steps": 38,
     "manage_task": 27,
     "Agent": 6,
@@ -115,7 +115,12 @@
     "~/code/in-the-loop-low-hanging-fixes/verification/README.md",
     "~/code/in-the-loop-low-hanging-fixes/verification/example-targets-runtime/mutant/attempt/slice.json",
     "~/code/in-the-loop-n166-writer-repair/llm-dlc/tools/capture_store.py",
+    "~/code/in-the-loop-n166-writer-repair/llm-dlc/tools/single_run.py",
     "~/code/in-the-loop-n166-writer-repair/llm-dlc/tools/test_capture_store.py",
+    "~/code/in-the-loop-n166-writer-repair/llm-dlc/tools/test_performance.py",
+    "~/code/in-the-loop-n166-writer-repair/llm-dlc/tools/test_rehearsal.py",
+    "~/code/in-the-loop-n166-writer-repair/llm-dlc/tools/test_single_run.py",
+    "~/code/in-the-loop-n166-writer-repair/llm-dlc/tools/test_worker_view.py",
     "~/code/in-the-loop-n166-writer-repair/llm-dlc/tools/trace_cut.py"
   ],
   "context_windows": [
@@ -178,24 +183,24 @@
     {
       "index": 4,
       "started": "2026-12-12T21:33:36Z",
-      "ended": "2026-12-12T22:26:31Z",
+      "ended": "2026-12-12T22:27:15Z",
       "turns": 4,
-      "api_calls": 58,
+      "api_calls": 61,
       "usage": {
-        "input_tokens": 312866,
-        "output_tokens": 90922,
-        "cache_read_input_tokens": 9771211,
+        "input_tokens": 321122,
+        "output_tokens": 96748,
+        "cache_read_input_tokens": 10670546,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 297388
+      "peak_context_tokens": 304334
     }
   ],
   "log": {
-    "sha256": "d45dfddc81760f854a09eb8e1d1188ea5050f54934a3b109af786846ad606d2b",
-    "bytes": 6701105,
-    "lines": 1834,
-    "gzip_bytes": 1822086,
-    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/d45dfddc81760f854a09eb8e1d1188ea5050f54934a3b109af786846ad606d2b.jsonl.gz"
+    "sha256": "074d0d4b39e82b8abcc6e3b83010522ed0cb10c4342739382de2c2e4f858afaf",
+    "bytes": 6720467,
+    "lines": 1844,
+    "gzip_bytes": 1826368,
+    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/074d0d4b39e82b8abcc6e3b83010522ed0cb10c4342739382de2c2e4f858afaf.jsonl.gz"
   },
   "subagents": [
     {
@@ -1137,6 +1142,14 @@
       "summary": "Change the settings of durable-brief-records on the brief queue",
       "body": "`brief_queue.py set durable-brief-records`: {\"model\": \"gpt-6.2-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "d45dfddc81760f854a09eb8e1d1188ea5050f54934a3b109af786846ad606d2b"
+    },
+    {
+      "change_id": "nqnltqokuxmmqmvoyrnvoowroxlnquvz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of merged-pr-effort-and-live-evaluation-2 on the brief queue",
+      "body": "`brief_queue.py set merged-pr-effort-and-live-evaluation-2`: {\"model\": \"gpt-6.2-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "074d0d4b39e82b8abcc6e3b83010522ed0cb10c4342739382de2c2e4f858afaf"
     }
   ],
   "logs": {
@@ -1145,6 +1158,12 @@
       "lines": 944,
       "gzip_bytes": 1022156,
       "url": "https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/03f363dc666bc6994a88d8b4aa42a3ef83743ab49ec68b54f683717e3fdd36f5.jsonl.gz"
+    },
+    "074d0d4b39e82b8abcc6e3b83010522ed0cb10c4342739382de2c2e4f858afaf": {
+      "bytes": 6720467,
+      "lines": 1844,
+      "gzip_bytes": 1826368,
+      "url": null
     },
     "116d79d19e32a16f38712d85f05108c4df0350a5912cd8574e42e69fb5f89dd3": {
       "bytes": 3905186,
