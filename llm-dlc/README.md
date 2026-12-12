@@ -575,15 +575,17 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 
 | Role | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|---|
-| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 3852 | 6088 | open |
-| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 838 | 5053 | open |
+| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 3853 | 6094 | open |
+| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 838 | 5055 | ended |
 
 **Every other session:**
 
 | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|
-| 2026-12-12 00:28 UTC | [01a267a5-18a6-7390-a37b-0efbfe852252](traces/01a267a5-18a6-7390-a37b-0efbfe852252/summary.md) | 1 | 1 | open |
-| 2026-12-12 00:26 UTC | [01a267a5-1886-76c3-ba45-daf61379081b](traces/01a267a5-1886-76c3-ba45-daf61379081b/summary.md) | 1 | 1 | open |
+| 2026-12-12 00:36 UTC | [4ecb276a-5935-4a8b-a961-90c7404b74d2](traces/4ecb276a-5935-4a8b-a961-90c7404b74d2/summary.md) | 1 | 1 | open |
+| 2026-12-12 00:29 UTC | [01a267a7-e589-7fd3-889a-6b81a7960103](traces/01a267a7-e589-7fd3-889a-6b81a7960103/summary.md) | 0 | 1 | open |
+| 2026-12-12 00:28 UTC | [01a267a5-18a6-7390-a37b-0efbfe852252](traces/01a267a5-18a6-7390-a37b-0efbfe852252/summary.md) | 1 | 1 | ended |
+| 2026-12-12 00:26 UTC | [01a267a5-1886-76c3-ba45-daf61379081b](traces/01a267a5-1886-76c3-ba45-daf61379081b/summary.md) | 2 | 2 | open |
 | 2026-12-11 23:44 UTC | [01a2677e-2288-7da3-b268-d0ac102d7ac5](traces/01a2677e-2288-7da3-b268-d0ac102d7ac5/summary.md) | 13 | 4 | open |
 | 2026-12-11 22:59 UTC | [01a26754-a517-78e2-9cb5-62fd37d2cc34](traces/01a26754-a517-78e2-9cb5-62fd37d2cc34/summary.md) | 3 | 2 | open |
 | 2026-12-11 22:58 UTC | [01a26753-d4de-7e02-83a4-d46c49c1b670](traces/01a26753-d4de-7e02-83a4-d46c49c1b670/summary.md) | 17 | 4 | open |

@@ -1,0 +1,84 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "4ecb276a-5935-4a8b-a961-90c7404b74d2",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/p",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.341"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-12T00:36:09.554Z",
+  "ended": "2026-12-12T00:39:09.584Z",
+  "duration_seconds": 180,
+  "stats": {
+    "turns": 1,
+    "api_calls": 18,
+    "tool_calls": 19,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 95533,
+    "usage": {
+      "input_tokens": 36,
+      "output_tokens": 8294,
+      "cache_read_input_tokens": 1312974,
+      "cache_creation_input_tokens": 83667
+    }
+  },
+  "tools": {
+    "Bash": 17,
+    "Read": 1,
+    "Write": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-commons-text-770-14083ddc97d3-brief-setup.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-12T00:36:09.554Z",
+      "ended": "2026-12-12T00:39:09.584Z",
+      "turns": 1,
+      "api_calls": 18,
+      "usage": {
+        "input_tokens": 36,
+        "output_tokens": 8294,
+        "cache_read_input_tokens": 1312974,
+        "cache_creation_input_tokens": 83667
+      },
+      "peak_context_tokens": 95533
+    }
+  ],
+  "log": {
+    "sha256": "40431d4df9f37620a5cab7dc8cdcfa1f965640a613ebd5549e1af009344df451",
+    "bytes": 837893,
+    "lines": 204,
+    "gzip_bytes": 182339,
+    "path": "llm-dlc/traces/4ecb276a-5935-4a8b-a961-90c7404b74d2/logs/40431d4df9f37620a5cab7dc8cdcfa1f965640a613ebd5549e1af009344df451.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "uzytmlvollrxqzrrnolpqytklxwozukr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up packaged-caller-qualification for commons-text #770 from the reused setup",
+      "body": "This assessment's comparison record names the original setup request verification/setups/pr-commons-text-770-f21c1d94a919/request.json (case pr-770, setup.created false), so the setup reuses it unchanged and submits no new job. Its three receipts are ready: landed-tests at tests-run (2dbc4f53acb6, 886 tests), caller-runtime at builds (4ed259a23b00) and attached-test-jar at builds (62b8f72e4402). Nothing is withheld. These are the plan's route, compile, observation and checker tasks under the plan's own names, on Temurin 21.0.13 as the plan's feature-21 pins ask. expand rewrote the request's template digest, and that edit was restored, because a later assessment may not land the reused folder. The decisions are noted in the setup page rather than filed with setup.py judge, which would write into that folder. Verified: setup.py record exits 0 with every plan task ready; readiness.py entries reads all three receipts; classpath.py write gives each side's class path; the packaged reader's SHA-256 matches the brief.",
+      "log_sha256": "40431d4df9f37620a5cab7dc8cdcfa1f965640a613ebd5549e1af009344df451"
+    }
+  ],
+  "logs": {
+    "40431d4df9f37620a5cab7dc8cdcfa1f965640a613ebd5549e1af009344df451": {
+      "bytes": 837893,
+      "lines": 204,
+      "gzip_bytes": 182339,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-9e0e1904cdf0674a6a"
+}
