@@ -3444,6 +3444,7 @@
    },
    "tests": [],
    "code": [
+    "verification/experiments/merge-intake-hardening/qualification_evidence.py",
     "verification/experiments/merge-intake-hardening/registration_evidence.py"
    ],
    "pages": [],
@@ -3473,6 +3474,28 @@
    "pagesCount": 0,
    "records": [],
    "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/merge-intake-hardening/qualification_evidence.py",
+   "class": "historical-only tool",
+   "why": "a run's record names it, and no job, test, code or live page does: it stays for that record's reader",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [
+    "llm-dlc/loops/in-the-loop-merge-intake-hardening-brief-results.md"
+   ],
+   "recordsCount": 1
   },
   {
    "script": "verification/experiments/merge-intake-hardening/redelivery.py",
@@ -3516,8 +3539,8 @@
   },
   {
    "script": "verification/experiments/merge-intake-hardening/registration_evidence.py",
-   "class": "historical-only tool",
-   "why": "a run's record names it, and no job, test, code or live page does: it stays for that record's reader",
+   "class": "orphan candidate",
+   "why": "no caller of any kind was found",
    "owner": "experiments",
    "jobs": 0,
    "lastJob": null,
@@ -3531,10 +3554,8 @@
    "code": [],
    "pages": [],
    "pagesCount": 0,
-   "records": [
-    "llm-dlc/loops/in-the-loop-merge-intake-hardening-brief-results.md"
-   ],
-   "recordsCount": 1
+   "records": [],
+   "recordsCount": 0
   },
   {
    "script": "verification/experiments/merge-intake-hardening/replay.py",
@@ -3552,9 +3573,10 @@
    "tests": [],
    "code": [],
    "pages": [
-    "verification/experiments/merge-intake-hardening/caller-inventory-repair.json"
+    "verification/experiments/merge-intake-hardening/caller-inventory-repair.json",
+    "verification/experiments/merge-intake-hardening/unresolved-target-view-repair.json"
    ],
-   "pagesCount": 1,
+   "pagesCount": 2,
    "records": [
     "llm-dlc/loops/in-the-loop-merge-intake-hardening-brief-results.md"
    ],
@@ -6867,7 +6889,7 @@
     "verification/assembly/attempts/20261211-221252-pr-commons-text-770-review-835374d8/20261211-221252-pr-commons-text-770-review-835374d8.001.4cd544/receipt.json",
     "verification/assembly/attempts/20261211-221252-pr-commons-text-770-review-835374d8/20261211-221252-pr-commons-text-770-review-835374d8.001.4cd544/spec.json"
    ],
-   "pagesCount": 26,
+   "pagesCount": 50,
    "records": [
     "llm-dlc/loops/rounds/in-the-loop-merge-intake-hardening-2/5/declaration.json",
     "llm-dlc/loops/rounds/in-the-loop-merge-intake-hardening-2/5/members/text-770--packaged-caller-qualification.json"
@@ -6897,7 +6919,7 @@
     "verification/assembly/attempts/20261211-221252-pr-commons-text-770-review-835374d8/20261211-221252-pr-commons-text-770-review-835374d8.001.4cd544/receipt.json",
     "verification/assembly/attempts/20261211-221252-pr-commons-text-770-review-835374d8/20261211-221252-pr-commons-text-770-review-835374d8.001.4cd544/spec.json"
    ],
-   "pagesCount": 26,
+   "pagesCount": 50,
    "records": [
     "llm-dlc/loops/rounds/in-the-loop-merge-intake-hardening-2/5/declaration.json",
     "llm-dlc/loops/rounds/in-the-loop-merge-intake-hardening-2/5/members/text-770--packaged-caller-qualification.json"
@@ -9778,14 +9800,14 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 360,
+  "of": 361,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 9,
    "supported campaign replay": 229,
    "historical-only tool": 89,
-   "orphan candidate": 30
+   "orphan candidate": 31
   }
  }
 }
