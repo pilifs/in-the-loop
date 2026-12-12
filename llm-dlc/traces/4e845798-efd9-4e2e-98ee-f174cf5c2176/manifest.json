@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "Review recent work executed in this repository (read-only!) Where do you see opportunities to improve product and process? Low hanging fruit would be ideal. Check upcoming briefs as well to ensure tha",
   "client": {
@@ -12,27 +12,27 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-12T21:56:25Z",
-  "duration_seconds": 255556,
+  "ended": "2026-12-12T22:23:00Z",
+  "duration_seconds": 257151,
   "stats": {
-    "turns": 17,
-    "api_calls": 585,
-    "tool_calls": 1094,
-    "tool_errors": 78,
+    "turns": 18,
+    "api_calls": 588,
+    "tool_calls": 1098,
+    "tool_errors": 79,
     "compactions": 4,
     "peak_context_tokens": 511158,
     "usage": {
-      "input_tokens": 4483824,
-      "output_tokens": 622270,
-      "cache_read_input_tokens": 161681877,
+      "input_tokens": 4495285,
+      "output_tokens": 627036,
+      "cache_read_input_tokens": 162344445,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 481,
+    "Bash": 484,
     "Read": 417,
     "Edit": 117,
-    "update_steps": 37,
+    "update_steps": 38,
     "manage_task": 27,
     "Agent": 6,
     "Write": 6,
@@ -175,24 +175,24 @@
     {
       "index": 4,
       "started": "2026-12-12T21:33:36Z",
-      "ended": "2026-12-12T21:56:25Z",
-      "turns": 3,
-      "api_calls": 41,
+      "ended": "2026-12-12T22:23:00Z",
+      "turns": 4,
+      "api_calls": 44,
       "usage": {
-        "input_tokens": 228030,
-        "output_tokens": 63696,
-        "cache_read_input_tokens": 5459427,
+        "input_tokens": 239491,
+        "output_tokens": 68462,
+        "cache_read_input_tokens": 6121995,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 216797
+      "peak_context_tokens": 228135
     }
   ],
   "log": {
-    "sha256": "10b5fce4185bef1579b9db4d18ff3b2023df528b4fb9ff5a79445f9ed66a0837",
-    "bytes": 6480693,
-    "lines": 1785,
-    "gzip_bytes": 1764802,
-    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/10b5fce4185bef1579b9db4d18ff3b2023df528b4fb9ff5a79445f9ed66a0837.jsonl.gz"
+    "sha256": "1d4b2854f7fb14cec88bf42cdd3d31654d77836154ff35a30552fb6e57659c04",
+    "bytes": 6494701,
+    "lines": 1793,
+    "gzip_bytes": 1769269,
+    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/1d4b2854f7fb14cec88bf42cdd3d31654d77836154ff35a30552fb6e57659c04.jsonl.gz"
   },
   "subagents": [
     {
@@ -1094,6 +1094,14 @@
       "summary": "Change the settings of proof-follow-ups-brief on the brief queue",
       "body": "`brief_queue.py set proof-follow-ups-brief`: {\"model\": \"gpt-6.3-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "211c817cc0a0d65aba49bddc4c025686f2a86a4ca89443a01779d5c8c99fd79c"
+    },
+    {
+      "change_id": "mxoqmrksuzmuromnlqryzzvrmurtoxtn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of the kind pull-requests",
+      "body": "`brief_queue.py defaults --kind pull-requests` changed what a brief or phase of the kind pull-requests is started with when nothing is given with its entry (llm-dlc/loops/brief-kinds.json): {\"model\": \"gpt-6.2-astra\", \"generate\": \"gpt-6.2-astra\"}; before, {\"client\": \"codex\", \"model\": \"gpt-6.3-astra\", \"effort\": \"max\", \"session\": \"previous\", \"handover\": \"compact\", \"handoverCompactAt\": \"450k\", \"setup\": \"claude-opus-5-5\", \"setupEffort\": \"high\", \"prompt\": \"aspirational\", \"generateClient\": \"codex\", \"generate\": \"gpt-6.3-astra\", \"generateEffort\": \"ultra\", \"generateSession\": \"previous\", \"generateCompactAt\": \"600k\"}. An entry's own settings still stand over its kind's, and the queue's defaults under them.",
+      "log_sha256": "1d4b2854f7fb14cec88bf42cdd3d31654d77836154ff35a30552fb6e57659c04"
     }
   ],
   "logs": {
@@ -1102,12 +1110,6 @@
       "lines": 944,
       "gzip_bytes": 1022156,
       "url": "https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/03f363dc666bc6994a88d8b4aa42a3ef83743ab49ec68b54f683717e3fdd36f5.jsonl.gz"
-    },
-    "10b5fce4185bef1579b9db4d18ff3b2023df528b4fb9ff5a79445f9ed66a0837": {
-      "bytes": 6480693,
-      "lines": 1785,
-      "gzip_bytes": 1764802,
-      "url": null
     },
     "116d79d19e32a16f38712d85f05108c4df0350a5912cd8574e42e69fb5f89dd3": {
       "bytes": 3905186,
@@ -1126,6 +1128,12 @@
       "lines": 617,
       "gzip_bytes": 759987,
       "url": "https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/1b3b71b3882f8bf72e112c223c140b2e61a88e4316f0fb58ece70d498209b137.jsonl.gz"
+    },
+    "1d4b2854f7fb14cec88bf42cdd3d31654d77836154ff35a30552fb6e57659c04": {
+      "bytes": 6494701,
+      "lines": 1793,
+      "gzip_bytes": 1769269,
+      "url": null
     },
     "1d98fa5bd6fa2a3a9650c66eb28c26307d022afda05509f1c88403e542aac6ee": {
       "bytes": 5173773,
