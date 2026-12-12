@@ -149,7 +149,7 @@ class TheQueuesRules(unittest.TestCase):
             data = {"defaults": {}, "entries": []}
             entry = brief_queue.make_entry(root, data, analysis / "prs.md")
             self.assertEqual((entry["name"], entry["settings"]["generate"], entry["copy"], entry["brief"], entry["pullRequests"]),
-                             ("prs", "gpt-6.3-astra", "llm-dlc/loops/prs.md", "llm-dlc/loops/prs-brief.md",
+                             ("prs", "gpt-6.2-astra", "llm-dlc/loops/prs.md", "llm-dlc/loops/prs-brief.md",
                               ["apache/lucene#14732", "google/guava#7784"]))
             self.assertEqual(Path(entry["beside"]).expanduser(), analysis / "prs-brief.md")
             self.assertEqual((root / "llm-dlc/loops/prs.md").read_text(), listed, "the list's copy, unchanged")

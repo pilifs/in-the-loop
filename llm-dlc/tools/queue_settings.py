@@ -32,7 +32,7 @@ DEFAULTS = {
     "setup": run_record.SETUP_MODEL,   # the setup agent's model, or `none` for no setup phase
     "setupEffort": run_record.SETUP_EFFORT,
     "client": "codex",
-    "model": "gpt-6.3-astra",
+    "model": "gpt-6.2-astra",
     "effort": "max",
     "session": "previous",             # previous (the last domain run's session of the same client), new, or an id
     # What a domain start does when the session it is to continue (session=previous, or an id) is near its

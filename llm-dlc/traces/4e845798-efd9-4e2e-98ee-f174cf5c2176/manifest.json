@@ -12,24 +12,24 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-12T22:31:09Z",
-  "duration_seconds": 257640,
+  "ended": "2026-12-12T22:32:56Z",
+  "duration_seconds": 257747,
   "stats": {
     "turns": 18,
-    "api_calls": 615,
-    "tool_calls": 1148,
+    "api_calls": 618,
+    "tool_calls": 1151,
     "tool_errors": 81,
     "compactions": 4,
     "peak_context_tokens": 511158,
     "usage": {
-      "input_tokens": 4609292,
-      "output_tokens": 671845,
-      "cache_read_input_tokens": 170066812,
+      "input_tokens": 4618204,
+      "output_tokens": 672758,
+      "cache_read_input_tokens": 171046732,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 496,
+    "Bash": 499,
     "Read": 439,
     "Edit": 133,
     "update_steps": 38,
@@ -188,24 +188,24 @@
     {
       "index": 4,
       "started": "2026-12-12T21:33:36Z",
-      "ended": "2026-12-12T22:31:09Z",
+      "ended": "2026-12-12T22:32:56Z",
       "turns": 4,
-      "api_calls": 71,
+      "api_calls": 74,
       "usage": {
-        "input_tokens": 353498,
-        "output_tokens": 113271,
-        "cache_read_input_tokens": 13844362,
+        "input_tokens": 362410,
+        "output_tokens": 114184,
+        "cache_read_input_tokens": 14824282,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 326616
+      "peak_context_tokens": 331428
     }
   ],
   "log": {
-    "sha256": "7435a37392014f092734736d7b6782cd7bbd756131305ff74fc69dc8beeda1d7",
-    "bytes": 6789122,
-    "lines": 1870,
-    "gzip_bytes": 1839994,
-    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/7435a37392014f092734736d7b6782cd7bbd756131305ff74fc69dc8beeda1d7.jsonl.gz"
+    "sha256": "ac1e63827778bfbfdaaa0dc650a32c701d8a735dd930c93dede608318d42d3bb",
+    "bytes": 6803330,
+    "lines": 1878,
+    "gzip_bytes": 1842147,
+    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/ac1e63827778bfbfdaaa0dc650a32c701d8a735dd930c93dede608318d42d3bb.jsonl.gz"
   },
   "subagents": [
     {
@@ -1187,6 +1187,14 @@
       "summary": "Change the settings of apache-kafka-30-pr-project-affinity on the brief queue",
       "body": "`brief_queue.py set apache-kafka-30-pr-project-affinity`: {\"model\": \"gpt-6.2-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "7435a37392014f092734736d7b6782cd7bbd756131305ff74fc69dc8beeda1d7"
+    },
+    {
+      "change_id": "yqvuyluxmquunznvsvwptxtromqkytmz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Go back to Astra 6.2: Codex refuses 6.3 on a ChatGPT account",
+      "body": "The first Astra 6.3 turn (17-one-session-per-brief-phase, 2026-12-12 22:16Z) failed at once, at 0 tokens: 'The gpt-6.3-astra model is not supported when using Codex with a ChatGPT account', which is how this machine's Codex signs in. At the user's word, the defaults go back to gpt-6.2-astra. This commit restores the code, tests and replay baseline that tupvtvkw changed, and the queue's kinds, queue default and seven entries went back with brief_queue.py defaults and set. pricing.json keeps its gpt-6.3-astra entry for when the model can be used. The replay matches all 25 cases, and test_agent_client, test_effort_policy and test_queue_kinds pass. The files are as they were before tupvtvkw, whose tests had passed on 6.2.",
+      "log_sha256": "ac1e63827778bfbfdaaa0dc650a32c701d8a735dd930c93dede608318d42d3bb"
     }
   ],
   "logs": {
@@ -1489,6 +1497,12 @@
       "lines": 227,
       "gzip_bytes": 393652,
       "url": "https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/a51dae547f90557d1974d28cc1e1114a288159820377d719d82bf7d1fdc027c0.jsonl.gz"
+    },
+    "ac1e63827778bfbfdaaa0dc650a32c701d8a735dd930c93dede608318d42d3bb": {
+      "bytes": 6803330,
+      "lines": 1878,
+      "gzip_bytes": 1842147,
+      "url": null
     },
     "aea7a63aa939508b18417d8f721415ede4673efd0c8fafb36b128f2322f5bd9c": {
       "bytes": 2644019,

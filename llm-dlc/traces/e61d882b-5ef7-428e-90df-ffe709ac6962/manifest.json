@@ -41870,6 +41870,14 @@
       "summary": "Change the settings of apache-kafka-30-pr-project-affinity on the brief queue",
       "body": "`brief_queue.py set apache-kafka-30-pr-project-affinity`: {\"model\": \"gpt-6.2-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "92aa62c2310b6296fe70b1d093cb84abe5e2809bd5ffeeb49055e118c95de938"
+    },
+    {
+      "change_id": "yqvuyluxmquunznvsvwptxtromqkytmz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Go back to Astra 6.2: Codex refuses 6.3 on a ChatGPT account",
+      "body": "The first Astra 6.3 turn (17-one-session-per-brief-phase, 2026-12-12 22:16Z) failed at once, at 0 tokens: 'The gpt-6.3-astra model is not supported when using Codex with a ChatGPT account', which is how this machine's Codex signs in. At the user's word, the defaults go back to gpt-6.2-astra. This commit restores the code, tests and replay baseline that tupvtvkw changed, and the queue's kinds, queue default and seven entries went back with brief_queue.py defaults and set. pricing.json keeps its gpt-6.3-astra entry for when the model can be used. The replay matches all 25 cases, and test_agent_client, test_effort_policy and test_queue_kinds pass. The files are as they were before tupvtvkw, whose tests had passed on 6.2.",
+      "log_sha256": "92aa62c2310b6296fe70b1d093cb84abe5e2809bd5ffeeb49055e118c95de938"
     }
   ],
   "logs": {

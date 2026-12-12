@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-12T22:22:39.803Z",
-  "duration_seconds": 2350513,
+  "ended": "2026-12-12T22:32:22.149Z",
+  "duration_seconds": 2351095,
   "stats": {
     "turns": 3863,
-    "api_calls": 17065,
-    "tool_calls": 14869,
+    "api_calls": 17068,
+    "tool_calls": 14872,
     "tool_errors": 152,
     "compactions": 40,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 42280,
-      "output_tokens": 6937667,
-      "cache_read_input_tokens": 5410043976,
-      "cache_creation_input_tokens": 24616323
+      "input_tokens": 42286,
+      "output_tokens": 6939437,
+      "cache_read_input_tokens": 5411081592,
+      "cache_creation_input_tokens": 24619705
     }
   },
   "tools": {
-    "Bash": 14260,
+    "Bash": 14263,
     "SendMessage": 297,
     "Edit": 95,
     "ToolSearch": 49,
@@ -671,24 +671,24 @@
     {
       "index": 40,
       "started": "2026-12-11T20:24:14.623Z",
-      "ended": "2026-12-12T22:22:39.803Z",
+      "ended": "2026-12-12T22:32:22.149Z",
       "turns": 27,
-      "api_calls": 213,
+      "api_calls": 216,
       "usage": {
-        "input_tokens": 482,
-        "output_tokens": 108543,
-        "cache_read_input_tokens": 48538518,
-        "cache_creation_input_tokens": 593650
+        "input_tokens": 488,
+        "output_tokens": 110313,
+        "cache_read_input_tokens": 49576134,
+        "cache_creation_input_tokens": 597032
       },
-      "peak_context_tokens": 344318
+      "peak_context_tokens": 347700
     }
   ],
   "log": {
-    "sha256": "9a3d6edf6c4a8c6b2f757c960fe5b1bcd3cdcd217daf0246ecf15bcb02d5d3ed",
-    "bytes": 271189652,
-    "lines": 158523,
-    "gzip_bytes": 43131078,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/9a3d6edf6c4a8c6b2f757c960fe5b1bcd3cdcd217daf0246ecf15bcb02d5d3ed.jsonl.gz"
+    "sha256": "0c8faafa72663cbfef786932eed303fed625f214a94e762f633468c5b67abd3b",
+    "bytes": 271246927,
+    "lines": 158561,
+    "gzip_bytes": 43137732,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/0c8faafa72663cbfef786932eed303fed625f214a94e762f633468c5b67abd3b.jsonl.gz"
   },
   "subagents": [
     {
@@ -49799,6 +49799,14 @@
       "summary": "Change the settings of apache-kafka-30-pr-project-affinity on the brief queue",
       "body": "`brief_queue.py set apache-kafka-30-pr-project-affinity`: {\"model\": \"gpt-6.2-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "9a3d6edf6c4a8c6b2f757c960fe5b1bcd3cdcd217daf0246ecf15bcb02d5d3ed"
+    },
+    {
+      "change_id": "yqvuyluxmquunznvsvwptxtromqkytmz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Go back to Astra 6.2: Codex refuses 6.3 on a ChatGPT account",
+      "body": "The first Astra 6.3 turn (17-one-session-per-brief-phase, 2026-12-12 22:16Z) failed at once, at 0 tokens: 'The gpt-6.3-astra model is not supported when using Codex with a ChatGPT account', which is how this machine's Codex signs in. At the user's word, the defaults go back to gpt-6.2-astra. This commit restores the code, tests and replay baseline that tupvtvkw changed, and the queue's kinds, queue default and seven entries went back with brief_queue.py defaults and set. pricing.json keeps its gpt-6.3-astra entry for when the model can be used. The replay matches all 25 cases, and test_agent_client, test_effort_policy and test_queue_kinds pass. The files are as they were before tupvtvkw, whose tests had passed on 6.2.",
+      "log_sha256": "0c8faafa72663cbfef786932eed303fed625f214a94e762f633468c5b67abd3b"
     }
   ],
   "logs": {
@@ -50885,6 +50893,12 @@
       "lines": 37480,
       "gzip_bytes": 11038724,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/0c84ac6c9252203c22066d10c49e912184194e82d45dbc19df293d4e28ebd004.jsonl.gz"
+    },
+    "0c8faafa72663cbfef786932eed303fed625f214a94e762f633468c5b67abd3b": {
+      "bytes": 271246927,
+      "lines": 158561,
+      "gzip_bytes": 43137732,
+      "url": null
     },
     "0c95ac8f482c78ffdf4d25aa6f2b666171dfbfb8816ae4c797ffe7ed2359a36d": {
       "bytes": 61363839,
