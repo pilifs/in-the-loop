@@ -1,0 +1,60 @@
+# A pre-landing review phase
+
+A page of the [`orchestrate-run`](SKILL.md) skill: read it in full before you watch or hand over a pre-landing review
+run, and again after a compaction. What [`SKILL.md`](SKILL.md) says of every run holds here too.
+
+Before a product brief's unlanded commits land on `default`, a **fixer / review agent** reviews the unlanded diff
+(`{base}..{head}`) directly in the domain run's workspace, applies confident fixes with targeted verification, notes
+anything uncertain without holding up the queue, and records what it changed and found under `## Review & Fixer Notes`
+in the brief.
+
+```bash
+python3 llm-dlc/tools/single_run.py review NAME-review --brief FILE --workspace WS [--domain-run NAME] [OPTION ...]
+```
+
+When the brief runs through the queue (`brief_queue.py next --finished`), the queue starts this phase automatically
+between `domain-start` and `domain-land` whenever `review` is not `none`.
+
+- **Default rollout (`product` briefs, opposing model family).** In
+  [`llm-dlc/loops/brief-kinds.json`](../../../llm-dlc/loops/brief-kinds.json), `kind=product` enables the fixer by
+  default with `review=auto`, `reviewClient=auto`, `reviewEffort=auto`, picking an opposing model family to the domain
+  session, capped at 1 cycle:
+  - For **Codex or Claude Code** domain sessions -> Antigravity **Gemini 4 Neon** at `xhigh` effort
+    (`reviewClient=agy`, `review=gemini-4-neon`, `reviewEffort=xhigh`).
+  - For **Gemini (`agy`)** domain sessions -> **Codex Astra 6.2** at `max` effort
+    (`reviewClient=codex`, `review=gpt-6.2-astra`, `reviewEffort=max`).
+  - `reviewSession=previous` (reuses the reviewer's own persistent session per client across consecutive product briefs,
+    kept apart from domain and generation sessions; compacted before a brief when at or over `reviewCompactAt=450k`
+    under `reviewHandover=compact`).
+  - `reviewCycles=1` (`0` for no limit).
+  - Other kinds (`pull-requests`, Proof Workflow phases) default to `review=none`. Proof Workflow phases never run a
+    review phase.
+- **Configuration and skipping.** Every review setting can be overridden per kind
+  (`brief_queue.py defaults --kind product review=... reviewClient=... reviewEffort=... reviewCycles=...`), per entry
+  (`brief_queue.py add BRIEF --no-review`, `brief_queue.py add BRIEF review=none`, or `brief_queue.py set NAME ...`), or
+  with inline texts (`reviewFirst=...`, `reviewContinue=...`, which must name `{brief}`). Overriding just `review=MODEL`
+  (or `reviewClient=CLIENT`) automatically infers the matching client/effort unless overridden explicitly. Seed a
+  persistent session by hand with
+  `brief_queue.py defaults --last-review-session ID [--last-review-session-client agy|codex|claude]`.
+- **Its texts are the repository's,**
+  [`llm-dlc/loops/review-agent-template.md`](../../../llm-dlc/loops/review-agent-template.md), filled with `{brief}`,
+  `{base}`, `{head}`, `{commits}`, `{domain_run}`, and `{section}` (`## Review & Fixer Notes`). The agent works directly
+  in the domain run's unlanded workspace without resetting it onto `default`.
+- **Skipped on intermediate round pauses.** When a product brief stages a delegated round (`await-round`), `review-start`
+  skips the intermediate landing and runs only before the brief's final landing once its rounds have settled. It also
+  skips cleanly if the workspace has zero unlanded commits or already landed.
+- **Watch it for one bounded pass.** Watch with `single_run.py wait NAME-review` as usual. Because `reviewCycles=1` by
+  default, the fixer runs a single cycle and exits; if a question is asked after a cycle, answer `stop` unless a
+  concrete broken fix needs one cleanup pass — never let review spiral into repeated polish cycles.
+- **Never block the queue.** The pre-landing review is strictly non-blocking:
+  - If the fixer fails to start, `review-start` logs a `review-warning`, stores `reviewNote` on the entry, and proceeds
+    immediately to `domain-land`.
+  - If the fixer stops with an error, a sign-in prompt, or zero commits, `brief_queue.py next --finished` logs a
+    `review-warning` and still lands the domain run cleanly.
+  - If the fixer crashes or stops with uncommitted edits in the workspace, `domain-land` saves the diff to
+    `llm-dlc/loop-summaries/single-NAME-review/uncommitted-from-review.diff`, restores `@` cleanly, logs a warning, and
+    lands the committed work without losing the partial diff.
+- **Brief updates and mirroring.** The fixer commits its `## Review & Fixer Notes` section directly in the repo brief
+  copy (`llm-dlc/loops/<brief>.md`), which lands together with any fix commits in the single `domain-land` merge. On
+  landing, `brief_queue.py` mirrors that section back to the external `source` brief file if one exists outside the
+  checkout (non-blocking if missing or unwritable), and relays any review warnings or mirrored paths in `forTheUser`.

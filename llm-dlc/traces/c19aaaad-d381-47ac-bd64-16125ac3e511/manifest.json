@@ -1,0 +1,81 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "c19aaaad-d381-47ac-bd64-16125ac3e511",
+  "status": "open",
+  "title": null,
+  "first_prompt": null,
+  "client": {
+    "tool": "agy",
+    "version": null
+  },
+  "models": [
+    "gemini-4-neon"
+  ],
+  "started": "2026-12-12T23:52:18Z",
+  "ended": "2026-12-12T23:53:09Z",
+  "duration_seconds": 51,
+  "stats": {
+    "turns": 0,
+    "api_calls": 6,
+    "tool_calls": 24,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 97512,
+    "usage": {
+      "input_tokens": 97519,
+      "output_tokens": 5672,
+      "cache_read_input_tokens": 178741,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 16,
+    "Read": 8
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-12T23:52:18Z",
+      "ended": "2026-12-12T23:53:09Z",
+      "turns": 0,
+      "api_calls": 6,
+      "usage": {
+        "input_tokens": 97519,
+        "output_tokens": 5672,
+        "cache_read_input_tokens": 178741,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 97512
+    }
+  ],
+  "log": {
+    "sha256": "8d86575075e05103d46c1d7c67e5cbd9bb3d42c643e4feaca7813c2ab473519b",
+    "bytes": 258080,
+    "lines": 27,
+    "gzip_bytes": 60626,
+    "path": "llm-dlc/traces/c19aaaad-d381-47ac-bd64-16125ac3e511/logs/8d86575075e05103d46c1d7c67e5cbd9bb3d42c643e4feaca7813c2ab473519b.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "svnwpprqurtlvtkxrtvznpzskymrmluu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Land main:9's pre-landing review phase for product briefs",
+      "body": "Merges qznpyxku (58e6e0815e18) from the product-review-fixer workspace (agy, main:9), at the user's word (2026-12-12). It adds a non-blocking review and fixer phase that runs right before a product brief's domain landing (including entries already running, such as 17, once they finish). Review sessions are kept per client, skipped at intermediate await-round pauses and for zero-commit workspaces, and they never block landing: a failure is logged, noted for the user and the landing goes ahead. It also adds the review settings to the queue (kinds, schema, defaults), its template, and the orchestrate-run review page. The only conflict was 4e845798's trace manifest, regenerated. Of the tests chosen from the merge, 100 of 101 targets passed. The workflow replay differed in one recorded output, the queue defaults of hold-after-visibility, by exactly the nine new review settings. Its format-v1 overlay value was updated and all 25 cases match.",
+      "log_sha256": "8d86575075e05103d46c1d7c67e5cbd9bb3d42c643e4feaca7813c2ab473519b"
+    }
+  ],
+  "logs": {
+    "8d86575075e05103d46c1d7c67e5cbd9bb3d42c643e4feaca7813c2ab473519b": {
+      "bytes": 258080,
+      "lines": 27,
+      "gzip_bytes": 60626,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}

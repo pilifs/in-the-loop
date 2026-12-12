@@ -35,6 +35,59 @@ PLANNING_TEMPLATE = "llm-dlc/loops/product-planning-template.md"
 PLANNING_HANDOFF = "llm-dlc/loops/product-planning-handoff.md"
 GENERATE_KINDS = {"pull-requests": (GENERATE_TEMPLATE, GENERATE_HANDOFF),
                   "product-planning": (PLANNING_TEMPLATE, PLANNING_HANDOFF)}
+# A pre-landing review / fixer phase (`review`): reviews a product brief's unlanded commits before landing,
+# applies confident fixes directly, notes uncertainties without blocking the queue, and updates the brief.
+REVIEW_TEMPLATE = "llm-dlc/loops/review-agent-template.md"
+REVIEW_AUTO = "auto"
+REVIEW_CLIENT, REVIEW_MODEL, REVIEW_EFFORT = "agy", "gemini-4-neon", "xhigh"
+REVIEW_OPPOSING_GEMINI = ("codex", "gpt-6.2-astra", "max")
+REVIEW_CLIENT_DEFAULTS = {"agy": ("gemini-4-neon", "xhigh"), "codex": ("gpt-6.2-astra", "max"), "claude": ("claude-fable-5-2", "high")}
+REVIEW_CYCLES, REVIEW_COMPACT = "1", "450k"
+REVIEW_SECTION = "## Review & Fixer Notes"
+
+
+def opposing_review(domain_client: str | None = None, domain_model: str | None = None) -> tuple[str, str, str]:
+    """Default pre-landing review (client, model, effort) from an opposing model family to the domain session.
+
+    Codex / Claude Code domain sessions default to Antigravity Gemini 4 Neon at xhigh effort;
+    Gemini / agy domain sessions default to Codex Astra 6.2 at max effort.
+    """
+    client = (domain_client or "").strip().lower()
+    model = (domain_model or "").strip().lower()
+    if client == "agy" or "gemini" in model:
+        return REVIEW_OPPOSING_GEMINI
+    return REVIEW_CLIENT, REVIEW_MODEL, REVIEW_EFFORT
+
+
+def infer_review_client(model: str, fallback: str = REVIEW_CLIENT) -> str:
+    """Infer client from an explicit review model name when reviewClient is auto."""
+    low = (model or "").strip().lower()
+    if low.startswith("gpt-") or "astra" in low or "sol" in low:
+        return "codex"
+    if low.startswith("claude-"):
+        return "claude"
+    if low.startswith("gemini-"):
+        return "agy"
+    return fallback
+
+
+def resolve_review(review_client: str | None, review_model: str | None, review_effort: str | None,
+                   domain_client: str | None = None, domain_model: str | None = None) -> tuple[str, str, str]:
+    """Resolve (reviewClient, review, reviewEffort), handling `auto` opposing-family selection and partial overrides."""
+    def_client, def_model, def_effort = opposing_review(domain_client, domain_model)
+    explicit_model = None if review_model in (None, "", REVIEW_AUTO) else review_model
+    explicit_client = None if review_client in (None, "", REVIEW_AUTO) else review_client
+    explicit_effort = None if review_effort in (None, "", REVIEW_AUTO) else review_effort
+    if explicit_client and not explicit_model:
+        client = explicit_client
+        model, client_effort = REVIEW_CLIENT_DEFAULTS.get(client, (def_model, def_effort))
+        effort = explicit_effort or client_effort
+        return client, model, effort
+    model = explicit_model or def_model
+    client = explicit_client or (infer_review_client(explicit_model, def_client) if explicit_model else def_client)
+    _, client_effort = REVIEW_CLIENT_DEFAULTS.get(client, (model, def_effort))
+    effort = explicit_effort or (client_effort if (explicit_client or explicit_model) else def_effort)
+    return client, model, effort
 
 
 class Problem(Exception):
@@ -202,6 +255,24 @@ def setup_record_owed(data: dict, root: Path) -> dict | None:
                 "free-form": "has the free-form notes of setups before 2026-11-28 and no `## Setup record`"}[state]
         return {"kind": "record", "why": f"{setup['record']} {said}: `python3 jobs/setup.py record REQUEST --into {setup['record']}` writes it"}
     return None
+
+
+def review_notes_of(text: str) -> str | None:
+    """The fixer's REVIEW_SECTION section in a brief, from its heading to the next H1/H2 heading or EOF."""
+    m = re.search(rf"^{re.escape(REVIEW_SECTION)}[ \t]*$.*?(?=^#{{1,2}} |\Z)", text, flags=re.M | re.S)
+    if not m:
+        return None
+    found = m.group(0).rstrip()
+    return None if found.strip() == REVIEW_SECTION else found
+
+
+def with_review_notes(text: str, section: str) -> str:
+    """TEXT with SECTION replacing an existing REVIEW_SECTION section, or appended cleanly at the end."""
+    m = re.search(rf"^{re.escape(REVIEW_SECTION)}[ \t]*$.*?(?=^#{{1,2}} |\Z)", text, flags=re.M | re.S)
+    if m:
+        old = m.group(0).rstrip()
+        return text.replace(old, section.rstrip(), 1)
+    return text.rstrip() + "\n\n" + section.rstrip() + "\n"
 
 
 def unfinished_setup(run: Run) -> dict | None:

@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "fd6bbba7-3c5e-4b01-941d-956b8a1d7291",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "I'd like to address gaps in how we handle assigning a complexity rating to work, which translates to what effort level a model is assigned when executing a task -- see below for details. This mapping ",
   "client": {
@@ -12,27 +12,28 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-11T14:25:20Z",
-  "ended": "2026-12-11T15:18:26Z",
-  "duration_seconds": 3186,
+  "ended": "2026-12-12T23:52:42Z",
+  "duration_seconds": 120442,
   "stats": {
-    "turns": 3,
-    "api_calls": 94,
-    "tool_calls": 166,
+    "turns": 4,
+    "api_calls": 103,
+    "tool_calls": 192,
     "tool_errors": 18,
     "compactions": 1,
     "peak_context_tokens": 508263,
     "usage": {
-      "input_tokens": 688066,
-      "output_tokens": 148243,
-      "cache_read_input_tokens": 28294230,
+      "input_tokens": 1098014,
+      "output_tokens": 158164,
+      "cache_read_input_tokens": 29472223,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 78,
-    "Read": 57,
+    "Bash": 89,
+    "Read": 67,
+    "update_steps": 13,
     "Edit": 12,
-    "update_steps": 12,
+    "Agent": 4,
     "Write": 3,
     "AskUserQuestion": 2,
     "manage_task": 2
@@ -70,26 +71,135 @@
     {
       "index": 1,
       "started": "2026-12-11T15:06:07Z",
-      "ended": "2026-12-11T15:18:26Z",
-      "turns": 0,
-      "api_calls": 18,
+      "ended": "2026-12-12T23:52:42Z",
+      "turns": 1,
+      "api_calls": 27,
       "usage": {
-        "input_tokens": 134391,
-        "output_tokens": 10383,
-        "cache_read_input_tokens": 1502018,
+        "input_tokens": 544339,
+        "output_tokens": 20304,
+        "cache_read_input_tokens": 2680011,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 119041
+      "peak_context_tokens": 220085
     }
   ],
   "log": {
-    "sha256": "2330eafd46eff3d33ac3d5fc08e1827b244261208bd32d29146089699f6282bd",
-    "bytes": 1854055,
-    "lines": 274,
-    "gzip_bytes": 523624,
-    "path": "llm-dlc/traces/fd6bbba7-3c5e-4b01-941d-956b8a1d7291/logs/2330eafd46eff3d33ac3d5fc08e1827b244261208bd32d29146089699f6282bd.jsonl.gz"
+    "sha256": "c77ba4c0387f3e1a4c4db38420e47f8626aa0672193d6de781d442032a196da2",
+    "bytes": 2182982,
+    "lines": 311,
+    "gzip_bytes": 632825,
+    "path": "llm-dlc/traces/fd6bbba7-3c5e-4b01-941d-956b8a1d7291/logs/c77ba4c0387f3e1a4c4db38420e47f8626aa0672193d6de781d442032a196da2.jsonl.gz"
   },
-  "subagents": [],
+  "subagents": [
+    {
+      "agent": "14732a4e-8603-4e7e-b8c2-66cc24f4dea4",
+      "models": [
+        "gemini-4-neon"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 5,
+        "tool_calls": 20,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 100670,
+        "usage": {
+          "input_tokens": 100675,
+          "output_tokens": 2312,
+          "cache_read_input_tokens": 184808,
+          "cache_creation_input_tokens": 0
+        }
+      },
+      "log": {
+        "sha256": "dc121a7b2f0333ea4dd3ba817818d9b750656a63dc67239e35b6750248e0a9ab",
+        "bytes": 432930,
+        "lines": 26,
+        "gzip_bytes": 142257,
+        "path": "llm-dlc/traces/fd6bbba7-3c5e-4b01-941d-956b8a1d7291/logs/dc121a7b2f0333ea4dd3ba817818d9b750656a63dc67239e35b6750248e0a9ab.jsonl.gz"
+      }
+    },
+    {
+      "agent": "dc837124-b692-41d0-adcc-a8801734d625",
+      "models": [
+        "gemini-4-neon"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 3,
+        "tool_calls": 13,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 31237,
+        "usage": {
+          "input_tokens": 31238,
+          "output_tokens": 2869,
+          "cache_read_input_tokens": 28322,
+          "cache_creation_input_tokens": 0
+        }
+      },
+      "log": {
+        "sha256": "2d003281d17383c6373dd71320a8c2692cb04d0065bda35447a2e185a017bb13",
+        "bytes": 93659,
+        "lines": 17,
+        "gzip_bytes": 21237,
+        "path": "llm-dlc/traces/fd6bbba7-3c5e-4b01-941d-956b8a1d7291/logs/2d003281d17383c6373dd71320a8c2692cb04d0065bda35447a2e185a017bb13.jsonl.gz"
+      }
+    },
+    {
+      "agent": "c19aaaad-d381-47ac-bd64-16125ac3e511",
+      "models": [
+        "gemini-4-neon"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 3,
+        "tool_calls": 12,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 32752,
+        "usage": {
+          "input_tokens": 32753,
+          "output_tokens": 2569,
+          "cache_read_input_tokens": 34020,
+          "cache_creation_input_tokens": 0
+        }
+      },
+      "log": {
+        "sha256": "be797d6eb2e9cb14fc4d8add67b9420dbfd2a2da0fdab564b7bb8c5089cf055b",
+        "bytes": 96985,
+        "lines": 16,
+        "gzip_bytes": 23296,
+        "path": "llm-dlc/traces/fd6bbba7-3c5e-4b01-941d-956b8a1d7291/logs/be797d6eb2e9cb14fc4d8add67b9420dbfd2a2da0fdab564b7bb8c5089cf055b.jsonl.gz"
+      }
+    },
+    {
+      "agent": "14dcde29-33c8-4f72-9124-1603d3fcd4a6",
+      "models": [
+        "gemini-4-neon"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 4,
+        "tool_calls": 16,
+        "tool_errors": 1,
+        "compactions": 0,
+        "peak_context_tokens": 50442,
+        "usage": {
+          "input_tokens": 50445,
+          "output_tokens": 1812,
+          "cache_read_input_tokens": 63039,
+          "cache_creation_input_tokens": 0
+        }
+      },
+      "log": {
+        "sha256": "1cc75f9d90b814c27a5215fcc1b708a3a7ec6641ad011d8022c506e1fd5629a2",
+        "bytes": 182045,
+        "lines": 22,
+        "gzip_bytes": 58929,
+        "path": "llm-dlc/traces/fd6bbba7-3c5e-4b01-941d-956b8a1d7291/logs/1cc75f9d90b814c27a5215fcc1b708a3a7ec6641ad011d8022c506e1fd5629a2.jsonl.gz"
+      }
+    }
+  ],
   "commits": [
     {
       "change_id": "oywxuywmrooxwpyupqrlnksvyzrzyqmq",
@@ -98,13 +208,45 @@
       "summary": "Implement merged-subject-effort/v2 with configurable effort policy",
       "body": "Add project-level complexity-to-effort configuration in llm-dlc/effort-policy.json (schema effort-policy/v1, loader in llm-dlc/tools/effort_policy.py) with optional client/model/session overrides falling back to llm-dlc/loops/brief-kinds.json, plus wave-level (effortPolicy, --effort-config) and per-work (effortOverrides, position effortOverride, --override) overrides recorded alongside the rule's own computed rating.\n\nClose the four N164 gaps in merged-subject-effort/v2:\n1. Move cutoff-bound earlier-work indexing (earlier_work.py, merge_portfolio.prior_index) before merge_project.assess() and assign routine when a qualified exact or full-coverage same-module, same-release-family package+class-matched review exists with passed handoff, original deployment, two-sided observations, and independent control.\n2. Let earlier proofs lower transfer to routine, earlier stopped attempts raise to novel, and projectExperience counts, confidence, and consequenceLevel inform the rating.\n3. Remove the changed-Java-line keyword regex from project_routing.py so novel comes from structural subjects, unresolved obligations, earlier stops, or high-consequence weak-evidence conditions.\n4. Count automatic increases in merge_intake.effort_at() under v2 only against the first frozen decision for the same phase with a new handoff (up to two per subject), while recording operator overrides separately and preserving merged-subject-effort/v1 replay compatibility.\n\nUpdate ARCHITECTURE.md, llm-dlc/merge-discovery.md, Brief 09 preregistration (09-merged-pr-effort-and-live-evaluation.md), and lib/tests/costs.json.\n\nVerified with:\n- test_costs.py lint (0 problems)\n- test_costs.py run --changed (85/85 Python suites, 1600 tests passed, 0 skipped)\n- 07 commissioning checks (effort_readback.py, commissioning_controls.py, preflight.py) and settled replay passed with unchanged planSha256; 07's 132 rated merges move from 16 scope / 0 routine / 104 transfer / 12 novel (v1) to 16 scope / 13 routine / 95 transfer / 8 novel (v2); 08-2 survey passed.",
       "log_sha256": "fa061069eda50d75fd5b7f3e256ab860aaaccf4e84d6480ef6940e35532fe3db"
+    },
+    {
+      "change_id": "svnwpprqurtlvtkxrtvznpzskymrmluu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Land main:9's pre-landing review phase for product briefs",
+      "body": "Merges qznpyxku (58e6e0815e18) from the product-review-fixer workspace (agy, main:9), at the user's word (2026-12-12). It adds a non-blocking review and fixer phase that runs right before a product brief's domain landing (including entries already running, such as 17, once they finish). Review sessions are kept per client, skipped at intermediate await-round pauses and for zero-commit workspaces, and they never block landing: a failure is logged, noted for the user and the landing goes ahead. It also adds the review settings to the queue (kinds, schema, defaults), its template, and the orchestrate-run review page. The only conflict was 4e845798's trace manifest, regenerated. Of the tests chosen from the merge, 100 of 101 targets passed. The workflow replay differed in one recorded output, the queue defaults of hold-after-visibility, by exactly the nine new review settings. Its format-v1 overlay value was updated and all 25 cases match.",
+      "log_sha256": "c77ba4c0387f3e1a4c4db38420e47f8626aa0672193d6de781d442032a196da2"
     }
   ],
   "logs": {
-    "2330eafd46eff3d33ac3d5fc08e1827b244261208bd32d29146089699f6282bd": {
-      "bytes": 1854055,
-      "lines": 274,
-      "gzip_bytes": 523624,
+    "1cc75f9d90b814c27a5215fcc1b708a3a7ec6641ad011d8022c506e1fd5629a2": {
+      "bytes": 182045,
+      "lines": 22,
+      "gzip_bytes": 58929,
+      "url": null
+    },
+    "2d003281d17383c6373dd71320a8c2692cb04d0065bda35447a2e185a017bb13": {
+      "bytes": 93659,
+      "lines": 17,
+      "gzip_bytes": 21237,
+      "url": null
+    },
+    "be797d6eb2e9cb14fc4d8add67b9420dbfd2a2da0fdab564b7bb8c5089cf055b": {
+      "bytes": 96985,
+      "lines": 16,
+      "gzip_bytes": 23296,
+      "url": null
+    },
+    "c77ba4c0387f3e1a4c4db38420e47f8626aa0672193d6de781d442032a196da2": {
+      "bytes": 2182982,
+      "lines": 311,
+      "gzip_bytes": 632825,
+      "url": null
+    },
+    "dc121a7b2f0333ea4dd3ba817818d9b750656a63dc67239e35b6750248e0a9ab": {
+      "bytes": 432930,
+      "lines": 26,
+      "gzip_bytes": 142257,
       "url": null
     },
     "fa061069eda50d75fd5b7f3e256ab860aaaccf4e84d6480ef6940e35532fe3db": {

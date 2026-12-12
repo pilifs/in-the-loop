@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "I'd like you to do some (read-only!) investigation work on my project here so we can better understand a data loss issue that happened. Here's a note from another agent:\n\nThe VF-080 recovery you asked",
   "client": {
@@ -12,8 +12,8 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-10T20:19:29.358Z",
-  "duration_seconds": 1053219,
+  "ended": "2026-12-12T23:47:22.857Z",
+  "duration_seconds": 1238493,
   "stats": {
     "turns": 84,
     "api_calls": 3729,
@@ -209,7 +209,7 @@
     {
       "index": 9,
       "started": "2026-12-08T01:27:57.561Z",
-      "ended": "2026-12-10T20:19:29.358Z",
+      "ended": "2026-12-12T23:47:22.857Z",
       "turns": 6,
       "api_calls": 282,
       "usage": {
@@ -222,11 +222,11 @@
     }
   ],
   "log": {
-    "sha256": "843a3c8ad204b1382f889d9bf2a88fcbce7bfc98f6b3952eea80467af869dfca",
-    "bytes": 57103094,
-    "lines": 28100,
-    "gzip_bytes": 10770571,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/843a3c8ad204b1382f889d9bf2a88fcbce7bfc98f6b3952eea80467af869dfca.jsonl.gz"
+    "sha256": "edb391043cbcdac151f5fe870a1a6eb3d2b2b7fb9ffd3a118415d1c9396fd7d5",
+    "bytes": 57107358,
+    "lines": 28102,
+    "gzip_bytes": 10770653,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/edb391043cbcdac151f5fe870a1a6eb3d2b2b7fb9ffd3a118415d1c9396fd7d5.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -6997,6 +6997,14 @@
       "summary": "Specify Jackson 2.x filtered field-name readback for PR 1847",
       "body": "Freeze the four-file routing decision and reuse the 3.1 fixture for four independently observable 2.x histories. The routed plan validates, the brief material check is clear, and all 182 selected repository tests passed.",
       "log_sha256": "9a018885fbac468c980f0b430abd76dd85a19442043a1bd394cfe8a37bfe95f2"
+    },
+    {
+      "change_id": "svnwpprqurtlvtkxrtvznpzskymrmluu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Land main:9's pre-landing review phase for product briefs",
+      "body": "Merges qznpyxku (58e6e0815e18) from the product-review-fixer workspace (agy, main:9), at the user's word (2026-12-12). It adds a non-blocking review and fixer phase that runs right before a product brief's domain landing (including entries already running, such as 17, once they finish). Review sessions are kept per client, skipped at intermediate await-round pauses and for zero-commit workspaces, and they never block landing: a failure is logged, noted for the user and the landing goes ahead. It also adds the review settings to the queue (kinds, schema, defaults), its template, and the orchestrate-run review page. The only conflict was 4e845798's trace manifest, regenerated. Of the tests chosen from the merge, 100 of 101 targets passed. The workflow replay differed in one recorded output, the queue defaults of hold-after-visibility, by exactly the nine new review settings. Its format-v1 overlay value was updated and all 25 cases match.",
+      "log_sha256": "edb391043cbcdac151f5fe870a1a6eb3d2b2b7fb9ffd3a118415d1c9396fd7d5"
     }
   ],
   "logs": {
@@ -7978,12 +7986,6 @@
       "gzip_bytes": 9463859,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/840071fe15338d376bd87348e92461d9c9fa1b239888a822f9fd0af80a5a0758.jsonl.gz"
     },
-    "843a3c8ad204b1382f889d9bf2a88fcbce7bfc98f6b3952eea80467af869dfca": {
-      "bytes": 57103094,
-      "lines": 28100,
-      "gzip_bytes": 10770571,
-      "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/843a3c8ad204b1382f889d9bf2a88fcbce7bfc98f6b3952eea80467af869dfca.jsonl.gz"
-    },
     "8539da44faee3fff9df4e01348fa0f2aef30b168ffb4e67ef280bd22bb37abb7": {
       "bytes": 10425265,
       "lines": 5169,
@@ -8919,6 +8921,12 @@
       "lines": 19662,
       "gzip_bytes": 8601887,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/ed873f01a3ba87488c9daf365bc9389348f644d7908d40ab3de63677d9e3836f.jsonl.gz"
+    },
+    "edb391043cbcdac151f5fe870a1a6eb3d2b2b7fb9ffd3a118415d1c9396fd7d5": {
+      "bytes": 57107358,
+      "lines": 28102,
+      "gzip_bytes": 10770653,
+      "url": null
     },
     "ee3049de4d47b0ebcf66fe9c691c2b4257f6e0ec56ebf19e7bbdf8f3b95d187a": {
       "bytes": 44341326,

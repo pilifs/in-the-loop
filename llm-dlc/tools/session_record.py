@@ -33,7 +33,7 @@ from pathlib import Path
 import queue_state
 
 KEY = "sessions"
-PHASES = ("generate", "setup", "domain")
+PHASES = ("generate", "setup", "domain", "review")
 ENDS = ("Stopped", "Ended", "Interrupted")
 HOW_MAX = 220
 
