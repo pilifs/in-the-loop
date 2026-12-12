@@ -216,7 +216,7 @@ Nobody has decided what these are.
 - <a id="rc-c4a3740349"></a>**`RC-c4a3740349`** · [apache/commons-text #770](https://github.com/apache/commons-text/pull/770) · `q5` (Remaining defect) · registered as a defect; the same on both revisions
   The unlimited apply("CA", "ABC") overcounts the minimum of two edits on both revisions. Parent returns 3. Landing returns 3.
   Parent `52c1e545be7c` returned `3`. Merge `14657580972a` returned `3`.
-  [Review](projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/single-character-registered/review.md#remaining-defect--q5) · [Evidence](projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/single-character-registered/runs/20261211-221252-pr-commons-text-770-review-5d37589d/observations.json)
+  [Review](projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/review.md#remaining-defect--q5) · [Evidence](projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-db71bb57/observations.json)
 - <a id="rc-4a4c86c25e"></a>**`RC-4a4c86c25e`** · [apache/kafka #24438](https://github.com/apache/kafka/pull/24438) · `q5` (Remaining defect) · registered as a defect; the same on both revisions
   Both pins are predicted to list just the page-one scan. The completion job never creates a row for the page-two scan.
   Parent `b96f096fb2a3` returned `pages=1|[build-scan-25-noflaky-nonew]`. Merge `9c86d95c9cb6` returned `pages=1|[build-scan-25-noflaky-nonew]`.
@@ -425,7 +425,7 @@ Nobody has decided what these are.
   [Review](projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/assessments/recording-matcher/review.md)
 - <a id="rc-962eaacc4f"></a>**`RC-962eaacc4f`** · [apache/commons-text #770](https://github.com/apache/commons-text/pull/770) · a question for the maintainers
   Does the public edit description promise unrestricted distance for overlapping edits, or is optimal string alignment the intended contract?
-  [Review](projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/single-character-registered/review.md)
+  [Review](projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/review.md)
 - <a id="rc-cc83df67c1"></a>**`RC-cc83df67c1`** · [apache/maven #12744](https://github.com/apache/maven/pull/12744) · a question for the maintainers
   Should a nonmatching packaging profile survive publication, as the PR description requests, or be dropped, as the landed transformation specifies?
   [Review](projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/assessments/flatten-1/review.md)
