@@ -87,7 +87,13 @@ class WaveView(unittest.TestCase):
         m = {"slot": "readme", "operation": "delegate", "url": "https://github.com/example/sample/pull/1",
              "assessment": "source", "revisions": pins}
         origin = {"slot": "readme", "wave": ["sample", "1"]}
-        report = {"state": "reported", "revisions": pins, "assessment": "source", "url": m["url"]}
+        report = {"state": "reported", "revisions": pins, "assessment": "source", "url": m["url"],
+                  "claims": [{"id": "q", "sides": {
+                      "parent": {"kind": "finite original JVM", "formalConclusion": "refuted"},
+                      "fix": {"kind": "finite original JVM", "formalConclusion": "open", "checkerBlocker": "first attempt"}}}],
+                  "qualifiedQuestions": [{"id": "q", "formal": {
+                      "parent": {"status": "refuted", "receipt": "parent.json"},
+                      "fix": {"status": "unresolved", "receipt": "fix.json", "firstOperation": "unsupported JDK call"}}}]}
         files = {"comparison.json": {"mergeIntake": origin}, "review.json": report}
         def read(root, revision, path):
             return json.dumps(files[path.name]).encode()
@@ -97,6 +103,7 @@ class WaveView(unittest.TestCase):
         got = view.publication(Path("."), "cut", m, outcome, case, origin)
         self.assertEqual(got["basis"], "same wave's landed review")
         self.assertEqual(outcome["state"], "refused")
+        self.assertEqual(got["claims"][0].get("openChecks"), {"fix": "unsupported JDK call"})
         self.assertIsNone(view.publication(Path("."), "cut", m, outcome, case, {"slot": "other"}))
         changed = {**outcome, "evidence": {"review": "example/review.json", "commit": "cut", "reviewSha256": "wrong"}}
         with self.assertRaisesRegex(ValueError, "does not match"):

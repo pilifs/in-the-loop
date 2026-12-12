@@ -575,20 +575,22 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 
 | Role | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|---|
-| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 3854 | 6102 | ended |
-| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 838 | 5056 | open |
+| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 3858 | 6108 | open |
+| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 838 | 5059 | ended |
 
 **Every other session:**
 
 | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|
+| 2026-12-12 01:14 UTC | [01a267d0-cc9e-7fe3-b015-bcba80876038](traces/01a267d0-cc9e-7fe3-b015-bcba80876038/summary.md) | 1 | 2 | open |
 | 2026-12-12 00:48 UTC | [01a267b8-4a96-7253-bdce-7784f0516e76](traces/01a267b8-4a96-7253-bdce-7784f0516e76/summary.md) | 2 | 3 | open |
 | 2026-12-12 00:47 UTC | [01a267b8-4a78-7300-a27c-e0bc7d2eccdb](traces/01a267b8-4a78-7300-a27c-e0bc7d2eccdb/summary.md) | 1 | 3 | open |
 | 2026-12-12 00:36 UTC | [4ecb276a-5935-4a8b-a961-90c7404b74d2](traces/4ecb276a-5935-4a8b-a961-90c7404b74d2/summary.md) | 5 | 2 | ended |
 | 2026-12-12 00:29 UTC | [01a267a7-e589-7fd3-889a-6b81a7960103](traces/01a267a7-e589-7fd3-889a-6b81a7960103/summary.md) | 0 | 1 | ended |
 | 2026-12-12 00:28 UTC | [01a267a5-18a6-7390-a37b-0efbfe852252](traces/01a267a5-18a6-7390-a37b-0efbfe852252/summary.md) | 1 | 1 | ended |
 | 2026-12-12 00:26 UTC | [01a267a5-1886-76c3-ba45-daf61379081b](traces/01a267a5-1886-76c3-ba45-daf61379081b/summary.md) | 2 | 2 | ended |
-| 2026-12-11 23:44 UTC | [01a2677e-2288-7da3-b268-d0ac102d7ac5](traces/01a2677e-2288-7da3-b268-d0ac102d7ac5/summary.md) | 13 | 4 | open |
+| 2026-12-12 00:18 UTC | [01a2679d-32c7-7453-bbb0-1fc04dab0425](traces/01a2679d-32c7-7453-bbb0-1fc04dab0425/summary.md) | 0 | 0 | ended |
+| 2026-12-11 23:44 UTC | [01a2677e-2288-7da3-b268-d0ac102d7ac5](traces/01a2677e-2288-7da3-b268-d0ac102d7ac5/summary.md) | 13 | 4 | ended |
 | 2026-12-11 22:59 UTC | [01a26754-a517-78e2-9cb5-62fd37d2cc34](traces/01a26754-a517-78e2-9cb5-62fd37d2cc34/summary.md) | 3 | 2 | open |
 | 2026-12-11 22:58 UTC | [01a26753-d4de-7e02-83a4-d46c49c1b670](traces/01a26753-d4de-7e02-83a4-d46c49c1b670/summary.md) | 17 | 4 | open |
 | 2026-12-11 22:58 UTC | [01a26754-a4ed-75a2-8516-859e25e12bad](traces/01a26754-a4ed-75a2-8516-859e25e12bad/summary.md) | 1 | 2 | open |
@@ -686,7 +688,7 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 | 2026-12-11 07:50 UTC | [01a26414-d3ab-7863-99a4-feedddeeee7e](traces/01a26414-d3ab-7863-99a4-feedddeeee7e/summary.md) | 2 | 1 | ended |
 | 2026-12-11 07:49 UTC | [01a26414-0765-76f1-b3f8-636446a8ec50](traces/01a26414-0765-76f1-b3f8-636446a8ec50/summary.md) | 2 | 1 | ended |
 | 2026-12-11 06:57 UTC | [01a263da-e6bb-72c3-a609-5bc1ab689559](traces/01a263da-e6bb-72c3-a609-5bc1ab689559/summary.md) | 8 | 5 | ended |
-| 2026-12-11 06:47 UTC | [01a263da-e69f-7f21-9b83-4e92067fd17d](traces/01a263da-e69f-7f21-9b83-4e92067fd17d/summary.md) | 5 | 35 | open |
+| 2026-12-11 06:47 UTC | [01a263da-e69f-7f21-9b83-4e92067fd17d](traces/01a263da-e69f-7f21-9b83-4e92067fd17d/summary.md) | 6 | 37 | open |
 | 2026-12-10 19:57 UTC | [01a26188-3d65-71b1-97b9-aa2666ff4897](traces/01a26188-3d65-71b1-97b9-aa2666ff4897/summary.md) | 0 | 0 | ended |
 | 2026-12-10 19:53 UTC | [01a26184-e3c9-7740-a569-9ac3b26f65fd](traces/01a26184-e3c9-7740-a569-9ac3b26f65fd/summary.md) | 0 | 0 | ended |
 | 2026-12-10 19:45 UTC | [01a2617d-38b3-74d3-95f2-99305c4e9427](traces/01a2617d-38b3-74d3-95f2-99305c4e9427/summary.md) | 1 | 0 | ended |

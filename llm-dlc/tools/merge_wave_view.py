@@ -214,7 +214,7 @@ def publication(root, line, member, outcome, case, origin, *, rewritten=False):
         open_checks = {}
         for side, result in claim["sides"].items():
             target = question.get("formal", {}).get(side, {})
-            if target.get("status") == "open":
+            if target.get("status") in ("open", "unresolved"):
                 open_checks[side] = target.get("firstOperation") or question.get("firstOperation")
             elif not target and result.get("formalConclusion") == "open":
                 open_checks[side] = result.get("checkerBlocker")

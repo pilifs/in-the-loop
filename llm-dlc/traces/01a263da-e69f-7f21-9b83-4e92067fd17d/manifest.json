@@ -12,27 +12,27 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-11T06:47:00.510Z",
-  "ended": "2026-12-12T00:15:39.820Z",
-  "duration_seconds": 62919,
+  "ended": "2026-12-12T01:37:11.882Z",
+  "duration_seconds": 67811,
   "stats": {
-    "turns": 5,
-    "api_calls": 839,
-    "tool_calls": 2500,
-    "tool_errors": 71,
-    "compactions": 4,
+    "turns": 6,
+    "api_calls": 932,
+    "tool_calls": 2742,
+    "tool_errors": 80,
+    "compactions": 5,
     "peak_context_tokens": 334561,
     "usage": {
-      "input_tokens": 1638720,
-      "output_tokens": 394730,
-      "cache_read_input_tokens": 193037312,
+      "input_tokens": 1797230,
+      "output_tokens": 444504,
+      "cache_read_input_tokens": 208708224,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1613,
-    "exec": 788,
-    "apply_patch": 56,
-    "wait": 43
+    "Bash": 1752,
+    "exec": 872,
+    "apply_patch": 68,
+    "wait": 50
   },
   "files_touched": [
     "ARCHITECTURE.md",
@@ -61,6 +61,7 @@
     "llm-dlc/tools/test_worker_view.py",
     "llm-dlc/tools/worker_view.py",
     "verification/experiments/merge-intake-hardening/first_setups.py",
+    "verification/experiments/merge-intake-hardening/qualification_evidence.py",
     "verification/experiments/merge-intake-hardening/register.py",
     "verification/experiments/merge-intake-hardening/replay.py",
     "verification/experiments/merge-intake-hardening/windows.json",
@@ -134,24 +135,38 @@
     {
       "index": 4,
       "started": "2026-12-11T22:06:41.295Z",
-      "ended": "2026-12-12T00:15:39.820Z",
+      "ended": "2026-12-12T00:19:48.464Z",
       "turns": 1,
-      "api_calls": 133,
+      "api_calls": 137,
       "usage": {
-        "input_tokens": 208092,
-        "output_tokens": 58944,
-        "cache_read_input_tokens": 27980544,
+        "input_tokens": 209550,
+        "output_tokens": 64510,
+        "cache_read_input_tokens": 29050624,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 266916
+      "peak_context_tokens": 268686
+    },
+    {
+      "index": 5,
+      "started": "2026-12-12T00:19:48.470Z",
+      "ended": "2026-12-12T01:37:11.882Z",
+      "turns": 1,
+      "api_calls": 89,
+      "usage": {
+        "input_tokens": 157052,
+        "output_tokens": 44208,
+        "cache_read_input_tokens": 14600832,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 205351
     }
   ],
   "log": {
-    "sha256": "b85de8b04c222f95366459fa8625492c7c494577e05e26254350a9daf20e05df",
-    "bytes": 16283601,
-    "lines": 7434,
-    "gzip_bytes": 3221906,
-    "path": "llm-dlc/traces/01a263da-e69f-7f21-9b83-4e92067fd17d/logs/b85de8b04c222f95366459fa8625492c7c494577e05e26254350a9daf20e05df.jsonl.gz"
+    "sha256": "34bebaa9005c99670601cb361e6235f94f8596a1682a5e1066a2d5a9b02f1d7f",
+    "bytes": 18313664,
+    "lines": 8226,
+    "gzip_bytes": 3612706,
+    "path": "llm-dlc/traces/01a263da-e69f-7f21-9b83-4e92067fd17d/logs/34bebaa9005c99670601cb361e6235f94f8596a1682a5e1066a2d5a9b02f1d7f.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -397,43 +412,59 @@
     },
     {
       "change_id": "uqqltwmpvutkwxqvuysvzvunyknmtutt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9570e4eeffbf857ef931b884828221827fc8d393",
+      "immutable": true,
       "summary": "Bind packaged native callers by their full JAR member names",
       "body": "Commons Text #770 produced independent target results on both revisions but stopped before publication because the first native attempt dropped the fixture reader’s package. Record the complete package-relative class inventory once and compare it with the target archive. Distinct classes with the same filename keep distinct identities.\n\nCheck for public JVM histories whose registered claims omit their prepared class digests before spending on a job. Round 4 of the merge intake study observed twelve such rows in the first Jackson #1772 job. Preserve historical grades and test both regressions. All 1,617 selected tests in 86 suites passed.",
       "log_sha256": "bb63fbef3e0e6091995bd426241f82e69aa4acd317af8c29455e85df0075cf5a"
     },
     {
       "change_id": "rxqosvquxmkyoksqxnwvxzmuzxplwwsl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "42c7720388d7b1eb48d83a89a61eba68b48eb9f3",
+      "immutable": true,
       "summary": "Reopen Round 4 and register the packaged caller reassessment",
       "body": "All three successors to blocked registrations reached their JVM fixtures. The evaluator reproduced all three publications, checked 68 fresh observations and the original setup owners, and verified the separate numbered-target receipts that the Commons Text #770 review could not qualify. Each frozen discovery window reproduced its original export after the repair. Redelivering the completed round left six owners, nine reassessments and all 67 family jobs intact.\n\nRegister a single fresh #770 successor to the sealed Round 4 attempt with its own caller sources, full package names and the collector patches for all six original setup inventories. The other two returned cases reached specific checker limits. The existing qualified fix remains Commons Text #768, and the policy hold retains seven open obligations per side.",
       "log_sha256": "267df7c715063a4f3e07f95a88529591ef95056c99cb7be20a8be831e498667c"
     },
     {
       "change_id": "rxokunqtqznzqqlukzzpukuokmvvlyny",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b830e3e72b22521db3f563ff7bbf9c186bd66ea3",
+      "immutable": true,
       "summary": "Hide cross-repository peer cases in narrowed intake views",
       "body": "The prospective Commons Text #770 checkout included two other repositories’ unallocated Round 4 reviews. Apply its snapshot and asset rules to case owners in the same intake family across repositories and rounds. Honor explicit assets, declared writes and separate named assessments.\n\nReopened the same prospective view before and after the change. The two reviews are hidden, all 39 allocated assets remain accessible, and the sparse patterns cover six original collector inventories and both ordered classpaths. All 1,611 selected tests in 85 suites passed.",
       "log_sha256": "09eefc4e37c4c98d9e5906bda0f8a4a7a354741ecd79b1604f13331edf3940bd"
     },
     {
       "change_id": "myynuuvnonyprrzwtrnpsoyltproyopl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "93a61c22760d5c5cf2d1ba5ddf1dc5eb093a37f2",
+      "immutable": true,
       "summary": "Stage round 5 of in-the-loop-merge-intake-hardening-2",
       "body": "The brief in-the-loop-merge-intake-hardening-2 declared its round 5 (1 position(s), 1 membership(s), plan d5efa5c084af). It is staged: nothing of it is released until the brief's phase has landed with the declaration.",
       "log_sha256": "698d2e913f76f74e46c723a2ef368dfa395c2c6f38d9db978d89030de2dbb413"
     },
     {
       "change_id": "qkstzllyktpnymrymyrmxlpvzrpspllz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c874a3f6c9ac6f7291965d97deaa3f9e96a57a32",
+      "immutable": true,
       "summary": "Stage Round 5 for the Commons Text packaged caller",
       "body": "The historical intake accounts for six merged PRs and one qualified fix-side proof. Round 4 reached all three JVM fixtures. One successor can exercise the repaired native inventory and bind both numbered targets to the published singleton score. Stage it as the named reassessment of Commons Text #770 under plan d5efa5c084af, with the original setup, independent controls and a $104 reservation ceiling.\n\nThe writer acknowledged the command once and returned the same receipt on redelivery. Checked all 36 report links, six grade rows, the original collector inventories, the sparse view and each repository window. The final 483 tests in 19 selected suites passed.",
       "log_sha256": "b85de8b04c222f95366459fa8625492c7c494577e05e26254350a9daf20e05df"
+    },
+    {
+      "change_id": "rlyzptvllykzpxlsuynnlzunywmmzmlu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Count unresolved caller targets in per-revision merge yield",
+      "body": "The project view omitted the landed Jackson Core 1772 check because its independent target retained the status unresolved. Count that status as an open formal check on its revision and carry the target’s first remaining operation into the view.\n\nThe publication regression failed on the previous reader. All 244 tests in eight selected suites passed against the corrected tree. Reopening the same five sealed rounds changed only the affected claim and the two aggregate counts that include it.",
+      "log_sha256": "2227cd827165e93be45e3b460b29433bff0cca4cf05efb7927752d03c1c82aba"
+    },
+    {
+      "change_id": "owqrwsqzrnrvtzzkrytlvoutyurkomov",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Close the six-merge intake replay with two qualified fixes",
+      "body": "Round 5 qualified the Commons Text 770 landed singleton score against the original deployment and a JVM-reproduced parent counterexample. All six merges were discovered, pinned and assessed. Five have published reviews, two have qualified fix-side proofs, and Jackson Core 1769 retains its original policy disposition.\n\nReopened both passed collectors, the independent controls and all nine claims. The six-case tally covers 49 obligations per revision, including the hold. The three discovery windows reproduced on the repaired reader, and post-publication redelivery preserved the original six cases, ten named reassessments and 69 jobs. Verified the 35 report references, all five sealed costs and 284 fresh public JVM observations.",
+      "log_sha256": "34bebaa9005c99670601cb361e6235f94f8596a1682a5e1066a2d5a9b02f1d7f"
     }
   ],
   "logs": {
@@ -461,6 +492,12 @@
       "gzip_bytes": 1919642,
       "url": null
     },
+    "2227cd827165e93be45e3b460b29433bff0cca4cf05efb7927752d03c1c82aba": {
+      "bytes": 18230697,
+      "lines": 8124,
+      "gzip_bytes": 3602284,
+      "url": null
+    },
     "24ab183ba59b7fb05cc16b4bb783a9cdfd9d8e8c159591d8f1e9e8107079aae4": {
       "bytes": 9894580,
       "lines": 4594,
@@ -478,6 +515,12 @@
       "lines": 747,
       "gzip_bytes": 527415,
       "url": "https://terminalvalue.net/raw-traces/01a263da-e69f-7f21-9b83-4e92067fd17d/27c2be33c930c1a325994347a7994c247e5fccb1de8b6ff66733e954785c70fc.jsonl.gz"
+    },
+    "34bebaa9005c99670601cb361e6235f94f8596a1682a5e1066a2d5a9b02f1d7f": {
+      "bytes": 18313664,
+      "lines": 8226,
+      "gzip_bytes": 3612706,
+      "url": null
     },
     "3d355f319c1c08a1c39c40a0e20fcfc5a547f797903c979d747ffb88522c20d6": {
       "bytes": 2843884,
