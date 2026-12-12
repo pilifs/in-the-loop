@@ -1,0 +1,113 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/apache/commons-text/pull/770",
+  "revisions": {
+    "parent": "52c1e545be7c0c0fad766e4133a055706f4a222d",
+    "fix": "14657580972a27e504d08c1057699aaa31e0e6bc"
+  },
+  "job": "20261212-002413-pr-commons-text-770-review-219cf136",
+  "planSha256": "7046b320d4879c0ef81ff292320ee3e1e3a354def51d123b84d96b2dad5fc613",
+  "handoffSha256": "b439f93a151071291261814aa863babb1727ea1928ecfced7ae1d5c67249655f",
+  "rows": [
+    {
+      "claim": "accent-score-is-zero",
+      "side": "parent",
+      "task": "equal-accent-zero-parent",
+      "kind": "caller-target",
+      "execution": "20261212T010123Z-404416e0",
+      "receipt": "receipts/equal-accent-zero-parent/20261212T010123Z-404416e0/result.json",
+      "callerSha256": "52a6cd63ffdc83ac1a1a9ac7da739d27cec46486c84e20f38d0517e962a15362",
+      "callerClasses": {
+        "PublicCaller$Singleton.class": "dcff426b8d90c6efca00058abdf8d4be402468e7b25461f037c43e7a19f33ce5",
+        "PublicCaller.class": "f38160aad68224d1fe56b6a72720b71b4c8e7d7285fee41a91cc98cf92cf76d9",
+        "org/apache/commons/text/similarity/PackagedDistanceCases.class": "6a07e96a3c7ee8756424ace9c7977c72428684f83bbd5bd0621d090e4f6cf520"
+      }
+    },
+    {
+      "claim": "accent-score-is-zero",
+      "side": "fix",
+      "task": "equal-accent-zero-fix",
+      "kind": "caller-target",
+      "execution": "20261212T010125Z-284cac35",
+      "receipt": "receipts/equal-accent-zero-fix/20261212T010125Z-284cac35/result.json",
+      "callerSha256": "52a6cd63ffdc83ac1a1a9ac7da739d27cec46486c84e20f38d0517e962a15362",
+      "callerClasses": {
+        "PublicCaller$Singleton.class": "dcff426b8d90c6efca00058abdf8d4be402468e7b25461f037c43e7a19f33ce5",
+        "PublicCaller.class": "f38160aad68224d1fe56b6a72720b71b4c8e7d7285fee41a91cc98cf92cf76d9",
+        "org/apache/commons/text/similarity/PackagedDistanceCases.class": "6a07e96a3c7ee8756424ace9c7977c72428684f83bbd5bd0621d090e4f6cf520"
+      }
+    }
+  ],
+  "roleAdmission": {
+    "eligible": [
+      "q1",
+      "q2",
+      "q3",
+      "q4",
+      "q5",
+      "q6",
+      "q7",
+      "q8",
+      "accent-score-is-zero"
+    ],
+    "blocked": {},
+    "prepared": {
+      "observation": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "compatible",
+          "version": "21"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "4ed259a23b008e9c526c54e645aebc5406d77e150193c01a085433f385e28f12",
+        "jobReceiptSha256": "d489744368f24059ede27d7bc2e6c5faf01c209c1ca904796fce9fd1278621ef",
+        "revisions": {
+          "parent": "52c1e545be7c0c0fad766e4133a055706f4a222d",
+          "fix": "14657580972a27e504d08c1057699aaa31e0e6bc"
+        }
+      },
+      "compile": {
+        "requested": {
+          "task": "attached-test-jar",
+          "match": "compatible",
+          "version": "21"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "62b8f72e4402c0a199d9f6b17bdd7f2bb7545b337a33a66e4664062aec0b0d2a",
+        "jobReceiptSha256": "6472528914a91334cda0d0a7e4d5704efab15bbc0913c5a648ff5d5bf37f4f24",
+        "revisions": {
+          "parent": "52c1e545be7c0c0fad766e4133a055706f4a222d",
+          "fix": "14657580972a27e504d08c1057699aaa31e0e6bc"
+        }
+      },
+      "checker": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "compatible",
+          "version": "21"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "4ed259a23b008e9c526c54e645aebc5406d77e150193c01a085433f385e28f12",
+        "jobReceiptSha256": "d489744368f24059ede27d7bc2e6c5faf01c209c1ca904796fce9fd1278621ef",
+        "revisions": {
+          "parent": "52c1e545be7c0c0fad766e4133a055706f4a222d",
+          "fix": "14657580972a27e504d08c1057699aaa31e0e6bc"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "qualificationSha256": "fb6c83bd6dec4697323c5be0703a27b751f5625501d866a44cd8dc169bc2f46a"
+}

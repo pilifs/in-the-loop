@@ -1,0 +1,746 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261212-002413-pr-commons-text-770-review-219cf136",
+  "title": "Review https://github.com/apache/commons-text/pull/770 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1m03s, peak 932.6 MiB (estimated 10m00s, 6.0 GiB); 30 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/12/20261212-002413-pr-commons-text-770-review-219cf136.json",
+    "sha256": "e67256754cf95646155f5b9bf6e185fd4380aabadb5e8a0fa77d104fc6480ac2",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261212-002413-pr-commons-text-770-review-219cf136",
+      "title": "Review https://github.com/apache/commons-text/pull/770 on the pinned landed change",
+      "description": "Does a single equal accented character cost zero on the public CharSequence overload?",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove",
+          "target:replay"
+        ],
+        "proof-line": [
+          "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification"
+        ],
+        "proof-generation": [
+          "bd6a7eec8cd69d82a4a63cbab7aee0f1bff6d2c29e10d626d01415e56caee0eb"
+        ],
+        "proof-producer": [
+          "pr-commons-text-770-14083ddc97d3-brief"
+        ],
+        "proof-family": [
+          "in-the-loop-merge-intake-hardening-2"
+        ]
+      },
+      "expected": "A target receipt on each side with the registered bound, original caller bytecode and independent JVM controls.",
+      "case": "pr-commons-text-770-14083ddc97d3",
+      "batch": {
+        "id": "pr-commons-text-770-14083ddc97d3-proof",
+        "row": "review",
+        "work": "219cf1361babea8462dda6d8743bb2889b371f7e2227f2b8b1db1f592c2e4450"
+      },
+      "submitted": {
+        "at": "2026-12-12T00:24:13.443086+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "62b8f72e4402c0a199d9f6b17bdd7f2bb7545b337a33a66e4664062aec0b0d2a"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 3,
+        "memory": "6G",
+        "duration": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Qualify the registered caller target on both original deployments",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification ecc8ae3dabb4ab8aaef915104c1bb21eb59ed87adb96324b689265d917166c20",
+          "phase": "proof"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs"
+      ],
+      "supersedes": "20261212-002413-pr-commons-text-770-review-db71bb57",
+      "projectWork": {
+        "directory": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification",
+        "key": "ecc8ae3dabb4ab8aaef915104c1bb21eb59ed87adb96324b689265d917166c20",
+        "inputs": {
+          "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/comparison.json": "5ab7b7440497e465f1539746f092fbb73e8aeec0c10ed2601b9a690584c841ea",
+          "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/plan.json": "7046b320d4879c0ef81ff292320ee3e1e3a354def51d123b84d96b2dad5fc613",
+          "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/handoff.json": "b439f93a151071291261814aa863babb1727ea1928ecfced7ae1d5c67249655f",
+          "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/caller-target.json": "fb6c83bd6dec4697323c5be0703a27b751f5625501d866a44cd8dc169bc2f46a",
+          "llm-dlc/tools/project_worker.py": "cce3070e85d75592bb3c6ff5fb91c686025d5dfedd46bddd2c5017a8c02b9c80",
+          "llm-dlc/tools/project_evidence.py": "576163f04f2470ad824b71ad0d3fb0411ce8714604cb06231e76ade19d20f7ed",
+          "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+          "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+          "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+          "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+          "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+          "llm-dlc/tools/project_environment.py": "88e56a6a58c7401b65067c7be04ba8423ff159bb996f56c06bb940c35019d1d9",
+          "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+          "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/public/comparison.json": "c21e9ad5a91a03f3e65dafe8ce8afc769223d115c102d5dc661157555e359f3e",
+          "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/public/runtime.json": "c398c1b600c58516c93371b6e3e3eb6ac3a95f5e5e21af3db8d4173f1fbd119c",
+          "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/public/target.json": "afa7b30485669750ff053c0cd7b43e2ee516d19bead329040709303c07532b93",
+          "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/public/caller/PublicCaller.java": "648cdce749abee040a059e65fcbbefe3ff5865f809e1690f0e032b8baf24ca0b",
+          "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/public/caller/org/apache/commons/text/similarity/PackagedDistanceCases.java": "57c384e3dc93feafe3811ec207afe45886693de7d192acffa2c9374ef988e646",
+          "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/public/claims/accent-score-is-zero.json": "c855445e586c32c8af48392ce0bd0d077e65df5a720c86b83eff600815af81c3",
+          "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/public/controls/AccentScoreControl.java": "39c87a5d24ce89f4922719d5498cb178d5c2e4f1a8d3293b28875455c7b199ba",
+          "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/public/controls/libraries.json": "b2f615074de16d57ef3f5134f761ce95623b7d5fb0a7cfad5293ddda8bc7d5e2",
+          "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/public/controls/singleton_edit_cost.py": "600c629ffe7c0816a5f9dba6d320bfc0059acd1ee1925689a8ed94d9ac5a8944"
+        }
+      },
+      "format": 6
+    }
+  },
+  "sourceCommit": "7b76766a704761d962951740c0fb84af5f251230",
+  "runnerRoles": {
+    "source": "7b76766a704761d962951740c0fb84af5f251230",
+    "requiredLevel": 6,
+    "capabilities": [
+      "projectWork"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "296860baab47bc298e9acfa567eb862712605b72",
+        "digest": "845ce329b48c2ae69099de554223db8476faa218bfe606062d6adf84f9249c04",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "62b8f72e4402c0a199d9f6b17bdd7f2bb7545b337a33a66e4664062aec0b0d2a",
+          "bundleDigest": "3018b1b46b3ec2eb4b1c69a42521d647754d52fe72f79574f1d584b0a0673c0f",
+          "resolvedBy": {
+            "job": "20261211-082237-resolve-62b8f72e4402-pr-770-at-each-pin",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "296860baab47bc298e9acfa567eb862712605b72",
+        "digest": "845ce329b48c2ae69099de554223db8476faa218bfe606062d6adf84f9249c04",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-12T01:00:08+00:00",
+  "finishedAt": "2026-12-12T01:01:26+00:00",
+  "wallSeconds": 78.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 804548,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "845ce329b48c2ae69099de554223db8476faa218bfe606062d6adf84f9249c04",
+      "commit": "296860baab47bc298e9acfa567eb862712605b72",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 2400.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 977891328,
+    "wallSeconds": 63.1,
+    "cpuSeconds": 87.8,
+    "memoryOfEstimate": 0.15,
+    "durationOfEstimate": 0.11
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Qualify the registered caller target on both original deployments",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification ecc8ae3dabb4ab8aaef915104c1bb21eb59ed87adb96324b689265d917166c20",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2400.0,
+      "cancelled": false,
+      "wallSeconds": 63.134,
+      "cpuSeconds": 87.77,
+      "cpuThrottledSeconds": 2.02,
+      "peakMemoryBytes": 977891328,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-qualify-the-registered-caller.log",
+        "lines": 186,
+        "bytes": 13783,
+        "sha256": "268c2bf1d6e31531e0dc7bca0f6efc2d5f31b1533d11334c75040e68d8e142c3",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "== package: exit 0",
+        "== effective-pom: mvn -B -e --no-transfer-progress org.apache.maven.plugins:maven-help-plugin:3.5.1:effective-pom -Doutput=/tmp/project-proof-xjbuk57f/build/.testjar-parent-ughoc5l9/effective-pom.xml",
+        "[INFO] Error stacktraces are turned on.",
+        "[INFO] Scanning for projects...",
+        "[INFO] ",
+        "[INFO] ------------------< org.apache.commons:commons-text >-------------------",
+        "[INFO] Building Apache Commons Text 1.15.1-SNAPSHOT",
+        "[INFO]   from pom.xml",
+        "[INFO] --------------------------------[ jar ]---------------------------------",
+        "[INFO] ",
+        "[INFO] --- help:3.5.1:effective-pom (default-cli) @ commons-text ---",
+        "[INFO] Effective-POM written to: /tmp/project-proof-xjbuk57f/build/.testjar-parent-ughoc5l9/effective-pom.xml",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  0.350 s",
+        "[INFO] Finished at: 2026-12-12T01:01:20Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "",
+        "== effective-pom: exit 0",
+        "== build-classpath-test: mvn -B -e --no-transfer-progress org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath -DincludeScope=test -Dmdep.outputFile=/tmp/project-proof-xjbuk57f/build/.testjar-parent-ughoc5l9/classpath-test.txt",
+        "[INFO] Error stacktraces are turned on.",
+        "[INFO] Scanning for projects...",
+        "[INFO] ",
+        "[INFO] ------------------< org.apache.commons:commons-text >-------------------",
+        "[INFO] Building Apache Commons Text 1.15.1-SNAPSHOT",
+        "[INFO]   from pom.xml",
+        "[INFO] --------------------------------[ jar ]---------------------------------",
+        "[INFO] ",
+        "[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ commons-text ---",
+        "[INFO] Wrote classpath file '/tmp/project-proof-xjbuk57f/build/.testjar-parent-ughoc5l9/classpath-test.txt'.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  0.689 s",
+        "[INFO] Finished at: 2026-12-12T01:01:22Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "",
+        "== build-classpath-test: exit 0",
+        "jars: [('commons-text-1.15.1-SNAPSHOT.jar', '771b64d6695c'), ('commons-text-1.15.1-SNAPSHOT-tests.jar', '09f0c29a47cc')]; test class path: 32 entries"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/execution.json",
+      "change": "added",
+      "bytes": 4438,
+      "sha256": "508bd27aabd1c24c7ed762a1fc5c9c6346f71dc247d0aa0eec2f9b118736ac48",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-fix/20261212T010125Z-284cac35/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "4e11bd4fff99cefa210106e5b7ff8b57ef3b0b5e1a3fccd2fd62dfdc4c0c326c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-fix/20261212T010125Z-284cac35/plan.json",
+      "change": "added",
+      "bytes": 7326,
+      "sha256": "2624e89de2ed1a03ceb915777a5a6ba158bd0b25927186cd1f04e7c81405952d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-fix/20261212T010125Z-284cac35/records/control-fix-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-fix/20261212T010125Z-284cac35/records/control-fix-jdk21.stdout",
+      "change": "added",
+      "bytes": 766,
+      "sha256": "1fec9fa197993056bd205ccdedd179a3393f470378d3dd6089e9c4283fc20108",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-fix/20261212T010125Z-284cac35/records/controls.json",
+      "change": "added",
+      "bytes": 4124,
+      "sha256": "571f7dd277a110c0e542a4273252f6ca10b3e3fb3c40e2e1bd11748542ca6bb3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-fix/20261212T010125Z-284cac35/records/execution.json",
+      "change": "added",
+      "bytes": 18625,
+      "sha256": "6e14924b59204c43dc0be72e7ab7bdc53608b39792d4f7cb19352057c88c664a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-fix/20261212T010125Z-284cac35/records/streams.json",
+      "change": "added",
+      "bytes": 1941,
+      "sha256": "fbfa416234d5865d72c766c59ffb1bf3dc1a5854d29e26ae69916f0301806849",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-fix/20261212T010125Z-284cac35/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 294,
+      "sha256": "897e062bfff1a0830b08024d4af117cc9cc9297e8c1d00bcbcd0e0d21130c3f0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-fix/20261212T010125Z-284cac35/records/verifier.json",
+      "change": "added",
+      "bytes": 13877,
+      "sha256": "f949fd0ad42ed2617724bb726878c3b46d728288c233c087f19709f5db6c810d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-fix/20261212T010125Z-284cac35/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-fix/20261212T010125Z-284cac35/records/verifier.stdout",
+      "change": "added",
+      "bytes": 5267,
+      "sha256": "3467dccaed90d5cc04ae18ebc2858aa071ea1e2bc7251218ffc995812d979728",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-fix/20261212T010125Z-284cac35/result.json",
+      "change": "added",
+      "bytes": 16434,
+      "sha256": "f2039b2654a2eeafc678aeb4b206da982007ce0e2bba393051d5d1f99456b07c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-fix/executions/20261212T010125Z-284cac35/attempt.json",
+      "change": "added",
+      "bytes": 11298,
+      "sha256": "a28efc222a1867a91733dc75e5881f29cf23737640f6a44bade495994d1a9438",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-fix/executions/20261212T010125Z-284cac35/checker.json",
+      "change": "added",
+      "bytes": 6626,
+      "sha256": "63458586c6214e5302cd63136780b973f522fcb25644669e6ec67eda558e8ffc",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-parent/20261212T010123Z-404416e0/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "20c4f479a87c61d475f4d045d515218a244394f7aaee29c061adb65ea0d9c498",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-parent/20261212T010123Z-404416e0/plan.json",
+      "change": "added",
+      "bytes": 7385,
+      "sha256": "aa9c31f9e7854bef770f22f84c6920bc726939686f26dfb0b638f6000a5c177c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-parent/20261212T010123Z-404416e0/records/control-parent-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-parent/20261212T010123Z-404416e0/records/control-parent-jdk21.stdout",
+      "change": "added",
+      "bytes": 767,
+      "sha256": "8817a5ef924a04280360da7c7cdf58f2a11edea6a5d5b6378bf16d23829cb482",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-parent/20261212T010123Z-404416e0/records/controls.json",
+      "change": "added",
+      "bytes": 4158,
+      "sha256": "09f16afb07680fd4aa2c9e8d2e9144f33dc6e025b8f9a16a9d25df254aa45dbe",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-parent/20261212T010123Z-404416e0/records/execution.json",
+      "change": "added",
+      "bytes": 20910,
+      "sha256": "dee9afd3829b6d66a8981e7cbe1eb5aecb88fc8877dd55fef3dcaad4f4ef8f5f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-parent/20261212T010123Z-404416e0/records/streams.json",
+      "change": "added",
+      "bytes": 1965,
+      "sha256": "970d582693db6fb89727ee261210c985ee5002291056a1915d9add63ecae7914",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-parent/20261212T010123Z-404416e0/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 524,
+      "sha256": "15d38905d42160e3e1dc7a3dd4eb5556394f57901167d64da7aa52142ca2d68c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-parent/20261212T010123Z-404416e0/records/verifier.json",
+      "change": "added",
+      "bytes": 14101,
+      "sha256": "b99b32903590ec03cb0a27660ac5d3755462f892e828b1905f45f69cb10ef8c2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-parent/20261212T010123Z-404416e0/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-parent/20261212T010123Z-404416e0/records/verifier.stdout",
+      "change": "added",
+      "bytes": 5692,
+      "sha256": "481bb92c333989e3fc7673f7b12894aa89cd3fc265eaeb6d31dcf9ed80c4998f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-parent/20261212T010123Z-404416e0/result.json",
+      "change": "added",
+      "bytes": 17211,
+      "sha256": "ed20e5635db7d581f328f88ad9a5a77ea698873049c39723f8fa87aec147596b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-parent/executions/20261212T010123Z-404416e0/attempt.json",
+      "change": "added",
+      "bytes": 11200,
+      "sha256": "936afaa03dd90e8804fd32e237b7e0ac99a1516fc6e3852f8dc91ef6db369e98",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-parent/executions/20261212T010123Z-404416e0/checker.json",
+      "change": "added",
+      "bytes": 7095,
+      "sha256": "43b7dbc8c4564ef9127128d7685eec6065e34eca772cbe22f27de5d15bac8c86",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-parent/executions/20261212T010123Z-404416e0/replay.json",
+      "change": "added",
+      "bytes": 1657,
+      "sha256": "32f7883f93c1455461885547b3759979a52806684166d016e547b5bbcbdb4342",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-12T01:02:40+00:00",
+    "applied": [
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/execution.json",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-fix/20261212T010125Z-284cac35/completion.json",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-fix/20261212T010125Z-284cac35/plan.json",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-fix/20261212T010125Z-284cac35/records/control-fix-jdk21.stderr",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-fix/20261212T010125Z-284cac35/records/control-fix-jdk21.stdout",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-fix/20261212T010125Z-284cac35/records/controls.json",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-fix/20261212T010125Z-284cac35/records/execution.json",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-fix/20261212T010125Z-284cac35/records/streams.json",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-fix/20261212T010125Z-284cac35/records/verifier-output.txt",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-fix/20261212T010125Z-284cac35/records/verifier.json",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-fix/20261212T010125Z-284cac35/records/verifier.stderr",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-fix/20261212T010125Z-284cac35/records/verifier.stdout",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-fix/20261212T010125Z-284cac35/result.json",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-fix/executions/20261212T010125Z-284cac35/attempt.json",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-fix/executions/20261212T010125Z-284cac35/checker.json",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-parent/20261212T010123Z-404416e0/completion.json",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-parent/20261212T010123Z-404416e0/plan.json",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-parent/20261212T010123Z-404416e0/records/control-parent-jdk21.stderr",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-parent/20261212T010123Z-404416e0/records/control-parent-jdk21.stdout",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-parent/20261212T010123Z-404416e0/records/controls.json",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-parent/20261212T010123Z-404416e0/records/execution.json",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-parent/20261212T010123Z-404416e0/records/streams.json",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-parent/20261212T010123Z-404416e0/records/verifier-output.txt",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-parent/20261212T010123Z-404416e0/records/verifier.json",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-parent/20261212T010123Z-404416e0/records/verifier.stderr",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-parent/20261212T010123Z-404416e0/records/verifier.stdout",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-parent/20261212T010123Z-404416e0/result.json",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-parent/executions/20261212T010123Z-404416e0/attempt.json",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-parent/executions/20261212T010123Z-404416e0/checker.json",
+      "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-parent/executions/20261212T010123Z-404416e0/replay.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "e5d55bd934db0fa3d7a01d887b1a3022070a4a7b16e4c985941cbe1c8ff1cc2e",
+    "disk": {
+      "resultBytes": 274432,
+      "retainedBytes": 34095104
+    }
+  },
+  "attempt": {
+    "id": "20261212-002413-pr-commons-text-770-review-219cf136.001.9ee9da",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261212-002413-pr-commons-text-770-review-219cf136/001-9ee9da",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "62b8f72e4402c0a199d9f6b17bdd7f2bb7545b337a33a66e4664062aec0b0d2a",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261212-002413-pr-commons-text-770-review-219cf136/001-9ee9da/readiness/62b8f72e4402c0a1",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261212-002413-pr-commons-text-770-review-219cf136/001-9ee9da/readiness/62b8f72e4402c0a1/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261212-002413-pr-commons-text-770-review-219cf136/001-9ee9da/readiness/62b8f72e4402c0a1/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261212-002413-pr-commons-text-770-review-219cf136/001-9ee9da/readiness/62b8f72e4402c0a1/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "3018b1b46b3ec2eb4b1c69a42521d647754d52fe72f79574f1d584b0a0673c0f",
+      "receiptAt": "2026-12-11T08:30:16+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-text.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261211-082237-resolve-62b8f72e4402-pr-770-at-each-pin",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "01b427e1afbda135500fb5dd39b2964e9a3cb6d8",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/01b427e1afbda135500fb5dd39b2964e9a3cb6d8/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 14.6,
+  "declared": [
+    {
+      "path": "verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 30,
+        "unchanged": 5
+      },
+      "producer": "20261212-002413-pr-commons-text-770-review-219cf136.001.9ee9da"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2154.6,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 78.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 14.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 63.1,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 87.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 63.1
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-12T00:58:59+00:00",
+      "seenAt": "2026-12-12T01:00:08+00:00",
+      "admittedAt": "2026-12-12T01:00:08+00:00",
+      "startedAt": "2026-12-12T01:00:08+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 69.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261212T010127Z-0018199f7442a26c",
+      "outputs": "20261212T010127Z-048804ac7a6eccb1",
+      "diff": "20261212T010127Z-089398da88cc9c43"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 366628978688,
+    "peakBytes": 3731017728,
+    "endBytes": 3407708160,
+    "retainedBytes": 34058240,
+    "samples": 7,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
