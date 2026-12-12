@@ -12,30 +12,30 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-12T22:49:01Z",
-  "ended": "2026-12-12T23:54:35Z",
-  "duration_seconds": 3934,
+  "ended": "2026-12-12T23:56:27Z",
+  "duration_seconds": 4046,
   "stats": {
     "turns": 2,
-    "api_calls": 99,
-    "tool_calls": 184,
+    "api_calls": 103,
+    "tool_calls": 187,
     "tool_errors": 14,
     "compactions": 1,
     "peak_context_tokens": 498204,
     "usage": {
-      "input_tokens": 702566,
-      "output_tokens": 143973,
-      "cache_read_input_tokens": 21114817,
+      "input_tokens": 712555,
+      "output_tokens": 145183,
+      "cache_read_input_tokens": 21660661,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 79,
+    "Bash": 81,
     "Read": 60,
     "Edit": 25,
     "update_steps": 9,
     "Agent": 4,
     "AskUserQuestion": 3,
-    "manage_task": 2,
+    "manage_task": 3,
     "Write": 1,
     "manage_subagents": 1
   },
@@ -82,24 +82,24 @@
     {
       "index": 1,
       "started": "2026-12-12T23:28:10Z",
-      "ended": "2026-12-12T23:54:35Z",
+      "ended": "2026-12-12T23:56:27Z",
       "turns": 0,
-      "api_calls": 36,
+      "api_calls": 40,
       "usage": {
-        "input_tokens": 174729,
-        "output_tokens": 18529,
-        "cache_read_input_tokens": 3223411,
+        "input_tokens": 184718,
+        "output_tokens": 19739,
+        "cache_read_input_tokens": 3769255,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 137342
+      "peak_context_tokens": 140631
     }
   ],
   "log": {
-    "sha256": "6dc9dc2ef0cdac65c25dcdebaaf436b144baf28b8201c10bb907b4a8939cf64f",
-    "bytes": 1557738,
-    "lines": 300,
-    "gzip_bytes": 439405,
-    "path": "llm-dlc/traces/14a706af-d22f-4639-ac68-c92e3b38a533/logs/6dc9dc2ef0cdac65c25dcdebaaf436b144baf28b8201c10bb907b4a8939cf64f.jsonl.gz"
+    "sha256": "6295b1f55ce5b06b4cbabbcc1d2e303ac50f5012f387e257c2997d75cbb9f420",
+    "bytes": 1567193,
+    "lines": 309,
+    "gzip_bytes": 441608,
+    "path": "llm-dlc/traces/14a706af-d22f-4639-ac68-c92e3b38a533/logs/6295b1f55ce5b06b4cbabbcc1d2e303ac50f5012f387e257c2997d75cbb9f420.jsonl.gz"
   },
   "subagents": [
     {
@@ -259,6 +259,14 @@
       "summary": "Change the settings of durable-brief-records on the brief queue",
       "body": "`brief_queue.py set durable-brief-records`: {\"holdAfter\": \"yes\", \"session\": \"previous\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "6dc9dc2ef0cdac65c25dcdebaaf436b144baf28b8201c10bb907b4a8939cf64f"
+    },
+    {
+      "change_id": "mwxpnkplootppxxptqunromkvtrvtokz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of merged-pr-effort-and-live-evaluation-2 on the brief queue",
+      "body": "`brief_queue.py set merged-pr-effort-and-live-evaluation-2`: {\"session\": \"previous\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "6295b1f55ce5b06b4cbabbcc1d2e303ac50f5012f387e257c2997d75cbb9f420"
     }
   ],
   "logs": {
@@ -278,6 +286,12 @@
       "bytes": 207652,
       "lines": 53,
       "gzip_bytes": 49144,
+      "url": null
+    },
+    "6295b1f55ce5b06b4cbabbcc1d2e303ac50f5012f387e257c2997d75cbb9f420": {
+      "bytes": 1567193,
+      "lines": 309,
+      "gzip_bytes": 441608,
       "url": null
     },
     "6dc9dc2ef0cdac65c25dcdebaaf436b144baf28b8201c10bb907b4a8939cf64f": {
