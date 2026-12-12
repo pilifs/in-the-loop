@@ -1,0 +1,150 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/commons-text/pull/770",
+  "revisions": {
+    "parent": "52c1e545be7c0c0fad766e4133a055706f4a222d",
+    "fix": "14657580972a27e504d08c1057699aaa31e0e6bc"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "domain": "apply(\"é\", \"é\")",
+      "basis": "Equal sequences require no edits. The pinned adapter boxes each UTF-16 unit, and the parent compares identities.",
+      "expected": {
+        "parent": {
+          "return": "1"
+        },
+        "fix": {
+          "return": "0"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "equal-accent"
+      ]
+    },
+    {
+      "id": "q2",
+      "domain": "On the same receiver change only the right argument from \"é\" to \"è\" and repeat apply(\"é\", \"è\").",
+      "basis": "One substitution suffices and zero edits cannot change U+00E9 into U+00E8.",
+      "expected": {
+        "parent": {
+          "return": "1"
+        },
+        "fix": {
+          "return": "1"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "changed-accent-after-match"
+      ]
+    },
+    {
+      "id": "q3",
+      "domain": "apply(\"a\", \"a\")",
+      "basis": "Empty edit history suffices for identical ASCII characters, whose boxes are cached.",
+      "expected": {
+        "parent": {
+          "return": "0"
+        },
+        "fix": {
+          "return": "0"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "equal-ascii"
+      ]
+    },
+    {
+      "id": "q4",
+      "domain": "Without a threshold call the generic apply with two one-element `SimilarityInput<String>` arguments. Each holds its own new String(\"tile\").",
+      "basis": "The two stored tokens are distinct objects with equal String values. Equal singleton sequences require zero edits.",
+      "expected": {
+        "parent": {
+          "return": "1"
+        },
+        "fix": {
+          "return": "0"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "equal-singleton"
+      ],
+      "callProviders": [
+        "org.apache.commons.text.similarity.DamerauLevenshteinDistance",
+        "org.apache.commons.text.similarity.SimilarityInput"
+      ]
+    },
+    {
+      "id": "q5",
+      "domain": "Without a threshold, apply(\"CA\", \"ABC\").",
+      "basis": "Under the public edit description, CA → AC → ABC takes two operations. One insertion cannot both grow the string and reverse C and A. The implementation uses optimal string alignment, which excludes this overlapping history.",
+      "expected": {
+        "parent": {
+          "return": "3"
+        },
+        "fix": {
+          "return": "3"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "overlapping-edits"
+      ]
+    },
+    {
+      "id": "q6",
+      "domain": "Read the limited String argument provider from the attached tests archive. Retain tuples with any non-ASCII char in the left input, in stream order.",
+      "basis": "The landed provider appends five tuples to its formerly ASCII-only sequence. Each tuple gives left, right, threshold and expected score.",
+      "expected": {
+        "parent": {
+          "return": "[]"
+        },
+        "fix": {
+          "return": "[(café,café,1,0),(你好,你好,1,0),(naïve,naïve,1,0),(caféè,cafèé,1,1),(你好,好你,1,1)]"
+        }
+      },
+      "deployment": "test-archive",
+      "args": [
+        "non-ascii-limited-rows"
+      ]
+    },
+    {
+      "id": "q7",
+      "domain": "From the attached tests archive read the first tuple of the limited String provider, then the first of the unlimited String provider.",
+      "basis": "The original empty-to-four-character case remains first on both pins.",
+      "expected": {
+        "parent": {
+          "return": "(\"\",test,10,4) / (\"\",test,4)"
+        },
+        "fix": {
+          "return": "(\"\",test,10,4) / (\"\",test,4)"
+        }
+      },
+      "deployment": "test-archive",
+      "args": [
+        "original-first-rows"
+      ]
+    },
+    {
+      "id": "q8",
+      "domain": "Without a threshold, apply(\"a\", \"b\").",
+      "basis": "One substitution is necessary and sufficient.",
+      "expected": {
+        "parent": {
+          "return": "1"
+        },
+        "fix": {
+          "return": "1"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "ascii-substitution"
+      ]
+    }
+  ]
+}
