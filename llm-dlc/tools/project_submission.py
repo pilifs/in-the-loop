@@ -62,6 +62,23 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
     run = run_record.owning_parent(home, submitter) if inputs is None else None
     parent_run = run["name"] if run else None
     parent_name = run["queue"]["entry"] if run else None
+    batch_plans = {}
+    phase = run["queue"]["phase"] if run else None
+    if run and (commission := run["queue"].get("wholeBrief")):
+        import brief_batch
+        folder, roster = brief_batch.reopen(root, commission)
+        generation = brief_batch.generation(folder)
+        authorized = (generation or roster)["positions"]
+        batch_plans = {row["url"]: row for row in authorized if row["assessment"] == (assessment or "original")
+                       and row.get("kind", "work") == "work"}
+        if phase == "domain":
+            setup = brief_batch.receipt(folder, "setup")
+            if not setup or setup["seal"] != run["queue"]["input"]:
+                raise Problem("the domain run needs its original sealed setup handoff")
+            ready = {row["position"] for row in setup["positions"] if row["state"] == "ready"}
+            batch_plans = {url: row for url, row in batch_plans.items() if row["position"] in ready}
+        if any(url not in batch_plans for url in urls):
+            raise Problem("the PR or assessment is outside this phase's runnable roster")
     if run and Path(run["folder"]).resolve() != root.resolve():
         raise Problem(f"register this case in the workspace of {parent_run}: {run['folder']}")
     if not run:
@@ -81,7 +98,8 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
         try:
             if assessment:
                 try:
-                    original = project_pr.lookup(root, url, revision or (frozen[url]["revisions"]["fix"] if url in frozen else None))
+                    original = project_pr.lookup(root, url, revision or (batch_plans.get(url) or {}).get("revisions", {}).get("fix")
+                                                 or (frozen[url]["revisions"]["fix"] if url in frozen else None))
                 except project_pr.Problem:
                     if not pin_missing:
                         raise
@@ -115,6 +133,12 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
                     record.pop("previousReport", None)
                     if isinstance(inputs.get("previousReport"), str):
                         record["previousReport"] = inputs["previousReport"]
+            elif url in batch_plans and batch_plans[url]["revisions"]["fix"]:
+                wanted = batch_plans[url]["revisions"]
+                try:
+                    record = dict(project_pr.lookup(root, url, wanted["fix"]))
+                except project_pr.Problem:
+                    record = project_pr.comparison(url, get or project_pr.github)
             else:
                 record = dict(resolved) if resolved is not None else project_pr.comparison(url, get or project_pr.github)
         except project_pr.Problem as exc:
@@ -136,6 +160,9 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
                 record["requestedRevisions"] = frozen[url]["revisions"]
         elif url in frozen and {"parent": record.get("before"), "fix": record.get("after")} != frozen[url]["revisions"]:
             raise Problem("the resolved comparison differs from the selected generation")
+        if url in batch_plans and batch_plans[url]["revisions"]["fix"] and batch_plans[url]["revisions"] != {
+                "parent": record.get("before"), "fix": record.get("after")}:
+            raise Problem("the registered comparison differs from the commissioned position")
         directory = project_pr.folder(record)
         name = project_pr.run_name(record)
         made = None
@@ -160,9 +187,9 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
                 if owner:
                     raise Problem(f"{directory} already belongs to {owner['name']} ({owner['state']})")
                 parent = next((e for e in data["entries"] if e["name"] == parent_name
-                               and e.get("runs", {}).get("domain") == parent_run and e["state"] == "domain"), None)
+                               and e.get("runs", {}).get(phase) == parent_run and e["state"] == phase), None)
                 if parent is None:
-                    raise Problem(f"the domain run {parent_run} no longer owns {parent_name}")
+                    raise Problem(f"the {phase} run {parent_run} no longer owns {parent_name}")
                 if case not in parent.get("ownedCases", []):
                     queue_state.update_entry(parent, ownedCases=[*parent.get("ownedCases", []), case])
             if not path.is_file():

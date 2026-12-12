@@ -12,35 +12,44 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-11T06:47:00.510Z",
-  "ended": "2026-12-12T01:37:11.882Z",
-  "duration_seconds": 67811,
+  "ended": "2026-12-12T23:31:58.737Z",
+  "duration_seconds": 146698,
   "stats": {
-    "turns": 6,
-    "api_calls": 932,
-    "tool_calls": 2742,
-    "tool_errors": 80,
-    "compactions": 5,
-    "peak_context_tokens": 334561,
+    "turns": 9,
+    "api_calls": 1100,
+    "tool_calls": 3200,
+    "tool_errors": 89,
+    "compactions": 6,
+    "peak_context_tokens": 436078,
     "usage": {
-      "input_tokens": 1797230,
-      "output_tokens": 444504,
-      "cache_read_input_tokens": 208708224,
+      "input_tokens": 2204249,
+      "output_tokens": 578874,
+      "cache_read_input_tokens": 259345408,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1752,
-    "exec": 872,
-    "apply_patch": 68,
+    "Bash": 2012,
+    "exec": 1036,
+    "apply_patch": 102,
     "wait": 50
   },
   "files_touched": [
+    ".claude/skills/orchestrate-run/queue.md",
     "ARCHITECTURE.md",
+    "jobs/assembly_capacity.py",
     "jobs/setup.py",
     "jobs/test_setup.py",
     "llm-dlc/loops/brief-generation-template.md",
     "llm-dlc/loops/in-the-loop-merge-intake-hardening-brief-results.md",
     "llm-dlc/project-proof.md",
+    "llm-dlc/tools/batch_commands.py",
+    "llm-dlc/tools/batch_evidence.py",
+    "llm-dlc/tools/batch_queue.py",
+    "llm-dlc/tools/batch_rollout.py",
+    "llm-dlc/tools/brief_batch.py",
+    "llm-dlc/tools/brief_queue.py",
+    "llm-dlc/tools/families.py",
     "llm-dlc/tools/merge_portfolio.py",
     "llm-dlc/tools/merge_project.py",
     "llm-dlc/tools/merge_wave_view.py",
@@ -48,9 +57,16 @@
     "llm-dlc/tools/project_evidence.py",
     "llm-dlc/tools/project_plan.py",
     "llm-dlc/tools/project_reuse.py",
+    "llm-dlc/tools/project_submission.py",
     "llm-dlc/tools/project_worker.py",
     "llm-dlc/tools/proof_line.py",
+    "llm-dlc/tools/queue.schema.json",
+    "llm-dlc/tools/queue_dispatch.py",
+    "llm-dlc/tools/queue_settings.py",
+    "llm-dlc/tools/queue_state.py",
     "llm-dlc/tools/round_handoff.py",
+    "llm-dlc/tools/run_record.py",
+    "llm-dlc/tools/test_brief_batch.py",
     "llm-dlc/tools/test_exhausted_unwinding.py",
     "llm-dlc/tools/test_merge_wave_view.py",
     "llm-dlc/tools/test_project_classpath.py",
@@ -60,11 +76,14 @@
     "llm-dlc/tools/test_round_handoff.py",
     "llm-dlc/tools/test_worker_view.py",
     "llm-dlc/tools/worker_view.py",
+    "llm-dlc/whole-brief.md",
+    "verification/experiments/brief-phases/rehearse.py",
     "verification/experiments/merge-intake-hardening/first_setups.py",
     "verification/experiments/merge-intake-hardening/qualification_evidence.py",
     "verification/experiments/merge-intake-hardening/register.py",
     "verification/experiments/merge-intake-hardening/replay.py",
     "verification/experiments/merge-intake-hardening/windows.json",
+    "~/.cache/in-the-loop/agent-tmp/d338b519-2940-401f-ae58-7a6af38bc9dc/brief17-rollout.py",
     "~/.cache/in-the-loop/agent-tmp/d338b519-2940-401f-ae58-7a6af38bc9dc/intake-4-repair-readback.py",
     "~/.cache/in-the-loop/agent-tmp/d338b519-2940-401f-ae58-7a6af38bc9dc/intake-four-report.py",
     "~/.cache/in-the-loop/agent-tmp/d338b519-2940-401f-ae58-7a6af38bc9dc/intake-r5-preflight.py",
@@ -149,24 +168,38 @@
     {
       "index": 5,
       "started": "2026-12-12T00:19:48.470Z",
-      "ended": "2026-12-12T01:37:11.882Z",
+      "ended": "2026-12-12T01:39:50.824Z",
       "turns": 1,
-      "api_calls": 89,
+      "api_calls": 93,
       "usage": {
-        "input_tokens": 157052,
-        "output_tokens": 44208,
-        "cache_read_input_tokens": 14600832,
+        "input_tokens": 158203,
+        "output_tokens": 47308,
+        "cache_read_input_tokens": 15424512,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 205351
+      "peak_context_tokens": 207136
+    },
+    {
+      "index": 6,
+      "started": "2026-12-12T01:39:50.831Z",
+      "ended": "2026-12-12T23:31:58.737Z",
+      "turns": 3,
+      "api_calls": 164,
+      "usage": {
+        "input_tokens": 405868,
+        "output_tokens": 131270,
+        "cache_read_input_tokens": 49813504,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 436078
     }
   ],
   "log": {
-    "sha256": "34bebaa9005c99670601cb361e6235f94f8596a1682a5e1066a2d5a9b02f1d7f",
-    "bytes": 18313664,
-    "lines": 8226,
-    "gzip_bytes": 3612706,
-    "path": "llm-dlc/traces/01a263da-e69f-7f21-9b83-4e92067fd17d/logs/34bebaa9005c99670601cb361e6235f94f8596a1682a5e1066a2d5a9b02f1d7f.jsonl.gz"
+    "sha256": "b3ee3843e621827372f815824603e6482a94b58df4d87ad87d6884e6cdbb4e1f",
+    "bytes": 22487343,
+    "lines": 9764,
+    "gzip_bytes": 4485698,
+    "path": "llm-dlc/traces/01a263da-e69f-7f21-9b83-4e92067fd17d/logs/b3ee3843e621827372f815824603e6482a94b58df4d87ad87d6884e6cdbb4e1f.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -452,19 +485,27 @@
     },
     {
       "change_id": "rlyzptvllykzpxlsuynnlzunywmmzmlu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "56f66773cc91286a6141f837f28e2041f8cc97b1",
+      "immutable": true,
       "summary": "Count unresolved caller targets in per-revision merge yield",
       "body": "The project view omitted the landed Jackson Core 1772 check because its independent target retained the status unresolved. Count that status as an open formal check on its revision and carry the target’s first remaining operation into the view.\n\nThe publication regression failed on the previous reader. All 244 tests in eight selected suites passed against the corrected tree. Reopening the same five sealed rounds changed only the affected claim and the two aggregate counts that include it.",
       "log_sha256": "2227cd827165e93be45e3b460b29433bff0cca4cf05efb7927752d03c1c82aba"
     },
     {
       "change_id": "owqrwsqzrnrvtzzkrytlvoutyurkomov",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "85fb537c268c1bbedd58365613c70adbee2f1cbf",
+      "immutable": true,
       "summary": "Close the six-merge intake replay with two qualified fixes",
       "body": "Round 5 qualified the Commons Text 770 landed singleton score against the original deployment and a JVM-reproduced parent counterexample. All six merges were discovered, pinned and assessed. Five have published reviews, two have qualified fix-side proofs, and Jackson Core 1769 retains its original policy disposition.\n\nReopened both passed collectors, the independent controls and all nine claims. The six-case tally covers 49 obligations per revision, including the hold. The three discovery windows reproduced on the repaired reader, and post-publication redelivery preserved the original six cases, ten named reassessments and 69 jobs. Verified the 35 report references, all five sealed costs and 284 fresh public JVM observations.",
       "log_sha256": "34bebaa9005c99670601cb361e6235f94f8596a1682a5e1066a2d5a9b02f1d7f"
+    },
+    {
+      "change_id": "osxswyszpkznqzxvwyrkxslqouuszyuu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run a proof roster in one session per phase (verification pending)",
+      "body": "The ordinary watcher can admit an opt-in multi-PR commission, validate internal or external case plans against its frozen roster, and reserve one owner for each required phase. Selected later briefs may prepare under the host budget. Each case retains its own plan, setup receipts, submitted jobs, first outcome and review. A historical rehearsal reopens the published evidence without commissioning new upstream proof work.\n\nThe changed suites passed 2,251 checks before the inventory check identified the new rehearsal script. Regenerated its index and passed all 8 inventory checks. The 15-position and external readbacks passed on isolated controllers. Job 20261212-231629-rehearse-whole-brief-phase-barriers-and-acd81b25559c exercises all watcher barriers, recovery, five later briefs and clean archive restoration.",
+      "log_sha256": "b3ee3843e621827372f815824603e6482a94b58df4d87ad87d6884e6cdbb4e1f"
     }
   ],
   "logs": {
@@ -586,6 +627,12 @@
       "bytes": 13264914,
       "lines": 6004,
       "gzip_bytes": 2630922,
+      "url": null
+    },
+    "b3ee3843e621827372f815824603e6482a94b58df4d87ad87d6884e6cdbb4e1f": {
+      "bytes": 22487343,
+      "lines": 9764,
+      "gzip_bytes": 4485698,
       "url": null
     },
     "b85de8b04c222f95366459fa8625492c7c494577e05e26254350a9daf20e05df": {

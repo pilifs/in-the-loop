@@ -1198,7 +1198,13 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
         turn = families.record(data) if only else {}
         share = families.settings(data, turn.get("active") or families.BAU)["projectShare"] if only else policy["projectShare"]
         parked = families.park_hold(data) if only else None   # the active family is parked: it starts nothing more, and lands what it has
-        row, why = choose(work, {**policy, "projectShare": share or 1 << 30}, ledger, bool(data.get("hold") or parked), usage, len(flying))
+        live_batches = [e for e in data["entries"] if e.get("wholeBrief") and e["state"] not in ("done", "removed")]
+        concurrent = []
+        if live_batches:
+            from batch_queue import phase_activity
+            concurrent = phase_activity(api, root, {"entries": live_batches})
+        row, why = choose([*work, *concurrent], {**policy, "projectShare": share or 1 << 30}, ledger,
+                          bool(data.get("hold") or parked), usage, len(flying) + len(concurrent))
         if row is None and why == "queue held" and parked and not data.get("hold"):
             why = parked["reason"]
         if row is None:
@@ -1419,10 +1425,10 @@ class HostBudget:
     def configure(self, policy):
         self.capacity.configure(self.state, policy)
 
-    def reserve(self, run, stage, policy):
+    def reserve(self, run, stage, policy, *, leave_for_domain=False):
         req = self.capacity.demand(policy["sessionCPUs"], policy["sessionGiB"] * 2**30,
                                    spool=policy["sessionSpoolGiB"] * 2**30)
-        return self.capacity.reserve(self.state, run, req, stage != "domain")
+        return self.capacity.reserve(self.state, run, req, stage != "domain", leave_for_domain=leave_for_domain)
 
     def release(self, run):
         self.capacity.release(self.state, run)

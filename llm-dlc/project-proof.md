@@ -330,3 +330,7 @@ decisions. A proposed downgrade from executable work to source-only scope first 
 ### Select a registered Lean theorem
 
 For an algebraic subproblem search `python3 jobs/lean.py find --algorithm ALGORITHM --property TEXT`, then select the exact declaration, proposition and domain in the recipe. Two original Java bindings may share a model. Their deployment evidence and qualification remain separate. [Commands, controls and trust profiles](../jobs/lean.md)
+
+## Whole-brief phase ownership
+
+The opt-in `whole-brief` policy gives one generator, one setup owner when required and one domain owner the authorized multi-PR roster. The watcher seals each roster-wide handoff and can prepare selected later briefs ahead of their domain turn. [Commands, external generation and recovery](whole-brief.md)
