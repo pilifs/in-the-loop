@@ -1,0 +1,357 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261212-234248-qualify-whole-brief-handoffs-with-the-pi-2ddf4a5b1c35",
+  "title": "Qualify whole-brief handoffs with the pinned jj on the proof host",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 0.8s, peak 54.1 MiB (estimated 45.0s, 1.0 GiB); not fulfilled: required output verification/experiments/brief-phases/barriers.json is not there (missing) (and 1 more)",
+  "attention": [
+    "declared output verification/experiments/brief-phases/barriers.json was not produced",
+    "declared output verification/experiments/brief-phases/external-generation.tar.gz was not produced",
+    "step 1 (Reopen the archived inputs and exercise the watcher) exited 2, expected 0",
+    "required output verification/experiments/brief-phases/barriers.json is not there (missing): the job is not fulfilled without it",
+    "required output verification/experiments/brief-phases/external-generation.tar.gz is not there (missing): the job is not fulfilled without it"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/12/20261212-234248-qualify-whole-brief-handoffs-with-the-pi-2ddf4a5b1c35.json",
+    "sha256": "dc3dfd93f49ac922eb1da85cebfcf40e167939e590b8ec9aed733aef949073de",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261212-234248-qualify-whole-brief-handoffs-with-the-pi-2ddf4a5b1c35",
+      "title": "Qualify whole-brief handoffs with the pinned jj on the proof host",
+      "description": "The first rehearsal job 20261212-231629-rehearse-whole-brief-phase-barriers-and-acd81b25559c stopped before opening its fixture because jj was absent from the service PATH. This successor verifies the installed jj digest and reopens the exact committed collector receipts. It exercises all fifteen historical positions, selected advance preparation, an amended pin, owner recovery and a clean restore of the externally reviewed instructions.",
+      "purpose": "verify",
+      "labels": {
+        "kind": [
+          "other"
+        ],
+        "capability": [
+          "brief-phase-ownership",
+          "jobs:readiness"
+        ]
+      },
+      "expected": "Each barrier and ownership assertion passes. The collector returns the complete trace and the portable archive of the original operator instructions and external-generation receipt.",
+      "submitted": {
+        "at": "2026-12-12T23:42:48+00:00",
+        "session": "01a263da-e69f-7f21-9b83-4e92067fd17d",
+        "run": "single-17-one-session-per-brief-phase"
+      },
+      "resources": {
+        "cpus": 2.0,
+        "memory": "1G",
+        "duration": "45s",
+        "timeout": "3m",
+        "disk": "1G"
+      },
+      "steps": [
+        {
+          "name": "Reopen the archived inputs and exercise the watcher",
+          "run": "python3 verification/experiments/brief-phases/rehearse.py --jj /home/filip/tools/jj/jj --jj-sha256 0ab65f3c0de21978a18dfd97970cf2ffa9cf8f4de8f7cdf364c0eb6e3b29cdfc --output verification/experiments/brief-phases",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/experiments/brief-phases/barriers.json",
+        "verification/experiments/brief-phases/external-generation.tar.gz"
+      ]
+    }
+  },
+  "sourceCommit": "ed1b84303270b32a2c45977459148a77033697b0",
+  "runnerRoles": {
+    "source": "ed1b84303270b32a2c45977459148a77033697b0",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "ca9ae721b3ab4e15f49a5f592b5d2f13c0c9e464",
+        "digest": "845ce329b48c2ae69099de554223db8476faa218bfe606062d6adf84f9249c04",
+        "formatLevel": 7
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "ca9ae721b3ab4e15f49a5f592b5d2f13c0c9e464",
+        "digest": "845ce329b48c2ae69099de554223db8476faa218bfe606062d6adf84f9249c04",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-12T23:57:15+00:00",
+  "finishedAt": "2026-12-12T23:57:31+00:00",
+  "wallSeconds": 16.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1066067,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "845ce329b48c2ae69099de554223db8476faa218bfe606062d6adf84f9249c04",
+      "commit": "ca9ae721b3ab4e15f49a5f592b5d2f13c0c9e464",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 1610612736,
+    "timeoutSeconds": 180.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 1073741824,
+    "durationSeconds": 45.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 56680448,
+    "wallSeconds": 0.8,
+    "cpuSeconds": 0.6,
+    "memoryOfEstimate": 0.05,
+    "durationOfEstimate": 0.02
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Reopen the archived inputs and exercise the watcher",
+      "run": "python3 verification/experiments/brief-phases/rehearse.py --jj /home/filip/tools/jj/jj --jj-sha256 0ab65f3c0de21978a18dfd97970cf2ffa9cf8f4de8f7cdf364c0eb6e3b29cdfc --output verification/experiments/brief-phases",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 2,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 180.0,
+      "cancelled": false,
+      "wallSeconds": 0.803,
+      "cpuSeconds": 0.577,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 56680448,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-reopen-the-archived-inputs-and.log",
+        "lines": 4,
+        "bytes": 218,
+        "sha256": "19de4c0a081fd47a16e13dd2e64399220e96bb647c60a307f0f44a139b92d4d3",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "usage: rehearse.py [-h] [--output OUTPUT]",
+        "                   [--trial {historical,external,preparation,all}] [--jj JJ]",
+        "                   [--jj-sha256 JJ_SHA256]",
+        "rehearse.py: error: --jj needs the installed executable"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [],
+  "collected": {
+    "at": "2026-12-12T23:59:18+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [],
+    "why": "not applied: the job failed",
+    "staged": "bfde556d27b40f26595ba5ae7afeb1b014890b46d2a195307f13f70fae42935f",
+    "disk": {
+      "resultBytes": 24576,
+      "retainedBytes": 3377111040
+    }
+  },
+  "attempt": {
+    "id": "20261212-234248-qualify-whole-brief-handoffs-with-the-pi-2ddf4a5b1c35.001.5a21d1",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261212-234248-qualify-whole-brief-handoffs-with-the-pi-2ddf4a5b1c35/001-5a21d1",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 14.8,
+  "declared": [
+    {
+      "path": "verification/experiments/brief-phases/barriers.json",
+      "required": true,
+      "state": "missing",
+      "files": {},
+      "producer": "20261212-234248-qualify-whole-brief-handoffs-with-the-pi-2ddf4a5b1c35.001.5a21d1"
+    },
+    {
+      "path": "verification/experiments/brief-phases/external-generation.tar.gz",
+      "required": true,
+      "state": "missing",
+      "files": {},
+      "producer": "20261212-234248-qualify-whole-brief-handoffs-with-the-pi-2ddf4a5b1c35.001.5a21d1"
+    }
+  ],
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "Reopen the archived inputs and exercise the watcher",
+      "reason": "exit",
+      "exitCode": 2
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 2, expected 0"
+      },
+      {
+        "kind": "output",
+        "path": "verification/experiments/brief-phases/barriers.json",
+        "state": "missing",
+        "why": "required output verification/experiments/brief-phases/barriers.json is not there (missing)"
+      },
+      {
+        "kind": "output",
+        "path": "verification/experiments/brief-phases/external-generation.tar.gz",
+        "state": "missing",
+        "why": "required output verification/experiments/brief-phases/external-generation.tar.gz is not there (missing)"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 867.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 16.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 14.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 0.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 0.8
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-12T23:55:57+00:00",
+      "seenAt": "2026-12-12T23:57:14+00:00",
+      "admittedAt": "2026-12-12T23:57:15+00:00",
+      "startedAt": "2026-12-12T23:57:15+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 77.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261212T235731Z-760873417f11302b",
+      "outputs": "20261212T235731Z-790046a980dec139",
+      "workdir": "20261212T235738Z-214496e0b069e67f"
+    }
+  },
+  "storage": {
+    "allocation": "20261212-234248-qualify-whole-brief-handoffs-with-the-pi-2ddf4a5b1c35.001.5a21d1",
+    "generation": "e3ecdf806ebcf50b556dd4af87391e66",
+    "access": "ordinary",
+    "review": {
+      "members": 89,
+      "bytes": 4310154,
+      "allocation": "19d90b3e13902d684a6fa051ae1e4d4c",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 1073741824,
+    "freeAtStartBytes": 349795377152,
+    "peakBytes": 3377098752,
+    "endBytes": 3377098752,
+    "retainedBytes": 3377098752,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3377078272,
+        "bytes": 3377078272,
+        "inodes": 131656
+      }
+    }
+  }
+}

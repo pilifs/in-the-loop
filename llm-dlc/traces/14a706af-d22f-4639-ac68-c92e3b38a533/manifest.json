@@ -12,28 +12,28 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-12T22:49:01Z",
-  "ended": "2026-12-12T23:58:50Z",
-  "duration_seconds": 4189,
+  "ended": "2026-12-12T23:59:58Z",
+  "duration_seconds": 4257,
   "stats": {
     "turns": 3,
-    "api_calls": 108,
-    "tool_calls": 198,
+    "api_calls": 113,
+    "tool_calls": 208,
     "tool_errors": 14,
     "compactions": 1,
     "peak_context_tokens": 498204,
     "usage": {
-      "input_tokens": 731410,
-      "output_tokens": 147849,
-      "cache_read_input_tokens": 22384706,
+      "input_tokens": 756928,
+      "output_tokens": 154226,
+      "cache_read_input_tokens": 23202091,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 88,
-    "Read": 61,
+    "Bash": 95,
+    "Read": 62,
     "Edit": 25,
     "update_steps": 9,
-    "manage_task": 6,
+    "manage_task": 8,
     "Agent": 4,
     "AskUserQuestion": 3,
     "Write": 1,
@@ -82,24 +82,24 @@
     {
       "index": 1,
       "started": "2026-12-12T23:28:10Z",
-      "ended": "2026-12-12T23:58:50Z",
+      "ended": "2026-12-12T23:59:58Z",
       "turns": 1,
-      "api_calls": 45,
+      "api_calls": 50,
       "usage": {
-        "input_tokens": 203573,
-        "output_tokens": 22405,
-        "cache_read_input_tokens": 4493300,
+        "input_tokens": 229091,
+        "output_tokens": 28782,
+        "cache_read_input_tokens": 5310685,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 153226
+      "peak_context_tokens": 178734
     }
   ],
   "log": {
-    "sha256": "39ef1bbf4f282c40a32e696cd6c8e59fc0cb6bee589b68edd329a844d25f0a39",
-    "bytes": 1610588,
-    "lines": 326,
-    "gzip_bytes": 452818,
-    "path": "llm-dlc/traces/14a706af-d22f-4639-ac68-c92e3b38a533/logs/39ef1bbf4f282c40a32e696cd6c8e59fc0cb6bee589b68edd329a844d25f0a39.jsonl.gz"
+    "sha256": "b7986b984a2d4f70d72103503eba44169b7e2272cfc6321995aa5b4d380b1d32",
+    "bytes": 1679422,
+    "lines": 341,
+    "gzip_bytes": 468998,
+    "path": "llm-dlc/traces/14a706af-d22f-4639-ac68-c92e3b38a533/logs/b7986b984a2d4f70d72103503eba44169b7e2272cfc6321995aa5b4d380b1d32.jsonl.gz"
   },
   "subagents": [
     {
@@ -283,6 +283,14 @@
       "summary": "Change the settings of the kind pull-requests",
       "body": "`brief_queue.py defaults --kind pull-requests` changed what a brief or phase of the kind pull-requests is started with when nothing is given with its entry (llm-dlc/loops/brief-kinds.json): {\"model\": \"gpt-6.3-astra\", \"generate\": \"gpt-6.3-astra\"}; before, {\"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"session\": \"previous\", \"handover\": \"compact\", \"handoverCompactAt\": \"450k\", \"setup\": \"claude-opus-5-5\", \"setupEffort\": \"high\", \"prompt\": \"aspirational\", \"generateClient\": \"codex\", \"generate\": \"gpt-6.2-astra\", \"generateEffort\": \"ultra\", \"generateSession\": \"previous\", \"generateCompactAt\": \"600k\"}. An entry's own settings still stand over its kind's, and the queue's defaults under them.",
       "log_sha256": "39ef1bbf4f282c40a32e696cd6c8e59fc0cb6bee589b68edd329a844d25f0a39"
+    },
+    {
+      "change_id": "rpuzwnzyzwltrnlrqxrvkoqpwvsyruuu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261212-234248-qualify-whole-brief-handoffs-with-the-pi-2ddf4a5b1c35: failed: 1 failed step(s) in 0.8s, peak 54.1 MiB (estimated 45.0s, 1.0 GiB); not fulfilled: required output verification/experiments/brief-phases/barriers.json is not there (missing) (and 1 more) Collected by the watcher of the 17-one-session-per-brief-phase run, which keeps the queue while the run is under way.",
+      "log_sha256": "b7986b984a2d4f70d72103503eba44169b7e2272cfc6321995aa5b4d380b1d32"
     }
   ],
   "logs": {
@@ -338,6 +346,12 @@
       "bytes": 1335401,
       "lines": 228,
       "gzip_bytes": 376106,
+      "url": null
+    },
+    "b7986b984a2d4f70d72103503eba44169b7e2272cfc6321995aa5b4d380b1d32": {
+      "bytes": 1679422,
+      "lines": 341,
+      "gzip_bytes": 468998,
       "url": null
     },
     "bf19dfde044a1909ba5f03a53c8e852862a250798ee2af1e38f702b4dd8a40af": {
