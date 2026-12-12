@@ -1,0 +1,78 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a267d0-cc9e-7fe3-b015-bcba80876038",
+  "status": "open",
+  "title": null,
+  "first_prompt": null,
+  "client": {
+    "tool": "codex",
+    "version": "0.174.0"
+  },
+  "models": [
+    "codex-auto-review"
+  ],
+  "started": "2026-12-12T01:14:26.871Z",
+  "ended": "2026-12-12T01:35:23.900Z",
+  "duration_seconds": 1257,
+  "stats": {
+    "turns": 0,
+    "api_calls": 5,
+    "tool_calls": 0,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 66063,
+    "usage": {
+      "input_tokens": 66814,
+      "output_tokens": 627,
+      "cache_read_input_tokens": 188672,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {},
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-12T01:14:26.871Z",
+      "ended": "2026-12-12T01:35:23.900Z",
+      "turns": 0,
+      "api_calls": 5,
+      "usage": {
+        "input_tokens": 66814,
+        "output_tokens": 627,
+        "cache_read_input_tokens": 188672,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 66063
+    }
+  ],
+  "log": {
+    "sha256": "1a4dfcd9c8851e08bc49053fe77ed3a4550e9b5e3bba4456dd3f9f2c6731c944",
+    "bytes": 418085,
+    "lines": 64,
+    "gzip_bytes": 91041,
+    "path": "llm-dlc/traces/01a267d0-cc9e-7fe3-b015-bcba80876038/logs/1a4dfcd9c8851e08bc49053fe77ed3a4550e9b5e3bba4456dd3f9f2c6731c944.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "rlyzptvllykzpxlsuynnlzunywmmzmlu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Count unresolved caller targets in per-revision merge yield",
+      "body": "The project view omitted the landed Jackson Core 1772 check because its independent target retained the status unresolved. Count that status as an open formal check on its revision and carry the target’s first remaining operation into the view.\n\nThe publication regression failed on the previous reader. All 244 tests in eight selected suites passed against the corrected tree. Reopening the same five sealed rounds changed only the affected claim and the two aggregate counts that include it.",
+      "log_sha256": "1a4dfcd9c8851e08bc49053fe77ed3a4550e9b5e3bba4456dd3f9f2c6731c944"
+    }
+  ],
+  "logs": {
+    "1a4dfcd9c8851e08bc49053fe77ed3a4550e9b5e3bba4456dd3f9f2c6731c944": {
+      "bytes": 418085,
+      "lines": 64,
+      "gzip_bytes": 91041,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}
