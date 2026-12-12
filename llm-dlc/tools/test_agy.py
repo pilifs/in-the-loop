@@ -437,10 +437,29 @@ class AgyAgentClientTests(unittest.TestCase):
             env = {k: v for k, v in os.environ.items() if k not in ("CARGO_BUILD_BUILD_DIR", "CARGO_TARGET_DIR")}
             env["CARGO_HOME"] = str(cargo_home)
             with mock.patch.dict(os.environ, env, clear=True):
-                auto_allow = agent_client.agy_settings(ROOT, self.session, "auto")["permissions"]["allow"]
+                auto_cfg = agent_client.agy_settings(ROOT, self.session, "auto")
+                auto_allow = auto_cfg["permissions"]["allow"]
                 self.assertIn(f"write_file({build_root.resolve()})", auto_allow)
-                ro_allow = agent_client.agy_settings(ROOT, self.session, "read-only")["permissions"]["allow"]
+                ro_cfg = agent_client.agy_settings(ROOT, self.session, "read-only")
+                ro_allow = ro_cfg["permissions"]["allow"]
                 self.assertNotIn(f"write_file({build_root.resolve()})", ro_allow)
+                for cmd in (
+                    "python3 llm-dlc/tools/sync.py commit",
+                    "python3 llm-dlc/tools/sync.py check",
+                    "python3 llm-dlc/tools/sync.py sync",
+                    "python3 llm-dlc/tools/sync.py allow propose",
+                    "python3 jobs/pipeline.py submit",
+                    "python3 jobs/pipeline.py status",
+                    "python3 jobs/pipeline.py wait",
+                ):
+                    self.assertIn(f"command({cmd})", auto_allow)
+                    self.assertNotIn(f"command({cmd})", ro_allow)
+                for cfg in (auto_cfg, ro_cfg):
+                    for bucket in ("allow", "deny"):
+                        self.assertFalse(
+                            any(r.startswith("unsandboxed(") for r in cfg["permissions"][bucket]),
+                            f"Deprecated unsandboxed() rule in agy_settings permissions.{bucket}",
+                        )
 
     @cost("tool")
     def test_run_resume_compact_fork_and_env_isolation(self):

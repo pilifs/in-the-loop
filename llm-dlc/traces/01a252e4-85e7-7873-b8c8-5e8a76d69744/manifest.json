@@ -1851,6 +1851,14 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261212-231629-rehearse-whole-brief-phase-barriers-and-acd81b25559c: failed: 1 failed step(s) in 0.6s, peak 55.4 MiB (estimated 3m00s, 2.0 GiB); not fulfilled: required output verification/experiments/brief-phases/barriers.json is not there (missing) (and 1 more) Collected by the watcher of the 17-one-session-per-brief-phase run, which keeps the queue while the run is under way.",
       "log_sha256": "f077ceaeb832357cd11f0daccffc415c5af5fe041419d6c8c300accbecd9efc2"
+    },
+    {
+      "change_id": "ylszuwqxtvynurmtlrqvrysqmsoyxoyr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Replace deprecated unsandboxed() agy permission rules with command()",
+      "body": "Antigravity CLI rejects unsandboxed(...) permission rules as invalid, ignores them, and emits a startup warning recommending command(...) instead. Updated llm-dlc/tools/agy_client.py:agy_settings() to emit command(...) allow rules for sync.py (commit, check, sync, allow propose) and jobs/pipeline.py (submit, status, wait) in headless agy sessions, and added assertions in llm-dlc/tools/test_agy.py verifying that writable agy_settings emits those command(...) rules, read-only omits them, and no deprecated unsandboxed(...) rules are emitted. Also updated the host's ~/.gemini/antigravity-cli/settings.json in the same way so interactive agy sessions start without the warning.\n\nVerified with python3 -B llm-dlc/tools/test_agy.py (15/15), python3 -B llm-dlc/tools/test_architecture.py (6/6), python3 lib/tools/test_costs.py lint (agreed), python3 llm-dlc/tools/agent_client.py instructions --client agy (0 problems), and python3 lib/tools/test_costs.py run --changed (85/88 targets, 1,564 tests passed in sandbox; the 3 bwrap/loopback targets jobs/test_view.py, llm-dlc/tools/test_artifacts.py, and verification/test_workflow_replay.py passed outside the sandbox for 88/88 total).",
+      "log_sha256": "f077ceaeb832357cd11f0daccffc415c5af5fe041419d6c8c300accbecd9efc2"
     }
   ],
   "logs": {

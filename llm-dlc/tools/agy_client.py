@@ -144,6 +144,7 @@ def agy_settings(cwd: Path, session: str | None, sandbox: str, *, root_of, trace
         # Let sync.py (commit/check/sync/allow propose) and jobs/pipeline.py (submit/status/wait) run outside the
         # terminal sandbox so sync.py sees the host's full Redactor() literals (redact.txt, ~/.gitconfig) and stays
         # cache-compatible with Claude Code / Codex, without mounting any secret files inside the agent's sandbox.
+        # Antigravity CLI uses `command(...)` permission rules (deprecated `unsandboxed(...)` rules are ignored).
         for cmd in (
             "python3 llm-dlc/tools/sync.py commit",
             "python3 llm-dlc/tools/sync.py check",
@@ -153,7 +154,7 @@ def agy_settings(cwd: Path, session: str | None, sandbox: str, *, root_of, trace
             "python3 jobs/pipeline.py status",
             "python3 jobs/pipeline.py wait",
         ):
-            allow.append(f"unsandboxed({cmd})")
+            allow.append(f"command({cmd})")
     deny = [
         f"read_file({trace_state / ('finding-' + 'values.json')})",
         f"write_file({root / 'llm-dlc' / 'allowlist.json'})",
