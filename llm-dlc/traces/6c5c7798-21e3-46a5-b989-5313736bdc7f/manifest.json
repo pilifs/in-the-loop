@@ -12,26 +12,26 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-12T01:49:54.516Z",
-  "duration_seconds": 2276548,
+  "ended": "2026-12-12T21:45:12.934Z",
+  "duration_seconds": 2348266,
   "stats": {
-    "turns": 3858,
-    "api_calls": 16944,
-    "tool_calls": 14750,
-    "tool_errors": 148,
+    "turns": 3861,
+    "api_calls": 17010,
+    "tool_calls": 14816,
+    "tool_errors": 151,
     "compactions": 40,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 42022,
-      "output_tokens": 6864137,
-      "cache_read_input_tokens": 5377053318,
-      "cache_creation_input_tokens": 24213478
+      "input_tokens": 42160,
+      "output_tokens": 6902763,
+      "cache_read_input_tokens": 5392737640,
+      "cache_creation_input_tokens": 24551310
     }
   },
   "tools": {
-    "Bash": 14147,
+    "Bash": 14211,
     "SendMessage": 297,
-    "Edit": 93,
+    "Edit": 95,
     "ToolSearch": 48,
     "Read": 46,
     "TaskStop": 34,
@@ -670,24 +670,24 @@
     {
       "index": 40,
       "started": "2026-12-11T20:24:14.623Z",
-      "ended": "2026-12-12T01:49:54.516Z",
-      "turns": 22,
-      "api_calls": 92,
+      "ended": "2026-12-12T21:45:12.934Z",
+      "turns": 25,
+      "api_calls": 158,
       "usage": {
-        "input_tokens": 224,
-        "output_tokens": 35013,
-        "cache_read_input_tokens": 15547860,
-        "cache_creation_input_tokens": 190805
+        "input_tokens": 362,
+        "output_tokens": 73639,
+        "cache_read_input_tokens": 31232182,
+        "cache_creation_input_tokens": 528637
       },
-      "peak_context_tokens": 204539
+      "peak_context_tokens": 279208
     }
   ],
   "log": {
-    "sha256": "840d3e4bc9456e463e87fc1ac8d2e6394a62599feae774ed311fa81a154d9161",
-    "bytes": 269417898,
-    "lines": 157232,
-    "gzip_bytes": 42922486,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/840d3e4bc9456e463e87fc1ac8d2e6394a62599feae774ed311fa81a154d9161.jsonl.gz"
+    "sha256": "c8085dc0e3396e34b130023944d4b51a14998d06c1a1c1f3992d4f0a53c7cc50",
+    "bytes": 270325023,
+    "lines": 157917,
+    "gzip_bytes": 43028174,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/c8085dc0e3396e34b130023944d4b51a14998d06c1a1c1f3992d4f0a53c7cc50.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -49573,19 +49573,27 @@
     },
     {
       "change_id": "outromlpqlmvzykwyrplwymzzoxrvvnm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "46d34852293e0077cdd076f6343ad181f1dec33d",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "5a688f462c0869ea8cb4e55af5233cc68f2a0a8b33e7b32746964c41187ca429"
     },
     {
       "change_id": "lvnkyqwuuyzummultqsxonwkkoyoqvnv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d4cb6b2e6fbc83473d688d2ce64d70dbc6b17b2d",
+      "immutable": true,
       "summary": "Keep the setup notes of round 3's two stopped member setups",
       "body": "The setup phases of Commons Text #770 single-character and Jackson Core #1772 empty-builder (round 3 of in-the-loop-merge-intake-hardening-2) wrote their member-setup notes at 20:35 on 2026-12-11 and then stopped on the registration defect the parent fixed in pzmouxzv. The queue committed their setup-stop.json but left these notes uncommitted, because the phases ended blocked. Round 4 superseded both assessments with -registered ones. The watcher commits the notes as the record of those stops, so the working copy is clean before the storage and writer switch.",
       "log_sha256": "840d3e4bc9456e463e87fc1ac8d2e6394a62599feae774ed311fa81a154d9161"
+    },
+    {
+      "change_id": "xqlupvzrxrsqpyxplwzkwrxmqpntkryp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name a writer-retained brief by its absolute path for a run in a workspace",
+      "body": "With the local commit writer active (initialized and activated at the family boundary on 2026-12-12, at the user's word), brief_queue.prompt_files handed single_run.py start the writer's retained copy of an approved brief, .git/itl-writer-v1/run-inputs/DIGEST under the checkout. single_run.brief_named looked for it at the same path in the run's workspace, where no .git exists, and refused, so the first start after the cutover (17-one-session-per-brief-phase in foundation-domain-streams) failed at domain-start. A file under .git or .jj is now named by its absolute path, as a file outside the checkout is. A unit test covers it. The cutover was then rolled back for other reasons (Claude Code record types the writer's capture does not know, backlog N166), so this matters again when the writer returns; main:9 plans to narrow the exception to the run-inputs folder in its N166 work. The tests chosen from the change passed apart from three files that failed only while the writer was installed on this host (test_rehearsal, test_worker_view, test_performance).",
+      "log_sha256": "c8085dc0e3396e34b130023944d4b51a14998d06c1a1c1f3992d4f0a53c7cc50"
     }
   ],
   "logs": {
@@ -64358,6 +64366,12 @@
       "lines": 72704,
       "gzip_bytes": 18889411,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/c7eeeca6ae9e02b22577196bd066db66a7698990dfa088261aacf495a6f4977a.jsonl.gz"
+    },
+    "c8085dc0e3396e34b130023944d4b51a14998d06c1a1c1f3992d4f0a53c7cc50": {
+      "bytes": 270325023,
+      "lines": 157917,
+      "gzip_bytes": 43028174,
+      "url": null
     },
     "c8257ae1410c9d2b2fbef8147539f1c58d49c3d19999bf396502de2922781ce0": {
       "bytes": 228575120,

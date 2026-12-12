@@ -226,6 +226,11 @@ def brief_named(run: Run, file: str, workspace: str | None) -> str:
         rel = path.relative_to(run.root.resolve())
     except ValueError:
         return str(path)
+    if rel.parts[:1] in ((".git",), (".jj",)):
+        # The local commit writer's retained copy of an approved brief (`.git/itl-writer-v1/run-inputs/DIGEST`,
+        # brief_queue.prompt_files) is no file of any workspace: it is immutable, and named by its absolute path as a
+        # file outside the checkout is. Until 2026-12-12 it was looked for in the run's workspace and never found.
+        return str(path)
     if workspace:
         known = run_common.workspaces(run.root).get(workspace)
         if known is not None:

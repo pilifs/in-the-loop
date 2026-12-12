@@ -1608,5 +1608,22 @@ class HungWaits(unittest.TestCase):
         self.assertIn('"kind": "batch-wait"', (run.dir / "unhang.jsonl").read_text())
 
 
+class BriefNamed(unittest.TestCase):
+    def test_a_writer_retained_brief_is_named_by_its_absolute_path_for_a_run_in_a_workspace(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            held = root / ".git/itl-writer-v1/run-inputs" / ("ab" * 32)
+            held.parent.mkdir(parents=True)
+            held.write_text("# A made-up approved brief\n")
+            (root / "briefs").mkdir()
+            (root / "briefs/plain.md").write_text("# A made-up brief in the checkout\n")
+            run = mock.Mock(root=root)
+            with mock.patch.object(single_run.run_common, "workspaces", return_value={"elsewhere": root / "missing"}) as seen:
+                self.assertEqual(single_run.brief_named(run, str(held), "elsewhere"), str(held.resolve()))
+                seen.assert_not_called()
+                with self.assertRaisesRegex(single_run.Problem, "is not in the workspace elsewhere"):
+                    single_run.brief_named(run, str(root / "briefs/plain.md"), "elsewhere")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "Review recent work executed in this repository (read-only!) Where do you see opportunities to improve product and process? Low hanging fruit would be ideal. Check upcoming briefs as well to ensure tha",
   "client": {
@@ -12,31 +12,31 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-11T14:57:47Z",
-  "duration_seconds": 144038,
+  "ended": "2026-12-12T21:45:31Z",
+  "duration_seconds": 254902,
   "stats": {
-    "turns": 13,
-    "api_calls": 543,
-    "tool_calls": 999,
-    "tool_errors": 67,
-    "compactions": 3,
+    "turns": 15,
+    "api_calls": 573,
+    "tool_calls": 1079,
+    "tool_errors": 78,
+    "compactions": 4,
     "peak_context_tokens": 511158,
     "usage": {
-      "input_tokens": 3752871,
-      "output_tokens": 557470,
-      "cache_read_input_tokens": 156222450,
+      "input_tokens": 4434920,
+      "output_tokens": 601383,
+      "cache_read_input_tokens": 159400991,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 432,
-    "Read": 378,
+    "Bash": 478,
+    "Read": 405,
     "Edit": 117,
-    "update_steps": 33,
-    "manage_task": 25,
+    "update_steps": 37,
+    "manage_task": 27,
     "Agent": 6,
     "Write": 6,
-    "AskUserQuestion": 1,
+    "AskUserQuestion": 2,
     "send_message": 1
   },
   "files_touched": [
@@ -161,24 +161,38 @@
     {
       "index": 3,
       "started": "2026-12-11T13:10:26Z",
-      "ended": "2026-12-11T14:57:47Z",
-      "turns": 2,
-      "api_calls": 174,
+      "ended": "2026-12-12T21:33:36Z",
+      "turns": 3,
+      "api_calls": 175,
       "usage": {
-        "input_tokens": 685655,
-        "output_tokens": 177687,
+        "input_tokens": 1188578,
+        "output_tokens": 178791,
         "cache_read_input_tokens": 52773001,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 498637
+      "peak_context_tokens": 502923
+    },
+    {
+      "index": 4,
+      "started": "2026-12-12T21:33:36Z",
+      "ended": "2026-12-12T21:45:31Z",
+      "turns": 1,
+      "api_calls": 29,
+      "usage": {
+        "input_tokens": 179126,
+        "output_tokens": 42809,
+        "cache_read_input_tokens": 3178541,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 170714
     }
   ],
   "log": {
-    "sha256": "dc2e59fa0529c78fade01d552436b125340642c842e670e7f5e8f3faa7cd9160",
-    "bytes": 5853109,
-    "lines": 1640,
-    "gzip_bytes": 1588825,
-    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/dc2e59fa0529c78fade01d552436b125340642c842e670e7f5e8f3faa7cd9160.jsonl.gz"
+    "sha256": "ec03b680c1d31013cf8da1b5aa2781dad96d6321448b4be48582badf6bdf7afa",
+    "bytes": 6352203,
+    "lines": 1755,
+    "gzip_bytes": 1727298,
+    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/ec03b680c1d31013cf8da1b5aa2781dad96d6321448b4be48582badf6bdf7afa.jsonl.gz"
   },
   "subagents": [
     {
@@ -1032,6 +1046,14 @@
       "summary": "Auto-resume blocked setup retries, split watcher attention label, and tend runner from queue watch",
       "body": "llm-dlc/tools/proof_line.py: exclude superseded jobs (supersededBy) in jobs_of() so replaced Gradle/jmh failures never permanently poison stuck/attention (#1775, #1078); during setup, auto-resume once per distinct blocked-only job set (up to OWED_LIMIT times per run, recorded in entry['continued']) when a readiness resolution returns and blocks dependent tasks; record structured actor ('person' only for sign-in stops, 'watcher' otherwise) on entry['attention'].\n\nllm-dlc/tools/families.py: add 'watcher' to OUTSIDE and return attention_actor(attention) in stand() and signature() so brief_queue.py families/status displays 'waits for a watcher' instead of misleadingly showing 'waits for a person' for watcher-actionable stops (#1775, #1078).\n\nllm-dlc/tools/queue_keeping.py & brief_queue.py: factor run-independent ensure_runner() and tend_watch() (collecting finished jobs, admitting unanswered readiness resolutions, and starting/nudging jobs/pipeline.py run on the host side while respecting drain and unanswered readiness) and call tend_watch() inside brief_queue.py watch_look() so setup pin/resolution jobs do not sit idle waiting for another run's single_run.py wait.",
       "log_sha256": "9c3fef06ea71f7df232a2d4926af959702751ded1df38a0c77498304889c39c0"
+    },
+    {
+      "change_id": "xqlupvzrxrsqpyxplwzkwrxmqpntkryp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name a writer-retained brief by its absolute path for a run in a workspace",
+      "body": "With the local commit writer active (initialized and activated at the family boundary on 2026-12-12, at the user's word), brief_queue.prompt_files handed single_run.py start the writer's retained copy of an approved brief, .git/itl-writer-v1/run-inputs/DIGEST under the checkout. single_run.brief_named looked for it at the same path in the run's workspace, where no .git exists, and refused, so the first start after the cutover (17-one-session-per-brief-phase in foundation-domain-streams) failed at domain-start. A file under .git or .jj is now named by its absolute path, as a file outside the checkout is. A unit test covers it. The cutover was then rolled back for other reasons (Claude Code record types the writer's capture does not know, backlog N166), so this matters again when the writer returns; main:9 plans to narrow the exception to the run-inputs folder in its N166 work. The tests chosen from the change passed apart from three files that failed only while the writer was installed on this host (test_rehearsal, test_worker_view, test_performance).",
+      "log_sha256": "ec03b680c1d31013cf8da1b5aa2781dad96d6321448b4be48582badf6bdf7afa"
     }
   ],
   "logs": {
@@ -1341,12 +1363,6 @@
       "gzip_bytes": 307574,
       "url": "https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/db04133d8556790411c8612f58088bd3586efd4d62e6538946faed3934ec8a97.jsonl.gz"
     },
-    "dc2e59fa0529c78fade01d552436b125340642c842e670e7f5e8f3faa7cd9160": {
-      "bytes": 5853109,
-      "lines": 1640,
-      "gzip_bytes": 1588825,
-      "url": null
-    },
     "dd114d4b00ff8d007a1da9d2bf0068182e8fab7c203c2853971937d25652de10": {
       "bytes": 5633554,
       "lines": 1533,
@@ -1375,6 +1391,12 @@
       "bytes": 5057694,
       "lines": 1341,
       "gzip_bytes": 1398422,
+      "url": null
+    },
+    "ec03b680c1d31013cf8da1b5aa2781dad96d6321448b4be48582badf6bdf7afa": {
+      "bytes": 6352203,
+      "lines": 1755,
+      "gzip_bytes": 1727298,
       "url": null
     },
     "ef134bedb03dd54e4d78168241a445bde84912e9e183f5d943548f4df961b432": {
