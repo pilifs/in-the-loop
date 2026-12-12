@@ -41752,6 +41752,14 @@
       "summary": "Merge the single-agent run pr-commons-text-770-14083ddc97d3-generate...",
       "body": "The single-agent run pr-commons-text-770-14083ddc97d3-generate (session 462f6d65-f1c3-4efd-81d8-16f8007a84df) worked in the workspace proof-line-9e0e1904cdf0674a6a while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "79a1dbf2be18baa6bc5ac08e5cc032230088359a48f6de87acc32308c87c54c2"
+    },
+    {
+      "change_id": "yyxqyspyllolxlzvupykztymyrywnxnt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the script inventory up to the landed scripts",
+      "body": "The landing of the workspace proof-line-9e0e1904cdf0674a6a left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/public/controls/singleton_edit_cost.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
+      "log_sha256": "79a1dbf2be18baa6bc5ac08e5cc032230088359a48f6de87acc32308c87c54c2"
     }
   ],
   "logs": {
