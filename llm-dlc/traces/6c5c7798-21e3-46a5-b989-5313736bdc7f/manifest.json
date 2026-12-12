@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "ended",
+  "status": "open",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-12T00:48:05.007Z",
-  "duration_seconds": 2272838,
+  "ended": "2026-12-12T01:12:36.073Z",
+  "duration_seconds": 2274309,
   "stats": {
-    "turns": 3854,
-    "api_calls": 16929,
-    "tool_calls": 14737,
+    "turns": 3855,
+    "api_calls": 16932,
+    "tool_calls": 14739,
     "tool_errors": 148,
     "compactions": 40,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 41984,
-      "output_tokens": 6857257,
-      "cache_read_input_tokens": 5374084663,
-      "cache_creation_input_tokens": 24202512
+      "input_tokens": 41992,
+      "output_tokens": 6857936,
+      "cache_read_input_tokens": 5374666914,
+      "cache_creation_input_tokens": 24203969
     }
   },
   "tools": {
-    "Bash": 14134,
+    "Bash": 14136,
     "SendMessage": 297,
     "Edit": 93,
     "ToolSearch": 48,
@@ -670,24 +670,24 @@
     {
       "index": 40,
       "started": "2026-12-11T20:24:14.623Z",
-      "ended": "2026-12-12T00:48:05.007Z",
-      "turns": 18,
-      "api_calls": 77,
+      "ended": "2026-12-12T01:12:36.073Z",
+      "turns": 19,
+      "api_calls": 80,
       "usage": {
-        "input_tokens": 186,
-        "output_tokens": 28133,
-        "cache_read_input_tokens": 12579205,
-        "cache_creation_input_tokens": 179839
+        "input_tokens": 194,
+        "output_tokens": 28812,
+        "cache_read_input_tokens": 13161456,
+        "cache_creation_input_tokens": 181296
       },
-      "peak_context_tokens": 193573
+      "peak_context_tokens": 195030
     }
   ],
   "log": {
-    "sha256": "221e6b8c52163b9eec7c22a8c818affcc91272218d65fdc60ba69eb53c579b21",
-    "bytes": 269180846,
-    "lines": 157083,
-    "gzip_bytes": 42887556,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/221e6b8c52163b9eec7c22a8c818affcc91272218d65fdc60ba69eb53c579b21.jsonl.gz"
+    "sha256": "c8e3a3270ce3ea936cf15185e6ca5fda45546823a0348f506576a7cea1291512",
+    "bytes": 269209224,
+    "lines": 157104,
+    "gzip_bytes": 42889527,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/c8e3a3270ce3ea936cf15185e6ca5fda45546823a0348f506576a7cea1291512.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -49421,115 +49421,123 @@
     },
     {
       "change_id": "zvpzklzuzzwxvvkttvptvppmmnnzvvos",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "cfdd31f5726b7a8c4edbf19fe2bfedef7f70f930",
+      "immutable": true,
       "summary": "Freeze the intake effort and its evidence before the phase",
       "body": "pr-commons-text-770-14083ddc97d3-brief-setup",
       "log_sha256": "714c7bb93c9850f072a5c20ddca1c19152e0a007829dd9d6822a8375493727e1"
     },
     {
       "change_id": "rlrymotslrlppwmoyvrpxykqzxtxsqvy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "eb8c9e7ea80f3a61b893415e13361f5e43d3385c",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-commons-text-770-14083ddc97d3-brief-setup owns the setup phase of its pinned comparison.",
       "log_sha256": "b697d6e937c7ddb0f9942bacd17c4b0719b4f840e8a9bc70a25245b972a59fd3"
     },
     {
       "change_id": "vsluxvzvnntrpkprvxvytvqvtxwulqxy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f49ccd493516e3cef6bb6f197f4c86c0887afb4d",
+      "immutable": true,
       "summary": "Record the watcher’s decisions and queue log for pr-commons-text-770-14083ddc97d3-brief-setup",
       "body": "Record the watcher’s progress on the single-agent run pr-commons-text-770-14083ddc97d3-brief-setup before landing its work.",
       "log_sha256": "b697d6e937c7ddb0f9942bacd17c4b0719b4f840e8a9bc70a25245b972a59fd3"
     },
     {
       "change_id": "ouvsponzywvwrxzvzwtwtkytutzrrnmv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c2634bb0a39cef9b17676027e2017eaf28d2702a",
+      "immutable": true,
       "summary": "Merge the single-agent run pr-commons-text-770-14083ddc97d3-brief-set...",
       "body": "The single-agent run pr-commons-text-770-14083ddc97d3-brief-setup (session 4ecb276a-5935-4a8b-a961-90c7404b74d2) worked in the workspace proof-line-9e0e1904cdf0674a6a while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "b697d6e937c7ddb0f9942bacd17c4b0719b4f840e8a9bc70a25245b972a59fd3"
     },
     {
       "change_id": "mrxnwtzywlukqtsnmrkmxztrxtlxkmyu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c7a85e588b4011d96d93e46f7d2043a610aee125",
+      "immutable": true,
       "summary": "Record the completed project phase",
       "body": "pr-commons-text-770-14083ddc97d3-brief-setup finished its pinned setup phase.",
       "log_sha256": "b697d6e937c7ddb0f9942bacd17c4b0719b4f840e8a9bc70a25245b972a59fd3"
     },
     {
       "change_id": "sztmpxswowsosqrmkrvlslosrsomvpzp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b9ef3d6a23e9b0b4aef87e78f5bab756bed93be8",
+      "immutable": true,
       "summary": "Put the setup record of pr-commons-text-770-14083ddc97d3-brief into its brief",
       "body": "The setup run pr-commons-text-770-14083ddc97d3-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/pr-commons-text-770-14083ddc97d3-brief.md and ~/code/in-the-loop/verification/projects/apache/commons-text/770/52c1e545be7c0c0fad766e4133a055706f4a222d-14657580972a27e504d08c1057699aaa31e0e6bc/assessments/packaged-caller-qualification/pr-commons-text-770-14083ddc97d3-brief.md, for the domain agent.",
       "log_sha256": "221e6b8c52163b9eec7c22a8c818affcc91272218d65fdc60ba69eb53c579b21"
     },
     {
       "change_id": "mlspsrwwyqrrozsxktwzusnlouosykvk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6100ceda3e4b8c85b38cf7c9773338b97d3a11b8",
+      "immutable": true,
       "summary": "Freeze the intake effort and its evidence before the phase",
       "body": "pr-commons-text-770-14083ddc97d3-brief",
       "log_sha256": "221e6b8c52163b9eec7c22a8c818affcc91272218d65fdc60ba69eb53c579b21"
     },
     {
       "change_id": "tlnozlnytrsxvvowvxmyoyvnoxyrtpux",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "52d74f412f0061108096b61e902c0e8301235a63",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-commons-text-770-14083ddc97d3-brief owns the domain phase of its pinned comparison.",
       "log_sha256": "221e6b8c52163b9eec7c22a8c818affcc91272218d65fdc60ba69eb53c579b21"
     },
     {
       "change_id": "wwvwqllzqvzuynzywmyuwmluqwsuwupu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "296860baab47bc298e9acfa567eb862712605b72",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261212-002413-pr-commons-text-770-review-db71bb57: passed: 1 passed step(s) in 1m02s, peak 964.5 MiB (estimated 10m00s, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the queue watcher (`brief_queue.py watch`).",
       "log_sha256": "221e6b8c52163b9eec7c22a8c818affcc91272218d65fdc60ba69eb53c579b21"
     },
     {
       "change_id": "rvlvntxkqzszwrsnpmktuztuuymmkono",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "965818ea38583fa38aa11b80cd2753259a77accb",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261212-002413-pr-commons-text-770-review-219cf136: passed: 1 passed step(s) in 1m03s, peak 932.6 MiB (estimated 10m00s, 6.0 GiB); 30 output file(s) changed Applied 30 output(s). Collected by the queue watcher (`brief_queue.py watch`).",
       "log_sha256": "221e6b8c52163b9eec7c22a8c818affcc91272218d65fdc60ba69eb53c579b21"
     },
     {
       "change_id": "zmxmlmyonpnkqwtlsypwuqzxsottzytt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7be4db0629e11e05bf9f6d990b79199798c2ac01",
+      "immutable": true,
       "summary": "Record the watcher’s decisions and queue log for pr-commons-text-770-14083ddc97d3-brief",
       "body": "Record the watcher’s progress on the single-agent run pr-commons-text-770-14083ddc97d3-brief before landing its work.",
       "log_sha256": "221e6b8c52163b9eec7c22a8c818affcc91272218d65fdc60ba69eb53c579b21"
     },
     {
       "change_id": "nzkwswzqstskqrlxzvzkwnmsrozsxsll",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a0d4e4af91814ef0dccb10a7b04013b5a867cdeb",
+      "immutable": true,
       "summary": "Merge the single-agent run pr-commons-text-770-14083ddc97d3-brief int...",
       "body": "The single-agent run pr-commons-text-770-14083ddc97d3-brief (session ae452d55-49d5-4b8c-9b36-68a7994c6bc7) worked in the workspace proof-line-9e0e1904cdf0674a6a while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "221e6b8c52163b9eec7c22a8c818affcc91272218d65fdc60ba69eb53c579b21"
     },
     {
       "change_id": "qqrrttukkvwlxuxylxyqvstlzlvwvpzo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "227b0f767dca31475e21d89908da8d63478aafcd",
+      "immutable": true,
       "summary": "Bring the review candidates up to the landed reviews",
       "body": "The landing brought reviews whose findings verification/review-candidates.md did not list yet, or no longer lists as they are: review_candidates.py rendered it again from every published review (0 candidate(s) new to the page). The page is generated; what was decided about a candidate is in verification/review-candidates.json.",
       "log_sha256": "221e6b8c52163b9eec7c22a8c818affcc91272218d65fdc60ba69eb53c579b21"
     },
     {
       "change_id": "uwxwkkusumpknszkyulrtkrnpzxymnwr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "97642ae59333cee32ee39adf1e8ec9bd6811a009",
+      "immutable": true,
       "summary": "Record the completed project phase",
       "body": "pr-commons-text-770-14083ddc97d3-brief finished its pinned domain phase.",
       "log_sha256": "221e6b8c52163b9eec7c22a8c818affcc91272218d65fdc60ba69eb53c579b21"
+    },
+    {
+      "change_id": "woyklvpslkvrktzmovlxpkovozwymxlq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Seal round 5 of in-the-loop-merge-intake-hardening-2",
+      "body": "Every membership of round 5 of the brief in-the-loop-merge-intake-hardening-2 has a landed report or a recorded disposition (1 reported). The results receipt llm-dlc/loops/rounds/in-the-loop-merge-intake-hardening-2/5/results/ab6c4ae6579614a9b5dcc3c09d0610100f6ef558a2c290e9a09cf47e45a0b850.json is the round's one record of them, and llm-dlc/loops/rounds/in-the-loop-merge-intake-hardening-2/5/results/ab6c4ae6579614a9b5dcc3c09d0610100f6ef558a2c290e9a09cf47e45a0b850.md is what the brief's next phase is given.",
+      "log_sha256": "c8e3a3270ce3ea936cf15185e6ca5fda45546823a0348f506576a7cea1291512"
     }
   ],
   "logs": {
@@ -64327,6 +64335,12 @@
       "lines": null,
       "gzip_bytes": null,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/c8af6760e9a5311a860a420b1e4ef250490da52a6c0c9d8c0313db182a910b8a.jsonl.gz"
+    },
+    "c8e3a3270ce3ea936cf15185e6ca5fda45546823a0348f506576a7cea1291512": {
+      "bytes": 269209224,
+      "lines": 157104,
+      "gzip_bytes": 42889527,
+      "url": null
     },
     "c8ed237e3c4d074da68c6edaa4358ca31367a5fe9df654d4943ba2d51b5c0cd3": {
       "bytes": null,
