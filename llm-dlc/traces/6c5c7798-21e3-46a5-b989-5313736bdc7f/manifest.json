@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-12T23:52:08.953Z",
-  "duration_seconds": 2355882,
+  "ended": "2026-12-12T23:54:14.627Z",
+  "duration_seconds": 2356008,
   "stats": {
     "turns": 3870,
-    "api_calls": 17130,
-    "tool_calls": 14933,
+    "api_calls": 17135,
+    "tool_calls": 14938,
     "tool_errors": 152,
     "compactions": 40,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 42426,
-      "output_tokens": 6976424,
-      "cache_read_input_tokens": 5434463345,
-      "cache_creation_input_tokens": 24680879
+      "input_tokens": 42436,
+      "output_tokens": 6980062,
+      "cache_read_input_tokens": 5436522659,
+      "cache_creation_input_tokens": 24688523
     }
   },
   "tools": {
-    "Bash": 14322,
+    "Bash": 14327,
     "SendMessage": 297,
     "Edit": 95,
     "ToolSearch": 49,
@@ -672,24 +672,24 @@
     {
       "index": 40,
       "started": "2026-12-11T20:24:14.623Z",
-      "ended": "2026-12-12T23:52:08.953Z",
+      "ended": "2026-12-12T23:54:14.627Z",
       "turns": 34,
-      "api_calls": 278,
+      "api_calls": 283,
       "usage": {
-        "input_tokens": 628,
-        "output_tokens": 147300,
-        "cache_read_input_tokens": 72957887,
-        "cache_creation_input_tokens": 658206
+        "input_tokens": 638,
+        "output_tokens": 150938,
+        "cache_read_input_tokens": 75017201,
+        "cache_creation_input_tokens": 665850
       },
-      "peak_context_tokens": 408874
+      "peak_context_tokens": 416518
     }
   ],
   "log": {
-    "sha256": "0d3e4012549d09a6ceba12259d53319d4b07462478213ccbadf7ec555dbcb70d",
-    "bytes": 272423638,
-    "lines": 159268,
-    "gzip_bytes": 43311433,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/0d3e4012549d09a6ceba12259d53319d4b07462478213ccbadf7ec555dbcb70d.jsonl.gz"
+    "sha256": "cfaf17abc9ae1e375d614eeb0e47c05a37334ca41e596acd888af7d729136bf4",
+    "bytes": 272528517,
+    "lines": 159332,
+    "gzip_bytes": 43325536,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/cfaf17abc9ae1e375d614eeb0e47c05a37334ca41e596acd888af7d729136bf4.jsonl.gz"
   },
   "subagents": [
     {
@@ -49840,6 +49840,14 @@
       "summary": "Land main:9's pre-landing review phase for product briefs",
       "body": "Merges qznpyxku (58e6e0815e18) from the product-review-fixer workspace (agy, main:9), at the user's word (2026-12-12). It adds a non-blocking review and fixer phase that runs right before a product brief's domain landing (including entries already running, such as 17, once they finish). Review sessions are kept per client, skipped at intermediate await-round pauses and for zero-commit workspaces, and they never block landing: a failure is logged, noted for the user and the landing goes ahead. It also adds the review settings to the queue (kinds, schema, defaults), its template, and the orchestrate-run review page. The only conflict was 4e845798's trace manifest, regenerated. Of the tests chosen from the merge, 100 of 101 targets passed. The workflow replay differed in one recorded output, the queue defaults of hold-after-visibility, by exactly the nine new review settings. Its format-v1 overlay value was updated and all 25 cases match.",
       "log_sha256": "0d3e4012549d09a6ceba12259d53319d4b07462478213ccbadf7ec555dbcb70d"
+    },
+    {
+      "change_id": "pqnvkstyxpuypzunstuvupmwwrvoprzy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of durable-brief-records on the brief queue",
+      "body": "`brief_queue.py set durable-brief-records`: {\"holdAfter\": \"yes\", \"session\": \"previous\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "cfaf17abc9ae1e375d614eeb0e47c05a37334ca41e596acd888af7d729136bf4"
     }
   ],
   "logs": {
@@ -65216,6 +65224,12 @@
       "lines": 74536,
       "gzip_bytes": 19224891,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/cf9cace729997d7bbfea5e772cd4b910305b3ba62ae8daa8f570317e284aa77e.jsonl.gz"
+    },
+    "cfaf17abc9ae1e375d614eeb0e47c05a37334ca41e596acd888af7d729136bf4": {
+      "bytes": 272528517,
+      "lines": 159332,
+      "gzip_bytes": 43325536,
+      "url": null
     },
     "cfb03af0fef161d93f9e5c32a87ee82d584ed546b368dc62850d81f5382263fe": {
       "bytes": 214314056,

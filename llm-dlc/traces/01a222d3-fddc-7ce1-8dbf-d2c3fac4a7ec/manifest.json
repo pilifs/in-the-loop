@@ -7005,6 +7005,14 @@
       "summary": "Land main:9's pre-landing review phase for product briefs",
       "body": "Merges qznpyxku (58e6e0815e18) from the product-review-fixer workspace (agy, main:9), at the user's word (2026-12-12). It adds a non-blocking review and fixer phase that runs right before a product brief's domain landing (including entries already running, such as 17, once they finish). Review sessions are kept per client, skipped at intermediate await-round pauses and for zero-commit workspaces, and they never block landing: a failure is logged, noted for the user and the landing goes ahead. It also adds the review settings to the queue (kinds, schema, defaults), its template, and the orchestrate-run review page. The only conflict was 4e845798's trace manifest, regenerated. Of the tests chosen from the merge, 100 of 101 targets passed. The workflow replay differed in one recorded output, the queue defaults of hold-after-visibility, by exactly the nine new review settings. Its format-v1 overlay value was updated and all 25 cases match.",
       "log_sha256": "edb391043cbcdac151f5fe870a1a6eb3d2b2b7fb9ffd3a118415d1c9396fd7d5"
+    },
+    {
+      "change_id": "pqnvkstyxpuypzunstuvupmwwrvoprzy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of durable-brief-records on the brief queue",
+      "body": "`brief_queue.py set durable-brief-records`: {\"holdAfter\": \"yes\", \"session\": \"previous\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "edb391043cbcdac151f5fe870a1a6eb3d2b2b7fb9ffd3a118415d1c9396fd7d5"
     }
   ],
   "logs": {

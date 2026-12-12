@@ -12,27 +12,27 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-12T22:49:01Z",
-  "ended": "2026-12-12T23:52:44Z",
-  "duration_seconds": 3823,
+  "ended": "2026-12-12T23:54:35Z",
+  "duration_seconds": 3934,
   "stats": {
     "turns": 2,
-    "api_calls": 91,
-    "tool_calls": 174,
+    "api_calls": 99,
+    "tool_calls": 184,
     "tool_errors": 14,
     "compactions": 1,
     "peak_context_tokens": 498204,
     "usage": {
-      "input_tokens": 677617,
-      "output_tokens": 140505,
-      "cache_read_input_tokens": 20088244,
+      "input_tokens": 702566,
+      "output_tokens": 143973,
+      "cache_read_input_tokens": 21114817,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 76,
-    "Read": 54,
+    "Bash": 79,
+    "Read": 60,
     "Edit": 25,
-    "update_steps": 8,
+    "update_steps": 9,
     "Agent": 4,
     "AskUserQuestion": 3,
     "manage_task": 2,
@@ -82,24 +82,24 @@
     {
       "index": 1,
       "started": "2026-12-12T23:28:10Z",
-      "ended": "2026-12-12T23:52:44Z",
+      "ended": "2026-12-12T23:54:35Z",
       "turns": 0,
-      "api_calls": 28,
+      "api_calls": 36,
       "usage": {
-        "input_tokens": 149780,
-        "output_tokens": 15061,
-        "cache_read_input_tokens": 2196838,
+        "input_tokens": 174729,
+        "output_tokens": 18529,
+        "cache_read_input_tokens": 3223411,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 121990
+      "peak_context_tokens": 137342
     }
   ],
   "log": {
-    "sha256": "43e8d5807a720e5540859a8d3a2bdc0bf09d89d273892024a636af538ae48958",
-    "bytes": 1515827,
-    "lines": 281,
-    "gzip_bytes": 426886,
-    "path": "llm-dlc/traces/14a706af-d22f-4639-ac68-c92e3b38a533/logs/43e8d5807a720e5540859a8d3a2bdc0bf09d89d273892024a636af538ae48958.jsonl.gz"
+    "sha256": "6dc9dc2ef0cdac65c25dcdebaaf436b144baf28b8201c10bb907b4a8939cf64f",
+    "bytes": 1557738,
+    "lines": 300,
+    "gzip_bytes": 439405,
+    "path": "llm-dlc/traces/14a706af-d22f-4639-ac68-c92e3b38a533/logs/6dc9dc2ef0cdac65c25dcdebaaf436b144baf28b8201c10bb907b4a8939cf64f.jsonl.gz"
   },
   "subagents": [
     {
@@ -237,12 +237,28 @@
       "log_sha256": "f8a40287cac7fcc5b34137ad6ca8353a84e972dccd3de0127aed9244e49fec60"
     },
     {
+      "change_id": "lrykmsromqpxqvylzzmwyunsuozkklqv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Align upcoming briefs and fix four blocking pipeline bugs",
+      "body": "Reconciled all seven queued/upcoming briefs (16, 09-2, 11, 12, 13, 14, 15) plus operating-notes.md and VF-124 against current repository state and operator decisions, and fixed four blocking tool bugs discovered during the audit:\n\n- Multi-arm intake & wave views (merge_intake.py, merge_project.py, merge_wave_view.py): scope v2 effort_at() escalation/attempt tracking and gen lookup by arm, assessment, and policyConfig so matched v2 vs fixed arms do not collide under one comparison.json; preserve per-position registrations and per-slot publications/memberships without overwriting.\n- VF-061 flagged-session guard (brief_queue.py): refuse to return a provider-policy-flagged session from previous_session() and reject explicit flagged session UUIDs in add, set, and domain-start.\n- Unresolved comparison blocker guard (proof_line.py): withhold generate-start with blocker=routing when comparison.json records an unresolved blocker.\n- Lean private-HOME path resolution (lean_kernel.py, lean_application.py): resolve ~/ locked paths against both HOME and the real passwd home directory, and resolve JDK/JAR bindings by digest across ITL_JDK_ROOT, locked paths, JAVA_HOME/javac, and real-home caches.\n- Upcoming briefs & docs: removed the 14-day/10-merge live observation window from 09-2; relaxed the brief-11 freeze for H3/H4/H5 authoring, missing Lean readiness receipts, and private staging-writer replay; reconciled 16 placement/holdAfter/17 dependency, 12 single-parent commands/stale leads, 13 product kind/setup/Transfer-20 pins/gRPC #13083/Jackson #905, 14 standalone transfer-10-round-3 family with fresh domain sessions, and 15 assisted-only whole-checkout rounds (with operating-notes.md, VF-124, and test_worker_view.py aligned).\n\nVerified with lib/tools/test_costs.py estimate + lint, llm-dlc/tools/retired.py check (0 problems), lib/tools/test_costs.py run --changed (101/102 suites + cargo test passed on initial run; updated stale worker_view.py seal assertion in test_worker_view.py and re-ran all 46 tests in test_worker_view.py OK).",
+      "log_sha256": "f21bd3a4d7373764848b779f5bf7c98cc86fab519567e1c3ea81f5c2840a0bab"
+    },
+    {
       "change_id": "svnwpprqurtlvtkxrtvznpzskymrmluu",
       "commit_id": null,
       "immutable": false,
       "summary": "Land main:9's pre-landing review phase for product briefs",
       "body": "Merges qznpyxku (58e6e0815e18) from the product-review-fixer workspace (agy, main:9), at the user's word (2026-12-12). It adds a non-blocking review and fixer phase that runs right before a product brief's domain landing (including entries already running, such as 17, once they finish). Review sessions are kept per client, skipped at intermediate await-round pauses and for zero-commit workspaces, and they never block landing: a failure is logged, noted for the user and the landing goes ahead. It also adds the review settings to the queue (kinds, schema, defaults), its template, and the orchestrate-run review page. The only conflict was 4e845798's trace manifest, regenerated. Of the tests chosen from the merge, 100 of 101 targets passed. The workflow replay differed in one recorded output, the queue defaults of hold-after-visibility, by exactly the nine new review settings. Its format-v1 overlay value was updated and all 25 cases match.",
       "log_sha256": "43e8d5807a720e5540859a8d3a2bdc0bf09d89d273892024a636af538ae48958"
+    },
+    {
+      "change_id": "pqnvkstyxpuypzunstuvupmwwrvoprzy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of durable-brief-records on the brief queue",
+      "body": "`brief_queue.py set durable-brief-records`: {\"holdAfter\": \"yes\", \"session\": \"previous\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "6dc9dc2ef0cdac65c25dcdebaaf436b144baf28b8201c10bb907b4a8939cf64f"
     }
   ],
   "logs": {
@@ -262,6 +278,12 @@
       "bytes": 207652,
       "lines": 53,
       "gzip_bytes": 49144,
+      "url": null
+    },
+    "6dc9dc2ef0cdac65c25dcdebaaf436b144baf28b8201c10bb907b4a8939cf64f": {
+      "bytes": 1557738,
+      "lines": 300,
+      "gzip_bytes": 439405,
       "url": null
     },
     "904b902902643ff0bbc675ecf73f3d909ac7c1f2f656ea7d8e967652ed9a6d93": {
@@ -286,6 +308,12 @@
       "bytes": 1532792,
       "lines": 175,
       "gzip_bytes": 429301,
+      "url": null
+    },
+    "f21bd3a4d7373764848b779f5bf7c98cc86fab519567e1c3ea81f5c2840a0bab": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "f8a40287cac7fcc5b34137ad6ca8353a84e972dccd3de0127aed9244e49fec60": {
