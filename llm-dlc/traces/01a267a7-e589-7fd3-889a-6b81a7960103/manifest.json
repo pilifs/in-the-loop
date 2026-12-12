@@ -1,0 +1,76 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a267a7-e589-7fd3-889a-6b81a7960103",
+  "status": "open",
+  "title": null,
+  "first_prompt": null,
+  "client": {
+    "tool": "codex",
+    "version": "0.174.0"
+  },
+  "models": [],
+  "started": "2026-12-12T00:29:46.269Z",
+  "ended": "2026-12-12T00:29:46.273Z",
+  "duration_seconds": 0,
+  "stats": {
+    "turns": 0,
+    "api_calls": 0,
+    "tool_calls": 0,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 0,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {},
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-12T00:29:46.269Z",
+      "ended": "2026-12-12T00:29:46.273Z",
+      "turns": 0,
+      "api_calls": 0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 0
+    }
+  ],
+  "log": {
+    "sha256": "77aafc9db81089ed22c57c5b6ed985122e79c62f8a91df20832bfffb048f062f",
+    "bytes": 24951,
+    "lines": 3,
+    "gzip_bytes": 7666,
+    "path": "llm-dlc/traces/01a267a7-e589-7fd3-889a-6b81a7960103/logs/77aafc9db81089ed22c57c5b6ed985122e79c62f8a91df20832bfffb048f062f.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "uzytmlvollrxqzrrnolpqytklxwozukr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up packaged-caller-qualification for commons-text #770 from the reused setup",
+      "body": "This assessment's comparison record names the original setup request verification/setups/pr-commons-text-770-f21c1d94a919/request.json (case pr-770, setup.created false), so the setup reuses it unchanged and submits no new job. Its three receipts are ready: landed-tests at tests-run (2dbc4f53acb6, 886 tests), caller-runtime at builds (4ed259a23b00) and attached-test-jar at builds (62b8f72e4402). Nothing is withheld. These are the plan's route, compile, observation and checker tasks under the plan's own names, on Temurin 21.0.13 as the plan's feature-21 pins ask. expand rewrote the request's template digest, and that edit was restored, because a later assessment may not land the reused folder. The decisions are noted in the setup page rather than filed with setup.py judge, which would write into that folder. Verified: setup.py record exits 0 with every plan task ready; readiness.py entries reads all three receipts; classpath.py write gives each side's class path; the packaged reader's SHA-256 matches the brief.",
+      "log_sha256": "77aafc9db81089ed22c57c5b6ed985122e79c62f8a91df20832bfffb048f062f"
+    }
+  ],
+  "logs": {
+    "77aafc9db81089ed22c57c5b6ed985122e79c62f8a91df20832bfffb048f062f": {
+      "bytes": 24951,
+      "lines": 3,
+      "gzip_bytes": 7666,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-9e0e1904cdf0674a6a"
+}
