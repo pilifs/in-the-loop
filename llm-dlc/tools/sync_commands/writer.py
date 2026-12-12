@@ -126,6 +126,10 @@ def run(services: Services, argv: list[str]) -> int:
     backup.add_argument("--to", required=True)
     restore = commands.add_parser("restore", help="restore a verified paused boundary to an empty authority")
     restore.add_argument("--from", dest="source", required=True)
+    rollback = commands.add_parser(
+        "rollback", help="retire a paused pre-admission writer installation after verifying its backup"
+    )
+    rollback.add_argument("--backup", required=True)
     commands.add_parser("pause", help="fence admission and new effect leases")
     resume_writer = commands.add_parser("activate", help="resume a compatible writer after reconciliation")
     resume_writer.add_argument("--version", type=int, default=1)
@@ -247,13 +251,15 @@ def run(services: Services, argv: list[str]) -> int:
                     writer.reconcile(ledger)
                     writer_migration.import_baseline(writer)
                     result = writer.set_mode("active", args.version)
-        elif args.action in ("backup", "restore"):
+        elif args.action in ("backup", "restore", "rollback"):
             import writer_recovery
 
             result = (
                 writer_recovery.backup(writer, args.to, services.state.STATE)
                 if args.action == "backup"
                 else writer_recovery.restore(writer, args.source, services.state.STATE)
+                if args.action == "restore"
+                else writer_recovery.rollback(services, writer, args.backup)
             )
         elif args.action == "status" and not writer.ref(LINE):
             result = {

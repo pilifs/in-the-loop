@@ -11,7 +11,7 @@ import tempfile
 
 import artifacts
 from capture_store import CaptureStore
-from commit_writer import JOURNAL, LINE, PREFIX, WriterError, full_sha, key, path_scope
+from commit_writer import BASE, CONTROL, JOURNAL, LINE, PREFIX, WriterError, full_sha, key, path_scope
 import run_record
 
 CONTROL_FILES = ("watch.json", "continue.md", "first.md", "messages.jsonl")
@@ -216,9 +216,13 @@ def _backup(authority, destination, state_root, witness, version):
     }
 
 
-def restore(authority, directory, state_root=None):
+def verify_backup(authority, directory):
+    """Verify a paused writer backup directory's schema, file digests, Git bundle and SQLite integrity."""
     source = Path(directory).resolve()
-    descriptor = json.loads((source / "boundary.json").read_bytes())
+    boundary_file = source / "boundary.json"
+    if not boundary_file.is_file() or boundary_file.is_symlink():
+        raise WriterError("missing writer backup boundary.json")
+    descriptor = json.loads(boundary_file.read_bytes())
     if descriptor.get("schema") != "itl-writer-backup/v1":
         raise WriterError("unsupported writer backup")
     hold = descriptor["refs"]
@@ -226,6 +230,7 @@ def restore(authority, directory, state_root=None):
         any(not name.startswith(PREFIX) for name in hold)
         or hold.get(LINE) != descriptor["tip"]
         or hold.get(JOURNAL) != descriptor["cursor"]
+        or hold.get(CONTROL) != descriptor["barrier"]
     ):
         raise WriterError("backup does not identify one canonical boundary")
     for ref, oid in hold.items():
@@ -261,6 +266,24 @@ def restore(authority, directory, state_root=None):
             or file_hash(path) != sha
         ):
             raise WriterError("damaged recovery file " + name)
+    if "refs.bundle" not in descriptor["files"] or "events.sqlite" not in descriptor["files"]:
+        raise WriterError("backup is missing refs.bundle or events.sqlite")
+    bundle = str(source / "refs.bundle")
+    authority.call("bundle", "verify", bundle)
+    actual = dict(
+        reversed(line.split(" ", 1))
+        for line in authority.call("bundle", "list-heads", bundle).decode().splitlines()
+    )
+    if actual != hold:
+        raise WriterError("Git bundle and boundary ref inventory differ")
+    with contextlib.closing(sqlite3.connect(f"file:{source / 'events.sqlite'}?mode=ro", uri=True)) as db:
+        if db.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
+            raise WriterError("backup events.sqlite failed integrity check")
+    return source, descriptor, hold
+
+
+def restore(authority, directory, state_root=None):
+    source, descriptor, hold = verify_backup(authority, directory)
     with authority.lock():
         identity = file_hash(source / "boundary.json")
         intent = authority.directory / "restore-intent"
@@ -279,13 +302,6 @@ def restore(authority, directory, state_root=None):
                 "uncertainLaunches": reconcile_launches(authority),
             }
         bundle = str(source / "refs.bundle")
-        authority.call("bundle", "verify", bundle)
-        actual = dict(
-            reversed(line.split(" ", 1))
-            for line in authority.call("bundle", "list-heads", bundle).decode().splitlines()
-        )
-        if actual != hold:
-            raise WriterError("Git bundle and boundary ref inventory differ")
         authority.call("bundle", "unbundle", bundle)
         artifacts.write_durably(intent, identity.encode())
         capture = CaptureStore()
@@ -322,8 +338,6 @@ def restore(authority, directory, state_root=None):
             elif binding.get("access") == "ordinary":
                 with contextlib.closing(artifacts.Archive()) as archive:
                     archive.seal_log(source / "ordinary" / (sha + ".gz"), sha, f"traces/{sid}/{sha}.jsonl", session=sid)
-        from commit_writer import CONTROL
-
         if (
             hold.get(CONTROL) != descriptor["barrier"]
             or authority.read(descriptor["barrier"])[0].get("mode") != "paused"
@@ -337,4 +351,133 @@ def restore(authority, directory, state_root=None):
         "state": "restored-paused",
         "mode": authority.mode(),
         "uncertainLaunches": reconcile_launches(authority),
+    }
+
+
+def rollback(services, authority, directory):
+    """Retire a paused pre-admission writer installation back to the previous writer in one exclusive window.
+    Refuses if any commit was admitted, the canonical line moved, a run already reserved/started, non-launch
+    or in-flight deliveries exist, or the verified backup disagrees with the live boundary. Preserves
+    .git/itl-writer-v1/ on disk and removes the four active refs in one conditional Git ref transaction."""
+    import checkpoint
+    import queue_state
+    import run_common
+    import writer_migration
+
+    root = authority.root
+    if queue_state.watcher_root(root) != root.resolve():
+        raise WriterError("roll back the authority from its integration workspace")
+    source, descriptor, hold = verify_backup(authority, directory)
+    expected_ref_names = {BASE, CONTROL, JOURNAL, LINE}
+    if set(hold) != expected_ref_names:
+        raise WriterError("pre-admission rollback requires a backup with only the four baseline writer refs")
+    reason = "superseded by pre-admission rollback"
+    with writer_migration.old_writers(services, root), authority.lock(), authority.effect_lock(exclusive=True):
+        if not authority.ref(BASE):
+            raise WriterError("no local writer installation to roll back")
+        mode = authority.mode()
+        if mode.get("mode") != "paused":
+            raise WriterError("pause the local writer before pre-admission rollback")
+        baseline = authority.baseline()
+        repo = baseline["repository"]
+        if repo != descriptor["repository"]:
+            raise WriterError("backup belongs to a different writer repository")
+        live = refs(authority)
+        if set(live) != expected_ref_names:
+            raise WriterError("pre-admission rollback refuses after non-baseline writer refs exist")
+        if live != hold:
+            raise WriterError("live writer refs differ from the verified backup")
+        if live[JOURNAL] != live[BASE] or live[LINE] != baseline["after"]:
+            raise WriterError("pre-admission rollback refuses after the canonical line advanced")
+        selected = checkpoint.resolve(services, "@-")
+        if selected["commit"] != live[LINE] or selected["conflict"] or run_common.working_parents(root) != [live[LINE]]:
+            raise WriterError("integration parent differs from the writer baseline")
+        if run_common.loops_in(root):
+            raise WriterError("pre-admission rollback refuses while a loop is active in the integration checkout")
+        cancelled, superseded = [], []
+        with authority.ledger() as ledger:
+            if ledger.db.execute("SELECT count(*) FROM attempts").fetchone()[0]:
+                raise WriterError("pre-admission rollback refuses after commit attempts have been recorded")
+            if ledger.db.execute("SELECT count(*) FROM events WHERE kind='CommitLanded'").fetchone()[0]:
+                raise WriterError("pre-admission rollback refuses after admitted commits")
+            with contextlib.closing(sqlite3.connect(f"file:{source / 'events.sqlite'}?mode=ro", uri=True)) as bdb:
+                b_cmds = bdb.execute("SELECT id, kind, state FROM commands ORDER BY id").fetchall()
+            l_cmds = [(r[0], r[1], r[2]) for r in ledger.db.execute("SELECT id, kind, state FROM commands ORDER BY id")]
+            if l_cmds != b_cmds:
+                raise WriterError("live command ledger differs from the verified backup")
+            commands = [ledger.command(r[0]) for r in ledger.db.execute("SELECT id FROM commands ORDER BY rowid")]
+            unstarted_runs: dict[str, dict] = {}
+            for cmd in commands:
+                kind, state = cmd["kind"], cmd["state"]
+                if kind in ("ApproveBriefGeneration", "CancelRunGeneration"):
+                    if state != "recorded":
+                        raise WriterError(f"pre-admission rollback refuses command {cmd['id']} in state {state}")
+                elif kind == "ContinueRun":
+                    if state not in ("recorded", "cancelled"):
+                        raise WriterError(
+                            f"pre-admission rollback refuses ContinueRun {cmd['id']} in state {state}"
+                        )
+                    run_name = cmd["payload"].get("run")
+                    if run_name:
+                        run_obj = run_record.Run(root, run_name)
+                        if run_obj.dir.exists() and run_obj.read().get("loop"):
+                            raise WriterError(f"pre-admission rollback refuses while run {run_name} has loop state")
+                    if state == "recorded":
+                        unstarted_runs[cmd["id"]] = cmd
+                else:
+                    raise WriterError(f"pre-admission rollback refuses non-baseline command {kind}")
+            event_command = {
+                row["id"]: json.loads(row["payload"]).get("command")
+                for row in ledger.db.execute("SELECT id, payload FROM events")
+            }
+            pending_launches = []
+            for row in ledger.db.execute("SELECT event, consumer, state, tries, detail FROM deliveries"):
+                if row["state"] == "done":
+                    detail = json.loads(row["detail"]) if row["detail"] else {}
+                    if row["consumer"] != "launch" or detail.get("state") != "superseded":
+                        raise WriterError(
+                            "pre-admission rollback refuses after non-superseded deliveries completed"
+                        )
+                    continue
+                if (
+                    row["state"] != "pending"
+                    or row["tries"] != 0
+                    or row["consumer"] != "launch"
+                    or event_command.get(row["event"]) not in unstarted_runs
+                ):
+                    raise WriterError(
+                        "pre-admission rollback refuses while deliveries are in flight or non-launch effects exist"
+                    )
+                pending_launches.append(row["event"])
+            for cmd_id, cmd in unstarted_runs.items():
+                run_name = cmd["payload"]["run"]
+                cancel = ledger.issue(
+                    repo,
+                    key(["cancel", cmd_id]),
+                    "CancelRunGeneration",
+                    "run-control/" + run_name,
+                    {"run": run_name, "leg": cmd_id, "reason": reason},
+                    [],
+                )
+                ledger.answer(cmd_id, "cancelled", {"state": "cancelled", "run": run_name, "reason": reason})
+                cancelled.append({"command": cmd_id, "run": run_name, "cancelCommand": cancel["id"]})
+            for event_id in pending_launches:
+                lease = ledger.claim("launch", event=event_id)
+                if not lease or not ledger.settle(lease, "done", {"state": "superseded", "reason": reason}):
+                    raise WriterError(f"failed to supersede pending launch delivery {event_id}")
+                superseded.append({"event": event_id, "consumer": "launch"})
+            if ledger.db.execute("SELECT count(*) FROM deliveries WHERE state!='done'").fetchone()[0]:
+                raise WriterError("pre-admission rollback left unsettled deliveries")
+        authority.transaction([f"delete {ref} {oid}" for ref, oid in sorted(live.items())])
+        if refs(authority):
+            raise WriterError("writer refs remained after pre-admission rollback")
+    return {
+        "state": "rolled-back",
+        "repository": repo,
+        "commit": live[LINE],
+        "retiredRefs": live,
+        "cancelledCommands": cancelled,
+        "supersededDeliveries": superseded,
+        "preservedDirectory": str(authority.directory),
+        "backup": str(source),
     }

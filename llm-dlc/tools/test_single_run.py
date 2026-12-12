@@ -1624,6 +1624,37 @@ class BriefNamed(unittest.TestCase):
                 with self.assertRaisesRegex(single_run.Problem, "is not in the workspace elsewhere"):
                     single_run.brief_named(run, str(root / "briefs/plain.md"), "elsewhere")
 
+    def test_only_non_symlink_retained_run_inputs_are_exempt_under_git_and_jj(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            root = base / "repo"
+            outside = base / "outside.md"
+            outside.write_text("# Outside file\n")
+            inputs = root / ".git/itl-writer-v1/run-inputs"
+            inputs.mkdir(parents=True)
+            (root / ".git/config").write_text("[core]\n")
+            (root / ".git/itl-writer-v1/events.sqlite").write_text("sqlite\n")
+            (inputs / "not-a-sha256").write_text("bad\n")
+            (inputs / ("cd" * 32)).symlink_to(outside)
+            (root / ".jj/repo").mkdir(parents=True)
+            (root / ".jj/repo/store").write_text("jj\n")
+            (root / "briefs").mkdir()
+            (root / "briefs/escape.md").symlink_to(root / ".git/config")
+            run = mock.Mock(root=root)
+            with mock.patch.object(single_run.run_common, "workspaces", return_value={"worker": base / "worker"}):
+                for bad in (
+                    root / ".git/config",
+                    root / ".git/itl-writer-v1/events.sqlite",
+                    inputs / "not-a-sha256",
+                    inputs / ("cd" * 32),
+                    root / ".jj/repo/store",
+                    root / "briefs/escape.md",
+                ):
+                    with self.subTest(bad=bad), self.assertRaisesRegex(single_run.Problem, "repository metadata"):
+                        single_run.brief_named(run, str(bad), "worker")
+                # An ordinary file genuinely outside the checkout is still allowed.
+                self.assertEqual(single_run.brief_named(run, str(outside), "worker"), str(outside.resolve()))
+
 
 if __name__ == "__main__":
     unittest.main()

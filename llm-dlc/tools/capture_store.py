@@ -105,7 +105,10 @@ class CaptureStore:
         )
         generation = old.get("generation", 0) + (0 if same_source else 1)
         rows, offsets = trace_cut.complete(raw)
-        normalized, safe = trace_cut.normalize(rows)
+        unknown: dict[str, set[str]] = {}
+        normalized, safe = trace_cut.normalize(rows, unknown=unknown)
+        for warning in trace_cut.format_unknown_warnings(unknown):
+            print(warning, file=sys.stderr)
         safe_at = time.time()
         scanner = redact.fingerprint()
         decisions = sorted(set(redact.approved_ids()) | set(redact.reviewed))
@@ -211,6 +214,11 @@ class CaptureStore:
             "recordsRedacted": rescanned,
             "bytesHashed": hashed,
             "pendingSourceBytes": len(raw) - cut["sourceEnd"],
+            **(
+                {"unknownRecordTypes": {provider: sorted(names) for provider, names in sorted(unknown.items())}}
+                if unknown
+                else {}
+            ),
         }
         save(directory / "state.json", state)
         return cut, state, b"".join(chunks)
@@ -369,6 +377,7 @@ def capture_session(services, authority, sid):
                 )
             }
             | {"stream": stream, "bytes": cut["bytes"]}
+            | ({"unknownRecordTypes": state["unknownRecordTypes"]} if state.get("unknownRecordTypes") else {})
         )
     return {"session": sid, "cuts": outputs}
 

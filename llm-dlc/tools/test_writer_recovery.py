@@ -1,16 +1,25 @@
+import contextlib
+import io
+import json
 import os
 from pathlib import Path
 import subprocess
 import sys
+from types import SimpleNamespace
 import unittest
 from unittest import mock
 
 from capture_store import CaptureStore
 from commit_writer import Authority, LINE, WriterError
+import queue_state
+import run_record
+import single_run
+import sync
 from test_writer_workflows import Outage
 import writer_polls
 import writer_recovery
-import run_record
+import writer_runs
+import writer_workspace
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -129,6 +138,117 @@ with ExitStack() as stack:
             self.assertEqual(fresh.set_mode("active")["mode"], "active")
             with self.assertRaisesRegex(WriterError, "existing authority"):
                 writer_recovery.restore(fresh, backup)
+
+    def test_pre_admission_rollback_verifies_backup_cancels_unstarted_launch_and_retires_refs(self):
+        host = Outage(self, baseline_files={"brief.md": "# Approved brief\n"}, initialize=False)
+        qpath = host.root / queue_state.QUEUE
+        qpath.parent.mkdir(parents=True, exist_ok=True)
+        qpath.write_text(
+            json.dumps(
+                {
+                    "entries": [
+                        {"name": "case-one", "copy": "brief.md", "source": "brief.md", "state": "queued", "done": []}
+                    ]
+                }
+            )
+        )
+        sibling = host.root.parent / "sibling-ws"
+        host.fixture.jj("workspace", "add", "--name", "sibling-ws", "-r", host.base, str(sibling))
+
+        def cli(*arguments, expect=0):
+            out, err = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                code = sync.run("writer", list(arguments))
+            self.assertEqual(code, expect, err.getvalue() or out.getvalue())
+            return json.loads(out.getvalue()) if code == 0 else err.getvalue()
+
+        cli("init", "--base", host.base, "--repository", "rollback-demo")
+        cli("activate", "--version", "1")
+        run = single_run.Run(host.root, "case-one")
+        args = SimpleNamespace(
+            leg_id="leg-1",
+            queue_record=json.dumps({"entry": "case-one", "phase": "domain"}),
+            brief=None,
+            start_revision=host.base,
+            prompt="Run once",
+        )
+        cmd = writer_runs.register(host.authority, sync.services(), run, args)
+        self.assertEqual(cmd["state"], "recorded")
+        cli("pause")
+        backup = host.root.parent / "pre-admission-backup"
+        cli("backup", "--to", str(backup))
+
+        # A damaged backup is refused without mutating refs.
+        tampered = host.root.parent / "tampered-backup"
+        import shutil
+
+        shutil.copytree(backup, tampered)
+        (tampered / "events.sqlite").write_bytes(b"corrupt")
+        err = cli("rollback", "--backup", str(tampered), expect=1)
+        self.assertIn("damaged recovery file", err)
+        self.assertIsNotNone(writer_workspace.configured(host.root))
+
+        # An active (unpaused) writer is refused before touching refs.
+        cli("activate", "--version", "1")
+        err = cli("rollback", "--backup", str(backup), expect=1)
+        self.assertIn("pause the local writer", err)
+        cli("pause")
+        fresh_backup = host.root.parent / "pre-admission-backup-2"
+        cli("backup", "--to", str(fresh_backup))
+
+        # Valid pre-admission rollback retires all four refs atomically, reconciles the unstarted launch,
+        # preserves .git/itl-writer-v1/, and switches both integration and sibling workspaces back.
+        receipt = cli("rollback", "--backup", str(fresh_backup))
+        self.assertEqual(receipt["state"], "rolled-back")
+        self.assertEqual(receipt["commit"], host.base)
+        self.assertEqual(len(receipt["retiredRefs"]), 4)
+        self.assertEqual([c["command"] for c in receipt["cancelledCommands"]], [cmd["id"]])
+        self.assertEqual(len(receipt["supersededDeliveries"]), 1)
+        self.assertIsNone(writer_workspace.configured(host.root))
+        self.assertIsNone(writer_workspace.configured(sibling))
+        self.assertEqual(writer_recovery.refs(host.authority), {})
+        self.assertTrue((host.authority.directory / "events.sqlite").is_file())
+        with host.authority.ledger() as ledger:
+            self.assertEqual(ledger.command(cmd["id"])["state"], "cancelled")
+            self.assertEqual(ledger.consumer_progress("launch")[0]["outstanding"], 0)
+        self.assertEqual(cli("status")["mode"]["mode"], "uninitialized")
+
+    def test_pre_admission_rollback_refuses_after_admitted_commit_or_in_flight_launch(self):
+        # 1. Refuses once a ContinueRun has already been reserved (state=launching).
+        host1 = Outage(self, baseline_files={"brief.md": "# Brief\n"}, initialize=False)
+        qpath = host1.root / queue_state.QUEUE
+        qpath.parent.mkdir(parents=True, exist_ok=True)
+        qpath.write_text(
+            json.dumps(
+                {"entries": [{"name": "c1", "copy": "brief.md", "source": "brief.md", "state": "queued", "done": []}]}
+            )
+        )
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(sync.run("writer", ["init", "--base", host1.base, "--repository", "rb-inflight"]), 0)
+            self.assertEqual(sync.run("writer", ["activate", "--version", "1"]), 0)
+        run = single_run.Run(host1.root, "c1")
+        args = SimpleNamespace(
+            leg_id="leg-1", queue_record=json.dumps({"entry": "c1", "phase": "domain"}),
+            brief=None, start_revision=host1.base, prompt="Run",
+        )
+        cmd = writer_runs.register(host1.authority, sync.services(), run, args)
+        self.assertTrue(writer_runs.reserve(host1.authority, run, cmd))
+        host1.authority.set_mode("paused")
+        backup1 = host1.root.parent / "backup-inflight"
+        writer_recovery.backup(host1.authority, backup1)
+        with self.assertRaisesRegex(WriterError, "in state launching"):
+            writer_recovery.rollback(sync.services(), host1.authority, backup1)
+        self.assertIsNotNone(writer_workspace.configured(host1.root))
+
+        # 2. Refuses after a commit has been admitted on the canonical line.
+        host2 = Outage(self)
+        host2.producer("admitted", host2.base)
+        host2.authority.set_mode("paused")
+        backup2 = host2.root.parent / "backup-admitted"
+        writer_recovery.backup(host2.authority, backup2)
+        with self.assertRaisesRegex(WriterError, "four baseline writer refs|non-baseline|canonical line"):
+            writer_recovery.rollback(sync.services(), host2.authority, backup2)
+        self.assertIsNotNone(writer_workspace.configured(host2.root))
 
 
 if __name__ == "__main__":

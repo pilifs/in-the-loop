@@ -213,23 +213,50 @@ def workspace_folder(run: Run, name: str, revision: str | None = None) -> tuple[
     return folder, True
 
 
+RETAINED_WRITER_INPUT = re.compile(r"^[0-9a-f]{64}$")
+
+
+def _is_retained_writer_input(root: Path, raw: Path, resolved: Path) -> bool:
+    """Whether RAW/RESOLVED names an immutable retained run input under .git/itl-writer-v1/run-inputs/<sha256>."""
+    if raw.is_symlink():
+        return False
+    try:
+        rel = resolved.relative_to(root.resolve())
+    except ValueError:
+        return False
+    return (
+        len(rel.parts) == 4
+        and rel.parts[:3] == (".git", "itl-writer-v1", "run-inputs")
+        and bool(RETAINED_WRITER_INPUT.fullmatch(rel.parts[3]))
+    )
+
+
 def brief_named(run: Run, file: str, workspace: str | None) -> str:
     """How the agent is told where the brief is: by its path in the checkout when it is inside this one (the same
-    path in a workspace, where it must then be committed), else by its absolute path."""
-    path = Path(file).expanduser()
-    if not path.is_absolute():  # from where the command was typed, else from the checkout's root
-        path = next((p for p in (Path.cwd() / path, run.root / path) if p.is_file()), path)
-    path = path.resolve()
+    path in a workspace, where it must then be committed), else by its absolute path. Within `.git`/`.jj`, only an
+    immutable retained writer input (`.git/itl-writer-v1/run-inputs/<64-hex>`, non-symlink) is accepted."""
+    raw = Path(file).expanduser()
+    if not raw.is_absolute():  # from where the command was typed, else from the checkout's root
+        raw = next((p for p in (Path.cwd() / raw, run.root / raw) if p.exists() or p.is_symlink()), raw)
+    root_resolved = run.root.resolve()
+    try:
+        raw_rel = (raw.parent.resolve() / raw.name).relative_to(root_resolved)
+    except ValueError:
+        raw_rel = None
+    path = raw.resolve()
     if not path.is_file():
         raise Problem(f"no brief at {file}")
+    if raw_rel is not None and raw_rel.parts[:1] in ((".git",), (".jj",)):
+        if not _is_retained_writer_input(run.root, raw, path):
+            raise Problem(f"the brief {raw_rel} cannot point into repository metadata ({raw_rel.parts[0]})")
+        return str(path)
     try:
-        rel = path.relative_to(run.root.resolve())
+        rel = path.relative_to(root_resolved)
     except ValueError:
         return str(path)
     if rel.parts[:1] in ((".git",), (".jj",)):
-        # The local commit writer's retained copy of an approved brief (`.git/itl-writer-v1/run-inputs/DIGEST`,
-        # brief_queue.prompt_files) is no file of any workspace: it is immutable, and named by its absolute path as a
-        # file outside the checkout is. Until 2026-12-12 it was looked for in the run's workspace and never found.
+        if not _is_retained_writer_input(run.root, raw, path):
+            raise Problem(f"the brief {rel} cannot point into repository metadata ({rel.parts[0]})")
         return str(path)
     if workspace:
         known = run_common.workspaces(run.root).get(workspace)

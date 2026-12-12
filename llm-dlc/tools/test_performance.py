@@ -65,6 +65,9 @@ STATE = tempfile.TemporaryDirectory()  # the caches and measurements of these te
 
 def setUpModule():
     state = Path(STATE.name)
+    repo = state / "repo"
+    repo.mkdir(exist_ok=True)
+    mock.patch.object(sync, "REPO", repo).start()
     for name, path in (("STATE", state), ("TRANSCRIPT_CACHE", state / "transcript-cache.json"),
                        ("SCAN_CACHE", state / "scan-cache.json"), ("PERF_LOG", state / "perf.jsonl")):
         mock.patch.object(sync, name, path).start()

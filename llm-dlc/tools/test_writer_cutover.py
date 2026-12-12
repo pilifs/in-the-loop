@@ -211,6 +211,210 @@ class Cutover(unittest.TestCase):
             subprocess.check_output(["git", "-C", str(host.root), "rev-parse", LINE], text=True).strip(), later
         )
 
+    @cost("tool")
+    def test_disposable_end_to_end_cutover_rehearsal_claude_worker_launch_landing_and_publication(self):
+        """Disposable cutover rehearsal exercising the actual operational path: install writer, start a worker from
+        a retained brief with visibility boundaries and an interrupted launch handoff (asserting one launch), commit
+        through the Claude capture path with reviewed dropped types + an unreviewed type warning, land the worker's
+        change, and publish via the queued promotion path against stand-ins."""
+        import gzip
+        from capture_store import CaptureStore
+        import landing
+        import promotion
+        import run_common
+        from test_promotion_records import paths
+        import trace_cut
+
+        brief_text = "# Approved rehearsal brief\nDo one verified slice.\n"
+        host = Outage(
+            self,
+            baseline_files={
+                "briefs/rehearsal.md": brief_text,
+                "llm-dlc/tools/feature-loop.sh": "# fixture single-agent)\n",
+                "hidden/note.txt": "must not be readable via brief_named\n",
+            },
+            initialize=False,
+        )
+        root = host.root
+        qpath = root / queue_state.QUEUE
+        qpath.parent.mkdir(parents=True, exist_ok=True)
+        entry = {
+            "name": "rehearsal-brief",
+            "copy": "briefs/rehearsal.md",
+            "source": "briefs/rehearsal.md",
+            "state": "queued",
+            "done": [],
+        }
+        qpath.write_text(json.dumps({"entries": [entry]}))
+
+        def cli(*arguments):
+            out, err = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                code = sync.run("writer", list(arguments))
+            self.assertEqual(code, 0, err.getvalue() or out.getvalue())
+            return json.loads(out.getvalue())
+
+        cli("init", "--base", host.base, "--repository", "e2e-rehearsal")
+        cli("activate", "--version", "1")
+
+        # 1. Start a worker from the retained approved brief in a sibling workspace; verify visibility boundaries
+        #    hold and an interrupted launch handoff launches the worker exactly once.
+        approved = writer_runs.brief_at(host.authority, root, entry, 0)
+        retained_brief = writer_runs.brief_file(host.authority, approved)
+        self.assertEqual(retained_brief.read_text(), brief_text)
+        self.assertEqual(retained_brief.name, hashlib.sha256(brief_text.encode()).hexdigest())
+        # Mutating the checkout brief cannot change the retained approved bytes.
+        (root / "briefs/rehearsal.md").write_text("# Unapproved later edit\n")
+        worker_run = single_run.Run(root, "rehearsal-worker")
+        self.assertEqual(
+            single_run.brief_named(worker_run, str(retained_brief), "rehearsal-ws"), str(retained_brief.resolve())
+        )
+        for forbidden in (root / ".git/config", root / ".git/itl-writer-v1/events.sqlite"):
+            with self.assertRaisesRegex(single_run.Problem, "repository metadata"):
+                single_run.brief_named(worker_run, str(forbidden), "rehearsal-ws")
+
+        start_args = [
+            "start",
+            "rehearsal-worker",
+            "--workspace",
+            "rehearsal-ws",
+            "--brief",
+            str(retained_brief),
+            "--prompt",
+            "Execute rehearsal brief",
+            "--continue",
+            "Continue rehearsal.",
+            "--memory",
+            "1G",
+            "--leg-id",
+            "rehearsal-leg-1",
+            "--queue-leg",
+        ]
+        with (
+            mock.patch.object(run_common, "nested_run_refusal", return_value=None),
+            mock.patch.object(run_common, "loops_in", return_value=[]),
+            mock.patch.object(single_run, "start_client", return_value=("claude", {"model": "fixture"}, None)),
+            contextlib.redirect_stdout(io.StringIO()) as out,
+        ):
+            self.assertEqual(single_run.main(start_args, root=root), 0)
+            leg_id = json.loads(out.getvalue())["legCommand"]
+            with host.authority.ledger() as ledger:
+                leg_cmd = ledger.command(leg_id)
+            launched = []
+
+            def interrupted_spawn(*args):
+                launched.append(args[0])
+                raise OSError("interrupted launch handoff")
+
+            with mock.patch.object(run_common, "detached", side_effect=interrupted_spawn):
+                with self.assertRaisesRegex(OSError, "interrupted"):
+                    writer_runs.drive(sync.services(), host.authority, leg_cmd)
+                self.assertEqual(writer_runs.drive(sync.services(), host.authority, leg_cmd)["state"], "launch_unknown")
+                writer_runs.started(host.authority, worker_run, leg_id, 424242)
+                self.assertEqual(writer_runs.drive(sync.services(), host.authority, leg_cmd)["pid"], 424242)
+            self.assertEqual(len(launched), 1)
+        worker_ws = root.parent / f"{root.name}-rehearsal-ws"
+        self.assertTrue(worker_ws.is_dir())
+        # Confirm the worker can read the retained approved brief while normal checkout visibility still holds.
+        self.assertEqual(retained_brief.read_text(), brief_text)
+        (root / "only-on-integration.md").write_text("uncommitted integration file\n")
+        with self.assertRaisesRegex(single_run.Problem, "is not in the workspace rehearsal-ws"):
+            single_run.brief_named(worker_run, str(root / "only-on-integration.md"), "rehearsal-ws")
+        writer_runs.ended(host.authority, worker_run, leg_id, 0)
+
+        # 2. Worker commits through the Claude capture path with reviewed dropped types + an unreviewed future type.
+        sid = "claude-rehearsal-session"
+        claude_log = root.parent / f"{sid}.jsonl"
+        ts = "2026-12-12T12:00:00Z"
+        claude_rows = [
+            {"type": "session-owner", "account" + "Uuid": "made-up", "organization" + "Uuid": "made-up"},
+            {"type": "api-request-route", "provider": "fixture", "cred" + "ential": "fixture"},
+            {"type": "api-request", "id": "req-1", "timestamp": ts, "params": {"body": "synthetic-wire-payload"}},
+            {"type": "data-flow-records", "records": [{"marker": "synthetic-df-body"}]},
+            {"type": "mode", "mode": "auto"},
+            {"type": "permission-mode", "permissionMode": "auto"},
+            {"type": "cost-state", "totalCostUSD": 0.42},
+            {"type": "future-rehearsal-v1", "timestamp": ts, "body": "synthetic-future-rehearsal-body"},
+            {"type": "ai-title", "aiTitle": "Rehearsal Claude session"},
+            {"type": "user", "timestamp": ts, "message": {"role": "user", "content": "Implement the slice"}},
+            {"type": "assistant", "timestamp": ts,
+             "message": {"role": "assistant", "id": "m1", "model": "claude-fixture",
+                         "content": [{"type": "thinking", "thinking": "synthetic-private-thought", "signature": "s"},
+                                     {"type": "text", "text": "Implemented the slice"}]}},
+            {"type": "system", "subtype": "compact_boundary", "timestamp": ts,
+             "compactMetadata": {"trigger": "auto", "preTokens": 400000}},
+        ]
+        claude_log.write_text("\n".join(json.dumps(r) for r in claude_rows) + "\n")
+        (worker_ws / "delivered.txt").write_text("rehearsal delivery\n")
+        (worker_ws / "scratch.txt").write_text("keep outside commit\n")
+        commit_out, commit_err = io.StringIO(), io.StringIO()
+        with contextlib.ExitStack() as stack:
+            for k, v in paths(worker_ws).items():
+                stack.enter_context(mock.patch.object(sync, k, v))
+            for k, v in {"running_session": sid, "own_transcript": True, "running_transcript": None}.items():
+                stack.enter_context(mock.patch.object(sync, k, return_value=v))
+            stack.enter_context(mock.patch.object(sync, "transcript_of", side_effect=lambda s: claude_log))
+            stack.enter_context(
+                mock.patch.object(sync, "session_transcripts", side_effect=AssertionError("walked unrelated sessions"))
+            )
+            stack.enter_context(
+                mock.patch.object(sync, "all_manifests", side_effect=AssertionError("walked all historical manifests"))
+            )
+            stack.enter_context(contextlib.redirect_stdout(commit_out))
+            stack.enter_context(contextlib.redirect_stderr(commit_err))
+            self.assertEqual(
+                sync.run("commit", ["--only", "delivered.txt", "-m", "Deliver rehearsal slice"]),
+                0,
+                commit_err.getvalue() or commit_out.getvalue(),
+            )
+        self.assertIn("future-rehearsal-v1", commit_err.getvalue())
+        self.assertNotIn("synthetic-future-rehearsal-body", commit_err.getvalue())
+        self.assertEqual((worker_ws / "scratch.txt").read_text(), "keep outside commit\n")
+
+        # 3. Land the worker's scoped change onto the canonical line and verify cut content + private transfer.
+        landed = landing.land(worker_run, "rehearsal-ws")
+        self.assertEqual(landed["workspaceView"]["state"], "refreshed", landed)
+        landed_sha = landed["commit"]
+        self.assertEqual(
+            subprocess.check_output(["git", "-C", str(root), "rev-parse", LINE], text=True).strip(), landed_sha
+        )
+        self.assertEqual(host.authority.call("show", landed_sha + ":delivered.txt"), b"rehearsal delivery\n")
+        receipt = host.authority.receipt(landed["submission"])
+        (binding,) = receipt["evidence"]["bindings"]
+        self.assertEqual(binding["session"], sid)
+        restored_cut, plain = CaptureStore().restore(sid, binding["sha256"], binding["cutId"])
+        self.assertEqual(hashlib.sha256(plain).hexdigest(), binding["sha256"])
+        for forbidden_bytes in (b"api-request-route", b"made-up", b"synthetic-wire-payload", b"synthetic-df-body",
+                                b"synthetic-future-rehearsal-body", b"synthetic-private-thought", b"session-owner"):
+            self.assertNotIn(forbidden_bytes, plain)
+        self.assertIn(b"compact_boundary", plain)
+        self.assertIn(b"Rehearsal Claude session", plain)
+        private = writer_effects.consume(sync.services(), host.authority, "private-transfer", 4)
+        self.assertEqual([r["state"] for r in private], ["done"], private)
+
+        # 4. Exercise queued publication against the stand-in bare remote and folder CDN.
+        self.assertEqual(host.fixture.run_checkpoint("--rev", landed_sha)[0], 0)
+        self.assertEqual(host.fixture.remote_ref("develop"), landed_sha)
+        code, rel_out, rel_err = host.fixture.run_release("--rev", landed_sha, "--queue")
+        self.assertEqual(code, 0, rel_err + rel_out)
+        self.assertEqual(host.fixture.puts, [])
+        with contextlib.redirect_stdout(io.StringIO()):
+            pub = writer_effects.consume(sync.services(), host.authority, "public-transfer", 4)
+            fin = writer_effects.consume(sync.services(), host.authority, "promotion-finalize", 4)
+        self.assertEqual([r["state"] for r in pub], ["done"], pub)
+        self.assertEqual([r["state"] for r in fin], ["done"], fin)
+        served = host.fixture.cdn / "raw-traces" / sid / f"{binding['sha256']}.jsonl.gz"
+        self.assertTrue(served.is_file())
+        self.assertEqual(gzip.decompress(served.read_bytes()), plain)
+        self.assertEqual(host.fixture.remote_ref("main"), landed_sha)
+        tag = f"refs/tags/{promotion.tag_name(landed_sha)}"
+        self.assertEqual(
+            subprocess.check_output(
+                ["git", "--git-dir", str(host.fixture.remote), "rev-parse", f"{tag}^{{commit}}"], text=True
+            ).strip(),
+            landed_sha,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

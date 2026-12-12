@@ -672,7 +672,9 @@ class WhatIsLeftOutIsSaid(unittest.TestCase):
         import sync
         steps = []
         ok = SimpleNamespace(returncode=0, stdout="", stderr="")
-        with mock.patch.object(sync, "jj", lambda *args: steps.append(args[0]) or ok), \
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        with mock.patch.object(sync, "REPO", folder), \
+                mock.patch.object(sync, "jj", lambda *args: steps.append(args[0]) or ok), \
                 mock.patch.object(sync, "cmd_sync", lambda *a, **k: steps.append("sync")), \
                 mock.patch.object(sync, "adopt_outside_view", lambda: steps.append("widen")), \
                 mock.patch.object(sync, "jj_commits", lambda *a, **k: [{"change_id": "k" * 32, "commit_id": "0" * 40}]), \

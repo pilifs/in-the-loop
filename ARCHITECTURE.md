@@ -311,7 +311,11 @@ The migration command prepares the historical inventory outside the writer lock.
 landing, collector, sync and remote-transition locks, rechecks the sole integration parent, and installs the
 baseline and a paused control ref atomically. The import records existing queue authorization and notifications
 without dispatch. An operator can activate a compatible writer against this exact boundary. The backup includes
-accepted and pending cuts, commands and verified prepared inputs. A restored instance begins paused.
+accepted and pending cuts, commands and verified prepared inputs. A restored instance begins paused. A narrow
+pre-admission `sync.py writer rollback --backup DIR` retires a paused, unadvanced installation back to the previous
+writer in one exclusive window after verifying its backup, reconciling unstarted launch intents and removing the four
+baseline refs atomically while preserving `itl-writer-v1/` on disk; rollback refuses once any commit attempt or
+in-flight effect exists.
 [Cutover](llm-dlc/tools/writer_migration.py) · [Backup and restore](llm-dlc/tools/writer_recovery.py)
 
 The site worker builds its release view from the annotated tag and advances its visible local selection only

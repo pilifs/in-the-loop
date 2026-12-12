@@ -38,8 +38,10 @@ class StandInCdn(unittest.TestCase):
         self.base = Path(self.tmp.name)
         self.ident = "20261202T000000Z-" + "0" * 12
         self.root = self.base / self.ident  # as a rehearsal makes it: its stand-ins and its state folder in one folder, marked
-        for p in (mock.patch.object(sync, "STATE", self.root / "state" / "llm-traces"), NO_NETWORK,
-                  mock.patch.dict(os.environ, {"ITL_TRANSFERS_HOME": str(self.base / "transfers")})):
+        self.repo = self.base / "repo"
+        self.repo.mkdir()
+        for p in (mock.patch.object(sync, "REPO", self.repo), mock.patch.object(sync, "STATE", self.root / "state" / "llm-traces"),
+                  NO_NETWORK, mock.patch.dict(os.environ, {"ITL_TRANSFERS_HOME": str(self.base / "transfers")})):
             p.start()
             self.addCleanup(p.stop)
         self.log = self.base / "log.jsonl.gz"

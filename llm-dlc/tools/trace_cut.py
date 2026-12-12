@@ -2,10 +2,79 @@
 from __future__ import annotations
 
 import json
+import re
 
 import agy_transcript
 import codex_rollout
 from commit_writer import WriterError
+
+ISO_TIMESTAMP_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})$")
+TYPE_IDENT_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
+
+# Reviewed Claude Code internal/wire/telemetry/UI record types that carry no public conversation and drop cleanly.
+CLAUDE_DROPPED = frozenset({
+    "api-request",
+    "api-request-blob",
+    "api-request-route",
+    "api-request-shape",
+    "atis-latch",
+    "cost-state",
+    "data-flow-incomplete",
+    "data-flow-records",
+    "derived-from",
+    "file-history-delta",
+    "fork-context-ref",
+    "mode",
+    "permission-mode",
+    "session-owner",
+    "tools-used",
+})
+
+CLAUDE_METADATA = frozenset({
+    "system",
+    "progress",
+    "queue-operation",
+    "file-history-snapshot",
+    "last-prompt",
+    "ai-title",
+    "summary",
+    "custom-title",
+    "attachment",
+})
+
+
+def _is_int(value) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def unknown_label(kind) -> str:
+    """Safe display name for an unrecognized provider record type: never returns arbitrary text or record bodies."""
+    if isinstance(kind, str) and TYPE_IDENT_RE.fullmatch(kind):
+        return kind
+    return f"<{type(kind).__name__}>"
+
+
+def _note_unknown(unknown: dict[str, set[str]] | None, provider: str, kind) -> None:
+    if unknown is not None:
+        unknown.setdefault(provider, set()).add(unknown_label(kind))
+
+
+def format_unknown_warnings(unknown: dict[str, set[str] | list[str]]) -> list[str]:
+    return [
+        f"trace_cut: skipped unreviewed {provider} record type(s): {', '.join(sorted(names))} "
+        "(update trace_cut.py filter)"
+        for provider, names in sorted(unknown.items())
+        if names
+    ]
+
+
+def _timestamp(row: dict) -> str | None:
+    if "timestamp" not in row or row["timestamp"] is None:
+        return None
+    ts = row["timestamp"]
+    if isinstance(ts, str) and ISO_TIMESTAMP_RE.fullmatch(ts):
+        return ts
+    raise WriterError("invalid provider metadata timestamp shape")
 
 
 def private(value):
@@ -29,8 +98,10 @@ def visible(value):
             and (clean := visible(v)) is not None}
 
 
-def normalize(records):
-    """One slot per input record. Codex output that can still acquire a response ID is deferred."""
+def normalize(records, *, unknown: dict[str, set[str]] | None = None):
+    """One slot per input record. Codex output that can still acquire a response ID is deferred.
+    Unrecognized Claude Code and Antigravity record types drop cleanly (None) and record their sanitized
+    type name in UNKNOWN when supplied so callers can warn without exposing record bodies."""
     if not records:
         return [], 0
     if codex_rollout.looks_like_rollout(records):
@@ -56,27 +127,94 @@ def normalize(records):
                 safe.append(row)
         return list(map(visible, codex_rollout.claude_view(safe))), end
     if agy_transcript.looks_like_agy(records):
-        if any(row.get("type") not in agy_transcript.AGY_STEP_TYPES for row in records):
-            raise WriterError("unreviewed Antigravity record shape requires a private format review")
-        safe = [{"type": "PRIVATE_BOUNDARY"} if private(row) else row for row in records]
-        return list(map(visible, agy_transcript.claude_view(safe))), len(records)
-    known = {"user", "assistant", "system", "progress", "queue-operation", "file-history-snapshot",
-             "last-prompt", "ai-title", "summary", "custom-title", "attachment"}
+        dropped: set[int] = set()
+        safe = []
+        for i, row in enumerate(records):
+            kind = row.get("type")
+            if kind not in agy_transcript.AGY_STEP_TYPES:
+                dropped.add(i)
+                _note_unknown(unknown, "antigravity", kind)
+                # Inert placeholder preserves 1-to-1 line alignment without disturbing pending tool calls.
+                safe.append({"type": "SYSTEM_MESSAGE", "source": "SYSTEM"})
+            elif private(row):
+                safe.append({"type": "PRIVATE_BOUNDARY"})
+            else:
+                safe.append(row)
+        viewed = agy_transcript.claude_view(safe)
+        return [None if i in dropped else visible(item) for i, item in enumerate(viewed)], len(records)
     result = []
     for row in records:
         kind = row.get("type")
-        if kind not in known:
-            raise WriterError("unreviewed provider record shape requires a private format review")
-        if kind in ("user", "assistant") and isinstance(row.get("message"), dict):
-            message = row["message"]
-            if private(row) or private(message):
+        if kind in ("user", "assistant"):
+            message = row.get("message")
+            if isinstance(message, dict):
+                if private(row) or private(message) or message.get("role") not in ("user", "assistant"):
+                    result.append(None)
+                    continue
+                ts = _timestamp(row)
+                selected = {"type": kind}
+                if ts is not None:
+                    selected["timestamp"] = ts
+                for field in ("uuid", "sessionId", "version", "requestId", "effort", "perTurnEffort"):
+                    if field in row and isinstance(row[field], str):
+                        selected[field] = row[field]
+                if "parentUuid" in row and (row["parentUuid"] is None or isinstance(row["parentUuid"], str)):
+                    selected["parentUuid"] = row["parentUuid"]
+                if "isSidechain" in row and isinstance(row["isSidechain"], bool):
+                    selected["isSidechain"] = row["isSidechain"]
+                if "thinkingDurationMs" in row and _is_int(row["thinkingDurationMs"]):
+                    selected["thinkingDurationMs"] = row["thinkingDurationMs"]
+                selected["message"] = {
+                    k: message[k]
+                    for k in ("role", "id", "content", "model", "usage", "stop_reason")
+                    if k in message
+                }
+                result.append(visible(selected))
+            elif private(row):
+                result.append(None)
+            else:
+                ts = _timestamp(row)
+                result.append({"type": kind, **({"timestamp": ts} if ts is not None else {})})
+        elif kind == "system":
+            if private(row):
                 result.append(None)
                 continue
-            selected = {k: row[k] for k in ("type", "timestamp", "uuid", "sessionId", "parentUuid") if k in row}
-            selected["message"] = {k: message[k] for k in ("role", "id", "content", "model", "usage") if k in message}
-            result.append(visible(selected) if message.get("role") in ("user", "assistant") else None)
+            ts = _timestamp(row)
+            out = {"type": "system", **({"timestamp": ts} if ts is not None else {})}
+            if row.get("subtype") == "compact_boundary":
+                out["subtype"] = "compact_boundary"
+                if "compactMetadata" in row and row["compactMetadata"] is not None:
+                    meta = row["compactMetadata"]
+                    if not isinstance(meta, dict):
+                        raise WriterError("invalid provider compactMetadata shape")
+                    clean_meta = {}
+                    if "trigger" in meta and meta["trigger"] is not None:
+                        if not isinstance(meta["trigger"], str):
+                            raise WriterError("invalid provider compactMetadata trigger shape")
+                        clean_meta["trigger"] = meta["trigger"]
+                    for field in ("preTokens", "postTokens", "durationMs"):
+                        if field in meta and meta[field] is not None:
+                            if not _is_int(meta[field]):
+                                raise WriterError(f"invalid provider compactMetadata {field} shape")
+                            clean_meta[field] = meta[field]
+                    out["compactMetadata"] = clean_meta
+            result.append(out)
+        elif kind == "ai-title":
+            ts = _timestamp(row)
+            out = {"type": "ai-title", **({"timestamp": ts} if ts is not None else {})}
+            if "aiTitle" in row and row["aiTitle"] is not None:
+                if not isinstance(row["aiTitle"], str):
+                    raise WriterError("invalid provider ai-title shape")
+                out["aiTitle"] = row["aiTitle"]
+            result.append(out)
+        elif kind in CLAUDE_METADATA:
+            ts = _timestamp(row)
+            result.append({"type": kind, **({"timestamp": ts} if ts is not None else {})})
+        elif kind in CLAUDE_DROPPED:
+            result.append(None)
         else:
-            result.append({k: row[k] for k in ("type", "timestamp") if k in row})
+            _note_unknown(unknown, "claude", kind)
+            result.append(None)
     return result, len(records)
 
 
