@@ -12,25 +12,25 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-12T22:23:59Z",
-  "duration_seconds": 257210,
+  "ended": "2026-12-12T22:24:48Z",
+  "duration_seconds": 257259,
   "stats": {
     "turns": 18,
-    "api_calls": 593,
-    "tool_calls": 1108,
+    "api_calls": 597,
+    "tool_calls": 1118,
     "tool_errors": 79,
     "compactions": 4,
     "peak_context_tokens": 511158,
     "usage": {
-      "input_tokens": 4523541,
-      "output_tokens": 629161,
-      "cache_read_input_tokens": 163534256,
+      "input_tokens": 4544853,
+      "output_tokens": 634625,
+      "cache_read_input_tokens": 164577318,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
     "Bash": 488,
-    "Read": 423,
+    "Read": 433,
     "Edit": 117,
     "update_steps": 38,
     "manage_task": 27,
@@ -175,24 +175,24 @@
     {
       "index": 4,
       "started": "2026-12-12T21:33:36Z",
-      "ended": "2026-12-12T22:23:59Z",
+      "ended": "2026-12-12T22:24:48Z",
       "turns": 4,
-      "api_calls": 49,
+      "api_calls": 53,
       "usage": {
-        "input_tokens": 267747,
-        "output_tokens": 70587,
-        "cache_read_input_tokens": 7311806,
+        "input_tokens": 289059,
+        "output_tokens": 76051,
+        "cache_read_input_tokens": 8354868,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 252287
+      "peak_context_tokens": 273591
     }
   ],
   "log": {
-    "sha256": "d4096074e187d662e1e2718a1d6739f6a0990ec20374de8b280313687864b810",
-    "bytes": 6577315,
-    "lines": 1809,
-    "gzip_bytes": 1789639,
-    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/d4096074e187d662e1e2718a1d6739f6a0990ec20374de8b280313687864b810.jsonl.gz"
+    "sha256": "835415cd7c5cee9ad578fa9c79ded12ce60686ed9c784d16366949f0a87e267a",
+    "bytes": 6641354,
+    "lines": 1823,
+    "gzip_bytes": 1807393,
+    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/835415cd7c5cee9ad578fa9c79ded12ce60686ed9c784d16366949f0a87e267a.jsonl.gz"
   },
   "subagents": [
     {
@@ -1110,6 +1110,14 @@
       "summary": "Change the settings of the kind proof-generate",
       "body": "`brief_queue.py defaults --kind proof-generate` changed what a brief or phase of the kind proof-generate is started with when nothing is given with its entry (llm-dlc/loops/brief-kinds.json): {\"generate\": \"gpt-6.2-astra\"}; before, {\"generateClient\": \"codex\", \"generate\": \"gpt-6.3-astra\", \"generateEffort\": \"ultra\", \"generateCompactAt\": \"600k\"}. An entry's own settings still stand over its kind's, and the queue's defaults under them.",
       "log_sha256": "d4096074e187d662e1e2718a1d6739f6a0990ec20374de8b280313687864b810"
+    },
+    {
+      "change_id": "okqkpwokvmorrkooqvypwvkknpmqtknw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of the kind proof-domain",
+      "body": "`brief_queue.py defaults --kind proof-domain` changed what a brief or phase of the kind proof-domain is started with when nothing is given with its entry (llm-dlc/loops/brief-kinds.json): {\"model\": \"gpt-6.2-astra\"}; before, {\"client\": \"codex\", \"model\": \"gpt-6.3-astra\", \"effort\": \"max\", \"prompt\": \"project\"}. An entry's own settings still stand over its kind's, and the queue's defaults under them.",
+      "log_sha256": "835415cd7c5cee9ad578fa9c79ded12ce60686ed9c784d16366949f0a87e267a"
     }
   ],
   "logs": {
@@ -1285,6 +1293,12 @@
       "bytes": 886536,
       "lines": 142,
       "gzip_bytes": 252917,
+      "url": null
+    },
+    "835415cd7c5cee9ad578fa9c79ded12ce60686ed9c784d16366949f0a87e267a": {
+      "bytes": 6641354,
+      "lines": 1823,
+      "gzip_bytes": 1807393,
       "url": null
     },
     "8b304e0850c7be4ba497474fe0a8fbf446ba7886c3bbee5938b3eb7fd0308c6d": {
