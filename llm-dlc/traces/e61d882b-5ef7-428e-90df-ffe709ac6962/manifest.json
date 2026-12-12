@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-12T21:34:19.368Z",
-  "duration_seconds": 2192196,
+  "ended": "2026-12-12T22:01:48.523Z",
+  "duration_seconds": 2193845,
   "stats": {
     "turns": 840,
-    "api_calls": 9410,
-    "tool_calls": 8158,
+    "api_calls": 9416,
+    "tool_calls": 8163,
     "tool_errors": 76,
     "compactions": 33,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 122089,
-      "output_tokens": 6323646,
-      "cache_read_input_tokens": 3025074541,
-      "cache_creation_input_tokens": 18002202
+      "input_tokens": 122103,
+      "output_tokens": 6327208,
+      "cache_read_input_tokens": 3027720064,
+      "cache_creation_input_tokens": 18010145
     }
   },
   "tools": {
-    "Bash": 7350,
+    "Bash": 7355,
     "SendMessage": 282,
     "Edit": 131,
     "Read": 105,
@@ -651,24 +651,24 @@
     {
       "index": 33,
       "started": "2026-12-11T12:49:17.123Z",
-      "ended": "2026-12-12T21:34:19.368Z",
+      "ended": "2026-12-12T22:01:48.523Z",
       "turns": 16,
-      "api_calls": 316,
+      "api_calls": 322,
       "usage": {
-        "input_tokens": 790,
-        "output_tokens": 150412,
-        "cache_read_input_tokens": 103662069,
-        "cache_creation_input_tokens": 422099
+        "input_tokens": 804,
+        "output_tokens": 153974,
+        "cache_read_input_tokens": 106307592,
+        "cache_creation_input_tokens": 430042
       },
-      "peak_context_tokens": 437499
+      "peak_context_tokens": 445442
     }
   ],
   "log": {
-    "sha256": "bc2ceb1f10066841d45f5ff46541cea830bf88061aa791c1239f4a55033ded1d",
-    "bytes": 171136558,
-    "lines": 83652,
-    "gzip_bytes": 29529070,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/bc2ceb1f10066841d45f5ff46541cea830bf88061aa791c1239f4a55033ded1d.jsonl.gz"
+    "sha256": "a9b3046472c6b1ea5a10054996f07f870c953a9f9bde19640edcad3e17579d1e",
+    "bytes": 171210367,
+    "lines": 83710,
+    "gzip_bytes": 29538636,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/a9b3046472c6b1ea5a10054996f07f870c953a9f9bde19640edcad3e17579d1e.jsonl.gz"
   },
   "subagents": [
     {
@@ -41792,6 +41792,14 @@
       "summary": "Seal round 5 of in-the-loop-merge-intake-hardening-2",
       "body": "Every membership of round 5 of the brief in-the-loop-merge-intake-hardening-2 has a landed report or a recorded disposition (1 reported). The results receipt llm-dlc/loops/rounds/in-the-loop-merge-intake-hardening-2/5/results/ab6c4ae6579614a9b5dcc3c09d0610100f6ef558a2c290e9a09cf47e45a0b850.json is the round's one record of them, and llm-dlc/loops/rounds/in-the-loop-merge-intake-hardening-2/5/results/ab6c4ae6579614a9b5dcc3c09d0610100f6ef558a2c290e9a09cf47e45a0b850.md is what the brief's next phase is given.",
       "log_sha256": "14ac482c526962a2372599202b3f25b9a33253a1fdce618ad22a9edef76d9dae"
+    },
+    {
+      "change_id": "tupvtvkwkvtmtnyvwwokowstwoouqpvs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run Astra 6.3 wherever Astra 6.2 was the default",
+      "body": "At the user's word (2026-12-12), every brief and session that ran gpt-6.2-astra runs gpt-6.3-astra. The kinds pull-requests, proof-generate and proof-domain and the queue's own default were changed with brief_queue.py defaults, and the seven queued entries whose briefs pinned 6.2 in front matter with brief_queue.py set (committed separately). This commit moves the code's defaults to match: run_record.GENERATE_MODEL, queue_settings' domain model and agent_client.MODELS, the Codex model a brief naming Fable 5.2 runs, with the README line on equivalences. pricing.json gains gpt-6.3-astra at the prices on OpenAI's model page (the same as 6.2's, long context above 272k included). Codex 0.174 lists the model with the same context window and effort levels. Every Codex turn passes -m, so a resumed session such as the shared parent d338b519 continues on 6.3. Tests that asserted the old default now assert the new one. The workflow replay baseline changes in five cases and two format-v1 overlay values, each differing only by the default model, and all 25 cases match. The tests chosen from the change passed (88 targets, with test_effort_policy rerun after its last assertion was updated). Brief files keep their queue.model front-matter lines, which are read only when an entry is added.",
+      "log_sha256": "a9b3046472c6b1ea5a10054996f07f870c953a9f9bde19640edcad3e17579d1e"
     }
   ],
   "logs": {
@@ -47980,6 +47988,12 @@
       "gzip_bytes": 16283924,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/a99a048e07f5ab13e1bf06874918ac744b7c6b23934d86f479b114975ba9c23c.jsonl.gz"
     },
+    "a9b3046472c6b1ea5a10054996f07f870c953a9f9bde19640edcad3e17579d1e": {
+      "bytes": 171210367,
+      "lines": 83710,
+      "gzip_bytes": 29538636,
+      "url": null
+    },
     "a9c445ebf494fa1be6cb859b65c7d492fd0f8ff3f1626aa5373d1f24e9b3ee56": {
       "bytes": 66675000,
       "lines": 32378,
@@ -48620,12 +48634,6 @@
       "lines": 9686,
       "gzip_bytes": 4534344,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/bc247ffadad02a169b0e9941b872f16b351f960007ae917d812e78475be5c166.jsonl.gz"
-    },
-    "bc2ceb1f10066841d45f5ff46541cea830bf88061aa791c1239f4a55033ded1d": {
-      "bytes": 171136558,
-      "lines": 83652,
-      "gzip_bytes": 29529070,
-      "url": null
     },
     "bc36410da15301f16e0150448de2b4763b9a04d8ad35d93be3a6e20995b5965a": {
       "bytes": 146196453,

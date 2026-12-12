@@ -12,27 +12,27 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-12T21:50:46.131Z",
-  "duration_seconds": 2348599,
+  "ended": "2026-12-12T22:14:30.536Z",
+  "duration_seconds": 2350024,
   "stats": {
-    "turns": 3861,
-    "api_calls": 17031,
-    "tool_calls": 14837,
+    "turns": 3863,
+    "api_calls": 17060,
+    "tool_calls": 14864,
     "tool_errors": 152,
     "compactions": 40,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 42204,
-      "output_tokens": 6917629,
-      "cache_read_input_tokens": 5398906313,
-      "cache_creation_input_tokens": 24579558
+      "input_tokens": 42270,
+      "output_tokens": 6933570,
+      "cache_read_input_tokens": 5408336541,
+      "cache_creation_input_tokens": 24611634
     }
   },
   "tools": {
-    "Bash": 14232,
+    "Bash": 14256,
     "SendMessage": 297,
     "Edit": 95,
-    "ToolSearch": 48,
+    "ToolSearch": 49,
     "Read": 46,
     "TaskStop": 34,
     "Write": 34,
@@ -42,7 +42,8 @@
     "PushNotification": 4,
     "Monitor": 3,
     "WebFetch": 3,
-    "WebSearch": 2
+    "WebSearch": 3,
+    "Agent": 1
   },
   "files_touched": [
     ".claude/settings.json",
@@ -670,26 +671,54 @@
     {
       "index": 40,
       "started": "2026-12-11T20:24:14.623Z",
-      "ended": "2026-12-12T21:50:46.131Z",
-      "turns": 25,
-      "api_calls": 179,
+      "ended": "2026-12-12T22:14:30.536Z",
+      "turns": 27,
+      "api_calls": 208,
       "usage": {
-        "input_tokens": 406,
-        "output_tokens": 88505,
-        "cache_read_input_tokens": 37400855,
-        "cache_creation_input_tokens": 556885
+        "input_tokens": 472,
+        "output_tokens": 104446,
+        "cache_read_input_tokens": 46831083,
+        "cache_creation_input_tokens": 588961
       },
-      "peak_context_tokens": 307456
+      "peak_context_tokens": 339629
     }
   ],
   "log": {
-    "sha256": "8ccd91935675930b1569a11c47248b256e455d08f326a61f6a35cfede8ead869",
-    "bytes": 270651031,
-    "lines": 158155,
-    "gzip_bytes": 43067315,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/8ccd91935675930b1569a11c47248b256e455d08f326a61f6a35cfede8ead869.jsonl.gz"
+    "sha256": "40e521ed55dc6785c96d5ad1ce221a309b18c64c28fc131311598d42b1b25d91",
+    "bytes": 271083903,
+    "lines": 158463,
+    "gzip_bytes": 43116193,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/40e521ed55dc6785c96d5ad1ce221a309b18c64c28fc131311598d42b1b25d91.jsonl.gz"
   },
-  "subagents": [],
+  "subagents": [
+    {
+      "agent": "agent-a5ef3d56a176ba7c9",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 2,
+        "tool_calls": 2,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 7977,
+        "usage": {
+          "input_tokens": 4,
+          "output_tokens": 967,
+          "cache_read_input_tokens": 4283,
+          "cache_creation_input_tokens": 7975
+        }
+      },
+      "log": {
+        "sha256": "3b6a3d71d1651dc7a9d420abb7fe34422fa9ecf456d1a3990517e8dd067212ef",
+        "bytes": 82021,
+        "lines": 25,
+        "gzip_bytes": 15196,
+        "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/3b6a3d71d1651dc7a9d420abb7fe34422fa9ecf456d1a3990517e8dd067212ef.jsonl.gz"
+      }
+    }
+  ],
   "commits": [
     {
       "change_id": "lvvpsuxlnnqwxlvqyqkkpytrqwrymyux",
@@ -49674,6 +49703,14 @@
       "summary": "Change the settings of apache-kafka-30-pr-project-affinity on the brief queue",
       "body": "`brief_queue.py set apache-kafka-30-pr-project-affinity`: {\"model\": \"gpt-6.3-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "8ccd91935675930b1569a11c47248b256e455d08f326a61f6a35cfede8ead869"
+    },
+    {
+      "change_id": "tupvtvkwkvtmtnyvwwokowstwoouqpvs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run Astra 6.3 wherever Astra 6.2 was the default",
+      "body": "At the user's word (2026-12-12), every brief and session that ran gpt-6.2-astra runs gpt-6.3-astra. The kinds pull-requests, proof-generate and proof-domain and the queue's own default were changed with brief_queue.py defaults, and the seven queued entries whose briefs pinned 6.2 in front matter with brief_queue.py set (committed separately). This commit moves the code's defaults to match: run_record.GENERATE_MODEL, queue_settings' domain model and agent_client.MODELS, the Codex model a brief naming Fable 5.2 runs, with the README line on equivalences. pricing.json gains gpt-6.3-astra at the prices on OpenAI's model page (the same as 6.2's, long context above 272k included). Codex 0.174 lists the model with the same context window and effort levels. Every Codex turn passes -m, so a resumed session such as the shared parent d338b519 continues on 6.3. Tests that asserted the old default now assert the new one. The workflow replay baseline changes in five cases and two format-v1 overlay values, each differing only by the default model, and all 25 cases match. The tests chosen from the change passed (88 targets, with test_effort_policy rerun after its last assertion was updated). Brief files keep their queue.model front-matter lines, which are read only when an entry is added.",
+      "log_sha256": "40e521ed55dc6785c96d5ad1ce221a309b18c64c28fc131311598d42b1b25d91"
     }
   ],
   "logs": {
@@ -54190,6 +54227,12 @@
       "gzip_bytes": 28589293,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/3b32c4786a0c69f50e77458afe980d1194daff31902ee9e6c63d3cf749aa4304.jsonl.gz"
     },
+    "3b6a3d71d1651dc7a9d420abb7fe34422fa9ecf456d1a3990517e8dd067212ef": {
+      "bytes": 82021,
+      "lines": 25,
+      "gzip_bytes": 15196,
+      "url": null
+    },
     "3b9ed345459716f728caadd9c15701ae720c3f50c0eb5e23b7ce6d224a1c6cb6": {
       "bytes": 257331223,
       "lines": 150856,
@@ -54648,6 +54691,12 @@
       "gzip_bytes": 31987873,
       "url": null,
       "resealed": "f9988fa9bb188baf91888b45b25ca1961e0afddd9fc85c42501176f0d1430f85"
+    },
+    "40e521ed55dc6785c96d5ad1ce221a309b18c64c28fc131311598d42b1b25d91": {
+      "bytes": 271083903,
+      "lines": 158463,
+      "gzip_bytes": 43116193,
+      "url": null
     },
     "411a64c2a51cf29f424bee6e5496f61eab36f4654d971b5f5f2e967d5ae2fbe9": {
       "bytes": 188138598,

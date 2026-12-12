@@ -34,7 +34,7 @@ class Resolving(unittest.TestCase):
     """Which model a client runs for the model a brief names."""
 
     def test_the_operators_equivalences_give_codex_its_model_and_claude_keeps_its_own(self):
-        self.assertEqual(agent_client.resolve("codex", "claude-fable-5-2"), "gpt-6.2-astra")
+        self.assertEqual(agent_client.resolve("codex", "claude-fable-5-2"), "gpt-6.3-astra")
         self.assertEqual(agent_client.resolve("codex", "claude-opus-5-5"), "gpt-6.2-sol")
         self.assertEqual(agent_client.resolve("codex", "gpt-6.1-terra"), "gpt-6.1-terra")
         self.assertEqual(agent_client.resolve("claude", "claude-opus-5-5"), "claude-opus-5-5")
