@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-12T21:48:33.785Z",
-  "duration_seconds": 2348467,
+  "ended": "2026-12-12T21:50:46.131Z",
+  "duration_seconds": 2348599,
   "stats": {
     "turns": 3861,
-    "api_calls": 17029,
-    "tool_calls": 14835,
+    "api_calls": 17031,
+    "tool_calls": 14837,
     "tool_errors": 152,
     "compactions": 40,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 42200,
-      "output_tokens": 6916515,
-      "cache_read_input_tokens": 5398295318,
-      "cache_creation_input_tokens": 24576741
+      "input_tokens": 42204,
+      "output_tokens": 6917629,
+      "cache_read_input_tokens": 5398906313,
+      "cache_creation_input_tokens": 24579558
     }
   },
   "tools": {
-    "Bash": 14230,
+    "Bash": 14232,
     "SendMessage": 297,
     "Edit": 95,
     "ToolSearch": 48,
@@ -670,24 +670,24 @@
     {
       "index": 40,
       "started": "2026-12-11T20:24:14.623Z",
-      "ended": "2026-12-12T21:48:33.785Z",
+      "ended": "2026-12-12T21:50:46.131Z",
       "turns": 25,
-      "api_calls": 177,
+      "api_calls": 179,
       "usage": {
-        "input_tokens": 402,
-        "output_tokens": 87391,
-        "cache_read_input_tokens": 36789860,
-        "cache_creation_input_tokens": 554068
+        "input_tokens": 406,
+        "output_tokens": 88505,
+        "cache_read_input_tokens": 37400855,
+        "cache_creation_input_tokens": 556885
       },
-      "peak_context_tokens": 304639
+      "peak_context_tokens": 307456
     }
   ],
   "log": {
-    "sha256": "4fdec28a153f8b020cf1158928da6226ab22c3c611cc51e86c7710ecd44a69a2",
-    "bytes": 270614538,
-    "lines": 158131,
-    "gzip_bytes": 43063417,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/4fdec28a153f8b020cf1158928da6226ab22c3c611cc51e86c7710ecd44a69a2.jsonl.gz"
+    "sha256": "8ccd91935675930b1569a11c47248b256e455d08f326a61f6a35cfede8ead869",
+    "bytes": 270651031,
+    "lines": 158155,
+    "gzip_bytes": 43067315,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/8ccd91935675930b1569a11c47248b256e455d08f326a61f6a35cfede8ead869.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -49618,6 +49618,14 @@
       "summary": "Change the settings of the kind proof-domain",
       "body": "`brief_queue.py defaults --kind proof-domain` changed what a brief or phase of the kind proof-domain is started with when nothing is given with its entry (llm-dlc/loops/brief-kinds.json): {\"model\": \"gpt-6.3-astra\"}; before, {\"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"prompt\": \"project\"}. An entry's own settings still stand over its kind's, and the queue's defaults under them.",
       "log_sha256": "4fdec28a153f8b020cf1158928da6226ab22c3c611cc51e86c7710ecd44a69a2"
+    },
+    {
+      "change_id": "mvsouqsmwrtolwsukkzwttzlqqxoqpos",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of 17-one-session-per-brief-phase on the brief queue",
+      "body": "`brief_queue.py set 17-one-session-per-brief-phase`: {\"model\": \"gpt-6.3-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "8ccd91935675930b1569a11c47248b256e455d08f326a61f6a35cfede8ead869"
     }
   ],
   "logs": {
@@ -60069,6 +60077,12 @@
       "url": null,
       "withheldOccurrence": "20261129T171309Z-651969017ea5705b",
       "withdrawn": "withheld before publication by Filip Stankovic: VF-088: keep this historical signed-URL snapshot private. Its exact bytes were restored and verified in restricted storage."
+    },
+    "8ccd91935675930b1569a11c47248b256e455d08f326a61f6a35cfede8ead869": {
+      "bytes": 270651031,
+      "lines": 158155,
+      "gzip_bytes": 43067315,
+      "url": null
     },
     "8cd167cf730c0d4f5af2110c21734c780e266e7a9677a115f44b92dffd414818": {
       "bytes": 60549937,
