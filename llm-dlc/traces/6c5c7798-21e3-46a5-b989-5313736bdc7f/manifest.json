@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "ended",
+  "status": "open",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-11T23:44:31.896Z",
-  "duration_seconds": 2269025,
+  "ended": "2026-12-12T00:21:28.528Z",
+  "duration_seconds": 2271242,
   "stats": {
-    "turns": 3849,
-    "api_calls": 16914,
-    "tool_calls": 14726,
+    "turns": 3852,
+    "api_calls": 16921,
+    "tool_calls": 14732,
     "tool_errors": 148,
     "compactions": 40,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 41946,
-      "output_tokens": 6852601,
-      "cache_read_input_tokens": 5371256684,
-      "cache_creation_input_tokens": 24192639
+      "input_tokens": 41964,
+      "output_tokens": 6855677,
+      "cache_read_input_tokens": 5372555728,
+      "cache_creation_input_tokens": 24197844
     }
   },
   "tools": {
-    "Bash": 14123,
+    "Bash": 14129,
     "SendMessage": 297,
     "Edit": 93,
     "ToolSearch": 48,
@@ -670,24 +670,24 @@
     {
       "index": 40,
       "started": "2026-12-11T20:24:14.623Z",
-      "ended": "2026-12-11T23:44:31.896Z",
-      "turns": 13,
-      "api_calls": 62,
+      "ended": "2026-12-12T00:21:28.528Z",
+      "turns": 16,
+      "api_calls": 69,
       "usage": {
-        "input_tokens": 148,
-        "output_tokens": 23477,
-        "cache_read_input_tokens": 9751226,
-        "cache_creation_input_tokens": 169966
+        "input_tokens": 166,
+        "output_tokens": 26553,
+        "cache_read_input_tokens": 11050270,
+        "cache_creation_input_tokens": 175171
       },
-      "peak_context_tokens": 183700
+      "peak_context_tokens": 188907
     }
   ],
   "log": {
-    "sha256": "86c90d3c1b08f23a0a79a5a38a41b5c3da6fcd483587fd51d8efd87b40a17ab1",
-    "bytes": 268939502,
-    "lines": 156932,
-    "gzip_bytes": 42849397,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/86c90d3c1b08f23a0a79a5a38a41b5c3da6fcd483587fd51d8efd87b40a17ab1.jsonl.gz"
+    "sha256": "2387c36f2d5dc5edbef8fd212fc5554b4bd95eb0ad2bbbed4facd948ed22daf6",
+    "bytes": 269031980,
+    "lines": 157002,
+    "gzip_bytes": 42861073,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/2387c36f2d5dc5edbef8fd212fc5554b4bd95eb0ad2bbbed4facd948ed22daf6.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -49362,6 +49362,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "86c90d3c1b08f23a0a79a5a38a41b5c3da6fcd483587fd51d8efd87b40a17ab1"
+    },
+    {
+      "change_id": "ytoqtyswqkqtnmrqynlynmutkuzulsmy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for in-the-loop-merge-intake-hardening-2",
+      "body": "Record the watcher’s progress on the single-agent run in-the-loop-merge-intake-hardening-2 before landing its work.",
+      "log_sha256": "2387c36f2d5dc5edbef8fd212fc5554b4bd95eb0ad2bbbed4facd948ed22daf6"
     }
   ],
   "logs": {
@@ -52115,6 +52123,12 @@
       "lines": 12138,
       "gzip_bytes": 4618230,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/2366e8db1a74fb2ed0f01e80bed04905ee4b46480da1002e56065aad57f0aff7.jsonl.gz"
+    },
+    "2387c36f2d5dc5edbef8fd212fc5554b4bd95eb0ad2bbbed4facd948ed22daf6": {
+      "bytes": 269031980,
+      "lines": 157002,
+      "gzip_bytes": 42861073,
+      "url": null
     },
     "238fa8b2a6acffcf2f853ee5c6d25727928b49cc4cc2a99420b0d1ad792f29de": {
       "bytes": 69232316,
