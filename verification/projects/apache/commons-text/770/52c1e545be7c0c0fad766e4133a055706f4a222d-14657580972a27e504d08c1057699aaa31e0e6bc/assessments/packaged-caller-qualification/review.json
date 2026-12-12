@@ -486,8 +486,51 @@
               "value": false
             }
           ],
-          "formalConclusion": "open",
-          "checkerBlocker": "qualify the checker candidate violation independently"
+          "formalConclusion": "refuted",
+          "checkerBlocker": "qualify the checker candidate violation independently",
+          "targetQualification": {
+            "status": "refuted",
+            "receipt": "runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-parent/20261212T010123Z-404416e0/result.json",
+            "job": "20261212-002413-pr-commons-text-770-review-219cf136",
+            "checkedEntry": "PublicCaller#accentScoreIsZero(I)Z",
+            "engine": "native",
+            "bounds": {
+              "unwind": 32,
+              "maxArrayLength": 96
+            },
+            "assume": "selector == 0",
+            "assert": "result",
+            "upstreamCommit": "52c1e545be7c0c0fad766e4133a055706f4a222d",
+            "upstreamJars": [
+              "771b64d6695c8d3d4b8bc8aafaa57fbd6a09e100effb6f2f4c636e2ceee08ac0",
+              "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4"
+            ],
+            "callerSha256": "52a6cd63ffdc83ac1a1a9ac7da739d27cec46486c84e20f38d0517e962a15362",
+            "jdk": "21.0.13+9-LTS",
+            "control": "q8",
+            "observations": 1,
+            "jvmClassOrigins": {
+              "PublicCaller": "52a6cd63ffdc83ac1a1a9ac7da739d27cec46486c84e20f38d0517e962a15362",
+              "org.apache.commons.text.similarity.DamerauLevenshteinDistance": "771b64d6695c8d3d4b8bc8aafaa57fbd6a09e100effb6f2f4c636e2ceee08ac0",
+              "org.apache.commons.lang3.StringUtils": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4"
+            },
+            "previousBounds": {
+              "unwind": 32,
+              "maxArrayLength": 96
+            },
+            "previousReceipt": "runs/20261212-002413-pr-commons-text-770-review-db71bb57/native-parent.json",
+            "reason": "Independently check whether the equal accented singleton scores zero on each pin. Bind the numbered targets to the complete original caller member paths and compare the predicate with the integer score and unchanged ASCII controls.",
+            "counterexamples": [
+              [
+                {
+                  "name": "selector",
+                  "type": "int",
+                  "value": 0
+                }
+              ]
+            ],
+            "witnessReplay": "checker JVM replay"
+          }
         },
         "fix": {
           "claim": "accent-score-is-zero",
@@ -504,8 +547,41 @@
               "value": true
             }
           ],
-          "formalConclusion": "open",
-          "checkerBlocker": "qualify the checker candidate verified independently"
+          "formalConclusion": "established",
+          "checkerBlocker": "qualify the checker candidate verified independently",
+          "targetQualification": {
+            "status": "established",
+            "receipt": "runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-fix/20261212T010125Z-284cac35/result.json",
+            "job": "20261212-002413-pr-commons-text-770-review-219cf136",
+            "checkedEntry": "PublicCaller#accentScoreIsZero(I)Z",
+            "engine": "native",
+            "bounds": {
+              "unwind": 32,
+              "maxArrayLength": 96
+            },
+            "assume": "selector == 0",
+            "assert": "result",
+            "upstreamCommit": "14657580972a27e504d08c1057699aaa31e0e6bc",
+            "upstreamJars": [
+              "7bf3598ccd501d452f6dd1cad8dfb4bd29ba02615170f1d3b9edcf4ed82356c2",
+              "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4"
+            ],
+            "callerSha256": "52a6cd63ffdc83ac1a1a9ac7da739d27cec46486c84e20f38d0517e962a15362",
+            "jdk": "21.0.13+9-LTS",
+            "control": "q8",
+            "observations": 1,
+            "jvmClassOrigins": {
+              "PublicCaller": "52a6cd63ffdc83ac1a1a9ac7da739d27cec46486c84e20f38d0517e962a15362",
+              "org.apache.commons.text.similarity.DamerauLevenshteinDistance": "7bf3598ccd501d452f6dd1cad8dfb4bd29ba02615170f1d3b9edcf4ed82356c2",
+              "org.apache.commons.lang3.StringUtils": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4"
+            },
+            "previousBounds": {
+              "unwind": 32,
+              "maxArrayLength": 96
+            },
+            "previousReceipt": "runs/20261212-002413-pr-commons-text-770-review-db71bb57/native-fix.json",
+            "reason": "Independently check whether the equal accented singleton scores zero on each pin. Bind the numbered targets to the complete original caller member paths and compare the predicate with the integer score and unchanged ASCII controls."
+          }
         }
       }
     }
@@ -537,6 +613,33 @@
       "specification": "../../../../../../../jobs/2026/12/12/20261212-002413-pr-commons-text-770-review-db71bb57.json",
       "wallSeconds": 62.4,
       "evidence": "runs/20261212-002413-pr-commons-text-770-review-db71bb57/execution.json"
+    },
+    {
+      "job": "20261212-002413-pr-commons-text-770-review-219cf136",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "7b76766a704761d962951740c0fb84af5f251230",
+      "finishedAt": "2026-12-12T01:01:26+00:00",
+      "receiptSha256": "01e5a0a3c357255ea25279f798db3903868b8eb5c17d7073e9d11c643f5edd54",
+      "specification": "../../../../../../../jobs/2026/12/12/20261212-002413-pr-commons-text-770-review-219cf136.json",
+      "wallSeconds": 63.1,
+      "evidence": "runs/20261212-002413-pr-commons-text-770-review-219cf136/execution.json"
     }
   ],
   "freshBuilds": [],
@@ -592,7 +695,11 @@
     },
     "timeToFirstUsefulSeconds": 1935.556914,
     "maintainerQuestions": 1,
-    "openFormalSides": 2
+    "callerTargetConclusions": {
+      "refuted": 1,
+      "established": 1
+    },
+    "openFormalSides": 0
   },
   "questions": [
     "Does the public edit description promise unrestricted distance for overlapping edits, or is optimal string alignment the intended contract?"
@@ -604,7 +711,7 @@
   "originalDeployment": "original-deployment.json",
   "evidenceNotes": {
     "path": "evidence-notes.md",
-    "sha256": "ce51b4137f9493c58961773a7ceef2d2351044a4ddd86c043c754f738badc4ff"
+    "sha256": "eecc91f425539ef10896006b5506310fb43dec3d87ddc3a9922c1e2ca0e0f2e6"
   },
   "routing": {
     "schema": "project-routing/v1",
@@ -1066,8 +1173,8 @@
       "falsifier": "A true parent readback or false landed readback contradicts the corresponding prediction. A checker result without independent qualification leaves the formal conclusion open.",
       "control": "q8",
       "subject": "shipped-runtime",
-      "evidenceClass": "finite original JVM",
-      "expectedRelation": "unmeasured",
+      "evidenceClass": "strict bounded bytecode with JVM controls",
+      "expectedRelation": "same property on both revisions",
       "adverseBehavior": "not asserted",
       "expected": null,
       "sides": {
@@ -1080,17 +1187,43 @@
           "receipt": "runs/20261212-002413-pr-commons-text-770-review-db71bb57/native-fix.json"
         }
       },
-      "verdict": "open",
+      "verdict": "refuted",
       "pairedReceipt": null,
-      "formal": {},
+      "formal": {
+        "parent": {
+          "status": "refuted",
+          "bounds": {
+            "unwind": 32,
+            "maxArrayLength": 96
+          },
+          "assume": "selector == 0",
+          "assert": "result",
+          "checkedEntry": "PublicCaller#accentScoreIsZero(I)Z",
+          "jdk": "21.0.13+9-LTS",
+          "receipt": "runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-parent/20261212T010123Z-404416e0/result.json"
+        },
+        "fix": {
+          "status": "established",
+          "bounds": {
+            "unwind": 32,
+            "maxArrayLength": 96
+          },
+          "assume": "selector == 0",
+          "assert": "result",
+          "checkedEntry": "PublicCaller#accentScoreIsZero(I)Z",
+          "jdk": "21.0.13+9-LTS",
+          "receipt": "runs/20261212-002413-pr-commons-text-770-review-219cf136/receipts/equal-accent-zero-fix/20261212T010125Z-284cac35/result.json"
+        }
+      },
       "pairedFormal": false,
-      "firstOperation": "qualify the checker candidate violation independently"
+      "firstOperation": null
     }
   ],
   "primaryOutcome": "covered",
   "evidenceClasses": {
-    "finite original JVM": 7,
-    "published test oracle": 2
+    "finite original JVM": 6,
+    "published test oracle": 2,
+    "strict bounded bytecode with JVM controls": 1
   },
   "pairedProductProofs": 0,
   "environmentAdmission": {
@@ -1164,7 +1297,7 @@
     },
     "roleStops": {}
   },
-  "limitation": "qualify the checker candidate violation independently",
+  "limitation": "The evidence covers the registered inputs and environments.",
   "findings": [
     {
       "id": "RC-c4a3740349",
