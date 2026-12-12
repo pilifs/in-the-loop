@@ -12,25 +12,25 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-12T22:24:48Z",
-  "duration_seconds": 257259,
+  "ended": "2026-12-12T22:25:19Z",
+  "duration_seconds": 257290,
   "stats": {
     "turns": 18,
-    "api_calls": 597,
-    "tool_calls": 1118,
+    "api_calls": 599,
+    "tool_calls": 1120,
     "tool_errors": 79,
     "compactions": 4,
     "peak_context_tokens": 511158,
     "usage": {
-      "input_tokens": 4544853,
-      "output_tokens": 634625,
-      "cache_read_input_tokens": 164577318,
+      "input_tokens": 4554680,
+      "output_tokens": 638057,
+      "cache_read_input_tokens": 165129118,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
     "Bash": 488,
-    "Read": 433,
+    "Read": 435,
     "Edit": 117,
     "update_steps": 38,
     "manage_task": 27,
@@ -175,24 +175,24 @@
     {
       "index": 4,
       "started": "2026-12-12T21:33:36Z",
-      "ended": "2026-12-12T22:24:48Z",
+      "ended": "2026-12-12T22:25:19Z",
       "turns": 4,
-      "api_calls": 53,
+      "api_calls": 55,
       "usage": {
-        "input_tokens": 289059,
-        "output_tokens": 76051,
-        "cache_read_input_tokens": 8354868,
+        "input_tokens": 298886,
+        "output_tokens": 79483,
+        "cache_read_input_tokens": 8906668,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 273591
+      "peak_context_tokens": 283414
     }
   ],
   "log": {
-    "sha256": "835415cd7c5cee9ad578fa9c79ded12ce60686ed9c784d16366949f0a87e267a",
-    "bytes": 6641354,
-    "lines": 1823,
-    "gzip_bytes": 1807393,
-    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/835415cd7c5cee9ad578fa9c79ded12ce60686ed9c784d16366949f0a87e267a.jsonl.gz"
+    "sha256": "1c87746488464920dcc344ddf3f108c4300db2605175dd49100a10fd4e3aaf88",
+    "bytes": 6665629,
+    "lines": 1827,
+    "gzip_bytes": 1814336,
+    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/1c87746488464920dcc344ddf3f108c4300db2605175dd49100a10fd4e3aaf88.jsonl.gz"
   },
   "subagents": [
     {
@@ -1118,6 +1118,14 @@
       "summary": "Change the settings of the kind proof-domain",
       "body": "`brief_queue.py defaults --kind proof-domain` changed what a brief or phase of the kind proof-domain is started with when nothing is given with its entry (llm-dlc/loops/brief-kinds.json): {\"model\": \"gpt-6.2-astra\"}; before, {\"client\": \"codex\", \"model\": \"gpt-6.3-astra\", \"effort\": \"max\", \"prompt\": \"project\"}. An entry's own settings still stand over its kind's, and the queue's defaults under them.",
       "log_sha256": "835415cd7c5cee9ad578fa9c79ded12ce60686ed9c784d16366949f0a87e267a"
+    },
+    {
+      "change_id": "xnqyoyzpukprtwlkymnmopzvztwylsul",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of 17-one-session-per-brief-phase on the brief queue",
+      "body": "`brief_queue.py set 17-one-session-per-brief-phase`: {\"model\": \"gpt-6.2-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "1c87746488464920dcc344ddf3f108c4300db2605175dd49100a10fd4e3aaf88"
     }
   ],
   "logs": {
@@ -1144,6 +1152,12 @@
       "lines": 617,
       "gzip_bytes": 759987,
       "url": "https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/1b3b71b3882f8bf72e112c223c140b2e61a88e4316f0fb58ece70d498209b137.jsonl.gz"
+    },
+    "1c87746488464920dcc344ddf3f108c4300db2605175dd49100a10fd4e3aaf88": {
+      "bytes": 6665629,
+      "lines": 1827,
+      "gzip_bytes": 1814336,
+      "url": null
     },
     "1d4b2854f7fb14cec88bf42cdd3d31654d77836154ff35a30552fb6e57659c04": {
       "bytes": 6494701,
