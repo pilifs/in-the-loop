@@ -98,24 +98,24 @@
       ],
       "stats": {
         "turns": 0,
-        "api_calls": 24,
-        "tool_calls": 92,
-        "tool_errors": 7,
+        "api_calls": 30,
+        "tool_calls": 102,
+        "tool_errors": 8,
         "compactions": 0,
-        "peak_context_tokens": 460363,
+        "peak_context_tokens": 499986,
         "usage": {
-          "input_tokens": 460406,
-          "output_tokens": 34047,
-          "cache_read_input_tokens": 5300671,
+          "input_tokens": 502088,
+          "output_tokens": 38767,
+          "cache_read_input_tokens": 8199185,
           "cache_creation_input_tokens": 0
         }
       },
       "log": {
-        "sha256": "3ea8ac2dc3a9dd169f41250606bf6a5682831731cb287b3411e548542c1a1311",
-        "bytes": 1436453,
-        "lines": 119,
-        "gzip_bytes": 428170,
-        "path": "llm-dlc/traces/fd6bbba7-3c5e-4b01-941d-956b8a1d7291/logs/3ea8ac2dc3a9dd169f41250606bf6a5682831731cb287b3411e548542c1a1311.jsonl.gz"
+        "sha256": "1c4a6b986e957ed554efc4df70e1313d442c91764c0848c1f1188ebffec761f9",
+        "bytes": 1518059,
+        "lines": 135,
+        "gzip_bytes": 448262,
+        "path": "llm-dlc/traces/fd6bbba7-3c5e-4b01-941d-956b8a1d7291/logs/1c4a6b986e957ed554efc4df70e1313d442c91764c0848c1f1188ebffec761f9.jsonl.gz"
       }
     },
     {
@@ -125,24 +125,24 @@
       ],
       "stats": {
         "turns": 0,
-        "api_calls": 20,
-        "tool_calls": 56,
+        "api_calls": 25,
+        "tool_calls": 76,
         "tool_errors": 2,
         "compactions": 0,
-        "peak_context_tokens": 295349,
+        "peak_context_tokens": 452501,
         "usage": {
-          "input_tokens": 295384,
-          "output_tokens": 36592,
-          "cache_read_input_tokens": 2058582,
+          "input_tokens": 452546,
+          "output_tokens": 44486,
+          "cache_read_input_tokens": 3867463,
           "cache_creation_input_tokens": 0
         }
       },
       "log": {
-        "sha256": "75cf69c719094a3c81dd14ca1d534b97de5b9e4e488c56dc742bf593bc0b743d",
-        "bytes": 917179,
-        "lines": 78,
-        "gzip_bytes": 229087,
-        "path": "llm-dlc/traces/fd6bbba7-3c5e-4b01-941d-956b8a1d7291/logs/75cf69c719094a3c81dd14ca1d534b97de5b9e4e488c56dc742bf593bc0b743d.jsonl.gz"
+        "sha256": "445e8f1fd9d2a8c95b5522901be16d811372dad7e1bdc854a711935a33c4a997",
+        "bytes": 1373391,
+        "lines": 103,
+        "gzip_bytes": 362494,
+        "path": "llm-dlc/traces/fd6bbba7-3c5e-4b01-941d-956b8a1d7291/logs/445e8f1fd9d2a8c95b5522901be16d811372dad7e1bdc854a711935a33c4a997.jsonl.gz"
       }
     },
     {
@@ -152,24 +152,24 @@
       ],
       "stats": {
         "turns": 0,
-        "api_calls": 23,
-        "tool_calls": 89,
+        "api_calls": 26,
+        "tool_calls": 95,
         "tool_errors": 0,
         "compactions": 0,
-        "peak_context_tokens": 287915,
+        "peak_context_tokens": 318282,
         "usage": {
-          "input_tokens": 287956,
-          "output_tokens": 35544,
-          "cache_read_input_tokens": 3440677,
+          "input_tokens": 318329,
+          "output_tokens": 40743,
+          "cache_read_input_tokens": 4345330,
           "cache_creation_input_tokens": 0
         }
       },
       "log": {
-        "sha256": "75970f02b849d93e4df3c57bd83ddd0f175f725e06398fda38fedd3609c07eec",
-        "bytes": 818870,
-        "lines": 110,
-        "gzip_bytes": 215615,
-        "path": "llm-dlc/traces/fd6bbba7-3c5e-4b01-941d-956b8a1d7291/logs/75970f02b849d93e4df3c57bd83ddd0f175f725e06398fda38fedd3609c07eec.jsonl.gz"
+        "sha256": "aaccc8d9da42f5f5ed430b430f685fa896ba924328f950d75229b28e47c685c7",
+        "bytes": 890428,
+        "lines": 123,
+        "gzip_bytes": 234598,
+        "path": "llm-dlc/traces/fd6bbba7-3c5e-4b01-941d-956b8a1d7291/logs/aaccc8d9da42f5f5ed430b430f685fa896ba924328f950d75229b28e47c685c7.jsonl.gz"
       }
     },
     {
@@ -240,13 +240,27 @@
       "summary": "Change the settings of the family merged-pr-effort-and-live-evaluation-2",
       "body": "{\"members.domain.session\": \"fresh\"}",
       "log_sha256": "5b074d32456615f110f2e0bb50afcf5eb6f6ebed49f4beeeaa124668f58a6a20"
+    },
+    {
+      "change_id": "nzoylzlypzqqymwonrvyspmotzyqyoso",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of the kind pull-requests",
+      "body": "`brief_queue.py defaults --kind pull-requests` changed what a brief or phase of the kind pull-requests is started with when nothing is given with its entry (llm-dlc/loops/brief-kinds.json): {\"model\": \"gpt-6.3-astra\", \"generate\": \"gpt-6.3-astra\"}; before, {\"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"session\": \"previous\", \"handover\": \"compact\", \"handoverCompactAt\": \"450k\", \"setup\": \"claude-opus-5-5\", \"setupEffort\": \"high\", \"prompt\": \"aspirational\", \"generateClient\": \"codex\", \"generate\": \"gpt-6.2-astra\", \"generateEffort\": \"ultra\", \"generateSession\": \"previous\", \"generateCompactAt\": \"600k\"}. An entry's own settings still stand over its kind's, and the queue's defaults under them.",
+      "log_sha256": "5b074d32456615f110f2e0bb50afcf5eb6f6ebed49f4beeeaa124668f58a6a20"
     }
   ],
   "logs": {
-    "3ea8ac2dc3a9dd169f41250606bf6a5682831731cb287b3411e548542c1a1311": {
-      "bytes": 1436453,
-      "lines": 119,
-      "gzip_bytes": 428170,
+    "1c4a6b986e957ed554efc4df70e1313d442c91764c0848c1f1188ebffec761f9": {
+      "bytes": 1518059,
+      "lines": 135,
+      "gzip_bytes": 448262,
+      "url": null
+    },
+    "445e8f1fd9d2a8c95b5522901be16d811372dad7e1bdc854a711935a33c4a997": {
+      "bytes": 1373391,
+      "lines": 103,
+      "gzip_bytes": 362494,
       "url": null
     },
     "5b074d32456615f110f2e0bb50afcf5eb6f6ebed49f4beeeaa124668f58a6a20": {
@@ -255,16 +269,10 @@
       "gzip_bytes": 645883,
       "url": null
     },
-    "75970f02b849d93e4df3c57bd83ddd0f175f725e06398fda38fedd3609c07eec": {
-      "bytes": 818870,
-      "lines": 110,
-      "gzip_bytes": 215615,
-      "url": null
-    },
-    "75cf69c719094a3c81dd14ca1d534b97de5b9e4e488c56dc742bf593bc0b743d": {
-      "bytes": 917179,
-      "lines": 78,
-      "gzip_bytes": 229087,
+    "aaccc8d9da42f5f5ed430b430f685fa896ba924328f950d75229b28e47c685c7": {
+      "bytes": 890428,
+      "lines": 123,
+      "gzip_bytes": 234598,
       "url": null
     },
     "c77ba4c0387f3e1a4c4db38420e47f8626aa0672193d6de781d442032a196da2": {
