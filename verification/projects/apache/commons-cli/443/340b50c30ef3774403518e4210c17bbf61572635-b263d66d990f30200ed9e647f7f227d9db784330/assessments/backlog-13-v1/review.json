@@ -1,0 +1,565 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/commons-cli/pull/443",
+  "kind": "proposed",
+  "summary": "Align 1.0 under Since and check the submitted option-width formula",
+  "revisions": {
+    "parent": "340b50c30ef3774403518e4210c17bbf61572635",
+    "fix": "b263d66d990f30200ed9e647f7f227d9db784330"
+  },
+  "compare": "https://github.com/apache/commons-cli/compare/340b50c30ef3774403518e4210c17bbf61572635...b263d66d990f30200ed9e647f7f227d9db784330",
+  "submittedHead": "b263d66d990f30200ed9e647f7f227d9db784330",
+  "targetTip": "340b50c30ef3774403518e4210c17bbf61572635",
+  "previousReport": "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/review.md",
+  "state": "reported",
+  "claims": [
+    {
+      "id": "aligned",
+      "role": "Intent",
+      "statement": "Both revisions align the version and header for all six paddings.",
+      "domain": "Width 80, one -n with version 1.0, left padding 3 through 8 inclusive. Report zero-based header and version offsets in order.",
+      "basis": "Compare positions within each rendering.",
+      "falsifier": "The row moves independently of the header or either label is missing.",
+      "control": "wide",
+      "expected": {
+        "parent": {
+          "return": "8,8 10,10 12,12 14,14 16,16 18,18 true"
+        },
+        "fix": {
+          "return": "10,10 11,11 12,12 14,14 16,16 18,18 true"
+        }
+      },
+      "deployment": "pins",
+      "subjectId": "subject-b15a29337ae0",
+      "observerChallenge": {
+        "alternative": "The row moves independently of the header or either label is missing.",
+        "observation": "Width 80, one -n with version 1.0, left padding 3 through 8 inclusive. Report zero-based header and version offsets in order.",
+        "independentControl": "Both wide renderings put both labels at offset 17."
+      },
+      "sides": {
+        "parent": {
+          "claim": "aligned",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "8,8 10,10 12,12 14,14 16,16 18,18 true"
+          },
+          "receipt": "runs/20261213-142400-pr-commons-cli-443-7-review-301848f4/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "aligned",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "10,10 11,11 12,12 14,14 16,16 18,18 true"
+          },
+          "receipt": "runs/20261213-142400-pr-commons-cli-443-7-review-301848f4/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "formula",
+      "role": "Variation",
+      "statement": "The submitted head follows max(7, p + 2) + p throughout. The parent fails this rule below 5.",
+      "domain": "Width 80, one -n with version 1.0, left padding 3 through 8 inclusive. Report zero-based header and version offsets in order.",
+      "basis": "The short option uses p spaces plus two characters. Only the submitted head floors that width at seven.",
+      "falsifier": "The width stays fixed at seven even after the prefix outgrows it.",
+      "control": "wide",
+      "expected": {
+        "parent": {
+          "return": "8,8 10,10 12,12 14,14 16,16 18,18 false"
+        },
+        "fix": {
+          "return": "10,10 11,11 12,12 14,14 16,16 18,18 true"
+        }
+      },
+      "deployment": "pins",
+      "subjectId": "subject-b15a29337ae0",
+      "observerChallenge": {
+        "alternative": "The width stays fixed at seven even after the prefix outgrows it.",
+        "observation": "Width 80, one -n with version 1.0, left padding 3 through 8 inclusive. Report zero-based header and version offsets in order.",
+        "independentControl": "Both wide renderings put both labels at offset 17."
+      },
+      "sides": {
+        "parent": {
+          "claim": "formula",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "8,8 10,10 12,12 14,14 16,16 18,18 false"
+          },
+          "receipt": "runs/20261213-142400-pr-commons-cli-443-7-review-301848f4/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "formula",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "10,10 11,11 12,12 14,14 16,16 18,18 true"
+          },
+          "receipt": "runs/20261213-142400-pr-commons-cli-443-7-review-301848f4/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "wide",
+      "role": "Control",
+      "statement": "Both wide renderings put both labels at offset 17.",
+      "domain": "Use -n,--number with p = 3.",
+      "basis": "The 14-character prefix exceeds the floor.",
+      "falsifier": "An unconditional header shift moves a long option.",
+      "control": "wide",
+      "expected": {
+        "parent": {
+          "return": "17,17"
+        },
+        "fix": {
+          "return": "17,17"
+        }
+      },
+      "deployment": "pins",
+      "subjectId": "subject-b15a29337ae0",
+      "observerChallenge": {
+        "alternative": "An unconditional header shift moves a long option.",
+        "observation": "Use -n,--number with p = 3.",
+        "independentControl": "Both wide renderings put both labels at offset 17."
+      },
+      "sides": {
+        "parent": {
+          "claim": "wide",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "17,17"
+          },
+          "receipt": "runs/20261213-142400-pr-commons-cli-443-7-review-301848f4/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "wide",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "17,17"
+          },
+          "receipt": "runs/20261213-142400-pr-commons-cli-443-7-review-301848f4/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261213-142400-pr-commons-cli-443-7-review-c41b2ccc",
+      "state": "recorded-elsewhere",
+      "status": "failed",
+      "execution": {
+        "status": "failed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 0,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": {
+          "step": 1,
+          "name": "Check registered project claims",
+          "reason": "exit",
+          "exitCode": 1
+        }
+      },
+      "fulfillment": {
+        "state": "unfulfilled",
+        "unmet": [
+          {
+            "kind": "step",
+            "step": 1,
+            "why": "exit 1, expected 0"
+          }
+        ]
+      },
+      "sourceCommit": "b410c6f94002fa5483b4394ec5225a618d0e47c1",
+      "finishedAt": "2026-12-13T14:28:43+00:00",
+      "receiptSha256": "abd1b99f541fbaddaa04cfed8bce057aeddfeebb80767412e3e166884aed3d18",
+      "specification": "../../../../../../../jobs/2026/12/13/20261213-142400-pr-commons-cli-443-7-review-c41b2ccc.json",
+      "wallSeconds": 0.6,
+      "evidence": "runs/20261213-142400-pr-commons-cli-443-7-review-c41b2ccc/execution.json",
+      "blocker": "step 1 (Check registered project claims) exited 1, expected 0"
+    },
+    {
+      "job": "20261213-142400-pr-commons-cli-443-7-review-301848f4",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "3d4abb79e9d9eea170f05be3f6c906348ac84c59",
+      "finishedAt": "2026-12-13T14:34:40+00:00",
+      "receiptSha256": "9a01218c146982682c581627f4d0ebc7f7ae415d9676c1e400d13e6de9daf4df",
+      "specification": "../../../../../../../jobs/2026/12/13/20261213-142400-pr-commons-cli-443-7-review-301848f4.json",
+      "wallSeconds": 5.7,
+      "evidence": "runs/20261213-142400-pr-commons-cli-443-7-review-301848f4/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/pr-commons-cli-443-4dde07de0306/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "original-jars",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/ac3ecfb517294e59396f279a488cc0119c525fef4d975c311615b68f332edc6d.json",
+        "job": "20261130-001320-pr-commons-cli-443-4-pr-443-original-jars-652b3c34",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "wide"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 6
+    },
+    "timeToFirstUsefulSeconds": 640.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "The fixed 7 + p prediction was refuted. This successor separates the equality of offsets from the width floor.",
+  "planSha256": "eab79753d6010c9d92263d8890152ad18ff668212e842f60e1407a0ae8bea257",
+  "assessment": "backlog-13-v1",
+  "previousAssessment": "../../review.md",
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/apache/commons-cli/pull/443",
+    "revisions": {
+      "parent": "340b50c30ef3774403518e4210c17bbf61572635",
+      "fix": "b263d66d990f30200ed9e647f7f227d9db784330"
+    },
+    "trees": {
+      "parent": "ff867591a352a55b636f3fd6c84372312336e407",
+      "fix": "42fe529f1685e40b9ee0070b0f7e8395b6416fa6"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-b15a29337ae0",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/main/java/org/apache/commons/cli/HelpFormatter.java",
+            "blob": "361788054b8fca9fa5956955477feac7680ccc53",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-cli",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "c663415f42a935e717f318f816591baeb1f6a4cf"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/org/apache/commons/cli/HelpFormatter.java",
+            "blob": "119a14c2df6f052e357a460ef6cf159a4a4c8aed",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-cli",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "c663415f42a935e717f318f816591baeb1f6a4cf"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-53f802aa19b3",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/test/java/org/apache/commons/cli/HelpFormatterTest.java",
+            "blob": "c935229ce7f398621e1db0e8bdc891d74c6208f1",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-cli",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "c663415f42a935e717f318f816591baeb1f6a4cf"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/test/java/org/apache/commons/cli/HelpFormatterTest.java",
+            "blob": "1c9691ae2f1e9ca64729699851a326b472390399",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-cli",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "c663415f42a935e717f318f816591baeb1f6a4cf"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "aligned",
+      "domain": "Width 80, one -n with version 1.0, left padding 3 through 8 inclusive. Report zero-based header and version offsets in order.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Both revisions align the version and header for all six paddings.",
+      "basis": "Compare positions within each rendering.",
+      "falsifier": "The row moves independently of the header or either label is missing.",
+      "control": "wide",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "8,8 10,10 12,12 14,14 16,16 18,18 true"
+        },
+        "fix": {
+          "return": "10,10 11,11 12,12 14,14 16,16 18,18 true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142400-pr-commons-cli-443-7-review-301848f4/observations.json",
+          "observed": {
+            "return": "8,8 10,10 12,12 14,14 16,16 18,18 true"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142400-pr-commons-cli-443-7-review-301848f4/observations.json",
+          "observed": {
+            "return": "10,10 11,11 12,12 14,14 16,16 18,18 true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "formula",
+      "domain": "Width 80, one -n with version 1.0, left padding 3 through 8 inclusive. Report zero-based header and version offsets in order.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "The submitted head follows max(7, p + 2) + p throughout. The parent fails this rule below 5.",
+      "basis": "The short option uses p spaces plus two characters. Only the submitted head floors that width at seven.",
+      "falsifier": "The width stays fixed at seven even after the prefix outgrows it.",
+      "control": "wide",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "8,8 10,10 12,12 14,14 16,16 18,18 false"
+        },
+        "fix": {
+          "return": "10,10 11,11 12,12 14,14 16,16 18,18 true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142400-pr-commons-cli-443-7-review-301848f4/observations.json",
+          "observed": {
+            "return": "8,8 10,10 12,12 14,14 16,16 18,18 false"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142400-pr-commons-cli-443-7-review-301848f4/observations.json",
+          "observed": {
+            "return": "10,10 11,11 12,12 14,14 16,16 18,18 true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "wide",
+      "domain": "Use -n,--number with p = 3.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both wide renderings put both labels at offset 17.",
+      "basis": "The 14-character prefix exceeds the floor.",
+      "falsifier": "An unconditional header shift moves a long option.",
+      "control": "wide",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "17,17"
+        },
+        "fix": {
+          "return": "17,17"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142400-pr-commons-cli-443-7-review-301848f4/observations.json",
+          "observed": {
+            "return": "17,17"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142400-pr-commons-cli-443-7-review-301848f4/observations.json",
+          "observed": {
+            "return": "17,17"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 3
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "aligned",
+      "formula",
+      "wide"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "original-jars",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "ac3ecfb517294e59396f279a488cc0119c525fef4d975c311615b68f332edc6d",
+        "jobReceiptSha256": "62d75ad2ca0471fb061152f2dafb508d0afaec8056bfc2405a9f922ea094b7da",
+        "revisions": {
+          "parent": "340b50c30ef3774403518e4210c17bbf61572635",
+          "fix": "b263d66d990f30200ed9e647f7f227d9db784330"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "original-jars",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "ac3ecfb517294e59396f279a488cc0119c525fef4d975c311615b68f332edc6d",
+        "jobReceiptSha256": "62d75ad2ca0471fb061152f2dafb508d0afaec8056bfc2405a9f922ea094b7da",
+        "revisions": {
+          "parent": "340b50c30ef3774403518e4210c17bbf61572635",
+          "fix": "b263d66d990f30200ed9e647f7f227d9db784330"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Submitted head only. The strict standard-output model remains with VF-092.",
+  "findings": []
+}
