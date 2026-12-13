@@ -64,6 +64,10 @@ def text_field(row, field):
 
 def commission(root, source, name, family, product, options=None):
     options = options or {}
+    if options.get("view", "ordinary") != "ordinary" or options.get("independent") or options.get("paired"):
+        raise Problem("the commission requires an isolated workflow")
+    if "allReady" in options and type(options["allReady"]) is not bool:
+        raise Problem("allReady must be true or false")
     body = source.read_bytes()
     supplied = urls(body.decode())
     requested = options.get("positions", [{"url": url} for url in supplied])
@@ -75,7 +79,7 @@ def commission(root, source, name, family, product, options=None):
         key = project_pr.assessment_key(item.get("assessment", "original"))
         if item.get("position", i) != i or url not in supplied or (url, key) in identities:
             raise Problem(f"duplicate, unrequested or out-of-order case {i}: {url} ({key})")
-        if item.get("view", "ordinary") != "ordinary" or item.get("independent"):
+        if item.get("view", "ordinary") != "ordinary" or item.get("independent") or item.get("paired"):
             raise Problem(f"position {i} requires an isolated workflow")
         identities.add((url, key))
         revisions = item.get("revisions")
@@ -332,14 +336,23 @@ def predecessor(folder):
     return folder.parent / prior
 
 
+def checked_history(folder, phase):
+    previous, records = None, []
+    for sequence, path in enumerate(history(folder, phase), 1):
+        record = document(path)
+        if (path.name != f"{sequence:08}.json" or record.get("sequence") != sequence
+                or record.get("revision") != folder.name or record.get("phase") != phase
+                or record.get("previous") != previous or record.get("schema") != "brief-phase-receipt/v1"
+                or record.get("seal") != sha(encoded({k: v for k, v in record.items() if k != "seal"}))):
+            raise Problem(f"the {phase} handoff failed its identity or predecessor check at sequence {sequence}")
+        records.append(record)
+        previous = record["seal"]
+    return records
+
+
 def receipt(folder, phase):
-    records = history(folder, phase)
-    if not records:
-        return None
-    record = document(records[-1])
-    if record.get("seal") != sha(encoded({k: v for k, v in record.items() if k != "seal"})):
-        raise Problem(f"the {phase} handoff failed its digest check")
-    return record
+    records = checked_history(folder, phase)
+    return records[-1] if records else None
 
 
 def append(folder, phase, fields):
@@ -353,8 +366,7 @@ def append(folder, phase, fields):
 
 
 def previous_delivery(folder, digest):
-    return next((r for path in reversed(history(folder, "generate"))
-                 if (r := document(path)).get("submissionSha256") == digest), None)
+    return next((r for r in reversed(checked_history(folder, "generate")) if r["submissionSha256"] == digest), None)
 
 
 def land_generation(root, ref, packet, *, origin, author, importer, now, parent, amend=None, cost=None,

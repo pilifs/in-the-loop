@@ -284,7 +284,7 @@ A brief, a results page or a finding that names a script is a *record*: it shows
 | `blind-caller/timezones.py` | blind-caller | 1, the last `20261127-055129-qualify-process-timezone-changes-on-orig` (passed) | none | none |
 | `classpath-entry-discovery/check_stock_helpers.py` | classpath-entry-discovery | 2, the last `20261126-210635-check-the-paired-stock-refusal-with-the` (passed) | none | none |
 | `classpath-entry-discovery/release_gate.py` | classpath-entry-discovery | 1, the last `20261126-205648-repeat-the-final-entry-discovery-release` (passed) | none | none |
-| `experiments/brief-phases/rehearse.py` | experiments | 1, the last `20261212-231629-rehearse-whole-brief-phase-barriers-and-acd81b25559c` (not collected) | none | none |
+| `experiments/brief-phases/rehearse.py` | experiments | 2, the last `20261212-234248-qualify-whole-brief-handoffs-with-the-pi-2ddf4a5b1c35` (not collected) | none | 1 run record(s), such as `llm-dlc/loops/17-one-session-per-brief-phase-results.md` |
 | `experiments/concurrency-proof-library/utf8_cover.py` | experiments | none | none | 1 run record(s), such as `llm-dlc/loops/in-the-loop-concurrency-proof-library-brief-results.md` |
 | `experiments/continuous-merged-pr-verification/commissioning_controls.py` | experiments | none | none | 1 run record(s), such as `llm-dlc/loops/in-the-loop-continuous-merged-pr-verification-brief-results.md` |
 | `experiments/continuous-merged-pr-verification/commissioning_publication.py` | experiments | 1, the last `20261210-184046-reopen-pending-and-published-jackson-rev-a0366d7e00ec` (passed) | none | none |

@@ -45,7 +45,17 @@ def submission_guard(root, owner, path, raw, manifest):
 
 
 def events(folder, phase, plan):
-    return [batch.document(path) for path in sorted(worker_row(folder, phase, plan).glob("[0-9]*.json"))]
+    records, previous = [], None
+    paths = sorted(worker_row(folder, phase, plan).glob("[0-9]*.json"))
+    for sequence, path in enumerate(paths, 1):
+        row = batch.document(path)
+        if (path.name != f"{sequence:08}.json" or row["previous"] != previous or row["position"] != plan["position"]
+                or row["revision"] != folder.name or row["planSha256"] != plan["planSha256"] or
+                row["seal"] != batch.sha(batch.encoded({k: v for k, v in row.items() if k != "seal"}))):
+            raise Problem(f"position {plan['position']} has a broken {phase} history")
+        records.append(row)
+        previous = row["seal"]
+    return records
 
 
 def time_used(history, now):
@@ -186,21 +196,16 @@ def expired_jobs(root, folder, generation, now, run, jobs):
 
 
 def current(folder, phase, plan):
-    previous = None
-    last = None
-    for last in events(folder, phase, plan):
-        if (last["previous"] != previous or last["position"] != plan["position"] or last["revision"] != folder.name
-                or last["planSha256"] != plan["planSha256"] or last["seal"] != batch.sha(batch.encoded(
-                    {k: v for k, v in last.items() if k != "seal"}))):
-            raise Problem(f"position {plan['position']} has a broken {phase} history")
-        previous = last["seal"]
-    if last is None and phase == "setup" and (prior := batch.predecessor(folder)):
+    history = events(folder, phase, plan)
+    if history:
+        return history[-1]
+    if phase == "setup" and (prior := batch.predecessor(folder)):
         handoff = batch.receipt(prior, "setup")
         previous = current(prior, phase, plan) if handoff else None
         if previous and previous["event"]["state"] in ("ready", "withheld") and any(
                 row.get("rowSeal") == previous["seal"] for row in handoff["positions"]):
             return previous
-    return last
+    return None
 
 
 def rows(root, folder, generation, phase, *, view, check=True):

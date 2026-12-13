@@ -64,3 +64,5 @@ The runner checks each admitted setup manifest against its saved request and the
 ## Enable ordinary admission
 
 After a due live commission finishes, `python3 "$q" batch rollout library-batch` reopens the provider turn records, phase landings, interleaved positions and collected reviews. Two distinct PRs need job receipts produced by that domain run. A watcher or operator can add `--apply` to commit the qualified policy. New ordinary multi-PR commissions then select whole-brief execution. `prove FILE --per-pr` selects individual admission. Product briefs, previously admitted cases and explicit execution settings retain their recorded owners.
+
+The 15-PR rehearsal records the phase barriers, both recovered reviews and the external plan. Its results page includes the commands to restore the accepted instructions and the outstanding live requirement. [Brief 17 results](loops/17-one-session-per-brief-phase-results.md)

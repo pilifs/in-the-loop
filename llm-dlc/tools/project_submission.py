@@ -17,6 +17,19 @@ from queue_settings import LOOPS, Problem
 from queue_state import QUEUE
 
 
+def owns_phase(entry, run):
+    queued = run["queue"]
+    stage = queued["phase"]
+    if entry.get("name") != queued["entry"] or entry.get("deadLetter") or entry.get("state") in ("done", "removed"):
+        return False
+    if commission := queued.get("wholeBrief"):
+        ref = entry.get("wholeBrief") or {}
+        claim = ref.get("claims", {}).get(stage) or {}
+        return (ref.get("revision") == commission["revision"] and claim.get("run") == run["name"]
+                and claim.get("input") == queued["input"] and not claim.get("landed"))
+    return entry.get("runs", {}).get(stage) == run["name"] and entry.get("state") == stage
+
+
 def submit_project(root: Path, argument: str, get=None, *, assessment=None, revision=None, audit=False, reuse_from=None, routing_index=None,
                    correction=None, inputs=None, pin_missing=False, resolved=None, merge_origin=None,
                    _said, commit, enclosing_run, is_pull_request_list, log, make_entry, now, on_the_line, own_reviews, pinned_pair, project_status, queued,
@@ -66,7 +79,10 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
     phase = run["queue"]["phase"] if run else None
     if run and (commission := run["queue"].get("wholeBrief")):
         import brief_batch
+        import batch_queue
         folder, roster = brief_batch.reopen(root, commission)
+        if blocked := batch_queue.exclusion(home, queue_state.read(home), roster["positions"]):
+            raise Problem(blocked)
         generation = brief_batch.generation(folder)
         authorized = (generation or roster)["positions"]
         batch_plans = {row["url"]: row for row in authorized if row["assessment"] == (assessment or "original")
@@ -186,8 +202,7 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
                               if e.get("project") == str(directory) and e["state"] != "done"), None)
                 if owner:
                     raise Problem(f"{directory} already belongs to {owner['name']} ({owner['state']})")
-                parent = next((e for e in data["entries"] if e["name"] == parent_name
-                               and e.get("runs", {}).get(phase) == parent_run and e["state"] == phase), None)
+                parent = next((e for e in data["entries"] if owns_phase(e, run)), None)
                 if parent is None:
                     raise Problem(f"the {phase} run {parent_run} no longer owns {parent_name}")
                 if case not in parent.get("ownedCases", []):

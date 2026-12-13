@@ -237,6 +237,8 @@ def gating(api, root, data, entry, roster, stage, head):
         return "advance preparation is paused or unselected"
     if families.keepers(data, api):
         return "an active brief holds later work"
+    if (data.get("assembly") or {}).get("sessions", proof_line.DEFAULTS["sessions"]) <= 1:
+        return "capacity reserved for the active domain turn"
     return None
 
 
@@ -267,8 +269,7 @@ def workspace_holder(api, root, data, workspace, entry, *, only_batches=False):
 def launch_gate(api, root, data, entry, stage, budget, head, run, continuation=None, *, preview=False):
     policy = proof_line.configured(data.get("assembly") or {})
     live = phase_activity(api, root, data)
-    if not head and (policy["mode"] != "pipeline" or policy["sessions"] <= 1 or
-                     len(live) >= policy["sessions"] - int(not any(r["stage"] == "domain" for r in live))):
+    if not head and (policy["mode"] != "pipeline" or len(live) >= policy["sessions"] - 1):
         return "capacity reserved for the active domain turn"
     ledger = deepcopy(data.get("assemblyLedger", {})) if preview else queue_state.assembly_ledger(data)
     proof_line.settle_spend(ledger, budget, policy)
@@ -455,7 +456,9 @@ def advance(api, root, data, entry, budget, *, head, finished=False):
                     return {"blocked": why}
                 return start(api, root, data, entry, stage, api.effective(data, entry), budget, head)
             return {"blocked": claim.get("blocker") or "the admitted controller has no session acknowledgement", "run": run}
-        if (rec.get("queue") or {}).get("input") != claim["input"]:
+        admitted = rec.get("queue") or {}
+        if (admitted.get("input") != claim["input"] or phase_input(folder, stage) != claim["input"] or
+                admitted.get("phase") != stage or admitted.get("wholeBrief", {}).get("revision") != ref["revision"]):
             raise Problem(f"{run} belongs to another phase input")
         if proving.flag_of(data, rec["session"]):
             return {"blocked": "the phase owner has a recorded provider-policy stop", "run": run}

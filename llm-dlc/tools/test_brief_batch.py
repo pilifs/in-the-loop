@@ -19,6 +19,7 @@ import batch_rollout
 import brief_batch as batch
 import brief_queue as queue
 import proof_line
+import project_submission
 import queue_state
 from queue_settings import Problem
 
@@ -151,6 +152,12 @@ class WholeBrief(unittest.TestCase):
         self.assertEqual(batch.generation(self.root / ref["path"])["seal"], updated["seal"])
         with self.assertRaisesRegex(Problem, "live gate"):
             batch_rollout.qualify(queue, self.root, self.entry())
+        first = batch.history(self.root / ref["path"], "generate")[0]
+        counterfeit = batch.document(first)
+        counterfeit["author"] = "changed after acceptance"
+        first.write_bytes(batch.encoded(counterfeit))
+        with self.assertRaisesRegex(Problem, "predecessor check"):
+            batch.previous_delivery(self.root / ref["path"], accepted["receipt"]["submissionSha256"])
 
     def test_watcher_barriers_session_recovery_and_withheld_closure(self):
         self.next()
@@ -252,6 +259,8 @@ class WholeBrief(unittest.TestCase):
     def test_isolation_known_pins_and_scope_precede_paid_admission(self):
         self.assertEqual(batch.urls("First example/library#2, then " + self.urls[1] + " and example/library#7."), self.urls)
         with self.assertRaisesRegex(Problem, "isolated"):
+            self.add("paired-batch", {**self.options, "paired": True})
+        with self.assertRaisesRegex(Problem, "isolated"):
             self.add("paired", {"positions": [{**self.options["positions"][0], "view": "blind"}, self.options["positions"][1]]})
         with self.assertRaisesRegex(Problem, "different domain profile"):
             self.add("conflicting", {"positions": [{**self.options["positions"][0], "profile": {"domain": {"client": "incompatible"}}},
@@ -267,6 +276,14 @@ class WholeBrief(unittest.TestCase):
         packet = self.source(self.case(1).replace(b"2" * 40, b"3" * 40), self.case(2))
         self.assertIn("comparison pins", batch.preview(self.root, roster, packet)[0]["errors"][0])
         self.assertIsNone(batch.generation(folder))
+        entry = self.entry()
+        ref = entry["wholeBrief"]
+        run = {"name": "owner", "queue": {"entry": entry["name"], "phase": "generate",
+               "wholeBrief": {"revision": ref["revision"]}, "input": ref["revision"]}}
+        ref["claims"] = {"generate": {"run": "owner", "input": ref["revision"]}}
+        self.assertTrue(project_submission.owns_phase(entry, run), "the durable claim permits work before the start acknowledgement")
+        ref["claims"]["generate"]["input"] = "superseded"
+        self.assertFalse(project_submission.owns_phase(entry, run))
 
     def test_strict_and_shared_setup_barriers(self):
         rows = [{"position": 1, "state": "ready"}, {"position": 2, "state": "withheld"}]
