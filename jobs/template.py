@@ -82,6 +82,34 @@ def profile_of(repository: str | None, folder: Path | None = None) -> dict:
     return profile
 
 
+def valid_when(when):
+    if not isinstance(when,dict):
+        return False
+    for name,value in when.items():
+        if name in ("pomMatches","gradleMatches","branchMatches"):
+            try:
+                if not isinstance(value,str) or not value:
+                    return False
+                re.compile(value)
+            except re.error:
+                return False
+        elif name == "jdkFeature":
+            if type(value) is not int or value < 8:
+                return False
+        elif (name not in ("pathExists","pathAbsent","withoutPrepared") or not isinstance(value,list)
+              or not all(isinstance(p,str) and not p.startswith("/") and ".." not in Path(p).parts for p in value)):
+            return False
+    return True
+
+
+def matches_build(when, files, branch, jdk):
+    for key, paths in (("pomMatches",("pom.xml",)),("gradleMatches",("build.gradle","build.gradle.kts","gradle.properties"))):
+        if key in when and not any(re.search(when[key], files(path) or "") for path in paths):
+            return False
+    return (("branchMatches" not in when or re.search(when["branchMatches"],branch or ""))
+            and ("jdkFeature" not in when or jdk == when["jdkFeature"]))
+
+
 def profile_problems(profile, repository: str | None = None) -> list[str]:
     """What is wrong with a build profile. Every setting says why it is there and where it was seen: a flag with no
     reason is one the next setup cannot judge."""
@@ -92,6 +120,33 @@ def profile_problems(profile, repository: str | None = None) -> list[str]:
         found.append(f"`repository` is {profile.get('repository')!r}, and the file is {repository}'s")
     if profile.get("tool") not in (None, "maven", "gradle"):
         found.append("`tool` is maven or gradle")
+    found.extend(mode_problems(profile))
+    if not re.fullmatch(r"[a-z0-9_.-]+/[a-z0-9_.-]+", str(profile.get("repository") or "")):
+        found.append("repository needs a lower-case owner and project")
+    if "base" in profile and (not isinstance(profile["base"],str) or not re.fullmatch(r"[\w.-]+(?:/[\w.-]+)*",profile["base"])
+                               or ".." in Path(profile["base"]).parts):
+        found.append("base must be a relative subproject path")
+    if "jdk" in profile and (type(profile["jdk"]) is not int or profile["jdk"] < 8):
+        found.append("jdk must be a supported feature number")
+    if not isinstance(profile.get("repositories",[]),list) or not all(isinstance(url,str) and url.startswith(("https://","file:///"))
+                                                                 for url in profile.get("repositories",[])):
+        found.append("repositories must list HTTPS or local file sources")
+    def rows(name):
+        value = profile.get(name, [])
+        if not isinstance(value, list):
+            found.append(f"{name} must be a list")
+            return []
+        return value
+
+    for row in rows("inputRepositories"):
+        if (not isinstance(row,dict) or not re.fullmatch(r"[\w.-]+/[\w.-]+/[\w.-]+", str(row.get("repository","")))
+                or not row.get("evidence") or not isinstance(row.get("provides"),list) or not row["provides"]
+                or not all(isinstance(gav,str) and re.fullmatch(r"[\w.-]+:[\w.-]+",gav) for gav in row["provides"])):
+            found.append("inputRepositories needs a forge repository, group:artifact coordinates and evidence")
+    for rule in rows("jdkRules"):
+        if (not isinstance(rule, dict) or type(rule.get("jdk")) is not int or rule["jdk"] < 8
+                or not rule.get("when") or not valid_when(rule["when"])):
+            found.append("jdkRules need a feature number and valid when predicates")
     layout = profile.get("layout")
     if layout is not None:
         try:
@@ -199,8 +254,7 @@ def profile_problems(profile, repository: str | None = None) -> list[str]:
             elif not isinstance(value, SETS[key]):
                 found.append(f"setting {name}: `{key}` is not of the kind a step expects")
         when = setting.get("when")
-        if when is not None and not (isinstance(when, dict) and set(when) <= {"pathExists", "pathAbsent", "withoutPrepared"}
-                                     and all(isinstance(v, list) and all(isinstance(p, str) for p in v) for v in when.values())):
+        if when is not None and not valid_when(when):
             found.append(f"setting {name}: `when` is {{\"pathExists\": [paths the tree must hold], \"pathAbsent\": [paths it must not], "
                          "\"withoutPrepared\": [prepared files the step was not given: the setting is their recorded alternative]}")
         elif when and not set(when.get("withoutPrepared") or []) <= prepared_ids:
@@ -513,7 +567,7 @@ def landed_classes(mirror: Path, revisions: dict, base: str, layout: dict | None
     inside = lambda names: [f[len(prefix):] for f in names if f.startswith(prefix)]      # noqa: E731
     case_task.use_layout(layout)
     try:
-        return [case_task.test_class(f)[1] for f in case_task.landed(inside(done.stdout.split("\n")), set(inside(files_at(mirror, revisions["fix"]))))]
+        return [case_task.test_class(f)[1] for f in case_task.landed(inside(done.stdout.splitlines()), set(inside(files_at(mirror, revisions["fix"]))))]
     finally:
         case_task.use_layout(None)
 
@@ -575,7 +629,15 @@ def behavior_digest(mode: str, path=None) -> str:
                     if isinstance(part, ast.Name):
                         definitions[part.id] = node
     selected = set(module.body) - set(definitions.values())
-    selected.add(definitions["main"])
+    if mode == REBUILD:
+        # A change to an imported build helper matters to the rebuild even if its entry point stayed the same.
+        implementation = ast.parse((HERE / "rebuild.py").read_text())
+        selected = {node for node in selected if isinstance(node, (ast.Import, ast.ImportFrom))}
+        selected.update(definitions[ref.attr] for ref in ast.walk(implementation)
+                        if isinstance(ref, ast.Attribute) and isinstance(ref.value, ast.Name)
+                        and ref.value.id == "case_task" and ref.attr in definitions)
+    else:
+        selected.add(definitions["main"])
     todo = list(selected)
     while todo:
         for ref in ast.walk(todo.pop()):
@@ -583,6 +645,8 @@ def behavior_digest(mode: str, path=None) -> str:
                 selected.add(definitions[ref.id])
                 todo.append(definitions[ref.id])
     syntax = [mode, *(ast.dump(n) for n in module.body if n in selected)]
+    if mode == REBUILD:
+        syntax.append(ast.dump(implementation))
     for lib in ("jdk.py", "archives.py"):
         syntax.append(ast.dump(ast.parse((HERE / lib).read_text())))
     return hashlib.sha256(json.dumps(syntax).encode()).hexdigest()
@@ -650,6 +714,15 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
                       + ": the template builds Maven and Gradle projects (write the task yourself, or name the tool in the repository's profile)")
     compile_pin = options.get("jdkById",{}).get(options.get("buildJdkId"),{})
     run_on = int(options.get("jdk") or compile_pin.get("feature") or profile.get("jdk") or seen["fix"]["daemonJvm"] or (21 if tool == "maven" else 25))
+    branch = options.get("branch") or case.get("branch", "")
+    if not options.get("jdk") and not compile_pin:
+        for rule in profile.get("jdkRules", []):
+            when = rule["when"]
+            at = lambda name: show(mirror,revisions["fix"],(base+"/" if base else "")+name)
+            if (matches_build(when, at, branch, run_on) and all(at(p) is not None for p in when.get("pathExists",[]))
+                    and all(at(p) is None for p in when.get("pathAbsent",[]))):
+                run_on = rule["jdk"]
+                break
     if tool == "maven":
         bounds = [fact.get("javaBounds", (0, None)) for fact in seen.values()]
         low = max(v[0] for v in bounds)
@@ -671,7 +744,21 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
     features = sorted(({run_on} | set(seen["fix"]["toolchains"]) | set(seen["parent"]["toolchains"]) | set(profile.get("toolchains") or []) | set(exact)) - aliased)
     held = machine_jdks()
     features = sorted(set(features) | set(options.get("jdkFeatures", [])))
-    jdks = [jdk_for(feature, exact.get(feature), held) for feature in features]
+    jdks = []
+    for feature in features:
+        requirements = [pin for pin in case.get("planPins", []) if pin.get("feature") == feature and not pin.get("jdkId")]
+        vendors = {p["vendor"] for p in requirements if p.get("vendor")}
+        trees = {p["treeSha256"] for p in requirements if p.get("treeSha256")}
+        if len(vendors) > 1 or len(trees) > 1:
+            raise Problem(f"conflicting JDK {feature} identities. Give each release a distinct jdkId")
+        candidates = [j for j in held if j["feature"] == feature and (not vendors or j.get("implementor") in vendors)]
+        if trees:
+            import readiness
+            candidates = [j for j in candidates if readiness.read_digest(Path(j["path"]).expanduser())[0] in trees]
+        selected = jdk_for(feature, exact.get(feature), candidates)
+        if selected["kind"] == "jdk-distribution" and vendors - {"Eclipse Adoptium", "temurin"}:
+            raise Problem(f"no installed {next(iter(vendors))} JDK {feature} matches the plan. Name its pinned distribution")
+        jdks.append(selected)
     for ident, requirement in (options.get("jdkById") or {}).items():
         if not re.fullmatch("[a-zA-Z0-9][a-zA-Z0-9._-]*", ident):
             raise Problem(f"invalid JDK tool id {ident}")
@@ -707,6 +794,7 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
     tools += files
     spec = {"schema": "itl-case-task/v1", "case": case["case"], "repository": repository, "mirror": source["mirror"], "revisions": revisions, "tool": tool,
             "jdk": next(j["id"] for j in jdks if j["feature"] == run_on),
+            **({"branch":branch} if branch else {}),
             "jdks": [{"id": j["id"], "feature": j["feature"], **({"version": j["version"]} if j.get("version") else {}),
                       **({"path": j["path"]} if j["kind"] == "jdk" else {"archive": j["as"]})} for j in jdks],
             "settings": [{k: s[k] for k in ("id", "set", "when", "reason", "seenAt", "judgment") if k in s} for s in profile.get("settings") or []]
@@ -807,7 +895,7 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
     # the request's, then the profile's as it is now, then what the case names beyond them. (An expansion is run
     # again, and what the one before wrote is then in the case: a profile's new repository must still reach it.)
     own = dict(case.get("operation") or {})
-    own.pop("door", None)
+    existing_door = {**request.get("operation",{}).get("door",{}), **own.pop("door", {})}
     repositories = [*(request.get("resolveFrom") or []), *[r for r in profile.get("repositories") or [] if r not in (request.get("resolveFrom") or [])]]
     beyond = [r for r in own.pop("repositories", None) or [] if r not in repositories]
     # What the door takes by a digest of the profile's: its pins, and a prepared file where the build also asks a
@@ -822,9 +910,16 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
     held_by = [{k: row[k] for k in ("repository", "groups", "absent") if k in row} for row in profile.get("content") or []]
     door = {"tools": [tool], **({"pins": pins} if pins else {}), **({"ivy": [row["url"] for row in profile["ivy"]]} if profile.get("ivy") else {}),
             **({"content": held_by} if held_by else {})}
+    for key, prior in existing_door.items():
+        if isinstance(prior, list):
+            items = list(door.get(key,[]))
+            door[key] = items + [row for row in prior if row not in items]
+        else:
+            door.setdefault(key,prior)
     more, more_tools, more_specs = [], [], {}
     if case.get("rebuild"):
-        rebuilt = rebuild_task(request, case, folder, spec["jdk"], spec["jdks"])
+        rebuilt = rebuild_task(request, case, folder, spec["jdk"], spec["jdks"], door=door,
+                               repositories=repositories + beyond, resources=options.get("rebuildResources") or profile.get("rebuildResources"))
         more, more_tools, more_specs = [rebuilt["task"]], rebuilt["tools"], {rebuilt["specPath"]: rebuilt["spec"]}
         tools += [t for t in more_tools if t["id"] not in {x["id"] for x in tools}]
     return {"tools": tools, "spec": spec, "specPath": spec_path, "task": task, "tasks": more, "specs": more_specs,
@@ -832,34 +927,34 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
                      "operation": {**own, "door": door, **({"repositories": repositories + beyond} if profile.get("repositories") or beyond else {})}}}
 
 
-def rebuild_task(request: dict, case: dict, folder: str, jdk: str, jdks: list[dict]) -> dict:
+def rebuild_task(request: dict, case: dict, folder: str, jdk: str, jdks: list[dict], *, door=None, repositories=None, resources=None) -> dict:
     """The task that rebuilds a case's unreleased inputs from their own repositories (jobs/rebuild.py): each a
-    Maven project, built in the order the case lists them at the revision the pin job chose by `REBUILD_RULE`, and
+    Maven or Gradle project, built in the order the case lists them at the revision the pin job chose by `REBUILD_RULE`, and
     what they install laid as one tree in Maven's layout, which a resolution keeps by its digest and the case's
     other tasks read at the door. The pinned revision of an active project routinely takes inputs its project never
     released (a SNAPSHOT parent, a sibling repository's SNAPSHOT), and no repository serves those for long: two of
     guided-java-pr-calibration-10's ten cases were withheld for want of them."""
-    maven = maven_tree()
-    if maven is None:
-        raise Problem(f"case {case['case']}: this machine holds no Maven to rebuild its inputs with (a tree under ~/.sdkman/candidates/maven)")
+    maven = maven_tree() if any(row.get("tool", "maven") == "maven" for row in case["rebuild"]) else None
     spec_path = f"{folder}/cases/{case['case']}.rebuild.json"
     by_name = {s["name"]: s for s in request["sources"]}
     view_env = ((request.get("operation") or {}).get("view") or {}).get("env")
-    spec = {"schema": "itl-rebuild/v1", "case": case["case"], "lock": f"{folder}/input-lock.json", "jdk": jdk, "jdks": jdks, "maven": maven["path"],
+    spec = {"schema": "itl-rebuild/v1", "case": case["case"], "lock": f"{folder}/input-lock.json", "jdk": jdk, "jdks": jdks, **({"maven": maven["path"]} if maven else {}),
             "rule": REBUILD_RULE, **({"viewEnv": view_env} if view_env else {}),
             "inputs": [{"source": row["source"], "mirror": by_name[row["source"]]["mirror"], "version": row["version"],
-                        **{k: row[k] for k in ("branch", "provides", "flags") if row.get(k)}} for row in case["rebuild"]]}
+                        **{k: row[k] for k in ("branch", "provides", "flags", "tool", "base", "keepMavenPlugins") if row.get(k)}} for row in case["rebuild"]]}
     digest = hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()
     out = f"{folder}/out/{case['case']}/{REBUILD}"
     names = ", ".join(row["source"] for row in case["rebuild"])
-    task = {"name": REBUILD, "level": "builds", "timeout": 3600, "tools": [jdk, maven["id"]],
+    task = {"name": REBUILD, "level": "builds", "timeout": 3600, "tools": [*(j["id"] for j in jdks), *([maven["id"]] if maven else [])],
             "title": f"{case['case']}: rebuild its unreleased inputs ({names}) from their own repositories",
             "steps": [{"name": "rebuild", "run": f'python3 {REBUILD_SCRIPT} {spec_path} "$ITL_READINESS_OUT"'}],
             # The tree is a folder the resolution keeps by its digest; the inventory beside it names every file of it.
             "outputs": [{"path": "rebuilt.json"}, {"path": "rebuilt", "tree": True}],
-            "resources": {"cpus": 2, "memory": "4G", "duration": "30m"},
-            "operation": {"door": {"tools": ["maven"]}},
-            "describes": {"template": REBUILD_SCRIPT, "templateSha256": hashlib.sha256((HERE / "rebuild.py").read_bytes()).hexdigest(),
+            "resources": resources or {"cpus": 2, "memory":"2G", "duration":"5m"},
+            "operation": {"door": {**(door or {}), "tools": list(dict.fromkeys(
+                [*(door or {}).get("tools",[]), *(row.get("tool","maven") for row in case["rebuild"])]))},
+                **({"repositories":repositories} if repositories else {})},
+            "describes": {"template": REBUILD_SCRIPT, "templateSha256": behavior_digest(REBUILD),
                           "recipe": {k:v for k,v in spec.items() if k not in ("case","lock")},
                           "spec": {"path": spec_path, "sha256": digest}, "rule": REBUILD_RULE,
                           "inputs": [{k: row[k] for k in ("source", "branch", "version", "provides", "why") if row.get(k)} for row in case["rebuild"]],
@@ -867,7 +962,7 @@ def rebuild_task(request: dict, case: dict, folder: str, jdk: str, jdks: list[di
             # The resolver already ran the build offline. Its consumer validates the retained inputs.
             "consumer": {"steps": [{"name": "verify-rebuilt", "run": f"python3 {REBUILD_SCRIPT} --verify {out}", "phase": "build"}],
                          "outputs": [f"{out}/rebuilt.json"]}}
-    return {"task": task, "spec": spec, "specPath": spec_path, "tools": [maven]}
+    return {"task": task, "spec": spec, "specPath": spec_path, "tools": [maven] if maven else []}
 
 
 # ------------------------------------------------------------------------------------------------- the ladder

@@ -82,6 +82,11 @@ def paths(job):
             raise ValueError("invalid setup ownership")
         roots.append(setup[0] + "/out/")
         roots.append(setup[0] + "/pins.json")
+        if job.get("case") == "pin" and job.get("id"):
+            for output in job.get("outputs", []):
+                name = output if isinstance(output,str) else output["path"]
+                if re.fullmatch(re.escape(setup[0]) + "/pin-snapshots/[0-9a-f]{64}",name):
+                    roots += [name, name + "/pins-" + job["id"] + ".json"]
     operation = job["labels"].get("proof-operation")
     if operation:
         if len(operation) != 1 or not re.fullmatch("[a-f0-9]{64}", operation[0]) or job.get("purpose") != "resolve":

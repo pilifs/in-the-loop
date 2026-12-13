@@ -2247,7 +2247,10 @@ def reuse_setup(root, data, entry):
         if destination.exists() and str(destination.relative_to(root)) in pinned_by_views(root, data):
             return False
         prepared = project_evidence.handoff(root, pair, setup.queue_view())
-        if project_evidence.refusal(prepared) or not prepared.get("tasks"):
+        tasks = prepared.get("tasks")
+        if (project_evidence.refusal(prepared) or not tasks
+                or any(row.get("jobStatus") != "passed" or not row.get("receiptKey")
+                       or not row.get("jobReceiptSha256") for row in tasks)):
             return False
         record = project_evidence.load(project_evidence.within(root, named["record"]))
         own = named["case"]
@@ -2255,7 +2258,7 @@ def reuse_setup(root, data, entry):
         if not scoped["ready"]:
             return False
         section = setup.render(scoped)
-        page = root / "llm-dlc/loops" / (entry["name"] + "-brief-setup.md")
+        page = root / single_run.setup_record(entry["copy"])
         brief = root / entry["copy"]
         text = brief.read_text()
         # Preserve the frozen body and put a durable brief's annotation in the separate setup page.
@@ -2330,7 +2333,7 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
                     folder.mkdir(parents=True, exist_ok=True)
                     (folder / f"{entry['name']}-{key}.txt").write_text(s[key] + "\n")
                     own += [flag, str(folder / f"{entry['name']}-{key}.txt")]
-            out = run_tool(root, "setup", run, "--brief", entry["copy"], "--model", s["setup"], "--effort", s["setupEffort"], *common, *own)
+            out = run_tool(root, "setup", run, "--brief", entry["copy"], "--client", s.get("setupClient", single_run.SETUP_CLIENT), "--model", s["setup"], "--effort", s["setupEffort"], *common, *own)
         else:
             first, cont = prompt_files(root, entry, s)
             # `previous` is the last session of the same kind and client for an entry queued under the kinds'
@@ -2399,7 +2402,7 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
             if handed:
                 queue_state.update_entry(entry, handover=handed)
         # Which session works which brief, kept with the queue for both directions (session_record.py; `report`).
-        client = s["generateClient"] if kind == "generate" else single_run.SETUP_CLIENT if kind == "setup" else s["client"]
+        client = s["generateClient"] if kind == "generate" else s.get("setupClient", single_run.SETUP_CLIENT) if kind == "setup" else s["client"]
         session_record.note(data, began or out.get("session"), client=client, kind=ran["kind"], entry=entry["name"], phase=kind,
                             run=run, at=now(), workspace=s.get("workspace"),
                             parent=forked["parent"] if forked else None, forked_at=forked["at"] if forked else None)

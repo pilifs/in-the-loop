@@ -53,7 +53,14 @@ class OnFile(unittest.TestCase):
     def test_every_build_profile_on_file_is_one_and_each_setting_says_why_where_and_by_which_judgment(self):
         """VF-097 item 11: the settings three setups found in withheld logs lived in each setup's make_request.py."""
         files = sorted(template.PROFILES.glob("*/*.json"))
-        self.assertGreaterEqual(len(files), 10)
+        self.assertGreaterEqual(len(files), 37)
+        for bad in ({"jdk":"8"},{"base":"../bad"},{"testTasks":["/bad"]},{"attachedClassifiers":True},
+                    {"classpathScopes":["unknown"]},{"inputRepositories":[{"repository":"invalid"}]},
+                    {"inputRepositories": None}, {"jdkRules": 21}, {"jdkRules":[{"when":{}, "jdk":1}]},
+                    {"jdkRules":[{"when":{"pomMatches":"("},"jdk":8}]}):
+            self.assertTrue(template.profile_problems({"schema":template.PROFILE,"repository":"a/b",**bad}))
+        self.assertTrue(template.matches_build({"pomMatches":"artifact","gradleMatches":"plugins","branchMatches":"^3","jdkFeature":17},
+                         lambda n:"artifact" if n=="pom.xml" else "plugins","3.2.x",17))
         for path in files:
             repository = f"{path.parent.name}/{path.stem}"
             profile = template.profile_of(repository)       # raises on a profile that is not one

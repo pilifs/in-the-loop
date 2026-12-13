@@ -9,5 +9,49 @@
     17,
     21
   ],
-  "settings": []
+  "settings": [],
+  "jdkRules": [
+    {
+      "when": {
+        "branchMatches": "^(?:3\\.[0-4]\\.x|3\\.[0-4]\\..+)$"
+      },
+      "jdk": 8
+    },
+    {
+      "when": {
+        "branchMatches": "^3\\.[56]\\."
+      },
+      "jdk": 17
+    },
+    {
+      "when": {
+        "branchMatches": "^3\\.7\\."
+      },
+      "jdk": 21
+    },
+    {
+      "when": {
+        "gradleMatches": "(?m)^\\s*version\\s*=\\s*3\\.[0-4]\\."
+      },
+      "jdk": 8
+    },
+    {
+      "when": {
+        "gradleMatches": "(?m)^\\s*version\\s*=\\s*3\\.[56]\\."
+      },
+      "jdk": 17
+    },
+    {
+      "when": {
+        "gradleMatches": "(?m)^\\s*version\\s*=\\s*3\\.7\\."
+      },
+      "jdk": 21
+    },
+    {
+      "when": {
+        "gradleMatches": "(?m)(?:languageVersion\\s*=\\s*JavaLanguageVersion\\.of\\(|jvmToolchain\\()25\\b"
+      },
+      "jdk": 25
+    }
+  ]
 }

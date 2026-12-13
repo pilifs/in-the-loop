@@ -287,6 +287,52 @@ class WholeBrief(unittest.TestCase):
         ref["claims"]["generate"]["input"] = "superseded"
         self.assertFalse(project_submission.owns_phase(entry, run))
 
+    def test_setup_uses_one_bounded_manifest_for_both_positions(self):
+        import pipeline
+        config = queue.effective(queue.read(self.root),self.entry())
+        self.assertEqual(batch_queue.profiles({**config,"setupClient":"codex","setup":"gpt-6.3-astra"})["setup"]["client"],"codex")
+        ref = self.entry()["wholeBrief"]
+        folder, _ = batch.reopen(self.root, ref)
+        profile = self.root / "jobs/profiles/example/library.json"
+        batch.put(profile, batch.encoded({"schema":"itl-build-profile/v1","repository":"example/library",
+            "repositories":["https://repo.example.org/"],"inputRepositories":[{"repository":"github.com/example/bom",
+            "provides":["g:bom"],"evidence":"unit fixture"}]}))
+        generated = batch.land_generation(self.root, ref, self.source(self.case(1), self.case(2)), origin="internal",
+                                          author="fixture", importer="fixture", now=queue.now(), parent="fixture")
+        owner = {"run":"test-setup", "phase":"setup","entry":"sample","input":generated["seal"],"commission":ref}
+        setup = self.root / "verification/setups/together"
+        cases = []
+        sample = batch.document(Path(__file__).resolve().parents[2] / "jobs/fixtures/batch-49.json")
+        sample.update(batch="together",rows=sample["rows"][:2])
+        for plan,row in zip(generated["positions"],sample["rows"],strict=True):
+            self.assertEqual(plan["limits"]["sources"],["https://repo.example.org/","https://github.com/example/bom.git"])
+            case = "pr-"+str(plan["position"])
+            pair = batch.pair_for(plan)
+            pair["setup"] = {"request":"verification/setups/together/request.json","case":case}
+            batch.put(self.root/batch.project_pr.folder(pair)/"comparison.json",batch.encoded(pair))
+            cases.append({"case":case,"revisions":plan["revisions"],"pullRequest":plan["url"]})
+            row["override"] = {"case":case,"outputs":[f"verification/setups/together/out/{case}/observation.json"]}
+        batch.put(setup/"request.json",batch.encoded({"batch":"together","cases":cases,"resolveFrom":["https://repo.example.org/"]}))
+        manifest = setup / "tasks.manifest.json"
+        batch.put(manifest,batch.encoded(sample))
+        def submit(argv, **kwargs):
+            path = Path(argv[argv.index("--manifest")+1])
+            scoped = batch.document(path)
+            batch_evidence.submission_guard(self.root,owner,path,path.read_bytes(),scoped)
+            jobs = pipeline.batch.submit(scoped,pipeline)
+            return subprocess.CompletedProcess(argv,0,json.dumps(jobs),"")
+        original = subprocess.run
+        def standin(argv,**kwargs):
+            if "--manifest" in argv:
+                return submit(argv,**kwargs)
+            return original(argv,**kwargs)
+        with (mock.patch.object(subprocess,"run",standin),mock.patch.object(pipeline,"ROOT",self.root),
+              mock.patch.dict(os.environ,{"ITL_ORIGINALS_OFF":"1"})):
+            rows = batch_commands.submit_setup(queue,self.root,folder,generated,manifest,owner,"fixture",0)
+        self.assertEqual(len(rows),2)
+        self.assertNotEqual(rows[1]["event"]["jobs"],rows[2]["event"]["jobs"])
+        self.assertEqual(rows[1]["event"]["manifest"],rows[2]["event"]["manifest"])
+
     def test_strict_and_shared_setup_barriers(self):
         rows = [{"position": 1, "state": "ready"}, {"position": 2, "state": "withheld"}]
         self.assertEqual(batch_evidence.barrier(rows, "setup")["state"], "complete with withheld cases")
@@ -330,8 +376,14 @@ class WholeBrief(unittest.TestCase):
             self.assertEqual(waiting["seal"], replayed["seal"])
             self.assertEqual(len(calls), 1)
             job, = calls[0]["jobs"]
-            current, paths = batch_evidence.expired_jobs(self.root, folder, generated, "2026-12-12T00:03:01Z", "test-setup",
-                                                         {"outstanding": [job]})
+            queued = {"outstanding":[job]}
+            self.assertEqual(batch_evidence.expired_jobs(self.root, folder, generated, "2026-12-12T00:03:01Z", "test-setup",
+                                                         queued), (queued, []))
+            active = {**queued,"attempts":{job:[{"startedAt":"2026-12-12T00:03:01Z"}]}}
+            self.assertEqual(batch_evidence.expired_jobs(self.root, folder, generated, "2026-12-12T00:03:02Z", "test-setup",
+                                                         active), (active, []))
+            current, paths = batch_evidence.expired_jobs(self.root, folder, generated, "2026-12-12T00:06:02Z", "test-setup",
+                                                         active)
             self.assertFalse(current["outstanding"])
             self.assertEqual(len(paths), 1)
             withheld = batch_evidence.current(folder, "setup", plan)["event"]

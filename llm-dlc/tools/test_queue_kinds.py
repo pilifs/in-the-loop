@@ -175,10 +175,10 @@ class ABriefRunsWithItsKindsSettings(World):
         shutil.rmtree(root, True)
         self.add("campaign-brief.md")
         command, run, args, record = self.next()
-        self.assertEqual((command, run, self.given(args, "--model", "--effort")), ("setup", "campaign-setup", ("claude-made-up-setup", "medium")))
+        self.assertEqual((command, run, self.given(args, "--client", "--model", "--effort")), ("setup", "campaign-setup", ("claude", "claude-made-up-setup", "medium")))
         self.assertEqual((record["kind"], record["settings"], record["from"]),
-                         ("pull-requests", {"setup": "claude-made-up-setup", "setupEffort": "medium"},
-                          {"setup": "kind pull-requests", "setupEffort": "kind pull-requests"}))
+                         ("pull-requests", {"setupClient": "claude", "setup": "claude-made-up-setup", "setupEffort": "medium"},
+                          {"setupClient": "built-in", "setup": "kind pull-requests", "setupEffort": "kind pull-requests"}))
         with brief_queue.locked(self.root) as data:  # the setup has landed and its notes are in: the domain run is due
             data["entries"][0]["done"] = ["setup-start", "setup-land", "notes"]
         command, run, args, record = self.next()

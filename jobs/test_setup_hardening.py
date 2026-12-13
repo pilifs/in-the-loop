@@ -83,8 +83,27 @@ class Hardening(unittest.TestCase):
         self.assertFalse(setup.matches_release("8u512-b08", "1.8.0_512-b07"))
         self.assertIsNone(project_environment.exact_task_jdk(need, None, [{"kind":"jdk","id":"tool:j"}], {"tool:j"}))
 
+    def test_setup_can_propose_a_checked_profile_without_editing_the_promoted_copy(self):
+        import assembly_records
+        asked = request()
+        folder = setup.folder_of(asked)
+        scope = {"case":"verification/projects/mine","setup":folder,"producer":"mine-brief-setup"}
+        setup.write_json(self.root / scope["case"] / "comparison.json", {"entry":"mine"})
+        path = self.root / folder / "request.json"
+        setup.write_json(path, asked)
+        proposal = path.with_name("profile-proposal.json")
+        profile = {"schema":setup.template.PROFILE,"repository":"example/app","tool":"maven","settings":[]}
+        setup.write_json(proposal, [profile])
+        self.assertEqual(setup.load(path)["batch"], asked["batch"])
+        assembly_records.phase_outputs(self.root, scope, lambda _:None, [str(proposal.relative_to(self.root))])
+        with self.assertRaisesRegex(ValueError, "cannot land"):
+            assembly_records.phase_outputs(self.root, scope, lambda _:None, ["jobs/profiles/example/app.json"])
+        setup.write_json(proposal, [{**profile, "base":"../escape"}])
+        with self.assertRaisesRegex(setup.Problem, "base must be a relative"):
+            setup.load(path)
+
     def test_reassessment_keeps_shared_bytes_and_has_no_setup_leg(self):
-        entry = queue_state.new_entry("again") | {"project":"verification/projects/mine", "copy":"llm-dlc/loops/again-brief.md"}
+        entry = queue_state.new_entry("again-brief") | {"project":"verification/projects/mine", "copy":"llm-dlc/loops/again-brief.md"}
         case = self.root / entry["project"]
         asked = request()
         asked["cases"][0].update(template="landed-tests", comparison="verification/projects/old/comparison.json")
@@ -121,7 +140,11 @@ class Hardening(unittest.TestCase):
             self.assertFalse(brief_queue.reuse_setup(self.root, {}, entry))
             self.assertFalse(entry["done"])
             handoff.side_effect = None
-            handoff.return_value = {"tasks":[{"task":"t"}]}
+            task = {"task":"t","receiptKey":"a"*64,"jobReceiptSha256":"b"*64}
+            handoff.return_value = {"tasks":[{**task,"jobStatus":"failed"}]}
+            self.assertFalse(brief_queue.reuse_setup(self.root, {}, entry))
+            self.assertFalse(entry["done"])
+            handoff.return_value = {"tasks":[{**task,"jobStatus":"passed"}]}
             self.assertTrue(brief_queue.reuse_setup(self.root, {}, entry))
             launch.assert_not_called()
             self.assertEqual(entry["done"], ["setup-start","setup-land","notes"])

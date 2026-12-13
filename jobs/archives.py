@@ -108,16 +108,16 @@ def members(path: Path) -> dict[str, str]:
 
 def _python_members(path: Path) -> dict[str, str]:
     """Every entry of an archive by its name, with the SHA-256 of its bytes (a folder's entry has none: the digest
-    of nothing). Raises ValueError for a file that is no archive, or that holds one name twice: which of the two a
-    class loader takes is then not something a list of names can say."""
+    of nothing). Repeated directory and byte-identical shaded entries have one identity. Reject a repeated
+    name with different contents because two class loaders can resolve it differently."""
     found: dict[str, str] = {}
     try:
         with zipfile.ZipFile(path) as archive:
             for info in archive.infolist():
-                if info.filename in found:
-                    raise ValueError(f"{Path(path).name} holds {info.filename} twice")
                 with archive.open(info) as contents:
-                    found[info.filename] = hashlib.file_digest(contents, "sha256").hexdigest()
+                    value = hashlib.file_digest(contents, "sha256").hexdigest()
+                if found.setdefault(info.filename, value) != value:
+                    raise ValueError(f"{Path(path).name} holds {info.filename} twice with different bytes")
     except (zipfile.BadZipFile, OSError, NotImplementedError, RuntimeError) as e:
         raise ValueError(f"{Path(path).name} cannot be read as an archive: {e}") from None
     return found
@@ -282,8 +282,16 @@ def main_jars(names) -> list[str]:
     classifier: `NAME.jar` beside `NAME-test-resources.jar` or `NAME-test-jar-with-dependencies.jar` is the module,
     and the others are what it packs beside itself. A caller's class path starts with the module, and a jar of its
     tests with their dependencies in front of it would answer for every class of it."""
+    import re
     stems = {n[:-4] for n in names if n.endswith(".jar")}
-    return [n for n in names if n.endswith(".jar") and not any(n[:-4].startswith(other + "-") for other in stems if other != n[:-4])]
+    def variant(stem):
+        for other in stems:
+            if stem.startswith(other + "-"):
+                suffix = stem[len(other)+1:]
+                if re.search(r"-\d",other) or re.fullmatch(r"(?:test[s]?|test-.+|sources|javadoc|all|shaded|fixtures|jar-with-dependencies)",suffix):
+                    return True
+        return False
+    return [n for n in names if n.endswith(".jar") and not variant(n[:-4])]
 
 
 def differences(first: dict[str, str], second: dict[str, str]) -> dict:

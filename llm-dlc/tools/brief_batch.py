@@ -203,6 +203,15 @@ def check_routing(index, urls):
             raise Problem(f"position {row['position']} has a different source routing digest or comparison")
 
 
+def profile_sources(root, url):
+    """Freeze the profile's declared sources at generation. This conveys no runner grant."""
+    from project_evidence import job_setup
+    owner, repo, _ = project_pr.identity(url)
+    profile = job_setup.template.profile_of(f"{owner}/{repo}", root / "jobs/profiles")
+    return list(dict.fromkeys([*profile.get("repositories", []), *(item["url"] for item in profile.get("ivy", [])),
+                              *("https://" + item["repository"] + ".git" for item in profile.get("inputRepositories", []))]))
+
+
 def check_section(root, frozen, raw, supplied=None):
     if supplied is None:
         header = re.match(rb"## Case [0-9]+[^\n]*\n\s*```json[ \t]*\r?\n(.*?)\r?\n```[ \t]*\r?\n", raw, re.S)
@@ -238,7 +247,8 @@ def check_section(root, frozen, raw, supplied=None):
                     or not isinstance(meta.get("prerequisites"), list)
                     or not all(isinstance(s, str) and s.strip() for s in meta["prerequisites"])):
                 raise Problem("record the setup prerequisites and limits in seconds, attempts, cents and sources")
-            row.update(limits=limits, prerequisites=meta["prerequisites"])
+            sources = list(dict.fromkeys([*limits["sources"], *profile_sources(root, frozen["url"])]))
+            row.update(limits={**limits, "sources": sources}, prerequisites=meta["prerequisites"])
             if "setup" in meta:
                 setup = meta["setup"]
                 if (not isinstance(setup, dict) or setup.get("path") != str(project_pr.folder(pair_for(row)) / "handoff.json")

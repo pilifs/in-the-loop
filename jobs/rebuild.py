@@ -63,10 +63,25 @@ def stated_version(pom: str) -> str | None:
     head = re.split(r"<(?:dependencies|dependencyManagement|build|properties|modules|profiles)>", own)[0]
     m = re.search(r"<version>\s*([^<\s]+)\s*</version>", head)
     if m:
-        return m.group(1)
+        value = m.group(1)
+        for key in ("revision", "changelist", "sha1"):
+            default = re.search(fr"<{key}>([^<]*)</{key}>",pom)
+            if default:
+                value = value.replace("$"+"{"+key+"}",default[1].strip())
+        return value
     parent = re.search(r"<parent>(.*?)</parent>", pom, re.S)
     m = re.search(r"<version>\s*([^<\s]+)\s*</version>", parent.group(1)) if parent else None
     return m.group(1) if m else None
+
+
+GRADLE_FILES = ("gradle.properties", "build.gradle", "build.gradle.kts")
+
+
+def gradle_version(files):
+    for body in files:
+        if m := re.search(r"""(?m)^\s*(?:project\.)?version\s*=\s*["']?([\w.+-]+)["']?\s*$""", body):
+            return m[1]
+    return None
 
 
 def installed(local: Path) -> dict[str, list[Path]]:
@@ -94,11 +109,33 @@ def installed(local: Path) -> dict[str, list[Path]]:
     return found
 
 
+def check_selection(spec, lock, describes):
+    """Bind the local spec and pin choices to the identity shared with sibling cases."""
+    if not describes.get("revisionInputs"):
+        return  # historical operation before revision-scoped rebuilds
+    if describes.get("recipe") != {k:v for k,v in spec.items() if k not in ("case", "lock")}:
+        raise Stop("rebuild recipe changed since the operation was written")
+    selected = describes["revisionInputs"]
+    if len(selected) != len(spec["inputs"]):
+        raise Stop("rebuild input count changed")
+    for row, pinned in zip(spec["inputs"], selected):
+        entry = chosen(lock, spec["case"], row["source"])
+        if (not entry or entry.get("commit") != pinned["commit"] or pinned["version"] != row["version"]
+                or pinned["coordinates"] != sorted(row.get("provides", []))):
+            raise Stop(f"rebuild selection changed for {row['source']}. Request the task again from its pinned lock")
+
+
 def rebuilt(spec: dict, out: Path, view: Path | None, scratch: Path, work: Path) -> int:
     case = spec["case"]
     lock = json.loads(Path(spec["lock"]).read_text())
+    if key := os.environ.get("ITL_READINESS_KEY"):
+        operation = Path("verification/readiness", f"{key}.json")
+        if operation.is_file():
+            check_selection(spec, lock, json.loads(operation.read_bytes()).get("describes") or {})
     java_home = case_task.jdk_home(next(j for j in spec["jdks"] if j["id"] == spec["jdk"]), view, scratch)
-    maven = Path(os.path.expanduser(spec["maven"]))
+    homes = {j["id"]:case_task.jdk_home(j,view,scratch) for j in spec["jdks"]}
+    chains = work / "toolchains.xml"
+    chains.write_text(case_task.toolchains_xml(homes,{i:case_task.release_of(p) for i,p in homes.items()},[]))
     door = os.environ.get("ITL_READINESS_DOOR")
     local = work / "m2"
     env = {**os.environ, "JAVA_HOME": str(java_home), "PATH": f"{java_home}/bin:{os.environ.get('PATH', '')}", "MAVEN_OPTS": os.environ.get("MAVEN_OPTS") or "-Xmx2g"}
@@ -111,13 +148,39 @@ def rebuilt(spec: dict, out: Path, view: Path | None, scratch: Path, work: Path)
         commit, mirror = entry["commit"], os.path.expanduser(row["mirror"])
         tree = work / "src" / row["source"]
         case_task.checkout(mirror, commit, tree)
-        if not (tree / "pom.xml").is_file():
-            raise Stop(f"{row['source']} at {commit} has no pom.xml: this step rebuilds Maven projects")
-        version = stated_version((tree / "pom.xml").read_text(errors="replace"))
+        tree = tree / row.get("base","")
+        build = row.get("tool","maven")
+        wrapper = next((t for t in lock["entries"] if t["id"] == "tool:"+str(entry.get("buildTool"))), None)
+        if build == "gradle":
+            version = gradle_version([(tree / name).read_text() if (tree / name).is_file() else "" for name in GRADLE_FILES])
+            if not wrapper or not view:
+                raise Stop("Gradle rebuild needs its pinned distribution")
+            dist = work / ("gradle-"+row["source"])
+            case_task.extract_gradle(view / wrapper["as"],dist,wrapper["version"])
+            runner = dist / ("gradle-"+wrapper["version"]) / "bin/gradle"
+            runner.chmod(0o755)
+            env["GRADLE_USER_HOME"] = str(scratch / ("gradle-home-"+row["source"]))
+            cmd = [runner,"--no-daemon","--max-workers=2",*([] if door else ["--offline"]),
+                   "-I",env["ITL_READINESS_GRADLE_INIT"],f"-Dmaven.repo.local={local}",
+                   "-Porg.gradle.java.installations.auto-download=false",
+                   "-Porg.gradle.java.installations.paths="+",".join(str(p) for p in homes.values()),
+                   *(row.get("flags") or []),"publishToMavenLocal"]
+        else:
+            if not (tree / "pom.xml").is_file():
+                raise Stop(f"{row['source']} at {commit} has no pom.xml")
+            version = stated_version((tree / "pom.xml").read_text(errors="replace"))
+            if wrapper:
+                selected = {"archive":wrapper["as"],"version":wrapper["version"]}
+                maven = case_task.maven_home({"mavenBySide":{"fix":selected}}, "fix", view, scratch, work)
+            elif spec.get("maven"):
+                maven = Path(os.path.expanduser(spec["maven"]))
+            else:
+                raise Stop(f"{row['source']} needs a pinned Maven wrapper or local installation")
+            cmd = [maven / "bin/mvn", "-B", "-e", "--no-transfer-progress", *([] if door else ["-o"]), f"-Dmaven.repo.local={local}",
+                   "--toolchains",chains,"--global-toolchains",chains, "-DskipTests", *case_task.maven_skips(row),
+                   *(row.get("flags") or []), "install"]
         if version != row["version"]:
-            raise Stop(f"{row['source']} at {commit} states the version {version}, and the case asks for {row['version']}: the lock's choice is not one for this spec")
-        cmd = [maven / "bin/mvn", "-B", "-e", "--no-transfer-progress", *([] if door else ["-o"]), f"-Dmaven.repo.local={local}", "-DskipTests",
-               *(f"-D{name}.skip=true" for name in case_task.MAVEN_SKIPS), *(row.get("flags") or []), "install"]
+            raise Stop(f"the build of {row['source']} at {commit} states the version {version}, and the case asks for {row['version']}: the lock's choice is not one for this spec")
         print(f"rebuilding {row['source']} at {commit} ({version}): {' '.join(str(c) for c in cmd[1:])}", flush=True)
         done = case_task.run(cmd, cwd=tree, env=env)
         if done.returncode:

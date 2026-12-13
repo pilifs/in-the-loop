@@ -30,6 +30,7 @@ DEFAULTS = {
     # can learn from them); or `end`, the end of the queue, as every generated brief was queued until then.
     "generatedBrief": "next",
     "setup": run_record.SETUP_MODEL,   # the setup agent's model, or `none` for no setup phase
+    "setupClient": run_record.SETUP_CLIENT,
     "setupEffort": run_record.SETUP_EFFORT,
     "client": "codex",
     "model": "gpt-6.3-astra",
@@ -93,13 +94,13 @@ KINDS_SCHEMA = "brief-kinds/v1"
 SETTINGS_BY = "settingsBy"
 # What a kind of brief may settle: who runs it and in which session, its setup phase, its template, and its brief
 # author. `generate` here is the author's model for an entry that has a generation phase, never the switch for one.
-KIND_KEYS = ("proofMode", "client", "model", "effort", "session", "handover", "handoverCompactAt", "setup", "setupEffort", "prompt",
+KIND_KEYS = ("proofMode", "client", "model", "effort", "session", "handover", "handoverCompactAt", "setupClient", "setup", "setupEffort", "prompt",
              "generate", "generateClient", "generateEffort", "generateSession", "generateCompactAt",
              "review", "reviewClient", "reviewEffort", "reviewSession", "reviewCycles", "reviewHandover", "reviewCompactAt")
 # The Proof Workflow's phases are kinds too, each with the settings its phase reads. Their sessions are not among
 # them: the dispatcher starts every phase of a project in a session of its own (proof_line.py, `settings`).
 PROOF_KINDS = {"proof-generate": ("generate", "generateClient", "generateEffort", "generateCompactAt"),
-               "proof-setup": ("setup", "setupEffort"),
+               "proof-setup": ("setupClient", "setup", "setupEffort"),
                "proof-domain": ("client", "model", "effort", "prompt")}
 # Several agents of one kind (the user's brief of 2026-12-04, section 6: built, and switched off). A kind may have a
 # count beside its settings (`kinds[KIND]["agents"]`, set with `defaults --kind KIND agents=N`; absent is 1, which is
@@ -115,7 +116,7 @@ FORKING_CLIENTS = ("claude",)
 AGENTS = "agents"
 # What a run's record names of the settings it ran with, by phase.
 PHASE_KEYS = {"generate": ("generateClient", "generate", "generateEffort", "generateSession", "generateCompactAt", "generateKind"),
-              "setup": ("setup", "setupEffort"),
+              "setup": ("setupClient", "setup", "setupEffort"),
               "domain": ("client", "model", "effort", "session", "handover", "handoverCompactAt", "prompt", "proofMode"),
               "review": ("reviewClient", "review", "reviewEffort", "reviewSession", "reviewCycles", "reviewHandover", "reviewCompactAt")}
 # The inline texts, and what each may have filled in.
@@ -171,6 +172,8 @@ def checked(over: dict, allow_run: bool = False, root: Path | None = None, sourc
         raise Problem("proofMode is single-parent, two-pr-fork, as-briefed or whole-brief")
     if "cycles" in over and not str(over["cycles"]).isdigit():
         raise Problem("cycles is a count, 0 for no limit")
+    if "setupClient" in over and over["setupClient"] not in agent_client.CLIENTS:
+        raise Problem(f"unknown setup client {over['setupClient']}")
     if "reviewClient" in over and over["reviewClient"] not in (run_record.REVIEW_AUTO, *agent_client.CLIENTS):
         raise Problem(f"reviewClient is {run_record.REVIEW_AUTO} or one of {', '.join(agent_client.CLIENTS)}")
     if "reviewCycles" in over and not str(over["reviewCycles"]).isdigit():
@@ -384,7 +387,7 @@ def checked_kind(name: str, over: dict, root: Path | None = None) -> dict:
         base = {**DEFAULTS, "generate": run_record.GENERATE_MODEL, **over}
         for what, keys, client in (("agent", ("client", "model", "effort"), base["client"]),
                                    ("brief author", ("generateClient", "generate", "generateEffort"), base["generateClient"]),
-                                   ("setup agent", ("setup", "setupEffort"), run_record.SETUP_CLIENT)):
+                                   ("setup agent", ("setupClient", "setup", "setupEffort"), base["setupClient"])):
             model, effort = base[keys[-2]], base[keys[-1]]
             if not set(keys) & set(over) or model == "none":
                 continue

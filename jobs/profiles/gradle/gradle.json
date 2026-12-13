@@ -10,7 +10,8 @@
   "repositories": [
     "https://dl.google.com/dl/android/maven2/",
     "https://repo.gradle.org/gradle/public/",
-    "https://releases.usethesource.io/maven/"
+    "https://releases.usethesource.io/maven/",
+    "https://repo.gradle.org/gradle/libs-releases/"
   ],
   "content": [
     {
@@ -116,5 +117,9 @@
       ],
       "judgment": "in-the-loop-proof-campaign-fast-follow, section 3 (the domain agent, 2026-12-03): pinned by the digest the project's own verification metadata states, not by first receipt"
     }
+  ],
+  "buildOnlyTasks": [
+    ":architecture-test:checkBinaryCompatibility",
+    ":architecture-test:checkSinceForNonPublicApi"
   ]
 }

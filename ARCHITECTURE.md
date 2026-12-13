@@ -27,6 +27,13 @@ serializes external requests per host across workspaces, records all refused pat
 retains the original source URL for every file needing a digest. It can carry verified Gradle distributions
 and isolated build-logic cache entries across the fetch boundary. Project outputs still require a closed-door run.
 
+A [whole-brief setup](llm-dlc/tools/batch_commands.py) can submit one shared request with
+`brief_queue.py batch submit ENTRY setup all FILE`. Each position retains its own source allowance,
+job identities and elapsed execution intervals. Generation includes the sources of the pinned build
+profile. `setupClient` selects the setup provider. Handoff checks are scoped to each case and its role
+inputs. The setup planner records equivalent task names as checked mappings. The original pin output
+remains available by job ID and digest. [Setup contract](jobs/README.md#one-setup-across-a-whole-brief)
+
 ## The path the project is built around
 
 ```mermaid

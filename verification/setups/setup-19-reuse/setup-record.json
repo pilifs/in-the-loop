@@ -1,0 +1,356 @@
+{
+  "schema": "itl-setup-record/v1",
+  "batch": "setup-19-reuse",
+  "request": "verification/setups/setup-19-reuse/request.json",
+  "folder": "verification/setups/setup-19-reuse",
+  "askedBy": "Brief 19",
+  "lock": {
+    "path": "verification/setups/setup-19-reuse/input-lock.json",
+    "state": "pinned",
+    "entries": 7
+  },
+  "resolveFrom": [
+    "file://~/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/"
+  ],
+  "asked": [
+    {
+      "case": "pr-770",
+      "source": "commons-text",
+      "pullRequest": "https://github.com/apache/commons-text/pull/770",
+      "revisions": {
+        "parent": "52c1e545be7c0c0fad766e4133a055706f4a222d",
+        "fix": "14657580972a27e504d08c1057699aaa31e0e6bc"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "pr-768",
+      "source": "commons-text",
+      "pullRequest": "https://github.com/apache/commons-text/pull/768",
+      "revisions": {
+        "parent": "a6cbba814422a06a0366468b2346f52aaacf8f3d",
+        "fix": "81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    }
+  ],
+  "ready": [
+    {
+      "case": "pr-770",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "2dbc4f53acb654e3de5745339fc31ff275ec4597980724f0b5688db8a439d03f",
+      "operation": "verification/readiness/2dbc4f53acb654e3de5745339fc31ff275ec4597980724f0b5688db8a439d03f.json",
+      "job": {
+        "id": "20261211-074705-pr-commons-text-770-pr-770-landed-tests-1e39d4c9",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/2dbc4f53acb654e3de5745339fc31ff275ec4597980724f0b5688db8a439d03f.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1314,
+        "bytes": 227060752,
+        "seconds": 11.252,
+        "reused": 1294,
+        "reusedBytes": 169695766,
+        "outside": {
+          "files": 20,
+          "bytes": 57364986
+        },
+        "doorAsked": {
+          "questions": 2331,
+          "outside": 1017
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0
+      },
+      "testsExecuted": 886,
+      "lock": [
+        "revision:commons-text@14657580972a27e504d08c1057699aaa31e0e6bc",
+        "revision:commons-text@52c1e545be7c0c0fad766e4133a055706f4a222d",
+        "tool:jdk-21.0.13-9-LTS",
+        "tool:maven-3.10.0"
+      ],
+      "bundle": "9604b075a8649449761a012a4da9603704e69e5d68e5586f3127cd281daf6275",
+      "reuseReceipt": {
+        "case": "pr-770",
+        "task": "landed-tests",
+        "key": "2dbc4f53acb654e3de5745339fc31ff275ec4597980724f0b5688db8a439d03f",
+        "sha256": "9b81cf7747a5acb53c59ca6ef94553594af6427efa7d9f4994d22b47bf13762b",
+        "repo": "https://github.com/apache/commons-text.git",
+        "role": "fix",
+        "commit": "14657580972a27e504d08c1057699aaa31e0e6bc",
+        "jdk": "jdk-21.0.13-9-LTS",
+        "toolDigest": "db3d1191d227d3bb8fc47ed745ce075cf565afe403cef68c4a14dc70033e5d9b",
+        "job": "20261211-074705-pr-commons-text-770-pr-770-landed-tests-1e39d4c9",
+        "folder": "verification/setups/pr-commons-text-770-f21c1d94a919",
+        "sourceCase": "pr-770",
+        "bundle": "9604b075a8649449761a012a4da9603704e69e5d68e5586f3127cd281daf6275"
+      },
+      "template": {
+        "profile": [],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.18.10.jar",
+                "sha256": "9cfa3c71c8f07bfb5f4c3c68db7715940d792801eba82d346fc343f7bd7c2401"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS"
+          },
+          "profile": [],
+          "runtime": {
+            ".": {
+              "entries": 1,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "commons-text-1.15.1-SNAPSHOT.jar",
+            "entry": "org/apache/commons/text/similarity/DamerauLevenshteinDistance.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 407
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.18.10.jar",
+                "sha256": "9cfa3c71c8f07bfb5f4c3c68db7715940d792801eba82d346fc343f7bd7c2401"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS"
+          },
+          "profile": [],
+          "runtime": {
+            ".": {
+              "entries": 1,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "commons-text-1.15.1-SNAPSHOT.jar",
+            "entry": "org/apache/commons/text/similarity/DamerauLevenshteinDistance.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
+      }
+    },
+    {
+      "case": "pr-768",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "5d25dcc988e8dfe4d49c2d510bb5005938fe3df18ca91fbf8a11f079199710fa",
+      "operation": "verification/readiness/5d25dcc988e8dfe4d49c2d510bb5005938fe3df18ca91fbf8a11f079199710fa.json",
+      "job": {
+        "id": "20261211-111155-pr-commons-text-768-pr-768-landed-tests-195f852b",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/5d25dcc988e8dfe4d49c2d510bb5005938fe3df18ca91fbf8a11f079199710fa.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1314,
+        "bytes": 227088279,
+        "seconds": 1.335,
+        "reused": 1314,
+        "reusedBytes": 227088279,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 2336,
+          "outside": 1022
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0
+      },
+      "testsExecuted": 4,
+      "lock": [
+        "revision:commons-text@81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81",
+        "revision:commons-text@a6cbba814422a06a0366468b2346f52aaacf8f3d",
+        "tool:jdk-21.0.13-9-LTS",
+        "tool:maven-3.10.0"
+      ],
+      "bundle": "7fea48f308f60265b57a7e0d142425c4ac07318dbaf4b309f2b393269b147a39",
+      "reuseReceipt": {
+        "case": "pr-768",
+        "task": "landed-tests",
+        "key": "5d25dcc988e8dfe4d49c2d510bb5005938fe3df18ca91fbf8a11f079199710fa",
+        "sha256": "8a48d79d23815c55e563b9b358709e99d7e15cf500464e3742282f674fbc917c",
+        "repo": "https://github.com/apache/commons-text.git",
+        "role": "fix",
+        "commit": "81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81",
+        "jdk": "jdk-21.0.13-9-LTS",
+        "toolDigest": "623bef9d1a83407533c07136236f0f84792bcf163f4420782379d587c21855ae",
+        "job": "20261211-111155-pr-commons-text-768-pr-768-landed-tests-195f852b",
+        "folder": "verification/setups/pr-commons-text-768-6142adec02c9",
+        "sourceCase": "pr-768",
+        "bundle": "7fea48f308f60265b57a7e0d142425c4ac07318dbaf4b309f2b393269b147a39"
+      },
+      "template": {
+        "profile": [],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.18.13.jar",
+                "sha256": "990c630297fb8c84fea5b16085a4b3035b81748084a94a98f0b9dc0c5d63d499"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS"
+          },
+          "profile": [],
+          "runtime": {
+            ".": {
+              "entries": 1,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "commons-text-1.15.1-SNAPSHOT.jar",
+            "entry": "org/apache/commons/text/matcher/StringMatcher.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "build-only",
+            "said": "the parent holds none of the landed test classes",
+            "why": "absent"
+          },
+          "agentPreload": {
+            "agents": [],
+            "asked": false,
+            "jvms": 0
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS"
+          },
+          "profile": [],
+          "runtime": {
+            ".": {
+              "entries": 1,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "commons-text-1.15.1-SNAPSHOT.jar",
+            "entry": "org/apache/commons/text/matcher/StringMatcher.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
+      }
+    }
+  ],
+  "withheld": [],
+  "judgments": [],
+  "rely": {
+    "may": [
+      "pr-770 landed-tests: ready at `tests-run` by receipt `2dbc4f53acb6`: the task ran through with no network on the base and the bundle the receipt names, and 886 test(s) executed.",
+      "pr-770 landed-tests reuses 20261211-074705-pr-commons-text-770-pr-770-landed-tests-1e39d4c9 from verification/setups/pr-commons-text-770-f21c1d94a919 by digest 9b81cf7747a5acb53c59ca6ef94553594af6427efa7d9f4994d22b47bf13762b.",
+      "pr-770 landed-tests: at the fix, the runtime closure was kept: .: 1 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 2dbc4f53acb6 --module MODULE`), not by hand.",
+      "pr-770 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.18.10.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "pr-770 landed-tests: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "pr-770 landed-tests: at the parent, the runtime closure was kept: .: 1 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 2dbc4f53acb6 --module MODULE`), not by hand.",
+      "pr-770 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.18.10.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "pr-770 landed-tests: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "pr-768 landed-tests: ready at `tests-run` by receipt `5d25dcc988e8`: the task ran through with no network on the base and the bundle the receipt names, and 4 test(s) executed.",
+      "pr-768 landed-tests reuses 20261211-111155-pr-commons-text-768-pr-768-landed-tests-195f852b from verification/setups/pr-commons-text-768-6142adec02c9 by digest 8a48d79d23815c55e563b9b358709e99d7e15cf500464e3742282f674fbc917c.",
+      "pr-768 landed-tests: at the fix, the runtime closure was kept: .: 1 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 5d25dcc988e8 --module MODULE`), not by hand.",
+      "pr-768 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.18.13.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "pr-768 landed-tests: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "pr-768 landed-tests: at the parent, the runtime closure was kept: .: 1 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 5d25dcc988e8 --module MODULE`), not by hand.",
+      "pr-768 landed-tests: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order)."
+    ],
+    "mayNot": [
+      "pr-768 landed-tests: its parent side is build-only, decided by the task template and not set by hand: the parent holds none of the landed test classes. No test ran at the parent; the transplant step is what runs the fix's tests on the parent's code.",
+      "revision `52c1e545be7c0c0fad766e4133a055706f4a222d` of commons-text is pinned by its id alone: signed, key not held: not checked (key `530AA5F25C25011F`).",
+      "revision `14657580972a27e504d08c1057699aaa31e0e6bc` of commons-text is pinned by its id alone: signed, key not held: not checked (key `B5690EEEBB952194`).",
+      "revision `a6cbba814422a06a0366468b2346f52aaacf8f3d` of commons-text is pinned by its id alone: signed, key not held: not checked (key `530AA5F25C25011F`).",
+      "revision `81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81` of commons-text is pinned by its id alone: signed, key not held: not checked (key `B5690EEEBB952194`)."
+    ]
+  }
+}

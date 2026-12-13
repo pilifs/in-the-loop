@@ -109,6 +109,11 @@ class FromAReceipt(unittest.TestCase):
         self.assertEqual(archives.main_jars(["tika-core-4.3.0-SNAPSHOT-test-jar-with-dependencies.jar", "tika-core-4.3.0-SNAPSHOT.jar", "notes.txt"]), ["tika-core-4.3.0-SNAPSHOT.jar"])
         self.assertEqual(archives.main_jars(["jcache-3.3.0-SNAPSHOT.jar", "jcache-3.3.0-SNAPSHOT-test-resources.jar"]), ["jcache-3.3.0-SNAPSHOT.jar"])
         self.assertEqual(archives.main_jars(["a-1.jar", "b-1.jar"]), ["a-1.jar", "b-1.jar"])
+        self.assertEqual(archives.main_jars(["core.jar","core-api.jar","core-tests.jar"]),["core.jar","core-api.jar"])
+        same = {"key":"1"*64,"offline":{"outputs":[{"path":"artifacts-fix.json","runtime":{".":{
+            "entries":[{"file":"same.jar","sha256":s*64,"kind":"module"} for s in "aba"]}}}]}}
+        self.assertEqual(classpath.written(same,".",sides=["fix"])["classpath"]["fix"],
+                         [f"dependencies/{s*64}/same.jar" for s in "ab"])
         for output in self.receipt["offline"]["outputs"]:
             output["runtime"]["jcache"]["own"] = ["jcache-3.3.0-SNAPSHOT-tests.jar", "jcache-3.3.0-SNAPSHOT.jar"]
         self.assertEqual(classpath.written(self.receipt, "jcache")["classpath"]["fix"][0], "fix/jcache-3.3.0-SNAPSHOT.jar")

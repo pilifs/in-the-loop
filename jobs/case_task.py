@@ -552,11 +552,17 @@ def maven_pl_modules(jar_modules: list[str], test_modules: list[str], also_modul
 
 # ------------------------------------------------------------------------------------------------- the profile
 
-def applies(setting: dict, tree: Path, given: set | frozenset = frozenset()) -> str | None:
+def applies(setting: dict, tree: Path, given: set | frozenset = frozenset(), branch="", jdk=None) -> str | None:
     """Why a profile's setting does not apply to this tree, or None when it does. `when`: the paths the tree must
     hold (`pathExists`) and must not (`pathAbsent`), and the prepared files the step must be without
     (`withoutPrepared`: the setting is their recorded alternative, as leaving a download out is to answering it)."""
     when = setting.get("when") or {}
+    if set(when) & {"branchMatches","pomMatches","gradleMatches","jdkFeature"}:
+        import template
+        def local(path):
+            return (tree/path).read_text(errors="replace") if (tree/path).is_file() else ""
+        if not template.matches_build(when, local, branch, jdk):
+            return "the pinned build does not match the profile condition"
     for name in when.get("withoutPrepared") or []:
         if name in given:
             return f"the step is given the prepared file {name}, and this is its alternative"
@@ -569,13 +575,13 @@ def applies(setting: dict, tree: Path, given: set | frozenset = frozenset()) -> 
     return None
 
 
-def settled(settings: list[dict], tree: Path, given: set | frozenset = frozenset()) -> tuple[dict, list[dict]]:
+def settled(settings: list[dict], tree: Path, given: set | frozenset = frozenset(), branch="", jdk=None) -> tuple[dict, list[dict]]:
     """A spec's profile settings as one set of values for this tree, and what became of each. Lists add up (flags,
     modules, commands to prepare with), a mapping is merged, anything else is the last one said."""
     values: dict = {}
     said = []
     for setting in settings:
-        why_not = applies(setting, tree, given)
+        why_not = applies(setting, tree, given, branch, jdk)
         said.append({"id": setting.get("id"), "applied": why_not is None, **({"why": why_not} if why_not else {})})
         if why_not:
             continue
@@ -1275,7 +1281,8 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
     at_fix = {g for f in git(mirror, "ls-tree", "-r", "--name-only", spec["revisions"]["fix"]).splitlines() if (g := inside(f))}
     root = tree / base if base else tree
     prepared = [p for p in spec.get("prepared") or [] if side in (p.get("sides") or [])]
-    values, profile = settled(spec.get("settings") or [], root, {p["id"] for p in prepared})
+    values, profile = settled(spec.get("settings") or [], root, {p["id"] for p in prepared}, spec.get("branch",""),
+                              next((j.get("feature") for j in spec.get("jdks",[]) if j["id"] == spec["jdk"]), None))
     if step.startswith("source-"):
         return from_sources(spec, step, revision, mirror, view, scratch, work, out, root, changed, values, profile)
     files = landed(changed, at_fix)

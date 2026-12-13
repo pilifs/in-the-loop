@@ -16,6 +16,44 @@ def worker_row(folder, phase, plan):
     return folder / "rows" / str(plan["position"]) / plan["inputKey"] / phase
 
 
+def shared_positions(root, generation, manifest):
+    """Bind every generated setup row to its unique comparison. A shared pin belongs to every participant."""
+    cases, folders = {}, set()
+    for plan in generation["positions"]:
+        if plan["kind"] != "work":
+            continue
+        path = root / project_pr.folder(batch.pair_for(plan)) / "comparison.json"
+        if not path.is_file():
+            continue
+        setup = batch.document(path).get("setup") or {}
+        if not setup.get("request"):
+            continue
+        request = batch.inside(root, setup["request"])
+        source = batch.document(request)
+        if manifest["batch"] not in (source["batch"], source["batch"]+"-pin"):
+            continue
+        doc = source
+        folders.add(request.parent)
+        case = next((c for c in doc["cases"] if c.get("case") == setup["case"]), None)
+        if (not case or case.get("revisions") != plan["revisions"] or case.get("pullRequest","").lower() != plan["url"]
+                or setup["case"] in cases):
+            raise Problem("shared setup needs a distinct request case at each registered comparison")
+        cases[setup["case"]] = plan
+    if len(folders) != 1 or not cases or set(cases) != {c["case"] for c in doc["cases"]}:
+        raise Problem("use one setup request covering only the registered positions")
+    groups = []
+    for row in manifest["rows"]:
+        item = row.get("override", {})
+        case = item.get("case")
+        if row["row"] == "pin" and case == "pin" and manifest["batch"] == doc["batch"] + "-pin":
+            groups.append(list(cases.values()))
+        elif case in cases:
+            groups.append([cases[case]])
+        else:
+            raise Problem(f"no setup position owns row {row['row']}")
+    return groups, next(iter(folders)), doc
+
+
 def submission_guard(root, owner, path, raw, manifest):
     folder, roster = batch.reopen(root, owner["commission"])
     gen = batch.generation(folder)
@@ -24,6 +62,20 @@ def submission_guard(root, owner, path, raw, manifest):
     if not upstream or upstream["seal"] != owner["input"] or stage not in ("setup", "domain"):
         raise Problem("the submitted job no longer belongs to the admitted phase input")
     digest = batch.sha(raw)
+    if stage == "setup" and path.resolve() == (folder / "setup-manifests" / (digest + ".json")).resolve():
+        groups, target, _ = shared_positions(root, gen, manifest)
+        for row, plans in zip(manifest["rows"], groups, strict=True):
+            for plan in plans:
+                history = events(folder, stage, plan)
+                if (not any(r["event"].get("requestSha256") == digest for r in history) or
+                        history[-1]["event"]["state"] in ("ready","reviewed","withheld")):
+                    raise Problem("the shared manifest lacks an open bounded attempt for every position")
+            labels = row["override"].get("labels", {})
+            expected = {"proof-line":str(project_pr.folder(batch.pair_for(plans[0]))), "proof-setup":str(target.relative_to(root)),
+                        "proof-producer":owner["run"], "proof-generation":plans[0]["inputKey"], "proof-family":roster["family"]}
+            if any(labels.get(k) != [v] for k,v in expected.items()):
+                raise Problem("the setup row labels differ from the registered owner")
+        return
     plan = next((r for r in gen["positions"] if r["kind"] == "work" and path.resolve() ==
                  (worker_row(folder, stage, r) / "manifests" / (digest + ".json")).resolve()), None)
     if not plan:
@@ -58,9 +110,57 @@ def events(folder, phase, plan):
     return records
 
 
-def time_used(history, now):
-    first = next((r for r in history if r["event"]["state"] == "attempt"), None)
-    return (datetime.fromisoformat(now) - datetime.fromisoformat(first["at"])).total_seconds() if first else 0
+def time_used(history, now, attempts):
+    """Elapsed execution across assigned attempts. Queued gaps and overlapping intervals count zero extra."""
+    intervals = []
+    end = datetime.fromisoformat(now)
+    for job in {job for row in history for job in row["event"].get("jobs", [])}:
+        for attempt in attempts.get(job, []):
+            if started := attempt.get("startedAt"):
+                stop = datetime.fromisoformat(attempt["finishedAt"]) if attempt.get("finishedAt") else end
+                intervals.append((datetime.fromisoformat(started), min(end, stop)))
+    total, previous = 0, None
+    for start, stop in sorted(intervals):
+        total += max(0,(stop - max(start, previous or start)).total_seconds())
+        previous = max(previous or stop,stop)
+    return total
+
+
+def setup_view(root, pair, view):
+    """Follow only the jobs, task operations and pin histories of the selected setup and role sources."""
+    setup = project_evidence.job_setup
+    sources = [pair.get("setup")]
+    plan = root / project_pr.folder(pair) / "plan.json"
+    if plan.is_file():
+        declared = batch.document(plan)
+        sources.append(declared.get("sourceSetup"))
+        sources.extend(need.get("setup") for need in declared.get("environments",{}).values())
+    selected, keys, ids = set(), set(), set()
+    for source in filter(None, sources):
+        path = root / source["request"]
+        if not path.is_file():
+            continue
+        request = batch.document(path)
+        name = source["case"]
+        selected.add((request["batch"],name))
+        for suffix in ("", "-pin"):
+            mapping = setup.batch.read_map(root,request["batch"]+suffix) or {}
+            for label, row in mapping.get("rows",{}).items():
+                if suffix or label.startswith(name+"-"):
+                    ids.add(row["current"])
+                    ids.update(r["job"] for r in row.get("history",[]))
+        record = path.parent / "setup-record.json"
+        if record.is_file():
+            for row in batch.document(record).get("ready",[]):
+                if row["case"] == name:
+                    keys.add(row.get("key"))
+                    if isinstance(row.get("job"),dict):
+                        ids.add(row["job"].get("id"))
+    if not selected:
+        return view
+    wanted = [r for r in view.get("readiness",[]) if r["key"] in keys]
+    ids.update(job for r in wanted for job in r.get("resolvers",[]))
+    return {**view,"readiness":wanted,"jobs":[j for j in view["jobs"] if j["id"] in ids]}
 
 
 def verified_setup(root, plan, reference, view):
@@ -74,7 +174,7 @@ def verified_setup(root, plan, reference, view):
             pair.get("routingSha256") and pair["routingSha256"] != plan.get("routingSha256") or
             handoff.get("revisions") != plan["revisions"] or handoff.get("url") != plan["url"]):
         raise Problem("setup belongs to another comparison or assessment")
-    current = project_evidence.handoff(root, pair, view())
+    current = project_evidence.handoff(root, pair, setup_view(root, pair, view()))
     if handoff != current:
         raise Problem("the setup handoff differs from its current roles, input lock or original job receipts")
     if reason := project_evidence.refusal(current):
@@ -110,7 +210,7 @@ def collector():
     return read
 
 
-def record(root, folder, plan, phase, event, *, by, now, view, after=None):
+def record(root, folder, plan, phase, event, *, by, now, view, after=None, write=True):
     if phase not in ("setup", "domain") or plan["kind"] != "work":
         raise Problem("only an assigned setup or domain position takes work records")
     past = events(folder, phase, plan)
@@ -140,7 +240,7 @@ def record(root, folder, plan, phase, event, *, by, now, view, after=None):
             raise Problem("the setup request exceeds the position's spend allowance")
         if len(attempts) >= limits["attempts"] or any(r["event"]["requestSha256"] == fingerprint for r in attempts):
             raise Problem(f"the attempt allowance or unchanged setup request prevents another start for {route}")
-        if time_used(past, now) >= limits["seconds"]:
+        if past and view and time_used(past, now, {j["id"]:j.get("attempts") or [] for j in view()["jobs"]}) >= limits["seconds"]:
             raise Problem("the setup time allowance is exhausted")
     elif state == "waiting":
         if not event.get("jobs") or not all(isinstance(i, str) and i for i in event["jobs"]):
@@ -155,7 +255,8 @@ def record(root, folder, plan, phase, event, *, by, now, view, after=None):
         raise Problem(f"unsupported {phase} row state {state}")
     waited = {job for r in past for job in r["event"].get("jobs", [])}
     expired = (phase == "setup" and state == "withheld" and event.get("allowance") == "time"
-               and time_used(past, now) >= plan["limits"]["seconds"] and waited <= set(event.get("retiredJobs", [])))
+               and by == "watcher" and event.get("executionSeconds", 0) >= plan["limits"]["seconds"]
+               and waited <= set(event.get("retiredJobs", [])))
     if waited and state in ("ready", "reviewed", "withheld") and not expired:
         indexed = {r["id"]: r for r in view()["jobs"]}
         if any(indexed.get(i, {}).get("state") in (None, "waiting", "deferred", "queued", "running", "finished")
@@ -164,7 +265,8 @@ def record(root, folder, plan, phase, event, *, by, now, view, after=None):
     row = {"revision": folder.name, "position": plan["position"], "planSha256": plan["planSha256"],
            "previous": after, "by": by, "at": now, "event": event}
     row["seal"] = batch.sha(batch.encoded(row))
-    batch.put(worker_row(folder, phase, plan) / f"{len(past) + 1:08}.json", batch.encoded(row))
+    if write:
+        batch.put(worker_row(folder, phase, plan) / f"{len(past) + 1:08}.json", batch.encoded(row))
     return row
 
 
@@ -179,9 +281,9 @@ def expired_jobs(root, folder, generation, now, run, jobs):
         last = past[-1]["event"]
         if last["state"] in ("withheld", "ready"):
             retired.update(last.get("retiredJobs", []))
-        elif time_used(past, now) >= plan["limits"]["seconds"]:
+        elif (elapsed := time_used(past, now, jobs.get("attempts", {}))) >= plan["limits"]["seconds"]:
             assigned = sorted({job for r in past for job in r["event"].get("jobs", [])})
-            row = {"state": "withheld", "allowance": "time", "retiredJobs": assigned, "owner": run,
+            row = {"state": "withheld", "allowance": "time", "executionSeconds":elapsed, "retiredJobs": assigned, "owner": run,
                    "route": next(r["event"]["route"] for r in past if r["event"]["state"] == "attempt"),
                    "firstBlocker": f"setup exceeded its {plan['limits']['seconds']}-second allowance",
                    "retryWhen": "a changed request or time allowance is authorized for this position"}

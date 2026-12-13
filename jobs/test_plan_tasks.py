@@ -282,6 +282,16 @@ class ARequest(MadeUp):
         self.assertEqual(tasks["landed-tests"]["routingSubject"], "subject-2")
         self.assertEqual(said["planTasks"]["kept"], [{"case": "pr-7", "task": "package-compatibility", "roles": ["compile"], "as": "the case's own task of that name"}])
 
+    def test_a_pinned_template_serves_duplicate_plan_tasks_once(self):
+        self.template["describes"]["templateSha256"] = "a"*64
+        self.write_plan(plan())
+        self.expand()
+        self.assertEqual([t["name"] for t in self.case()["tasks"]],["landed-tests"])
+        mapped, = self.case()["serves"]
+        self.assertEqual((mapped["planTask"],mapped["task"]),("caller-runtime","landed-tests"))
+        self.assertIsNone(setup.mapping_unrecorded(self.request.parent,"pr-7",mapped))
+        self.assertFalse(self.expand()["changed"])
+
     def test_a_case_with_tasks_of_its_own_is_told_which_of_the_plans_tasks_it_lacks(self):
         document = json.loads(self.request.read_text())
         document["cases"][0].pop("template")

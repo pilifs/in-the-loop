@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-13T19:20:01.524Z",
-  "ended": "2026-12-13T21:18:26.912Z",
-  "duration_seconds": 7105,
+  "ended": "2026-12-13T21:42:55.203Z",
+  "duration_seconds": 8574,
   "stats": {
     "turns": 3,
-    "api_calls": 586,
-    "tool_calls": 1124,
-    "tool_errors": 29,
+    "api_calls": 698,
+    "tool_calls": 1354,
+    "tool_errors": 34,
     "compactions": 2,
     "peak_context_tokens": 549834,
     "usage": {
-      "input_tokens": 838298,
-      "output_tokens": 222150,
-      "cache_read_input_tokens": 149786496,
+      "input_tokens": 928804,
+      "output_tokens": 253308,
+      "cache_read_input_tokens": 171728128,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 581,
-    "Bash": 535,
+    "exec": 693,
+    "Bash": 653,
     "apply_patch": 7,
     "request_user_input_async": 1
   },
@@ -73,24 +73,24 @@
     {
       "index": 2,
       "started": "2026-12-13T21:07:19.829Z",
-      "ended": "2026-12-13T21:18:26.912Z",
+      "ended": "2026-12-13T21:42:55.203Z",
       "turns": 0,
-      "api_calls": 83,
+      "api_calls": 195,
       "usage": {
-        "input_tokens": 119414,
-        "output_tokens": 20285,
-        "cache_read_input_tokens": 7729152,
+        "input_tokens": 209920,
+        "output_tokens": 51443,
+        "cache_read_input_tokens": 29670784,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 141747
+      "peak_context_tokens": 252980
     }
   ],
   "log": {
-    "sha256": "a630a0bda931e5c2c9833b1017f4a601a2c960a39bfc78fb7e1d5be39d8b82b2",
-    "bytes": 8689893,
-    "lines": 4485,
+    "sha256": "54477d2a51dba8fcf4202e51d2d4d1e67116e7583d928eb93a4bd78f2834e2a8",
+    "bytes": 9727381,
+    "lines": 5364,
     "gzip_bytes": null,
-    "cutId": "93ba30df72070148cda86bd7c031c74ac83c3547a622c6e47f0a8273586783cb",
+    "cutId": "f81235b679cd5d1b27b8f4960a7b2ad81bd4daab1f55b047254bbcc94857948e",
     "generation": 1,
     "stream": "01a270d9-06b8-7942-b0df-e9be2af39019"
   },
@@ -191,6 +191,14 @@
       "summary": "Let cached repository reads proceed during downloads and report every missed artifact",
       "body": "Coalesce requests by path and pace upstream requests by host. Retain only verified Gradle inputs between the fetch and offline runs, keep parent metadata reachable, and report all unvouched URLs together. Add explicit diagnostics for missing tests, artifacts, toolchains and resource exits. Cost lint and all 2,384 tests in 124 changed targets passed with no skips. The door fixtures exercise a blocked upstream, three unverifiable files in one round, and isolation of build outputs. The separate Commons Text resolver and consumer passed on the preceding slice with 886 offline tests.",
       "log_sha256": "a630a0bda931e5c2c9833b1017f4a601a2c960a39bfc78fb7e1d5be39d8b82b2"
+    },
+    {
+      "change_id": "umsutzqlwoyqnkunlvouqvznrlxnvnzl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Share whole-brief setup work and extend profiles, rebuilds and handoff checks",
+      "body": "Expand the checked profile set from 22 to 37, support pinned Maven and Gradle rebuilds, and map equivalent plan tasks to one operation. Use measured pin and rebuild estimates, preserve per-job pin evidence, and reconcile staged and collected results across checkouts. A shared setup manifest accounts for each original case, execution time excludes queue waits and the configured client round-trips through durable briefs. The Commons Text reassessment now writes its standard page only when task receipts pass. All four live jobs passed. The #770 build reproduced four JARs byte for byte, both reused PRs passed handoff with zero new builds, and the Jackson sibling replay reused the retained BOM. Cost lint, the workflow replay and all 2,393 tests across 125 changed targets passed without skips.",
+      "log_sha256": "54477d2a51dba8fcf4202e51d2d4d1e67116e7583d928eb93a4bd78f2834e2a8"
     }
   ],
   "logs": {
@@ -299,6 +307,15 @@
       "lines": 4485,
       "gzip_bytes": null,
       "cutId": "93ba30df72070148cda86bd7c031c74ac83c3547a622c6e47f0a8273586783cb",
+      "stream": "01a270d9-06b8-7942-b0df-e9be2af39019",
+      "generation": 1
+    },
+    "54477d2a51dba8fcf4202e51d2d4d1e67116e7583d928eb93a4bd78f2834e2a8": {
+      "url": null,
+      "bytes": 9727381,
+      "lines": 5364,
+      "gzip_bytes": null,
+      "cutId": "f81235b679cd5d1b27b8f4960a7b2ad81bd4daab1f55b047254bbcc94857948e",
       "stream": "01a270d9-06b8-7942-b0df-e9be2af39019",
       "generation": 1
     }

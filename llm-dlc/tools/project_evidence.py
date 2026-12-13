@@ -595,10 +595,10 @@ def handoff(root, pair, view, *, role_source=None, jdk_id=None):
         if why := job_setup.mapping_unrecorded(root / folder, case["case"], mapping):
             raise project_pr.Problem(f"the setup is not complete: {why}")
     selected_id = jdk_id or launcher.get("jdkId")
-    if not selected_id and launcher.get("match") == "exact":
+    if not selected_id and launcher.get("match") in ("exact", "compatible"):
         name = launcher.get("task")
         if not name:
-            raise project_pr.Problem("the exact launcher needs a named setup task in the plan")
+            raise project_pr.Problem("the launcher needs a named setup task in the plan")
         if not any(t["task"] == name for t in ready):
             name = next((m["task"] for m in serves if m["planTask"] == name), name)
         if any(t["task"] == name for t in ready):

@@ -9,8 +9,8 @@ ROLES = ("compile", "upstream-test", "observation", "checker")
 
 
 def exact_task_jdk(requirement, build_id, entries, held):
-    """Resolve an exact launcher among the installed JDK trees of this task."""
-    if requirement.get("match") != "exact":
+    """Resolve a launcher among the installed JDK trees of this task, preferring the build's JDK."""
+    if requirement.get("match") not in ("exact", "compatible"):
         return None
     candidates = []
     for jdk in entries:
@@ -19,7 +19,7 @@ def exact_task_jdk(requirement, build_id, entries, held):
             continue
         release = jdk.get("release") or {}
         tree = (jdk.get("tree") or {}).get("sha256")
-        if (tree and job_setup.matches_release(release.get("JAVA_RUNTIME_VERSION") or release.get("JAVA_VERSION"), requirement.get("version"))
+        if (tree and job_setup.matches_release(release.get("JAVA_RUNTIME_VERSION") or release.get("JAVA_VERSION"), requirement.get("version"), requirement["match"])
                 and requirement.get("vendor", release.get("IMPLEMENTOR")) == release.get("IMPLEMENTOR")
                 and requirement.get("treeSha256", tree) == tree):
             candidates.append(ident)

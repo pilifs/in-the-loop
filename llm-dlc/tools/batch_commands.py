@@ -57,7 +57,8 @@ def parser(sub):
     submit = actions.add_parser("submit", help="register and submit one case's bounded runner manifest")
     submit.add_argument("name")
     submit.add_argument("phase", choices=("setup", "domain"))
-    submit.add_argument("position", type=int)
+    submit.add_argument("position", type=lambda value: "all" if value == "all" else int(value),
+                        help="a position, or all for a whole-brief setup manifest")
     submit.add_argument("file", type=Path)
     submit.add_argument("--cents", default=0, type=int)
     resume = actions.add_parser("resume", help="give a blocked phase materially changed authorized input")
@@ -107,6 +108,77 @@ def prepare(api, root, data, args):
         eligible = [name for name, choice in preview.items() if choice["why"] == "eligible at the next watcher poll"]
         policy["entries"] = {name: phases for name in eligible[:args.window]}
     return policy, preview
+
+
+def submit_setup(api, root, folder, generated, path, claim, session, cents):
+    """Submit the setup tool's one manifest, preserving per-position budgets, labels and wait sets."""
+    import pipeline
+    import assembly_records
+    manifest = batch.document(path)
+    groups, setup_root, request = batch_evidence.shared_positions(root, generated, manifest)
+    kind = "pin" if manifest["batch"] == request["batch"]+"-pin" else "tasks"
+    if path.resolve() != (setup_root / f"{kind}.manifest.json").resolve():
+        raise Problem("use the manifest beside the shared setup request")
+    roster = batch.document(folder / "roster.json")
+    members, sources = {}, {}
+    for row, plans in zip(manifest["rows"], groups, strict=True):
+        item = row.setdefault("override", {})
+        plan = plans[0]
+        scope = {"case":str(project_pr.folder(batch.pair_for(plan))),"generation":plan["inputKey"],"producer":claim["run"],
+                 "family":roster["family"],"setup":str(setup_root.relative_to(root))}
+        item.setdefault("labels",dict(manifest["template"].get("labels",{})))
+        assembly_records.attach(item,scope)
+        settings = {**manifest["template"],**item}
+        resources = settings.get("resources",{})
+        limit = min(p["limits"]["seconds"] for p in plans)
+        if pipeline.parse_seconds(resources.get("duration",pipeline.DEFAULTS["defaults"]["duration"])) > limit:
+            raise Problem("the job duration exceeds a participating position's setup allowance")
+        cap = min(limit,pipeline.parse_seconds(resources.get("timeout",str(limit)+"s")))
+        item["resources"] = {**resources,"timeout":f"{cap:g}s"}
+        for p in plans:
+            members[p["position"]] = p
+            sources.setdefault(p["position"],set(request.get("resolveFrom",[])))
+        for need in item.get("needs", []):
+            if key := need.get("readiness"):
+                op = batch.document(batch.inside(root, f"verification/readiness/{key}.json"))
+                if (pipeline.readiness.key(op) != key or op["describes"]["revisions"] != plan["revisions"]
+                        or op["describes"].get("pullRequest","").lower() != plan["url"]):
+                    raise Problem("the shared operation belongs to a different setup position")
+                sources[plan["position"]].update(op.get("repositories",[]))
+                sources[plan["position"]].update(op.get("door",{}).get("ivy",[]))
+    manifest["submitted"] = {**manifest.get("submitted",{}),"phase":"setup","run":claim["run"]}
+    raw = batch.encoded(manifest)
+    digest = batch.sha(raw)
+    target = folder / "setup-manifests" / (digest + ".json")
+    events, ready = {}, {}
+    for pos, plan in members.items():
+        chain = batch_evidence.events(folder,"setup",plan)
+        if prior := next((e for e in chain if e["event"].get("manifest") == digest), None):
+            ready[pos] = prior
+            continue
+        event = {"state":"attempt","requestSha256":digest,"route":manifest["batch"],
+                 "reservedCents":cents,"sources":sorted(sources[pos])}
+        if not any(e["event"] == event for e in chain):
+            events[pos] = (plan,event,chain[-1]["seal"] if chain else None)
+    if len(ready) == len(members):
+        return ready
+    now = api.now()
+    for write in (False,True):
+        for plan,event,after in events.values():
+            batch_evidence.record(root,folder,plan,"setup",event,by=session,now=now,view=None,after=after,write=write)
+    batch.put(target,raw)
+    result = subprocess.run([sys.executable,str(root / "jobs/pipeline.py"),"submit","--manifest",str(target),"--json"],
+                            cwd=root,capture_output=True,text=True)
+    if result.returncode:
+        raise Problem(f"runner refused the shared manifest: {result.stderr.strip()[-600:]}")
+    jobs = {item["row"]:item["job"] for item in json.loads(result.stdout)["rows"]}
+    for pos,plan in members.items():
+        if pos not in ready:
+            ids = [jobs[row["row"]] for row,owners in zip(manifest["rows"],groups,strict=True) if plan in owners]
+            last = batch_evidence.current(folder,"setup",plan)
+            ready[pos] = batch_evidence.record(root,folder,plan,"setup",{"state":"waiting","manifest":digest,"jobs":ids},
+                                               by=session,now=api.now(),view=None,after=last["seal"])
+    return ready
 
 
 def submit_jobs(api, root, folder, plan, phase, manifest_path, claim, session, cents):
@@ -320,6 +392,10 @@ def execute(api, root, args):
             raise Problem("record a position from the named phase owner's workspace")
         local, _ = batch.reopen(root, ref)
         generated = batch.generation(local)
+        if args.operation == "submit" and args.position == "all":
+            if args.phase != "setup" or not generated:
+                raise Problem("all is available for the setup of a landed generation")
+            return submit_setup(api, root, local, generated, args.file, claim, rec["session"], args.cents)
         if not generated or not 1 <= args.position <= len(generated["positions"]):
             raise Problem("unknown position in the landed generation")
         plan = generated["positions"][args.position - 1]

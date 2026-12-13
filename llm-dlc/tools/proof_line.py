@@ -1490,7 +1490,11 @@ class HostBudget:
             raise ValueError(f"the view of the job queue does not hold the line of {run}'s workspace ({head[:12]}): its jobs "
                              f"cannot be told from none")
         mine = [j for j in cached[1].get("jobs") or [] if (j.get("labels") or {}).get("proof-producer") == [run]]
-        return jobs_of(mine, since, self.OUTSTANDING)
+        result = jobs_of(mine, since, self.OUTSTANDING)
+        running = {row["id"]:row["attempts"] for row in mine if row.get("attempts") and not row.get("supersededBy")}
+        if running:
+            result["attempts"] = running
+        return result
 
     def workspace_head(self, run):
         """The commit the run's workspace stands on, where its jobs are committed; None when the run names no

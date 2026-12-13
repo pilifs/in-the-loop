@@ -187,6 +187,11 @@ def written(receipt: dict, module, sides=SIDES, without=(), replace=(), extra=()
             raise Problem(f"{module}'s runtime scope at the {side} has no entry these name: {', '.join(unused)}")
         seen, once = {}, []
         for row in rows:
+            if row["file"].startswith("dependencies/"):
+                if (row["file"],row["sha256"]) not in seen:
+                    once.append(row)
+                    seen[row["file"],row["sha256"]] = True
+                continue
             if row["file"] not in seen:
                 once.append(row)
             if seen.setdefault(row["file"], row["sha256"]) != row["sha256"]:
@@ -195,6 +200,14 @@ def written(receipt: dict, module, sides=SIDES, without=(), replace=(), extra=()
     exceptions += [{"how": "without", "what": w[0], "why": w[1].strip()} for w in without]
     exceptions += [{"how": "replace", "what": r[0], "by": r[1], "sha256": bundle[r[1]]["sha256"], "why": r[2].strip()} for r in replace]
     exceptions += [{"how": "extra", "what": e[0], "sha256": bundle[e[0]]["sha256"], "why": e[1].strip()} for e in extra]
+    by_path = {}
+    for rows in out.values():
+        for row in rows:
+            by_path.setdefault(row["file"],set()).add(row["sha256"])
+    for rows in out.values():
+        for row in rows:
+            if row["file"].startswith("dependencies/") and len(by_path[row["file"]]) > 1:
+                row["file"] = f"dependencies/{row['sha256']}/{Path(row['file']).name}"
     names = {side: list(dict.fromkeys(row["file"] for row in rows)) for side, rows in out.items()}
     digests: dict = {}
     for side, rows in out.items():
