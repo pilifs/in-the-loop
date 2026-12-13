@@ -12,26 +12,26 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-13T13:10:54.454Z",
-  "duration_seconds": 2403808,
+  "ended": "2026-12-13T13:12:35.115Z",
+  "duration_seconds": 2403908,
   "stats": {
     "turns": 3996,
-    "api_calls": 17615,
-    "tool_calls": 15329,
+    "api_calls": 17624,
+    "tool_calls": 15338,
     "tool_errors": 156,
     "compactions": 41,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 43650,
-      "output_tokens": 7168659,
-      "cache_read_input_tokens": 5590058051,
-      "cache_creation_input_tokens": 25172654
+      "input_tokens": 43668,
+      "output_tokens": 7172931,
+      "cache_read_input_tokens": 5594130136,
+      "cache_creation_input_tokens": 25181249
     }
   },
   "tools": {
-    "Bash": 14715,
+    "Bash": 14723,
     "SendMessage": 297,
-    "Edit": 95,
+    "Edit": 96,
     "ToolSearch": 50,
     "Read": 47,
     "Write": 36,
@@ -687,24 +687,24 @@
     {
       "index": 41,
       "started": "2026-12-13T01:24:36.067Z",
-      "ended": "2026-12-13T13:10:54.454Z",
+      "ended": "2026-12-13T13:12:35.115Z",
       "turns": 114,
-      "api_calls": 425,
+      "api_calls": 434,
       "usage": {
-        "input_tokens": 1080,
-        "output_tokens": 158829,
-        "cache_read_input_tokens": 129296097,
-        "cache_creation_input_tokens": 435067
+        "input_tokens": 1098,
+        "output_tokens": 163101,
+        "cache_read_input_tokens": 133368182,
+        "cache_creation_input_tokens": 443662
       },
-      "peak_context_tokens": 448910
+      "peak_context_tokens": 457505
     }
   ],
   "log": {
-    "sha256": "76dc23d47712823b7c8aec56af59e7b3b34f052c247ee68992af7e3b8208a14e",
-    "bytes": 280608941,
-    "lines": 164320,
-    "gzip_bytes": 44604330,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/76dc23d47712823b7c8aec56af59e7b3b34f052c247ee68992af7e3b8208a14e.jsonl.gz"
+    "sha256": "14ac1d7bf5c30da22d4e66d24485b92aa83ab07439da5b70e12f555fe2fb27c0",
+    "bytes": 280740156,
+    "lines": 164414,
+    "gzip_bytes": 44620633,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/14ac1d7bf5c30da22d4e66d24485b92aa83ab07439da5b70e12f555fe2fb27c0.jsonl.gz"
   },
   "subagents": [
     {
@@ -50703,6 +50703,14 @@
       "summary": "Hold proof-follow-ups-brief in the dead-letter list",
       "body": "proof-follow-ups-brief stays in the brief queue's dead-letter list whatever the line does: OpenAI's filter stopped the domain run's first turn at 13:07:50Z on 2026-12-13 (codex gpt-6.3-astra max, session d338b519): 'This content was flagged for possible cybersecurity risk', error_during_execution after 102 steps and 17.4 minutes, while the agent read prepared Lean and XXH32 proof inputs. Neither retried nor rerouted (VF-061). The setup is landed (4 tasks ready, nothing withheld) and the domain run's two commits (the Jackson tip pin, the Codec XXH32 histories and controls) are on its line with a clean working copy.. `brief_queue.py release proof-follow-ups-brief` ends the hold.",
       "log_sha256": "76dc23d47712823b7c8aec56af59e7b3b34f052c247ee68992af7e3b8208a14e"
+    },
+    {
+      "change_id": "nvpsqqqlsktmsulxtrnyruqowonzpoyu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lift the park of the family proof-backlog-sweep",
+      "body": "`brief_queue.py families unpark`: the family proof-backlog-sweep takes its turns again, in the queue's order. Reason: Its park waited for proof-follow-ups-brief to be done. That entry is held by provider policy instead (OpenAI's filter stopped its domain run at 13:07Z; held with --policy provider-filter-stop, neither retried nor rerouted). Per the user's away orders (2026-12-13: record an independently blocked case and continue eligible work through the approved queue in order), brief 13 goes next. It routes brief 12's scope back to 12 and does not duplicate it.",
+      "log_sha256": "14ac1d7bf5c30da22d4e66d24485b92aa83ab07439da5b70e12f555fe2fb27c0"
     }
   ],
   "logs": {
@@ -52604,6 +52612,12 @@
       "lines": 43883,
       "gzip_bytes": 12625554,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/14abfe1cf2c56ca165c05015a57a42914cd7af243dfc9ae54ffa06f2bd6ca093.jsonl.gz"
+    },
+    "14ac1d7bf5c30da22d4e66d24485b92aa83ab07439da5b70e12f555fe2fb27c0": {
+      "bytes": 280740156,
+      "lines": 164414,
+      "gzip_bytes": 44620633,
+      "url": null
     },
     "1549fe28c97dcd7e4541968a807257b2314907c9a25db13f0820a5d07d344db9": {
       "bytes": 190049375,
