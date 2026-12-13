@@ -1,0 +1,73 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-142900-backlog-13-source-6048-1e66ee29",
+  "title": "Review https://github.com/fasterxml/jackson-databind/pull/6048 on the pinned landed change",
+  "description": "Apply the content deserializer before the string-list converter",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-jackson-databin-6048-76e2ea748768",
+  "batch": {
+    "id": "backlog-13-source",
+    "row": "6048",
+    "work": "1e66ee2925aa6998e3a85409446152d220ba27329c1fab1624eb67ff0525ef81"
+  },
+  "submitted": {
+    "at": "2026-12-13T14:29:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "9c393dc08c3dad57fd5504635c4cd83a616643aa2283b2bcc84145fb5715a347"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "12m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/fasterxml/jackson-databind/6048/93a315d523ce8e065595984bad86e9547658245a-f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625/assessments/backlog-13-v1 d28d56b75d79eb2e37c7b274b0bdf13d58f65b7dee86ae51130ae5594af0d9b2",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/fasterxml/jackson-databind/6048/93a315d523ce8e065595984bad86e9547658245a-f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625/assessments/backlog-13-v1/runs"
+  ],
+  "projectWork": {
+    "directory": "verification/projects/fasterxml/jackson-databind/6048/93a315d523ce8e065595984bad86e9547658245a-f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625/assessments/backlog-13-v1",
+    "key": "d28d56b75d79eb2e37c7b274b0bdf13d58f65b7dee86ae51130ae5594af0d9b2",
+    "inputs": {
+      "verification/projects/fasterxml/jackson-databind/6048/93a315d523ce8e065595984bad86e9547658245a-f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625/assessments/backlog-13-v1/comparison.json": "892616e4abd09be9b0017280afa8943714a9e704d41d3dd026dfca3be02a408a",
+      "verification/projects/fasterxml/jackson-databind/6048/93a315d523ce8e065595984bad86e9547658245a-f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625/assessments/backlog-13-v1/plan.json": "25630e171e7f0df544fa07efaf864c4902508b98e58b279f6497b91cbc370c3f",
+      "verification/projects/fasterxml/jackson-databind/6048/93a315d523ce8e065595984bad86e9547658245a-f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625/assessments/backlog-13-v1/handoff.json": "91b946accb6f665ee98708b8d3685e34fe7e53eb3949aa2c35a2b374b7aad8a7",
+      "llm-dlc/tools/project_worker.py": "38e4b5b4fd14f30c2be266b5d40af0ab4fb752ba6cc440f650641c58b1d475f2",
+      "llm-dlc/tools/project_evidence.py": "576163f04f2470ad824b71ad0d3fb0411ce8714604cb06231e76ade19d20f7ed",
+      "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+      "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+      "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+      "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+      "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+      "llm-dlc/tools/project_environment.py": "88e56a6a58c7401b65067c7be04ba8423ff159bb996f56c06bb940c35019d1d9",
+      "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+      "verification/projects/fasterxml/jackson-databind/6048/93a315d523ce8e065595984bad86e9547658245a-f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625/assessments/backlog-13-v1/public/comparison.json": "e2dda52f5b255e29730233905274eaa41234e756965327af50ab1f8363a5d491",
+      "verification/projects/fasterxml/jackson-databind/6048/93a315d523ce8e065595984bad86e9547658245a-f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625/assessments/backlog-13-v1/public/runtime.json": "8c144646a3f2ab3847734d5632c6fd7f5a04dc60f8067545a74288f92987a205",
+      "verification/projects/fasterxml/jackson-databind/6048/93a315d523ce8e065595984bad86e9547658245a-f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625/assessments/backlog-13-v1/public/caller/PublicCaller.java": "5aeeccca831c1b3892bafcb64be6f93eab4948d0e5a0de85080c172013169250"
+    }
+  },
+  "format": 6
+}

@@ -1,0 +1,265 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "backlog-13-source",
+  "created": "2026-12-13T14:29:00Z",
+  "title": "Original JVM questions on the locked Caffeine pairs and reconstructed Databind deployments",
+  "template": {},
+  "rows": [
+    {
+      "row": "1982",
+      "override": {
+        "title": "Review https://github.com/ben-manes/caffeine/pull/1982 on the pinned landed change",
+        "description": "Weighted eviction accounting should keep the full sum when individually valid item weights together exceed the signed-int limit.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-caffeine-1982-a290ffeb5c8d",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "c2086bdbc925fe48f50cddd2ff8fe4f7cc887311b475a5a69dfc491c97a18d23"
+          }
+        ],
+        "projectWork": {
+          "directory": "verification/projects/ben-manes/caffeine/1982/ca8d5a554f31312008fb69e6f2448dc5787ec575-a9454a0486cbd6e4949ff42eb2801e3b759b56fc/assessments/backlog-13-v1",
+          "key": "aba9e9c11bb8adcdb31cfc8eab6313a4dc45fd5cde22b9934b42516458da63b6",
+          "inputs": {
+            "verification/projects/ben-manes/caffeine/1982/ca8d5a554f31312008fb69e6f2448dc5787ec575-a9454a0486cbd6e4949ff42eb2801e3b759b56fc/assessments/backlog-13-v1/comparison.json": "ad819f99893dca13b7513c205080414737f063f7453d6ffedc559e826704eb4f",
+            "verification/projects/ben-manes/caffeine/1982/ca8d5a554f31312008fb69e6f2448dc5787ec575-a9454a0486cbd6e4949ff42eb2801e3b759b56fc/assessments/backlog-13-v1/plan.json": "d6cfca5fdd6c0f0f028911ec8b85175e91b0a30ca163b4a4f610633a710b4489",
+            "verification/projects/ben-manes/caffeine/1982/ca8d5a554f31312008fb69e6f2448dc5787ec575-a9454a0486cbd6e4949ff42eb2801e3b759b56fc/assessments/backlog-13-v1/handoff.json": "e699c8a350d5e281d5034b01694604f23223384813b54ea9a338139f506cf649",
+            "llm-dlc/tools/project_worker.py": "38e4b5b4fd14f30c2be266b5d40af0ab4fb752ba6cc440f650641c58b1d475f2",
+            "llm-dlc/tools/project_evidence.py": "576163f04f2470ad824b71ad0d3fb0411ce8714604cb06231e76ade19d20f7ed",
+            "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+            "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+            "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+            "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+            "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+            "llm-dlc/tools/project_environment.py": "88e56a6a58c7401b65067c7be04ba8423ff159bb996f56c06bb940c35019d1d9",
+            "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+            "verification/projects/ben-manes/caffeine/1982/ca8d5a554f31312008fb69e6f2448dc5787ec575-a9454a0486cbd6e4949ff42eb2801e3b759b56fc/assessments/backlog-13-v1/public/comparison.json": "f90fd8ac337e5fc49385b6445155be291c2585db4d14ce5eaecc588a406c8eef",
+            "verification/projects/ben-manes/caffeine/1982/ca8d5a554f31312008fb69e6f2448dc5787ec575-a9454a0486cbd6e4949ff42eb2801e3b759b56fc/assessments/backlog-13-v1/public/runtime.json": "14bae8bc16732628e1805ea133613e663a84e31632db4b5a5c4f34e3ccc592a7",
+            "verification/projects/ben-manes/caffeine/1982/ca8d5a554f31312008fb69e6f2448dc5787ec575-a9454a0486cbd6e4949ff42eb2801e3b759b56fc/assessments/backlog-13-v1/public/caller/PublicCaller.java": "550e1410305d9398551accd5472bd2aa896016bb6591ff68b26ae4b5ef4bce14"
+          }
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 4,
+          "memory": "7G",
+          "duration": "18m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/ben-manes/caffeine/1982/ca8d5a554f31312008fb69e6f2448dc5787ec575-a9454a0486cbd6e4949ff42eb2801e3b759b56fc/assessments/backlog-13-v1 aba9e9c11bb8adcdb31cfc8eab6313a4dc45fd5cde22b9934b42516458da63b6",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/ben-manes/caffeine/1982/ca8d5a554f31312008fb69e6f2448dc5787ec575-a9454a0486cbd6e4949ff42eb2801e3b759b56fc/assessments/backlog-13-v1/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    },
+    {
+      "row": "1990",
+      "override": {
+        "title": "Review https://github.com/ben-manes/caffeine/pull/1990 on the pinned landed change",
+        "description": "Printing a simulator report to the console should flush the completed report and leave the process output stream usable.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-caffeine-1990-3d87abc531da",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "e9283da1c0d2861b231697205c440bff185ef4b216c01538303e39b08e055e48"
+          }
+        ],
+        "projectWork": {
+          "directory": "verification/projects/ben-manes/caffeine/1990/37b9bd971a122eb36f0dcd13c80deb263df1f935-b1a39030476a7667bc1b78de687d901686d93618/assessments/backlog-13-v1",
+          "key": "ee246335c535006852a2e933fe5988a13d572df76ba7f480b3e2ed3a26f4b502",
+          "inputs": {
+            "verification/projects/ben-manes/caffeine/1990/37b9bd971a122eb36f0dcd13c80deb263df1f935-b1a39030476a7667bc1b78de687d901686d93618/assessments/backlog-13-v1/comparison.json": "37af7d92ffc2fa323d226d87b15bfda7edf6fd207c7cccb23e87bbb756269282",
+            "verification/projects/ben-manes/caffeine/1990/37b9bd971a122eb36f0dcd13c80deb263df1f935-b1a39030476a7667bc1b78de687d901686d93618/assessments/backlog-13-v1/plan.json": "8772a501fecee101d4675700866dff42d07e049a7703224f8572c5f5446a4450",
+            "verification/projects/ben-manes/caffeine/1990/37b9bd971a122eb36f0dcd13c80deb263df1f935-b1a39030476a7667bc1b78de687d901686d93618/assessments/backlog-13-v1/handoff.json": "f20347baf9e59bd931772afa45d4c3366dc23a895f0bc808692112d94d0633c3",
+            "llm-dlc/tools/project_worker.py": "38e4b5b4fd14f30c2be266b5d40af0ab4fb752ba6cc440f650641c58b1d475f2",
+            "llm-dlc/tools/project_evidence.py": "576163f04f2470ad824b71ad0d3fb0411ce8714604cb06231e76ade19d20f7ed",
+            "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+            "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+            "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+            "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+            "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+            "llm-dlc/tools/project_environment.py": "88e56a6a58c7401b65067c7be04ba8423ff159bb996f56c06bb940c35019d1d9",
+            "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+            "verification/projects/ben-manes/caffeine/1990/37b9bd971a122eb36f0dcd13c80deb263df1f935-b1a39030476a7667bc1b78de687d901686d93618/assessments/backlog-13-v1/public/comparison.json": "a5ae1963132167ea894e2c3289269ad320e592efa9eece424e214c9524580f2a",
+            "verification/projects/ben-manes/caffeine/1990/37b9bd971a122eb36f0dcd13c80deb263df1f935-b1a39030476a7667bc1b78de687d901686d93618/assessments/backlog-13-v1/public/runtime.json": "5359861711c6a8e6b6584f37a84e4e25d40e1e7f8b9e56feb130a29cd720703b",
+            "verification/projects/ben-manes/caffeine/1990/37b9bd971a122eb36f0dcd13c80deb263df1f935-b1a39030476a7667bc1b78de687d901686d93618/assessments/backlog-13-v1/public/caller/PublicCaller.java": "747e35f16284d86ba60df15325d4e105401968b276bf5f2fcb1868e0146269a5"
+          }
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 4,
+          "memory": "7G",
+          "duration": "18m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/ben-manes/caffeine/1990/37b9bd971a122eb36f0dcd13c80deb263df1f935-b1a39030476a7667bc1b78de687d901686d93618/assessments/backlog-13-v1 ee246335c535006852a2e933fe5988a13d572df76ba7f480b3e2ed3a26f4b502",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/ben-manes/caffeine/1990/37b9bd971a122eb36f0dcd13c80deb263df1f935-b1a39030476a7667bc1b78de687d901686d93618/assessments/backlog-13-v1/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    },
+    {
+      "row": "2028",
+      "override": {
+        "title": "Review https://github.com/ben-manes/caffeine/pull/2028 on the pinned landed change",
+        "description": "Configuring a JCache listener should allow either boolean flag to be omitted while honoring each supplied value.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-caffeine-2028-920952b0efe9",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "8adf16848ece525d46796a92f32f678294a096b47acf1e21a5db693a2ec2096e"
+          }
+        ],
+        "projectWork": {
+          "directory": "verification/projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/assessments/backlog-13-v1",
+          "key": "f6c4d1ffb6ac907e1a529484bfa5fa29727242522c9fdf61596f4afde6830abe",
+          "inputs": {
+            "verification/projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/assessments/backlog-13-v1/comparison.json": "fef919fc2ad7028513b951e735d1cde74c0ac941e0014762bbc926fa3ff182fa",
+            "verification/projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/assessments/backlog-13-v1/plan.json": "11672b8f02d0df05f64db07c0dd66456023359b14c7f230f5789a333d701c316",
+            "verification/projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/assessments/backlog-13-v1/handoff.json": "09c0e3bd87ef627d47e37ad33ee01f199fdc922f4e168ed68d9048bf086d093b",
+            "llm-dlc/tools/project_worker.py": "38e4b5b4fd14f30c2be266b5d40af0ab4fb752ba6cc440f650641c58b1d475f2",
+            "llm-dlc/tools/project_evidence.py": "576163f04f2470ad824b71ad0d3fb0411ce8714604cb06231e76ade19d20f7ed",
+            "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+            "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+            "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+            "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+            "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+            "llm-dlc/tools/project_environment.py": "88e56a6a58c7401b65067c7be04ba8423ff159bb996f56c06bb940c35019d1d9",
+            "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+            "verification/projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/assessments/backlog-13-v1/public/comparison.json": "0a9ada0598ea7412e4d0c159dea45e1aaad49287cf168c7feeb63be82e842ad5",
+            "verification/projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/assessments/backlog-13-v1/public/runtime.json": "d4607d6df1622c6affed9717b69d14ef17382dda45bd148902038ed46023bd7c",
+            "verification/projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/assessments/backlog-13-v1/public/caller/PublicCaller.java": "8b517f6debd29eba9622740d2f8902b1e461a570a701683e36e29153fdac5baf"
+          }
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 4,
+          "memory": "7G",
+          "duration": "18m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/assessments/backlog-13-v1 f6c4d1ffb6ac907e1a529484bfa5fa29727242522c9fdf61596f4afde6830abe",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/assessments/backlog-13-v1/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    },
+    {
+      "row": "6048",
+      "override": {
+        "title": "Review https://github.com/fasterxml/jackson-databind/pull/6048 on the pinned landed change",
+        "description": "Apply the content deserializer before the string-list converter",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-jackson-databin-6048-76e2ea748768",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "9c393dc08c3dad57fd5504635c4cd83a616643aa2283b2bcc84145fb5715a347"
+          }
+        ],
+        "projectWork": {
+          "directory": "verification/projects/fasterxml/jackson-databind/6048/93a315d523ce8e065595984bad86e9547658245a-f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625/assessments/backlog-13-v1",
+          "key": "d28d56b75d79eb2e37c7b274b0bdf13d58f65b7dee86ae51130ae5594af0d9b2",
+          "inputs": {
+            "verification/projects/fasterxml/jackson-databind/6048/93a315d523ce8e065595984bad86e9547658245a-f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625/assessments/backlog-13-v1/comparison.json": "892616e4abd09be9b0017280afa8943714a9e704d41d3dd026dfca3be02a408a",
+            "verification/projects/fasterxml/jackson-databind/6048/93a315d523ce8e065595984bad86e9547658245a-f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625/assessments/backlog-13-v1/plan.json": "25630e171e7f0df544fa07efaf864c4902508b98e58b279f6497b91cbc370c3f",
+            "verification/projects/fasterxml/jackson-databind/6048/93a315d523ce8e065595984bad86e9547658245a-f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625/assessments/backlog-13-v1/handoff.json": "91b946accb6f665ee98708b8d3685e34fe7e53eb3949aa2c35a2b374b7aad8a7",
+            "llm-dlc/tools/project_worker.py": "38e4b5b4fd14f30c2be266b5d40af0ab4fb752ba6cc440f650641c58b1d475f2",
+            "llm-dlc/tools/project_evidence.py": "576163f04f2470ad824b71ad0d3fb0411ce8714604cb06231e76ade19d20f7ed",
+            "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+            "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+            "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+            "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+            "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+            "llm-dlc/tools/project_environment.py": "88e56a6a58c7401b65067c7be04ba8423ff159bb996f56c06bb940c35019d1d9",
+            "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+            "verification/projects/fasterxml/jackson-databind/6048/93a315d523ce8e065595984bad86e9547658245a-f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625/assessments/backlog-13-v1/public/comparison.json": "e2dda52f5b255e29730233905274eaa41234e756965327af50ab1f8363a5d491",
+            "verification/projects/fasterxml/jackson-databind/6048/93a315d523ce8e065595984bad86e9547658245a-f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625/assessments/backlog-13-v1/public/runtime.json": "8c144646a3f2ab3847734d5632c6fd7f5a04dc60f8067545a74288f92987a205",
+            "verification/projects/fasterxml/jackson-databind/6048/93a315d523ce8e065595984bad86e9547658245a-f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625/assessments/backlog-13-v1/public/caller/PublicCaller.java": "5aeeccca831c1b3892bafcb64be6f93eab4948d0e5a0de85080c172013169250"
+          }
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "12m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/fasterxml/jackson-databind/6048/93a315d523ce8e065595984bad86e9547658245a-f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625/assessments/backlog-13-v1 d28d56b75d79eb2e37c7b274b0bdf13d58f65b7dee86ae51130ae5594af0d9b2",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/fasterxml/jackson-databind/6048/93a315d523ce8e065595984bad86e9547658245a-f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625/assessments/backlog-13-v1/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    }
+  ]
+}

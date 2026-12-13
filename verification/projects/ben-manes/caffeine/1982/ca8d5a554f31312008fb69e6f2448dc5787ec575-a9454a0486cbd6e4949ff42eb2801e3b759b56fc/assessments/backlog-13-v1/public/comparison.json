@@ -1,0 +1,114 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/ben-manes/caffeine/pull/1982",
+  "revisions": {
+    "parent": "ca8d5a554f31312008fb69e6f2448dc5787ec575",
+    "fix": "a9454a0486cbd6e4949ff42eb2801e3b759b56fc"
+  },
+  "entry": "Create separate `CampPolicy` and `GDWheelPolicy` instances with `maximum-size=3000000000L`, using `ConfigFactory.parseMap(...).withFallback(ConfigFactory.load().getConfig(\"caffeine.simulator\"))`. Record `AccessEvent.forKeyAndWeight(key,1000000000)` once per key. After each call read `stats().evictionCount()`.",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "basis": "Three entries exactly fill the budget. Admitting the fourth needs precisely one equal-weight eviction. A signed `int` wraps before the comparison.",
+      "expected": {
+        "parent": {
+          "return": "[0, 0, 0, 0] | [0, 0, 0, 0]"
+        },
+        "fix": {
+          "return": "[0, 0, 0, 1] | [0, 0, 0, 1]"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "1"
+      ],
+      "history": "Record keys `[0,1,2,3]`.",
+      "prediction": "For both policies the parent cumulative counts are `[0,0,0,0]`. On the merge they are `[0,0,0,1]`.",
+      "refutation": "Either series differs, including an eviction on the third access."
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "basis": "Four distinct keys with the same weights require the same eviction schedule in either direction.",
+      "expected": {
+        "parent": {
+          "return": "[0, 0, 0, 0] | [0, 0, 0, 0]"
+        },
+        "fix": {
+          "return": "[0, 0, 0, 1] | [0, 0, 0, 1]"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the key sequence to `[3,2,1,0]`, starting from empty policies.",
+      "prediction": "Both policies give `[0,0,0,0]` before and `[0,0,0,1]` after in this encounter order too.",
+      "refutation": "The merge’s first eviction changes position or count when only key order changes."
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "basis": "Their total weight is 400, far below the budget.",
+      "expected": {
+        "parent": {
+          "return": "[0, 0, 0, 0] | [0, 0, 0, 0]"
+        },
+        "fix": {
+          "return": "[0, 0, 0, 0] | [0, 0, 0, 0]"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "3"
+      ],
+      "history": "Set the uniform weight to `100` with the same four keys and capacity.",
+      "prediction": "Both policies and both revisions yield `[0,0,0,0]`.",
+      "refutation": "An eviction occurs on this non-overflow trace."
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "basis": "CAMP already summed resident weights in a long. The parent GD-Wheel sum and size both wrap together, so a passing self-check need not mean the budget held.",
+      "expected": {
+        "parent": {
+          "return": "[0, 0, 0, 0] java.lang.IllegalStateException | [0, 0, 0, 0] normal"
+        },
+        "fix": {
+          "return": "[0, 0, 0, 1] normal | [0, 0, 0, 1] normal"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "4"
+      ],
+      "history": "From fresh policies, run the original four events then call public `finished()`.",
+      "prediction": "Before, CAMP throws `IllegalStateException` when checking the resident sum and GD-Wheel returns normally despite zero evictions. On the merge both return normally after one eviction.",
+      "refutation": "The reported shutdown behavior or the associated eviction counts differ."
+    },
+    {
+      "id": "q5",
+      "role": "Remaining defect",
+      "basis": "The hit moves key 2 to the back of its equal-cost queue. Increasing it by two requires eviction of both older unit entries. The hit path calls `evict()` only once.",
+      "expected": {
+        "parent": {
+          "return": "[0, 0, 0, 1] java.lang.IllegalStateException"
+        },
+        "fix": {
+          "return": "[0, 0, 0, 1] java.lang.IllegalStateException"
+        }
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "com.github.benmanes.caffeine.cache.simulator.policy.greedy_dual.CampPolicy"
+      ],
+      "args": [
+        "5"
+      ],
+      "history": "On CAMP alone use capacity 3, insert keys `[0,1,2]` of weight 1, then hit key `2` with weight 3. Call `finished()`.",
+      "prediction": "Both pins are predicted to evict only one older unit entry, leaving resident weight 4, and throw `IllegalStateException` on completion.",
+      "refutation": "CAMP finishes within the bound or the readback contradicts the predicted single eviction."
+    }
+  ]
+}
