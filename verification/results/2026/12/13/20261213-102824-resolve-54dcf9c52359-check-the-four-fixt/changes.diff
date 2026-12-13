@@ -1,0 +1,241 @@
+--- /dev/null
++++ b/verification/readiness/receipts/54dcf9c523592b67857e99a5000787b94fbb152a0ab77ac836ee8add33f250d2.json
+@@ -0,0 +1,238 @@
++{
++  "schema": "itl-readiness-receipt/v1",
++  "key": "54dcf9c523592b67857e99a5000787b94fbb152a0ab77ac836ee8add33f250d2",
++  "operation": {
++    "schema": "itl-readiness-operation/v1",
++    "title": "Check the four fixture libraries for the 345 phase breakdown and both preserved binaries",
++    "consumer": "jvmcontract-18-selector-costs",
++    "describes": {
++      "level": "original selector deployment",
++      "libraries": "examples/345-paged-importer-upgrades/controls/libraries.json",
++      "pins": "verification/experiments/jvmcontract-18/guard.json"
++    },
++    "level": "readable",
++    "base": {
++      "path": "/usr/share/base-files",
++      "why": "Run only recorded checker binaries and pinned offline fixtures."
++    },
++    "view": {
++      "env": "JVM_GATE_VIEW"
++    },
++    "reads": [
++      {
++        "path": "~/code/in-the-loop/verification/.state/tools/jvmcontract/cd805408db234130961a2767dd555a3c7a784371/jvmcontract",
++        "sha256": "4ad9cf01f402d96579f8c736bc5d76b25701c3e629460d6e9f4807cda1c5a44e"
++      },
++      {
++        "path": "~/code/in-the-loop/verification/.state/tools/jvmcontract/c2185382b876bf570f9902717316ada1ea1b989a/jvmcontract",
++        "sha256": "d494b77fbb2635345778b565d66d383213ba3267020fbb3ba20a61c86facf061"
++      },
++      {
++        "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++      },
++      "~/.sdkman/candidates/java/25.0.5.0+8-tem",
++      {
++        "path": "~/.cache/in-the-loop/targets/sha256/a9/a9c4200fce16a66172da44a6e7ae276099647d4d84770e15825eddcb628523a4",
++        "sha256": "a9c4200fce16a66172da44a6e7ae276099647d4d84770e15825eddcb628523a4"
++      },
++      {
++        "path": "~/.cache/in-the-loop/targets/sha256/98/98986788babf396a8baa51d3dd3f35e3533ab0212cfb2e90895915bf4fdd9701",
++        "sha256": "98986788babf396a8baa51d3dd3f35e3533ab0212cfb2e90895915bf4fdd9701"
++      },
++      {
++        "path": "~/.cache/in-the-loop/targets/sha256/2b/2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758",
++        "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758"
++      },
++      {
++        "path": "~/.cache/in-the-loop/targets/sha256/d1/d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4",
++        "sha256": "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
++      }
++    ],
++    "task": {
++      "steps": [
++        {
++          "name": "read every fixture input",
++          "run": "set -e\ntest -r \"$HOME/code/in-the-loop/verification/.state/tools/jvmcontract/cd805408db234130961a2767dd555a3c7a784371/jvmcontract\"\ntest -r \"$HOME/code/in-the-loop/verification/.state/tools/jvmcontract/c2185382b876bf570f9902717316ada1ea1b989a/jvmcontract\"\ntest -r \"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\"\ntest -r \"$HOME/.sdkman/candidates/java/25.0.5.0+8-tem\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/a9/a9c4200fce16a66172da44a6e7ae276099647d4d84770e15825eddcb628523a4\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/98/98986788babf396a8baa51d3dd3f35e3533ab0212cfb2e90895915bf4fdd9701\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/2b/2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/d1/d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4\""
++        }
++      ]
++    },
++    "repositories": []
++  },
++  "level": "readable",
++  "state": "ready",
++  "stage": null,
++  "outcome": "ready",
++  "why": null,
++  "bundle": {
++    "path": "/home/filip/.cache/in-the-loop/readiness/bundles/54dcf9c523592b67857e99a5000787b94fbb152a0ab77ac836ee8add33f250d2",
++    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
++    "files": []
++  },
++  "offline": {
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/usr/share/base-files",
++          "/home/filip/.cache/in-the-loop/readiness/staging/54dcf9c523592b67-0253f70e",
++          "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/cd805408db234130961a2767dd555a3c7a784371/jvmcontract",
++          "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c2185382b876bf570f9902717316ada1ea1b989a/jvmcontract",
++          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++          "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
++          "/home/filip/.cache/in-the-loop/targets/sha256/a9/a9c4200fce16a66172da44a6e7ae276099647d4d84770e15825eddcb628523a4",
++          "/home/filip/.cache/in-the-loop/targets/sha256/98/98986788babf396a8baa51d3dd3f35e3533ab0212cfb2e90895915bf4fdd9701",
++          "/home/filip/.cache/in-the-loop/targets/sha256/2b/2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758",
++          "/home/filip/.cache/in-the-loop/targets/sha256/d1/d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
++        ],
++        "workTree": "the task's own, as each round leaves it for the next"
++      }
++    },
++    "steps": [
++      {
++        "name": "read every fixture input",
++        "run": "set -e\ntest -r \"$HOME/code/in-the-loop/verification/.state/tools/jvmcontract/cd805408db234130961a2767dd555a3c7a784371/jvmcontract\"\ntest -r \"$HOME/code/in-the-loop/verification/.state/tools/jvmcontract/c2185382b876bf570f9902717316ada1ea1b989a/jvmcontract\"\ntest -r \"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\"\ntest -r \"$HOME/.sdkman/candidates/java/25.0.5.0+8-tem\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/a9/a9c4200fce16a66172da44a6e7ae276099647d4d84770e15825eddcb628523a4\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/98/98986788babf396a8baa51d3dd3f35e3533ab0212cfb2e90895915bf4fdd9701\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/2b/2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/d1/d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4\"",
++        "exitCode": 0,
++        "seconds": 0.0,
++        "logStart": 29,
++        "logEnd": 29
++      }
++    ],
++    "round": 1,
++    "log": "/srv/in-the-loop/proof-data/work/20261213-102824-resolve-54dcf9c52359-check-the-four-fixt/20261213-102824-resolve-54dcf9c52359-check-the-four-fixt.001.48c15c/resolution/54dcf9c523592b67-a5465529/consumer-1.log",
++    "outputs": []
++  },
++  "rounds": [
++    {
++      "n": 1,
++      "fetched": [],
++      "missing": [],
++      "result": "passed",
++      "offlineSeconds": 0.1,
++      "askedNew": 0
++    }
++  ],
++  "fetch": {
++    "files": 0,
++    "bytes": 0,
++    "seconds": 0,
++    "reused": 0,
++    "reusedBytes": 0,
++    "outside": {
++      "files": 0,
++      "bytes": 0
++    },
++    "doorAsked": {
++      "questions": 0,
++      "outside": 0
++    },
++    "unlistedMode": "warn",
++    "unlisted": [],
++    "redirects": [],
++    "downloadWaitSeconds": 0
++  },
++  "base": {
++    "path": "/usr/share/base-files",
++    "without": [],
++    "reconstructed": false,
++    "why": "Run only recorded checker binaries and pinned offline fixtures."
++  },
++  "reads": [
++    {
++      "path": "~/code/in-the-loop/verification/.state/tools/jvmcontract/cd805408db234130961a2767dd555a3c7a784371/jvmcontract",
++      "verified": true,
++      "sha256": "4ad9cf01f402d96579f8c736bc5d76b25701c3e629460d6e9f4807cda1c5a44e",
++      "files": 1,
++      "bytes": 18238120
++    },
++    {
++      "path": "~/code/in-the-loop/verification/.state/tools/jvmcontract/c2185382b876bf570f9902717316ada1ea1b989a/jvmcontract",
++      "verified": true,
++      "sha256": "d494b77fbb2635345778b565d66d383213ba3267020fbb3ba20a61c86facf061",
++      "files": 1,
++      "bytes": 18558288
++    },
++    {
++      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "verified": true,
++      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++      "files": 454,
++      "bytes": 361757417
++    },
++    {
++      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
++      "verified": false
++    },
++    {
++      "path": "~/.cache/in-the-loop/targets/sha256/a9/a9c4200fce16a66172da44a6e7ae276099647d4d84770e15825eddcb628523a4",
++      "verified": true,
++      "sha256": "a9c4200fce16a66172da44a6e7ae276099647d4d84770e15825eddcb628523a4",
++      "files": 1,
++      "bytes": 625454
++    },
++    {
++      "path": "~/.cache/in-the-loop/targets/sha256/98/98986788babf396a8baa51d3dd3f35e3533ab0212cfb2e90895915bf4fdd9701",
++      "verified": true,
++      "sha256": "98986788babf396a8baa51d3dd3f35e3533ab0212cfb2e90895915bf4fdd9701",
++      "files": 1,
++      "bytes": 61645
++    },
++    {
++      "path": "~/.cache/in-the-loop/targets/sha256/2b/2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758",
++      "verified": true,
++      "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758",
++      "files": 1,
++      "bytes": 609182
++    },
++    {
++      "path": "~/.cache/in-the-loop/targets/sha256/d1/d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4",
++      "verified": true,
++      "sha256": "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4",
++      "files": 1,
++      "bytes": 420480
++    }
++  ],
++  "resolvedBy": {
++    "job": "20261213-102824-resolve-54dcf9c52359-check-the-four-fixt",
++    "host": "claude-vm"
++  },
++  "startedAt": "2026-12-13T10:29:51+00:00",
++  "at": "2026-12-13T10:29:52+00:00",
++  "attempts": [],
++  "starts": {
++    "fetchRun": 0,
++    "offline": 1
++  },
++  "resolution": {
++    "rounds": 1,
++    "fetchRuns": 0,
++    "ceiling": 50,
++    "ceilingFrom": "the resolver's backstop",
++    "askedNew": [
++      0
++    ],
++    "stopped": "ran-through",
++    "why": "round 1 ran through with no network and asked for nothing new"
++  },
++  "disk": {
++    "peakBytes": 36864,
++    "endBytes": 36864,
++    "samples": 2,
++    "seconds": 15.0,
++    "of": "the resolution's work folder and what it staged",
++    "bundleBytes": 8192
++  }
++}
