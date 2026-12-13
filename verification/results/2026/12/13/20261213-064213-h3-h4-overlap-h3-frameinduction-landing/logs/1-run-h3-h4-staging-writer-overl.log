@@ -1,0 +1,19 @@
+fatal: not a git repository (or any parent up to mount point /home)
+Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+Traceback (most recent call last):
+  File "/srv/in-the-loop/proof-data/work/20261213-064213-h3-h4-overlap-h3-frameinduction-landing/20261213-064213-h3-h4-overlap-h3-frameinduction-landing.001.170f92/work/verification/experiments/lean-live-hardening-5/publication_overlap.py", line 300, in <module>
+    result = verify(Path(tmp))
+  File "/srv/in-the-loop/proof-data/work/20261213-064213-h3-h4-overlap-h3-frameinduction-landing/20261213-064213-h3-h4-overlap-h3-frameinduction-landing.001.170f92/work/verification/experiments/lean-live-hardening-5/publication_overlap.py", line 161, in verify
+    raw = host_blob(str(res_dir / "result.json"), commit)
+  File "/srv/in-the-loop/proof-data/work/20261213-064213-h3-h4-overlap-h3-frameinduction-landing/20261213-064213-h3-h4-overlap-h3-frameinduction-landing.001.170f92/work/verification/experiments/lean-live-hardening-5/publication_overlap.py", line 152, in host_blob
+    return subprocess.check_output(["git", "-C", str(host_git), "show", f"{commit}:{rel}"])
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 473, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+               **kwargs).stdout
+               ^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['git', '-C', '/home/filip/code/in-the-loop', 'show', '191d38a6475c:verification/results/2026/12/13/20261213-060000-h4-codec-seed-113-11-first-8e030315/result.json']' returned non-zero exit status 128.

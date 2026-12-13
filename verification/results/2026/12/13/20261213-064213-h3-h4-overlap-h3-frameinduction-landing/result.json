@@ -1,0 +1,377 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261213-064213-h3-h4-overlap-h3-frameinduction-landing",
+  "title": "H3/H4 · Overlap H3 FrameInduction landing with interrupted H4 Seed128 writer, recover once, redeliver idempotently, and reopen in second checkout",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 0.8s, peak 56.0 MiB (estimated 2m00s, 1.0 GiB); not fulfilled: required output verification/experiments/lean-live-hardening-5/records/h3-h4-writer-overlap.json is not there (missing)",
+  "attention": [
+    "declared output verification/experiments/lean-live-hardening-5/records/h3-h4-writer-overlap.json was not produced",
+    "step 1 (Run H3/H4 staging-writer overlap, recovery, and second-workspace verification) exited 1, expected 0",
+    "required output verification/experiments/lean-live-hardening-5/records/h3-h4-writer-overlap.json is not there (missing): the job is not fulfilled without it"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/13/20261213-064213-h3-h4-overlap-h3-frameinduction-landing.json",
+    "sha256": "83d25c3a79be34f4e0bc34713a7a28eb462597d7dc3fcd12f0259811e623d4f1",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261213-064213-h3-h4-overlap-h3-frameinduction-landing",
+      "title": "H3/H4 · Overlap H3 FrameInduction landing with interrupted H4 Seed128 writer, recover once, redeliver idempotently, and reopen in second checkout",
+      "description": "Use the real Cycle 2 collector receipts for H3 (FrameInduction) and H4 (Seed128) in an isolated canonical writer. Crash H4 after its validated model is durable and before LINE updates, land H3 while H4's lease is active, resume H4 after lease expiry, redeliver H4 twice, confirm Check.lean same-basename distinct hashes and H5 submission-time plan_at refusal, and reopen both from a fresh offline Git clone.",
+      "purpose": "test",
+      "workload": "generic",
+      "case": "h3-h4-writer-overlap",
+      "batch": {
+        "id": "h3-h4-writer-overlap",
+        "row": "overlap-recovery",
+        "work": "beabf9e5cd8a6f27ab08f4dab7d15b9b3cb9039d3843d545374e3797f83ea6e5"
+      },
+      "submitted": {
+        "by": "Brief 11 parent (agy gemini-4-neon)",
+        "at": "2026-12-13T06:42:13+00:00",
+        "session": "e8f44f09-b8e5-4866-bcdc-de8b1923af95",
+        "run": "single-in-the-loop-lean-live-hardening-5"
+      },
+      "requires": [
+        "git",
+        "jj",
+        "python3"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "1G",
+        "memoryLimit": "2G",
+        "duration": "2m",
+        "timeout": "8m",
+        "disk": "650M"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Run H3/H4 staging-writer overlap, recovery, and second-workspace verification",
+          "phase": "test",
+          "run": "python3 verification/experiments/lean-live-hardening-5/publication_overlap.py"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/lean-live-hardening-5/records/h3-h4-writer-overlap.json"
+      ],
+      "supersedes": "20261213-062800-h3-h4-writer-overlap-overlap-recovery-beabf9e5"
+    }
+  },
+  "sourceCommit": "f70f9193df2708c55d7afb1fa5b6a32dcd9c0817",
+  "runnerRoles": {
+    "source": "f70f9193df2708c55d7afb1fa5b6a32dcd9c0817",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "5fa068034a858a5ce0135f5f84bb02d46277b52f",
+        "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+        "formatLevel": 7
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "5fa068034a858a5ce0135f5f84bb02d46277b52f",
+        "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-13T06:45:14+00:00",
+  "finishedAt": "2026-12-13T06:45:30+00:00",
+  "wallSeconds": 16.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3654064,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+      "commit": "5fa068034a858a5ce0135f5f84bb02d46277b52f",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 2147483648,
+    "timeoutSeconds": 480.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 1073741824,
+    "durationSeconds": 120.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 58740736,
+    "wallSeconds": 0.8,
+    "cpuSeconds": 0.6,
+    "memoryOfEstimate": 0.05,
+    "durationOfEstimate": 0.01
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Run H3/H4 staging-writer overlap, recovery, and second-workspace verification",
+      "run": "python3 verification/experiments/lean-live-hardening-5/publication_overlap.py",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 480.0,
+      "cancelled": false,
+      "wallSeconds": 0.805,
+      "cpuSeconds": 0.599,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 58740736,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-h3-h4-staging-writer-overl.log",
+        "lines": 19,
+        "bytes": 1918,
+        "sha256": "0d4d0c9a5e6f396686aa35a43ebb55b690f9cbdd15e38b91e4cb598d027fdf49",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "fatal: not a git repository (or any parent up to mount point /home)",
+        "Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).",
+        "Traceback (most recent call last):",
+        "  File \"/srv/in-the-loop/proof-data/work/20261213-064213-h3-h4-overlap-h3-frameinduction-landing/20261213-064213-h3-h4-overlap-h3-frameinduction-landing.001.170f92/work/verification/experiments/lean-live-hardening-5/publication_overlap.py\", line 300, in <module>",
+        "    result = verify(Path(tmp))",
+        "  File \"/srv/in-the-loop/proof-data/work/20261213-064213-h3-h4-overlap-h3-frameinduction-landing/20261213-064213-h3-h4-overlap-h3-frameinduction-landing.001.170f92/work/verification/experiments/lean-live-hardening-5/publication_overlap.py\", line 161, in verify",
+        "    raw = host_blob(str(res_dir / \"result.json\"), commit)",
+        "  File \"/srv/in-the-loop/proof-data/work/20261213-064213-h3-h4-overlap-h3-frameinduction-landing/20261213-064213-h3-h4-overlap-h3-frameinduction-landing.001.170f92/work/verification/experiments/lean-live-hardening-5/publication_overlap.py\", line 152, in host_blob",
+        "    return subprocess.check_output([\"git\", \"-C\", str(host_git), \"show\", f\"{commit}:{rel}\"])",
+        "           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/usr/lib/python3.14/subprocess.py\", line 473, in check_output",
+        "    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,",
+        "           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "               **kwargs).stdout",
+        "               ^^^^^^^^^",
+        "  File \"/usr/lib/python3.14/subprocess.py\", line 578, in run",
+        "    raise CalledProcessError(retcode, process.args,",
+        "                             output=stdout, stderr=stderr)",
+        "subprocess.CalledProcessError: Command '['git', '-C', '/home/filip/code/in-the-loop', 'show', '191d38a6475c:verification/results/2026/12/13/20261213-060000-h4-codec-seed-113-11-first-8e030315/result.json']' returned non-zero exit status 128."
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [],
+  "collected": {
+    "at": "2026-12-13T06:48:53+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [],
+    "why": "not applied: the job failed",
+    "staged": "eae1a639324ee7ab1aef6bd0532d3e8727d5bf163b685b0f9aacfc9e502eef3b",
+    "disk": {
+      "resultBytes": 28672,
+      "retainedBytes": 3383226368
+    }
+  },
+  "attempt": {
+    "id": "20261213-064213-h3-h4-overlap-h3-frameinduction-landing.001.170f92",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261213-064213-h3-h4-overlap-h3-frameinduction-landing/001-170f92",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 15.2,
+  "declared": [
+    {
+      "path": "verification/experiments/lean-live-hardening-5/records/h3-h4-writer-overlap.json",
+      "required": true,
+      "state": "missing",
+      "files": {},
+      "producer": "20261213-064213-h3-h4-overlap-h3-frameinduction-landing.001.170f92"
+    }
+  ],
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "Run H3/H4 staging-writer overlap, recovery, and second-workspace verification",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      },
+      {
+        "kind": "output",
+        "path": "verification/experiments/lean-live-hardening-5/records/h3-h4-writer-overlap.json",
+        "state": "missing",
+        "why": "required output verification/experiments/lean-live-hardening-5/records/h3-h4-writer-overlap.json is not there (missing)"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 181.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 16.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 15.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 0.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 0.8
+    },
+    "queue": {
+      "writtenAt": "2026-12-13T06:42:13+00:00",
+      "announcedAt": "2026-12-13T06:43:34+00:00",
+      "seenAt": "2026-12-13T06:45:12+00:00",
+      "admittedAt": "2026-12-13T06:45:14+00:00",
+      "startedAt": "2026-12-13T06:45:14+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 81.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 98.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 181.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261213T064530Z-607103e777d73834",
+      "outputs": "20261213T064530Z-641742dd8027ceae",
+      "workdir": "20261213T064556Z-9462738a1af000d0"
+    }
+  },
+  "storage": {
+    "allocation": "20261213-064213-h3-h4-overlap-h3-frameinduction-landing.001.170f92",
+    "generation": "156fd919423c2cfe62e0789c7302e310",
+    "access": "ordinary",
+    "review": {
+      "members": 140,
+      "bytes": 5644901,
+      "allocation": "b09b6656d4a028455e64470cfb130556",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 681574400,
+    "freeAtStartBytes": 334829756416,
+    "peakBytes": 3383209984,
+    "endBytes": 3383209984,
+    "retainedBytes": 3383209984,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3383189504,
+        "bytes": 3383189504,
+        "inodes": 132342
+      }
+    }
+  }
+}
