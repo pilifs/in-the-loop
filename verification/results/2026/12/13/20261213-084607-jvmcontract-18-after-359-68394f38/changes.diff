@@ -1,0 +1,86 @@
+--- /dev/null
++++ b/verification/experiments/jvmcontract-18/after/359.json
+@@ -0,0 +1,83 @@
++{
++  "schema": "jvmcontract-measure/v1",
++  "case": "359",
++  "job": "20261213-084607-jvmcontract-18-after-359-68394f38",
++  "commit": "2f0257db8e6b92c15d81fa07447ccb311db2bf47",
++  "tree": "c2185382b876bf570f9902717316ada1ea1b989a",
++  "checker": "d494b77fbb2635345778b565d66d383213ba3267020fbb3ba20a61c86facf061",
++  "receipt": "examples/359-eclipse-boolean-list-insertion/records/foundation-180s-native/contents-fix/20261121T232835Z-13364749/records/execution.json",
++  "receiptSha256": "99832d079b9610d8c55fbe4058dca4b8939e7179951d3bbd23175ff8ef131688",
++  "jdk": "21.0.13.0+9-tem",
++  "argv": [
++    "prove",
++    "organic.InsertBits#contents(int)",
++    "--classes",
++    "prepare/fix/adapter-fix.jar",
++    "--classpath",
++    "prepare/fix/built/eclipse-collections-12.0.0-SNAPSHOT.jar",
++    "--classpath",
++    "prepare/fix/lib/org/eclipse/collections/eclipse-collections-api/12.0.0-SNAPSHOT/eclipse-collections-api-12.0.0-SNAPSHOT.jar",
++    "--assume",
++    "code >= 0 && code < 2865",
++    "--assert",
++    "result == 1",
++    "--engine",
++    "native",
++    "--gaps",
++    "strict",
++    "--unwind",
++    "96",
++    "--max-array-length",
++    "64",
++    "--timeout",
++    "180",
++    "--work",
++    "verifier/work",
++    "--report",
++    "verifier/report",
++    "--json"
++  ],
++  "measurements": [
++    {
++      "verdict": "verified",
++      "target": "organic.InsertBits#contents(int)",
++      "problem": null,
++      "complete": true,
++      "vacuity": "non-vacuous",
++      "replay": null,
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "code >= 0 && code < 2865",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "driver": {
++        "seconds": 48.425,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 48.39,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.034
++      },
++      "runs": 2,
++      "symbolic": 1.266,
++      "encoding": 1.503,
++      "solving": 45.617,
++      "wall": 48.464,
++      "exit": 0,
++      "sha256": "1afecef80f505c77d0299f8a89e3df5b695cc7486b4a79fef1f88e40f27684bf",
++      "cpuSeconds": 48.4413,
++      "peakRssBytes": 274640896,
++      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++    }
++  ]
++}

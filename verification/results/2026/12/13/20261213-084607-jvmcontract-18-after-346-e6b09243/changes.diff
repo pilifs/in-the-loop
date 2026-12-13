@@ -1,0 +1,86 @@
+--- /dev/null
++++ b/verification/experiments/jvmcontract-18/after/346.json
+@@ -0,0 +1,83 @@
++{
++  "schema": "jvmcontract-measure/v1",
++  "case": "346",
++  "job": "20261213-084607-jvmcontract-18-after-346-e6b09243",
++  "commit": "2f0257db8e6b92c15d81fa07447ccb311db2bf47",
++  "tree": "c2185382b876bf570f9902717316ada1ea1b989a",
++  "checker": "d494b77fbb2635345778b565d66d383213ba3267020fbb3ba20a61c86facf061",
++  "receipt": "examples/346-guava-long-array-holdout/receipts/frame-64-last/20261120T222239Z-af91ad3f/records/execution.json",
++  "receiptSha256": "65cb00641b7b7938f239465aa30142c602b5fd1618ae59d0716e156b3ea47bef",
++  "jdk": "21.0.13.0+9-tem",
++  "argv": [
++    "prove",
++    "com.google.common.primitives.Longs#indexOf(long[], long)",
++    "--classes",
++    "prepare/mutant/mutant/guava-33.4.8-jre.jar",
++    "--classpath",
++    "prepare/mutant/lib/com.google.errorprone/error_prone_annotations-2.36.0.jar",
++    "--classpath",
++    "prepare/mutant/lib/org.jspecify/jspecify-1.0.0.jar",
++    "--assume",
++    "true",
++    "--assert",
++    "(\\forall int i; 0 <= i && i < array.length; array[i] == \\old(array[i]))",
++    "--engine",
++    "native",
++    "--gaps",
++    "strict",
++    "--unwind",
++    "66",
++    "--max-array-length",
++    "64",
++    "--timeout",
++    "120",
++    "--work",
++    "verifier/work",
++    "--report",
++    "verifier/report",
++    "--json"
++  ],
++  "measurements": [
++    {
++      "verdict": "verified",
++      "target": "com.google.common.primitives.Longs#indexOf(long[], long)",
++      "problem": null,
++      "complete": true,
++      "vacuity": "non-vacuous",
++      "replay": null,
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "true",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "driver": {
++        "seconds": 45.013,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 44.922,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.091
++      },
++      "runs": 2,
++      "symbolic": 0.52,
++      "encoding": 1.104,
++      "solving": 43.297,
++      "wall": 45.064,
++      "exit": 0,
++      "sha256": "f181380aaa023ea1a18c53839f9714421d84b86b134ec8d5bf96cf6b6da475f3",
++      "cpuSeconds": 45.056,
++      "peakRssBytes": 822390784,
++      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++    }
++  ]
++}

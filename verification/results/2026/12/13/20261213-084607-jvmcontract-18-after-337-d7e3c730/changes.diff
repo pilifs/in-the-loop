@@ -1,0 +1,84 @@
+--- /dev/null
++++ b/verification/experiments/jvmcontract-18/after/337.json
+@@ -0,0 +1,81 @@
++{
++  "schema": "jvmcontract-measure/v1",
++  "case": "337",
++  "job": "20261213-084607-jvmcontract-18-after-337-d7e3c730",
++  "commit": "2f0257db8e6b92c15d81fa07447ccb311db2bf47",
++  "tree": "c2185382b876bf570f9902717316ada1ea1b989a",
++  "checker": "d494b77fbb2635345778b565d66d383213ba3267020fbb3ba20a61c86facf061",
++  "receipt": "examples/337-jdk-range-fill-alias/receipts/caller-64-original/20261120T215228Z-ef138494/records/execution.json",
++  "receiptSha256": "f9f64d18fb11ea442b32573ab8fb27ca238c1b576ece9c51b358ddc5d87e3ab7",
++  "jdk": "21.0.13.0+9-tem",
++  "argv": [
++    "prove",
++    "fill.Range#observe(int[], int[], int, int, int, int)",
++    "--classes",
++    "prepare/original/original.jar",
++    "--assume",
++    "0 <= from && from <= to && to <= a.length && 0 <= k && k < other.length",
++    "--assert",
++    "result == (a == other && from <= k && k < to ? value : \\old(other[k]))",
++    "--may-alias",
++    "a,other",
++    "--engine",
++    "native",
++    "--gaps",
++    "strict",
++    "--unwind",
++    "67",
++    "--max-array-length",
++    "64",
++    "--timeout",
++    "120",
++    "--work",
++    "verifier/work",
++    "--report",
++    "verifier/report",
++    "--json"
++  ],
++  "measurements": [
++    {
++      "verdict": "verified",
++      "target": "fill.Range#observe(int[], int[], int, int, int, int)",
++      "problem": null,
++      "complete": true,
++      "vacuity": "non-vacuous",
++      "replay": null,
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "0 <= from && from <= to && to <= a.length && 0 <= k && k < other.length",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "driver": {
++        "seconds": 4.122,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 4.102,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.02
++      },
++      "runs": 2,
++      "symbolic": 0.193,
++      "encoding": 0.214,
++      "solving": 3.694,
++      "wall": 4.146,
++      "exit": 0,
++      "sha256": "f80a8c43c59870dbca8096cc31e95aa01e933914feacc9fc8b266ec255818798",
++      "cpuSeconds": 4.129,
++      "peakRssBytes": 75034624,
++      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++    }
++  ]
++}
