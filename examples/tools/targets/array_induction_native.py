@@ -9,7 +9,9 @@ import tempfile
 from targets import array_induction as historical, interfaces, route, runtime, runtime_jdk, sidecar, workflow
 
 
-def run(folder, target, spec, seconds, *, compare=False, measurement=None):
+def run(folder, target, spec, seconds, *, compare=False, measurement=None, emit_only=False):
+    if emit_only and not compare:
+        raise ValueError("formula comparison must not publish a verdict")
     plan, source_key = historical.record_key(folder, target, spec)
     feature, = next(a for a in plan.artifacts if a["revision"] == spec["revision"])["jdks"]
     home = Path(runtime_jdk.home(feature))
@@ -23,6 +25,8 @@ def run(folder, target, spec, seconds, *, compare=False, measurement=None):
             raise ValueError("artifact preparation failed: " + str(prepared))
         entries = [a for a in runtime._checked(work / "prepare", prepared) if a.role in ("original","dependency")]
         args = [checker,"induce",spec["entry"],"--json","--work",work,"--rule",spec["rule"],"--timeout",str(seconds)]
+        if emit_only:
+            args.append("--emit-only")
         for item in entries:
             args.extend(["--classes",work / "prepare" / item.path])
         if spec.get("caller"):
@@ -38,27 +42,37 @@ def run(folder, target, spec, seconds, *, compare=False, measurement=None):
                 or record["certificateSha256"] != runtime.sha256(certificate)):
             raise ValueError("induction record differs from the requested contract or formula")
         rows = record["obligations"]
-        passed = bool(rows) and all(r["expected"] == r["obtained"] for r in rows)
-        if record["status"] != ("established" if passed else "unresolved") or passed != (proc.returncode == 0):
-            raise ValueError("induction result and solver answers disagree")
+        if emit_only:
+            if (not rows or record["status"] != "generated" or proc.returncode or record["solver"] is not None
+                    or any("obtained" in row for row in rows)):
+                raise ValueError("expected generated obligations alone")
+        else:
+            passed = bool(rows) and all(r["expected"] == r["obtained"] for r in rows)
+            if record["status"] != ("established" if passed else "unresolved") or passed != (proc.returncode == 0):
+                raise ValueError("induction result and solver answers disagree")
         record.update(sourceKey=source_key, revision=spec["revision"], preparation=prepared.commit,
                       checkerSha256=runtime.sha256(checker), jdk=runtime_jdk.identity(home),
                       classpath=[dict(path=a.path,role=a.role,sha256=a.sha256) for a in entries])
         if compare:
-            # A new reader can compare against the native record or the original
-            # solver script and every ordered answer on the same class bytes.
+            if measurement is not None:
+                measurement.update(status=record["status"], certificateSha256=record["certificateSha256"],
+                                   classes={k:v["sha256"] for k,v in record["classes"].items()},
+                                   obligations=record["obligations"], solver=record["solver"], matched=[])
             matches = []
             for root in ("array-induction-native","array-induction"):
-                for file in (folder / "records" / root / spec["id"]).glob("*/result.json"):
+                for file in sorted((folder / "records" / root / spec["id"]).glob("*/result.json")):
                     old = json.loads(file.read_bytes())
-                    if source_key == old.get("sourceKey") and equivalent(record,old):
-                        matches.append(file)
+                    # Early v1 results have the same source key but lack widths.
+                    # They stay readable as history. Only full records qualify.
+                    if not equivalent(record, old, formula_only=emit_only):
+                        continue
+                    retained = file.parent / "obligations.smt2"
+                    if not retained.is_file() or retained.read_bytes() != certificate.read_bytes():
+                        continue
+                    matches.append(str(file.relative_to(folder)))
             print(f"{spec['id']} matched {len(matches)} saved records")
             if measurement is not None:
-                measurement.update(status=record["status"],certificateSha256=record["certificateSha256"],
-                                   classes={k:v["sha256"] for k,v in record["classes"].items()},
-                                   obligations=record["obligations"],solver=record["solver"],
-                                   matched=[str(file.relative_to(folder)) for file in matches])
+                measurement["matched"] = matches
             return bool(matches)
         dest = folder / "records/array-induction-native" / spec["id"] / workflow.canonical_digest(record)[:20]
         dest.mkdir(parents=True,exist_ok=True)
@@ -68,15 +82,23 @@ def run(folder, target, spec, seconds, *, compare=False, measurement=None):
         return passed
 
 
-def equivalent(record, old):
-    fields = ("rule","entry","status","indexBits","heapCellBits","certificateSha256")
+def equivalent(record, old, *, formula_only=False):
+    """Same bound obligations. A formula match alone never asserts new solver answers."""
+    fields = ("sourceKey", "revision", "rule", "entry", "indexBits", "heapCellBits", "certificateSha256")
+    if not all(k in record and k in old and record[k] == old[k] for k in fields):
+        return False
+    if not formula_only and record["status"] != old["status"]:
+        return False
+
     def answers(r):
-        return [(o["expected"],o["obtained"]) for o in r["obligations"]]
+        return [(o["expected"], None if formula_only else o["obtained"]) for o in r["obligations"]]
+
     def hashes(r):
         return {k:v["sha256"] for k,v in r["classes"].items()}
-    return (all(record[k]==old[k] for k in fields) and answers(record)==answers(old) and hashes(record)==hashes(old)
-            and all((record.get("caller") or {}).get(k)==(old.get("caller") or {}).get(k)
-                    for k in ("invocationPc","observationPc")))
+
+    return (bool(record["obligations"]) and answers(record) == answers(old) and hashes(record) == hashes(old)
+            and all((record.get("caller") or {}).get(k) == (old.get("caller") or {}).get(k)
+                    for k in ("invocationPc", "observationPc")))
 
 
 def evidence(folder,target,task):

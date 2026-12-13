@@ -1,0 +1,62 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "jvmcontract-18-formulas",
+  "title": "Check emitted SMT directly against full v1 records without running Z3",
+  "created": "2026-12-13T10:15:14+00:00",
+  "template": {
+    "title": "Compare only the generated formula for {row}",
+    "description": "No solver or proof attempt. With Z3 disabled compare class digests, cursor and cell widths, caller locations, ordered expected answers and every byte of emitted SMT with full stored records. Earlier v1 receipts lacked widths.",
+    "purpose": "verify",
+    "workload": "verification",
+    "case": "jvmcontract-18",
+    "labels": {
+      "capability": [
+        "jvmcontract:induce"
+      ]
+    },
+    "environment": {
+      "network": "none"
+    },
+    "needs": [
+      {
+        "readiness": "f3e9ee5f8e7f2be46c7447226e0712802d1c1b9c6234c2033d8839f3c76d2368"
+      }
+    ],
+    "requires": [
+      "java",
+      "javac",
+      "jvmcontract"
+    ],
+    "resources": {
+      "cpus": 1,
+      "memory": "2G",
+      "duration": "1m",
+      "timeout": "10m",
+      "disk": "2G"
+    },
+    "steps": [
+      {
+        "name": "check recorded obligation bytes",
+        "phase": "other",
+        "run": "python3 verification/experiments/jvmcontract-18/induction_parity.py {row}"
+      }
+    ],
+    "outputs": [
+      "verification/experiments/jvmcontract-18/formulas/{row}.json"
+    ]
+  },
+  "rows": [
+    {
+      "row": "336-first-any-length"
+    },
+    {
+      "row": "337-fill-any-length"
+    },
+    {
+      "row": "337-caller-any-length"
+    },
+    {
+      "row": "337-caller-extra-any-length"
+    }
+  ]
+}

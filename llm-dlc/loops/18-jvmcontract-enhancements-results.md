@@ -176,6 +176,25 @@ Two cache tests rejected an early digest index that appeared as an extra file al
 - Scope remains bounded to the stated JDK fragments and admitted rules. General regular-expression compilation, arbitrary cold class loading, reference-valued abstract calls, arbitrary stream behavior, unbounded control flow and arbitrary bytecode-to-SMT export remain outside this evidence. Schedule reduction, per-field Unsafe offsets and JDI choreography belong to the separate concurrency work. No new verdict here relies on a relaxed gap mode, a weakened assertion or an increased proof deadline.
 
 
+## Final review and comparison records
+
+`586cfb1f85b0dedab22abeb28c60c3d427b5affe` adds the direct caller index, guarded prefix writes for symbolic reference copies and the executable digest hint. The cache correction passed the 347 library tests and all 52 summary and reuse tests. Inventory lint passed. Run `f62c2258b81e45a0829a0a4d272371b0` passed all 168 affected groups with 3,746 clean checks and 24 skips. The 62 checks in test_fork_record passed on the runner’s verified retry after the same process-cleanup issue as before.
+
+Four comparison jobs, 336 and all three 337 contracts, reached the post-solver comparator and then stopped at a missing `indexBits`. Several old v1 records predate the width fields, even on the same source key. No solver result from those four jobs survived the failed comparison. Their first blocker is preserved. A later proof attempt could use the corrected reader that admits only records with explicit cell and index widths, matching source keys, class identities and certificate bytes. The comparison for 346 completed normally.
+
+The [formula jobs](../../verification/experiments/jvmcontract-18/formulas.manifest.json) request emission alone with Z3 disabled. They can validate the translation against the historical solver inputs but cannot recover the lost solver answers or confer a fresh verdict.
+
+- formulas 336-first-any-length `20261213-101514-jvmcontract-18-formu-336-first-any-length-346a9d2e`
+- formulas 337-fill-any-length `20261213-101514-jvmcontract-18-formu-337-fill-any-length-f59f6077`
+- formulas 337-caller-any-length `20261213-101514-jvmcontract-18-formu-337-caller-any-lengt-9ef3144d`
+- formulas 337-caller-extra-any-length `20261213-101514-jvmcontract-18-formu-337-caller-extra-any-b45b04df`
+
+
+The first attempts to attribute 345 phase clocks used a readiness view that omitted the fixture libraries, so the deployment could not be prepared. The original successful end-to-end runs retain all verdict and wall-time credit. The [standalone timing view](../../verification/experiments/jvmcontract-18/clocks.manifest.json) adds the four pinned imports (IO API, fixed IO, fixed CSV and Codec) and writes its results separately.
+
+- selector-clocks after `20261213-101706-jvmcontract-18-selec-after-0021e746`
+- selector-clocks before `20261213-101706-jvmcontract-18-selec-before-98eea0f4`
+
 ## Stopping point
 
-Open. The final measurements, parity controls and watcher landing are outstanding.
+Open. Final measurements and the watcher’s landing remain outstanding.

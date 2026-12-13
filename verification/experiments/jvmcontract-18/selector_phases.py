@@ -19,7 +19,7 @@ def profiles(slot, work, exe):
         rev, = plan.revisions
         p = route.prepare_revision(plan, rev, work / "prepare" / name, prepared)
         if getattr(p, "stage", None) != "artifacts-ready":
-            raise ValueError("registered fixture was not prepared")
+            raise ValueError(f"registered fixture was not prepared: {getattr(p, 'diagnostic', p)}")
         where = runtime._preparation_dir(p)
         recipe = recipes.translate(plan)
         owner, method, desc = runtime_jar.parse_target(recipe.entry)
@@ -65,7 +65,7 @@ def main(slot):
     checker = Path(deployment["path"]).expanduser()
     measure.check(checker,deployment["sha256"])
     os.environ.update(JAVA_HOME=str(measure.BUILD),JVMCONTRACT=str(checker))
-    out = measure.HERE/"phases"/(slot+".json")
+    out = measure.HERE/("clocks" if "--clocks" in sys.argv else "phases")/(slot+".json")
     out.parent.mkdir(exist_ok=True)
     result = dict(schema="jvmcontract-selector-phases/v1",job=os.environ["VERIFY_JOB_ID"],slot=slot,
                   checker=deployment["sha256"],tree=deployment["tree"],measurements=[])

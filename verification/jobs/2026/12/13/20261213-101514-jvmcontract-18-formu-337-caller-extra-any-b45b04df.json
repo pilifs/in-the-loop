@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-101514-jvmcontract-18-formu-337-caller-extra-any-b45b04df",
+  "title": "Compare only the generated formula for 337-caller-extra-any-length",
+  "description": "No solver or proof attempt. With Z3 disabled compare class digests, cursor and cell widths, caller locations, ordered expected answers and every byte of emitted SMT with full stored records. Earlier v1 receipts lacked widths.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:induce"
+    ]
+  },
+  "case": "jvmcontract-18",
+  "batch": {
+    "id": "jvmcontract-18-formulas",
+    "row": "337-caller-extra-any-length",
+    "work": "b45b04df2e1aff7d7b2338e3d1d85462c7920b3e5a587e4e28ce7a9521acdb7d"
+  },
+  "submitted": {
+    "at": "2026-12-13T10:15:14+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "f3e9ee5f8e7f2be46c7447226e0712802d1c1b9c6234c2033d8839f3c76d2368"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "2G",
+    "duration": "1m",
+    "timeout": "10m",
+    "disk": "2G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "check recorded obligation bytes",
+      "phase": "other",
+      "run": "python3 verification/experiments/jvmcontract-18/induction_parity.py 337-caller-extra-any-length"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/jvmcontract-18/formulas/337-caller-extra-any-length.json"
+  ]
+}
