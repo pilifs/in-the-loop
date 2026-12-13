@@ -12,31 +12,31 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-13T16:18:34.634Z",
-  "duration_seconds": 2415068,
+  "ended": "2026-12-13T17:37:39.738Z",
+  "duration_seconds": 2419813,
   "stats": {
-    "turns": 3980,
-    "api_calls": 17800,
-    "tool_calls": 15496,
+    "turns": 3983,
+    "api_calls": 17845,
+    "tool_calls": 15539,
     "tool_errors": 156,
     "compactions": 42,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 44084,
-      "output_tokens": 7265945,
-      "cache_read_input_tokens": 5634544123,
-      "cache_creation_input_tokens": 25478342
+      "input_tokens": 44182,
+      "output_tokens": 7299066,
+      "cache_read_input_tokens": 5649267976,
+      "cache_creation_input_tokens": 25532912
     }
   },
   "tools": {
-    "Bash": 14873,
-    "SendMessage": 302,
+    "Bash": 14913,
+    "SendMessage": 303,
     "Edit": 97,
     "ToolSearch": 51,
     "Read": 47,
     "Write": 36,
     "TaskStop": 35,
-    "AskUserQuestion": 26,
+    "AskUserQuestion": 28,
     "ListAgents": 10,
     "Skill": 5,
     "PushNotification": 4,
@@ -701,24 +701,24 @@
     {
       "index": 42,
       "started": "2026-12-13T13:24:56.913Z",
-      "ended": "2026-12-13T16:18:34.634Z",
-      "turns": 23,
-      "api_calls": 162,
+      "ended": "2026-12-13T17:37:39.738Z",
+      "turns": 26,
+      "api_calls": 207,
       "usage": {
-        "input_tokens": 384,
-        "output_tokens": 86895,
-        "cache_read_input_tokens": 33943370,
-        "cache_creation_input_tokens": 287823
+        "input_tokens": 482,
+        "output_tokens": 120016,
+        "cache_read_input_tokens": 48667223,
+        "cache_creation_input_tokens": 342393
       },
-      "peak_context_tokens": 301557
+      "peak_context_tokens": 356127
     }
   ],
   "log": {
-    "sha256": "c77ef7c2f148d9aea7534d13966356c64b2075d43631acf33cc8a0dca239127c",
-    "bytes": 67064061,
-    "lines": 87644,
+    "sha256": "9cc2fcee853b0144a54269234028a2f67ea730b34c3ac6f7532a9fd4d389d41e",
+    "bytes": 67276258,
+    "lines": 87881,
     "gzip_bytes": null,
-    "cutId": "2785780b85cd7ce91fac6f3b4db1b35a7f507be94adf73c19db65cd7753a436a",
+    "cutId": "3fa7f8aa1b3d3622b762640c1985911f2b922af7de08cd1a383f242605790ecd",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -51025,6 +51025,14 @@
       "summary": "Record the local commit writer's first live use",
       "body": "The writer was enabled at the user's word on 2026-12-13 (active at 15:20 UTC, generation 2, at 6c545ae5) and took its first three commits: the advisor's VF-061 update from advisor-notes, and the watcher's queueing and parking of brief 13b from the integration checkout. A new finding records what that showed. Every commit's metrics delivery fails, because the committed manifest carries gzip_bytes null and trace_publisher.render_summary divides it. The renderer works under /tmp. A commit from another workspace is only prepared until the watcher submits it. Deliveries run only when the watcher asks. A session's first commit is slow (33 minutes for the watcher's, then 28 s). The new path prints no check line. main:2 is making the writer fixes for the user's review.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
       "log_sha256": "c77ef7c2f148d9aea7534d13966356c64b2075d43631acf33cc8a0dca239127c"
+    },
+    {
+      "change_id": "yoptyvsuqsuvkqvkmusvtymsquzowrzr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lift the park of the family proof-follow-ups-2",
+      "body": "`brief_queue.py families unpark`: the family proof-follow-ups-2 takes its turns again, in the queue's order. Reason: 12b's park waited for proof-backlog-sweep (brief 13) to be done; brief 13 is held by a provider-filter policy since 14:57Z and will not be done, so the dependency is obsolete. Reconciled at the user's word (2026-12-13, main:2's instructions step 5). The queue's hold, set by the user at ~15:05Z, still keeps 12b from starting; the order stays 12b, 13b (parked until 12b lands), then 19.",
+      "log_sha256": "9cc2fcee853b0144a54269234028a2f67ea730b34c3ac6f7532a9fd4d389d41e"
     }
   ],
   "logs": {
@@ -70810,6 +70818,15 @@
       "lines": 87644,
       "gzip_bytes": null,
       "cutId": "2785780b85cd7ce91fac6f3b4db1b35a7f507be94adf73c19db65cd7753a436a",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "9cc2fcee853b0144a54269234028a2f67ea730b34c3ac6f7532a9fd4d389d41e": {
+      "url": null,
+      "bytes": 67276258,
+      "lines": 87881,
+      "gzip_bytes": null,
+      "cutId": "3fa7f8aa1b3d3622b762640c1985911f2b922af7de08cd1a383f242605790ecd",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }
