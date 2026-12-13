@@ -86,16 +86,16 @@
    "evidence": "verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/assessments/processor-path-1/review.md"
   },
   "RC-ec0cc6d6f6": {
+   "at": "2026-12-13",
+   "by": "proof-follow-ups-2",
    "classification": "regression",
-   "why": "Entry 30 of VF-065: after an exact decimal read the long getter goes through a double, a silent off-by-one at 2^53+1 and a silent clamp at 2^63, both introduced by the merge dfd3a5f6f098. To confirm before reporting: the current branch tip, the latest release, the tracker.",
-   "by": "the advisor, at the user's request, in the register's own entry (recorded here by the run in-the-loop-review-defect-register)",
-   "at": "2026-12-04",
+   "evidence": "verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789/assessments/release-confirm-1/evidence-notes.md",
    "observedSha256": "11c0dc381cee149d79e94384d9b34dd3b5e7aa19c17fdcdbc67f84ae56e5023b",
-   "evidence": "verification/findings.md#vf-065-real-world-bugs-the-runs-found-in-other-projects-to-confirm-and-report",
    "register": {
-    "finding": "VF-065",
-    "entry": 30
-   }
+    "entry": 30,
+    "finding": "VF-065"
+   },
+   "why": "The merge loses the parent and 2.22.4 overflow signal after an exact decimal read of 2^63. The signed 2.23.0 and 2.23.1 JARs and 2.x tips b144204f and 89da16dd still return Long.MAX_VALUE. Direct access already clamped. The PR specifies double conversion but does not settle this boundary check. Confirm the intended overflow policy with maintainers before filing."
   },
   "RC-f422f19834": {
    "classification": "left-in-place",
