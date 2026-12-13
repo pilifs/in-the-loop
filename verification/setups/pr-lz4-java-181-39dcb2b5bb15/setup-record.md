@@ -6,18 +6,17 @@ Written by `jobs/setup.py record` from `verification/setups/pr-lz4-java-181-39dc
 
 ### What was asked
 
-- pr-181: original-archives at `builds` (parent `a9c1b3a7d51115694ecee0976884f91cf9053d5a`, fix `d0106013a0e28ad9b8b70216ff8939ffceddc904`), https://github.com/lz4/lz4-java/pull/181. Asked by proof-follow-ups-2, for want of: The review requires parent and fix inventories for exactly the submitted pair. The original three-pin setup used base, mask and head and kept its archives in the ordinary result store.
+- pr-181: original-archives at `builds` (parent `a9c1b3a7d51115694ecee0976884f91cf9053d5a`, fix `d0106013a0e28ad9b8b70216ff8939ffceddc904`), https://github.com/lz4/lz4-java/pull/181. Asked by proof-follow-ups-2, for want of: Resolution 20261213-181226-resolve-b37e72fefcc9-recover-the-ant-bui could not mount registered scratch. The archive reader restored the three ordinary JARs as declared inputs and the storage router accepted all five SHA-256 checks.
 - Resolved from, in order: nothing: the base alone.
 - The request is `verification/setups/pr-lz4-java-181-39dcb2b5bb15/request.json`, asked by Proof Workflow; the input lock is `verification/setups/pr-lz4-java-181-39dcb2b5bb15/input-lock.json` (pinned, 4 entries).
 
 ### What is ready, at which level, by which receipt
 
-Nothing.
+- pr-181: original-archives at `builds`, by receipt `verification/readiness/receipts/a45c53fec0101073cefd8023ada37e29bf725fe6910bd1cea3167cc9502e2dc8.json` (0 fetch run and 1 offline run(s)). Lock entries: `revision:lz4-java@a9c1b3a7d51115694ecee0976884f91cf9053d5a`, `revision:lz4-java@d0106013a0e28ad9b8b70216ff8939ffceddc904`, `tool:jdk-21.0.13-9`. Job `20261213-174430-pr-lz4-java-181-39dc-pr-181-original-arch-536fec21`: passed.
 
 ### What was withheld, and why
 
-- pr-181: original-archives at `builds`: failed: resolution job 20261213-181226-resolve-b37e72fefcc9-recover-the-ant-bui ended failed and left no receipt for readiness b37e72fefcc9
-- pr-181: original-archives: withheld at the plan stage (needed-by-every-claim): the plan's task `original-archives` (`route`, `observation`) is asked for and not ready (failed: resolution job 20261213-181226-resolve-b37e72fefcc9-recover-the-ant-bui ended failed and left no receipt for readiness b37e72fefcc9): the proof stage admits no claim of the plan without it (it serves `observation`, `route`), so the setup is not complete. Make it ready, map the name to a ready task that meets the role (`setup.py map`), or revise the plan (`project_plan.py revise`)
+Nothing.
 
 ### The judgment calls, and by whom
 
@@ -28,11 +27,10 @@ Nothing.
 
 **May rely on:**
 
+- pr-181 original-archives: ready at `builds` by receipt `a45c53fec010`: the task ran through with no network on the base and the bundle the receipt names.
 - pr-181: Use the ordinary archive restore of 20261213T123612Z-92311611e06f254c at ~/.cache/in-the-loop/archived-inputs and the f6a03a02680d release bundle, each file bound to the digest of its collector or release receipt. Run on Temurin 21.0.13+9 and retain the Ant and JUnit provenance on 8u512. (proof-follow-ups-2: The storage router refused the scratch allocation as a job input before setup ran. The declared ordinary inputs contain the same bytes. Rebuilding the pins would needlessly change the ZIP metadata.)
 
 **May not rely on:**
 
-- pr-181 original-archives: no readiness yet (failed).
-- pr-181: the plan's task `original-archives` (`route`, `observation`) is asked for and not ready (failed: resolution job 20261213-181226-resolve-b37e72fefcc9-recover-the-ant-bui ended failed and left no receipt for readiness b37e72fefcc9): the proof stage admits no claim of the plan without it (it serves `observation`, `route`), so the setup is not complete. Make it ready, map the name to a ready task that meets the role (`setup.py map`), or revise the plan (`project_plan.py revise`).
 - revision `a9c1b3a7d51115694ecee0976884f91cf9053d5a` of lz4-java is pinned by its id alone: unsigned (no signature).
 - revision `d0106013a0e28ad9b8b70216ff8939ffceddc904` of lz4-java is pinned by its id alone: signed, key not held: not checked (key `7067AE298F0C655B`).

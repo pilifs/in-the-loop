@@ -1,0 +1,71 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-174430-pr-lz4-java-181-39dc-review-8d16c7ba",
+  "title": "Review https://github.com/lz4/lz4-java/pull/181 on the pinned proposed change",
+  "description": "Does the submitted Checksum view expose the unsigned stream value while preserving default block round-trips?",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-lz4-java-181-39dcb2b5bb15",
+  "batch": {
+    "id": "pr-lz4-java-181-39dcb2b5bb15-proof",
+    "row": "review",
+    "work": "8d16c7bada015a1d7318af3e35ffc959967837c653f8f5449ca6b08e231f9cf5"
+  },
+  "submitted": {
+    "at": "2026-12-13T17:44:30.123280+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "a45c53fec0101073cefd8023ada37e29bf725fe6910bd1cea3167cc9502e2dc8"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904 05bfef1ebf4f4ca0e2e9f1bd9ff9430e27ced0e115a6a32fa6a2dd1c00eb108b",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/runs"
+  ],
+  "projectWork": {
+    "directory": "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904",
+    "key": "05bfef1ebf4f4ca0e2e9f1bd9ff9430e27ced0e115a6a32fa6a2dd1c00eb108b",
+    "inputs": {
+      "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/comparison.json": "f6b8c80c0dea83ba20c086b14a13915e9f17b90d031171f436bf469f3ca46732",
+      "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/plan.json": "c7364642a65deefc0db229d494c7ff87c045d2a0e28bde221c0f76550dc27b66",
+      "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/handoff.json": "b106ad019ce27614d76a87da235f5f5e64d2af49eef742a5cecf35c582366ec6",
+      "llm-dlc/tools/project_worker.py": "38e4b5b4fd14f30c2be266b5d40af0ab4fb752ba6cc440f650641c58b1d475f2",
+      "llm-dlc/tools/project_evidence.py": "576163f04f2470ad824b71ad0d3fb0411ce8714604cb06231e76ade19d20f7ed",
+      "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+      "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+      "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+      "llm-dlc/tools/project_environment.py": "88e56a6a58c7401b65067c7be04ba8423ff159bb996f56c06bb940c35019d1d9",
+      "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+      "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/public/comparison.json": "8e8a3f06dddcef90ef51bcbd83ff43578961f4b039221d9101581faad7d5b6d9",
+      "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/public/runtime.json": "41a679c35acc5016d9bfaa24a4ea8218053469b2d3dcf96520528acef511fdc2",
+      "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/public/caller/PublicCaller.java": "cfebfa3b8814ab2033559f69f9b55ca5fc3616d7739a13811bbf91e451fbd6d2"
+    }
+  },
+  "format": 6
+}
