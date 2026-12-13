@@ -498,10 +498,17 @@ class QueueAndWatcherIntegration(unittest.TestCase):
         pr_url = "https://github.com/FasterXML/jackson-core/pull/1847"
         list_file = self.root / "external" / "pr-list.md"
         list_file.parent.mkdir(parents=True, exist_ok=True)
+        list_file.write_text(f"---\nqueue.generate: none\n---\n{pr_url}\n")
+        disabled = brief_records.reconstruct(self.root, str(list_file), include_git_history=False)
+        self.assertFalse(disabled["definition"]["settings"]["phases"]["generate"]["enabled"])
         list_file.write_text(f"{pr_url}\n")
+        migrated = brief_records.reconstruct(self.root, str(list_file), include_git_history=False)
+        self.assertTrue(migrated["definition"]["settings"]["phases"]["generate"]["enabled"])
 
         with mock.patch.object(brief_queue, "commit"):
             parent = brief_queue.add(self.root, list_file, name="gen-list")
+        self.assertEqual(durable_brief.extract_flat_settings(migrated["definition"]),
+                         queue_settings.effective(queue_state.read(self.root), parent))
 
         # 1. Missing H1 inside durable brief body -> rejected!
         bad_child = _sample_doc(
@@ -517,6 +524,11 @@ class QueueAndWatcherIntegration(unittest.TestCase):
         # Clear routingFile for focused H1 + PR test
         queue_state.discard_field(p_entry, "routingFile", None)
         with self.assertRaisesRegex(queue_settings.Problem, "does not start with a title"):
+            brief_queue.written_brief(self.root, qdata, p_entry)
+        missing_pr = _sample_doc(root=self.root, brief_id="gen-list-brief", body="# Title only",
+                                 lineage={"kind": "generated-child", "sourcePath": pr_url})
+        gen_path.write_text(missing_pr["raw"])
+        with self.assertRaisesRegex(queue_settings.Problem, "does not name 1"):
             brief_queue.written_brief(self.root, qdata, p_entry)
 
         # 2. Valid H1 + PR URL inside durable brief body (even with leading durable frontmatter!) -> accepted!

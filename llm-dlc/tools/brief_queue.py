@@ -761,6 +761,18 @@ def is_pull_request_list(text: str) -> bool:
     return bool(lines) and all(PULL_LINE.fullmatch(l) for l in lines)
 
 
+def generation_defaults(text: str, over: dict, auto: tuple = ()) -> list[str]:
+    """Apply the list inference shared by admission and read-only migration."""
+    inferred = [k for k in auto if k in over]
+    if over.get("generate") in (None, "auto") and is_pull_request_list(text):
+        over["generate"] = single_run.GENERATE_MODEL
+        if "generate" not in inferred:
+            inferred.append("generate")
+    elif over.get("generate") == "auto":
+        over.pop("generate")
+    return inferred
+
+
 def make_entry(root: Path, data: dict, source: Path, name: str | None = None, where: str | None = None,
                other: str | None = None, over: dict | None = None, *, recover: bool = False, auto: tuple = ()) -> dict:
     """A brief's entry, or a list of pull requests' entry, put on the queue DATA (read under its lock): the file's
@@ -825,12 +837,7 @@ def make_entry(root: Path, data: dict, source: Path, name: str | None = None, wh
         body_text = text
     if family:
         families.checked_key(family)
-    auto = [k for k in auto if k in over]
-    if over.get("generate") in (None, "auto") and is_pull_request_list(text):
-        over["generate"] = single_run.GENERATE_MODEL  # a list: it has a generation phase, by the author of its kind
-        auto = [*auto, "generate"] if "generate" not in auto else auto
-    elif over.get("generate") == "auto":
-        over.pop("generate")
+    auto = generation_defaults(text, over, auto)
     checked(over, root=None if durable_doc else (root if (root / LOOPS).is_dir() else None), source=str(source))
     _check_unflagged_session(data, over.get("session"), shown(source))
     _check_unflagged_session(data, over.get("reviewSession"), f"{shown(source)} reviewSession")
@@ -2568,8 +2575,11 @@ def written_brief(root: Path, data: dict, entry: dict) -> None:
         if not index.is_file():
             raise again(f"freeze the ordered source routing at {entry['routingFile']}")
         document = project_evidence.load(index)
+        source_text = (root / entry["copy"]).read_text()
+        if durable_brief.is_durable_text(source_text):
+            source_text = durable_brief.parse(source_text)["body"]
         source_urls = [project_pr.canonical(f"https://github.com/{a}/{b}/pull/{n}") for a,b,n in
-                       PULL.findall((root / entry["copy"]).read_text())]
+                       PULL.findall(source_text)]
         rows = document.get("positions", [])
         try:
             brief_batch.check_routing(document, source_urls)
@@ -2591,7 +2601,7 @@ def written_brief(root: Path, data: dict, entry: dict) -> None:
         if pair.get("blocker"):
             # Even a URL whose revisions are unavailable went to the brief author. Keep the authored
             # stop alongside the immediate review. A repeat that resolves the pair gets a new comparison.
-            if pair["blocker"] not in text:
+            if pair["blocker"] not in body_for_check:
                 raise again(f"record the first missing revision fact from {directory}/comparison.json")
             queue_state.update_entry(entry, generationStop=pair["blocker"])
             log(root, "brief", entry["name"], brief=entry["brief"], workflow="Proof Workflow", stoppedAt="revision discovery")
@@ -2602,23 +2612,23 @@ def written_brief(root: Path, data: dict, entry: dict) -> None:
                    f"The generated brief for {pair['url']} identifies the missing comparison. Its review can be reopened by URL.")
             return None
         for key in ("before", "after"):
-            if pair[key] not in text:
+            if pair[key] not in body_for_check:
                 raise again(f"the Proof Workflow brief is missing its verified {key} revision {pair[key]}")
-        if pair["setup"]["request"] not in text:
+        if pair["setup"]["request"] not in body_for_check:
             raise again(f"the Proof Workflow brief must hand setup its request {pair['setup']['request']}")
     beside = Path(entry["beside"]).expanduser()
     if beside.exists() and beside.read_text() != text:
         raise Problem(f"{entry['beside']} exists and differs from the generated brief: move it away, then run `next` again")
     beside.write_text(text)
     # What the brief shows of the four case rules is counted and said, and refuses nothing: a person compares it.
-    queue_state.update_entry(entry, caseRules=case_rules(text))
+    queue_state.update_entry(entry, caseRules=case_rules(body_for_check))
     # So is what the brief names of the lookup of earlier work its author was told to run (earlier_work.py, VF-097
     # item 6), when the lookup is there beside it: a count for the watcher's judgment, and never a refusal.
     lookup = brief.with_name(brief.name.removesuffix(".md") + ".earlier-work.json")
     queue_state.discard_field(entry, "earlierWork", None)
     if lookup.is_file():
         try:
-            queue_state.update_entry(entry, earlierWork=earlier_work.named(json.loads(lookup.read_text()), text))
+            queue_state.update_entry(entry, earlierWork=earlier_work.named(json.loads(lookup.read_text()), body_for_check))
         except (ValueError, KeyError, TypeError, AttributeError) as e:
             queue_state.update_entry(entry, earlierWork={"unread": f"{lookup.relative_to(root)}: {type(e).__name__}: {e}"[:300]})
     log(root, "brief", entry["name"], brief=entry["brief"], copy=entry["beside"],

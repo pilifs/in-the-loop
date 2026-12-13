@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-13T03:33:55.716Z",
-  "ended": "2026-12-13T03:51:29.674Z",
-  "duration_seconds": 1054,
+  "ended": "2026-12-13T03:54:50.448Z",
+  "duration_seconds": 1255,
   "stats": {
     "turns": 1,
-    "api_calls": 129,
-    "tool_calls": 234,
-    "tool_errors": 1,
+    "api_calls": 150,
+    "tool_calls": 274,
+    "tool_errors": 2,
     "compactions": 0,
-    "peak_context_tokens": 276217,
+    "peak_context_tokens": 294792,
     "usage": {
-      "input_tokens": 246778,
-      "output_tokens": 31700,
-      "cache_read_input_tokens": 25412864,
+      "input_tokens": 261140,
+      "output_tokens": 37845,
+      "cache_read_input_tokens": 31437056,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 128,
-    "Bash": 90,
-    "apply_patch": 16
+    "exec": 150,
+    "Bash": 105,
+    "apply_patch": 19
   },
   "files_touched": [
     "llm-dlc/durable-briefs.md",
@@ -45,24 +45,24 @@
     {
       "index": 0,
       "started": "2026-12-13T03:33:55.716Z",
-      "ended": "2026-12-13T03:51:29.674Z",
+      "ended": "2026-12-13T03:54:50.448Z",
       "turns": 1,
-      "api_calls": 129,
+      "api_calls": 150,
       "usage": {
-        "input_tokens": 246778,
-        "output_tokens": 31700,
-        "cache_read_input_tokens": 25412864,
+        "input_tokens": 261140,
+        "output_tokens": 37845,
+        "cache_read_input_tokens": 31437056,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 276217
+      "peak_context_tokens": 294792
     }
   ],
   "log": {
-    "sha256": "eccb30958b72a84ebe6beeb965927255c51863fa27e9543f449d9b662ad8a597",
-    "bytes": 2862556,
-    "lines": 981,
-    "gzip_bytes": 557078,
-    "path": "llm-dlc/traces/01a26d76-d8fc-7552-9a77-685c63367850/logs/eccb30958b72a84ebe6beeb965927255c51863fa27e9543f449d9b662ad8a597.jsonl.gz"
+    "sha256": "790983ff4ef1edb7da3b557e8b05f7964c542b7fa5204f50e2bd99548118a306",
+    "bytes": 3096558,
+    "lines": 1175,
+    "gzip_bytes": 589892,
+    "path": "llm-dlc/traces/01a26d76-d8fc-7552-9a77-685c63367850/logs/790983ff4ef1edb7da3b557e8b05f7964c542b7fa5204f50e2bd99548118a306.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -89,9 +89,23 @@
       "summary": "Keep landing and review receipts bound to the launched revision",
       "body": "Use leg and launch evidence for the consumed revision and requested resources, leave unknown legacy revisions unset, and distinguish landing from publication. Record a failed review on its own row and mirror just the authored notes. Order same-second launches before landings and merge delayed result fields without replacing newer corrections. All 19 durable brief tests and 12 review phase tests passed, and test_costs.py lint passed.",
       "log_sha256": "eccb30958b72a84ebe6beeb965927255c51863fa27e9543f449d9b662ad8a597"
+    },
+    {
+      "change_id": "ywplnqrtxnnzyqpxopnuoszwkrtkytro",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve generation policy when migrating pull request lists",
+      "body": "Share list inference between admission and migration, honor disabled generation and product-planning inputs, and check routing, revisions and setup instructions against the authored body. Added coverage for automatic and disabled generation and a URL that appears only in metadata. The six affected suites passed all 117 tests on a stable tree. The cost lint and retired-file checks passed.",
+      "log_sha256": "790983ff4ef1edb7da3b557e8b05f7964c542b7fa5204f50e2bd99548118a306"
     }
   ],
   "logs": {
+    "790983ff4ef1edb7da3b557e8b05f7964c542b7fa5204f50e2bd99548118a306": {
+      "bytes": 3096558,
+      "lines": 1175,
+      "gzip_bytes": 589892,
+      "url": null
+    },
     "96059e1bcc14f7fdde2776d0aa4363dedf15de1f0efacfe287ce84a3ade91f2d": {
       "bytes": 1765532,
       "lines": 282,

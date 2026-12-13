@@ -728,15 +728,19 @@ def reconstruct(
             "effort": own_rev.get("reviewEffort") or (kind_rev.get("reviewEffort") or (queue_settings.DEFAULTS["reviewEffort"],))[0],
         }
     else:
+        from brief_queue import generation_defaults, pull_requests
         sim_own = {k: v for k, v in fm.items() if k != "family"}
+        auto = generation_defaults(body, sim_own)
         queue_settings.checked(sim_own, source=str(target_path))
         sim_kind = sim_own.get("kind")
         if sim_kind in (None, "auto"):
-            sim_kind = "pull-requests" if "https://github.com/" in body and "/pull/" in body else "product"
+            planning = sim_own.get("generate", "none") != "none" and sim_own.get("generateKind", "pull-requests") != "pull-requests"
+            sim_kind = "pull-requests" if not planning and pull_requests(body) else "product"
         sim_entry = {
             "name": brief_id,
             "kind": sim_kind,
             "settings": sim_own,
+            "auto": auto,
             **({queue_settings.SETTINGS_BY: "kind"} if qdata.get("kinds") else {}),
         }
         flat, origins = queue_settings.resolved(qdata, sim_entry)
@@ -751,7 +755,7 @@ def reconstruct(
     lineage_kind = "legacy-import"
     if parent_name:
         lineage_kind = "generated-child"
-    elif "handoff" in (rel_str or "").lower() and entry is None:
+    elif "handoff" in (rel_str or "").lower() and entry is None and flat["generate"] == "none":
         lineage_kind = "handoff-only"
     lineage: dict = {
         "kind": lineage_kind,
