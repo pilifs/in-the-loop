@@ -5,10 +5,12 @@ import argparse
 from collections import defaultdict
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
 import sys
+import tempfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -31,6 +33,30 @@ def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT)
 
 
+def _scratch():
+    given = os.environ.get("TMPDIR")
+    if given and not Path(given).resolve().is_relative_to(Path("/tmp").resolve()):
+        base = Path(given)
+    else:
+        base = Path(os.environ.get("XDG_CACHE_HOME") or (Path.home() / ".cache")) / "in-the-loop" / "tmp"
+    base.mkdir(parents=True, exist_ok=True)
+    return base
+
+
+def policy_config(plan, arm):
+    """Resolve an arm's effort policy against the frozen history revision."""
+    cut = plan["historyRevision"]
+    policy_path = (plan[arm].get("effortPolicy") or {}).get("config") or effort_policy.DEFAULT_CONFIG
+    with tempfile.TemporaryDirectory(prefix="brief09-", dir=_scratch()) as tmp:
+        snap = Path(tmp)
+        for rel in {policy_path, "llm-dlc/loops/brief-kinds.json"}:
+            merge_intake.local(ROOT, rel)
+            dst = snap / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_bytes(git("show", f"{cut}:{rel}"))
+        return effort_policy.for_request(snap, plan[arm])
+
+
 def protocol():
     """Only the two files first committed before discovery determine sampling and budgets."""
     for filename in ("protocol.json", "protocol.md"):
@@ -38,12 +64,15 @@ def protocol():
         if path.read_bytes() != git("show", f"{FREEZE}:{path.relative_to(ROOT)}"):
             raise ValueError(f"preregistration differs from the freeze: {filename}")
     plan = json.loads((HERE / "protocol.json").read_bytes())
-    if git("rev-parse", FREEZE + "^").decode().strip() != plan["historyRevision"]:
+    cut = plan["historyRevision"]
+    if git("rev-parse", FREEZE + "^").decode().strip() != cut:
         raise ValueError("the freeze must directly follow the evidence cut")
     for ref in plan["inputs"]:
-        merge_intake.hashed_file(ROOT, ref)
+        merge_intake.local(ROOT, ref["path"])
+        if hashlib.sha256(git("show", f"{cut}:{ref['path']}")).hexdigest() != ref["sha256"]:
+            raise ValueError(f"intake input changed: {ref['path']}")
     for arm in ("adaptive", "fixed"):
-        cfg = effort_policy.for_request(ROOT, plan[arm])
+        cfg = policy_config(plan, arm)
         for level in effort_policy.LEVELS:
             resolved = effort_policy.resolve_tier(ROOT, cfg, level)
             if level != "scope" and arm == "fixed" and resolved["invocations"] != plan["baseline"]:
@@ -139,7 +168,7 @@ def public_evidence(cut, candidates):
     pins = defaultdict(set)
     for row in candidates:
         if row["pin"]:
-            pins[row["pin"][1][:12]].add(row["number"])
+            pins[row["pin"][1][:12].lower()].add(row["number"])
     terms = ["jackson[-_ ]core", "github:3037907:", "(jackson|core)[[:space:]]+#", *pins]
     match = subprocess.run(["git", "grep", "-I", "-l", "-i", "-E", "|".join(terms), cut, "--", *paths],
                            cwd=ROOT, capture_output=True, check=False)
@@ -217,12 +246,14 @@ def sample(plan, rows):
         raise ValueError("duplicate sampled merge")
     eligible = {}
     mandatory, other = [], []
-    start, end = plan["window"]
+    start, end = (instant(t) for t in plan["window"])
     for row in ordered:
         identity = row["identity"]
-        if not start <= row["mergedAt"] < end or identity != f"github:{plan['numericId']}:{row['number']}":
+        if not start <= instant(row["mergedAt"]) < end or identity != f"github:{plan['numericId']}:{row['number']}":
             raise ValueError("identity outside the registered cohort")
         if row["eligible"]:
+            if row.get("exposure") in ("disclosed", "preseen", "assisted", "uncertain"):
+                raise ValueError("an exposed or uncertain identity cannot be eligible")
             if not row["pin"] or len(row["pin"]) != 2 or row["tier"] not in effort_policy.LEVELS[1:]:
                 raise ValueError("an eligible position needs an executable tier and both pins")
             eligible.setdefault(tuple(row["pin"]), row)

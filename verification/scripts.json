@@ -3676,17 +3676,19 @@
   {
    "script": "verification/experiments/merged-pr-effort/calibration.py",
    "class": "supported campaign replay",
-   "why": "other code or a live page names it",
+   "why": "a test names it, and the default test run runs that test",
    "owner": "experiments",
    "jobs": 0,
    "lastJob": null,
    "lastJobStatus": null,
    "lastWorkedAt": null,
    "replayCheck": {
-    "kind": "none",
-    "by": null
+    "kind": "test",
+    "by": "verification/experiments/merged-pr-effort/test_merged_pr_effort.py"
    },
-   "tests": [],
+   "tests": [
+    "verification/experiments/merged-pr-effort/test_merged_pr_effort.py"
+   ],
    "code": [
     "verification/experiments/merged-pr-effort/evaluate.py"
    ],
@@ -3700,17 +3702,19 @@
   {
    "script": "verification/experiments/merged-pr-effort/cohort.py",
    "class": "supported campaign replay",
-   "why": "other code or a live page names it",
+   "why": "a test names it, and the default test run runs that test",
    "owner": "experiments",
    "jobs": 0,
    "lastJob": null,
    "lastJobStatus": null,
    "lastWorkedAt": null,
    "replayCheck": {
-    "kind": "none",
-    "by": null
+    "kind": "test",
+    "by": "verification/experiments/merged-pr-effort/test_merged_pr_effort.py"
    },
-   "tests": [],
+   "tests": [
+    "verification/experiments/merged-pr-effort/test_merged_pr_effort.py"
+   ],
    "code": [
     "verification/experiments/merged-pr-effort/calibration.py",
     "verification/experiments/merged-pr-effort/evaluate.py",
@@ -3727,17 +3731,19 @@
   {
    "script": "verification/experiments/merged-pr-effort/evaluate.py",
    "class": "supported campaign replay",
-   "why": "other code or a live page names it",
+   "why": "a test names it, and the default test run runs that test",
    "owner": "experiments",
    "jobs": 0,
    "lastJob": null,
    "lastJobStatus": null,
    "lastWorkedAt": null,
    "replayCheck": {
-    "kind": "none",
-    "by": null
+    "kind": "test",
+    "by": "verification/experiments/merged-pr-effort/test_merged_pr_effort.py"
    },
-   "tests": [],
+   "tests": [
+    "verification/experiments/merged-pr-effort/test_merged_pr_effort.py"
+   ],
    "code": [],
    "pages": [
     "llm-dlc/merge-discovery.md"
@@ -3749,17 +3755,19 @@
   {
    "script": "verification/experiments/merged-pr-effort/spend.py",
    "class": "supported campaign replay",
-   "why": "other code or a live page names it",
+   "why": "a test names it, and the default test run runs that test",
    "owner": "experiments",
    "jobs": 0,
    "lastJob": null,
    "lastJobStatus": null,
    "lastWorkedAt": null,
    "replayCheck": {
-    "kind": "none",
-    "by": null
+    "kind": "test",
+    "by": "verification/experiments/merged-pr-effort/test_merged_pr_effort.py"
    },
-   "tests": [],
+   "tests": [
+    "verification/experiments/merged-pr-effort/test_merged_pr_effort.py"
+   ],
    "code": [
     "verification/experiments/merged-pr-effort/evaluate.py"
    ],
@@ -3768,6 +3776,28 @@
     "llm-dlc/merge-discovery.md"
    ],
    "pagesCount": 2,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/merged-pr-effort/test_merged_pr_effort.py",
+   "class": "test",
+   "why": "run by the default test run",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/experiments/merged-pr-effort/test_merged_pr_effort.py"
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "lib/tests/costs.json"
+   ],
+   "pagesCount": 1,
    "records": [],
    "recordsCount": 0
   },
@@ -9934,11 +9964,11 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 366,
+  "of": 367,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
-   "test": 9,
+   "test": 10,
    "supported campaign replay": 234,
    "historical-only tool": 89,
    "orphan candidate": 31

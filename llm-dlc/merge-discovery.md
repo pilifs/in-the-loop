@@ -86,7 +86,7 @@ The earlier cut `65732d00c2636b3e57651ff40a81e04d7521a685` shows the same cases 
 
 Brief 09 freezes the two policies, tool revisions, eligible interval, spend limits and evidence cut before the first provider read. The evaluator's public exposure index joins the original round identities, campaign aliases, setup inputs, shared fixtures, project registrations and numbered examples. An absent reference still requires an independent check of the worker's session and view. [Study protocol](../verification/experiments/merged-pr-effort/protocol.md)
 
-From the repository root at the study revision, these commands reproduce the public exposure index and the accounting controls. Supply the identity-only frame to the first command to reproduce the selected positions and exclusion-audit order. The controls exercise the same turn-cost calculation as the session ledger, including the summary and compaction turns.
+From the repository root of a checkout with the study's Git history, these commands reproduce the public exposure index and the accounting controls. Supply the identity-only frame to the first command to reproduce the selected positions and exclusion-audit order. The controls exercise the same turn-cost calculation as the session ledger, including the summary and compaction turns.
 
 ```sh
 python3 verification/experiments/merged-pr-effort/cohort.py

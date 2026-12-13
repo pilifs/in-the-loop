@@ -3,7 +3,7 @@ from collections import Counter
 import hashlib
 import json
 
-from cohort import EXPERIMENTS, ROOT, git, protocol
+from cohort import EXPERIMENTS, ROOT, git, policy_config, protocol
 import effort_policy
 import merge_intake
 import merge_portfolio
@@ -33,7 +33,7 @@ def replay(plan):
             or roster["lastCompleteFrontier"] != plan["priorFrontier"] or wave["at"] != original["asOf"]):
         raise ValueError("different disclosed population or cutoff")
     prior = merge_portfolio.prior_index(ROOT, roster["currentName"], roster["rows"], cut)
-    configs = {arm: effort_policy.for_request(ROOT, plan[arm]) for arm in ("adaptive", "fixed")}
+    configs = {arm: policy_config(plan, arm) for arm in ("adaptive", "fixed")}
     effort = {arm: {tier: effort_policy.resolve_tier(ROOT, cfg, tier)["effort"]
                     for tier in effort_policy.LEVELS} for arm, cfg in configs.items()}
     rated = []

@@ -12,7 +12,6 @@ import calibration
 import cohort
 from cohort import HERE, ROOT
 import earlier_work
-import effort_policy
 import merge_discovery as discovery
 import merge_intake
 import merge_portfolio
@@ -86,7 +85,7 @@ def interval_reads(plan):
 def project(plan, view):
     """Use the normal assessment, eligibility, elapsed-time and publication yield definitions."""
     cut = plan["historyRevision"]
-    settings = effort_policy.for_request(ROOT, plan["adaptive"])
+    settings = cohort.policy_config(plan, "adaptive")
     prior = earlier_work.comparison_index(ROOT, cohort.CORE, cut)
     index = merge_portfolio.prior_index(ROOT, cohort.CORE, view["rows"], cut, prior)
     rows = [merge_project.assess(ROOT, r, view, {"at": plan["evidenceCutoff"], "historyRevision": cut},
