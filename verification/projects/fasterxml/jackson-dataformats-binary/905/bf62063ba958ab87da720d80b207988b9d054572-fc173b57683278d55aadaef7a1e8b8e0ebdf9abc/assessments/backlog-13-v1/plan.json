@@ -1,0 +1,139 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/fasterxml/jackson-dataformats-binary/pull/905",
+  "revisions": {
+    "parent": "bf62063ba958ab87da720d80b207988b9d054572",
+    "fix": "fc173b57683278d55aadaef7a1e8b8e0ebdf9abc"
+  },
+  "assessment": "backlog-13-v1",
+  "routingSha256": "4e9a82a07b2628a5caf161957e9fbfdf2fc9f4a9147ae27de6dc682a0bf5d472",
+  "summary": "Read independent Apache Avro messages through both Jackson defaults and the new opt-in",
+  "entry": "AvroMapper.reader with a resolving AvroSchema and MappingIterator",
+  "priorWork": "The first assessment measured only the Apache producer. Its exact fixtures now reach both Jackson module builds.",
+  "brief": "llm-dlc/loops/13-proof-backlog-sweep.md",
+  "claims": [
+    {
+      "id": "wire",
+      "role": "Intent",
+      "statement": "The opt-in reads exactly 7 then 42 under the alias. The parent lacks the option.",
+      "domain": "Two independently framed Meter records read as reading with writer fingerprint 1aedafb33a8308fc.",
+      "basis": "Apache Avro round-tripped each record with the same reader alias.",
+      "falsifier": "The reader consumes only one message, rejects the alias, or returns header bytes as data.",
+      "control": "raw",
+      "expected": {
+        "parent": {
+          "return": "feature absent"
+        },
+        "fix": {
+          "return": "1aedafb33a8308fc 2 [7, 42] EOF"
+        }
+      },
+      "deployment": "pins",
+      "subjectId": "subject-a68f8d9bf218",
+      "observerChallenge": {
+        "alternative": "The reader consumes only one message, rejects the alias, or returns header bytes as data.",
+        "observation": "Two independently framed Meter records read as reading with writer fingerprint 1aedafb33a8308fc.",
+        "independentControl": "The unframed integer decodes as −98 on both defaults."
+      }
+    },
+    {
+      "id": "single",
+      "role": "Variation",
+      "statement": "One message yields one aliased value with opt-in.",
+      "domain": "Only the first 11-byte frame.",
+      "basis": "The independent writer recorded 7.",
+      "falsifier": "The reader requires a following record or decodes the wrong field.",
+      "control": "raw",
+      "expected": {
+        "parent": {
+          "return": "feature absent"
+        },
+        "fix": {
+          "return": "1aedafb33a8308fc 1 [7] EOF"
+        }
+      },
+      "deployment": "pins",
+      "subjectId": "subject-a68f8d9bf218",
+      "observerChallenge": {
+        "alternative": "The reader requires a following record or decodes the wrong field.",
+        "observation": "Only the first 11-byte frame.",
+        "independentControl": "The unframed integer decodes as −98 on both defaults."
+      }
+    },
+    {
+      "id": "default",
+      "role": "Challenge",
+      "statement": "Both default readers interpret framing and fingerprint as ordinary integers.",
+      "domain": "Same concatenated input with default settings.",
+      "basis": "Unsigned varints and zigzag decoding of the header and fingerprint give four extra values per frame.",
+      "falsifier": "Either default automatically strips a frame or stops early.",
+      "control": "raw",
+      "expected": {
+        "parent": {
+          "return": "1aedafb33a8308fc 10 [-98, 574, -3714, -28158938, 7, -98, 574, -3714, -28158938, 42] EOF"
+        },
+        "fix": {
+          "return": "1aedafb33a8308fc 10 [-98, 574, -3714, -28158938, 7, -98, 574, -3714, -28158938, 42] EOF"
+        }
+      },
+      "deployment": "pins",
+      "subjectId": "subject-a68f8d9bf218",
+      "observerChallenge": {
+        "alternative": "Either default automatically strips a frame or stops early.",
+        "observation": "Same concatenated input with default settings.",
+        "independentControl": "The unframed integer decodes as −98 on both defaults."
+      }
+    },
+    {
+      "id": "raw",
+      "role": "Control",
+      "statement": "The unframed integer decodes as −98 on both defaults.",
+      "domain": "Raw two-byte integer equal to the message prefix.",
+      "basis": "The independent Avro encoder and decoder agree on −98.",
+      "falsifier": "A reader mistakes the ordinary integer for a frame and waits for a fingerprint.",
+      "control": "raw",
+      "expected": {
+        "parent": {
+          "return": "-98"
+        },
+        "fix": {
+          "return": "-98"
+        }
+      },
+      "deployment": "pins",
+      "subjectId": "subject-a68f8d9bf218",
+      "observerChallenge": {
+        "alternative": "A reader mistakes the ordinary integer for a frame and waits for a fingerprint.",
+        "observation": "Raw two-byte integer equal to the message prefix.",
+        "independentControl": "The unframed integer decodes as −98 on both defaults."
+      }
+    }
+  ],
+  "questions": [],
+  "limitations": [
+    "Rebuilt dependencies 6766416eebf0 only. No equivalence with published snapshots or arbitrary schemas."
+  ],
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/public",
+    "setupTask": "landed-tests",
+    "provider": "tools.jackson.dataformat.avro.AvroMapper",
+    "runtimeSha256": "bdd2533905bd1d34e16c3b5eccedefa8cfc62aae8def405e825e2ef839b86179"
+  },
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  }
+}

@@ -1,0 +1,699 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/fasterxml/jackson-databind/pull/6048",
+  "kind": "landed",
+  "summary": "Apply the content deserializer before the string-list converter",
+  "revisions": {
+    "parent": "93a315d523ce8e065595984bad86e9547658245a",
+    "fix": "f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625"
+  },
+  "compare": "https://github.com/FasterXML/jackson-databind/compare/93a315d523ce8e065595984bad86e9547658245a...f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625",
+  "submittedHead": "f177c3a13591aa6217c911ba034cfa64d7ee9f8b",
+  "targetTip": "93a315d523ce8e065595984bad86e9547658245a",
+  "previousReport": "verification/projects/fasterxml/jackson-databind/6048/93a315d523ce8e065595984bad86e9547658245a-f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625/review.md",
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "statement": "Parent [\"AB!\",\"CD!\"] → landed [\"ab!\",\"cd!\"].",
+      "domain": "JSON texts array [\"ab\",\"cd\"]",
+      "basis": "Uppercase plus punctuation records the first callback and lowercase records the second.",
+      "falsifier": "Either revision gives another list, including plain lowercase without the exclamation marks.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[AB!, CD!]"
+        },
+        "fix": {
+          "return": "[ab!, cd!]"
+        }
+      },
+      "briefId": "FasterXML/jackson-databind#6048.1",
+      "deployment": "pins",
+      "subjectId": "subject-7452eda04829",
+      "observerChallenge": {
+        "alternative": "Either revision gives another list, including plain lowercase without the exclamation marks.",
+        "observation": "JSON texts array [\"ab\",\"cd\"]",
+        "independentControl": "Both return [\"ab\",\"cd\"]."
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[AB!, CD!]"
+          },
+          "receipt": "runs/20261213-142900-backlog-13-source-6048-1e66ee29/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[ab!, cd!]"
+          },
+          "receipt": "runs/20261213-142900-backlog-13-source-6048-1e66ee29/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "statement": "Parent [\"CD!\",\"AB!\"] → landed [\"cd!\",\"ab!\"].",
+      "domain": "Reverse only the JSON array order to [\"cd\",\"ab\"].",
+      "basis": "A content converter acts independently on each element, without reordering the collection.",
+      "falsifier": "The returned list has different values or order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[CD!, AB!]"
+        },
+        "fix": {
+          "return": "[cd!, ab!]"
+        }
+      },
+      "briefId": "FasterXML/jackson-databind#6048.2",
+      "deployment": "pins",
+      "subjectId": "subject-7452eda04829",
+      "observerChallenge": {
+        "alternative": "The returned list has different values or order.",
+        "observation": "Reverse only the JSON array order to [\"cd\",\"ab\"].",
+        "independentControl": "Both return [\"ab\",\"cd\"]."
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[CD!, AB!]"
+          },
+          "receipt": "runs/20261213-142900-backlog-13-source-6048-1e66ee29/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[cd!, ab!]"
+          },
+          "receipt": "runs/20261213-142900-backlog-13-source-6048-1e66ee29/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "statement": "Both return [\"ab\",\"cd\"].",
+      "domain": "Remove contentUsing, keeping Lower and the input [\"AB\",\"CD\"].",
+      "basis": "The converter alone operates on ordinary strings.",
+      "falsifier": "A revision leaves an uppercase element.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[ab, cd]"
+        },
+        "fix": {
+          "return": "[ab, cd]"
+        }
+      },
+      "briefId": "FasterXML/jackson-databind#6048.3",
+      "deployment": "pins",
+      "subjectId": "subject-7452eda04829",
+      "observerChallenge": {
+        "alternative": "A revision leaves an uppercase element.",
+        "observation": "Remove contentUsing, keeping Lower and the input [\"AB\",\"CD\"].",
+        "independentControl": "Both return [\"ab\",\"cd\"]."
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[ab, cd]"
+          },
+          "receipt": "runs/20261213-142900-backlog-13-source-6048-1e66ee29/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[ab, cd]"
+          },
+          "receipt": "runs/20261213-142900-backlog-13-source-6048-1e66ee29/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "statement": "Parent records [D(ab),D(cd)]. Landed records [D(ab),C(AB!),D(cd),C(CD!)]. Check both the event order and the returned list.",
+      "domain": "On the original input give the two callback objects one shared recording sink.",
+      "basis": "Each list position consumes one scalar, and the converter receives that scalar's deserialized result.",
+      "falsifier": "Combined output appears right but a callback is repeated, skipped, or receives the raw value.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[AB!, CD!]|[D(ab), D(cd)]"
+        },
+        "fix": {
+          "return": "[ab!, cd!]|[D(ab), C(AB!), D(cd), C(CD!)]"
+        }
+      },
+      "briefId": "FasterXML/jackson-databind#6048.4",
+      "deployment": "pins",
+      "subjectId": "subject-7452eda04829",
+      "observerChallenge": {
+        "alternative": "Combined output appears right but a callback is repeated, skipped, or receives the raw value.",
+        "observation": "On the original input give the two callback objects one shared recording sink.",
+        "independentControl": "Both return [\"ab\",\"cd\"]."
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[AB!, CD!]|[D(ab), D(cd)]"
+          },
+          "receipt": "runs/20261213-142900-backlog-13-source-6048-1e66ee29/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[ab!, cd!]|[D(ab), C(AB!), D(cd), C(CD!)]"
+          },
+          "receipt": "runs/20261213-142900-backlog-13-source-6048-1e66ee29/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261213-142900-backlog-13-source-6048-1e66ee29",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "79959274b662b596141a2e489317514f04141f6a",
+      "finishedAt": "2026-12-13T14:35:38+00:00",
+      "receiptSha256": "af76f3671ef16dd59ae36d4bd100b931d687e2453dad059842259f2cfe3fb48e",
+      "specification": "../../../../../../../jobs/2026/12/13/20261213-142900-backlog-13-source-6048-1e66ee29.json",
+      "wallSeconds": 119.7,
+      "evidence": "runs/20261213-142900-backlog-13-source-6048-1e66ee29/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/proof-backlog-sweep/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/9c393dc08c3dad57fd5504635c4cd83a616643aa2283b2bcc84145fb5715a347.json",
+        "job": "20261213-134000-proof-backlog-sweep-jackson-databind-604-5ea815c5",
+        "jobStatus": "passed",
+        "conditions": [
+          {
+            "kind": "reconstructed-input",
+            "side": "both",
+            "by": [
+              "receipt 48e46e53f673"
+            ],
+            "what": "an unreleased input is a reconstruction: jackson-bom at 1d54604ffcee (3.1.5-SNAPSHOT), jackson-core at 42c673cd7eae (3.1.5-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree 72b6a93a166e"
+          }
+        ]
+      },
+      {
+        "task": "rebuilt-inputs",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/48e46e53f6733da47236578347ddc5333d18741403a819759940ac40b78995bb.json",
+        "job": "20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56",
+        "jobStatus": "passed"
+      },
+      {
+        "task": "source-runtime",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/a47bfeee681f5d10a1503e758ea4ee29379308992be72aabd0d86dd7802c28e8.json",
+        "job": "20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92",
+        "jobStatus": "passed",
+        "conditions": [
+          {
+            "kind": "reconstructed-input",
+            "side": "both",
+            "by": [
+              "receipt 48e46e53f673"
+            ],
+            "what": "an unreleased input is a reconstruction: jackson-bom at 1d54604ffcee (3.1.5-SNAPSHOT), jackson-core at 42c673cd7eae (3.1.5-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree 72b6a93a166e"
+          }
+        ]
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8
+    },
+    "timeToFirstUsefulSeconds": 698.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "Repeat the four original questions on full builds with reconstructed 3.1.5-SNAPSHOT inputs. Preserve the distinct q101–q104 projections and the expired-parent failure.",
+  "planSha256": "25630e171e7f0df544fa07efaf864c4902508b98e58b279f6497b91cbc370c3f",
+  "assessment": "backlog-13-v1",
+  "previousAssessment": "../../review.md",
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/fasterxml/jackson-databind/pull/6048",
+    "revisions": {
+      "parent": "93a315d523ce8e065595984bad86e9547658245a",
+      "fix": "f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625"
+    },
+    "trees": {
+      "parent": "f38e9eb86a1fb35ade6bc54675dec09bdd4a6305",
+      "fix": "2517f2fe628155dd7ce0637d2c70712ce78d7580"
+    },
+    "changedFiles": 4,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-4ad396ecf24c",
+        "subject": "documentation",
+        "consumer": "API readers",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "changed source blobs",
+        "rationale": [
+          "The changed release note or changelog is read as project documentation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "release-notes/CREDITS",
+            "blob": "c7eb888d2256d4aab7836d3fdeaecee8a490f85f",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "release-notes/CREDITS",
+            "blob": "ab5d8857216ccd2c592647d13220a553e3c7c05b",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "release-notes/VERSION",
+            "blob": "eb182c72ab675c983e70ed9c740bd42b47b3f0a5",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "release-notes/VERSION",
+            "blob": "0bd94a2d9a7a5a28dbf7b4d8ec0c3b9a306bbf14",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      },
+      {
+        "id": "subject-7452eda04829",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/main/java/tools/jackson/databind/deser/jdk/StringCollectionDeserializer.java",
+            "blob": "10a47152145e8dd4c5776c4941fddbae4a64c4fe",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-databind",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "c430bf112c5b6e75585098130b9528ebd919179a"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/tools/jackson/databind/deser/jdk/StringCollectionDeserializer.java",
+            "blob": "f426a71090dd24f181a6e31fcdf09ac0b723b9a3",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-databind",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "c430bf112c5b6e75585098130b9528ebd919179a"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-17ef73a21512",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/test/java/tools/jackson/databind/convert/ConvertingDeserializerTest.java",
+            "blob": "83606643d70e1cee9054ec91c475aa8c7e8aa8d8",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-databind",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "c430bf112c5b6e75585098130b9528ebd919179a"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/test/java/tools/jackson/databind/convert/ConvertingDeserializerTest.java",
+            "blob": "90bcd306c0484c6c6673d49cee5c1269a403655b",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-databind",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "c430bf112c5b6e75585098130b9528ebd919179a"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "q1",
+      "domain": "JSON texts array [\"ab\",\"cd\"]",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Parent [\"AB!\",\"CD!\"] → landed [\"ab!\",\"cd!\"].",
+      "basis": "Uppercase plus punctuation records the first callback and lowercase records the second.",
+      "falsifier": "Either revision gives another list, including plain lowercase without the exclamation marks.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[AB!, CD!]"
+        },
+        "fix": {
+          "return": "[ab!, cd!]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142900-backlog-13-source-6048-1e66ee29/observations.json",
+          "observed": {
+            "return": "[AB!, CD!]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142900-backlog-13-source-6048-1e66ee29/observations.json",
+          "observed": {
+            "return": "[ab!, cd!]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q2",
+      "domain": "Reverse only the JSON array order to [\"cd\",\"ab\"].",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Parent [\"CD!\",\"AB!\"] → landed [\"cd!\",\"ab!\"].",
+      "basis": "A content converter acts independently on each element, without reordering the collection.",
+      "falsifier": "The returned list has different values or order.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[CD!, AB!]"
+        },
+        "fix": {
+          "return": "[cd!, ab!]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142900-backlog-13-source-6048-1e66ee29/observations.json",
+          "observed": {
+            "return": "[CD!, AB!]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142900-backlog-13-source-6048-1e66ee29/observations.json",
+          "observed": {
+            "return": "[cd!, ab!]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q3",
+      "domain": "Remove contentUsing, keeping Lower and the input [\"AB\",\"CD\"].",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both return [\"ab\",\"cd\"].",
+      "basis": "The converter alone operates on ordinary strings.",
+      "falsifier": "A revision leaves an uppercase element.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[ab, cd]"
+        },
+        "fix": {
+          "return": "[ab, cd]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142900-backlog-13-source-6048-1e66ee29/observations.json",
+          "observed": {
+            "return": "[ab, cd]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142900-backlog-13-source-6048-1e66ee29/observations.json",
+          "observed": {
+            "return": "[ab, cd]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q4",
+      "domain": "On the original input give the two callback objects one shared recording sink.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Parent records [D(ab),D(cd)]. Landed records [D(ab),C(AB!),D(cd),C(CD!)]. Check both the event order and the returned list.",
+      "basis": "Each list position consumes one scalar, and the converter receives that scalar's deserialized result.",
+      "falsifier": "Combined output appears right but a callback is repeated, skipped, or receives the raw value.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[AB!, CD!]|[D(ab), D(cd)]"
+        },
+        "fix": {
+          "return": "[ab!, cd!]|[D(ab), C(AB!), D(cd), C(CD!)]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142900-backlog-13-source-6048-1e66ee29/observations.json",
+          "observed": {
+            "return": "[AB!, CD!]|[D(ab), D(cd)]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142900-backlog-13-source-6048-1e66ee29/observations.json",
+          "observed": {
+            "return": "[ab!, cd!]|[D(ab), C(AB!), D(cd), C(CD!)]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 4
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "q1",
+      "q2",
+      "q3",
+      "q4"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "9c393dc08c3dad57fd5504635c4cd83a616643aa2283b2bcc84145fb5715a347",
+        "jobReceiptSha256": "2e535ee25c044b57e5643721e6378230398f74c69d576b40ea5df7a11ea666cf",
+        "revisions": {
+          "parent": "93a315d523ce8e065595984bad86e9547658245a",
+          "fix": "f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "9c393dc08c3dad57fd5504635c4cd83a616643aa2283b2bcc84145fb5715a347",
+        "jobReceiptSha256": "2e535ee25c044b57e5643721e6378230398f74c69d576b40ea5df7a11ea666cf",
+        "revisions": {
+          "parent": "93a315d523ce8e065595984bad86e9547658245a",
+          "fix": "f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Both deployments rely on reconstructed tree 72b6a93a166e. The historical snapshots remain unidentified.",
+  "findings": []
+}

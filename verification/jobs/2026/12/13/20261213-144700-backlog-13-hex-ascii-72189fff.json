@@ -1,0 +1,64 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-144700-backlog-13-hex-ascii-72189fff",
+  "title": "Example 109 strict ASCII equivalence under auto",
+  "description": "VF-015 explicitly allows auto. The old run used JBMC alone and was refused for four throwing initializers. This one asks the current native checker first and retains its actual engine and any fallback. Every ASCII char and every signed int index, comparing return or thrown type including declared DecoderException. No initializer assumption.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:equivalence",
+      "B9"
+    ]
+  },
+  "links": {
+    "examples": [
+      "109"
+    ],
+    "jobs": [
+      "20261108-024648-vf-015-example-109-revisited-hex-todigit"
+    ]
+  },
+  "expected": "Retain a structured strict verdict with its effective engine. A refused premise ends the attempt.",
+  "case": "backlog-13-hex",
+  "batch": {
+    "id": "backlog-13-hex",
+    "row": "ascii",
+    "work": "72189fff819ff1e3556e27539b01100ec4baf5f64c7bb04a94c2d7c6174343b1"
+  },
+  "submitted": {
+    "at": "2026-12-13T14:47:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "696adb6c264872553c6a11ccb20a9002736159d9aa83a6b130a3ce85f3bbcdd3"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "git",
+    "jbmc",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "2G",
+    "duration": "3m",
+    "timeout": "13m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the two checked-exception methods on ASCII",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-backlog-sweep/hex/step5.py"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-backlog-sweep/hex/runs"
+  ]
+}

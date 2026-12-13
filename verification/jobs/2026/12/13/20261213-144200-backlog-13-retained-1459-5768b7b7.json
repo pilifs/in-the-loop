@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-144200-backlog-13-retained-1459-5768b7b7",
+  "title": "Review https://github.com/apache/arrow-java/pull/1459 on the pinned landed change",
+  "description": "Read the child allocator at the failed Flight SQL statement handoff",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-arrow-java-1459-366a8680452d",
+  "batch": {
+    "id": "backlog-13-retained",
+    "row": "1459",
+    "work": "5768b7b70b3c38fe102b9a0acf2fb682d55f561ffab05e9461308fdb23f3f4c7"
+  },
+  "submitted": {
+    "at": "2026-12-13T14:42:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "aeab9f1fdc0d20af014a7f2bd927685b9d38efa476a99ea9cc6f288a95c4061b"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "1m",
+    "timeout": "5m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 verification/experiments/proof-backlog-sweep/replay.py verification/projects/apache/arrow-java/1459/1ba29db6142f94329e3db8367b1e3fd4e48b6f30-1c571606649af3065d3352a8499d7ab811ac9670/assessments/backlog-13-v1 3b7731e020a8137f1a10486b0e76b92c43d7d22f2593437c15cdfcc7ec56999f 9ec519b4be57094bf1eaa76e03e558b9f91dfbbfd37c7cc7a8674dab26d4344e af3de94e79189757777562f982f2d177178b29fb6e41cdc4937e0a8c9711d678",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/arrow-java/1459/1ba29db6142f94329e3db8367b1e3fd4e48b6f30-1c571606649af3065d3352a8499d7ab811ac9670/assessments/backlog-13-v1/runs"
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-143500-backlog-13-architect-fix-0fd6cfa1",
+  "title": "Gradle #39630 fix cache producer and three clean-output trials",
+  "description": "Measure the original checkBinaryCompatibility and checkSinceForNonPublicApi on one pinned checkout with private cache, closed Ivy door and strict verification. Compare a timestamp-only resource change, a class member change and an independent relocation.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "gradle:build-cache"
+    ]
+  },
+  "expected": "Task cache keys, execution and transfer states, declared outputs and inspected member digests on all four trials.",
+  "case": "pr-gradle-39630-4cab6529071b",
+  "batch": {
+    "id": "backlog-13-architecture",
+    "row": "fix",
+    "work": "0fd6cfa17e55d102d22c5c2047a8f00e98d5ee826a549e731f0fa55d3fb57323"
+  },
+  "submitted": {
+    "at": "2026-12-13T14:35:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "2f1731b20a445d7f80efe1eaf2b92cb2ced7917da12970ee46b817493668e332"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "git"
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "11G",
+    "disk": "18G",
+    "duration": "40m",
+    "timeout": "80m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Measure original tasks",
+      "phase": "other",
+      "run": "python3 verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/assessments/backlog-13-v1/architecture.py fix"
+    }
+  ],
+  "outputs": [
+    "verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/assessments/backlog-13-v1/runs"
+  ],
+  "format": 4
+}

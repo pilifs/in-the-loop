@@ -1,0 +1,73 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-commons-cli-443-78b9a04f4e24-proof",
+  "created": "2026-12-13T14:24:00Z",
+  "title": "Review https://github.com/apache/commons-cli/pull/443 on the pinned proposed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/apache/commons-cli/pull/443 on the pinned proposed change",
+        "description": "Align 1.0 under Since and check the submitted option-width formula The source-only predecessor lacked both declared reads in its isolated home. Supply the existing readiness view for the first measurement.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-commons-cli-443-78b9a04f4e24",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "ac3ecfb517294e59396f279a488cc0119c525fef4d975c311615b68f332edc6d"
+          }
+        ],
+        "projectWork": {
+          "directory": "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/assessments/backlog-13-v1",
+          "key": "a45c9859104a5b60df77454578a647bdac90dbfe0ae699504c1081758df6f2c0",
+          "inputs": {
+            "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/assessments/backlog-13-v1/comparison.json": "73fc8aaa7601bad908105ecba2cc1f655b46f9c61e1536e096d81d0764abfc06",
+            "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/assessments/backlog-13-v1/plan.json": "eab79753d6010c9d92263d8890152ad18ff668212e842f60e1407a0ae8bea257",
+            "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/assessments/backlog-13-v1/handoff.json": "ea9cd82e7bd4720a2a38bdd3116eafac4c5369b639e56475d273acc76695585e",
+            "llm-dlc/tools/project_worker.py": "38e4b5b4fd14f30c2be266b5d40af0ab4fb752ba6cc440f650641c58b1d475f2",
+            "llm-dlc/tools/project_evidence.py": "576163f04f2470ad824b71ad0d3fb0411ce8714604cb06231e76ade19d20f7ed",
+            "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+            "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+            "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+            "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+            "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+            "llm-dlc/tools/project_environment.py": "88e56a6a58c7401b65067c7be04ba8423ff159bb996f56c06bb940c35019d1d9",
+            "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+            "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/assessments/backlog-13-v1/public/comparison.json": "55fa1aed3bb519bed7c201c4a066dadc41b01b7ed7f2e131655ac0ff1e7890fe",
+            "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/assessments/backlog-13-v1/public/runtime.json": "af4af0c145b3a64e9b1e5876f7289bbdcb6249916105e3f807b9dbbd147e4e9a",
+            "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/assessments/backlog-13-v1/public/caller/PublicCaller.java": "b00ac089c308dbec24fe9f746a0af99c6c30eb708c37f3e2832f1ad2322d5410"
+          }
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "2G",
+          "duration": "2m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/assessments/backlog-13-v1 a45c9859104a5b60df77454578a647bdac90dbfe0ae699504c1081758df6f2c0",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/assessments/backlog-13-v1/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/commons-cli/pull/443",
+  "revisions": {
+    "parent": "340b50c30ef3774403518e4210c17bbf61572635",
+    "fix": "b263d66d990f30200ed9e647f7f227d9db784330"
+  },
+  "assessment": "backlog-13-v1",
+  "routingSha256": "ac2d31a5b27993064c8abcd1c2510380fdf87685ebf92de5bb414a7ecc923407",
+  "summary": "Align 1.0 under Since and check the submitted option-width formula",
+  "entry": "HelpFormatter.printHelp",
+  "priorWork": "The fixed 7 + p prediction was refuted. This successor separates the equality of offsets from the width floor.",
+  "brief": "llm-dlc/loops/13-proof-backlog-sweep.md",
+  "claims": [
+    {
+      "id": "aligned",
+      "role": "Intent",
+      "statement": "Both revisions align the version and header for all six paddings.",
+      "domain": "Width 80, one -n with version 1.0, left padding 3 through 8 inclusive. Report zero-based header and version offsets in order.",
+      "basis": "Compare positions within each rendering.",
+      "falsifier": "The row moves independently of the header or either label is missing.",
+      "control": "wide",
+      "expected": {
+        "parent": {
+          "return": "8,8 10,10 12,12 14,14 16,16 18,18 true"
+        },
+        "fix": {
+          "return": "10,10 11,11 12,12 14,14 16,16 18,18 true"
+        }
+      },
+      "deployment": "pins",
+      "subjectId": "subject-b15a29337ae0",
+      "observerChallenge": {
+        "alternative": "The row moves independently of the header or either label is missing.",
+        "observation": "Width 80, one -n with version 1.0, left padding 3 through 8 inclusive. Report zero-based header and version offsets in order.",
+        "independentControl": "Both wide renderings put both labels at offset 17."
+      }
+    },
+    {
+      "id": "formula",
+      "role": "Variation",
+      "statement": "The submitted head follows max(7, p + 2) + p throughout. The parent fails this rule below 5.",
+      "domain": "Width 80, one -n with version 1.0, left padding 3 through 8 inclusive. Report zero-based header and version offsets in order.",
+      "basis": "The short option uses p spaces plus two characters. Only the submitted head floors that width at seven.",
+      "falsifier": "The width stays fixed at seven even after the prefix outgrows it.",
+      "control": "wide",
+      "expected": {
+        "parent": {
+          "return": "8,8 10,10 12,12 14,14 16,16 18,18 false"
+        },
+        "fix": {
+          "return": "10,10 11,11 12,12 14,14 16,16 18,18 true"
+        }
+      },
+      "deployment": "pins",
+      "subjectId": "subject-b15a29337ae0",
+      "observerChallenge": {
+        "alternative": "The width stays fixed at seven even after the prefix outgrows it.",
+        "observation": "Width 80, one -n with version 1.0, left padding 3 through 8 inclusive. Report zero-based header and version offsets in order.",
+        "independentControl": "Both wide renderings put both labels at offset 17."
+      }
+    },
+    {
+      "id": "wide",
+      "role": "Control",
+      "statement": "Both wide renderings put both labels at offset 17.",
+      "domain": "Use -n,--number with p = 3.",
+      "basis": "The 14-character prefix exceeds the floor.",
+      "falsifier": "An unconditional header shift moves a long option.",
+      "control": "wide",
+      "expected": {
+        "parent": {
+          "return": "17,17"
+        },
+        "fix": {
+          "return": "17,17"
+        }
+      },
+      "deployment": "pins",
+      "subjectId": "subject-b15a29337ae0",
+      "observerChallenge": {
+        "alternative": "An unconditional header shift moves a long option.",
+        "observation": "Use -n,--number with p = 3.",
+        "independentControl": "Both wide renderings put both labels at offset 17."
+      }
+    }
+  ],
+  "questions": [],
+  "limitations": [
+    "Submitted head only. The strict standard-output model remains with VF-092."
+  ],
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/assessments/backlog-13-v1/public",
+    "setupTask": "original-jars",
+    "provider": "org.apache.commons.cli.HelpFormatter",
+    "runtimeSha256": "af4af0c145b3a64e9b1e5876f7289bbdcb6249916105e3f807b9dbbd147e4e9a",
+    "sourceOnly": true
+  },
+  "environments": {
+    "compile": {
+      "task": "original-jars",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "observation": {
+      "task": "original-jars",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  }
+}

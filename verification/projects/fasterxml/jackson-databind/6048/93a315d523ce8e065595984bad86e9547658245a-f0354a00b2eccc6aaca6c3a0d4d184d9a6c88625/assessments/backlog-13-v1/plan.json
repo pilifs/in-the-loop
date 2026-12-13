@@ -1,0 +1,147 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/fasterxml/jackson-databind/pull/6048",
+  "revisions": {
+    "parent": "93a315d523ce8e065595984bad86e9547658245a",
+    "fix": "f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625"
+  },
+  "assessment": "backlog-13-v1",
+  "routingSha256": "e981cf6704fd96b09d14fd0f8a5d698f58cf30c86de493b4748e0222aa9eb029",
+  "summary": "Apply the content deserializer before the string-list converter",
+  "entry": "Deserialize a bean with public `List<String> texts` through `JsonMapper.builder().build().readerFor(Bean.class).readValue(...)`. On its property specify both `@JsonDeserialize(contentUsing=Decorate.class, contentConverter=Lower.class)` arguments in one annotation. Decorate uppercases each ASCII value with Locale.ROOT and appends “!”. Lower lowercases it with Locale.ROOT. Read the actual bean list in encounter order.",
+  "priorWork": "Repeat the four original questions on full builds with reconstructed 3.1.5-SNAPSHOT inputs. Preserve the distinct q101–q104 projections and the expired-parent failure.",
+  "brief": "llm-dlc/loops/13-proof-backlog-sweep.md",
+  "claims": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "statement": "Parent [\"AB!\",\"CD!\"] → landed [\"ab!\",\"cd!\"].",
+      "domain": "JSON texts array [\"ab\",\"cd\"]",
+      "basis": "Uppercase plus punctuation records the first callback and lowercase records the second.",
+      "falsifier": "Either revision gives another list, including plain lowercase without the exclamation marks.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[AB!, CD!]"
+        },
+        "fix": {
+          "return": "[ab!, cd!]"
+        }
+      },
+      "briefId": "FasterXML/jackson-databind#6048.1",
+      "deployment": "pins",
+      "subjectId": "subject-7452eda04829",
+      "observerChallenge": {
+        "alternative": "Either revision gives another list, including plain lowercase without the exclamation marks.",
+        "observation": "JSON texts array [\"ab\",\"cd\"]",
+        "independentControl": "Both return [\"ab\",\"cd\"]."
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "statement": "Parent [\"CD!\",\"AB!\"] → landed [\"cd!\",\"ab!\"].",
+      "domain": "Reverse only the JSON array order to [\"cd\",\"ab\"].",
+      "basis": "A content converter acts independently on each element, without reordering the collection.",
+      "falsifier": "The returned list has different values or order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[CD!, AB!]"
+        },
+        "fix": {
+          "return": "[cd!, ab!]"
+        }
+      },
+      "briefId": "FasterXML/jackson-databind#6048.2",
+      "deployment": "pins",
+      "subjectId": "subject-7452eda04829",
+      "observerChallenge": {
+        "alternative": "The returned list has different values or order.",
+        "observation": "Reverse only the JSON array order to [\"cd\",\"ab\"].",
+        "independentControl": "Both return [\"ab\",\"cd\"]."
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "statement": "Both return [\"ab\",\"cd\"].",
+      "domain": "Remove contentUsing, keeping Lower and the input [\"AB\",\"CD\"].",
+      "basis": "The converter alone operates on ordinary strings.",
+      "falsifier": "A revision leaves an uppercase element.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[ab, cd]"
+        },
+        "fix": {
+          "return": "[ab, cd]"
+        }
+      },
+      "briefId": "FasterXML/jackson-databind#6048.3",
+      "deployment": "pins",
+      "subjectId": "subject-7452eda04829",
+      "observerChallenge": {
+        "alternative": "A revision leaves an uppercase element.",
+        "observation": "Remove contentUsing, keeping Lower and the input [\"AB\",\"CD\"].",
+        "independentControl": "Both return [\"ab\",\"cd\"]."
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "statement": "Parent records [D(ab),D(cd)]. Landed records [D(ab),C(AB!),D(cd),C(CD!)]. Check both the event order and the returned list.",
+      "domain": "On the original input give the two callback objects one shared recording sink.",
+      "basis": "Each list position consumes one scalar, and the converter receives that scalar's deserialized result.",
+      "falsifier": "Combined output appears right but a callback is repeated, skipped, or receives the raw value.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[AB!, CD!]|[D(ab), D(cd)]"
+        },
+        "fix": {
+          "return": "[ab!, cd!]|[D(ab), C(AB!), D(cd), C(CD!)]"
+        }
+      },
+      "briefId": "FasterXML/jackson-databind#6048.4",
+      "deployment": "pins",
+      "subjectId": "subject-7452eda04829",
+      "observerChallenge": {
+        "alternative": "Combined output appears right but a callback is repeated, skipped, or receives the raw value.",
+        "observation": "On the original input give the two callback objects one shared recording sink.",
+        "independentControl": "Both return [\"ab\",\"cd\"]."
+      }
+    }
+  ],
+  "questions": [],
+  "limitations": [
+    "Both deployments rely on reconstructed tree 72b6a93a166e. The historical snapshots remain unidentified."
+  ],
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/fasterxml/jackson-databind/6048/93a315d523ce8e065595984bad86e9547658245a-f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625/assessments/backlog-13-v1/public",
+    "setupTask": "landed-tests",
+    "provider": "tools.jackson.databind.json.JsonMapper",
+    "runtimeSha256": "8c144646a3f2ab3847734d5632c6fd7f5a04dc60f8067545a74288f92987a205"
+  },
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  },
+  "verificationBatch": {
+    "name": "backlog-13-source",
+    "row": "6048"
+  }
+}

@@ -575,14 +575,16 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 
 | Role | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|---|
-| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 4011 | 6265 | open |
-| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 857 | 5129 | open |
+| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 4018 | 6275 | open |
+| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 860 | 5133 | open |
 
 **Every other session:**
 
 | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|
-| 2026-12-13 13:17 UTC | [d4a6b1d3-b3ab-428d-91c4-635117075e32](traces/d4a6b1d3-b3ab-428d-91c4-635117075e32/summary.md) | 1 | 5 | open |
+| 2026-12-13 14:26 UTC | [01a26fc6-cb4d-73c2-8ef4-f4345d76af29](traces/01a26fc6-cb4d-73c2-8ef4-f4345d76af29/summary.md) | 9 | 8 | open |
+| 2026-12-13 14:20 UTC | [01a26fc6-cb38-7101-88f4-94d772a5ae60](traces/01a26fc6-cb38-7101-88f4-94d772a5ae60/summary.md) | 1 | 8 | open |
+| 2026-12-13 13:17 UTC | [d4a6b1d3-b3ab-428d-91c4-635117075e32](traces/d4a6b1d3-b3ab-428d-91c4-635117075e32/summary.md) | 5 | 5 | ended |
 | 2026-12-13 12:50 UTC | [01a26f74-5c0a-78b0-9b30-10e4eeaa4462](traces/01a26f74-5c0a-78b0-9b30-10e4eeaa4462/summary.md) | 6 | 2 | ended |
 | 2026-12-13 11:16 UTC | [4395f506-dcbb-4a8f-bb92-8f7976f4f175](traces/4395f506-dcbb-4a8f-bb92-8f7976f4f175/summary.md) | 11 | 15 | ended |
 | 2026-12-13 10:49 UTC | [01a26f05-9651-7861-8d41-7f5b787eace3](traces/01a26f05-9651-7861-8d41-7f5b787eace3/summary.md) | 1 | 0 | ended |

@@ -1,0 +1,107 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/ben-manes/caffeine/pull/1990",
+  "revisions": {
+    "parent": "37b9bd971a122eb36f0dcd13c80deb263df1f935",
+    "fix": "b1a39030476a7667bc1b78de687d901686d93618"
+  },
+  "entry": "Save System.out and install a UTF-8 PrintStream over a close-recording byte sink. Use new TableReporter(ConfigFactory.load().getConfig(\"caffeine.simulator\"), Set.of()) and one PolicyStats(\"test\") with one recorded hit and one miss. Use the same stats throughout. Call its public print(List.of(stats)), write and flush the marker [done] through the same PrintStream, and record bytes, close count and error flag. Restore the original stream in finally.",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "basis": "The process supplies the console and retains the right to append bytes after the report.",
+      "expected": {
+        "parent": {
+          "contains": [
+            "closes=1 error=true marker=none tables=1 rows=1 LF=false firstBytes="
+          ]
+        },
+        "fix": {
+          "contains": [
+            "closes=0 error=false marker=last tables=1 rows=1 LF=false firstBytes="
+          ]
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "1"
+      ],
+      "history": "Print the report, then write the marker.",
+      "prediction": "Before, expect report bytes only, one close and an error on the later write. After, expect the identical report, an additional platform line separator, then [done], zero closes and a clear error flag.",
+      "refutation": "The landed reporter swallows the marker, changes its position or closes the stream."
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "basis": "The marker precedes any possible close in this ordering.",
+      "expected": {
+        "parent": {
+          "contains": [
+            "closes=1 error=false marker=first tables=1 rows=1 LF=false firstBytes="
+          ]
+        },
+        "fix": {
+          "contains": [
+            "closes=0 error=false marker=first tables=1 rows=1 LF=true firstBytes="
+          ]
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the order of the report and marker writes, retaining the same marker flush.",
+      "prediction": "Both sinks contain [done] followed by the report. Before, the reporter then closes the stream once. After, it adds a line separator and stays open.",
+      "refutation": "A missing or displaced leading marker, or a landed close."
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "basis": "Changing stream ownership should preserve the visible report columns and data.",
+      "expected": {
+        "parent": {
+          "contains": [
+            "closes=1 error=false marker=none tables=1 rows=1 LF=false firstBytes="
+          ]
+        },
+        "fix": {
+          "contains": [
+            "closes=0 error=false marker=none tables=1 rows=1 LF=true firstBytes="
+          ]
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "3"
+      ],
+      "history": "Capture the first report with the same fixture and no later writer.",
+      "prediction": "Both produce the same headers and test row, in the same column order. Compare those records independently of the final separator.",
+      "refutation": "Different rendered data, missing headers or a truncated first report."
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "basis": "Each report should equal the single-report control.",
+      "expected": {
+        "parent": {
+          "contains": [
+            "closes=1 error=true marker=none tables=1 rows=1 LF=false firstBytes="
+          ]
+        },
+        "fix": {
+          "contains": [
+            "closes=0 error=false marker=none tables=2 rows=2 LF=true firstBytes="
+          ]
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "4"
+      ],
+      "history": "Call print(List.of(stats)) twice on the same reporter, emitting no marker between calls.",
+      "prediction": "Before, expect just the first report. After, expect two adjacent complete copies in call order and no close.",
+      "refutation": "Only the first copy is visible after the fix, or the second differs from the first."
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-142900-backlog-13-source-1982-44b2ad02",
+  "title": "Review https://github.com/ben-manes/caffeine/pull/1982 on the pinned landed change",
+  "description": "Weighted eviction accounting should keep the full sum when individually valid item weights together exceed the signed-int limit.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-caffeine-1982-a290ffeb5c8d",
+  "batch": {
+    "id": "backlog-13-source",
+    "row": "1982",
+    "work": "44b2ad02f10f50fd41399e1d1f1340585ee004c56a3fed529c7be9094bcc0e81"
+  },
+  "submitted": {
+    "at": "2026-12-13T14:29:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "c2086bdbc925fe48f50cddd2ff8fe4f7cc887311b475a5a69dfc491c97a18d23"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "7G",
+    "duration": "18m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/ben-manes/caffeine/1982/ca8d5a554f31312008fb69e6f2448dc5787ec575-a9454a0486cbd6e4949ff42eb2801e3b759b56fc/assessments/backlog-13-v1 aba9e9c11bb8adcdb31cfc8eab6313a4dc45fd5cde22b9934b42516458da63b6",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/ben-manes/caffeine/1982/ca8d5a554f31312008fb69e6f2448dc5787ec575-a9454a0486cbd6e4949ff42eb2801e3b759b56fc/assessments/backlog-13-v1/runs"
+  ],
+  "projectWork": {
+    "directory": "verification/projects/ben-manes/caffeine/1982/ca8d5a554f31312008fb69e6f2448dc5787ec575-a9454a0486cbd6e4949ff42eb2801e3b759b56fc/assessments/backlog-13-v1",
+    "key": "aba9e9c11bb8adcdb31cfc8eab6313a4dc45fd5cde22b9934b42516458da63b6",
+    "inputs": {
+      "verification/projects/ben-manes/caffeine/1982/ca8d5a554f31312008fb69e6f2448dc5787ec575-a9454a0486cbd6e4949ff42eb2801e3b759b56fc/assessments/backlog-13-v1/comparison.json": "ad819f99893dca13b7513c205080414737f063f7453d6ffedc559e826704eb4f",
+      "verification/projects/ben-manes/caffeine/1982/ca8d5a554f31312008fb69e6f2448dc5787ec575-a9454a0486cbd6e4949ff42eb2801e3b759b56fc/assessments/backlog-13-v1/plan.json": "d6cfca5fdd6c0f0f028911ec8b85175e91b0a30ca163b4a4f610633a710b4489",
+      "verification/projects/ben-manes/caffeine/1982/ca8d5a554f31312008fb69e6f2448dc5787ec575-a9454a0486cbd6e4949ff42eb2801e3b759b56fc/assessments/backlog-13-v1/handoff.json": "e699c8a350d5e281d5034b01694604f23223384813b54ea9a338139f506cf649",
+      "llm-dlc/tools/project_worker.py": "38e4b5b4fd14f30c2be266b5d40af0ab4fb752ba6cc440f650641c58b1d475f2",
+      "llm-dlc/tools/project_evidence.py": "576163f04f2470ad824b71ad0d3fb0411ce8714604cb06231e76ade19d20f7ed",
+      "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+      "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+      "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+      "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+      "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+      "llm-dlc/tools/project_environment.py": "88e56a6a58c7401b65067c7be04ba8423ff159bb996f56c06bb940c35019d1d9",
+      "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+      "verification/projects/ben-manes/caffeine/1982/ca8d5a554f31312008fb69e6f2448dc5787ec575-a9454a0486cbd6e4949ff42eb2801e3b759b56fc/assessments/backlog-13-v1/public/comparison.json": "f90fd8ac337e5fc49385b6445155be291c2585db4d14ce5eaecc588a406c8eef",
+      "verification/projects/ben-manes/caffeine/1982/ca8d5a554f31312008fb69e6f2448dc5787ec575-a9454a0486cbd6e4949ff42eb2801e3b759b56fc/assessments/backlog-13-v1/public/runtime.json": "14bae8bc16732628e1805ea133613e663a84e31632db4b5a5c4f34e3ccc592a7",
+      "verification/projects/ben-manes/caffeine/1982/ca8d5a554f31312008fb69e6f2448dc5787ec575-a9454a0486cbd6e4949ff42eb2801e3b759b56fc/assessments/backlog-13-v1/public/caller/PublicCaller.java": "550e1410305d9398551accd5472bd2aa896016bb6591ff68b26ae4b5ef4bce14"
+    }
+  },
+  "format": 6
+}

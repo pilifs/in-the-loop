@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "fd6bbba7-3c5e-4b01-941d-956b8a1d7291",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "I'd like to address gaps in how we handle assigning a complexity rating to work, which translates to what effort level a model is assigned when executing a task -- see below for details. This mapping ",
   "client": {
@@ -12,28 +12,28 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-11T14:25:20Z",
-  "ended": "2026-12-13T00:40:42Z",
-  "duration_seconds": 123322,
+  "ended": "2026-12-13T15:02:31Z",
+  "duration_seconds": 175031,
   "stats": {
-    "turns": 5,
-    "api_calls": 155,
-    "tool_calls": 255,
+    "turns": 6,
+    "api_calls": 158,
+    "tool_calls": 261,
     "tool_errors": 20,
     "compactions": 1,
     "peak_context_tokens": 508263,
     "usage": {
-      "input_tokens": 1305974,
-      "output_tokens": 202125,
-      "cache_read_input_tokens": 46329700,
+      "input_tokens": 1695044,
+      "output_tokens": 206545,
+      "cache_read_input_tokens": 47094107,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 125,
+    "Bash": 126,
     "Read": 82,
-    "update_steps": 21,
+    "update_steps": 22,
     "Edit": 13,
-    "Agent": 4,
+    "Agent": 8,
     "Write": 4,
     "AskUserQuestion": 3,
     "manage_task": 3
@@ -72,26 +72,80 @@
     {
       "index": 1,
       "started": "2026-12-11T15:06:07Z",
-      "ended": "2026-12-13T00:40:42Z",
-      "turns": 2,
-      "api_calls": 79,
+      "ended": "2026-12-13T15:02:31Z",
+      "turns": 3,
+      "api_calls": 82,
       "usage": {
-        "input_tokens": 752299,
-        "output_tokens": 64265,
-        "cache_read_input_tokens": 19537488,
+        "input_tokens": 1141369,
+        "output_tokens": 68685,
+        "cache_read_input_tokens": 20301895,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 378092
+      "peak_context_tokens": 388975
     }
   ],
   "log": {
-    "sha256": "0ce3c5df65c410a46330d9b0f11f8ff71fbfdba61f47b1c364cb156e29d349c3",
-    "bytes": 2601281,
-    "lines": 440,
-    "gzip_bytes": 758164,
-    "path": "llm-dlc/traces/fd6bbba7-3c5e-4b01-941d-956b8a1d7291/logs/0ce3c5df65c410a46330d9b0f11f8ff71fbfdba61f47b1c364cb156e29d349c3.jsonl.gz"
+    "sha256": "1abb904c2a98db2fa2b9b0ef3b7314ff446105aa37ae7c2ef20ecc494eec6487",
+    "bytes": 2626257,
+    "lines": 450,
+    "gzip_bytes": 765607,
+    "path": "llm-dlc/traces/fd6bbba7-3c5e-4b01-941d-956b8a1d7291/logs/1abb904c2a98db2fa2b9b0ef3b7314ff446105aa37ae7c2ef20ecc494eec6487.jsonl.gz"
   },
   "subagents": [
+    {
+      "agent": "24703541-ac44-4b94-8bdc-fbfc4854e21a",
+      "models": [
+        "gemini-4-neon"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 1,
+        "tool_calls": 4,
+        "tool_errors": 1,
+        "compactions": 0,
+        "peak_context_tokens": 5227,
+        "usage": {
+          "input_tokens": 5227,
+          "output_tokens": 754,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0
+        }
+      },
+      "log": {
+        "sha256": "7dc28c53445e0cb0bd760675a4af92021591290ceabff6265966483ad6b088fc",
+        "bytes": 33952,
+        "lines": 6,
+        "gzip_bytes": 9072,
+        "path": "llm-dlc/traces/fd6bbba7-3c5e-4b01-941d-956b8a1d7291/logs/7dc28c53445e0cb0bd760675a4af92021591290ceabff6265966483ad6b088fc.jsonl.gz"
+      }
+    },
+    {
+      "agent": "629c8350-c069-46db-b80f-7e69b9adaef7",
+      "models": [
+        "gemini-4-neon"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 1,
+        "tool_calls": 2,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 5186,
+        "usage": {
+          "input_tokens": 5186,
+          "output_tokens": 705,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0
+        }
+      },
+      "log": {
+        "sha256": "90230470bccaaea0cca799a7e903b067b7a863975b485b9ac28bd5df7863d815",
+        "bytes": 38297,
+        "lines": 4,
+        "gzip_bytes": 7510,
+        "path": "llm-dlc/traces/fd6bbba7-3c5e-4b01-941d-956b8a1d7291/logs/90230470bccaaea0cca799a7e903b067b7a863975b485b9ac28bd5df7863d815.jsonl.gz"
+      }
+    },
     {
       "agent": "14732a4e-8603-4e7e-b8c2-66cc24f4dea4",
       "models": [
@@ -198,6 +252,60 @@
         "lines": 135,
         "gzip_bytes": 480833,
         "path": "llm-dlc/traces/fd6bbba7-3c5e-4b01-941d-956b8a1d7291/logs/edd7716a8301f5afaaab67a798a8028b5ac85fa638603102bac40d22790d4a7d.jsonl.gz"
+      }
+    },
+    {
+      "agent": "6a0c3ad8-ba81-47f1-b196-c70fcec89994",
+      "models": [
+        "gemini-4-neon"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 2,
+        "tool_calls": 8,
+        "tool_errors": 1,
+        "compactions": 0,
+        "peak_context_tokens": 15722,
+        "usage": {
+          "input_tokens": 15721,
+          "output_tokens": 1261,
+          "cache_read_input_tokens": 5088,
+          "cache_creation_input_tokens": 0
+        }
+      },
+      "log": {
+        "sha256": "e6c3cc7ff46f0e443e95b169dc7f5a1b07f2f16ff706e8799818c42b6fed30e2",
+        "bytes": 33186,
+        "lines": 8,
+        "gzip_bytes": 8693,
+        "path": "llm-dlc/traces/fd6bbba7-3c5e-4b01-941d-956b8a1d7291/logs/e6c3cc7ff46f0e443e95b169dc7f5a1b07f2f16ff706e8799818c42b6fed30e2.jsonl.gz"
+      }
+    },
+    {
+      "agent": "1932102e-4f79-4e2c-93b5-7ab149d06bc8",
+      "models": [
+        "gemini-4-neon"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 2,
+        "tool_calls": 5,
+        "tool_errors": 1,
+        "compactions": 0,
+        "peak_context_tokens": 21070,
+        "usage": {
+          "input_tokens": 21069,
+          "output_tokens": 910,
+          "cache_read_input_tokens": 5267,
+          "cache_creation_input_tokens": 0
+        }
+      },
+      "log": {
+        "sha256": "4b2e150227b91c75cc08176654d43b91130ed7d3bb8009f36b522d95d67d030a",
+        "bytes": 64571,
+        "lines": 8,
+        "gzip_bytes": 21602,
+        "path": "llm-dlc/traces/fd6bbba7-3c5e-4b01-941d-956b8a1d7291/logs/4b2e150227b91c75cc08176654d43b91130ed7d3bb8009f36b522d95d67d030a.jsonl.gz"
       }
     }
   ],
@@ -401,6 +509,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "0ce3c5df65c410a46330d9b0f11f8ff71fbfdba61f47b1c364cb156e29d349c3"
+    },
+    {
+      "change_id": "tvvzvlxqlmrtoypwltwwuuqmxmmypzlq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run proof-backlog-sweep into the line",
+      "body": "The single-agent run proof-backlog-sweep (session 2ab7c9c1-055d-4180-a5ee-34dfe37bf6bd) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "1abb904c2a98db2fa2b9b0ef3b7314ff446105aa37ae7c2ef20ecc494eec6487"
     }
   ],
   "logs": {
@@ -414,6 +530,12 @@
       "bytes": 2504729,
       "lines": 387,
       "gzip_bytes": 736405,
+      "url": null
+    },
+    "1abb904c2a98db2fa2b9b0ef3b7314ff446105aa37ae7c2ef20ecc494eec6487": {
+      "bytes": 2626257,
+      "lines": 450,
+      "gzip_bytes": 765607,
       "url": null
     },
     "209ac2c8d2c21f5033ffaaad6481b27659e3688017cffbefa27e3bf76d47ae56": {
@@ -452,6 +574,12 @@
       "gzip_bytes": 754743,
       "url": null
     },
+    "4b2e150227b91c75cc08176654d43b91130ed7d3bb8009f36b522d95d67d030a": {
+      "bytes": 64571,
+      "lines": 8,
+      "gzip_bytes": 21602,
+      "url": null
+    },
     "5b074d32456615f110f2e0bb50afcf5eb6f6ebed49f4beeeaa124668f58a6a20": {
       "bytes": 2221131,
       "lines": 313,
@@ -462,6 +590,12 @@
       "bytes": 2578453,
       "lines": 429,
       "gzip_bytes": 754803,
+      "url": null
+    },
+    "7dc28c53445e0cb0bd760675a4af92021591290ceabff6265966483ad6b088fc": {
+      "bytes": 33952,
+      "lines": 6,
+      "gzip_bytes": 9072,
       "url": null
     },
     "88fab6aadf1a05e110d5071b16a11a12ffcbceb1c06aac32c37b9f44413112be": {
@@ -488,6 +622,12 @@
       "gzip_bytes": 681250,
       "url": null
     },
+    "90230470bccaaea0cca799a7e903b067b7a863975b485b9ac28bd5df7863d815": {
+      "bytes": 38297,
+      "lines": 4,
+      "gzip_bytes": 7510,
+      "url": null
+    },
     "c35e16287ac4d018e614dad1fc758a8191b012e2e6048c01558273a22b610b11": {
       "bytes": 2530336,
       "lines": 401,
@@ -498,6 +638,12 @@
       "bytes": 2182982,
       "lines": 311,
       "gzip_bytes": 632825,
+      "url": null
+    },
+    "e6c3cc7ff46f0e443e95b169dc7f5a1b07f2f16ff706e8799818c42b6fed30e2": {
+      "bytes": 33186,
+      "lines": 8,
+      "gzip_bytes": 8693,
       "url": null
     },
     "eab9eaa544cb6cdc3a4536311259665fccefb92bc731dd3ad2201047fa6dca30": {

@@ -1,0 +1,51 @@
+{
+  "example": 109,
+  "task": "VF-015 step 5",
+  "target": "org.apache.commons.codec.binary.Hex#toDigit",
+  "previous": "verification/results/20261108-024648-vf-015-example-109-revisited-hex-todigit",
+  "previousReceipt": "b10e3696cd468bdd40165eb8d9ce5bb595a515d624de0d470efbad854fbe2bcd",
+  "revisions": {
+    "parent": "87f6aa2818836998528ff4b0d1ea35545a800ee5",
+    "fix": "43a9aa663c1b10b32a7cc6bbc1eccc10bba5f9be"
+  },
+  "mirror": "~/.cache/in-the-loop/git-mirrors/commons-codec.git",
+  "jdk": {
+    "id": "tool:jdk-25.0.5-8-LTS",
+    "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+    "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+  },
+  "archive": {
+    "before-classes/before/org/apache/commons/codec/binary/Hex.class": "026edc2e6215c61c3ee3538b0f9386a6f508cf4b3d3c966cf4d8b74d18e53ffb",
+    "harness/EquivalenceHarness.class": "c8c4a1abbca2b0a501df59a8e0d71d7225c85ffa82dff7dcd41e13d628218253",
+    "harness/EquivalenceHarness.java": "c7a517e027f461b39e7d78446de4d81dbe23ed42c2ed4dcab911a77c480fa74c"
+  },
+  "restore": "20261128T133637Z-4837779565af4b87",
+  "delta": "VF-015 explicitly allows auto. The old run used JBMC alone and was refused for four throwing initializers. This one asks the current native checker first and retains its actual engine and any fallback.",
+  "domain": "Every ASCII char and every signed int index, comparing return or thrown type including declared DecoderException. No initializer assumption.",
+  "control": "Retain the old steps 3 and 4 and their replay qualifications. Compare regenerated harness and relocated class digests when emitted. The ordinary archive has no unrelocated input trees, so compile both locally pinned sources in the job using the historical javac options.",
+  "command": [
+    "equivalence",
+    "--before",
+    "parent",
+    "--after",
+    "fix",
+    "--target",
+    "org.apache.commons.codec.binary.Hex#toDigit",
+    "--unchanged-unless",
+    "ch > 127",
+    "--timeout",
+    "600",
+    "--unwind",
+    "16",
+    "--max-array-length",
+    "8",
+    "--gaps",
+    "strict",
+    "--engine",
+    "auto",
+    "--work",
+    "step5",
+    "--json"
+  ],
+  "allowance": 1
+}

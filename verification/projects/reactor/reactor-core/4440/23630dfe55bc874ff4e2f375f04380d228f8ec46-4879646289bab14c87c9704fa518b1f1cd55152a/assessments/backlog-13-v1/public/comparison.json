@@ -1,0 +1,75 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/reactor/reactor-core/pull/4440",
+  "revisions": {
+    "parent": "23630dfe55bc874ff4e2f375f04380d228f8ec46",
+    "fix": "4879646289bab14c87c9704fa518b1f1cd55152a"
+  },
+  "entry": "Flux.never().publish().refCount(1) with synchronous BaseSubscriber cancellation",
+  "questions": [
+    {
+      "id": "early",
+      "role": "Intent",
+      "basis": "A subscriber that cancels before connection leaves no active demand. Record actual upstream subscribe and cancel callbacks separately.",
+      "expected": {
+        "parent": {
+          "return": "cancel returned connect disconnect next connect active disconnect disposed connect active disconnect disposed"
+        },
+        "fix": {
+          "return": "cancel returned next connect active disconnect disposed connect active disconnect disposed"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "early"
+      ],
+      "history": "One cancel inside hookOnSubscribe, then two ordinary subscriptions closed after subscribe returns.",
+      "prediction": "The parent reaches upstream and cancels it. The fix avoids that connection. Later ordinary cycles still balance.",
+      "refutation": "Both connect, neither connects, callbacks are unbalanced, or either later cycle fails.",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "fa369cb481578dc6a305e0d84a48dff34cff260f8e73f07b3f5b7e3977d6b350",
+          "reactor.core.publisher.FluxRefCount": "d8294cc152720cea64098f77aef5e04b7b591187670b01f95eb008399050be04",
+          "reactor.core.publisher.FluxPublish": "bf4f2adf25631412b7cfd50be27895f1ca35dbbe0433a8c68cbed272e25d2ac2"
+        },
+        "parent": {
+          "PublicCaller": "fa369cb481578dc6a305e0d84a48dff34cff260f8e73f07b3f5b7e3977d6b350",
+          "reactor.core.publisher.FluxRefCount": "5099ce44a9acca94d5cfcd1f33bda6340ceef6775816645af22e68ed6b1cf356",
+          "reactor.core.publisher.FluxPublish": "bf4f2adf25631412b7cfd50be27895f1ca35dbbe0433a8c68cbed272e25d2ac2"
+        }
+      }
+    },
+    {
+      "id": "cycles",
+      "role": "Control",
+      "basis": "Each disposal follows one live connection, as in the original P18 control.",
+      "expected": {
+        "parent": {
+          "return": "connect active disconnect disposed connect active disconnect disposed"
+        },
+        "fix": {
+          "return": "connect active disconnect disposed connect active disconnect disposed"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "cycles"
+      ],
+      "history": "Two sequential subscription and disposal cycles.",
+      "prediction": "Both original deployments connect and disconnect once per complete cycle.",
+      "refutation": "A missing or extra connection or disconnection.",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "fa369cb481578dc6a305e0d84a48dff34cff260f8e73f07b3f5b7e3977d6b350",
+          "reactor.core.publisher.FluxRefCount": "d8294cc152720cea64098f77aef5e04b7b591187670b01f95eb008399050be04",
+          "reactor.core.publisher.FluxPublish": "bf4f2adf25631412b7cfd50be27895f1ca35dbbe0433a8c68cbed272e25d2ac2"
+        },
+        "parent": {
+          "PublicCaller": "fa369cb481578dc6a305e0d84a48dff34cff260f8e73f07b3f5b7e3977d6b350",
+          "reactor.core.publisher.FluxRefCount": "5099ce44a9acca94d5cfcd1f33bda6340ceef6775816645af22e68ed6b1cf356",
+          "reactor.core.publisher.FluxPublish": "bf4f2adf25631412b7cfd50be27895f1ca35dbbe0433a8c68cbed272e25d2ac2"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,740 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/ben-manes/caffeine/pull/1982",
+  "kind": "landed",
+  "summary": "Weighted eviction accounting should keep the full sum when individually valid item weights together exceed the signed-int limit.",
+  "revisions": {
+    "parent": "ca8d5a554f31312008fb69e6f2448dc5787ec575",
+    "fix": "a9454a0486cbd6e4949ff42eb2801e3b759b56fc"
+  },
+  "compare": "https://github.com/ben-manes/caffeine/compare/ca8d5a554f31312008fb69e6f2448dc5787ec575...a9454a0486cbd6e4949ff42eb2801e3b759b56fc",
+  "submittedHead": "72ef16742c1a8dd8a4f69d6d38dad10be486b1a5",
+  "targetTip": "3035438d7d702929938faf4941dd55f0946c24b0",
+  "previousReport": "verification/projects/ben-manes/caffeine/1982/ca8d5a554f31312008fb69e6f2448dc5787ec575-a9454a0486cbd6e4949ff42eb2801e3b759b56fc/review.md",
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "statement": "For both policies the parent cumulative counts are `[0,0,0,0]`. On the merge they are `[0,0,0,1]`.",
+      "domain": "Record keys `[0,1,2,3]`.",
+      "basis": "Three entries exactly fill the budget. Admitting the fourth needs precisely one equal-weight eviction. A signed `int` wraps before the comparison.",
+      "falsifier": "Either series differs, including an eviction on the third access.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[0, 0, 0, 0] | [0, 0, 0, 0]"
+        },
+        "fix": {
+          "return": "[0, 0, 0, 1] | [0, 0, 0, 1]"
+        }
+      },
+      "briefId": "ben-manes/caffeine#1982.1",
+      "deployment": "pins",
+      "subjectId": "subject-af0190bfc1b8",
+      "observerChallenge": {
+        "alternative": "Either series differs, including an eviction on the third access.",
+        "observation": "Record keys `[0,1,2,3]`.",
+        "independentControl": "Both policies and both revisions yield `[0,0,0,0]`."
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[0, 0, 0, 0] | [0, 0, 0, 0]"
+          },
+          "receipt": "runs/20261213-142900-backlog-13-source-1982-44b2ad02/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[0, 0, 0, 1] | [0, 0, 0, 1]"
+          },
+          "receipt": "runs/20261213-142900-backlog-13-source-1982-44b2ad02/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "statement": "Both policies give `[0,0,0,0]` before and `[0,0,0,1]` after in this encounter order too.",
+      "domain": "Reverse only the key sequence to `[3,2,1,0]`, starting from empty policies.",
+      "basis": "Four distinct keys with the same weights require the same eviction schedule in either direction.",
+      "falsifier": "The merge’s first eviction changes position or count when only key order changes.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[0, 0, 0, 0] | [0, 0, 0, 0]"
+        },
+        "fix": {
+          "return": "[0, 0, 0, 1] | [0, 0, 0, 1]"
+        }
+      },
+      "briefId": "ben-manes/caffeine#1982.2",
+      "deployment": "pins",
+      "subjectId": "subject-af0190bfc1b8",
+      "observerChallenge": {
+        "alternative": "The merge’s first eviction changes position or count when only key order changes.",
+        "observation": "Reverse only the key sequence to `[3,2,1,0]`, starting from empty policies.",
+        "independentControl": "Both policies and both revisions yield `[0,0,0,0]`."
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[0, 0, 0, 0] | [0, 0, 0, 0]"
+          },
+          "receipt": "runs/20261213-142900-backlog-13-source-1982-44b2ad02/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[0, 0, 0, 1] | [0, 0, 0, 1]"
+          },
+          "receipt": "runs/20261213-142900-backlog-13-source-1982-44b2ad02/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "statement": "Both policies and both revisions yield `[0,0,0,0]`.",
+      "domain": "Set the uniform weight to `100` with the same four keys and capacity.",
+      "basis": "Their total weight is 400, far below the budget.",
+      "falsifier": "An eviction occurs on this non-overflow trace.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[0, 0, 0, 0] | [0, 0, 0, 0]"
+        },
+        "fix": {
+          "return": "[0, 0, 0, 0] | [0, 0, 0, 0]"
+        }
+      },
+      "briefId": "ben-manes/caffeine#1982.3",
+      "deployment": "pins",
+      "subjectId": "subject-af0190bfc1b8",
+      "observerChallenge": {
+        "alternative": "An eviction occurs on this non-overflow trace.",
+        "observation": "Set the uniform weight to `100` with the same four keys and capacity.",
+        "independentControl": "Both policies and both revisions yield `[0,0,0,0]`."
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[0, 0, 0, 0] | [0, 0, 0, 0]"
+          },
+          "receipt": "runs/20261213-142900-backlog-13-source-1982-44b2ad02/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[0, 0, 0, 0] | [0, 0, 0, 0]"
+          },
+          "receipt": "runs/20261213-142900-backlog-13-source-1982-44b2ad02/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "statement": "Before, CAMP throws `IllegalStateException` when checking the resident sum and GD-Wheel returns normally despite zero evictions. On the merge both return normally after one eviction.",
+      "domain": "From fresh policies, run the original four events then call public `finished()`.",
+      "basis": "CAMP already summed resident weights in a long. The parent GD-Wheel sum and size both wrap together, so a passing self-check need not mean the budget held.",
+      "falsifier": "The reported shutdown behavior or the associated eviction counts differ.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[0, 0, 0, 0] java.lang.IllegalStateException | [0, 0, 0, 0] normal"
+        },
+        "fix": {
+          "return": "[0, 0, 0, 1] normal | [0, 0, 0, 1] normal"
+        }
+      },
+      "briefId": "ben-manes/caffeine#1982.4",
+      "deployment": "pins",
+      "subjectId": "subject-af0190bfc1b8",
+      "observerChallenge": {
+        "alternative": "The reported shutdown behavior or the associated eviction counts differ.",
+        "observation": "From fresh policies, run the original four events then call public `finished()`.",
+        "independentControl": "Both policies and both revisions yield `[0,0,0,0]`."
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[0, 0, 0, 0] java.lang.IllegalStateException | [0, 0, 0, 0] normal"
+          },
+          "receipt": "runs/20261213-142900-backlog-13-source-1982-44b2ad02/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[0, 0, 0, 1] normal | [0, 0, 0, 1] normal"
+          },
+          "receipt": "runs/20261213-142900-backlog-13-source-1982-44b2ad02/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Remaining defect",
+      "statement": "Both pins are predicted to evict only one older unit entry, leaving resident weight 4, and throw `IllegalStateException` on completion.",
+      "domain": "On CAMP alone use capacity 3, insert keys `[0,1,2]` of weight 1, then hit key `2` with weight 3. Call `finished()`.",
+      "basis": "The hit moves key 2 to the back of its equal-cost queue. Increasing it by two requires eviction of both older unit entries. The hit path calls `evict()` only once.",
+      "falsifier": "CAMP finishes within the bound or the readback contradicts the predicted single eviction.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[0, 0, 0, 1] java.lang.IllegalStateException"
+        },
+        "fix": {
+          "return": "[0, 0, 0, 1] java.lang.IllegalStateException"
+        }
+      },
+      "callProviders": [
+        "com.github.benmanes.caffeine.cache.simulator.policy.greedy_dual.CampPolicy"
+      ],
+      "briefId": "ben-manes/caffeine#1982.5",
+      "deployment": "pins",
+      "subjectId": "subject-af0190bfc1b8",
+      "observerChallenge": {
+        "alternative": "CAMP finishes within the bound or the readback contradicts the predicted single eviction.",
+        "observation": "On CAMP alone use capacity 3, insert keys `[0,1,2]` of weight 1, then hit key `2` with weight 3. Call `finished()`.",
+        "independentControl": "Both policies and both revisions yield `[0,0,0,0]`."
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[0, 0, 0, 1] java.lang.IllegalStateException"
+          },
+          "receipt": "runs/20261213-142900-backlog-13-source-1982-44b2ad02/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[0, 0, 0, 1] java.lang.IllegalStateException"
+          },
+          "receipt": "runs/20261213-142900-backlog-13-source-1982-44b2ad02/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261213-142900-backlog-13-source-1982-44b2ad02",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "79959274b662b596141a2e489317514f04141f6a",
+      "finishedAt": "2026-12-13T14:40:00+00:00",
+      "receiptSha256": "21a7b2f84629b8d427619a999484359f29cbea446947f7d933abd76b745893c2",
+      "specification": "../../../../../../../jobs/2026/12/13/20261213-142900-backlog-13-source-1982-44b2ad02.json",
+      "wallSeconds": 382.2,
+      "evidence": "runs/20261213-142900-backlog-13-source-1982-44b2ad02/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/proof-backlog-sweep/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-26.0.2.1-1",
+      "path": "~/.cache/in-the-loop/jdks/jdk-temurin-26",
+      "treeSha256": "738221399e48c0a3fa0d2791a385613d805dabc007f777175512eb7c097cd499"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/c2086bdbc925fe48f50cddd2ff8fe4f7cc887311b475a5a69dfc491c97a18d23.json",
+        "job": "20261213-134000-proof-backlog-sweep-caffeine-1982-landed-1a797b57",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 10
+    },
+    "timeToFirstUsefulSeconds": 960.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "The original comparison stopped at toolchain setup. The successor has both source modules, the prepared Error Prone input and their ordered runtime dependencies.",
+  "planSha256": "d6cfca5fdd6c0f0f028911ec8b85175e91b0a30ca163b4a4f610633a710b4489",
+  "assessment": "backlog-13-v1",
+  "previousAssessment": "../../review.md",
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/ben-manes/caffeine/pull/1982",
+    "revisions": {
+      "parent": "ca8d5a554f31312008fb69e6f2448dc5787ec575",
+      "fix": "a9454a0486cbd6e4949ff42eb2801e3b759b56fc"
+    },
+    "trees": {
+      "parent": "af1093a2903cb3b2b9895963466c784fa17751f2",
+      "fix": "c66ff30103e19230626420d6ed856e154f9a6dbb"
+    },
+    "changedFiles": 3,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "simulator/src/main/java/com/github/benmanes/caffeine/cache/simulator/policy/greedy_dual/CampPolicy.java",
+            "blob": "a04bf558902456df7207a365d287ccc61df638be",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "simulator/src/main/java/com/github/benmanes/caffeine/cache/simulator/policy/greedy_dual/CampPolicy.java",
+            "blob": "dbef99ec7add18aad9506fc57320c752f8bbdcd0",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "simulator/src/main/java/com/github/benmanes/caffeine/cache/simulator/policy/greedy_dual/GDWheelPolicy.java",
+            "blob": "6c47984e6e336fbd7c94521c0b46c518bddd8a52",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "simulator/src/main/java/com/github/benmanes/caffeine/cache/simulator/policy/greedy_dual/GDWheelPolicy.java",
+            "blob": "f344fa3ed791375c9b4591fda63d4763a8000002",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "fix",
+            "path": "simulator/src/test/java/com/github/benmanes/caffeine/cache/simulator/policy/greedy_dual/WeightedSizeOverflowTest.java",
+            "blob": "639f92432f137783cf70cfa4e5ee96a8897c96eb",
+            "mode": "100644",
+            "change": "A"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "q1",
+      "domain": "Record keys `[0,1,2,3]`.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "For both policies the parent cumulative counts are `[0,0,0,0]`. On the merge they are `[0,0,0,1]`.",
+      "basis": "Three entries exactly fill the budget. Admitting the fourth needs precisely one equal-weight eviction. A signed `int` wraps before the comparison.",
+      "falsifier": "Either series differs, including an eviction on the third access.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[0, 0, 0, 0] | [0, 0, 0, 0]"
+        },
+        "fix": {
+          "return": "[0, 0, 0, 1] | [0, 0, 0, 1]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142900-backlog-13-source-1982-44b2ad02/observations.json",
+          "observed": {
+            "return": "[0, 0, 0, 0] | [0, 0, 0, 0]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142900-backlog-13-source-1982-44b2ad02/observations.json",
+          "observed": {
+            "return": "[0, 0, 0, 1] | [0, 0, 0, 1]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q2",
+      "domain": "Reverse only the key sequence to `[3,2,1,0]`, starting from empty policies.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Both policies give `[0,0,0,0]` before and `[0,0,0,1]` after in this encounter order too.",
+      "basis": "Four distinct keys with the same weights require the same eviction schedule in either direction.",
+      "falsifier": "The merge’s first eviction changes position or count when only key order changes.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[0, 0, 0, 0] | [0, 0, 0, 0]"
+        },
+        "fix": {
+          "return": "[0, 0, 0, 1] | [0, 0, 0, 1]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142900-backlog-13-source-1982-44b2ad02/observations.json",
+          "observed": {
+            "return": "[0, 0, 0, 0] | [0, 0, 0, 0]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142900-backlog-13-source-1982-44b2ad02/observations.json",
+          "observed": {
+            "return": "[0, 0, 0, 1] | [0, 0, 0, 1]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q3",
+      "domain": "Set the uniform weight to `100` with the same four keys and capacity.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both policies and both revisions yield `[0,0,0,0]`.",
+      "basis": "Their total weight is 400, far below the budget.",
+      "falsifier": "An eviction occurs on this non-overflow trace.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[0, 0, 0, 0] | [0, 0, 0, 0]"
+        },
+        "fix": {
+          "return": "[0, 0, 0, 0] | [0, 0, 0, 0]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142900-backlog-13-source-1982-44b2ad02/observations.json",
+          "observed": {
+            "return": "[0, 0, 0, 0] | [0, 0, 0, 0]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142900-backlog-13-source-1982-44b2ad02/observations.json",
+          "observed": {
+            "return": "[0, 0, 0, 0] | [0, 0, 0, 0]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q4",
+      "domain": "From fresh policies, run the original four events then call public `finished()`.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Before, CAMP throws `IllegalStateException` when checking the resident sum and GD-Wheel returns normally despite zero evictions. On the merge both return normally after one eviction.",
+      "basis": "CAMP already summed resident weights in a long. The parent GD-Wheel sum and size both wrap together, so a passing self-check need not mean the budget held.",
+      "falsifier": "The reported shutdown behavior or the associated eviction counts differ.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[0, 0, 0, 0] java.lang.IllegalStateException | [0, 0, 0, 0] normal"
+        },
+        "fix": {
+          "return": "[0, 0, 0, 1] normal | [0, 0, 0, 1] normal"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142900-backlog-13-source-1982-44b2ad02/observations.json",
+          "observed": {
+            "return": "[0, 0, 0, 0] java.lang.IllegalStateException | [0, 0, 0, 0] normal"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142900-backlog-13-source-1982-44b2ad02/observations.json",
+          "observed": {
+            "return": "[0, 0, 0, 1] normal | [0, 0, 0, 1] normal"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q5",
+      "domain": "On CAMP alone use capacity 3, insert keys `[0,1,2]` of weight 1, then hit key `2` with weight 3. Call `finished()`.",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "Both pins are predicted to evict only one older unit entry, leaving resident weight 4, and throw `IllegalStateException` on completion.",
+      "basis": "The hit moves key 2 to the back of its equal-cost queue. Increasing it by two requires eviction of both older unit entries. The hit path calls `evict()` only once.",
+      "falsifier": "CAMP finishes within the bound or the readback contradicts the predicted single eviction.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "return": "[0, 0, 0, 1] java.lang.IllegalStateException"
+        },
+        "fix": {
+          "return": "[0, 0, 0, 1] java.lang.IllegalStateException"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142900-backlog-13-source-1982-44b2ad02/observations.json",
+          "observed": {
+            "return": "[0, 0, 0, 1] java.lang.IllegalStateException"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142900-backlog-13-source-1982-44b2ad02/observations.json",
+          "observed": {
+            "return": "[0, 0, 0, 1] java.lang.IllegalStateException"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 5
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "q1",
+      "q2",
+      "q3",
+      "q4",
+      "q5"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "26.0.2.1+1",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "738221399e48c0a3fa0d2791a385613d805dabc007f777175512eb7c097cd499"
+        },
+        "resolved": {
+          "version": "26.0.2.1+1",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "738221399e48c0a3fa0d2791a385613d805dabc007f777175512eb7c097cd499"
+        },
+        "receiptKey": "c2086bdbc925fe48f50cddd2ff8fe4f7cc887311b475a5a69dfc491c97a18d23",
+        "jobReceiptSha256": "b77aedb5e076a61917eb1ad7baca199e15eeec9b7819e1ef8e5243e7892e43a5",
+        "revisions": {
+          "parent": "ca8d5a554f31312008fb69e6f2448dc5787ec575",
+          "fix": "a9454a0486cbd6e4949ff42eb2801e3b759b56fc"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "26.0.2.1+1",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "738221399e48c0a3fa0d2791a385613d805dabc007f777175512eb7c097cd499"
+        },
+        "resolved": {
+          "version": "26.0.2.1+1",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "738221399e48c0a3fa0d2791a385613d805dabc007f777175512eb7c097cd499"
+        },
+        "receiptKey": "c2086bdbc925fe48f50cddd2ff8fe4f7cc887311b475a5a69dfc491c97a18d23",
+        "jobReceiptSha256": "b77aedb5e076a61917eb1ad7baca199e15eeec9b7819e1ef8e5243e7892e43a5",
+        "revisions": {
+          "parent": "ca8d5a554f31312008fb69e6f2448dc5787ec575",
+          "fix": "a9454a0486cbd6e4949ff42eb2801e3b759b56fc"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Finite histories only. The general claim stays open.",
+  "findings": [
+    {
+      "id": "RC-908fa15573",
+      "kind": "remaining-defect",
+      "shape": "both",
+      "claim": "q5",
+      "role": "Remaining defect",
+      "statement": "Both pins are predicted to evict only one older unit entry, leaving resident weight 4, and throw `IllegalStateException` on completion.",
+      "domain": "On CAMP alone use capacity 3, insert keys `[0,1,2]` of weight 1, then hit key `2` with weight 3. Call `finished()`.",
+      "observed": {
+        "parent": {
+          "return": "[0, 0, 0, 1] java.lang.IllegalStateException"
+        },
+        "fix": {
+          "return": "[0, 0, 0, 1] java.lang.IllegalStateException"
+        }
+      },
+      "standing": {
+        "parent": "held",
+        "fix": "held"
+      },
+      "conclusions": {
+        "parent": "matched",
+        "fix": "matched"
+      },
+      "evidence": {
+        "parent": "runs/20261213-142900-backlog-13-source-1982-44b2ad02/observations.json",
+        "fix": "runs/20261213-142900-backlog-13-source-1982-44b2ad02/observations.json"
+      },
+      "observedSha256": "a90bac8ffb0ba37c272247c5834a757add3d2d5bb5b19a9aa7b1d92d21ff529f",
+      "expected": {
+        "parent": {
+          "return": "[0, 0, 0, 1] java.lang.IllegalStateException"
+        },
+        "fix": {
+          "return": "[0, 0, 0, 1] java.lang.IllegalStateException"
+        }
+      }
+    }
+  ]
+}

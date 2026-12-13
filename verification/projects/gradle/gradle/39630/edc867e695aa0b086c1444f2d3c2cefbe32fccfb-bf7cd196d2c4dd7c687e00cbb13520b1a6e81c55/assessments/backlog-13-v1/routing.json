@@ -1,0 +1,50 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/gradle/gradle/pull/39630",
+  "revisions": {
+    "parent": "edc867e695aa0b086c1444f2d3c2cefbe32fccfb",
+    "fix": "bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55"
+  },
+  "trees": {
+    "parent": "78ac1ed66e571758d2f8510a3eb97863c0e176d5",
+    "fix": "af7c0dfc5b4dca783a1f4f3b26cd9d9dab315a90"
+  },
+  "changedFiles": 1,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-f534c12bd008",
+      "subject": "ci-build",
+      "consumer": "build and CI users",
+      "relation": "intent",
+      "method": "artifact-check",
+      "decision": "build-proof",
+      "minimumInput": "resolved build configuration and packaged artifact for each changed module",
+      "rationale": [
+        "The changed input is consumed by a workflow or build system."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "build-logic/binary-compatibility/src/main/groovy/gradlebuild.binary-compatibility.gradle",
+          "blob": "25c15ad97b92a6f63d83281e1c278277c0780a29",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "build-logic/binary-compatibility/src/main/groovy/gradlebuild.binary-compatibility.gradle",
+          "blob": "12ffc941b80d69dc434a4f43e54a184983fe0f1e",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to ci-build mean for build and CI users?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

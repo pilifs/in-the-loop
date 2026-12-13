@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/fasterxml/jackson-databind/pull/6048",
+  "revisions": {
+    "parent": "93a315d523ce8e065595984bad86e9547658245a",
+    "fix": "f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625"
+  },
+  "entry": "Deserialize a bean with public `List<String> texts` through `JsonMapper.builder().build().readerFor(Bean.class).readValue(...)`. On its property specify both `@JsonDeserialize(contentUsing=Decorate.class, contentConverter=Lower.class)` arguments in one annotation. Decorate uppercases each ASCII value with Locale.ROOT and appends “!”. Lower lowercases it with Locale.ROOT. Read the actual bean list in encounter order.",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "basis": "Uppercase plus punctuation records the first callback and lowercase records the second.",
+      "expected": {
+        "parent": {
+          "return": "[AB!, CD!]"
+        },
+        "fix": {
+          "return": "[ab!, cd!]"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "1"
+      ],
+      "history": "JSON texts array [\"ab\",\"cd\"]",
+      "prediction": "Parent [\"AB!\",\"CD!\"] → landed [\"ab!\",\"cd!\"].",
+      "refutation": "Either revision gives another list, including plain lowercase without the exclamation marks."
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "basis": "A content converter acts independently on each element, without reordering the collection.",
+      "expected": {
+        "parent": {
+          "return": "[CD!, AB!]"
+        },
+        "fix": {
+          "return": "[cd!, ab!]"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the JSON array order to [\"cd\",\"ab\"].",
+      "prediction": "Parent [\"CD!\",\"AB!\"] → landed [\"cd!\",\"ab!\"].",
+      "refutation": "The returned list has different values or order."
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "basis": "The converter alone operates on ordinary strings.",
+      "expected": {
+        "parent": {
+          "return": "[ab, cd]"
+        },
+        "fix": {
+          "return": "[ab, cd]"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "3"
+      ],
+      "history": "Remove contentUsing, keeping Lower and the input [\"AB\",\"CD\"].",
+      "prediction": "Both return [\"ab\",\"cd\"].",
+      "refutation": "A revision leaves an uppercase element."
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "basis": "Each list position consumes one scalar, and the converter receives that scalar's deserialized result.",
+      "expected": {
+        "parent": {
+          "return": "[AB!, CD!]|[D(ab), D(cd)]"
+        },
+        "fix": {
+          "return": "[ab!, cd!]|[D(ab), C(AB!), D(cd), C(CD!)]"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "4"
+      ],
+      "history": "On the original input give the two callback objects one shared recording sink.",
+      "prediction": "Parent records [D(ab),D(cd)]. Landed records [D(ab),C(AB!),D(cd),C(CD!)]. Check both the event order and the returned list.",
+      "refutation": "Combined output appears right but a callback is repeated, skipped, or receives the raw value."
+    }
+  ]
+}

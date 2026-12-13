@@ -1,0 +1,184 @@
+{
+  "lang1519": {
+    "receipts": {
+      "guided": {
+        "path": "verification/experiments/java-pr-proof-transfer-20/measurements/guided/15/20261205-020000-java-pr-proof-transf-guided-15-cda8c840/result.json",
+        "job": "20261205-020000-java-pr-proof-transf-guided-15-cda8c840",
+        "receiptSha256": "dc2b59aaf8e5af4b132d3575a4dbe1d06bc1c4bca9aea627030bfb47792bd815",
+        "sha256": "90d6f6b86d617d99ea57c1c51c7ff9f910ecc57cbc2f9eed3de2a9faf4dd9238"
+      },
+      "assurance": {
+        "path": "verification/experiments/java-pr-proof-transfer-20/measurements/assurance/15/20261205-020000-java-pr-proof-transf-assurance-15-bc6263d6/result.json",
+        "job": "20261205-020000-java-pr-proof-transf-assurance-15-bc6263d6",
+        "receiptSha256": "5b5b216dc27d14cf5f0a123bdd411d832c3db8d46df0a9fbbabf32cfe1fbb6a1",
+        "sha256": "561274f707e9a4ca8bb4e7b54e86d50fade6bf62917bec921beac6bba1cc9e90"
+      }
+    },
+    "jdk": {
+      "id": "jdk-21.0.13-9-LTS",
+      "lockTree": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
+    },
+    "caller": {
+      "P15.class": "05525c035066a0cb18f769e0105a2556814174127d29545ce339d8202870683c"
+    },
+    "sides": {
+      "parent": {
+        "revision": "d4cb5926ad85e592c22834f219710d31415e9f87",
+        "orderedArchives": [
+          {
+            "file": "commons-lang3-3.21.0-SNAPSHOT.jar",
+            "sha256": "ac58e73ca31e9f66597b05b9590bf26c2b15ccfde1054bbde8380ee3bb413f98",
+            "receipt": "d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55",
+            "kind": "own"
+          }
+        ],
+        "classes": {
+          "org/apache/commons/lang3/ArrayUtils": "5f8ab2986e00822af8b04ee3651fd3d7ed1280f2e61929d7a7690c92832658c3"
+        },
+        "observed": [
+          "concat=absent",
+          "legacy=[1, 2]"
+        ],
+        "independentRule": "registered overload absent from parent"
+      },
+      "fix": {
+        "revision": "eefe5c88bc54a164380652f8c48c375c0ed2fa31",
+        "orderedArchives": [
+          {
+            "file": "commons-lang3-3.21.0-SNAPSHOT.jar",
+            "sha256": "323e5aa76c7c4b5350dcb110d7f034f29df1f30798c6b5a1a12a2dfe4d41bb38",
+            "receipt": "d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55",
+            "kind": "own"
+          },
+          {
+            "file": "byte-buddy-1.17.5.jar",
+            "sha256": "71568c9f8396677219f650268fbf6493ded484edcdbdf2dae6129ca5be81e8db",
+            "receipt": "d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55",
+            "kind": "module"
+          },
+          {
+            "file": "objenesis-3.4.jar",
+            "sha256": "95488102feaf2e2858adf6b299353677dac6c15294006f8ed1c5556f8e3cd251",
+            "receipt": "d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55",
+            "kind": "module"
+          },
+          {
+            "file": "mockito-inline-4.11.0.jar",
+            "sha256": "ee52e1c299a632184fba274a9370993e09140429f5e516e6c5570fd6574b297f",
+            "receipt": "d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55",
+            "kind": "module"
+          },
+          {
+            "file": "mockito-core-4.11.0.jar",
+            "sha256": "4b909690cab288c761eb94c0bf0e814496cf3921d8affac84cd87774530351e5",
+            "receipt": "d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55",
+            "kind": "module"
+          },
+          {
+            "file": "byte-buddy-agent-1.12.19.jar",
+            "sha256": "3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8",
+            "receipt": "d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55",
+            "kind": "module"
+          }
+        ],
+        "classes": {
+          "org/apache/commons/lang3/ArrayUtils": "0860448e77421cd7ebe83d6468f451afeb629920073eb552e0e2f65c9dfbcddd",
+          "org/apache/commons/lang3/ArrayUtils$MathBridge": "a664f5380bdddb8433a1ef935aa52d07d0f23a87aa108c7b06de3fd98cfa55b0"
+        },
+        "observed": [
+          "concat=present",
+          "histories=240",
+          "mismatches=0",
+          "legacy=[1, 2]"
+        ],
+        "independentRule": "checked conditional concat family rule"
+      }
+    },
+    "controls": {
+      "p15-shift-second": "seeded class rejected by original bytecode rule",
+      "p15-empty-alias": "seeded class rejected by original bytecode rule"
+    },
+    "limits": "Allocation succeeds. Reflective length, arithmetic and native copy contracts are assumed. The two Transfer-20 Git objects do not resolve the submitted aggregate patch."
+  },
+  "caffeine1990": {
+    "firstTableSha256": "8d14a78f008510d58a5784148f7798ff36b453a7599f43a41408a13e1f5c1be9",
+    "header": [
+      "Policy",
+      "Hit Rate",
+      "Miss Rate",
+      "Hits",
+      "Misses",
+      "Requests",
+      "Evictions",
+      "Time"
+    ],
+    "row": [
+      "test",
+      "50.00 %",
+      "50.00 %",
+      "1",
+      "1",
+      "2",
+      "0",
+      "0.0 ns"
+    ],
+    "sizes": {
+      "parent": [
+        931,
+        937,
+        931,
+        931
+      ],
+      "fix": [
+        938,
+        938,
+        932,
+        1864
+      ]
+    },
+    "compared": "All eight complete byte streams. Only the prescribed LF, marker position and multiplicity vary."
+  },
+  "examples": [
+    {
+      "path": "examples/354-commons-lang-surrogate-cuts/records/foundation-180s-native/truncate-fix/20261121T232835Z-137e81f9/result.json",
+      "job": "20261121-232059-domain-foundations-354-larger-unsplit-di",
+      "receiptSha256": "38d5a18573e00c5349dcfc339b0d89b2d3c2363a4c579899b01734ac00781ce8",
+      "sha256": "c072fb3dc5286ae03ea03f7c35a0371a620383109e02a3ffb7ac0428b34ca6fa",
+      "prior": [
+        "examples/354-commons-lang-surrogate-cuts/records/confirmation-native/truncate-fix/20261121T110646Z-901fb279/result.json",
+        "examples/354-commons-lang-surrogate-cuts/records/factory-confirmation-native/truncate-fix/20261121T160947Z-92be0d8f/result.json"
+      ],
+      "claim": "063ce9e919dd5af7",
+      "claimSha256": "d66b5bfec37afa85010aeb6c4979f90e0f5802f134b52bc94c1fbc88c3bc890d",
+      "guard": "code >= 0 && code < 1515",
+      "bounds": {
+        "unwind": 96,
+        "maxArrayLength": 64
+      },
+      "task": "truncate-fix",
+      "status": "established",
+      "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 118.7 s; loops unwound 96 times with unwinding assertions"
+    },
+    {
+      "path": "examples/359-eclipse-boolean-list-insertion/records/foundation-180s-native/contents-fix/20261121T232835Z-13364749/result.json",
+      "job": "20261121-232059-domain-foundations-359-larger-unsplit-di",
+      "receiptSha256": "3ea8326074b5f63f72fcc7d21cca4591c186532fa15927bb8b6833a42ac17421",
+      "sha256": "290516c0738252ef184a8f41a2e8f426463c9f64642369f9acabad1203bcc40d",
+      "prior": [
+        "examples/359-eclipse-boolean-list-insertion/records/confirmation-native/contents-fix/20261121T110737Z-bdcc83b7/result.json",
+        "examples/359-eclipse-boolean-list-insertion/records/factory-confirmation-native/contents-fix/20261121T161040Z-37fb4926/result.json"
+      ],
+      "claim": "87f770afe101c92c",
+      "claimSha256": "1ef54c7b8e01c9755f416e2472d4cbf66bafbacb7a09dd8bf9fc364d468c6cf0",
+      "guard": "code >= 0 && code < 2865",
+      "bounds": {
+        "unwind": 96,
+        "maxArrayLength": 64
+      },
+      "task": "contents-fix",
+      "status": "established",
+      "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 126.9 s; loops unwound 96 times with unwinding assertions"
+    }
+  ]
+}

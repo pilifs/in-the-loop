@@ -1,0 +1,103 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/apache/commons-cli/pull/443",
+  "revisions": {
+    "parent": "340b50c30ef3774403518e4210c17bbf61572635",
+    "fix": "b263d66d990f30200ed9e647f7f227d9db784330"
+  },
+  "trees": {
+    "parent": "ff867591a352a55b636f3fd6c84372312336e407",
+    "fix": "42fe529f1685e40b9ee0070b0f7e8395b6416fa6"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-b15a29337ae0",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/main/java/org/apache/commons/cli/HelpFormatter.java",
+          "blob": "361788054b8fca9fa5956955477feac7680ccc53",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-cli",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "c663415f42a935e717f318f816591baeb1f6a4cf"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/org/apache/commons/cli/HelpFormatter.java",
+          "blob": "119a14c2df6f052e357a460ef6cf159a4a4c8aed",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-cli",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "c663415f42a935e717f318f816591baeb1f6a4cf"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-53f802aa19b3",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/test/java/org/apache/commons/cli/HelpFormatterTest.java",
+          "blob": "c935229ce7f398621e1db0e8bdc891d74c6208f1",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-cli",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "c663415f42a935e717f318f816591baeb1f6a4cf"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/test/java/org/apache/commons/cli/HelpFormatterTest.java",
+          "blob": "1c9691ae2f1e9ca64729699851a326b472390399",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-cli",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "c663415f42a935e717f318f816591baeb1f6a4cf"
+          }
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

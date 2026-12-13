@@ -1,0 +1,71 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/arrow-java/pull/1459",
+  "revisions": {
+    "parent": "1ba29db6142f94329e3db8367b1e3fd4e48b6f30",
+    "fix": "1c571606649af3065d3352a8499d7ab811ac9670"
+  },
+  "entry": "AvaticaParameterBinder.bind to PreparedStatement.setParameters",
+  "questions": [
+    {
+      "id": "handoff",
+      "role": "Intent",
+      "basis": "The parent previously left 49,156 bytes on the root. Here the first read is on the child, with the statement still open.",
+      "expected": {
+        "parent": {
+          "return": "child=binding parentIsRoot=true distinct=true before=0 atReturnOrThrow=49156 root=49156 closed=false value=java.lang.IllegalStateException:Statement closed:same=true afterStatement=49156 afterCleanup=0"
+        },
+        "fix": {
+          "return": "child=binding parentIsRoot=true distinct=true before=0 atReturnOrThrow=0 root=0 closed=false value=java.lang.IllegalStateException:Statement closed:same=true afterStatement=0 afterCleanup=0"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "reject"
+      ],
+      "history": "Read the named child and its root at the exception, again after statement close, then release any retained parent allocation.",
+      "prediction": "The original rejection propagates on both sides. Only the fix releases the offered vectors before the catch.",
+      "refutation": "The child has already returned to baseline on the parent, still owns bytes on the fix, or a different exception occurs.",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "01ae6d3a52da2ab0e0e02ae534d11e18859ea21736d84f9271380d686de2a92f",
+          "org.apache.arrow.driver.jdbc.utils.AvaticaParameterBinder": "7b1edb4394ec052b2145612d9e3d0f063f01f406104adfb2857f6ac674ca7dac"
+        },
+        "parent": {
+          "PublicCaller": "01ae6d3a52da2ab0e0e02ae534d11e18859ea21736d84f9271380d686de2a92f",
+          "org.apache.arrow.driver.jdbc.utils.AvaticaParameterBinder": "c1f6a6ba095150e90a44ab5727b3e2b2b3a2741b50e821a493cd2a189f71bb41"
+        }
+      }
+    },
+    {
+      "id": "success",
+      "role": "Control",
+      "basis": "A live transferred vector must be readable before close, and its bytes return to baseline after close.",
+      "expected": {
+        "parent": {
+          "return": "child=binding parentIsRoot=true distinct=true before=0 atReturnOrThrow=49156 root=49156 closed=false value=1:text:42 afterStatement=0 afterCleanup=0"
+        },
+        "fix": {
+          "return": "child=binding parentIsRoot=true distinct=true before=0 atReturnOrThrow=49156 root=49156 closed=false value=1:text:42 afterStatement=0 afterCleanup=0"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "success"
+      ],
+      "history": "Use the identical two fields, allocator and binding call with a statement that accepts ownership.",
+      "prediction": "The accepting statement sees one row containing text and 42 and releases it on close.",
+      "refutation": "Premature release, a wrong value, or bytes outstanding after close.",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "01ae6d3a52da2ab0e0e02ae534d11e18859ea21736d84f9271380d686de2a92f",
+          "org.apache.arrow.driver.jdbc.utils.AvaticaParameterBinder": "7b1edb4394ec052b2145612d9e3d0f063f01f406104adfb2857f6ac674ca7dac"
+        },
+        "parent": {
+          "PublicCaller": "01ae6d3a52da2ab0e0e02ae534d11e18859ea21736d84f9271380d686de2a92f",
+          "org.apache.arrow.driver.jdbc.utils.AvaticaParameterBinder": "c1f6a6ba095150e90a44ab5727b3e2b2b3a2741b50e821a493cd2a189f71bb41"
+        }
+      }
+    }
+  ]
+}
