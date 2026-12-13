@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e8f44f09-b8e5-4866-bcdc-de8b1923af95",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "Review and implement `~/code/scripts/analysis/16-durable-brief-records.md`. Be aspirational with how you approach the work to maximize quality and efficiency.\n\nI trust you to carry this brief through ",
   "client": {
@@ -12,33 +12,41 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-13T02:30:50Z",
-  "ended": "2026-12-13T03:31:28Z",
-  "duration_seconds": 3638,
+  "ended": "2026-12-13T05:35:54Z",
+  "duration_seconds": 11104,
   "stats": {
-    "turns": 2,
-    "api_calls": 96,
-    "tool_calls": 145,
-    "tool_errors": 5,
-    "compactions": 1,
-    "peak_context_tokens": 509202,
+    "turns": 3,
+    "api_calls": 189,
+    "tool_calls": 296,
+    "tool_errors": 10,
+    "compactions": 2,
+    "peak_context_tokens": 509917,
     "usage": {
-      "input_tokens": 1099029,
-      "output_tokens": 198735,
-      "cache_read_input_tokens": 24460558,
+      "input_tokens": 1570744,
+      "output_tokens": 272885,
+      "cache_read_input_tokens": 45066314,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 68,
-    "Bash": 35,
-    "Edit": 27,
-    "Write": 5,
-    "update_steps": 5,
-    "manage_task": 3,
-    "Agent": 2
+    "Read": 141,
+    "Bash": 70,
+    "Edit": 35,
+    "manage_task": 26,
+    "Write": 9,
+    "update_steps": 7,
+    "Agent": 4,
+    "schedule": 4
   },
   "files_touched": [
     "ARCHITECTURE.md",
+    "jobs/lean.md",
+    "lib/benchmark/beyond-jbmc/check_module.py",
+    "lib/benchmark/beyond-jbmc/extended/seed-128.lean-recipe.json",
+    "lib/benchmark/beyond-jbmc/wire/frame-induction.lean-recipe.json",
+    "lib/benchmark/beyond-jbmc/wire/wire-records.lean-recipe.json",
+    "lib/python/lean_application.py",
+    "lib/python/lean_kernel.py",
     "llm-dlc/durable-briefs.md",
     "llm-dlc/loops/16-durable-brief-records-results.md",
     "llm-dlc/tools/batch_queue.py",
@@ -52,6 +60,7 @@
     "llm-dlc/tools/queue_state.py",
     "llm-dlc/tools/single_run.py",
     "llm-dlc/tools/test_durable_brief.py",
+    "llm-dlc/tools/test_project_lean.py",
     "llm-dlc/tools/writer_runs.py"
   ],
   "context_windows": [
@@ -72,24 +81,38 @@
     {
       "index": 1,
       "started": "2026-12-13T02:52:41Z",
-      "ended": "2026-12-13T03:31:28Z",
-      "turns": 1,
-      "api_calls": 62,
+      "ended": "2026-12-13T05:19:52Z",
+      "turns": 2,
+      "api_calls": 91,
       "usage": {
-        "input_tokens": 581198,
-        "output_tokens": 56833,
-        "cache_read_input_tokens": 12527472,
+        "input_tokens": 793529,
+        "output_tokens": 101288,
+        "cache_read_input_tokens": 24816796,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 306288
+      "peak_context_tokens": 509917
+    },
+    {
+      "index": 2,
+      "started": "2026-12-13T05:19:52Z",
+      "ended": "2026-12-13T05:35:54Z",
+      "turns": 0,
+      "api_calls": 64,
+      "usage": {
+        "input_tokens": 259384,
+        "output_tokens": 29695,
+        "cache_read_input_tokens": 8316432,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 191715
     }
   ],
   "log": {
-    "sha256": "c728356aca1f806755c03308df335263f6bed151c4097564d30e295d27967467",
-    "bytes": 2151362,
-    "lines": 259,
-    "gzip_bytes": 573644,
-    "path": "llm-dlc/traces/e8f44f09-b8e5-4866-bcdc-de8b1923af95/logs/c728356aca1f806755c03308df335263f6bed151c4097564d30e295d27967467.jsonl.gz"
+    "sha256": "2e3e7e1a6ceba55a18fd902e61ffbdfb2650213b80a3fb09e76baf8891adbe9f",
+    "bytes": 3231220,
+    "lines": 518,
+    "gzip_bytes": 883999,
+    "path": "llm-dlc/traces/e8f44f09-b8e5-4866-bcdc-de8b1923af95/logs/2e3e7e1a6ceba55a18fd902e61ffbdfb2650213b80a3fb09e76baf8891adbe9f.jsonl.gz"
   },
   "subagents": [
     {
@@ -145,6 +168,60 @@
         "gzip_bytes": 190480,
         "path": "llm-dlc/traces/e8f44f09-b8e5-4866-bcdc-de8b1923af95/logs/933440254b05716c4aebd506f10ce4b16e182b0de6135cdbec6d449da2646945.jsonl.gz"
       }
+    },
+    {
+      "agent": "cea62b94-fe8e-430f-86c4-cbcb76e70a55",
+      "models": [
+        "gemini-4-neon"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 15,
+        "tool_calls": 83,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 233571,
+        "usage": {
+          "input_tokens": 235643,
+          "output_tokens": 23370,
+          "cache_read_input_tokens": 1913990,
+          "cache_creation_input_tokens": 0
+        }
+      },
+      "log": {
+        "sha256": "9dbe11f32b43cd0f8f94fd052d5392ceafed4df5a96bbb21596b8184d725305f",
+        "bytes": 612536,
+        "lines": 101,
+        "gzip_bytes": 169063,
+        "path": "llm-dlc/traces/e8f44f09-b8e5-4866-bcdc-de8b1923af95/logs/9dbe11f32b43cd0f8f94fd052d5392ceafed4df5a96bbb21596b8184d725305f.jsonl.gz"
+      }
+    },
+    {
+      "agent": "ff5f9228-cf5d-4575-8059-e439348dc975",
+      "models": [
+        "gemini-4-neon"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 13,
+        "tool_calls": 86,
+        "tool_errors": 1,
+        "compactions": 0,
+        "peak_context_tokens": 370357,
+        "usage": {
+          "input_tokens": 370378,
+          "output_tokens": 52677,
+          "cache_read_input_tokens": 2342055,
+          "cache_creation_input_tokens": 0
+        }
+      },
+      "log": {
+        "sha256": "de03d2a8defce00919f9e0428e143730d15e4fd9583d00185b274c3b94accbbe",
+        "bytes": 804613,
+        "lines": 100,
+        "gzip_bytes": 183261,
+        "path": "llm-dlc/traces/e8f44f09-b8e5-4866-bcdc-de8b1923af95/logs/de03d2a8defce00919f9e0428e143730d15e4fd9583d00185b274c3b94accbbe.jsonl.gz"
+      }
     }
   ],
   "commits": [
@@ -163,13 +240,33 @@
       "summary": "Protect durable brief history and verify shared evidence",
       "body": "Use the worker-view index and publication checks for sealed notes, withhold old session IDs across amendments and prose, and retain only explicitly approved evidence links. Preserve the source digest across repeated exports and report evidence digest mismatches during import preview. All 17 durable brief tests and test_costs.py lint passed. Both retained records round-tripped through repeated sharing.",
       "log_sha256": "c728356aca1f806755c03308df335263f6bed151c4097564d30e295d27967467"
+    },
+    {
+      "change_id": "yolzwuotzvvwwwkxstvpsoqzqlryxttt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Extend shared Lean step for Lucene wire, Codec Seed128, and H2/H5 controls",
+      "body": "Adds registered Lean recipes (wire-records, frame-induction, seed-128), deterministic same-basename Check.lean generator (check_module.py), universe-polymorphic theorem inspection and missing-import vs false-proposition control diagnosis in lean_kernel.py, and Java correspondence binders (wire_records_binding, wire_frame_binding, codec_seed_binding, optional stale classSha256 check on floor_binding, enriched xxh32 inapplicable diagnostics, and explicit correspondenceBlocker retention) in lean_application.py. Updates jobs/lean.md migration inventory and adds 6 self-contained unit tests in llm-dlc/tools/test_project_lean.py. Verified with test_costs.py run --changed (run ba676a81522d47e785882a9483df8396: 120/120 groups, 178 targets, 3,194 executed, 0 failed), test_costs.py lint, and retired.py check.",
+      "log_sha256": "2e3e7e1a6ceba55a18fd902e61ffbdfb2650213b80a3fb09e76baf8891adbe9f"
     }
   ],
   "logs": {
+    "2e3e7e1a6ceba55a18fd902e61ffbdfb2650213b80a3fb09e76baf8891adbe9f": {
+      "bytes": 3231220,
+      "lines": 518,
+      "gzip_bytes": 883999,
+      "url": null
+    },
     "933440254b05716c4aebd506f10ce4b16e182b0de6135cdbec6d449da2646945": {
       "bytes": 756468,
       "lines": 123,
       "gzip_bytes": 190480,
+      "url": null
+    },
+    "9dbe11f32b43cd0f8f94fd052d5392ceafed4df5a96bbb21596b8184d725305f": {
+      "bytes": 612536,
+      "lines": 101,
+      "gzip_bytes": 169063,
       "url": null
     },
     "c728356aca1f806755c03308df335263f6bed151c4097564d30e295d27967467": {
@@ -188,6 +285,12 @@
       "bytes": 2041831,
       "lines": 234,
       "gzip_bytes": 552417,
+      "url": null
+    },
+    "de03d2a8defce00919f9e0428e143730d15e4fd9583d00185b274c3b94accbbe": {
+      "bytes": 804613,
+      "lines": 100,
+      "gzip_bytes": 183261,
       "url": null
     }
   },

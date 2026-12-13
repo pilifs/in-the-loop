@@ -120,8 +120,12 @@ def validate(recipe):
             raise ValueError("declare local imports before their consumer")
         if ("source" in module) == ("generator" in module):
             raise ValueError("register one source or generator for each module")
+        if any(not isinstance(u, str) or not IDENT.fullmatch(u) for u in module.get("universes", [])):
+            raise ValueError("module universes must be Lean identifiers")
     if any(r["module"] not in names for r in recipe["declarations"]) or recipe["control"]["module"] not in names:
         raise ValueError("unknown module in declaration or control")
+    if any(not isinstance(imp, str) or not IDENT.fullmatch(imp) for imp in recipe["control"].get("imports", [])):
+        raise ValueError("control imports must be Lean identifiers")
 
 
 def ident_inputs(recipe, tool):
@@ -209,7 +213,8 @@ def check(recipe, dest, *, root=ROOT, installation=None):
                 selected = [r for r in rows if r["module"] == name]
                 if not selected:
                     continue
-                prefix = f'import Inspect\nimport {name}\n' + ''.join(f'open {n}\n' for n in module.get("open", []))
+                univ = ("universe " + " ".join(module["universes"]) + "\n") if module.get("universes") else ""
+                prefix = f'import Inspect\nimport {name}\n' + ''.join(f'open {n}\n' for n in module.get("open", [])) + univ
                 source = prefix + "\n".join(f'#registered_theorem {r["name"]} : ({r["type"]})' for r in selected) + "\n"
                 (work / "Query.lean").write_text(source)
                 (dest / f"query-{name}.lean").write_text(source)
@@ -224,11 +229,16 @@ def check(recipe, dest, *, root=ROOT, installation=None):
                         row["dependencies"] = deps
                         row["status"] = "additional dependency" if set(deps.values()) - {"foundational"} else "checked"
             control = recipe["control"]
-            (work / "Control.lean").write_text(f'import {control["module"]}\nexample : {control["proposition"]} := by decide\n')
+            extra_imports = "".join(f"import {imp}\n" for imp in control.get("imports", []))
+            (work / "Control.lean").write_text(f'{extra_imports}import {control["module"]}\nexample : {control["proposition"]} := by decide\n')
             rc, msg = run("control", ["Control.lean"])
             errors = [ln for ln in msg.splitlines() if ": error" in ln]
-            rejected = rc == 1 and len(errors) == 1 and FALSE.search(msg) is not None
-            record["control"] = {**control, "status": "false proposition rejected" if rejected else "unresolved"}
+            missing_imp = rc != 0 and ("unknown module" in msg.lower() or "object file" in msg.lower())
+            rejected = rc == 1 and len(errors) == 1 and not missing_imp and FALSE.search(msg) is not None
+            c_status = "false proposition rejected" if rejected else ("missing import" if missing_imp else "unresolved")
+            record["control"] = {**control, "status": c_status}
+            if missing_imp:
+                raise ValueError("negative control failed on missing import, not falsification; see control.stdout")
             if not rejected:
                 raise ValueError("negative control did not decide its registered proposition false; see control.stdout")
     except (FileNotFoundError, Prerequisite) as exc:

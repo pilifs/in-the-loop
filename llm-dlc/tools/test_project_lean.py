@@ -164,3 +164,192 @@ class LeanReview(unittest.TestCase):
             with patch.dict(os.environ, {"HOME": str(empty_home), "ITL_READINESS_CACHE": str(jar_dir)}, clear=False):
                 found = app.resolve_jar("/nonexistent/.cache/in-the-loop/artifacts/A-threetenbp-parent.jar", jar_sha)
                 self.assertEqual(found, jar_file)
+
+    def test_wire_frame_and_seed_recipes_register_with_distinct_same_basename_generators(self):
+        import lean
+        import lean_kernel as kernel
+        cat = lean.catalog(ROOT)
+        expected = {
+            "lucene-wire-records/v1": ROOT / "lib/benchmark/beyond-jbmc/wire/wire-records.lean-recipe.json",
+            "lucene-frame-induction/v1": ROOT / "lib/benchmark/beyond-jbmc/wire/frame-induction.lean-recipe.json",
+            "codec-seed-128/v1": ROOT / "lib/benchmark/beyond-jbmc/extended/seed-128.lean-recipe.json",
+        }
+        for rid, path in expected.items():
+            self.assertEqual(cat[rid], path)
+            recipe = kernel.load(path)
+            kernel.validate(recipe)
+            for mod in recipe["modules"]:
+                raw = kernel.module_bytes(ROOT, mod)
+                self.assertEqual(kernel.immutable.digest(raw), mod["sha256"])
+
+        frame = kernel.load(expected["lucene-frame-induction/v1"])
+        seed = kernel.load(expected["codec-seed-128/v1"])
+        frame_gen = frame["modules"][1]
+        seed_gen = seed["modules"][1]
+        self.assertEqual(frame_gen["name"], "Check")
+        self.assertEqual(seed_gen["name"], "Check")
+        self.assertNotEqual(frame_gen["sha256"], seed_gen["sha256"])
+        self.assertNotEqual(kernel.module_bytes(ROOT, frame_gen), kernel.module_bytes(ROOT, seed_gen))
+
+        bad_univ = copy.deepcopy(kernel.load(expected["lucene-wire-records/v1"]))
+        bad_univ["modules"][0]["universes"] = ["bad universe!"]
+        with self.assertRaisesRegex(ValueError, "module universes"):
+            kernel.validate(bad_univ)
+        bad_ctrl_imp = copy.deepcopy(kernel.load(expected["lucene-wire-records/v1"]))
+        bad_ctrl_imp["control"]["imports"] = ["bad import!"]
+        with self.assertRaisesRegex(ValueError, "control imports"):
+            kernel.validate(bad_ctrl_imp)
+
+    def test_wrong_consumer_xxh32_refused_at_plan_and_worker_application(self):
+        import lean
+        import lean_application as app
+        import lean_kernel as kernel
+        # Confirm no xxh32 recipe is registered yet.
+        xxh = [rid for rid, p in lean.catalog(ROOT).items() if kernel.load(p)["algorithm"] == "xxh32"]
+        self.assertEqual(xxh, [])
+        murmur = kernel.load(ROOT / "lib/benchmark/beyond-jbmc/extended/murmur-stream.lean-recipe.json")
+        fake_model = {
+            "modelId": "1" * 64,
+            "run": "completed",
+            "control": {"status": "false proposition rejected"},
+            "declarations": [{**d, "status": "checked", "dependencies": {"propext": "foundational"}} for d in murmur["declarations"]],
+            "firstBlocker": None,
+        }
+        side = {
+            "side": "parent",
+            "revision": "45639f68a3c46df4ddb17ec28ce05738272e3349",
+            "algorithm": "xxh32",
+            "member": "net/jpountz/xxhash/StreamingXXHash32#update([BII)V",
+            "claim": "xxh32-stream",
+            "domain": "lz4-java 1.7.1 streaming XXH32 updates",
+            "required": [d["name"] for d in murmur["declarations"]],
+        }
+        res = app.apply(ROOT, murmur, fake_model, side)
+        self.assertEqual(res["status"], "inapplicable")
+        self.assertIn("xxh32", res["firstBlocker"])
+        self.assertIn("murmur3-x86-32", res["firstBlocker"])
+        self.assertEqual(res["modelId"], "1" * 64)
+
+        # Submission-time refusal when plan algorithm disagrees with recipe algorithm.
+        codec_dir, = ROOT.glob("verification/projects/apache/commons-codec/releases/*/assessments/lean-codec-first-use")
+        plan_path = codec_dir / "plan.json"
+        plan = kernel.load(plan_path)
+        plan["route"]["lean"]["algorithm"] = "xxh32"
+        real_load = kernel.load
+        with patch.object(kernel, "load", side_effect=lambda p: plan if Path(p) == plan_path else real_load(p)):
+            with self.assertRaisesRegex(ValueError, r"inapplicable: xxh32 requires its own registered model"):
+                lean.plan_at(plan_path)
+
+    def test_correspondence_blocker_keeps_java_open_while_retaining_verified_binding(self):
+        import lean_application as app
+        import lean_kernel as kernel
+        recipe = kernel.load(ROOT / "lib/benchmark/beyond-jbmc/wire/frame-induction.lean-recipe.json")
+        fake_model = {
+            "modelId": "2" * 64,
+            "run": "completed",
+            "control": {"status": "false proposition rejected"},
+            "declarations": [{**d, "status": "checked", "dependencies": {"propext": "foundational"}} for d in recipe["declarations"]],
+            "firstBlocker": None,
+        }
+        side = {
+            "side": "parent",
+            "revision": "e912fdd5b632267a9088507a2a6bcbc75108f381",
+            "algorithm": recipe["algorithm"],
+            "claim": "frame-seq",
+            "domain": "arbitrary valid frame sequences",
+            "required": [d["name"] for d in recipe["declarations"]],
+        }
+        verified = {"bindingVerified": True, "correspondenceBlocker": "arbitrary-sequence Java loop correspondence remains open"}
+        with patch.object(app, "wire_frame_binding", return_value=verified):
+            res = app.apply(ROOT, recipe, fake_model, side)
+        self.assertEqual(res["status"], "open")
+        self.assertEqual(res["firstBlocker"], verified["correspondenceBlocker"])
+        self.assertTrue(res["evidence"]["bindingVerified"])
+
+    def test_stale_threeten_class_digest_refuses_affected_side(self):
+        import lean_application as app
+        import lean_kernel as kernel
+        floor_dir, = ROOT.glob("verification/projects/threeten/threetenbp/releases/*/assessments/lean-threeten-first-use")
+        plan = kernel.load(floor_dir / "plan.json")
+        recipe = kernel.load(ROOT / plan["route"]["lean"]["recipe"])
+        side = copy.deepcopy(plan["route"]["lean"]["sides"]["parent"])
+        side["classSha256"] = "0" * 64
+        fake_model = {
+            "modelId": "3" * 64,
+            "run": "completed",
+            "control": {"status": "false proposition rejected"},
+            "declarations": [{**d, "status": "checked", "dependencies": {"propext": "foundational"}} for d in recipe["declarations"]],
+            "firstBlocker": None,
+        }
+        fake_decls = (None, {("floorMod", "(JI)I"): (9, bytes.fromhex("1e1c85711c85611c857188ac"), 0)})
+        with patch.object(app, "resolve_jar", return_value=Path("fake.jar")), \
+             patch.object(app.runtime_jar, "read_class", return_value=b"synthetic-class-bytes"), \
+             patch.object(app.runtime_jar, "_declarations", return_value=fake_decls):
+            res = app.apply(ROOT, recipe, fake_model, side)
+        self.assertEqual(res["status"], "open")
+        self.assertIn("stale member digest", res["firstBlocker"])
+
+    def test_seed_substituted_wrapper_refused_in_memory(self):
+        import jvm_disassembly
+        import lean_application as app
+        import lean_kernel as kernel
+        recipe = kernel.load(ROOT / "lib/benchmark/beyond-jbmc/extended/seed-128.lean-recipe.json")
+        seq = kernel.load(ROOT / app.SEED_SEQUENCE)
+        entry15 = [r for r in seq["originalClasses"] if r["artifact"] == "commons-codec-1.15.jar"][0]
+        fake_model = {
+            "modelId": "4" * 64,
+            "run": "completed",
+            "control": {"status": "false proposition rejected"},
+            "declarations": [{**d, "status": "checked", "dependencies": {"propext": "foundational"}} for d in recipe["declarations"]],
+            "firstBlocker": None,
+        }
+        side = {
+            "side": "fix",
+            "revision": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
+            "release": "1.15",
+            "observedRelease": "1.14",
+            "wrapperKind": "1.15-signed-wrapper",
+            "algorithm": recipe["algorithm"],
+            "member": "org/apache/commons/codec/digest/MurmurHash3#hash128([BIII)[J",
+            "claim": "seed-128",
+            "domain": "Codec 1.15 signed seed wrapper",
+            "jarSha256": entry15["sha256"],
+            "observedJarSha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
+            "archiveSha256": kernel.sha(ROOT / app.SEED_SEQUENCE),
+            "jdkLockPath": "verification/setups/formal-verification-opportunities/input-lock.json",
+            "jdkLockSha256": kernel.sha(ROOT / "verification/setups/formal-verification-opportunities/input-lock.json"),
+            "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+            "required": [d["name"] for d in recipe["declarations"]],
+        }
+        # Simulate Codec 1.14's 6-instruction hash128 wrapper delegating to hash128x64([BIII)[J.
+        ins = lambda pc, op, arg="", member="": SimpleNamespace(pc=pc, op=op, arg=arg, member=member)
+        fake_listing = {
+            ("hash128", "([BIII)[J"): {
+                "code": [
+                    ins(0, "aload_0"), ins(1, "iload_1"), ins(2, "iload_2"), ins(3, "iload_3"),
+                    ins(4, "invokestatic", "#1", "Method hash128x64:([BIII)[J"), ins(7, "areturn"),
+                ]
+            }
+        }
+        class FakeZip:
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read(self, name): return b"fake-1.14-class"
+        with patch.object(app, "resolve_jar", return_value=Path("fake-1.14.jar")), \
+             patch.object(app, "resolve_jdk", return_value=Path("/fake/jdk")), \
+             patch.object(app.zipfile, "ZipFile", return_value=FakeZip()), \
+             patch.object(jvm_disassembly, "methods", return_value=(fake_listing, {})):
+            res = app.apply(ROOT, recipe, fake_model, side)
+        self.assertEqual(res["status"], "open")
+        self.assertIn("substituted wrapper mismatch", res["firstBlocker"])
+        self.assertIn("1.15-signed-wrapper", res["firstBlocker"])
+        self.assertIn("1.14-unsigned-delegate", res["firstBlocker"])
+
+    def test_application_key_ignores_local_jar_paths(self):
+        from lean_application import application_key
+        base = {"modelId": "m", "side": "fix", "revision": "r", "claim": "c", "domain": "d",
+                "correspondence": "codec-seed-128/v1", "binderSha256": "b",
+                "binding": {"release": "1.15", "jarSha256": "j"}, "evidence": {"jarSha256": "j"}}
+        with_path = copy.deepcopy(base)
+        with_path["binding"]["jarPath"] = "/tmp/other/commons-codec-1.15.jar"
+        self.assertEqual(application_key(base), application_key(with_path))

@@ -1,0 +1,76 @@
+{
+  "schema": "lean-kernel-recipe/v1",
+  "tool": "tool:lean-4.36.0",
+  "policy": "foundational-v1",
+  "id": "codec-seed-128/v1",
+  "algorithm": "murmur3-x64-128-seed",
+  "property": "Injectivity of MurmurHash3 128-bit step, avalanche and output, and exact signed-vs-unsigned 32-bit seed agreement boundary (seed.msb = false)",
+  "parameters": {
+    "seedBits": 32,
+    "stateBits": 128
+  },
+  "application": "codec-seed-128/v1",
+  "prerequisites": [
+    "original Commons Codec 1.13, 1.14 and 1.15 MurmurHash3 release wrappers and caller sources (CodecPublic, CodecChanges)",
+    "separate arbitrary-length Java loop correspondence proof to lift beyond verified wrapper and normalized body/avalanche/readWord bindings"
+  ],
+  "modules": [
+    {
+      "name": "Seed128",
+      "source": "lib/benchmark/beyond-jbmc/extended/Seed128.lean",
+      "sha256": "df2c5774265a3280145d81b9a71a893f4f24bc4517886fe588d15f289bfb7774",
+      "imports": [],
+      "open": [
+        "Seed128",
+        "Function"
+      ]
+    },
+    {
+      "name": "Check",
+      "imports": [
+        "Seed128"
+      ],
+      "open": [
+        "Seed128",
+        "AttemptCheck"
+      ],
+      "sha256": "b6f9eccadf351b0b1cbc7de2efcd8b729b625e605cef089da85d61ad4197db12",
+      "generator": {
+        "program": "lib/benchmark/beyond-jbmc/check_module.py",
+        "arguments": [
+          "seed-128"
+        ],
+        "template": "attempt-check/seed-128",
+        "inputs": {
+          "lib/benchmark/beyond-jbmc/check_module.py": "14fc3e5c203d998bc06d58fa07bd26b1370aed7b6c3aecef605c529b1777d599"
+        }
+      }
+    }
+  ],
+  "declarations": [
+    {
+      "name": "Seed128.step_inj",
+      "module": "Seed128",
+      "type": "∀ (k : Pair), Injective (fun s => step s k)"
+    },
+    {
+      "name": "Seed128.avalanche_inj",
+      "module": "Seed128",
+      "type": "Injective avalanche"
+    },
+    {
+      "name": "Seed128.output_inj",
+      "module": "Seed128",
+      "type": "∀ (ks : List Pair) (tail : Pair) (length : W), Injective (output ks tail length)"
+    },
+    {
+      "name": "Seed128.signed_seed_boundary",
+      "module": "Seed128",
+      "type": "∀ (ks : List Pair) (tail : Pair) (length : W) (seed : BitVec 32), output ks tail length (seed.signExtend 64) = output ks tail length (seed.zeroExtend 64) ↔ seed.msb = false"
+    }
+  ],
+  "control": {
+    "module": "Seed128",
+    "proposition": "Seed128.output [] (0, 0) 0 (0xffffffffffffffff : Seed128.W) = Seed128.output [] (0, 0) 0 (0xffffffff : Seed128.W)"
+  }
+}

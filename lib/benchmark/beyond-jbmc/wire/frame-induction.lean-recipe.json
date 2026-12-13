@@ -1,0 +1,92 @@
+{
+  "schema": "lean-kernel-recipe/v1",
+  "tool": "tool:lean-4.36.0",
+  "policy": "foundational-v1",
+  "id": "lucene-frame-induction/v1",
+  "algorithm": "lucene-wire-frame-induction",
+  "property": "Complete VInt and 32-bit header frame encoding, single-record suffix law, arbitrary finite sequence induction, progress bounds (5..9 bytes) and prefix capacity within Integer.MAX_VALUE",
+  "parameters": {
+    "wordBits": 32,
+    "minRecordBytes": 5,
+    "maxRecordBytes": 9,
+    "maxCapacity": 2147483647
+  },
+  "application": "lucene-wire-frame/v1",
+  "prerequisites": [
+    "original Lucene 8.11.0 and 9.0.0 store classes and caller sources (WireAPI, WireMore, PayloadFirst, PayloadFirstClaims)",
+    "separate arbitrary-sequence Java loop correspondence proof to lift beyond finite caller evidence"
+  ],
+  "modules": [
+    {
+      "name": "FrameInduction",
+      "source": "lib/benchmark/beyond-jbmc/wire/FrameInduction.lean",
+      "sha256": "885fd2f1c3af9ce588ec46d5f23a27e22c3b81e945c5aa4cf4084f928d74913f",
+      "imports": [],
+      "open": [
+        "FrameInduction"
+      ]
+    },
+    {
+      "name": "Check",
+      "imports": [
+        "FrameInduction"
+      ],
+      "open": [
+        "FrameInduction",
+        "AttemptCheck"
+      ],
+      "sha256": "855ab18cc25c5f7f1bbec518c4a3eee24b20bf876b3cac4502568f997b8c6e7a",
+      "generator": {
+        "program": "lib/benchmark/beyond-jbmc/check_module.py",
+        "arguments": [
+          "frame-induction"
+        ],
+        "template": "attempt-check/frame-induction",
+        "inputs": {
+          "lib/benchmark/beyond-jbmc/check_module.py": "14fc3e5c203d998bc06d58fa07bd26b1370aed7b6c3aecef605c529b1777d599"
+        }
+      }
+    }
+  ],
+  "declarations": [
+    {
+      "name": "FrameInduction.full_word",
+      "module": "FrameInduction",
+      "type": "∀ (v : Word), value (groups v) = v"
+    },
+    {
+      "name": "FrameInduction.parse_suffix",
+      "module": "FrameInduction",
+      "type": "∀ (g : Groups) (t : List Byte), parse (varBytes g ++ t) = some (g, t)"
+    },
+    {
+      "name": "FrameInduction.word_suffix",
+      "module": "FrameInduction",
+      "type": "∀ (w r : Bool) (v : Word) (t : List Byte), wordRead r (wordBytes w v ++ t) = some (if w = r then v else reverseWord v, t)"
+    },
+    {
+      "name": "FrameInduction.record_suffix",
+      "module": "FrameInduction",
+      "type": "∀ (w r ordering : Bool) (entry : Entry) (tail : List Byte), readEntry r ordering (emit w ordering entry ++ tail) = some (change w r entry, tail)"
+    },
+    {
+      "name": "FrameInduction.entire_sequence",
+      "module": "FrameInduction",
+      "type": "∀ (w r ordering : Bool) (xs : List Entry) (tail : List Byte), consume r ordering xs.length (xs.flatMap (emit w ordering) ++ tail) = some (xs.map (change w r), tail)"
+    },
+    {
+      "name": "FrameInduction.record_progress",
+      "module": "FrameInduction",
+      "type": "∀ (w ordering : Bool) (e : Entry), 5 ≤ (emit w ordering e).length ∧ (emit w ordering e).length ≤ 9"
+    },
+    {
+      "name": "FrameInduction.prefix_capacity",
+      "module": "FrameInduction",
+      "type": "∀ (w ordering : Bool) (pre rest : List Entry) (pos cap : Nat), pos + ((pre ++ rest).flatMap (emit w ordering)).length ≤ cap → cap ≤ 2147483647 → pos + (pre.flatMap (emit w ordering)).length ≤ cap ∧ pos + (pre.flatMap (emit w ordering)).length ≤ 2147483647"
+    }
+  ],
+  "control": {
+    "module": "FrameInduction",
+    "proposition": "FrameInduction.reverseWord (0x01020304 : FrameInduction.Word) = 0x01020304"
+  }
+}
