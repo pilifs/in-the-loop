@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-13T11:16:36.434Z",
-  "ended": "2026-12-13T12:09:05.928Z",
-  "duration_seconds": 3149,
+  "ended": "2026-12-13T12:18:04.902Z",
+  "duration_seconds": 3688,
   "stats": {
-    "turns": 4,
-    "api_calls": 117,
-    "tool_calls": 117,
-    "tool_errors": 1,
+    "turns": 5,
+    "api_calls": 133,
+    "tool_calls": 132,
+    "tool_errors": 2,
     "compactions": 0,
-    "peak_context_tokens": 331242,
+    "peak_context_tokens": 350109,
     "usage": {
-      "input_tokens": 240,
-      "output_tokens": 124580,
-      "cache_read_input_tokens": 26676936,
-      "cache_creation_input_tokens": 319343
+      "input_tokens": 274,
+      "output_tokens": 134231,
+      "cache_read_input_tokens": 32093638,
+      "cache_creation_input_tokens": 338210
     }
   },
   "tools": {
-    "Bash": 108,
+    "Bash": 123,
     "Write": 6,
     "Read": 3
   },
@@ -45,24 +45,24 @@
     {
       "index": 0,
       "started": "2026-12-13T11:16:36.434Z",
-      "ended": "2026-12-13T12:09:05.928Z",
-      "turns": 4,
-      "api_calls": 117,
+      "ended": "2026-12-13T12:18:04.902Z",
+      "turns": 5,
+      "api_calls": 133,
       "usage": {
-        "input_tokens": 240,
-        "output_tokens": 124580,
-        "cache_read_input_tokens": 26676936,
-        "cache_creation_input_tokens": 319343
+        "input_tokens": 274,
+        "output_tokens": 134231,
+        "cache_read_input_tokens": 32093638,
+        "cache_creation_input_tokens": 338210
       },
-      "peak_context_tokens": 331242
+      "peak_context_tokens": 350109
     }
   ],
   "log": {
-    "sha256": "656bc21d35b9fdb95938f1dee1e60c027f86079a6287fe0bb2359acef3644d16",
-    "bytes": 2929792,
-    "lines": 1050,
-    "gzip_bytes": 527212,
-    "path": "llm-dlc/traces/4395f506-dcbb-4a8f-bb92-8f7976f4f175/logs/656bc21d35b9fdb95938f1dee1e60c027f86079a6287fe0bb2359acef3644d16.jsonl.gz"
+    "sha256": "2b52e527f39cb235c488bf4b9dd7eeb07f9637cc1c72215ce3ab615d225f4e8a",
+    "bytes": 3152705,
+    "lines": 1180,
+    "gzip_bytes": 553719,
+    "path": "llm-dlc/traces/4395f506-dcbb-4a8f-bb92-8f7976f4f175/logs/2b52e527f39cb235c488bf4b9dd7eeb07f9637cc1c72215ce3ab615d225f4e8a.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -145,9 +145,23 @@
       "summary": "Resolve lz4-pr181 again at the corrected step (verification pending)",
       "body": "Task job 20261213-120902-lz4-pr181-lz4-pr181-on-the-prepared-inpu and resolution job 20261213-120902-resolve-readiness-63fca1b5a104-lz4-pr181 are resubmitted at 44d423a8, which holds the step that checks each side's packed native library against its pin (J15).",
       "log_sha256": "656bc21d35b9fdb95938f1dee1e60c027f86079a6287fe0bb2359acef3644d16"
+    },
+    {
+      "change_id": "xrntvsunzumpyykntsrvmozuuqkuyukv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record lz4 #181's head failing two upstream block-stream tests, and hold the setup to it",
+      "body": "At the submitted head d0106013 of lz4-java #181, LZ4BlockStreamingTest.testDoubleClose and testConcatenationOfSerializedStreams fail with 'Stream is corrupted' (LZ4BlockInputStream.refill), in the resolution's fetch run and its offline run alike; the base and the mask-only revision pass all 102 tests of the three classes. The step now records each side's failing tests and holds them to that first-observed set, and the lz4-pr181 task job's promise names the two as expected to fail (J17). The readiness key is unchanged; setup.py tasks wrote a new task job for the row.",
+      "log_sha256": "2b52e527f39cb235c488bf4b9dd7eeb07f9637cc1c72215ce3ab615d225f4e8a"
     }
   ],
   "logs": {
+    "2b52e527f39cb235c488bf4b9dd7eeb07f9637cc1c72215ce3ab615d225f4e8a": {
+      "bytes": 3152705,
+      "lines": 1180,
+      "gzip_bytes": 553719,
+      "url": null
+    },
     "32a1dd33778d7b54bf9fad373963e959721e1e19b202daa13c71e76a16548f65": {
       "bytes": 2212984,
       "lines": 665,

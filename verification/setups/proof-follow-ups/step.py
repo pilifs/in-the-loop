@@ -76,6 +76,12 @@ LZ4_RELEASE = ("1.8.0", "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33ed
 LZ4_NATIVE = "net/jpountz/util/linux/amd64/liblz4-java.so"
 LZ4_TESTS = ["net.jpountz.xxhash.XXHash32Test", "net.jpountz.xxhash.XXHashFactoryTest", "net.jpountz.lz4.LZ4BlockStreamingTest"]
 LZ4_SEED = "5EED0181"
+# The upstream tests that fail on a side, as the first resolution at the corrected step observed them, in its fetch run
+# and its offline run alike (J17): none at the base and the mask-only revision; two block-stream tests at the submitted
+# head, both "Stream is corrupted" from LZ4BlockInputStream.refill. Held here so that any change shows; what they mean
+# is the proof work's.
+LZ4_FAILING = {"head": ["net.jpountz.lz4.LZ4BlockStreamingTest.testConcatenationOfSerializedStreams",
+                        "net.jpountz.lz4.LZ4BlockStreamingTest.testDoubleClose"]}
 ANT = [("org.apache.ant", "ant-launcher", "1.9.15"), ("org.apache.ant", "ant", "1.9.15"), ("org.apache.ivy", "ivy", "2.5.0")]
 
 # Jackson Core: the two releases the brief binds (their tag commits) and the dated 2.x tip; the upstream tests run
@@ -253,6 +259,15 @@ def junit_counts(folder: Path) -> dict:
         errors += int(root.get("errors", 0))
         skipped += int(root.get("skipped", 0))
     return {"tests": tests, "failures": failures, "errors": errors, "skipped": skipped}
+
+
+def failing_tests(folder: Path) -> list[str]:
+    found = []
+    for x in sorted(folder.glob("TEST-*.xml")):
+        for case in ET.parse(x).getroot().iter("testcase"):
+            if case.find("failure") is not None or case.find("error") is not None:
+                found.append(f"{case.get('classname')}.{case.get('name')}")
+    return sorted(found)
 
 
 def last_json(text: str) -> dict:
@@ -483,7 +498,10 @@ def lz4_side(report: Report, side: str, home: Path, natives: Path) -> dict:
     tests = run([J8 / "bin/java", "-Xmx512m", "-ea:net.jpountz.lz4...", f"-Dtests.seed={LZ4_SEED}", "-cp", ":".join(map(str, classpath)),
                  "RunJUnit", reports, *LZ4_TESTS], cwd=work(), env=env, check=False, log=OUT / f"logs/lz4-{side}-tests.log", timeout=1800)
     counts = junit_counts(reports)
-    report.check(f"{side}-upstream-tests-ran", tests.returncode == 0 and counts["tests"] > 0, json.dumps(counts))
+    failing = failing_tests(reports)
+    report.check(f"{side}-upstream-tests-ran", counts["tests"] > 0 and not counts["errors"], json.dumps(counts))
+    report.check(f"{side}-upstream-failures-as-first-observed", failing == sorted(LZ4_FAILING.get(side, [])),
+                 f"failed: {', '.join(failing) or 'none'}; first observed: {', '.join(LZ4_FAILING.get(side, [])) or 'none'}; runner exit {tests.returncode}")
 
     # The providers this build selects, on JDK 21, from its own JAR.
     providers = work() / "providers"
@@ -507,7 +525,8 @@ def lz4_side(report: Report, side: str, home: Path, natives: Path) -> dict:
                        "jdk": release_of(J8), "log": f"logs/lz4-{side}-ant.log"},
              "testClasspath": [str(Path(p).name) if Path(p).suffix == ".jar" else str(p).replace(str(REPO), ".").replace(str(OUT), "$OUT") for p in classpath],
              "testLibraries": {p.name: sha256_file(p) for p in libs},
-             "upstreamTests": {"classes": LZ4_TESTS, "seed": LZ4_SEED, "jdk": release_of(J8), "runner": f"{HERE}/java/RunJUnit.java", **counts},
+             "upstreamTests": {"classes": LZ4_TESTS, "seed": LZ4_SEED, "jdk": release_of(J8), "runner": f"{HERE}/java/RunJUnit.java", **counts,
+                               "failing": failing, "reports": f"reports/lz4-{side}-upstream"},
              "providers": seen}
     (keep / "generated-sources.json").write_text(json.dumps(generated, indent=1) + "\n")
     report.facts.update(facts)

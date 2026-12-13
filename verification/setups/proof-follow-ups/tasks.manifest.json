@@ -84,7 +84,11 @@
                 "reports": [
                   "verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/reports/**/TEST-*.xml"
                 ],
-                "min": 60
+                "min": 60,
+                "failing": [
+                  "net.jpountz.lz4.LZ4BlockStreamingTest.testConcatenationOfSerializedStreams",
+                  "net.jpountz.lz4.LZ4BlockStreamingTest.testDoubleClose"
+                ]
               }
             }
           }
