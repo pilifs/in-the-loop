@@ -1,0 +1,541 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261213-094030-jvmcontract-18-phase-after-dae41a82",
+  "title": "Measure selector phase clocks after the circuit change",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 0.4s, peak 48.1 MiB (estimated 3m00s, 10.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (phase accounting) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/13/20261213-094030-jvmcontract-18-phase-after-dae41a82.json",
+    "sha256": "c01ce7c35810a61678ed487144fde9640a314ee758441299cc4dc4753ab1b9a8",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261213-094030-jvmcontract-18-phase-after-dae41a82",
+      "title": "Measure selector phase clocks after the circuit change",
+      "description": "Recover the phase split omitted by the original selector roll-up on the two pinned checker binaries. Record once per distinct checked selector, keeping the original jobs for the wall speed and the JVM controls.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove"
+        ]
+      },
+      "case": "jvmcontract-18",
+      "batch": {
+        "id": "jvmcontract-18-phases",
+        "row": "after",
+        "work": "dae41a820380fcdf5193d87080f2d74e010652854c2efe34081fd0d286bd189f"
+      },
+      "submitted": {
+        "at": "2026-12-13T09:40:30+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "f3e9ee5f8e7f2be46c7447226e0712802d1c1b9c6234c2033d8839f3c76d2368"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 10,
+        "memory": "10G",
+        "duration": "3m",
+        "timeout": "25m",
+        "disk": "4G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "phase accounting",
+          "phase": "proof",
+          "run": "python3 verification/experiments/jvmcontract-18/selector_phases.py after"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/jvmcontract-18/phases/after.json"
+      ]
+    }
+  },
+  "sourceCommit": "f0a459968e5046e4cfe18b90c8a7e435fb85aac2",
+  "runnerRoles": {
+    "source": "f0a459968e5046e4cfe18b90c8a7e435fb85aac2",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "9f0f30da0521b713950a5861f484b4cd151ec450",
+        "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "f3e9ee5f8e7f2be46c7447226e0712802d1c1b9c6234c2033d8839f3c76d2368",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261213-095349-resolve-f3e9ee5f8e7f-check-the-fixed-rel",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "9f0f30da0521b713950a5861f484b4cd151ec450",
+        "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-13T10:15:03+00:00",
+  "finishedAt": "2026-12-13T10:15:46+00:00",
+  "wallSeconds": 43.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3979861,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+      "commit": "9f0f30da0521b713950a5861f484b4cd151ec450",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 10.0,
+    "memoryLimitBytes": 16106127360,
+    "timeoutSeconds": 1500.0
+  },
+  "estimate": {
+    "cpus": 10.0,
+    "memoryBytes": 10737418240,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 50434048,
+    "wallSeconds": 0.4,
+    "cpuSeconds": 0.3,
+    "memoryOfEstimate": 0.0,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "phase accounting",
+      "run": "python3 verification/experiments/jvmcontract-18/selector_phases.py after",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 1500.0,
+      "cancelled": false,
+      "wallSeconds": 0.405,
+      "cpuSeconds": 0.307,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 50434048,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-phase-accounting.log",
+        "lines": 19,
+        "bytes": 2383,
+        "sha256": "91f7b6266b3044fd29b087345d630fd5ee72ffa47c718d1cc309caec574e05dd",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "7a4f93f3d13218a74dce0c8d8b85af4b341ac3ac: git-fetch failed (exit 128): /usr/bin/git -c core.hooksPath=/dev/null -c transfer.fsckObjects=true -c core.autocrlf=false -c advice.detachedHead=false -c init.defaultBranch=checkout -c protocol.allow=never -c protocol.https.allow=always -C /tmp/upstream-jar-",
+        "fatal: unable to access 'https://github.com/apache/commons-csv/': Could not resolve host: github.com",
+        "$ /usr/bin/git -c core.hooksPath=/dev/null -c transfer.fsckObjects=true -c core.autocrlf=false -c advice.detachedHead=false -c init.defaultBranch=checkout -c protocol.allow=never -c protocol.https.allow=always init -q /tmp/upstream-jar-0t8j3urf/checkout",
+        "",
+        "exit 0 after 0.004s",
+        "$ /usr/bin/git -c core.hooksPath=/dev/null -c transfer.fsckObjects=true -c core.autocrlf=false -c advice.detachedHead=false -c init.defaultBranch=checkout -c protocol.allow=never -c protocol.https.allow=always -C /tmp/upstream-jar-0t8j3urf/checkout fetch --no-tags --no-recurse-submodules --depth=2 h",
+        "fatal: unable to access 'https://github.com/apache/commons-csv/': Could not resolve host: github.com",
+        "",
+        "exit 128 after 0.012s",
+        "Traceback (most recent call last):",
+        "  File \"/srv/in-the-loop/proof-data/work/20261213-094030-jvmcontract-18-phase-after-dae41a82/20261213-094030-jvmcontract-18-phase-after-dae41a82.001.e6c06a/work/verification/experiments/jvmcontract-18/selector_phases.py\", line 85, in <module>",
+        "    main(sys.argv[1])",
+        "    ~~~~^^^^^^^^^^^^^",
+        "  File \"/srv/in-the-loop/proof-data/work/20261213-094030-jvmcontract-18-phase-after-dae41a82/20261213-094030-jvmcontract-18-phase-after-dae41a82.001.e6c06a/work/verification/experiments/jvmcontract-18/selector_phases.py\", line 74, in main",
+        "    result[\"measurements\"].extend(profiles(slot,Path(tmp),str(checker)))",
+        "    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/srv/in-the-loop/proof-data/work/20261213-094030-jvmcontract-18-phase-after-dae41a82/20261213-094030-jvmcontract-18-phase-after-dae41a82.001.e6c06a/work/verification/experiments/jvmcontract-18/selector_phases.py\", line 22, in profiles",
+        "    raise ValueError(\"registered fixture was not prepared\")",
+        "ValueError: registered fixture was not prepared"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/jvmcontract-18/phases/after.json",
+      "change": "added",
+      "bytes": 346,
+      "sha256": "cb8a3bb2999ffb41d6b13811524297dd2a6c605ffb04208835e0ba8d0f4cc882",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-13T10:22:01+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/experiments/jvmcontract-18/phases/after.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "90339384dc8962cb76ce086eb3389323b02a5de78907bc574974dbeced8e10a4",
+    "disk": {
+      "resultBytes": 61440,
+      "retainedBytes": 3381415936
+    }
+  },
+  "attempt": {
+    "id": "20261213-094030-jvmcontract-18-phase-after-dae41a82.001.e6c06a",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261213-094030-jvmcontract-18-phase-after-dae41a82/001-e6c06a",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "f3e9ee5f8e7f2be46c7447226e0712802d1c1b9c6234c2033d8839f3c76d2368",
+      "view": "/srv/in-the-loop/proof-data/work/20261213-094030-jvmcontract-18-phase-after-dae41a82/20261213-094030-jvmcontract-18-phase-after-dae41a82.001.e6c06a/readiness/f3e9ee5f8e7f2be4",
+      "env": "JVM_GATE_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261213-094030-jvmcontract-18-phase-after-dae41a82/20261213-094030-jvmcontract-18-phase-after-dae41a82.001.e6c06a/readiness/f3e9ee5f8e7f2be4/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261213-094030-jvmcontract-18-phase-after-dae41a82/20261213-094030-jvmcontract-18-phase-after-dae41a82.001.e6c06a/readiness/f3e9ee5f8e7f2be4/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261213-094030-jvmcontract-18-phase-after-dae41a82/20261213-094030-jvmcontract-18-phase-after-dae41a82.001.e6c06a/readiness/f3e9ee5f8e7f2be4/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-13T09:58:55+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/targets/sha256/a3/a38448c5aac161dee28887fbd59b617ed3577b8b26c710096c96e07799f01156",
+          "verified": true,
+          "sha256": "a38448c5aac161dee28887fbd59b617ed3577b8b26c710096c96e07799f01156",
+          "files": 1,
+          "bytes": 100329
+        },
+        {
+          "path": "~/.cache/in-the-loop/targets/sha256/6c/6c2617dc157ecaaac744fb7d14efa9389b6364e3eb2fd3e083b558c51ddf5247",
+          "verified": true,
+          "sha256": "6c2617dc157ecaaac744fb7d14efa9389b6364e3eb2fd3e083b558c51ddf5247",
+          "files": 1,
+          "bytes": 24541
+        },
+        {
+          "path": "~/code/in-the-loop/verification/.state/tools/jvmcontract/cd805408db234130961a2767dd555a3c7a784371/jvmcontract",
+          "verified": true,
+          "sha256": "4ad9cf01f402d96579f8c736bc5d76b25701c3e629460d6e9f4807cda1c5a44e",
+          "files": 1,
+          "bytes": 18238120
+        },
+        {
+          "path": "~/code/in-the-loop/verification/.state/tools/jvmcontract/c2185382b876bf570f9902717316ada1ea1b989a/jvmcontract",
+          "verified": true,
+          "sha256": "d494b77fbb2635345778b565d66d383213ba3267020fbb3ba20a61c86facf061",
+          "files": 1,
+          "bytes": 18558288
+        },
+        {
+          "path": "~/.cache/in-the-loop/trusted-kernel/src/cadical-1.9.5/build/cadical",
+          "verified": true,
+          "sha256": "0fabbda6d757d7076ca003c8e9ffadd4ef893c3cacaabcf5986c415e0de74ec4",
+          "files": 1,
+          "bytes": 1220952
+        },
+        {
+          "path": "~/.cache/in-the-loop/trusted-kernel/src/cake_lpr-033aad53/cake_lpr",
+          "verified": true,
+          "sha256": "c14ff49853e890436d6a2fbf66a85b9492dad1dcd2d76254f16a89f2236c8a54",
+          "files": 1,
+          "bytes": 657224
+        },
+        {
+          "path": "~/tools/tla2tools.jar",
+          "verified": true,
+          "sha256": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88",
+          "files": 1,
+          "bytes": 2274532
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": false
+        },
+        {
+          "path": "~/tools/z3/z3-5.3.3-x64-glibc-2.39/bin/z3",
+          "verified": true,
+          "sha256": "fcd0ca765d1c0b4eac776f442ec0f10294b9a6416be91fad4e52fa19012c8d01",
+          "files": 1,
+          "bytes": 41746104
+        },
+        {
+          "path": "~/.cache/in-the-loop/targets/sha256/f3/f3d7f57f67fd622f4d468dfdd692b3a5e3909246c28017ac3263405f0fe617ed",
+          "verified": true,
+          "sha256": "f3d7f57f67fd622f4d468dfdd692b3a5e3909246c28017ac3263405f0fe617ed",
+          "files": 1,
+          "bytes": 3023797
+        },
+        {
+          "path": "~/.cache/in-the-loop/targets/sha256/77/77440e270b0bc9a249903c5a076c36a722c4886ca4f42675f2903a1c53ed61a5",
+          "verified": true,
+          "sha256": "77440e270b0bc9a249903c5a076c36a722c4886ca4f42675f2903a1c53ed61a5",
+          "files": 1,
+          "bytes": 19401
+        },
+        {
+          "path": "~/.cache/in-the-loop/targets/sha256/1f/1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
+          "verified": true,
+          "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
+          "files": 1,
+          "bytes": 3819
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261213-095349-resolve-f3e9ee5f8e7f-check-the-fixed-rel",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "preparationSeconds": 42.2,
+  "declared": [
+    {
+      "path": "verification/experiments/jvmcontract-18/phases/after.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-094030-jvmcontract-18-phase-after-dae41a82.001.e6c06a"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "phase accounting",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2073.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 43.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 42.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 0.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 0.4
+    },
+    "queue": {
+      "writtenAt": "2026-12-13T09:40:36+00:00",
+      "announcedAt": "2026-12-13T09:50:54+00:00",
+      "seenAt": "2026-12-13T09:58:37+00:00",
+      "admittedAt": "2026-12-13T10:15:03+00:00",
+      "startedAt": "2026-12-13T10:15:03+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 618.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 463.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 986.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 2067.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261213-095349-resolve-f3e9ee5f8e7f-check-the-fixed-rel for readiness f3e9ee5f8e7f has not finished",
+          "at": "2026-12-13T09:58:40+00:00"
+        },
+        {
+          "state": "deferred",
+          "why": "63.0 GiB of 68.0 GiB reserved",
+          "at": "2026-12-13T09:59:37+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261213T101546Z-152344921726867f",
+      "outputs": "20261213T101546Z-20735057aa7add6b",
+      "diff": "20261213T101546Z-25744891ebe25731",
+      "workdir": "20261213T101733Z-389148b86e4049c5"
+    }
+  },
+  "storage": {
+    "allocation": "20261213-094030-jvmcontract-18-phase-after-dae41a82.001.e6c06a",
+    "generation": "3902111b912755cb9ed23dfd60b4df14",
+    "access": "ordinary",
+    "review": {
+      "members": 57,
+      "bytes": 998838,
+      "allocation": "9a66cdad04643a3aa2868e03eb6f0421",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 4294967296,
+    "freeAtStartBytes": 331144364032,
+    "peakBytes": 3381395456,
+    "endBytes": 3381395456,
+    "retainedBytes": 3381395456,
+    "samples": 7,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3381374976,
+        "bytes": 3381374976,
+        "inodes": 132659
+      }
+    }
+  }
+}
