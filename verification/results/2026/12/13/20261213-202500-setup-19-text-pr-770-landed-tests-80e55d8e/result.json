@@ -1,0 +1,828 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e",
+  "title": "pr-770: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 2m16s, peak 957.7 MiB (estimated 30m00s, 4.0 GiB); 7 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/13/20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e.json",
+    "sha256": "28ac7e8d10690ae7efdf38302b61cbc6b82f926f5bff80624e0305a2e6af688f",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e",
+      "title": "pr-770: landed-tests on the prepared inputs",
+      "description": "A task of the setup setup-19-text (request verification/setups/setup-19-text/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/f0c5d25a4fea546a27ddaf7ab78e4fa23c65c5d7dcabf85196e1ed27a920e041.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "setup-19-text"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "pr-770",
+      "batch": {
+        "id": "setup-19-text",
+        "row": "pr-770-landed-tests",
+        "work": "80e55d8ea53f5f89cd153e8dcafbf5259f529f02a30d4b3ca583e9a92c46a7d4"
+      },
+      "submitted": {
+        "by": "Brief 19",
+        "at": "2026-12-13T20:25:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "f0c5d25a4fea546a27ddaf7ab78e4fa23c65c5d7dcabf85196e1ed27a920e041"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/setup-19-text/cases/pr-770.json fix verification/setups/setup-19-text/out/pr-770/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/setup-19-text/out/pr-770/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/setup-19-text/cases/pr-770.json parent verification/setups/setup-19-text/out/pr-770/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/setup-19-text/cases/pr-770.json transplant verification/setups/setup-19-text/out/pr-770/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/setup-19-text/out/pr-770/landed-tests/tests-fix.json",
+        "verification/setups/setup-19-text/out/pr-770/landed-tests/artifacts-fix.json",
+        "verification/setups/setup-19-text/out/pr-770/landed-tests/tests-parent.json",
+        "verification/setups/setup-19-text/out/pr-770/landed-tests/artifacts-parent.json",
+        "verification/setups/setup-19-text/out/pr-770/landed-tests/effective-pom-fix.xml",
+        "verification/setups/setup-19-text/out/pr-770/landed-tests/effective-pom-parent.xml",
+        "verification/setups/setup-19-text/out/pr-770/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "b6b0a86fcb72f8beb646f925fc03ba9d638ec566",
+  "runnerRoles": {
+    "source": "b6b0a86fcb72f8beb646f925fc03ba9d638ec566",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "8e667067708fe94648decb188694b89b514c1fa6",
+        "digest": "5f50a102e1c83f026472f61ea91ef6a7eef2ea93cd15f82d694e5bb0172824d5",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "f0c5d25a4fea546a27ddaf7ab78e4fa23c65c5d7dcabf85196e1ed27a920e041",
+          "bundleDigest": "33923e02bf88ad43e866ffac0d8c2692c7c2ea16cdeef5c527fcdf94921e1ba0",
+          "resolvedBy": {
+            "job": "20261213-210921-resolve-f0c5d25a4fea-pr-770-build-the-ja",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "8e667067708fe94648decb188694b89b514c1fa6",
+        "digest": "5f50a102e1c83f026472f61ea91ef6a7eef2ea93cd15f82d694e5bb0172824d5",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-13T21:14:35+00:00",
+  "finishedAt": "2026-12-13T21:17:08+00:00",
+  "wallSeconds": 153.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 796215,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "5f50a102e1c83f026472f61ea91ef6a7eef2ea93cd15f82d694e5bb0172824d5",
+      "commit": "8e667067708fe94648decb188694b89b514c1fa6",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1004265472,
+    "wallSeconds": 136.5,
+    "cpuSeconds": 124.0,
+    "memoryOfEstimate": 0.23,
+    "durationOfEstimate": 0.08
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/setup-19-text/cases/pr-770.json fix verification/setups/setup-19-text/out/pr-770/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 47.488,
+      "cpuSeconds": 44.064,
+      "cpuThrottledSeconds": 5.891,
+      "peakMemoryBytes": 868163584,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 159,
+        "bytes": 18205,
+        "sha256": "68aea62fda46b92de0ac305727e825dbc003fdedaeb3f6b0c585bece13d54080",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Finished at: 2026-12-13T21:15:33Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/srv/in-the-loop/proof-data/work/20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e/20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e.001.2f14d9/work/verification/setups/setup-19-text/out/pr-770/landed-tests/.build-pr-770-fix-c8g94ina/itl",
+        "[INFO] Error stacktraces are turned on.",
+        "[INFO] Scanning for projects...",
+        "[INFO] ",
+        "[INFO] ------------------< org.apache.commons:commons-text >-------------------",
+        "[INFO] Building Apache Commons Text 1.15.1-SNAPSHOT",
+        "[INFO]   from pom.xml",
+        "[INFO] --------------------------------[ jar ]---------------------------------",
+        "[INFO] ",
+        "[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ commons-text ---",
+        "[INFO] Wrote classpath file '/srv/in-the-loop/proof-data/work/20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e/20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e.001.2f14d9/work/verification/setups/setup-19-text/out/pr-770/landed-tests/.build-pr-770-fix-c8g94ina/tree/target/itl-tes",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  1.266 s",
+        "[INFO] Finished at: 2026-12-13T21:15:36Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/srv/in-the-loop/proof-data/work/20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e/20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e.001.2f14d9/work/verification/setups/setup-19-text/out/pr-770/landed-tests/.build-pr-770-fix-c8g94ina/itl",
+        "[INFO] Error stacktraces are turned on.",
+        "[INFO] Scanning for projects...",
+        "[INFO] ",
+        "[INFO] ------------------< org.apache.commons:commons-text >-------------------",
+        "[INFO] Building Apache Commons Text 1.15.1-SNAPSHOT",
+        "[INFO]   from pom.xml",
+        "[INFO] --------------------------------[ jar ]---------------------------------",
+        "[INFO] ",
+        "[INFO] --- help:3.5.1:effective-pom (default-cli) @ commons-text ---",
+        "[INFO] Effective-POM written to: /srv/in-the-loop/proof-data/work/20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e/20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e.001.2f14d9/work/verification/setups/setup-19-text/out/pr-770/landed-tests/effective-pom-fix.xml",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  1.233 s",
+        "[INFO] Finished at: 2026-12-13T21:15:38Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"pr-770\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.18.10.jar\", \"sha256\": \"9cfa3c71c8f07bfb5f4c3c68db7715940d792801eba82d346fc343f7bd7c2401\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from",
+        "binding control on commons-text-1.15.1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/commons/text/similarity/DamerauLevenshteinDistance.class changed it is not bound",
+        "2 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "org.apache.commons.text.similarity.DamerauLevenshteinDistanceTest"
+          ],
+          "executed": 479,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/setup-19-text/cases/pr-770.json parent verification/setups/setup-19-text/out/pr-770/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 47.508,
+      "cpuSeconds": 44.903,
+      "cpuThrottledSeconds": 6.866,
+      "peakMemoryBytes": 840572928,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 159,
+        "bytes": 18343,
+        "sha256": "4d8251172124246d428ecef081808668d05a7f3935c367c30ea89adc807730d1",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Finished at: 2026-12-13T21:16:21Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/srv/in-the-loop/proof-data/work/20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e/20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e.001.2f14d9/work/verification/setups/setup-19-text/out/pr-770/landed-tests/.build-pr-770-parent-4fu5h0b0/",
+        "[INFO] Error stacktraces are turned on.",
+        "[INFO] Scanning for projects...",
+        "[INFO] ",
+        "[INFO] ------------------< org.apache.commons:commons-text >-------------------",
+        "[INFO] Building Apache Commons Text 1.15.1-SNAPSHOT",
+        "[INFO]   from pom.xml",
+        "[INFO] --------------------------------[ jar ]---------------------------------",
+        "[INFO] ",
+        "[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ commons-text ---",
+        "[INFO] Wrote classpath file '/srv/in-the-loop/proof-data/work/20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e/20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e.001.2f14d9/work/verification/setups/setup-19-text/out/pr-770/landed-tests/.build-pr-770-parent-4fu5h0b0/tree/target/itl-",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  1.214 s",
+        "[INFO] Finished at: 2026-12-13T21:16:24Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/srv/in-the-loop/proof-data/work/20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e/20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e.001.2f14d9/work/verification/setups/setup-19-text/out/pr-770/landed-tests/.build-pr-770-parent-4fu5h0b0/",
+        "[INFO] Error stacktraces are turned on.",
+        "[INFO] Scanning for projects...",
+        "[INFO] ",
+        "[INFO] ------------------< org.apache.commons:commons-text >-------------------",
+        "[INFO] Building Apache Commons Text 1.15.1-SNAPSHOT",
+        "[INFO]   from pom.xml",
+        "[INFO] --------------------------------[ jar ]---------------------------------",
+        "[INFO] ",
+        "[INFO] --- help:3.5.1:effective-pom (default-cli) @ commons-text ---",
+        "[INFO] Effective-POM written to: /srv/in-the-loop/proof-data/work/20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e/20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e.001.2f14d9/work/verification/setups/setup-19-text/out/pr-770/landed-tests/effective-pom-parent.xml",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  1.259 s",
+        "[INFO] Finished at: 2026-12-13T21:16:26Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"pr-770\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.18.10.jar\", \"sha256\": \"9cfa3c71c8f07bfb5f4c3c68db7715940d792801eba82d346fc343f7bd7c2401\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from",
+        "binding control on commons-text-1.15.1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/commons/text/similarity/DamerauLevenshteinDistance.class changed it is not bound",
+        "2 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/setup-19-text/cases/pr-770.json transplant verification/setups/setup-19-text/out/pr-770/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 41.509,
+      "cpuSeconds": 34.998,
+      "cpuThrottledSeconds": 3.73,
+      "peakMemoryBytes": 1004265472,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 4831,
+        "bytes": 441294,
+        "sha256": "e1b7056d6583063bd00eb644a7d5bd5d2a63e4da7d9b3f4219e767ded8cf0590",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[ERROR] Tests run: 479, Failures: 72, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[ERROR] There are test failures.",
+        "",
+        "See /srv/in-the-loop/proof-data/work/20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e/20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e.001.2f14d9/work/verification/setups/setup-19-text/out/pr-770/landed-tests/.build-pr-770-transplant-nutekvt8/tree/target/surefire-reports for the ",
+        "See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ commons-text ---",
+        "[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e/20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e.001.2f14d9/work/verification/setups/setup-19-text/out/pr-770/landed-tests/.build-pr-770-transplant-nutekvt8/tree/target/commons-",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:test-jar (default) @ commons-text ---",
+        "[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e/20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e.001.2f14d9/work/verification/setups/setup-19-text/out/pr-770/landed-tests/.build-pr-770-transplant-nutekvt8/tree/target/commons-",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ commons-text ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:test-jar-no-fork (attach-sources) @ commons-text ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.2:makeAggregateBom (build-sbom-cyclonedx) @ commons-text ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.4:createSPDX (build-sbom-spdx) @ commons-text ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-text ---",
+        "[INFO] Running jdeps --generate-module-info /srv/in-the-loop/proof-data/work/20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e/20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e.001.2f14d9/work/verification/setups/setup-19-text/out/pr-770/landed-tests/.build-pr-770-transplant-nutekv",
+        "writing to /srv/in-the-loop/proof-data/work/20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e/20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e.001.2f14d9/work/verification/setups/setup-19-text/out/pr-770/landed-tests/.build-pr-770-transplant-nutekvt8/tree/target/moditect/org.apach",
+        "[INFO] Created module descriptor at /srv/in-the-loop/proof-data/work/20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e/20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e.001.2f14d9/work/verification/setups/setup-19-text/out/pr-770/landed-tests/.build-pr-770-transplant-nutekvt8/tree/",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-text ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  39.515 s",
+        "[INFO] Finished at: 2026-12-13T21:17:08Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"pr-770\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.18.10.jar\", \"sha256\": \"9cfa3c71c8f07bfb5f4c3c68db7715940d792801eba82d346fc343f7bd7c2401\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/setup-19-text/out/pr-770/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 804,
+      "sha256": "51b039888937bb41efda8746301cbc2d57efa63f8d2d781667f9ea7d76e23d89",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/setup-19-text/out/pr-770/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 67498,
+      "sha256": "e1de277017c7215b0ce9bd884595bb2ec94a7974586c282deb775294d1739234",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/setup-19-text/out/pr-770/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 852,
+      "sha256": "3b373c66f99c45e7231453b22e7396346e449cd50f255d61710dad95a9d17821",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/setup-19-text/out/pr-770/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 67501,
+      "sha256": "0d854a9bd3bb61b16d52cc1d9cc563071d1cf9eda030d86a2c9da5607f7cf984",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/setup-19-text/out/pr-770/landed-tests/effective-pom-fix.xml",
+      "change": "added",
+      "bytes": 153443,
+      "sha256": "a73870a7085c63c0e5d858f410f4eceaadcec7632fc7c1b370847b41c3b288b4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/setup-19-text/out/pr-770/landed-tests/effective-pom-parent.xml",
+      "change": "added",
+      "bytes": 153557,
+      "sha256": "e63eccf668de78b1158b5e26843eca0416b73f4df3822a585f18ce0b45a07e7b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/setup-19-text/out/pr-770/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 11994,
+      "sha256": "2dff200554a1db4ef8eb991ea7e9b312aee1968d8445ddc9622a87d140ae1a3f",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-13T21:19:36+00:00",
+    "applied": [
+      "verification/setups/setup-19-text/out/pr-770/landed-tests/tests-fix.json",
+      "verification/setups/setup-19-text/out/pr-770/landed-tests/artifacts-fix.json",
+      "verification/setups/setup-19-text/out/pr-770/landed-tests/tests-parent.json",
+      "verification/setups/setup-19-text/out/pr-770/landed-tests/artifacts-parent.json",
+      "verification/setups/setup-19-text/out/pr-770/landed-tests/effective-pom-fix.xml",
+      "verification/setups/setup-19-text/out/pr-770/landed-tests/effective-pom-parent.xml",
+      "verification/setups/setup-19-text/out/pr-770/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "9726306a52b564b91f4c35c8390fa5fe9a4516ec6f8fda09bd239f9b000b2218",
+    "disk": {
+      "resultBytes": 995328,
+      "retainedBytes": 3468169216
+    }
+  },
+  "attempt": {
+    "id": "20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e.001.2f14d9",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e/001-2f14d9",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "f0c5d25a4fea546a27ddaf7ab78e4fa23c65c5d7dcabf85196e1ed27a920e041",
+      "view": "/srv/in-the-loop/proof-data/work/20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e/20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e.001.2f14d9/readiness/f0c5d25a4fea546a",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e/20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e.001.2f14d9/readiness/f0c5d25a4fea546a/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e/20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e.001.2f14d9/readiness/f0c5d25a4fea546a/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e/20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e.001.2f14d9/readiness/f0c5d25a4fea546a/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "33923e02bf88ad43e866ffac0d8c2692c7c2ea16cdeef5c527fcdf94921e1ba0",
+      "receiptAt": "2026-12-13T21:14:15+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-text.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261213-210921-resolve-f0c5d25a4fea-pr-770-build-the-ja",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 14.9,
+  "declared": [
+    {
+      "path": "verification/setups/setup-19-text/out/pr-770/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e.001.2f14d9"
+    },
+    {
+      "path": "verification/setups/setup-19-text/out/pr-770/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e.001.2f14d9"
+    },
+    {
+      "path": "verification/setups/setup-19-text/out/pr-770/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e.001.2f14d9"
+    },
+    {
+      "path": "verification/setups/setup-19-text/out/pr-770/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e.001.2f14d9"
+    },
+    {
+      "path": "verification/setups/setup-19-text/out/pr-770/landed-tests/effective-pom-fix.xml",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e.001.2f14d9"
+    },
+    {
+      "path": "verification/setups/setup-19-text/out/pr-770/landed-tests/effective-pom-parent.xml",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e.001.2f14d9"
+    },
+    {
+      "path": "verification/setups/setup-19-text/out/pr-770/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e.001.2f14d9"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2975.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 153.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 14.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 136.5,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 124.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 136.5
+    },
+    "queue": {
+      "writtenAt": "2026-12-13T20:56:31+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-13T21:11:44+00:00",
+      "admittedAt": "2026-12-13T21:14:35+00:00",
+      "startedAt": "2026-12-13T21:14:35+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 171.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 1084.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261213-210921-resolve-f0c5d25a4fea-pr-770-build-the-ja for readiness f0c5d25a4fea has not finished",
+          "at": "2026-12-13T21:11:46+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261213T211708Z-82994560f9f39eec",
+      "outputs": "20261213T211708Z-8700897afbeeb124",
+      "diff": "20261213T211708Z-9009745f22166ca2"
+    }
+  },
+  "storage": {
+    "allocation": "20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e.001.2f14d9",
+    "generation": "eb47734046f0ad270774dd88364c27ab",
+    "access": "ordinary",
+    "review": {
+      "members": 42,
+      "bytes": 1209293,
+      "allocation": "f7d06909ff25540ee884aaef4a13b543",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 311722078208,
+    "peakBytes": 3721052160,
+    "endBytes": 3468132352,
+    "retainedBytes": 3468132352,
+    "samples": 11,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3721031680,
+        "bytes": 3468111872,
+        "inodes": 142713
+      }
+    }
+  }
+}
