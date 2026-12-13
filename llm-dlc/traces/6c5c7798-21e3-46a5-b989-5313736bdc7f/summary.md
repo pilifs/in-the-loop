@@ -42016,6 +42016,12 @@ change `uzwnuknopzks` · [log `601abea3c597`](https://terminalvalue.net/raw-trac
 
 Record the watcher’s progress on the single-agent run proof-follow-ups-2 before landing its work.
 
+### Record the brief queue's handover
+
+change `soqkollwqroy` · [log `601abea3c597`](https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/601abea3c5972e93d802fab56beaa6a74a4d9dc18150b5b67d3e62535f2d42b3.jsonl.gz)
+
+The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.
+
 ## Conversation
 
 Each prompt with the final reply to it, shortened where long. The [log](https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/601abea3c5972e93d802fab56beaa6a74a4d9dc18150b5b67d3e62535f2d42b3.jsonl.gz) has every step in between: reasoning, tool calls and their results.
