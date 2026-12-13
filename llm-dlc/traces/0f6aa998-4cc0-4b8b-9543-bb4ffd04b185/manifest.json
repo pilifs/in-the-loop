@@ -66,6 +66,14 @@
       "summary": "Record the watcher’s decisions and queue log for 17-one-session-per-brief-phase",
       "body": "Record the watcher’s progress on the single-agent run 17-one-session-per-brief-phase and its pre-landing review run 17-one-session-per-brief-phase-review before landing its work.",
       "log_sha256": "a8ec10b6468ac8c84694ed3724ebc845690ea4ab4ebcc19e0ca953ce7a1dce91"
+    },
+    {
+      "change_id": "zuqskonkqnmryzvzmzupmmvzryxqztro",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Join develop's copy of a queue-journal commit written twice",
+      "body": "The queue-journal commit wmymlrzw (Change the settings of durable-brief-records, 00:30Z on 2026-12-13) was written twice by two concurrent jj operations, 17 seconds apart, with the same parent and the same one-file diff (interdiff empty). The 00:20 checkpoint put the first copy (869b0c9a) on origin's develop, while the line was built on the second (dbedef01), so the checkpoint after brief 17's landing was refused: the line did not descend from develop. This merge makes the line descend from develop again without rewriting any commit other workspaces are built on. It changes no file.",
+      "log_sha256": "a8ec10b6468ac8c84694ed3724ebc845690ea4ab4ebcc19e0ca953ce7a1dce91"
     }
   ],
   "logs": {

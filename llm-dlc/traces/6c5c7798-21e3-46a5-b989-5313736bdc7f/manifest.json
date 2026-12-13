@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-13T01:43:07.339Z",
-  "duration_seconds": 2362541,
+  "ended": "2026-12-13T01:45:58.103Z",
+  "duration_seconds": 2362711,
   "stats": {
     "turns": 3885,
-    "api_calls": 17208,
-    "tool_calls": 15003,
+    "api_calls": 17213,
+    "tool_calls": 15008,
     "tool_errors": 152,
     "compactions": 41,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 42612,
-      "output_tokens": 7020796,
-      "cache_read_input_tokens": 5463175858,
-      "cache_creation_input_tokens": 24877356
+      "input_tokens": 42622,
+      "output_tokens": 7024571,
+      "cache_read_input_tokens": 5463953694,
+      "cache_creation_input_tokens": 24881730
     }
   },
   "tools": {
-    "Bash": 14389,
+    "Bash": 14394,
     "SendMessage": 297,
     "Edit": 95,
     "ToolSearch": 50,
@@ -687,24 +687,24 @@
     {
       "index": 41,
       "started": "2026-12-13T01:24:36.067Z",
-      "ended": "2026-12-13T01:43:07.339Z",
+      "ended": "2026-12-13T01:45:58.103Z",
       "turns": 3,
-      "api_calls": 18,
+      "api_calls": 23,
       "usage": {
-        "input_tokens": 42,
-        "output_tokens": 10966,
-        "cache_read_input_tokens": 2413904,
-        "cache_creation_input_tokens": 139769
+        "input_tokens": 52,
+        "output_tokens": 14741,
+        "cache_read_input_tokens": 3191740,
+        "cache_creation_input_tokens": 144143
       },
-      "peak_context_tokens": 153534
+      "peak_context_tokens": 157908
     }
   ],
   "log": {
-    "sha256": "3c7029883fbc25a00d53736f041881010d5fb8ea716e2ed9fcc638a2712887ba",
-    "bytes": 275448914,
-    "lines": 160314,
-    "gzip_bytes": 43980094,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/3c7029883fbc25a00d53736f041881010d5fb8ea716e2ed9fcc638a2712887ba.jsonl.gz"
+    "sha256": "ccbc4f6daadf8aef31600198051081ff1d50a0a485801c46eb8e870fce17a0b9",
+    "bytes": 275518824,
+    "lines": 160366,
+    "gzip_bytes": 43988566,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/ccbc4f6daadf8aef31600198051081ff1d50a0a485801c46eb8e870fce17a0b9.jsonl.gz"
   },
   "subagents": [
     {
@@ -50071,6 +50071,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "3c7029883fbc25a00d53736f041881010d5fb8ea716e2ed9fcc638a2712887ba"
+    },
+    {
+      "change_id": "zuqskonkqnmryzvzmzupmmvzryxqztro",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Join develop's copy of a queue-journal commit written twice",
+      "body": "The queue-journal commit wmymlrzw (Change the settings of durable-brief-records, 00:30Z on 2026-12-13) was written twice by two concurrent jj operations, 17 seconds apart, with the same parent and the same one-file diff (interdiff empty). The 00:20 checkpoint put the first copy (869b0c9a) on origin's develop, while the line was built on the second (dbedef01), so the checkpoint after brief 17's landing was refused: the line did not descend from develop. This merge makes the line descend from develop again without rewriting any commit other workspaces are built on. It changes no file.",
+      "log_sha256": "ccbc4f6daadf8aef31600198051081ff1d50a0a485801c46eb8e870fce17a0b9"
     }
   ],
   "logs": {
@@ -65342,6 +65350,12 @@
       "lines": 154397,
       "gzip_bytes": 41796030,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/cca20aa4b4c1a7be8c65f315231b99a8c6d74d52ccc25088b2a6c5d5e8caec2e.jsonl.gz"
+    },
+    "ccbc4f6daadf8aef31600198051081ff1d50a0a485801c46eb8e870fce17a0b9": {
+      "bytes": 275518824,
+      "lines": 160366,
+      "gzip_bytes": 43988566,
+      "url": null
     },
     "cccabf1f4bdcd622818d45f1624f05d0fa5b98aca837364550cb66ddc71db21b": {
       "bytes": 125339185,
