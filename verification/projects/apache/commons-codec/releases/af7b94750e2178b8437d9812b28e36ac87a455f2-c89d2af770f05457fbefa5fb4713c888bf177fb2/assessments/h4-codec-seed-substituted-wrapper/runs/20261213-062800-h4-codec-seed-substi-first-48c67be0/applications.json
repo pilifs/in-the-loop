@@ -1,0 +1,207 @@
+{
+  "schema": "lean-application-attempt/v1",
+  "planSha256": "0e843d91374e843e398308912f5a2ce7579fa57e6f01618eb9eb05cd6a2a7fca",
+  "work": "fbd775d5a1a591e179f01a0ce3a963232a4f8e1384cad2c8b6f10f108c6430b6",
+  "job": "20261213-062800-h4-codec-seed-substi-first-48c67be0",
+  "attempt": "20261213-062800-h4-codec-seed-substi-first-48c67be0.001.a8419c",
+  "modelSha256": "d5aaddd65f192f75e81e66280c58514b07454f0cd92a7e3ac251522920db530f",
+  "sides": {
+    "parent": {
+      "schema": "lean-java-application/v2",
+      "modelId": "2be5ed608c6f5497671dd21627e53b7f2a7f7bb0c50adce62097d9f12c00668c",
+      "side": "parent",
+      "revision": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+      "claim": "seed-128",
+      "domain": "Arbitrary 16-byte block sequences and 32-bit signed vs unsigned seed extension; arbitrary-length Java loop correspondence open",
+      "binding": {
+        "side": "parent",
+        "revision": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+        "release": "1.14",
+        "wrapperKind": "1.14-unsigned-delegate",
+        "algorithm": "murmur3-x64-128-seed",
+        "claim": "seed-128",
+        "domain": "Arbitrary 16-byte block sequences and 32-bit signed vs unsigned seed extension; arbitrary-length Java loop correspondence open",
+        "member": "org/apache/commons/codec/digest/MurmurHash3#hash128([BIII)[J",
+        "jarSha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
+        "archiveSha256": "9e701d13c191e2aab5fa122c3cea5e9aad873ef450dc5d6da18ffa7f72e1a7d2",
+        "jdkLockPath": "verification/setups/formal-verification-opportunities/input-lock.json",
+        "jdkLockSha256": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee",
+        "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+        "required": [
+          "Seed128.step_inj",
+          "Seed128.avalanche_inj",
+          "Seed128.output_inj",
+          "Seed128.signed_seed_boundary"
+        ]
+      },
+      "correspondence": "codec-seed-128/v1",
+      "binderSha256": "78b8f33a0120fb6c9005f915519ac94110edb3cb05fb855882f620a3487f5f0e",
+      "status": "open",
+      "firstBlocker": "release 1.14 wrapper bytecode (1.14-unsigned-delegate) and archive bindings verified; arbitrary-length Java loop correspondence to Seed128.output remains open",
+      "evidence": {
+        "release": "1.14",
+        "artifact": "commons-codec-1.14.jar",
+        "jarSha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
+        "classSha256": "69a0315c33c1e7d02f82f56fb878b3b5473e927e77d03ee3010c3858a67e1813",
+        "member": "org/apache/commons/codec/digest/MurmurHash3#hash128([BIII)[J",
+        "domain": "Arbitrary 16-byte block sequences and 32-bit signed vs unsigned seed extension; arbitrary-length Java loop correspondence open",
+        "wrapperKind": "1.14-unsigned-delegate",
+        "wrapperInstructions": 6,
+        "wrapperHead": [
+          [
+            0,
+            "aload_0",
+            "",
+            ""
+          ],
+          [
+            1,
+            "iload_1",
+            "",
+            ""
+          ],
+          [
+            2,
+            "iload_2",
+            "",
+            ""
+          ],
+          [
+            3,
+            "iload_3",
+            "",
+            ""
+          ],
+          [
+            4,
+            "invokestatic",
+            "#",
+            "Method hash128x64:([BIII)[J"
+          ],
+          [
+            7,
+            "areturn",
+            "",
+            ""
+          ]
+        ],
+        "unsignedWrapper": [
+          [
+            0,
+            "aload_0",
+            "",
+            ""
+          ],
+          [
+            1,
+            "iload_1",
+            "",
+            ""
+          ],
+          [
+            2,
+            "iload_2",
+            "",
+            ""
+          ],
+          [
+            3,
+            "iload_3",
+            "",
+            ""
+          ],
+          [
+            4,
+            "i2l",
+            "",
+            ""
+          ],
+          [
+            5,
+            "ldc2_w",
+            "#",
+            "long 4294967295l"
+          ],
+          [
+            8,
+            "land",
+            "",
+            ""
+          ],
+          [
+            9,
+            "invokestatic",
+            "#",
+            "Method hash128x64:([BIIJ)[J"
+          ],
+          [
+            12,
+            "areturn",
+            "",
+            ""
+          ]
+        ],
+        "common14And15": {
+          "body": {
+            "instructions": 386,
+            "sha256": "52ab839f3ab7f71f261e6bd5f1db1de37cf96ad9f737d1edfb9fbc22929bc665"
+          },
+          "avalanche": {
+            "instructions": 28,
+            "sha256": "98efdd8acfccf4899666ded474e7313641e417a8465aa8791a64814bd8bc3b2e"
+          },
+          "readWord": {
+            "instructions": 84,
+            "sha256": "c128e7d55bcbbf02dca976bebe8bd4943794241dcb3179afe50817bff1d96523"
+          }
+        },
+        "callersSha256": {
+          "extended/CodecChanges.java": "f76b87b613b3568b72ec99104de1561cf43299a13cfd2fb122195c452c33a5e5",
+          "extended/CodecPublic.java": "b6411ea381a4a320b0eda337da6c8bbb5ca6557edf68b5807977823ddaf6d020"
+        },
+        "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+        "archive": "9e701d13c191e2aab5fa122c3cea5e9aad873ef450dc5d6da18ffa7f72e1a7d2",
+        "scope": "Executable algebra over fixed-width bit vectors and finite byte lists. Original Java correspondence is measured separately on the released caller and its bounds.",
+        "bindingVerified": true,
+        "correspondenceBlocker": "release 1.14 wrapper bytecode (1.14-unsigned-delegate) and archive bindings verified; arbitrary-length Java loop correspondence to Seed128.output remains open"
+      },
+      "applicationId": "eaa0eef66eae8ff55fb752d50ed86bbf178ba62a6302403fd4aa7258fa1dcded"
+    },
+    "fix": {
+      "schema": "lean-java-application/v2",
+      "modelId": "2be5ed608c6f5497671dd21627e53b7f2a7f7bb0c50adce62097d9f12c00668c",
+      "side": "fix",
+      "revision": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
+      "claim": "substituted-wrapper",
+      "domain": "Negative trial: 1.14 wrapper supplied for 1.15-locked Seed128 binding",
+      "binding": {
+        "side": "fix",
+        "revision": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
+        "release": "1.15",
+        "observedRelease": "1.14",
+        "wrapperKind": "1.15-signed-wrapper",
+        "algorithm": "murmur3-x64-128-seed",
+        "claim": "substituted-wrapper",
+        "domain": "Negative trial: 1.14 wrapper supplied for 1.15-locked Seed128 binding",
+        "member": "org/apache/commons/codec/digest/MurmurHash3#hash128([BIII)[J",
+        "jarSha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63",
+        "observedJarSha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
+        "archiveSha256": "9e701d13c191e2aab5fa122c3cea5e9aad873ef450dc5d6da18ffa7f72e1a7d2",
+        "jdkLockPath": "verification/setups/formal-verification-opportunities/input-lock.json",
+        "jdkLockSha256": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee",
+        "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+        "required": [
+          "Seed128.step_inj",
+          "Seed128.avalanche_inj",
+          "Seed128.output_inj",
+          "Seed128.signed_seed_boundary"
+        ]
+      },
+      "correspondence": "codec-seed-128/v1",
+      "binderSha256": "78b8f33a0120fb6c9005f915519ac94110edb3cb05fb855882f620a3487f5f0e",
+      "status": "open",
+      "firstBlocker": "substituted wrapper mismatch: release 1.15 requires 1.15-signed-wrapper, observed 1.14-unsigned-delegate (wrapper instructions=6, jar=a128e4f93fab)",
+      "applicationId": "c058af0e1d97f57979ac965f99f611352047dc986f9e9862b9db9b8d083316a5"
+    }
+  }
+}
