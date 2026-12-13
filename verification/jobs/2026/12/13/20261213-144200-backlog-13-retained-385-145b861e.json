@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-144200-backlog-13-retained-385-145b861e",
+  "title": "Review https://github.com/aeron-io/agrona/pull/385 on the pinned landed change",
+  "description": "Check rejected Java copies before any further receiver operation",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-agrona-385-e9e520b83be8",
+  "batch": {
+    "id": "backlog-13-retained",
+    "row": "385",
+    "work": "145b861e5d09e9cb0c74ed21b902995e0a1504c8a152fe25e2147383e90f7c10"
+  },
+  "submitted": {
+    "at": "2026-12-13T14:42:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "b8dbe120b22fd42246c16a8c6029bd8b9bd9ee16fe906c3f9f78c6f690de5edf"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "1m",
+    "timeout": "5m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 verification/experiments/proof-backlog-sweep/replay.py verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1 3274dd83f8fa3ca01ca156c4c8263d3e0329bac8d0d8aa946134bb1fa20fa7ac 9ec519b4be57094bf1eaa76e03e558b9f91dfbbfd37c7cc7a8674dab26d4344e f96133f021e9a4140a767c18cb33a680c0cdd38646e67a4427c0a37ab6fb8aa9",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1/runs"
+  ]
+}

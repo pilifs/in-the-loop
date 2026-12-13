@@ -1,0 +1,126 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/reactor/reactor-core/pull/4440",
+  "revisions": {
+    "parent": "23630dfe55bc874ff4e2f375f04380d228f8ec46",
+    "fix": "4879646289bab14c87c9704fa518b1f1cd55152a"
+  },
+  "assessment": "backlog-13-v1",
+  "routingSha256": "f5f93020181459f6aaf926d981bd61ad73af6298940e4693581c0b0cad230da7",
+  "summary": "Cancel synchronously inside onSubscribe before refCount(1) can connect",
+  "entry": "Flux.never().publish().refCount(1) with synchronous BaseSubscriber cancellation",
+  "priorWork": "Transfer-20 P18 observed two complete cycles. A single actor now cancels during subscription and then repeats those cycles.",
+  "brief": "llm-dlc/loops/13-proof-backlog-sweep.md",
+  "claims": [
+    {
+      "id": "early",
+      "role": "Intent",
+      "statement": "The parent reaches upstream and cancels it. The fix avoids that connection. Later ordinary cycles still balance.",
+      "domain": "One cancel inside hookOnSubscribe, then two ordinary subscriptions closed after subscribe returns.",
+      "basis": "A subscriber that cancels before connection leaves no active demand. Record actual upstream subscribe and cancel callbacks separately.",
+      "falsifier": "Both connect, neither connects, callbacks are unbalanced, or either later cycle fails.",
+      "control": "cycles",
+      "expected": {
+        "parent": {
+          "return": "cancel returned connect disconnect next connect active disconnect disposed connect active disconnect disposed"
+        },
+        "fix": {
+          "return": "cancel returned next connect active disconnect disposed connect active disconnect disposed"
+        }
+      },
+      "deployment": "pins",
+      "subjectId": "subject-af0190bfc1b8",
+      "observerChallenge": {
+        "alternative": "Both connect, neither connects, callbacks are unbalanced, or either later cycle fails.",
+        "observation": "One cancel inside hookOnSubscribe, then two ordinary subscriptions closed after subscribe returns.",
+        "independentControl": "Both original deployments connect and disconnect once per complete cycle."
+      },
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "fa369cb481578dc6a305e0d84a48dff34cff260f8e73f07b3f5b7e3977d6b350",
+          "reactor.core.publisher.FluxRefCount": "d8294cc152720cea64098f77aef5e04b7b591187670b01f95eb008399050be04",
+          "reactor.core.publisher.FluxPublish": "bf4f2adf25631412b7cfd50be27895f1ca35dbbe0433a8c68cbed272e25d2ac2"
+        },
+        "parent": {
+          "PublicCaller": "fa369cb481578dc6a305e0d84a48dff34cff260f8e73f07b3f5b7e3977d6b350",
+          "reactor.core.publisher.FluxRefCount": "5099ce44a9acca94d5cfcd1f33bda6340ceef6775816645af22e68ed6b1cf356",
+          "reactor.core.publisher.FluxPublish": "bf4f2adf25631412b7cfd50be27895f1ca35dbbe0433a8c68cbed272e25d2ac2"
+        }
+      }
+    },
+    {
+      "id": "cycles",
+      "role": "Control",
+      "statement": "Both original deployments connect and disconnect once per complete cycle.",
+      "domain": "Two sequential subscription and disposal cycles.",
+      "basis": "Each disposal follows one live connection, as in the original P18 control.",
+      "falsifier": "A missing or extra connection or disconnection.",
+      "control": "cycles",
+      "expected": {
+        "parent": {
+          "return": "connect active disconnect disposed connect active disconnect disposed"
+        },
+        "fix": {
+          "return": "connect active disconnect disposed connect active disconnect disposed"
+        }
+      },
+      "deployment": "pins",
+      "subjectId": "subject-af0190bfc1b8",
+      "observerChallenge": {
+        "alternative": "A missing or extra connection or disconnection.",
+        "observation": "Two sequential subscription and disposal cycles.",
+        "independentControl": "Both original deployments connect and disconnect once per complete cycle."
+      },
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "fa369cb481578dc6a305e0d84a48dff34cff260f8e73f07b3f5b7e3977d6b350",
+          "reactor.core.publisher.FluxRefCount": "d8294cc152720cea64098f77aef5e04b7b591187670b01f95eb008399050be04",
+          "reactor.core.publisher.FluxPublish": "bf4f2adf25631412b7cfd50be27895f1ca35dbbe0433a8c68cbed272e25d2ac2"
+        },
+        "parent": {
+          "PublicCaller": "fa369cb481578dc6a305e0d84a48dff34cff260f8e73f07b3f5b7e3977d6b350",
+          "reactor.core.publisher.FluxRefCount": "5099ce44a9acca94d5cfcd1f33bda6340ceef6775816645af22e68ed6b1cf356",
+          "reactor.core.publisher.FluxPublish": "bf4f2adf25631412b7cfd50be27895f1ca35dbbe0433a8c68cbed272e25d2ac2"
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "limitations": [
+    "First-parent pins only. The unresolved aggregate patch, multiple actors, stress and all schedules remain open."
+  ],
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/reactor/reactor-core/4440/23630dfe55bc874ff4e2f375f04380d228f8ec46-4879646289bab14c87c9704fa518b1f1cd55152a/assessments/backlog-13-v1/public",
+    "setupTask": "landed-tests",
+    "provider": "reactor.core.publisher.FluxRefCount",
+    "runtimeSha256": "ab22ad11faf43d7909bf29e0f337f7adff74d80e48272a4a4249f0b41e139f8b"
+  },
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    }
+  },
+  "verificationBatch": {
+    "name": "backlog-13-retained",
+    "row": "4440"
+  },
+  "registeredResolution": {
+    "key": "58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f",
+    "file": "retained.json",
+    "sha256": "27c1efa6d44ac370f3c1eedcc718f1a4f288935ecb99d3debd33d4953798e0d5",
+    "adapter": "verification/experiments/proof-backlog-sweep/replay.py",
+    "adapterSha256": "9ec519b4be57094bf1eaa76e03e558b9f91dfbbfd37c7cc7a8674dab26d4344e"
+  }
+}

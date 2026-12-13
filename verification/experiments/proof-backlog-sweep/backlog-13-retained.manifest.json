@@ -1,0 +1,185 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "backlog-13-retained",
+  "created": "2026-12-13T14:42:00Z",
+  "title": "First new observations on the exact resolution archives",
+  "template": {},
+  "rows": [
+    {
+      "row": "6046",
+      "override": {
+        "title": "Review https://github.com/junit-team/junit-framework/pull/6046 on the pinned landed change",
+        "description": "Observe a forced collision between two independent JUnit directory requests",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-junit-framework-6046-0e72c49458a2",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "f10f2dba8450d4d1017b5e673aad52e25cbdbf60b5ffeb81ed426ee6507567bb"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 1,
+          "memory": "1G",
+          "duration": "1m",
+          "timeout": "5m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 verification/experiments/proof-backlog-sweep/replay.py verification/projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/assessments/backlog-13-v1 1aeaf8238f568b9ec2d432f87932a34a26ecbf3a8ef13508e65bd438d0883be5 9ec519b4be57094bf1eaa76e03e558b9f91dfbbfd37c7cc7a8674dab26d4344e 0c6f4e7831fe3fed5a7aadabf55eb49f33db0d3863925adf04764276fe564cf6",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/assessments/backlog-13-v1/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    },
+    {
+      "row": "1459",
+      "override": {
+        "title": "Review https://github.com/apache/arrow-java/pull/1459 on the pinned landed change",
+        "description": "Read the child allocator at the failed Flight SQL statement handoff",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-arrow-java-1459-366a8680452d",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "aeab9f1fdc0d20af014a7f2bd927685b9d38efa476a99ea9cc6f288a95c4061b"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 1,
+          "memory": "1G",
+          "duration": "1m",
+          "timeout": "5m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 verification/experiments/proof-backlog-sweep/replay.py verification/projects/apache/arrow-java/1459/1ba29db6142f94329e3db8367b1e3fd4e48b6f30-1c571606649af3065d3352a8499d7ab811ac9670/assessments/backlog-13-v1 3b7731e020a8137f1a10486b0e76b92c43d7d22f2593437c15cdfcc7ec56999f 9ec519b4be57094bf1eaa76e03e558b9f91dfbbfd37c7cc7a8674dab26d4344e af3de94e79189757777562f982f2d177178b29fb6e41cdc4937e0a8c9711d678",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/arrow-java/1459/1ba29db6142f94329e3db8367b1e3fd4e48b6f30-1c571606649af3065d3352a8499d7ab811ac9670/assessments/backlog-13-v1/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    },
+    {
+      "row": "385",
+      "override": {
+        "title": "Review https://github.com/aeron-io/agrona/pull/385 on the pinned landed change",
+        "description": "Check rejected Java copies before any further receiver operation",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-agrona-385-e9e520b83be8",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "b8dbe120b22fd42246c16a8c6029bd8b9bd9ee16fe906c3f9f78c6f690de5edf"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 1,
+          "memory": "1G",
+          "duration": "1m",
+          "timeout": "5m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 verification/experiments/proof-backlog-sweep/replay.py verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1 3274dd83f8fa3ca01ca156c4c8263d3e0329bac8d0d8aa946134bb1fa20fa7ac 9ec519b4be57094bf1eaa76e03e558b9f91dfbbfd37c7cc7a8674dab26d4344e f96133f021e9a4140a767c18cb33a680c0cdd38646e67a4427c0a37ab6fb8aa9",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    },
+    {
+      "row": "4440",
+      "override": {
+        "title": "Review https://github.com/reactor/reactor-core/pull/4440 on the pinned landed change",
+        "description": "Cancel synchronously inside onSubscribe before refCount(1) can connect",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-reactor-core-4440-d625e19e6bd7",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "397fdf4bfd8978b91de08c644da7d3ca5da6f66f86232e7ea601fc6cf98a38a0"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 1,
+          "memory": "1G",
+          "duration": "1m",
+          "timeout": "5m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 verification/experiments/proof-backlog-sweep/replay.py verification/projects/reactor/reactor-core/4440/23630dfe55bc874ff4e2f375f04380d228f8ec46-4879646289bab14c87c9704fa518b1f1cd55152a/assessments/backlog-13-v1 2bdf75ec112722af9340bf57fc3ed2ab5e5f4fd7d59770e25bf802dcb4b0a6e8 9ec519b4be57094bf1eaa76e03e558b9f91dfbbfd37c7cc7a8674dab26d4344e 27c1efa6d44ac370f3c1eedcc718f1a4f288935ecb99d3debd33d4953798e0d5",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/reactor/reactor-core/4440/23630dfe55bc874ff4e2f375f04380d228f8ec46-4879646289bab14c87c9704fa518b1f1cd55152a/assessments/backlog-13-v1/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    }
+  ]
+}

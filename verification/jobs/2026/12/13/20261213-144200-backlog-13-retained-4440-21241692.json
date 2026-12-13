@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-144200-backlog-13-retained-4440-21241692",
+  "title": "Review https://github.com/reactor/reactor-core/pull/4440 on the pinned landed change",
+  "description": "Cancel synchronously inside onSubscribe before refCount(1) can connect",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-reactor-core-4440-d625e19e6bd7",
+  "batch": {
+    "id": "backlog-13-retained",
+    "row": "4440",
+    "work": "21241692a32fb697f75b029d69ec5536d054105919ff86a339ed8752de73b214"
+  },
+  "submitted": {
+    "at": "2026-12-13T14:42:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "397fdf4bfd8978b91de08c644da7d3ca5da6f66f86232e7ea601fc6cf98a38a0"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "1m",
+    "timeout": "5m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 verification/experiments/proof-backlog-sweep/replay.py verification/projects/reactor/reactor-core/4440/23630dfe55bc874ff4e2f375f04380d228f8ec46-4879646289bab14c87c9704fa518b1f1cd55152a/assessments/backlog-13-v1 2bdf75ec112722af9340bf57fc3ed2ab5e5f4fd7d59770e25bf802dcb4b0a6e8 9ec519b4be57094bf1eaa76e03e558b9f91dfbbfd37c7cc7a8674dab26d4344e 27c1efa6d44ac370f3c1eedcc718f1a4f288935ecb99d3debd33d4953798e0d5",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/reactor/reactor-core/4440/23630dfe55bc874ff4e2f375f04380d228f8ec46-4879646289bab14c87c9704fa518b1f1cd55152a/assessments/backlog-13-v1/runs"
+  ]
+}
