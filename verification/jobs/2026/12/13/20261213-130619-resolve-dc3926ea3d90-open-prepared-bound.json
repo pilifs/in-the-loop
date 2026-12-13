@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-130619-resolve-dc3926ea3d90-open-prepared-bound",
+  "title": "Resolve readiness dc3926ea3d90: Open prepared boundary inputs for proof-follow-ups",
+  "description": "Makes the operation in verification/readiness/dc3926ea3d90cd8043fccb1f577ca493adb3960b3eb7ccbd54436b40c680acb3.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261213-125815-read-the-first-xxh32-stripe-on-both-sign-34519bd4881e.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "dc3926ea3d90cd8043fccb1f577ca493adb3960b3eb7ccbd54436b40c680acb3"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261213-125815-read-the-first-xxh32-stripe-on-both-sign-34519bd4881e"
+    ],
+    "paths": [
+      "verification/readiness/dc3926ea3d90cd8043fccb1f577ca493adb3960b3eb7ccbd54436b40c680acb3.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "proof-follow-ups-boundary",
+  "submitted": {
+    "at": "2026-12-13T13:06:19+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the proof-follow-ups-brief run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "e6f6587239b1e84e0d237a592104dda271040d3a"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "2G",
+    "duration": "20m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/dc3926ea3d90cd8043fccb1f577ca493adb3960b3eb7ccbd54436b40c680acb3.json --receipt verification/readiness/receipts/dc3926ea3d90cd8043fccb1f577ca493adb3960b3eb7ccbd54436b40c680acb3.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/dc3926ea3d90cd8043fccb1f577ca493adb3960b3eb7ccbd54436b40c680acb3.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
