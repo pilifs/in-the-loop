@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a263da-e69f-7f21-9b83-4e92067fd17d",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "Review and implement `~/code/scripts/analysis/in-the-loop-merge-intake-hardening-brief.md`. Be aspirational with how you approach the work to maximize quality and efficiency.\n\nThe brief for this work ",
   "client": {
@@ -9,29 +9,30 @@
     "version": "0.174.0"
   },
   "models": [
-    "gpt-6.2-astra"
+    "gpt-6.2-astra",
+    "gpt-6.3-astra"
   ],
   "started": "2026-12-11T06:47:00.510Z",
-  "ended": "2026-12-13T00:39:50.369Z",
-  "duration_seconds": 150770,
+  "ended": "2026-12-13T04:09:57.933Z",
+  "duration_seconds": 163377,
   "stats": {
-    "turns": 10,
-    "api_calls": 1292,
-    "tool_calls": 3633,
-    "tool_errors": 98,
+    "turns": 11,
+    "api_calls": 1311,
+    "tool_calls": 3728,
+    "tool_errors": 100,
     "compactions": 8,
     "peak_context_tokens": 551049,
     "usage": {
-      "input_tokens": 2395471,
-      "output_tokens": 691657,
-      "cache_read_input_tokens": 310786176,
+      "input_tokens": 2523071,
+      "output_tokens": 699084,
+      "cache_read_input_tokens": 312661760,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2228,
-    "exec": 1202,
-    "apply_patch": 130,
+    "Bash": 2304,
+    "exec": 1220,
+    "apply_patch": 131,
     "wait": 73
   },
   "files_touched": [
@@ -86,6 +87,7 @@
     "verification/experiments/merge-intake-hardening/register.py",
     "verification/experiments/merge-intake-hardening/replay.py",
     "verification/experiments/merge-intake-hardening/windows.json",
+    "verification/experiments/merged-pr-effort/protocol.md",
     "~/.cache/in-the-loop/agent-tmp/d338b519-2940-401f-ae58-7a6af38bc9dc/brief17-results-draft.md",
     "~/.cache/in-the-loop/agent-tmp/d338b519-2940-401f-ae58-7a6af38bc9dc/brief17-rollout.py",
     "~/.cache/in-the-loop/agent-tmp/d338b519-2940-401f-ae58-7a6af38bc9dc/intake-4-repair-readback.py",
@@ -214,24 +216,24 @@
     {
       "index": 8,
       "started": "2026-12-13T00:35:40.189Z",
-      "ended": "2026-12-13T00:39:50.369Z",
-      "turns": 1,
-      "api_calls": 17,
+      "ended": "2026-12-13T04:09:57.933Z",
+      "turns": 2,
+      "api_calls": 36,
       "usage": {
-        "input_tokens": 39311,
-        "output_tokens": 8252,
-        "cache_read_input_tokens": 712576,
+        "input_tokens": 166911,
+        "output_tokens": 15679,
+        "cache_read_input_tokens": 2588160,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 55722
+      "peak_context_tokens": 138635
     }
   ],
   "log": {
-    "sha256": "7ccd92d94504e618b1e4d03cadadb521b6807111c588224580ccb9800e8ee69b",
-    "bytes": 25615386,
-    "lines": 11484,
-    "gzip_bytes": 5116741,
-    "path": "llm-dlc/traces/01a263da-e69f-7f21-9b83-4e92067fd17d/logs/7ccd92d94504e618b1e4d03cadadb521b6807111c588224580ccb9800e8ee69b.jsonl.gz"
+    "sha256": "e5eed15907003718c43d7f59e8409f135f3b2e6383e18669b0626c1a3f7bfdf6",
+    "bytes": 26680494,
+    "lines": 11679,
+    "gzip_bytes": 5393846,
+    "path": "llm-dlc/traces/01a263da-e69f-7f21-9b83-4e92067fd17d/logs/e5eed15907003718c43d7f59e8409f135f3b2e6383e18669b0626c1a3f7bfdf6.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -554,6 +556,14 @@
       "summary": "Preserve whole-brief handoffs and publish the 15-PR rehearsal",
       "body": "Verify the full phase and position receipt histories before reusing them. Honor a persisted whole-brief claim during the launch acknowledgement gap, check the roster and isolation on entry, and reserve the final session slot for domain. Regressions passed 2,254 checks across 116 affected suites with no skips (766c39325de34ea592d8d32b515927dc).\n\nThe local watcher replay used one generation, one setup and one domain controller for 15 disclosed PRs. Two concurrent return polls resumed the same domain owner. All 15 original review digests matched. Five later briefs exercised advance preparation, a global hold and a reorder. A clean extraction of the two-position external handoff returned the original operator instruction with zero generator starts.\n\nThe results page preserves both isolated job failures. A later runner attempt needs a verified jj tool in its task filesystem. Default rollout awaits an already-owed ordinary commission with real provider turns and two job-backed reviews owned by its domain session. The replay started no provider sessions and establishes no paid savings.",
       "log_sha256": "26edd1164a82f3b15d60d57ada9e2b649b71d2651128f03145f9f98d64203fbd"
+    },
+    {
+      "change_id": "kzttvnoqurnsunprzntnkotwpntvzrxw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preregister the independent Core effort comparison",
+      "body": "Freeze the complete post-landing Core interval and reconciliation back to the prior frontier before polling GitHub. Record the fixed wave override, adaptive v2 configuration, evidence cutoff, isolated first attempts, sampling, budgets and stopping rules. Verified all 20 input digests and both prerequisite ancestors. The live policy loader resolved all eight tier and arm combinations, including the supported ultra, high and max control. The changed-test selector found no executable changes.",
+      "log_sha256": "e5eed15907003718c43d7f59e8409f135f3b2e6383e18669b0626c1a3f7bfdf6"
     }
   ],
   "logs": {
@@ -647,12 +657,6 @@
       "gzip_bytes": 1219477,
       "url": "https://terminalvalue.net/raw-traces/01a263da-e69f-7f21-9b83-4e92067fd17d/7449d0e765d4079d6dfce3c88a42123ebcc00fce8731061adb649ab4276a8958.jsonl.gz"
     },
-    "7ccd92d94504e618b1e4d03cadadb521b6807111c588224580ccb9800e8ee69b": {
-      "bytes": 25615386,
-      "lines": 11484,
-      "gzip_bytes": 5116741,
-      "url": null
-    },
     "8dee8907ee4a8499df3c0d6cc8f1b45e95f7531254ec9dc071fe519c7bc278b4": {
       "bytes": 13205098,
       "lines": 5934,
@@ -730,6 +734,12 @@
       "lines": 1630,
       "gzip_bytes": 677660,
       "url": "https://terminalvalue.net/raw-traces/01a263da-e69f-7f21-9b83-4e92067fd17d/de674d0645198cb3b40e3424a6926357449912679cc8cd951d7d974e92332814.jsonl.gz"
+    },
+    "e5eed15907003718c43d7f59e8409f135f3b2e6383e18669b0626c1a3f7bfdf6": {
+      "bytes": 26680494,
+      "lines": 11679,
+      "gzip_bytes": 5393846,
+      "url": null
     },
     "f47b8098cba350c63a8c9ef2711d17764819ca920ae64407c31d5409b78ea3d4": {
       "bytes": 23305466,
