@@ -1,0 +1,275 @@
+--- /dev/null
++++ b/verification/setups/proof-follow-ups/pins.json
+@@ -0,0 +1,272 @@
++{
++  "schema": "itl-input-pins/v1",
++  "batch": "proof-follow-ups",
++  "state": "pinned",
++  "pinnedAt": "2026-12-13T11:31:56+00:00",
++  "sourceHistoryVersion": 1,
++  "job": "20261213-100000-proof-follow-ups-pin-pin-2afa3cbf",
++  "inputs": "22368cbff2360e791a098047e7d245fee60ed1ea42e381782bca6e7c4f352e26",
++  "keys": "~/.cache/in-the-loop/merged-pr-links-n01-n05/keys",
++  "entries": [
++    {
++      "id": "source:commons-codec",
++      "kind": "git-mirror",
++      "name": "commons-codec",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-codec-full.git",
++      "url": "https://github.com/apache/commons-codec.git",
++      "how": "held"
++    },
++    {
++      "id": "revision:commons-codec@beafa49f88be397f89b78d125d2c7c52b0114006",
++      "kind": "revision",
++      "source": "commons-codec",
++      "commit": "beafa49f88be397f89b78d125d2c7c52b0114006",
++      "cases": [
++        {
++          "case": "codec-xxh32",
++          "as": "1.13"
++        }
++      ],
++      "inMirror": true,
++      "tree": "1e6c285443635b987e2bc4f79ecafe2e507661ab",
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "revision:commons-codec@af7b94750e2178b8437d9812b28e36ac87a455f2",
++      "kind": "revision",
++      "source": "commons-codec",
++      "commit": "af7b94750e2178b8437d9812b28e36ac87a455f2",
++      "cases": [
++        {
++          "case": "codec-xxh32",
++          "as": "1.14"
++        }
++      ],
++      "inMirror": true,
++      "tree": "b74f97093472b2826798aef5f61629f321c0da0d",
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "revision:commons-codec@33491ff84299cc1a48031fba066e6e69f21e1861",
++      "kind": "revision",
++      "source": "commons-codec",
++      "commit": "33491ff84299cc1a48031fba066e6e69f21e1861",
++      "cases": [
++        {
++          "case": "codec-xxh32",
++          "as": "repair"
++        }
++      ],
++      "inMirror": true,
++      "tree": "70de1776d31d643bca019979ed21981c1dbcb212",
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "source:lz4-java",
++      "kind": "git-mirror",
++      "name": "lz4-java",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/lz4-java.git",
++      "url": "https://github.com/lz4/lz4-java.git",
++      "how": "held"
++    },
++    {
++      "id": "revision:lz4-java@a9c1b3a7d51115694ecee0976884f91cf9053d5a",
++      "kind": "revision",
++      "source": "lz4-java",
++      "commit": "a9c1b3a7d51115694ecee0976884f91cf9053d5a",
++      "cases": [
++        {
++          "case": "lz4-pr181",
++          "as": "base"
++        }
++      ],
++      "inMirror": true,
++      "tree": "36faf4dac8d1155e33e3f1806c2103ba5e95b3d5",
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "revision:lz4-java@0c20de6d7951ca8c756ce1b4ef17ce08fa8ad15a",
++      "kind": "revision",
++      "source": "lz4-java",
++      "commit": "0c20de6d7951ca8c756ce1b4ef17ce08fa8ad15a",
++      "cases": [
++        {
++          "case": "lz4-pr181",
++          "as": "mask"
++        }
++      ],
++      "inMirror": true,
++      "tree": "7979c518697a857471c090ba049e6638a9b88f2d",
++      "signature": {
++        "state": "not-checked",
++        "kind": "openpgp",
++        "key": "7067AE298F0C655B",
++        "why": "its key is not among the batch's keys, and no key is looked up outside"
++      }
++    },
++    {
++      "id": "revision:lz4-java@d0106013a0e28ad9b8b70216ff8939ffceddc904",
++      "kind": "revision",
++      "source": "lz4-java",
++      "commit": "d0106013a0e28ad9b8b70216ff8939ffceddc904",
++      "cases": [
++        {
++          "case": "lz4-pr181",
++          "as": "head"
++        }
++      ],
++      "inMirror": true,
++      "tree": "b05510e26fe824e7529eb582a27917938441b749",
++      "signature": {
++        "state": "not-checked",
++        "kind": "openpgp",
++        "key": "7067AE298F0C655B",
++        "why": "its key is not among the batch's keys, and no key is looked up outside"
++      }
++    },
++    {
++      "id": "source:jackson-core",
++      "kind": "git-mirror",
++      "name": "jackson-core",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
++      "url": "https://github.com/FasterXML/jackson-core.git",
++      "how": "held"
++    },
++    {
++      "id": "revision:jackson-core@822b0a05a510871cb4d836fa36142c60f4501b9a",
++      "kind": "revision",
++      "source": "jackson-core",
++      "commit": "822b0a05a510871cb4d836fa36142c60f4501b9a",
++      "cases": [
++        {
++          "case": "jackson-2x",
++          "as": "2.22.4"
++        }
++      ],
++      "inMirror": true,
++      "tree": "dd19d0d49d78e7825fe96f25743c4ff9dae838c5",
++      "mavenWrapper": {
++        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.11/apache-maven-3.9.11-bin.zip",
++        "buildPins": false,
++        "pinnedAs": null
++      },
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "revision:jackson-core@c2c637f03b61e2e27c9525c20c3365b7737792ef",
++      "kind": "revision",
++      "source": "jackson-core",
++      "commit": "c2c637f03b61e2e27c9525c20c3365b7737792ef",
++      "cases": [
++        {
++          "case": "jackson-2x",
++          "as": "2.23.0"
++        }
++      ],
++      "inMirror": true,
++      "tree": "48d083760e62c0f120bc22152d379a7d9a90304f",
++      "mavenWrapper": {
++        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.11/apache-maven-3.9.11-bin.zip",
++        "buildPins": false,
++        "pinnedAs": null
++      },
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "revision:jackson-core@b144204f3e9055befe003246b4c5722e5f17cc5c",
++      "kind": "revision",
++      "source": "jackson-core",
++      "commit": "b144204f3e9055befe003246b4c5722e5f17cc5c",
++      "cases": [
++        {
++          "case": "jackson-2x",
++          "as": "tip"
++        }
++      ],
++      "inMirror": true,
++      "tree": "5ab8111e49ae1f0a911b770ace603c33e4a255b9",
++      "mavenWrapper": {
++        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.11/apache-maven-3.9.11-bin.zip",
++        "buildPins": false,
++        "pinnedAs": null
++      },
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "tag:jackson-core@jackson-core-2.22.4",
++      "kind": "tag",
++      "source": "jackson-core",
++      "tag": "jackson-core-2.22.4",
++      "inMirror": true,
++      "commit": "822b0a05a510871cb4d836fa36142c60f4501b9a",
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "tag:jackson-core@jackson-core-2.23.0",
++      "kind": "tag",
++      "source": "jackson-core",
++      "tag": "jackson-core-2.23.0",
++      "inMirror": true,
++      "commit": "c2c637f03b61e2e27c9525c20c3365b7737792ef",
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "tool:jdk-21.0.13-9",
++      "kind": "jdk",
++      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "tree": {
++        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++        "files": 454,
++        "bytes": 361757417
++      },
++      "release": {
++        "JAVA_VERSION": "21.0.13",
++        "IMPLEMENTOR": "Eclipse Adoptium",
++        "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS"
++      }
++    },
++    {
++      "id": "tool:jdk-8.0.512-9",
++      "kind": "jdk",
++      "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
++      "tree": {
++        "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7",
++        "files": 407,
++        "bytes": 205694412
++      },
++      "release": {
++        "JAVA_VERSION": "1.8.0_512",
++        "IMPLEMENTOR": "Eclipse Adoptium"
++      }
++    },
++    {
++      "id": "tool:maven-3.10.0",
++      "kind": "tree",
++      "path": "~/.sdkman/candidates/maven/3.10.0",
++      "tree": {
++        "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
++        "files": 113,
++        "bytes": 11784219
++      }
++    }
++  ],
++  "problems": []
++}
