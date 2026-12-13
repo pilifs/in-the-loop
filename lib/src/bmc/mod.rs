@@ -155,6 +155,7 @@ mod string_buffer;
 pub mod strings;
 pub(crate) mod throwables;
 pub mod transcript;
+pub mod lrat;
 
 use std::collections::{BTreeMap, HashMap};
 use std::rc::Rc;
@@ -471,6 +472,7 @@ impl Outcome {
     /// The numbers of [`Outcome::summary`], for a structured report.
     pub fn stats(&self) -> Stats {
         Stats {
+            pass: None,
             paths: self.paths,
             merges: self.merges,
             solver_calls: self.solves,
@@ -531,6 +533,9 @@ fn is_zero(n: &u64) -> bool {
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
 pub struct Stats {
+    /// Bound to the bytes completed by this pass, only when recording a transcript.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pass: Option<lrat::Pass>,
     pub paths: u64,
     pub merges: u64,
     pub solver_calls: u64,
@@ -2061,7 +2066,10 @@ pub fn run_for_proof_with(entries: &[std::path::PathBuf], models: bool, class: &
     let outcome = check(&cp, class, method, &Options { scope: gaps.scope.clone(), unwind, timeout, max_array_length, gaps: gaps.mode, contracts: gaps.contracts.clone(), observed: gaps.observed.clone(), models: gaps.models.clone(), stand_ins: gaps.stand_ins.clone(), previous: paired, parameters: parameters.clone(), summaries: std::sync::Arc::new(summaries.to_vec()), pure, own_induction, frame, closed_frame, effects: std::sync::Arc::new(effects.to_vec()), ..Options::default() })?;
     let log = work.join("bmc.log");
     let _ = std::fs::write(&log, format!("jvmcontract's own checker on {class}.{method}\n{}\n", outcome.summary()));
-    Ok(outcome.into_jbmc_result(log))
+    let pass = lrat::Pass::capture(&outcome,&log)?;
+    let mut result = outcome.into_jbmc_result(log);
+    if let Some(native) = &mut result.native { native.pass = pass; }
+    Ok(result)
 }
 
 /// Where a frame is: its method and the source line of its instruction.

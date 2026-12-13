@@ -3372,6 +3372,28 @@
    "recordsCount": 1
   },
   {
+   "script": "verification/experiments/jvmcontract-18/controls.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "experiments",
+   "jobs": 8,
+   "lastJob": "20261213-093840-jvmcontract-18-contr-certificate-242c5ae2",
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/experiments/jvmcontract-18/controls.manifest.json"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
    "script": "verification/experiments/jvmcontract-18/deploy_bench.py",
    "class": "supported campaign replay",
    "why": "other code or a live page names it, beside the jobs that ran it",
@@ -3407,7 +3429,10 @@
     "by": null
    },
    "tests": [],
-   "code": [],
+   "code": [
+    "verification/experiments/jvmcontract-18/controls.py",
+    "verification/experiments/jvmcontract-18/selector_phases.py"
+   ],
    "pages": [
     "verification/experiments/jvmcontract-18/after.manifest.json",
     "verification/experiments/jvmcontract-18/before-310.manifest.json",
@@ -3442,6 +3467,28 @@
     "llm-dlc/loops/18-jvmcontract-enhancements-results.md"
    ],
    "recordsCount": 1
+  },
+  {
+   "script": "verification/experiments/jvmcontract-18/selector_phases.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "experiments",
+   "jobs": 2,
+   "lastJob": "20261213-094030-jvmcontract-18-phase-before-8950ba4c",
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/experiments/jvmcontract-18/phases.manifest.json"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
   },
   {
    "script": "verification/experiments/lean-kernel-first-use/controls.py",
@@ -10205,12 +10252,12 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 376,
+  "of": 378,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 10,
-   "supported campaign replay": 243,
+   "supported campaign replay": 245,
    "historical-only tool": 89,
    "orphan candidate": 31
   }

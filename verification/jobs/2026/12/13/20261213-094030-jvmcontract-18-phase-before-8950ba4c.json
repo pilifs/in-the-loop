@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-094030-jvmcontract-18-phase-before-8950ba4c",
+  "title": "Measure selector phase clocks before the circuit change",
+  "description": "Recover the phase split omitted by the original selector roll-up on the two pinned checker binaries. Record once per distinct checked selector, keeping the original jobs for the wall speed and the JVM controls.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove"
+    ]
+  },
+  "case": "jvmcontract-18",
+  "batch": {
+    "id": "jvmcontract-18-phases",
+    "row": "before",
+    "work": "8950ba4c01fcf6cc5ab82da61026f2d56e8b95316f534b89453d6db35d146514"
+  },
+  "submitted": {
+    "at": "2026-12-13T09:40:30+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "f3e9ee5f8e7f2be46c7447226e0712802d1c1b9c6234c2033d8839f3c76d2368"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "13m",
+    "timeout": "30m",
+    "disk": "4G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "phase accounting",
+      "phase": "proof",
+      "run": "python3 verification/experiments/jvmcontract-18/selector_phases.py before"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/jvmcontract-18/phases/before.json"
+  ]
+}

@@ -82,8 +82,42 @@ def dimacs(clauses, assumptions):
     ).encode()
 
 
+def _structured(request, ordinary, work, trace_dir, runs):
+    """Bind every stream and log once, in run order. No textual summary selects a pass."""
+    traces = {p.resolve() for p in trace_dir.glob("*.icnf")}
+    logs = {p.resolve() for p in work.rglob("bmc.log")}
+    passes, streams = [], []
+    for n, run in enumerate(runs, 1):
+        info = run.get("nativePass") or {}
+        if run.get("checker") != "native" or info.get("schema") != "jvmcontract-native-pass/v1":
+            raise ValueError(f"pass {n}: missing native pass metadata")
+        ending = "unverifiable" if run["ended"] in ("out-of-time", "no-verdict") else run["ended"]
+        if info["ending"] != ending or info["clauses"] != run["formula"]["clauses"]:
+            raise ValueError(f"pass {n}: formula or ending mismatch")
+        log, stream = Path(info["nativeLog"]).resolve(), Path(info["transcript"]).resolve()
+        if log not in logs or stream not in traces:
+            raise ValueError(f"pass {n}: unexpected log or transcript")
+        if digest(log.read_bytes()) != info["nativeLogSha256"] or digest(stream.read_bytes()) != info["transcriptSha256"]:
+            raise ValueError(f"pass {n}: log or transcript digest mismatch")
+        logs.remove(log)
+        traces.remove(stream)
+        purpose = run["purpose"]
+        selected = {key: info[key] for key in ("calls","clauses","ending","nativeLogSha256","transcriptSha256")}
+        passes.append(dict(selected, id=f"{n}-{purpose}", purpose=purpose, nativeLog=log.relative_to(work.resolve()).as_posix()))
+        streams.append(stream)
+    if traces or logs:
+        raise ValueError("unmatched log or native transcript")
+    harnesses = {p.relative_to(work).as_posix(): digest(p.read_bytes()) for p in sorted(work.rglob("*.class"))
+                 if "classes" not in p.relative_to(work).parts[:-1]}
+    return {"schema":"native-sat-boundary/v1","requestSha256":identity(request),"ordinary":ordinary,
+            "generatedClasses":harnesses,"passes":passes}, streams
+
+
 def capture(request, ordinary, work, trace_dir, runs):
     """Anchor every reported native pass to its actual log, attempt ledger and clause stream before issuing proofs."""
+    if any("nativePass" in run for run in runs):
+        return _structured(request, ordinary, work, trace_dir, runs)
+    # Readback for previously sealed executions without structured pass data.
     trace_paths = {p.resolve() for p in trace_dir.glob("*.icnf")}
     logs = {}
     for log in sorted(work.rglob("bmc.log")):
@@ -306,7 +340,41 @@ def verify(request, boundary, target):
             "satModelsChecked": counts["sat"], "answers": dict(counts), "passes": passes}
 
 
-def complete(folder, request, boundary, streams):
+def _native(checker, action, folder, streams=()):
+    cmd = [checker, "transcript", action, "--json", "--request", folder / "request.json",
+           "--boundary", folder / "boundary.json", "--bundle", folder / "evidence.zip"]
+    for stream in streams:
+        cmd.extend(["--stream", stream])
+    run = subprocess.run(cmd, capture_output=True, text=True)
+    if run.returncode:
+        raise ValueError(run.stderr.strip() or f"{action} failed")
+    answer = json.loads(run.stdout)
+    expected = "generated" if action == "certify" else "checked"
+    if answer.pop("schema", None) != "jvmcontract-lrat/v1" or answer.get("status") != expected:
+        raise ValueError("unexpected LRAT result")
+    return answer
+
+
+def complete(folder, request, boundary, streams, *, checker=None):
+    """Generation and independent checking must be separate processes."""
+    if not checker:
+        return _legacy_complete(folder, request, boundary, streams)
+    if json.loads((folder / "request.json").read_bytes()) != request:
+        raise ValueError("launch request changed")
+    save(folder / "boundary.json", boundary)
+    start = time.monotonic()
+    _native(checker, "certify", folder, streams)
+    generated = time.monotonic()
+    answer = _native(checker, "verify-lrat", folder)
+    if answer["requestSha256"] != identity(request) or answer["boundarySha256"] != identity(boundary):
+        raise ValueError("native checker answered another claim")
+    answer.update(generationSeconds=generated - start, freshCheckSeconds=time.monotonic() - generated,
+                  bundleBytes=(folder / "evidence.zip").stat().st_size)
+    save(folder / "assurance.json", answer)
+    return answer
+
+
+def _legacy_complete(folder, request, boundary, streams):
     """Publish the certificate only after a fresh process checked the caller-bound evidence."""
     save(folder / "boundary.json", boundary)
     start = time.monotonic()

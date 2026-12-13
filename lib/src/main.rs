@@ -15,6 +15,31 @@ struct Cli {
 }
 
 #[derive(Subcommand)]
+enum TranscriptCommand {
+    /// Generate a bundle for a captured request and ordered native transcripts.
+    Certify {
+        #[command(flatten)]
+        inputs: LratFiles,
+        #[arg(long,required=true)]
+        stream: Vec<PathBuf>,
+    },
+    /// Independently reconstruct each prefix, check SAT models and verify all LRAT proofs.
+    VerifyLrat(LratFiles),
+}
+
+#[derive(Args)]
+struct LratFiles {
+    #[arg(long)]
+    request: PathBuf,
+    #[arg(long)]
+    boundary: PathBuf,
+    #[arg(long)]
+    bundle: PathBuf,
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(Subcommand)]
 enum Command {
     /// List candidate physical checks on the selected original method, including its byte offsets and class digest.
     Sites {
@@ -305,6 +330,12 @@ enum Command {
     },
     /// Run TLC on a TLA+ specification and report the verdict, the state count and any counterexample trace.
     Tlc {
+        /// Retain the complete TLC text state dump, refusing an existing destination.
+        #[arg(long)]
+        dump_states: Option<PathBuf>,
+        /// Use the registered single-worker finite protocol command exactly.
+        #[arg(long, requires_all = ["dump_states","config","json"], conflicts_with_all = ["library","coverage","deadlock"])]
+        protocol: bool,
         /// The specification file (`BoxOffice.tla`); its `.cfg` sits next to it.
         spec: PathBuf,
         /// Another configuration for the same specification (TLC's `-config`): other constants, a symmetry set,
@@ -456,6 +487,28 @@ enum Command {
         #[arg(long, default_value = "-")]
         request: String,
     },
+    /// Check a single-array loop by induction over all signed Java lengths.
+    Induce {
+        /// The class, method name and exact JVM descriptor.
+        entry: String,
+        /// Application entries in lookup order. Platform classes come from JAVA_HOME.
+        #[arg(long)]
+        classes: Vec<PathBuf>,
+        #[arg(long, value_parser=["range-fill","first-index"])]
+        rule: String,
+        /// Optional two-root observer for a range fill.
+        #[arg(long)]
+        caller: Option<String>,
+        #[arg(long)]
+        work: PathBuf,
+        #[arg(long,default_value_t=60)]
+        timeout: u64,
+        /// Generate the obligations only. This reports no solver verdict.
+        #[arg(long)]
+        emit_only: bool,
+        #[arg(long)]
+        json: bool,
+    },
     /// Compare effective and physical class definitions and normalized method bodies.
     DeployDiff {
         /// Classpath entries in runtime order. Repeat the option for more providers.
@@ -487,9 +540,12 @@ enum Command {
     /// Run a transcript of the own checker's solver calls again on the bundled CaDiCaL, or on another solver, call
     /// by call, and compare the answers with the recorded ones. A check writes one when the environment variable
     /// JVMCONTRACT_TRANSCRIPTS names a directory. Exits 1 when an answer contradicts the recorded one.
+    #[command(args_conflicts_with_subcommands = true)]
     Transcript {
+        #[command(subcommand)]
+        action: Option<TranscriptCommand>,
         /// The transcript (`p inccnf`, with each call's recorded answer in a comment after it).
-        file: PathBuf,
+        file: Option<PathBuf>,
         /// Give every call this many seconds, instead of the limit recorded for it.
         #[arg(long)]
         limit: Option<f32>,
@@ -1002,6 +1058,16 @@ fn main() -> ExitCode {
 
 fn run(cli: Cli) -> Result<i32, Error> {
     match cli.command {
+        Command::Transcript { action: Some(action), .. } => {
+            let (args,streams) = match action {
+                TranscriptCommand::Certify { inputs, stream } => (inputs,Some(stream)),
+                TranscriptCommand::VerifyLrat(inputs) => (inputs,None),
+            };
+            let row = jvmcontract::bmc::lrat::run(&args.request,&args.boundary,&args.bundle,streams.as_deref())?;
+            if args.json { println!("{row}"); }
+            else { println!("{}  {}",row["status"].as_str().unwrap(),args.bundle.display()); }
+            Ok(0)
+        }
         Command::Verify(args) | Command::Update(args) => {
             let update = matches!(std::env::args().nth(1).as_deref(), Some("update"));
             let mut run = verifier::ContractsRun::new(&args.contracts);
@@ -1348,7 +1414,7 @@ fn run(cli: Cli) -> Result<i32, Error> {
             println!("wrote {}: {} cases", output.display(), text.lines().filter(|l| l.contains("->")).count());
             Ok(0)
         }
-        Command::Tlc { spec, config, json, workers, timeout, library, deadlock, coverage } => {
+        Command::Tlc { spec, config, json, workers, timeout, library, deadlock, coverage, dump_states, protocol } => {
             let mut options = tla::TlcOptions::new(&spec);
             options.config = config;
             options.workers = workers;
@@ -1356,6 +1422,11 @@ fn run(cli: Cli) -> Result<i32, Error> {
             options.library = library;
             options.deadlock = deadlock;
             options.coverage = coverage;
+            if let Some(dump) = dump_states {
+                let (result, record) = tla::dump_states(&options, &dump, protocol)?;
+                if json { println!("{record}"); } else { print!("{}", result.summary()); }
+                return Ok(result.verdict.exit_code());
+            }
             let result = tla::run_tlc(&options)?;
             if json {
                 println!("{}", serde_json::to_string_pretty(&result).expect("serializable"));
@@ -1513,6 +1584,14 @@ fn run(cli: Cli) -> Result<i32, Error> {
             println!("{}", serde_json::to_string_pretty(&jvmcontract::class_bindings::answer(&request)?).map_err(|e| Error::new(e.to_string()))?);
             Ok(0)
         }
+        Command::Induce { entry, classes, rule, caller, work, timeout, emit_only, json } => {
+            let mut cp = ClassPath::new();
+            for file in classes { cp.add(&file)?; }
+            let row = jvmcontract::induction::induce(&cp.with_default_jdk(),&entry,&rule,caller.as_deref(),&work,timeout,emit_only)?;
+            if json { println!("{row}"); }
+            else { println!("{}  {entry}",row["status"].as_str().unwrap()); }
+            Ok(if row["status"]=="unresolved" { 1 } else { 0 })
+        }
         Command::DeployDiff { before, after, release, summary, json } => {
             let result = jvmcontract::deploy_diff::compare(&before,&after,release,summary)?;
             if json { println!("{result}"); }
@@ -1543,7 +1622,8 @@ fn run(cli: Cli) -> Result<i32, Error> {
             print!("{}", jvmcontract::classfile::describe(&class, code)?);
             Ok(0)
         }
-        Command::Transcript { file, limit, solver, json } => {
+        Command::Transcript { file, limit, solver, json, action: None } => {
+            let file = file.ok_or_else(|| Error::new("give a transcript, certify or verify-lrat"))?;
             let make = jvmcontract::bmc::sat::named(&solver)?;
             let replay = jvmcontract::bmc::transcript::replay_on(&mut *make(), &file, limit)?;
             if json {

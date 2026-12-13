@@ -36,6 +36,7 @@ pub mod summary;
 pub mod archive_id;
 pub mod class_bindings;
 pub mod class_inspect;
+pub mod induction;
 pub mod deploy_diff;
 pub mod classpath;
 mod file_cache;

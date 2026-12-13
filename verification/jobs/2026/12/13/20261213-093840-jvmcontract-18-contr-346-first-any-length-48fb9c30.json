@@ -1,0 +1,56 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-093840-jvmcontract-18-contr-346-first-any-length-48fb9c30",
+  "title": "Brief 18 346-first-any-length measurement on pinned inputs",
+  "description": "Compare the native induction VC bytes, selected class digests, all expected and obtained solver answers and caller PCs to the archived 346-first-any-length control.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:transcript",
+      "jvmcontract:tlc",
+      "jvmcontract:prove",
+      "jvmcontract:induce"
+    ]
+  },
+  "case": "jvmcontract-18",
+  "batch": {
+    "id": "jvmcontract-18-controls",
+    "row": "346-first-any-length",
+    "work": "48fb9c3025567a3d3669eb42e2cd50c9d168294857f6c6e23c08f6999d178303"
+  },
+  "submitted": {
+    "at": "2026-12-13T09:38:40+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "f3e9ee5f8e7f2be46c7447226e0712802d1c1b9c6234c2033d8839f3c76d2368"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "6m",
+    "timeout": "18m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "measure the selected fixture",
+      "phase": "proof",
+      "run": "python3 verification/experiments/jvmcontract-18/controls.py 346-first-any-length"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/jvmcontract-18/controls/346-first-any-length.json"
+  ]
+}

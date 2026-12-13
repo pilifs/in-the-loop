@@ -48,7 +48,7 @@ lib/
   tools/               the test runner by cost tier and its lint: test_costs.py, cost_tier.py
   python/              what Python consumers share of the library: jvmcontract_io.py, the reader of proof output
                        (#proof-output); jvm_disassembly.py, a class file's methods as javap prints them; and
-                       jvm_array_induction.py, array induction over a bound method (#array-induction)
+                       jvm_array_induction.py, historical array induction readback (#array-induction)
   benchmark/           the corpus both engines are measured on, and its results (benchmark/README.md)
   solvers/             the comparison of solvers for the own checker (solvers/README.md)
 ```
@@ -71,7 +71,9 @@ deciding differently. Update the row when a responsibility moves.
 | Class inventory, disassembly and method localization | [class_inspect.rs](src/class_inspect.rs), [deploy_diff.rs](src/deploy_diff.rs) and the [live Python adapter](../examples/tools/targets/jvm_inspect.py) | [Method and call-site parity](tests/inspect_diff.rs) |
 | The bytes and canonical ordered member list of a ZIP or ZIP64 file | [archive_id.rs](src/archive_id.rs) and [zip.rs](src/zip.rs), with [archives.py](../jobs/archives.py) for bootstrap and older binaries | [Python parity and integrity checks](tests/archive_tools.rs) |
 | Class selection: which bytes stand for a class name on a class path and a JDK | [`src/classpath.rs`](src/classpath.rs)'s `ClassPath::bind` is the checker's selection, and a JVM's is observed, never computed ([The selected class binding](#commands)). The Python tools select nothing by rule: [`class_binding.py`](../examples/tools/targets/class_binding.py) lists a class's class files, binds one by what the JVMs loaded, and the launch guard compares the checker's binding with it | [`tests/class_bindings.rs`](tests/class_bindings.rs): fifteen manifest spellings against the JVM; [`test_class_binding.py`](../examples/tools/targets/test_class_binding.py): the two-JAR table through preparation, JVM and checker |
-| Semantic proof methods: how a claim becomes obligations a solver answers | the checker's engines under [`src/bmc/`](src/bmc/mod.rs) and [`src/equivalence.rs`](src/equivalence.rs); array induction in [`python/jvm_array_induction.py`](python/jvm_array_induction.py) ([Array induction](#array-induction)), which the examples reach through an adapter that decides no obligation ([`array_induction.py`](../examples/tools/targets/array_induction.py)) | [`python/test_jvm_array_induction.py`](python/test_jvm_array_induction.py): a search compiled in the test, with no example anywhere, established for `int` and `long` cells and not established when it reads past the end |
+| Semantic proof methods and array induction | [Native BMC](src/bmc/mod.rs), [equivalence](src/equivalence.rs) and [induction.rs](src/induction.rs) own the obligations. [The target adapter](../examples/tools/targets/array_induction_native.py) binds the inputs. | [Byte-for-byte induction formula parity](tests/induction.rs) |
+| Solver pass boundaries, SAT assignments and LRAT certificates | [lrat.rs](src/bmc/lrat.rs) owns evidence generation and independent verification. [The Python adapter](python/jvmcontract_lrat.py) binds the ordinary receipt. | [Cross-reader evidence controls](tests/lrat_wire.rs) |
+| TLC command and state dump | [tla.rs](src/tla.rs) runs the model. [jvm_protocol.py](python/jvm_protocol.py) compares the registered invocation and dump. | [Three-state exploration and evidence job](../verification/experiments/jvmcontract-18/controls.py) |
 | Receipt qualification: whether what a run reported answers the frozen claim | [`qualification.py`](../examples/tools/targets/qualification.py), with the consumer's own checks ([`native_selectors.py`](../examples/tools/targets/native_selectors.py)'s `disposition`, [`accept.py`](../examples/tools/accept.py)) | [`test_qualification.py`](../examples/tools/targets/test_qualification.py) |
 | Benchmark scoring: what a valid engine answer is worth against the expected one | [`benchmark/run.py`](benchmark/run.py)'s `classify` | [`benchmark/test_run.py`](benchmark/test_run.py) |
 
@@ -483,36 +485,33 @@ The reader keeps three questions apart, each a function of its own:
 
 ## Array induction
 
-A proof by induction over a compiled array loop is a library method, in Python:
-[`python/jvm_array_induction.py`](python/jvm_array_induction.py). It takes a bound method and a declared rule,
-and knows nothing of where the class file came from:
+`jvmcontract induce` checks a bound JVM method over every non-null, already allocated array of legal Java length. It reads actual bytecode, including the selected JDK image, and emits QF_ABV obligations in `obligations.smt2`. Queue solver work with the verification pipeline.
 
-```python
-import jvm_array_induction                      # with lib/python on the path
-proof = jvm_array_induction.prove("javap", "out/Search.class", "indexOf", "([II)I", "first-index", work_dir, 60)
-proof.passed                                    # every obligation answered as expected
-proof.obligations                               # [{"name", "expected", "obtained"}], one solver check each
-proof.smt                                       # the certificate: what the solver was given
+```sh
+jvmcontract induce 'example.Search#indexOf([II)I' --classes app.jar --rule first-index --work proof --json
+jvmcontract induce 'java.util.Arrays#fill([IIII)V' --rule range-fill --classes app.jar --caller 'fill.Range#observe([I[IIIII)I' --work caller --json
 ```
 
-- The rules are `first-index` (a search forwarding to a same-class helper over `[0, length)`: the earliest match or
-  -1, the heap unchanged) and `range-fill` (exactly the range written, with a caller that may then be checked
-  against that frame). A rule is chosen by its name and the method's descriptor, never by which example asks:
-  `([JJ)I` gives 64-bit cells, and indices are Java `int`s either way.
-- It walks the method's disassembly ([`python/jvm_disassembly.py`](python/jvm_disassembly.py), which the schedule
-  and monitor experiments read too), writes the entry, back-edge, frame, return, access and termination obligations
-  as one SMT query, and reads Z3's answers. Bytecode a rule does not represent raises: nothing is certified past
-  what was read. It certifies those obligations on those bytes, and no general translation of Java to SMT.
-- Which class file stands for the class is not decided here. The caller binds it
-  ([The selected class binding](#commands)), and what it adds of its own it names:
-  `implementation(extra=[...])` gives each file of the rule by digest, with one digest over them.
-- The examples' adapter is [`array_induction.py`](../examples/tools/targets/array_induction.py)
-  (`build.py NNN --array-induction CONTRACT`): it finds the declared contract, takes the revision, prepares the
-  artifacts, refuses a class whose initializer the rule does not qualify, and publishes the record. A record made
-  since the method moved here (`java-array-induction-result/v2`) names the rule implementation under `rules`. An
-  older one has `rulesSha256`, the digest of the adapter file when it held the method too, and keeps that meaning
-  (`rules_of` reads both). `--compare` proves a contract again into a scratch folder and exits 0 when the stored
-  result is repeated: the named obligations with their answers, the widths, the class digests, the status.
+`first-index` requires a static entry that forwards the array and target with bounds [0, length) to a same-class helper. It checks the earliest match or minus one and the unchanged heap. A long target uses 64-bit cells. All indices and the decreasing variant use signed 32-bit Java arithmetic. `range-fill` checks the exact written interval and the unchanged cells outside it. Its optional caller observes a second array which can alias the first or have a different legal length. The reader qualifies the initializer chain, allowing only the recognized assertion switch on platform Arrays. An unmodeled operation must be unreachable under the rule.
+
+`jvmcontract-array-induction/v1` records the bindings, domain, cell and index widths, caller PCs, solver identity, formula digest and ordered answers. `--emit-only` produces a generated record with no verdict. Only complete expected Z3 answers establish a result. `--timeout` limits the solver. Select Z3 through `JVMCONTRACT_Z3` or PATH.
+
+`build.py NNN --array-induction CONTRACT` uses [the native adapter](../examples/tools/targets/array_induction_native.py). `--compare` checks the same source key, input classes, formula digest, widths, caller PCs, status and ordered solver decisions against retained receipts. [The earlier adapter](../examples/tools/targets/array_induction.py), [rule file](python/jvm_array_induction.py) and [disassembler](python/jvm_disassembly.py) stay pinned for historical and second-opinion readers. New output has its own `records/array-induction-native` directory.
+
+## Native SAT evidence
+
+With `JVMCONTRACT_TRANSCRIPTS` set and `JVMCONTRACT_LRAT_MODELS=1`, the native run ledger includes a `nativePass` of schema `jvmcontract-native-pass/v1` with the ordered decisions, clause count, ending, log and stream paths and SHA-256 digests. The receipt adapter checks that every log and stream is accounted for once. Only legacy executions need the text summary reader.
+
+```sh
+jvmcontract transcript certify --request request.json --boundary boundary.json --stream proof.icnf --stream probe.icnf --bundle evidence.zip --json
+jvmcontract transcript verify-lrat --request request.json --boundary boundary.json --bundle evidence.zip --json
+```
+
+Give one stream per retained pass, in order. The two commands return `jvmcontract-lrat/v1` and share the original `native-sat-evidence/v1` bundle format. Generation alone gives no assurance. A fresh verifier receives the request and captured boundary independently, checks each assignment against its original prefix and assumption units, and checks each UNSAT proof with the pinned cake_lpr. Unknown calls, unaccounted members, vacuous verdicts and refutations without JVM replay are refused. The generator uses the pinned CaDiCaL. Set `KERNEL_CADICAL` and `KERNEL_CAKE` to their paths when installed outside the kernel cache. The evidence writer refuses archives beyond the traditional ZIP size or member limits.
+
+## TLC state dumps
+
+`jvmcontract tlc Steps.tla --config Steps.cfg --dump-states states.txt --json` runs one exploration and returns `jvmcontract-tlc-dump/v1` with the raw output, process exit, parsed outcome and dump digest. The destination must be fresh. The [live protocol adapter](python/jvm_protocol.py) uses `--protocol --dump-states reachable.txt` in a fresh model directory and compares the registered argument vector. Its caller still qualifies the full state count and successor controls. Historical protocol jobs keep their sealed scripts.
 
 ## Bounded schedule coverage
 

@@ -117,6 +117,26 @@ Archive implementation `802a9e555557fca614b4aa41f8f3292de850c9fb` passed the 65,
 - Jackson 1698 `20261213-091829-jvmcontract-18-deplo-jackson-1698-cb5ea778`
 - Jackson 1772 `20261213-091829-jvmcontract-18-deplo-jackson-1772-ed1cb125`
 
+## Inspection and proof-method jobs
+
+[Structured inspection](../../lib/README.md#structured-bytecode-inspection) and deployment comparison shipped in `908c3c3e8b073ff0c019dfff794014287d3001d1`. The first affected run exposed a compatibility problem with launcher-only stand-ins. The corrected adapter checks for the compiled schema before invoking an optional reader and still checks every answer. All 77 runtime tests passed unchanged. Run `4a4f724061ff44aca0eb05b87aa21668` passed 3,779 checks across 227 targets with 24 skips.
+
+Readiness job `20261213-092121-resolve-9060dc703afa-read-the-original-x` supplied the [XTable archive](../../verification/experiments/jvmcontract-18/archive.json) offline. All four processes agreed on 1,097,358,426 bytes, 582,962 members and both recorded SHA-256 digests. The Python runs took 23.87 and 27.05 seconds. Eight-worker Rust took 6.16 and 6.09 seconds, a 4.16× speedup comparing the two means. Peak process RSS increased from 647 to 1,391 MiB. The compressed archive and index stay in memory while inflated members stream through the hashes.
+
+The [control jobs](../../verification/experiments/jvmcontract-18/controls.manifest.json) bind the two preserved binaries for the fixed-release timing, the original five array contracts, independent LRAT readers and a three-state TLC model. The [selector phase measurements](../../verification/experiments/jvmcontract-18/phases.manifest.json) supply missing phase clocks for 288 distinct invocations. The original jobs alone supply the elapsed comparisons, the 24 reused outcomes and the JVM controls.
+
+- controls before `20261213-093840-jvmcontract-18-contr-before-a188ae49`
+- controls after `20261213-093840-jvmcontract-18-contr-after-d777ed1a`
+- controls certificate `20261213-093840-jvmcontract-18-contr-certificate-242c5ae2`
+- controls 336-first-any-length `20261213-093840-jvmcontract-18-contr-336-first-any-length-a02e8b5a`
+- controls 346-first-any-length `20261213-093840-jvmcontract-18-contr-346-first-any-length-48fb9c30`
+- controls 337-fill-any-length `20261213-093840-jvmcontract-18-contr-337-fill-any-length-f7e506a3`
+- controls 337-caller-any-length `20261213-093840-jvmcontract-18-contr-337-caller-any-lengt-0cb7e794`
+- controls 337-caller-extra-any-length `20261213-093840-jvmcontract-18-contr-337-caller-extra-any-fb1318f0`
+- phases after `20261213-094030-jvmcontract-18-phase-after-dae41a82`
+- phases before `20261213-094030-jvmcontract-18-phase-before-8950ba4c`
+
+
 ## Stopping point
 
-Open. Matched measurements, migration work and watcher landing are outstanding. The original failed PR proofs remain closed for this run. Later code changes and unit controls do not upgrade these results.
+Open. Deployment and proof-method comparisons and the final measurements are pending. The unsuccessful PR proofs and the capped ThreeTen run remain closed for this session.

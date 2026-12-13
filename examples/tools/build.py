@@ -246,7 +246,7 @@ def main(argv):
         if "--second-opinion" in argv[2:]:
             from targets import second_opinion
             return second_opinion.main([argv[0], *argv[2:]])
-        from targets import array_induction
+        from targets import array_induction_native as array_induction
         return array_induction.main([argv[0], *argv[2:]])
     if len(argv) >= 2 and argv[1] == "--original-witness":
         from targets import original_witness

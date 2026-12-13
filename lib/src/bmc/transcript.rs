@@ -242,7 +242,7 @@ enum Line {
     Header,
 }
 
-fn parse_lits<'a>(words: impl Iterator<Item = &'a str>, n: usize) -> Result<Vec<Lit>, String> {
+pub(super) fn parse_lits<'a>(words: impl Iterator<Item = &'a str>, n: usize) -> Result<Vec<Lit>, String> {
     let mut lits = Vec::new();
     let mut ended = false;
     for w in words {

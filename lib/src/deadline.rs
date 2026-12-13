@@ -197,6 +197,9 @@ pub fn entry_parameters(class: &[u8], method: &str) -> Result<Vec<Type>, crate::
 /// result shows that no run went past the check's deadline, and where the time went.
 #[derive(Debug, Clone, Serialize)]
 pub struct Run {
+    /// The exact stream, boundaries and log of this one pass when captured.
+    #[serde(rename = "nativePass", skip_serializing_if = "Option::is_none")]
+    pub native_pass: Option<crate::bmc::lrat::Pass>,
     /// `native` for the tool's own checker, `jbmc` for JBMC.
     pub checker: String,
     /// What the run was for: `proof`, `fallback` (JBMC after the own checker gave no verdict), `shared` (with the
@@ -228,6 +231,7 @@ impl Run {
             crate::Verdict::Unverifiable => "no-verdict",
         };
         Run {
+            native_pass: result.native.as_ref().and_then(|stats| stats.pass.clone()),
             checker: if result.native.is_some() { "native" } else { "jbmc" }.into(),
             purpose: purpose.into(),
             stage: result.stage.clone().filter(|_| result.native.is_none()),
