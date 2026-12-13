@@ -1,0 +1,406 @@
+--- /dev/null
++++ b/verification/experiments/jvmcontract-18/gates/json-1083-fragment.json
+@@ -0,0 +1,403 @@
++{
++  "schema": "jvmcontract-pr-measure/v1",
++  "case": "json-1083-fragment",
++  "job": "20261213-082849-jvmcontract-18-pr-ga-json-1083-fragment-8c2f1746",
++  "libTree": "cf401ff329cd0857a9ef639f997fc0b03e5bdee5",
++  "checker": "84d6a861cc36d90bdff1017c16ea38b505ed2b2d13d9c7d88ca9c953af764911",
++  "deploymentSha256": "67816ce5152ffe18963031a2ec9c6f2f7dfad80db5707dbe282f03c9974fb0dc",
++  "sides": {
++    "parent": {
++      "jvm": [
++        false
++      ],
++      "claim": {
++        "assume": "selector == 0",
++        "assertion": "result",
++        "wall": 0.047,
++        "exit": 1,
++        "status": "exited",
++        "outputSha256": "1bcb53c36c98233f90e4746afa5eb8f74d7f081bb41090505a607b7d311c5724",
++        "cpuSeconds": 0.0398,
++        "peakRssBytes": 85241856,
++        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++        "verdict": "unverifiable",
++        "complete": false,
++        "vacuity": null,
++        "phases": {
++          "seconds": 0.031,
++          "setup": 0.0,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 0.001,
++          "replay": 0.0,
++          "jvm": 0.0,
++          "other": 0.03
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "selector == 0",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          }
++        ],
++        "proof": null,
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 60.0,
++            "seconds": 0.001,
++            "ended": "no-verdict",
++            "ending": "no-verdict",
++            "phases": {
++              "loading": 0.001,
++              "lowering": 0.0,
++              "symbolic": 0.001,
++              "encoding": 0.0,
++              "solving": 0.0,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 64,
++              "clauses": 94
++            }
++          }
++        ],
++        "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.ArrayList.access$000(Ljava/util/ArrayList;)I@jdk-1.8.0_512 (java.util.ArrayList.access$000(java.util.ArrayList) at java.util.ArrayList$Itr.hasNext:856). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
++      },
++      "positive": {
++        "assume": "selector == 0",
++        "assertion": "!result",
++        "wall": 0.053,
++        "exit": 1,
++        "status": "exited",
++        "outputSha256": "e13dc9a4a2866d3c05255a0dbb12070275549ff183c4608ad76e72d947de8eb7",
++        "cpuSeconds": 0.0443,
++        "peakRssBytes": 85270528,
++        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++        "verdict": "unverifiable",
++        "complete": false,
++        "vacuity": null,
++        "phases": {
++          "seconds": 0.035,
++          "setup": 0.0,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 0.002,
++          "replay": 0.0,
++          "jvm": 0.0,
++          "other": 0.033
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "selector == 0",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          }
++        ],
++        "proof": null,
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 60.0,
++            "seconds": 0.002,
++            "ended": "no-verdict",
++            "ending": "no-verdict",
++            "phases": {
++              "loading": 0.001,
++              "lowering": 0.0,
++              "symbolic": 0.001,
++              "encoding": 0.0,
++              "solving": 0.0,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 64,
++              "clauses": 94
++            }
++          }
++        ],
++        "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.ArrayList.access$000(Ljava/util/ArrayList;)I@jdk-1.8.0_512 (java.util.ArrayList.access$000(java.util.ArrayList) at java.util.ArrayList$Itr.hasNext:856). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
++      },
++      "negative": {
++        "assume": "selector == 0",
++        "assertion": "false",
++        "wall": 0.052,
++        "exit": 1,
++        "status": "exited",
++        "outputSha256": "44bcd348805a168a1438f344617d951106dd1213d465b0ce1a35c44424a1fcf3",
++        "cpuSeconds": 0.049,
++        "peakRssBytes": 85168128,
++        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++        "verdict": "unverifiable",
++        "complete": false,
++        "vacuity": null,
++        "phases": {
++          "seconds": 0.04,
++          "setup": 0.0,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 0.002,
++          "replay": 0.0,
++          "jvm": 0.0,
++          "other": 0.037
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "selector == 0",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          }
++        ],
++        "proof": null,
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 60.0,
++            "seconds": 0.002,
++            "ended": "no-verdict",
++            "ending": "no-verdict",
++            "phases": {
++              "loading": 0.001,
++              "lowering": 0.0,
++              "symbolic": 0.001,
++              "encoding": 0.0,
++              "solving": 0.0,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 64,
++              "clauses": 94
++            }
++          }
++        ],
++        "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.ArrayList.access$000(Ljava/util/ArrayList;)I@jdk-1.8.0_512 (java.util.ArrayList.access$000(java.util.ArrayList) at java.util.ArrayList$Itr.hasNext:856). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
++      },
++      "controlsPassed": false,
++      "qualified": false
++    },
++    "fix": {
++      "jvm": [
++        true
++      ],
++      "claim": {
++        "assume": "selector == 0",
++        "assertion": "result",
++        "wall": 0.052,
++        "exit": 1,
++        "status": "exited",
++        "outputSha256": "5a37f4d1cb7f584593f13bc5c81e39e364947c2084e91790fa400f3098901368",
++        "cpuSeconds": 0.046,
++        "peakRssBytes": 85053440,
++        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++        "verdict": "unverifiable",
++        "complete": false,
++        "vacuity": null,
++        "phases": {
++          "seconds": 0.038,
++          "setup": 0.0,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 0.002,
++          "replay": 0.0,
++          "jvm": 0.0,
++          "other": 0.035
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "selector == 0",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          }
++        ],
++        "proof": null,
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 60.0,
++            "seconds": 0.002,
++            "ended": "no-verdict",
++            "ending": "no-verdict",
++            "phases": {
++              "loading": 0.001,
++              "lowering": 0.0,
++              "symbolic": 0.001,
++              "encoding": 0.0,
++              "solving": 0.0,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 64,
++              "clauses": 94
++            }
++          }
++        ],
++        "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.ArrayList.access$000(Ljava/util/ArrayList;)I@jdk-1.8.0_512 (java.util.ArrayList.access$000(java.util.ArrayList) at java.util.ArrayList$Itr.hasNext:856). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
++      },
++      "positive": {
++        "assume": "selector == 0",
++        "assertion": "result",
++        "wall": 0.052,
++        "exit": 1,
++        "status": "exited",
++        "outputSha256": "5a37f4d1cb7f584593f13bc5c81e39e364947c2084e91790fa400f3098901368",
++        "cpuSeconds": 0.046,
++        "peakRssBytes": 85053440,
++        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++        "verdict": "unverifiable",
++        "complete": false,
++        "vacuity": null,
++        "phases": {
++          "seconds": 0.038,
++          "setup": 0.0,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 0.002,
++          "replay": 0.0,
++          "jvm": 0.0,
++          "other": 0.035
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "selector == 0",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          }
++        ],
++        "proof": null,
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 60.0,
++            "seconds": 0.002,
++            "ended": "no-verdict",
++            "ending": "no-verdict",
++            "phases": {
++              "loading": 0.001,
++              "lowering": 0.0,
++              "symbolic": 0.001,
++              "encoding": 0.0,
++              "solving": 0.0,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 64,
++              "clauses": 94
++            }
++          }
++        ],
++        "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.ArrayList.access$000(Ljava/util/ArrayList;)I@jdk-1.8.0_512 (java.util.ArrayList.access$000(java.util.ArrayList) at java.util.ArrayList$Itr.hasNext:856). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++        "sameExecutionAs": "claim"
++      },
++      "negative": {
++        "assume": "selector == 0",
++        "assertion": "false",
++        "wall": 0.052,
++        "exit": 1,
++        "status": "exited",
++        "outputSha256": "0ee118f50a2b5e2d2136f070b7b04f025d50c05e3ced7c160de6b3ab303aefb9",
++        "cpuSeconds": 0.0505,
++        "peakRssBytes": 85008384,
++        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++        "verdict": "unverifiable",
++        "complete": false,
++        "vacuity": null,
++        "phases": {
++          "seconds": 0.04,
++          "setup": 0.0,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 0.002,
++          "replay": 0.0,
++          "jvm": 0.0,
++          "other": 0.038
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "selector == 0",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          }
++        ],
++        "proof": null,
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 60.0,
++            "seconds": 0.002,
++            "ended": "no-verdict",
++            "ending": "no-verdict",
++            "phases": {
++              "loading": 0.001,
++              "lowering": 0.0,
++              "symbolic": 0.001,
++              "encoding": 0.0,
++              "solving": 0.0,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 64,
++              "clauses": 94
++            }
++          }
++        ],
++        "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.ArrayList.access$000(Ljava/util/ArrayList;)I@jdk-1.8.0_512 (java.util.ArrayList.access$000(java.util.ArrayList) at java.util.ArrayList$Itr.hasNext:856). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
++      },
++      "controlsPassed": false,
++      "qualified": false
++    }
++  }
++}

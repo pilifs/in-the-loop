@@ -1,0 +1,469 @@
+--- /dev/null
++++ b/verification/experiments/jvmcontract-18/gates/jackson-1698.json
+@@ -0,0 +1,466 @@
++{
++  "schema": "jvmcontract-pr-measure/v1",
++  "case": "jackson-1698",
++  "job": "20261213-082849-jvmcontract-18-pr-ga-jackson-1698-ca2fe738",
++  "libTree": "cf401ff329cd0857a9ef639f997fc0b03e5bdee5",
++  "checker": "84d6a861cc36d90bdff1017c16ea38b505ed2b2d13d9c7d88ca9c953af764911",
++  "deploymentSha256": "67816ce5152ffe18963031a2ec9c6f2f7dfad80db5707dbe282f03c9974fb0dc",
++  "sides": {
++    "parent": {
++      "jvm": [
++        false,
++        false,
++        false
++      ],
++      "claim": {
++        "assume": "a >= 0 && a < 26 && b >= 0 && b < 26 && c >= 0 && c < 26 && a != b && a != c && b != c",
++        "assertion": "result",
++        "wall": 0.052,
++        "exit": 1,
++        "status": "exited",
++        "outputSha256": "cd710475862f148c96fd938f0bba9d76d11a0dcf735d7915c4dba54834cb46c5",
++        "cpuSeconds": 0.0497,
++        "peakRssBytes": 52396032,
++        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++        "verdict": "unverifiable",
++        "complete": false,
++        "vacuity": null,
++        "phases": {
++          "seconds": 0.046,
++          "setup": 0.0,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 0.033,
++          "replay": 0.0,
++          "jvm": 0.0,
++          "other": 0.013
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "a >= 0 && a < 26 && b >= 0 && b < 26 && c >= 0 && c < 26 && a != b && a != c && b != c",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          },
++          {
++            "kind": "library",
++            "text": "fresh ThreadLocal keys are used on the one executing platform thread of the check",
++            "basis": "engine"
++          },
++          {
++            "kind": "library",
++            "text": "system properties use the standard JVM Properties table and the running JVM permits this property access",
++            "basis": "engine"
++          }
++        ],
++        "proof": null,
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 60.0,
++            "seconds": 0.033,
++            "ended": "no-verdict",
++            "ending": "unwinding-failure",
++            "phases": {
++              "loading": 0.005,
++              "lowering": 0.001,
++              "symbolic": 0.019,
++              "encoding": 0.005,
++              "solving": 0.003,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 22028,
++              "clauses": 8412
++            }
++          }
++        ],
++        "firstBlocker": "the unwinding of 2 loops was exhausted at --unwind 32, and that is the first stop: com.fasterxml.jackson.core.io.CharTypes.<clinit> (line 50, pc 128), which goes round 128 times: --unwind 128 covers it; com.fasterxml.jackson.core.io.CharTypes.<clinit> (line 82, pc 213), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.concurrent.atomic.AtomicReferenceArray.<init>(I)V@jdk-21.0.13 (java.util.concurrent.atomic.AtomicReferenceArray.<init>(int) at com.fasterxml.jackson.core.util.BufferRecycler.<init>:130). With --gaps assume it assumes instead that java.util.concurrent.atomic.AtomicReferenceArray.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption. A larger --unwind follows more iterations exactly, and what follows may not be reached then"
++      },
++      "positive": {
++        "assume": "a == 14 && b == 0 && c == 10",
++        "assertion": "!result",
++        "wall": 0.061,
++        "exit": 1,
++        "status": "exited",
++        "outputSha256": "713a11f7a5e21d242ac901a698991bb099571aa19a3b74094f305e3e031b4350",
++        "cpuSeconds": 0.0511,
++        "peakRssBytes": 52396032,
++        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++        "verdict": "unverifiable",
++        "complete": false,
++        "vacuity": null,
++        "phases": {
++          "seconds": 0.047,
++          "setup": 0.0,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 0.035,
++          "replay": 0.0,
++          "jvm": 0.0,
++          "other": 0.012
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "a == 14 && b == 0 && c == 10",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          },
++          {
++            "kind": "library",
++            "text": "fresh ThreadLocal keys are used on the one executing platform thread of the check",
++            "basis": "engine"
++          },
++          {
++            "kind": "library",
++            "text": "system properties use the standard JVM Properties table and the running JVM permits this property access",
++            "basis": "engine"
++          }
++        ],
++        "proof": null,
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 60.0,
++            "seconds": 0.035,
++            "ended": "no-verdict",
++            "ending": "unwinding-failure",
++            "phases": {
++              "loading": 0.005,
++              "lowering": 0.001,
++              "symbolic": 0.021,
++              "encoding": 0.005,
++              "solving": 0.003,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 21671,
++              "clauses": 7155
++            }
++          }
++        ],
++        "firstBlocker": "the unwinding of 2 loops was exhausted at --unwind 32, and that is the first stop: com.fasterxml.jackson.core.io.CharTypes.<clinit> (line 50, pc 128), which goes round 128 times: --unwind 128 covers it; com.fasterxml.jackson.core.io.CharTypes.<clinit> (line 82, pc 213), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.concurrent.atomic.AtomicReferenceArray.<init>(I)V@jdk-21.0.13 (java.util.concurrent.atomic.AtomicReferenceArray.<init>(int) at com.fasterxml.jackson.core.util.BufferRecycler.<init>:130). With --gaps assume it assumes instead that java.util.concurrent.atomic.AtomicReferenceArray.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption. A larger --unwind follows more iterations exactly, and what follows may not be reached then"
++      },
++      "negative": {
++        "assume": "a == 14 && b == 0 && c == 10",
++        "assertion": "false",
++        "wall": 0.051,
++        "exit": 1,
++        "status": "exited",
++        "outputSha256": "4ca6f324f687deedee5599a2b26318f92d04315628544690e7922921af850f28",
++        "cpuSeconds": 0.0497,
++        "peakRssBytes": 52396032,
++        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++        "verdict": "unverifiable",
++        "complete": false,
++        "vacuity": null,
++        "phases": {
++          "seconds": 0.045,
++          "setup": 0.0,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 0.031,
++          "replay": 0.0,
++          "jvm": 0.0,
++          "other": 0.014
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "a == 14 && b == 0 && c == 10",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          },
++          {
++            "kind": "library",
++            "text": "fresh ThreadLocal keys are used on the one executing platform thread of the check",
++            "basis": "engine"
++          },
++          {
++            "kind": "library",
++            "text": "system properties use the standard JVM Properties table and the running JVM permits this property access",
++            "basis": "engine"
++          }
++        ],
++        "proof": null,
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 60.0,
++            "seconds": 0.031,
++            "ended": "no-verdict",
++            "ending": "unwinding-failure",
++            "phases": {
++              "loading": 0.004,
++              "lowering": 0.001,
++              "symbolic": 0.019,
++              "encoding": 0.004,
++              "solving": 0.003,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 21671,
++              "clauses": 7155
++            }
++          }
++        ],
++        "firstBlocker": "the unwinding of 2 loops was exhausted at --unwind 32, and that is the first stop: com.fasterxml.jackson.core.io.CharTypes.<clinit> (line 50, pc 128), which goes round 128 times: --unwind 128 covers it; com.fasterxml.jackson.core.io.CharTypes.<clinit> (line 82, pc 213), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.concurrent.atomic.AtomicReferenceArray.<init>(I)V@jdk-21.0.13 (java.util.concurrent.atomic.AtomicReferenceArray.<init>(int) at com.fasterxml.jackson.core.util.BufferRecycler.<init>:130). With --gaps assume it assumes instead that java.util.concurrent.atomic.AtomicReferenceArray.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption. A larger --unwind follows more iterations exactly, and what follows may not be reached then"
++      },
++      "controlsPassed": false,
++      "qualified": false
++    },
++    "fix": {
++      "jvm": [
++        true,
++        true,
++        true
++      ],
++      "claim": {
++        "assume": "a >= 0 && a < 26 && b >= 0 && b < 26 && c >= 0 && c < 26 && a != b && a != c && b != c",
++        "assertion": "result",
++        "wall": 0.071,
++        "exit": 1,
++        "status": "exited",
++        "outputSha256": "492ff4e44cbb7b8856a031ec55989155d1ff1d39a62ec0e6fc1c5e6cba1e67ef",
++        "cpuSeconds": 0.0629,
++        "peakRssBytes": 52396032,
++        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++        "verdict": "unverifiable",
++        "complete": false,
++        "vacuity": null,
++        "phases": {
++          "seconds": 0.058,
++          "setup": 0.0,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 0.04,
++          "replay": 0.0,
++          "jvm": 0.0,
++          "other": 0.018
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "a >= 0 && a < 26 && b >= 0 && b < 26 && c >= 0 && c < 26 && a != b && a != c && b != c",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          },
++          {
++            "kind": "library",
++            "text": "fresh ThreadLocal keys are used on the one executing platform thread of the check",
++            "basis": "engine"
++          },
++          {
++            "kind": "library",
++            "text": "system properties use the standard JVM Properties table and the running JVM permits this property access",
++            "basis": "engine"
++          }
++        ],
++        "proof": null,
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 60.0,
++            "seconds": 0.04,
++            "ended": "no-verdict",
++            "ending": "unwinding-failure",
++            "phases": {
++              "loading": 0.005,
++              "lowering": 0.001,
++              "symbolic": 0.025,
++              "encoding": 0.005,
++              "solving": 0.004,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 22028,
++              "clauses": 8412
++            }
++          }
++        ],
++        "firstBlocker": "the unwinding of 2 loops was exhausted at --unwind 32, and that is the first stop: com.fasterxml.jackson.core.io.CharTypes.<clinit> (line 50, pc 128), which goes round 128 times: --unwind 128 covers it; com.fasterxml.jackson.core.io.CharTypes.<clinit> (line 82, pc 213), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.concurrent.atomic.AtomicReferenceArray.<init>(I)V@jdk-21.0.13 (java.util.concurrent.atomic.AtomicReferenceArray.<init>(int) at com.fasterxml.jackson.core.util.BufferRecycler.<init>:130). With --gaps assume it assumes instead that java.util.concurrent.atomic.AtomicReferenceArray.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption. A larger --unwind follows more iterations exactly, and what follows may not be reached then"
++      },
++      "positive": {
++        "assume": "a == 14 && b == 0 && c == 10",
++        "assertion": "result",
++        "wall": 0.061,
++        "exit": 1,
++        "status": "exited",
++        "outputSha256": "dfe506251b126f6e8b4646ab5afee336da42308a826492086cb174a266706164",
++        "cpuSeconds": 0.0553,
++        "peakRssBytes": 52396032,
++        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++        "verdict": "unverifiable",
++        "complete": false,
++        "vacuity": null,
++        "phases": {
++          "seconds": 0.051,
++          "setup": 0.0,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 0.038,
++          "replay": 0.0,
++          "jvm": 0.0,
++          "other": 0.013
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "a == 14 && b == 0 && c == 10",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          },
++          {
++            "kind": "library",
++            "text": "fresh ThreadLocal keys are used on the one executing platform thread of the check",
++            "basis": "engine"
++          },
++          {
++            "kind": "library",
++            "text": "system properties use the standard JVM Properties table and the running JVM permits this property access",
++            "basis": "engine"
++          }
++        ],
++        "proof": null,
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 60.0,
++            "seconds": 0.038,
++            "ended": "no-verdict",
++            "ending": "unwinding-failure",
++            "phases": {
++              "loading": 0.006,
++              "lowering": 0.001,
++              "symbolic": 0.023,
++              "encoding": 0.005,
++              "solving": 0.003,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 21671,
++              "clauses": 7155
++            }
++          }
++        ],
++        "firstBlocker": "the unwinding of 2 loops was exhausted at --unwind 32, and that is the first stop: com.fasterxml.jackson.core.io.CharTypes.<clinit> (line 50, pc 128), which goes round 128 times: --unwind 128 covers it; com.fasterxml.jackson.core.io.CharTypes.<clinit> (line 82, pc 213), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.concurrent.atomic.AtomicReferenceArray.<init>(I)V@jdk-21.0.13 (java.util.concurrent.atomic.AtomicReferenceArray.<init>(int) at com.fasterxml.jackson.core.util.BufferRecycler.<init>:130). With --gaps assume it assumes instead that java.util.concurrent.atomic.AtomicReferenceArray.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption. A larger --unwind follows more iterations exactly, and what follows may not be reached then"
++      },
++      "negative": {
++        "assume": "a == 14 && b == 0 && c == 10",
++        "assertion": "false",
++        "wall": 0.061,
++        "exit": 1,
++        "status": "exited",
++        "outputSha256": "f2c89ff1d6db0abba5fe27184328668b7df8dd44e42606e0c6576eeed7807522",
++        "cpuSeconds": 0.053,
++        "peakRssBytes": 52396032,
++        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++        "verdict": "unverifiable",
++        "complete": false,
++        "vacuity": null,
++        "phases": {
++          "seconds": 0.049,
++          "setup": 0.0,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 0.033,
++          "replay": 0.0,
++          "jvm": 0.0,
++          "other": 0.016
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "a == 14 && b == 0 && c == 10",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          },
++          {
++            "kind": "library",
++            "text": "fresh ThreadLocal keys are used on the one executing platform thread of the check",
++            "basis": "engine"
++          },
++          {
++            "kind": "library",
++            "text": "system properties use the standard JVM Properties table and the running JVM permits this property access",
++            "basis": "engine"
++          }
++        ],
++        "proof": null,
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 60.0,
++            "seconds": 0.033,
++            "ended": "no-verdict",
++            "ending": "unwinding-failure",
++            "phases": {
++              "loading": 0.004,
++              "lowering": 0.001,
++              "symbolic": 0.02,
++              "encoding": 0.004,
++              "solving": 0.003,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 21671,
++              "clauses": 7155
++            }
++          }
++        ],
++        "firstBlocker": "the unwinding of 2 loops was exhausted at --unwind 32, and that is the first stop: com.fasterxml.jackson.core.io.CharTypes.<clinit> (line 50, pc 128), which goes round 128 times: --unwind 128 covers it; com.fasterxml.jackson.core.io.CharTypes.<clinit> (line 82, pc 213), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.concurrent.atomic.AtomicReferenceArray.<init>(I)V@jdk-21.0.13 (java.util.concurrent.atomic.AtomicReferenceArray.<init>(int) at com.fasterxml.jackson.core.util.BufferRecycler.<init>:130). With --gaps assume it assumes instead that java.util.concurrent.atomic.AtomicReferenceArray.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption. A larger --unwind follows more iterations exactly, and what follows may not be reached then"
++      },
++      "controlsPassed": false,
++      "qualified": false
++    }
++  }
++}

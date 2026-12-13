@@ -1,0 +1,444 @@
+--- /dev/null
++++ b/verification/experiments/jvmcontract-18/gates/collections-731.json
+@@ -0,0 +1,441 @@
++{
++  "schema": "jvmcontract-pr-measure/v1",
++  "case": "collections-731",
++  "job": "20261213-082849-jvmcontract-18-pr-ga-collections-731-f6567e24",
++  "libTree": "cf401ff329cd0857a9ef639f997fc0b03e5bdee5",
++  "checker": "84d6a861cc36d90bdff1017c16ea38b505ed2b2d13d9c7d88ca9c953af764911",
++  "deploymentSha256": "67816ce5152ffe18963031a2ec9c6f2f7dfad80db5707dbe282f03c9974fb0dc",
++  "sides": {
++    "parent": {
++      "jvm": [
++        false,
++        true,
++        false,
++        true
++      ],
++      "claim": {
++        "assume": "mode >= 0 && mode <= 3",
++        "assertion": "result",
++        "wall": 0.077,
++        "exit": 1,
++        "status": "exited",
++        "outputSha256": "16f554fe0aa6f8e7d2e0bdacd791bbb77aca16274f80f6ecaa4f6c2f6a54b4b2",
++        "cpuSeconds": 0.0526,
++        "peakRssBytes": 52568064,
++        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++        "verdict": "violation",
++        "complete": false,
++        "vacuity": null,
++        "phases": {
++          "seconds": 0.049,
++          "setup": 0.0,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 0.017,
++          "replay": 0.015,
++          "jvm": 0.0,
++          "other": 0.017
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "mode >= 0 && mode <= 3",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          }
++        ],
++        "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], replayed in the interpreter; domain mode: int",
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 120.0,
++            "seconds": 0.017,
++            "ended": "violation",
++            "ending": "counterexample",
++            "phases": {
++              "loading": 0.005,
++              "lowering": 0.0,
++              "symbolic": 0.011,
++              "encoding": 0.001,
++              "solving": 0.0,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 296,
++              "clauses": 847
++            }
++          }
++        ],
++        "jvmReplay": {
++          "args": [
++            "0"
++          ],
++          "result": false,
++          "reproduced": true
++        }
++      },
++      "positive": {
++        "assume": "mode == 0",
++        "assertion": "!result",
++        "wall": 0.041,
++        "exit": 0,
++        "status": "exited",
++        "outputSha256": "f95246626ad7651cc4264335e4ccd446595cdc939a705dae590e4f68ccfad8ec",
++        "cpuSeconds": 0.0317,
++        "peakRssBytes": 52568064,
++        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++        "verdict": "verified",
++        "complete": true,
++        "vacuity": "non-vacuous",
++        "phases": {
++          "seconds": 0.028,
++          "setup": 0.0,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 0.014,
++          "replay": 0.0,
++          "jvm": 0.0,
++          "other": 0.014
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "mode == 0",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          }
++        ],
++        "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over mode: int in 0.0 s; loops unwound 32 times with unwinding assertions",
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 120.0,
++            "seconds": 0.01,
++            "ended": "verified",
++            "ending": "verified",
++            "phases": {
++              "loading": 0.003,
++              "lowering": 0.0,
++              "symbolic": 0.006,
++              "encoding": 0.0,
++              "solving": 0.0,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 155,
++              "clauses": 393
++            }
++          },
++          {
++            "checker": "native",
++            "purpose": "probe",
++            "stage": null,
++            "budget_seconds": 119.989,
++            "seconds": 0.004,
++            "ended": "violation",
++            "ending": "counterexample",
++            "phases": {
++              "loading": 0.0,
++              "lowering": 0.0,
++              "symbolic": 0.003,
++              "encoding": 0.0,
++              "solving": 0.0,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 129,
++              "clauses": 320
++            }
++          }
++        ]
++      },
++      "negative": {
++        "assume": "mode == 0",
++        "assertion": "false",
++        "wall": 0.061,
++        "exit": 1,
++        "status": "exited",
++        "outputSha256": "75def89e0c6822372266f4be67009423c4305a5b6fadeba96a9f0da59a7ed0b5",
++        "cpuSeconds": 0.0512,
++        "peakRssBytes": 52568064,
++        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++        "verdict": "violation",
++        "complete": false,
++        "vacuity": null,
++        "phases": {
++          "seconds": 0.047,
++          "setup": 0.0,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 0.011,
++          "replay": 0.017,
++          "jvm": 0.0,
++          "other": 0.019
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "mode == 0",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          }
++        ],
++        "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], replayed in the interpreter; domain mode: int",
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 120.0,
++            "seconds": 0.011,
++            "ended": "violation",
++            "ending": "counterexample",
++            "phases": {
++              "loading": 0.003,
++              "lowering": 0.0,
++              "symbolic": 0.007,
++              "encoding": 0.0,
++              "solving": 0.0,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 233,
++              "clauses": 658
++            }
++          }
++        ],
++        "jvmReplay": {
++          "args": [
++            "0"
++          ],
++          "result": false,
++          "reproduced": true
++        }
++      },
++      "controlsPassed": true,
++      "qualified": true
++    },
++    "fix": {
++      "jvm": [
++        true,
++        true,
++        true,
++        true
++      ],
++      "claim": {
++        "assume": "mode >= 0 && mode <= 3",
++        "assertion": "result",
++        "wall": 0.041,
++        "exit": 1,
++        "status": "exited",
++        "outputSha256": "8bf396d1b11cbc00c390efce9a2c89caf915afb6c81ed4bfef43086edaf4cd64",
++        "cpuSeconds": 0.0339,
++        "peakRssBytes": 52568064,
++        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++        "verdict": "unverifiable",
++        "complete": false,
++        "vacuity": null,
++        "phases": {
++          "seconds": 0.029,
++          "setup": 0.0,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 0.018,
++          "replay": 0.0,
++          "jvm": 0.0,
++          "other": 0.011
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "mode >= 0 && mode <= 3",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          }
++        ],
++        "proof": null,
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 120.0,
++            "seconds": 0.018,
++            "ended": "no-verdict",
++            "ending": "no-verdict",
++            "phases": {
++              "loading": 0.004,
++              "lowering": 0.0,
++              "symbolic": 0.014,
++              "encoding": 0.001,
++              "solving": 0.0,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 217,
++              "clauses": 579
++            }
++          }
++        ],
++        "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.util.Map.keySet()Ljava/util/Set;@jdk-21.0.13 (java.util.Map.keySet() at org.apache.commons.collections4.multimap.AbstractMultiValuedMap.keySet:747). With --gaps assume it assumes instead that java.util.Map.keySet() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
++      },
++      "positive": {
++        "assume": "mode == 0",
++        "assertion": "result",
++        "wall": 0.031,
++        "exit": 1,
++        "status": "exited",
++        "outputSha256": "5a0640cfacb9b3c08b7ec084e7c522ab02cc6125477c43097d7b484363086bf4",
++        "cpuSeconds": 0.0298,
++        "peakRssBytes": 52568064,
++        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++        "verdict": "unverifiable",
++        "complete": false,
++        "vacuity": null,
++        "phases": {
++          "seconds": 0.026,
++          "setup": 0.0,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 0.012,
++          "replay": 0.0,
++          "jvm": 0.0,
++          "other": 0.014
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "mode == 0",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          }
++        ],
++        "proof": null,
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 120.0,
++            "seconds": 0.012,
++            "ended": "no-verdict",
++            "ending": "no-verdict",
++            "phases": {
++              "loading": 0.004,
++              "lowering": 0.0,
++              "symbolic": 0.007,
++              "encoding": 0.0,
++              "solving": 0.0,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 155,
++              "clauses": 393
++            }
++          }
++        ],
++        "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.util.Map.keySet()Ljava/util/Set;@jdk-21.0.13 (java.util.Map.keySet() at org.apache.commons.collections4.multimap.AbstractMultiValuedMap.keySet:747). With --gaps assume it assumes instead that java.util.Map.keySet() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
++      },
++      "negative": {
++        "assume": "mode == 0",
++        "assertion": "false",
++        "wall": 0.031,
++        "exit": 1,
++        "status": "exited",
++        "outputSha256": "3ef66d3711a1c3def5be613aa61cc205cac0147b3bc81487c8de034c9f6e9f6d",
++        "cpuSeconds": 0.0274,
++        "peakRssBytes": 52568064,
++        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++        "verdict": "unverifiable",
++        "complete": false,
++        "vacuity": null,
++        "phases": {
++          "seconds": 0.024,
++          "setup": 0.0,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 0.011,
++          "replay": 0.0,
++          "jvm": 0.0,
++          "other": 0.013
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "mode == 0",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          }
++        ],
++        "proof": null,
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 120.0,
++            "seconds": 0.011,
++            "ended": "no-verdict",
++            "ending": "no-verdict",
++            "phases": {
++              "loading": 0.003,
++              "lowering": 0.0,
++              "symbolic": 0.007,
++              "encoding": 0.0,
++              "solving": 0.0,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 155,
++              "clauses": 393
++            }
++          }
++        ],
++        "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.util.Map.keySet()Ljava/util/Set;@jdk-21.0.13 (java.util.Map.keySet() at org.apache.commons.collections4.multimap.AbstractMultiValuedMap.keySet:747). With --gaps assume it assumes instead that java.util.Map.keySet() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
++      },
++      "controlsPassed": false,
++      "qualified": false
++    }
++  }
++}
