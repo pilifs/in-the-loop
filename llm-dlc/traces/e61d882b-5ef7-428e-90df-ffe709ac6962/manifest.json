@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-13T14:25:33.945Z",
-  "duration_seconds": 2252870,
+  "ended": "2026-12-13T14:52:12.078Z",
+  "duration_seconds": 2254469,
   "stats": {
-    "turns": 857,
-    "api_calls": 9662,
-    "tool_calls": 8369,
+    "turns": 859,
+    "api_calls": 9666,
+    "tool_calls": 8373,
     "tool_errors": 79,
-    "compactions": 34,
+    "compactions": 35,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 122691,
-      "output_tokens": 6488595,
-      "cache_read_input_tokens": 3101026333,
-      "cache_creation_input_tokens": 18477297
+      "input_tokens": 122701,
+      "output_tokens": 6493438,
+      "cache_read_input_tokens": 3101766978,
+      "cache_creation_input_tokens": 18599470
     }
   },
   "tools": {
-    "Bash": 7548,
+    "Bash": 7552,
     "SendMessage": 283,
     "Edit": 132,
     "Read": 109,
@@ -668,24 +668,38 @@
     {
       "index": 34,
       "started": "2026-12-12T22:28:47.392Z",
-      "ended": "2026-12-13T14:25:33.945Z",
-      "turns": 15,
-      "api_calls": 225,
+      "ended": "2026-12-13T14:50:39.148Z",
+      "turns": 16,
+      "api_calls": 226,
       "usage": {
-        "input_tokens": 540,
-        "output_tokens": 150740,
-        "cache_read_input_tokens": 63732496,
-        "cache_creation_input_tokens": 446081
+        "input_tokens": 544,
+        "output_tokens": 151378,
+        "cache_read_input_tokens": 64195341,
+        "cache_creation_input_tokens": 446420
       },
-      "peak_context_tokens": 462847
+      "peak_context_tokens": 463188
+    },
+    {
+      "index": 35,
+      "started": "2026-12-13T14:50:40.394Z",
+      "ended": "2026-12-13T14:52:12.078Z",
+      "turns": 1,
+      "api_calls": 3,
+      "usage": {
+        "input_tokens": 6,
+        "output_tokens": 4205,
+        "cache_read_input_tokens": 277800,
+        "cache_creation_input_tokens": 121834
+      },
+      "peak_context_tokens": 135568
     }
   ],
   "log": {
-    "sha256": "41721dce01bcb48ed629b1b30b4e2e92008389a84d5135425bb3d00aea6de92e",
-    "bytes": 176353854,
-    "lines": 86117,
-    "gzip_bytes": 30515601,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/41721dce01bcb48ed629b1b30b4e2e92008389a84d5135425bb3d00aea6de92e.jsonl.gz"
+    "sha256": "e47563992186aa22e1b307d2cde6d850a8a55f137b27ee4de0b6241377053dd4",
+    "bytes": 177736177,
+    "lines": 86261,
+    "gzip_bytes": 30904974,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/e47563992186aa22e1b307d2cde6d850a8a55f137b27ee4de0b6241377053dd4.jsonl.gz"
   },
   "subagents": [
     {
@@ -42385,6 +42399,14 @@
       "summary": "Record verification results for 2 job(s)",
       "body": "Outputs applied for 1 of the 2 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261213-142400-pr-commons-cli-443-7-review-c41b2ccc: failed: 1 failed step(s) in 0.6s, peak 37.9 MiB (estimated 2m00s, 2.0 GiB); 1 output file(s) changed 20261213-142400-pr-jackson-datafor-9-review-0773b7eb: passed: 1 passed step(s) in 45.7s, peak 869.4 MiB (estimated 10m00s, 6.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the proof-backlog-sweep run, which keeps the queue while the run is under way.",
       "log_sha256": "41721dce01bcb48ed629b1b30b4e2e92008389a84d5135425bb3d00aea6de92e"
+    },
+    {
+      "change_id": "vtxwoyrvuuwonzqxpvzwlwmvwtxmlrxm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Accept gRPC's r8 pins as trust-on-first-use and close VF-105",
+      "body": "The user decided on 2026-12-13, asked by the brief queue's watcher, to accept the two r8 8.1.44 pins (POM and JAR, first received from Google's r8 releases bucket, which publishes no checksums) as they are, without an independent check or removing the include. Both pins' judgment in jobs/profiles/grpc/grpc-java.json now carries the acceptance, and the profile still passes template.profile_problems. VF-105 is closed with the decision, which lifts gRPC #13083's hold for a later pass.",
+      "log_sha256": "e47563992186aa22e1b307d2cde6d850a8a55f137b27ee4de0b6241377053dd4"
     }
   ],
   "logs": {
@@ -51104,6 +51126,12 @@
       "lines": 7969,
       "gzip_bytes": 3863994,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/e43ccd097987de64a5452a0fb0181d0e85cacfafe5236038f0684c9a9a1e3229.jsonl.gz"
+    },
+    "e47563992186aa22e1b307d2cde6d850a8a55f137b27ee4de0b6241377053dd4": {
+      "bytes": 177736177,
+      "lines": 86261,
+      "gzip_bytes": 30904974,
+      "url": null
     },
     "e4a313493fbf9445b2aca92d81da7f6263895042b7c6ecf703b2edf533158507": {
       "bytes": 131232057,
