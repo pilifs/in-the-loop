@@ -5491,9 +5491,17 @@ def register_storage_needs(runner, job):
 def cmd_submit_manifest(args):
     """A batch: every row of the manifest as an ordinary job, and the map from rows to jobs (jobs/batch.py)."""
     try:
-        manifest = json.loads(Path(args.manifest).read_text())
+        raw = Path(args.manifest).read_bytes()
+        manifest = json.loads(raw)
     except (OSError, ValueError) as e:
         sys.exit(f"{args.manifest}: not a manifest: {e}")
+    if os.environ.get("ITL_BRIEF_PHASE") and not args.dry_run:
+        sys.path.append(str(ROOT / "llm-dlc/tools"))
+        import batch_evidence
+        try:
+            batch_evidence.submission_guard(ROOT, json.loads(os.environ["ITL_BRIEF_PHASE"]), Path(args.manifest), raw, manifest)
+        except (OSError, ValueError, KeyError, batch_evidence.Problem) as exc:
+            sys.exit(str(exc))
     try:
         said = batch.submit(manifest, sys.modules[__name__], dry_run=args.dry_run)
     except batch.Problem as e:
@@ -5559,6 +5567,8 @@ def unfound_commands(steps: list, path: str | None = None) -> list[tuple[int, st
 def cmd_submit(args):
     if args.manifest:
         return cmd_submit_manifest(args)
+    if os.environ.get("ITL_BRIEF_PHASE") and not args.dry_run:
+        sys.exit("submit this position's manifest with brief_queue.py batch submit NAME PHASE POSITION FILE to bind its case and allowance")
     if args.from_file:
         job = json.loads(Path(args.from_file).read_text())
     else:

@@ -92,3 +92,11 @@ A partial submission remains a draft with the missing positions listed. Duplicat
 [views]: https://github.com/pilifs/in-the-loop/blob/76d884bd406166511ed44d3416df8898fc43b37b/llm-dlc/tools/round_handoff.py#L492-L607
 [results04]: https://github.com/pilifs/in-the-loop/blob/76d884bd406166511ed44d3416df8898fc43b37b/llm-dlc/loops/pr-first-attempt-evidence-brief-results.md
 [roster]: https://github.com/pilifs/in-the-loop/blob/76d884bd406166511ed44d3416df8898fc43b37b/verification/experiments/pr-first-attempt-evidence/reviews.json
+
+## Review & Fixer Notes
+
+The December 13 pre-landing review by Antigravity Neon ended during compaction. The integration change recovered its eight edited files from workspace snapshot `ac6f17e630f3`. It preserves the fixes for replaying amendments, inspecting incomplete drafts, isolating whole-brief lanes, validating requests and delivering an authorized input to a stopped phase.
+
+A follow-up found two races at admission. A hold could leave a charge for a start that never happened, or let a continuation run under the hold. The watcher now saves the claim, continuation token and budget changes in one conditional write. A concurrent queue edit leaves the phase eligible for re-evaluation with its original authorization. Tests exercise a second writer placing a hold during a new start, an authorized restart and a job return, then verify exactly one admission after release.
+
+The three review regressions failed against the original implementation and passed with the review edits. All 14 whole-brief tests and the historical, external and advance-preparation rehearsals passed on the integrated implementation.

@@ -184,6 +184,10 @@ import time
 from pathlib import Path
 
 import conductor
+import brief_batch
+import batch_queue
+import batch_commands
+import batch_rollout
 import dead_letter
 import queue_blockers
 import families
@@ -467,7 +471,7 @@ def lane(data: dict) -> list[dict]:
     # A further agent whose brief waits for the round it delegated holds no session: it is not in the lane, and is
     # back in it, for its return, when the round has settled.
     out = [head] + [e for e in live[1:] if e.get("agent") and not families.waiting_parent(e)]
-    if head.get("project") or head.get(SETTINGS_BY) != "kind":
+    if head.get("project") or head.get("wholeBrief") or head.get(SETTINGS_BY) != "kind":
         return out
     if families.keepers(data, sys.modules[__name__]):
         return out   # a brief holds the queue after it: no further agent is started beside it, or past it
@@ -478,7 +482,7 @@ def lane(data: dict) -> list[dict]:
             break
         if e in out or families.waiting_parent(e):
             continue
-        s = effective(data, e) if not e.get("project") and e.get(SETTINGS_BY) == "kind" else None
+        s = effective(data, e) if not e.get("project") and not e.get("wholeBrief") and e.get(SETTINGS_BY) == "kind" else None
         if s is None or s["kind"] != kind or s["generate"] != "none" or s["client"] not in FORKING_CLIENTS:
             break
         # One family is active at a time: a further agent works within the head's family. A brief with no family of
@@ -751,7 +755,8 @@ def make_entry(root: Path, data: dict, source: Path, name: str | None = None, wh
     checked(over, root=root if (root / LOOPS).is_dir() else None, source=str(source))
     generating = over.get("generate", "none") != "none"
     planning = generating and over.get("generateKind", DEFAULTS["generateKind"]) != "pull-requests"
-    if generating and not planning and not pull_requests(text):
+    whole = over.get("proofMode") == brief_batch.MODE
+    if generating and not planning and not (brief_batch.urls(text) if whole else pull_requests(text)):
         raise Problem(f"{shown(source)} names no GitHub pull request (https://github.com/OWNER/REPO/pull/N): a "
                       f"generation phase writes a brief from a list of them")
     copy = f"{LOOPS}/{source.name}"
@@ -767,9 +772,9 @@ def make_entry(root: Path, data: dict, source: Path, name: str | None = None, wh
     name = name or name_for(source, taken)
     if name in taken:
         raise Problem(f"a brief named {name} is on the queue already")
-    single_run.Run(root, name + "-setup")  # the name must make valid run names
+    single_run.Run(root, name if whole else name + "-setup")
     extra = {}
-    if generating:
+    if generating and not whole:
         try:
             single_run.Run(root, name + "-generate")
             single_run.Run(root, name + "-brief-setup")
@@ -785,10 +790,14 @@ def make_entry(root: Path, data: dict, source: Path, name: str | None = None, wh
         extra = {"brief": written, "beside": shown(beside), "pullRequests": [] if planning else pull_requests(text)}
     target = root / copy
     if inside is None:
-        if target.exists() and target.read_text() != text:
+        raw = source.read_bytes()
+        if target.exists() and (target.read_bytes() != raw if whole else target.read_text() != text):
             raise Problem(f"{copy} exists and differs from {shown(source)}: name the brief's file differently")
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(text)
+        if whole:
+            target.write_bytes(raw)
+        else:
+            target.write_text(text)
     else:
         copy = str(inside)
     # What the brief is for decides the texts it gets when nothing names any (KIND_PROMPT): it proves pull requests
@@ -850,7 +859,15 @@ def queued(root: Path, entry: dict, where: str | None = None, other: str | None 
 
 
 def add(root: Path, source: Path, name: str | None = None, where: str | None = None, other: str | None = None,
-        over: dict | None = None, auto: tuple = ()) -> dict:
+        over: dict | None = None, auto: tuple = (), *, roster=None) -> dict:
+    if not source.expanduser().is_file():
+        raise Problem(f"no brief at {source}")
+    selected = {**front_matter(source.expanduser().read_text()), **(over or {})}
+    if selected.get("proofMode") == brief_batch.MODE or batch_rollout.ordinary(sys.modules[__name__], root, source.expanduser(), selected):
+        return batch_queue.register(sys.modules[__name__], root, source.expanduser(), name, over or {},
+                                    options=roster, where=where, other=other)
+    if roster is not None:
+        raise Problem("--roster belongs to proofMode=whole-brief")
     with locked(root) as data:
         entry = make_entry(root, data, source, name, where, other, over, auto=auto)
         if entry.get("brief") and not planned(entry):
@@ -2100,6 +2117,9 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
         if state != "none":  # started by an earlier `next` that was cut off before it recorded the step
             queue_state.bind_run(entry, kind, run)
             return None
+        if any(e.get("wholeBrief") for e in families.live(data)):
+            if holder := batch_queue.workspace_holder(sys.modules[__name__], root, data, s["workspace"], entry, only_batches=True):
+                return {"waitingFor": holder, "next": f"{holder} owns workspace {s['workspace']} until its phase lands"}
         released = generator_released(root, entry)
         moved = onto_line(root, s["workspace"])
         # What this run is started with, and where each setting came from: kept with the entry, in the queue's log
@@ -2393,11 +2413,9 @@ def written_brief(root: Path, data: dict, entry: dict) -> None:
         source_urls = [project_pr.canonical(f"https://github.com/{a}/{b}/pull/{n}") for a,b,n in
                        PULL.findall((root / entry["copy"]).read_text())]
         rows = document.get("positions", [])
-        if (document.get("schema") != "project-generation-routing/v1" or
-                [(r.get("position"),r.get("url")) for r in rows] != list(enumerate(source_urls,1)) or
-                any(r.get("routingSha256") != project_routing.digest(r.get("routing")) or
-                    r["routing"].get("revisions") != r.get("revisions") or r["routing"].get("url") != r.get("url")
-                    for r in rows)):
+        try:
+            brief_batch.check_routing(document, source_urls)
+        except Problem:
             raise again("the routing record does not cover every pinned comparison in input order")
         queue_state.update_entry(entry, routingSha256=project_evidence.digest(index.read_bytes()))
         if all(r["routing"]["decision"] == "scope" for r in rows):
@@ -2505,6 +2523,8 @@ def generated_settings(entry: dict) -> dict:
 def steps_of(s: dict) -> tuple[str, ...]:
     """A list of pull requests is done once its brief is written, landed, checked and queued (and develop has it);
     a brief has its setup phase, if any, its domain run, and its pre-landing review phase when configured."""
+    if s.get("proofMode") == brief_batch.MODE:
+        return tuple(f"{stage}-{edge}" for stage in brief_batch.STAGES for edge in ("start", "land"))
     if s["generate"] != "none":
         return STEPS_GENERATE + ("checkpoint",)
     domain = ("domain-start", "review-start", "domain-land", "checkpoint", "cleanup") if s.get("review", "none") != "none" else STEPS_DOMAIN
@@ -2686,6 +2706,14 @@ def sync(data: dict) -> None:
     """Between two steps of the dispatcher: save the queue as it stands, and take in what another command changed."""
     if WORK is not None and data is WORK.data:
         WORK.save()
+
+
+def save_admission(data: dict, admission: dict) -> bool:
+    """Commit a whole-brief claim and its charge together, before asking the controller to start."""
+    if WORK is None or data is not WORK.data:
+        raise Problem("a phase admission requires the watcher handover")
+    WORK.save(admission=admission)
+    return data == admission
 
 
 def doing(what: str) -> None:
@@ -3000,7 +3028,7 @@ def watch_look(root: Path) -> dict | None:
     import queue_keeping
     tended = queue_keeping.tend_watch(root)
     data = read(root)
-    dispatches = bool(data.get("assembly")) and polls(data)
+    dispatches = polls(data) and (bool(data.get("assembly")) or any(e.get("wholeBrief") for e in families.live(data)))
     report = cmd_next(root, False, wait=0) if dispatches else {}
     polled = dispatches and report.get("busy") is None
     if not polled:
@@ -3150,6 +3178,24 @@ def next_steps(root: Path, finished: bool, carried: dict | None = None, *, ackno
             owner = spoken and next((e for e in dead_letter.everywhere(data) if spoken in (e.get("runs") or {}).values()), None)
             turn(root, data, report, {"steps": 1} if owner and families.key_of(owner) == families.active(data) else None)
             working = lane(data)
+            batch_head = working[0]["name"] if working and working[0].get("wholeBrief") else None
+            batch_results = batch_queue.poll(sys.modules[__name__], root, data, batch_head, finished)
+            if batch_results:
+                report["briefPhases"] = batch_results
+                for brief_name, action in batch_results.items():
+                    if action.get("started"):
+                        report.setdefault("startedRuns", []).append(action["started"])
+                    if action.get("landed") or action.get("sealed"):
+                        report["steps"].append(f"{brief_name} {action.get('landed') or action.get('sealed')}")
+                    if action.get("complete") and brief_name == batch_head:
+                        report["done"].append(brief_name)
+                if batch_head:
+                    action = batch_results[batch_head]
+                    report["next"] = action.get("reason") or action.get("blocked") or f"watch the whole-brief phases of {batch_head}"
+                    break
+                if named and any(named in e.get("runs", {}).values() for e in data["entries"] if e.get("wholeBrief")):
+                    finished, named = False, None
+                working = lane(data)
             several = len(working) > 1
             if finished and speaks_for is None and working and not (working[0].get("project") and data.get("assembly")):
                 speaks_for = finished_entry(root, data, working, named)
@@ -3365,7 +3411,7 @@ def next_steps(root: Path, finished: bool, carried: dict | None = None, *, ackno
         # The Proof Workflow's own report, with what was settled before it dispatched. Its steps commit the lines
         # they log themselves, so the log is committed here only for an entry this call settled: a watcher's look
         # at the queue that changes nothing runs no command that reads the working copy.
-        mine_ = ("reconciled", "forTheUser", "handoverRefused", "unblocked", *ROUND_REPORT)
+        mine_ = ("reconciled", "forTheUser", "handoverRefused", "unblocked", "briefPhases", *ROUND_REPORT)
         logged = bool(carried or any(report.get(k) for k in mine_ if k not in ("forTheUser", "roundProblems")))
         report = {**admitted, **{k: report[k] for k in mine_ if k in report}}
         said_moves(root, report)
@@ -3483,6 +3529,7 @@ def describe(root: Path) -> dict:
                  for k, v in e.get("runs", {}).items() if (c := single_run.session_costs.spent(single_run.Run(root, v).dir))}
         due = queue_state.next_step(e, steps_of(s))
         rows.append({"name": e["name"], "workflow": workflow_name(e), "state": e["state"], "source": e["source"], "runs": runs, "nextStep": due,
+                     **({"briefPhases": batch_queue.state(sys.modules[__name__], root, e)} if e.get("wholeBrief") else {}),
                      **({"jobObservations": e["jobObservations"]} if e.get("jobObservations") else {}),
                      "family": families.key_of(e), **({"holdAfter": True} if s.get("holdAfter") == "yes" else {}),
                      **({"member": {k: e["member"][k] for k in ("parent", "round", "slot", "arm", "settings", "proving", "label") if k in e["member"]}}
@@ -3603,7 +3650,7 @@ def movable(root: Path, data: dict, name: str) -> dict:
     if running:
         raise Problem(f"{name} cannot move: its run {running[0]} is under way. A started entry moves when none of its phases "
                       f"is running: wait for the run's end, or stop it (`single_run.py stop {running[0]}`)")
-    if e["state"] != "queued" and not e.get("project"):
+    if e["state"] != "queued" and not (e.get("project") or e.get("wholeBrief")):
         raise Problem(f"{name} cannot move: it has started ({e['state']}) and is a brief of the Brief Workflow, whose runs share "
                       f"one workspace and one session with the briefs around it, so its order is kept. A brief still "
                       f"waiting moves, and so does a started Proof Workflow entry with no phase running")
@@ -4132,7 +4179,22 @@ def cli_classify(root: Path, args: argparse.Namespace):
 
 
 def cli_prove(root: Path, args: argparse.Namespace):
-    if args.command == "add" and (args.no_setup or args.settings or args.name or any(position(args))):
+    default_batch = False
+    if (args.command == "prove" and not getattr(args, "whole_brief", False) and not getattr(args, "per_pr", False)
+            and not args.url_or_list.lower().startswith(("http:", "https:"))
+            and not any(getattr(args, k, None) for k in ("reassess", "revision", "audit", "reuse_from", "routing_index", "correction"))):
+        source = Path(args.url_or_list).expanduser()
+        if source.is_file():
+            default_batch = batch_rollout.ordinary(sys.modules[__name__], root, source, front_matter(source.read_text()), proof=True)
+    if getattr(args, "whole_brief", False) or default_batch:
+        if any(getattr(args, key, None) for key in ("reassess", "revision", "audit", "reuse_from", "routing_index", "correction")):
+            raise Problem("give whole-brief positions their own assessment keys and revisions in --roster")
+        return print(json.dumps(add(root, Path(args.url_or_list), args.name,
+                                    over={"proofMode": brief_batch.MODE, **({"family": args.family} if args.family else {})},
+                                    roster=brief_batch.document(args.roster) if args.roster else None), indent=2))
+    if args.command == "prove" and (getattr(args, "name", None) or getattr(args, "roster", None)):
+        raise Problem("--name and --roster require --whole-brief")
+    if args.command == "add" and (args.no_setup or args.settings or args.name or args.roster or any(position(args))):
         raise Problem("use prove URL for project admission; queue overrides apply to a supplied brief")
     projects = submit_project(root, args.url_or_list if args.command == "prove" else args.brief,
                               assessment=getattr(args, "reassess", None), revision=getattr(args, "revision", None),
@@ -4236,7 +4298,8 @@ def cli_add(root: Path, args: argparse.Namespace):
     if args.generate:
         over.setdefault("generate", single_run.GENERATE_MODEL)
     w, other = position(args)
-    print(json.dumps(add(root, Path(args.brief), args.name, w, other, over, auto=auto), indent=1))
+    print(json.dumps(add(root, Path(args.brief), args.name, w, other, over, auto=auto,
+                         roster=brief_batch.document(args.roster) if args.roster else None), indent=1))
 
 
 def cli_inbox(root: Path, args: argparse.Namespace):
@@ -4366,6 +4429,9 @@ def cli_set(root: Path, args: argparse.Namespace):
         e = next((e for e in dead_letter.everywhere(data) if e["name"] == args.name and e["state"] != "removed"), None)
         if e is None:
             raise Problem(f"no brief {args.name} on the queue or in its dead-letter list")
+        if ("proofMode" in over and (over["proofMode"] == brief_batch.MODE) != bool(e.get("wholeBrief"))
+                or e.get("wholeBrief") and "family" in over):
+            raise Problem("the whole-brief policy and family are frozen at roster admission")
         # `generatorRun=none` gives an entry back to the queue: the run that submitted it (a `prove` from
         # inside the run) will not land a review for it, and nothing else ends the wait for one that stopped
         # and is never landed.
@@ -4417,6 +4483,8 @@ def cli_set(root: Path, args: argparse.Namespace):
 
 def cli_defaults(root: Path, args: argparse.Namespace):
     given_pairs = settings(args.settings)
+    if given_pairs.get("proofMode") == brief_batch.MODE:
+        raise Problem("whole-brief is opt-in until the real multi-PR session gate qualifies")
     if args.new and not args.kind:
         raise Problem("--new defines a kind: name it with --kind")
     # With --kind the pairs are that kind's, in the kinds' file; without, the queue's own defaults.
@@ -4841,6 +4909,7 @@ def cli_report(root: Path, args: argparse.Namespace):
 
 
 COMMAND_HANDLERS = {
+    "batch": lambda root, args: batch_commands.cli(sys.modules[__name__], root, args),
     "add": cli_add,
     "assembly": cli_assembly,
     "blocked": cli_blocked,
@@ -4879,6 +4948,7 @@ def queue_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--root", type=Path, help=argparse.SUPPRESS)
     sub = ap.add_subparsers(dest="command", required=True)
+    batch_commands.parser(sub)
 
     def where(p):
         g = p.add_mutually_exclusive_group()
@@ -4890,6 +4960,7 @@ def queue_parser() -> argparse.ArgumentParser:
     a = where(sub.add_parser("add", help="put a brief on the queue"))
     a.add_argument("brief")
     a.add_argument("--name")
+    a.add_argument("--roster", type=Path, help="confirmed positions, pins and phase dependencies for whole-brief execution")
     a.add_argument("--no-setup", action="store_true")
     a.add_argument("--no-review", action="store_true")
     a.add_argument("--generate", action="store_true", help="write the file's brief first: it is a list of pull requests, or with generateKind=product-planning a handoff to plan from")
@@ -4902,6 +4973,11 @@ def queue_parser() -> argparse.ArgumentParser:
     route.add_argument("--output", type=Path, help="save this generation's immutable routing record")
     proof = sub.add_parser("prove", help="Proof Workflow: generate a brief and review each PR")
     proof.add_argument("url_or_list")
+    execution = proof.add_mutually_exclusive_group()
+    execution.add_argument("--whole-brief", action="store_true", help="one owner per phase for this ordinary multi-PR commission")
+    execution.add_argument("--per-pr", action="store_true", help="retain individual project admission for this list")
+    proof.add_argument("--name", help="whole-brief queue identity")
+    proof.add_argument("--roster", type=Path, help="confirmed positions for --whole-brief")
     proof.add_argument("--json", action="store_true")
     proof.add_argument("--reassess", metavar="KEY", help="open a distinct assessment on a recorded pair, or resume the same key")
     proof.add_argument("--revision", help="select the exact recorded revision for a single reassessment")

@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261212-234248-qualify-whole-brief-handoffs-with-the-pi-2ddf4a5b1c35",
+  "title": "Qualify whole-brief handoffs with the pinned jj on the proof host",
+  "description": "The first rehearsal job 20261212-231629-rehearse-whole-brief-phase-barriers-and-acd81b25559c stopped before opening its fixture because jj was absent from the service PATH. This successor verifies the installed jj digest and reopens the exact committed collector receipts. It exercises all fifteen historical positions, selected advance preparation, an amended pin, owner recovery and a clean restore of the externally reviewed instructions.",
+  "purpose": "verify",
+  "labels": {
+    "kind": [
+      "other"
+    ],
+    "capability": [
+      "brief-phase-ownership",
+      "jobs:readiness"
+    ]
+  },
+  "expected": "Each barrier and ownership assertion passes. The collector returns the complete trace and the portable archive of the original operator instructions and external-generation receipt.",
+  "submitted": {
+    "at": "2026-12-12T23:42:48+00:00",
+    "session": "01a263da-e69f-7f21-9b83-4e92067fd17d",
+    "run": "single-17-one-session-per-brief-phase"
+  },
+  "resources": {
+    "cpus": 2.0,
+    "memory": "1G",
+    "duration": "45s",
+    "timeout": "3m",
+    "disk": "1G"
+  },
+  "steps": [
+    {
+      "name": "Reopen the archived inputs and exercise the watcher",
+      "run": "python3 verification/experiments/brief-phases/rehearse.py --jj /home/filip/tools/jj/jj --jj-sha256 0ab65f3c0de21978a18dfd97970cf2ffa9cf8f4de8f7cdf364c0eb6e3b29cdfc --output verification/experiments/brief-phases",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/experiments/brief-phases/barriers.json",
+    "verification/experiments/brief-phases/external-generation.tar.gz"
+  ]
+}

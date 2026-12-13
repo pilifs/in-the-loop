@@ -167,8 +167,8 @@ def checked(over: dict, allow_run: bool = False, root: Path | None = None, sourc
     unknown = sorted(set(over) - keys)
     if unknown:
         raise Problem(f"unknown setting(s) {', '.join(unknown)}: the keys are {', '.join(sorted(keys))}")
-    if "proofMode" in over and over["proofMode"] not in ("single-parent", "two-pr-fork", "as-briefed"):
-        raise Problem("proofMode is single-parent, two-pr-fork or as-briefed")
+    if "proofMode" in over and over["proofMode"] not in ("single-parent", "two-pr-fork", "as-briefed", "whole-brief"):
+        raise Problem("proofMode is single-parent, two-pr-fork, as-briefed or whole-brief")
     if "cycles" in over and not str(over["cycles"]).isdigit():
         raise Problem("cycles is a count, 0 for no limit")
     if "reviewClient" in over and over["reviewClient"] not in (run_record.REVIEW_AUTO, *agent_client.CLIENTS):

@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261212-231629-rehearse-whole-brief-phase-barriers-and-acd81b25559c",
+  "title": "Rehearse whole-brief phase barriers and restore external plans",
+  "description": "Exercise the normal queue on the fifteen disclosed historical comparisons and five later briefs in isolated checkouts. Reopen the original setup and published review receipts, interrupt and resume the same stand-in phase owners, and restore operator-supplied instructions from a clean archive. No provider session or new upstream proof is commissioned.",
+  "purpose": "verify",
+  "labels": {
+    "kind": [
+      "other"
+    ],
+    "capability": [
+      "brief-phase-ownership",
+      "jobs:readiness"
+    ]
+  },
+  "expected": "All assertions pass, with a complete phase trace and an archive whose reviewed instruction reopened in a clean checkout.",
+  "submitted": {
+    "at": "2026-12-12T23:16:29+00:00",
+    "session": "01a263da-e69f-7f21-9b83-4e92067fd17d",
+    "run": "single-17-one-session-per-brief-phase"
+  },
+  "resources": {
+    "cpus": 2.0,
+    "memory": "2G",
+    "duration": "3m",
+    "timeout": "10m",
+    "disk": "1G"
+  },
+  "steps": [
+    {
+      "name": "Replay the commissioned watcher trials",
+      "run": "python3 verification/experiments/brief-phases/rehearse.py --output verification/experiments/brief-phases",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/experiments/brief-phases/barriers.json",
+    "verification/experiments/brief-phases/external-generation.tar.gz"
+  ]
+}

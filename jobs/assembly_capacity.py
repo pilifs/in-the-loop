@@ -75,14 +75,19 @@ def reason(state, data, request, reserve=False):
     return None
 
 
-def reserve(state, owner, request, speculative=False):
+def reserve(state, owner, request, speculative=False, *, leave_for_domain=False):
     with locked(state):
         data = read(state)
         if not data:
             return "the host has no assembly budget"
         if owner in data["controllers"]:
             return None if data["controllers"][owner] == request else "controller reservation identity changed"
-        why = reason(state, data, request, speculative)
+        tested = dict(request)
+        if leave_for_domain:
+            tested["cpus"] += data["policy"]["sessionCPUs"]
+            tested["memory"] += data["policy"]["sessionGiB"] * 2**30
+            tested["spool"] += data["policy"]["sessionSpoolGiB"] * 2**30
+        why = reason(state, data, tested, speculative)
         if why is None:
             data["controllers"][owner] = request
             write(Path(state) / "assembly-budget.json", data)

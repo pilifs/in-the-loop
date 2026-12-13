@@ -832,6 +832,11 @@ def _loop(run: Run) -> int:
         if key in os.environ:  # the caller's own word on these stands
             env[key] = os.environ[key]
     env.pop("ITL_SETUP_ROUTING_INDEX",None)
+    env.pop("ITL_BRIEF_PHASE", None)
+    phase_owner = data.get("queue") or {}
+    if phase_owner.get("wholeBrief") and phase_owner.get("phase") in ("setup", "domain"):
+        env["ITL_BRIEF_PHASE"] = json.dumps({"commission": phase_owner["wholeBrief"], "input": phase_owner["input"],
+                                            "phase": phase_owner["phase"], "entry": phase_owner["entry"], "run": run.name})
     if routing_index := (data.get("setup") or {}).get("routingIndex"):
         env["ITL_SETUP_ROUTING_INDEX"] = json.dumps(routing_index)
     if guidance := proof_guidance(data.get("queue") or {}):

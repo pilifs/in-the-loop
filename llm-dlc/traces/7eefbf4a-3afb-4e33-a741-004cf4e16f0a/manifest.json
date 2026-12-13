@@ -1,0 +1,84 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the pre-landing FIXER / REVIEW AGENT for `llm-dlc/loops/17-one-session-per-brief-phase.md`. You are reviewing the unlanded commits `7f4dfc380940..d5e434f31b09` produced by `17-one-session-per-",
+  "client": {
+    "tool": "agy",
+    "version": null
+  },
+  "models": [
+    "gemini-4-neon"
+  ],
+  "started": "2026-12-13T00:42:21Z",
+  "ended": "2026-12-13T01:22:32Z",
+  "duration_seconds": 2411,
+  "stats": {
+    "turns": 3,
+    "api_calls": 131,
+    "tool_calls": 200,
+    "tool_errors": 13,
+    "compactions": 0,
+    "peak_context_tokens": 424149,
+    "usage": {
+      "input_tokens": 553235,
+      "output_tokens": 122391,
+      "cache_read_input_tokens": 38035694,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 90,
+    "Read": 57,
+    "manage_task": 42,
+    "Edit": 11
+  },
+  "files_touched": [
+    "~/code/in-the-loop-foundation-domain-streams/lib/tests/costs.json",
+    "~/code/in-the-loop-foundation-domain-streams/llm-dlc/loops/17-one-session-per-brief-phase.md",
+    "~/code/in-the-loop-foundation-domain-streams/llm-dlc/tools/batch_commands.py",
+    "~/code/in-the-loop-foundation-domain-streams/llm-dlc/tools/batch_queue.py",
+    "~/code/in-the-loop-foundation-domain-streams/llm-dlc/tools/batch_rollout.py",
+    "~/code/in-the-loop-foundation-domain-streams/llm-dlc/tools/brief_queue.py",
+    "~/code/in-the-loop-foundation-domain-streams/llm-dlc/tools/queue_history.py",
+    "~/code/in-the-loop-foundation-domain-streams/llm-dlc/tools/queue_state.py",
+    "~/code/in-the-loop-foundation-domain-streams/llm-dlc/tools/test_brief_batch.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-13T00:42:21Z",
+      "ended": "2026-12-13T01:22:32Z",
+      "turns": 3,
+      "api_calls": 131,
+      "usage": {
+        "input_tokens": 553235,
+        "output_tokens": 122391,
+        "cache_read_input_tokens": 38035694,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 424149
+    }
+  ],
+  "log": {
+    "sha256": "32f9799244e303e12f48f0c6830ef95168d302e4f7ff94b129faf67c72545a12",
+    "bytes": 1194127,
+    "lines": 350,
+    "gzip_bytes": 324643,
+    "path": "llm-dlc/traces/7eefbf4a-3afb-4e33-a741-004cf4e16f0a/logs/32f9799244e303e12f48f0c6830ef95168d302e4f7ff94b129faf67c72545a12.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [],
+  "logs": {
+    "32f9799244e303e12f48f0c6830ef95168d302e4f7ff94b129faf67c72545a12": {
+      "bytes": 1194127,
+      "lines": 350,
+      "gzip_bytes": 324643,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-phase-holds"
+}

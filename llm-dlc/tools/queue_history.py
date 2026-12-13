@@ -18,7 +18,8 @@ CALIBRATION_ADDS = ('752f96d8994c5468fea8fb8999f72408517e3a84d8d361be97890dbd3e9
 
 INFORMATION = frozenset(("add-source", "defaults", "notes", "set", "failed", "brief", "held", "move", "handover", "wrote",
                          "delegate", "member", "hold-entry", "hold-batch", "family", "family-asked", "family-settings",
-                         "family-parked", "family-unparked", "reassess", "proving-session-ended", "round-problem"))
+                         "family-parked", "family-unparked", "reassess", "proving-session-ended", "round-problem",
+                         "whole-brief", "batch-preparation"))
 
 
 def replay(rows, snapshot=None, *, root=None):
@@ -92,6 +93,9 @@ def replay(rows, snapshot=None, *, root=None):
                                             predicted["done"].remove(value)
                                     predicted["done"].extend(v for v in rhs["done"] if v not in lhs["done"] and v not in predicted["done"])
                                 elif field == "runs":
+                                    for key in set(lhs["runs"]) - set(rhs["runs"]):
+                                        if predicted["runs"].get(key) == lhs["runs"][key]:
+                                            predicted["runs"].pop(key, None)
                                     predicted["runs"].update({k: v for k, v in rhs["runs"].items() if lhs["runs"].get(k) != v})
                                 else:
                                     predicted[field] = rhs[field]

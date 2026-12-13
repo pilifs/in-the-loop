@@ -1,5 +1,7 @@
 # A queue of briefs
 
+An ordinary multi-PR brief can select `proofMode=whole-brief`. The normal watcher seals generation and setup across its full roster. Its phase status names the one owner, waiting jobs and any withheld positions. Use `brief_queue.py batch prepare` for selected later preparations. The active family owns the domain turn. [Whole-brief commands and recovery](../../../llm-dlc/whole-brief.md)
+
 A page of the [`orchestrate-run`](SKILL.md) skill: read it in full before you add to the queue or hand over between
 two briefs, and again after a compaction. What [`SKILL.md`](SKILL.md) says of every run holds here too.
 

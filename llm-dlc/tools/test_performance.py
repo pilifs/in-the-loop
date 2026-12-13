@@ -1831,19 +1831,29 @@ class Incremental(SyncFixture):
                 mock.patch.object(sync, "TRACES", Path(sync.__file__).resolve().parents[1] / "traces"):
             if not sync.has_jj():
                 self.skipTest("no jj")
-            index = sync.commit_index()
-            for sid, m in sync.all_manifests().items():
-                if not (m.get("started") and m.get("ended")):
-                    continue
-                made = (f'mutable() & ::@ & author_date(after:"{m["started"]}") & author_date(before:"{m["ended"]}")'
-                        f' & ~(empty() & description(exact:""))')
-                wanted = {x["change_id"] for x in sync.jj_commits(made)}
-                # On this line only: another workspace's newer commits can name the session too, and the repository
-                # store, which all workspaces share, shows them (a watcher's results commit failed this in a side
-                # workspace on 2026-11-26).
-                wanted |= {x["change_id"] for x in sync.jj_commits(f'::@ & description(substring:"LLM-Trace: {sid}")')}
-                state = sync.session_state(self.src / f"{sid}.jsonl", "ended", False, index)
-                self.assertLessEqual(wanted, {x[0] for x in state["commits"]}, sid)
+            # A parent workspace can commit while the per-session queries run. Compare the
+            # index and all of its reference queries at the same read-only jj operation.
+            operation = sync.jj("op", "log", "--ignore-working-copy", "-n", "1", "--no-graph", "-T", "id")
+            operation.check_returncode()
+            jj = sync.jj
+
+            def pinned(*args):
+                return jj("--at-operation", operation.stdout.strip(), *args)
+
+            with mock.patch.object(sync, "jj", pinned):
+                index = sync.commit_index()
+                for sid, m in sync.all_manifests().items():
+                    if not (m.get("started") and m.get("ended")):
+                        continue
+                    made = (f'mutable() & ::@ & author_date(after:"{m["started"]}") & author_date(before:"{m["ended"]}")'
+                            f' & ~(empty() & description(exact:""))')
+                    wanted = {x["change_id"] for x in sync.jj_commits(made, must=True)}
+                    # On this line only: another workspace's newer commits can name the session too, and the repository
+                    # store, which all workspaces share, shows them (a watcher's results commit failed this in a side
+                    # workspace on 2026-11-26).
+                    wanted |= {x["change_id"] for x in sync.jj_commits(f'::@ & description(substring:"LLM-Trace: {sid}")', must=True)}
+                    state = sync.session_state(self.src / f"{sid}.jsonl", "ended", False, index)
+                    self.assertLessEqual(wanted, {x[0] for x in state["commits"]}, sid)
 
 
 class RunningSession(SyncFixture):
