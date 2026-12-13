@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-13T15:09:47.135Z",
-  "duration_seconds": 2255524,
+  "ended": "2026-12-13T15:11:40.366Z",
+  "duration_seconds": 2255637,
   "stats": {
     "turns": 861,
-    "api_calls": 9692,
-    "tool_calls": 8397,
+    "api_calls": 9696,
+    "tool_calls": 8402,
     "tool_errors": 80,
     "compactions": 35,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 122759,
-      "output_tokens": 6507388,
-      "cache_read_input_tokens": 3105803675,
-      "cache_creation_input_tokens": 18634358
+      "input_tokens": 122767,
+      "output_tokens": 6511196,
+      "cache_read_input_tokens": 3106527562,
+      "cache_creation_input_tokens": 18657465
     }
   },
   "tools": {
-    "Bash": 7575,
+    "Bash": 7580,
     "SendMessage": 284,
     "Edit": 132,
     "Read": 109,
@@ -682,24 +682,24 @@
     {
       "index": 35,
       "started": "2026-12-13T14:50:40.394Z",
-      "ended": "2026-12-13T15:09:47.135Z",
+      "ended": "2026-12-13T15:11:40.366Z",
       "turns": 3,
-      "api_calls": 29,
+      "api_calls": 33,
       "usage": {
-        "input_tokens": 64,
-        "output_tokens": 18155,
-        "cache_read_input_tokens": 4314497,
-        "cache_creation_input_tokens": 156722
+        "input_tokens": 72,
+        "output_tokens": 21963,
+        "cache_read_input_tokens": 5038384,
+        "cache_creation_input_tokens": 179829
       },
-      "peak_context_tokens": 170458
+      "peak_context_tokens": 193563
     }
   ],
   "log": {
-    "sha256": "816b1e0f779e7869cd4a4df2062fea6ebfa9c1a8acda0e021ddf9db207fb9fcc",
-    "bytes": 178338767,
-    "lines": 86498,
-    "gzip_bytes": 31003921,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/816b1e0f779e7869cd4a4df2062fea6ebfa9c1a8acda0e021ddf9db207fb9fcc.jsonl.gz"
+    "sha256": "96136615f2beee865a4d327d09bde12fb26d7f494adf30576d0cb9184758225f",
+    "bytes": 178456073,
+    "lines": 86536,
+    "gzip_bytes": 31025851,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/96136615f2beee865a4d327d09bde12fb26d7f494adf30576d0cb9184758225f.jsonl.gz"
   },
   "subagents": [
     {
@@ -42463,6 +42463,14 @@
       "summary": "Merge the advisor's findings update into the line",
       "body": "Lands tyyqqnvl (ac0c005c5b) from the advisor-notes workspace, made at the user's request: VF-104, VF-105 and VF-121 brought up to date with the user's source decisions of 2026-12-05 and 2026-12-13 (all six of VF-104's sources answered, the r8 pins decided under VF-105, Gradle #39630 ready at builds and reused by brief 13, and today's two grants noted as only in the machine's grants file). It touches verification/findings.md only; the one conflict, in a session's trace manifest, was regenerated from the merged session files.",
       "log_sha256": "816b1e0f779e7869cd4a4df2062fea6ebfa9c1a8acda0e021ddf9db207fb9fcc"
+    },
+    {
+      "change_id": "vqnvzmxuyqqqywmppuuvpymtzwrsvtvn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record brief 13's filter stop in VF-061",
+      "body": "OpenAI's filter stopped proof-backlog-sweep's domain run at 14:57 UTC on 2026-12-13, in a fresh Codex Astra 6.3 session (2ab7c9c1) after 179 steps and $32.04, minutes after it took up gRPC #13083 (its VF-105 hold just lifted) to register a bounded channel-shutdown check; no Lean was involved. The entry is held by policy, the session flagged, and its eight commits landed. VF-061 records the lead-up and what was done.",
+      "log_sha256": "96136615f2beee865a4d327d09bde12fb26d7f494adf30576d0cb9184758225f"
     }
   ],
   "logs": {
@@ -48138,6 +48146,12 @@
       "lines": 233,
       "gzip_bytes": 160142,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/960a57323376cb1f5a65fd1a1f8fd0788409448e6f410d81968cdcf02552f60f.jsonl.gz"
+    },
+    "96136615f2beee865a4d327d09bde12fb26d7f494adf30576d0cb9184758225f": {
+      "bytes": 178456073,
+      "lines": 86536,
+      "gzip_bytes": 31025851,
+      "url": null
     },
     "963f67df3f688618dc760d2086c416d88d8339aa002aadade55bdd5d907afd9f": {
       "bytes": 109568943,
