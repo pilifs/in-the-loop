@@ -12,49 +12,49 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-13T17:43:38.669Z",
-  "ended": "2026-12-13T17:53:01.848Z",
-  "duration_seconds": 563,
+  "ended": "2026-12-13T17:57:53.610Z",
+  "duration_seconds": 855,
   "stats": {
     "turns": 1,
-    "api_calls": 72,
-    "tool_calls": 126,
-    "tool_errors": 5,
+    "api_calls": 103,
+    "tool_calls": 181,
+    "tool_errors": 7,
     "compactions": 0,
-    "peak_context_tokens": 159832,
+    "peak_context_tokens": 187847,
     "usage": {
-      "input_tokens": 143350,
-      "output_tokens": 14345,
-      "cache_read_input_tokens": 7708544,
+      "input_tokens": 167114,
+      "output_tokens": 21229,
+      "cache_read_input_tokens": 13095424,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 72,
-    "Bash": 54
+    "exec": 103,
+    "Bash": 78
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-13T17:43:38.669Z",
-      "ended": "2026-12-13T17:53:01.848Z",
+      "ended": "2026-12-13T17:57:53.610Z",
       "turns": 1,
-      "api_calls": 72,
+      "api_calls": 103,
       "usage": {
-        "input_tokens": 143350,
-        "output_tokens": 14345,
-        "cache_read_input_tokens": 7708544,
+        "input_tokens": 167114,
+        "output_tokens": 21229,
+        "cache_read_input_tokens": 13095424,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 159832
+      "peak_context_tokens": 187847
     }
   ],
   "log": {
-    "sha256": "610efe2f2611f1d93e87841ddc58bfcb9ed59c4a7de3d05dce496fc1db24d322",
-    "bytes": 1277309,
-    "lines": 517,
+    "sha256": "7db995ba3e9a4e230a6c90df850182d6597629553755a92ecbc7d714c4884f01",
+    "bytes": 1542432,
+    "lines": 758,
     "gzip_bytes": null,
-    "cutId": "29978454798b1b60e2ab6d503fc43e4b7281a38755ac57128a23c9e8308b47b6",
+    "cutId": "e3f3d2624b14115e265b2258e5a366fdfa095376e97852d66038ab2f6cb8ad69",
     "generation": 1,
     "stream": "01a27080-c972-72b2-9d92-5aada629b2fc"
   },
@@ -67,6 +67,14 @@
       "summary": "Register both JVM follow-ups and pin inputs (verification pending)",
       "body": "Register Jackson #1818 release-confirm-1 and the unmerged lz4-java #181 pair. The dated Jackson tip and the three-way Ant setup already have test evidence. Complete the December tip build from its collected pin and identify the exact pair for the lz4 review inventory. Jobs 20261213-130034-proof-follow-ups-tip-jackson-2x-jackson-t-062fb0c6 and 20261213-174430-pr-lz4-java-181-39dc-pin-8a287c5a. Verified the pin lock and both manifests. All 789 selected tests passed.",
       "log_sha256": "610efe2f2611f1d93e87841ddc58bfcb9ed59c4a7de3d05dce496fc1db24d322"
+    },
+    {
+      "change_id": "zwunqonyxsrurylosumnnxxlrpxqumuo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check Jackson getter orders on seven sides (verification pending)",
+      "body": "Run the release-confirm-1 caller on the original PR deployment, three signed releases and the November and December 2.x pins. Fresh parsers isolate direct access, decimal-first long conversion, precision order and deferred BigInteger access. Verified the plan, handoff and manifests and passed all 284 selected tests.\n\nJobs 20261213-174422-pr-jackson-core-1818-review-85129236, 20261213-174422-jackson-1818-release-releases-9c186367, 20261213-174422-jackson-1818-release-nov29-d8c46b7c and 20261213-174422-jackson-1818-release-dec13-b7d5f243.",
+      "log_sha256": "7db995ba3e9a4e230a6c90df850182d6597629553755a92ecbc7d714c4884f01"
     }
   ],
   "logs": {
@@ -76,6 +84,15 @@
       "lines": 517,
       "gzip_bytes": null,
       "cutId": "29978454798b1b60e2ab6d503fc43e4b7281a38755ac57128a23c9e8308b47b6",
+      "stream": "01a27080-c972-72b2-9d92-5aada629b2fc",
+      "generation": 1
+    },
+    "7db995ba3e9a4e230a6c90df850182d6597629553755a92ecbc7d714c4884f01": {
+      "url": null,
+      "bytes": 1542432,
+      "lines": 758,
+      "gzip_bytes": null,
+      "cutId": "e3f3d2624b14115e265b2258e5a366fdfa095376e97852d66038ab2f6cb8ad69",
       "stream": "01a27080-c972-72b2-9d92-5aada629b2fc",
       "generation": 1
     }

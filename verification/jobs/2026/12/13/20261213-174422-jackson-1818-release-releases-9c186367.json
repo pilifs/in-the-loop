@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-174422-jackson-1818-release-releases-9c186367",
+  "title": "Jackson #1818 on 2.22.4, 2.23.0 and 2.23.1",
+  "description": "Run the registered public parser histories in a fresh JVM per deployment. Compare decimal-first and direct long conversion to exact integral values, record binary precision and check #1814 separately.",
+  "purpose": "test",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "expected": "Every registered order on each named deployment, including any differences from BigDecimal and the JDK precision controls.",
+  "case": "jackson-decimal-history",
+  "batch": {
+    "id": "jackson-1818-release-confirm-1",
+    "row": "releases",
+    "work": "9c1863673c808ba83bf9b63eb4edfa57905663e39abfa42a720a36386337ffaf"
+  },
+  "submitted": {
+    "by": "proof-follow-ups-2",
+    "at": "2026-12-13T17:44:22.781441+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "7f3522d8edcb6347ee55066961dfc057ab85e556044f694adf07632d3aea56bc"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Measure histories",
+      "phase": "test",
+      "run": "python3 -I verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789/assessments/release-confirm-1/confirmation/measure.py releases"
+    }
+  ],
+  "outputs": [
+    "verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789/assessments/release-confirm-1/confirmation/releases.json"
+  ]
+}

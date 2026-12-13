@@ -1,0 +1,232 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1818",
+  "routingSha256": "8f136dae3815d8396b104735360ce0f3df350a2a2ace6f88e279503ca57bea22",
+  "revisions": {
+    "parent": "fe1625a9d56849b459501488c484343e767ac2ab",
+    "fix": "dfd3a5f6f09810759836313530d3fcf2d36e0789"
+  },
+  "summary": "Does the float-to-double repair preserve exact integral decimal values and reject overflow after a decimal read?",
+  "entry": "Use a fresh JsonFactory and String parser with default features for each row. Advance once. Compare exact decimal and long results with BigDecimal(text) and longValueExact(). An overflow denotes InputCoercionException for a floating token targeting long.",
+  "claims": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "basis": "The JDK parses the same text independently at each precision. The first flag checks the float bits, then the caller reports the raw double bits.",
+      "control": "q2",
+      "expected": {
+        "parent": {
+          "return": "true,3fb99999a0000000"
+        },
+        "fix": {
+          "return": "true,3fb999999999999a"
+        }
+      },
+      "subjectId": "subject-717b9bb83eab",
+      "statement": "The second getter should round the original token to double. Expect the parent to widen the float and the merge to recover the double.",
+      "domain": "0.1, float then double",
+      "falsifier": "The first getter disagrees or the second retains float rounding on the merge."
+    },
+    {
+      "id": "q2",
+      "role": "Control",
+      "basis": "The first double has the original text. Its nearest float agrees with Float.parseFloat.",
+      "control": "q2",
+      "expected": {
+        "parent": {
+          "return": "true,3fb999999999999a"
+        },
+        "fix": {
+          "return": "true,3fb999999999999a"
+        }
+      },
+      "subjectId": "subject-717b9bb83eab",
+      "statement": "Double first preserves both independently rounded results.",
+      "domain": "0.1, double then float",
+      "falsifier": "Either getter differs from the JDK."
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "basis": "Check the type, compare with BigInteger.doubleValue(), then read back the original digits.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "BIG_INTEGER,true,123456789012345678901234567890"
+        },
+        "fix": {
+          "return": "BIG_INTEGER,true,123456789012345678901234567890"
+        }
+      },
+      "subjectId": "subject-717b9bb83eab",
+      "statement": "Both PR revisions retain the deferred BigInteger. This checks #1814 separately.",
+      "domain": "Get number type, double, then BigInteger on 123456789012345678901234567890.",
+      "falsifier": "Missing parser state, a different type or changed digits."
+    },
+    {
+      "id": "q4",
+      "role": "Control",
+      "basis": "2⁵³ is exactly representable at both precisions used in the conversion.",
+      "control": "q4",
+      "expected": {
+        "parent": {
+          "return": "true,9007199254740992"
+        },
+        "fix": {
+          "return": "true,9007199254740992"
+        }
+      },
+      "subjectId": "subject-717b9bb83eab",
+      "statement": "Both should yield 9007199254740992.",
+      "domain": "9007199254740992.0, getDecimalValue() then getLongValue(). The flag compares the decimal to the literal.",
+      "falsifier": "Any change to the predicted integer, exception or preceding decimal equality."
+    },
+    {
+      "id": "direct-4",
+      "role": "Variation",
+      "basis": "2⁵³ is exactly representable at both precisions used in the conversion.",
+      "control": "q4",
+      "expected": {
+        "parent": {
+          "return": "9007199254740992"
+        },
+        "fix": {
+          "return": "9007199254740992"
+        }
+      },
+      "subjectId": "subject-717b9bb83eab",
+      "statement": "Both should yield 9007199254740992.",
+      "domain": "9007199254740992.0, getLongValue() first.",
+      "falsifier": "Any change to the predicted integer, exception or preceding decimal equality."
+    },
+    {
+      "id": "near-limit",
+      "role": "Control",
+      "basis": "2⁶³ − 1024 is the greatest binary64 value below the overflow boundary.",
+      "control": "near-limit",
+      "expected": {
+        "parent": {
+          "return": "true,9223372036854774784"
+        },
+        "fix": {
+          "return": "true,9223372036854774784"
+        }
+      },
+      "subjectId": "subject-717b9bb83eab",
+      "statement": "Both should yield 9223372036854774784.",
+      "domain": "9223372036854774784.0, getDecimalValue() then getLongValue(). The flag compares the decimal to the literal.",
+      "falsifier": "Any change to the predicted integer, exception or preceding decimal equality."
+    },
+    {
+      "id": "direct-5",
+      "role": "Variation",
+      "basis": "2⁶³ − 1024 is the greatest binary64 value below the overflow boundary.",
+      "control": "near-limit",
+      "expected": {
+        "parent": {
+          "return": "9223372036854774784"
+        },
+        "fix": {
+          "return": "9223372036854774784"
+        }
+      },
+      "subjectId": "subject-717b9bb83eab",
+      "statement": "Both should yield 9223372036854774784.",
+      "domain": "9223372036854774784.0, getLongValue() first.",
+      "falsifier": "Any change to the predicted integer, exception or preceding decimal equality."
+    },
+    {
+      "id": "q6",
+      "role": "Remaining defect",
+      "basis": "2⁵³ + 1 is an exact long but lies halfway between consecutive doubles.",
+      "control": "q4",
+      "expected": {
+        "parent": {
+          "return": "true,9007199254740993"
+        },
+        "fix": {
+          "return": "true,9007199254740992"
+        }
+      },
+      "subjectId": "subject-717b9bb83eab",
+      "statement": "After an exact decimal read the parent gives 9007199254740993 and the merge gives 9007199254740992.",
+      "domain": "9007199254740993.0, getDecimalValue() then getLongValue(). The flag compares the decimal to the literal.",
+      "falsifier": "Any change to the predicted integer, exception or preceding decimal equality."
+    },
+    {
+      "id": "direct-6",
+      "role": "Variation",
+      "basis": "2⁵³ + 1 is an exact long but lies halfway between consecutive doubles.",
+      "control": "q4",
+      "expected": {
+        "parent": {
+          "return": "9007199254740992"
+        },
+        "fix": {
+          "return": "9007199254740992"
+        }
+      },
+      "subjectId": "subject-717b9bb83eab",
+      "statement": "Expect direct access to yield 9007199254740992 on both sides, against 9007199254740993 from the exact decimal.",
+      "domain": "9007199254740993.0, getLongValue() first.",
+      "falsifier": "Any change to the predicted integer, exception or preceding decimal equality."
+    },
+    {
+      "id": "q7",
+      "role": "Remaining defect",
+      "basis": "2⁶³ exceeds Long.MAX_VALUE by one and rounds to the same double as that limit.",
+      "control": "near-limit",
+      "expected": {
+        "parent": {
+          "return": "true,overflow"
+        },
+        "fix": {
+          "return": "true,9223372036854775807"
+        }
+      },
+      "subjectId": "subject-717b9bb83eab",
+      "statement": "After an exact decimal read the parent gives overflow and the merge gives 9223372036854775807.",
+      "domain": "9223372036854775808.0, getDecimalValue() then getLongValue(). The flag compares the decimal to the literal.",
+      "falsifier": "Any change to the predicted integer, exception or preceding decimal equality."
+    },
+    {
+      "id": "direct-7",
+      "role": "Variation",
+      "basis": "2⁶³ exceeds Long.MAX_VALUE by one and rounds to the same double as that limit.",
+      "control": "near-limit",
+      "expected": {
+        "parent": {
+          "return": "9223372036854775807"
+        },
+        "fix": {
+          "return": "9223372036854775807"
+        }
+      },
+      "subjectId": "subject-717b9bb83eab",
+      "statement": "Expect direct access to yield 9223372036854775807 on both sides, against overflow from the exact decimal.",
+      "domain": "9223372036854775808.0, getLongValue() first.",
+      "falsifier": "Any change to the predicted integer, exception or preceding decimal equality."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/12b-proof-follow-ups-2.md",
+  "sourceEvidence": "[ParserBase.java](https://github.com/FasterXML/jackson-core/blob/dfd3a5f6f09810759836313530d3fcf2d36e0789/src/main/java/com/fasterxml/jackson/core/base/ParserBase.java) · [NumberDeferredAccess1814Test.java](https://github.com/FasterXML/jackson-core/blob/dfd3a5f6f09810759836313530d3fcf2d36e0789/src/test/java/com/fasterxml/jackson/core/read/NumberDeferredAccess1814Test.java) · [pom.xml](https://github.com/FasterXML/jackson-core/blob/dfd3a5f6f09810759836313530d3fcf2d36e0789/pom.xml) · [ParserMinimalBase.java](https://github.com/FasterXML/jackson-core/blob/dfd3a5f6f09810759836313530d3fcf2d36e0789/src/main/java/com/fasterxml/jackson/core/base/ParserMinimalBase.java) · [Issue #1814](https://github.com/FasterXML/jackson-core/issues/1814) · [Parent ParserBase.java](https://github.com/FasterXML/jackson-core/blob/fe1625a9d56849b459501488c484343e767ac2ab/src/main/java/com/fasterxml/jackson/core/base/ParserBase.java) · [Release and tip observations](evidence-notes.md)",
+  "environments": {
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  },
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789/assessments/release-confirm-1/public",
+    "setupTask": "landed-tests",
+    "provider": "com.fasterxml.jackson.core.JsonFactory",
+    "runtimeSha256": "a70b5dcfbb577d67726e0d2e7388c14bd254345e55fa618fd240c0138c384a6e",
+    "qualification": "Independent original-JVM calls on the enumerated histories only."
+  },
+  "assessment": "release-confirm-1"
+}
