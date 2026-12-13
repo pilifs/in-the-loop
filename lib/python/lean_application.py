@@ -184,6 +184,8 @@ def codec_binding(root, side, recipe):
 
 def _verify_lucene_release(root, side, seq):
     release = side["release"]
+    require(side["member"] == "org/apache/lucene/store/DataOutput#writeInt(I)V + DataInput#readInt()I",
+            f"{release}: original Lucene wire member binding differs")
     artifact = f"lucene-core-{release}.jar"
     entry, = [row for row in seq["originalClasses"] if row["artifact"] == artifact]
     require(entry["sha256"] == side["jarSha256"], f"{release}: registered JAR digest differs from historical wire receipt")
@@ -241,7 +243,7 @@ def wire_frame_binding(root, side, recipe):
         "callersSha256": callers,
         "archive": side["archiveSha256"],
         "physicalArchive": side["physicalArchiveSha256"],
-        "physicalObservations": len(phys.get("observations") or []),
+        "physicalObservations": len(phys["originalJvm"]["observations"]),
         "scope": seq["scope"],
         "bindingVerified": True,
         "correspondenceBlocker": (
@@ -253,6 +255,8 @@ def wire_frame_binding(root, side, recipe):
 
 def codec_seed_binding(root, side, recipe):
     from jvm_disassembly import methods
+    require(side["member"] == "org/apache/commons/codec/digest/MurmurHash3#hash128([BIII)[J",
+            "original Codec seed wrapper member binding differs")
     seq = load(checked(root / SEED_SEQUENCE, side["archiveSha256"]))
     require(seq["modelSha256"] == recipe["modules"][0]["sha256"], "Seed128 source digest differs from archive")
     release = side["release"]
@@ -274,7 +278,7 @@ def codec_seed_binding(root, side, recipe):
     jar_raw = side.get("observedJarPath") or side.get("jarPath") or f"~/.cache/in-the-loop/beyond-jbmc/releases/commons-codec-{observed_release}/lib/{observed_artifact}"
     jar = resolve_jar(jar_raw, observed_jar_sha)
 
-    lock = load(checked(root / side["jdkLockPath"], side["jdkLockSha256"]))
+    lock = load(checked(inside(root, side["jdkLockPath"]), side["jdkLockSha256"]))
     jdk = resolve_jdk(lock, "tool:jdk-21.0.13-9", side["jdkModulesSha256"])
 
     with tempfile.TemporaryDirectory(prefix="lean-seed-javap-") as tmp:

@@ -265,6 +265,21 @@ class LeanReview(unittest.TestCase):
         self.assertEqual(res["firstBlocker"], verified["correspondenceBlocker"])
         self.assertTrue(res["evidence"]["bindingVerified"])
 
+    def test_lucene_binds_only_registered_members_and_counts_original_jvm_observations(self):
+        import lean_application as app
+        case, = ROOT.glob("verification/projects/apache/lucene/releases/*/assessments/h3-lucene-frame-induction")
+        reg = project_lean.load(case / "plan.json")["route"]["lean"]
+        recipe = project_lean.load(ROOT / reg["recipe"])
+        side = reg["sides"]["parent"]
+        with patch.object(app, "resolve_jar") as resolve:
+            with self.assertRaisesRegex(ValueError, "wire member binding differs"):
+                app.wire_frame_binding(ROOT, {**side, "member": "DataInput#readLong()J"}, recipe)
+            resolve.assert_not_called()
+        with patch.object(app, "_verify_lucene_release", return_value=("lucene-core-8.11.0.jar", {})):
+            evidence = app.wire_frame_binding(ROOT, side, recipe)
+        self.assertEqual(evidence["physicalObservations"], 4)
+        self.assertIn("correspondence remains open", evidence["correspondenceBlocker"])
+
     def test_publisher_rejects_a_verified_wrapper_with_an_open_java_correspondence(self):
         case, = ROOT.glob("verification/projects/apache/commons-codec/releases/*/assessments/h4-codec-seed-113-114")
         reg = project_lean.load(case / "plan.json")["route"]["lean"]
@@ -368,6 +383,10 @@ class LeanReview(unittest.TestCase):
              patch.object(app.zipfile, "ZipFile", return_value=FakeZip()), \
              patch.object(jvm_disassembly, "methods", return_value=(fake_listing, {})):
             res = app.apply(ROOT, recipe, fake_model, side)
+            wrong = app.apply(ROOT, recipe, fake_model, {**side, "member": "MurmurHash3#hash32([B)I"})
+            outside = app.apply(ROOT, recipe, fake_model, {**side, "jdkLockPath": "../lock.json"})
+        self.assertIn("wrapper member binding differs", wrong["firstBlocker"])
+        self.assertIn("invalid registered source path", outside["firstBlocker"])
         self.assertEqual(res["status"], "open")
         self.assertIn("substituted wrapper mismatch", res["firstBlocker"])
         self.assertIn("1.15-signed-wrapper", res["firstBlocker"])
