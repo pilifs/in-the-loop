@@ -26,7 +26,11 @@
       ],
       "history": "Seed zero. Through the view update with 0x100, append 01 on the stream, reset the view, append 00 on the stream, append 01 02 through a slice on the view, reset the stream and update the view with a slice containing 00.",
       "prediction": "The view should return all 32 bits of the underlying stream as an unsigned long after each operation. The base drops the high nibble.",
-      "refutation": "Any change to the stream result or a view value that differs from the unsigned stream on the submitted revision."
+      "refutation": "Any change to the stream result or a view value that differs from the unsigned stream on the submitted revision.",
+      "callProviders": [
+        "net.jpountz.xxhash.StreamingXXHash32",
+        "net.jpountz.xxhash.XXHashFactory"
+      ]
     },
     {
       "id": "zero",
@@ -46,7 +50,11 @@
       ],
       "history": "Seed zero, byte 07 via int, reset underlying stream, repeat via a slice.",
       "prediction": "Both update forms agree on the same low digest.",
-      "refutation": "Either pair differs."
+      "refutation": "Either pair differs.",
+      "callProviders": [
+        "net.jpountz.xxhash.StreamingXXHash32",
+        "net.jpountz.xxhash.XXHashFactory"
+      ]
     },
     {
       "id": "round-trip",
