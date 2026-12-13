@@ -203,6 +203,31 @@ def own_names(root: Path, entry: dict) -> set[str]:
     return names
 
 
+def reused_inputs(root, entry):
+    """Only the batch maps and routing bytes that this assessment's filed request names."""
+    try:
+        setup = json.loads((root / entry["project"] / "comparison.json").read_bytes())["setup"]
+        if setup.get("created") is not False:
+            return set()
+        path = Path(setup["request"])
+        if path.is_absolute() or ".." in path.parts or path.name != "request.json":
+            return set()
+        request = json.loads((root / path).read_bytes())
+        batch = request["batch"]
+        if not re.fullmatch("[a-z0-9][a-z0-9-]{0,49}", batch):
+            return set()
+        files = {p for name in (batch, batch + "-pin") for p in (
+            f"verification/batches/{name}.json", f"verification/batches/history/{name}")}
+        route = request.get("routingIndex") or {}
+        routing = route.get("path", "")
+        if (routing.startswith(LOOPS + "/") and routing.endswith(".routing.json") and ".." not in Path(routing).parts
+                and (root / routing).is_file() and hashlib.sha256((root / routing).read_bytes()).hexdigest() == route.get("sha256")):
+            files.add(routing)
+        return files
+    except (KeyError, ValueError, OSError, TypeError, AttributeError):
+        return set()
+
+
 def hidden(root: Path, entry: dict) -> dict | None:
     """What ENTRY's worker is not shown in its checkout: {"hide": paths, "keep": paths it may create, ...}, or None
     under a view that does not ask to narrow (rounds.narrows: the ordinary view never does, and since 2026-12-06 no
@@ -221,6 +246,7 @@ def hidden(root: Path, entry: dict) -> dict | None:
         raise Problem(f"{case} is not a case folder: its view cannot be resolved")
     project, pair = match[1], f"{match[1]}/{match[2]}/{match[3]}"
     assets = [a["path"] for a in view.get("assets") or []]
+    assets.extend(reused_inputs(root, entry))
     writes = list((entry.get("work") or {}).get("writes") or [])
     line = git(root, "rev-parse", "HEAD").stdout.strip() or None
     now = blobs(root, "HEAD", project)

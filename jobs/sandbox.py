@@ -41,10 +41,12 @@ def runner_path() -> str:
 
 
 def search_tool(box: list[str], env: dict) -> None:
-    """Expose only the runner's rg in an empty-home step. The job cannot select the host bind source."""
-    binary = shutil.which("rg", path=runner_path())
-    if binary:
-        box[-1:-1] = ["--dir", "/run/itl-tools", "--ro-bind", os.path.realpath(binary), "/run/itl-tools/rg"]
+    """Expose only these executables from the runner's search path in an empty-home step."""
+    tools = [(name, binary) for name in ("rg", "jj") if (binary := shutil.which(name, path=runner_path()))]
+    if tools:
+        box[-1:-1] = ["--dir", "/run/itl-tools"]
+        for name, binary in tools:
+            box[-1:-1] = ["--ro-bind", os.path.realpath(binary), f"/run/itl-tools/{name}"]
         env["PATH"] = "/run/itl-tools" + os.pathsep + env.get("PATH", os.defpath)
 
 # What runs inside the sandbox to see what is there. A public address by number (no lookup involved), then a name.

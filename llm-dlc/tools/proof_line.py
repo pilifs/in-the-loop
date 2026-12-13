@@ -1228,6 +1228,10 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
         kind = row["stage"]
         scope = marker(entry, root, kind)
         run = scope["producer"]
+        if (kind == "setup" and not row.get("resume") and hasattr(api, "reuse_setup")
+                and api.run_state(root, run) == "none" and api.reuse_setup(root, data, entry)):
+            report["steps"].append(entry["name"] + " reused setup")
+            continue
         if why := budget.reserve(run, kind, policy):
             report["blocked"][entry["name"]] = why
             skipped.add((row["name"], row["due"]))

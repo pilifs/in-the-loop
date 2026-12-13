@@ -208,6 +208,25 @@ def key(operation: dict) -> str:
     return hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
 
 
+def verified_test_inputs(operation, prior):
+    """Reuse a verified offline observation only if the new failure names also describe that observation."""
+    if not prior or prior.get("state") != "ready" or operation.get("level") != "tests-run":
+        return False
+    previous = prior.get("operation") or {}
+    promise = operation["task"].get("tests") or {}
+    evidence_row = (prior.get("offline") or {}).get("evidence") or {}
+    if ("byStep" in promise or "failing" not in evidence_row or prior.get("key") != key(previous)
+            or not prior.get("rounds") or prior["rounds"][-1].get("result") != "passed"
+            or not (prior.get("bundle") or {}).get("digest")):
+        return False
+
+    def inputs(op):
+        task = op.get("task", {})
+        return key({**op, "task": {**task, "tests": {k: v for k, v in task.get("tests", {}).items() if k != "failing"}}})
+
+    return (inputs(previous) == inputs(operation) and not evidence.kept(promise, evidence_row))
+
+
 def problems(operation: dict) -> list[str]:
     found = []
     if "storage" in operation:
@@ -1970,6 +1989,8 @@ def run_consumer(operation: dict, view: Path, out: Path, cwd: Path, log: Path, b
     env = {**sandbox.clean(os.environ, Path("/tmp")), **(operation["task"].get("env") or {}),
            (operation.get("view") or {}).get("env", "ITL_READINESS_VIEW"): str(view), "ITL_READINESS_VIEW": str(view),
            "ITL_READINESS_OUT": str(out), "ITL_READINESS_SCRATCH": str(scratch), "ITL_READINESS_KEY": key(operation), **equip(view, operation, fetched)}
+    if box:
+        sandbox.search_tool(box, env)
     timeout = float(operation["task"].get("timeout") or 3600)
     behind = None       # how a command is started behind this run's door: (the command, what Popen takes) -> its exit code
     if spec:
@@ -2493,7 +2514,8 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                     # The level is shown, not said: a task that ran through and left no sign of a test is a build.
                     promise = operation["task"].get("tests") or {}
                     shown = evidence.scoped_tests(promise, steps) if "byStep" in promise else evidence.tests(promise, out, log)
-                    receipt["offline"]["evidence"] = {x: shown[x] for x in ("source", "reports", "runs", "executed", "failed", "errors", "skipped", "suites", "promised", "unmet", "why", "population", "steps") if x in shown}
+                    receipt["offline"]["evidence"] = {x: shown[x] for x in ("source", "reports", "runs", "executed", "failed", "errors", "skipped", "suites", "promised", "unmet", "why", "population", "steps",
+                                                                                           "failing", "erroring", "unreadable") if x in shown}
                     if shown["unmet"]:
                         raise Withheld("level", "tests-not-shown" if shown["executed"] < shown["promised"]["min"] else "tests-not-as-declared",
                                        "the task ran through, and at the level tests-run that is not enough: " + "; ".join(shown["unmet"]))

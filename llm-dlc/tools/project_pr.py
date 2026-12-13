@@ -167,6 +167,7 @@ def comparison(url, get=github, *, changes=file_changes):
     if before == after:
         raise Problem("the comparison contains no change between the selected revisions")
     return {"schema": "project-pr-comparison/v1", "url": url, "kind": kind, "title": pr["title"],
+            "repository": pr["base"]["repo"]["full_name"],
             "before": before, "after": after, "submittedHead": head, "targetTip": tip, "method": method,
             "compare": f"https://github.com/{repository}/compare/{before}...{after}"}
 
@@ -291,6 +292,32 @@ def run_name(record):
     return f"pr-{re.sub('[^a-z0-9-]', '-', repo)[:room]}-{number}-{key}"
 
 
+def project_source(record):
+    owner, repo, _ = identity(record["url"])
+    full = record.get("repository") or "/".join(URL.fullmatch(record["url"].strip()).groups()[:2])
+    if full.lower() != f"{owner}/{repo}":
+        raise Problem("repository name does not match the registered pull request")
+    base = Path.home() / ".cache/in-the-loop/git-mirrors"
+    paths = [base / f"{repo}.git", base / f"{full.split('/')[1]}.git", base / f"{full}.git", base / owner / f"{repo}.git"]
+    for path in dict.fromkeys(paths):
+        if (path / "HEAD").is_file() and (path / "objects").is_dir():
+            # Ignore a flat mirror of a namesake repository if its origin identifies another owner.
+            import configparser
+            config = configparser.RawConfigParser(strict=False)
+            try:
+                config.read(path / "config")
+                origin = config.get('remote "origin"', 'url', fallback="")
+            except (OSError, configparser.Error):
+                continue
+            remote = re.fullmatch(r"(?:https://github\.com/|git@github\.com:)([\w.-]+/[\w.-]+?)(?:\.git)?/?", origin, re.I)
+            if remote and remote[1].lower() != full.lower():
+                continue
+            if remote and full == full.lower():
+                full = remote[1]
+            return {"name": repo, "url": f"https://github.com/{full}.git", "mirror": "~/" + str(path.relative_to(Path.home()))}
+    return {"name": repo, "url": f"https://github.com/{full}.git", "mirror": f"~/.cache/in-the-loop/git-mirrors/{owner}/{repo}.git"}
+
+
 def setup_request(root, record):
     """Reuse a prepared case only at the exact pair. Otherwise give setup both immutable revisions.
 
@@ -326,8 +353,7 @@ def setup_request(root, record):
     name = record["entry"]
     request = {"schema": "itl-setup-request/v1", "batch": name, "created": record["submittedAt"],
                "title": record["title"], "askedBy": "Proof Workflow", "pinNetwork": "fetch",
-               "sources": [{"name": repo, "url": f"https://github.com/{owner}/{repo}.git",
-                            "mirror": f"~/.cache/in-the-loop/git-mirrors/{owner}/{repo}.git"}],
+               "sources": [project_source(record)],
                "cases": [{"case": f"pr-{number}", "source": repo, "pullRequest": record["url"],
                           "comparison": str(folder(record) / "comparison.json"), "revisions": revisions, "tasks": []}]}
     path = setups / name / "request.json"

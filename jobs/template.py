@@ -36,6 +36,8 @@ from urllib.parse import urlsplit
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from jdk import matches_release, normalize_jdk_release, parse_jdk_release
+
 HERE = Path(__file__).resolve().parent
 PROFILE = "itl-build-profile/v1"
 PROFILES = HERE / "profiles"
@@ -443,9 +445,8 @@ def machine_jdks() -> list[dict]:
                 continue
             said = dict(re.findall(r'^([A-Z_]+)="?([^"\n]*)"?$', (home / "release").read_text(errors="replace"), re.M))
             version = said.get("JAVA_RUNTIME_VERSION") or said.get("JAVA_VERSION") or ""
-            m = re.match(r"(?:1\.)?(\d+)", said.get("JAVA_VERSION") or "")
-            if m:
-                found.append({"path": str(home).replace(str(Path.home()), "~", 1), "version": version, "feature": int(m.group(1)), "implementor": said.get("IMPLEMENTOR")})
+            if feature := parse_jdk_release(version):
+                found.append({"path": str(home).replace(str(Path.home()), "~", 1), "version": version, "feature": feature, "implementor": said.get("IMPLEMENTOR")})
     return found
 
 
@@ -457,14 +458,14 @@ def jdk_for(feature: int, exact: str | None, held: list[dict]) -> dict:
     """The tool of a request for one JDK a build or a claim names: this machine's, when it holds that release (the
     feature version, and the exact release where one is named; Temurin's before another vendor's, the latest); else
     a `jdk-distribution`, which the pin job pins by its publisher's checksum and a resolution fetches."""
-    fits = [j for j in held if j["feature"] == feature and (exact is None or j["version"].removesuffix("-LTS") == exact.removesuffix("-LTS"))]
+    fits = [j for j in held if j["feature"] == feature and (exact is None or matches_release(j["version"], exact))]
     fits.sort(key=lambda j: (j.get("implementor") == "Eclipse Adoptium", [int(n) for n in re.findall(r"\d+", j["version"])]))
     if fits:
         best = fits[-1]
         return {"id": tool_id(f"jdk-{best['version']}"), "kind": "jdk", "path": best["path"], "feature": feature, "version": best["version"]}
     # The publisher names a release without the `-LTS` its `release` file ends in (21.0.13+9-LTS is jdk-21.0.13+9
     # there): the distribution is named as it is published, and the folder it unpacks to states the rest.
-    exact = exact.removesuffix("-LTS") if exact else exact
+    exact = normalize_jdk_release(exact) if exact else None
     name = tool_id(f"jdk-temurin-{exact or feature}")
     return {"id": name, "kind": "jdk-distribution", "vendor": "temurin", "feature": feature, **({"version": exact} if exact else {}), "as": f"downloads/{name}.tar.gz"}
 
@@ -655,7 +656,8 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
     task = {"name": TASK, "level": "tests-run" if runs_tests else "builds", "independent": True, "timeout": int(profile.get("timeout") or (5400 if heavy else 3600)),
             "title": f"{case['case']}: build the jars" + (" and run the landed test classes" if runs_tests else "") + ", at the fix and at the parent (the task template)",
             "steps": [{"name": name, "run": step(name)} for name in ("fix", "parent")],
-            **({"tests": {"reports": ["reports/**/TEST-*.xml"], "min": 1}} if runs_tests else {}), "outputs": declared, "resources": resources,
+            **({"tests": {"reports": ["reports/fix/**/TEST-*.xml" if options.get("parentFailures") == "allowed"
+                                     else "reports/**/TEST-*.xml"], "min": 1}} if runs_tests else {}), "outputs": declared, "resources": resources,
             # (The step's own code is part of what an operation describes: a receipt says that this step made the task
             # ready, and a step that has learned to keep more since is another operation, resolved again. Until
             # 2026-12-03 a changed step met the receipt of the old one, ready, and nothing ran.)

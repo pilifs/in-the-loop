@@ -822,7 +822,7 @@ class ARequestALaterAssessmentReuses(MadeUp):
         said = json.loads(out)
         self.assertEqual((code, said["changed"]), (0, False))
         self.assertEqual(json.loads(self.request.read_text()), document, "the request on file is as its own setup wrote it")
-        self.assertNotIn("jdkExact", given[0]["template"], "the template is given the pins the request holds, not the later plan's")
+        self.assertEqual(given, [], "a reassessment must never expand the original template")
         left, = said["leftAsFiled"]
         self.assertEqual((left["case"], left["readFor"], left["requestNames"]), ("pr-7", SECOND + "/comparison.json", CASE + "/comparison.json"))
         self.assertEqual([(p["role"], p["version"]) for p in left["planPins"]], [("observation", "21.0.13+9-LTS"), ("checker", "21.0.13+9-LTS")])

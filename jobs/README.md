@@ -563,6 +563,19 @@ by [`readiness_gate.py`](../verification/merged-pr-links/s01-s50/maven-war/readi
 
 ## Setup as a tool
 
+A resolution runs on the newest active asking commit carrying the operation. To reproduce a specific tree use
+`resolve KEY --again --source REV`. A resolution resubmission preserves its source unless the submitter uses
+`--refresh-source` or supplies another `--revision`. In an isolated step the runner makes its installed
+`jj` and `rg` available in `/run/itl-tools`. Its own checkout stays outside the view. A step reading a Git
+alternate must list the alternate’s objects directory under `reads` or use an independent mirror. A step that
+needs jj metadata must declare the workspace and store it reads explicitly. The exported source alone has no
+working-copy metadata. Avoid taking a snapshot in a read-only store by using `jj --ignore-working-copy`.
+
+Unscoped test promises cover all the task’s steps. Only the final step checks the reports written since job
+start under its output folder. Use `byStep` for distinct named populations. A task allowing parent failures
+still executes the parent. Its fix must supply the required passing tests.
+
+
 | Setup capability | Evidence and boundary |
 | --- | --- |
 | Gradle Ivy repositories | The door routes a declared Ivy repository using its own artifact patterns and checks a staged file against its checksum or registered pin. An undeclared repository yields `unnamed-repository`. [Routing and vouching tests](test_door_vouching.py) |
@@ -820,7 +833,9 @@ that names a `module` needs no `runtime.json` for its class path at all
 ([`project_worker.py`](../llm-dlc/tools/project_worker.py), `scoped`). A receipt whose task kept no closure says
 what to ask for.
 
-**A setting that made a task ready goes into the profile, in the commit of the record that shows it.** A
+**A setup proposes profile changes.** Keep a list of complete proposed profiles in
+`profile-proposal.json` beside the request, or beside a reassessment’s comparison when reusing a request.
+`setup.py check` validates them. A subsequent product change reviews and promotes them in `jobs/profiles/`. A
 case may carry a setting of its own (`set` with `why`), and that is where a setup first tries one. Once it has
 made the task ready it is a fact about the repository: `setup.py record` flags every case-level setting that no
 profile holds, and a resolution that was given more memory than its task states, in the record (`unprofiled`, and

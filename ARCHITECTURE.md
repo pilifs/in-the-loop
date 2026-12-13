@@ -4,6 +4,16 @@ Given a Java change, what should a caller see on the new revision, and what must
 
 Setup tool selection belongs to [the task template](jobs/template.py). The pin job reads wrapper URLs and checksums at the declared revisions, and the case step launches the pinned tool for each side. [Readiness](jobs/readiness.py) classifies the failing step’s build diagnostic and preserves dedicated fetch outcomes.
 
+[Resolution](jobs/pipeline.py) selects the newest active consumer that carries the operation and preserves
+that source on resubmission. [Setup](jobs/setup.py) scopes aggregate promises to the final step, carries
+unanswered pin proposals forward and validates `profile-proposal.json` for product review. Setup phases
+write proposals within their case or setup folder. Only product work changes shared build profiles.
+[Release matching](jobs/jdk.py) is shared by the planner, task and project gates. The queue checks a reused
+handoff before launching setup. A passing handoff writes the member’s setup page and advances through a
+`reuse-setup` event without a session. A refusal retains the ordinary setup path. The narrowed view includes
+the original batch maps and the routing index by digest. Reassessment judgments stay beside the comparison.
+[Setup commands and sandbox inputs](jobs/README.md#setup-as-a-tool)
+
 ## The path the project is built around
 
 ```mermaid

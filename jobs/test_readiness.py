@@ -391,6 +391,20 @@ class WhatARealGraphAsksFor(NestedBuild):
         self.assertEqual((shown["state"], shown["offline"]["evidence"]["executed"], shown["offline"]["evidence"]["suites"]), ("ready", 2, ["a.Tests"]), shown.get("why"))
 
 
+    def test_allowed_parent_failures_do_not_satisfy_or_break_the_fix(self):
+        self.script('mkdir -p "$ITL_READINESS_OUT/reports/$1"\n'
+                    'failure=""; if [ "$1" = parent ]; then failure="<failure/>"; fi\n'
+                    'echo "<testsuite><testcase name=\\"one\\">$failure</testcase></testsuite>" > "$ITL_READINESS_OUT/reports/$1/TEST-a.xml"\n')
+        steps = [{"name":pin,"run":"bash build.sh "+pin} for pin in ("fix","parent")]
+        def ask(pattern, n):
+            operation = self.operation(pinned=[], level="tests-run", outputs=[], task={"steps":steps, "tests":{"reports":[pattern]}})
+            return self.resolve(operation, n=n)
+        ready = ask("reports/fix/**/TEST-*.xml", 1)
+        self.assertEqual(ready["state"], "ready", ready.get("why"))
+        self.assertEqual(ready["offline"]["evidence"]["executed"], 1)
+        self.assertEqual(ask("reports/**/TEST-*.xml", 2)["outcome"], "tests-not-as-declared")
+
+
 class BuildDiagnostics(unittest.TestCase):
     def test_transfer_ten_failed_steps_report_the_tool_error_and_preserve_fetch_withholds(self):
         rows = json.loads((Path(__file__).parent / "fixtures/transfer-10-setup.json").read_bytes())

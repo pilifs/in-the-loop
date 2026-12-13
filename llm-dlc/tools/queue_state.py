@@ -240,6 +240,7 @@ RULES = {
     "follow-run": Rule((ALL_STATES - {"removed"}) | {"dead-letter"}, OPERATORS),
     "phase-start": Rule(ACTIVE, ENGINE),
     "step-finished": Rule(ACTIVE | {"done"}, ENGINE),
+    "reuse-setup": Rule(ACTIVE, ENGINE),
     "retry-land": Rule(ACTIVE, ENGINE),
     "amend-batch-setup": Rule(ACTIVE, ENGINE),
     "revise-batch": Rule(ACTIVE, OPERATORS | ENGINE),
@@ -298,6 +299,11 @@ def transition(entry: dict, event: str, actor: Actor, reason: str, *, phase=None
         if state in PHASES and state != phase and state + "-land" not in entry["done"] and not (state == "domain" and phase == "review"):
             raise Problem(f"cannot start {phase} before {state} lands")
         entry["state"] = phase
+    elif event == "reuse-setup":
+        if (not entry.get("project") or entry["runs"].get("setup") or entry["runs"].get("domain")
+                or set(entry["done"]) & {"setup-start", "setup-land", "notes"}):
+            raise Problem("only an unstarted project setup can reuse a handoff")
+        entry["done"].extend(("setup-start", "setup-land", "notes"))
     elif event == "step-finished":
         if step not in STEPS:
             raise Problem(f"unknown completed step {step!r}")

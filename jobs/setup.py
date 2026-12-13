@@ -144,6 +144,7 @@ import batch  # noqa: E402
 import readiness  # noqa: E402
 import template  # noqa: E402
 import storage
+from jdk import matches_release, normalize_jdk_release, parse_jdk_release
 
 REQUEST = "itl-setup-request/v1"
 PINS = "itl-input-pins/v1"
@@ -200,6 +201,14 @@ def load(path) -> dict:
             raise Problem(f"invalid project source: {exc}") from exc
     request = for_this_assessment(request, path)
     wrong = problems(request)
+    proposal = judgment_path(request).with_name("profile-proposal.json") if not wrong else None
+    if proposal and proposal.is_file():
+        profiles = json.loads(proposal.read_text())
+        if not isinstance(profiles, list) or not profiles or not all(isinstance(p, dict) for p in profiles):
+            wrong.append("profile-proposal.json needs a list of build profiles")
+        else:
+            for profile in profiles:
+                wrong.extend(template.profile_problems(profile))
     if wrong:
         raise Problem(f"{path}: not a setup request:\n  " + "\n  ".join(wrong))
     return request
@@ -327,7 +336,8 @@ def problems(request) -> list[str]:
         if tool["kind"] in TREES and not str(tool.get("path") or "").startswith(("/", "~/")):
             found.append(f"tool {tool['id']}: a {tool['kind']} is a folder on the runner, named by `path`")
         named = tool["kind"] == "jdk-distribution" and tool.get("vendor") == "temurin" and \
-            (re.fullmatch(r"\d+(\.\d+)*\+\d+", str(tool.get("version") or "")) or type(tool.get("feature")) is int)
+            (re.fullmatch(r"(?:\d+(?:\.\d+)*\+\d+|1\.8\.0_\d+(?:-b\d+)?)", normalize_jdk_release(tool.get("version")))
+             or (not tool.get("version") and type(tool.get("feature")) is int))
         if tool["kind"] in FILES and not (tool.get("url") or tool.get("wrapperOf") or named):
             found.append(f"tool {tool['id']}: a {tool['kind']} has a `url`, or is the distribution of the wrapper of a revision (`wrapperOf`)"
                          + ("; a JDK may be named by its release instead: {\"vendor\": \"temurin\", \"version\": \"17.0.10+7\"} or {\"feature\": 27}"
@@ -746,11 +756,25 @@ def jdk_release(tool: dict, scratch: Path, allow) -> dict:
     if tool.get("version"):
         # A release as its `release` file states it may end in `-LTS` (21.0.13+9-LTS, what a plan pins and the gate
         # compares). The publisher names the same release without it, in its tag and in its file.
-        version = tool["version"].removesuffix("-LTS")
+        version = normalize_jdk_release(tool["version"])
+        if update := re.fullmatch(r"1\.8\.0_(\d+)", version):
+            # An update without a build number must never silently select a different update.
+            prefix = f"jdk8u{update[1]}-b"
+            index = f"https://api.github.com/repos/adoptium/temurin8-binaries/git/matching-refs/tags/{prefix}"
+            tags = scratch / "jdk8-tags.json"
+            try:
+                readiness.download(index, tags, allow)
+                builds = [int(m[1]) for row in json.loads(tags.read_bytes())
+                          if (m := re.fullmatch(f"refs/tags/{prefix}([0-9]+)", row["ref"]))]
+                version += f"-b{max(builds):02d}"
+            except (readiness.Withheld, OSError, KeyError, TypeError, ValueError) as exc:
+                return {"problem": f"cannot resolve JDK 8 update {update[1]} at {index}. Specify its -bNN build ({exc})", "feature": 8}
         if eight := re.fullmatch(r"(?:1\.8\.0_|8u)(\d+)-b(\d+)", version):
             return {**out, "version": f"1.8.0_{eight.group(1)}-b{eight.group(2)}", "feature": 8,
                     "url": TEMURIN_8.format(update=eight.group(1), build=eight.group(2)), "resolvedBy": "the publisher's naming of its releases"}
-        feature = int(re.match(r"\d+", version).group(0))
+        feature = parse_jdk_release(version)
+        if not feature:
+            return {"problem": f"invalid JDK release {version}"}
         return {**out, "version": version, "feature": feature,
                 "url": TEMURIN.format(feature=feature, quoted=quote(version, safe=""), flat=version.replace("+", "_")), "resolvedBy": "the publisher's naming of its releases"}
     if not tool.get("latest"):
@@ -1471,7 +1495,8 @@ def entry_store() -> "readiness.Store":
             named = runner.load_config()["runner"]["readiness_dir"]
         except Exception:  # noqa: BLE001  (a checkout with no runner settings has the default store)
             named = "~/.cache/in-the-loop/readiness"
-    return readiness.Store(Path(named))
+    return readiness.Store(Path(named), storage.configured() if not os.environ.get("ITL_READINESS_STORE") else None,
+                           storage.worker_access(batch.assembly_records.worker(ROOT)))
 
 
 def _apply_unified_diff(base: bytes, diff_lines: list[bytes], start: int) -> bytes | None:
@@ -1782,7 +1807,7 @@ def source_history(request, view, current, current_raw):
         pins = json.loads(raw)
         if pins.get("batch") != request["batch"]:
             continue
-        observations = {row["folder"]:row["first"] for row in pins.get("unlisted", [])}
+        observations = {row["folder"]:row["first"] for row in pins.get("unlisted", []) if not row.get("earlierPin")}
         for entry in pins.get("entries", []):
             if entry.get("unlisted"):
                 seen = entry["unlisted"]
@@ -2029,7 +2054,7 @@ def rebuilt_tree(request: dict, case: dict, lock: dict) -> dict:
         state = "not resolved yet" if not receipt else f"withheld at the {receipt.get('stage')} stage ({receipt.get('outcome')}): {str(receipt.get('why'))[:300]}" \
             if receipt.get("state") != "ready" else "ready, and its receipt names no kept tree"
         raise Waiting(f"its rebuilt inputs are not ready: the task {template.REBUILD} (operation {key[:12]}) is {state}")
-    if not Path(tree["kept"]).expanduser().is_dir():
+    if not storage.host_path(tree["kept"]).is_dir():
         raise Waiting(f"its rebuilt inputs are not on this machine: the receipt {key[:12]} names the tree {tree['sha256'][:12]} at {tree['kept']}, which is "
                       f"not there. Resolve the task {template.REBUILD} here again")
     return {"key": key, "sha256": tree["sha256"], "kept": tree["kept"], "files": tree.get("files")}
@@ -2133,6 +2158,25 @@ def routing_stop(routes, case, task):
     return None
 
 
+def prior_test_operation(request, case, task, operation):
+    """Keep the original bundle when only a test failure declaration changes and the evidence still qualifies."""
+    path = ROOT / folder_of(request) / "tasks.manifest.json"
+    if not path.is_file():
+        return operation
+    row = f"{case['case']}-{task['name']}"
+    manifest = json.loads(path.read_bytes())
+    for line in manifest.get("rows", []):
+        if line.get("row") != row:
+            continue
+        for need in line["override"].get("needs", []):
+            key = need.get("readiness")
+            if key and key != readiness.key(operation) and hexadecimal(key, "sha256"):
+                prior = receipt_of(key, None, {"jobs": []})
+                if prior and prior.get("key") == key and readiness.verified_test_inputs(operation, prior):
+                    return prior["operation"]
+    return operation
+
+
 def planned(request: dict, lock: dict) -> list[dict]:
     """Every task of every case, with its operation and that operation's key."""
     out = []
@@ -2145,6 +2189,8 @@ def planned(request: dict, lock: dict) -> list[dict]:
                 operation = operation_of(request, case, task, lock)
             except Waiting:
                 continue        # asked for once the task that makes what it reads is ready (`waiting_tasks` says which, and why)
+            if (task.get("tests") or {}).get("failing"):
+                operation = prior_test_operation(request, case, task, operation)
             out.append({"case": case["case"], "task": task["name"], "row": f"{case['case']}-{task['name']}", "level": task["level"],
                         "operation": operation, "key": readiness.key(operation), "spec": task})
     return out
@@ -2166,11 +2212,14 @@ def tasks_manifest(request: dict, request_path: str, plan: list[dict]) -> dict:
             scoped = (tests or {}).get("byStep")
             # Older multi-step tasks promised one task total. Their last step sees the collected reports.
             promise = scoped.get(name) if scoped is not None else tests
-            if tests and tests.get("aggregate") and n != len(task["steps"]):
+            if scoped is None and n != len(task["steps"]):
                 promise = None
-            if promise and (scoped is not None or tests.get("aggregate")):
+            if promise:
                 promise = dict(promise)
-                promise["reports"] = [f"{out}/{pattern}" for pattern in promise["reports"]]
+                if scoped is None and len(task["steps"]) > 1:
+                    promise["aggregate"] = True
+                if promise.get("reports"):
+                    promise["reports"] = [f"{out}/{pattern}" for pattern in promise["reports"]]
             steps.append({"name":name, "run":f'mkdir -p {out} && export ITL_READINESS_OUT="$PWD/{out}" && {s["run"]}',
                           "phase":"test" if promise else "build", **({"promises":{"tests":promise}} if promise else {}),
                           **({"expectExit":s["expectExit"]} if "expectExit" in s else {})})
@@ -2559,10 +2608,10 @@ def plan_pins(plan: dict | None) -> list[dict]:
     for role, need in environments.items():
         if not isinstance(need, dict) or need.get("setup") or need.get("match") not in ("exact", "compatible"):
             continue
-        feature = re.match(r"(?:1\.)?(\d+)", need["version"]) if isinstance(need.get("version"), str) else None
+        feature = parse_jdk_release(need.get("version"))
         if not feature:
             continue
-        rows.append({"role": role, "task": need.get("task"), "match": need["match"], "version": need["version"], "feature": int(feature.group(1)),
+        rows.append({"role": role, "task": need.get("task"), "match": need["match"], "version": need["version"], "feature": feature,
                      **{k: need[k] for k in ("vendor", "treeSha256", "jdkId") if need.get(k)}})
     return rows
 
@@ -2591,7 +2640,7 @@ def for_template(case: dict) -> dict:
     options = {"task": said} if isinstance(said, str) else dict(said)
     own = {str(k): v for k, v in (options.get("jdkExact") or {}).items()}
     exact, by = dict(own), {}
-    plain = lambda version: str(version).removesuffix("-LTS")          # noqa: E731  (as jobs/template.py compares a release)
+    plain = normalize_jdk_release
     for pin in pins:
         feature = str(pin["feature"])
         if feature in exact and plain(exact[feature]) != plain(pin["version"]):
@@ -2610,8 +2659,7 @@ def release_falls_short(need: dict, entry: dict) -> str | None:
     proof stage's gate makes (project_environment.qualify), in the gate's own words."""
     release = entry.get("release") or {}
     actual = release.get("JAVA_RUNTIME_VERSION", release.get("JAVA_VERSION")) or ""
-    feature = actual.removeprefix("1.").split(".")[0].split("+")[0].split("-")[0]
-    met = actual == need["version"] if need["match"] == "exact" else feature == need["version"]
+    met = matches_release(actual, need["version"], need["match"])
     if not met or need.get("vendor", release.get("IMPLEMENTOR")) != release.get("IMPLEMENTOR"):
         return f"needs {need['version']} ({need['match']}), prepared {actual} from {release.get('IMPLEMENTOR')}"
     if need.get("treeSha256") and need["treeSha256"] != (entry.get("tree") or {}).get("sha256"):
@@ -3231,8 +3279,7 @@ def render(document: dict) -> str:
     # What readied a task and is in no build profile: said with the calls, since each is one somebody made for a
     # case and owes the repository's profile.
     owed = [f"{r['case']}: " + ("its own setting" if r["kind"] == "setting" else "its resolution's memory") + f" is in no build profile ({'; '.join(r['lacking'])})"
-            + (f": {r['why']}" if r.get("why") else "") + f". Put it into `{r['profile']}` with its reason, the revisions it was seen at and the judgment call, in "
-            "the same commit as this record: the next setup of the project starts from the profile, not from this case." for r in document.get("unprofiled") or []]
+            + (f": {r['why']}" if r.get("why") else "") + f". Propose the change to `{r['profile']}` in `profile-proposal.json` with its reason, revisions and judgment." for r in document.get("unprofiled") or []]
     judged = lines(calls) + ("\n\n**Not yet in a build profile:**\n\n" + lines(owed) if owed else "")
     bodies = {"asked": lines(asked), "ready": lines(ready), "withheld": lines(withheld), "judgments": judged, "rely": rely}
     scoped = f" (scoped to {', '.join(f'`{c}`' for c in document['scopedTo'])})" if document.get("scopedTo") else ""
@@ -3280,6 +3327,17 @@ def same_inputs(request: dict, args) -> None:
         raise Problem(f"the request's inputs are not the ones this job was written for ({args.inputs[:12]}): write the pin's manifest again and submit it")
 
 
+def retain_sources(pins, previous):
+    """A no-fetch pin does not withdraw a proposal. Only this run's own observations enter source_history."""
+    if pins.get("batch") != previous.get("batch"):
+        return
+    seen = {x["folder"] for x in pins.get("unlisted", [])}
+    for row in previous.get("unlisted") or []:
+        if row["folder"] not in seen:
+            pins.setdefault("unlisted", []).append({**row, "earlierPin": row.get("earlierPin") or previous.get("job") or previous["pinnedAt"]})
+            seen.add(row["folder"])
+
+
 def cmd_pin(args) -> int:
     request = load(args.request)
     if args.run:
@@ -3289,6 +3347,8 @@ def cmd_pin(args) -> int:
         same_inputs(request, args)
         with tempfile.TemporaryDirectory(prefix="setup-pin-") as scratch:
             document = pin(request, Path(scratch))
+        if Path(args.out).is_file():
+            retain_sources(document, json.loads(Path(args.out).read_text()))
         write_json(Path(args.out), document)
         print(f"{document['state']}: {len(document['entries'])} entries" + "".join(f"\n  blocked: {p}" for p in document["problems"]))
         return 0 if document["state"] == "pinned" else 1
@@ -3404,6 +3464,12 @@ def _expand(args) -> int:
             filed.append({"case": case["case"], "readFor": later[case["case"]]["for"], "requestNames": later[case["case"]]["filed"],
                           "planPins": said_pins(plan_pins(mine)),
                           "planTasksItLacks": [{"task": name, "roles": roles} for name, roles in (plan_tasks(mine) if mine else {}).items() if name not in have]})
+            cases.append(case)
+            continue
+        elif later:
+            # The rest of this shared batch belongs to the original assessment too.
+            cases.append(case)
+            continue
         else:
             # What the case's plan pins of its roles' runtimes is an input of the setup: the case carries it
             # (with_plan_pins), and the template is given each exact release as one of its own (for_template).
@@ -3461,7 +3527,7 @@ def _expand(args) -> int:
             if not spec.is_file() or json.loads(spec.read_text()) != document:
                 write_json(spec, document)
                 wrote.append(spec_path)
-    changed = {**request, "tools": list(tools.values()), "cases": cases}
+    changed = request if later else {**request, "tools": list(tools.values()), "cases": cases}
     wrong = problems(changed)
     if wrong:
         raise Problem("expanded, the request is not one:\n  " + "\n  ".join(wrong))
@@ -3479,7 +3545,7 @@ def _expand(args) -> int:
                       # A case the template could not be asked for (two releases of one feature version): left as it was.
                       **({"refused": refused} if refused else {}),
                       "cases": [{"case": c["case"], "jdk": c.get("jdk"), "tools": c.get("tools"),
-                                 "profile": next((t["describes"]["profile"] for t in c.get("tasks") or [] if t.get("name") == template.TASK), None)}
+                                 "profile": next(((t.get("describes") or {}).get("profile") for t in c.get("tasks") or [] if t.get("name") == template.TASK), None)}
                                 for c in cases if c.get("template")],
                       "next": [f"python3 jobs/setup.py pin {rel(path)}   (the request's tools changed: pin again)" if added else f"python3 jobs/setup.py tasks {rel(path)}"]
                               + ([f"python3 jobs/setup.py expand {rel(path)}   (again, once the pin job has brought the pins {len(waiting)} case(s) wait for)"] if waiting else [])},
@@ -3510,7 +3576,11 @@ def cmd_hold_jdks(args) -> int:
         lock = json.loads((ROOT / folder_of(request) / "input-lock.json").read_text())
     except (OSError, ValueError):
         raise Problem(f"compose the input lock first (python3 jobs/setup.py lock {rel(args.request)}): the JDKs to hold are the ones it pins")
-    store = readiness.Store(os.environ.get("ITL_READINESS_STORE") or runner.load_config()["runner"]["readiness_dir"])
+    store = entry_store()
+    router = storage.configured()
+    if router and not os.environ.get("ITL_READINESS_STORE"):
+        router.verify()
+        store = readiness.Store(router.confined(f"inputs/{storage.name(store.access)}/readiness"), router, store.access)
     root = Path(os.environ.get("ITL_JDK_STORE") or JDK_STORE).expanduser()
     rows, wrong = [], 0
     for entry in lock["entries"]:
@@ -3546,7 +3616,7 @@ def cmd_hold_jdks(args) -> int:
                 shutil.rmtree(into, ignore_errors=True)
         release = dict(re.findall(r'^([A-Z_]+)="?([^"\n]*)"?$', (home / "release").read_text(errors="replace"), re.M))
         is_ = release.get("JAVA_RUNTIME_VERSION") or release.get("JAVA_VERSION") or ""
-        if entry.get("version") and is_.removesuffix("-LTS") != entry["version"].removesuffix("-LTS"):
+        if entry.get("version") and not matches_release(is_, entry["version"]):
             row["state"], wrong = f"refused: what is held at {home} is {is_}, not the {entry['version']} the lock names", wrong + 1
             if fresh:
                 shutil.rmtree(home, ignore_errors=True)      # nothing under that name that is not that release
@@ -3743,11 +3813,20 @@ def _staged(args) -> int:
     return 0
 
 
+def judgment_path(request):
+    member = next(iter(reused(request).values()), None)
+    if member:
+        return (ROOT / member["for"]).parent / "setup-judgments.json"
+    return ROOT / folder_of(request) / "judgments.json"
+
+
 def read_judgments(request: dict) -> list[dict]:
-    try:
-        return list(json.loads((ROOT / folder_of(request) / "judgments.json").read_text()))
-    except (OSError, ValueError):
-        return []
+    shared = ROOT / folder_of(request) / "judgments.json"
+    calls = []
+    for path in dict.fromkeys([shared, judgment_path(request)]):
+        if path.is_file():
+            calls.extend(json.loads(path.read_text()))
+    return calls
 
 
 def cmd_judge(args) -> int:
@@ -3756,8 +3835,9 @@ def cmd_judge(args) -> int:
 
 def _judge(args) -> int:
     request = load(args.request)
-    target = ROOT / folder_of(request) / "judgments.json"
+    target = judgment_path(request)
     calls = read_judgments(request)
+    own = json.loads(target.read_text()) if target.is_file() else []
     import immutable
     fields = {"by": one_line(args.by), "what": one_line(args.what), "why": one_line(args.why),
               **({"case": args.case} if args.case else {}), **({"rely": args.rely} if args.rely else {}),
@@ -3781,7 +3861,7 @@ def _judge(args) -> int:
     # Until 2026-12-06 it was read with the request's own loader, which refused it as "not a setup request".
     call = json.loads(event.read_text()) if event.is_file() else {**fields, "at": now()}
     immutable.publish(event, immutable.encoded(call))
-    write_json(target, [*calls, call])
+    write_json(target, [*own, call])
     print(json.dumps({"judgments": rel(target), "number": f"J{len(calls) + 1}", "recorded": call}, indent=1))
     return 0
 

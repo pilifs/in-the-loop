@@ -215,7 +215,9 @@ class TheRequestAndTheRecord(unittest.TestCase):
         job = row["override"]
         self.assertEqual((manifest["batch"], manifest["created"], row["row"], job["purpose"], job["needs"], job["environment"]),
                          ("made-up", asked["created"], "S48-landed-tests", "test", [{"readiness": plan[0]["key"]}], {"network": "none"}))
-        self.assertEqual([s["promises"] for s in job["steps"]], [{"tests": {"reports": ["**/TEST-*.xml"], "min": 1}}] * 2)
+        self.assertNotIn("promises", job["steps"][0])
+        self.assertEqual(job["steps"][1]["promises"], {"tests": {"reports": ["verification/setups/made-up/out/S48/landed-tests/**/TEST-*.xml"],
+                                                               "aggregate": True, "min": 1}})
         self.assertEqual(job["outputs"], ["verification/setups/made-up/out/S48/landed-tests/tests.json"])
         self.assertIn('export ITL_READINESS_OUT="$PWD/verification/setups/made-up/out/S48/landed-tests" && bash task.sh fix', job["steps"][0]["run"])
 

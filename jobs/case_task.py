@@ -80,6 +80,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import archives  # noqa: E402
+from jdk import matches_release, parse_jdk_release
 
 SPEC = "itl-case-task/v1"
 STEPS = ("fix", "parent", "transplant", "source-fix", "source-parent")
@@ -642,8 +643,7 @@ def release_of(home: Path) -> dict:
 
 
 def feature_of(version: str) -> int | None:
-    m = re.match(r"(?:1\.)?(\d+)", version or "")
-    return int(m.group(1)) if m else None
+    return parse_jdk_release(version)
 
 
 def maven_home(spec: dict, side: str, view: Path | None, scratch: Path, work: Path) -> Path:
@@ -704,7 +704,7 @@ def jdk_home(entry: dict, view: Path | None, scratch: Path) -> Path:
     if not (home / "bin/java").is_file():
         raise Stop(f"the JDK {entry.get('id')} is not at {home}")
     said = release_of(home)
-    if entry.get("version") and str(said["version"]).removesuffix("-LTS") != entry["version"].removesuffix("-LTS"):
+    if entry.get("version") and not matches_release(said["version"], entry["version"]):
         raise Stop(f"the JDK at {home} is {said['version']}, not the {entry['version']} the spec names for {entry.get('id')}")
     if entry.get("feature") and said["feature"] != int(entry["feature"]):
         raise Stop(f"the JDK at {home} is a JDK {said['feature']}, not the {entry['feature']} the spec names for {entry.get('id')}")

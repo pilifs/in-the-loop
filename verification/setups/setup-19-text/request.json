@@ -1,0 +1,69 @@
+{
+  "schema": "itl-setup-request/v1",
+  "batch": "setup-19-text",
+  "created": "2026-12-13T20:25:00+00:00",
+  "title": "Qualify the original Commons Text #770 main and attached test artifacts on both pins",
+  "askedBy": "Brief 19",
+  "pinNetwork": "fetch",
+  "sources": [
+    {
+      "name": "commons-text",
+      "url": "https://github.com/apache/commons-text.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-text.git"
+    }
+  ],
+  "cases": [
+    {
+      "case": "pr-770",
+      "source": "commons-text",
+      "pullRequest": "https://github.com/apache/commons-text/pull/770",
+      "revisions": {
+        "parent": "52c1e545be7c0c0fad766e4133a055706f4a222d",
+        "fix": "14657580972a27e504d08c1057699aaa31e0e6bc"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true,
+        "jdk": 21,
+        "attachedClassifiers": [
+          "tests"
+        ],
+        "classpathScopes": [
+          "runtime",
+          "test"
+        ],
+        "effectivePom": true
+      }
+    }
+  ],
+  "routingIndex": {
+    "path": "llm-dlc/loops/pr-commons-text-770-f21c1d94a919-brief.routing.json",
+    "sha256": "2847d1559062c59320fa56dbb2639d7d5b9a248cea65f6695c8088d7208357df"
+  },
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/"
+  ],
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, and every dependency and plugin through the door (this machine's S-batch Maven mirror first, then Maven Central)."
+    },
+    "describes": {
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first"
+    }
+  },
+  "tools": [
+    {
+      "id": "jdk-21.0.13-9-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    },
+    {
+      "id": "maven-3.10.0",
+      "kind": "tree",
+      "path": "~/.sdkman/candidates/maven/3.10.0"
+    }
+  ]
+}

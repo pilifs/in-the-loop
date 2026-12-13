@@ -31,8 +31,8 @@ setup made, and each is now a default that is recorded where a domain agent read
   case names. Without one, the JDK is asked for by its release and fetched by its publisher's checksum;
 - a project's own verification, and its build files: you don't turn the first off or edit the second to get past
   a door (2026-12-03). A signature (`.asc`) and a file with a `.sha256` or `.sha512` beside it are staged; a file
-  its repository serves with no checksum at all is pinned in the profile by the digest the withheld receipt
-  states (`unvouched`), with your judgment; an Ivy repository the build names goes in the profile's `ivy`. If a
+  its repository serves with no checksum at all is proposed for the profile by the digest the withheld receipt
+  states (`unvouched`), with your judgment; propose the build's Ivy repositories under `ivy`. If a
   setting does turn verification off or change a file of the pin, the step records it and the review that uses
   the setup says so.
 
@@ -93,10 +93,11 @@ setup made, and each is now a default that is recorded where a domain agent read
      read from the mirror at the pins;
    - the repository's **build profile**, [`jobs/profiles/OWNER/REPO.json`](../../../jobs/profiles/README.md): the
      settings earlier setups found, each with its reason, the revisions it was seen at and the judgment that
-     introduced it. Start from it. When a withheld log teaches you a setting the project needs, add it to the
-     profile with those three things, in the commit that uses it; a setting only this case needs goes in the
-     case's `template` as `set` with `why`. **A setting that made the task ready is the profile's**, not the
-     case's: `setup.py record` flags each case-level setting no profile holds, and a resolution you had to give
+     introduced it. Start from it. Keep `jobs/` unchanged during setup. Try a setting in the case's
+     `template` as `set` with `why`. Propose reusable changes in `profile-proposal.json`, a list of complete
+     profiles beside the request or, for a reused request, beside the assessment's comparison. Include the
+     reason, revisions and judgment. Run `setup.py check` to validate. A product change promotes accepted
+     profiles. Until then, `setup.py record` flags each case-level setting no profile holds, and a resolution you had to give
      more memory than its task states (a profile's `resources`), until the profile has it. A profile also states
      the files a task of the build fetches by itself (`prepared`: Caffeine's `downloadCaffeine`), which the pin
      job pins and the step answers for on loopback, so that the task runs; don't leave such a task out with a

@@ -34,8 +34,10 @@ pin, are recorded by the step as facts of the build that ran, and the review tha
 a door staged no signature, and gRPC's deleted a line of `settings.gradle`, because r8's repository serves no
 checksum: `ivy`, `pins` and the door's staging of signatures answer those, and both settings are gone.
 
-To add one: put the setting in with its reason and where you saw it, in the same commit as the setup record that
-shows the withheld receipt it answers. `python3 jobs/setup.py expand REQUEST` refuses a profile that states no reason.
+Setup phases leave `jobs/` unchanged. Save a JSON list of complete candidate profiles as `profile-proposal.json`
+beside a new request or beside the reassessment’s comparison for a reused request. Include reasons, revisions
+and judgments. `setup.py check` checks the proposal with `template.profile_problems`. The product phase reviews
+the evidence and promotes accepted profiles here. `python3 jobs/setup.py expand REQUEST` refuses a profile that states no reason.
 A setting that turns out wrong is taken out with a commit that says why, like any other change.
 
 **A setting that made a task ready belongs here, not in the case.** A case's own `set` is where a setup first tries

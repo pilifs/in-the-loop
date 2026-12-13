@@ -342,6 +342,9 @@ class ACaseOfTheTemplate(test_setup.Fixture):
         # The step's own code is part of what the operation describes: a step that changed is resolved again, and does
         # not meet the receipt of the step before (Tika #3543's replay, 2026-12-03).
         self.assertEqual(task["describes"]["templateSha256"], hashlib.sha256((HERE / "case_task.py").read_bytes()).hexdigest())
+        allowed = self.asked(self.maven_fix, self.maven_parent, {"task": "landed-tests", "parentFailures": "allowed"})
+        protected = template.expanded(allowed, allowed["cases"][0], FOLDER, profiles=self.profiles)
+        self.assertEqual(protected["task"]["tests"]["reports"], ["reports/fix/**/TEST-*.xml"])
         self.assertEqual((task["level"], task["describes"]["profile"]), ("tests-run", {"repository": "made-up/app", "settings": ["skip-x"]}))
         # Each side's inventory of archives is an output whose receipt records every archive at both levels.
         self.assertEqual(task["outputs"], [{"path": "tests-fix.json"}, {"path": "artifacts-fix.json", "archives": True},
@@ -503,8 +506,8 @@ class ACaseOfTheTemplate(test_setup.Fixture):
             self.assertEqual(document["unprofiled"], flagged)
             page = setup.render(document)
             self.assertIn("**Not yet in a build profile:**", page)
-            self.assertIn("S48: its own setting is in no build profile (gradleFlags: -x :buildSrc:test): buildSrc's own tests fail offline. Put it into "
-                          "`jobs/profiles/made-up/app.json` with its reason, the revisions it was seen at and the judgment call, in the same commit as this record", page)
+            self.assertIn("S48: its own setting is in no build profile (gradleFlags: -x :buildSrc:test): buildSrc's own tests fail offline. Propose the change to "
+                          "`jobs/profiles/made-up/app.json` in `profile-proposal.json` with its reason, revisions and judgment", page)
             # Once the profile holds it, nothing is flagged and the page has no such part.
             profile = json.loads((self.profiles / "made-up/app.json").read_text())
             profile["settings"].append({"id": "skip-buildsrc-tests", "set": {"gradleFlags": ["-x", ":buildSrc:test"]}, "reason": "they fail offline",
