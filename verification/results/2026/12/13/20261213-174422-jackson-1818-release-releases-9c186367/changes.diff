@@ -1,0 +1,304 @@
+--- /dev/null
++++ b/verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789/assessments/release-confirm-1/confirmation/releases.json
+@@ -0,0 +1,301 @@
++{
++  "readiness": "7f3522d8edcb6347ee55066961dfc057ab85e556044f694adf07632d3aea56bc",
++  "jdkRelease": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
++  "caller": "3e0dc6e8785c61ddf45a00a80d5e5d3cd3bb688ecdbf456812cdcb4e1a2ac64f",
++  "sides": {
++    "2.22.4": {
++      "coordinate": "com.fasterxml.jackson.core:jackson-core:2.22.4",
++      "classpath": [
++        {
++          "name": "jackson-core-2.22.4.jar",
++          "sha256": "2d30c375cddea9657a1e1ef97547a2694b663b355facb4de53a097782b312d1a"
++        }
++      ],
++      "providersFromFirstJar": {
++        "com.fasterxml.jackson.core.JsonFactory": "6abc12ba4f29fcd4eb1371b7c894c676d22f63fa005e3554bc59cdd7f0f63336",
++        "com.fasterxml.jackson.core.base.ParserBase": "98c1c3f35e6ea630ed3401c02402bb8bb73b7b1337cf8e504e29c91c1cf2c23e",
++        "com.fasterxml.jackson.core.json.ReaderBasedJsonParser": "d983cb453daf6196626bcb16a7d96ae6370851377436d1c24271aa39513864be"
++      },
++      "callerClass": "334a89bc88e176253ff1bb88d64a14714d219891094084841d0c31e60f4bf7a0",
++      "rows": [
++        {
++          "order": "decimal",
++          "text": "9007199254740992.0",
++          "oracle": "9007199254740992",
++          "observed": "true,9007199254740992",
++          "decimalEqualsLiteral": true,
++          "matches": true
++        },
++        {
++          "order": "direct",
++          "text": "9007199254740992.0",
++          "oracle": "9007199254740992",
++          "observed": "9007199254740992",
++          "matches": true
++        },
++        {
++          "order": "decimal",
++          "text": "9007199254740993.0",
++          "oracle": "9007199254740993",
++          "observed": "true,9007199254740993",
++          "decimalEqualsLiteral": true,
++          "matches": true
++        },
++        {
++          "order": "direct",
++          "text": "9007199254740993.0",
++          "oracle": "9007199254740993",
++          "observed": "9007199254740992",
++          "matches": false
++        },
++        {
++          "order": "decimal",
++          "text": "9223372036854774784.0",
++          "oracle": "9223372036854774784",
++          "observed": "true,9223372036854774784",
++          "decimalEqualsLiteral": true,
++          "matches": true
++        },
++        {
++          "order": "direct",
++          "text": "9223372036854774784.0",
++          "oracle": "9223372036854774784",
++          "observed": "9223372036854774784",
++          "matches": true
++        },
++        {
++          "order": "decimal",
++          "text": "9223372036854775808.0",
++          "oracle": "overflow",
++          "observed": "true,overflow",
++          "decimalEqualsLiteral": true,
++          "matches": true
++        },
++        {
++          "order": "direct",
++          "text": "9223372036854775808.0",
++          "oracle": "overflow",
++          "observed": "9223372036854775807",
++          "matches": false
++        },
++        {
++          "order": "float",
++          "text": "0.1",
++          "oracle": "true,3fb999999999999a",
++          "observed": "true,3fb99999a0000000",
++          "matches": false
++        },
++        {
++          "order": "double",
++          "text": "0.1",
++          "oracle": "true,3fb999999999999a",
++          "observed": "true,3fb999999999999a",
++          "matches": true
++        },
++        {
++          "order": "integer",
++          "text": "123456789012345678901234567890",
++          "oracle": "BIG_INTEGER,true,123456789012345678901234567890",
++          "observed": "BIG_INTEGER,true,java.lang.IllegalStateException: cannot get BigInteger from current parser state",
++          "matches": false
++        }
++      ]
++    },
++    "2.23.0": {
++      "coordinate": "com.fasterxml.jackson.core:jackson-core:2.23.0",
++      "classpath": [
++        {
++          "name": "jackson-core-2.23.0.jar",
++          "sha256": "449798beb4c4ec26de9cc25b39ca2198036883fb905ca968cbef7136d19a25d9"
++        }
++      ],
++      "providersFromFirstJar": {
++        "com.fasterxml.jackson.core.JsonFactory": "6abc12ba4f29fcd4eb1371b7c894c676d22f63fa005e3554bc59cdd7f0f63336",
++        "com.fasterxml.jackson.core.base.ParserBase": "835852d551b779db58f41dc7d8ada10c61dbb97b42b15059aef94a75dc55a45a",
++        "com.fasterxml.jackson.core.json.ReaderBasedJsonParser": "c4002b2728433c3b57a409dbbec773635404461372b84a5006d61b04ae932a5d"
++      },
++      "callerClass": "334a89bc88e176253ff1bb88d64a14714d219891094084841d0c31e60f4bf7a0",
++      "rows": [
++        {
++          "order": "decimal",
++          "text": "9007199254740992.0",
++          "oracle": "9007199254740992",
++          "observed": "true,9007199254740992",
++          "decimalEqualsLiteral": true,
++          "matches": true
++        },
++        {
++          "order": "direct",
++          "text": "9007199254740992.0",
++          "oracle": "9007199254740992",
++          "observed": "9007199254740992",
++          "matches": true
++        },
++        {
++          "order": "decimal",
++          "text": "9007199254740993.0",
++          "oracle": "9007199254740993",
++          "observed": "true,9007199254740992",
++          "decimalEqualsLiteral": true,
++          "matches": false
++        },
++        {
++          "order": "direct",
++          "text": "9007199254740993.0",
++          "oracle": "9007199254740993",
++          "observed": "9007199254740992",
++          "matches": false
++        },
++        {
++          "order": "decimal",
++          "text": "9223372036854774784.0",
++          "oracle": "9223372036854774784",
++          "observed": "true,9223372036854774784",
++          "decimalEqualsLiteral": true,
++          "matches": true
++        },
++        {
++          "order": "direct",
++          "text": "9223372036854774784.0",
++          "oracle": "9223372036854774784",
++          "observed": "9223372036854774784",
++          "matches": true
++        },
++        {
++          "order": "decimal",
++          "text": "9223372036854775808.0",
++          "oracle": "overflow",
++          "observed": "true,9223372036854775807",
++          "decimalEqualsLiteral": true,
++          "matches": false
++        },
++        {
++          "order": "direct",
++          "text": "9223372036854775808.0",
++          "oracle": "overflow",
++          "observed": "9223372036854775807",
++          "matches": false
++        },
++        {
++          "order": "float",
++          "text": "0.1",
++          "oracle": "true,3fb999999999999a",
++          "observed": "true,3fb999999999999a",
++          "matches": true
++        },
++        {
++          "order": "double",
++          "text": "0.1",
++          "oracle": "true,3fb999999999999a",
++          "observed": "true,3fb999999999999a",
++          "matches": true
++        },
++        {
++          "order": "integer",
++          "text": "123456789012345678901234567890",
++          "oracle": "BIG_INTEGER,true,123456789012345678901234567890",
++          "observed": "BIG_INTEGER,true,123456789012345678901234567890",
++          "matches": true
++        }
++      ]
++    },
++    "2.23.1": {
++      "coordinate": "com.fasterxml.jackson.core:jackson-core:2.23.1",
++      "classpath": [
++        {
++          "name": "jackson-core-2.23.1.jar",
++          "sha256": "1c12e69c46a89eef0d503b7e34bf9c9571e7e1d1b01e700b64bfea6f09c9b0c2"
++        }
++      ],
++      "providersFromFirstJar": {
++        "com.fasterxml.jackson.core.JsonFactory": "6abc12ba4f29fcd4eb1371b7c894c676d22f63fa005e3554bc59cdd7f0f63336",
++        "com.fasterxml.jackson.core.base.ParserBase": "835852d551b779db58f41dc7d8ada10c61dbb97b42b15059aef94a75dc55a45a",
++        "com.fasterxml.jackson.core.json.ReaderBasedJsonParser": "c4002b2728433c3b57a409dbbec773635404461372b84a5006d61b04ae932a5d"
++      },
++      "callerClass": "334a89bc88e176253ff1bb88d64a14714d219891094084841d0c31e60f4bf7a0",
++      "rows": [
++        {
++          "order": "decimal",
++          "text": "9007199254740992.0",
++          "oracle": "9007199254740992",
++          "observed": "true,9007199254740992",
++          "decimalEqualsLiteral": true,
++          "matches": true
++        },
++        {
++          "order": "direct",
++          "text": "9007199254740992.0",
++          "oracle": "9007199254740992",
++          "observed": "9007199254740992",
++          "matches": true
++        },
++        {
++          "order": "decimal",
++          "text": "9007199254740993.0",
++          "oracle": "9007199254740993",
++          "observed": "true,9007199254740992",
++          "decimalEqualsLiteral": true,
++          "matches": false
++        },
++        {
++          "order": "direct",
++          "text": "9007199254740993.0",
++          "oracle": "9007199254740993",
++          "observed": "9007199254740992",
++          "matches": false
++        },
++        {
++          "order": "decimal",
++          "text": "9223372036854774784.0",
++          "oracle": "9223372036854774784",
++          "observed": "true,9223372036854774784",
++          "decimalEqualsLiteral": true,
++          "matches": true
++        },
++        {
++          "order": "direct",
++          "text": "9223372036854774784.0",
++          "oracle": "9223372036854774784",
++          "observed": "9223372036854774784",
++          "matches": true
++        },
++        {
++          "order": "decimal",
++          "text": "9223372036854775808.0",
++          "oracle": "overflow",
++          "observed": "true,9223372036854775807",
++          "decimalEqualsLiteral": true,
++          "matches": false
++        },
++        {
++          "order": "direct",
++          "text": "9223372036854775808.0",
++          "oracle": "overflow",
++          "observed": "9223372036854775807",
++          "matches": false
++        },
++        {
++          "order": "float",
++          "text": "0.1",
++          "oracle": "true,3fb999999999999a",
++          "observed": "true,3fb999999999999a",
++          "matches": true
++        },
++        {
++          "order": "double",
++          "text": "0.1",
++          "oracle": "true,3fb999999999999a",
++          "observed": "true,3fb999999999999a",
++          "matches": true
++        },
++        {
++          "order": "integer",
++          "text": "123456789012345678901234567890",
++          "oracle": "BIG_INTEGER,true,123456789012345678901234567890",
++          "observed": "BIG_INTEGER,true,123456789012345678901234567890",
++          "matches": true
++        }
++      ]
++    }
++  }
++}
