@@ -1,0 +1,97 @@
+{
+  "schema": "jvmcontract-measure/v1",
+  "case": "310",
+  "job": "20261213-084607-jvmcontract-18-after-310-d41f15b2",
+  "commit": "2f0257db8e6b92c15d81fa07447ccb311db2bf47",
+  "tree": "c2185382b876bf570f9902717316ada1ea1b989a",
+  "checker": "d494b77fbb2635345778b565d66d383213ba3267020fbb3ba20a61c86facf061",
+  "receipt": "examples/310-threeten-complete-hours/receipts/clock-fix-observed/20261120T215155Z-bf2c3ceb/records/execution.json",
+  "receiptSha256": "ac9c54e8bdcb45e3bdfa07a7fb63af389cfd3691b97c51462882fde903b60424",
+  "jdk": "21.0.13.0+9-tem",
+  "argv": [
+    "prove",
+    "civil.Hours#completeHours(int, int)",
+    "--classes",
+    "prepare/fix/adapter-fix.jar",
+    "--classpath",
+    "prepare/fix/slice/fix.jar",
+    "--assume",
+    "startTick >= 0 && startTick <= 191 && endTick >= 0 && endTick <= 191",
+    "--assert",
+    "result == ((endTick - startTick) * 15) / 60",
+    "--engine",
+    "native",
+    "--gaps",
+    "strict",
+    "--model",
+    "java.util.concurrent.ConcurrentHashMap",
+    "--observed-initializer",
+    "org.threeten.bp.chrono.Chronology",
+    "--unwind",
+    "32",
+    "--max-array-length",
+    "8",
+    "--timeout",
+    "600",
+    "--work",
+    "verifier/work",
+    "--report",
+    "verifier/report",
+    "--json"
+  ],
+  "measurements": [
+    {
+      "verdict": "unverifiable",
+      "target": "civil.Hours#completeHours(int, int)",
+      "problem": "the engine did not finish within the time limit",
+      "complete": false,
+      "vacuity": null,
+      "replay": null,
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "startTick >= 0 && startTick <= 191 && endTick >= 0 && endTick <= 191",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        },
+        {
+          "kind": "library",
+          "text": "java.util.concurrent.ConcurrentHashMap is the tool's model of the class wherever the check runs it (--model), not the JDK's code: single-threaded ConcurrentHashMap() and ConcurrentHashMap(int), get, putIfAbsent, size and isEmpty with String keys, non-null values and the JDK exception classes for null inputs (lib/models/java/util/concurrent/ConcurrentHashMap.java); a constructor or method the model does not keep is the JDK call it names",
+          "basis": "engine",
+          "id": "jdk-model:java.util.concurrent.ConcurrentHashMap"
+        },
+        {
+          "kind": "library",
+          "text": "the class initializer of org.threeten.bp.chrono.Chronology was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 3bebd61b1251), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
+          "basis": "engine",
+          "id": "observed-initializer:org.threeten.bp.chrono.Chronology:3bebd61b1251e62fd62a01f854e3654a5baf84bbd194e60eaba1706a4544898a:111c7fb5b516548660320f01bbff6980bf0b7c69bd7fbe068970753268e312b6"
+        }
+      ],
+      "driver": {
+        "seconds": 609.609,
+        "setup": 0.0,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 607.839,
+        "replay": 0.0,
+        "jvm": 0.0,
+        "other": 1.77
+      },
+      "runs": 1,
+      "symbolic": 13.623,
+      "encoding": 3.678,
+      "solving": 590.533,
+      "wall": 609.7,
+      "exit": 1,
+      "sha256": "06bccd920a70e742c5b53c6857300644a663e55d31d620fc02d571b8c072dcf2",
+      "cpuSeconds": 610.7018,
+      "peakRssBytes": 1046192128,
+      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+    }
+  ]
+}
