@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-13T13:17:57.748Z",
-  "ended": "2026-12-13T13:22:47.226Z",
-  "duration_seconds": 289,
+  "ended": "2026-12-13T13:27:12.098Z",
+  "duration_seconds": 554,
   "stats": {
     "turns": 1,
-    "api_calls": 49,
-    "tool_calls": 50,
+    "api_calls": 54,
+    "tool_calls": 55,
     "tool_errors": 0,
     "compactions": 0,
-    "peak_context_tokens": 170516,
+    "peak_context_tokens": 176953,
     "usage": {
-      "input_tokens": 98,
-      "output_tokens": 24945,
-      "cache_read_input_tokens": 5801884,
-      "cache_creation_input_tokens": 158617
+      "input_tokens": 108,
+      "output_tokens": 26383,
+      "cache_read_input_tokens": 6664658,
+      "cache_creation_input_tokens": 165054
     }
   },
   "tools": {
-    "Bash": 48,
+    "Bash": 53,
     "Read": 2
   },
   "files_touched": [],
@@ -37,24 +37,24 @@
     {
       "index": 0,
       "started": "2026-12-13T13:17:57.748Z",
-      "ended": "2026-12-13T13:22:47.226Z",
+      "ended": "2026-12-13T13:27:12.098Z",
       "turns": 1,
-      "api_calls": 49,
+      "api_calls": 54,
       "usage": {
-        "input_tokens": 98,
-        "output_tokens": 24945,
-        "cache_read_input_tokens": 5801884,
-        "cache_creation_input_tokens": 158617
+        "input_tokens": 108,
+        "output_tokens": 26383,
+        "cache_read_input_tokens": 6664658,
+        "cache_creation_input_tokens": 165054
       },
-      "peak_context_tokens": 170516
+      "peak_context_tokens": 176953
     }
   ],
   "log": {
-    "sha256": "2b312c21fef0ba73e59f608ad53dba89232236f857c3821b743e49c94e4cd2d3",
-    "bytes": 1513465,
-    "lines": 461,
-    "gzip_bytes": 345511,
-    "path": "llm-dlc/traces/d4a6b1d3-b3ab-428d-91c4-635117075e32/logs/2b312c21fef0ba73e59f608ad53dba89232236f857c3821b743e49c94e4cd2d3.jsonl.gz"
+    "sha256": "cf4162c15ced57ce099110f1373e2ea8fef49f350a3ca1b519b62acd85097afa",
+    "bytes": 1644604,
+    "lines": 506,
+    "gzip_bytes": 365433,
+    "path": "llm-dlc/traces/d4a6b1d3-b3ab-428d-91c4-635117075e32/logs/cf4162c15ced57ce099110f1373e2ea8fef49f350a3ca1b519b62acd85097afa.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -65,6 +65,14 @@
       "summary": "Request brief 13's setup and pin its inputs (verification pending)",
       "body": "Brief 13 (proof backlog sweep) gets one setup request, verification/setups/proof-backlog-sweep/request.json, for the parts of its roster that no qualifying receipt covers: Caffeine #1982, #1990 and #2028 on their exact source pins (landed-tests with the runtime closure, the profile's prepared downloadCaffeine jar served on loopback, Temurin 26.0.2.1+1 held tree, JDK 25 and 11), and Jackson Databind #6048 on a reconstructed jackson-base and jackson-core 3.1.5-SNAPSHOT closure rebuilt from jackson-bom and jackson-core branch 3.1. The pin job is 20261213-134000-proof-backlog-sweep-pin-ad465c14 (batch proof-backlog-sweep-pin). Request checked with setup.py check and expanded; nothing fetched or built inline.",
       "log_sha256": "2b312c21fef0ba73e59f608ad53dba89232236f857c3821b743e49c94e4cd2d3"
+    },
+    {
+      "change_id": "zzlqwoqptltpwmnxpztmuplpmpkrwozw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock brief 13's inputs and ask for its four first tasks (verification pending)",
+      "body": "The pin job of verification/setups/proof-backlog-sweep passed and the input lock is pinned with 25 entries and no problems: every Caffeine and Databind pin is in its mirror (all but Caffeine 6d66c47b signed by GitHub's key, that one unsigned), the Gradle 9.6.0/9.6.1/9.8.2 distributions and the two prepared Caffeine release jars are pinned by their publishers' checksums, and the rebuild rule chose jackson-bom 1d54604f and jackson-core 42c673cd on branch 3.1 for 3.1.5-SNAPSHOT. setup.py tasks wrote four readiness operations (landed-tests for Caffeine #1982, #1990, #2028 at tests-run; rebuilt-inputs for Databind #6048 at builds) and their jobs (batch proof-backlog-sweep); Databind's landed-tests and source-runtime wait for the rebuild.",
+      "log_sha256": "cf4162c15ced57ce099110f1373e2ea8fef49f350a3ca1b519b62acd85097afa"
     }
   ],
   "logs": {
@@ -72,6 +80,12 @@
       "bytes": 1513465,
       "lines": 461,
       "gzip_bytes": 345511,
+      "url": null
+    },
+    "cf4162c15ced57ce099110f1373e2ea8fef49f350a3ca1b519b62acd85097afa": {
+      "bytes": 1644604,
+      "lines": 506,
+      "gzip_bytes": 365433,
       "url": null
     }
   },
