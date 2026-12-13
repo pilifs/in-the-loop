@@ -1,6 +1,29 @@
+// Keep the JAR producer in the graph. Its output provider is read by the
+// distribution manifest. Finish the variant before Gradle fingerprints that
+// output, without changing either architecture task or its dependencies.
+def variant = System.getenv('CONTROLLED_ARCHIVE')
+if (variant && gradle.parent == null) {
+    gradle.beforeProject { p ->
+        if (p.path == ':base-services') {
+            p.tasks.withType(org.gradle.api.tasks.bundling.Jar).configureEach { jar ->
+                if (jar.name == 'jar') {
+                    jar.outputs.upToDateWhen { false }
+                    jar.outputs.doNotCacheIf('controlled input') { true }
+                    jar.doLast {
+                        java.nio.file.Files.copy(new File(variant).toPath(), jar.archiveFile.get().asFile.toPath(),
+                            java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+                    }
+                }
+            }
+        }
+    }
+}
+
 // Record the original tasks' resolved files without adding task actions or inputs.
 gradle.taskGraph.beforeTask { t ->
     if (t.path in [':architecture-test:checkBinaryCompatibility', ':architecture-test:checkSinceForNonPublicApi']) {
+        assert java.nio.file.Files.mismatch(new File(variant).toPath(),
+            new File(System.getenv('EXPECTED_PATH')).toPath()) == -1L
         def target = new File(System.getenv('OBSERVATIONS'), t.name)
         target.withWriter('UTF-8') { writer ->
             [archive: t.newArchives.files, path: t.newClasspath.files, output: t.outputs.files.files].each { role, files ->
@@ -10,6 +33,10 @@ gradle.taskGraph.beforeTask { t ->
     }
 }
 gradle.taskGraph.afterTask { t, state ->
+    if (t.path in [':architecture-test:checkBinaryCompatibility', ':architecture-test:checkSinceForNonPublicApi']) {
+        new File(System.getenv('OBSERVATIONS'), t.name + '.status').text =
+            state.failure ? 'FAILED' : (state.skipMessage ?: (state.skipped ? 'SKIPPED' : 'EXECUTED'))
+    }
     if (t.path == ':base-services:jar' && !state.failure) {
         new File(System.getenv('OBSERVATIONS'), 'input').text = t.archiveFile.get().asFile.absolutePath
     }

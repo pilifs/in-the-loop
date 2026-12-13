@@ -1,0 +1,90 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a270d9-06b8-7942-b0df-e9be2af39019",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Review and implement `~/code/in-the-loop/.git/itl-writer-v1/run-inputs/3080c73ea69f4e7c5dd37fb6b99a1c32fa1370a976de3f75214d5c94a37ca554`. Be aspirational with how you approach the work to maximize qua",
+  "client": {
+    "tool": "codex",
+    "version": "0.177.4"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-13T19:20:01.524Z",
+  "ended": "2026-12-13T19:23:59.093Z",
+  "duration_seconds": 238,
+  "stats": {
+    "turns": 1,
+    "api_calls": 27,
+    "tool_calls": 49,
+    "tool_errors": 1,
+    "compactions": 0,
+    "peak_context_tokens": 98826,
+    "usage": {
+      "input_tokens": 85205,
+      "output_tokens": 6530,
+      "cache_read_input_tokens": 1730944,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 27,
+    "Bash": 20,
+    "apply_patch": 2
+  },
+  "files_touched": [
+    "verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/assessments/backlog-13-v1/architecture.py",
+    "verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/assessments/backlog-13-v1/observe.gradle"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-13T19:20:01.524Z",
+      "ended": "2026-12-13T19:23:59.093Z",
+      "turns": 1,
+      "api_calls": 27,
+      "usage": {
+        "input_tokens": 85205,
+        "output_tokens": 6530,
+        "cache_read_input_tokens": 1730944,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 98826
+    }
+  ],
+  "log": {
+    "sha256": "079cbea7500eb7b30776bc40f06addc5e737bc4b5e9df4af56526dc88446e718",
+    "bytes": 661978,
+    "lines": 191,
+    "gzip_bytes": null,
+    "cutId": "85da4096bac80a99d2b2408471504f9e3a6b5f8a7b5d5199c8aab71c21c1acaa",
+    "generation": 1,
+    "stream": "01a270d9-06b8-7942-b0df-e9be2af39019"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "mukpkpvklsqnxwuxqkttstwqllqvnnym",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep Gradle’s cache input producer in graph (verification pending)",
+      "body": "Both original jobs stopped before the architecture tasks because excluding the JAR task left a provider incomplete. Install each checked variant inside the producer and verify the file again at each consumer. Jobs 20261213-192255-backlog-13b-architec-parent-90c328df and 20261213-192255-backlog-13b-architec-fix-0fd6cfa1 are the single linked correction. Checked four synthetic archive deltas, eight status readbacks and all 172 selected tests.",
+      "log_sha256": "079cbea7500eb7b30776bc40f06addc5e737bc4b5e9df4af56526dc88446e718"
+    }
+  ],
+  "logs": {
+    "079cbea7500eb7b30776bc40f06addc5e737bc4b5e9df4af56526dc88446e718": {
+      "url": null,
+      "bytes": 661978,
+      "lines": 191,
+      "gzip_bytes": null,
+      "cutId": "85da4096bac80a99d2b2408471504f9e3a6b5f8a7b5d5199c8aab71c21c1acaa",
+      "stream": "01a270d9-06b8-7942-b0df-e9be2af39019",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}
