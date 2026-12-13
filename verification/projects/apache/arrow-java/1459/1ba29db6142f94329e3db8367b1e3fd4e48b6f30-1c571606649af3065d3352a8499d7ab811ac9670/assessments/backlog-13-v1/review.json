@@ -1,0 +1,458 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/arrow-java/pull/1459",
+  "kind": "landed",
+  "summary": "Read the child allocator at the failed Flight SQL statement handoff",
+  "revisions": {
+    "parent": "1ba29db6142f94329e3db8367b1e3fd4e48b6f30",
+    "fix": "1c571606649af3065d3352a8499d7ab811ac9670"
+  },
+  "compare": "https://github.com/apache/arrow-java/compare/1ba29db6142f94329e3db8367b1e3fd4e48b6f30...1c571606649af3065d3352a8499d7ab811ac9670",
+  "submittedHead": "8f91938b8d36d8b089b0b2ec658d61433dd2f2f5",
+  "targetTip": "1ba29db6142f94329e3db8367b1e3fd4e48b6f30",
+  "previousReport": "verification/projects/apache/arrow-java/1459/1ba29db6142f94329e3db8367b1e3fd4e48b6f30-1c571606649af3065d3352a8499d7ab811ac9670/review.md",
+  "state": "reported",
+  "claims": [
+    {
+      "id": "handoff",
+      "role": "Intent",
+      "statement": "The original rejection propagates on both sides. Only the fix releases the offered vectors before the catch.",
+      "domain": "Read the named child and its root at the exception, again after statement close, then release any retained parent allocation.",
+      "basis": "The parent previously left 49,156 bytes on the root. Here the first read is on the child, with the statement still open.",
+      "falsifier": "The child has already returned to baseline on the parent, still owns bytes on the fix, or a different exception occurs.",
+      "control": "success",
+      "expected": {
+        "parent": {
+          "return": "child=binding parentIsRoot=true distinct=true before=0 atReturnOrThrow=49156 root=49156 closed=false value=java.lang.IllegalStateException:Statement closed:same=true afterStatement=49156 afterCleanup=0"
+        },
+        "fix": {
+          "return": "child=binding parentIsRoot=true distinct=true before=0 atReturnOrThrow=0 root=0 closed=false value=java.lang.IllegalStateException:Statement closed:same=true afterStatement=0 afterCleanup=0"
+        }
+      },
+      "deployment": "pins",
+      "subjectId": "subject-6dfc5666bef0",
+      "observerChallenge": {
+        "alternative": "The child has already returned to baseline on the parent, still owns bytes on the fix, or a different exception occurs.",
+        "observation": "Read the named child and its root at the exception, again after statement close, then release any retained parent allocation.",
+        "independentControl": "The accepting statement sees one row containing text and 42 and releases it on close."
+      },
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "01ae6d3a52da2ab0e0e02ae534d11e18859ea21736d84f9271380d686de2a92f",
+          "org.apache.arrow.driver.jdbc.utils.AvaticaParameterBinder": "7b1edb4394ec052b2145612d9e3d0f063f01f406104adfb2857f6ac674ca7dac"
+        },
+        "parent": {
+          "PublicCaller": "01ae6d3a52da2ab0e0e02ae534d11e18859ea21736d84f9271380d686de2a92f",
+          "org.apache.arrow.driver.jdbc.utils.AvaticaParameterBinder": "c1f6a6ba095150e90a44ab5727b3e2b2b3a2741b50e821a493cd2a189f71bb41"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "handoff",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "child=binding parentIsRoot=true distinct=true before=0 atReturnOrThrow=49156 root=49156 closed=false value=java.lang.IllegalStateException:Statement closed:same=true afterStatement=49156 afterCleanup=0"
+          },
+          "receipt": "runs/20261213-144200-backlog-13-retained-1459-5768b7b7/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "handoff",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "child=binding parentIsRoot=true distinct=true before=0 atReturnOrThrow=0 root=0 closed=false value=java.lang.IllegalStateException:Statement closed:same=true afterStatement=0 afterCleanup=0"
+          },
+          "receipt": "runs/20261213-144200-backlog-13-retained-1459-5768b7b7/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "success",
+      "role": "Control",
+      "statement": "The accepting statement sees one row containing text and 42 and releases it on close.",
+      "domain": "Use the identical two fields, allocator and binding call with a statement that accepts ownership.",
+      "basis": "A live transferred vector must be readable before close, and its bytes return to baseline after close.",
+      "falsifier": "Premature release, a wrong value, or bytes outstanding after close.",
+      "control": "success",
+      "expected": {
+        "parent": {
+          "return": "child=binding parentIsRoot=true distinct=true before=0 atReturnOrThrow=49156 root=49156 closed=false value=1:text:42 afterStatement=0 afterCleanup=0"
+        },
+        "fix": {
+          "return": "child=binding parentIsRoot=true distinct=true before=0 atReturnOrThrow=49156 root=49156 closed=false value=1:text:42 afterStatement=0 afterCleanup=0"
+        }
+      },
+      "deployment": "pins",
+      "subjectId": "subject-6dfc5666bef0",
+      "observerChallenge": {
+        "alternative": "Premature release, a wrong value, or bytes outstanding after close.",
+        "observation": "Use the identical two fields, allocator and binding call with a statement that accepts ownership.",
+        "independentControl": "The accepting statement sees one row containing text and 42 and releases it on close."
+      },
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "01ae6d3a52da2ab0e0e02ae534d11e18859ea21736d84f9271380d686de2a92f",
+          "org.apache.arrow.driver.jdbc.utils.AvaticaParameterBinder": "7b1edb4394ec052b2145612d9e3d0f063f01f406104adfb2857f6ac674ca7dac"
+        },
+        "parent": {
+          "PublicCaller": "01ae6d3a52da2ab0e0e02ae534d11e18859ea21736d84f9271380d686de2a92f",
+          "org.apache.arrow.driver.jdbc.utils.AvaticaParameterBinder": "c1f6a6ba095150e90a44ab5727b3e2b2b3a2741b50e821a493cd2a189f71bb41"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "success",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "child=binding parentIsRoot=true distinct=true before=0 atReturnOrThrow=49156 root=49156 closed=false value=1:text:42 afterStatement=0 afterCleanup=0"
+          },
+          "receipt": "runs/20261213-144200-backlog-13-retained-1459-5768b7b7/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "success",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "child=binding parentIsRoot=true distinct=true before=0 atReturnOrThrow=49156 root=49156 closed=false value=1:text:42 afterStatement=0 afterCleanup=0"
+          },
+          "receipt": "runs/20261213-144200-backlog-13-retained-1459-5768b7b7/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261213-144200-backlog-13-retained-1459-5768b7b7",
+      "state": "collected",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "bd039cc7b8c499dad1387ce898563e52b0e88d35",
+      "finishedAt": "2026-12-13T14:58:45+00:00",
+      "receiptSha256": "abf35e0bd4f080d0e42cc60344aa57ae67728deef15b999f50165af85aab58d2",
+      "specification": "../../../../../../../jobs/2026/12/13/20261213-144200-backlog-13-retained-1459-5768b7b7.json",
+      "wallSeconds": 6.0,
+      "evidence": "runs/20261213-144200-backlog-13-retained-1459-5768b7b7/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/guided-java-pr-calibration-10/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/d509b39b1f85711ebe20efcb959a8b01878140945f746d435854064cd48bcb22.json",
+        "job": "20261203-170600-guided-java-pr-calib-arrow-java-1459-land-2de0db3c",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "success"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 4
+    },
+    "timeToFirstUsefulSeconds": 2085.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "The earlier rejection measured root bytes after teardown. Record child bytes at the catch site before any close.",
+  "planSha256": "d0999b3e1588fddc8ebc8ee8f722ccc841fd18a762b53d5566a093552db86d82",
+  "assessment": "backlog-13-v1",
+  "previousAssessment": "../../review.md",
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "d10b9e5f3b622196fa5e30193c5dd9ca98f6396fa08e83393f7ac606405bfe0e"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/apache/arrow-java/pull/1459",
+    "revisions": {
+      "parent": "1ba29db6142f94329e3db8367b1e3fd4e48b6f30",
+      "fix": "1c571606649af3065d3352a8499d7ab811ac9670"
+    },
+    "trees": {
+      "parent": "b25f8e394a767192061d64e53bbc70bd6f115c00",
+      "fix": "33dfb659709afd91988118167bdb5bd387746f9c"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-6dfc5666bef0",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "flight/flight-sql-jdbc-core/src/main/java/org/apache/arrow/driver/jdbc/utils/AvaticaParameterBinder.java",
+            "blob": "e2a05c3c44a0e094b2901d9546a2405ae8f38c7e",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "flight-sql-jdbc-core",
+              "type": "jar",
+              "path": "flight/flight-sql-jdbc-core/pom.xml",
+              "blob": "e2ee8b42cdc31a57ce4bc8360aa841764a6abfd7"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "flight/flight-sql-jdbc-core/src/main/java/org/apache/arrow/driver/jdbc/utils/AvaticaParameterBinder.java",
+            "blob": "02e5c40146ab7de40fb62e3a9876ffa974687931",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "flight-sql-jdbc-core",
+              "type": "jar",
+              "path": "flight/flight-sql-jdbc-core/pom.xml",
+              "blob": "e2ee8b42cdc31a57ce4bc8360aa841764a6abfd7"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-ab05ff9fb280",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "flight/flight-sql-jdbc-core/src/test/java/org/apache/arrow/driver/jdbc/utils/AvaticaParameterBinderTest.java",
+            "blob": "9375d460ae79f90dab6fc3194d7cbf4a7179356a",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "flight-sql-jdbc-core",
+              "type": "jar",
+              "path": "flight/flight-sql-jdbc-core/pom.xml",
+              "blob": "e2ee8b42cdc31a57ce4bc8360aa841764a6abfd7"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "flight/flight-sql-jdbc-core/src/test/java/org/apache/arrow/driver/jdbc/utils/AvaticaParameterBinderTest.java",
+            "blob": "f9f1b6fd92c4899ba4ac67f7c544e923bca40f40",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "flight-sql-jdbc-core",
+              "type": "jar",
+              "path": "flight/flight-sql-jdbc-core/pom.xml",
+              "blob": "e2ee8b42cdc31a57ce4bc8360aa841764a6abfd7"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "handoff",
+      "domain": "Read the named child and its root at the exception, again after statement close, then release any retained parent allocation.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "The original rejection propagates on both sides. Only the fix releases the offered vectors before the catch.",
+      "basis": "The parent previously left 49,156 bytes on the root. Here the first read is on the child, with the statement still open.",
+      "falsifier": "The child has already returned to baseline on the parent, still owns bytes on the fix, or a different exception occurs.",
+      "control": "success",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "child=binding parentIsRoot=true distinct=true before=0 atReturnOrThrow=49156 root=49156 closed=false value=java.lang.IllegalStateException:Statement closed:same=true afterStatement=49156 afterCleanup=0"
+        },
+        "fix": {
+          "return": "child=binding parentIsRoot=true distinct=true before=0 atReturnOrThrow=0 root=0 closed=false value=java.lang.IllegalStateException:Statement closed:same=true afterStatement=0 afterCleanup=0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-144200-backlog-13-retained-1459-5768b7b7/observations.json",
+          "observed": {
+            "return": "child=binding parentIsRoot=true distinct=true before=0 atReturnOrThrow=49156 root=49156 closed=false value=java.lang.IllegalStateException:Statement closed:same=true afterStatement=49156 afterCleanup=0"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-144200-backlog-13-retained-1459-5768b7b7/observations.json",
+          "observed": {
+            "return": "child=binding parentIsRoot=true distinct=true before=0 atReturnOrThrow=0 root=0 closed=false value=java.lang.IllegalStateException:Statement closed:same=true afterStatement=0 afterCleanup=0"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "success",
+      "domain": "Use the identical two fields, allocator and binding call with a statement that accepts ownership.",
+      "role": "Control",
+      "population": "new",
+      "statement": "The accepting statement sees one row containing text and 42 and releases it on close.",
+      "basis": "A live transferred vector must be readable before close, and its bytes return to baseline after close.",
+      "falsifier": "Premature release, a wrong value, or bytes outstanding after close.",
+      "control": "success",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "child=binding parentIsRoot=true distinct=true before=0 atReturnOrThrow=49156 root=49156 closed=false value=1:text:42 afterStatement=0 afterCleanup=0"
+        },
+        "fix": {
+          "return": "child=binding parentIsRoot=true distinct=true before=0 atReturnOrThrow=49156 root=49156 closed=false value=1:text:42 afterStatement=0 afterCleanup=0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-144200-backlog-13-retained-1459-5768b7b7/observations.json",
+          "observed": {
+            "return": "child=binding parentIsRoot=true distinct=true before=0 atReturnOrThrow=49156 root=49156 closed=false value=1:text:42 afterStatement=0 afterCleanup=0"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-144200-backlog-13-retained-1459-5768b7b7/observations.json",
+          "observed": {
+            "return": "child=binding parentIsRoot=true distinct=true before=0 atReturnOrThrow=49156 root=49156 closed=false value=1:text:42 afterStatement=0 afterCleanup=0"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 2
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "handoff",
+      "success"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "d509b39b1f85711ebe20efcb959a8b01878140945f746d435854064cd48bcb22",
+        "jobReceiptSha256": "55ebeb409a06e5e60bee35a787a080691f6b5561562487e50b3a2bd6359b2e33",
+        "revisions": {
+          "parent": "1ba29db6142f94329e3db8367b1e3fd4e48b6f30",
+          "fix": "1c571606649af3065d3352a8499d7ab811ac9670"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "d509b39b1f85711ebe20efcb959a8b01878140945f746d435854064cd48bcb22",
+        "jobReceiptSha256": "55ebeb409a06e5e60bee35a787a080691f6b5561562487e50b3a2bd6359b2e33",
+        "revisions": {
+          "parent": "1ba29db6142f94329e3db8367b1e3fd4e48b6f30",
+          "fix": "1c571606649af3065d3352a8499d7ab811ac9670"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "One UTF-8 string and one signed long with a named 1 MiB child. The separate allocation-failure path is outside this caller.",
+  "findings": []
+}
