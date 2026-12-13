@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-13T14:55:15.824Z",
-  "duration_seconds": 2410069,
+  "ended": "2026-12-13T15:00:54.311Z",
+  "duration_seconds": 2410408,
   "stats": {
-    "turns": 4016,
-    "api_calls": 17722,
-    "tool_calls": 15422,
+    "turns": 4018,
+    "api_calls": 17732,
+    "tool_calls": 15431,
     "tool_errors": 156,
     "compactions": 42,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 43906,
-      "output_tokens": 7218649,
-      "cache_read_input_tokens": 5614333094,
-      "cache_creation_input_tokens": 25389679
+      "input_tokens": 43930,
+      "output_tokens": 7224093,
+      "cache_read_input_tokens": 5616503206,
+      "cache_creation_input_tokens": 25400304
     }
   },
   "tools": {
-    "Bash": 14804,
+    "Bash": 14813,
     "SendMessage": 298,
     "Edit": 96,
     "ToolSearch": 51,
@@ -701,24 +701,24 @@
     {
       "index": 42,
       "started": "2026-12-13T13:24:56.913Z",
-      "ended": "2026-12-13T14:55:15.824Z",
-      "turns": 18,
-      "api_calls": 84,
+      "ended": "2026-12-13T15:00:54.311Z",
+      "turns": 20,
+      "api_calls": 94,
       "usage": {
-        "input_tokens": 206,
-        "output_tokens": 39599,
-        "cache_read_input_tokens": 13732341,
-        "cache_creation_input_tokens": 199160
+        "input_tokens": 230,
+        "output_tokens": 45043,
+        "cache_read_input_tokens": 15902453,
+        "cache_creation_input_tokens": 209785
       },
-      "peak_context_tokens": 212894
+      "peak_context_tokens": 223519
     }
   ],
   "log": {
-    "sha256": "5b11afa0179891c7e573d83bc0afc242bbbc12b78e37756fb5ced004f20d6c5e",
-    "bytes": 283797197,
-    "lines": 165612,
-    "gzip_bytes": 45272453,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/5b11afa0179891c7e573d83bc0afc242bbbc12b78e37756fb5ced004f20d6c5e.jsonl.gz"
+    "sha256": "51b8d2c0f8feb570ffac61014c8cca61614d07733ff5132357134a028de1d153",
+    "bytes": 283940076,
+    "lines": 165714,
+    "gzip_bytes": 45292628,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/51b8d2c0f8feb570ffac61014c8cca61614d07733ff5132357134a028de1d153.jsonl.gz"
   },
   "subagents": [
     {
@@ -50941,6 +50941,14 @@
       "summary": "Record verification results for 3 job(s)",
       "body": "Outputs applied for 2 of the 3 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261213-143500-backlog-13-architect-fix-0fd6cfa1: failed: 1 failed step(s) in 12m00s, peak 11.0 GiB (estimated 40m00s, 11.0 GiB); 1 output file(s) changed 20261213-144918-resolve-397fdf4bfd89-open-retained-paire: passed: 1 passed step(s) in 0.6s, peak 44.5 MiB (estimated 20m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261213-144918-resolve-696adb6c2648-read-the-pinned-loc: passed: 1 passed step(s) in 0.4s, peak 30.8 MiB (estimated 20m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the proof-backlog-sweep run, which keeps the queue while the run is under way.",
       "log_sha256": "5b11afa0179891c7e573d83bc0afc242bbbc12b78e37756fb5ced004f20d6c5e"
+    },
+    {
+      "change_id": "wvxxzzzpoxlwkvoplvslpwzlnmovolvo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold proof-backlog-sweep in the dead-letter list",
+      "body": "proof-backlog-sweep stays in the brief queue's dead-letter list whatever the line does: OpenAI's filter stopped the domain run's first turn at 14:57:23Z on 2026-12-13 (codex gpt-6.3-astra max, fresh session 2ab7c9c1): 'This content was flagged for possible cybersecurity risk', error_during_execution after 179 steps, 36.9 minutes and $32.04. It had just taken up gRPC #13083 (its VF-105 hold lifted minutes earlier) to register a bounded channel-shutdown check. Neither retried nor rerouted (VF-061). Its eight commits (Avro, CLI, Databind, Caffeine, Lang, examples 354/359) are on its line with a clean working copy.. `brief_queue.py release proof-backlog-sweep` ends the hold.",
+      "log_sha256": "51b8d2c0f8feb570ffac61014c8cca61614d07733ff5132357134a028de1d153"
     }
   ],
   "logs": {
@@ -57301,6 +57309,12 @@
       "lines": 46688,
       "gzip_bytes": 13294743,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/51b585791d2cb7dce9dfa570aeff0e8e47c3ef3a9012aa5f0e50ae1cb157b20c.jsonl.gz"
+    },
+    "51b8d2c0f8feb570ffac61014c8cca61614d07733ff5132357134a028de1d153": {
+      "bytes": 283940076,
+      "lines": 165714,
+      "gzip_bytes": 45292628,
+      "url": null
     },
     "51cf2a284bf3eaf361b08ae2096d3296e363542ed0dbdf292aced19971124507": {
       "bytes": 140760521,
