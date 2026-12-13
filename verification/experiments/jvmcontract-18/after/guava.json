@@ -1,0 +1,133 @@
+{
+  "schema": "jvmcontract-measure/v1",
+  "case": "guava",
+  "job": "20261213-084607-jvmcontract-18-after-guava-c283adb3",
+  "commit": "2f0257db8e6b92c15d81fa07447ccb311db2bf47",
+  "tree": "c2185382b876bf570f9902717316ada1ea1b989a",
+  "checker": "d494b77fbb2635345778b565d66d383213ba3267020fbb3ba20a61c86facf061",
+  "receipt": "runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/native-parent.json",
+  "jdk": "jdk-17.0.10+7",
+  "argv": [
+    "prove",
+    "PublicCaller#terminalIsRoot(int)",
+    "--classes",
+    "prepare/caller",
+    "--classpath",
+    "/home/filip/.cache/in-the-loop/readiness/work/e6c51401d3c0914f-334437eb/out-1/artifacts/parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
+    "--engine",
+    "native",
+    "--gaps",
+    "strict",
+    "--assume",
+    "links >= 0 && links <= 8",
+    "--assert",
+    "result",
+    "--timeout",
+    "60",
+    "--unwind",
+    "32",
+    "--max-array-length",
+    "96",
+    "--json",
+    "--observed-initializer",
+    "com.google.common.base.Throwables",
+    "--work",
+    "verifier/work"
+  ],
+  "measurements": [
+    {
+      "verdict": "verified",
+      "target": "PublicCaller#terminalIsRoot(int)",
+      "problem": null,
+      "complete": true,
+      "vacuity": "non-vacuous",
+      "replay": null,
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "links >= 0 && links <= 8",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        },
+        {
+          "kind": "library",
+          "text": "the class initializer of com.google.common.base.Throwables was not run by the checker: its static state is the one a JVM (JDK 17.0.10, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 0e772c644f2c), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
+          "basis": "engine",
+          "id": "observed-initializer:com.google.common.base.Throwables:0e772c644f2c4c9edef8d4aa2c8a86a398072e18b9d5c9a95935178fcad86046:620aecb4d6bba21994084823c272d2a6cf3da546fcccf5afe6b7cf9493f36002"
+        }
+      ],
+      "driver": {
+        "seconds": 4.15,
+        "setup": 0.0,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 0.016,
+        "replay": 0.0,
+        "jvm": 0.0,
+        "other": 4.133
+      },
+      "runs": 2,
+      "symbolic": 0.015,
+      "encoding": 0.0,
+      "solving": 0.0,
+      "wall": 4.156,
+      "exit": 0,
+      "sha256": "d6f304d98aa252542a68773983e4c09b8ab54cc4407753cddf53bda1913c5eee",
+      "cpuSeconds": 7.665,
+      "peakRssBytes": 252387328,
+      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+    },
+    {
+      "verdict": "verified",
+      "target": "PublicCaller#terminalIsRoot(int)",
+      "problem": null,
+      "complete": true,
+      "vacuity": "non-vacuous",
+      "replay": null,
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "links >= 0 && links <= 8",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        },
+        {
+          "kind": "library",
+          "text": "the class initializer of com.google.common.base.Throwables was not run by the checker: its static state is the one a JVM (JDK 17.0.10, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 0e772c644f2c), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
+          "basis": "engine",
+          "id": "observed-initializer:com.google.common.base.Throwables:0e772c644f2c4c9edef8d4aa2c8a86a398072e18b9d5c9a95935178fcad86046:620aecb4d6bba21994084823c272d2a6cf3da546fcccf5afe6b7cf9493f36002"
+        }
+      ],
+      "driver": {
+        "seconds": 0.205,
+        "setup": 0.0,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 0.014,
+        "replay": 0.0,
+        "jvm": 0.0,
+        "other": 0.191
+      },
+      "runs": 2,
+      "symbolic": 0.013,
+      "encoding": 0.0,
+      "solving": 0.0,
+      "wall": 0.214,
+      "exit": 0,
+      "sha256": "2a381622cccbcbc6d2ec30061b1a7c5fc9d3b5d01d8f5832c170a01acd33a640",
+      "cpuSeconds": 0.3027,
+      "peakRssBytes": 57290752,
+      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+    }
+  ]
+}
