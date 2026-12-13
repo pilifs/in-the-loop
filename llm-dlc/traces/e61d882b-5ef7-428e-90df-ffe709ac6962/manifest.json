@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.318Z",
-  "ended": "2026-12-13T23:08:11.073Z",
-  "duration_seconds": 2284228,
+  "ended": "2026-12-13T23:25:26.020Z",
+  "duration_seconds": 2285263,
   "stats": {
     "turns": 834,
-    "api_calls": 9813,
-    "tool_calls": 8493,
+    "api_calls": 9816,
+    "tool_calls": 8495,
     "tool_errors": 80,
     "compactions": 35,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 123061,
-      "output_tokens": 6579346,
-      "cache_read_input_tokens": 3136893214,
-      "cache_creation_input_tokens": 18792133
+      "input_tokens": 123069,
+      "output_tokens": 6580169,
+      "cache_read_input_tokens": 3137881362,
+      "cache_creation_input_tokens": 18794672
     }
   },
   "tools": {
-    "Bash": 7661,
+    "Bash": 7663,
     "SendMessage": 290,
     "Edit": 133,
     "Read": 110,
@@ -684,24 +684,24 @@
     {
       "index": 35,
       "started": "2026-12-13T14:50:40.394Z",
-      "ended": "2026-12-13T23:08:11.073Z",
+      "ended": "2026-12-13T23:25:26.020Z",
       "turns": 10,
-      "api_calls": 150,
+      "api_calls": 153,
       "usage": {
-        "input_tokens": 366,
-        "output_tokens": 90113,
-        "cache_read_input_tokens": 35404036,
-        "cache_creation_input_tokens": 314497
+        "input_tokens": 374,
+        "output_tokens": 90936,
+        "cache_read_input_tokens": 36392184,
+        "cache_creation_input_tokens": 317036
       },
-      "peak_context_tokens": 328231
+      "peak_context_tokens": 330770
     }
   ],
   "log": {
-    "sha256": "afa47437950c099ccec1416a05fcf8d02d223e0ea5165489a7efdc5f9216ac57",
-    "bytes": 45502228,
-    "lines": 44545,
+    "sha256": "54dfc5bb246b70c4cc33b2b099baac15b4a7afdc4d0f4506df9ceae2dd133893",
+    "bytes": 45509606,
+    "lines": 44557,
     "gzip_bytes": null,
-    "cutId": "1aca6a51beddbd9a4a6a02655d3b877b3c1f5b291f4111d896ca479a96fb8b5d",
+    "cutId": "5fca7c0b450ea35f8cef5c969ad81697eed134de485db463ecd07cc532bfc684",
     "generation": 1,
     "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962"
   },
@@ -42635,6 +42635,14 @@
       "summary": "Record in VF-131 two false landing failures after accepted commits",
       "body": "Landing brief 19 through the queue failed twice in domain-land, each time after the commit itself had been accepted on the canonical line: once because the integration checkout was not refreshed after the watcher's decisions commit (stale parent), once because the queue's receipt check found no matching acceptance for a commit that had landed, probably because a metrics projection was admitted in between. A third run landed 19. VF-131 gains item 10 with what each needs.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
       "log_sha256": "afa47437950c099ccec1416a05fcf8d02d223e0ea5165489a7efdc5f9216ac57"
+    },
+    {
+      "change_id": "yuxurlkqtzxovtumqkomkkotpypqyuzn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the brief proof-follow-ups-3",
+      "body": "The brief ~/code/scripts/analysis/12c-proof-follow-ups-3.md is copied unchanged to llm-dlc/loops/12c-proof-follow-ups-3.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the head, with its own settings {\"kind\": \"product\", \"client\": \"claude\", \"model\": \"claude-fable-5-2\", \"effort\": \"xhigh\", \"session\": \"new\", \"proofMode\": \"single-parent\", \"prompt\": \"aspirational-product\", \"setup\": \"none\", \"generate\": \"none\"}.",
+      "log_sha256": "54dfc5bb246b70c4cc33b2b099baac15b4a7afdc4d0f4506df9ceae2dd133893"
     }
   ],
   "logs": {
@@ -52748,6 +52756,15 @@
       "lines": 44545,
       "gzip_bytes": null,
       "cutId": "1aca6a51beddbd9a4a6a02655d3b877b3c1f5b291f4111d896ca479a96fb8b5d",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "54dfc5bb246b70c4cc33b2b099baac15b4a7afdc4d0f4506df9ceae2dd133893": {
+      "url": null,
+      "bytes": 45509606,
+      "lines": 44557,
+      "gzip_bytes": null,
+      "cutId": "5fca7c0b450ea35f8cef5c969ad81697eed134de485db463ecd07cc532bfc684",
       "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "generation": 1
     }

@@ -13,26 +13,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-07T23:44:58.683Z",
-  "ended": "2026-12-13T23:08:01.337Z",
-  "duration_seconds": 516183,
+  "ended": "2026-12-13T23:26:11.182Z",
+  "duration_seconds": 517272,
   "stats": {
     "turns": 46,
-    "api_calls": 1212,
-    "tool_calls": 2825,
-    "tool_errors": 59,
+    "api_calls": 1297,
+    "tool_calls": 2989,
+    "tool_errors": 62,
     "compactions": 4,
     "peak_context_tokens": 549777,
     "usage": {
-      "input_tokens": 4441348,
-      "output_tokens": 541006,
-      "cache_read_input_tokens": 367390848,
+      "input_tokens": 4504347,
+      "output_tokens": 576775,
+      "cache_read_input_tokens": 381223552,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1627,
-    "exec": 1139,
-    "apply_patch": 34,
+    "Bash": 1699,
+    "exec": 1223,
+    "apply_patch": 42,
     "wait": 19,
     "request_user_input_async": 3,
     "send_message_to_user_async": 3
@@ -47,8 +47,19 @@
     "~/code/in-the-loop-writer-reinstall/llm-dlc/tools/writer_attention.py",
     "~/code/in-the-loop-writer-reinstall/llm-dlc/tools/writer_migration.py",
     "~/code/in-the-loop-writer-reinstall/llm-dlc/tools/writer_recovery.py",
+    "~/code/in-the-loop-writer-review-handoff/.claude/skills/orchestrate-run/queue.md",
+    "~/code/in-the-loop-writer-review-handoff/.claude/skills/orchestrate-run/review.md",
+    "~/code/in-the-loop-writer-review-handoff/ARCHITECTURE.md",
+    "~/code/in-the-loop-writer-review-handoff/llm-dlc/tools/brief_queue.py",
+    "~/code/in-the-loop-writer-review-handoff/llm-dlc/tools/queue_state.py",
+    "~/code/in-the-loop-writer-review-handoff/llm-dlc/tools/single_run.py",
+    "~/code/in-the-loop-writer-review-handoff/llm-dlc/tools/sync_commands/writer.py",
+    "~/code/in-the-loop-writer-review-handoff/llm-dlc/tools/test_review_phase.py",
     "~/code/in-the-loop-writer-review-handoff/llm-dlc/tools/test_writer_review.py",
+    "~/code/in-the-loop-writer-review-handoff/llm-dlc/tools/writer_commit.py",
     "~/code/in-the-loop-writer-review-handoff/llm-dlc/tools/writer_projections.py",
+    "~/code/in-the-loop-writer-review-handoff/llm-dlc/tools/writer_runs.py",
+    "~/code/in-the-loop-writer-review-handoff/llm-dlc/tools/writer_workspace.py",
     "~/code/in-the-loop-writer-throughput/ARCHITECTURE.md",
     "~/code/in-the-loop-writer-throughput/llm-dlc/specification.md",
     "~/code/in-the-loop-writer-throughput/llm-dlc/tools/artifacts.py",
@@ -133,24 +144,24 @@
     {
       "index": 4,
       "started": "2026-12-13T23:01:02.574Z",
-      "ended": "2026-12-13T23:08:01.337Z",
+      "ended": "2026-12-13T23:26:11.182Z",
       "turns": 3,
-      "api_calls": 40,
+      "api_calls": 125,
       "usage": {
-        "input_tokens": 94536,
-        "output_tokens": 11349,
-        "cache_read_input_tokens": 3054336,
+        "input_tokens": 157535,
+        "output_tokens": 47118,
+        "cache_read_input_tokens": 16887040,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 111481
+      "peak_context_tokens": 201541
     }
   ],
   "log": {
-    "sha256": "11770ba1cb6496f29aff20472d16a2767b3dcf3c448a2531b34dceb6e3a10269",
-    "bytes": 17824944,
-    "lines": 10116,
+    "sha256": "decf2968d017286aa15f5efadb93f0f6aec2e8c95d01685f6cd10474bcc55ddb",
+    "bytes": 18652233,
+    "lines": 10768,
     "gzip_bytes": null,
-    "cutId": "ece70a392dc0c5ad104223cc618581742d7ba2db795bb1eeb6fb69c1725fed95",
+    "cutId": "aeb240887bf3de74c09e0a01e7b1af3a43b9e31df24c05e4a747949026c99bc0",
     "generation": 1,
     "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744"
   },
@@ -1955,6 +1966,14 @@
       "summary": "Record in VF-131 two false landing failures after accepted commits",
       "body": "Landing brief 19 through the queue failed twice in domain-land, each time after the commit itself had been accepted on the canonical line: once because the integration checkout was not refreshed after the watcher's decisions commit (stale parent), once because the queue's receipt check found no matching acceptance for a commit that had landed, probably because a metrics projection was admitted in between. A third run landed 19. VF-131 gains item 10 with what each needs.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
       "log_sha256": "11770ba1cb6496f29aff20472d16a2767b3dcf3c448a2531b34dceb6e3a10269"
+    },
+    {
+      "change_id": "yuxurlkqtzxovtumqkomkkotpypqyuzn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the brief proof-follow-ups-3",
+      "body": "The brief ~/code/scripts/analysis/12c-proof-follow-ups-3.md is copied unchanged to llm-dlc/loops/12c-proof-follow-ups-3.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the head, with its own settings {\"kind\": \"product\", \"client\": \"claude\", \"model\": \"claude-fable-5-2\", \"effort\": \"xhigh\", \"session\": \"new\", \"proofMode\": \"single-parent\", \"prompt\": \"aspirational-product\", \"setup\": \"none\", \"generate\": \"none\"}.",
+      "log_sha256": "decf2968d017286aa15f5efadb93f0f6aec2e8c95d01685f6cd10474bcc55ddb"
     }
   ],
   "logs": {
@@ -2684,6 +2703,15 @@
       "lines": 10116,
       "gzip_bytes": null,
       "cutId": "ece70a392dc0c5ad104223cc618581742d7ba2db795bb1eeb6fb69c1725fed95",
+      "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
+      "generation": 1
+    },
+    "decf2968d017286aa15f5efadb93f0f6aec2e8c95d01685f6cd10474bcc55ddb": {
+      "url": null,
+      "bytes": 18652233,
+      "lines": 10768,
+      "gzip_bytes": null,
+      "cutId": "aeb240887bf3de74c09e0a01e7b1af3a43b9e31df24c05e4a747949026c99bc0",
       "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
       "generation": 1
     }
