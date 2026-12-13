@@ -1,0 +1,235 @@
+--- /dev/null
++++ b/verification/experiments/proof-backlog-sweep/hex/runs/20261213-192542-example-109-strict-ascii-check-from-comp-5df886e28cb4/outcome.json
+@@ -0,0 +1,177 @@
++{
++  "wire_version": 1,
++  "verdict": "unverifiable",
++  "target": "org.apache.commons.codec.binary.Hex#toDigit",
++  "domain": "ch: char × index: int",
++  "counterexample": null,
++  "proof": null,
++  "problem": "JBMC proved it, but runs 4 constructs otherwise than the JVM (throwing-initializer at before.org.apache.commons.codec.CharEncoding.<clinit>, throwing-initializer at before.org.apache.commons.codec.binary.Hex.<clinit>, throwing-initializer at org.apache.commons.codec.CharEncoding.<clinit>, throwing-initializer at org.apache.commons.codec.binary.Hex.<clinit>), so the proof is refused under every --gaps mode; --engine native or auto lets the tool's own checker try it",
++  "statement": "step5/harness/EquivalenceHarness.java",
++  "findings": [
++    {
++      "rule_id": "unverifiable",
++      "message": "org.apache.commons.codec.binary.Hex#toDigit cannot be verified: JBMC proved it, but runs 4 constructs otherwise than the JVM (throwing-initializer at before.org.apache.commons.codec.CharEncoding.<clinit>, throwing-initializer at before.org.apache.commons.codec.binary.Hex.<clinit>, throwing-initializer at org.apache.commons.codec.CharEncoding.<clinit>, throwing-initializer at org.apache.commons.codec.binary.Hex.<clinit>), so the proof is refused under every --gaps mode; --engine native or auto lets the tool's own checker try it",
++      "uri": null,
++      "line": 380
++    }
++  ],
++  "output": "note: the tool's own checker gave no verdict (outside the fragment: reads static field java.nio.charset.StandardCharsets.UTF_16, which is not a compile-time constant); JBMC\nnote: JBMC reaches 1 construct it approximates (its stubs and unlinked call sites, step5/jbmc-goto.txt):\n  jbmc gap: jdk-static-method:java.lang.String.format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;@jdk-25.0.5: java.lang.String.format(java.lang.String, java.lang.Object[]) is JBMC's stub: it returns null or a new object of its type, with any contents: it throws nothing and changes neither its receiver nor its arguments, at before.org.apache.commons.codec.DecoderException.<init>:64\nnote: JBMC runs 4 constructs otherwise than the JVM, whatever its class path:\n  jbmc defect: throwing-initializer at before.org.apache.commons.codec.CharEncoding.<clinit>: the initializer of before.org.apache.commons.codec.CharEncoding may throw java.lang.NullPointerException, which the JVM gives its caller as an ExceptionInInitializerError, and later uses of the class as a NoClassDefFoundError (JVMS §5.5); JBMC gives the caller the exception as it is, and runs later uses as if the class were initialized, and catch (java.lang.Error) at EquivalenceHarness.check, catch (java.lang.Exception) at EquivalenceHarness.check, catch (java.lang.NullPointerException) at EquivalenceHarness.check, catch (java.lang.RuntimeException) at EquivalenceHarness.check tell them apart\n  jbmc defect: throwing-initializer at before.org.apache.commons.codec.binary.Hex.<clinit>: the initializer of before.org.apache.commons.codec.binary.Hex may throw java.lang.NullPointerException, which the JVM gives its caller as an ExceptionInInitializerError, and later uses of the class as a NoClassDefFoundError (JVMS §5.5); JBMC gives the caller the exception as it is, and runs later uses as if the class were initialized, and catch (java.lang.Error) at EquivalenceHarness.check, catch (java.lang.Exception) at EquivalenceHarness.check, catch (java.lang.NullPointerException) at EquivalenceHarness.check, catch (java.lang.RuntimeException) at EquivalenceHarness.check tell them apart\n  jbmc defect: throwing-initializer at org.apache.commons.codec.CharEncoding.<clinit>: the initializer of org.apache.commons.codec.CharEncoding may throw java.lang.NullPointerException, which the JVM gives its caller as an ExceptionInInitializerError, and later uses of the class as a NoClassDefFoundError (JVMS §5.5); JBMC gives the caller the exception as it is, and runs later uses as if the class were initialized, and catch (java.lang.Error) at EquivalenceHarness.check, catch (java.lang.Exception) at EquivalenceHarness.check, catch (java.lang.NullPointerException) at EquivalenceHarness.check, catch (java.lang.RuntimeException) at EquivalenceHarness.check tell them apart\n  jbmc defect: throwing-initializer at org.apache.commons.codec.binary.Hex.<clinit>: the initializer of org.apache.commons.codec.binary.Hex may throw java.lang.NullPointerException, which the JVM gives its caller as an ExceptionInInitializerError, and later uses of the class as a NoClassDefFoundError (JVMS §5.5); JBMC gives the caller the exception as it is, and runs later uses as if the class were initialized, and catch (java.lang.Error) at EquivalenceHarness.check, catch (java.lang.Exception) at EquivalenceHarness.check, catch (java.lang.NullPointerException) at EquivalenceHarness.check, catch (java.lang.RuntimeException) at EquivalenceHarness.check tell them apart\n✗ org.apache.commons.codec.binary.Hex#toDigit cannot be verified: JBMC proved it, but runs 4 constructs otherwise than the JVM (throwing-initializer at before.org.apache.commons.codec.CharEncoding.<clinit>, throwing-initializer at before.org.apache.commons.codec.binary.Hex.<clinit>, throwing-initializer at org.apache.commons.codec.CharEncoding.<clinit>, throwing-initializer at org.apache.commons.codec.binary.Hex.<clinit>), so the proof is refused under every --gaps mode; --engine native or auto lets the tool's own checker try it\n",
++  "work": "step5",
++  "search": {
++    "engine": "jbmc",
++    "checker": "JBMC 6.11.0",
++    "seconds": 0.829248296,
++    "properties": 2,
++    "unwind": 16,
++    "max_array_length": 8,
++    "stage": null,
++    "staging": "full-range",
++    "fallback": "outside the fragment: reads static field java.nio.charset.StandardCharsets.UTF_16, which is not a compile-time constant",
++    "gap_mode": "strict",
++    "gaps": [
++      {
++        "id": "jdk-static-method:java.lang.String.format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;@jdk-25.0.5",
++        "kind": "jdk-static-method",
++        "call": "java.lang.String.format(java.lang.String, java.lang.Object[])",
++        "sites": [
++          "before.org.apache.commons.codec.DecoderException.<init>:64"
++        ],
++        "approximation": "is JBMC's stub: it returns null or a new object of its type, with any contents: it throws nothing and changes neither its receiver nor its arguments",
++        "treatment": "refused",
++        "checker": "jbmc"
++      }
++    ],
++    "deadline_seconds": 600.0,
++    "runs": [
++      {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 450.0,
++        "seconds": 0.004,
++        "ended": "no-verdict",
++        "ending": "no-verdict",
++        "phases": {
++          "loading": 0.0,
++          "lowering": 0.0,
++          "symbolic": 0.004,
++          "encoding": 0.0,
++          "solving": 0.0,
++          "trace": 0.0,
++          "other": 0.0
++        },
++        "formula": {
++          "variables": 18,
++          "clauses": 25
++        }
++      },
++      {
++        "checker": "jbmc",
++        "purpose": "fallback",
++        "stage": null,
++        "budget_seconds": 599.44,
++        "seconds": 0.263,
++        "ended": "verified",
++        "ending": "verified",
++        "phases": {
++          "loading": 0.042,
++          "lowering": 0.024,
++          "symbolic": 0.068,
++          "encoding": 0.03,
++          "solving": 0.03,
++          "trace": 0.0,
++          "other": 0.069
++        },
++        "formula": {
++          "steps": 4509,
++          "conditions": 2,
++          "variables": 25980,
++          "clauses": 49914
++        }
++      }
++    ],
++    "phases": {
++      "seconds": 0.871,
++      "setup": 0.001,
++      "harness": 0.0,
++      "gaps": 0.555,
++      "contracts": 0.0,
++      "runs": 0.267,
++      "replay": 0.0,
++      "jvm": 0.0,
++      "other": 0.048
++    }
++  },
++  "stated": {
++    "kind": "regression",
++    "domain": {
++      "parameters": [
++        {
++          "name": "ch",
++          "type": "char",
++          "kind": "primitive",
++          "null": false
++        },
++        {
++          "name": "index",
++          "type": "int",
++          "kind": "primitive",
++          "null": false
++        }
++      ],
++      "shared_arrays": false,
++      "text": "ch: char × index: int"
++    },
++    "assumptions": [
++      {
++        "kind": "intended-inputs",
++        "text": "!(ch > 127): the input is not among those the change is meant for",
++        "basis": "stated"
++      },
++      {
++        "kind": "library",
++        "text": "a JDK class is initialized by its static initializer as JBMC runs it, where a JDK method it calls outside the tool's models and the JDK classes JBMC is given (java.lang.Math, java.lang.StrictMath, java.lang.Integer, java.lang.Long, java.lang.Short, java.lang.Byte) is JBMC's stub, which throws nothing and returns any value of its type",
++        "basis": "engine"
++      }
++    ],
++    "observations": {
++      "result": "the result, equal in both versions",
++      "exceptions": "whether it throws, and which of 17 exception classes it throws (NumberFormatException, ArithmeticException, NullPointerException and the rest, then the checked exceptions either version declares, org.apache.commons.codec.DecoderException, java.lang.Exception; another class counts as the first of them it is an instance of), the same in both versions; the message and the exception's state are not compared"
++    },
++    "bounds": {
++      "unwind": 16,
++      "max_array_length": null,
++      "complete": false
++    },
++    "models": {
++      "used": true,
++      "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++      "classes": 40,
++      "jdk": "25.0.5"
++    },
++    "checker": {
++      "engine": "jbmc",
++      "name": "JBMC 6.11.0",
++      "solver": "cadical",
++      "fallback": "outside the fragment: reads static field java.nio.charset.StandardCharsets.UTF_16, which is not a compile-time constant",
++      "sat": {
++        "solver": "CaDiCaL",
++        "version": "3.0.0",
++        "source": "linked into JBMC (/usr/bin/jbmc), the version as its signature there reads",
++        "configuration": [
++          "--trace",
++          "--throw-runtime-exceptions",
++          "--unwinding-assertions",
++          "--json-ui",
++          "--timestamp",
++          "monotonic",
++          "--no-refine-strings",
++          "--sat-solver",
++          "cadical"
++        ]
++      }
++    },
++    "gap_mode": "strict",
++    "confirmation": null
++  }
++}
+--- /dev/null
++++ b/verification/experiments/proof-backlog-sweep/hex/runs/20261213-192542-example-109-strict-ascii-check-from-comp-5df886e28cb4/receipt.json
+@@ -0,0 +1,52 @@
++{
++  "job": "20261213-192542-example-109-strict-ascii-check-from-comp-5df886e28cb4",
++  "registration": "b74c1d95bf4473ba89489fd166c0dd22c213228e8902b973683ee2b66a901167",
++  "libTree": "7b750f5c387faba3eb34df8e56e2511973fef59c",
++  "jdkRelease": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
++  "checker": "4215fe8a36c0403e3e0c7359e1597c1bc225c876e14d3260db8aa798f39804a8",
++  "readiness": "447acd8c3fcc056a8e2a0d06cea29a7fa968ad6635b584a4b9e22e3d9014510c",
++  "inputs": {
++    "parent": {
++      "revision": "87f6aa2818836998528ff4b0d1ea35545a800ee5",
++      "listingSha256": "69b35bb0ba1d24b206db2b5d5a5aaf1cd725685c956c58fd87c1c235661e6f5f",
++      "hex": "5c81d792abe8cc2c640b730b85cb98ced9f3707609b8b52db3a871a00ba6c311",
++      "count": 135,
++      "sha256": "4abd3f5905849c5e421a446b4b765b24d5321b28591f5df84e9592624e060c40"
++    },
++    "fix": {
++      "revision": "43a9aa663c1b10b32a7cc6bbc1eccc10bba5f9be",
++      "listingSha256": "131becc88e471d005d1e4499ed175fb41644a8170adf0c560718aa630f09d8a6",
++      "hex": "c5195ff3f175da952434f839a095fd547aa372961094ba8a0c7a7c671fc1ebb8",
++      "count": 135,
++      "sha256": "bea28a1f2ab824ef9f9cad01151cd54074df3559a54ba9ff289aea1cc5728ccf"
++    }
++  },
++  "exit": 1,
++  "verdict": "unverifiable",
++  "problem": "JBMC proved it, but runs 4 constructs otherwise than the JVM (throwing-initializer at before.org.apache.commons.codec.CharEncoding.<clinit>, throwing-initializer at before.org.apache.commons.codec.binary.Hex.<clinit>, throwing-initializer at org.apache.commons.codec.CharEncoding.<clinit>, throwing-initializer at org.apache.commons.codec.binary.Hex.<clinit>), so the proof is refused under every --gaps mode; --engine native or auto lets the tool's own checker try it",
++  "search": {
++    "engine": "jbmc",
++    "checker": "JBMC 6.11.0",
++    "fallback": "outside the fragment: reads static field java.nio.charset.StandardCharsets.UTF_16, which is not a compile-time constant",
++    "unwind": 16,
++    "maxArrayLength": null,
++    "max_array_length": 8,
++    "stage": null,
++    "seconds": 0.829248296
++  },
++  "outcome": "1344b3c76c9774329e18f41b8952fdf2bcdd72880acff8b4e6dc38ce9019b292",
++  "comparisons": {
++    "before-classes/before/org/apache/commons/codec/binary/Hex.class": {
++      "sha256": "026edc2e6215c61c3ee3538b0f9386a6f508cf4b3d3c966cf4d8b74d18e53ffb",
++      "same": true
++    },
++    "harness/EquivalenceHarness.class": {
++      "sha256": "c8c4a1abbca2b0a501df59a8e0d71d7225c85ffa82dff7dcd41e13d628218253",
++      "same": true
++    },
++    "harness/EquivalenceHarness.java": {
++      "sha256": "c7a517e027f461b39e7d78446de4d81dbe23ed42c2ed4dcab911a77c480fa74c",
++      "same": true
++    }
++  }
++}

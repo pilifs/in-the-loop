@@ -1,0 +1,497 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261213-192542-example-109-strict-ascii-check-from-comp-5df886e28cb4",
+  "title": "Example 109 strict ASCII check from complete local trees",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 5.6s, peak 146.8 MiB (estimated 3m00s, 2.0 GiB); 2 output file(s) changed; signals: jvmcontract:unverifiable×1",
+  "attention": [
+    "step 1 (Compare the checked exceptions on ASCII) passed, but jvmcontract reports something unverifiable (1×)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/13/20261213-192542-example-109-strict-ascii-check-from-comp-5df886e28cb4.json",
+    "sha256": "e1e39b147adc65f0e6d5ebd2d41b5388051b834b35cad91a61cbb7090250a4c3",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261213-192542-example-109-strict-ascii-check-from-comp-5df886e28cb4",
+      "title": "Example 109 strict ASCII check from complete local trees",
+      "description": "The first job stopped at git archive before compiling or invoking the checker. Open every source blob offline from the full mirror, check both tree identities against the original pins, and run the registered auto step 5 once with unchanged bounds, checked exceptions and strict premises.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:equivalence",
+          "B9"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261213-144700-backlog-13-hex-ascii-72189fff",
+          "20261108-024648-vf-015-example-109-revisited-hex-todigit"
+        ],
+        "examples": [
+          "109"
+        ]
+      },
+      "expected": "Require a structured strict verdict. A refused premise ends this attempt.",
+      "case": "backlog-13-hex",
+      "submitted": {
+        "at": "2026-12-13T19:25:42+00:00",
+        "session": "01a270d9-06b8-7942-b0df-e9be2af39019",
+        "run": "single-proof-backlog-sweep-2"
+      },
+      "needs": [
+        {
+          "readiness": "447acd8c3fcc056a8e2a0d06cea29a7fa968ad6635b584a4b9e22e3d9014510c"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "git",
+        "jbmc",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "2G",
+        "duration": "3m",
+        "timeout": "13m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Compare the checked exceptions on ASCII",
+          "run": "python3 verification/experiments/proof-backlog-sweep/hex/step5.py",
+          "cwd": ".",
+          "phase": "proof"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/proof-backlog-sweep/hex/runs"
+      ]
+    }
+  },
+  "sourceCommit": "74ad8c72442b3b0e14904f6fc24952faa397bd43",
+  "runnerRoles": {
+    "source": "74ad8c72442b3b0e14904f6fc24952faa397bd43",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "ec77c569d9ce427017553cbd0c7ff233a1d5c096",
+        "digest": "5f50a102e1c83f026472f61ea91ef6a7eef2ea93cd15f82d694e5bb0172824d5",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "447acd8c3fcc056a8e2a0d06cea29a7fa968ad6635b584a4b9e22e3d9014510c",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261213-192808-resolve-447acd8c3fcc-read-both-complete",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "ec77c569d9ce427017553cbd0c7ff233a1d5c096",
+        "digest": "5f50a102e1c83f026472f61ea91ef6a7eef2ea93cd15f82d694e5bb0172824d5",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-13T19:30:42+00:00",
+  "finishedAt": "2026-12-13T19:35:29+00:00",
+  "wallSeconds": 287.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2807091,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "5f50a102e1c83f026472f61ea91ef6a7eef2ea93cd15f82d694e5bb0172824d5",
+      "commit": "ec77c569d9ce427017553cbd0c7ff233a1d5c096",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 780.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 153927680,
+    "wallSeconds": 5.6,
+    "cpuSeconds": 9.7,
+    "memoryOfEstimate": 0.07,
+    "durationOfEstimate": 0.03
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 0,
+      "name": "build jvmcontract",
+      "run": "/home/filip/.local/bin/cargo build --release --manifest-path lib/Cargo.toml",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 3600,
+      "cancelled": false,
+      "wallSeconds": 265.043,
+      "cpuSeconds": 121.218,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 1615429632,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/0-build-jvmcontract.log",
+        "lines": 2,
+        "bytes": 290,
+        "sha256": "a6979865a8d41fd885d25b5015bc3b6cb6f9008b77e34ec837e7115ce43442e7",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "   Compiling jvmcontract v0.1.0 (/srv/in-the-loop/proof-data/work/20261213-192542-example-109-strict-ascii-check-from-comp-5df886e28cb4/20261213-192542-example-109-strict-ascii-check-from-comp-5df886e28cb4.001.2e4d5b/work/lib)",
+        "    Finished `release` profile [optimized] target(s) in 4m 24s"
+      ]
+    },
+    {
+      "index": 1,
+      "name": "Compare the checked exceptions on ASCII",
+      "run": "python3 verification/experiments/proof-backlog-sweep/hex/step5.py",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 780.0,
+      "cancelled": false,
+      "wallSeconds": 5.61,
+      "cpuSeconds": 9.689,
+      "cpuThrottledSeconds": 2.462,
+      "peakMemoryBytes": 153927680,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-compare-the-checked-exceptions.log",
+        "lines": 1,
+        "bytes": 535,
+        "sha256": "64e56b5857ba90c3acdecc83fa92e6f1431e01c4c898e4855ec1ba0e4fc17102",
+        "truncated": false
+      },
+      "signalCounts": {
+        "jvmcontract:unverifiable": 1
+      },
+      "signals": [
+        {
+          "tool": "jvmcontract",
+          "kind": "unverifiable",
+          "line": 1,
+          "text": "⚠ org.apache.commons.codec.binary.Hex#toDigit unverifiable jbmc JBMC proved it, but runs 4 constructs otherwise than the JVM (throwing-initializer at before.org.apache.commons.codec.CharEncoding.<clinit>, throwing-initializer at before.org.apache.commons.codec.binary.Hex.<clinit>, throwing-initializ",
+          "groups": [
+            "org.apache.commons.codec.binary.Hex#toDigit unverifiable jbmc JBMC proved it, but runs 4 constructs otherwise than the JVM (throwing-initializer at before.org.apache.commons.codec.CharEncoding.<clinit>, throwing-initializer at before.org.apache.commons.codec.binary.Hex.<clinit>, throwing-initializer at org.apache.commons.codec.CharEncoding.<clinit>, throwing-initializer at org.apache.commons.codec.binary.Hex.<clinit>), so the proof is refused under every --gaps mode; --engine native or auto lets the tool's own checker try it"
+          ]
+        }
+      ],
+      "tail": [
+        "⚠ org.apache.commons.codec.binary.Hex#toDigit unverifiable jbmc JBMC proved it, but runs 4 constructs otherwise than the JVM (throwing-initializer at before.org.apache.commons.codec.CharEncoding.<clinit>, throwing-initializer at before.org.apache.commons.codec.binary.Hex.<clinit>, throwing-initializ"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/proof-backlog-sweep/hex/runs/20261213-192542-example-109-strict-ascii-check-from-comp-5df886e28cb4/outcome.json",
+      "change": "added",
+      "bytes": 10403,
+      "sha256": "1344b3c76c9774329e18f41b8952fdf2bcdd72880acff8b4e6dc38ce9019b292",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-sweep/hex/runs/20261213-192542-example-109-strict-ascii-check-from-comp-5df886e28cb4/receipt.json",
+      "change": "added",
+      "bytes": 2657,
+      "sha256": "c98fcb99f923657d716bae9f652b9e206f723a702210eff6cc19e2a068699a46",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-13T19:38:44+00:00",
+    "applied": [
+      "verification/experiments/proof-backlog-sweep/hex/runs/20261213-192542-example-109-strict-ascii-check-from-comp-5df886e28cb4/outcome.json",
+      "verification/experiments/proof-backlog-sweep/hex/runs/20261213-192542-example-109-strict-ascii-check-from-comp-5df886e28cb4/receipt.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "ed44ec94b1339e15672646995786b4be9a208163ccf33e18667d01e984878175",
+    "disk": {
+      "resultBytes": 53248,
+      "retainedBytes": 3430383616
+    }
+  },
+  "attempt": {
+    "id": "20261213-192542-example-109-strict-ascii-check-from-comp-5df886e28cb4.001.2e4d5b",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261213-192542-example-109-strict-ascii-check-from-comp-5df886e28cb4/001-2e4d5b",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "447acd8c3fcc056a8e2a0d06cea29a7fa968ad6635b584a4b9e22e3d9014510c",
+      "view": "/srv/in-the-loop/proof-data/work/20261213-192542-example-109-strict-ascii-check-from-comp-5df886e28cb4/20261213-192542-example-109-strict-ascii-check-from-comp-5df886e28cb4.001.2e4d5b/readiness/447acd8c3fcc056a",
+      "env": "HEX_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261213-192542-example-109-strict-ascii-check-from-comp-5df886e28cb4/20261213-192542-example-109-strict-ascii-check-from-comp-5df886e28cb4.001.2e4d5b/readiness/447acd8c3fcc056a/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261213-192542-example-109-strict-ascii-check-from-comp-5df886e28cb4/20261213-192542-example-109-strict-ascii-check-from-comp-5df886e28cb4.001.2e4d5b/readiness/447acd8c3fcc056a/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261213-192542-example-109-strict-ascii-check-from-comp-5df886e28cb4/20261213-192542-example-109-strict-ascii-check-from-comp-5df886e28cb4.001.2e4d5b/readiness/447acd8c3fcc056a/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-13T19:30:03+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-codec-full.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261213-192808-resolve-447acd8c3fcc-read-both-complete",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "7b750f5c387faba3eb34df8e56e2511973fef59c",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/7b750f5c387faba3eb34df8e56e2511973fef59c/jvmcontract",
+    "built": true
+  },
+  "preparationSeconds": 281.6,
+  "declared": [
+    {
+      "path": "verification/experiments/proof-backlog-sweep/hex/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 2
+      },
+      "producer": "20261213-192542-example-109-strict-ascii-check-from-comp-5df886e28cb4.001.2e4d5b"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 1,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 300.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 287.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 281.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 5.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 9.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 5.6
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": null,
+      "seenAt": "2026-12-13T19:26:44+00:00",
+      "admittedAt": "2026-12-13T19:30:42+00:00",
+      "startedAt": "2026-12-13T19:30:42+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 238.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "readiness 447acd8c3fcc has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)",
+          "at": "2026-12-13T19:26:46+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "open",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 1
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261213T193529Z-799028238a08170c",
+      "outputs": "20261213T193529Z-8427895cc7e24f8d",
+      "diff": "20261213T193529Z-890874ab1a959c31"
+    }
+  },
+  "storage": {
+    "allocation": "20261213-192542-example-109-strict-ascii-check-from-comp-5df886e28cb4.001.2e4d5b",
+    "generation": "e35bdf8e87f6c4bcb6e564787382e53c",
+    "access": "ordinary",
+    "review": {
+      "members": 30,
+      "bytes": 14639,
+      "allocation": "d2942032e222f1388a8b99e61b9204da",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 312197296128,
+    "peakBytes": 3430363136,
+    "endBytes": 3430363136,
+    "retainedBytes": 3430363136,
+    "samples": 17,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3430342656,
+        "bytes": 3430342656,
+        "inodes": 134259
+      }
+    }
+  }
+}
