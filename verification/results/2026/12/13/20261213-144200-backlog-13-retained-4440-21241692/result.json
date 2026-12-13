@@ -1,0 +1,470 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261213-144200-backlog-13-retained-4440-21241692",
+  "title": "Review https://github.com/reactor/reactor-core/pull/4440 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 3.4s, peak 116.8 MiB (estimated 1m00s, 1.0 GiB); 4 output file(s) changed",
+  "attention": [
+    "step 1 (Check registered project claims) was held back 2.4s by its 1-CPU quota in 3.4s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/13/20261213-144200-backlog-13-retained-4440-21241692.json",
+    "sha256": "6acfe67bdf3a5fdbda8c0e040ad74fa2f45e41c4cc030a0a40ca2177647b9992",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261213-144200-backlog-13-retained-4440-21241692",
+      "title": "Review https://github.com/reactor/reactor-core/pull/4440 on the pinned landed change",
+      "description": "Cancel synchronously inside onSubscribe before refCount(1) can connect",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm"
+        ]
+      },
+      "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+      "case": "pr-reactor-core-4440-d625e19e6bd7",
+      "batch": {
+        "id": "backlog-13-retained",
+        "row": "4440",
+        "work": "21241692a32fb697f75b029d69ec5536d054105919ff86a339ed8752de73b214"
+      },
+      "submitted": {
+        "at": "2026-12-13T14:42:00Z"
+      },
+      "needs": [
+        {
+          "readiness": "397fdf4bfd8978b91de08c644da7d3ca5da6f66f86232e7ea601fc6cf98a38a0"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "1G",
+        "duration": "1m",
+        "timeout": "5m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check registered project claims",
+          "run": "python3 verification/experiments/proof-backlog-sweep/replay.py verification/projects/reactor/reactor-core/4440/23630dfe55bc874ff4e2f375f04380d228f8ec46-4879646289bab14c87c9704fa518b1f1cd55152a/assessments/backlog-13-v1 2bdf75ec112722af9340bf57fc3ed2ab5e5f4fd7d59770e25bf802dcb4b0a6e8 9ec519b4be57094bf1eaa76e03e558b9f91dfbbfd37c7cc7a8674dab26d4344e 27c1efa6d44ac370f3c1eedcc718f1a4f288935ecb99d3debd33d4953798e0d5",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/reactor/reactor-core/4440/23630dfe55bc874ff4e2f375f04380d228f8ec46-4879646289bab14c87c9704fa518b1f1cd55152a/assessments/backlog-13-v1/runs"
+      ]
+    }
+  },
+  "sourceCommit": "bd039cc7b8c499dad1387ce898563e52b0e88d35",
+  "runnerRoles": {
+    "source": "bd039cc7b8c499dad1387ce898563e52b0e88d35",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "4b57efdb0d5865802299b3e0ff34524abcb4935b",
+        "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "397fdf4bfd8978b91de08c644da7d3ca5da6f66f86232e7ea601fc6cf98a38a0",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261213-144918-resolve-397fdf4bfd89-open-retained-paire",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "4b57efdb0d5865802299b3e0ff34524abcb4935b",
+        "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-13T14:53:48+00:00",
+  "finishedAt": "2026-12-13T14:54:21+00:00",
+  "wallSeconds": 33.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2967799,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+      "commit": "4b57efdb0d5865802299b3e0ff34524abcb4935b",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 1610612736,
+    "timeoutSeconds": 300.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 1073741824,
+    "durationSeconds": 60.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 122494976,
+    "wallSeconds": 3.4,
+    "cpuSeconds": 3.2,
+    "memoryOfEstimate": 0.11,
+    "durationOfEstimate": 0.06
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check registered project claims",
+      "run": "python3 verification/experiments/proof-backlog-sweep/replay.py verification/projects/reactor/reactor-core/4440/23630dfe55bc874ff4e2f375f04380d228f8ec46-4879646289bab14c87c9704fa518b1f1cd55152a/assessments/backlog-13-v1 2bdf75ec112722af9340bf57fc3ed2ab5e5f4fd7d59770e25bf802dcb4b0a6e8 9ec519b4be57094bf1eaa76e03e558b9f91dfbbfd37c7cc7a8674dab26d4344e 27c1efa6d44ac370f3c1eedcc718f1a4f288935ecb99d3debd33d4953798e0d5",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 300.0,
+      "cancelled": false,
+      "wallSeconds": 3.435,
+      "cpuSeconds": 3.218,
+      "cpuThrottledSeconds": 2.414,
+      "peakMemoryBytes": 122494976,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-registered-project-claim.log",
+        "lines": 4,
+        "bytes": 416,
+        "sha256": "da01a34e16a1595a59b480729d7a78954e20a6a30347405619247a3dd3e15bb5",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pins parent early {'return': 'cancel returned connect next active disposed active disposed'}",
+        "pins parent cycles {'return': 'connect active disconnect disposed connect active disconnect disposed'}",
+        "pins fix early {'return': 'cancel returned next connect active disconnect disposed connect active disconnect disposed'}",
+        "pins fix cycles {'return': 'connect active disconnect disposed connect active disconnect disposed'}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/reactor/reactor-core/4440/23630dfe55bc874ff4e2f375f04380d228f8ec46-4879646289bab14c87c9704fa518b1f1cd55152a/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-4440-21241692/execution.json",
+      "change": "added",
+      "bytes": 4642,
+      "sha256": "645a064cb9a01f676e0901a41943275af27dff5f328d5aa77d0047beec5da515",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/reactor/reactor-core/4440/23630dfe55bc874ff4e2f375f04380d228f8ec46-4879646289bab14c87c9704fa518b1f1cd55152a/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-4440-21241692/fresh-builds.json",
+      "change": "added",
+      "bytes": 2722,
+      "sha256": "02098074ebe6387839daafd210d3556f29e4a340084062d31cceeb9120440b66",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/reactor/reactor-core/4440/23630dfe55bc874ff4e2f375f04380d228f8ec46-4879646289bab14c87c9704fa518b1f1cd55152a/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-4440-21241692/observations.json",
+      "change": "added",
+      "bytes": 5706,
+      "sha256": "2a36e448f02cc5108e04bf30247e264fe57c990474e548ee995b0a4737a1afa3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/reactor/reactor-core/4440/23630dfe55bc874ff4e2f375f04380d228f8ec46-4879646289bab14c87c9704fa518b1f1cd55152a/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-4440-21241692/runtime.json",
+      "change": "added",
+      "bytes": 1166,
+      "sha256": "5fac489a5ece2bb2f81eb523ce14e5f917424c251f4e3747bf417a65ac3f28f9",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-13T17:45:18+00:00",
+    "applied": [
+      "verification/projects/reactor/reactor-core/4440/23630dfe55bc874ff4e2f375f04380d228f8ec46-4879646289bab14c87c9704fa518b1f1cd55152a/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-4440-21241692/execution.json",
+      "verification/projects/reactor/reactor-core/4440/23630dfe55bc874ff4e2f375f04380d228f8ec46-4879646289bab14c87c9704fa518b1f1cd55152a/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-4440-21241692/fresh-builds.json",
+      "verification/projects/reactor/reactor-core/4440/23630dfe55bc874ff4e2f375f04380d228f8ec46-4879646289bab14c87c9704fa518b1f1cd55152a/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-4440-21241692/observations.json",
+      "verification/projects/reactor/reactor-core/4440/23630dfe55bc874ff4e2f375f04380d228f8ec46-4879646289bab14c87c9704fa518b1f1cd55152a/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-4440-21241692/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "db272f27df680486ba64d41167cc50261db10a5b300a45cc679a0cf98fd50e78",
+    "disk": {
+      "resultBytes": 49152,
+      "retainedBytes": 3412766720
+    }
+  },
+  "attempt": {
+    "id": "20261213-144200-backlog-13-retained-4440-21241692.001.d21335",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261213-144200-backlog-13-retained-4440-21241692/001-d21335",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "397fdf4bfd8978b91de08c644da7d3ca5da6f66f86232e7ea601fc6cf98a38a0",
+      "view": "/srv/in-the-loop/proof-data/work/20261213-144200-backlog-13-retained-4440-21241692/20261213-144200-backlog-13-retained-4440-21241692.001.d21335/readiness/397fdf4bfd8978b9",
+      "env": "RETAINED_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261213-144200-backlog-13-retained-4440-21241692/20261213-144200-backlog-13-retained-4440-21241692.001.d21335/readiness/397fdf4bfd8978b9/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261213-144200-backlog-13-retained-4440-21241692/20261213-144200-backlog-13-retained-4440-21241692.001.d21335/readiness/397fdf4bfd8978b9/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261213-144200-backlog-13-retained-4440-21241692/20261213-144200-backlog-13-retained-4440-21241692.001.d21335/readiness/397fdf4bfd8978b9/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-13T14:50:53+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/58d72512b4ef6068-5224ce10/out-1/artifacts-parent.json",
+          "verified": true,
+          "sha256": "3385cfe29edeb0fa2038922d864d169d36f93a487b62934179657473b31a3f80",
+          "files": 1,
+          "bytes": 128590
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/58d72512b4ef6068-5224ce10/out-1/artifacts-fix.json",
+          "verified": true,
+          "sha256": "2e2a41ed8b0e236495d2447c4d75636d4dfdff857f27c5813b5880aac6535692",
+          "files": 1,
+          "bytes": 128587
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/58d72512b4ef6068-5224ce10/out-1/artifacts/parent/reactor-core-3.8.10-SNAPSHOT.jar",
+          "verified": true,
+          "sha256": "7462788ecc32df4ce9376951e95dd6d6ed69ce5c88127f2f059f1b2e2ce10d05",
+          "files": 1,
+          "bytes": 1938836
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/bundles/58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f/m2/org/reactivestreams/reactive-streams/1.0.4/reactive-streams-1.0.4.jar",
+          "verified": true,
+          "sha256": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28",
+          "files": 1,
+          "bytes": 11640
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/bundles/58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f/m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar",
+          "verified": true,
+          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66",
+          "files": 1,
+          "bytes": 3064
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/58d72512b4ef6068-5224ce10/out-1/artifacts/fix/reactor-core-3.8.10-SNAPSHOT.jar",
+          "verified": true,
+          "sha256": "eb4e5b968fcba288ae4f81c8452a177e3ab651a66f169cd4f2dfaf23e05f73f9",
+          "files": 1,
+          "bytes": 1939218
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261213-144918-resolve-397fdf4bfd89-open-retained-paire",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "preparationSeconds": 29.0,
+  "declared": [
+    {
+      "path": "verification/projects/reactor/reactor-core/4440/23630dfe55bc874ff4e2f375f04380d228f8ec46-4879646289bab14c87c9704fa518b1f1cd55152a/assessments/backlog-13-v1/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 4
+      },
+      "producer": "20261213-144200-backlog-13-retained-4440-21241692.001.d21335"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 708.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 33.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 29.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 3.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 3.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 3.4
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-13T14:44:25+00:00",
+      "seenAt": "2026-12-13T14:45:32+00:00",
+      "admittedAt": "2026-12-13T14:53:48+00:00",
+      "startedAt": "2026-12-13T14:53:48+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 67.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 496.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "readiness 397fdf4bfd89 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)",
+          "at": "2026-12-13T14:45:35+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261213T145421Z-7075272b1329307e",
+      "outputs": "20261213T145421Z-756133272c0ec60d",
+      "diff": "20261213T145421Z-79097805182d65c5"
+    }
+  },
+  "storage": {
+    "allocation": "20261213-144200-backlog-13-retained-4440-21241692.001.d21335",
+    "generation": "8def9dcbd950ca40b8d2b69f425ea0e2",
+    "access": "ordinary",
+    "review": {
+      "members": 77,
+      "bytes": 2251307,
+      "allocation": "3cac7eb9e2e9767603cbb6fc9274c625",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 324452261888,
+    "peakBytes": 3416727552,
+    "endBytes": 3412746240,
+    "retainedBytes": 3412746240,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3416711168,
+        "bytes": 3412725760,
+        "inodes": 133822
+      }
+    }
+  }
+}

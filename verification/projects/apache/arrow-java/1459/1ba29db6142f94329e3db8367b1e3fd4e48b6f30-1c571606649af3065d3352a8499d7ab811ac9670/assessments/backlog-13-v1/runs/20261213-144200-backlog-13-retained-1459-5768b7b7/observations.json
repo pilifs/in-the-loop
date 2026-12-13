@@ -1,0 +1,104 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "04f55b1df91bd9762d1801bcadbccea66a62b99d0740d40fc4f00379690ab55a",
+  "runtimeSha256": "720746a86642043bfd48012132e2692c33cbdeec6c0afd25c27f3ce5dcac96a0",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "0694e3e17b0054e3c9f101e44af8d65a5d62ffdcf4e186a3a53fc616e3f15323"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$Statement.class": "39bfc5a2490273961c90ff5f3b9a9a0ef80ef6b86e300f2be72c1e68bd1e2b8d",
+        "PublicCaller.class": "01ae6d3a52da2ab0e0e02ae534d11e18859ea21736d84f9271380d686de2a92f",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "handoff",
+          "outcome": {
+            "return": "child=binding parentIsRoot=true distinct=true before=0 atReturnOrThrow=49156 root=49156 closed=false value=java.lang.IllegalStateException:Statement closed:same=true afterStatement=49156 afterCleanup=0"
+          },
+          "classBindings": {
+            "org.apache.arrow.driver.jdbc.utils.AvaticaParameterBinder": {
+              "entry": "org/apache/arrow/driver/jdbc/utils/AvaticaParameterBinder.class",
+              "sha256": "c1f6a6ba095150e90a44ab5727b3e2b2b3a2741b50e821a493cd2a189f71bb41",
+              "provider": "flight-sql-jdbc-core-20.0.0-SNAPSHOT.jar",
+              "classpathEntry": "parent/flight-sql-jdbc-core-20.0.0-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "01ae6d3a52da2ab0e0e02ae534d11e18859ea21736d84f9271380d686de2a92f",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "success",
+          "outcome": {
+            "return": "child=binding parentIsRoot=true distinct=true before=0 atReturnOrThrow=49156 root=49156 closed=false value=1:text:42 afterStatement=0 afterCleanup=0"
+          },
+          "classBindings": {
+            "org.apache.arrow.driver.jdbc.utils.AvaticaParameterBinder": {
+              "entry": "org/apache/arrow/driver/jdbc/utils/AvaticaParameterBinder.class",
+              "sha256": "c1f6a6ba095150e90a44ab5727b3e2b2b3a2741b50e821a493cd2a189f71bb41",
+              "provider": "flight-sql-jdbc-core-20.0.0-SNAPSHOT.jar",
+              "classpathEntry": "parent/flight-sql-jdbc-core-20.0.0-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "01ae6d3a52da2ab0e0e02ae534d11e18859ea21736d84f9271380d686de2a92f",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "handoff",
+          "outcome": {
+            "return": "child=binding parentIsRoot=true distinct=true before=0 atReturnOrThrow=0 root=0 closed=false value=java.lang.IllegalStateException:Statement closed:same=true afterStatement=0 afterCleanup=0"
+          },
+          "classBindings": {
+            "org.apache.arrow.driver.jdbc.utils.AvaticaParameterBinder": {
+              "entry": "org/apache/arrow/driver/jdbc/utils/AvaticaParameterBinder.class",
+              "sha256": "7b1edb4394ec052b2145612d9e3d0f063f01f406104adfb2857f6ac674ca7dac",
+              "provider": "flight-sql-jdbc-core-20.0.0-SNAPSHOT.jar",
+              "classpathEntry": "fix/flight-sql-jdbc-core-20.0.0-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "01ae6d3a52da2ab0e0e02ae534d11e18859ea21736d84f9271380d686de2a92f",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "success",
+          "outcome": {
+            "return": "child=binding parentIsRoot=true distinct=true before=0 atReturnOrThrow=49156 root=49156 closed=false value=1:text:42 afterStatement=0 afterCleanup=0"
+          },
+          "classBindings": {
+            "org.apache.arrow.driver.jdbc.utils.AvaticaParameterBinder": {
+              "entry": "org/apache/arrow/driver/jdbc/utils/AvaticaParameterBinder.class",
+              "sha256": "7b1edb4394ec052b2145612d9e3d0f063f01f406104adfb2857f6ac674ca7dac",
+              "provider": "flight-sql-jdbc-core-20.0.0-SNAPSHOT.jar",
+              "classpathEntry": "fix/flight-sql-jdbc-core-20.0.0-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "01ae6d3a52da2ab0e0e02ae534d11e18859ea21736d84f9271380d686de2a92f",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

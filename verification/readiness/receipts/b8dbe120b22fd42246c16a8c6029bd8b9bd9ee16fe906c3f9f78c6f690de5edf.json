@@ -1,0 +1,213 @@
+{
+  "schema": "itl-readiness-receipt/v1",
+  "key": "b8dbe120b22fd42246c16a8c6029bd8b9bd9ee16fe906c3f9f78c6f690de5edf",
+  "operation": {
+    "schema": "itl-readiness-operation/v1",
+    "title": "Open retained paired inputs for p16-agrona-385",
+    "consumer": "p16-agrona-385-backlog-13",
+    "describes": {
+      "task": "read-backlog-13",
+      "receipts": [
+        "fd31e2051785c3221de5ccbf685694b313ddc58c2dbf5a287d9d5d1f2295d4fd"
+      ],
+      "revisions": {
+        "parent": "d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0",
+        "fix": "35faefdf13054e7bf284d6f9982bde51d040c682"
+      }
+    },
+    "level": "readable",
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "Give the isolated caller only the previously verified runtime, offline inventories and JDK. No resolution of project dependencies."
+    },
+    "view": {
+      "env": "RETAINED_VIEW"
+    },
+    "reads": [
+      {
+        "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+        "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+      },
+      {
+        "path": "~/.cache/in-the-loop/readiness/work/fd31e2051785c322-69cf5668/out-1/artifacts-parent.json",
+        "sha256": "bc79c5879dab4dfc16525658be9afaa8aa08a20486b2b7f9ef3d1ce557137a7a"
+      },
+      {
+        "path": "~/.cache/in-the-loop/readiness/work/fd31e2051785c322-69cf5668/out-1/artifacts-fix.json",
+        "sha256": "ee379579d885f887aa6860f1c3c03dbd7d8efb39140bf7c163a601abacd4e729"
+      },
+      {
+        "path": "~/.cache/in-the-loop/readiness/work/fd31e2051785c322-69cf5668/out-1/artifacts/parent/agrona-2.7.0-SNAPSHOT.jar",
+        "sha256": "c286064b4d81ee1dd5413ec08fefcf5e7eab727d3d8557f66c4a025ee07122a8"
+      },
+      {
+        "path": "~/.cache/in-the-loop/readiness/work/fd31e2051785c322-69cf5668/out-1/artifacts/fix/agrona-2.7.0-SNAPSHOT.jar",
+        "sha256": "1a698663fcb8c433f192186fbe4f0cea71600349f8cbc77b68ccc0ec33ca1445"
+      }
+    ],
+    "task": {
+      "steps": [
+        {
+          "name": "Open the pinned JDK after checking the retained archives",
+          "run": "\"$HOME/.sdkman/candidates/java/25.0.5.0+8-tem/bin/java\" -version"
+        }
+      ]
+    },
+    "repositories": []
+  },
+  "level": "readable",
+  "state": "ready",
+  "stage": null,
+  "outcome": "ready",
+  "why": null,
+  "bundle": {
+    "path": "/home/filip/.cache/in-the-loop/readiness/bundles/b8dbe120b22fd42246c16a8c6029bd8b9bd9ee16fe906c3f9f78c6f690de5edf",
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "files": []
+  },
+  "offline": {
+    "network": {
+      "mode": "none",
+      "enforced": true,
+      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+      "probe": {
+        "interfaces": [
+          "lo"
+        ],
+        "connect": "OSError: Network is unreachable",
+        "lookup": "gaierror: Temporary failure in name resolution",
+        "processes": 2,
+        "sockets": []
+      },
+      "alone": {
+        "home": "empty, of this run",
+        "tmp": "empty, of this run",
+        "reads": [
+          "/usr/share/base-files",
+          "/home/filip/.cache/in-the-loop/readiness/staging/b8dbe120b22fd422-a9928565",
+          "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "/home/filip/.cache/in-the-loop/readiness/work/fd31e2051785c322-69cf5668/out-1/artifacts-parent.json",
+          "/home/filip/.cache/in-the-loop/readiness/work/fd31e2051785c322-69cf5668/out-1/artifacts-fix.json",
+          "/home/filip/.cache/in-the-loop/readiness/work/fd31e2051785c322-69cf5668/out-1/artifacts/parent/agrona-2.7.0-SNAPSHOT.jar",
+          "/home/filip/.cache/in-the-loop/readiness/work/fd31e2051785c322-69cf5668/out-1/artifacts/fix/agrona-2.7.0-SNAPSHOT.jar"
+        ],
+        "workTree": "the task's own, as each round leaves it for the next"
+      }
+    },
+    "steps": [
+      {
+        "name": "Open the pinned JDK after checking the retained archives",
+        "run": "\"$HOME/.sdkman/candidates/java/25.0.5.0+8-tem/bin/java\" -version",
+        "exitCode": 0,
+        "seconds": 0.1,
+        "logStart": 61,
+        "logEnd": 251
+      }
+    ],
+    "round": 1,
+    "log": "/srv/in-the-loop/proof-data/work/20261213-144918-resolve-b8dbe120b22f-open-retained-paire/20261213-144918-resolve-b8dbe120b22f-open-retained-paire.001.5577c6/resolution/b8dbe120b22fd422-546290a4/consumer-1.log",
+    "outputs": []
+  },
+  "rounds": [
+    {
+      "n": 1,
+      "fetched": [],
+      "missing": [],
+      "result": "passed",
+      "offlineSeconds": 0.1,
+      "askedNew": 0
+    }
+  ],
+  "fetch": {
+    "files": 0,
+    "bytes": 0,
+    "seconds": 0,
+    "reused": 0,
+    "reusedBytes": 0,
+    "outside": {
+      "files": 0,
+      "bytes": 0
+    },
+    "doorAsked": {
+      "questions": 0,
+      "outside": 0
+    },
+    "unlistedMode": "warn",
+    "unlisted": [],
+    "redirects": [],
+    "downloadWaitSeconds": 0
+  },
+  "base": {
+    "path": "/usr/share/base-files",
+    "without": [],
+    "reconstructed": false,
+    "why": "Give the isolated caller only the previously verified runtime, offline inventories and JDK. No resolution of project dependencies."
+  },
+  "reads": [
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "verified": true,
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "files": 399,
+      "bytes": 316636509
+    },
+    {
+      "path": "~/.cache/in-the-loop/readiness/work/fd31e2051785c322-69cf5668/out-1/artifacts-parent.json",
+      "verified": true,
+      "sha256": "bc79c5879dab4dfc16525658be9afaa8aa08a20486b2b7f9ef3d1ce557137a7a",
+      "files": 1,
+      "bytes": 39901
+    },
+    {
+      "path": "~/.cache/in-the-loop/readiness/work/fd31e2051785c322-69cf5668/out-1/artifacts-fix.json",
+      "verified": true,
+      "sha256": "ee379579d885f887aa6860f1c3c03dbd7d8efb39140bf7c163a601abacd4e729",
+      "files": 1,
+      "bytes": 39898
+    },
+    {
+      "path": "~/.cache/in-the-loop/readiness/work/fd31e2051785c322-69cf5668/out-1/artifacts/parent/agrona-2.7.0-SNAPSHOT.jar",
+      "verified": true,
+      "sha256": "c286064b4d81ee1dd5413ec08fefcf5e7eab727d3d8557f66c4a025ee07122a8",
+      "files": 1,
+      "bytes": 499139
+    },
+    {
+      "path": "~/.cache/in-the-loop/readiness/work/fd31e2051785c322-69cf5668/out-1/artifacts/fix/agrona-2.7.0-SNAPSHOT.jar",
+      "verified": true,
+      "sha256": "1a698663fcb8c433f192186fbe4f0cea71600349f8cbc77b68ccc0ec33ca1445",
+      "files": 1,
+      "bytes": 499145
+    }
+  ],
+  "resolvedBy": {
+    "job": "20261213-144918-resolve-b8dbe120b22f-open-retained-paire",
+    "host": "claude-vm"
+  },
+  "startedAt": "2026-12-13T14:54:17+00:00",
+  "at": "2026-12-13T14:54:18+00:00",
+  "attempts": [],
+  "starts": {
+    "fetchRun": 0,
+    "offline": 1
+  },
+  "resolution": {
+    "rounds": 1,
+    "fetchRuns": 0,
+    "ceiling": 50,
+    "ceilingFrom": "the resolver's backstop",
+    "askedNew": [
+      0
+    ],
+    "stopped": "ran-through",
+    "why": "round 1 ran through with no network and asked for nothing new"
+  },
+  "disk": {
+    "peakBytes": 36864,
+    "endBytes": 36864,
+    "samples": 2,
+    "seconds": 15.0,
+    "of": "the resolution's work folder and what it staged",
+    "bundleBytes": 8192
+  }
+}

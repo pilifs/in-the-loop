@@ -1,0 +1,349 @@
+--- /dev/null
++++ b/verification/projects/reactor/reactor-core/4440/23630dfe55bc874ff4e2f375f04380d228f8ec46-4879646289bab14c87c9704fa518b1f1cd55152a/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-4440-21241692/execution.json
+@@ -0,0 +1,134 @@
++{
++  "schema": "project-execution/v1",
++  "job": "20261213-144200-backlog-13-retained-4440-21241692",
++  "url": "https://github.com/reactor/reactor-core/pull/4440",
++  "revisions": {
++    "parent": "23630dfe55bc874ff4e2f375f04380d228f8ec46",
++    "fix": "4879646289bab14c87c9704fa518b1f1cd55152a"
++  },
++  "planSha256": "ac57158ff4f4b28955c0962aa36e033d5595f7bee414dc875c40b99fc8179e55",
++  "handoffSha256": "691103945e50b73bc1ec917bef7735a88cf8823dc37442a91d6d7c5b7603b12e",
++  "roleAdmission": {
++    "eligible": [
++      "early",
++      "cycles"
++    ],
++    "blocked": {},
++    "prepared": {
++      "compile": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "25.0.5+8-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++        },
++        "resolved": {
++          "version": "25.0.5+8-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++        },
++        "receiptKey": "58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f",
++        "jobReceiptSha256": "b7ff0702f9778d8fa6564193f43b36d7965da5501fb0deb4bda8a728f9e84727",
++        "revisions": {
++          "parent": "23630dfe55bc874ff4e2f375f04380d228f8ec46",
++          "fix": "4879646289bab14c87c9704fa518b1f1cd55152a"
++        }
++      },
++      "observation": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "25.0.5+8-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++        },
++        "resolved": {
++          "version": "25.0.5+8-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++        },
++        "receiptKey": "58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f",
++        "jobReceiptSha256": "b7ff0702f9778d8fa6564193f43b36d7965da5501fb0deb4bda8a728f9e84727",
++        "revisions": {
++          "parent": "23630dfe55bc874ff4e2f375f04380d228f8ec46",
++          "fix": "4879646289bab14c87c9704fa518b1f1cd55152a"
++        }
++      }
++    },
++    "roleStops": {}
++  },
++  "adapterSha256": "9ec519b4be57094bf1eaa76e03e558b9f91dfbbfd37c7cc7a8674dab26d4344e",
++  "selectionSha256": "27c1efa6d44ac370f3c1eedcc718f1a4f288935ecb99d3debd33d4953798e0d5",
++  "workKey": "2bdf75ec112722af9340bf57fc3ed2ab5e5f4fd7d59770e25bf802dcb4b0a6e8",
++  "rows": [
++    {
++      "claim": "early",
++      "side": "parent",
++      "kind": "finite",
++      "outcome": {
++        "return": "cancel returned connect next active disposed active disposed"
++      }
++    },
++    {
++      "claim": "cycles",
++      "side": "parent",
++      "kind": "finite",
++      "outcome": {
++        "return": "connect active disconnect disposed connect active disconnect disposed"
++      }
++    },
++    {
++      "claim": "early",
++      "side": "fix",
++      "kind": "finite",
++      "outcome": {
++        "return": "cancel returned next connect active disconnect disposed connect active disconnect disposed"
++      }
++    },
++    {
++      "claim": "cycles",
++      "side": "fix",
++      "kind": "finite",
++      "outcome": {
++        "return": "connect active disconnect disposed connect active disconnect disposed"
++      }
++    }
++  ],
++  "classpath": {
++    "pins": {
++      "fix": [
++        {
++          "file": "fix/reactor-core-3.8.10-SNAPSHOT.jar",
++          "sha256": "eb4e5b968fcba288ae4f81c8452a177e3ab651a66f169cd4f2dfaf23e05f73f9"
++        },
++        {
++          "file": "dependencies/reactive-streams-1.0.4.jar",
++          "sha256": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28"
++        },
++        {
++          "file": "dependencies/jspecify-1.0.1.jar",
++          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
++        }
++      ],
++      "parent": [
++        {
++          "file": "parent/reactor-core-3.8.10-SNAPSHOT.jar",
++          "sha256": "7462788ecc32df4ce9376951e95dd6d6ed69ce5c88127f2f059f1b2e2ce10d05"
++        },
++        {
++          "file": "dependencies/reactive-streams-1.0.4.jar",
++          "sha256": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28"
++        },
++        {
++          "file": "dependencies/jspecify-1.0.1.jar",
++          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
++        }
++      ]
++    }
++  },
++  "resolution": "58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f",
++  "freshBuilds": "fresh-builds.json",
++  "observations": "observations.json",
++  "jdk": "25.0.5"
++}
+--- /dev/null
++++ b/verification/projects/reactor/reactor-core/4440/23630dfe55bc874ff4e2f375f04380d228f8ec46-4879646289bab14c87c9704fa518b1f1cd55152a/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-4440-21241692/fresh-builds.json
+@@ -0,0 +1,44 @@
++[
++  {
++    "side": "fix",
++    "jar": "reactor-core-3.8.10-SNAPSHOT.jar",
++    "setupSha256": "f53e4741b236a28fe708e81003b1dcbaaa8462ddbbd051bb0eec2399434a87b3",
++    "executedSha256": "eb4e5b968fcba288ae4f81c8452a177e3ab651a66f169cd4f2dfaf23e05f73f9",
++    "level": "fresh-build-receipt",
++    "changedClasses": {
++      "reactor/core/publisher/FluxRefCount$RefCountInner.class": "356068ebd134f752e0dc24d8144583e658a4f0026c7c5a3507e4c152c23b6aca",
++      "reactor/core/publisher/FluxRefCount$RefCountMonitor.class": "8081a3eb12fe7b69d29294bd1d62f0ae2abb4bca0329868c335238ecbd30fc17",
++      "reactor/core/publisher/FluxRefCount.class": "d8294cc152720cea64098f77aef5e04b7b591187670b01f95eb008399050be04",
++      "reactor/core/publisher/FluxRefCountGrace$RefConnection.class": "4c6625d1a1ec33096ba7b9b27f4b9747917dd4a341e322ccf6e12d826d79d7df",
++      "reactor/core/publisher/FluxRefCountGrace$RefCountInner.class": "c09a197358a8df4d2e5915a11130c5c05776f2a6e678464451ae97386be1fe42",
++      "reactor/core/publisher/FluxRefCountGrace.class": "0153ca7d89e7d402a33c4a4352c21bcacf213845961c8c0b903bf4bb6d6b9589"
++    },
++    "memberChanges": {
++      "META-INF/MANIFEST.MF": {
++        "setupSha256": "47f87b6222c55c06612dc455a4c43ce20b7cef3920cd06491b4035ae437a548c",
++        "executedSha256": "34e1ec76d7a24c6c46d986fa40fe95aa4058f88051314a066eded09c7d5179c9"
++      }
++    }
++  },
++  {
++    "side": "parent",
++    "jar": "reactor-core-3.8.10-SNAPSHOT.jar",
++    "setupSha256": "14d2b6d2d7e0bc3c92f85b3e8197f2c0ed629b1a4d78f542169a91d71eb583e0",
++    "executedSha256": "7462788ecc32df4ce9376951e95dd6d6ed69ce5c88127f2f059f1b2e2ce10d05",
++    "level": "fresh-build-receipt",
++    "changedClasses": {
++      "reactor/core/publisher/FluxRefCount$RefCountInner.class": "c7fbceaf9ade99e47217c94fb505e473fac3e2c26e04099080c6c3ce2b8cd316",
++      "reactor/core/publisher/FluxRefCount$RefCountMonitor.class": "8e8a7cc75c8c0363dd094d7773d5dd56103a4d6b69e30c24a386a893f4e261e5",
++      "reactor/core/publisher/FluxRefCount.class": "5099ce44a9acca94d5cfcd1f33bda6340ceef6775816645af22e68ed6b1cf356",
++      "reactor/core/publisher/FluxRefCountGrace$RefConnection.class": "a3d7154ef4bbf160fb6013ce60d7489d9c69e616991fff6ee5692dbca9bfe215",
++      "reactor/core/publisher/FluxRefCountGrace$RefCountInner.class": "12f01d8b720f17bdde8519a897091f1f7db4b25b504c27c17b663d763e5965f5",
++      "reactor/core/publisher/FluxRefCountGrace.class": "4ce75619e74156b1cbfb107b3952dbaddf93cf56169c4076cfc023b692781e70"
++    },
++    "memberChanges": {
++      "META-INF/MANIFEST.MF": {
++        "setupSha256": "becccb365bac42cd61b39822aac63558e34dad2c14123b8c406285e7cfd28ea5",
++        "executedSha256": "9b7025dd2036e7734b4447a68de2ead5350b1834fe72afaf926af369d20e7ae8"
++      }
++    }
++  }
++]
+--- /dev/null
++++ b/verification/projects/reactor/reactor-core/4440/23630dfe55bc874ff4e2f375f04380d228f8ec46-4879646289bab14c87c9704fa518b1f1cd55152a/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-4440-21241692/observations.json
+@@ -0,0 +1,128 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "63f7cc1289810ac2640e116ac2ad2e9ae238895a55593c792f6ba694bc3151b9",
++  "runtimeSha256": "5fac489a5ece2bb2f81eb523ce14e5f917424c251f4e3747bf417a65ac3f28f9",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "2b43c315aeb88f4d7d68703719bd46eb52cea7079f24a0bed7de6271675873f5"
++  },
++  "deployments": {
++    "pins": {
++      "callerClasses": {
++        "PublicCaller$1.class": "9fd5d2adfc187c36d9ca1352d53836d7934ac864ac11057ba9a883d3a2f2e1e8",
++        "PublicCaller.class": "fa369cb481578dc6a305e0d84a48dff34cff260f8e73f07b3f5b7e3977d6b350",
++        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "early",
++          "outcome": {
++            "return": "cancel returned connect next active disposed active disposed"
++          },
++          "classBindings": {
++            "reactor.core.publisher.FluxRefCount": {
++              "entry": "reactor/core/publisher/FluxRefCount.class",
++              "sha256": "5099ce44a9acca94d5cfcd1f33bda6340ceef6775816645af22e68ed6b1cf356",
++              "provider": "reactor-core-3.8.10-SNAPSHOT.jar",
++              "classpathEntry": "parent/reactor-core-3.8.10-SNAPSHOT.jar"
++            },
++            "reactor.core.publisher.FluxPublish": {
++              "entry": "reactor/core/publisher/FluxPublish.class",
++              "sha256": "bf4f2adf25631412b7cfd50be27895f1ca35dbbe0433a8c68cbed272e25d2ac2",
++              "provider": "reactor-core-3.8.10-SNAPSHOT.jar",
++              "classpathEntry": "parent/reactor-core-3.8.10-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "fa369cb481578dc6a305e0d84a48dff34cff260f8e73f07b3f5b7e3977d6b350",
++              "provider": "fix"
++            }
++          },
++          "prediction": "refuted"
++        },
++        {
++          "side": "parent",
++          "id": "cycles",
++          "outcome": {
++            "return": "connect active disconnect disposed connect active disconnect disposed"
++          },
++          "classBindings": {
++            "reactor.core.publisher.FluxRefCount": {
++              "entry": "reactor/core/publisher/FluxRefCount.class",
++              "sha256": "5099ce44a9acca94d5cfcd1f33bda6340ceef6775816645af22e68ed6b1cf356",
++              "provider": "reactor-core-3.8.10-SNAPSHOT.jar",
++              "classpathEntry": "parent/reactor-core-3.8.10-SNAPSHOT.jar"
++            },
++            "reactor.core.publisher.FluxPublish": {
++              "entry": "reactor/core/publisher/FluxPublish.class",
++              "sha256": "bf4f2adf25631412b7cfd50be27895f1ca35dbbe0433a8c68cbed272e25d2ac2",
++              "provider": "reactor-core-3.8.10-SNAPSHOT.jar",
++              "classpathEntry": "parent/reactor-core-3.8.10-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "fa369cb481578dc6a305e0d84a48dff34cff260f8e73f07b3f5b7e3977d6b350",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "early",
++          "outcome": {
++            "return": "cancel returned next connect active disconnect disposed connect active disconnect disposed"
++          },
++          "classBindings": {
++            "reactor.core.publisher.FluxRefCount": {
++              "entry": "reactor/core/publisher/FluxRefCount.class",
++              "sha256": "d8294cc152720cea64098f77aef5e04b7b591187670b01f95eb008399050be04",
++              "provider": "reactor-core-3.8.10-SNAPSHOT.jar",
++              "classpathEntry": "fix/reactor-core-3.8.10-SNAPSHOT.jar"
++            },
++            "reactor.core.publisher.FluxPublish": {
++              "entry": "reactor/core/publisher/FluxPublish.class",
++              "sha256": "bf4f2adf25631412b7cfd50be27895f1ca35dbbe0433a8c68cbed272e25d2ac2",
++              "provider": "reactor-core-3.8.10-SNAPSHOT.jar",
++              "classpathEntry": "fix/reactor-core-3.8.10-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "fa369cb481578dc6a305e0d84a48dff34cff260f8e73f07b3f5b7e3977d6b350",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "cycles",
++          "outcome": {
++            "return": "connect active disconnect disposed connect active disconnect disposed"
++          },
++          "classBindings": {
++            "reactor.core.publisher.FluxRefCount": {
++              "entry": "reactor/core/publisher/FluxRefCount.class",
++              "sha256": "d8294cc152720cea64098f77aef5e04b7b591187670b01f95eb008399050be04",
++              "provider": "reactor-core-3.8.10-SNAPSHOT.jar",
++              "classpathEntry": "fix/reactor-core-3.8.10-SNAPSHOT.jar"
++            },
++            "reactor.core.publisher.FluxPublish": {
++              "entry": "reactor/core/publisher/FluxPublish.class",
++              "sha256": "bf4f2adf25631412b7cfd50be27895f1ca35dbbe0433a8c68cbed272e25d2ac2",
++              "provider": "reactor-core-3.8.10-SNAPSHOT.jar",
++              "classpathEntry": "fix/reactor-core-3.8.10-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "fa369cb481578dc6a305e0d84a48dff34cff260f8e73f07b3f5b7e3977d6b350",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/reactor/reactor-core/4440/23630dfe55bc874ff4e2f375f04380d228f8ec46-4879646289bab14c87c9704fa518b1f1cd55152a/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-4440-21241692/runtime.json
+@@ -0,0 +1,31 @@
++{
++  "cache": "prepared",
++  "jdk": "25.0.5.0+8-tem",
++  "jdkReleaseSha256": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
++  "sha256": {
++    "fix/reactor-core-3.8.10-SNAPSHOT.jar": "eb4e5b968fcba288ae4f81c8452a177e3ab651a66f169cd4f2dfaf23e05f73f9",
++    "dependencies/reactive-streams-1.0.4.jar": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28",
++    "dependencies/jspecify-1.0.1.jar": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66",
++    "parent/reactor-core-3.8.10-SNAPSHOT.jar": "7462788ecc32df4ce9376951e95dd6d6ed69ce5c88127f2f059f1b2e2ce10d05"
++  },
++  "deployments": {
++    "pins": {
++      "classpath": {
++        "fix": [
++          "fix/reactor-core-3.8.10-SNAPSHOT.jar",
++          "dependencies/reactive-streams-1.0.4.jar",
++          "dependencies/jspecify-1.0.1.jar"
++        ],
++        "parent": [
++          "parent/reactor-core-3.8.10-SNAPSHOT.jar",
++          "dependencies/reactive-streams-1.0.4.jar",
++          "dependencies/jspecify-1.0.1.jar"
++        ]
++      },
++      "providers": {
++        "reactor.core.publisher.FluxRefCount": 0,
++        "reactor.core.publisher.FluxPublish": 0
++      }
++    }
++  }
++}

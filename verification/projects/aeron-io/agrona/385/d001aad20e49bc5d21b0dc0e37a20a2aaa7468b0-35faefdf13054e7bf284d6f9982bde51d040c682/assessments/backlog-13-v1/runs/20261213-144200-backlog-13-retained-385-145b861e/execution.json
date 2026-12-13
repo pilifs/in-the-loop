@@ -1,0 +1,220 @@
+{
+  "schema": "project-execution/v1",
+  "job": "20261213-144200-backlog-13-retained-385-145b861e",
+  "url": "https://github.com/aeron-io/agrona/pull/385",
+  "revisions": {
+    "parent": "d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0",
+    "fix": "35faefdf13054e7bf284d6f9982bde51d040c682"
+  },
+  "planSha256": "2183f60b214b8fe75fae49446468c153a12b813e04ad634c3538e3a0872e76e4",
+  "handoffSha256": "c29aca037bd3a912251016849329a7c02b5731cb4c48a129a929f404c9d4c28d",
+  "roleAdmission": {
+    "eligible": [
+      "array-reject",
+      "array-copy",
+      "absolute-reject",
+      "absolute-copy",
+      "relative-reject",
+      "relative-copy",
+      "agrona-reject",
+      "agrona-copy"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "fd31e2051785c3221de5ccbf685694b313ddc58c2dbf5a287d9d5d1f2295d4fd",
+        "jobReceiptSha256": "006d631cb93b54be374bc0806b222ec815559eb1e674750d8ce19583fa85d8ba",
+        "revisions": {
+          "parent": "d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0",
+          "fix": "35faefdf13054e7bf284d6f9982bde51d040c682"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "fd31e2051785c3221de5ccbf685694b313ddc58c2dbf5a287d9d5d1f2295d4fd",
+        "jobReceiptSha256": "006d631cb93b54be374bc0806b222ec815559eb1e674750d8ce19583fa85d8ba",
+        "revisions": {
+          "parent": "d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0",
+          "fix": "35faefdf13054e7bf284d6f9982bde51d040c682"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "adapterSha256": "9ec519b4be57094bf1eaa76e03e558b9f91dfbbfd37c7cc7a8674dab26d4344e",
+  "selectionSha256": "f96133f021e9a4140a767c18cb33a680c0cdd38646e67a4427c0a37ab6fb8aa9",
+  "workKey": "3274dd83f8fa3ca01ca156c4c8263d3e0329bac8d0d8aa946134bb1fa20fa7ac",
+  "rows": [
+    {
+      "claim": "array-reject",
+      "side": "parent",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [31, 32, 33] -> [31, 32, 33]"
+      }
+    },
+    {
+      "claim": "array-copy",
+      "side": "parent",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33] -> [31, 32, 33]"
+      }
+    },
+    {
+      "claim": "absolute-reject",
+      "side": "parent",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3"
+      }
+    },
+    {
+      "claim": "absolute-copy",
+      "side": "parent",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3"
+      }
+    },
+    {
+      "claim": "relative-reject",
+      "side": "parent",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [31, 32, 33]@1/3 -> [31, 32, 33]@1/3"
+      }
+    },
+    {
+      "claim": "relative-copy",
+      "side": "parent",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33]@0/3 -> [31, 32, 33]@3/3"
+      }
+    },
+    {
+      "claim": "agrona-reject",
+      "side": "parent",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src 3:[31, 32, 33] -> 3:[31, 32, 33]"
+      }
+    },
+    {
+      "claim": "agrona-copy",
+      "side": "parent",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src 3:[31, 32, 33] -> 3:[31, 32, 33]"
+      }
+    },
+    {
+      "claim": "array-reject",
+      "side": "fix",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33] -> [31, 32, 33]"
+      }
+    },
+    {
+      "claim": "array-copy",
+      "side": "fix",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33] -> [31, 32, 33]"
+      }
+    },
+    {
+      "claim": "absolute-reject",
+      "side": "fix",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3"
+      }
+    },
+    {
+      "claim": "absolute-copy",
+      "side": "fix",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3"
+      }
+    },
+    {
+      "claim": "relative-reject",
+      "side": "fix",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33]@1/3 -> [31, 32, 33]@1/3"
+      }
+    },
+    {
+      "claim": "relative-copy",
+      "side": "fix",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33]@0/3 -> [31, 32, 33]@3/3"
+      }
+    },
+    {
+      "claim": "agrona-reject",
+      "side": "fix",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src 3:[31, 32, 33] -> 3:[31, 32, 33]"
+      }
+    },
+    {
+      "claim": "agrona-copy",
+      "side": "fix",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src 3:[31, 32, 33] -> 3:[31, 32, 33]"
+      }
+    }
+  ],
+  "classpath": {
+    "pins": {
+      "fix": [
+        {
+          "file": "fix/agrona-2.7.0-SNAPSHOT.jar",
+          "sha256": "1a698663fcb8c433f192186fbe4f0cea71600349f8cbc77b68ccc0ec33ca1445"
+        }
+      ],
+      "parent": [
+        {
+          "file": "parent/agrona-2.7.0-SNAPSHOT.jar",
+          "sha256": "c286064b4d81ee1dd5413ec08fefcf5e7eab727d3d8557f66c4a025ee07122a8"
+        }
+      ]
+    }
+  },
+  "resolution": "fd31e2051785c3221de5ccbf685694b313ddc58c2dbf5a287d9d5d1f2295d4fd",
+  "freshBuilds": "fresh-builds.json",
+  "observations": "observations.json",
+  "jdk": "25.0.5"
+}

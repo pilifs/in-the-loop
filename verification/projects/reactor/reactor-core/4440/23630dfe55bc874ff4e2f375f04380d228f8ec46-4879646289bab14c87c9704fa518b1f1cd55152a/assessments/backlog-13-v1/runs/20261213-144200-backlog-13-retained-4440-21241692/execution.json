@@ -1,0 +1,134 @@
+{
+  "schema": "project-execution/v1",
+  "job": "20261213-144200-backlog-13-retained-4440-21241692",
+  "url": "https://github.com/reactor/reactor-core/pull/4440",
+  "revisions": {
+    "parent": "23630dfe55bc874ff4e2f375f04380d228f8ec46",
+    "fix": "4879646289bab14c87c9704fa518b1f1cd55152a"
+  },
+  "planSha256": "ac57158ff4f4b28955c0962aa36e033d5595f7bee414dc875c40b99fc8179e55",
+  "handoffSha256": "691103945e50b73bc1ec917bef7735a88cf8823dc37442a91d6d7c5b7603b12e",
+  "roleAdmission": {
+    "eligible": [
+      "early",
+      "cycles"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f",
+        "jobReceiptSha256": "b7ff0702f9778d8fa6564193f43b36d7965da5501fb0deb4bda8a728f9e84727",
+        "revisions": {
+          "parent": "23630dfe55bc874ff4e2f375f04380d228f8ec46",
+          "fix": "4879646289bab14c87c9704fa518b1f1cd55152a"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f",
+        "jobReceiptSha256": "b7ff0702f9778d8fa6564193f43b36d7965da5501fb0deb4bda8a728f9e84727",
+        "revisions": {
+          "parent": "23630dfe55bc874ff4e2f375f04380d228f8ec46",
+          "fix": "4879646289bab14c87c9704fa518b1f1cd55152a"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "adapterSha256": "9ec519b4be57094bf1eaa76e03e558b9f91dfbbfd37c7cc7a8674dab26d4344e",
+  "selectionSha256": "27c1efa6d44ac370f3c1eedcc718f1a4f288935ecb99d3debd33d4953798e0d5",
+  "workKey": "2bdf75ec112722af9340bf57fc3ed2ab5e5f4fd7d59770e25bf802dcb4b0a6e8",
+  "rows": [
+    {
+      "claim": "early",
+      "side": "parent",
+      "kind": "finite",
+      "outcome": {
+        "return": "cancel returned connect next active disposed active disposed"
+      }
+    },
+    {
+      "claim": "cycles",
+      "side": "parent",
+      "kind": "finite",
+      "outcome": {
+        "return": "connect active disconnect disposed connect active disconnect disposed"
+      }
+    },
+    {
+      "claim": "early",
+      "side": "fix",
+      "kind": "finite",
+      "outcome": {
+        "return": "cancel returned next connect active disconnect disposed connect active disconnect disposed"
+      }
+    },
+    {
+      "claim": "cycles",
+      "side": "fix",
+      "kind": "finite",
+      "outcome": {
+        "return": "connect active disconnect disposed connect active disconnect disposed"
+      }
+    }
+  ],
+  "classpath": {
+    "pins": {
+      "fix": [
+        {
+          "file": "fix/reactor-core-3.8.10-SNAPSHOT.jar",
+          "sha256": "eb4e5b968fcba288ae4f81c8452a177e3ab651a66f169cd4f2dfaf23e05f73f9"
+        },
+        {
+          "file": "dependencies/reactive-streams-1.0.4.jar",
+          "sha256": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28"
+        },
+        {
+          "file": "dependencies/jspecify-1.0.1.jar",
+          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
+        }
+      ],
+      "parent": [
+        {
+          "file": "parent/reactor-core-3.8.10-SNAPSHOT.jar",
+          "sha256": "7462788ecc32df4ce9376951e95dd6d6ed69ce5c88127f2f059f1b2e2ce10d05"
+        },
+        {
+          "file": "dependencies/reactive-streams-1.0.4.jar",
+          "sha256": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28"
+        },
+        {
+          "file": "dependencies/jspecify-1.0.1.jar",
+          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
+        }
+      ]
+    }
+  },
+  "resolution": "58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f",
+  "freshBuilds": "fresh-builds.json",
+  "observations": "observations.json",
+  "jdk": "25.0.5"
+}

@@ -1,0 +1,842 @@
+--- /dev/null
++++ b/verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-385-145b861e/execution.json
+@@ -0,0 +1,220 @@
++{
++  "schema": "project-execution/v1",
++  "job": "20261213-144200-backlog-13-retained-385-145b861e",
++  "url": "https://github.com/aeron-io/agrona/pull/385",
++  "revisions": {
++    "parent": "d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0",
++    "fix": "35faefdf13054e7bf284d6f9982bde51d040c682"
++  },
++  "planSha256": "2183f60b214b8fe75fae49446468c153a12b813e04ad634c3538e3a0872e76e4",
++  "handoffSha256": "c29aca037bd3a912251016849329a7c02b5731cb4c48a129a929f404c9d4c28d",
++  "roleAdmission": {
++    "eligible": [
++      "array-reject",
++      "array-copy",
++      "absolute-reject",
++      "absolute-copy",
++      "relative-reject",
++      "relative-copy",
++      "agrona-reject",
++      "agrona-copy"
++    ],
++    "blocked": {},
++    "prepared": {
++      "compile": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "25.0.5+8-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++        },
++        "resolved": {
++          "version": "25.0.5+8-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++        },
++        "receiptKey": "fd31e2051785c3221de5ccbf685694b313ddc58c2dbf5a287d9d5d1f2295d4fd",
++        "jobReceiptSha256": "006d631cb93b54be374bc0806b222ec815559eb1e674750d8ce19583fa85d8ba",
++        "revisions": {
++          "parent": "d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0",
++          "fix": "35faefdf13054e7bf284d6f9982bde51d040c682"
++        }
++      },
++      "observation": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "25.0.5+8-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++        },
++        "resolved": {
++          "version": "25.0.5+8-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++        },
++        "receiptKey": "fd31e2051785c3221de5ccbf685694b313ddc58c2dbf5a287d9d5d1f2295d4fd",
++        "jobReceiptSha256": "006d631cb93b54be374bc0806b222ec815559eb1e674750d8ce19583fa85d8ba",
++        "revisions": {
++          "parent": "d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0",
++          "fix": "35faefdf13054e7bf284d6f9982bde51d040c682"
++        }
++      }
++    },
++    "roleStops": {}
++  },
++  "adapterSha256": "9ec519b4be57094bf1eaa76e03e558b9f91dfbbfd37c7cc7a8674dab26d4344e",
++  "selectionSha256": "f96133f021e9a4140a767c18cb33a680c0cdd38646e67a4427c0a37ab6fb8aa9",
++  "workKey": "3274dd83f8fa3ca01ca156c4c8263d3e0329bac8d0d8aa946134bb1fa20fa7ac",
++  "rows": [
++    {
++      "claim": "array-reject",
++      "side": "parent",
++      "kind": "finite",
++      "outcome": {
++        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [31, 32, 33] -> [31, 32, 33]"
++      }
++    },
++    {
++      "claim": "array-copy",
++      "side": "parent",
++      "kind": "finite",
++      "outcome": {
++        "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33] -> [31, 32, 33]"
++      }
++    },
++    {
++      "claim": "absolute-reject",
++      "side": "parent",
++      "kind": "finite",
++      "outcome": {
++        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3"
++      }
++    },
++    {
++      "claim": "absolute-copy",
++      "side": "parent",
++      "kind": "finite",
++      "outcome": {
++        "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3"
++      }
++    },
++    {
++      "claim": "relative-reject",
++      "side": "parent",
++      "kind": "finite",
++      "outcome": {
++        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [31, 32, 33]@1/3 -> [31, 32, 33]@1/3"
++      }
++    },
++    {
++      "claim": "relative-copy",
++      "side": "parent",
++      "kind": "finite",
++      "outcome": {
++        "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33]@0/3 -> [31, 32, 33]@3/3"
++      }
++    },
++    {
++      "claim": "agrona-reject",
++      "side": "parent",
++      "kind": "finite",
++      "outcome": {
++        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src 3:[31, 32, 33] -> 3:[31, 32, 33]"
++      }
++    },
++    {
++      "claim": "agrona-copy",
++      "side": "parent",
++      "kind": "finite",
++      "outcome": {
++        "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src 3:[31, 32, 33] -> 3:[31, 32, 33]"
++      }
++    },
++    {
++      "claim": "array-reject",
++      "side": "fix",
++      "kind": "finite",
++      "outcome": {
++        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33] -> [31, 32, 33]"
++      }
++    },
++    {
++      "claim": "array-copy",
++      "side": "fix",
++      "kind": "finite",
++      "outcome": {
++        "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33] -> [31, 32, 33]"
++      }
++    },
++    {
++      "claim": "absolute-reject",
++      "side": "fix",
++      "kind": "finite",
++      "outcome": {
++        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3"
++      }
++    },
++    {
++      "claim": "absolute-copy",
++      "side": "fix",
++      "kind": "finite",
++      "outcome": {
++        "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3"
++      }
++    },
++    {
++      "claim": "relative-reject",
++      "side": "fix",
++      "kind": "finite",
++      "outcome": {
++        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33]@1/3 -> [31, 32, 33]@1/3"
++      }
++    },
++    {
++      "claim": "relative-copy",
++      "side": "fix",
++      "kind": "finite",
++      "outcome": {
++        "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33]@0/3 -> [31, 32, 33]@3/3"
++      }
++    },
++    {
++      "claim": "agrona-reject",
++      "side": "fix",
++      "kind": "finite",
++      "outcome": {
++        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src 3:[31, 32, 33] -> 3:[31, 32, 33]"
++      }
++    },
++    {
++      "claim": "agrona-copy",
++      "side": "fix",
++      "kind": "finite",
++      "outcome": {
++        "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src 3:[31, 32, 33] -> 3:[31, 32, 33]"
++      }
++    }
++  ],
++  "classpath": {
++    "pins": {
++      "fix": [
++        {
++          "file": "fix/agrona-2.7.0-SNAPSHOT.jar",
++          "sha256": "1a698663fcb8c433f192186fbe4f0cea71600349f8cbc77b68ccc0ec33ca1445"
++        }
++      ],
++      "parent": [
++        {
++          "file": "parent/agrona-2.7.0-SNAPSHOT.jar",
++          "sha256": "c286064b4d81ee1dd5413ec08fefcf5e7eab727d3d8557f66c4a025ee07122a8"
++        }
++      ]
++    }
++  },
++  "resolution": "fd31e2051785c3221de5ccbf685694b313ddc58c2dbf5a287d9d5d1f2295d4fd",
++  "freshBuilds": "fresh-builds.json",
++  "observations": "observations.json",
++  "jdk": "25.0.5"
++}
+--- /dev/null
++++ b/verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-385-145b861e/fresh-builds.json
+@@ -0,0 +1,34 @@
++[
++  {
++    "side": "fix",
++    "jar": "agrona-2.7.0-SNAPSHOT.jar",
++    "setupSha256": "d18261595d3e16c63cecadf59831e3ca627cd97217cb3eb5fa86048008f8b222",
++    "executedSha256": "1a698663fcb8c433f192186fbe4f0cea71600349f8cbc77b68ccc0ec33ca1445",
++    "level": "fresh-build-receipt",
++    "changedClasses": {
++      "org/agrona/AbstractMutableDirectBuffer.class": "64019b1b3f1bb366ded21827bb5f709a40192649838e0e6e156e4c2ac1b8b0b5"
++    },
++    "memberChanges": {
++      "org/agrona/UnsafeApi.class": {
++        "setupSha256": "fbcc3170878fcc191ea0dbcac2632b9864ca3553e4f1a8ff8486c6340939424f",
++        "executedSha256": "216281655538c516ae07ab24c19f5aa29c0649c7fa68429b1f3f739cde1f32a5"
++      }
++    }
++  },
++  {
++    "side": "parent",
++    "jar": "agrona-2.7.0-SNAPSHOT.jar",
++    "setupSha256": "56f91327c0ddff4c9f42da19b3b8f46c5861bb8d478bc6b12aae38403e6acb08",
++    "executedSha256": "c286064b4d81ee1dd5413ec08fefcf5e7eab727d3d8557f66c4a025ee07122a8",
++    "level": "fresh-build-receipt",
++    "changedClasses": {
++      "org/agrona/AbstractMutableDirectBuffer.class": "d82abf61cc9a42da645dc98c8bae7f8d59420142e9bde73e9a9d604e0e2f643d"
++    },
++    "memberChanges": {
++      "org/agrona/UnsafeApi.class": {
++        "setupSha256": "a28187efd29b5f90428e5c63ac064b3258ce4792606ba57fad0fbbc19e7cb49a",
++        "executedSha256": "66e795308774a8ef46349110863d933a53ba9cf14b4a2fc6f23d81e907e0f5bb"
++      }
++    }
++  }
++]
+--- /dev/null
++++ b/verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-385-145b861e/observations.json
+@@ -0,0 +1,547 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "3084f8e2f575d6e79854a6e2615d291bd002d289e27d82f57cc06fa6aa76cafd",
++  "runtimeSha256": "0672a35b42d4f801ff37276124cbc3668cdaef986983b79c416f602b57c4c34d",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "8ccc51b16aa6b17f376c15d16f13b016d85c6f7e701f254597b2fe2b1a5db8db"
++  },
++  "deployments": {
++    "pins": {
++      "callerClasses": {
++        "PublicCaller.class": "b8d928c6529005b8ee6cfcf6d06cd6f16e03b154ca32044cdc95bf211339e305",
++        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "array-reject",
++          "outcome": {
++            "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [31, 32, 33] -> [31, 32, 33]"
++          },
++          "classBindings": {
++            "org.agrona.AbstractMutableDirectBuffer": {
++              "entry": "org/agrona/AbstractMutableDirectBuffer.class",
++              "sha256": "d82abf61cc9a42da645dc98c8bae7f8d59420142e9bde73e9a9d604e0e2f643d",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "org.agrona.ExpandableArrayBuffer": {
++              "entry": "org/agrona/ExpandableArrayBuffer.class",
++              "sha256": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "org.agrona.UnsafeApi": {
++              "entry": "org/agrona/UnsafeApi.class",
++              "sha256": "66e795308774a8ef46349110863d933a53ba9cf14b4a2fc6f23d81e907e0f5bb",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "b8d928c6529005b8ee6cfcf6d06cd6f16e03b154ca32044cdc95bf211339e305",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "array-copy",
++          "outcome": {
++            "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33] -> [31, 32, 33]"
++          },
++          "classBindings": {
++            "org.agrona.AbstractMutableDirectBuffer": {
++              "entry": "org/agrona/AbstractMutableDirectBuffer.class",
++              "sha256": "d82abf61cc9a42da645dc98c8bae7f8d59420142e9bde73e9a9d604e0e2f643d",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "org.agrona.ExpandableArrayBuffer": {
++              "entry": "org/agrona/ExpandableArrayBuffer.class",
++              "sha256": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "org.agrona.UnsafeApi": {
++              "entry": "org/agrona/UnsafeApi.class",
++              "sha256": "66e795308774a8ef46349110863d933a53ba9cf14b4a2fc6f23d81e907e0f5bb",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "b8d928c6529005b8ee6cfcf6d06cd6f16e03b154ca32044cdc95bf211339e305",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "absolute-reject",
++          "outcome": {
++            "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3"
++          },
++          "classBindings": {
++            "org.agrona.AbstractMutableDirectBuffer": {
++              "entry": "org/agrona/AbstractMutableDirectBuffer.class",
++              "sha256": "d82abf61cc9a42da645dc98c8bae7f8d59420142e9bde73e9a9d604e0e2f643d",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "org.agrona.ExpandableArrayBuffer": {
++              "entry": "org/agrona/ExpandableArrayBuffer.class",
++              "sha256": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "org.agrona.UnsafeApi": {
++              "entry": "org/agrona/UnsafeApi.class",
++              "sha256": "66e795308774a8ef46349110863d933a53ba9cf14b4a2fc6f23d81e907e0f5bb",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "b8d928c6529005b8ee6cfcf6d06cd6f16e03b154ca32044cdc95bf211339e305",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "absolute-copy",
++          "outcome": {
++            "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3"
++          },
++          "classBindings": {
++            "org.agrona.AbstractMutableDirectBuffer": {
++              "entry": "org/agrona/AbstractMutableDirectBuffer.class",
++              "sha256": "d82abf61cc9a42da645dc98c8bae7f8d59420142e9bde73e9a9d604e0e2f643d",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "org.agrona.ExpandableArrayBuffer": {
++              "entry": "org/agrona/ExpandableArrayBuffer.class",
++              "sha256": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "org.agrona.UnsafeApi": {
++              "entry": "org/agrona/UnsafeApi.class",
++              "sha256": "66e795308774a8ef46349110863d933a53ba9cf14b4a2fc6f23d81e907e0f5bb",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "b8d928c6529005b8ee6cfcf6d06cd6f16e03b154ca32044cdc95bf211339e305",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "relative-reject",
++          "outcome": {
++            "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [31, 32, 33]@1/3 -> [31, 32, 33]@1/3"
++          },
++          "classBindings": {
++            "org.agrona.AbstractMutableDirectBuffer": {
++              "entry": "org/agrona/AbstractMutableDirectBuffer.class",
++              "sha256": "d82abf61cc9a42da645dc98c8bae7f8d59420142e9bde73e9a9d604e0e2f643d",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "org.agrona.ExpandableArrayBuffer": {
++              "entry": "org/agrona/ExpandableArrayBuffer.class",
++              "sha256": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "org.agrona.UnsafeApi": {
++              "entry": "org/agrona/UnsafeApi.class",
++              "sha256": "66e795308774a8ef46349110863d933a53ba9cf14b4a2fc6f23d81e907e0f5bb",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "b8d928c6529005b8ee6cfcf6d06cd6f16e03b154ca32044cdc95bf211339e305",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "relative-copy",
++          "outcome": {
++            "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33]@0/3 -> [31, 32, 33]@3/3"
++          },
++          "classBindings": {
++            "org.agrona.AbstractMutableDirectBuffer": {
++              "entry": "org/agrona/AbstractMutableDirectBuffer.class",
++              "sha256": "d82abf61cc9a42da645dc98c8bae7f8d59420142e9bde73e9a9d604e0e2f643d",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "org.agrona.ExpandableArrayBuffer": {
++              "entry": "org/agrona/ExpandableArrayBuffer.class",
++              "sha256": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "org.agrona.UnsafeApi": {
++              "entry": "org/agrona/UnsafeApi.class",
++              "sha256": "66e795308774a8ef46349110863d933a53ba9cf14b4a2fc6f23d81e907e0f5bb",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "b8d928c6529005b8ee6cfcf6d06cd6f16e03b154ca32044cdc95bf211339e305",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "agrona-reject",
++          "outcome": {
++            "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src 3:[31, 32, 33] -> 3:[31, 32, 33]"
++          },
++          "classBindings": {
++            "org.agrona.AbstractMutableDirectBuffer": {
++              "entry": "org/agrona/AbstractMutableDirectBuffer.class",
++              "sha256": "d82abf61cc9a42da645dc98c8bae7f8d59420142e9bde73e9a9d604e0e2f643d",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "org.agrona.ExpandableArrayBuffer": {
++              "entry": "org/agrona/ExpandableArrayBuffer.class",
++              "sha256": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "org.agrona.UnsafeApi": {
++              "entry": "org/agrona/UnsafeApi.class",
++              "sha256": "66e795308774a8ef46349110863d933a53ba9cf14b4a2fc6f23d81e907e0f5bb",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "b8d928c6529005b8ee6cfcf6d06cd6f16e03b154ca32044cdc95bf211339e305",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "agrona-copy",
++          "outcome": {
++            "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src 3:[31, 32, 33] -> 3:[31, 32, 33]"
++          },
++          "classBindings": {
++            "org.agrona.AbstractMutableDirectBuffer": {
++              "entry": "org/agrona/AbstractMutableDirectBuffer.class",
++              "sha256": "d82abf61cc9a42da645dc98c8bae7f8d59420142e9bde73e9a9d604e0e2f643d",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "org.agrona.ExpandableArrayBuffer": {
++              "entry": "org/agrona/ExpandableArrayBuffer.class",
++              "sha256": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "org.agrona.UnsafeApi": {
++              "entry": "org/agrona/UnsafeApi.class",
++              "sha256": "66e795308774a8ef46349110863d933a53ba9cf14b4a2fc6f23d81e907e0f5bb",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "parent/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "b8d928c6529005b8ee6cfcf6d06cd6f16e03b154ca32044cdc95bf211339e305",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "array-reject",
++          "outcome": {
++            "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33] -> [31, 32, 33]"
++          },
++          "classBindings": {
++            "org.agrona.AbstractMutableDirectBuffer": {
++              "entry": "org/agrona/AbstractMutableDirectBuffer.class",
++              "sha256": "64019b1b3f1bb366ded21827bb5f709a40192649838e0e6e156e4c2ac1b8b0b5",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "org.agrona.ExpandableArrayBuffer": {
++              "entry": "org/agrona/ExpandableArrayBuffer.class",
++              "sha256": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "org.agrona.UnsafeApi": {
++              "entry": "org/agrona/UnsafeApi.class",
++              "sha256": "216281655538c516ae07ab24c19f5aa29c0649c7fa68429b1f3f739cde1f32a5",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "b8d928c6529005b8ee6cfcf6d06cd6f16e03b154ca32044cdc95bf211339e305",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "array-copy",
++          "outcome": {
++            "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33] -> [31, 32, 33]"
++          },
++          "classBindings": {
++            "org.agrona.AbstractMutableDirectBuffer": {
++              "entry": "org/agrona/AbstractMutableDirectBuffer.class",
++              "sha256": "64019b1b3f1bb366ded21827bb5f709a40192649838e0e6e156e4c2ac1b8b0b5",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "org.agrona.ExpandableArrayBuffer": {
++              "entry": "org/agrona/ExpandableArrayBuffer.class",
++              "sha256": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "org.agrona.UnsafeApi": {
++              "entry": "org/agrona/UnsafeApi.class",
++              "sha256": "216281655538c516ae07ab24c19f5aa29c0649c7fa68429b1f3f739cde1f32a5",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "b8d928c6529005b8ee6cfcf6d06cd6f16e03b154ca32044cdc95bf211339e305",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "absolute-reject",
++          "outcome": {
++            "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3"
++          },
++          "classBindings": {
++            "org.agrona.AbstractMutableDirectBuffer": {
++              "entry": "org/agrona/AbstractMutableDirectBuffer.class",
++              "sha256": "64019b1b3f1bb366ded21827bb5f709a40192649838e0e6e156e4c2ac1b8b0b5",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "org.agrona.ExpandableArrayBuffer": {
++              "entry": "org/agrona/ExpandableArrayBuffer.class",
++              "sha256": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "org.agrona.UnsafeApi": {
++              "entry": "org/agrona/UnsafeApi.class",
++              "sha256": "216281655538c516ae07ab24c19f5aa29c0649c7fa68429b1f3f739cde1f32a5",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "b8d928c6529005b8ee6cfcf6d06cd6f16e03b154ca32044cdc95bf211339e305",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "absolute-copy",
++          "outcome": {
++            "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3"
++          },
++          "classBindings": {
++            "org.agrona.AbstractMutableDirectBuffer": {
++              "entry": "org/agrona/AbstractMutableDirectBuffer.class",
++              "sha256": "64019b1b3f1bb366ded21827bb5f709a40192649838e0e6e156e4c2ac1b8b0b5",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "org.agrona.ExpandableArrayBuffer": {
++              "entry": "org/agrona/ExpandableArrayBuffer.class",
++              "sha256": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "org.agrona.UnsafeApi": {
++              "entry": "org/agrona/UnsafeApi.class",
++              "sha256": "216281655538c516ae07ab24c19f5aa29c0649c7fa68429b1f3f739cde1f32a5",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "b8d928c6529005b8ee6cfcf6d06cd6f16e03b154ca32044cdc95bf211339e305",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "relative-reject",
++          "outcome": {
++            "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33]@1/3 -> [31, 32, 33]@1/3"
++          },
++          "classBindings": {
++            "org.agrona.AbstractMutableDirectBuffer": {
++              "entry": "org/agrona/AbstractMutableDirectBuffer.class",
++              "sha256": "64019b1b3f1bb366ded21827bb5f709a40192649838e0e6e156e4c2ac1b8b0b5",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "org.agrona.ExpandableArrayBuffer": {
++              "entry": "org/agrona/ExpandableArrayBuffer.class",
++              "sha256": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "org.agrona.UnsafeApi": {
++              "entry": "org/agrona/UnsafeApi.class",
++              "sha256": "216281655538c516ae07ab24c19f5aa29c0649c7fa68429b1f3f739cde1f32a5",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "b8d928c6529005b8ee6cfcf6d06cd6f16e03b154ca32044cdc95bf211339e305",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "relative-copy",
++          "outcome": {
++            "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33]@0/3 -> [31, 32, 33]@3/3"
++          },
++          "classBindings": {
++            "org.agrona.AbstractMutableDirectBuffer": {
++              "entry": "org/agrona/AbstractMutableDirectBuffer.class",
++              "sha256": "64019b1b3f1bb366ded21827bb5f709a40192649838e0e6e156e4c2ac1b8b0b5",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "org.agrona.ExpandableArrayBuffer": {
++              "entry": "org/agrona/ExpandableArrayBuffer.class",
++              "sha256": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "org.agrona.UnsafeApi": {
++              "entry": "org/agrona/UnsafeApi.class",
++              "sha256": "216281655538c516ae07ab24c19f5aa29c0649c7fa68429b1f3f739cde1f32a5",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "b8d928c6529005b8ee6cfcf6d06cd6f16e03b154ca32044cdc95bf211339e305",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "agrona-reject",
++          "outcome": {
++            "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src 3:[31, 32, 33] -> 3:[31, 32, 33]"
++          },
++          "classBindings": {
++            "org.agrona.AbstractMutableDirectBuffer": {
++              "entry": "org/agrona/AbstractMutableDirectBuffer.class",
++              "sha256": "64019b1b3f1bb366ded21827bb5f709a40192649838e0e6e156e4c2ac1b8b0b5",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "org.agrona.ExpandableArrayBuffer": {
++              "entry": "org/agrona/ExpandableArrayBuffer.class",
++              "sha256": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "org.agrona.UnsafeApi": {
++              "entry": "org/agrona/UnsafeApi.class",
++              "sha256": "216281655538c516ae07ab24c19f5aa29c0649c7fa68429b1f3f739cde1f32a5",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "b8d928c6529005b8ee6cfcf6d06cd6f16e03b154ca32044cdc95bf211339e305",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "agrona-copy",
++          "outcome": {
++            "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src 3:[31, 32, 33] -> 3:[31, 32, 33]"
++          },
++          "classBindings": {
++            "org.agrona.AbstractMutableDirectBuffer": {
++              "entry": "org/agrona/AbstractMutableDirectBuffer.class",
++              "sha256": "64019b1b3f1bb366ded21827bb5f709a40192649838e0e6e156e4c2ac1b8b0b5",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "org.agrona.ExpandableArrayBuffer": {
++              "entry": "org/agrona/ExpandableArrayBuffer.class",
++              "sha256": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "org.agrona.UnsafeApi": {
++              "entry": "org/agrona/UnsafeApi.class",
++              "sha256": "216281655538c516ae07ab24c19f5aa29c0649c7fa68429b1f3f739cde1f32a5",
++              "provider": "agrona-2.7.0-SNAPSHOT.jar",
++              "classpathEntry": "fix/agrona-2.7.0-SNAPSHOT.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "b8d928c6529005b8ee6cfcf6d06cd6f16e03b154ca32044cdc95bf211339e305",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-385-145b861e/runtime.json
+@@ -0,0 +1,29 @@
++{
++  "cache": "prepared",
++  "jdk": "25.0.5.0+8-tem",
++  "jdkReleaseSha256": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
++  "sha256": {
++    "fix/agrona-2.7.0-SNAPSHOT.jar": "1a698663fcb8c433f192186fbe4f0cea71600349f8cbc77b68ccc0ec33ca1445",
++    "parent/agrona-2.7.0-SNAPSHOT.jar": "c286064b4d81ee1dd5413ec08fefcf5e7eab727d3d8557f66c4a025ee07122a8"
++  },
++  "deployments": {
++    "pins": {
++      "classpath": {
++        "fix": [
++          "fix/agrona-2.7.0-SNAPSHOT.jar"
++        ],
++        "parent": [
++          "parent/agrona-2.7.0-SNAPSHOT.jar"
++        ]
++      },
++      "providers": {
++        "org.agrona.AbstractMutableDirectBuffer": 0,
++        "org.agrona.ExpandableArrayBuffer": 0,
++        "org.agrona.UnsafeApi": 0
++      },
++      "openModules": [
++        "java.base/jdk.internal.misc"
++      ]
++    }
++  }
++}

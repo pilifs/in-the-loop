@@ -1,0 +1,468 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261213-144200-backlog-13-retained-385-145b861e",
+  "title": "Review https://github.com/aeron-io/agrona/pull/385 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 3.4s, peak 100.6 MiB (estimated 1m00s, 1.0 GiB); 4 output file(s) changed",
+  "attention": [
+    "step 1 (Check registered project claims) was held back 1.8s by its 1-CPU quota in 3.4s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/13/20261213-144200-backlog-13-retained-385-145b861e.json",
+    "sha256": "c55658dd8ecfd51a07e5a05d85ab2ac74e0d75d57c6907af441e232f0ef02e94",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261213-144200-backlog-13-retained-385-145b861e",
+      "title": "Review https://github.com/aeron-io/agrona/pull/385 on the pinned landed change",
+      "description": "Check rejected Java copies before any further receiver operation",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm"
+        ]
+      },
+      "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+      "case": "pr-agrona-385-e9e520b83be8",
+      "batch": {
+        "id": "backlog-13-retained",
+        "row": "385",
+        "work": "145b861e5d09e9cb0c74ed21b902995e0a1504c8a152fe25e2147383e90f7c10"
+      },
+      "submitted": {
+        "at": "2026-12-13T14:42:00Z"
+      },
+      "needs": [
+        {
+          "readiness": "b8dbe120b22fd42246c16a8c6029bd8b9bd9ee16fe906c3f9f78c6f690de5edf"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "1G",
+        "duration": "1m",
+        "timeout": "5m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check registered project claims",
+          "run": "python3 verification/experiments/proof-backlog-sweep/replay.py verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1 3274dd83f8fa3ca01ca156c4c8263d3e0329bac8d0d8aa946134bb1fa20fa7ac 9ec519b4be57094bf1eaa76e03e558b9f91dfbbfd37c7cc7a8674dab26d4344e f96133f021e9a4140a767c18cb33a680c0cdd38646e67a4427c0a37ab6fb8aa9",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1/runs"
+      ]
+    }
+  },
+  "sourceCommit": "bd039cc7b8c499dad1387ce898563e52b0e88d35",
+  "runnerRoles": {
+    "source": "bd039cc7b8c499dad1387ce898563e52b0e88d35",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "4b57efdb0d5865802299b3e0ff34524abcb4935b",
+        "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "b8dbe120b22fd42246c16a8c6029bd8b9bd9ee16fe906c3f9f78c6f690de5edf",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261213-144918-resolve-b8dbe120b22f-open-retained-paire",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "4b57efdb0d5865802299b3e0ff34524abcb4935b",
+        "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-13T14:58:04+00:00",
+  "finishedAt": "2026-12-13T14:58:42+00:00",
+  "wallSeconds": 38.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2967799,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+      "commit": "4b57efdb0d5865802299b3e0ff34524abcb4935b",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 1610612736,
+    "timeoutSeconds": 300.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 1073741824,
+    "durationSeconds": 60.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 105447424,
+    "wallSeconds": 3.4,
+    "cpuSeconds": 3.2,
+    "memoryOfEstimate": 0.1,
+    "durationOfEstimate": 0.06
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check registered project claims",
+      "run": "python3 verification/experiments/proof-backlog-sweep/replay.py verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1 3274dd83f8fa3ca01ca156c4c8263d3e0329bac8d0d8aa946134bb1fa20fa7ac 9ec519b4be57094bf1eaa76e03e558b9f91dfbbfd37c7cc7a8674dab26d4344e f96133f021e9a4140a767c18cb33a680c0cdd38646e67a4427c0a37ab6fb8aa9",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 300.0,
+      "cancelled": false,
+      "wallSeconds": 3.426,
+      "cpuSeconds": 3.173,
+      "cpuThrottledSeconds": 1.777,
+      "peakMemoryBytes": 105447424,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-registered-project-claim.log",
+        "lines": 16,
+        "bytes": 2444,
+        "sha256": "674ff278f2b51f97494f128a354e620c0e48475e3fc9b39da9031b8664618690",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pins parent array-reject {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [31, 32, 33] -> [31, 32, 33]'}",
+        "pins parent array-copy {'return': 'bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33] -> [31, 32, 33]'}",
+        "pins parent absolute-reject {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3'}",
+        "pins parent absolute-copy {'return': 'bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3'}",
+        "pins parent relative-reject {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [31, 32, 33]@1/3 -> [31, 32, 33]@1/3'}",
+        "pins parent relative-copy {'return': 'bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33]@0/3 -> [31, 32, 33]@3/3'}",
+        "pins parent agrona-reject {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src 3:[31, 32, 33] -> 3:[31, 32, 33]'}",
+        "pins parent agrona-copy {'return': 'bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src 3:[31, 32, 33] -> 3:[31, 32, 33]'}",
+        "pins fix array-reject {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33] -> [31, 32, 33]'}",
+        "pins fix array-copy {'return': 'bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33] -> [31, 32, 33]'}",
+        "pins fix absolute-reject {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3'}",
+        "pins fix absolute-copy {'return': 'bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3'}",
+        "pins fix relative-reject {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33]@1/3 -> [31, 32, 33]@1/3'}",
+        "pins fix relative-copy {'return': 'bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33]@0/3 -> [31, 32, 33]@3/3'}",
+        "pins fix agrona-reject {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src 3:[31, 32, 33] -> 3:[31, 32, 33]'}",
+        "pins fix agrona-copy {'return': 'bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src 3:[31, 32, 33] -> 3:[31, 32, 33]'}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-385-145b861e/execution.json",
+      "change": "added",
+      "bytes": 7340,
+      "sha256": "877f968ccfc1c49d50f3b1248010c0a9ee9388fed7f0d8d79088579478b6d22a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-385-145b861e/fresh-builds.json",
+      "change": "added",
+      "bytes": 1390,
+      "sha256": "b310b9091d6e988f14d779ce4889d1b679d97e9768ca2c89c122ea3382ddf9df",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-385-145b861e/observations.json",
+      "change": "added",
+      "bytes": 25682,
+      "sha256": "8636ba6792926036ba2c9e0033d7451387833ebb39f1c2a4787ba849b154281a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-385-145b861e/runtime.json",
+      "change": "added",
+      "bytes": 826,
+      "sha256": "0672a35b42d4f801ff37276124cbc3668cdaef986983b79c416f602b57c4c34d",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-13T17:45:17+00:00",
+    "applied": [
+      "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-385-145b861e/execution.json",
+      "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-385-145b861e/fresh-builds.json",
+      "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-385-145b861e/observations.json",
+      "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-385-145b861e/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "885696636412983e43e2c059d4455df76adbfd9d9daf50323c73b2cbff6892ea",
+    "disk": {
+      "resultBytes": 73728,
+      "retainedBytes": 3412807680
+    }
+  },
+  "attempt": {
+    "id": "20261213-144200-backlog-13-retained-385-145b861e.001.631fd9",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261213-144200-backlog-13-retained-385-145b861e/001-631fd9",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "b8dbe120b22fd42246c16a8c6029bd8b9bd9ee16fe906c3f9f78c6f690de5edf",
+      "view": "/srv/in-the-loop/proof-data/work/20261213-144200-backlog-13-retained-385-145b861e/20261213-144200-backlog-13-retained-385-145b861e.001.631fd9/readiness/b8dbe120b22fd422",
+      "env": "RETAINED_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261213-144200-backlog-13-retained-385-145b861e/20261213-144200-backlog-13-retained-385-145b861e.001.631fd9/readiness/b8dbe120b22fd422/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261213-144200-backlog-13-retained-385-145b861e/20261213-144200-backlog-13-retained-385-145b861e.001.631fd9/readiness/b8dbe120b22fd422/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261213-144200-backlog-13-retained-385-145b861e/20261213-144200-backlog-13-retained-385-145b861e.001.631fd9/readiness/b8dbe120b22fd422/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-13T14:54:18+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/fd31e2051785c322-69cf5668/out-1/artifacts-parent.json",
+          "verified": true,
+          "sha256": "bc79c5879dab4dfc16525658be9afaa8aa08a20486b2b7f9ef3d1ce557137a7a",
+          "files": 1,
+          "bytes": 39901
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/fd31e2051785c322-69cf5668/out-1/artifacts-fix.json",
+          "verified": true,
+          "sha256": "ee379579d885f887aa6860f1c3c03dbd7d8efb39140bf7c163a601abacd4e729",
+          "files": 1,
+          "bytes": 39898
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/fd31e2051785c322-69cf5668/out-1/artifacts/parent/agrona-2.7.0-SNAPSHOT.jar",
+          "verified": true,
+          "sha256": "c286064b4d81ee1dd5413ec08fefcf5e7eab727d3d8557f66c4a025ee07122a8",
+          "files": 1,
+          "bytes": 499139
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/fd31e2051785c322-69cf5668/out-1/artifacts/fix/agrona-2.7.0-SNAPSHOT.jar",
+          "verified": true,
+          "sha256": "1a698663fcb8c433f192186fbe4f0cea71600349f8cbc77b68ccc0ec33ca1445",
+          "files": 1,
+          "bytes": 499145
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261213-144918-resolve-b8dbe120b22f-open-retained-paire",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "preparationSeconds": 33.9,
+  "declared": [
+    {
+      "path": "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 4
+      },
+      "producer": "20261213-144200-backlog-13-retained-385-145b861e.001.631fd9"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 964.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 38.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 33.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 3.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 3.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 3.4
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-13T14:44:25+00:00",
+      "seenAt": "2026-12-13T14:45:32+00:00",
+      "admittedAt": "2026-12-13T14:58:04+00:00",
+      "startedAt": "2026-12-13T14:58:04+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 67.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 752.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "readiness b8dbe120b22f has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)",
+          "at": "2026-12-13T14:45:35+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261213T145842Z-2046294c443c4663",
+      "outputs": "20261213T145842Z-2650844f523cd723",
+      "diff": "20261213T145842Z-3130905de2abfc70"
+    }
+  },
+  "storage": {
+    "allocation": "20261213-144200-backlog-13-retained-385-145b861e.001.631fd9",
+    "generation": "465f09d87e87731a30893e71e217b74e",
+    "access": "ordinary",
+    "review": {
+      "members": 77,
+      "bytes": 2272219,
+      "allocation": "d424f277580e319b035ef752e16c63fd",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 324155023360,
+    "peakBytes": 3412787200,
+    "endBytes": 3412787200,
+    "retainedBytes": 3412787200,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3412766720,
+        "bytes": 3412766720,
+        "inodes": 133822
+      }
+    }
+  }
+}

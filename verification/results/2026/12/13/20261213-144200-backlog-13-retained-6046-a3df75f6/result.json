@@ -1,0 +1,528 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261213-144200-backlog-13-retained-6046-a3df75f6",
+  "title": "Review https://github.com/junit-team/junit-framework/pull/6046 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 2.8s, peak 100.9 MiB (estimated 1m00s, 1.0 GiB); 4 output file(s) changed",
+  "attention": [
+    "step 1 (Check registered project claims) was held back 2.1s by its 1-CPU quota in 2.8s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/13/20261213-144200-backlog-13-retained-6046-a3df75f6.json",
+    "sha256": "696208d4251e4acb718947fd585947a45bae9270d6d22d752514bf45fe2e607f",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261213-144200-backlog-13-retained-6046-a3df75f6",
+      "title": "Review https://github.com/junit-team/junit-framework/pull/6046 on the pinned landed change",
+      "description": "Observe a forced collision between two independent JUnit directory requests",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm"
+        ]
+      },
+      "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+      "case": "pr-junit-framework-6046-0e72c49458a2",
+      "batch": {
+        "id": "backlog-13-retained",
+        "row": "6046",
+        "work": "a3df75f6bb3e1e16083f7f7094235363a3a465798b651c9fabbd645ca0f3290d"
+      },
+      "submitted": {
+        "at": "2026-12-13T14:42:00Z"
+      },
+      "needs": [
+        {
+          "readiness": "f10f2dba8450d4d1017b5e673aad52e25cbdbf60b5ffeb81ed426ee6507567bb"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "1G",
+        "duration": "1m",
+        "timeout": "5m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check registered project claims",
+          "run": "python3 verification/experiments/proof-backlog-sweep/replay.py verification/projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/assessments/backlog-13-v1 1aeaf8238f568b9ec2d432f87932a34a26ecbf3a8ef13508e65bd438d0883be5 9ec519b4be57094bf1eaa76e03e558b9f91dfbbfd37c7cc7a8674dab26d4344e 0c6f4e7831fe3fed5a7aadabf55eb49f33db0d3863925adf04764276fe564cf6",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/assessments/backlog-13-v1/runs"
+      ]
+    }
+  },
+  "sourceCommit": "bd039cc7b8c499dad1387ce898563e52b0e88d35",
+  "runnerRoles": {
+    "source": "bd039cc7b8c499dad1387ce898563e52b0e88d35",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "4b57efdb0d5865802299b3e0ff34524abcb4935b",
+        "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "f10f2dba8450d4d1017b5e673aad52e25cbdbf60b5ffeb81ed426ee6507567bb",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261213-144918-resolve-f10f2dba8450-open-retained-paire",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "4b57efdb0d5865802299b3e0ff34524abcb4935b",
+        "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-13T15:02:49+00:00",
+  "finishedAt": "2026-12-13T15:03:08+00:00",
+  "wallSeconds": 19.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2967799,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+      "commit": "4b57efdb0d5865802299b3e0ff34524abcb4935b",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 1610612736,
+    "timeoutSeconds": 300.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 1073741824,
+    "durationSeconds": 60.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 105750528,
+    "wallSeconds": 2.8,
+    "cpuSeconds": 2.7,
+    "memoryOfEstimate": 0.1,
+    "durationOfEstimate": 0.05
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check registered project claims",
+      "run": "python3 verification/experiments/proof-backlog-sweep/replay.py verification/projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/assessments/backlog-13-v1 1aeaf8238f568b9ec2d432f87932a34a26ecbf3a8ef13508e65bd438d0883be5 9ec519b4be57094bf1eaa76e03e558b9f91dfbbfd37c7cc7a8674dab26d4344e 0c6f4e7831fe3fed5a7aadabf55eb49f33db0d3863925adf04764276fe564cf6",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 300.0,
+      "cancelled": false,
+      "wallSeconds": 2.807,
+      "cpuSeconds": 2.657,
+      "cpuThrottledSeconds": 2.078,
+      "peakMemoryBytes": 105750528,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-registered-project-claim.log",
+        "lines": 34,
+        "bytes": 1731,
+        "sha256": "624d77bc5fbfd5eabf9ea720c5ac91e44ccaa618cf1e01b6a61fabc7cbdb7df3",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "warning: unknown enum constant Status.STABLE",
+        "  reason: class file for org.apiguardian.api.API$Status not found",
+        "warning: unknown enum constant Status.MAINTAINED",
+        "warning: unknown enum constant Status.MAINTAINED",
+        "warning: unknown enum constant Status.MAINTAINED",
+        "warning: unknown enum constant Status.MAINTAINED",
+        "warning: unknown enum constant Status.MAINTAINED",
+        "warning: unknown enum constant Status.EXPERIMENTAL",
+        "warning: unknown enum constant Status.EXPERIMENTAL",
+        "warning: unknown enum constant Status.EXPERIMENTAL",
+        "warning: unknown enum constant Status.EXPERIMENTAL",
+        "warning: unknown enum constant Status.STABLE",
+        "warning: unknown enum constant Status.STABLE",
+        "warning: unknown enum constant Status.STABLE",
+        "warning: unknown enum constant Status.STABLE",
+        "warning: unknown enum constant Status.STABLE",
+        "warning: unknown enum constant Status.DEPRECATED",
+        "warning: unknown enum constant Status.MAINTAINED",
+        "warning: unknown enum constant Status.EXPERIMENTAL",
+        "warning: unknown enum constant Status.STABLE",
+        "warning: unknown enum constant Status.STABLE",
+        "warning: unknown enum constant Status.STABLE",
+        "warning: unknown enum constant Status.STABLE",
+        "warning: unknown enum constant Status.STABLE",
+        "warning: unknown enum constant Status.DEPRECATED",
+        "warning: unknown enum constant Status.MAINTAINED",
+        "warning: unknown enum constant Status.MAINTAINED",
+        "26 warnings",
+        "pins parent q5 {'return': 'owned-17,owned-17,true,local fixture,drawBytes=8/16'}",
+        "pins parent q3 {'return': 'left/right-$literal,true,0'}",
+        "pins parent q6 {'return': 'owned-17,owned-29,true,absent,drawBytes=8/16'}",
+        "pins fix q5 {'return': 'owned-17,owned-17,true,local fixture,drawBytes=8/16'}",
+        "pins fix q3 {'return': 'left/right-$literal,true,0'}",
+        "pins fix q6 {'return': 'owned-17,owned-29,true,absent,drawBytes=8/16'}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-6046-a3df75f6/execution.json",
+      "change": "added",
+      "bytes": 5229,
+      "sha256": "2097e42f9a7913d3870ae471d023b0e73bb064327cbbbc3eaa40106993e19665",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-6046-a3df75f6/fresh-builds.json",
+      "change": "added",
+      "bytes": 976,
+      "sha256": "1f75415f1f1cf31eacee658af4eaf4983d4668e45cd74cc1425fba2d8961547f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-6046-a3df75f6/observations.json",
+      "change": "added",
+      "bytes": 6340,
+      "sha256": "0807729eaaeed41e7552ca9436b32b1e9e2031235ac958e9f4bde9fe1f12ed29",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-6046-a3df75f6/runtime.json",
+      "change": "added",
+      "bytes": 1784,
+      "sha256": "0cc03d6f69eedba2f10110397241a202ef8304851147b5fbfd10a1cf4796dad5",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-13T17:45:21+00:00",
+    "applied": [
+      "verification/projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-6046-a3df75f6/execution.json",
+      "verification/projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-6046-a3df75f6/fresh-builds.json",
+      "verification/projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-6046-a3df75f6/observations.json",
+      "verification/projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-6046-a3df75f6/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "00c41404ed2301d4f54235a80550b8fd9ee38d149333a6d8087f43b52c58bb4e",
+    "disk": {
+      "resultBytes": 53248,
+      "retainedBytes": 3412717568
+    }
+  },
+  "attempt": {
+    "id": "20261213-144200-backlog-13-retained-6046-a3df75f6.001.ffb47b",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261213-144200-backlog-13-retained-6046-a3df75f6/001-ffb47b",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "f10f2dba8450d4d1017b5e673aad52e25cbdbf60b5ffeb81ed426ee6507567bb",
+      "view": "/srv/in-the-loop/proof-data/work/20261213-144200-backlog-13-retained-6046-a3df75f6/20261213-144200-backlog-13-retained-6046-a3df75f6.001.ffb47b/readiness/f10f2dba8450d4d1",
+      "env": "RETAINED_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261213-144200-backlog-13-retained-6046-a3df75f6/20261213-144200-backlog-13-retained-6046-a3df75f6.001.ffb47b/readiness/f10f2dba8450d4d1/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261213-144200-backlog-13-retained-6046-a3df75f6/20261213-144200-backlog-13-retained-6046-a3df75f6.001.ffb47b/readiness/f10f2dba8450d4d1/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261213-144200-backlog-13-retained-6046-a3df75f6/20261213-144200-backlog-13-retained-6046-a3df75f6.001.ffb47b/readiness/f10f2dba8450d4d1/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-13T14:58:32+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/1e954b02dc92f2b2-ed7b91b6/out-1/artifacts-parent.json",
+          "verified": true,
+          "sha256": "e69901c2b8d6d0d3942f3a3778b7e10e294f51e712a424d3035f1a5cb547de9d",
+          "files": 1,
+          "bytes": 821
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/1e954b02dc92f2b2-ed7b91b6/out-1/artifacts-fix.json",
+          "verified": true,
+          "sha256": "deff048993578d229ed62255bf3bb671e4480f18ac8d5c207e3e9ea8e0d44a86",
+          "files": 1,
+          "bytes": 818
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/1e954b02dc92f2b2-ed7b91b6/out-1/runtime-parent/jars/junit-platform-launcher-6.2.0-SNAPSHOT.jar",
+          "verified": true,
+          "sha256": "f15a5418635b1beb059a48908c7d7fbbfe6de479ed869411286af84ba8fc8917",
+          "files": 1,
+          "bytes": 253047
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/1e954b02dc92f2b2-ed7b91b6/out-1/runtime-parent/jars/junit-platform-engine-6.2.0-SNAPSHOT.jar",
+          "verified": true,
+          "sha256": "78baa9b2cc6141e41a19a4cd21a78ea213c4c4bde5faeba3c5ea765a6f28a805",
+          "files": 1,
+          "bytes": 325039
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/1e954b02dc92f2b2-ed7b91b6/out-1/runtime-parent/jars/opentest4j-1.3.0.jar",
+          "verified": true,
+          "sha256": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
+          "files": 1,
+          "bytes": 14304
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/1e954b02dc92f2b2-ed7b91b6/out-1/runtime-parent/jars/junit-platform-commons-6.2.0-SNAPSHOT.jar",
+          "verified": true,
+          "sha256": "c85a7a4f1a88923bce7746d30088570c1127b1c12435f014147fbad2507fe5ad",
+          "files": 1,
+          "bytes": 175900
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/1e954b02dc92f2b2-ed7b91b6/out-1/runtime-fix/jars/junit-platform-launcher-6.2.0-SNAPSHOT.jar",
+          "verified": true,
+          "sha256": "fc5529e407de6729c1f901e2dc21051b8fe092bc7497220553d7f2d61d938b8f",
+          "files": 1,
+          "bytes": 253111
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/1e954b02dc92f2b2-ed7b91b6/out-1/runtime-fix/jars/junit-platform-engine-6.2.0-SNAPSHOT.jar",
+          "verified": true,
+          "sha256": "9a10d66a6919245d3bfd3c757ca9b1e87f846327ffc93ae720bf5b8a0fa4a8e4",
+          "files": 1,
+          "bytes": 325039
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/1e954b02dc92f2b2-ed7b91b6/out-1/runtime-fix/jars/opentest4j-1.3.0.jar",
+          "verified": true,
+          "sha256": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
+          "files": 1,
+          "bytes": 14304
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/1e954b02dc92f2b2-ed7b91b6/out-1/runtime-fix/jars/junit-platform-commons-6.2.0-SNAPSHOT.jar",
+          "verified": true,
+          "sha256": "078562e8c84836ca5e556f825073291f228e639ec78d83a449df9ab6a8dcd0e6",
+          "files": 1,
+          "bytes": 175900
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261213-144918-resolve-f10f2dba8450-open-retained-paire",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "preparationSeconds": 15.4,
+  "declared": [
+    {
+      "path": "verification/projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/assessments/backlog-13-v1/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 4
+      },
+      "producer": "20261213-144200-backlog-13-retained-6046-a3df75f6.001.ffb47b"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1249.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 19.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 15.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 2.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 2.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 2.8
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-13T14:44:25+00:00",
+      "seenAt": "2026-12-13T14:45:32+00:00",
+      "admittedAt": "2026-12-13T15:02:49+00:00",
+      "startedAt": "2026-12-13T15:02:49+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 67.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 1037.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "readiness f10f2dba8450 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)",
+          "at": "2026-12-13T14:45:35+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261213T150308Z-40404036a1fa0fca",
+      "outputs": "20261213T150308Z-4435419226781f4e",
+      "diff": "20261213T150308Z-47679082deac9f84"
+    }
+  },
+  "storage": {
+    "allocation": "20261213-144200-backlog-13-retained-6046-a3df75f6.001.ffb47b",
+    "generation": "b696c6498c5aeb81b2c69ed45de97fb7",
+    "access": "ordinary",
+    "review": {
+      "members": 77,
+      "bytes": 2251400,
+      "allocation": "9931458892b2c96a9fe58942f033b7b5",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 323831140352,
+    "peakBytes": 3412697088,
+    "endBytes": 3412697088,
+    "retainedBytes": 3412697088,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3412676608,
+        "bytes": 3412676608,
+        "inodes": 133822
+      }
+    }
+  }
+}
