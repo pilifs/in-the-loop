@@ -12,49 +12,49 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-13T17:43:38.669Z",
-  "ended": "2026-12-13T18:40:52.057Z",
-  "duration_seconds": 3433,
+  "ended": "2026-12-13T18:44:46.076Z",
+  "duration_seconds": 3667,
   "stats": {
     "turns": 1,
-    "api_calls": 299,
-    "tool_calls": 529,
+    "api_calls": 316,
+    "tool_calls": 559,
     "tool_errors": 12,
     "compactions": 0,
-    "peak_context_tokens": 332477,
+    "peak_context_tokens": 341425,
     "usage": {
-      "input_tokens": 276617,
-      "output_tokens": 74040,
-      "cache_read_input_tokens": 65891328,
+      "input_tokens": 284383,
+      "output_tokens": 76993,
+      "cache_read_input_tokens": 71593600,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 299,
-    "Bash": 230
+    "exec": 316,
+    "Bash": 243
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-13T17:43:38.669Z",
-      "ended": "2026-12-13T18:40:52.057Z",
+      "ended": "2026-12-13T18:44:46.076Z",
       "turns": 1,
-      "api_calls": 299,
+      "api_calls": 316,
       "usage": {
-        "input_tokens": 276617,
-        "output_tokens": 74040,
-        "cache_read_input_tokens": 65891328,
+        "input_tokens": 284383,
+        "output_tokens": 76993,
+        "cache_read_input_tokens": 71593600,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 332477
+      "peak_context_tokens": 341425
     }
   ],
   "log": {
-    "sha256": "ba73eaf899f52b22f82f0cae94ee02fab0c3057cc54e73390011ef5a0c467fa8",
-    "bytes": 2945539,
-    "lines": 2289,
+    "sha256": "db89ba5cdb5f45e5fce266eecf6c584b47af2ab39e62dc4e3dec85b8afd6e098",
+    "bytes": 3045171,
+    "lines": 2425,
     "gzip_bytes": null,
-    "cutId": "c76d1fbde7b3f622eccb334db06d4f329c257c129bebf3182ca52aba1663c309",
+    "cutId": "c88327d5021963a8c93bbb52ac0fd59b0b303780c9837b70c3206d3039b870cb",
     "generation": 1,
     "stream": "01a27080-c972-72b2-9d92-5aada629b2fc"
   },
@@ -115,6 +115,14 @@
       "summary": "Register the lz4 reader regression (verification pending)",
       "body": "The one-byte standalone caller reproduces both upstream failures on the submitted head. All 4500 cross-reads agree with the checksum selected by the constructor on the original archives. Retain a draft as a VF-065 candidate on the unmerged proposal and request the paired review in job 20261213-174430-pr-lz4-java-181-39dc-review-8d16c7ba. The selected suite passed 1394 tests.",
       "log_sha256": "ba73eaf899f52b22f82f0cae94ee02fab0c3057cc54e73390011ef5a0c467fa8"
+    },
+    {
+      "change_id": "zxzmypqwywkxsssomvvtllnppnztwywl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind only reached lz4 call providers (verification pending)",
+      "body": "The original review job 20261213-174430-pr-lz4-java-181-39dc-review-8d16c7ba stopped while asking a view-only history to load a block reader. Preserve that attempt and scope those two calls to their two actual providers. All block histories still require all five. Plan revision 1 keeps the predictions, controls, caller and runtime fixed. Checked the registration and passed 20 selected tests. Replacement observation job 20261213-174430-pr-lz4-java-181-39dc-review-282253d0.",
+      "log_sha256": "db89ba5cdb5f45e5fce266eecf6c584b47af2ab39e62dc4e3dec85b8afd6e098"
     }
   ],
   "logs": {
@@ -178,6 +186,15 @@
       "lines": 2289,
       "gzip_bytes": null,
       "cutId": "c76d1fbde7b3f622eccb334db06d4f329c257c129bebf3182ca52aba1663c309",
+      "stream": "01a27080-c972-72b2-9d92-5aada629b2fc",
+      "generation": 1
+    },
+    "db89ba5cdb5f45e5fce266eecf6c584b47af2ab39e62dc4e3dec85b8afd6e098": {
+      "url": null,
+      "bytes": 3045171,
+      "lines": 2425,
+      "gzip_bytes": null,
+      "cutId": "c88327d5021963a8c93bbb52ac0fd59b0b303780c9837b70c3206d3039b870cb",
       "stream": "01a27080-c972-72b2-9d92-5aada629b2fc",
       "generation": 1
     }
