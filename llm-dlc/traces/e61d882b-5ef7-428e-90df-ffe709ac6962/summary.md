@@ -34493,6 +34493,12 @@ change `qwznpmqzztym` · [log `387fac5f2e30`](https://terminalvalue.net/raw-trac
 
 Outputs applied for 3 of the 3 job(s). 20261213-174422-jackson-1818-release-nov29-d8c46b7c: passed: 1 passed step(s) in 43.4s, peak 792.6 MiB (estimated 10m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261213-174422-jackson-1818-release-releases-9c186367: passed: 1 passed step(s) in 2.1s, peak 92.7 MiB (estimated 10m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261213-174422-pr-jackson-core-1818-review-85129236: passed: 1 passed step(s) in 47.3s, peak 770.6 MiB (estimated 10m00s, 6.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the proof-follow-ups-2 run, which keeps the queue while the run is under way.
 
+### Record verification results for 2 job(s)
+
+change `uoumxrpyrwqy` · [log `387fac5f2e30`](https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/387fac5f2e300a303b830a6f63319b844cf7c7ea213490913e2b146955bfc240.jsonl.gz)
+
+Outputs applied for 2 of the 2 job(s). 20261213-130034-proof-follow-ups-tip-jackson-2x-jackson-t-062fb0c6: passed: 1 passed step(s) in 42.6s, peak 791.2 MiB (estimated 40m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261213-174422-jackson-1818-release-dec13-b7d5f243: passed: 1 passed step(s) in 44.4s, peak 778.1 MiB (estimated 10m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the proof-follow-ups-2 run, which keeps the queue while the run is under way.
+
 ## Conversation
 
 Each prompt with the final reply to it, shortened where long. The [log](https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/387fac5f2e300a303b830a6f63319b844cf7c7ea213490913e2b146955bfc240.jsonl.gz) has every step in between: reasoning, tool calls and their results.
