@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-144918-resolve-aeab9f1fdc0d-open-retained-paire",
+  "title": "Resolve readiness aeab9f1fdc0d: Open retained paired inputs for arrow-java-1459",
+  "description": "Makes the operation in verification/readiness/aeab9f1fdc0d20af014a7f2bd927685b9d38efa476a99ea9cc6f288a95c4061b.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261213-144200-backlog-13-retained-1459-5768b7b7.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "aeab9f1fdc0d20af014a7f2bd927685b9d38efa476a99ea9cc6f288a95c4061b"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261213-144200-backlog-13-retained-1459-5768b7b7"
+    ],
+    "paths": [
+      "verification/readiness/aeab9f1fdc0d20af014a7f2bd927685b9d38efa476a99ea9cc6f288a95c4061b.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "arrow-java-1459-backlog-13",
+  "submitted": {
+    "at": "2026-12-13T14:49:18+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the proof-backlog-sweep run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "bd039cc7b8c499dad1387ce898563e52b0e88d35"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "2G",
+    "duration": "20m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/aeab9f1fdc0d20af014a7f2bd927685b9d38efa476a99ea9cc6f288a95c4061b.json --receipt verification/readiness/receipts/aeab9f1fdc0d20af014a7f2bd927685b9d38efa476a99ea9cc6f288a95c4061b.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/aeab9f1fdc0d20af014a7f2bd927685b9d38efa476a99ea9cc6f288a95c4061b.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

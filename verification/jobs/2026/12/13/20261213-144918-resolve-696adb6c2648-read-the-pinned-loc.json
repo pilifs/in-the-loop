@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-144918-resolve-696adb6c2648-read-the-pinned-loc",
+  "title": "Resolve readiness 696adb6c2648: Read the pinned local Codec trees and the JDK 25.0.5 compiler for example 109",
+  "description": "Makes the operation in verification/readiness/696adb6c264872553c6a11ccb20a9002736159d9aa83a6b130a3ce85f3bbcdd3.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261213-144700-backlog-13-hex-ascii-72189fff.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "696adb6c264872553c6a11ccb20a9002736159d9aa83a6b130a3ce85f3bbcdd3"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261213-144700-backlog-13-hex-ascii-72189fff"
+    ],
+    "paths": [
+      "verification/readiness/696adb6c264872553c6a11ccb20a9002736159d9aa83a6b130a3ce85f3bbcdd3.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "backlog-13-hex",
+  "submitted": {
+    "at": "2026-12-13T14:49:18+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the proof-backlog-sweep run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "7ada3338d3c9251cd11ea4060ce9cae1d5624d4b"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "2G",
+    "duration": "20m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/696adb6c264872553c6a11ccb20a9002736159d9aa83a6b130a3ce85f3bbcdd3.json --receipt verification/readiness/receipts/696adb6c264872553c6a11ccb20a9002736159d9aa83a6b130a3ce85f3bbcdd3.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/696adb6c264872553c6a11ccb20a9002736159d9aa83a6b130a3ce85f3bbcdd3.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

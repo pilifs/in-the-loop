@@ -1,0 +1,36 @@
+{
+  "schema": "itl-readiness-operation/v1",
+  "title": "Read the pinned local Codec trees and the JDK 25.0.5 compiler for example 109",
+  "consumer": "backlog-13-hex",
+  "describes": {
+    "task": "read-hex",
+    "revisions": {
+      "parent": "87f6aa2818836998528ff4b0d1ea35545a800ee5",
+      "fix": "43a9aa663c1b10b32a7cc6bbc1eccc10bba5f9be"
+    }
+  },
+  "level": "readable",
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "Use only existing Git objects and the held toolchain."
+  },
+  "view": {
+    "env": "HEX_VIEW"
+  },
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/commons-codec.git",
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    }
+  ],
+  "task": {
+    "steps": [
+      {
+        "name": "Confirm the two local objects",
+        "run": "set -eu\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/commons-codec.git\" cat-file -e 87f6aa2818836998528ff4b0d1ea35545a800ee5^{commit}\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/commons-codec.git\" cat-file -e 43a9aa663c1b10b32a7cc6bbc1eccc10bba5f9be^{commit}"
+      }
+    ]
+  },
+  "repositories": []
+}
