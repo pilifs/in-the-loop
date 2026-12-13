@@ -1,0 +1,187 @@
+--- /dev/null
++++ b/verification/readiness/receipts/447acd8c3fcc056a8e2a0d06cea29a7fa968ad6635b584a4b9e22e3d9014510c.json
+@@ -0,0 +1,184 @@
++{
++  "schema": "itl-readiness-receipt/v1",
++  "key": "447acd8c3fcc056a8e2a0d06cea29a7fa968ad6635b584a4b9e22e3d9014510c",
++  "operation": {
++    "schema": "itl-readiness-operation/v1",
++    "title": "Read both complete example 109 source trees offline with JDK 25.0.5",
++    "consumer": "backlog-13-hex",
++    "describes": {
++      "task": "read-hex-sources",
++      "revisions": {
++        "parent": "87f6aa2818836998528ff4b0d1ea35545a800ee5",
++        "fix": "43a9aa663c1b10b32a7cc6bbc1eccc10bba5f9be"
++      },
++      "listingSha256": {
++        "parent": "69b35bb0ba1d24b206db2b5d5a5aaf1cd725685c956c58fd87c1c235661e6f5f",
++        "fix": "131becc88e471d005d1e4499ed175fb41644a8170adf0c560718aa630f09d8a6"
++      }
++    },
++    "level": "readable",
++    "base": {
++      "path": "/usr/share/base-files",
++      "why": "Use only existing Git objects and the held toolchain."
++    },
++    "view": {
++      "env": "HEX_VIEW"
++    },
++    "reads": [
++      "~/.cache/in-the-loop/git-mirrors/commons-codec-full.git",
++      {
++        "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
++        "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++      }
++    ],
++    "task": {
++      "steps": [
++        {
++          "name": "Open every Java source on parent",
++          "run": "export GIT_NO_LAZY_FETCH=1\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/commons-codec-full.git\" archive 87f6aa2818836998528ff4b0d1ea35545a800ee5 src/main/java > /dev/null"
++        },
++        {
++          "name": "Open every Java source on fix",
++          "run": "export GIT_NO_LAZY_FETCH=1\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/commons-codec-full.git\" archive 43a9aa663c1b10b32a7cc6bbc1eccc10bba5f9be src/main/java > /dev/null"
++        }
++      ]
++    },
++    "repositories": []
++  },
++  "level": "readable",
++  "state": "ready",
++  "stage": null,
++  "outcome": "ready",
++  "why": null,
++  "bundle": {
++    "path": "/home/filip/.cache/in-the-loop/readiness/bundles/447acd8c3fcc056a8e2a0d06cea29a7fa968ad6635b584a4b9e22e3d9014510c",
++    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
++    "files": []
++  },
++  "offline": {
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/usr/share/base-files",
++          "/home/filip/.cache/in-the-loop/readiness/staging/447acd8c3fcc056a-3d930830",
++          "/home/filip/.cache/in-the-loop/git-mirrors/commons-codec-full.git",
++          "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem"
++        ],
++        "workTree": "the task's own, as each round leaves it for the next"
++      }
++    },
++    "steps": [
++      {
++        "name": "Open every Java source on parent",
++        "run": "export GIT_NO_LAZY_FETCH=1\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/commons-codec-full.git\" archive 87f6aa2818836998528ff4b0d1ea35545a800ee5 src/main/java > /dev/null",
++        "exitCode": 0,
++        "seconds": 0.0,
++        "logStart": 37,
++        "logEnd": 37
++      },
++      {
++        "name": "Open every Java source on fix",
++        "run": "export GIT_NO_LAZY_FETCH=1\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/commons-codec-full.git\" archive 43a9aa663c1b10b32a7cc6bbc1eccc10bba5f9be src/main/java > /dev/null",
++        "exitCode": 0,
++        "seconds": 0.0,
++        "logStart": 71,
++        "logEnd": 71
++      }
++    ],
++    "round": 1,
++    "log": "/srv/in-the-loop/proof-data/work/20261213-192808-resolve-447acd8c3fcc-read-both-complete/20261213-192808-resolve-447acd8c3fcc-read-both-complete.001.b8b560/resolution/447acd8c3fcc056a-caa905f4/consumer-1.log",
++    "outputs": []
++  },
++  "rounds": [
++    {
++      "n": 1,
++      "fetched": [],
++      "missing": [],
++      "result": "passed",
++      "offlineSeconds": 0.1,
++      "askedNew": 0
++    }
++  ],
++  "fetch": {
++    "files": 0,
++    "bytes": 0,
++    "seconds": 0,
++    "reused": 0,
++    "reusedBytes": 0,
++    "outside": {
++      "files": 0,
++      "bytes": 0
++    },
++    "doorAsked": {
++      "questions": 0,
++      "outside": 0
++    },
++    "unlistedMode": "warn",
++    "unlisted": [],
++    "redirects": [],
++    "downloadWaitSeconds": 0
++  },
++  "base": {
++    "path": "/usr/share/base-files",
++    "without": [],
++    "reconstructed": false,
++    "why": "Use only existing Git objects and the held toolchain."
++  },
++  "reads": [
++    {
++      "path": "~/.cache/in-the-loop/git-mirrors/commons-codec-full.git",
++      "verified": false
++    },
++    {
++      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
++      "verified": true,
++      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
++      "files": 399,
++      "bytes": 316636509
++    }
++  ],
++  "resolvedBy": {
++    "job": "20261213-192808-resolve-447acd8c3fcc-read-both-complete",
++    "host": "claude-vm"
++  },
++  "startedAt": "2026-12-13T19:30:03+00:00",
++  "at": "2026-12-13T19:30:03+00:00",
++  "attempts": [],
++  "starts": {
++    "fetchRun": 0,
++    "offline": 1
++  },
++  "resolution": {
++    "rounds": 1,
++    "fetchRuns": 0,
++    "ceiling": 50,
++    "ceilingFrom": "the resolver's backstop",
++    "askedNew": [
++      0
++    ],
++    "stopped": "ran-through",
++    "why": "round 1 ran through with no network and asked for nothing new"
++  },
++  "disk": {
++    "peakBytes": 36864,
++    "endBytes": 36864,
++    "samples": 2,
++    "seconds": 15.0,
++    "of": "the resolution's work folder and what it staged",
++    "bundleBytes": 8192
++  }
++}
