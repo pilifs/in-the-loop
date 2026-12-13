@@ -3,6 +3,115 @@
   "shard": "2026/12/13",
   "results": [
     {
+      "id": "20261213-181923-cross-read-lz4-java-releases-and-pr-181-2c418aabf3ba",
+      "title": "Cross-read lz4-java releases and PR 181 files on the JVM",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 5.0s, peak 82.6 MiB (estimated 3m00s, 1.0 GiB); 1 output file(s) changed",
+      "attention": [
+        "step 1 (python3 -I verification/projects/lz4/lz4-java/181/a9c1b3a7d5) was held back 4.0s by its 1-CPU quota in 5.0s: it would run faster with more CPUs (a JVM needs 2)"
+      ],
+      "capabilities": [
+        "public:jvm"
+      ],
+      "purpose": "test",
+      "case": "lz4-block-matrix",
+      "links": {},
+      "sourceCommit": "66a6e0ec7fb1245cbc264f23e8fa8f0f434114ae",
+      "finishedAt": "2026-12-13T18:30:36+00:00",
+      "wallSeconds": 5.0,
+      "peakMemoryBytes": 86589440,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 1073741824,
+        "durationSeconds": 180.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/13/20261213-181923-cross-read-lz4-java-releases-and-pr-181-2c418aabf3ba/result.json"
+    },
+    {
+      "id": "20261213-181124-proof-follow-ups-2-r-lz4-71fdb3af",
+      "title": "Standalone reproduction of lz4 getter or block behavior",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 0.8s, peak 54.5 MiB (estimated 1m00s, 1.0 GiB); 1 output file(s) changed",
+      "attention": [
+        "step 1 (BlockRead) was held back 0.8s by its 1-CPU quota in 0.8s: it would run faster with more CPUs (a JVM needs 2)"
+      ],
+      "capabilities": [
+        "public:jvm"
+      ],
+      "purpose": "test",
+      "case": "follow-ups-2-drafts",
+      "links": {},
+      "sourceCommit": "66a6e0ec7fb1245cbc264f23e8fa8f0f434114ae",
+      "finishedAt": "2026-12-13T18:30:32+00:00",
+      "wallSeconds": 0.8,
+      "peakMemoryBytes": 57122816,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 1073741824,
+        "durationSeconds": 60.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/13/20261213-181124-proof-follow-ups-2-r-lz4-71fdb3af/result.json"
+    },
+    {
+      "id": "20261213-174430-pr-lz4-java-181-39dc-pr-181-original-arch-536fec21",
+      "title": "pr-181: original-archives on the prepared inputs",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 0.2s, peak 13.9 MiB (estimated 2m00s, 1.0 GiB); 2 output file(s) changed",
+      "attention": [],
+      "capabilities": [],
+      "purpose": "build",
+      "case": "pr-181",
+      "links": {},
+      "sourceCommit": "66a6e0ec7fb1245cbc264f23e8fa8f0f434114ae",
+      "finishedAt": "2026-12-13T18:30:31+00:00",
+      "wallSeconds": 0.2,
+      "peakMemoryBytes": 14618624,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 1073741824,
+        "durationSeconds": 120.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/13/20261213-174430-pr-lz4-java-181-39dc-pr-181-original-arch-536fec21/result.json"
+    },
+    {
+      "id": "20261213-182722-resolve-a45c53fec010-recover-the-ant-bui",
+      "title": "Resolve readiness a45c53fec010: Recover the Ant builds of the proposed pair from the verified upstream test run. Check the intermediate and release archives against their receipts.",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 0.6s, peak 37.1 MiB (estimated 2m00s, 1.0 GiB); 1 output file(s) changed",
+      "attention": [],
+      "capabilities": [],
+      "purpose": "resolve",
+      "case": "pr-181",
+      "links": {
+        "jobs": [
+          "20261213-174430-pr-lz4-java-181-39dc-pr-181-original-arch-536fec21",
+          "20261213-181124-proof-follow-ups-2-r-lz4-71fdb3af",
+          "20261213-181923-cross-read-lz4-java-releases-and-pr-181-2c418aabf3ba"
+        ],
+        "paths": [
+          "verification/readiness/a45c53fec0101073cefd8023ada37e29bf725fe6910bd1cea3167cc9502e2dc8.json"
+        ]
+      },
+      "sourceCommit": "66a6e0ec7fb1245cbc264f23e8fa8f0f434114ae",
+      "finishedAt": "2026-12-13T18:29:56+00:00",
+      "wallSeconds": 0.6,
+      "peakMemoryBytes": 38854656,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 1073741824,
+        "durationSeconds": 120.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/13/20261213-182722-resolve-a45c53fec010-recover-the-ant-bui/result.json"
+    },
+    {
       "id": "20261213-181124-proof-follow-ups-2-r-jackson-522da5b8",
       "title": "Standalone reproduction of jackson getter or block behavior",
       "status": "passed",
