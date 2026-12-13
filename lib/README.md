@@ -398,7 +398,7 @@ The five properties of the [Quorum](../examples/apps/quorum/README.md) module (q
 
 The answer supplies class and pool digests, fields, methods, resolved member references, bootstrap arguments, code and debug tables. PCs and next PCs are byte offsets, `args` are the operand bytes and `branchTargets` includes switch destinations. `memberAtPc` optionally requires exact `poolSha256` and `codeSha256`. A mismatch or a PC inside an operand gives null. `code` takes a list of hexadecimal method bodies for boundary decoding alone. `compact` omits the raw pool, code bytes, bootstrap details and profile checks. The `local-integral`, `closed-scalar-string` and `static-integral-closure` profiles check conservative syntactic subsets of static bytecode. Calls outside a supported same-class closure or selected String operations, and methods with handlers, are declined. These filters establish no proof of correctness or termination.
 
-`jvmcontract deploy-diff --before old.jar --after new.jar --release 21 --json` produces `jvmcontract-deploy-diff/v1`. Repeat each side in runtime order. The answer distinguishes physical changes from effective changes and includes normalized body digests, direct reverse edges, direct interface and bridge routes, producers, linkage type references, guards, writes, calls and throws. Guarded calls are within a conditional branch interval. Protected calls have an exception table covering their PC. JDBC and Kafka markers identify the symbolic owner. These are discovery candidates. Dynamic dispatch, unobserved initialization and changed handlers still require qualification. `--summary` omits the two full indexes.
+`jvmcontract deploy-diff --before old.jar --after new.jar --release 21 --json` produces `jvmcontract-deploy-diff/v1`. Repeat each side in runtime order. The answer distinguishes physical changes from effective changes and includes normalized body digests, direct reverse edges, direct interface and bridge routes, producers, linkage type references, guards, writes, calls and throws. Guarded calls are within a conditional branch interval. Protected calls have an exception table covering their PC. JDBC and Kafka markers identify the symbolic owner. These are discovery candidates. Dynamic dispatch, unobserved initialization and changed handlers still require qualification. `--summary` omits the two full indexes. The live discovery request uses `--calls-only` to retain method fingerprints, direct calls, routes and producers while skipping per-instruction sites and type references. The `detail` field distinguishes full, calls and summary responses.
 
 ### Archive identity and classpath resources
 
@@ -411,6 +411,12 @@ The answer supplies class and pool digests, fields, methods, resolved member ref
 ```
 
 Use `gaps --all-methods --classes app.jar --json` to include each concrete application declaration in the static scan. A classpath dependency is traversed from those roots. `equivalence` now accepts a JAR on either side, taking the effective classes for relocation directly from the selected deployment.
+
+### Native costs and identity
+
+A proof cache selected by `--cache` can reuse the executable digest across launches. On Linux one optional user attribute on the cache directory shares the trust and lifetime of that cache. Every file in the proof store remains a proof record. Its key includes absolute executable path, device, inode, size, modification time and inode change time. An ineligible platform, invalid record, or unavailable index falls back to reading the executable. Keep the cache private to its users. Only the full SHA-256 becomes part of the claim identity. A fresh JVM observation is never read from this index.
+
+The circuit profiler times whole operations individually. For isolated gates it samples one in 64 and counts the observed time in full. Only the 63 extrapolated gates are limited to eight microseconds apiece, so a scheduler pause is not multiplied across the sample. Reported phase totals still expose excess time. Reference-array copies shift a snapshot and guard the stores in order, including the successful prefix before an array-store exception.
 
 ### Scoped native properties
 

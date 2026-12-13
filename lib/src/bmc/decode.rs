@@ -96,6 +96,9 @@ impl Engine<'_> {
         };
         let encoding = ["UTF_8", "US_ASCII", "ISO_8859_1"].into_iter()
             .find(|key| path.literals.get(&Literal::Charset(key)) == Some(&charset))?;
+        if path.objects[source].unknown || path.objects[source].assumed {
+            return Some(unsupported("String decoding needs the actual slice cells"));
+        }
         let a = path.objects[source].as_array().filter(|a| a.element == Type::Byte)?;
         let zero = self.b.constant(0, 32);
         let (off, size) = range.unwrap_or((&zero, &a.length));

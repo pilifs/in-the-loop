@@ -99,11 +99,21 @@ pub fn models(used: bool) -> String {
 /// The tool identity of a check with the models `used` or not, by the checker `checker` (its engine and every
 /// setting that can change a verdict, worded by the caller).
 pub fn tools(models_used: bool, checker: &str) -> ToolIdentity {
+    tools_for(models_used,checker,None)
+}
+
+pub(crate) fn cache_binary(cache:Option<&Path>) -> String {
+    let Some(dir)=cache else {return binary();};
+    let Ok(exe)=std::env::current_exe() else {return binary();};
+    crate::file_cache::cached_sha256(&exe,dir).map(|v|format!("sha256:{v}")).unwrap_or_else(binary)
+}
+
+pub(crate) fn tools_for(models_used:bool,checker:&str,cache:Option<&Path>) -> ToolIdentity {
     let checker = match crate::classpath::configured_jar_release() {
         Some(feature) => format!("{checker}, multi-release JARs on Java {feature}"),
         None => checker.to_string(),
     };
-    ToolIdentity { models: models(models_used), jdk: jdk(), checker, binary: binary() }
+    ToolIdentity { models: models(models_used), jdk: jdk(), checker, binary: cache_binary(cache) }
 }
 
 /// What a reused result is shown with, as the check would show its own: the domain as the proof line writes it, the
@@ -465,7 +475,7 @@ impl<'a> Regression<'a> {
             environment: None,
             bounds: ClaimBounds { unwind: o.unwind, max_array_length: o.max_array_length },
             assumptions,
-            tools: tools(o.models, &checker),
+            tools: tools_for(o.models, &checker, o.cache.as_deref()),
         })
     }
 
@@ -489,7 +499,7 @@ impl<'a> Regression<'a> {
             Some((before, after)) => format!("copies of {} and {}", before.display(), after.display()),
             None => format!("{} and {}", self.options.before.display(), self.options.after.display()),
         };
-        let provenance = format!("jvmcontract {} ({}), --engine native, at {}, on {builds}", env!("CARGO_PKG_VERSION"), binary().get(..19).unwrap_or("unknown binary"), utc_now());
+        let provenance = format!("jvmcontract {} ({}), --engine native, at {}, on {builds}", env!("CARGO_PKG_VERSION"), cache_binary(Some(&dir)).get(..19).unwrap_or("unknown binary"), utc_now());
         let required = [Observation::Result, Observation::Exception].iter().map(Observation::id).chain(self.observations.arrays.iter().map(|a| Observation::ArrayParameter { parameter: a.clone() }.id())).collect();
         let mut place = Place { dir, key, replay, versions: self.versions.clone(), models: self.options.models, types: self.layout.types(), domain: self.shown.domain.to_string(), required, provenance, note: String::new() };
         let keyed = keying.elapsed();

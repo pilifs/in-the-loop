@@ -73,10 +73,11 @@ struct Body {
     instructions: usize,
     class_review: bool,
     calls: BTreeSet<String>,
-    sites: Vec<Value>,
+    #[serde(skip_serializing_if="Option::is_none")]
+    sites: Option<Vec<Value>>,
 }
 
-fn body(cf: &ClassFile, m: &Method, cache: &mut BTreeMap<u16,String>) -> Result<Body,Error> {
+fn body(cf: &ClassFile, m: &Method, cache: &mut BTreeMap<u16,String>, detailed: bool) -> Result<Body,Error> {
     let mut text = format!("({}, [",m.access);
     let mut calls = BTreeSet::new();
     let mut sites = Vec::new();
@@ -86,7 +87,7 @@ fn body(cf: &ClassFile, m: &Method, cache: &mut BTreeMap<u16,String>) -> Result<
     if let Some(c) = &m.code {
         if c.bytes.is_empty() { return Err(Error::new("empty method body")); }
         let insns = c.instructions()?;
-        let guarded: Vec<_> = insns.iter().filter_map(|(pc,insn)| match insn {
+        let guarded: Vec<_> = insns.iter().take(if detailed { insns.len() } else { 0 }).filter_map(|(pc,insn)| match insn {
             Insn::If(_,t) | Insn::IfICmp(_,t) | Insn::IfACmp(_,t) | Insn::IfNull(t) | Insn::IfNonNull(t)
                 => Some(((*pc).min(*t),(*pc).max(*t))),
             _ => None,
@@ -108,6 +109,13 @@ fn body(cf: &ClassFile, m: &Method, cache: &mut BTreeMap<u16,String>) -> Result<
                 write!(&mut text,"({}, {})",cache[&i],bytes(&raw[w..])).unwrap();
             } else { text.push_str(&bytes(raw)); }
             text.push(')');
+            if !detailed {
+                if insn.invoke_index().is_some() {
+                    let m=reference(&cf.pool,insn)?.unwrap();
+                    calls.insert(format!("{}#{}{}",m.owner,m.name,m.descriptor));
+                }
+                continue;
+            }
             let r = reference(&cf.pool,insn)?;
             let mut kinds = Vec::new();
             if let Some(member) = &r {
@@ -137,7 +145,7 @@ fn body(cf: &ClassFile, m: &Method, cache: &mut BTreeMap<u16,String>) -> Result<
         }
     }
     text.push_str("])");
-    Ok(Body{access:m.access,body_digest:sha256_hex(text.as_bytes()), instructions:count,class_review:uncertain,calls,sites})
+    Ok(Body{access:m.access,body_digest:sha256_hex(text.as_bytes()), instructions:count,class_review:uncertain,calls,sites:detailed.then_some(sites)})
 }
 
 #[derive(Default, Serialize)]
@@ -151,19 +159,20 @@ struct View {
     reverse: BTreeMap<String,BTreeSet<String>>,
     routes: BTreeMap<String,BTreeSet<String>>,
     producers: BTreeMap<String,Vec<String>>,
+    #[serde(skip_serializing_if="BTreeMap::is_empty")]
     type_references: BTreeMap<String,BTreeMap<String,BTreeSet<String>>>,
 }
 
 impl View {
-    fn record(&mut self, class: &ClassFile) -> Result<(), Error> {
+    fn record(&mut self, class: &ClassFile, detailed: bool) -> Result<(), Error> {
         let owner = &class.name;
         self.access.insert(owner.clone(),class.access);
         self.interfaces.insert(owner.clone(),class.interfaces.clone());
-        self.type_references.insert(owner.clone(),type_refs(class)?);
+        if detailed { self.type_references.insert(owner.clone(),type_refs(class)?); }
         let mut cache = BTreeMap::new();
         for m in &class.methods {
             let key = format!("{owner}#{}{}",m.name,m.descriptor);
-            let item = body(class,m,&mut cache)?;
+            let item = body(class,m,&mut cache,detailed)?;
             for call in &item.calls { self.reverse.entry(call.clone()).or_default().insert(key.clone()); }
             if m.is_constructor() && !class.is_abstract() {
                 self.producers.entry(owner.clone()).or_default().push(key.clone());
@@ -195,7 +204,7 @@ impl View {
     }
 }
 
-fn inventory(entries: &[PathBuf], release: Option<u32>) -> Result<View, Error> {
+fn inventory(entries: &[PathBuf], release: Option<u32>, detailed:bool) -> Result<View, Error> {
     let cp = path(entries,release)?;
     let mut view = View::default();
     for (index,file) in entries.iter().enumerate() {
@@ -227,7 +236,7 @@ fn inventory(entries: &[PathBuf], release: Option<u32>) -> Result<View, Error> {
         let cf = ClassFile::parse(&bytes)?;
         if cf.name != name { return Err(Error::new(format!("wrong declared class in {}",b.selected.entry))); }
         view.effective.insert(name,(b.index,b.selected.entry,b.selected.sha256));
-        view.record(&cf)?;
+        view.record(&cf,detailed)?;
     }
     view.finish();
     Ok(view)
@@ -238,9 +247,13 @@ fn union<'a,T>(a: &'a BTreeMap<String,T>, b: &'a BTreeMap<String,T>) -> BTreeSet
 }
 
 pub fn compare(before: &[PathBuf], after: &[PathBuf], release: Option<u32>, summary: bool) -> Result<Value,Error> {
+    compare_with(before, after, release, summary, false)
+}
+
+pub fn compare_with(before: &[PathBuf], after: &[PathBuf], release: Option<u32>, summary: bool, calls_only: bool) -> Result<Value,Error> {
     if before.is_empty() || after.is_empty() { return Err(Error::new("give both deployment classpaths")); }
-    let a = inventory(before,release)?;
-    let b = inventory(after,release)?;
+    let a = inventory(before,release,!(summary || calls_only))?;
+    let b = inventory(after,release,!(summary || calls_only))?;
     let mut classes = Vec::new();
     let mut methods = Vec::new();
     for key in union(&a.physical,&b.physical) {
@@ -263,7 +276,7 @@ pub fn compare(before: &[PathBuf], after: &[PathBuf], release: Option<u32>, summ
         methods.push(json!({"method":key,"change":change,"before":old.map(|m|&m.body_digest),
             "after":new.map(|m|&m.body_digest),"classReview":old.iter().chain(new.iter()).any(|m|m.class_review)}));
     }
-    let mut result = json!({"schema":SCHEMA,"release":release,"classes":classes,"methods":methods,
+    let mut result = json!({"schema":SCHEMA,"release":release,"detail":if summary {"summary"} else if calls_only {"calls"} else {"full"},"classes":classes,"methods":methods,
         "scope":"declaration and symbolic call-site inventory only. Dynamic calls and exception handlers can require class-level review.",
         "counts":{"beforeClasses":a.effective.len(),"afterClasses":b.effective.len(),
             "beforeMethods":a.methods.len(),"afterMethods":b.methods.len()}});
@@ -289,7 +302,7 @@ mod tests {
         code.return_(Some(Kind::Int));
         w.methods.push(MethodWriter{access:flags::STATIC,name:"method".into(),descriptor:"()I".into(),code:Some(code)});
         let cf = ClassFile::parse(&w.to_bytes()).unwrap();
-        body(&cf,&cf.methods[0],&mut BTreeMap::new()).unwrap().body_digest
+        body(&cf,&cf.methods[0],&mut BTreeMap::new(),true).unwrap().body_digest
     }
 
     #[test]

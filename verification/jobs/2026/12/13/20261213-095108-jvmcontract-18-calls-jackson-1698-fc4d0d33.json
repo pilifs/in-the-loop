@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-095108-jvmcontract-18-calls-jackson-1698-fc4d0d33",
+  "title": "Check caller inventory parity on jackson-1698 with site details omitted",
+  "description": "Measure the live entry discovery request after the full deployment profile cost more than the Python reference. Keep the same original Jackson inputs and check the identical set of method and class facts.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:deploy-diff"
+    ]
+  },
+  "case": "jvmcontract-18",
+  "batch": {
+    "id": "jvmcontract-18-calls",
+    "row": "jackson-1698",
+    "work": "fc4d0d33c68b3f235a3f6ce8abf3b0479a2d6257b4c09245382027a4f4c14f82"
+  },
+  "submitted": {
+    "at": "2026-12-13T09:51:08+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "947b8166d20837c0694832b6ab34c91e6370fcd5f0c84643040d7ada9f6d1d90"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "5m",
+    "timeout": "20m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "caller inventory parity",
+      "phase": "other",
+      "run": "python3 verification/experiments/jvmcontract-18/deploy_bench.py jackson-1698 --calls-only"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/jvmcontract-18/calls/jackson-1698.json"
+  ]
+}

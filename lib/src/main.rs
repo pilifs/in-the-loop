@@ -519,6 +519,9 @@ enum Command {
         /// Feature release for multi-release selection.
         #[arg(long)]
         release: Option<u32>,
+        /// Retain the direct call index and method identities, skipping site and linkage detail.
+        #[arg(long, conflicts_with="summary")]
+        calls_only: bool,
         /// Omit per-side graphs and preservation sites.
         #[arg(long)]
         summary: bool,
@@ -1592,8 +1595,8 @@ fn run(cli: Cli) -> Result<i32, Error> {
             else { println!("{}  {entry}",row["status"].as_str().unwrap()); }
             Ok(if row["status"]=="unresolved" { 1 } else { 0 })
         }
-        Command::DeployDiff { before, after, release, summary, json } => {
-            let result = jvmcontract::deploy_diff::compare(&before,&after,release,summary)?;
+        Command::DeployDiff { before, after, release, summary, calls_only, json } => {
+            let result = jvmcontract::deploy_diff::compare_with(&before,&after,release,summary,calls_only)?;
             if json { println!("{result}"); }
             else {
                 for item in result["methods"].as_array().unwrap() {

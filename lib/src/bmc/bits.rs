@@ -325,11 +325,20 @@ fn clock_cost() -> std::time::Duration {
 /// One in this many single gates built on their own (an `and`, `xor` or `ite` of two bits) is timed, and its time
 /// counted this many times over: a clock read costs about 0.3 µs on the WSL2 machine the benchmark runs on
 /// (measured 2026-11-06), as much as a gate takes, so timing every one doubled the encoding it measured. The gates
-/// timed are picked at random, so the estimate is unbiased whatever the order gates come in. Every word-level
+/// timed are picked at random. One-off stalls in an isolated gate are accounted for once. Every word-level
 /// operation (a circuit of at least a word's width of gates) is timed whole instead: sampled together with the
 /// gates, one multiplier picked among cheap gates was counted this many times over, so a short run's encoding
 /// could pass the run's own time. The clock's own cost is taken off each timing ([`clock_cost`]).
 const ENCODING_SAMPLE: u32 = 64;
+
+/// Include the actual sample in full. A typical single gate takes a fraction
+/// of a microsecond. Extrapolating a table resize or a descheduled thread to
+/// 63 other gates can report more time than the whole proof took. Use at most
+/// eight microseconds per *unobserved* gate, without rescaling any whole
+/// operation or adjusting the total after the fact.
+fn gate_estimate(elapsed: std::time::Duration) -> std::time::Duration {
+    elapsed + elapsed.min(std::time::Duration::from_micros(8)) * (ENCODING_SAMPLE - 1)
+}
 
 impl fmt::Debug for Blaster {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -475,7 +484,7 @@ impl Blaster {
     }
 
     /// Runs `build`, a single gate: one in [`ENCODING_SAMPLE`] of those not built inside another operation is
-    /// timed, and counted that many times over as encoding.
+    /// timed and extrapolated by [`gate_estimate`].
     #[inline]
     fn gate_encoding<T>(&mut self, build: impl FnOnce(&mut Self) -> T) -> T {
         if self.timing {
@@ -491,7 +500,7 @@ impl Blaster {
         self.timing = true;
         let started = std::time::Instant::now();
         let out = build(self);
-        self.encoding += started.elapsed().saturating_sub(self.clock) * ENCODING_SAMPLE;
+        self.encoding += gate_estimate(started.elapsed().saturating_sub(self.clock));
         self.timing = false;
         out
     }
@@ -2125,6 +2134,17 @@ mod tests {
         assert_eq!(product.len(), 32);
         assert!(!b.timing, "the clock is not left running");
         assert!(b.encoding >= before);
+    }
+
+    #[test]
+    fn a_paused_sample_does_not_charge_the_same_pause_to_other_gates() {
+        use std::time::Duration;
+        let normal = Duration::from_nanos(300);
+        assert_eq!(gate_estimate(normal), normal * ENCODING_SAMPLE);
+        let slow = Duration::from_millis(10);
+        let extra = Duration::from_millis(5);
+        assert!(gate_estimate(slow) >= slow);
+        assert_eq!(gate_estimate(slow + extra) - gate_estimate(slow), extra);
     }
 
     #[test]

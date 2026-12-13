@@ -60,10 +60,12 @@ def inspect(*, exe=None, java_home=None, **request):
     return _request(exe or checker(), ["inspect", "--batch", "--json"], SCHEMA, dict(schema=SCHEMA, **request), env)
 
 
-def deployment(before, after, release, *, exe=None, summary=False):
+def deployment(before, after, release, *, exe=None, summary=False, calls_only=False):
     args = ["deploy-diff", "--json", "--release", str(release)]
     if summary:
         args.append("--summary")
+    if calls_only:
+        args.append("--calls-only")
     for flag, paths in (("--before", before), ("--after", after)):
         for path in paths:
             args.extend([flag, str(path)])

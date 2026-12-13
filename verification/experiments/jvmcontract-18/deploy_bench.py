@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / "examples/tools"))
 from targets import entry_discovery as old, jvm_inspect
 
 
-def main(case):
+def main(case, calls_only=False):
     spec = json.loads((HERE / "deployments.json").read_bytes())[case]
     checker = os.environ["JVMCONTRACT"]
     # Force the historical branch for the independent reference measurement.
@@ -43,10 +43,10 @@ def main(case):
         expected[side] = classes, methods
     elapsed = time.perf_counter() - start
     start = time.perf_counter()
-    graph = jvm_inspect.deployment(paths["parent"], paths["fix"], 21, exe=checker)
+    graph = jvm_inspect.deployment(paths["parent"], paths["fix"], 21, exe=checker, calls_only=calls_only)
     native = time.perf_counter() - start
     report = {"schema":"jvmcontract-deploy-measure/v1", "job":os.environ["VERIFY_JOB_ID"],
-              "libTree":os.environ["JVMCONTRACT_LIB_TREE"], "case":case, "python":elapsed, "rust":native,
+              "libTree":os.environ["JVMCONTRACT_LIB_TREE"], "case":case, "detail":graph.get("detail","full"), "python":elapsed, "rust":native,
               "classesChanged":len(graph["classes"]), "methodsChanged":len(graph["methods"]), "sides":{}}
     for side, name in (("parent", "before"), ("fix", "after")):
         classes, methods = expected[side]
@@ -57,7 +57,7 @@ def main(case):
         report["sides"][side] = dict(classCount=len(classes), methodCount=len(methods), sameClasses=classes==result["effective"],
             differences=len(mismatches), firstMismatch=mismatches[:1],
             methodsSha256=hashlib.sha256(json.dumps(methods,sort_keys=True).encode()).hexdigest())
-    path = HERE / "diff" / (case + ".json")
+    path = HERE / ("calls" if calls_only else "diff") / (case + ".json")
     path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(report,indent=2)+"\n")
     if not all(s["sameClasses"] and not s["differences"] for s in report["sides"].values()):
@@ -65,4 +65,4 @@ def main(case):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], "--calls-only" in sys.argv[2:])

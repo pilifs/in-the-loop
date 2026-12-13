@@ -221,7 +221,7 @@ def _selector(key):
 def changes(old, new):
     if old.feature and old.feature == new.feature and old.files and new.files and runtime_jar.checker():
         try:
-            graph = runtime_jar.deployment(old.files, new.files, old.feature)
+            graph = runtime_jar.deployment(old.files, new.files, old.feature, calls_only=True)
         except ValueError:
             # The receipt format records localization blockers per class even
             # if a class is unreadable. Let the older per-class reader do that.

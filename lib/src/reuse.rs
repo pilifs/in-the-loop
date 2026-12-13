@@ -340,7 +340,7 @@ pub fn property_claim(options: &Options) -> Result<Option<CanonicalClaim>, Unsup
         environment: None,
         bounds: ClaimBounds { unwind: options.unwind, max_array_length: options.max_array_length },
         assumptions,
-        tools: crate::proof_cache::tools(options.models, &checker),
+        tools: crate::proof_cache::tools_for(options.models, &checker, options.cache.as_deref()),
     }))
 }
 
@@ -590,7 +590,7 @@ fn store(dir: &Path, options: &Options, outcome: &Outcome) -> Result<(), String>
             witness,
             problem: None,
         },
-        provenance: format!("jvmcontract {} ({}), prove --engine native, at {}, on {}", env!("CARGO_PKG_VERSION"), crate::proof_cache::binary().get(..19).unwrap_or("unknown binary"), crate::proof_cache::utc_now(), options.classes.iter().map(|c| c.display().to_string()).collect::<Vec<_>>().join(", ")),
+        provenance: format!("jvmcontract {} ({}), prove --engine native, at {}, on {}", env!("CARGO_PKG_VERSION"), crate::proof_cache::cache_binary(Some(dir)).get(..19).unwrap_or("unknown binary"), crate::proof_cache::utc_now(), options.classes.iter().map(|c| c.display().to_string()).collect::<Vec<_>>().join(", ")),
     };
     cache::store_detail(dir, &record, Some(detail)).map_err(|u| u.what)
 }

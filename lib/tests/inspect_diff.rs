@@ -54,6 +54,11 @@ assert rows["inventory"]["duplicates"]["samples/Demo"]==[0,1] and rows["memberAt
 assert rows["classes"][1]["binding"]["origin"]=="bootstrap"
 graph=live.deployment([jar],[jar],17)
 assert not graph["methods"] and not graph["classes"]
+small=live.deployment([jar],[jar],17,calls_only=True)
+for side in ("before","after"):
+    assert small[side]["reverse"]==graph[side]["reverse"] and "typeReferences" not in small[side]
+    for key,row in small[side]["methods"].items():
+        assert row=={k:v for k,v in graph[side]["methods"][key].items() if k!="sites"}
 v=graph["before"]
 assert v["reverse"]["samples/Demo#value(I)I"]
 assert "samples/Demo#make()Lsamples/Demo;" in v["producers"]["samples/Demo"]
