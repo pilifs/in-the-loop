@@ -64,6 +64,11 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
     - **The consequence.** When the run ended, `brief_queue.py next --finished` reached `review-start`, which found the workspace already merged (`landing.merged_in`). It recorded "pre-landing review skipped (no unlanded commits in workspace)", so 12b landed without the agy review the product kind gets.
     - **Why.** The queue's review gate assumes nothing lands before `domain-land`, and the writer lets any producer admit its own commit. Nothing failed, and the skip is recorded in the entry's `reviewNote`, but the gate did not apply.
     - **Needs.** The user's decision, with main:2: whether a reviewed product run may self-admit, and if not, how the writer or the queue holds its commits for review (for instance, refusing an explicit submission from a workspace whose run has a review phase pending). Then whether 12b gets a review after landing.
+    - **The second product brief, 13b, landed unreviewed too, by another path** (20:07 UTC). Its agent did not self-admit, so `review-start` had commits to review. But the review run could not start: "the review workspace does not descend from the authorized parent" (`single_run.py`, line 564).
+      - On an initialized line, a run's launch ticket selects the canonical tip as its parent, and a review must descend from it.
+      - The domain workspace was made before the line moved under it: maintenance's generated commits (metrics, inventories, candidate pages) and the watcher's collected results land on the line throughout a run. So the check fails for any run longer than a few minutes.
+      - The queue then landed 13b with a `pre-landing review warning`, as designed for a review that cannot start.
+    - **So, at present, no product brief gets its pre-landing review on the writer line.** Brief 19 (setup-hardening), started at 20:08, will meet the same check unless it is fixed first. Needed: the review launch takes the domain workspace's own parent (or rebases it onto the tip) rather than the current tip (main:2).
 
 ### VF-130: a failed job that wrote none of its declared outputs is counted as a job-outputs original with custody `missing_input`
 

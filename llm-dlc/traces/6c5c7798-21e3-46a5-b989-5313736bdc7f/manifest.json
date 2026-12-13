@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-13T20:14:19.909Z",
-  "duration_seconds": 2429213,
+  "ended": "2026-12-13T20:16:22.155Z",
+  "duration_seconds": 2429335,
   "stats": {
     "turns": 4014,
-    "api_calls": 17971,
-    "tool_calls": 15637,
+    "api_calls": 17973,
+    "tool_calls": 15639,
     "tool_errors": 156,
     "compactions": 42,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 44498,
-      "output_tokens": 7355178,
-      "cache_read_input_tokens": 5700326730,
-      "cache_creation_input_tokens": 25629973
+      "input_tokens": 44502,
+      "output_tokens": 7356225,
+      "cache_read_input_tokens": 5701234047,
+      "cache_creation_input_tokens": 25631986
     }
   },
   "tools": {
-    "Bash": 15011,
+    "Bash": 15013,
     "SendMessage": 303,
     "Edit": 97,
     "ToolSearch": 51,
@@ -701,24 +701,24 @@
     {
       "index": 42,
       "started": "2026-12-13T13:24:56.913Z",
-      "ended": "2026-12-13T20:14:19.909Z",
+      "ended": "2026-12-13T20:16:22.155Z",
       "turns": 57,
-      "api_calls": 333,
+      "api_calls": 335,
       "usage": {
-        "input_tokens": 798,
-        "output_tokens": 176128,
-        "cache_read_input_tokens": 99725977,
-        "cache_creation_input_tokens": 439454
+        "input_tokens": 802,
+        "output_tokens": 177175,
+        "cache_read_input_tokens": 100633294,
+        "cache_creation_input_tokens": 441467
       },
-      "peak_context_tokens": 453190
+      "peak_context_tokens": 455201
     }
   ],
   "log": {
-    "sha256": "5671e7f4361c8adbfc6986f57a5c896b57b229246a31fc5499aea5372e8ae774",
-    "bytes": 67691291,
-    "lines": 88476,
+    "sha256": "27b3fefe0560c905318d7d1a436e2236e5b12892352967385143b1f7ff53ce2c",
+    "bytes": 67701286,
+    "lines": 88490,
     "gzip_bytes": null,
-    "cutId": "5a15597a3f5c00e25281558bf0ba6dedad08697bc510b12857d7c76a28075f50",
+    "cutId": "d6f1c2a9743247275f05ffbfe929de17af994fe127ad998711c0896c16aac93f",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -51241,6 +51241,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "5671e7f4361c8adbfc6986f57a5c896b57b229246a31fc5499aea5372e8ae774"
+    },
+    {
+      "change_id": "oozqzzqyuqzlmkktnmyrzulxttlurnvn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record in VF-131 that a review cannot start once the writer's line moves under the domain run",
+      "body": "Brief 13b's domain agent did not self-admit, but its pre-landing review still could not start: on the writer line a review's launch ticket selects the current canonical tip as its parent, and the domain workspace no longer descends from it once maintenance's generated commits and the collected results have moved the line. The queue landed 13b with a review warning. VF-131 item 8 now records that no product brief gets its pre-landing review on the writer line, and what the launch needs.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "log_sha256": "27b3fefe0560c905318d7d1a436e2236e5b12892352967385143b1f7ff53ce2c"
     }
   ],
   "logs": {
@@ -71242,6 +71250,15 @@
       "lines": 88476,
       "gzip_bytes": null,
       "cutId": "5a15597a3f5c00e25281558bf0ba6dedad08697bc510b12857d7c76a28075f50",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "27b3fefe0560c905318d7d1a436e2236e5b12892352967385143b1f7ff53ce2c": {
+      "url": null,
+      "bytes": 67701286,
+      "lines": 88490,
+      "gzip_bytes": null,
+      "cutId": "d6f1c2a9743247275f05ffbfe929de17af994fe127ad998711c0896c16aac93f",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }
