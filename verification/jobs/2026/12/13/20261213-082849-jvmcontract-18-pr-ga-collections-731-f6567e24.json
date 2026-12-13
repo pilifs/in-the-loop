@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-082849-jvmcontract-18-pr-ga-collections-731-f6567e24",
+  "title": "Replay collections-731 on both original releases",
+  "description": "Bind the frozen caller and artifacts and replay original JVM observations. Record a strict full claim, a positive calibration and a deliberately false assertion per side. Require exact replay of any concrete counterexample and preserve every first blocker.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "public:jvm"
+    ]
+  },
+  "case": "jvmcontract-18",
+  "batch": {
+    "id": "jvmcontract-18-pr-gates",
+    "row": "collections-731",
+    "work": "f6567e24eb108c8fb8221d8d6b633309869fdc885afd9033e4494da01c205e85"
+  },
+  "submitted": {
+    "at": "2026-12-13T08:28:49+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "947b8166d20837c0694832b6ab34c91e6370fcd5f0c84643040d7ada9f6d1d90"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "5m",
+    "timeout": "20m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "original caller and controls",
+      "phase": "proof",
+      "run": "python3 verification/experiments/jvmcontract-18/pr_gates.py collections-731"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/jvmcontract-18/gates/collections-731.json"
+  ]
+}

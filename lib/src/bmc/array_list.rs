@@ -43,6 +43,15 @@ impl Engine<'_> {
                 return Some(self.enter_method(path,&member.owner,cf,method,vec![Val::R(Some(o))]));
             }
         }
+        // The Java 8 fixed-size view inherits the iterator instead of defining its own.
+        if !special && path.objects[o].class == "java/util/Arrays$ArrayList" && !path.objects[o].assumed
+            && (member.name.as_str(), member.descriptor.as_str()) == ("iterator", "()Ljava/util/Iterator;")
+            && self.cp.checked_image_class("java/util/Arrays$ArrayList").is_some() {
+            let (cf, method) = self.cp.find_method("java/util/Arrays$ArrayList", &member.name, &member.descriptor)?;
+            if cf.name == "java/util/AbstractList" && cf.method("<clinit>", "()V").is_none() && method.code.is_some() {
+                return Some(self.enter_method(path, &member.owner, cf, method, vec![Val::R(Some(o))]));
+            }
+        }
         if self.cp.runs_model(LIST) { return None; }
         let class = path.objects[o].class.as_str();
         if !special && !path.objects[o].assumed && self.cp.is_application(class)
@@ -83,7 +92,7 @@ impl Engine<'_> {
             let declaring = if special { member.owner.as_str() } else { class };
             self.cp.library_image_method(declaring, name, descriptor).or_else(|| {
                 let (cf, m) = self.cp.find_method(class, name, descriptor)?;
-                let inherited = (view && cf.name == "java/util/AbstractList") || (class == LIST_ITERATOR && cf.name == ITERATOR);
+                let inherited = ((view || class == LIST && name == "equals") && cf.name == "java/util/AbstractList") || (class == LIST_ITERATOR && cf.name == ITERATOR);
                 if !inherited || name == "<init>" { return None; }
                 self.cp.library_image_method(&cf.name, &m.name, &m.descriptor)
             })?
@@ -132,6 +141,16 @@ impl Engine<'_> {
                 if cf.name != "java/util/AbstractList" || !method.is_static() { return None; }
                 let (cf, method) = self.cp.library_image_method(&cf.name, &m.name, &m.descriptor)?;
                 Some(self.enter_method(path, &m.owner, cf, method, args.to_vec()))
+            }
+            (ITERATOR | LIST_ITERATOR | SUBLIST | VIEW_ITERATOR, LIST, "access$000" | "access$100", _, _)
+                if !self.cp.runs_model(LIST) => {
+                let (cf, method) = self.cp.library_image_method(LIST, &m.name, &m.descriptor)?;
+                if !method.is_static() || !method.is_synthetic() { return None; }
+                Some(self.enter_method(path, LIST, cf, method, args.to_vec()))
+            }
+            (LIST, LIST, "calculateCapacity", "([Ljava/lang/Object;I)I", _) => {
+                let (cf, method) = self.cp.library_image_method(LIST, &m.name, &m.descriptor)?;
+                Some(self.enter_method(path, LIST, cf, method, args.to_vec()))
             }
             (LIST | "java/util/ArrayList$Itr" | SUBLIST | VIEW_ITERATOR, LIST, "elementAt", "([Ljava/lang/Object;I)Ljava/lang/Object;", _)
                 if self.cp.library_image_method(LIST, &m.name, &m.descriptor).is_some() => {

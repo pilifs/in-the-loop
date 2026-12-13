@@ -1,7 +1,7 @@
 """Nominate finite public observations from differences in effective method bodies."""
 from collections import defaultdict
 
-from targets import runtime_jar
+from targets import jvm_inspect as runtime_jar
 from targets.change_inventory import digest, entry_name, instructions
 
 BUDGET = 3

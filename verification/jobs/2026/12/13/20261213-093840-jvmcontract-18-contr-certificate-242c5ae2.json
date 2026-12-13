@@ -1,0 +1,56 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-093840-jvmcontract-18-contr-certificate-242c5ae2",
+  "title": "Brief 18 certificate measurement on pinned inputs",
+  "description": "Check both directions of SAT and UNSAT certificate compatibility with real pinned tools, record solver metadata and dump a three-state TLC graph.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:transcript",
+      "jvmcontract:tlc",
+      "jvmcontract:prove",
+      "jvmcontract:induce"
+    ]
+  },
+  "case": "jvmcontract-18",
+  "batch": {
+    "id": "jvmcontract-18-controls",
+    "row": "certificate",
+    "work": "242c5ae2a07685a8cd19645f42b2d1bc752b59c94c1d5caf9574bb1b287a4ec4"
+  },
+  "submitted": {
+    "at": "2026-12-13T09:38:40+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "f3e9ee5f8e7f2be46c7447226e0712802d1c1b9c6234c2033d8839f3c76d2368"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "6m",
+    "timeout": "18m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "measure the selected fixture",
+      "phase": "proof",
+      "run": "python3 verification/experiments/jvmcontract-18/controls.py certificate"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/jvmcontract-18/controls/certificate.json"
+  ]
+}

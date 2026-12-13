@@ -7,7 +7,7 @@ import struct
 import sys
 import zipfile
 
-from targets import class_binding, runtime_jar
+from targets import class_binding, jvm_inspect as runtime_jar
 from targets.change_inventory import entry_name, instructions
 
 
@@ -22,8 +22,11 @@ class Definition:
     release: int
     data: bytes
     declarations: object = None
+    normalized: object = None
 
     def methods(self):
+        if self.declarations is None:
+            self.declarations = runtime_jar.declared_calls(self.data)
         if self.declarations is None:
             pool, methods, _ = runtime_jar._declarations(self.data, with_code=True)
             self.declarations = {}
@@ -44,6 +47,10 @@ def access(flags):
 
 def fingerprints(definition, *, instruction_counts=None):
     """Instruction operands use resolved pool constants. Unmodelled bootstrap or handler changes stay class-level."""
+    if definition.normalized is not None:
+        if instruction_counts is not None:
+            instruction_counts.update({key: body["instructions"] for key, body in definition.normalized.items()})
+        return {key: (body["bodyDigest"], body["classReview"]) for key, body in definition.normalized.items()}
     pool, methods, _ = runtime_jar._declarations(definition.data, with_code=True)
     resolved = {}
     def constant(i):
@@ -144,7 +151,7 @@ class Index:
                 eligible = [v for v in versions if artifact.eligible(v[0], feature)]
                 if eligible:
                     resources[name].append(max(eligible)[1])
-        return View(winners, physical, resources, hashes, files)
+        return View(winners, physical, resources, hashes, files, feature=feature)
 
     def coverage(self):
         return {"archiveScans": len(self.artifacts), "artifacts": {
@@ -160,6 +167,25 @@ class View:
     hashes: list
     files: list
     unreadable: dict = field(default_factory=dict)
+    feature: int | None = None
+    graph: object = None
+
+    def attach(self, graph):
+        # A dependency or a selected version may have changed since inventory.
+        # Never mix digests or let this scan confer JVM binding.
+        for owner, (index, definition) in self.winners.items():
+            if graph["effective"].get(owner) != [index, definition.entry, definition.sha]:
+                raise ValueError(f"deploy-diff disagrees on the selected bytes for {owner}")
+        methods = defaultdict(dict)
+        for key, body in graph["methods"].items():
+            owner, signature = key.split("#", 1)
+            name, descriptor = signature.split("(", 1)
+            methods[owner][(name,"("+descriptor)] = body
+        for owner, (_, definition) in self.winners.items():
+            definition.normalized = methods[owner]
+            definition.declarations = {k: (r["access"], tuple(sorted(map(_selector, r["calls"]))))
+                                       for k,r in methods[owner].items()}
+        self.graph = graph
 
     def origins(self, owner, member=None):
         winner = self.winners.get(owner)
@@ -186,7 +212,23 @@ class View:
         return origins
 
 
+def _selector(key):
+    owner, signature = key.split("#", 1)
+    name, desc = signature.split("(", 1)
+    return selector(owner, name, "("+desc)
+
+
 def changes(old, new):
+    if old.feature and old.feature == new.feature and old.files and new.files and runtime_jar.checker():
+        try:
+            graph = runtime_jar.deployment(old.files, new.files, old.feature, calls_only=True)
+        except ValueError:
+            # The receipt format records localization blockers per class even
+            # if a class is unreadable. Let the older per-class reader do that.
+            graph = None
+        if graph:
+            old.attach(graph["before"])
+            new.attach(graph["after"])
     rows, targets, class_only = [], set(), []
     for owner in sorted(old.physical.keys() | new.physical.keys()):
         before, after = old.winners.get(owner), new.winners.get(owner)
@@ -267,6 +309,9 @@ def interface_routes(view, member):
     owner, name, descriptor = member
     if name.startswith("<"):
         return []
+    if view.graph:
+        routes = view.graph["routes"].get(f"{owner}#{name}{descriptor}", ())
+        return sorted(entry_name(_selector(r)) for r in routes)
     definition = view.winners[owner][1]
     methods = definition.methods()
     routes = []
@@ -291,6 +336,10 @@ def callers(view, targets):
     seen = set(frontier)
     reverse = defaultdict(set)
     scanned = set()
+    if view.graph:
+        for callee, callers in view.graph["reverse"].items():
+            reverse[_selector(callee)].update(_selector(caller) for caller in callers)
+        scanned.update(view.winners)
     while frontier:
         owners = {m[0] for m in frontier}
         encoded = [o.encode() for o in owners]
@@ -312,7 +361,8 @@ def callers(view, targets):
             definition = view.winners[member[0]][1]
             flags = definition.methods()[member[1:]][0]
             if flags & 1 and member[1] != "<clinit>" and (
-                    runtime_jar.class_flags(definition.data) & 1 or interface_routes(view, member)):
+                    (view.graph["access"][member[0]] if view.graph else runtime_jar.class_flags(definition.data)) & 1
+                    or interface_routes(view, member)):
                 routes[member] = (chain, flags)
             for caller in sorted(reverse[member] - seen):
                 next_frontier.setdefault(caller, (caller, *chain))
@@ -322,6 +372,17 @@ def callers(view, targets):
 
 
 def construction(view, owner):
+    if view.graph:
+        constructors, factories = [], []
+        for key in view.graph["producers"].get(owner, []):
+            member = _selector(key)
+            access = view.graph["methods"][key]["access"]
+            if member[1] == "<init>" and access & 1:
+                constructors.append(entry_name(member))
+            elif access & 9 == 9 and view.graph["access"].get(member[0],0) & 1:
+                factories.append(entry_name(member))
+        return {"publicConstructors":sorted(constructors),"publicFactories":sorted(factories),
+                "evidence":"declared return type; construction and receiver still need a caller"}
     definition = view.winners[owner][1]
     constructors = [entry_name((owner, name, desc)) for (name, desc), (flags, _) in definition.methods().items()
                     if name == "<init>" and flags & 1]

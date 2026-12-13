@@ -53,6 +53,8 @@ def certify(plan, execution, prepared, verifier, receipt, work):
                   "execution": receipt.attempt, "conclusion": ordinary,
                   "jvmReplay": replay}
         boundary, streams = lrat.capture(request, anchor, work, work / "solver-traces", runs)
-        lrat.complete(folder, request, boundary, streams)
+        from targets import runtime
+        checker = runtime.jvmcontract() if any("nativePass" in r for r in runs) else None
+        lrat.complete(folder, request, boundary, streams, checker=checker)
     except (OSError, ValueError, KeyError, IndexError, TypeError, subprocess.SubprocessError, zipfile.BadZipFile) as error:
         lrat.save(folder / "assurance.json", {"status": "withheld", "ordinary": receipt.status, "reason": str(error)})

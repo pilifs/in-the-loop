@@ -400,12 +400,7 @@ fn which(program: &str) -> bool {
     std::env::var_os("PATH").map(|p| std::env::split_paths(&p).any(|d| d.join(program).is_file())).unwrap_or(false)
 }
 
-/// Runs TLC and parses its output.
-pub fn run_tlc(options: &TlcOptions) -> Result<TlcResult, Error> {
-    let spec_dir = options.spec.parent().filter(|p| !p.as_os_str().is_empty()).map(Path::to_path_buf).unwrap_or_else(|| PathBuf::from("."));
-    let spec_file = options.spec.file_name().ok_or_else(|| Error::new("spec has no file name"))?.to_string_lossy().into_owned();
-    let cfg = std::fs::read_to_string(options.config_path()).unwrap_or_default();
-    let properties = cfg_properties(&cfg);
+fn arguments(options: &TlcOptions) -> Result<Vec<String>, Error> {
     let mut command = tlc_command(options)?;
     command.extend(["-workers".into(), options.workers.clone()]);
     if let Some(config) = &options.config {
@@ -427,6 +422,67 @@ pub fn run_tlc(options: &TlcOptions) -> Result<TlcResult, Error> {
         // The interval is in minutes; a day keeps TLC from printing intermediate statistics, the final ones come anyway.
         command.extend(["-coverage".into(), "1440".into()]);
     }
+    Ok(command)
+}
+
+/// Run one state exploration. The registered protocol profile preserves its
+/// argument vector and returns raw stdout for independent accounting.
+pub fn dump_states(options:&TlcOptions, target:&Path, protocol:bool) -> Result<(TlcResult,serde_json::Value),Error> {
+    if target.exists() || (protocol && Path::new("reachable.txt.dump").exists()) {
+        return Err(Error::new("state dump already exists"));
+    }
+    let spec=std::fs::canonicalize(&options.spec)?;
+    let dir=spec.parent().ok_or_else(||Error::new("missing specification directory"))?;
+    let file=spec.file_name().unwrap().to_string_lossy().into_owned();
+    let config=std::fs::canonicalize(options.config_path())?;
+    let properties=cfg_properties(&std::fs::read_to_string(&config)?);
+    let scratch=tempfile::tempdir_in(dir)?;
+    let (command, arguments, dump) = if protocol {
+        if options.workers!="1" || target!=Path::new("reachable.txt") || config.parent()!=Some(dir)
+            || std::fs::canonicalize(".")?!=dir || dir.join("metadata").exists() {
+            return Err(Error::new("the registered protocol needs one worker, reachable.txt and a fresh module directory"));
+        }
+        let args=vec!["-workers".into(),"1".into(),"-fp".into(),"0".into(),"-metadir".into(),"metadata".into(),
+            "-dump".into(),"reachable.txt".into(),"-config".into(),config.file_name().unwrap().to_string_lossy().into_owned(),file];
+        let mut base=tlc_command(options)?;
+        base.extend(args.clone());
+        (base,args,target.to_path_buf())
+    } else {
+        let mut command=arguments(options)?;
+        let dump=scratch.path().join("states.txt");
+        let args=vec!["-dump".into(),dump.to_string_lossy().into_owned(),file];
+        command.extend(args.clone());
+        (command,args,dump)
+    };
+    let (raw,code)=invoke(&command,dir,Duration::from_secs(options.timeout_seconds),None)?;
+    let mut result=parse_tlc_output(&raw,&properties);
+    if options.coverage {
+        let operators=generated_operators(dir,&result.output)?;
+        result.coverage=parse_coverage(&result.output,&operators);
+    }
+    let found = [dump.clone(),PathBuf::from(format!("{}.dump",dump.display()))];
+    let mut files = found.iter().filter(|p| p.is_file());
+    let Some(written)=files.next() else { return Err(Error::new("TLC did not emit a state dump")); };
+    if files.next().is_some() { return Err(Error::new("multiple TLC state dumps")); }
+    if written!=target {
+        let mut to=std::fs::OpenOptions::new().create_new(true).write(true).open(target)?;
+        std::io::copy(&mut std::fs::File::open(written)?,&mut to)?;
+        // TLC versions that append .dump wrote this file in the new protocol directory.
+        if protocol { std::fs::remove_file(written)?; }
+    }
+    let hash=crate::digest::sha256_reader(std::fs::File::open(target)?)?;
+    let record=serde_json::json!({"schema":"jvmcontract-tlc-dump/v1","arguments":arguments,"exitCode":code,
+        "path":target,"sha256":hash,"bytes":std::fs::metadata(target)?.len(),"output":raw,"result":result});
+    Ok((result,record))
+}
+
+/// Runs TLC and parses its output.
+pub fn run_tlc(options: &TlcOptions) -> Result<TlcResult, Error> {
+    let spec_dir = options.spec.parent().filter(|p| !p.as_os_str().is_empty()).map(Path::to_path_buf).unwrap_or_else(|| PathBuf::from("."));
+    let spec_file = options.spec.file_name().ok_or_else(|| Error::new("spec has no file name"))?.to_string_lossy().into_owned();
+    let cfg = std::fs::read_to_string(options.config_path()).unwrap_or_default();
+    let properties = cfg_properties(&cfg);
+    let command = arguments(options)?;
     let raw = run_with_timeout(&[command.clone(), vec![spec_file.clone()]].concat(), &spec_dir, Duration::from_secs(options.timeout_seconds))?;
     let mut result = parse_tlc_output(&raw, &properties);
     if options.coverage {
@@ -476,7 +532,11 @@ pub struct Interlude<'a> {
 /// gives way to the attempt's answer or continues (SIGCONT). The timeout is the command's own: the time it was
 /// held for the attempt is not counted, so a command that would have finished in time still does. Where a process
 /// can't be stopped (not Unix, or `kill` fails), the attempt runs beside it.
-pub fn run_with_interlude(command: &[String], cwd: &Path, timeout: Duration, mut interlude: Option<Interlude>) -> Result<String, Error> {
+pub fn run_with_interlude(command: &[String], cwd: &Path, timeout: Duration, interlude: Option<Interlude>) -> Result<String, Error> {
+    Ok(invoke(command,cwd,timeout,interlude)?.0)
+}
+
+fn invoke(command:&[String],cwd:&Path,timeout:Duration,mut interlude:Option<Interlude>) -> Result<(String,Option<i32>),Error> {
     let log = tempfile_path("jvmcontract-tlc");
     let file = std::fs::File::create(&log)?;
     let err = file.try_clone()?;
@@ -507,7 +567,7 @@ pub fn run_with_interlude(command: &[String], cwd: &Path, timeout: Duration, mut
                 let _ = child.kill();
                 let _ = child.wait();
                 let _ = std::fs::remove_file(&log);
-                return Ok(answer);
+                return Ok((answer,None));
             }
             if stopped {
                 signal(child.id(), "CONT");
@@ -527,7 +587,7 @@ pub fn run_with_interlude(command: &[String], cwd: &Path, timeout: Duration, mut
             }
         }
     }
-    Ok(output)
+    Ok((output,status.and_then(|s|s.code())))
 }
 
 /// Sends a process a signal by name (`STOP`, `CONT`), with `kill`; false where that is not possible.

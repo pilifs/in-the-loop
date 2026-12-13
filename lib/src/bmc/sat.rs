@@ -46,8 +46,7 @@ pub trait Sat {
         let _ = conflicts;
         false
     }
-    /// The conflicts of all the calls so far, together: the work [`Sat::set_work_limit`] limits. 0 for a solver that
-    /// has no such limit.
+    /// Deterministic work estimate for scheduling, or zero for solvers limited by time alone.
     fn work(&self) -> u64 {
         0
     }
@@ -159,7 +158,10 @@ pub fn named(name: &str) -> Result<Maker, crate::Error> {
         "bitwuzla" | "bitwuzla-words" | "bitwuzla-finite" => {
             let words = base != "bitwuzla";
             let finite = base == "bitwuzla-finite";
-            let settings = super::bitwuzla::settings(options.unwrap_or(""))?;
+            let mut settings = super::bitwuzla::settings(options.unwrap_or(""))?;
+            if base == "bitwuzla-words" && !settings.iter().any(|s| s.name == "preprocess") {
+                settings.extend(super::bitwuzla::settings("preprocess=0")?);
+            }
             super::bitwuzla::Bitwuzla::configured(&settings, words)?;
             Ok(std::sync::Arc::new(move || {
                 let solver = super::bitwuzla::boxed_configured(&settings, words);
@@ -190,64 +192,51 @@ pub fn configured() -> Box<dyn Sat> {
     }
 }
 
-/// CaDiCaL as the `cadical` crate bundles it (1.9.5 in crate 0.1.16), with a time limit and a conflict limit per call,
-/// both through its terminate callback ([`Watch`]). The crate's interface has no count of conflicts, so they are
-/// counted as the clauses CaDiCaL learns: it learns one in the analysis of each conflict of its search, and hands
-/// every one to the learn callback. (Its own `conflicts` limit also counts the conflicts of its inprocessing, which
-/// learns nothing, so it would be another unit than the count.) CaDiCaL polls the callback on a count of its own
-/// steps, so a call stopped by its conflicts stops at the same point on every run.
+/// CaDiCaL enforces a conflict limit internally for each limited call. Its C
+/// binding exposes no cumulative conflict statistic. Count deterministic
+/// termination polls for search scheduling and charge an interrupted probe
+/// at least its entire allocation. Neither estimate decides a verdict.
 pub struct Cadical {
     solver: cadical::Solver<Watch>,
-    /// The clauses learned in all the calls so far.
-    learned: u64,
+    limit: Option<u64>,
+    work: u64,
 }
 
 impl Cadical {
     pub fn new() -> Cadical {
         let mut solver = cadical::Solver::new();
         solver.set_callbacks(Some(Watch::default()));
-        Cadical { solver, learned: 0 }
+        Cadical { solver, limit: None, work: 0 }
     }
 }
 
-/// CaDiCaL's callbacks: a count of the clauses a call learned, and the call stopped once it took its seconds or
-/// learned its clauses.
 #[derive(Default)]
 pub struct Watch {
-    /// The seconds a call may take, from when it started.
     timeout: Option<f32>,
-    /// The clauses a call may learn.
-    conflicts: Option<u64>,
     started: Option<std::time::Instant>,
-    learned: u64,
+    polls: u64,
 }
 
 impl cadical::Callbacks for Watch {
     fn started(&mut self) {
-        self.started = Some(std::time::Instant::now());
-        self.learned = 0;
+        self.started = self.timeout.map(|_| std::time::Instant::now());
+        self.polls = 0;
     }
 
     fn terminate(&mut self) -> bool {
-        if self.conflicts.is_some_and(|c| self.learned >= c) {
-            return true;
-        }
+        self.polls += 1;
+        // Always check the first poll, including an already spent deadline.
+        if (self.polls - 1) % 32 != 0 { return false; }
         match (self.timeout, self.started) {
             (Some(timeout), Some(started)) => started.elapsed().as_secs_f32() >= timeout,
             _ => false,
         }
     }
 
-    fn max_length(&self) -> i32 {
-        i32::MAX
-    }
-
-    fn learn(&mut self, _clause: &[i32]) {
-        self.learned += 1;
-    }
+    fn max_length(&self) -> i32 { 0 }
 }
 
-/// A new, empty [`Cadical`], as [`super::Options::solver`] makes one.
+/// A new, empty CaDiCaL instance.
 pub fn cadical() -> Box<dyn Sat> {
     Box::new(Cadical::new())
 }
@@ -284,7 +273,7 @@ impl Sat for Cadical {
             "CaDiCaL's default options",
             "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
             "the run's deadline through CaDiCaL's terminate callback",
-            "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback",
+            "native per-call conflict limits, with deterministic termination polls for scheduling",
         ];
         crate::statement::Sat { solver: "CaDiCaL".into(), version: version.or(Some(signature.to_string())), source, configuration: configuration.map(String::from).into() }
     }
@@ -298,17 +287,24 @@ impl Sat for Cadical {
     }
 
     fn set_work_limit(&mut self, conflicts: Option<u64>) -> bool {
-        self.solver.get_callbacks().expect("the callbacks are always set").conflicts = conflicts;
+        self.limit = conflicts;
         true
     }
 
     fn work(&self) -> u64 {
-        self.learned
+        self.work
     }
 
     fn solve(&mut self, assumptions: &[Lit]) -> Option<bool> {
+        // CaDiCaL resets limits after each solve, including an interrupted one.
+        if let Some(limit) = self.limit {
+            self.solver.set_limit("conflicts", i32::try_from(limit).unwrap_or(i32::MAX))
+                .expect("bundled CaDiCaL supports conflict limits");
+        }
         let answer = self.solver.solve_with(assumptions.iter().copied());
-        self.learned += self.solver.get_callbacks().expect("the callbacks are always set").learned;
+        let polls = self.solver.get_callbacks().expect("callbacks installed").polls;
+        let charge = if answer.is_none() { polls.max(self.limit.unwrap_or(0)) } else { polls };
+        self.work = self.work.saturating_add(charge);
         answer
     }
 

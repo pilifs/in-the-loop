@@ -1,0 +1,113 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "jvmcontract-18-controls",
+  "title": "Complete native timing coverage and independently check evidence formats",
+  "created": "2026-12-13T09:38:40+00:00",
+  "template": {
+    "title": "Brief 18 {row} measurement on pinned inputs",
+    "description": "{description}",
+    "purpose": "verify",
+    "workload": "verification",
+    "case": "jvmcontract-18",
+    "labels": {
+      "capability": [
+        "jvmcontract:transcript",
+        "jvmcontract:tlc",
+        "jvmcontract:prove",
+        "jvmcontract:induce"
+      ]
+    },
+    "environment": {
+      "network": "none"
+    },
+    "needs": [
+      {
+        "readiness": "f3e9ee5f8e7f2be46c7447226e0712802d1c1b9c6234c2033d8839f3c76d2368"
+      }
+    ],
+    "requires": [
+      "java",
+      "javac",
+      "jvmcontract"
+    ],
+    "resources": {
+      "cpus": 2,
+      "memory": "5G",
+      "duration": "6m",
+      "timeout": "18m",
+      "disk": "3G"
+    },
+    "steps": [
+      {
+        "name": "measure the selected fixture",
+        "phase": "proof",
+        "run": "python3 verification/experiments/jvmcontract-18/controls.py {row}"
+      }
+    ],
+    "outputs": [
+      "verification/experiments/jvmcontract-18/controls/{row}.json"
+    ]
+  },
+  "rows": [
+    {
+      "row": "before",
+      "vars": {
+        "description": "Measure only the released fixed guard from 287 on the preserved baseline binary."
+      },
+      "override": {
+        "requires": [
+          "java",
+          "javac"
+        ]
+      }
+    },
+    {
+      "row": "after",
+      "vars": {
+        "description": "Measure only the released fixed guard from 287 on the preserved circuit binary."
+      },
+      "override": {
+        "requires": [
+          "java",
+          "javac"
+        ]
+      }
+    },
+    {
+      "row": "certificate",
+      "vars": {
+        "description": "Check both directions of SAT and UNSAT certificate compatibility with real pinned tools, record solver metadata and dump a three-state TLC graph."
+      }
+    },
+    {
+      "row": "336-first-any-length",
+      "vars": {
+        "description": "Compare the native induction VC bytes, selected class digests, all expected and obtained solver answers and caller PCs to the archived 336-first-any-length control."
+      }
+    },
+    {
+      "row": "346-first-any-length",
+      "vars": {
+        "description": "Compare the native induction VC bytes, selected class digests, all expected and obtained solver answers and caller PCs to the archived 346-first-any-length control."
+      }
+    },
+    {
+      "row": "337-fill-any-length",
+      "vars": {
+        "description": "Compare the native induction VC bytes, selected class digests, all expected and obtained solver answers and caller PCs to the archived 337-fill-any-length control."
+      }
+    },
+    {
+      "row": "337-caller-any-length",
+      "vars": {
+        "description": "Compare the native induction VC bytes, selected class digests, all expected and obtained solver answers and caller PCs to the archived 337-caller-any-length control."
+      }
+    },
+    {
+      "row": "337-caller-extra-any-length",
+      "vars": {
+        "description": "Compare the native induction VC bytes, selected class digests, all expected and obtained solver answers and caller PCs to the archived 337-caller-extra-any-length control."
+      }
+    }
+  ]
+}

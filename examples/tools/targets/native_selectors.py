@@ -260,7 +260,83 @@ def disposition(answer, method, bounds, rc):
     return "open", wire.text(answer.get("problem")) or wire.text(answer.get("output")) or str(answer.get("verdict"))
 
 
-def check(plan, prepared, shared, work, out, exe, seconds, first, max_cases, task_start):
+def selector_batch(exe, jdk, cp, owner, method, parameter, guard, lo, hi, bounds, seconds, root,
+                   task_dir, shared_dir, cases, workers):
+    """Ask the Rust emitter for a complete constant call set. Trust a row only after the
+    existing bytecode and proof readers independently check the generated files and verdict."""
+    task_dir.mkdir(parents=True, exist_ok=True)
+    shared_dir.mkdir(parents=True, exist_ok=True)
+    def invoke(emit_only):
+        scratch = root / ("emit" if emit_only else "prove")
+        scratch.mkdir(parents=True)
+        request = scratch / "request.json"
+        request.write_text(json.dumps(dict(schema="jvmcontract-batch/v1", kind="selectors", lo=lo, hi=hi, emit_only=emit_only)))
+        argv = [exe, "prove", f"{owner}#{method}(int)", "--classes", str(cp[0])]
+        for jar in cp[1:]:
+            argv += ["--classpath", str(jar)]
+        argv += ["--engine", "native", "--gaps", "strict", "--assume", guard, "--assert", "result == 1",
+                 "--unwind", str(bounds["unwind"]), "--max-array-length", str(bounds["maxArrayLength"]),
+                 "--batch-json", str(request), "--batch-jobs", str(workers), "--timeout", str(seconds),
+                 "--work", str(scratch / "work"), "--json"]
+        usage = {}
+        stdout, stderr = scratch / "batch.json", scratch / "stderr"
+        status, rc, elapsed = runtime._run_one(argv, scratch, stdout, stderr, (hi - lo + 1) * seconds + 30,
+                                                 env=runtime._verifier_env(jdk), usage=usage)
+        if status != "exited" or rc not in (0, 1):
+            raise ValueError(f"selector batch {status}, exit {rc}: {stderr.read_text()[-400:]}")
+        answer = read(stdout)
+        if answer.get("schema") != "jvmcontract-batch-result/v1":
+            raise ValueError("unknown selector batch format")
+        info = answer["partition"]
+        if (info["lo"], info["hi"], info["parameter"], info["guard"], info["emitOnly"], info["entry"]) != (
+                lo, hi, parameter, guard, emit_only, f"{owner}#{method}(int)"):
+            raise ValueError("the requested selector partition changed")
+        generated = scratch / "work/specialization" / PACKAGE
+        gate = task_dir / "Admission.jvm-bytecode"
+        file = shared_dir / "Calls.jvm-bytecode"
+        for label, target in [("Admission", gate), ("Calls", file)]:
+            raw = (generated / (label + ".class")).read_bytes()
+            if hashlib.sha256(raw).hexdigest() != info[label.lower() + "Sha256"] or (target.exists() and target.read_bytes() != raw):
+                raise ValueError("changed selector bytecode")
+            target.write_bytes(raw)
+        bytecode_selectors(file.read_bytes(), "Calls", lo, hi, (owner, method, "(I)I"))
+        admitted = bytecode_selectors(gate.read_bytes(), "Admission", lo, hi)
+        if not admitted or admitted != info["admitted"]:
+            raise ValueError("different or empty selector admission")
+        expected = [] if emit_only else [str(n) for n in admitted]
+        if [row["id"] for row in answer["items"]] != expected:
+            raise ValueError("batch proof coverage differs from admission")
+        for row in answer["items"]:
+            n = int(row["id"])
+            name = PACKAGE + ".Calls#" + case_name(n) + "()"
+            raw = json.dumps([row["outcome"]], ensure_ascii=False).encode()
+            decoded, completed = checker_output.wire.read(raw.decode(), "prove", row["exit"], rows=1)
+            if not completed.ok:
+                raise ValueError(completed.reason)
+            outcome, = decoded.outcomes
+            disposition_name, reason = disposition(outcome, name, bounds, row["exit"])
+            if n in cases:
+                if cases[n]["status"] != disposition_name:
+                    raise ValueError("selector result differs between overlapping guards")
+                continue
+            dest = shared_dir / "cases" / case_name(n)
+            dest.mkdir(parents=True)
+            (dest / "native.json").write_bytes(raw)
+            (dest / "stderr").write_bytes(b"")
+            cases[n] = dict(selector=n, status=disposition_name, target=name, exit=row["exit"],
+                            wallSeconds=row["seconds"], usage={}, rawSha256=hashlib.sha256(raw).hexdigest(),
+                            wireVersion=decoded.versions[0], assumptions=(outcome.get("stated") or {}).get("assumptions", []))
+            if reason:
+                cases[n]["firstBlocker"] = reason
+        return admitted, gate, file, dict(wall=elapsed, workers=answer["workers"], **usage)
+
+    admitted, gate, file, cost = invoke(bool(cases))
+    if any(n not in cases for n in admitted):
+        admitted, gate, file, cost = invoke(False)
+    return admitted, gate, file, cost
+
+
+def check(plan, prepared, shared, work, out, exe, seconds, first, max_cases, task_start, workers=1):
     claim = plan.claim
     recipe = recipes.translate(plan)
     if (
@@ -329,16 +405,16 @@ def check(plan, prepared, shared, work, out, exe, seconds, first, max_cases, tas
     if problem:
         raise ValueError(str(problem))
     task_dir = out / "tasks" / plan.task
-    admitted, gate = admitted_selectors(home, task_dir, claim["assume"], parameter, low, high)
     key = workflow.canonical_digest(
         {"entry": recipe.entry, "classpath": cp_info, "bounds": claim["bounds"], "envelope": [low, high]}
     )
     shared_dir = out / "calls" / key[:20]
-    classpath_root = work / "specializations" / key
-    if key not in shared["calls"]:
-        file = compiled_calls(home, shared_dir, owner, method, low, high, cp, classpath_root)
-        shared["calls"][key] = (file, {})
-    file, cases = shared["calls"][key]
+    start = time.monotonic()
+    cases = shared["calls"].setdefault(key, {})
+    reused_values = set(cases)
+    admitted, gate, file, batch_cost = selector_batch(
+        exe, jdk, cp, owner, method, parameter, claim["assume"], low, high, claim["bounds"], seconds,
+        work / "specializations" / plan.task, task_dir, shared_dir, cases, workers)
     order = list(admitted)
     for reference in reversed(finite_check.evidence(Path(plan.folder), plan)):
         if reference.get("status") == "refuted":
@@ -370,6 +446,8 @@ def check(plan, prepared, shared, work, out, exe, seconds, first, max_cases, tas
         "classpath": cp_info,
         "correspondence": correspondence,
         "ruleSha256": runtime.sha256(Path(__file__)),
+        "emitter": "jvmcontract-batch-result/v1",
+        "batch": batch_cost,
         # The rule now reads a row through the shared reader, so a new record names both files it was decided by;
         # `ruleSha256` keeps its meaning, this file's digest, for records from before.
         "ruleFiles": rule_files(),
@@ -380,17 +458,10 @@ def check(plan, prepared, shared, work, out, exe, seconds, first, max_cases, tas
         "checked": [],
         "status": "open",
     }
-    start = time.monotonic()
     replay_seconds = 0.0
     for v in order:
         dest = shared_dir / "cases" / case_name(v)
-        reused = v in cases
-        if not reused:
-            scratch = work / (plan.task + "-" + case_name(v))
-            scratch.mkdir()
-            cases[v] = native_case(
-                exe, jdk, cp, classpath_root, v, claim["bounds"], seconds, scratch / "checker", dest
-            )
+        reused = v in reused_values
         verified = {**cases[v], "raw": str((dest / "native.json").relative_to(out)), "reusedInBatch": reused}
         record["checked"].append(verified)
         if verified["status"] in ("refuted", "needs-jvm-replay"):
@@ -414,13 +485,12 @@ def check(plan, prepared, shared, work, out, exe, seconds, first, max_cases, tas
     else:
         record["status"] = "established"
     record["wallSeconds"] = round(time.monotonic() - start, 5)
-    measured = [r for r in record["checked"] if not r["reusedInBatch"]]
     record["cost"] = {
         "preparationAndCorrespondenceSeconds": round(start - task_start, 5),
-        "checkerWallSeconds": round(sum(r["wallSeconds"] for r in measured), 5),
+        "checkerWallSeconds": batch_cost["wall"],
         "originalWitnessReplaySeconds": round(replay_seconds, 5),
         "endToEndSeconds": round(time.monotonic() - task_start, 5),
-        "peakNativeRssBytes": max((r["usage"].get("peakRssBytes", 0) for r in measured), default=0),
+        "peakNativeRssBytes": batch_cost["peakRssBytes"],
     }
     executions.save(task_dir / "result.json", record)
     print(
@@ -463,11 +533,16 @@ def validate_result(folder, plan, path):
     low, high = finite_check.envelope(doc["guard"], parameter, doc.get("maxCases", finite_check.LIMIT))
     if doc["envelope"] != [low, high]:
         raise ValueError("different proved envelope")
-    source = workflow.inside(out, (path.parent / "Admission.java").relative_to(out))
-    if source.read_text() != java_source(
-        "Admission", admission_methods(plan.claim["assume"], parameter, low, high)
-    ):
-        raise ValueError("the compiled admission source differs from the frozen full guard")
+    if doc.get("emitter") != "jvmcontract-batch-result/v1":
+        source = workflow.inside(out, (path.parent / "Admission.java").relative_to(out))
+        if source.read_text() != java_source(
+            "Admission", admission_methods(plan.claim["assume"], parameter, low, high)
+        ):
+            raise ValueError("the compiled admission source differs from the frozen full guard")
+    else:
+        digest = hashlib.sha256(f'{parameter}\n{doc["guard"]}'.encode()).hexdigest()
+        if runtime_jar.source_file(gate.read_bytes()) != "guard-" + digest:
+            raise ValueError("different selector admission guard")
     bytecode_selectors(calls.read_bytes(), "Calls", low, high, runtime_jar.parse_target(entry))
     admitted = bytecode_selectors(gate.read_bytes(), "Admission", low, high)
     checked = doc["checked"]
@@ -572,6 +647,14 @@ def evidence(folder, plan, roots=None):
     return sorted(accepted, key=lambda record: Path(record["record"]).parents[2].name)
 
 
+def _default_batch_jobs():
+    raw = (os.environ.get("VERIFY_CPUS") or "").strip()
+    try:
+        return max(1, min(64, int(float(raw)))) if raw else 1
+    except ValueError:
+        return 1
+
+
 def main(argv):
     import build
 
@@ -581,6 +664,7 @@ def main(argv):
     parser.add_argument("--checker-seconds", type=int, default=90)
     parser.add_argument("--first", type=int, help="check this selector first when the full guard admits it")
     parser.add_argument("--max-cases", type=int, default=finite_check.LIMIT)
+    parser.add_argument("--batch-jobs", type=int, default=_default_batch_jobs())
     a = parser.parse_args(argv)
     (folder,) = build.EXAMPLES.glob(a.example + "-*")
     example = build.load_example(folder)
@@ -624,6 +708,7 @@ def main(argv):
                         a.first,
                         a.max_cases,
                         task_start,
+                        a.batch_jobs,
                     )
                     and passed
                 )

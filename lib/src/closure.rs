@@ -30,7 +30,6 @@
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::path::{Path, PathBuf};
-use std::rc::Rc;
 
 use serde::{Deserialize, Serialize};
 
@@ -229,18 +228,31 @@ pub fn method_id(m: &MemberRef) -> String {
 struct Walk<'a> {
     cp: &'a ClassPath,
     /// Every application class of the build, by name: dispatch targets are looked for among them.
-    classes: Option<BTreeMap<String, Rc<ClassFile>>>,
+    subtypes: Option<BTreeMap<String, Vec<String>>>,
     lookup: Option<(&'static str, String)>,
 }
 
 impl<'a> Walk<'a> {
     fn new(cp: &'a ClassPath) -> Walk<'a> {
-        Walk { cp, classes: None, lookup: None }
+        Walk { cp, subtypes: None, lookup: None }
     }
 
-    fn application_classes(&mut self) -> &BTreeMap<String, Rc<ClassFile>> {
+    /// Build the inverse transitive hierarchy once, even for owners which
+    /// have no concrete descendants. The root declaration is checked separately.
+    fn implementations(&mut self, owner: &str) -> &[String] {
         let cp = self.cp;
-        self.classes.get_or_insert_with(|| cp.application_classes().unwrap_or_default())
+        self.subtypes.get_or_insert_with(|| {
+            let mut by_type = BTreeMap::<String, Vec<String>>::new();
+            if let Ok(classes) = cp.application_classes_shared() {
+                for (name, class) in classes.iter() {
+                    if class.is_interface() || class.is_abstract() { continue; }
+                    for sup in cp.supertypes(name).iter().filter(|s| *s != name) {
+                        by_type.entry(sup.clone()).or_default().push(name.clone());
+                    }
+                }
+            }
+            by_type
+        }).get(owner).map_or(&[], Vec::as_slice)
     }
 
     fn bind_lookup(&mut self, parts: &mut BTreeMap<String, String>, callee: &MemberRef) {
@@ -400,14 +412,9 @@ impl<'a> Walk<'a> {
     /// application subtype of it, the declaration it resolves to, when that declaration has code or is native.
     fn dispatch_targets(&mut self, callee: &MemberRef) -> BTreeSet<String> {
         let cp = self.cp;
-        let mut owners: Vec<String> = vec![callee.owner.clone()];
-        owners.extend(self.application_classes().iter().filter(|(_, c)| !c.is_interface() && !c.is_abstract()).map(|(n, _)| n.clone()));
         let mut targets = BTreeSet::new();
-        for owner in owners {
-            if owner != callee.owner && !cp.is_subtype(&owner, &callee.owner) {
-                continue;
-            }
-            if let Some((declaring, m)) = cp.find_method(&owner, &callee.name, &callee.descriptor) {
+        for owner in std::iter::once(&callee.owner).chain(self.implementations(&callee.owner)) {
+            if let Some((declaring, m)) = cp.find_method(owner, &callee.name, &callee.descriptor) {
                 if !m.is_abstract() && cp.is_application(&declaring.name) {
                     targets.insert(declaring.name.clone());
                 }

@@ -45,6 +45,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import build  # noqa: E402  (plan(), TOOL_APPS, IGNORE)
+from targets import jvm_inspect
 from targets.runtime_jar import modified_utf8
 
 REPO = build.REPO
@@ -53,6 +54,17 @@ DESCRIPTOR_CLASS = re.compile(r"L([\w/$]+);")
 
 def parse_class(data):
     """The class's name, superclass, interfaces, the class names it refers to, and its method names."""
+    if row := jvm_inspect.decoded(data):
+        refs = set()
+        pool = {p["index"]:p for p in row["constantPool"]}
+        for c in pool.values():
+            if c["tag"] == 7:
+                name = pool[c["value"]]["value"]
+                refs.update(DESCRIPTOR_CLASS.findall(name) if name.startswith("[") else [name])
+            elif c["tag"] == 1 and isinstance(c["value"], str):
+                refs.update(DESCRIPTOR_CLASS.findall(c["value"]))
+        return dict(name=row["class"], super=row["super"], interfaces=row["interfaces"],
+                    refs=refs, methods={m["name"] for m in row["methods"]})
     u2 = lambda p: struct.unpack_from(">H", data, p)[0]
     u4 = lambda p: struct.unpack_from(">I", data, p)[0]
     count, pos, cp, i = u2(8), 10, {}, 1

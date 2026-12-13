@@ -47,16 +47,20 @@ pub struct JImage {
     /// Class name (`java/lang/Object`) to the index of its location in the offsets table.
     classes: Arc<HashMap<String, u32>>,
     bootstrap_lookup: OnceCell<Option<String>>,
+    resources: Arc<std::sync::OnceLock<Result<std::collections::HashSet<String>, Error>>>,
 }
 
-/// The indexes opened in this process, with the classes built from each: the one product of preparation the R3
-/// measurement found repeated (`lib/benchmark/preparation/`). Every class path with the JDK opens the image, several
-/// times per proof, and building the table of its classes was most of a `compare` rerun.
-///
-/// Keyed by the index's bytes themselves, which are read again at every open: the table is a function of them alone,
-/// and resources are always read from the file being opened. So an image changed in place, or another JDK at the
-/// same path, gets a table of its own; no path, size or time stands in for the content.
-static SHARED: Mutex<Vec<(Arc<Vec<u8>>, Arc<HashMap<String, u32>>)>> = Mutex::new(Vec::new());
+/// Matching file identities avoid rereading the index. A second file with
+/// the same index can share its tables but reads resources on its own descriptor.
+#[derive(Clone)]
+struct Index {
+    key: Option<crate::file_cache::Key>,
+    bytes: Arc<Vec<u8>>,
+    classes: Arc<HashMap<String, u32>>,
+    resources: Arc<std::sync::OnceLock<Result<std::collections::HashSet<String>, Error>>>,
+}
+
+static SHARED: Mutex<Vec<Index>> = Mutex::new(Vec::new());
 
 /// How many indexes [`SHARED`] keeps, the latest first: a process uses one JDK, its tests a few at most.
 const SHARED_KEPT: usize = 4;
@@ -105,8 +109,7 @@ impl JImage {
         match header[5] { 1 => Some(false), 2 => Some(true), _ => None }
     }
 
-    /// Opens `<java_home>/lib/modules`: the file, its header and its index are read every time, and the table of its
-    /// classes is the one built earlier in this process from the same index bytes, if any.
+    /// Opens `<java_home>/lib/modules`: share immutable indexes, keeping a separate resource descriptor for each open.
     pub fn open(java_home: &Path) -> Result<JImage, Error> {
         let path = java_home.join("lib").join("modules");
         JImage::open_file(&path).map_err(|e| Error::new(format!("{}: {e}", path.display())))
@@ -168,17 +171,29 @@ impl JImage {
         let locations_start = offsets_start + table_length * 4;
         let strings_start = locations_start + locations_size;
         let index_size = strings_start + strings_size;
+        let key = crate::file_cache::Key::of(&file, path);
+        if key.is_some() {
+            let shared = SHARED.lock().unwrap_or_else(|e| e.into_inner());
+            if let Some(hit) = shared.iter().find(|e| e.key == key && e.bytes.len() == index_size) {
+                return Ok(JImage { file: RefCell::new(file), modules: path.to_owned(), index: hit.bytes.clone(),
+                    little_endian, locations_start, strings_start, offsets_start, classes: hit.classes.clone(),
+                    resources: hit.resources.clone(), bootstrap_lookup: OnceCell::new() });
+            }
+        }
+        if index_size as u64 > file.metadata()?.len() { return Err(Error::new("jimage: index larger than file")); }
         let mut index = vec![0u8; index_size];
         index[..HEADER_SIZE].copy_from_slice(&header);
         file.read_exact(&mut index[HEADER_SIZE..]).map_err(|_| Error::new("jimage: index larger than file"))?;
+        if key != crate::file_cache::Key::of(&file, path) { return Err(Error::new("jimage changed during read")); }
         let mut shared = SHARED.lock().unwrap_or_else(|e| e.into_inner());
-        if let Some(at) = shared.iter().position(|(bytes, _)| **bytes == index) {
-            let entry = shared.remove(at);
+        if let Some(at) = shared.iter().position(|e| *e.bytes == index) {
+            let mut entry = shared.remove(at);
+            entry.key = key;
             shared.insert(0, entry.clone());
-            let (index, classes) = entry;
-            return Ok(JImage { file: RefCell::new(file), modules: path.to_owned(), index, little_endian, locations_start, strings_start, offsets_start, classes, bootstrap_lookup: OnceCell::new() });
+            let Index { bytes: index, classes, resources, .. } = entry;
+            return Ok(JImage { file: RefCell::new(file), modules: path.to_owned(), index, little_endian, locations_start, strings_start, offsets_start, classes, resources, bootstrap_lookup: OnceCell::new() });
         }
-        let mut image = JImage { file: RefCell::new(file), modules: path.to_owned(), index: Arc::new(index), little_endian, locations_start, strings_start, offsets_start, classes: Arc::default(), bootstrap_lookup: OnceCell::new() };
+        let mut image = JImage { file: RefCell::new(file), modules: path.to_owned(), index: Arc::new(index), little_endian, locations_start, strings_start, offsets_start, classes: Arc::default(), resources: Arc::default(), bootstrap_lookup: OnceCell::new() };
         let mut classes = HashMap::with_capacity(table_length);
         for i in 0..table_length {
             let location = image.location(i as u32)?;
@@ -191,7 +206,7 @@ impl JImage {
             classes.insert(name, i as u32);
         }
         image.classes = Arc::new(classes);
-        shared.insert(0, (image.index.clone(), image.classes.clone()));
+        shared.insert(0, Index { key, bytes: image.index.clone(), classes: image.classes.clone(), resources: image.resources.clone() });
         shared.truncate(SHARED_KEPT);
         Ok(image)
     }
@@ -259,20 +274,23 @@ impl JImage {
     /// Class loaders consult modules before the application paths. Check every module
     /// for the particular resource, including modules other than java.base.
     pub(crate) fn contains_resource(&self, name: &str) -> Result<bool, Error> {
-        let (parent, file) = name.rsplit_once('/').unwrap_or(("", name));
-        let slots = (self.locations_start - self.offsets_start) / 4;
-        for index in 0..slots {
-            let loc = self.location(index as u32)?;
-            if self.string(loc.parent)? != parent { continue; }
-            let base = self.string(loc.base)?;
-            let ext = self.string(loc.extension)?;
-            if (ext.is_empty() && base == file) || (!ext.is_empty() && file.strip_prefix(base.as_ref())
-                .and_then(|s| s.strip_prefix('.')) == Some(ext.as_ref())) { return Ok(true); }
-        }
-        Ok(false)
+        let names = self.resources.get_or_init(|| {
+            let mut names = std::collections::HashSet::new();
+            for index in 0..(self.locations_start - self.offsets_start) / 4 {
+                let loc = self.location(index as u32)?;
+                let parent = self.string(loc.parent)?;
+                let mut name = if parent.is_empty() { String::new() } else { format!("{parent}/") };
+                name.push_str(&self.string(loc.base)?);
+                let ext = self.string(loc.extension)?;
+                if !ext.is_empty() { name.push('.'); name.push_str(&ext); }
+                names.insert(name);
+            }
+            Ok(names)
+        }).as_ref().map_err(Clone::clone)?;
+        Ok(names.contains(name))
     }
 
-    /// Every class in the image, by internal name.
+    /// Class names in this image, without a .class suffix.
     pub fn class_names(&self) -> impl Iterator<Item = &str> {
         self.classes.keys().map(String::as_str)
     }

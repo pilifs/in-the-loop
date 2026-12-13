@@ -1,0 +1,51 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "jvmcontract-18-archive",
+  "title": "Compare archives.py and native ZIP64 identity on XTable 906",
+  "created": "2026-12-13T09:08:47+00:00",
+  "template": {
+    "title": "Check {row} archive bytes and every member in both orders",
+    "description": "Measure two fresh processes per implementation in opposite orders on the same 582,962-entry XTable bundle. Require identical archive bytes, count and canonical entries digest against the setup receipt.",
+    "purpose": "verify",
+    "workload": "verification",
+    "case": "jvmcontract-18",
+    "labels": {
+      "capability": [
+        "jvmcontract:archive-id"
+      ]
+    },
+    "environment": {
+      "network": "none"
+    },
+    "needs": [
+      {
+        "readiness": "9060dc703afa1394829af222d3ae296f9fc58fceb53e9a841da770c0dccbbe3f"
+      }
+    ],
+    "requires": [
+      "jvmcontract"
+    ],
+    "resources": {
+      "cpus": 8,
+      "memory": "7G",
+      "duration": "3m",
+      "timeout": "12m",
+      "disk": "2G"
+    },
+    "steps": [
+      {
+        "name": "canonical digest agreement and throughput",
+        "phase": "other",
+        "run": "python3 verification/experiments/jvmcontract-18/archive_bench.py"
+      }
+    ],
+    "outputs": [
+      "verification/experiments/jvmcontract-18/archive.json"
+    ]
+  },
+  "rows": [
+    {
+      "row": "xtable"
+    }
+  ]
+}

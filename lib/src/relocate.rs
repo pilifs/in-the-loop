@@ -1,4 +1,4 @@
-//! Copies a directory of compiled classes into a new package prefix, so that two versions of the same classes can
+//! Copies a directory or JAR of compiled classes into a new package prefix, so that two versions of the same classes can
 //! be loaded side by side: `net/example/Pricing` becomes `before/net/example/Pricing`, and every reference between
 //! the copied classes follows.
 //!
@@ -87,16 +87,14 @@ pub(crate) fn binary_name(name: &str, previous: Option<&Previous>) -> String {
 
 /// Copies every class under `input` to `output/<prefix>/...`, renamed. Returns the relocated class names.
 pub fn directory(input: &Path, output: &Path, prefix: &str) -> Result<BTreeSet<String>, Error> {
-    let mut files = Vec::new();
-    collect(input, input, &mut files)?;
+    let files = deployment(input)?;
     let own: BTreeSet<String> = files.iter().map(|(name, _)| name.clone()).collect();
-    for (name, path) in &files {
+    for (name, bytes) in &files {
         let target = output.join(prefix).join(format!("{name}.class"));
         if let Some(parent) = target.parent() {
             std::fs::create_dir_all(parent)?;
         }
-        let bytes = std::fs::read(path)?;
-        std::fs::write(&target, class_file(&bytes, &own, prefix)?)?;
+        std::fs::write(&target, class_file(bytes, &own, prefix)?)?;
     }
     Ok(own)
 }
@@ -113,21 +111,17 @@ pub fn directory(input: &Path, output: &Path, prefix: &str) -> Result<BTreeSet<S
 /// theirs in a copied class is renamed too, to a class that does not exist, so the previous version finds no such
 /// class, as on its own class path, and never the new version's.
 pub fn with_closure(input: &Path, closure: &crate::classpath::ClassPath, absent: &BTreeSet<String>, output: &Path, prefix: &str) -> Result<BTreeSet<String>, Error> {
-    let mut files = Vec::new();
-    collect(input, input, &mut files)?;
+    let files = deployment(input)?;
     let library: BTreeSet<String> = closure.application_class_names()?.into_iter().collect();
-    let mut classes: Vec<(String, Vec<u8>)> = Vec::new();
-    let mut own: BTreeSet<String> = BTreeSet::new();
-    for (name, path) in files {
-        own.insert(name.clone());
-        classes.push((name, std::fs::read(path)?));
-    }
+    let mut classes = files;
+    let mut own: BTreeSet<String> = classes.iter().map(|(n, _)| n.clone()).collect();
     // The closure's classes reached so far, each read once: `classes[at..]` are still to be looked into.
     let mut at = 0;
     while at < classes.len() {
         let named = named_among(&classes[at].1, &library)?;
         at += 1;
         for name in named {
+            if !crate::class_bindings::safe_name(&name) { return Err(Error::new("invalid closure class name")); }
             if own.contains(&name) {
                 continue;
             }
@@ -166,6 +160,25 @@ fn named_among(bytes: &[u8], known: &BTreeSet<String>) -> Result<BTreeSet<String
                 rest = &rest[end..];
             }
         }
+    }
+    Ok(out)
+}
+
+fn deployment(input: &Path) -> Result<Vec<(String, Vec<u8>)>, Error> {
+    if input.is_dir() {
+        let mut files = Vec::new();
+        collect(input, input, &mut files)?;
+        return files.into_iter().map(|(n, path)| Ok((n, std::fs::read(path)?))).collect();
+    }
+    let mut cp = crate::classpath::ClassPath::new();
+    cp.add(input)?;
+    if crate::zip::ZipArchive::open(input)?.duplicate_names { return Err(Error::new("duplicate archive members")); }
+    let mut out = Vec::new();
+    for name in cp.application_class_names()? {
+        if !crate::class_bindings::safe_name(&name) { return Err(Error::new("invalid class entry")); }
+        let bytes = cp.application_bytes(&name)?.ok_or_else(|| Error::new(format!("missing {name}")))?;
+        if crate::classfile::ClassFile::parse(&bytes)?.name != name { return Err(Error::new(format!("unexpected class at {name}"))); }
+        out.push((name, bytes));
     }
     Ok(out)
 }

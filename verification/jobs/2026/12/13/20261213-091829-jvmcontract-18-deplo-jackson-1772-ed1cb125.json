@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-091829-jvmcontract-18-deplo-jackson-1772-ed1cb125",
+  "title": "Compare every jackson-1772 method in Python and Rust",
+  "description": "Bind each original Jackson deployment and compare the selected providers, class digests, method access, normalized fingerprints, instruction counts, flags for class review and exact direct call sets on both sides.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:deploy-diff"
+    ]
+  },
+  "case": "jvmcontract-18",
+  "batch": {
+    "id": "jvmcontract-18-deploy",
+    "row": "jackson-1772",
+    "work": "ed1cb125616a1af4ae27c002f29691d18f7541d3c7b0bf30288153681794e872"
+  },
+  "submitted": {
+    "at": "2026-12-13T09:18:29+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "947b8166d20837c0694832b6ab34c91e6370fcd5f0c84643040d7ada9f6d1d90"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "5m",
+    "timeout": "20m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "deployment inventory parity",
+      "phase": "other",
+      "run": "python3 verification/experiments/jvmcontract-18/deploy_bench.py jackson-1772"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/jvmcontract-18/diff/jackson-1772.json"
+  ]
+}

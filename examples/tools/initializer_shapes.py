@@ -77,52 +77,6 @@ def scan_examples(wanted):
     return out
 
 
-PRIMITIVE = {"Z": "boolean", "B": "byte", "C": "char", "S": "short", "I": "int", "J": "long", "F": "float", "D": "double"}
-
-
-def java_types(descriptor):
-    """The parameter types of a method descriptor as Java names, erased: `(I[Ljava/lang/String;)V` gives
-    `int, java.lang.String[]`."""
-    params = descriptor[1:descriptor.index(")")]
-    out, i = [], 0
-    while i < len(params):
-        dims = 0
-        while params[i] == "[":
-            dims, i = dims + 1, i + 1
-        if params[i] == "L":
-            end = params.index(";", i)
-            name, i = params[i + 1:end].replace("/", "."), end + 1
-        else:
-            name, i = PRIMITIVE[params[i]], i + 1
-        out.append(name + "[]" * dims)
-    return out
-
-
-def targets(classes):
-    """Every method javac wrote, as `pkg.Class#name(types)` with erased types, skipping constructors (the scan
-    starts from them anyway for an instance method's class), initializers and synthetic methods (a `$` in the
-    name)."""
-    out = []
-    files = sorted(classes.rglob("*.class"))
-    proc = subprocess.run(["javap", "-p", "-s", *map(str, files)], capture_output=True, text=True, check=True)
-    current, name = None, None
-    for line in proc.stdout.splitlines():
-        head = re.match(r"^(?:[\w-]+ )*(?:class|interface|enum|record|@interface) ([\w$.]+)", line)
-        if head:
-            current, name = head.group(1).split("<")[0], None
-            continue
-        m = re.match(r"^\s+.*?([\w$]+)\(.*\)(?: throws .*)?;$", line)
-        if m:
-            name = m.group(1)
-            continue
-        d = re.match(r"^\s+descriptor: (\(.*)$", line)
-        if d and name and current and "$" not in name and name != current.rsplit(".", 1)[-1]:
-            out.append(f"{current}#{name}({', '.join(java_types(d.group(1)))})")
-        if d:
-            name = None
-    return sorted(set(out))
-
-
 def scan_apps():
     exe = jvmcontract()
     out = []
@@ -131,14 +85,15 @@ def scan_apps():
             classes = Path(tmp) / app
             sources = sorted(str(p) for r in roots for p in (REPO / r).rglob("*.java"))
             subprocess.run(["javac", "-d", str(classes), *sources], check=True, capture_output=True, text=True)
-            every = targets(classes)
-            proc = subprocess.run([exe, "gaps", "--classes", str(classes), "--json", *[a for t in every for a in ("--target", t)]],
-                                  capture_output=True, text=True)
-            if proc.returncode != 0:
-                sys.exit(f"jvmcontract gaps failed on {app}:\n{proc.stderr}")
+            from targets import jvm_inspect
+            rows = jvm_inspect.inspect(exe=exe, files=[str(f) for f in sorted(classes.rglob("*.class"))], compact=True)
+            if not rows:
+                raise ValueError("initializer inventory requires inspect --batch --json")
+            every = [m for c in rows["classes"] for m in c["methods"] if m.get("codeSha256")]
+            declared = sum(any(m["name"] == "<clinit>" for m in c["methods"]) for c in rows["classes"])
+            proc = subprocess.run([exe, "gaps", "--classes", str(classes), "--json", "--all-methods"],
+                                  capture_output=True, text=True, check=True)
             scan = json.loads(proc.stdout)
-            declared = sum(1 for f in classes.rglob("*.class")
-                           if "static {};" in subprocess.run(["javap", "-p", str(f)], capture_output=True, text=True).stdout)
             found = sorted(initializers(scan).values(), key=lambda i: i["class"])
             out.append({"app": app, "targets": len(every), "methods": scan["methods"], "declared": declared,
                         "initializers": found})

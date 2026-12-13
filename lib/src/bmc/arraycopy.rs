@@ -12,6 +12,52 @@ mod tests {
     use super::super::tests::{harness, run};
 
     #[test]
+    fn symbolic_reference_ranges_keep_only_the_compatible_prefix() {
+        // Every combination of the two offsets and a length of one or two.
+        // The array itself in the middle slot cannot be stored into String[].
+        for (bad_control, expected) in [(false,Verdict::Verified),(true,Verdict::Violation)] {
+            let cp = harness("(III)V", |c,w,fail| {
+                let object = w.pool.class("java/lang/Object");
+                let string = w.pool.class("java/lang/String");
+                let store = w.pool.class("java/lang/ArrayStoreException");
+                let copy = w.pool.method_ref("java/lang/System","arraycopy","(Ljava/lang/Object;ILjava/lang/Object;II)V");
+                c.iconst(3); c.op_u16(0xbd,object); c.store(Kind::Ref,3);
+                c.iconst(3); c.op_u16(0xbd,string); c.store(Kind::Ref,4);
+                let value = w.pool.string("ok");
+                for i in 0..3 {
+                    c.load(Kind::Ref,3); c.iconst(i);
+                    if i==1 { c.load(Kind::Ref,3); } else { c.ldc(value); }
+                    c.op(0x53);
+                }
+                for i in 0..3 {
+                    c.load(Kind::Int,i); c.iconst(1); c.op(0x7e); c.store(Kind::Int,i);
+                }
+                let (start,end,caught,done,empty)=(c.label(),c.label(),c.label(),c.label(),c.label());
+                c.bind(start);
+                c.load(Kind::Ref,3); c.load(Kind::Int,0);
+                c.load(Kind::Ref,4); c.load(Kind::Int,1);
+                c.load(Kind::Int,2); c.iconst(1); c.op(0x60);
+                c.op_u16(0xb8,copy);
+                c.bind(end);
+                c.load(Kind::Int,0); c.if_zero(Cond::Ne,fail);
+                c.load(Kind::Int,2); c.if_zero(Cond::Ne,fail);
+                c.goto(done);
+                c.bind(caught); c.op(0x57);
+                c.load(Kind::Int,0); c.if_zero(Cond::Ne,empty);
+                c.load(Kind::Int,2); c.if_zero(Cond::Eq,fail);
+                c.bind(done);
+                c.load(Kind::Ref,4); c.load(Kind::Int,1); c.op(0x32); c.ldc(value); c.if_acmpne(fail);
+                c.bind(empty);
+                c.load(Kind::Ref,4); c.load(Kind::Int,1); c.load(Kind::Int,0); c.iconst(1); c.op(0x82); c.op(0x60); c.op(0x32);
+                if bad_control { c.if_null(fail); } else { c.if_nonnull(fail); }
+                c.handler(start,end,caught,Some(store));
+            });
+            let outcome = run(&cp);
+            assert_eq!(outcome.verdict,expected,"{:?}",outcome.problem);
+        }
+    }
+
+    #[test]
     fn bounds_and_component_checks_precede_only_the_writes_the_jvm_has_not_made() {
         let cp = harness("()V", |code, w, fail| {
             let object = w.pool.class("java/lang/Object");
@@ -114,20 +160,36 @@ impl Engine<'_> {
         if !path.objects[src].is_array() || !path.objects[dst].is_array() {
             return self.raise(path, "java/lang/ArrayStoreException");
         }
-        let (Some(source), Some(dest)) = (path.objects[src].as_array(), path.objects[dst].as_array()) else {
-            return unsupported("arraycopy of summarized array cells");
-        };
+        for o in [src, dst] {
+            if path.objects[o].unknown {
+                if !path.loose { return unsupported("arraycopy needs a loop summary for unknown cells"); }
+                // Reify exactly the loose reader's cells. Repeated reads of a named
+                // content use the same tie. A fresh cell never supplies a proof of
+                // a particular value. Keep the path loose for witness qualification.
+                let array = path.objects[o].array.as_ref().unwrap();
+                if holds_references(&array.element) { return unsupported("summarized reference copy"); }
+                let width = cell_width(&array.element);
+                let cells = (0..array.cells.len()).map(|i| {
+                    let index = self.b.constant(i as i64, 32);
+                    self.loose_read(path, o, &index, width)
+                }).collect();
+                let object = &mut path.objects[o];
+                object.array.as_mut().unwrap().cells = cells;
+                object.unknown = false;
+                object.content = None;
+            }
+        }
+        let source = path.objects[src].as_array().unwrap();
+        let dest = path.objects[dst].as_array().unwrap();
         if source.element != dest.element && !(holds_references(&source.element) && holds_references(&dest.element)) {
-            return self.raise(path, "java/lang/ArrayStoreException");
+            return self.throw_class_only(path, "java/lang/ArrayStoreException");
+        }
+        if [src_pos, dst_pos, len].iter().any(|v| self.b.constant_value(v).is_none()) {
+            let (a, b, n) = (src_pos.clone(), dst_pos.clone(), len.clone());
+            return self.symbolic_copy(path, src, dst, &a, &b, &n);
         }
         let src_capacity = source.refs.len().max(source.cells.len());
         let dst_capacity = dest.refs.len().max(dest.cells.len());
-        let symbolic = [(1, src_pos, src_capacity), (3, dst_pos, dst_capacity), (4, len, src_capacity.min(dst_capacity))]
-            .into_iter().find(|(_, value, _)| self.b.constant_value(value).is_none())
-            .map(|(slot, value, limit)| (start + slot, value.clone(), limit + 1));
-        if let Some((slot, value, limit)) = symbolic {
-            return self.split_index(path, value, slot, limit);
-        }
         let source_index = self.b.constant_value(src_pos).expect("concrete index");
         let dest_index = self.b.constant_value(dst_pos).expect("concrete index");
         let length = self.b.constant_value(len).expect("concrete length");
@@ -186,5 +248,101 @@ impl Engine<'_> {
         if copied != count { return self.raise(path, "java/lang/ArrayStoreException"); }
         self.advance(path);
         Ok(None)
+    }
+
+    /// Source and destination positions and the length may all vary. Subtract
+    /// the length before comparing to avoid accepting signed overflow. Shifts
+    /// build a snapshot before committing any destination cells, including aliasing.
+    fn symbolic_copy(&mut self, path: &mut Path, src: usize, dst: usize, from: &Bits, into: &Bits, n: &Bits) -> Step {
+        let source = path.objects[src].as_array().unwrap();
+        let dest = path.objects[dst].as_array().unwrap();
+        let src_room = self.b.sub(&source.length, n);
+        let dst_room = self.b.sub(&dest.length, n);
+        let too_far = self.b.slt(&src_room, from);
+        let too_long = self.b.slt(&dst_room, into);
+        let valid = self.b.all(&[-self.b.negative(n), -self.b.negative(from), -self.b.negative(into), -too_far, -too_long]);
+        if valid != TRUE && !path.cond.contains(&valid) {
+            return self.branch_exception_or(path, -valid, "java/lang/ArrayIndexOutOfBoundsException",
+                Self::throw_class_only, |_, p| p.resumed = true);
+        }
+        if self.b.constant_value(n) != Some(0) {
+            if self.there_before(path, src) {
+                self.reads(path, || "arraycopy reads a pre-existing array".into())?;
+            }
+            self.keeps(path, Some(dst), "arraycopy writes a pre-existing array")?;
+            if holds_references(&source.element) {
+                return self.symbolic_reference_copy(path, src, dst, from, into, n);
+            }
+            let pad = self.b.constant(0, cell_width(&source.element));
+            let mut segment = self.b.shift_cells(&source.cells, from, true, &pad);
+            segment.resize(dest.cells.len(), pad.clone());
+            let aligned = self.b.shift_cells(&segment, into, false, &pad);
+            let end = self.b.add(into, n);
+            let cells = &mut path.objects[dst].array.as_mut().unwrap().cells;
+            for (i, (cell, value)) in cells.iter_mut().zip(aligned).enumerate() {
+                let index = self.b.constant(i as i64, 32);
+                let before = self.b.ult(&index, into);
+                let inside = self.b.ult(&index, &end);
+                let write = self.b.and(-before, inside);
+                *cell = self.b.ite_bits(write, &value, cell);
+            }
+        }
+        let stack = &mut path.frames.last_mut().unwrap().stack;
+        stack.truncate(stack.len() - 5);
+        self.advance(path);
+        Ok(None)
+    }
+
+    /// Snapshot references before the first store, then compute a guard for
+    /// each destination in increasing order. A bad store suppresses that one
+    /// and every later write. An exception handler sees the successful prefix.
+    fn symbolic_reference_copy(&mut self, path: &mut Path, src: usize, dst: usize,
+                               from: &Bits, into: &Bits, n: &Bits) -> Step {
+        let source = path.objects[src].as_array().unwrap();
+        let dest = path.objects[dst].as_array().unwrap();
+        let target = class_of(&dest.element);
+        let mut aligned = source.refs.clone();
+        for (amount, right) in [(from,true), (into,false)] {
+            if !right { aligned.resize(dest.refs.len(),Val::R(None)); }
+            let size = aligned.len();
+            for (bit, &lit) in amount.iter().enumerate() {
+                let distance = 1usize << bit;
+                if distance >= size { break; }
+                if lit == FALSE { continue; }
+                for i in 0..size {
+                    let at = if right { i } else { size-1-i };
+                    let slot = if right { at+distance } else { at.wrapping_sub(distance) };
+                    let shifted = aligned.get(slot).unwrap_or(&Val::R(None));
+                    aligned[at] = choose(&mut self.b, lit, shifted, &aligned[at])
+                        .ok_or_else(|| Stop::Unsupported("unresolved arraycopy reference".into()))?;
+                }
+            }
+        }
+        let mut written = dest.refs.clone();
+        let end = self.b.add(into,n);
+        let mut failed = FALSE;
+        for (i,value) in aligned.iter().enumerate() {
+            let index = self.b.constant(i as i64,32);
+            let before = self.b.ult(&index,into);
+            let inside = self.b.ult(&index,&end);
+            let attempt = self.b.all(&[-before,inside,-failed]);
+            if attempt == FALSE { continue; }
+            let mut incompatible = FALSE;
+            for (guard, object) in value.options().ok_or_else(||Stop::Unsupported("opaque arraycopy cell".into()))? {
+                if let Some(o) = object.filter(|&o| !path.objects[o].is_instance(self.cp,&target)) {
+                    if path.objects[o].assumed { return self.of_unknown_class(path,o,"an arraycopy component check"); }
+                    incompatible = self.b.or(incompatible,guard);
+                }
+            }
+            let reject = self.b.and(attempt,incompatible);
+            failed = self.b.or(failed,reject);
+            let store = self.b.and(attempt,-incompatible);
+            written[i] = choose(&mut self.b,store,value,&written[i])
+                .ok_or_else(||Stop::Unsupported("opaque arraycopy destination".into()))?;
+        }
+        path.objects[dst].array.as_mut().unwrap().refs = written;
+        let stack = &mut path.frames.last_mut().unwrap().stack;
+        stack.truncate(stack.len()-5);
+        self.branch_throw_or(path,failed,"java/lang/ArrayStoreException",|engine,valid| engine.advance(valid))
     }
 }

@@ -113,6 +113,7 @@ impl Constant {
 
 /// A reference to a field or method: owner (internal name), name and descriptor.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[derive(serde::Serialize)]
 pub struct MemberRef {
     pub owner: String,
     pub name: String,
@@ -140,6 +141,7 @@ impl fmt::Display for MemberRef {
 
 /// A `CONSTANT_MethodHandle`, resolved.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(serde::Serialize)]
 pub struct MethodHandle {
     /// JVMS 5.4.3.5: 1 getField, 2 getStatic, 3 putField, 4 putStatic, 5 invokeVirtual, 6 invokeStatic,
     /// 7 invokeSpecial, 8 newInvokeSpecial, 9 invokeInterface.
@@ -149,6 +151,7 @@ pub struct MethodHandle {
 
 /// A static argument of a bootstrap method, resolved from the constant pool.
 #[derive(Debug, Clone, PartialEq)]
+#[derive(serde::Serialize)]
 pub enum BootstrapArg {
     Int(i32),
     Float(f32),
@@ -179,6 +182,7 @@ impl BootstrapArg {
 }
 
 #[derive(Debug, Clone, PartialEq)]
+#[derive(serde::Serialize)]
 pub struct BootstrapMethod {
     pub method: MethodHandle,
     pub args: Vec<BootstrapArg>,
@@ -186,6 +190,8 @@ pub struct BootstrapMethod {
 
 #[derive(Debug, Clone, Default)]
 pub struct ConstantPool {
+    /// Offset immediately after the last pool entry in the class bytes.
+    pub(crate) end: usize,
     entries: Vec<Constant>,
 }
 
@@ -821,7 +827,7 @@ fn read_pool(r: &mut Reader) -> Result<ConstantPool> {
             i += 1;
         }
     }
-    Ok(ConstantPool { entries })
+    Ok(ConstantPool { entries, end: r.pos })
 }
 
 fn read_attributes(r: &mut Reader, pool: &ConstantPool) -> Result<Vec<Attribute>> {

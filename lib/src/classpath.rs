@@ -132,7 +132,7 @@ fn versioned_entries(zip: &crate::zip::ZipArchive) -> Result<JarVersions, Error>
     Ok(JarVersions { mode, entries: out })
 }
 
-fn legacy_boot_archive(home: &Path) -> Option<PathBuf> {
+pub(crate) fn legacy_boot_archive(home: &Path) -> Option<PathBuf> {
     if home.join("lib/modules").is_file() { return None }
     [home.join("jre/lib/rt.jar"), home.join("lib/rt.jar")].into_iter().find(|path| path.is_file())
 }
@@ -411,6 +411,9 @@ pub struct ClassPath {
     jdk: Option<JImage>,
     /// Bootstrap bytecode for String range checks on a selected pre-module JDK.
     legacy_boot: Option<crate::zip::ZipArchive>,
+    hierarchy: RefCell<HashMap<String, Rc<std::collections::HashSet<String>>>>,
+    methods: RefCell<HashMap<(String, String, String), Option<(Rc<ClassFile>, usize)>>>,
+    fields: RefCell<HashMap<(String, String, String), Option<String>>>,
     /// Whether the tool's models of JDK classes are part of this class path (they are, unless turned off).
     models: bool,
     cache: RefCell<HashMap<String, Option<Loaded>>>,
@@ -463,7 +466,7 @@ impl ClassPath {
     /// An empty class path with no JDK. Add entries with [`add`](Self::add) and a JDK with
     /// [`with_default_jdk`](Self::with_default_jdk).
     pub fn new() -> ClassPath {
-        ClassPath { entries: Vec::new(), previous: None, jar_release: configured_jar_release(), observations: configured_observations(), jdk: None, legacy_boot: None, models: true, cache: RefCell::new(HashMap::new()), classes: RefCell::new(None), initializer_runs: Default::default(), plain_buffer_formatter: Default::default(), string_unit_replacement: Default::default(), reflection_copies: Default::default(), thread_local_keys: Default::default(), class_table_image: Default::default(), jar_resource_image: Default::default(), properties_reader_image: Default::default(), system_properties_image: Default::default(), linked_map_image: Default::default(), soft_queue_image: Default::default(), generic_interface_image: Default::default(), byte_array_view_image: Default::default(), reference_array_handle_image: Default::default(), wildcard_type_image: Default::default(), method_return_image: Default::default(), explicit_utc: Default::default(), string_buffer_layout: Default::default(), basic_base64: Default::default(), heap_buffer_copy: Default::default(), concurrent_table_layout: Default::default(), decimal_tables_image: Default::default(), observed_initializers: Default::default(), requested_models: Default::default(), loading: Default::default(), refusals: Default::default(), jdk_packages: Default::default() }
+        ClassPath { entries: Vec::new(), previous: None, jar_release: configured_jar_release(), observations: configured_observations(), jdk: None, legacy_boot: None, hierarchy: Default::default(), methods: Default::default(), fields: Default::default(), models: true, cache: RefCell::new(HashMap::new()), classes: RefCell::new(None), initializer_runs: Default::default(), plain_buffer_formatter: Default::default(), string_unit_replacement: Default::default(), reflection_copies: Default::default(), thread_local_keys: Default::default(), class_table_image: Default::default(), jar_resource_image: Default::default(), properties_reader_image: Default::default(), system_properties_image: Default::default(), linked_map_image: Default::default(), soft_queue_image: Default::default(), generic_interface_image: Default::default(), byte_array_view_image: Default::default(), reference_array_handle_image: Default::default(), wildcard_type_image: Default::default(), method_return_image: Default::default(), explicit_utc: Default::default(), string_buffer_layout: Default::default(), basic_base64: Default::default(), heap_buffer_copy: Default::default(), concurrent_table_layout: Default::default(), decimal_tables_image: Default::default(), observed_initializers: Default::default(), requested_models: Default::default(), loading: Default::default(), refusals: Default::default(), jdk_packages: Default::default() }
     }
 
     pub(crate) fn with_previous(mut self, previous: Option<std::sync::Arc<crate::relocate::Previous>>) -> Self {
@@ -535,6 +538,9 @@ impl ClassPath {
     pub fn with_models(mut self, models: bool) -> ClassPath {
         self.models = models;
         self.cache.borrow_mut().clear();
+        self.hierarchy.get_mut().clear();
+        self.methods.get_mut().clear();
+        self.fields.get_mut().clear();
         self.classes.replace(None);
         self.byte_array_view_image.take();
         self.wildcard_type_image.take();
@@ -559,6 +565,9 @@ impl ClassPath {
             return Err(Error::new(format!("{} is neither a directory nor a jar", path.display())));
         }
         self.cache.borrow_mut().clear();
+        self.hierarchy.get_mut().clear();
+        self.methods.get_mut().clear();
+        self.fields.get_mut().clear();
         self.classes.replace(None);
         self.initializer_runs.borrow_mut().clear();
         self.refusals.borrow_mut().clear();
@@ -627,6 +636,9 @@ impl ClassPath {
         self.heap_buffer_copy.take();
         self.concurrent_table_layout.take();
         self.cache.borrow_mut().clear();
+        self.hierarchy.get_mut().clear();
+        self.methods.get_mut().clear();
+        self.fields.get_mut().clear();
         self.classes.replace(None);
         self.refusals.borrow_mut().clear();
         self.jdk_packages = Default::default();
@@ -637,8 +649,16 @@ impl ClassPath {
         self.jdk.as_ref()
     }
 
+    pub(crate) fn bootstrap_bytes(&self, name: &str) -> Result<Option<Vec<u8>>, Error> {
+        match (&self.jdk, &self.legacy_boot) {
+            (Some(jdk), _) => jdk.read_class(name),
+            (_, Some(boot)) => boot.read(&format!("{name}.class")),
+            _ => Ok(None),
+        }
+    }
+
     pub fn has_jdk(&self) -> bool {
-        self.jdk.is_some()
+        self.jdk.is_some() || self.legacy_boot.is_some()
     }
 
     /// The public constructor itself chooses which exception wins when the array is null and a bound is negative.
@@ -649,15 +669,7 @@ impl ClassPath {
 
     /// The selected bootstrap class and executable body, including rt.jar on JDK 8.
     pub(crate) fn bootstrap_method(&self, owner: &str, name: &str, descriptor: &str) -> Option<(Rc<ClassFile>, Method)> {
-        let class = if let Some(boot) = &self.legacy_boot {
-            let bytes = boot.read(&format!("{owner}.class")).ok()??;
-            let class = ClassFile::parse(&bytes).ok()?;
-            if class.name != owner { return None }
-            Rc::new(class)
-        } else {
-            let Loaded { class, origin: Origin::Jdk } = self.load(owner).ok()?? else { return None };
-            class
-        };
+        let Loaded { class, origin: Origin::Jdk } = self.load(owner).ok()?? else { return None };
         let method = class.method(name, descriptor)?.clone();
         method.code.as_ref()?;
         Some((class, method))
@@ -990,6 +1002,14 @@ impl ClassPath {
         if crate::models::find(name).is_some() {
             return None;
         }
+        if let Some(boot) = &self.legacy_boot {
+            // Bootstrap delegation applies to actual entries in rt.jar. A package
+            // alone is not reserved by a JDK 8 module system.
+            if !boot.contains(&format!("{name}.class")) { return None; }
+            let (entry, bytes) = self.entries.iter().find_map(|e| self.read_class(e, name).ok().flatten().map(|b| (e, b)))?;
+            return (boot.read(&format!("{name}.class")).ok().flatten().as_ref() != Some(&bytes))
+                .then(|| format!("{name} in {} differs from the selected bootstrap archive", entry.display()));
+        }
         let jdk = self.jdk.as_ref()?;
         let package = name.rsplit_once('/').map_or("", |(p, _)| p);
         let packages = self.jdk_packages.get_or_init(|| jdk.class_names().filter_map(|c| c.rsplit_once('/').map(|(p, _)| p.to_string())).collect());
@@ -1039,11 +1059,11 @@ impl ClassPath {
                 return Ok(Some(Loaded { class: Rc::new(class), origin: Origin::Application }));
             }
         }
-        if let Some(jdk) = &self.jdk {
-            if let Some(bytes) = jdk.read_class(name)? {
-                let class = ClassFile::parse(&bytes).map_err(|e| Error::new(format!("{name} in the JDK image: {e}")))?;
-                return Ok(Some(Loaded { class: Rc::new(class), origin: Origin::Jdk }));
-            }
+        let bytes = self.bootstrap_bytes(name)?;
+        if let Some(bytes) = bytes {
+            let class = ClassFile::parse(&bytes).map_err(|e| Error::new(format!("{name} in the JDK image: {e}")))?;
+            if class.name != name { return Err(Error::new(format!("bootstrap class {} stored as {name}", class.name))); }
+            return Ok(Some(Loaded { class: Rc::new(class), origin: Origin::Jdk }));
         }
         // A model that is no class of the JDK (the stream models' own classes) has its shape from the model.
         if let Some(class) = self.model(name).or_else(|| self.checker_model(name).filter(|_| crate::models::find(name).is_some_and(|m| m.checker_only))) {
@@ -1339,7 +1359,13 @@ impl ClassPath {
     /// JDK array operations and the character and collection methods used by their callers.
     pub(crate) fn collection_static(&self, owner: &str, name: &str, descriptor: &str) -> bool {
         matches!((owner, name, descriptor),
-            ("java/util/Arrays", "fill", "([BB)V" | "([CC)V" | "([II)V" | "([IIII)V" | "([Ljava/lang/Object;Ljava/lang/Object;)V")
+            ("java/util/Arrays", "fill", "([BB)V" | "([CC)V" | "([II)V" | "([SS)V" | "([ZZ)V" | "([JJ)V" | "([FF)V" | "([DD)V"
+                | "([BIIB)V" | "([CIIC)V" | "([IIII)V" | "([SIIS)V" | "([ZIIZ)V" | "([JIIJ)V" | "([FIIF)V" | "([DIID)V"
+                | "([Ljava/lang/Object;Ljava/lang/Object;)V" | "([Ljava/lang/Object;IILjava/lang/Object;)V")
+            | ("java/util/Arrays", "binarySearch", "([II)I")
+            | ("java/util/Arrays", "binarySearch0", "([IIII)I")
+            | ("java/lang/Boolean", "toString", "(Z)Ljava/lang/String;")
+            | ("java/util/Objects", "checkIndex", "(II)I" | "(JJ)J")
             | ("java/lang/StringUTF16", "newBytesFor", "(I)[B")
             | ("java/lang/StringUTF16", "newBytesLength", "(I)I")
             | ("java/lang/Character", "toLowerCase" | "toUpperCase", "(C)C" | "(I)I")
@@ -1386,7 +1412,7 @@ impl ClassPath {
             | ("java/util/Objects", "toString", "(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/String;")
             | ("java/util/Objects", "hash", "([Ljava/lang/Object;)I")
             | ("java/util/Objects", "hashCode", "(Ljava/lang/Object;)I")
-            | ("java/util/Objects", "checkFromIndexSize" | "checkFromToIndex", "(III)I")
+            | ("java/util/Objects", "checkFromIndexSize" | "checkFromToIndex", "(III)I" | "(JJJ)J")
             | ("jdk/internal/util/Preconditions", "checkIndex", "(IILjava/util/function/BiFunction;)I")
             | ("jdk/internal/util/Preconditions", "checkFromIndexSize" | "checkFromToIndex", "(IIILjava/util/function/BiFunction;)I")
             | ("jdk/internal/util/ArraysSupport", "hashCode", "([Ljava/lang/Object;III)I")
@@ -1978,6 +2004,8 @@ impl ClassPath {
             | ("java/lang/Class", "cast", "(Ljava/lang/Object;)Ljava/lang/Object;")
             | ("java/lang/Class", "cannotCastMsg", "(Ljava/lang/Object;)Ljava/lang/String;")
             | ("java/util/ArrayList", "<init>", "()V" | "(I)V" | "(Ljava/util/Collection;)V")
+            | ("java/util/ArrayList", "access$000", "(Ljava/util/ArrayList;)I")
+            | ("java/util/ArrayList", "access$100", "(Ljava/util/ArrayList;I)Ljava/lang/Object;")
             | ("java/util/ArrayList", "size", "()I") | ("java/util/ArrayList", "isEmpty", "()Z")
             | ("java/util/ArrayList", "spliterator", "()Ljava/util/Spliterator;")
             | ("java/util/ArrayList", "get" | "elementData", "(I)Ljava/lang/Object;")
@@ -2006,6 +2034,12 @@ impl ClassPath {
             | ("java/util/ArrayList", "set", "(ILjava/lang/Object;)Ljava/lang/Object;")
             | ("java/util/ArrayList", "contains", "(Ljava/lang/Object;)Z") | ("java/util/ArrayList", "indexOf", "(Ljava/lang/Object;)I")
             | ("java/util/ArrayList", "indexOfRange", "(Ljava/lang/Object;II)I")
+            | ("java/util/ArrayList", "equals", "(Ljava/lang/Object;)Z")
+            | ("java/util/ArrayList", "equalsArrayList", "(Ljava/util/ArrayList;)Z")
+            | ("java/util/ArrayList", "equalsRange", "(Ljava/util/List;II)Z")
+            | ("java/util/ArrayList", "checkForComodification" | "ensureCapacityInternal" | "ensureExplicitCapacity" | "grow" | "rangeCheck", "(I)V")
+            | ("java/util/ArrayList", "calculateCapacity", "([Ljava/lang/Object;I)I")
+            | ("java/util/AbstractList", "equals", "(Ljava/lang/Object;)Z")
             | ("java/util/ArrayList", "add", "(Ljava/lang/Object;)Z" | "(ILjava/lang/Object;)V" | "(Ljava/lang/Object;[Ljava/lang/Object;I)V")
             | ("java/util/ArrayList", "outOfBoundsMsg", "(I)Ljava/lang/String;")
             | ("java/util/ArrayList", "addAll", "(Ljava/util/Collection;)Z")
@@ -2243,7 +2277,7 @@ impl ClassPath {
             let Loaded { class, origin: Origin::Jdk } = self.load(name).ok()?? else { return None };
             return class.method("<clinit>", "()V").is_none().then_some(class);
         }
-        if matches!(name, "java/util/StringTokenizer" | "java/io/PrintWriter$1" | "java/util/Collections$UnmodifiableMap" | "java/util/AbstractQueue" | "java/util/concurrent/ConcurrentLinkedQueue$Node"
+        if matches!(name, "java/util/AbstractList$Itr" | "java/util/AbstractList$ListItr" | "java/util/StringTokenizer" | "java/io/PrintWriter$1" | "java/util/Collections$UnmodifiableMap" | "java/util/AbstractQueue" | "java/util/concurrent/ConcurrentLinkedQueue$Node"
             | "java/util/Collections$SetFromMap" | "java/util/concurrent/ConcurrentHashMap$Node" | "java/util/concurrent/ConcurrentHashMap$KeySetView"
             | "java/util/concurrent/ConcurrentHashMap$CollectionView" | "java/util/concurrent/ConcurrentHashMap$EntrySetView"
             | "java/util/concurrent/ConcurrentHashMap$EntryIterator" | "java/util/concurrent/ConcurrentHashMap$BaseIterator"
@@ -2412,8 +2446,11 @@ impl ClassPath {
     /// direct superinterfaces, each searched the same way, that leads to one, else its superclass, searched the
     /// same way. `None` when no class on the way declares it, or one on the way cannot be read.
     pub fn resolve_field(&self, owner: &str, name: &str, descriptor: &str) -> Option<String> {
-        let mut budget = 256;
-        self.lookup_field(owner, name, descriptor, &mut budget)
+        let key = (owner.to_owned(), name.to_owned(), descriptor.to_owned());
+        if let Some(hit) = self.fields.borrow().get(&key) { return hit.clone(); }
+        let result = self.lookup_field(owner, name, descriptor, &mut 256);
+        self.fields.borrow_mut().insert(key, result.clone());
+        result
     }
 
     fn lookup_field(&self, class: &str, name: &str, descriptor: &str, budget: &mut u32) -> Option<String> {
@@ -2577,12 +2614,14 @@ impl ClassPath {
             }
             return false;
         }
+        self.supertypes(sub).contains(sup)
+    }
+
+    pub(crate) fn supertypes(&self, sub: &str) -> Rc<std::collections::HashSet<String>> {
+        if let Some(hit) = self.hierarchy.borrow().get(sub) { return hit.clone(); }
         let mut seen = std::collections::HashSet::new();
         let mut work = vec![sub.to_string()];
         while let Some(current) = work.pop() {
-            if current == sup {
-                return true;
-            }
             if !seen.insert(current.clone()) {
                 continue;
             }
@@ -2591,7 +2630,10 @@ impl ClassPath {
             }
             work.extend(self.interfaces(&current));
         }
-        false
+        seen.insert("java/lang/Object".into());
+        let seen = Rc::new(seen);
+        self.hierarchy.borrow_mut().insert(sub.to_owned(), seen.clone());
+        seen
     }
 
     /// Whether a class is final in the sense that matters for dispatch: `final`, a record, or an enum without
@@ -2606,20 +2648,18 @@ impl ClassPath {
     /// The method a class declares with this name and descriptor, searching superclasses; returns the declaring
     /// class too. Abstract and interface methods count as declarations.
     pub fn find_method(&self, owner: &str, name: &str, descriptor: &str) -> Option<(Rc<ClassFile>, Method)> {
-        let mut current = Some(owner.to_string());
-        let mut hops = 0;
-        while let Some(c) = current {
-            let Ok(Some(loaded)) = self.load(&c) else { break };
-            if let Some(m) = loaded.class.method(name, descriptor) {
-                return Some((loaded.class.clone(), m.clone()));
-            }
-            current = loaded.class.super_class.clone();
-            hops += 1;
-            if hops > 64 {
-                break;
-            }
+        let key = (owner.to_owned(), name.to_owned(), descriptor.to_owned());
+        if let Some(hit) = self.methods.borrow().get(&key) {
+            return hit.as_ref().map(|(class, i)| (class.clone(), class.methods[*i].clone()));
         }
-        self.interface_method_in(owner, name, descriptor, &|c| self.load(c).ok().flatten().map(|loaded| loaded.class))
+        let result = self.method_in(owner, name, descriptor, &|c| self.load(c).ok().flatten().map(|loaded| loaded.class));
+        // Cache indices, never a second copy of a method's Code attribute.
+        let hit = result.as_ref().map(|(class, _)| {
+            let i = class.methods.iter().position(|m| m.name == name && m.descriptor == descriptor).unwrap();
+            (class.clone(), i)
+        });
+        self.methods.borrow_mut().insert(key, hit);
+        result
     }
 
     /// Every interface a class implements, transitively, through superclasses and superinterfaces.

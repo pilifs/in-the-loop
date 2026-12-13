@@ -67,7 +67,7 @@ def plan(folder, example, target, task):
         if contracts := monitor_histories.evidence(Path(folder), target, result):
             view["monitorContracts"] = contracts
     if any(s["bindingTask"] == task for s in target.get("arrayContracts", [])):
-        from targets import array_induction
+        from targets import array_induction_native as array_induction
         view["arrayContracts"] = array_induction.evidence(Path(folder), target, task)
     if result.kind != "replay":
         recipe = recipes.translate(result)

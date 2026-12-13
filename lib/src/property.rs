@@ -47,6 +47,7 @@ mod startup_witness;
 
 #[derive(Debug, Clone)]
 pub struct Options {
+    pub scope: crate::bmc::boundary::Scope,
     /// Use a concrete property prestate to seek an input, and report it only if the original JVM harness refutes it.
     pub search_startup_witness: bool,
     /// The compiled classes of the method under proof.
@@ -157,6 +158,7 @@ pub struct Options {
 impl Options {
     pub fn new(classes: &[PathBuf], target: &str) -> Options {
         Options {
+            scope: Default::default(),
             classes: classes.to_vec(),
             classpath: Vec::new(),
             target: target.to_string(),
@@ -291,6 +293,15 @@ pub fn run(options: &Options) -> Result<Outcome, Error> {
 }
 
 pub(crate) fn run_with_pair(options: &Options, original_pair: Option<&mut crate::pairing::replay::ScalarPair<'_>>) -> Result<Outcome, Error> {
+    run_inner(options, original_pair, None)
+}
+
+pub(crate) fn run_prepared(options: &Options, prepared: &crate::batch::Prepared<'_>) -> Result<Outcome, Error> {
+    run_inner(options, None, Some(prepared))
+}
+
+fn run_inner(options: &Options, original_pair: Option<&mut crate::pairing::replay::ScalarPair<'_>>,
+             prepared: Option<&crate::batch::Prepared<'_>>) -> Result<Outcome, Error> {
     if options.observed_runtime.charset_locale.is_some() && (options.previous.is_some() || options.engine != crate::Engine::Native
         || options.search_startup_witness || options.gaps != crate::bmc::gaps::GapMode::Strict) {
         return Err(Error::new("a charset recording requires a single original deployment with --engine native --gaps strict"));
@@ -305,6 +316,13 @@ pub(crate) fn run_with_pair(options: &Options, original_pair: Option<&mut crate:
     if options.observed_runtime != Default::default() && options.observed_initializers.is_empty()
         && !options.previous.as_ref().is_some_and(|(_, classes)| !classes.is_empty()) {
         return Err(Error::new("--observed-runtime requires an initializer to observe"));
+    }
+    if options.scope.active() && (prepared.is_some() || options.summary || options.cache.is_some() || options.confirm || options.previous.is_some()
+        || options.lemmas.is_some() || options.decreases.is_some() || options.writes.is_some()
+        || options.contracts.is_some() || options.plan.is_some() || options.report.is_some()
+        || options.search_startup_witness || options.engine != crate::Engine::Native
+        || options.gaps != crate::bmc::gaps::GapMode::Strict || !options.stand_ins.is_empty()) {
+        return Err(Error::new("a scoped claim requires a standalone strict native property without reuse, reports or summaries"));
     }
     crate::phases::begin();
     // The proof cache (`reuse::property_lookup`, `reuse::property_store`): a stored result for the same property
@@ -339,7 +357,7 @@ pub(crate) fn run_with_pair(options: &Options, original_pair: Option<&mut crate:
             Ok(None) => {}
         }
     }
-    let mut outcome = run_check(options, original_pair);
+    let mut outcome = run_check(options, original_pair, prepared);
     if let (Some(_), Ok(o)) = (&options.cache, &mut outcome) {
         if matches!(o.verdict, crate::Verdict::Verified | crate::Verdict::Violation) {
             crate::reuse::property_store(options, o).map_err(|u| Error::new(u.to_string()))?;
@@ -348,6 +366,21 @@ pub(crate) fn run_with_pair(options: &Options, original_pair: Option<&mut crate:
     let runs = outcome.as_ref().ok().and_then(|o| o.search.as_ref()).map(|s| s.runs.iter().map(|r| r.seconds).sum()).unwrap_or(0.0);
     let check = crate::phases::end(runs);
     let mut outcome = outcome?;
+    if options.scope.active() {
+        let scope = options.scope.description();
+        outcome.output = format!("Scoped verification. {scope}.\n{}", outcome.output);
+        if let Some(proof) = &mut outcome.proof { *proof = format!("{scope}. {proof}"); }
+        // A spurious witness of an abstract callee is never a counterexample to the original program.
+        if outcome.verdict == crate::Verdict::Violation && !outcome.replay.as_ref().is_some_and(|r| r.reproduced && r.by == "jvm") {
+            outcome.verdict = crate::Verdict::Unverifiable;
+            let reason = "the scoped candidate requires confirmation on the original JVM";
+            outcome.problem = Some(reason.to_owned());
+            outcome.counterexample = None;
+            outcome.findings.clear();
+            outcome.output = format!("Scoped verification. {scope}. Unverifiable because {reason}.\n");
+            if let Some(statement) = &mut outcome.stated { statement.bounds.complete = false; }
+        }
+    }
     if let Some(search) = &mut outcome.search {
         search.phases = check;
     }
@@ -407,7 +440,7 @@ fn thrown_name(i: usize) -> String {
     format!("thrown{i}")
 }
 
-fn run_check(options: &Options, original_pair: Option<&mut crate::pairing::replay::ScalarPair<'_>>) -> Result<Outcome, Error> {
+fn run_check(options: &Options, original_pair: Option<&mut crate::pairing::replay::ScalarPair<'_>>, prepared: Option<&crate::batch::Prepared<'_>>) -> Result<Outcome, Error> {
     let work = match &options.work {
         Some(w) => w.clone(),
         None => crate::tla::tempfile_path("jvmcontract-property"),
@@ -471,12 +504,13 @@ fn run_check(options: &Options, original_pair: Option<&mut crate::pairing::repla
     };
 
     // 1. The method.
-    let mut cp = ClassPath::new();
-    for path in options.classes.iter().chain(&options.classpath) {
-        if path.exists() {
-            cp.add(path)?;
+    let mut local = ClassPath::new();
+    let cp = if let Some(shared) = prepared { &shared.classes } else {
+        for path in options.classes.iter().chain(&options.classpath) {
+            if path.exists() { local.add(path)?; }
         }
-    }
+        &local
+    };
     let Some(class) = cp.application(&class_internal)? else {
         return refuse(&mut out, 1, format!("class not found: {}", class_internal.replace('/', ".")));
     };
@@ -720,7 +754,11 @@ fn run_check(options: &Options, original_pair: Option<&mut crate::pairing::repla
 
     // 2. The statement. A declared exception is named as in Java, `java.lang.ArithmeticException`, or by its simple
     // name when it is in java.lang or the target's package.
-    let cp = cp.with_default_jdk();
+    let runtime;
+    let cp = if let Some(shared) = prepared { &shared.runtime } else {
+        runtime = local.with_default_jdk();
+        &runtime
+    };
     if options.engine == crate::Engine::Jbmc || options.confirm {
         if let Some(problem) = cp.jbmc_multi_release_gap() { return refuse(&mut out, line, problem); }
     }
@@ -798,7 +836,7 @@ fn run_check(options: &Options, original_pair: Option<&mut crate::pairing::repla
                     ..options.clone()
                 };
                 let started = std::time::Instant::now();
-                let proved = run_check(&contract, None)?;
+                let proved = run_check(&contract, None, None)?;
                 let seconds = started.elapsed().as_secs_f64();
                 for said in proved.output.lines() {
                     let _ = writeln!(out, "effect: {said}");
@@ -839,7 +877,7 @@ fn run_check(options: &Options, original_pair: Option<&mut crate::pairing::repla
                 ..options.clone()
             };
             let started = std::time::Instant::now();
-            let proved = run_check(&lemma, None)?;
+            let proved = run_check(&lemma, None, None)?;
             let seconds = started.elapsed().as_secs_f64();
             for said in proved.output.lines() {
                 let _ = writeln!(out, "lemma: {said}");
@@ -984,17 +1022,27 @@ fn run_check(options: &Options, original_pair: Option<&mut crate::pairing::repla
     }
     std::fs::write(harness_dir.join(format!("{}.class", harness::PROPERTY_CLASS)), &harness.bytes)?;
     let statement = harness_dir.join(format!("{}.java", harness::PROPERTY_CLASS));
-    std::fs::write(&statement, &harness.source)?;
+    if options.scope.active() {
+        std::fs::write(&statement, format!("// Scoped verification. {}.\n{}", options.scope.description(), harness.source))?;
+    } else {
+        std::fs::write(&statement, &harness.source)?;
+    }
     let assertion = harness.assertion_text.clone();
     let stated_domain = if over_objects { crate::statement::domain(&layout, options.max_array_length) } else { crate::statement::plain_domain_of(&params, options.max_array_length, &options.nullable, &groups) };
     let observations = crate::statement::property_observations(&assertion, &throws_checked);
     let stated = |last: Option<&crate::jbmc::JbmcResult>, search: Option<&crate::equivalence::Search>, complete: bool| crate::statement::Statement {
-        kind: "property".into(),
+        kind: if options.scope.active() { "scoped-property" } else { "property" }.into(),
         domain: stated_domain.clone(),
         assumptions: options
             .assume
             .iter()
             .map(|a| crate::statement::Assumption { kind: crate::statement::AssumptionKind::Precondition, text: a.clone(), basis: crate::statement::Basis::Stated, id: None })
+            .chain(options.scope.active().then(|| crate::statement::Assumption {
+                kind: crate::statement::AssumptionKind::Environment,
+                text: options.scope.description(),
+                basis: crate::statement::Basis::Stated,
+                id: Some("jvmcontract-scoped-proof/v1".into()),
+            }))
             .chain(crate::statement::property_assumptions(&layout))
             .chain((!layout.setup.is_empty()).then(|| crate::statement::Assumption {
                 kind: crate::statement::AssumptionKind::Setup,
@@ -1037,19 +1085,7 @@ fn run_check(options: &Options, original_pair: Option<&mut crate::pairing::repla
 
     // 3. The JDK bytecode JBMC needs beyond its own models, and the tool's models of the JDK classes it has none of.
     let jdk_dir = work.join("jdk");
-    if let Err(e) = extract_jdk_classes(&jdk_dir, options.java_home.as_deref()) {
-        let _ = writeln!(out, "note: {e}; JBMC will use its own models of java.lang.Math");
-    }
     let models_dir = work.join("models");
-    if options.models {
-        crate::models::write_to(&models_dir)?;
-    }
-    // A declared JDK exception JBMC has no model of (a ClassFormatError, say) is taken from the JDK image with its
-    // superclasses up to one JBMC models, so that the harness's handler for it and the method's `new` of it agree.
-    if let Err(e) = extract_exception_classes(&jdk_dir, &cp, &signals) {
-        let _ = writeln!(out, "note: {e}");
-    }
-
     // 4. Prove, or search for a counterexample: small inputs first, then all of them.
     let mut classpath = vec![harness_dir.clone()];
     classpath.extend(options.classes.iter().cloned());
@@ -1081,7 +1117,11 @@ fn run_check(options: &Options, original_pair: Option<&mut crate::pairing::repla
         || options.observed_runtime.live_properties || options.observed_runtime.fixed_zone.is_some() {
         &entries[1..]
     } else { &entries[..] };
-    let mut observed = crate::observed::observe_for_runtime(&options.observed_initializers, observation_entries, &work, options.observed_runtime.clone())?;
+    let mut observed = if let Some(shared) = prepared {
+        shared.observed.clone()
+    } else {
+        crate::observed::observe_for_runtime(&options.observed_initializers, observation_entries, &work, options.observed_runtime.clone())?
+    };
     if let Some((previous, classes)) = &options.previous {
         observed.extend(crate::observed::observe_previous_on(classes, previous, &work, options.observed_runtime.clone())?);
     }
@@ -1127,6 +1167,7 @@ fn run_check(options: &Options, original_pair: Option<&mut crate::pairing::repla
         let scanned = if options.gaps == crate::bmc::gaps::GapMode::Advised { Some(crate::advice::scan_harness(&entries, options.models, harness::PROPERTY_CLASS, harness::METHOD)?) } else { None };
         let (setting, loaded, notes) = crate::gap_contracts::setting(options.gaps, &contract_options, scanned.as_ref().map(|(_, s)| s), &entries, options.models, &work)?;
         gap_setting = setting;
+        gap_setting.scope = options.scope.clone();
         gap_setting.observed = observed.clone();
         gap_setting.models = requested.clone();
         gap_setting.stand_ins = stand_ins.clone();
@@ -1170,6 +1211,21 @@ fn run_check(options: &Options, original_pair: Option<&mut crate::pairing::repla
             let _ = writeln!(out, "note: the tool's own checker gave no verdict ({}); JBMC", result.problem.as_deref().unwrap_or("no reason"));
             if let Some(problem) = cp.jbmc_multi_release_gap() { return refuse(&mut out, line, problem); }
             fallback = Some(result.problem.clone().unwrap_or_else(|| "no reason".into()));
+        }
+    }
+    // Only materialize the JBMC overlay after the native decision.
+    if !stages.is_empty() || (options.confirm && options.engine == crate::Engine::Auto
+        && last.as_ref().is_some_and(|l| l.verdict == Verdict::Verified)) {
+        if let Err(e) = extract_jdk_classes(&jdk_dir, options.java_home.as_deref()) {
+            let _ = writeln!(out, "note: {e}; JBMC will use its own models of java.lang.Math");
+        }
+        if options.models {
+            crate::models::write_to(&models_dir)?;
+        }
+        // A declared JDK exception JBMC has no model of (a ClassFormatError, say) is taken from the JDK image with its
+        // superclasses up to one JBMC models, so that the harness's handler for it and the method's `new` of it agree.
+        if let Err(e) = extract_exception_classes(&jdk_dir, &cp, &signals) {
+            let _ = writeln!(out, "note: {e}");
         }
     }
     // An array parameter is never null, and is bounded in length: a quantifier over it is a loop the unwinding
@@ -1540,7 +1596,7 @@ fn run_check(options: &Options, original_pair: Option<&mut crate::pairing::repla
             // classes opened so that it may read their fields. The JVM is the reference: where its harness holds on
             // the witness, the interpreter was wrong and nothing is reported.
             let mut jvm_note = None;
-            if (over_objects || reference_array || compiled) && on_jvm.is_none() {
+            if (options.scope.active() || over_objects || reference_array || compiled) && on_jvm.is_none() {
                 let mut entries = vec![harness_dir.clone()];
                 entries.extend(options.classes.iter().cloned());
                 entries.extend(options.classpath.iter().cloned());

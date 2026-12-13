@@ -1,6 +1,5 @@
 """Execute a registered project plan inside a verification job, keeping new receipts and the first stop."""
 from copy import deepcopy
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -8,7 +7,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import zipfile
 
 from project_evidence import ROOT, compare_members, describe_members, digest, exhausted_unwinding, load, original_jars, pinned_runtime, route_task, scoped_runtime, staged_path, target_side, verify_public_runtime, within, work_key, write
 from project_pr import Problem, folder
@@ -21,13 +19,10 @@ from targets import interfaces, public_comparison, route, runtime_maven
 
 
 def rebuilt_jar(path, setup, actual, fresh):
-    with zipfile.ZipFile(path) as jar:
-        members = {}
-        for member in jar.infolist():
-            if member.filename in members:
-                raise Problem(f"duplicate member in {path.name}: {member.filename}")
-            with jar.open(member) as contents:
-                members[member.filename] = hashlib.file_digest(contents, "sha256").hexdigest()
+    try:
+        members = archives.members(path)
+    except ValueError as error:
+        raise Problem(f"cannot read members of {path.name}: {error}") from error
     delta = compare_members(setup.get("members"), members)
     # A build that is not byte-reproducible gives other bytes for the same classes and resources. Where setup recorded
     # what its archive holds (its entries digest, or every entry), a rebuild with the same entries is the same build

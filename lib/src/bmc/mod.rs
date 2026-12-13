@@ -119,6 +119,9 @@
 
 pub mod bitwuzla;
 mod arraycopy;
+mod bulk;
+pub mod boundary;
+mod decode;
 mod array_list;
 mod calendar;
 mod class_tables;
@@ -152,6 +155,7 @@ mod string_buffer;
 pub mod strings;
 pub(crate) mod throwables;
 pub mod transcript;
+pub mod lrat;
 
 use std::collections::{BTreeMap, HashMap};
 use std::rc::Rc;
@@ -166,6 +170,7 @@ use gaps::{Closing, Closure, Gap, GapKind, GapMode, GapRecord, GapSetting, GapTr
 /// What the engine is allowed.
 #[derive(Debug, Clone)]
 pub struct Options {
+    pub scope: boundary::Scope,
     /// How many times a loop's back edge may be taken on one path.
     pub unwind: u32,
     pub timeout: Duration,
@@ -309,7 +314,7 @@ pub struct EffectWrite {
 
 impl Default for Options {
     fn default() -> Self {
-        Options { unwind: 16, timeout: Duration::from_secs(600), max_paths: 200_000, max_array_length: 8, merge_after: 512, merge_heaps_after: 1024, invariants: true, gaps: GapMode::Strict, contracts: Default::default(), transcript: None, solver: sat::configured, parameters: Parameters::default(), summaries: Default::default(), pure: None, own_induction: false, frame: None, closed_frame: false, effects: Default::default(), stand_ins: Default::default(), observed: Default::default(), models: Default::default(), previous: None, calls_as_one_function: true }
+        Options { scope: Default::default(), unwind: 16, timeout: Duration::from_secs(600), max_paths: 200_000, max_array_length: 8, merge_after: 512, merge_heaps_after: 1024, invariants: true, gaps: GapMode::Strict, contracts: Default::default(), transcript: None, solver: sat::configured, parameters: Parameters::default(), summaries: Default::default(), pure: None, own_induction: false, frame: None, closed_frame: false, effects: Default::default(), stand_ins: Default::default(), observed: Default::default(), models: Default::default(), previous: None, calls_as_one_function: true }
     }
 }
 
@@ -467,6 +472,7 @@ impl Outcome {
     /// The numbers of [`Outcome::summary`], for a structured report.
     pub fn stats(&self) -> Stats {
         Stats {
+            pass: None,
             paths: self.paths,
             merges: self.merges,
             solver_calls: self.solves,
@@ -527,6 +533,9 @@ fn is_zero(n: &u64) -> bool {
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
 pub struct Stats {
+    /// Bound to the bytes completed by this pass, only when recording a transcript.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pass: Option<lrat::Pass>,
     pub paths: u64,
     pub merges: u64,
     pub solver_calls: u64,
@@ -1465,6 +1474,7 @@ const PROBE_CONFLICTS: u64 = 10_000;
 const WITNESS_PATHS: u64 = 64;
 
 struct Engine<'a> {
+    scope: boundary::Scope,
     cp: &'a ClassPath,
     summaries: std::sync::Arc<Vec<Summary>>,
     pure: Option<(String, String, String)>,
@@ -1631,9 +1641,13 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
             Some(transcript::Transcript::create(&path, &header).map_err(|e| Error::new(format!("cannot write the transcript {}: {e}", path.display())))?)
         }
     };
+    let mut b = Blaster::over(solver, transcript);
+    // Emit a gate when an assertion or a solver query first observes it.
+    b.defer();
     let mut engine = Engine {
+        scope: options.scope.clone(),
         cp,
-        b: Blaster::over(solver, transcript),
+        b,
         codes: HashMap::new(),
         pending: Vec::new(),
         deferred: Vec::new(),
@@ -1711,7 +1725,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         evaluated: engine.b.evaluated,
         evaluating: engine.b.evaluating.as_secs_f64(),
         clauses: engine.b.clauses,
-        variables: engine.b.variables(),
+        variables: engine.b.emitted_variables(),
         divisions: engine.b.divisions().0,
         refined: engine.b.divisions().1,
         multiplications: engine.b.multiplications().0,
@@ -2049,10 +2063,13 @@ pub fn run_for_proof(entries: &[std::path::PathBuf], models: bool, class: &str, 
 pub fn run_for_proof_with(entries: &[std::path::PathBuf], models: bool, class: &str, method: &str, unwind: u32, max_array_length: u32, timeout: Duration, gaps: &GapSetting, parameters: &Parameters, summaries: &[Summary], pure: Option<(String, String, String)>, own_induction: bool, frame: Option<(String, String, String)>, closed_frame: bool, effects: &[Effect], work: &std::path::Path) -> Result<crate::jbmc::JbmcResult, Error> {
     let cp = crate::witness::classpath(entries.iter().chain(&gaps.class_dir).map(std::path::PathBuf::as_path))?.with_models(models).with_previous(gaps.previous.clone());
     let paired = gaps.previous.as_ref().filter(|p| p.fresh_states).cloned();
-    let outcome = check(&cp, class, method, &Options { unwind, timeout, max_array_length, gaps: gaps.mode, contracts: gaps.contracts.clone(), observed: gaps.observed.clone(), models: gaps.models.clone(), stand_ins: gaps.stand_ins.clone(), previous: paired, parameters: parameters.clone(), summaries: std::sync::Arc::new(summaries.to_vec()), pure, own_induction, frame, closed_frame, effects: std::sync::Arc::new(effects.to_vec()), ..Options::default() })?;
+    let outcome = check(&cp, class, method, &Options { scope: gaps.scope.clone(), unwind, timeout, max_array_length, gaps: gaps.mode, contracts: gaps.contracts.clone(), observed: gaps.observed.clone(), models: gaps.models.clone(), stand_ins: gaps.stand_ins.clone(), previous: paired, parameters: parameters.clone(), summaries: std::sync::Arc::new(summaries.to_vec()), pure, own_induction, frame, closed_frame, effects: std::sync::Arc::new(effects.to_vec()), ..Options::default() })?;
     let log = work.join("bmc.log");
     let _ = std::fs::write(&log, format!("jvmcontract's own checker on {class}.{method}\n{}\n", outcome.summary()));
-    Ok(outcome.into_jbmc_result(log))
+    let pass = lrat::Pass::capture(&outcome,&log)?;
+    let mut result = outcome.into_jbmc_result(log);
+    if let Some(native) = &mut result.native { native.pass = pass; }
+    Ok(result)
 }
 
 /// Where a frame is: its method and the source line of its instruction.
@@ -2559,8 +2576,8 @@ impl<'a> Engine<'a> {
     ///
     /// The budget is the solver's conflicts, not its time, so that which side is left undecided, and with it the
     /// order of the paths, is the same on every machine and every run (VF-010). Only the run's deadline is the
-    /// clock's. A solver with no conflict limit ([`sat::Sat::set_work_limit`]) is given the time the calls so far
-    /// took instead, at least a second.
+    /// clock's. A solver with no conflict limit ([`sat::Sat::set_work_limit`]) gets a fixed one-second probe.
+    /// Prior expensive probes must never double the next call's timeout.
     fn probe(&mut self, assumptions: &[Lit]) -> Result<Option<bool>, Stop> {
         let budget = self.b.work().max(PROBE_CONFLICTS);
         if self.b.set_work_limit(Some(budget)) {
@@ -2568,7 +2585,7 @@ impl<'a> Engine<'a> {
             self.b.set_work_limit(None);
             return answer;
         }
-        let budget = self.b.solving.max(Duration::from_secs(1));
+        let budget = Duration::from_secs(1);
         let until = self.deadline.min(Instant::now() + budget);
         self.solve_until(assumptions, until, None)
     }
@@ -3159,13 +3176,7 @@ impl<'a> Engine<'a> {
                     };
                     cell.clone()
                 } else {
-                    let mut value = array.cells.last().cloned().unwrap_or_else(|| self.b.constant(0, width));
-                    for (i, cell) in array.cells.iter().enumerate().rev().skip(1) {
-                        let here = self.b.constant(i as i64, 32);
-                        let is = self.b.eq(&index, &here);
-                        value = self.b.ite_bits(is, cell, &value);
-                    }
-                    value
+                    self.b.select_cell(&array.cells, &index, width)
                 };
                 let value = self.b.extend_cell(&array.element, &value);
                 let value = if array.element.slots() == 2 { Val::J(value) } else { Val::I(value) };
@@ -4209,6 +4220,7 @@ impl<'a> Engine<'a> {
             // The class that declares the resolved field is initialized first (JVMS §5.5).
             Insn::GetStatic(index) => {
                 let member = class.pool.member(index).map_err(|e| Stop::Unsupported(e.to_string()))?;
+                if self.output_stream(path, &member) { return Ok(None); }
                 let frame = path.frames.last().expect("a frame");
                 if self.cp.properties_store_fence(&class, &member, frame.code.insns.get(frame.at + 1)) {
                     path.frames.last_mut().expect("a frame").at += 2;
@@ -5388,6 +5400,7 @@ impl<'a> Engine<'a> {
     /// a model's is called, a JDK method the engine models is computed, and any other is a gap or refused. A
     /// lambda's call of the method it stands for comes here too ([`Engine::lambda_call`]).
     fn invoke_static(&mut self, path: &mut Path, caller: &str, member: &crate::classfile::MemberRef) -> Step {
+        if let Some(step) = self.boundary(path, caller, member, None) { return step; }
         if caller == crate::harness::expr::CLAIM_CLASS && member.owner == crate::gap_contracts::INTRINSICS
             && matches!(member.name.as_str(), "anyInt" | "anyLong" | "anyBoolean") {
             self.record_integral_summary(path);
@@ -5511,6 +5524,10 @@ impl<'a> Engine<'a> {
             let args = self.pop_args(path, descriptor.params.len())?;
             return self.call(path, &member.owner, &member.name, &member.descriptor, args);
         }
+        if member.owner == "java/util/Arrays" && member.name == "fill" && !member.interface
+            && self.cp.bootstrap_method(&member.owner, &member.name, &member.descriptor).is_some_and(|(_, m)| m.is_static()) {
+            return self.fill_array(path, &descriptor.params);
+        }
         if arraycopy::is_call(&member.owner, &member.name, &member.descriptor) {
             return self.array_copy(path);
         }
@@ -5541,6 +5558,27 @@ impl<'a> Engine<'a> {
             }
         }
         let args = self.pop_args(path, descriptor.params.len())?;
+        if let Some(step) = self.checked_range(path, member, &args) { return step; }
+        if (member.owner.as_str(), member.name.as_str(), member.descriptor.as_str()) == ("java/lang/Character", "toUpperCase", "(C)C")
+            && self.cp.has_jdk() {
+            if let [Val::I(c)] = args.as_slice() {
+                let unit = self.b.trunc(c, 16);
+                let ascii = self.b.ult(&unit, &self.b.constant(128, 16));
+                let mut outside = path.cond.clone();
+                outside.push(-ascii);
+                // The selected JDK remains authoritative for all non-ASCII cases.
+                if ascii == TRUE || (ascii != FALSE && !self.solve(&outside)?) {
+                    let below = self.b.ult(&unit, &self.b.constant(97, 16));
+                    let above = self.b.ult(&self.b.constant(122, 16), &unit);
+                    let lower = self.b.and(-below, -above);
+                    let mut result = unit;
+                    result[5] = self.b.and(result[5], -lower);
+                    self.push(path, Val::I(self.b.zext(&result, 32)));
+                    self.advance(path);
+                    return Ok(None);
+                }
+            }
+        }
         if member.owner == byte_views::HANDLES && member.name == "arrayElementVarHandle"
             && member.descriptor == "(Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;" && !member.interface
             && self.gap_mode == GapMode::Strict && self.contracts.is_empty() && self.cp.reference_array_handle_image() {
@@ -5817,6 +5855,7 @@ impl<'a> Engine<'a> {
             let top = path.frames.last().expect("a frame");
             return unsupported(format!("a call of {}.{} in {}.{} with fewer values on the stack than it takes", member.owner.replace('/', "."), member.name, top.class.name.replace('/', "."), top.method));
         };
+        if let Some(step) = self.boundary(path, caller, member, Some(receiver_at)) { return step; }
         if let Val::Handle(handle) = path.frames.last().expect("a frame").stack[receiver_at] {
             return match handle {
                 ArrayHandle::ByteView(view) => self.byte_view_access(path, view, member, receiver_at, special),
@@ -5940,7 +5979,7 @@ impl<'a> Engine<'a> {
             }
             if special && member.owner == STRING && member.name == "<init>"
                 && matches!(member.descriptor.as_str(), "([BLjava/nio/charset/Charset;)V" | "([BIILjava/nio/charset/Charset;)V") {
-                if let Some(step) = self.string_from_utf8(path, o, &args) { return step; }
+                if let Some(step) = self.decode_bytes(path, o, &args) { return step; }
             }
             if (member.owner.as_str(), member.name.as_str(), member.descriptor.as_str()) ==
                 ("jdk/internal/access/JavaLangAccess", "decodeASCII", "([BI[CII)I")

@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-101706-jvmcontract-18-selec-before-98eea0f4",
+  "title": "Read the before phase split on the original selector libraries",
+  "description": "The earlier measurement view did not contain the four libraries used to prepare the fixture. Bind all four by digest alongside the approved original binaries, and measure each distinct selector once. Wall and control evidence remains with the original successful pair.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove"
+    ]
+  },
+  "case": "jvmcontract-18",
+  "batch": {
+    "id": "jvmcontract-18-selector-clocks",
+    "row": "before",
+    "work": "98eea0f4b6277e5bd6d0ebbc28513d94838942ec2cd4613947af72df8c86f9c4"
+  },
+  "submitted": {
+    "at": "2026-12-13T10:17:06+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "54dcf9c523592b67857e99a5000787b94fbb152a0ab77ac836ee8add33f250d2"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "13m",
+    "timeout": "30m",
+    "disk": "4G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "phase accounting",
+      "phase": "proof",
+      "run": "python3 verification/experiments/jvmcontract-18/selector_phases.py before --clocks"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/jvmcontract-18/clocks/before.json"
+  ]
+}

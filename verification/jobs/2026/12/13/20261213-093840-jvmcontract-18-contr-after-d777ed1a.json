@@ -1,0 +1,55 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-093840-jvmcontract-18-contr-after-d777ed1a",
+  "title": "Brief 18 after measurement on pinned inputs",
+  "description": "Measure only the released fixed guard from 287 on the preserved circuit binary.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:transcript",
+      "jvmcontract:tlc",
+      "jvmcontract:prove",
+      "jvmcontract:induce"
+    ]
+  },
+  "case": "jvmcontract-18",
+  "batch": {
+    "id": "jvmcontract-18-controls",
+    "row": "after",
+    "work": "d777ed1a0f7bad982842b2241e8d7b4103155b704a3c49b03f49ef0d7e8b85a2"
+  },
+  "submitted": {
+    "at": "2026-12-13T09:38:40+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "f3e9ee5f8e7f2be46c7447226e0712802d1c1b9c6234c2033d8839f3c76d2368"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "6m",
+    "timeout": "18m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "measure the selected fixture",
+      "phase": "proof",
+      "run": "python3 verification/experiments/jvmcontract-18/controls.py after"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/jvmcontract-18/controls/after.json"
+  ]
+}

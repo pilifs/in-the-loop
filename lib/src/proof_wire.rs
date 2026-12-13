@@ -36,6 +36,13 @@ pub fn prove_json(outcomes: &[crate::property::Outcome]) -> String {
     serde_json::to_string_pretty(&outcomes.iter().map(versioned).collect::<Vec<_>>()).expect("serializable")
 }
 
+/// A scoped claim cannot be consumed as a whole-method proof by a legacy
+/// reader. Every successful row also names its premise in the statement.
+pub fn scoped_json(outcome: &crate::property::Outcome, scope: &crate::bmc::boundary::Scope) -> String {
+    serde_json::json!({"schema":"jvmcontract-scoped-proof/v1","wholeMethodProof":false,
+                       "scope":scope.record(),"outcome":versioned(outcome)}).to_string()
+}
+
 /// What `equivalence --json` prints: the one outcome.
 pub fn equivalence_json(outcome: &crate::equivalence::Outcome) -> String {
     serde_json::to_string_pretty(&versioned(outcome)).expect("serializable")

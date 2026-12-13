@@ -1,0 +1,555 @@
+{
+  "codec-434": {
+    "source": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/public/caller",
+    "caller": {
+      "PublicCaller.class": "e76fc06707849a7e6d7257cbd344f41f2c3612739f651ce4dbc00e5df891cfb2",
+      "RoundTripReplay.class": "9929aa77c75d3054e1649dcca0e9570adafd1766d438291b5db63881869a424b"
+    },
+    "entry": "PublicCaller#roundTrips(int)",
+    "assume": "u >= 0 && u <= 255",
+    "timeout": 60,
+    "array": 96,
+    "unwind": 32,
+    "inputs": [
+      [
+        "1"
+      ],
+      [
+        "16"
+      ],
+      [
+        "47"
+      ],
+      [
+        "255"
+      ]
+    ],
+    "main": "RoundTripReplay",
+    "sides": {
+      "parent": {
+        "origin": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/runs/20261210-064739-pr-commons-codec-434-review-61cef2c9/native-parent.json",
+        "expected": [
+          false,
+          false,
+          true,
+          true
+        ],
+        "jars": [
+          {
+            "path": "~/.cache/in-the-loop/readiness/work/6f034b839b32a8d4-44b6b94f/out-1/artifacts/parent/commons-codec-1.22.1-SNAPSHOT.jar",
+            "sha256": "555af88c020a630f03fdeecc8935a7cf5cb680305bba65eb5452e286373377f8",
+            "level": "bytes"
+          }
+        ]
+      },
+      "fix": {
+        "origin": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/runs/20261210-064739-pr-commons-codec-434-review-61cef2c9/native-fix.json",
+        "expected": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "jars": [
+          {
+            "path": "~/.cache/in-the-loop/readiness/work/6f034b839b32a8d4-44b6b94f/out-1/artifacts/fix/commons-codec-1.22.1-SNAPSHOT.jar",
+            "sha256": "53aa87c18c4d3b419b031b85c734a3fd3c76ddaee34d2de7cca5669d3c9dc268",
+            "level": "bytes"
+          }
+        ]
+      }
+    },
+    "jdk": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "jdkReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
+    "revisions": {
+      "parent": "143dd5228c02e8ea5db8414aedd9efdb4f9d19ee",
+      "fix": "f890da3cb5320745009160065ffe95aeb23b91a1"
+    }
+  },
+  "codec-455": {
+    "source": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/public/caller",
+    "caller": {
+      "PublicCaller.class": "a9dab2787962166259119c1f11d787c8c291b915ff9e7e324b0c38cb930a48ca"
+    },
+    "entry": "PublicCaller#conforms(int)",
+    "assume": "index >= 0 && index <= 65792",
+    "timeout": 60,
+    "array": 96,
+    "unwind": 32,
+    "inputs": [
+      [
+        "0"
+      ],
+      [
+        "10"
+      ],
+      [
+        "62"
+      ],
+      [
+        "25121"
+      ],
+      [
+        "65792"
+      ]
+    ],
+    "main": "PublicCaller",
+    "sides": {
+      "parent": {
+        "origin": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/runs/20261203-121500-verification-intake-commons-codec-455-cebaa876/native-parent.json",
+        "expected": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "jars": [
+          {
+            "path": "~/.cache/in-the-loop/readiness/work/588d6661a380b17e-44457537/out-1/artifacts/parent/commons-codec-1.23.1-SNAPSHOT.jar",
+            "sha256": "802054a9fa955f36316bbce6a1f68191f5a8b2fdb5b019940052fd633e11c8a2",
+            "level": "bytes"
+          }
+        ]
+      },
+      "fix": {
+        "origin": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/runs/20261203-121500-verification-intake-commons-codec-455-cebaa876/native-fix.json",
+        "expected": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "jars": [
+          {
+            "path": "~/.cache/in-the-loop/readiness/work/588d6661a380b17e-44457537/out-1/artifacts/fix/commons-codec-1.23.1-SNAPSHOT.jar",
+            "sha256": "b02c753258be11f7d867b26776e5991d8f1e7fc1a691ae5f67d377ea74bae6d5",
+            "level": "bytes"
+          }
+        ]
+      }
+    },
+    "jdk": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "jdkReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
+    "revisions": {
+      "parent": "7ab7a26bde60a0de8ab8b67a51844247ad321fed",
+      "fix": "1b087286f8b755a8c9776670d424f693b2e21e4e"
+    }
+  },
+  "jackson-1698": {
+    "source": "verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3/public/caller",
+    "caller": {
+      "PublicCaller.class": "885ad42608d37f55027c0ff3eb526e352630024bccfe2b062e2e3aa81177b61c",
+      "PublicCaller$CountingConfiguration.class": "755ad63fe375e4230a6489164d51c3c247db475f88b5585a16e9561ec625f510"
+    },
+    "entry": "PublicCaller#exactSpelling(int,int,int)",
+    "assume": "a >= 0 && a < 26 && b >= 0 && b < 26 && c >= 0 && c < 26 && a != b && a != c && b != c",
+    "timeout": 60,
+    "array": 96,
+    "unwind": 32,
+    "inputs": [
+      [
+        "14",
+        "0",
+        "10"
+      ],
+      [
+        "10",
+        "0",
+        "14"
+      ],
+      [
+        "23",
+        "24",
+        "25"
+      ]
+    ],
+    "main": "PublicCaller",
+    "sides": {
+      "parent": {
+        "origin": "verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3/runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/native-parent.json",
+        "expected": [
+          false,
+          false,
+          false
+        ],
+        "jars": [
+          {
+            "path": "~/.cache/in-the-loop/readiness/work/1945dec9ba36e91d-4484ef5e/out-1/artifacts/parent/jackson-core-2.18.11-SNAPSHOT.jar",
+            "sha256": "122c023c870e68c9413d8ea23d2f737488cde20ef6d8e8350291cadaee33e238",
+            "level": "bytes"
+          },
+          {
+            "path": "~/.cache/in-the-loop/readiness/bundles/1945dec9ba36e91de8ce65d966c67ffdc2a17cbda0d777a6372b9e0d7d384582/m2/ch/randelshofer/fastdoubleparser/1.0.90/fastdoubleparser-1.0.90.jar",
+            "sha256": "e06f1063e1df20b187ef5d06c56c0a3feed079dfaf85a01a6948f3dcb602472f",
+            "level": "bytes"
+          }
+        ]
+      },
+      "fix": {
+        "origin": "verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3/runs/20261203-223850-pr-jackson-core-1698-review-f36767d2/native-fix.json",
+        "expected": [
+          true,
+          true,
+          true
+        ],
+        "jars": [
+          {
+            "path": "~/.cache/in-the-loop/readiness/work/1945dec9ba36e91d-4484ef5e/out-1/artifacts/fix/jackson-core-2.18.11-SNAPSHOT.jar",
+            "sha256": "d07f0868e8fa924d83d9b7e5a8f957a24e355f4f00138204d292a936dfe4badb",
+            "level": "bytes"
+          },
+          {
+            "path": "~/.cache/in-the-loop/readiness/bundles/1945dec9ba36e91de8ce65d966c67ffdc2a17cbda0d777a6372b9e0d7d384582/m2/ch/randelshofer/fastdoubleparser/1.0.90/fastdoubleparser-1.0.90.jar",
+            "sha256": "e06f1063e1df20b187ef5d06c56c0a3feed079dfaf85a01a6948f3dcb602472f",
+            "level": "bytes"
+          }
+        ]
+      }
+    },
+    "jdk": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "jdkReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
+    "revisions": {
+      "parent": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
+      "fix": "211cf2c5d91abbec38067f37efc1363cd4e88ee3"
+    }
+  },
+  "jackson-1772": {
+    "source": "verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/public/caller",
+    "caller": {
+      "PublicCaller.class": "075501f7d28ac8fb2c8ba5aeb3ef7b31f467c426ebb1ee949c6b5dd7a316973b",
+      "RejectedSlicePreservesPrefix.class": "fbfc2db1092d6f4fd2462d25bd8d537d1cac8d740c945f385161a0634b80a3aa"
+    },
+    "entry": "RejectedSlicePreservesPrefix#preserves(int)",
+    "assume": "prefix >= 0 && prefix <= 255",
+    "timeout": 60,
+    "array": 96,
+    "unwind": 32,
+    "inputs": [
+      [
+        "0"
+      ],
+      [
+        "65"
+      ],
+      [
+        "128"
+      ],
+      [
+        "255"
+      ]
+    ],
+    "main": "RejectedSlicePreservesPrefix",
+    "sides": {
+      "parent": {
+        "origin": "verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/runs/20261211-074556-pr-jackson-core-1772-review-21d976b9/native-parent.json",
+        "expected": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "jars": [
+          {
+            "path": "~/.cache/in-the-loop/readiness/work/42a687ba234e8831-e9ba44e2/out-1/artifacts/parent/jackson-core-3.3.0-SNAPSHOT.jar",
+            "sha256": "2116a53417cf7f4d954e11d28992b96062ecdd5ff6353ab1811412ab8c24de15",
+            "level": "bytes"
+          },
+          {
+            "path": "~/.cache/in-the-loop/readiness/bundles/42a687ba234e88312c23d0286d9c0d67fe8f59b19a48313651d6a53f8b9e9ce0/m2/ch/randelshofer/fastdoubleparser/2.0.1/fastdoubleparser-2.0.1.jar",
+            "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1",
+            "level": "bytes"
+          }
+        ]
+      },
+      "fix": {
+        "origin": "verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/runs/20261211-074556-pr-jackson-core-1772-review-21d976b9/native-fix.json",
+        "expected": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "jars": [
+          {
+            "path": "~/.cache/in-the-loop/readiness/work/42a687ba234e8831-e9ba44e2/out-1/artifacts/fix/jackson-core-3.3.0-SNAPSHOT.jar",
+            "sha256": "e3331ec48caee74f9589cbaa60bdc201f6e4a8d699bd1cffe52f548c924bd3f1",
+            "level": "bytes"
+          },
+          {
+            "path": "~/.cache/in-the-loop/readiness/bundles/42a687ba234e88312c23d0286d9c0d67fe8f59b19a48313651d6a53f8b9e9ce0/m2/ch/randelshofer/fastdoubleparser/2.0.1/fastdoubleparser-2.0.1.jar",
+            "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1",
+            "level": "bytes"
+          }
+        ]
+      }
+    },
+    "jdk": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "jdkReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
+    "revisions": {
+      "parent": "8059e7453b3bb578ac48d3ea7e20d786fce2294e",
+      "fix": "7dafcba852a8d331cb9dc51dd644a05189fb06da"
+    }
+  },
+  "json-1078": {
+    "source": "verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/assessments/recovered-handoff/public/caller",
+    "caller": {
+      "PublicCaller.class": "6685edb041c70455e895d1b6456faaa69815f261cc9aa6a35885a99ad85e0f0f"
+    },
+    "entry": "PublicCaller#selectsLiteral(int)",
+    "assume": "history == 0",
+    "timeout": 60,
+    "array": 96,
+    "unwind": 32,
+    "inputs": [
+      [
+        "0"
+      ]
+    ],
+    "main": "PublicCaller",
+    "sides": {
+      "parent": {
+        "origin": "verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/assessments/recovered-handoff/runs/20261211-111305-pr-json-java-1078-bf-review-53599c3c/native-parent.json",
+        "expected": [
+          false
+        ],
+        "jars": [
+          {
+            "path": "~/.cache/in-the-loop/readiness/work/5899e26373dc17ac-1da9a13b/out-1/artifacts/parent/json-20260814.jar",
+            "sha256": "16f6bd73c7c256b8e10eca3e7d93be5a0b1f06a22fe9fa199dfcce244d2f6e95",
+            "level": "entries",
+            "entries": {
+              "count": 43,
+              "sha256": "68f244de652e8418dcc6f579c0c85034a13ff4fb4a9d44f27671d5bd5f9451bc"
+            },
+            "originalSha256": "8cdb589d9f1a85aa68fbe2dfb03f0c8bf44644abf29682f7a30eaab28f0e0ffc"
+          }
+        ]
+      },
+      "fix": {
+        "origin": "verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/assessments/recovered-handoff/runs/20261211-111305-pr-json-java-1078-bf-review-53599c3c/native-fix.json",
+        "expected": [
+          true
+        ],
+        "jars": [
+          {
+            "path": "~/.cache/in-the-loop/readiness/work/5899e26373dc17ac-1da9a13b/out-1/artifacts/fix/json-20260814.jar",
+            "sha256": "be8328501a36e9dc3bce5d525d9756864539d0872f079ec60e1961ee7e3b3829",
+            "level": "entries",
+            "entries": {
+              "count": 43,
+              "sha256": "c9e42f6c3f8088e2e02e4dcdf018be69228d2bc6ce234d0bcb7087d128673a2a"
+            },
+            "originalSha256": "d988f43ac1ada44ed6b8caaa055278c40f1151bc826c980aa6e4b85a26e5a72b"
+          }
+        ]
+      }
+    },
+    "jdk": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+    "jdkReleaseSha256": "b965ee876a40eb8b76e7146403b3efc54e309ebd573064a18c7b87665ce4d89e",
+    "revisions": {
+      "parent": "4f822e02928307e8388699f43c9579a510baea32",
+      "fix": "b55c69e65034e0531f643ae5670d645b15a1f721"
+    }
+  },
+  "json-1083": {
+    "source": "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/public/caller",
+    "caller": {
+      "PublicCaller.class": "77b784b1b2e1057ef99c78ac3e3c815b13e8e2cd949a966d30e80a03a31731f5"
+    },
+    "entry": "PublicCaller#roundTripsForward(int)",
+    "assume": "history == 0",
+    "timeout": 60,
+    "array": 96,
+    "unwind": 32,
+    "inputs": [
+      [
+        "0"
+      ]
+    ],
+    "main": "PublicCaller",
+    "sides": {
+      "parent": {
+        "origin": "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/runs/20261211-111230-pr-json-java-1083-fd-review-521e1882/native-parent.json",
+        "expected": [
+          false
+        ],
+        "jars": [
+          {
+            "path": "~/.cache/in-the-loop/readiness/work/86c45447e7dd3e6b-c0a8a024/out-1/artifacts/parent/json-20260814.jar",
+            "sha256": "50b00f8b7dcade9c84f9a256e322009e231cbbb5d7e4079f5cb3832b15b801a4",
+            "level": "entries",
+            "entries": {
+              "count": 43,
+              "sha256": "c9e42f6c3f8088e2e02e4dcdf018be69228d2bc6ce234d0bcb7087d128673a2a"
+            },
+            "originalSha256": "c40b11e9f969bf5c9137467b9186d7a745a94df7017477eb6719a186a9ec531d"
+          }
+        ]
+      },
+      "fix": {
+        "origin": "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/runs/20261211-111230-pr-json-java-1083-fd-review-521e1882/native-fix.json",
+        "expected": [
+          true
+        ],
+        "jars": [
+          {
+            "path": "~/.cache/in-the-loop/readiness/work/86c45447e7dd3e6b-c0a8a024/out-1/artifacts/fix/json-20260814.jar",
+            "sha256": "803eb08367266e1fd2ef9ac558401f1bac725717fb49921b8dc64949638ce40a",
+            "level": "entries",
+            "entries": {
+              "count": 43,
+              "sha256": "07ca6832d22626bc05de309d594cdf68e84b1ab92405592034d8683eab6e3197"
+            },
+            "originalSha256": "79f8c09a09dd2383f179ef0d9d58e214824ee3062108a9042689229de03d2c3c"
+          }
+        ]
+      }
+    },
+    "jdk": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+    "jdkReleaseSha256": "b965ee876a40eb8b76e7146403b3efc54e309ebd573064a18c7b87665ce4d89e",
+    "revisions": {
+      "parent": "b55c69e65034e0531f643ae5670d645b15a1f721",
+      "fix": "18e8ef6e610108be1558bfbfa148744d00d88f25"
+    }
+  },
+  "json-1083-fragment": {
+    "source": "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/assessments/fragment-spelling-registered/public/caller",
+    "caller": {
+      "PublicCaller.class": "99a6c86a6c1ae03b28e6792e5e3777e2f538518d9d34bc25770c1f478f31c1bb"
+    },
+    "entry": "PublicCaller#slashSpelling(int)",
+    "assume": "selector == 0",
+    "timeout": 60,
+    "array": 96,
+    "unwind": 32,
+    "inputs": [
+      [
+        "0"
+      ]
+    ],
+    "main": "PublicCaller",
+    "sides": {
+      "parent": {
+        "origin": "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/assessments/fragment-spelling-registered/runs/20261211-221329-pr-json-java-1083-45-review-3e37ffda/native-parent.json",
+        "expected": [
+          false
+        ],
+        "jars": [
+          {
+            "path": "~/.cache/in-the-loop/readiness/work/86c45447e7dd3e6b-c0a8a024/out-1/artifacts/parent/json-20260814.jar",
+            "sha256": "50b00f8b7dcade9c84f9a256e322009e231cbbb5d7e4079f5cb3832b15b801a4",
+            "level": "entries",
+            "entries": {
+              "count": 43,
+              "sha256": "c9e42f6c3f8088e2e02e4dcdf018be69228d2bc6ce234d0bcb7087d128673a2a"
+            },
+            "originalSha256": "402fad02f533174043a750956d71bdff1ba746b66882d3d7bdce214fe5f45bdd"
+          }
+        ]
+      },
+      "fix": {
+        "origin": "verification/projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/assessments/fragment-spelling-registered/runs/20261211-221329-pr-json-java-1083-45-review-3e37ffda/native-fix.json",
+        "expected": [
+          true
+        ],
+        "jars": [
+          {
+            "path": "~/.cache/in-the-loop/readiness/work/86c45447e7dd3e6b-c0a8a024/out-1/artifacts/fix/json-20260814.jar",
+            "sha256": "803eb08367266e1fd2ef9ac558401f1bac725717fb49921b8dc64949638ce40a",
+            "level": "entries",
+            "entries": {
+              "count": 43,
+              "sha256": "07ca6832d22626bc05de309d594cdf68e84b1ab92405592034d8683eab6e3197"
+            },
+            "originalSha256": "2ef8cc7b6b6a4e5e099b1baee4e4e22c108b4e99648c033aa5cdfe96a3f92ab7"
+          }
+        ]
+      }
+    },
+    "jdk": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+    "jdkReleaseSha256": "b965ee876a40eb8b76e7146403b3efc54e309ebd573064a18c7b87665ce4d89e",
+    "revisions": {
+      "parent": "b55c69e65034e0531f643ae5670d645b15a1f721",
+      "fix": "18e8ef6e610108be1558bfbfa148744d00d88f25"
+    }
+  },
+  "collections-731": {
+    "source": "verification/experiments/java-pr-proof-transfer-20/matched/M05.java",
+    "caller": {
+      "M05$1.class": "a0852c29e869c8c33d2c862d6e74b32bad1fe79c28e4e089d9a0864cc62b7d0d",
+      "M05.class": "d98658e8739efca58a8fd0530b13e214d5467de1f3a7c0b8746b0af49f79c95c"
+    },
+    "entry": "M05#property(int)",
+    "assume": "mode >= 0 && mode <= 3",
+    "timeout": 120,
+    "array": 16,
+    "unwind": 32,
+    "inputs": [
+      [
+        "0"
+      ],
+      [
+        "1"
+      ],
+      [
+        "2"
+      ],
+      [
+        "3"
+      ]
+    ],
+    "main": "M05",
+    "sides": {
+      "parent": {
+        "origin": "verification/experiments/java-pr-proof-transfer-20/measurements/matched/05/20261205-020000-java-pr-proof-transf-matched-05-1ba0202b/result.json",
+        "expected": [
+          false,
+          true,
+          false,
+          true
+        ],
+        "jars": [
+          {
+            "path": "~/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/parent/commons-collections4-4.6.1-SNAPSHOT.jar",
+            "sha256": "5d27ac7c702de19fb80a7316ddc4fc11db59d5c6b08372c1ee313e961db558d6",
+            "level": "bytes"
+          },
+          {
+            "path": "~/.cache/in-the-loop/readiness/bundles/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47/m2/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar",
+            "sha256": "78a5d732fbd715e2d10bd7150d2f8030bae57267f8aacc5c88f642cb6c2e5d3f",
+            "level": "bytes"
+          }
+        ]
+      },
+      "fix": {
+        "origin": "verification/experiments/java-pr-proof-transfer-20/measurements/matched/05/20261205-020000-java-pr-proof-transf-matched-05-1ba0202b/result.json",
+        "expected": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "jars": [
+          {
+            "path": "~/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/fix/commons-collections4-4.6.1-SNAPSHOT.jar",
+            "sha256": "61c095767bc591b819f8a6c500b5b02ee9ac4d33785ded7e04205f2b9413456a",
+            "level": "bytes"
+          },
+          {
+            "path": "~/.cache/in-the-loop/readiness/bundles/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47/m2/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar",
+            "sha256": "78a5d732fbd715e2d10bd7150d2f8030bae57267f8aacc5c88f642cb6c2e5d3f",
+            "level": "bytes"
+          }
+        ]
+      }
+    },
+    "jdk": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "jdkReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
+    "revisions": {
+      "parent": "b76ec29cbf3b5659de244fe643b4875726a8fa49",
+      "fix": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb"
+    }
+  }
+}

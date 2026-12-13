@@ -15,6 +15,31 @@ struct Cli {
 }
 
 #[derive(Subcommand)]
+enum TranscriptCommand {
+    /// Generate a bundle for a captured request and ordered native transcripts.
+    Certify {
+        #[command(flatten)]
+        inputs: LratFiles,
+        #[arg(long,required=true)]
+        stream: Vec<PathBuf>,
+    },
+    /// Independently reconstruct each prefix, check SAT models and verify all LRAT proofs.
+    VerifyLrat(LratFiles),
+}
+
+#[derive(Args)]
+struct LratFiles {
+    #[arg(long)]
+    request: PathBuf,
+    #[arg(long)]
+    boundary: PathBuf,
+    #[arg(long)]
+    bundle: PathBuf,
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(Subcommand)]
 enum Command {
     /// List candidate physical checks on the selected original method, including its byte offsets and class digest.
     Sites {
@@ -24,6 +49,9 @@ enum Command {
     },
     /// Discover public constructors and static factories, and emit one executable history per compatible producer.
     Construct {
+        /// Place histories in the receiver package for protected and package-private members.
+        #[arg(long)]
+        allow_non_public: bool,
         receiver: String,
         #[arg(long)]
         observer: String,
@@ -65,8 +93,11 @@ enum Command {
     /// List the gaps of the tool's own checker a method reaches: JDK calls, string conversions and class
     /// initializers it approximates rather than implements, found statically.
     Gaps {
+        /// Scan every method body, including constructors, initializers, bridges and overloads.
+        #[arg(long, conflicts_with = "targets")]
+        all_methods: bool,
         /// `pkg.Class#method` (repeatable), or `pkg.Class#method(int, long[])` to name one of several overloads.
-        #[arg(long = "target", required = true)]
+        #[arg(long = "target", required_unless_present = "all_methods")]
         targets: Vec<String>,
         #[command(flatten)]
         classes: ClassesArgs,
@@ -299,6 +330,12 @@ enum Command {
     },
     /// Run TLC on a TLA+ specification and report the verdict, the state count and any counterexample trace.
     Tlc {
+        /// Retain the complete TLC text state dump, refusing an existing destination.
+        #[arg(long)]
+        dump_states: Option<PathBuf>,
+        /// Use the registered single-worker finite protocol command exactly.
+        #[arg(long, requires_all = ["dump_states","config","json"], conflicts_with_all = ["library","coverage","deadlock"])]
+        protocol: bool,
         /// The specification file (`BoxOffice.tla`); its `.cfg` sits next to it.
         spec: PathBuf,
         /// Another configuration for the same specification (TLC's `-config`): other constants, a symmetry set,
@@ -424,6 +461,18 @@ enum Command {
         #[arg(long)]
         rank: Option<u32>,
     },
+    /// Hash a ZIP or ZIP64 file and its canonical ordered list of member digests.
+    ArchiveId {
+        file: PathBuf,
+        /// Include the digest of every named member.
+        #[arg(long)]
+        members: bool,
+        /// Number of workers. By default use at most eight.
+        #[arg(long, default_value_t = 0)]
+        jobs: usize,
+        #[arg(long)]
+        json: bool,
+    },
     /// Say which exact class file the checker inspects for each class asked about, on an ordered class path and
     /// the bound runtime (JAVA_HOME, JVMCONTRACT_JAR_RELEASE, JVMCONTRACT_CLASS_OBSERVATIONS): the provider, the
     /// JAR entry and its SHA-256, or a typed refusal with both digests where two readers would differ; whether it
@@ -431,13 +480,62 @@ enum Command {
     /// for every side and class of a request (`lib/src/class_bindings.rs` has its JSON). Prints JSON; exits 0
     /// whether or not a class is refused, and 2 when the request cannot be read.
     ClassBindings {
+        /// Ignore only META-INF/MANIFEST.MF in requested archive member diffs.
+        #[arg(long)]
+        ignore_manifest: bool,
         /// The request file, or `-` for standard input.
         #[arg(long, default_value = "-")]
         request: String,
     },
+    /// Check a single-array loop by induction over all signed Java lengths.
+    Induce {
+        /// The class, method name and exact JVM descriptor.
+        entry: String,
+        /// Application entries in lookup order. Platform classes come from JAVA_HOME.
+        #[arg(long)]
+        classes: Vec<PathBuf>,
+        #[arg(long, value_parser=["range-fill","first-index"])]
+        rule: String,
+        /// Optional two-root observer for a range fill.
+        #[arg(long)]
+        caller: Option<String>,
+        #[arg(long)]
+        work: PathBuf,
+        #[arg(long,default_value_t=60)]
+        timeout: u64,
+        /// Generate the obligations only. This reports no solver verdict.
+        #[arg(long)]
+        emit_only: bool,
+        #[arg(long)]
+        json: bool,
+    },
+    /// Compare effective and physical class definitions and normalized method bodies.
+    DeployDiff {
+        /// Classpath entries in runtime order. Repeat the option for more providers.
+        #[arg(long, required=true)]
+        before: Vec<PathBuf>,
+        #[arg(long, required=true)]
+        after: Vec<PathBuf>,
+        /// Feature release for multi-release selection.
+        #[arg(long)]
+        release: Option<u32>,
+        /// Retain the direct call index and method identities, skipping site and linkage detail.
+        #[arg(long, conflicts_with="summary")]
+        calls_only: bool,
+        /// Omit per-side graphs and preservation sites.
+        #[arg(long)]
+        summary: bool,
+        #[arg(long)]
+        json: bool,
+    },
     /// Print the structure of a class file: constant pool size, members, attributes and bytecode.
     Inspect {
-        class_file: PathBuf,
+        /// Inspect a JSON request from this file or stdin.
+        #[arg(long, requires = "json")]
+        batch: bool,
+        #[arg(long)]
+        json: bool,
+        class_file: Option<PathBuf>,
         /// Also disassemble each method.
         #[arg(long)]
         code: bool,
@@ -445,9 +543,12 @@ enum Command {
     /// Run a transcript of the own checker's solver calls again on the bundled CaDiCaL, or on another solver, call
     /// by call, and compare the answers with the recorded ones. A check writes one when the environment variable
     /// JVMCONTRACT_TRANSCRIPTS names a directory. Exits 1 when an answer contradicts the recorded one.
+    #[command(args_conflicts_with_subcommands = true)]
     Transcript {
+        #[command(subcommand)]
+        action: Option<TranscriptCommand>,
         /// The transcript (`p inccnf`, with each call's recorded answer in a comment after it).
-        file: PathBuf,
+        file: Option<PathBuf>,
         /// Give every call this many seconds, instead of the limit recorded for it.
         #[arg(long)]
         limit: Option<f32>,
@@ -512,6 +613,9 @@ struct ContractArgs {
 
 #[derive(Args)]
 struct EquivalenceArgs {
+    /// Check both original method declarations for protected or package access, excluding private methods.
+    #[arg(long)]
+    allow_non_public: bool,
     /// The previous version's classes.
     #[arg(long)]
     before: PathBuf,
@@ -713,6 +817,33 @@ struct EquivalenceArgs {
 
 #[derive(Args)]
 struct ProveArgs {
+    /// End a checked prefix immediately before calls named by Class#method. Requires strict native execution.
+    #[arg(long)]
+    stop_at: Vec<String>,
+    /// Refuse a proof unless the checker can exclude every visit to each cut.
+    #[arg(long)]
+    require_unreached: bool,
+    /// Assume a primitive or void call returns normally without effects, with any result.
+    #[arg(long)]
+    abstract_call: Vec<String>,
+    /// Declare ordinary System.out writes successful and unobservable.
+    #[arg(long)]
+    assume_system_out_sink: bool,
+    /// Admit a protected or package-visible target. Private targets are refused.
+    #[arg(long)]
+    allow_non_public: bool,
+    /// Read a jvmcontract-batch/v1 request from FILE or stdin (-).
+    #[arg(long, conflicts_with_all = ["selectors_range", "split_range", "properties"])]
+    batch_json: Option<PathBuf>,
+    /// Specialize the signed integer selectors LO:HI inclusive using the original guard.
+    #[arg(long, allow_hyphen_values = true, conflicts_with_all = ["split_range", "properties"])]
+    selectors_range: Option<String>,
+    /// Divide the closed interval LO:HI into consecutive cells of SIZE inputs.
+    #[arg(long, allow_hyphen_values = true, conflicts_with = "properties")]
+    split_range: Option<String>,
+    /// Number of independent proof workers in this batch.
+    #[arg(long, default_value_t = 1)]
+    batch_jobs: usize,
     /// After a refused literal property read at startup, seek a violating input and replay the original harness on a fresh JVM.
     #[arg(long)]
     search_startup_witness: bool,
@@ -930,6 +1061,16 @@ fn main() -> ExitCode {
 
 fn run(cli: Cli) -> Result<i32, Error> {
     match cli.command {
+        Command::Transcript { action: Some(action), .. } => {
+            let (args,streams) = match action {
+                TranscriptCommand::Certify { inputs, stream } => (inputs,Some(stream)),
+                TranscriptCommand::VerifyLrat(inputs) => (inputs,None),
+            };
+            let row = jvmcontract::bmc::lrat::run(&args.request,&args.boundary,&args.bundle,streams.as_deref())?;
+            if args.json { println!("{row}"); }
+            else { println!("{}  {}",row["status"].as_str().unwrap(),args.bundle.display()); }
+            Ok(0)
+        }
         Command::Verify(args) | Command::Update(args) => {
             let update = matches!(std::env::args().nth(1).as_deref(), Some("update"));
             let mut run = verifier::ContractsRun::new(&args.contracts);
@@ -973,8 +1114,8 @@ fn run(cli: Cli) -> Result<i32, Error> {
             println!("{}", serde_json::to_string_pretty(&inventory).expect("site inventory"));
             Ok(0)
         }
-        Command::Construct { receiver, observer, output, max_producers, null_collaborators, fresh_observer_inputs, classes } => {
-            let plans = jvmcontract::discovery::construct(&load_classpath(&classes)?, &receiver, &observer, &output, max_producers, null_collaborators, fresh_observer_inputs)?;
+        Command::Construct { allow_non_public, receiver, observer, output, max_producers, null_collaborators, fresh_observer_inputs, classes } => {
+            let plans = jvmcontract::discovery::construct_with_access(&load_classpath(&classes)?, &receiver, &observer, &output, max_producers, null_collaborators, fresh_observer_inputs, allow_non_public)?;
             println!("{}", serde_json::to_string_pretty(&plans).expect("producer inventory"));
             Ok(0)
         }
@@ -1025,6 +1166,14 @@ fn run(cli: Cli) -> Result<i32, Error> {
             options.may_alias = args.may_alias.iter().map(|pair| pair.split_once(',').map(|(a, b)| (a.trim().to_string(), b.trim().to_string())).ok_or_else(|| Error::new(format!("--may-alias {pair}: give two parameters, `a,b`")))).collect::<Result<_, _>>()?;
             options.plan = args.plan.as_deref().map(jvmcontract::construction::load).transpose().map_err(|u| Error::new(u.to_string()))?;
             options.cache = args.cache;
+            if args.allow_non_public {
+                for (base, target) in [(&options.before, options.before_target.as_ref().unwrap_or(&options.target)),
+                                       (&options.after, &options.target)] {
+                    let mut cp = ClassPath::new();
+                    cp.add(base)?;
+                    jvmcontract::discovery::accessible(&cp, target)?;
+                }
+            }
             let outcome = equivalence::run(&options)?;
             if args.json {
                 println!("{}", jvmcontract::proof_wire::equivalence_json(&outcome));
@@ -1037,6 +1186,13 @@ fn run(cli: Cli) -> Result<i32, Error> {
             Ok(jvmcontract::proof_wire::exit_code([outcome.verdict]))
         }
         Command::Prove(args) => {
+            use jvmcontract::batch::Plan;
+            let batch = if let Some(path) = &args.batch_json { Some(Plan::read(path)?) }
+                else if let Some(text) = &args.selectors_range { Some(Plan::range(text, false)?) }
+                else if let Some(text) = &args.split_range { Some(Plan::range(text, true)?) }
+                else { None };
+            if batch.is_none() && args.batch_jobs != 1 { return Err(Error::new("--batch-jobs needs a batch")); }
+            if batch.is_some() && !args.json { return Err(Error::new("batch output requires --json")); }
             let declarations = match (&args.properties, &args.target) {
                 (Some(file), only) => {
                     let all = property::read_declarations(file)?;
@@ -1046,14 +1202,24 @@ fn run(cli: Cli) -> Result<i32, Error> {
                     }
                     selected
                 }
-                (None, Some(target)) => vec![property::Declaration { target: target.clone(), assume: args.assume.clone(), assert: args.assert_.clone(), throws: args.throws.clone(), max_array_length: None, unwind: None, decreases: args.decreases.clone(), writes: args.writes.as_deref().map(|w| w.split(',').map(str::trim).filter(|f| !f.is_empty()).map(String::from).collect()) }],
-                (None, None) => return Err(Error::new("give a target `pkg.Class#method`, or --properties FILE")),
+                (None, target) if target.is_some() || batch.is_some() => vec![property::Declaration { target: target.clone().unwrap_or_default(), assume: args.assume.clone(), assert: args.assert_.clone(), throws: args.throws.clone(), max_array_length: None, unwind: None, decreases: args.decreases.clone(), writes: args.writes.as_deref().map(|w| w.split(',').map(str::trim).filter(|f| !f.is_empty()).map(String::from).collect()) }],
+                (None, _) => return Err(Error::new("give a target `pkg.Class#method`, or --properties FILE")),
             };
+            let scope = jvmcontract::bmc::boundary::Scope::new(&args.stop_at, &args.abstract_call, args.assume_system_out_sink)?.require_unreached(args.require_unreached)?;
+            if scope.active() && (batch.is_some() || args.properties.is_some()) {
+                return Err(Error::new("scoped proving accepts one explicit target"));
+            }
+            let mut batch = batch;
             let mut outcomes = Vec::new();
             let mut findings = Vec::new();
             for (i, declaration) in declarations.iter().enumerate() {
                 let mut options = property::Options::new(&args.classes.classes, &declaration.target);
                 options.classpath = args.classes.classpath_entries();
+                options.scope = scope.clone();
+                if args.allow_non_public {
+                    if batch.is_some() { return Err(Error::new("non-public targets require one explicit declaration")); }
+                    jvmcontract::discovery::accessible(&load_classpath(&args.classes)?, &options.target)?;
+                }
                 options.search_startup_witness = args.search_startup_witness;
                 options.assume = declaration.assume.clone();
                 options.assert = declaration.assert.clone();
@@ -1091,6 +1257,13 @@ fn run(cli: Cli) -> Result<i32, Error> {
                 options.observed_runtime = args.observed_runtime.clone().unwrap_or_default();
                 options.requested_models = args.model.clone();
                 options.stand_ins = args.stand_in.clone();
+                if let Some(plan) = batch.take() {
+                    let scratch = tempfile::tempdir()?;
+                    options.work.get_or_insert_with(|| scratch.path().to_owned());
+                    let (answer, exit) = jvmcontract::batch::run(options, plan, args.batch_jobs)?;
+                    println!("{answer}");
+                    return Ok(exit);
+                }
                 let outcome = property::run(&options)?;
                 if !args.json {
                     print!("{}", outcome.output);
@@ -1107,7 +1280,11 @@ fn run(cli: Cli) -> Result<i32, Error> {
                 }
             }
             if args.json {
-                println!("{}", jvmcontract::proof_wire::prove_json(&outcomes));
+                if scope.active() {
+                    println!("{}", jvmcontract::proof_wire::scoped_json(&outcomes[0], &scope));
+                } else {
+                    println!("{}", jvmcontract::proof_wire::prove_json(&outcomes));
+                }
             }
             Ok(jvmcontract::proof_wire::exit_code(outcomes.iter().map(|o| o.verdict)))
         }
@@ -1240,7 +1417,7 @@ fn run(cli: Cli) -> Result<i32, Error> {
             println!("wrote {}: {} cases", output.display(), text.lines().filter(|l| l.contains("->")).count());
             Ok(0)
         }
-        Command::Tlc { spec, config, json, workers, timeout, library, deadlock, coverage } => {
+        Command::Tlc { spec, config, json, workers, timeout, library, deadlock, coverage, dump_states, protocol } => {
             let mut options = tla::TlcOptions::new(&spec);
             options.config = config;
             options.workers = workers;
@@ -1248,6 +1425,11 @@ fn run(cli: Cli) -> Result<i32, Error> {
             options.library = library;
             options.deadlock = deadlock;
             options.coverage = coverage;
+            if let Some(dump) = dump_states {
+                let (result, record) = tla::dump_states(&options, &dump, protocol)?;
+                if json { println!("{record}"); } else { print!("{}", result.summary()); }
+                return Ok(result.verdict.exit_code());
+            }
             let result = tla::run_tlc(&options)?;
             if json {
                 println!("{}", serde_json::to_string_pretty(&result).expect("serializable"));
@@ -1279,11 +1461,24 @@ fn run(cli: Cli) -> Result<i32, Error> {
             }
             Ok(0)
         }
-        Command::Gaps { targets, classes, json } => {
+        Command::Gaps { mut targets, classes, json, all_methods } => {
             let mut entries = classes.classes.clone();
             entries.extend(classes.classpath_entries());
             let cp = jvmcontract::witness::classpath(entries.iter().map(PathBuf::as_path))?.with_models(true);
-            let roots = jvmcontract::bmc::gaps::roots(&cp, &targets)?;
+            let roots = if all_methods {
+                let mut owner = ClassPath::new();
+                for entry in &classes.classes { owner.add(entry)?; }
+                let mut roots = Vec::new();
+                for name in owner.application_class_names()?.into_iter().collect::<std::collections::BTreeSet<_>>() {
+                    let Some(class) = cp.application(&name)? else { continue; };
+                    for method in class.methods.iter().filter(|m| m.code.is_some()) {
+                        roots.push(jvmcontract::classfile::MemberRef::new(&name, &method.name, &method.descriptor));
+                        targets.push(format!("{}#{}{}", name.replace('/', "."), method.name, method.descriptor));
+                    }
+                }
+                if roots.is_empty() { return Err(Error::new("no application method bodies")); }
+                roots
+            } else { jvmcontract::bmc::gaps::roots(&cp, &targets)? };
             let scan = jvmcontract::bmc::gaps::scan(&cp, &roots)?;
             if json {
                 println!("{}", serde_json::to_string_pretty(&scan.record(&targets)).map_err(|e| Error::new(e.to_string()))?);
@@ -1379,19 +1574,59 @@ fn run(cli: Cli) -> Result<i32, Error> {
             println!("approved  {subject} ({kind}{}): intent approved; evidence {}", rank.map(|r| format!(", rank {r}")).unwrap_or_default(), jvmcontract::alignment::questions::describe(&approved.evidence));
             Ok(0)
         }
-        Command::ClassBindings { request } => {
+        Command::ArchiveId { file, members, jobs, json } => {
+            let row = jvmcontract::archive_id::identity(&file, members, jobs)?;
+            if json { println!("{row}"); }
+            else { println!("{}  {} ({} entries, {})", row["sha256"].as_str().unwrap(), file.display(), row["entries"]["count"], row["entries"]["sha256"].as_str().unwrap()); }
+            Ok(0)
+        }
+        Command::ClassBindings { request, ignore_manifest } => {
             let text = if request == "-" { std::io::read_to_string(std::io::stdin())? } else { std::fs::read_to_string(&request).map_err(|e| Error::new(format!("{request}: {e}")))? };
-            let request: jvmcontract::class_bindings::Request = serde_json::from_str(&text).map_err(|e| Error::new(format!("not a class-bindings request: {e}")))?;
+            let mut request: jvmcontract::class_bindings::Request = serde_json::from_str(&text).map_err(|e| Error::new(format!("not a class-bindings request: {e}")))?;
+            if ignore_manifest { for side in request.sides.values_mut() { side.ignore_manifest = true; } }
             println!("{}", serde_json::to_string_pretty(&jvmcontract::class_bindings::answer(&request)?).map_err(|e| Error::new(e.to_string()))?);
             Ok(0)
         }
-        Command::Inspect { class_file, code } => {
+        Command::Induce { entry, classes, rule, caller, work, timeout, emit_only, json } => {
+            let mut cp = ClassPath::new();
+            for file in classes { cp.add(&file)?; }
+            let row = jvmcontract::induction::induce(&cp.with_default_jdk(),&entry,&rule,caller.as_deref(),&work,timeout,emit_only)?;
+            if json { println!("{row}"); }
+            else { println!("{}  {entry}",row["status"].as_str().unwrap()); }
+            Ok(if row["status"]=="unresolved" { 1 } else { 0 })
+        }
+        Command::DeployDiff { before, after, release, summary, calls_only, json } => {
+            let result = jvmcontract::deploy_diff::compare_with(&before,&after,release,summary,calls_only)?;
+            if json { println!("{result}"); }
+            else {
+                for item in result["methods"].as_array().unwrap() {
+                    println!("{}  {}",item["change"].as_str().unwrap(),item["method"].as_str().unwrap());
+                }
+            }
+            Ok(0)
+        }
+        Command::Inspect { batch, json, class_file, code } => {
+            if json {
+                let request = if batch {
+                    let input = match class_file.as_deref() {
+                        Some(file) if file != std::path::Path::new("-") => std::fs::read_to_string(file)?,
+                        _ => std::io::read_to_string(std::io::stdin())?,
+                    };
+                    serde_json::from_str(&input).map_err(|e| Error::new(format!("invalid inspect request: {e}")))?
+                } else {
+                    jvmcontract::class_inspect::Query { files: vec![class_file.ok_or_else(|| Error::new("give a class file or --batch"))?], ..Default::default() }
+                };
+                println!("{}", jvmcontract::class_inspect::answer(&request)?);
+                return Ok(0);
+            }
+            let class_file = class_file.ok_or_else(|| Error::new("give a class file or --batch --json"))?;
             let bytes = std::fs::read(&class_file)?;
             let class = jvmcontract::classfile::ClassFile::parse(&bytes)?;
             print!("{}", jvmcontract::classfile::describe(&class, code)?);
             Ok(0)
         }
-        Command::Transcript { file, limit, solver, json } => {
+        Command::Transcript { file, limit, solver, json, action: None } => {
+            let file = file.ok_or_else(|| Error::new("give a transcript, certify or verify-lrat"))?;
             let make = jvmcontract::bmc::sat::named(&solver)?;
             let replay = jvmcontract::bmc::transcript::replay_on(&mut *make(), &file, limit)?;
             if json {

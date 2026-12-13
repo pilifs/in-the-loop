@@ -15,7 +15,7 @@
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use crate::classfile::writer::{ClassWriter, CodeBuilder, Label, MethodWriter};
 use crate::classfile::{flags, Cond, Kind, Type};
@@ -113,7 +113,7 @@ fn run_untimed(dir: &Path, harness_class: Option<&str>, types: &[Type], slots: &
             return Err(format!("a parameter of type {} is not one the JVM run passes", t.java_name()));
         }
     }
-    let home = crate::jimage::JImage::find_java_home().ok_or("no JVM to run it on (set JAVA_HOME)")?;
+    let home = crate::classpath::binding_java_home().ok_or("no JVM to run it on (set JAVA_HOME)")?;
     let java = home.join("bin").join("java");
     let jdk = crate::bmc::gaps::jdk_release().unwrap_or_else(|| "of unknown version".into());
 
@@ -289,17 +289,8 @@ fn run_untimed(dir: &Path, harness_class: Option<&str>, types: &[Type], slots: &
         .stderr(stderr)
         .spawn()
         .map_err(|e| format!("cannot run {}: {e}", java.display()))?;
-    let started = Instant::now();
-    loop {
-        if child.try_wait().map_err(|e| e.to_string())?.is_some() {
-            break;
-        }
-        if started.elapsed() > TIMEOUT {
-            let _ = child.kill();
-            let _ = child.wait();
-            return Err(format!("the JVM run did not finish within {} s", TIMEOUT.as_secs()));
-        }
-        std::thread::sleep(Duration::from_millis(20));
+    if !crate::deadline::wait_child(&mut child, TIMEOUT).map_err(|e| e.to_string())? {
+        return Err(format!("the JVM run did not finish within {} s", TIMEOUT.as_secs()));
     }
     let text = std::fs::read_to_string(dir.join("stdout")).unwrap_or_default();
     if let Some((_, name)) = charset {
@@ -371,7 +362,8 @@ fn open_classes(out: &Path, harness_class: &str, calls: &[DirectCall], entries: 
     };
     let mut wrote = false;
     for name in names.iter().filter(|n| n.as_str() != harness_class) {
-        if find(name).is_none() && !inherited.contains(name) { continue; }
+        if !crate::class_bindings::safe_name(name) { return Err("invalid harness class reference".into()); }
+        if find(name).is_none() && !inherited.contains(name) && !cp.is_application(name) { continue; }
         let Some(bytes) = cp.application_bytes(name).map_err(|e| e.to_string())? else { continue };
         let may_open = |m: &str, d: &str| {
             !classes.values().any(|c| c.name != *name && package(&c.name) != package(name) && extends(c, name) && c.methods.iter().any(|x| x.name == m && x.descriptor == d && !x.is_static() && !x.is_private()))

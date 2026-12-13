@@ -17,6 +17,7 @@ import copy
 import hashlib
 import importlib.util
 import json
+import os
 import shutil
 import sys
 import tempfile
@@ -281,6 +282,27 @@ class IntervalQualification(unittest.TestCase):
         self.assertEqual((missing["status"], missing["residual"][0]["lo"]), ("open", 2))
         with self.assertRaisesRegex(ValueError, "foreign"):
             interval_cover.qualify(guard, expected, expected, "bom", rows, inspect)
+
+    def test_default_batch_jobs_clamps_verify_cpus_and_handles_empty_or_fractional_values(self):
+        for raw, want in [("", 1), ("0.5", 1), ("0", 1), ("4", 4), ("4.9", 4), ("128", 64), ("invalid", 1)]:
+            with mock.patch.dict(os.environ, {"VERIFY_CPUS": raw}):
+                self.assertEqual(native_selectors._default_batch_jobs(), want, raw)
+
+    def test_jvm_inspect_type_references_matches_exact_descriptor_names_not_suffixes(self):
+        from targets import jvm_inspect
+        fake = {
+            "typeReferences": {"Foo": ["method declaration"]},
+            "methods": [
+                {"name": "exact", "descriptor": "(LFoo;)V"},
+                {"name": "suffix", "descriptor": "(Lcom/example/LFoo;)V"},
+            ],
+            "fields": [
+                {"name": "other", "descriptor": "Lcom/example/LFoo;"},
+            ],
+        }
+        with mock.patch.object(jvm_inspect, "decoded", return_value=fake):
+            refs = jvm_inspect.type_references(b"", "Foo")
+        self.assertEqual(refs, {"kinds": ["method declaration"], "methods": ["exact(LFoo;)V"], "fields": []})
 
 
 if __name__ == "__main__":

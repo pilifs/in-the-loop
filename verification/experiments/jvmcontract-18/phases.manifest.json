@@ -1,0 +1,64 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "jvmcontract-18-phases",
+  "title": "Attribute phase clocks for example 345 on the two measured binaries",
+  "created": "2026-12-13T09:40:30+00:00",
+  "template": {
+    "title": "Measure selector phase clocks {row} the circuit change",
+    "description": "Recover the phase split omitted by the original selector roll-up on the two pinned checker binaries. Record once per distinct checked selector, keeping the original jobs for the wall speed and the JVM controls.",
+    "purpose": "verify",
+    "workload": "verification",
+    "case": "jvmcontract-18",
+    "labels": {
+      "capability": [
+        "jvmcontract:prove"
+      ]
+    },
+    "environment": {
+      "network": "none"
+    },
+    "needs": [
+      {
+        "readiness": "f3e9ee5f8e7f2be46c7447226e0712802d1c1b9c6234c2033d8839f3c76d2368"
+      }
+    ],
+    "requires": [
+      "java",
+      "javac"
+    ],
+    "resources": {
+      "cpus": 2,
+      "memory": "5G",
+      "duration": "13m",
+      "timeout": "30m",
+      "disk": "4G"
+    },
+    "steps": [
+      {
+        "name": "phase accounting",
+        "phase": "proof",
+        "run": "python3 verification/experiments/jvmcontract-18/selector_phases.py {row}"
+      }
+    ],
+    "outputs": [
+      "verification/experiments/jvmcontract-18/phases/{row}.json"
+    ]
+  },
+  "rows": [
+    {
+      "row": "after",
+      "override": {
+        "resources": {
+          "cpus": 10,
+          "memory": "10G",
+          "duration": "3m",
+          "timeout": "25m",
+          "disk": "4G"
+        }
+      }
+    },
+    {
+      "row": "before"
+    }
+  ]
+}

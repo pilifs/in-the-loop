@@ -9,7 +9,7 @@ import tempfile
 
 TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOLS))
-from targets import route, runtime, runtime_jar
+from targets import route, runtime, jvm_inspect as runtime_jar
 
 
 def inspect(folder, target, task, work, extra):
@@ -24,7 +24,15 @@ def inspect(folder, target, task, work, extra):
         original = work / rev / p.source["target"]["loadedFrom"]
         owner, method, desc = runtime_jar.parse_target(plan.target)
         dumps = {}
-        for name in [owner, *extra]:
+        names = [owner, *extra]
+        inspected = runtime_jar.inspect(classpath=[str(original)], java_home=jdk["home"], release=int(jdk["feature"]), classes=names)
+        for index, name in enumerate(names):
+            if inspected is not None:
+                row = inspected["classes"][index]
+                if row.get("refused"):
+                    raise ValueError(row["refused"]["reason"])
+                dumps[name] = row
+                continue
             data = runtime_jar.read_class(original, runtime_jar.internal(name))
             if not data:
                 raise ValueError(f"missing {name} in {rev}")

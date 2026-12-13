@@ -10,7 +10,7 @@ import subprocess
 import tempfile
 import zipfile
 
-from targets import deployment_graph, runtime_jar, runtime_jdk, upgrade_replay
+from targets import deployment_graph, jvm_inspect as runtime_jar, runtime_jdk, upgrade_replay
 
 
 def digest(value):
@@ -115,6 +115,10 @@ def entries(path, feature):
 
 def instructions(body):
     """Yield instruction boundaries, including aligned switch tables and widened locals."""
+    rows = runtime_jar.boundaries(body)
+    if rows is not None:
+        yield from rows
+        return
     pc = 0
     while pc < len(body):
         op = body[pc]
@@ -147,6 +151,12 @@ def instructions(body):
 
 def invocation_inventory(data):
     """Read resolved calls from instruction boundaries in the selected class file."""
+    native = runtime_jar.declared_calls(data)
+    if native is not None:
+        for (method, descriptor), (flags, calls) in native.items():
+            if not method.startswith("<") and not flags & (0x0040 | 0x1000):
+                yield method, descriptor, flags, list(calls)
+        return
     pool, declarations, _ = runtime_jar._declarations(data, with_code=True)
     for (method, descriptor), (flags, body, _) in declarations.items():
         if method.startswith("<") or flags & (0x0040 | 0x1000):

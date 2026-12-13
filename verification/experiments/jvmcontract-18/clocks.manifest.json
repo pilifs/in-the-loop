@@ -1,0 +1,64 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "jvmcontract-18-selector-clocks",
+  "title": "Attribute selector phase times on the complete fixed fixture classpath",
+  "created": "2026-12-13T10:17:06+00:00",
+  "template": {
+    "title": "Read the {row} phase split on the original selector libraries",
+    "description": "The earlier measurement view did not contain the four libraries used to prepare the fixture. Bind all four by digest alongside the approved original binaries, and measure each distinct selector once. Wall and control evidence remains with the original successful pair.",
+    "purpose": "verify",
+    "workload": "verification",
+    "case": "jvmcontract-18",
+    "labels": {
+      "capability": [
+        "jvmcontract:prove"
+      ]
+    },
+    "environment": {
+      "network": "none"
+    },
+    "needs": [
+      {
+        "readiness": "54dcf9c523592b67857e99a5000787b94fbb152a0ab77ac836ee8add33f250d2"
+      }
+    ],
+    "requires": [
+      "java",
+      "javac"
+    ],
+    "resources": {
+      "cpus": 2,
+      "memory": "5G",
+      "duration": "13m",
+      "timeout": "30m",
+      "disk": "4G"
+    },
+    "steps": [
+      {
+        "name": "phase accounting",
+        "phase": "proof",
+        "run": "python3 verification/experiments/jvmcontract-18/selector_phases.py {row} --clocks"
+      }
+    ],
+    "outputs": [
+      "verification/experiments/jvmcontract-18/clocks/{row}.json"
+    ]
+  },
+  "rows": [
+    {
+      "row": "after",
+      "override": {
+        "resources": {
+          "cpus": 10,
+          "memory": "10G",
+          "duration": "3m",
+          "timeout": "25m",
+          "disk": "4G"
+        }
+      }
+    },
+    {
+      "row": "before"
+    }
+  ]
+}

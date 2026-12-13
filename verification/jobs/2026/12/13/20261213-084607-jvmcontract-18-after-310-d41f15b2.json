@@ -1,0 +1,56 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-084607-jvmcontract-18-after-310-d41f15b2",
+  "title": "Measure 310 after native driver and circuit changes",
+  "description": "Reopen the same ordered inputs and bounds as the baseline. Use one in-process batch for the 341 slice and per specialized entry for 345. Keep elapsed time, process RSS, solver phases and every first stop.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove"
+    ]
+  },
+  "case": "jvmcontract-18",
+  "batch": {
+    "id": "jvmcontract-18-after",
+    "row": "310",
+    "work": "d41f15b21a0f0ccec06defd924dbb6b59ad56607b8666db72a3c52d4eb16d2c8"
+  },
+  "submitted": {
+    "at": "2026-12-13T08:46:07+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "c70c6da8c23984a0068d2a1c743ab5fd4c3b36faa3af8ff04d3cf7201df9760b"
+    },
+    {
+      "readiness": "2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "12m",
+    "timeout": "30m",
+    "disk": "5G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "time original subject",
+      "phase": "proof",
+      "run": "python3 verification/experiments/jvmcontract-18/measure.py 310 verification/experiments/jvmcontract-18/after/310.json"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/jvmcontract-18/after/310.json"
+  ]
+}

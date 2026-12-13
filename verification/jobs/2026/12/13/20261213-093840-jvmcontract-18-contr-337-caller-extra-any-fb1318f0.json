@@ -1,0 +1,56 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-093840-jvmcontract-18-contr-337-caller-extra-any-fb1318f0",
+  "title": "Brief 18 337-caller-extra-any-length measurement on pinned inputs",
+  "description": "Compare the native induction VC bytes, selected class digests, all expected and obtained solver answers and caller PCs to the archived 337-caller-extra-any-length control.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:transcript",
+      "jvmcontract:tlc",
+      "jvmcontract:prove",
+      "jvmcontract:induce"
+    ]
+  },
+  "case": "jvmcontract-18",
+  "batch": {
+    "id": "jvmcontract-18-controls",
+    "row": "337-caller-extra-any-length",
+    "work": "fb1318f0f51f1b2c42d31904705d7adbbb99c59dbc9ec27a36d7c792478520cb"
+  },
+  "submitted": {
+    "at": "2026-12-13T09:38:40+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "f3e9ee5f8e7f2be46c7447226e0712802d1c1b9c6234c2033d8839f3c76d2368"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "6m",
+    "timeout": "18m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "measure the selected fixture",
+      "phase": "proof",
+      "run": "python3 verification/experiments/jvmcontract-18/controls.py 337-caller-extra-any-length"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/jvmcontract-18/controls/337-caller-extra-any-length.json"
+  ]
+}
