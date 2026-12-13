@@ -1,0 +1,227 @@
+case=codec-xxh32 step=both door=http://127.0.0.1:18480/ phase=offline
++ /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B --no-transfer-progress -Dmaven.repo.local=/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/.pfu-work/m2 -s /home/filip/.m2/settings.xml org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy -Dartifact=commons-codec:commons-codec:1.13 -DoutputDirectory=/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec/1.13 -Dmdep.overWriteIfNewer=true
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------< org.apache.maven:standalone-pom >-------------------
+[INFO] Building Maven Stub Project (No POM) 1
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- dependency:3.8.1:copy (default-cli) @ standalone-pom ---
+[INFO] Configured Artifact: commons-codec:commons-codec:1.13:jar
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  4.260 s
+[INFO] Finished at: 2026-12-13T12:01:53Z
+[INFO] ------------------------------------------------------------------------
++ /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B --no-transfer-progress -Dmaven.repo.local=/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/.pfu-work/m2 -s /home/filip/.m2/settings.xml org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy -Dartifact=commons-codec:commons-codec:1.13:jar:sources -DoutputDirectory=/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec/1.13 -Dmdep.overWriteIfNewer=true
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------< org.apache.maven:standalone-pom >-------------------
+[INFO] Building Maven Stub Project (No POM) 1
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- dependency:3.8.1:copy (default-cli) @ standalone-pom ---
+[INFO] Configured Artifact: commons-codec:commons-codec:sources:1.13:jar
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  1.001 s
+[INFO] Finished at: 2026-12-13T12:01:55Z
+[INFO] ------------------------------------------------------------------------
+PASS jar-1.13-digest: 61f7a3079e92b9fdd605238d0295af5fd11ac411a0a0af48deace1f6c5ffa072 (expected 61f7a3079e92b9fdd605238d0295af5fd11ac411a0a0af48deace1f6c5ffa072)
+PASS jar-1.13-signature: {"state": "verified", "mark": "GOODSIG", "key": "86FDC7E2A11262CB", "who": "Gary David Gregory (Code signing key) <ggregory@apache.org>", "fingerprint": "2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB"}
+PASS sources-1.13-signature: {"state": "verified", "mark": "GOODSIG", "key": "86FDC7E2A11262CB", "who": "Gary David Gregory (Code signing key) <ggregory@apache.org>", "fingerprint": "2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB"}
+PASS sources-1.13-xxhash32-equals-pin: line endings only: released d8b008aa0a3f2d434bbae16b00e9ec504f776500ec57c64e8ad90c137adaf1d0 (197 CRLF), pin 8850d28de4011047706e73249975d9745f94ef196400c4baa184f94eb185a647
+PASS 1.13-repair-33491ff8-absent: upstream repair is not an ancestor of beafa49f88be
+PASS 1.13-jar-has-xxhash32: {"org/apache/commons/codec/digest/XXHash32.class": "57a25de239e3012f80cb068041df8abcf0c1e7efff6483fa6b0082f127f9ae42"}
++ git -c init.defaultBranch=pin init -q /srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/.pfu-work/codec-src-1.13
+
++ git -C /srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/.pfu-work/codec-src-1.13 fetch -q --no-tags --depth=1 --upload-pack=git -c uploadpack.allowAnySHA1InWant=true upload-pack /home/filip/.cache/in-the-loop/git-mirrors/commons-codec-full.git beafa49f88be397f89b78d125d2c7c52b0114006
+
++ git -C /srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/.pfu-work/codec-src-1.13 -c advice.detachedHead=false checkout -q --detach FETCH_HEAD
+
++ git -C /srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/.pfu-work/codec-src-1.13 rev-parse HEAD
+beafa49f88be397f89b78d125d2c7c52b0114006
++ /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B --no-transfer-progress -Dmaven.repo.local=/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/.pfu-work/m2 -s /home/filip/.m2/settings.xml test -Dtest=XXHash32Test -Dsurefire.failIfNoSpecifiedTests=false
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -------------------< setup.pfu:codec-1.13-xxhash32 >--------------------
+[INFO] Building codec-1.13-xxhash32 0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ codec-1.13-xxhash32 ---
+[INFO] skip non existing resourceDirectory /srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/.pfu-work/codec-test-1.13/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ codec-1.13-xxhash32 ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ codec-1.13-xxhash32 ---
+[INFO] Copying 2 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ codec-1.13-xxhash32 ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 1 source file with javac [debug release 8] to target/test-classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] 
+[INFO] --- surefire:3.5.2:test (default-test) @ codec-1.13-xxhash32 ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junit4.JUnit4Provider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running org.apache.commons.codec.digest.XXHash32Test
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.050 s -- in org.apache.commons.codec.digest.XXHash32Test
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  4.411 s
+[INFO] Finished at: 2026-12-13T12:02:00Z
+[INFO] ------------------------------------------------------------------------
+PASS upstream-xxhash32test-1.13-ran: {"tests": 2, "failures": 0, "errors": 0, "skipped": 0}
++ /home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javac --release 8 -d /srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/.pfu-work/codec-smoke-1.13/out -cp /srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec/1.13/commons-codec-1.13.jar /srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/.pfu-work/codec-smoke-1.13/src/streams/Scalar32.java /srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/.pfu-work/codec-smoke-1.13/src/streams/CodecXxh32Smoke.java
+
+warning: [options] source value 8 is obsolete and will be removed in a future release
+warning: [options] target value 8 is obsolete and will be removed in a future release
+warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.
+3 warnings
++ /home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java -cp /srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/.pfu-work/codec-smoke-1.13/out:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec/1.13/commons-codec-1.13.jar streams.CodecXxh32Smoke
+{"checks":{"scalar-empty-seed0-is-official-vector":true,"codec-empty-seed0-is-official-vector":true,"len15-seed0-equals-unsigned-scalar":true,"len15-seed0-second-read-unchanged":true,"len15-seed0-reset-gives-empty-digest":true,"len17-seed0-equals-unsigned-scalar":true,"len17-seed0-second-read-unchanged":true,"len17-seed0-reset-gives-empty-digest":true,"len15-seed-1-equals-unsigned-scalar":true,"len15-seed-1-second-read-unchanged":true,"len15-seed-1-reset-gives-empty-digest":true,"len17-seed-1-equals-unsigned-scalar":true,"len17-seed-1-second-read-unchanged":true,"len17-seed-1-reset-gives-empty-digest":true},"observed":{"empty-seed0":{"codec":"02cc5d05","scalar":"02cc5d05"},"len15-seed0":{"codec":"d42dac75","scalar":"d42dac75"},"len15-seed0-after-reset":{"codec":"02cc5d05","scalar":"02cc5d05"},"len17-seed0":{"codec":"7b6fd715","scalar":"7b6fd715"},"len17-seed0-after-reset":{"codec":"02cc5d05","scalar":"02cc5d05"},"len15-seed-1":{"codec":"c495c081","scalar":"c495c081"},"len15-seed-1-after-reset":{"codec":"9061da9d","scalar":"9061da9d"},"len17-seed-1":{"codec":"26f2248f","scalar":"26f2248f"},"len17-seed-1-after-reset":{"codec":"9061da9d","scalar":"9061da9d"}},"origins":{"subject":{"class":"org.apache.commons.codec.digest.XXHash32","location":"file:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec/1.13/commons-codec-1.13.jar"},"scalar":{"class":"streams.Scalar32","location":"file:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/.pfu-work/codec-smoke-1.13/out/"},"smoke":{"class":"streams.CodecXxh32Smoke","location":"file:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/.pfu-work/codec-smoke-1.13/out/"}},"payload":"byte i = (0x80 + 73*i) mod 256","java":"21.0.13+9-LTS"}
+PASS 1.13-smoke-ran: exit 0
+PASS 1.13-codec-empty-seed0-is-official-vector
+PASS 1.13-len15-seed-1-equals-unsigned-scalar
+PASS 1.13-len15-seed-1-reset-gives-empty-digest
+PASS 1.13-len15-seed-1-second-read-unchanged
+PASS 1.13-len15-seed0-equals-unsigned-scalar
+PASS 1.13-len15-seed0-reset-gives-empty-digest
+PASS 1.13-len15-seed0-second-read-unchanged
+PASS 1.13-len17-seed-1-equals-unsigned-scalar
+PASS 1.13-len17-seed-1-reset-gives-empty-digest
+PASS 1.13-len17-seed-1-second-read-unchanged
+PASS 1.13-len17-seed0-equals-unsigned-scalar
+PASS 1.13-len17-seed0-reset-gives-empty-digest
+PASS 1.13-len17-seed0-second-read-unchanged
+PASS 1.13-scalar-empty-seed0-is-official-vector
+PASS 1.13-subject-loaded-from-released-jar: file:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec/1.13/commons-codec-1.13.jar
++ /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B --no-transfer-progress -Dmaven.repo.local=/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/.pfu-work/m2 -s /home/filip/.m2/settings.xml org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy -Dartifact=commons-codec:commons-codec:1.14 -DoutputDirectory=/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec/1.14 -Dmdep.overWriteIfNewer=true
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------< org.apache.maven:standalone-pom >-------------------
+[INFO] Building Maven Stub Project (No POM) 1
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- dependency:3.8.1:copy (default-cli) @ standalone-pom ---
+[INFO] Configured Artifact: commons-codec:commons-codec:1.14:jar
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  1.123 s
+[INFO] Finished at: 2026-12-13T12:02:03Z
+[INFO] ------------------------------------------------------------------------
++ /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B --no-transfer-progress -Dmaven.repo.local=/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/.pfu-work/m2 -s /home/filip/.m2/settings.xml org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy -Dartifact=commons-codec:commons-codec:1.14:jar:sources -DoutputDirectory=/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec/1.14 -Dmdep.overWriteIfNewer=true
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------< org.apache.maven:standalone-pom >-------------------
+[INFO] Building Maven Stub Project (No POM) 1
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- dependency:3.8.1:copy (default-cli) @ standalone-pom ---
+[INFO] Configured Artifact: commons-codec:commons-codec:sources:1.14:jar
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  1.082 s
+[INFO] Finished at: 2026-12-13T12:02:05Z
+[INFO] ------------------------------------------------------------------------
+PASS jar-1.14-digest: a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9 (expected a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9)
+PASS jar-1.14-signature: {"state": "verified", "mark": "GOODSIG", "key": "86FDC7E2A11262CB", "who": "Gary David Gregory (Code signing key) <ggregory@apache.org>", "fingerprint": "2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB"}
+PASS sources-1.14-signature: {"state": "verified", "mark": "GOODSIG", "key": "86FDC7E2A11262CB", "who": "Gary David Gregory (Code signing key) <ggregory@apache.org>", "fingerprint": "2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB"}
+PASS sources-1.14-xxhash32-equals-pin: line endings only: released 90fed4f7815b969e33e3c9cdda51bc6ac13b7713e3cd8c04d11190082624a0b0 (205 CRLF), pin aa670817443366481d4aec52cff67604c4fc50b8a56b618032c1f2e6ccb3bf5b
+PASS 1.14-repair-33491ff8-included: upstream repair is an ancestor of af7b94750e21
+PASS 1.14-jar-has-xxhash32: {"org/apache/commons/codec/digest/XXHash32.class": "13e2ef9cff5dc00bc4e6a57a4b5af36839122a6dfbaca40100be8ecba00dabcc"}
++ git -c init.defaultBranch=pin init -q /srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/.pfu-work/codec-src-1.14
+
++ git -C /srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/.pfu-work/codec-src-1.14 fetch -q --no-tags --depth=1 --upload-pack=git -c uploadpack.allowAnySHA1InWant=true upload-pack /home/filip/.cache/in-the-loop/git-mirrors/commons-codec-full.git af7b94750e2178b8437d9812b28e36ac87a455f2
+
++ git -C /srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/.pfu-work/codec-src-1.14 -c advice.detachedHead=false checkout -q --detach FETCH_HEAD
+
++ git -C /srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/.pfu-work/codec-src-1.14 rev-parse HEAD
+af7b94750e2178b8437d9812b28e36ac87a455f2
++ /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B --no-transfer-progress -Dmaven.repo.local=/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/.pfu-work/m2 -s /home/filip/.m2/settings.xml test -Dtest=XXHash32Test -Dsurefire.failIfNoSpecifiedTests=false
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -------------------< setup.pfu:codec-1.14-xxhash32 >--------------------
+[INFO] Building codec-1.14-xxhash32 0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ codec-1.14-xxhash32 ---
+[INFO] skip non existing resourceDirectory /srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/.pfu-work/codec-test-1.14/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ codec-1.14-xxhash32 ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ codec-1.14-xxhash32 ---
+[INFO] Copying 4 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ codec-1.14-xxhash32 ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 1 source file with javac [debug release 8] to target/test-classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] 
+[INFO] --- surefire:3.5.2:test (default-test) @ codec-1.14-xxhash32 ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junit4.JUnit4Provider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running org.apache.commons.codec.digest.XXHash32Test
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.042 s -- in org.apache.commons.codec.digest.XXHash32Test
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  1.342 s
+[INFO] Finished at: 2026-12-13T12:02:07Z
+[INFO] ------------------------------------------------------------------------
+PASS upstream-xxhash32test-1.14-ran: {"tests": 6, "failures": 0, "errors": 0, "skipped": 0}
++ /home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javac --release 8 -d /srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/.pfu-work/codec-smoke-1.14/out -cp /srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec/1.14/commons-codec-1.14.jar /srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/.pfu-work/codec-smoke-1.14/src/streams/Scalar32.java /srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/.pfu-work/codec-smoke-1.14/src/streams/CodecXxh32Smoke.java
+
+warning: [options] source value 8 is obsolete and will be removed in a future release
+warning: [options] target value 8 is obsolete and will be removed in a future release
+warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.
+3 warnings
++ /home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java -cp /srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/.pfu-work/codec-smoke-1.14/out:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec/1.14/commons-codec-1.14.jar streams.CodecXxh32Smoke
+{"checks":{"scalar-empty-seed0-is-official-vector":true,"codec-empty-seed0-is-official-vector":true,"len15-seed0-equals-unsigned-scalar":true,"len15-seed0-second-read-unchanged":true,"len15-seed0-reset-gives-empty-digest":true,"len17-seed0-equals-unsigned-scalar":true,"len17-seed0-second-read-unchanged":true,"len17-seed0-reset-gives-empty-digest":true,"len15-seed-1-equals-unsigned-scalar":true,"len15-seed-1-second-read-unchanged":true,"len15-seed-1-reset-gives-empty-digest":true,"len17-seed-1-equals-unsigned-scalar":true,"len17-seed-1-second-read-unchanged":true,"len17-seed-1-reset-gives-empty-digest":true},"observed":{"empty-seed0":{"codec":"02cc5d05","scalar":"02cc5d05"},"len15-seed0":{"codec":"d42dac75","scalar":"d42dac75"},"len15-seed0-after-reset":{"codec":"02cc5d05","scalar":"02cc5d05"},"len17-seed0":{"codec":"7b6fd715","scalar":"7b6fd715"},"len17-seed0-after-reset":{"codec":"02cc5d05","scalar":"02cc5d05"},"len15-seed-1":{"codec":"c495c081","scalar":"c495c081"},"len15-seed-1-after-reset":{"codec":"9061da9d","scalar":"9061da9d"},"len17-seed-1":{"codec":"26f2248f","scalar":"26f2248f"},"len17-seed-1-after-reset":{"codec":"9061da9d","scalar":"9061da9d"}},"origins":{"subject":{"class":"org.apache.commons.codec.digest.XXHash32","location":"file:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec/1.14/commons-codec-1.14.jar"},"scalar":{"class":"streams.Scalar32","location":"file:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/.pfu-work/codec-smoke-1.14/out/"},"smoke":{"class":"streams.CodecXxh32Smoke","location":"file:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/.pfu-work/codec-smoke-1.14/out/"}},"payload":"byte i = (0x80 + 73*i) mod 256","java":"21.0.13+9-LTS"}
+PASS 1.14-smoke-ran: exit 0
+PASS 1.14-codec-empty-seed0-is-official-vector
+PASS 1.14-len15-seed-1-equals-unsigned-scalar
+PASS 1.14-len15-seed-1-reset-gives-empty-digest
+PASS 1.14-len15-seed-1-second-read-unchanged
+PASS 1.14-len15-seed0-equals-unsigned-scalar
+PASS 1.14-len15-seed0-reset-gives-empty-digest
+PASS 1.14-len15-seed0-second-read-unchanged
+PASS 1.14-len17-seed-1-equals-unsigned-scalar
+PASS 1.14-len17-seed-1-reset-gives-empty-digest
+PASS 1.14-len17-seed-1-second-read-unchanged
+PASS 1.14-len17-seed0-equals-unsigned-scalar
+PASS 1.14-len17-seed0-reset-gives-empty-digest
+PASS 1.14-len17-seed0-second-read-unchanged
+PASS 1.14-scalar-empty-seed0-is-official-vector
+PASS 1.14-subject-loaded-from-released-jar: file:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-26a6d3f7.001.c629b7/work/verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec/1.14/commons-codec-1.14.jar
+PASS step-completed
+codec-xxh32 both: passed
