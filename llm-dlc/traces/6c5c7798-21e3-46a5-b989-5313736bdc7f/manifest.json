@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-13T23:30:50.820Z",
-  "duration_seconds": 2441004,
+  "ended": "2026-12-13T23:32:15.198Z",
+  "duration_seconds": 2441088,
   "stats": {
     "turns": 4027,
-    "api_calls": 18058,
-    "tool_calls": 15714,
+    "api_calls": 18060,
+    "tool_calls": 15717,
     "tool_errors": 158,
     "compactions": 43,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 44700,
-      "output_tokens": 7405292,
-      "cache_read_input_tokens": 5721016762,
-      "cache_creation_input_tokens": 25999454
+      "input_tokens": 44704,
+      "output_tokens": 7406564,
+      "cache_read_input_tokens": 5721460834,
+      "cache_creation_input_tokens": 26000843
     }
   },
   "tools": {
-    "Bash": 15084,
+    "Bash": 15087,
     "SendMessage": 304,
     "Edit": 97,
     "ToolSearch": 52,
@@ -717,24 +717,24 @@
     {
       "index": 43,
       "started": "2026-12-13T21:15:53.704Z",
-      "ended": "2026-12-13T23:30:50.820Z",
+      "ended": "2026-12-13T23:32:15.198Z",
       "turns": 7,
-      "api_calls": 66,
+      "api_calls": 68,
       "usage": {
-        "input_tokens": 150,
-        "output_tokens": 41996,
-        "cache_read_input_tokens": 11011417,
-        "cache_creation_input_tokens": 355758
+        "input_tokens": 154,
+        "output_tokens": 43268,
+        "cache_read_input_tokens": 11455489,
+        "cache_creation_input_tokens": 357147
       },
-      "peak_context_tokens": 221741
+      "peak_context_tokens": 223130
     }
   ],
   "log": {
-    "sha256": "6094d7f5045c549b24fc886eaf209aada007fb3c580dce8a0ab946d95241367a",
-    "bytes": 68085797,
-    "lines": 88928,
+    "sha256": "5d8b81b65c2932c60647c1692332f6f3d6a92bfa45613068c6b6e6c74bef8eff",
+    "bytes": 68095051,
+    "lines": 88941,
     "gzip_bytes": null,
-    "cutId": "dcf7da010e5fb3bddd0489b04110a6daa6dc8c16864be2156846cb204eefabc3",
+    "cutId": "96515ee5b421a86668691acec4b2f9f3da55bdb600b13d7281d17f2fe9fa0fc9",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -51353,6 +51353,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "6094d7f5045c549b24fc886eaf209aada007fb3c580dce8a0ab946d95241367a"
+    },
+    {
+      "change_id": "zqurpoqxvultzxpplplzzxokxoztztlz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record in VF-061 the user's decision to rerun stops 21 and 22 on Fable",
+      "body": "The user decided on 2026-12-13 (relayed by the advisor at about 23:10 UTC, then confirmed to the watcher directly) to send the held remainders of briefs 12 and 13, stopped by the provider's filter (stops 21 and 22), to Claude Fable 5.2 at xhigh in new sessions, setting aside for these two the 2026-11-27 rule that a stopped case is never rerouted. The held entries stay held as the record of the stops; the remainders run as the successor entries proof-follow-ups-3 (12c) and proof-backlog-sweep-3 (13c), ahead of Kafka. VF-061 records the decision and how it was carried out.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "log_sha256": "5d8b81b65c2932c60647c1692332f6f3d6a92bfa45613068c6b6e6c74bef8eff"
     }
   ],
   "logs": {
@@ -71462,6 +71470,15 @@
       "lines": 88928,
       "gzip_bytes": null,
       "cutId": "dcf7da010e5fb3bddd0489b04110a6daa6dc8c16864be2156846cb204eefabc3",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "5d8b81b65c2932c60647c1692332f6f3d6a92bfa45613068c6b6e6c74bef8eff": {
+      "url": null,
+      "bytes": 68095051,
+      "lines": 88941,
+      "gzip_bytes": null,
+      "cutId": "96515ee5b421a86668691acec4b2f9f3da55bdb600b13d7281d17f2fe9fa0fc9",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }

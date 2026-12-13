@@ -42659,6 +42659,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "54dfc5bb246b70c4cc33b2b099baac15b4a7afdc4d0f4506df9ceae2dd133893"
+    },
+    {
+      "change_id": "zqurpoqxvultzxpplplzzxokxoztztlz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record in VF-061 the user's decision to rerun stops 21 and 22 on Fable",
+      "body": "The user decided on 2026-12-13 (relayed by the advisor at about 23:10 UTC, then confirmed to the watcher directly) to send the held remainders of briefs 12 and 13, stopped by the provider's filter (stops 21 and 22), to Claude Fable 5.2 at xhigh in new sessions, setting aside for these two the 2026-11-27 rule that a stopped case is never rerouted. The held entries stay held as the record of the stops; the remainders run as the successor entries proof-follow-ups-3 (12c) and proof-backlog-sweep-3 (13c), ahead of Kafka. VF-061 records the decision and how it was carried out.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "log_sha256": "54dfc5bb246b70c4cc33b2b099baac15b4a7afdc4d0f4506df9ceae2dd133893"
     }
   ],
   "logs": {
