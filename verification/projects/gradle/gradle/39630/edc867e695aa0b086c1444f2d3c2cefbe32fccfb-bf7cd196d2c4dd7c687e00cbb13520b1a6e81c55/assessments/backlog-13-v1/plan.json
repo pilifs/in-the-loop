@@ -1,0 +1,65 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/gradle/gradle/pull/39630",
+  "revisions": {
+    "fix": "bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55",
+    "parent": "edc867e695aa0b086c1444f2d3c2cefbe32fccfb"
+  },
+  "assessment": "backlog-13-v1",
+  "routingSha256": "f9efd11a4910a09c20d2d8724d303f9463c8a98d0bb554225071340327d2596a",
+  "summary": "A receipt-only timestamp change reuses the earlier output on landed; a changed inspected class member must miss.",
+  "claims": [
+    {
+      "id": "tasks",
+      "role": "Intent",
+      "subjectId": "subject-f534c12bd008",
+      "statement": "Both actual Gradle architecture tasks hit cache after timestamp-only variation on landed.",
+      "domain": "Both architecture-test Japicmp tasks on isolated copies of the pinned checkout. Clear the declared outputs between trials and reuse only the private build cache.",
+      "basis": "Compare JAR members and record cache key, producer and Gradle task outcome after removing outputs; vary relocation separately.",
+      "falsifier": "An UP-TO-DATE result presented as FROM-CACHE, unchanged outputs in place, a failed must-miss or no verified earlier producer.",
+      "control": "miss",
+      "observerChallenge": {
+        "alternative": "An UP-TO-DATE result presented as FROM-CACHE, unchanged outputs in place, a failed must-miss or no verified earlier producer.",
+        "observation": "Read the build cache key and load/store event for the actual task. Compare every inspected archive and the new classpath.",
+        "independentControl": "Change only the SourceFile attribute in an inspected public class. Require execution with a new key."
+      }
+    },
+    {
+      "id": "miss",
+      "role": "Control",
+      "subjectId": "subject-f534c12bd008",
+      "statement": "Changing an inspected class forces execution and different bytes, after removing outputs.",
+      "domain": "Both architecture-test Japicmp tasks on isolated copies of the pinned checkout. Clear the declared outputs between trials and reuse only the private build cache.",
+      "basis": "Compare JAR members and record cache key, producer and Gradle task outcome after removing outputs; vary relocation separately.",
+      "falsifier": "An UP-TO-DATE result presented as FROM-CACHE, unchanged outputs in place, a failed must-miss or no verified earlier producer.",
+      "control": "miss",
+      "observerChallenge": {
+        "alternative": "An UP-TO-DATE result presented as FROM-CACHE, unchanged outputs in place, a failed must-miss or no verified earlier producer.",
+        "observation": "Read the build cache key and load/store event for the actual task. Compare every inspected archive and the new classpath.",
+        "independentControl": "Change only the SourceFile attribute in an inspected public class. Require execution with a new key."
+      }
+    },
+    {
+      "id": "move",
+      "role": "Variation",
+      "subjectId": "subject-f534c12bd008",
+      "statement": "With the original bytes restored, moving the checkout changes the parent key. The landed tasks reuse the earlier output.",
+      "domain": "Both architecture-test Japicmp tasks on isolated copies of the pinned checkout. Clear the declared outputs between trials and reuse only the private build cache.",
+      "basis": "A classpath fingerprint omits the checkout root. Other absolute-path inputs could defeat relocation.",
+      "falsifier": "A different key, missing load, or different archive set in the relocated build.",
+      "control": "miss",
+      "observerChallenge": {
+        "alternative": "A different key, missing load, or different archive set in the relocated build.",
+        "observation": "Read the build cache key and load/store event for the actual task. Compare every inspected archive and the new classpath.",
+        "independentControl": "Change only the SourceFile attribute in an inspected public class. Require execution with a new key."
+      }
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/13-proof-backlog-sweep.md",
+  "priorWork": "The small fixture passed. The restored Ivy nightly now permits measurement of the actual tasks.",
+  "entry": ":architecture-test:checkBinaryCompatibility and :architecture-test:checkSinceForNonPublicApi",
+  "limitations": [
+    "A single prepared Gradle distribution and default strict verification. No inference about every build cache or every class change."
+  ]
+}

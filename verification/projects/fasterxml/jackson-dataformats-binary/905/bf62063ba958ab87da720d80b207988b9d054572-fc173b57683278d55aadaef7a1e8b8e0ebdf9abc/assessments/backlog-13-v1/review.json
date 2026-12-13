@@ -1,0 +1,771 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/fasterxml/jackson-dataformats-binary/pull/905",
+  "kind": "landed",
+  "summary": "Read independent Apache Avro messages through both Jackson defaults and the new opt-in",
+  "revisions": {
+    "parent": "bf62063ba958ab87da720d80b207988b9d054572",
+    "fix": "fc173b57683278d55aadaef7a1e8b8e0ebdf9abc"
+  },
+  "compare": "https://github.com/fasterxml/jackson-dataformats-binary/compare/bf62063ba958ab87da720d80b207988b9d054572...fc173b57683278d55aadaef7a1e8b8e0ebdf9abc",
+  "submittedHead": "8307538a370eefb3fc949bf10a12ea108cf5c8ef",
+  "targetTip": "bf62063ba958ab87da720d80b207988b9d054572",
+  "previousReport": "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/review.md",
+  "state": "reported",
+  "claims": [
+    {
+      "id": "wire",
+      "role": "Intent",
+      "statement": "The opt-in reads exactly 7 then 42 under the alias. The parent lacks the option.",
+      "domain": "Two independently framed Meter records read as reading with writer fingerprint 1aedafb33a8308fc.",
+      "basis": "Apache Avro round-tripped each record with the same reader alias.",
+      "falsifier": "The reader consumes only one message, rejects the alias, or returns header bytes as data.",
+      "control": "raw",
+      "expected": {
+        "parent": {
+          "return": "feature absent"
+        },
+        "fix": {
+          "return": "1aedafb33a8308fc 2 [7, 42] EOF"
+        }
+      },
+      "deployment": "pins",
+      "subjectId": "subject-a68f8d9bf218",
+      "observerChallenge": {
+        "alternative": "The reader consumes only one message, rejects the alias, or returns header bytes as data.",
+        "observation": "Two independently framed Meter records read as reading with writer fingerprint 1aedafb33a8308fc.",
+        "independentControl": "The unframed integer decodes as −98 on both defaults."
+      },
+      "sides": {
+        "parent": {
+          "claim": "wire",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "feature absent"
+          },
+          "receipt": "runs/20261213-142400-pr-jackson-datafor-9-review-0773b7eb/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "wire",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1aedafb33a8308fc 2 [7, 42] EOF"
+          },
+          "receipt": "runs/20261213-142400-pr-jackson-datafor-9-review-0773b7eb/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "single",
+      "role": "Variation",
+      "statement": "One message yields one aliased value with opt-in.",
+      "domain": "Only the first 11-byte frame.",
+      "basis": "The independent writer recorded 7.",
+      "falsifier": "The reader requires a following record or decodes the wrong field.",
+      "control": "raw",
+      "expected": {
+        "parent": {
+          "return": "feature absent"
+        },
+        "fix": {
+          "return": "1aedafb33a8308fc 1 [7] EOF"
+        }
+      },
+      "deployment": "pins",
+      "subjectId": "subject-a68f8d9bf218",
+      "observerChallenge": {
+        "alternative": "The reader requires a following record or decodes the wrong field.",
+        "observation": "Only the first 11-byte frame.",
+        "independentControl": "The unframed integer decodes as −98 on both defaults."
+      },
+      "sides": {
+        "parent": {
+          "claim": "single",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "feature absent"
+          },
+          "receipt": "runs/20261213-142400-pr-jackson-datafor-9-review-0773b7eb/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "single",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1aedafb33a8308fc 1 [7] EOF"
+          },
+          "receipt": "runs/20261213-142400-pr-jackson-datafor-9-review-0773b7eb/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "default",
+      "role": "Challenge",
+      "statement": "Both default readers interpret framing and fingerprint as ordinary integers.",
+      "domain": "Same concatenated input with default settings.",
+      "basis": "Unsigned varints and zigzag decoding of the header and fingerprint give four extra values per frame.",
+      "falsifier": "Either default automatically strips a frame or stops early.",
+      "control": "raw",
+      "expected": {
+        "parent": {
+          "return": "1aedafb33a8308fc 10 [-98, 574, -3714, -28158938, 7, -98, 574, -3714, -28158938, 42] EOF"
+        },
+        "fix": {
+          "return": "1aedafb33a8308fc 10 [-98, 574, -3714, -28158938, 7, -98, 574, -3714, -28158938, 42] EOF"
+        }
+      },
+      "deployment": "pins",
+      "subjectId": "subject-a68f8d9bf218",
+      "observerChallenge": {
+        "alternative": "Either default automatically strips a frame or stops early.",
+        "observation": "Same concatenated input with default settings.",
+        "independentControl": "The unframed integer decodes as −98 on both defaults."
+      },
+      "sides": {
+        "parent": {
+          "claim": "default",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1aedafb33a8308fc 10 [-98, 574, -3714, -28158938, 7, -98, 574, -3714, -28158938, 42] EOF"
+          },
+          "receipt": "runs/20261213-142400-pr-jackson-datafor-9-review-0773b7eb/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "default",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1aedafb33a8308fc 10 [-98, 574, -3714, -28158938, 7, -98, 574, -3714, -28158938, 42] EOF"
+          },
+          "receipt": "runs/20261213-142400-pr-jackson-datafor-9-review-0773b7eb/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "raw",
+      "role": "Control",
+      "statement": "The unframed integer decodes as −98 on both defaults.",
+      "domain": "Raw two-byte integer equal to the message prefix.",
+      "basis": "The independent Avro encoder and decoder agree on −98.",
+      "falsifier": "A reader mistakes the ordinary integer for a frame and waits for a fingerprint.",
+      "control": "raw",
+      "expected": {
+        "parent": {
+          "return": "-98"
+        },
+        "fix": {
+          "return": "-98"
+        }
+      },
+      "deployment": "pins",
+      "subjectId": "subject-a68f8d9bf218",
+      "observerChallenge": {
+        "alternative": "A reader mistakes the ordinary integer for a frame and waits for a fingerprint.",
+        "observation": "Raw two-byte integer equal to the message prefix.",
+        "independentControl": "The unframed integer decodes as −98 on both defaults."
+      },
+      "sides": {
+        "parent": {
+          "claim": "raw",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "-98"
+          },
+          "receipt": "runs/20261213-142400-pr-jackson-datafor-9-review-0773b7eb/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "raw",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "-98"
+          },
+          "receipt": "runs/20261213-142400-pr-jackson-datafor-9-review-0773b7eb/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261213-142400-pr-jackson-datafor-9-review-0773b7eb",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "b410c6f94002fa5483b4394ec5225a618d0e47c1",
+      "finishedAt": "2026-12-13T14:29:32+00:00",
+      "receiptSha256": "27883bcee818ac734291479048a4b5a4e7fadfc12f39a366bd58bb4da04b7fe8",
+      "specification": "../../../../../../../jobs/2026/12/13/20261213-142400-pr-jackson-datafor-9-review-0773b7eb.json",
+      "wallSeconds": 45.7,
+      "evidence": "runs/20261213-142400-pr-jackson-datafor-9-review-0773b7eb/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/proof-campaign-replays/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/49ab5418b7bdd078fc64ecf1dbefe90c6117cf092f25107ddf1b43854b9fc0a3.json",
+        "job": "20261204-033040-jackson-dataformats-binary-905-landed-te",
+        "jobStatus": "passed",
+        "conditions": [
+          {
+            "kind": "reconstructed-input",
+            "side": "both",
+            "by": [
+              "receipt 50f09edc537b"
+            ],
+            "what": "an unreleased input is a reconstruction: jackson-bom at 5a9cbc103e9c (3.4.0-SNAPSHOT), jackson-parent at d2eda1b8c7b6 (2.24-SNAPSHOT), jackson-annotations at 8bb775f0a0e7 (2.24-SNAPSHOT), jackson-core at f4922d00649a (3.4.0-SNAPSHOT), jackson-databind at de3cb9eb66e9 (3.4.0-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree 6766416eebf0"
+          }
+        ]
+      },
+      {
+        "task": "rebuilt-inputs",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/50f09edc537b947d8eeb26086749ca7ff424f7f233381e69ffbaf6d7ddaf5554.json",
+        "job": "20261203-224500-proof-campaign-repla-jackson-dataformats-c7fb972f",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "raw"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8
+    },
+    "timeToFirstUsefulSeconds": 332.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "The first assessment measured only the Apache producer. Its exact fixtures now reach both Jackson module builds.",
+  "planSha256": "fcdbb930c408df3f5ac9e3d7596713d6cc50ae666e0ed9f9a5d7493c72bcaa14",
+  "assessment": "backlog-13-v1",
+  "previousAssessment": "../../review.md",
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/fasterxml/jackson-dataformats-binary/pull/905",
+    "revisions": {
+      "parent": "bf62063ba958ab87da720d80b207988b9d054572",
+      "fix": "fc173b57683278d55aadaef7a1e8b8e0ebdf9abc"
+    },
+    "trees": {
+      "parent": "5187ab7b3fdcd1257e99222684e3e1cefbe63412",
+      "fix": "1d9197be105858e006f3ed6cb3340e2595559287"
+    },
+    "changedFiles": 9,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-4ad396ecf24c",
+        "subject": "documentation",
+        "consumer": "API readers",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "changed source blobs",
+        "rationale": [
+          "The changed document is read as project documentation.",
+          "The changed release note or changelog is read as project documentation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "avro/README.md",
+            "blob": "ab8b63591ef888966e3ae6eac67111be41272fb0",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "avro/README.md",
+            "blob": "5382e4c92c5077576fb8f97ef9956be7a4271ac6",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "release-notes/CREDITS",
+            "blob": "3e01b3011c125194df06dd4444f945190fee4851",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "release-notes/CREDITS",
+            "blob": "a0b8fe4b8a8e8ab768c7d120b0aa87c9940a8f89",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "release-notes/VERSION",
+            "blob": "f36930879a14e6e3f4037a0ffbd62a0325348678",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "release-notes/VERSION",
+            "blob": "452aad4e5768c4fa209fc18f00b14790f207d24a",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      },
+      {
+        "id": "subject-a68f8d9bf218",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "avro/src/main/java/tools/jackson/dataformat/avro/AvroReadFeature.java",
+            "blob": "5a1af1fcbd7280f5269693fed03605eb6519e0ca",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-dataformat-avro",
+              "type": "jar",
+              "path": "avro/pom.xml",
+              "blob": "15e3b8fde8da2ace60111c1e0278cd514690dad9"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "avro/src/main/java/tools/jackson/dataformat/avro/AvroReadFeature.java",
+            "blob": "c653b2c0832d87af2f5e1171425f8207c65ff7b7",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-dataformat-avro",
+              "type": "jar",
+              "path": "avro/pom.xml",
+              "blob": "15e3b8fde8da2ace60111c1e0278cd514690dad9"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "avro/src/main/java/tools/jackson/dataformat/avro/AvroSchema.java",
+            "blob": "e2881c62343307560b5f2b3292596d4f036b46a8",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-dataformat-avro",
+              "type": "jar",
+              "path": "avro/pom.xml",
+              "blob": "15e3b8fde8da2ace60111c1e0278cd514690dad9"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "avro/src/main/java/tools/jackson/dataformat/avro/AvroSchema.java",
+            "blob": "4f493f70133fa3b7f2e11527c57f7272d095504b",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-dataformat-avro",
+              "type": "jar",
+              "path": "avro/pom.xml",
+              "blob": "15e3b8fde8da2ace60111c1e0278cd514690dad9"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "avro/src/main/java/tools/jackson/dataformat/avro/deser/AvroParserImpl.java",
+            "blob": "544986e0c0c31b203c82bf1cc3b4229510efd6c3",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-dataformat-avro",
+              "type": "jar",
+              "path": "avro/pom.xml",
+              "blob": "15e3b8fde8da2ace60111c1e0278cd514690dad9"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "avro/src/main/java/tools/jackson/dataformat/avro/deser/AvroParserImpl.java",
+            "blob": "0366352a391b89cc682bfc740e9a7949d3f1df87",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-dataformat-avro",
+              "type": "jar",
+              "path": "avro/pom.xml",
+              "blob": "15e3b8fde8da2ace60111c1e0278cd514690dad9"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "avro/src/main/java/tools/jackson/dataformat/avro/deser/RootReader.java",
+            "blob": "e6b5d64180c104708aeab4e9c63ee50973501ab4",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-dataformat-avro",
+              "type": "jar",
+              "path": "avro/pom.xml",
+              "blob": "15e3b8fde8da2ace60111c1e0278cd514690dad9"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "avro/src/main/java/tools/jackson/dataformat/avro/deser/RootReader.java",
+            "blob": "ca3dda63088704a239c962ca9da496ebe715fbc7",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-dataformat-avro",
+              "type": "jar",
+              "path": "avro/pom.xml",
+              "blob": "15e3b8fde8da2ace60111c1e0278cd514690dad9"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-a62da78b103c",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "fix",
+            "path": "avro/src/test/java/tools/jackson/dataformat/avro/SingleObjectEncoding343Test.java",
+            "blob": "bb312c4c60d8e122b7dca74e6b6a5fc17deb0438",
+            "mode": "100644",
+            "change": "A",
+            "module": {
+              "id": "jackson-dataformat-avro",
+              "type": "jar",
+              "path": "avro/pom.xml",
+              "blob": "15e3b8fde8da2ace60111c1e0278cd514690dad9"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "avro/src/test/java/tools/jackson/dataformat/avro/tofix/SingleObjectEncoding343Test.java",
+            "blob": "20ad613a1e692b4f576ac5d16dd9d9deec52f57a",
+            "mode": "100644",
+            "change": "D",
+            "module": {
+              "id": "jackson-dataformat-avro",
+              "type": "jar",
+              "path": "avro/pom.xml",
+              "blob": "15e3b8fde8da2ace60111c1e0278cd514690dad9"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "wire",
+      "domain": "Two independently framed Meter records read as reading with writer fingerprint 1aedafb33a8308fc.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "The opt-in reads exactly 7 then 42 under the alias. The parent lacks the option.",
+      "basis": "Apache Avro round-tripped each record with the same reader alias.",
+      "falsifier": "The reader consumes only one message, rejects the alias, or returns header bytes as data.",
+      "control": "raw",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "feature absent"
+        },
+        "fix": {
+          "return": "1aedafb33a8308fc 2 [7, 42] EOF"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142400-pr-jackson-datafor-9-review-0773b7eb/observations.json",
+          "observed": {
+            "return": "feature absent"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142400-pr-jackson-datafor-9-review-0773b7eb/observations.json",
+          "observed": {
+            "return": "1aedafb33a8308fc 2 [7, 42] EOF"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "single",
+      "domain": "Only the first 11-byte frame.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "One message yields one aliased value with opt-in.",
+      "basis": "The independent writer recorded 7.",
+      "falsifier": "The reader requires a following record or decodes the wrong field.",
+      "control": "raw",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "feature absent"
+        },
+        "fix": {
+          "return": "1aedafb33a8308fc 1 [7] EOF"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142400-pr-jackson-datafor-9-review-0773b7eb/observations.json",
+          "observed": {
+            "return": "feature absent"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142400-pr-jackson-datafor-9-review-0773b7eb/observations.json",
+          "observed": {
+            "return": "1aedafb33a8308fc 1 [7] EOF"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "default",
+      "domain": "Same concatenated input with default settings.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Both default readers interpret framing and fingerprint as ordinary integers.",
+      "basis": "Unsigned varints and zigzag decoding of the header and fingerprint give four extra values per frame.",
+      "falsifier": "Either default automatically strips a frame or stops early.",
+      "control": "raw",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "1aedafb33a8308fc 10 [-98, 574, -3714, -28158938, 7, -98, 574, -3714, -28158938, 42] EOF"
+        },
+        "fix": {
+          "return": "1aedafb33a8308fc 10 [-98, 574, -3714, -28158938, 7, -98, 574, -3714, -28158938, 42] EOF"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142400-pr-jackson-datafor-9-review-0773b7eb/observations.json",
+          "observed": {
+            "return": "1aedafb33a8308fc 10 [-98, 574, -3714, -28158938, 7, -98, 574, -3714, -28158938, 42] EOF"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142400-pr-jackson-datafor-9-review-0773b7eb/observations.json",
+          "observed": {
+            "return": "1aedafb33a8308fc 10 [-98, 574, -3714, -28158938, 7, -98, 574, -3714, -28158938, 42] EOF"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "raw",
+      "domain": "Raw two-byte integer equal to the message prefix.",
+      "role": "Control",
+      "population": "new",
+      "statement": "The unframed integer decodes as −98 on both defaults.",
+      "basis": "The independent Avro encoder and decoder agree on −98.",
+      "falsifier": "A reader mistakes the ordinary integer for a frame and waits for a fingerprint.",
+      "control": "raw",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "-98"
+        },
+        "fix": {
+          "return": "-98"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142400-pr-jackson-datafor-9-review-0773b7eb/observations.json",
+          "observed": {
+            "return": "-98"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142400-pr-jackson-datafor-9-review-0773b7eb/observations.json",
+          "observed": {
+            "return": "-98"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 4
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "wire",
+      "single",
+      "default",
+      "raw"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "49ab5418b7bdd078fc64ecf1dbefe90c6117cf092f25107ddf1b43854b9fc0a3",
+        "jobReceiptSha256": "52db3a0ff90e9f0e5084af565fee15f61a46baf4b4effcd77852312c5ea60f85",
+        "revisions": {
+          "parent": "bf62063ba958ab87da720d80b207988b9d054572",
+          "fix": "fc173b57683278d55aadaef7a1e8b8e0ebdf9abc"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "49ab5418b7bdd078fc64ecf1dbefe90c6117cf092f25107ddf1b43854b9fc0a3",
+        "jobReceiptSha256": "52db3a0ff90e9f0e5084af565fee15f61a46baf4b4effcd77852312c5ea60f85",
+        "revisions": {
+          "parent": "bf62063ba958ab87da720d80b207988b9d054572",
+          "fix": "fc173b57683278d55aadaef7a1e8b8e0ebdf9abc"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Rebuilt dependencies 6766416eebf0 only. No equivalence with published snapshots or arbitrary schemas.",
+  "findings": []
+}

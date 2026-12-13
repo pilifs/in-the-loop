@@ -1,0 +1,89 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "ba12e57c3739453d01b91e21a57d0f329d61ca0cebb6bca83c839c9da54d06be",
+  "runtimeSha256": "bdd2533905bd1d34e16c3b5eccedefa8cfc62aae8def405e825e2ef839b86179",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "1619d91f21a152f43e4edcbce6a9b8f575a611c207072c87b06d9f8f3c276f86",
+    "fixtures/concatenated.avro": "acdb5caeb9c7da0fd5607e0cc5147a50e31984b11f49b84c2a44888456bcb28f",
+    "fixtures/reader.avsc": "67195b5ba29e13471ae44ffba3d15eca59c69d7acc5fb4bf0a01c3d32ec190ed",
+    "fixtures/record-42.avro": "1e7845d6b46fe272e3bfb84e2c0539ae2bff378092e297f8729474567be83cf5",
+    "fixtures/record-7.avro": "c11f922f900df4b61e3fe073a625ad5ed510142f74e415f0dbf1f2208d828edc",
+    "fixtures/unframed.avro": "bf34cb6ab90549727dd22d6f2e9ad50b825872a8931c1a36854b54bd1d40d336",
+    "fixtures/writer.avsc": "78f842df0730dd1a4f705659ccc3a5acb956a6224c7859b5670298badd45fa91"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "3c23797fc14717507d6fcfaaa5de23bfcfbac409016768e15e0b119e23f107f6",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "wire",
+          "outcome": {
+            "return": "feature absent"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "single",
+          "outcome": {
+            "return": "feature absent"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "default",
+          "outcome": {
+            "return": "1aedafb33a8308fc 10 [-98, 574, -3714, -28158938, 7, -98, 574, -3714, -28158938, 42] EOF"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "raw",
+          "outcome": {
+            "return": "-98"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "wire",
+          "outcome": {
+            "return": "1aedafb33a8308fc 2 [7, 42] EOF"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "single",
+          "outcome": {
+            "return": "1aedafb33a8308fc 1 [7] EOF"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "default",
+          "outcome": {
+            "return": "1aedafb33a8308fc 10 [-98, 574, -3714, -28158938, 7, -98, 574, -3714, -28158938, 42] EOF"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "raw",
+          "outcome": {
+            "return": "-98"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

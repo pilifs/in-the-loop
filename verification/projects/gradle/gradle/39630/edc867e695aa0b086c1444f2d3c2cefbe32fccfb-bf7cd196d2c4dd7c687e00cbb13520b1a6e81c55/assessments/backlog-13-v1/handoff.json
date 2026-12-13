@@ -1,0 +1,60 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/gradle/gradle/pull/39630",
+  "revisions": {
+    "parent": "edc867e695aa0b086c1444f2d3c2cefbe32fccfb",
+    "fix": "bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55"
+  },
+  "setup": {
+    "request": "verification/setups/proof-campaign-replays/request.json",
+    "case": "gradle-39630",
+    "record": "verification/setups/proof-campaign-replays/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/proof-campaign-replays/input-lock.json",
+  "lockSha256": "5bf39a25c5b1e78fb3d4fa656f930817efb25d3f7cdd795f52362fae53e4f696",
+  "jdk": {
+    "id": "tool:jdk-25.0.5-8-LTS",
+    "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+    "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "builds",
+      "operation": "verification/readiness/2f1731b20a445d7f80efe1eaf2b92cb2ced7917da12970ee46b817493668e332.json",
+      "receipt": "verification/readiness/receipts/2f1731b20a445d7f80efe1eaf2b92cb2ced7917da12970ee46b817493668e332.json",
+      "receiptKey": "2f1731b20a445d7f80efe1eaf2b92cb2ced7917da12970ee46b817493668e332",
+      "job": "20261203-224500-proof-campaign-repla-gradle-39630-landed-8bb4b9fd",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "37d6334cf07fa5d2fb0b6360395cd8c7fddce579753bbcbd37004a55bfc58d9f",
+      "testsExecuted": null,
+      "outputs": [
+        {
+          "path": "verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests/artifacts-fix.json",
+          "sha256": "80efd3a67fe7ca87aadce7dad0e128eea0dda926a3fe08833cc54c389a82abe2",
+          "contents": {
+            "case": "gradle-39630",
+            "changedSources": [],
+            "how": "gradle on 25.0.5+8-LTS",
+            "jars": [],
+            "revision": "bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests/artifacts-parent.json",
+          "sha256": "8d6484862b9b068b60ac942c8db63dd2f985a794b7e227b7a30057aaa76c0173",
+          "contents": {
+            "case": "gradle-39630",
+            "changedSources": [],
+            "how": "gradle on 25.0.5+8-LTS",
+            "jars": [],
+            "revision": "edc867e695aa0b086c1444f2d3c2cefbe32fccfb",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}
