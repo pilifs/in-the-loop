@@ -419,6 +419,17 @@ class AgyAgentClientTests(unittest.TestCase):
         self.assertIn("--agent", argv)
         self.assertEqual(argv[argv.index("--agent") + 1], agent_client.AGY_WORKER_AGENT)
         self.assertEqual(argv[argv.index("--effort") + 1], "high")
+        self.assertIn("--dangerously-skip-permissions", argv)
+        self.assertNotIn("--sandbox", argv)
+        self.assertEqual(argv[argv.index("--mode") + 1], "accept-edits")
+        ww_argv = agent_client.agy_argv("gemini-4-carbon", "high", None, ROOT, self.session, "workspace-write", "hi")
+        self.assertIn("--sandbox", ww_argv)
+        self.assertNotIn("--dangerously-skip-permissions", ww_argv)
+        self.assertEqual(ww_argv[ww_argv.index("--mode") + 1], "auto")
+        ro_argv = agent_client.agy_argv("gemini-4-carbon", "high", None, ROOT, self.session, "read-only", "hi")
+        self.assertIn("--sandbox", ro_argv)
+        self.assertNotIn("--dangerously-skip-permissions", ro_argv)
+        self.assertEqual(ro_argv[ro_argv.index("--mode") + 1], "plan")
         with self.assertRaises(agent_client.Problem):
             agent_client.resolve("agy", "gpt-6.2-astra")
         with self.assertRaises(agent_client.Problem):
@@ -438,9 +449,16 @@ class AgyAgentClientTests(unittest.TestCase):
             env["CARGO_HOME"] = str(cargo_home)
             with mock.patch.dict(os.environ, env, clear=True):
                 auto_cfg = agent_client.agy_settings(ROOT, self.session, "auto")
+                self.assertFalse(auto_cfg["enableTerminalSandbox"])
+                self.assertEqual(auto_cfg["toolPermission"], "always-proceed")
                 auto_allow = auto_cfg["permissions"]["allow"]
                 self.assertIn(f"write_file({build_root.resolve()})", auto_allow)
+                ww_cfg = agent_client.agy_settings(ROOT, self.session, "workspace-write")
+                self.assertTrue(ww_cfg["enableTerminalSandbox"])
+                self.assertEqual(ww_cfg["toolPermission"], "proceed-in-sandbox")
                 ro_cfg = agent_client.agy_settings(ROOT, self.session, "read-only")
+                self.assertTrue(ro_cfg["enableTerminalSandbox"])
+                self.assertEqual(ro_cfg["toolPermission"], "proceed-in-sandbox")
                 ro_allow = ro_cfg["permissions"]["allow"]
                 self.assertNotIn(f"write_file({build_root.resolve()})", ro_allow)
                 for cmd in (
@@ -546,6 +564,61 @@ class AgyAgentClientTests(unittest.TestCase):
         )
         self.assertEqual(code3, 0)
         self.assertTrue(any(e.get("subtype") == "compact_boundary" for e in events3))
+
+    @cost("tool")
+    def test_acp_rejects_permission_requests_during_compaction(self):
+        code, _events, err = self.run_cli(
+            "run", "--client", "agy", "--session", self.session, "--model", "gemini-4-carbon",
+            "--effort", "low", "--cwd", str(self.dir), "Seed",
+            AGY_STANDIN_MODES="ok",
+        )
+        self.assertEqual(code, 0, err)
+        ccode, cevents, cerr = self.run_cli(
+            "compact", "--client", "agy", "--session", self.session, "--cwd", str(self.dir), "--timeout", "10",
+            AGY_STANDIN_COMPACT="permission-request",
+        )
+        self.assertEqual(ccode, 1)
+        self.assertEqual(cevents[-1]["subtype"], "error_during_execution")
+        self.assertIn("requested tool permission", cevents[-1]["result"])
+        self.assertIn("rejected permission request", cerr)
+        records = [json.loads(ln) for ln in self.log.read_text().splitlines()]
+        replies = [r["permission_reply"] for r in records if "permission_reply" in r]
+        self.assertEqual(len(replies), 1)
+        self.assertEqual(replies[0]["id"], 1)
+        self.assertEqual(replies[0]["result"]["outcome"], {"outcome": "selected", "optionId": "reject-once"})
+
+    @cost("tool")
+    def test_auto_denied_tool_errors_surface_and_fail_empty_turns(self):
+        code, events, err = self.run_cli(
+            "run", "--client", "agy", "--session", self.session, "--model", "gemini-4-carbon",
+            "--effort", "low", "--cwd", str(self.dir), "Commit changes",
+            AGY_STANDIN_MODES="auto-denied",
+        )
+        self.assertNotEqual(code, 0)
+        self.assertEqual(events[-1]["subtype"], "error_during_execution")
+        self.assertIn("auto-denied", events[-1]["result"])
+        reports = [
+            b["text"] for e in events if e.get("type") == "assistant"
+            for b in (e.get("message") or {}).get("content") or []
+            if b.get("type") == "text" and b.get("text", "").startswith("(the client reports:")
+        ]
+        self.assertTrue(any("auto-denied" in r and "sync.py commit" in r for r in reports), reports)
+        self.assertIn("auto-denied", err)
+
+        sid2 = str(uuid.uuid4())
+        code2, events2, err2 = self.run_cli(
+            "run", "--client", "agy", "--session", sid2, "--model", "gemini-4-carbon",
+            "--effort", "low", "--cwd", str(self.dir), "Recover after hook denial",
+            AGY_STANDIN_MODES="recovered-deny",
+        )
+        self.assertEqual(code2, 0, err2)
+        self.assertEqual(events2[-1]["subtype"], "success")
+        reports2 = [
+            b["text"] for e in events2 if e.get("type") == "assistant"
+            for b in (e.get("message") or {}).get("content") or []
+            if b.get("type") == "text" and b.get("text", "").startswith("(the client reports:")
+        ]
+        self.assertTrue(any("pre-tool hook" in r for r in reports2), reports2)
 
 
 class AgyQueueAndRoundParityTests(unittest.TestCase):
@@ -655,6 +728,7 @@ class AgyFeatureLoopTests(unittest.TestCase):
                 "AGENT_CLIENT_AGY": str(tools_dst / "agy_standin.py"),
                 "AGENT_CLIENT_HOOKS": "off",
                 "AGY_STANDIN_STATE": str(Path(tmp) / "standin"),
+                "AGY_STANDIN_LOG": str(Path(tmp) / "standin.jsonl"),
                 "AGY_STANDIN_MODES": "commit,ok",
                 "AGY_HOME": str(Path(tmp) / "agy-home"),
                 "ITL_ORIGINALS_OFF": "1",
@@ -663,15 +737,73 @@ class AgyFeatureLoopTests(unittest.TestCase):
             r = subprocess.run(["bash", str(tools_dst / "feature-loop.sh"), "single-agent", "1"],
                                cwd=repo, env=env, capture_output=True, text=True, timeout=60)
             self.assertEqual(r.returncode, 0, r.stdout + "\n" + r.stderr)
+            self.assertIn("skipping end-of-cycle compaction for agy", r.stdout)
             records = list((repo / "llm-dlc" / "loop-summaries").glob("*-single-agy-test.md"))
             self.assertEqual(len(records), 1)
             text = records[0].read_text()
             self.assertIn("Agy conversation ", text)
             self.assertIn("Stand-in agy work", text)
             self.assertIn("Ended ", text)
+            calls = [json.loads(ln) for ln in (Path(tmp) / "standin.jsonl").read_text().splitlines()]
+            self.assertFalse(any(c.get("method") == "session/prompt" for c in calls), calls)
             # Verify loop_stats.RECORD_THREAD parses the recorded conversation line
             import loop_stats
             self.assertIsNotNone(loop_stats.RECORD_THREAD.search(text))
+
+    @cost("tool")
+    def test_feature_loop_logs_auto_denied_and_skips_compaction_on_failure(self):
+        if not shutil.which("jj"):
+            self.skipTest("jj not on PATH in this environment")
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            repo.mkdir()
+            tools_dst = repo / "llm-dlc" / "tools"
+            tools_dst.mkdir(parents=True)
+            for name in ("feature-loop.sh", "loop-common.sh", "agent_client.py", "agy_client.py", "agy_transcript.py",
+                         "codex_rollout.py", "conductor.py", "session_costs.py", "tool_time.py",
+                         "metrics.py", "agy_standin.py"):
+                shutil.copy2(TOOLS / name, tools_dst / name)
+            (repo / "llm-dlc" / "pricing.json").write_text('{"models": {}}')
+            subprocess.run(["jj", "git", "init", "--colocate"], cwd=repo, check=True, capture_output=True)
+            subprocess.run(["jj", "config", "set", "--repo", "user.name", "Test"], cwd=repo, check=True, capture_output=True)
+            subprocess.run(["jj", "config", "set", "--repo", "user.email", "test@example.com"], cwd=repo, check=True, capture_output=True)
+            subprocess.run(["jj", "commit", "-m", "seed"], cwd=repo, check=True, capture_output=True)
+
+            run_dir = repo / "llm-dlc" / "loop-summaries" / "single-agy-denied"
+            run_dir.mkdir(parents=True)
+            first = run_dir / "first.md"
+            cont = run_dir / "continue.md"
+            first.write_text("Review and commit.\n")
+            cont.write_text("Continue.\n")
+
+            log_file = Path(tmp) / "standin.jsonl"
+            env = {
+                **os.environ,
+                "FEATURE_LOOP_UNCAPPED": "1",
+                "FEATURE_LOOP_CLIENT": "agy",
+                "FEATURE_LOOP_MODEL": "claude-fable-5-2",
+                "FEATURE_LOOP_EFFORT": "high",
+                "FEATURE_LOOP_RECORD_AS": "single-agy-denied",
+                "FEATURE_LOOP_FIRST": str(first),
+                "FEATURE_LOOP_CONTINUE": str(cont),
+                "LOOP_CONDUCTOR": str(run_dir),
+                "AGENT_CLIENT_AGY": str(tools_dst / "agy_standin.py"),
+                "AGENT_CLIENT_HOOKS": "off",
+                "AGY_STANDIN_STATE": str(Path(tmp) / "standin"),
+                "AGY_STANDIN_LOG": str(log_file),
+                "AGY_STANDIN_MODES": "auto-denied",
+                "AGY_HOME": str(Path(tmp) / "agy-home"),
+                "ITL_ORIGINALS_OFF": "1",
+                "XDG_STATE_HOME": str(Path(tmp) / "xdg-state"),
+            }
+            r = subprocess.run(["bash", str(tools_dst / "feature-loop.sh"), "single-agent", "1"],
+                               cwd=repo, env=env, capture_output=True, text=True, timeout=60)
+            self.assertEqual(r.returncode, 1, r.stdout + "\n" + r.stderr)
+            self.assertIn("auto-denied", r.stdout)
+            self.assertIn("sync.py commit", r.stdout)
+            self.assertNotIn("cycle 1: compact", r.stdout)
+            calls = [json.loads(ln) for ln in log_file.read_text().splitlines()]
+            self.assertFalse(any(c.get("method") == "session/prompt" for c in calls), calls)
 
 
 if __name__ == "__main__":

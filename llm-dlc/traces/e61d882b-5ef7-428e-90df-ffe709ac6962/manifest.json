@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-13T02:01:56.456Z",
-  "duration_seconds": 2208253,
+  "ended": "2026-12-13T02:25:42.006Z",
+  "duration_seconds": 2209679,
   "stats": {
     "turns": 855,
-    "api_calls": 9556,
-    "tool_calls": 8289,
+    "api_calls": 9560,
+    "tool_calls": 8292,
     "tool_errors": 79,
     "compactions": 34,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 122423,
-      "output_tokens": 6419783,
-      "cache_read_input_tokens": 3062079569,
-      "cache_creation_input_tokens": 18310582
+      "input_tokens": 122433,
+      "output_tokens": 6422232,
+      "cache_read_input_tokens": 3063270681,
+      "cache_creation_input_tokens": 18316134
     }
   },
   "tools": {
-    "Bash": 7474,
+    "Bash": 7477,
     "SendMessage": 282,
     "Edit": 132,
     "Read": 107,
@@ -667,24 +667,24 @@
     {
       "index": 34,
       "started": "2026-12-12T22:28:47.392Z",
-      "ended": "2026-12-13T02:01:56.456Z",
+      "ended": "2026-12-13T02:25:42.006Z",
       "turns": 13,
-      "api_calls": 119,
+      "api_calls": 123,
       "usage": {
-        "input_tokens": 272,
-        "output_tokens": 81928,
-        "cache_read_input_tokens": 24785732,
-        "cache_creation_input_tokens": 279366
+        "input_tokens": 282,
+        "output_tokens": 84377,
+        "cache_read_input_tokens": 25976844,
+        "cache_creation_input_tokens": 284918
       },
-      "peak_context_tokens": 295915
+      "peak_context_tokens": 301467
     }
   ],
   "log": {
-    "sha256": "c0520f6d3b0c85f6ecbe9e303bb0c4104ac37740107660d5120c06063ff90b00",
-    "bytes": 174762275,
-    "lines": 85185,
-    "gzip_bytes": 30253300,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/c0520f6d3b0c85f6ecbe9e303bb0c4104ac37740107660d5120c06063ff90b00.jsonl.gz"
+    "sha256": "7bf04f556eb760f288b730d5a0fbe93ae4f74e46dd226801f2903d649cd2cc86",
+    "bytes": 174814424,
+    "lines": 85223,
+    "gzip_bytes": 30261864,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/7bf04f556eb760f288b730d5a0fbe93ae4f74e46dd226801f2903d649cd2cc86.jsonl.gz"
   },
   "subagents": [
     {
@@ -42019,11 +42019,19 @@
     },
     {
       "change_id": "smvokysksnvkknksynkqslsvplkwtqzs",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0145d0c84528eddd2addf7ea797fd04f546e0f27",
+      "immutable": true,
       "summary": "Land main:15's upcoming-briefs fixes after brief 17",
       "body": "Merges znuzmtnm (538f0c27, workspace upcoming-briefs-fixes, main:15 on agy Neon) into the line after brief 17 and main:4's combined revision, at the user's word. It brings four pipeline fixes: multi-arm merge intake and wave views scoped by arm, assessment and policy config; the VF-061 flagged-session guard extended to review sessions; generate-start withheld while comparison.json records an unresolved blocker; and Lean private-HOME path resolution. It also brings the upcoming briefs aligned with the live queue (Astra 6.3, the agy/Neon pilot on 16 and Lean-5, brief 18's placement, the 2026-12-13 withdrawals) and four commission changes (09-2, 11, 14, 15) that the user confirmed on 2026-12-13. The overlapping code with brief 17 (brief_queue.py, proof_line.py, lib/tests/costs.json, test_worker_view.py) merged without conflict. The only conflict was session 14a706af's trace manifest, regenerated. Tests chosen from the merge: clean pass, 121 of 121 targets, 3,178 tests, under an 8G cap. Every queued brief's source under ~/code/scripts/analysis is byte-identical to its llm-dlc/loops copy, as is 14-transfer-10-round-3-handoff.md.",
       "log_sha256": "c0520f6d3b0c85f6ecbe9e303bb0c4104ac37740107660d5120c06063ff90b00"
+    },
+    {
+      "change_id": "oowvtvtkkuvtlpmxrqxxsmnlqnpyyqsy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Land main:13's fix for agy runs in the queue: headless agy unconstrained, no permission hangs",
+      "body": "Merges oxuxurtp (1bdf9c0b, workspace agy-headless-unconstrained, main:13 on agy Neon) at the user's word, before brief 16 starts on agy. Brief 17's agy reviewer had twice failed to commit its verified fixes: its terminal sandbox mounted the checkout and .jj read-only and refused sync.py commit. With this change agy's 'auto' sandbox mode runs headless sessions unconstrained (--dangerously-skip-permissions, no terminal sandbox, always-proceed), as Claude Code runs on this VM, while PreToolUse hooks and permissions.deny still block denied commands. The ACP server now answers a server-initiated permission request with a rejection at once instead of hanging for 15 minutes. Errored and cancelled tool steps and permission denials now surface in loop.log, and an empty turn after a denial is marked as an error. The only conflict was session 0f6aa998's trace manifest, regenerated. Tests chosen from the merge: clean pass, 119 of 119 targets, 2,303 tests, under an 8G cap.",
+      "log_sha256": "7bf04f556eb760f288b730d5a0fbe93ae4f74e46dd226801f2903d649cd2cc86"
     }
   ],
   "logs": {
@@ -46554,6 +46562,12 @@
       "lines": 14571,
       "gzip_bytes": 6007635,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/7be304859405faf298192320c4307da2e79c6815c9419c1bd38c86a6c9347579.jsonl.gz"
+    },
+    "7bf04f556eb760f288b730d5a0fbe93ae4f74e46dd226801f2903d649cd2cc86": {
+      "bytes": 174814424,
+      "lines": 85223,
+      "gzip_bytes": 30261864,
+      "url": null
     },
     "7bf98722f706858ea3081b02017bb2fc7dabff1b73d00287d95323ca250ef31e": {
       "bytes": 103777706,

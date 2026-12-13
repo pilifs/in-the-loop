@@ -11,8 +11,8 @@ Environment variables:
   AGY_STANDIN_LOG       JSONL file recording each invocation (argv, cwd, env identity/run vars, ACP requests)
   AGY_STANDIN_MODES     comma-separated per-turn modes:
                           ok | commit | idle | fail | signed-out | not-logged-in |
-                          truncated | mismatch | compacts | hang
-  AGY_STANDIN_COMPACT   ok | fail | signed-out
+                          truncated | mismatch | compacts | hang | auto-denied | recovered-deny
+  AGY_STANDIN_COMPACT   ok | fail | signed-out | permission-request
   AGY_STANDIN_FORK      ok | fail | same | writes-parent
   AGY_HOME              if set, writes realistic Antigravity transcript_full.jsonl files under AGY_HOME/brain/<id>/
 """
@@ -152,6 +152,21 @@ def run_acp() -> int:
             if cmode == "signed-out":
                 say({"jsonrpc": "2.0", "id": rid, "error": {"code": -32001, "message": SIGNED_OUT}})
                 continue
+            if cmode == "permission-request":
+                # Use server request id=1 (colliding with client id space) to verify read_for checks method/id cleanly.
+                say({"jsonrpc": "2.0", "id": 1, "method": "session/request_permission", "params": {
+                    "sessionId": sid,
+                    "toolCall": {"toolCallId": "call-edit-1", "title": "Edit llm-dlc/loops/17-one-session-per-brief-phase.md", "kind": "edit"},
+                    "options": [
+                        {"optionId": "allow-once", "name": "Allow once", "kind": "allow_once"},
+                        {"optionId": "reject-once", "name": "Reject once", "kind": "reject_once"},
+                    ],
+                }})
+                reply_line = sys.stdin.readline()
+                reply = json.loads(reply_line) if reply_line.strip() else None
+                log_record({"permission_reply": reply})
+                say({"jsonrpc": "2.0", "id": rid, "result": {"stopReason": "end_turn"}})
+                continue
             now_iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
             append_transcript(sid, [
                 {"step_index": 100, "source": "SYSTEM", "type": "CHECKPOINT", "status": "DONE",
@@ -175,6 +190,41 @@ def _emit_turn_steps(conv_id: str, mode: str, now_iso: str, meta: dict, conv_fil
         append_transcript(conv_id, [{"step_index": 1, "source": "SYSTEM", "type": "CHECKPOINT", "status": "DONE",
                                      "created_at": now_iso, "input_tokens": 450000, "cache_read_tokens": 0, "output_tokens": 500,
                                      "content": "# Resuming from a compaction"}])
+
+    if mode == "auto-denied":
+        denied_cmd = 'python3 llm-dlc/tools/sync.py commit -m "Review notes"'
+        err_msg = "a tool required the 'command' permission that headless mode cannot prompt for, so it was auto-denied"
+        say({"event": "step_update", "step_update": {
+            "conversation_id": conv_id, "step_index": 2, "state": "ACTIVE", "step_type": "tool", "tool_name": "run_command",
+            "tool_info": {"name": "run_command", "parameters": {"CommandLine": denied_cmd}},
+        }})
+        say({"event": "step_update", "step_update": {
+            "conversation_id": conv_id, "step_index": 2, "state": "ERROR", "step_type": "tool", "tool_name": "run_command",
+            "duration_seconds": 0.1,
+            "tool_info": {"name": "run_command", "parameters": {"CommandLine": denied_cmd},
+                          "error": {"type": "TOOL_ERROR", "message": err_msg}},
+        }})
+        meta["turns"] += 1
+        meta["tokens"]["input_tokens"] += 1200
+        conv_file.write_text(json.dumps(meta))
+        say({"event": "result", "result": {
+            "conversation_id": conv_id, "status": "SUCCESS", "response": "",
+            "duration_seconds": 0.2, "num_turns": meta["turns"],
+            "usage": {**meta["tokens"], "total_tokens": meta["tokens"]["input_tokens"] + meta["tokens"]["output_tokens"]},
+        }})
+        return
+
+    if mode == "recovered-deny":
+        say({"event": "step_update", "step_update": {
+            "conversation_id": conv_id, "step_index": 1, "state": "ACTIVE", "step_type": "tool", "tool_name": "run_command",
+            "tool_info": {"name": "run_command", "parameters": {"CommandLine": "echo blocked-probe"}},
+        }})
+        say({"event": "step_update", "step_update": {
+            "conversation_id": conv_id, "step_index": 1, "state": "ERROR", "step_type": "tool", "tool_name": "run_command",
+            "duration_seconds": 0.1,
+            "tool_info": {"name": "run_command", "parameters": {"CommandLine": "echo blocked-probe"},
+                          "error": {"type": "TOOL_ERROR", "message": "tool call denied by pre-tool hook: blocked"}},
+        }})
 
     cmd_text = "echo ok"
     cmd_out = "Command exited with code 0.\n\nCommand output:\nok\n"
