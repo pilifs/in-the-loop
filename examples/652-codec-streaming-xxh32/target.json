@@ -1,0 +1,104 @@
+{
+  "schema": "example-target/v1",
+  "identity": {
+    "case": "codec-streaming-xxh32",
+    "family": "codec-streaming-xxh32",
+    "role": "negative",
+    "sourceConfidence": "checked-upstream"
+  },
+  "history": {
+    "repository": "https://github.com/apache/commons-codec",
+    "revisions": {
+      "v1-13": {
+        "commit": "beafa49f88be397f89b78d125d2c7c52b0114006",
+        "release": "1.13"
+      },
+      "v1-14": {
+        "commit": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+        "release": "1.14"
+      }
+    },
+    "pairs": [
+      {
+        "name": "releases",
+        "kind": "release",
+        "before": "v1-13",
+        "after": "v1-14"
+      }
+    ]
+  },
+  "preparation": {
+    "route": "published-artifact",
+    "jdks": [
+      "21"
+    ],
+    "artifacts": [
+      {
+        "revision": "v1-13",
+        "coordinates": "commons-codec:commons-codec:1.13",
+        "sha256": "61f7a3079e92b9fdd605238d0295af5fd11ac411a0a0af48deace1f6c5ffa072"
+      },
+      {
+        "revision": "v1-14",
+        "coordinates": "commons-codec:commons-codec:1.14",
+        "sha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9"
+      }
+    ],
+    "adapters": [
+      "adapter/streams/Partitions.java"
+    ],
+    "controlVmFlags": [
+      "-XX:-UsePerfData"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "replay",
+      "kind": "replay",
+      "relation": "calibration",
+      "pair": "releases",
+      "target": "org.apache.commons.codec.digest.XXHash32#getValue()J"
+    },
+    {
+      "id": "history-1-13",
+      "kind": "prove",
+      "relation": "calibration",
+      "target": "org.apache.commons.codec.digest.XXHash32#getValue()J",
+      "claim": "claims/history.json",
+      "engine": "native",
+      "gaps": "strict",
+      "revision": "v1-13",
+      "requires": [
+        "replay"
+      ],
+      "expected": "refuted"
+    },
+    {
+      "id": "history-1-14",
+      "kind": "prove",
+      "relation": "calibration",
+      "target": "org.apache.commons.codec.digest.XXHash32#getValue()J",
+      "claim": "claims/history.json",
+      "engine": "native",
+      "gaps": "strict",
+      "revision": "v1-14",
+      "requires": [
+        "replay"
+      ],
+      "expected": "established"
+    }
+  ],
+  "controls": [
+    {
+      "id": "driver",
+      "kind": "driver",
+      "path": "replay/streams/ReleaseReplay.java"
+    },
+    {
+      "id": "finite-oracle",
+      "kind": "oracle",
+      "path": "controls/replay.py"
+    }
+  ],
+  "$schema": "../schema/target.schema.json"
+}

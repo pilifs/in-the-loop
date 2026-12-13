@@ -32988,6 +32988,93 @@
         },
         "handoff": "python3 examples/tools/targets/workflow_handoff.py handoff 651 TASK"
       }
+    },
+    {
+      "id": "652",
+      "path": "examples/652-codec-streaming-xxh32",
+      "title": "Commons Codec XXH32 at the first completed stripe",
+      "summary": "After the prefix, reset, empty update and selected partition, both final reads and the earlier reads equal unsigned scalar XXH32. Both framed arrays remain unchanged.",
+      "origin": "real-world",
+      "system": "Commons Codec",
+      "symbol": "org.apache.commons.codec.digest.XXHash32#getValue()J",
+      "approach": "B11",
+      "approaches": [
+        "B11"
+      ],
+      "tags": {
+        "domain": [
+          "numeric-code"
+        ],
+        "defect": [
+          "dropped-case"
+        ],
+        "technique": [
+          "external-target",
+          "own-checker"
+        ]
+      },
+      "categories": [
+        "functional"
+      ],
+      "severity": "medium",
+      "changeKind": "bug-fix",
+      "verdict": null,
+      "verdictLabel": "Registered stripe boundary and reset checks",
+      "vacuous": false,
+      "snapshot": null,
+      "existingTestsPassed": null,
+      "notes": [
+        "The sign of a Java int is irrelevant to the long returned by Checksum. Every digest comparison uses its unsigned 32-bit value.",
+        "The paired measurement uses the same compiled caller on both signed releases. See verification/experiments/proof-follow-ups/registration.json."
+      ],
+      "source": "https://github.com/apache/commons-codec/commit/33491ff84299cc1a48031fba066e6e69f21e1861",
+      "target": {
+        "family": "codec-streaming-xxh32",
+        "role": "negative",
+        "case": "codec-streaming-xxh32",
+        "tasks": [
+          "replay",
+          "history-1-13",
+          "history-1-14"
+        ],
+        "readiness": "scaffolded",
+        "taskReadiness": {
+          "replay": "scaffolded",
+          "history-1-13": "scaffolded",
+          "history-1-14": "scaffolded"
+        },
+        "expected": {
+          "replay": null,
+          "history-1-13": "refuted",
+          "history-1-14": "established"
+        },
+        "claims": {
+          "history-1-13": null,
+          "history-1-14": null
+        },
+        "receipts": {
+          "replay": {
+            "path": "receipts/replay/20261213T125948Z-50bf2757/result.json",
+            "attempt": "20261213T125948Z-50bf2757",
+            "execution": "completed",
+            "status": null,
+            "expectation": "yes",
+            "attempts": 1
+          }
+        },
+        "staleReceipts": [],
+        "unreadable": [],
+        "gaps": [],
+        "gapIds": [],
+        "unevidencedGaps": [],
+        "predictedGaps": [],
+        "historical": {
+          "verdictLabel": "Registered stripe boundary and reset checks",
+          "source": "https://github.com/apache/commons-codec/commit/33491ff84299cc1a48031fba066e6e69f21e1861",
+          "note": "the example's authored label, a historical report's or the case's own: context only; no receipt or claim status is derived from it"
+        },
+        "handoff": "python3 examples/tools/targets/workflow_handoff.py handoff 652 TASK"
+      }
     }
   ]
 }

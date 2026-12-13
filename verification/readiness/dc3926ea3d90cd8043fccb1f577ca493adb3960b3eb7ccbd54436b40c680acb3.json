@@ -1,0 +1,55 @@
+{
+  "schema": "itl-readiness-operation/v1",
+  "title": "Open prepared boundary inputs for proof-follow-ups",
+  "consumer": "proof-follow-ups-boundary",
+  "describes": {
+    "task": "boundary",
+    "receipts": [
+      "eefcb71327e6f4788c33ac71ff19667d3fc3749af3440517d9826ed0c3b65677",
+      "594e6825d26b2820272c18dc21565d94b2e2db1fbb4de824d7bd94bb502fae86"
+    ]
+  },
+  "level": "readable",
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "Join prepared files from separate offline tasks. No repository requests."
+  },
+  "view": {
+    "env": "STREAM_INPUTS"
+  },
+  "reads": [
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.cache/in-the-loop/readiness/bundles/d84d027353e74dc459e87c7ee18982e26bf4debb198715e02312b607c5b72744/m2/commons-codec/commons-codec/1.13/commons-codec-1.13.jar",
+      "sha256": "61f7a3079e92b9fdd605238d0295af5fd11ac411a0a0af48deace1f6c5ffa072"
+    },
+    {
+      "path": "~/.cache/in-the-loop/readiness/bundles/d84d027353e74dc459e87c7ee18982e26bf4debb198715e02312b607c5b72744/m2/commons-codec/commons-codec/1.14/commons-codec-1.14.jar",
+      "sha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9"
+    },
+    {
+      "path": "~/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.7.1/lz4-java-1.7.1.jar",
+      "sha256": "f1167a45d4b8002053670ef6991ca66d1bab9dcc03e4ef00183674d2f3fb9cac"
+    },
+    {
+      "path": "~/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
+      "sha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef"
+    },
+    {
+      "path": "~/.cache/in-the-loop/readiness/work/f6a03a02680dffaf-d1e1aea8/out-1/spec/xxhash_spec.md",
+      "sha256": "61c47af338b2feefcc7621700ef6b941bcf9b1dd33899c503f68cb797e7ef333"
+    }
+  ],
+  "task": {
+    "steps": [
+      {
+        "name": "Check the locked Java runtime and read-only input digests",
+        "run": "set -e\n\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java\" -version"
+      }
+    ]
+  },
+  "repositories": []
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "../../schema/target-claim.schema.json",
+  "schema": "example-target-claim/v1",
+  "kind": "property",
+  "property": "history",
+  "statement": "After the prefix, reset, empty update and selected partition, both final reads and the earlier reads equal unsigned scalar XXH32. Both framed arrays remain unchanged.",
+  "assume": "code >= 0 && code < 262144",
+  "observations": [
+    "result",
+    "exception"
+  ],
+  "bounds": {
+    "unwind": 160,
+    "maxArrayLength": 128
+  },
+  "assert": "result == 1",
+  "adapter": {
+    "entry": "streams.Partitions#history(I)I",
+    "mapping": "After the prefix, reset, empty update and selected partition, both final reads and the earlier reads equal unsigned scalar XXH32. Both framed arrays remain unchanged.",
+    "correspondence": "finite-oracle",
+    "cases": 262144
+  }
+}

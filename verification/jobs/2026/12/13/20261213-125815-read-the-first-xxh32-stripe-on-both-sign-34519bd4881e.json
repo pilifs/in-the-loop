@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-125815-read-the-first-xxh32-stripe-on-both-sign-34519bd4881e",
+  "title": "Read the first XXH32 stripe on both signed Codec releases",
+  "description": "Run the same compiled public caller on 1.13 and 1.14 at 15, 16, 15+1 and 17 bytes with both seeds. Compare the scalar to the separately loaded lz4-java 1.8.0 JavaSafe one-shot and retain exact witnesses and caller bytes.",
+  "purpose": "verify",
+  "labels": {
+    "capability": [
+      "source:provenance"
+    ]
+  },
+  "case": "proof-follow-ups",
+  "submitted": {
+    "at": "2026-12-13T12:58:15+00:00",
+    "session": "01a263da-e69f-7f21-9b83-4e92067fd17d",
+    "run": "single-proof-follow-ups-brief"
+  },
+  "needs": [
+    {
+      "readiness": "dc3926ea3d90cd8043fccb1f577ca493adb3960b3eb7ccbd54436b40c680acb3"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 1.0,
+    "memory": "1G",
+    "duration": "30s",
+    "memoryLimit": "4G",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "python3 verification/experiments/proof-follow-ups/witness.py",
+      "run": "python3 verification/experiments/proof-follow-ups/witness.py verification/experiments/proof-follow-ups/stripe",
+      "cwd": ".",
+      "phase": "test"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-follow-ups/stripe",
+    "verification/experiments/proof-follow-ups/stripe/witness.json"
+  ]
+}
