@@ -12,31 +12,31 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-13T14:03:58.979Z",
-  "duration_seconds": 2251576,
+  "ended": "2026-12-13T14:05:11.180Z",
+  "duration_seconds": 2251648,
   "stats": {
     "turns": 857,
-    "api_calls": 9650,
-    "tool_calls": 8360,
+    "api_calls": 9656,
+    "tool_calls": 8365,
     "tool_errors": 79,
     "compactions": 34,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 122663,
-      "output_tokens": 6478305,
-      "cache_read_input_tokens": 3095577699,
-      "cache_creation_input_tokens": 18445367
+      "input_tokens": 122675,
+      "output_tokens": 6485821,
+      "cache_read_input_tokens": 3098269963,
+      "cache_creation_input_tokens": 18471032
     }
   },
   "tools": {
-    "Bash": 7543,
-    "SendMessage": 282,
+    "Bash": 7544,
+    "SendMessage": 283,
     "Edit": 132,
     "Read": 109,
-    "Write": 106,
-    "ToolSearch": 52,
+    "Write": 107,
+    "ToolSearch": 53,
     "AskUserQuestion": 27,
-    "ListAgents": 22,
+    "ListAgents": 23,
     "TaskStop": 20,
     "Agent": 18,
     "CronCreate": 13,
@@ -160,6 +160,7 @@
     "~/code/in-the-loop-small-fixes/llm-dlc/tools/sync.py",
     "~/code/in-the-loop-small-fixes/llm-dlc/tools/test_agy.py",
     "~/code/in-the-loop-small-fixes/verification/findings.md",
+    "~/code/scripts/analysis/12b-proof-follow-ups-2.md",
     "~/code/scripts/analysis/agy-pilot-watcher-note-2026-12-12.md",
     "~/code/scripts/analysis/guided-java-pr-calibration-10-brief.md",
     "~/code/scripts/analysis/in-the-loop-forked-proving-sessions-brief.md",
@@ -667,24 +668,24 @@
     {
       "index": 34,
       "started": "2026-12-12T22:28:47.392Z",
-      "ended": "2026-12-13T14:03:58.979Z",
+      "ended": "2026-12-13T14:05:11.180Z",
       "turns": 15,
-      "api_calls": 213,
+      "api_calls": 219,
       "usage": {
-        "input_tokens": 512,
-        "output_tokens": 140450,
-        "cache_read_input_tokens": 58283862,
-        "cache_creation_input_tokens": 414151
+        "input_tokens": 524,
+        "output_tokens": 147966,
+        "cache_read_input_tokens": 60976126,
+        "cache_creation_input_tokens": 439816
       },
-      "peak_context_tokens": 430917
+      "peak_context_tokens": 456582
     }
   ],
   "log": {
-    "sha256": "f67c72bf4a9b200a17fee008e31423c850bea86f8068643a70992fc17ffb3851",
-    "bytes": 176208812,
-    "lines": 86019,
-    "gzip_bytes": 30493882,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/f67c72bf4a9b200a17fee008e31423c850bea86f8068643a70992fc17ffb3851.jsonl.gz"
+    "sha256": "2822962b30ff09261e22bda0fab77d6f83e980c7f98ac56d10092d4dd491380d",
+    "bytes": 176288499,
+    "lines": 86068,
+    "gzip_bytes": 30505651,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/2822962b30ff09261e22bda0fab77d6f83e980c7f98ac56d10092d4dd491380d.jsonl.gz"
   },
   "subagents": [
     {
@@ -42328,6 +42329,14 @@
       "summary": "Record verification results for 2 job(s)",
       "body": "Outputs applied for 2 of the 2 job(s). 20261213-133125-resolve-e9283da1c0d2-caffeine-1990-build: passed: 1 passed step(s) in 12m26s, peak 9.0 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261213-135444-resolve-9c393dc08c3d-jackson-databind-60: passed: 1 passed step(s) in 3m51s, peak 2.2 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the proof-backlog-sweep-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "f67c72bf4a9b200a17fee008e31423c850bea86f8068643a70992fc17ffb3851"
+    },
+    {
+      "change_id": "uwruzmutyxwxvuxswtswukzynuqkoxks",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the brief proof-follow-ups-2",
+      "body": "The brief ~/code/scripts/analysis/12b-proof-follow-ups-2.md is copied unchanged to llm-dlc/loops/12b-proof-follow-ups-2.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after proof-backlog-sweep, with its own settings {\"kind\": \"product\", \"client\": \"codex\", \"model\": \"gpt-6.3-astra\", \"effort\": \"max\", \"session\": \"new\", \"proofMode\": \"single-parent\", \"prompt\": \"aspirational-product\", \"setup\": \"none\", \"generate\": \"none\"}.",
+      "log_sha256": "2822962b30ff09261e22bda0fab77d6f83e980c7f98ac56d10092d4dd491380d"
     }
   ],
   "logs": {
@@ -43698,6 +43707,12 @@
       "lines": 23318,
       "gzip_bytes": 8363905,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/281b7080740a4d2132872ae5183d6fafda5265ecd097886ddb289afb5884b4cd.jsonl.gz"
+    },
+    "2822962b30ff09261e22bda0fab77d6f83e980c7f98ac56d10092d4dd491380d": {
+      "bytes": 176288499,
+      "lines": 86068,
+      "gzip_bytes": 30505651,
+      "url": null
     },
     "2829a5e1068a161b7d1704a4eea31a39cb7e06b36fa210d2a46a227afbba58de": {
       "bytes": 31483312,
