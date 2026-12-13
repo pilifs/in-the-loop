@@ -1932,6 +1932,7 @@ def deliver_event(doc: dict, event: dict) -> tuple[dict, bool]:
     at = event.get("at") or now_utc()
     payload = copy.deepcopy(event.get("payload") or {})
     causal = event.get("causalOrder") or [at, ev_id]
+    changes = event.get("changes") or []
 
     if kind == "runtime-binding":
         phase = payload.get("phase")
@@ -1995,19 +1996,24 @@ def deliver_event(doc: dict, event: dict) -> tuple[dict, bool]:
 
     elif kind in ("result-recorded", "result-correction"):
         results = delivery.setdefault("results", empty_delivery(out["header"]["briefId"], out["definitionSha256"])["results"])
-        last_corr = results.get("_lastCorrectionCausal")
-        is_correction = kind == "result-correction"
-        # Preserve newer result-correction against delayed older result-recorded events
-        should_apply_summary = True
-        if last_corr and _causal_key({"causalOrder": causal}) < tuple(str(x) for x in last_corr):
-            should_apply_summary = False
-        if should_apply_summary:
-            for k in ("status", "summary", "scope", "consumedDefinitionSha256", "consumedRevision",
-                      "resultRevision", "publicationState", "bootstrapRecovered"):
-                if k in payload:
-                    results[k] = payload[k]
-            if is_correction:
-                results["_lastCorrectionCausal"] = causal
+        # Evidence and publication may arrive separately from a verdict. Order each
+        # field independently so a delayed receipt can fill a gap without undoing a correction.
+        orders = results.setdefault("_fieldCausalOrder", {})
+        incoming = _causal_key({"causalOrder": causal})
+
+        def accepts(field):
+            prior = orders.get(field, results.get("_lastCorrectionCausal"))
+            if prior and incoming < _causal_key({"causalOrder": prior}):
+                return False
+            orders[field] = causal
+            return True
+
+        for k in ("status", "summary", "scope", "consumedDefinitionSha256", "consumedRevision",
+                  "resultRevision", "publicationState", "bootstrapRecovered"):
+            if k in payload and accepts(k):
+                if kind == "result-correction" and not event.get("changes") and results.get(k) != payload[k]:
+                    changes.append({"field": f"results.{k}", "before": results.get(k), "after": payload[k]})
+                results[k] = payload[k]
         if "caveats" in payload:
             existing_cav = list(results.get("caveats") or [])
             for c in payload["caveats"]:
@@ -2019,11 +2025,16 @@ def deliver_event(doc: dict, event: dict) -> tuple[dict, bool]:
             by_id = {it.get("id"): i for i, it in enumerate(existing_items) if it.get("id")}
             for item in payload["items"]:
                 iid = item.get("id")
-                if iid and iid in by_id:
-                    if should_apply_summary:
-                        existing_items[by_id[iid]] = {**existing_items[by_id[iid]], **item}
-                else:
+                if not iid:
                     existing_items.append(item)
+                    continue
+                if iid not in by_id:
+                    by_id[iid] = len(existing_items)
+                    existing_items.append({"id": iid})
+                target = existing_items[by_id[iid]]
+                for key, value in item.items():
+                    if key != "id" and accepts(f"items.{iid}.{key}"):
+                        target[key] = value
             results["items"] = existing_items
         if "evidenceLinks" in payload:
             existing_links = list(results.get("evidenceLinks") or [])
@@ -2055,7 +2066,7 @@ def deliver_event(doc: dict, event: dict) -> tuple[dict, bool]:
             "actor": event.get("actor") or "queue",
             "kind": event.get("changelogKind") or (kind if kind in CHANGELOG_KINDS else "result-recorded"),
             "affected": event.get("affected") or [kind],
-            "changes": event.get("changes") or [],
+            "changes": changes,
             "reason": event.get("reason") or f"Delivered event {kind}",
             "eventRef": event.get("eventRef") or ev_id,
             "causalOrder": causal,

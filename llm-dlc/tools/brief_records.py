@@ -205,7 +205,7 @@ def _collect_run_records(home: Path, root: Path, entry: dict) -> tuple[list[dict
             run_obj = single_run.Run(root, run_name)
             wdata = run_obj.read()
         folder = Path(wdata["folder"]) if wdata.get("folder") else None
-        rw = ran_with.get(phase) or (wdata.get("queue") or {})
+        rw = wdata.get("queue") or ran_with.get(phase) or {}
         rw_settings = rw.get("settings") or {}
         client = wdata.get("client") or rw_settings.get("client") or rw_settings.get(f"{phase}Client")
         if phase == "setup" and not client:
@@ -222,6 +222,8 @@ def _collect_run_records(home: Path, root: Path, entry: dict) -> tuple[list[dict
                 "phase": phase,
                 "attempt": 1,
                 "state": state,
+                "definitionSha256": rw.get("definitionSha256"),
+                "revision": rw.get("briefRevision"),
                 "selectionRule": (entry.get("settings") or {}).get("session" if phase == "domain" else f"{phase}Session", "previous"),
                 "bindingPoint": "phase-start",
                 "run": run_name,
@@ -239,6 +241,8 @@ def _collect_run_records(home: Path, root: Path, entry: dict) -> tuple[list[dict
                 "attempt": 1,
                 "attemptKind": "original",
                 "status": "established" if f"{phase}-land" in (entry.get("done") or []) else "unknown",
+                "definitionSha256": rw.get("definitionSha256"),
+                "briefRevision": rw.get("briefRevision"),
                 "client": client,
                 "model": rw_settings.get("model") or rw_settings.get(phase),
                 "effort": rw_settings.get("effort") or rw_settings.get(f"{phase}Effort"),
@@ -314,11 +318,11 @@ def _collect_run_records(home: Path, root: Path, entry: dict) -> tuple[list[dict
                 "workspace": wdata.get("workspace"),
                 "baseRevision": _clean_rev(leg.get("base") or wdata.get("base")),
                 "landedRevision": _clean_rev(landed_map.get(run_name) or wdata.get("landed")),
-                **({"definitionSha256": leg["definitionSha256"]} if leg.get("definitionSha256") else {}),
-                **({"revision": leg["briefRevision"]} if leg.get("briefRevision") is not None else {}),
+                "definitionSha256": leg.get("definitionSha256", rw.get("definitionSha256")),
+                "revision": leg.get("briefRevision", rw.get("briefRevision")),
                 "launchReceipt": matched_attempt or ({"path": run_common.portable(rec_path, home)} if rec_path else None),
                 "hostAdmission": {
-                    "requested": {"memory": (entry.get("settings") or {}).get("memory"), "cycles": (entry.get("settings") or {}).get("cycles")},
+                    "requested": rw.get("requestedEnvelope"),
                     "admitted": {"memory": wdata.get("memory"), "cycles": wdata.get("cycles")},
                     "decision": "admitted",
                 },
@@ -339,8 +343,8 @@ def _collect_run_records(home: Path, root: Path, entry: dict) -> tuple[list[dict
                 "startedAt": leg_started,
                 "endedAt": leg_ended,
                 "exitStatus": leg_status,
-                **({"definitionSha256": leg["definitionSha256"]} if leg.get("definitionSha256") else {}),
-                **({"briefRevision": leg["briefRevision"]} if leg.get("briefRevision") is not None else {}),
+                "definitionSha256": leg.get("definitionSha256", rw.get("definitionSha256")),
+                "briefRevision": leg.get("briefRevision", rw.get("briefRevision")),
                 "usage": (
                     {"usd": round(spent["usd"], 4), "unknownTurns": spent.get("unknownTurns", 0), "source": f"single-{run_name}/turns.jsonl"}
                     if (spent and idx == len(legs))
@@ -944,8 +948,10 @@ def reconstruct(
                 "payload": r,
             })
         res = _collect_results_evidence(root, rel_str, entry, runs_list)
-        res["consumedDefinitionSha256"] = doc["definitionSha256"]
-        res["consumedRevision"] = doc["header"]["revision"]
+        # A legacy import is made after the fact. Only a launch receipt identifies what ran.
+        domain = next((row for row in reversed(runs_list) if row.get("phase") == "domain"), {})
+        res["consumedDefinitionSha256"] = domain.get("definitionSha256")
+        res["consumedRevision"] = domain.get("briefRevision")
         if bootstrap_note:
             res["bootstrapRecovered"] = True
             res["caveats"] = [*res.get("caveats", []), f"Bootstrap recovery: {bootstrap_note}"]
@@ -989,9 +995,12 @@ def record_launch_on_file(root: Path, entry: dict, phase: str, run_name: str, ra
     if not durable_brief.is_durable_text(raw):
         return False
     doc = durable_brief.parse(raw, strict=True, root=root)
-    stamp = at or durable_brief.now_utc()
     wdata = single_run.Run(root, run_name).read()
     attempt = max(1, len(wdata.get("legs") or []))
+    leg = (wdata.get("legs") or [{}])[-1]
+    stamp = at or leg.get("started") or durable_brief.now_utc()
+    consumed = leg.get("definitionSha256") or ran.get("definitionSha256")
+    revision = leg.get("briefRevision") or ran.get("briefRevision")
     settings = ran.get("settings") or {}
     client = wdata.get("client") or settings.get("client") or settings.get(f"{phase}Client") or (run_record.SETUP_CLIENT if phase == "setup" else None)
     model = out.get("model") or wdata.get("model") or settings.get("model") or settings.get(phase)
@@ -1002,9 +1011,10 @@ def record_launch_on_file(root: Path, entry: dict, phase: str, run_name: str, ra
     if forked and isinstance(binding_info, dict):
         binding_info["forkOf"] = forked
 
-    ev_key = hashlib.sha256(durable_brief.canonical_json_bytes([entry["name"], phase, run_name, attempt, doc["definitionSha256"]])).hexdigest()[:14]
+    ev_key = hashlib.sha256(durable_brief.canonical_json_bytes([entry["name"], phase, run_name, attempt, consumed])).hexdigest()[:14]
     doc, ch1 = durable_brief.deliver_event(doc, {
         "eventId": f"launch-bind-{ev_key}",
+        "causalOrder": [stamp, "0-launch", ev_key],
         "kind": "runtime-binding",
         "at": stamp,
         "recordChangelog": False,
@@ -1012,10 +1022,10 @@ def record_launch_on_file(root: Path, entry: dict, phase: str, run_name: str, ra
             "phase": phase,
             "attempt": attempt,
             "state": "running",
-            "selectionRule": settings.get("session" if phase == "domain" else f"{phase}Session", "previous"),
+            "selectionRule": "new" if phase == "setup" else settings.get("session" if phase == "domain" else f"{phase}Session", "previous"),
             "bindingPoint": "phase-start",
-            "definitionSha256": doc["definitionSha256"],
-            "revision": doc["header"]["revision"],
+            "definitionSha256": consumed,
+            "revision": revision,
             "run": run_name,
             "client": client,
             "model": model,
@@ -1025,7 +1035,7 @@ def record_launch_on_file(root: Path, entry: dict, phase: str, run_name: str, ra
             "workspace": wdata.get("workspace"),
             "baseRevision": wdata.get("base"),
             "hostAdmission": {
-                "requested": {"memory": (entry.get("settings") or {}).get("memory"), "cycles": (entry.get("settings") or {}).get("cycles")},
+                "requested": ran.get("requestedEnvelope"),
                 "admitted": {"memory": wdata.get("memory"), "cycles": wdata.get("cycles")},
                 "decision": "admitted",
             },
@@ -1033,6 +1043,7 @@ def record_launch_on_file(root: Path, entry: dict, phase: str, run_name: str, ra
     })
     doc, ch2 = durable_brief.deliver_event(doc, {
         "eventId": f"launch-run-{ev_key}",
+        "causalOrder": [stamp, "0-launch", ev_key],
         "kind": "run-recorded",
         "at": stamp,
         "recordChangelog": False,
@@ -1042,8 +1053,8 @@ def record_launch_on_file(root: Path, entry: dict, phase: str, run_name: str, ra
             "attempt": attempt,
             "attemptKind": "original" if attempt == 1 else "continuation",
             "status": "running",
-            "definitionSha256": doc["definitionSha256"],
-            "briefRevision": doc["header"]["revision"],
+            "definitionSha256": consumed,
+            "briefRevision": revision,
             "client": client,
             "model": model,
             "effort": effort,
@@ -1076,24 +1087,35 @@ def record_landing_on_file(root: Path, entry: dict, phase: str, run_name: str, l
     run_obj = single_run.Run(root, run_name)
     wdata = run_obj.read()
     attempt = max(1, len(wdata.get("legs") or []))
+    leg = (wdata.get("legs") or [{}])[-1]
+    launch = next((r for r in doc["delivery"].get("runs", [])
+                   if (r.get("runId"), r.get("phase"), r.get("attempt")) == (run_name, phase, attempt)), {})
+    queued = wdata.get("queue") or (entry.get("ranWith") or {}).get(phase) or {}
+    consumed = leg.get("definitionSha256") or launch.get("definitionSha256") or queued.get("definitionSha256")
+    revision = leg.get("briefRevision") or launch.get("briefRevision") or queued.get("briefRevision")
+    failed = leg.get("status", (wdata.get("loop") or {}).get("status")) not in (None, 0)
     spent = session_costs.spent(run_obj.dir) if run_obj.dir.is_dir() else None
     ev_key = hashlib.sha256(durable_brief.canonical_json_bytes([entry["name"], phase, run_name, attempt, landed_commit or "landed"])).hexdigest()[:14]
 
     doc, ch1 = durable_brief.deliver_event(doc, {
         "eventId": f"land-bind-{ev_key}",
+        "causalOrder": [stamp, "1-land", ev_key],
         "kind": "runtime-binding",
         "at": stamp,
         "recordChangelog": False,
         "payload": {
             "phase": phase,
             "attempt": attempt,
-            "state": "completed",
+            "state": "failed" if failed else "completed",
+            "definitionSha256": consumed,
+            "revision": revision,
             "run": run_name,
             "landedRevision": landed_commit,
         },
     })
     doc, ch2 = durable_brief.deliver_event(doc, {
         "eventId": f"land-run-{ev_key}",
+        "causalOrder": [stamp, "1-land", ev_key],
         "kind": "run-recorded",
         "at": stamp,
         "recordChangelog": False,
@@ -1101,7 +1123,9 @@ def record_landing_on_file(root: Path, entry: dict, phase: str, run_name: str, l
             "runId": run_name,
             "phase": phase,
             "attempt": attempt,
-            "status": "established",
+            "status": "failed" if failed else "established",
+            "definitionSha256": consumed,
+            "briefRevision": revision,
             "landedRevision": landed_commit,
             "endedAt": (wdata.get("loop") or {}).get("ended") or stamp,
             **({"usage": {"usd": round(spent["usd"], 4), "unknownTurns": spent.get("unknownTurns", 0), "source": f"single-{run_name}/turns.jsonl"}} if spent else {}),
@@ -1116,12 +1140,12 @@ def record_landing_on_file(root: Path, entry: dict, phase: str, run_name: str, l
             "actor": "brief_queue.py",
             "reason": f"Landed {run_name} at {landed_commit or 'HEAD'}",
             "payload": {
-                "status": "completed",
+                "status": "failed" if failed else "completed",
                 "summary": f"Domain run {run_name} landed at {landed_commit or 'current line'}.",
-                "consumedDefinitionSha256": doc["definitionSha256"],
-                "consumedRevision": doc["header"]["revision"],
+                "consumedDefinitionSha256": consumed,
+                "consumedRevision": revision,
                 "resultRevision": landed_commit,
-                "publicationState": "published",
+                "publicationState": "pending-publication",
             },
         })
     if ch1 or ch2 or ch3:

@@ -463,6 +463,8 @@ def ran_with(entry: dict, s: dict, base: dict, origin: dict, phase: str) -> dict
               "settings": {k: s.get(k, base.get(k)) for k in PHASE_KEYS[phase]},
               "from": {k: origin.get(k, "built-in") if s.get(k, base.get(k)) == base.get(k) else "dispatcher" for k in PHASE_KEYS[phase]},
               **({"briefId": durable["briefId"], "briefRevision": durable["revision"],
+                  "requestedEnvelope": {"memory": s.get("memory"),
+                                        "cycles": s.get("reviewCycles" if phase == "review" else "cycles")},
                   "definitionSha256": durable["definitionSha256"]} if durable else {})}
     texts = [k for k in (("first", "continue") if phase == "domain"
                          else ("setupFirst", "setupContinue") if phase == "setup"
@@ -1980,12 +1982,12 @@ def _mirror_review_notes(root: Path, entry: dict, review_run: str) -> str | None
     if not source_raw or not copy_path.is_file():
         return None
     try:
-        notes = single_run.review_notes_of(copy_path.read_text())
-    except OSError:
-        return None
-    if not notes:
-        return None
-    try:
+        text = copy_path.read_text()
+        if durable_brief.is_durable_text(text):
+            text = durable_brief.parse(text)["body"]
+        notes = single_run.review_notes_of(text)
+        if not notes:
+            return None
         source_path = Path(source_raw).expanduser()
         if not source_path.is_absolute():
             source_path = root / source_path
@@ -2005,7 +2007,7 @@ def _mirror_review_notes(root: Path, entry: dict, review_run: str) -> str | None
                 dest = shown(source_path)
                 log(root, "review-notes-mirrored", entry["name"], run=review_run, source=dest)
                 return dest
-    except OSError as exc:
+    except (OSError, Problem) as exc:
         why = recordable(root, str(exc))[:300]
         log(root, "review-warning", entry["name"], run=review_run, why=f"could not mirror review notes to {source_raw}: {why}")
     return None
@@ -2209,8 +2211,11 @@ def land_phase(root: Path, data: dict, entry: dict, name: str, finished: bool) -
             note["mirrored"] = mirrored
             queue_state.update_entry(entry, reviewNote=note)
     if entry.get("durableBrief"):
+        revision = landed or (entry.get("landed") or {}).get(run) or line(root)
         with contextlib.suppress(durable_brief.Problem, OSError):
-            brief_records.record_landing_on_file(root, entry, name.split("-")[0], run, (entry.get("landed") or {}).get(run) or line(root))
+            brief_records.record_landing_on_file(root, entry, name.split("-")[0], run, revision)
+            if review_run:
+                brief_records.record_landing_on_file(root, entry, "review", review_run, revision)
     # What "after each landing" is measured by: the dead-letter list is asked again when this count has moved,
     # and never because the queue committed a line of its own log (dead_letter.still_blocked). A run somebody
     # landed by hand (`single_run.py land`) counts here too, when this step meets it.

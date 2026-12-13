@@ -302,7 +302,8 @@ class FormatDigestAndValidation(unittest.TestCase):
             "causalOrder": ["2026-12-13T05:00:00Z", "002"],
             "actor": "reviewer",
             "reason": "Corrected verdict after audit",
-            "payload": {"status": "completed-with-caveats", "summary": "Corrected: one open handover remains."},
+            "payload": {"status": "completed-with-caveats", "summary": "Corrected: one open handover remains.",
+                        "items": [{"id": "pilot", "status": "corrected"}]},
         }
         doc, applied = durable_brief.deliver_event(doc, corr)
         self.assertTrue(applied)
@@ -320,12 +321,22 @@ class FormatDigestAndValidation(unittest.TestCase):
             "causalOrder": ["2026-12-13T04:00:00Z", "001"],
             "actor": "watcher",
             "reason": "Initial result (delayed delivery)",
-            "payload": {"status": "completed", "summary": "Initial uncorrected summary."},
+            "payload": {"status": "completed", "summary": "Initial uncorrected summary.", "resultRevision": "original",
+                        "items": [{"id": "pilot", "status": "initial", "revision": "original"}]},
         }
         doc_final, applied_delayed = durable_brief.deliver_event(doc, delayed)
         self.assertTrue(applied_delayed)
         self.assertEqual(doc_final["delivery"]["results"]["status"], "completed-with-caveats")
         self.assertEqual(doc_final["delivery"]["results"]["summary"], "Corrected: one open handover remains.")
+        self.assertEqual(doc_final["delivery"]["results"]["resultRevision"], "original")
+        self.assertEqual(doc_final["delivery"]["results"]["items"],
+                         [{"id": "pilot", "status": "corrected", "revision": "original"}])
+        ordered, _ = durable_brief.deliver_event(_sample_doc(brief_id="delivery-order"), delayed)
+        ordered, _ = durable_brief.deliver_event(ordered, corr)
+        self.assertEqual(ordered["delivery"]["results"], doc_final["delivery"]["results"])
+        correction = next(c for c in ordered["delivery"]["changelog"] if c["eventId"] == "ev-corr-2")
+        self.assertIn({"field": "results.status", "before": "completed", "after": "completed-with-caveats"},
+                      correction["changes"])
         # Causal order preserved in changelog (ev-orig-1 ordered before ev-corr-2)
         ids = [c["eventId"] for c in doc_final["delivery"]["changelog"]]
         self.assertLess(ids.index("ev-orig-1"), ids.index("ev-corr-2"))
@@ -704,12 +715,50 @@ class QueueAndWatcherIntegration(unittest.TestCase):
         self.assertEqual(after_launch["definitionSha256"], rev2_doc["definitionSha256"])
         self.assertTrue(any(r["runId"] == "smoke-watch" and r["briefRevision"] == 2 for r in after_launch["delivery"]["runs"]))
 
-        # Landing records result while keeping definitionSha256 invariant
-        brief_records.record_landing_on_file(self.root, entry, "domain", "smoke-watch", "cafebabe1234")
+        # An amendment before landing changes the next attempt's instructions only. At one-second
+        # resolution the landing may have exactly the same stamp as the launch.
+        future = durable_brief.amend(after_launch, expected=2, body="# Further work", actor="tester",
+                                     reason="Future instruction")
+        durable_brief.write_atomic(src, future["raw"])
+        stamp = after_launch["delivery"]["runs"][0]["at"]
+        self.assertTrue(brief_records.record_landing_on_file(self.root, entry, "domain", "smoke-watch", "cafebabe1234", at=stamp))
+        self.assertFalse(brief_records.record_landing_on_file(self.root, entry, "domain", "smoke-watch", "cafebabe1234"))
         after_land = durable_brief.parse(src.read_text(), strict=True, root=self.root)
-        self.assertEqual(after_land["definitionSha256"], rev2_doc["definitionSha256"])
+        self.assertEqual(after_land["definitionSha256"], future["definitionSha256"])
+        self.assertEqual(after_land["delivery"]["runs"][0]["briefRevision"], 2)
+        self.assertEqual(after_land["delivery"]["runs"][0]["landedRevision"], "cafebabe1234")
+        bound = next(b for b in after_land["delivery"]["runtimeBindings"] if b["phase"] == "domain")
+        self.assertEqual((bound["state"], bound["revision"]), ("completed", 2))
         self.assertEqual(after_land["delivery"]["results"]["resultRevision"], "cafebabe1234")
         self.assertEqual(after_land["delivery"]["results"]["consumedDefinitionSha256"], rev2_doc["definitionSha256"])
+        self.assertEqual(after_land["delivery"]["results"]["consumedRevision"], 2)
+        self.assertEqual(after_land["delivery"]["results"]["publicationState"], "pending-publication")
+
+    def test_landing_closes_review_attempt_and_mirrors_only_its_notes(self):
+        doc = _sample_doc(root=self.root, body="# Review\n\n## Review & Fixer Notes\n\nFix recorded.\n")
+        source = self.root / "source.md"
+        source.write_text(doc["raw"])
+        copy_file = self.root / "copy.md"
+        copy_file.write_text(doc["raw"])
+        entry = {"name": "sample-brief", "copy": copy_file.name, "source": str(source),
+                 "durableBrief": durable_brief.queue_metadata(doc),
+                 "runs": {"domain": "sample", "review": "sample-review"}}
+        for phase, name in entry["runs"].items():
+            single_run.Run(self.root, name).update(
+                session="test", landed="original-landing", legs=[{
+                    "briefRevision": 1, "definitionSha256": doc["definitionSha256"],
+                    "status": 1 if phase == "review" else 0,
+                }])
+        with mock.patch.object(brief_queue, "line", return_value="later-head"), \
+                mock.patch.object(brief_queue, "_prepare_review_for_landing", return_value=[]):
+            brief_queue.land_phase(self.root, {}, entry, "domain-land", True)
+        landed = durable_brief.parse(copy_file.read_text())
+        rows = {r["phase"]: r for r in landed["delivery"]["runs"]}
+        self.assertEqual(rows["review"]["status"], "failed")
+        self.assertEqual(rows["domain"]["landedRevision"], "original-landing")
+        self.assertEqual(landed["delivery"]["results"]["resultRevision"], "original-landing")
+        annotation = durable_brief.parse(source.read_text())["delivery"]["annotations"][0]
+        self.assertEqual(annotation["text"], "## Review & Fixer Notes\n\nFix recorded.")
 
     def test_cli_subcommands_inspect_diff_amend_rebind_portability_deliver_export(self):
         doc = _sample_doc(root=self.root, brief_id="cli-demo")

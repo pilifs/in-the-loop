@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-13T03:33:55.716Z",
-  "ended": "2026-12-13T03:47:21.244Z",
-  "duration_seconds": 806,
+  "ended": "2026-12-13T03:51:29.674Z",
+  "duration_seconds": 1054,
   "stats": {
     "turns": 1,
-    "api_calls": 101,
-    "tool_calls": 184,
+    "api_calls": 129,
+    "tool_calls": 234,
     "tool_errors": 1,
     "compactions": 0,
-    "peak_context_tokens": 252597,
+    "peak_context_tokens": 276217,
     "usage": {
-      "input_tokens": 228282,
-      "output_tokens": 24442,
-      "cache_read_input_tokens": 18289536,
+      "input_tokens": 246778,
+      "output_tokens": 31700,
+      "cache_read_input_tokens": 25412864,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 101,
-    "Bash": 71,
-    "apply_patch": 12
+    "exec": 128,
+    "Bash": 90,
+    "apply_patch": 16
   },
   "files_touched": [
     "llm-dlc/durable-briefs.md",
@@ -45,24 +45,24 @@
     {
       "index": 0,
       "started": "2026-12-13T03:33:55.716Z",
-      "ended": "2026-12-13T03:47:21.244Z",
+      "ended": "2026-12-13T03:51:29.674Z",
       "turns": 1,
-      "api_calls": 101,
+      "api_calls": 129,
       "usage": {
-        "input_tokens": 228282,
-        "output_tokens": 24442,
-        "cache_read_input_tokens": 18289536,
+        "input_tokens": 246778,
+        "output_tokens": 31700,
+        "cache_read_input_tokens": 25412864,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 252597
+      "peak_context_tokens": 276217
     }
   ],
   "log": {
-    "sha256": "9ba405dcb93293336da02f73089d70aca25f82b5a8a1ab89fa7fa0fe468c93a5",
-    "bytes": 2569256,
-    "lines": 754,
-    "gzip_bytes": 518744,
-    "path": "llm-dlc/traces/01a26d76-d8fc-7552-9a77-685c63367850/logs/9ba405dcb93293336da02f73089d70aca25f82b5a8a1ab89fa7fa0fe468c93a5.jsonl.gz"
+    "sha256": "eccb30958b72a84ebe6beeb965927255c51863fa27e9543f449d9b662ad8a597",
+    "bytes": 2862556,
+    "lines": 981,
+    "gzip_bytes": 557078,
+    "path": "llm-dlc/traces/01a26d76-d8fc-7552-9a77-685c63367850/logs/eccb30958b72a84ebe6beeb965927255c51863fa27e9543f449d9b662ad8a597.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -81,6 +81,14 @@
       "summary": "Use the admitted definition and prompts for durable brief phases",
       "body": "Check the queued digest before using embedded phase prompts, keep template changes out of unrelated amendments, and read the original document when inspecting a historical durable file. Validate missing settings and unknown launch and whole-brief fields. Check the actual launch parsers against the inventory and correct the digest description. The durable brief, single-run and architecture suites passed (18, 50 and 6 tests), as did test_costs.py lint.",
       "log_sha256": "9ba405dcb93293336da02f73089d70aca25f82b5a8a1ab89fa7fa0fe468c93a5"
+    },
+    {
+      "change_id": "ttwmlorxotrnmpwrystnlotptlrzxuyk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep landing and review receipts bound to the launched revision",
+      "body": "Use leg and launch evidence for the consumed revision and requested resources, leave unknown legacy revisions unset, and distinguish landing from publication. Record a failed review on its own row and mirror just the authored notes. Order same-second launches before landings and merge delayed result fields without replacing newer corrections. All 19 durable brief tests and 12 review phase tests passed, and test_costs.py lint passed.",
+      "log_sha256": "eccb30958b72a84ebe6beeb965927255c51863fa27e9543f449d9b662ad8a597"
     }
   ],
   "logs": {
@@ -94,6 +102,12 @@
       "bytes": 2569256,
       "lines": 754,
       "gzip_bytes": 518744,
+      "url": null
+    },
+    "eccb30958b72a84ebe6beeb965927255c51863fa27e9543f449d9b662ad8a597": {
+      "bytes": 2862556,
+      "lines": 981,
+      "gzip_bytes": 557078,
       "url": null
     }
   },
