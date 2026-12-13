@@ -6,13 +6,13 @@ A candidate is something a review found beyond the pull request's own question: 
 
 To record what a candidate is: `python3 llm-dlc/tools/review_candidates.py classify ID --as KIND --why TEXT [--evidence LINK] [--entry N]`, where KIND is one of `regression` (a regression introduced by the change), `left-in-place` (a defect the pull request left in place), `artefact` (a harness or fixture artefact), `intended` (intended behaviour), `question` (a question for the maintainers), and `--entry N` names the entry of VF-065 that holds it. An entry of VF-065 that cites a candidate's id is recognised without the command.
 
-**133 candidates** from 73 reviews of 67 pull requests: 33 regression candidate(s) on a merged revision, 81 more to classify, 4 classified, 9 in the register, 6 registered prediction(s) that nothing observed.
+**133 candidates** from 73 reviews of 67 pull requests: 34 regression candidate(s) on a merged revision, 82 more to classify, 4 classified, 9 in the register, 4 registered prediction(s) that nothing observed.
 
 ## Regression candidates on a merged revision
 
 The merge changed each of these. One classified a regression is ready to be confirmed and written up for the register; one nobody has classified may be a regression or the change the pull request intended.
 
-### Changed by the merge, not yet classified (33)
+### Changed by the merge, not yet classified (34)
 
 - <a id="rc-754380be4d"></a>**`RC-754380be4d`** · [apache/commons-collections #696](https://github.com/apache/commons-collections/pull/696) · `q5` (Remaining defect) · registered as a defect; the two revisions differ
   Parent iterates both ordered keys and returns "first". Predict the merge returns "second" because copying into LinkedHashMap coalesces these keys.
@@ -78,6 +78,10 @@ The merge changed each of these. One classified a regression is ready to be conf
   Parent exposes a protected field of type org.assertj.core.internal.Uris. Predict NoSuchFieldException on the merge. Subclasses referring to that inherited member lose that access.
   Parent `01230a16a281` returned `true,org.assertj.core.internal.Uris`. Merge `ef7ca9655ec8` returned `absent`.
   [Review](projects/assertj/assertj/4423/01230a16a2812f8596974c09b4fee9a128c556c0-ef7ca9655ec8200a072cc4bc2f81a1e1944927f3/review.md#remaining-defect--q5) · [Evidence](projects/assertj/assertj/4423/01230a16a2812f8596974c09b4fee9a128c556c0-ef7ca9655ec8200a072cc4bc2f81a1e1944927f3/runs/20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22/observations.json)
+- <a id="rc-b05543fb80"></a>**`RC-b05543fb80`** · [ben-manes/caffeine #2028](https://github.com/ben-manes/caffeine/pull/2028) · `q5` (Remaining defect) · registered as a defect; the two revisions differ
+  Parent predicts a CacheException wrapping ConfigException.Null. The merge treats the explicit null like an omission and returns (false,true).
+  Parent `6d66c47b7d86` returned `explicit null | javax.cache.CacheException <- com.typesafe.config.ConfigException$Null String: 3: Configuration key 'old-value-required' is set to null but expected BOOLEAN`. Merge `b9e876532a61` returned `explicit null | false,true`.
+  [Review](projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/assessments/backlog-13-v1/review.md#remaining-defect--q5) · [Evidence](projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/assessments/backlog-13-v1/runs/20261213-142900-backlog-13-source-2028-d51f13ac/observations.json)
 - <a id="rc-064735ddb9"></a>**`RC-064735ddb9`** · [fasterxml/jackson-core #1825](https://github.com/fasterxml/jackson-core/pull/1825) · `q6` (Remaining defect) · registered as a defect; the two revisions differ
   For a caller that catches IllegalStateException on a duplicate link, r.withPool(null) on an occupied recycler reaches that handler on the parent. On the landing it escapes that handler with NullPointerException. On both pins A keeps its link and supplies the same recycler after release.
   Parent `a32eb36d3241` returned `handler=duplicate/IllegalStateException|counts=00,00,00,10,00|links=true,true,false,true|same=true`. Merge `c89e614a44f9` returned `handler=outer/NullPointerException|counts=00,00,00,10,00|links=true,true,false,true|same=true`.
@@ -151,7 +155,7 @@ The merge changed each of these. One classified a regression is ready to be conf
 
 Nobody has decided what these are.
 
-### The same on both revisions (52)
+### The same on both revisions (53)
 
 - <a id="rc-c7fd1b8a57"></a>**`RC-c7fd1b8a57`** · [apache/commons-codec #434](https://github.com/apache/commons-codec/pull/434) · `B16.10` (Remaining defect) · registered as a defect; the same on both revisions
   Distinct one-byte values lack a lossless String representation through this codec on both revisions for the binary symbols in T.
@@ -253,6 +257,10 @@ Nobody has decided what these are.
   On both, the documented ability to obtain the in-progress future is absent at the new threshold. B returns empty, A's future is still incomplete and the log is [A]. Draining A completes its original future normally.
   Parent `94de2b6806bb` returned `secondPresent=false|firstStillPending=true|jobs=[A]|firstCompletedNormallyOnDrain=true`. Merge `fbcfacf324ef` returned `secondPresent=false|firstStillPending=true|jobs=[A]|firstCompletedNormallyOnDrain=true`.
   [Review](projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/writer03-eviction-receipt/review.md#remaining-defect--t28) · [Evidence](projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/writer03-eviction-receipt/runs/20261209-193857-pr-pulsar-25988-a5e9-review-e0ea77e9/observations.json)
+- <a id="rc-908fa15573"></a>**`RC-908fa15573`** · [ben-manes/caffeine #1982](https://github.com/ben-manes/caffeine/pull/1982) · `q5` (Remaining defect) · registered as a defect; the same on both revisions
+  Both pins are predicted to evict only one older unit entry, leaving resident weight 4, and throw `IllegalStateException` on completion.
+  Parent `ca8d5a554f31` returned `[0, 0, 0, 1] java.lang.IllegalStateException`. Merge `a9454a0486cb` returned `[0, 0, 0, 1] java.lang.IllegalStateException`.
+  [Review](projects/ben-manes/caffeine/1982/ca8d5a554f31312008fb69e6f2448dc5787ec575-a9454a0486cbd6e4949ff42eb2801e3b759b56fc/assessments/backlog-13-v1/review.md#remaining-defect--q5) · [Evidence](projects/ben-manes/caffeine/1982/ca8d5a554f31312008fb69e6f2448dc5787ec575-a9454a0486cbd6e4949ff42eb2801e3b759b56fc/assessments/backlog-13-v1/runs/20261213-142900-backlog-13-source-1982-44b2ad02/observations.json)
 - <a id="rc-a78e457f72"></a>**`RC-a78e457f72`** · [eclipse-vertx/vert.x #6112](https://github.com/eclipse-vertx/vert.x/pull/6112) · `T5.10` (Remaining defect) · registered as a defect; the same on both revisions
   An occupied fourth physical stripe can be missing from the public occupancy of a pool constructed for three stripes on both revisions.
   Parent `bbcaea295091` returned `calibration=[0,0,0,1]|size=0|stats=[0,0,0]|fourth-stripe=R|drain=R`. Merge `064ee057242b` returned `calibration=[0,0,0,1]|size=0|stats=[0,0,0]|fourth-stripe=R|drain=R`.
@@ -401,7 +409,7 @@ Nobody has decided what these are.
 - <a id="rc-36094a5a33"></a>**`RC-36094a5a33`** · [apache/commons-cli #443](https://github.com/apache/commons-cli/pull/443) · `all-padding` (Formal obligation) · neither revision behaved as predicted
   For a single short option, the version starts beneath Since at the seven-character header width plus left padding.
   Parent `340b50c30ef3` violated the property at `3`, `4`, `6`, `7`, `8`. Submitted revision `b263d66d990f` violated the property at `6`, `7`, `8`.
-  [Review](projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/review.md#formal-obligation--all-padding) · [Evidence](projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs/20261130-001320-pr-commons-cli-443-4-review-fa3238f9/native-fix.json) · [Evidence](projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs/20261130-001320-pr-commons-cli-443-4-review-fa3238f9/native-parent.json)
+  [Review](projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/review.md#formal-obligation--all-padding) · [Evidence](projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs/20261130-001320-pr-commons-cli-443-4-review-fa3238f9/native-fix.json) · [Evidence](projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs/20261130-001320-pr-commons-cli-443-4-review-fa3238f9/native-parent.json) · not in the [newest review](projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/assessments/backlog-13-v1/review.md) of this pair of revisions
 
 ### Questions for the maintainers (21)
 
@@ -572,14 +580,6 @@ The plan registered each as a `Remaining defect` and no JVM observation was made
   Parent lacks withName. Landed is predicted to report count 2 and names [a,b] while containsField("b") is false.
   Neither revision was observed.
   [Review](projects/apache/parquet-java/3950/0902b0105b62fdc43d80abe3d3a059b0e8369010-14475eb186aff42b9f2154d86e74587c82d2f0f3/review.md#remaining-defect--q5)
-- <a id="rc-908fa15573"></a>**`RC-908fa15573`** · [ben-manes/caffeine #1982](https://github.com/ben-manes/caffeine/pull/1982) · `q5` (Remaining defect) · registered as a defect; not observed
-  Both pins are predicted to evict only one older unit entry, leaving resident weight 4, and throw `IllegalStateException` on completion.
-  Neither revision was observed.
-  [Review](projects/ben-manes/caffeine/1982/ca8d5a554f31312008fb69e6f2448dc5787ec575-a9454a0486cbd6e4949ff42eb2801e3b759b56fc/review.md#remaining-defect--q5)
-- <a id="rc-b05543fb80"></a>**`RC-b05543fb80`** · [ben-manes/caffeine #2028](https://github.com/ben-manes/caffeine/pull/2028) · `q5` (Remaining defect) · registered as a defect; not observed
-  Parent predicts a CacheException wrapping ConfigException.Null. The merge treats the explicit null like an omission and returns (false,true).
-  Neither revision was observed.
-  [Review](projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/review.md#remaining-defect--q5)
 - <a id="rc-8cee7ad8c2"></a>**`RC-8cee7ad8c2`** · [junit-team/junit-framework #6046](https://github.com/junit-team/junit-framework/pull/6046) · `q5` (Remaining defect) · registered as a defect; not observed
   Both are predicted to reuse the first directory and expose the old marker in the second. Independent random draws permit collisions despite the placeholder’s advertised uniqueness.
   Neither revision was observed.
