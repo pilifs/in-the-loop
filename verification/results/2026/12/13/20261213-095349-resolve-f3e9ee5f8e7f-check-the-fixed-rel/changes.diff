@@ -1,0 +1,300 @@
+--- /dev/null
++++ b/verification/readiness/receipts/f3e9ee5f8e7f2be46c7447226e0712802d1c1b9c6234c2033d8839f3c76d2368.json
+@@ -0,0 +1,297 @@
++{
++  "schema": "itl-readiness-receipt/v1",
++  "key": "f3e9ee5f8e7f2be46c7447226e0712802d1c1b9c6234c2033d8839f3c76d2368",
++  "operation": {
++    "schema": "itl-readiness-operation/v1",
++    "title": "Check the fixed-release timer inputs, both original checker binaries and the SAT and TLC tools",
++    "consumer": "jvmcontract-18-controls",
++    "describes": {
++      "level": "checker controls and existing fixed release",
++      "pins": "verification/experiments/jvmcontract-18/guard.json"
++    },
++    "level": "readable",
++    "base": {
++      "path": "/usr/share/base-files",
++      "why": "Run only recorded checker binaries and pinned offline fixtures."
++    },
++    "view": {
++      "env": "JVM_GATE_VIEW"
++    },
++    "reads": [
++      {
++        "path": "~/.cache/in-the-loop/targets/sha256/a3/a38448c5aac161dee28887fbd59b617ed3577b8b26c710096c96e07799f01156",
++        "sha256": "a38448c5aac161dee28887fbd59b617ed3577b8b26c710096c96e07799f01156"
++      },
++      {
++        "path": "~/.cache/in-the-loop/targets/sha256/6c/6c2617dc157ecaaac744fb7d14efa9389b6364e3eb2fd3e083b558c51ddf5247",
++        "sha256": "6c2617dc157ecaaac744fb7d14efa9389b6364e3eb2fd3e083b558c51ddf5247"
++      },
++      {
++        "path": "~/code/in-the-loop/verification/.state/tools/jvmcontract/cd805408db234130961a2767dd555a3c7a784371/jvmcontract",
++        "sha256": "4ad9cf01f402d96579f8c736bc5d76b25701c3e629460d6e9f4807cda1c5a44e"
++      },
++      {
++        "path": "~/code/in-the-loop/verification/.state/tools/jvmcontract/c2185382b876bf570f9902717316ada1ea1b989a/jvmcontract",
++        "sha256": "d494b77fbb2635345778b565d66d383213ba3267020fbb3ba20a61c86facf061"
++      },
++      {
++        "path": "~/.cache/in-the-loop/trusted-kernel/src/cadical-1.9.5/build/cadical",
++        "sha256": "0fabbda6d757d7076ca003c8e9ffadd4ef893c3cacaabcf5986c415e0de74ec4"
++      },
++      {
++        "path": "~/.cache/in-the-loop/trusted-kernel/src/cake_lpr-033aad53/cake_lpr",
++        "sha256": "c14ff49853e890436d6a2fbf66a85b9492dad1dcd2d76254f16a89f2236c8a54"
++      },
++      {
++        "path": "~/tools/tla2tools.jar",
++        "sha256": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88"
++      },
++      {
++        "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++      },
++      "~/.sdkman/candidates/java/25.0.5.0+8-tem",
++      {
++        "path": "~/tools/z3/z3-5.3.3-x64-glibc-2.39/bin/z3",
++        "sha256": "fcd0ca765d1c0b4eac776f442ec0f10294b9a6416be91fad4e52fa19012c8d01"
++      },
++      {
++        "path": "~/.cache/in-the-loop/targets/sha256/f3/f3d7f57f67fd622f4d468dfdd692b3a5e3909246c28017ac3263405f0fe617ed",
++        "sha256": "f3d7f57f67fd622f4d468dfdd692b3a5e3909246c28017ac3263405f0fe617ed"
++      },
++      {
++        "path": "~/.cache/in-the-loop/targets/sha256/77/77440e270b0bc9a249903c5a076c36a722c4886ca4f42675f2903a1c53ed61a5",
++        "sha256": "77440e270b0bc9a249903c5a076c36a722c4886ca4f42675f2903a1c53ed61a5"
++      },
++      {
++        "path": "~/.cache/in-the-loop/targets/sha256/1f/1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
++        "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab"
++      }
++    ],
++    "task": {
++      "steps": [
++        {
++          "name": "check installed tools and recorded artifacts",
++          "run": "set -e\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/a3/a38448c5aac161dee28887fbd59b617ed3577b8b26c710096c96e07799f01156\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/6c/6c2617dc157ecaaac744fb7d14efa9389b6364e3eb2fd3e083b558c51ddf5247\"\ntest -r \"$HOME/code/in-the-loop/verification/.state/tools/jvmcontract/cd805408db234130961a2767dd555a3c7a784371/jvmcontract\"\ntest -r \"$HOME/code/in-the-loop/verification/.state/tools/jvmcontract/c2185382b876bf570f9902717316ada1ea1b989a/jvmcontract\"\ntest -r \"$HOME/.cache/in-the-loop/trusted-kernel/src/cadical-1.9.5/build/cadical\"\ntest -r \"$HOME/.cache/in-the-loop/trusted-kernel/src/cake_lpr-033aad53/cake_lpr\"\ntest -r \"$HOME/tools/tla2tools.jar\"\ntest -r \"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\"\ntest -r \"$HOME/.sdkman/candidates/java/25.0.5.0+8-tem\"\ntest -r \"$HOME/tools/z3/z3-5.3.3-x64-glibc-2.39/bin/z3\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/f3/f3d7f57f67fd622f4d468dfdd692b3a5e3909246c28017ac3263405f0fe617ed\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/77/77440e270b0bc9a249903c5a076c36a722c4886ca4f42675f2903a1c53ed61a5\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/1f/1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab\""
++        }
++      ]
++    },
++    "repositories": []
++  },
++  "level": "readable",
++  "state": "ready",
++  "stage": null,
++  "outcome": "ready",
++  "why": null,
++  "bundle": {
++    "path": "/home/filip/.cache/in-the-loop/readiness/bundles/f3e9ee5f8e7f2be46c7447226e0712802d1c1b9c6234c2033d8839f3c76d2368",
++    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
++    "files": []
++  },
++  "offline": {
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/usr/share/base-files",
++          "/home/filip/.cache/in-the-loop/readiness/staging/f3e9ee5f8e7f2be4-0b883230",
++          "/home/filip/.cache/in-the-loop/targets/sha256/a3/a38448c5aac161dee28887fbd59b617ed3577b8b26c710096c96e07799f01156",
++          "/home/filip/.cache/in-the-loop/targets/sha256/6c/6c2617dc157ecaaac744fb7d14efa9389b6364e3eb2fd3e083b558c51ddf5247",
++          "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/cd805408db234130961a2767dd555a3c7a784371/jvmcontract",
++          "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c2185382b876bf570f9902717316ada1ea1b989a/jvmcontract",
++          "/home/filip/.cache/in-the-loop/trusted-kernel/src/cadical-1.9.5/build/cadical",
++          "/home/filip/.cache/in-the-loop/trusted-kernel/src/cake_lpr-033aad53/cake_lpr",
++          "/home/filip/tools/tla2tools.jar",
++          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++          "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
++          "/home/filip/tools/z3/z3-5.3.3-x64-glibc-2.39/bin/z3",
++          "/home/filip/.cache/in-the-loop/targets/sha256/f3/f3d7f57f67fd622f4d468dfdd692b3a5e3909246c28017ac3263405f0fe617ed",
++          "/home/filip/.cache/in-the-loop/targets/sha256/77/77440e270b0bc9a249903c5a076c36a722c4886ca4f42675f2903a1c53ed61a5",
++          "/home/filip/.cache/in-the-loop/targets/sha256/1f/1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab"
++        ],
++        "workTree": "the task's own, as each round leaves it for the next"
++      }
++    },
++    "steps": [
++      {
++        "name": "check installed tools and recorded artifacts",
++        "run": "set -e\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/a3/a38448c5aac161dee28887fbd59b617ed3577b8b26c710096c96e07799f01156\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/6c/6c2617dc157ecaaac744fb7d14efa9389b6364e3eb2fd3e083b558c51ddf5247\"\ntest -r \"$HOME/code/in-the-loop/verification/.state/tools/jvmcontract/cd805408db234130961a2767dd555a3c7a784371/jvmcontract\"\ntest -r \"$HOME/code/in-the-loop/verification/.state/tools/jvmcontract/c2185382b876bf570f9902717316ada1ea1b989a/jvmcontract\"\ntest -r \"$HOME/.cache/in-the-loop/trusted-kernel/src/cadical-1.9.5/build/cadical\"\ntest -r \"$HOME/.cache/in-the-loop/trusted-kernel/src/cake_lpr-033aad53/cake_lpr\"\ntest -r \"$HOME/tools/tla2tools.jar\"\ntest -r \"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\"\ntest -r \"$HOME/.sdkman/candidates/java/25.0.5.0+8-tem\"\ntest -r \"$HOME/tools/z3/z3-5.3.3-x64-glibc-2.39/bin/z3\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/f3/f3d7f57f67fd622f4d468dfdd692b3a5e3909246c28017ac3263405f0fe617ed\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/77/77440e270b0bc9a249903c5a076c36a722c4886ca4f42675f2903a1c53ed61a5\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/1f/1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab\"",
++        "exitCode": 0,
++        "seconds": 0.0,
++        "logStart": 49,
++        "logEnd": 49
++      }
++    ],
++    "round": 1,
++    "log": "/srv/in-the-loop/proof-data/work/20261213-095349-resolve-f3e9ee5f8e7f-check-the-fixed-rel/20261213-095349-resolve-f3e9ee5f8e7f-check-the-fixed-rel.001.100eec/resolution/f3e9ee5f8e7f2be4-20a9e58b/consumer-1.log",
++    "outputs": []
++  },
++  "rounds": [
++    {
++      "n": 1,
++      "fetched": [],
++      "missing": [],
++      "result": "passed",
++      "offlineSeconds": 0.0,
++      "askedNew": 0
++    }
++  ],
++  "fetch": {
++    "files": 0,
++    "bytes": 0,
++    "seconds": 0,
++    "reused": 0,
++    "reusedBytes": 0,
++    "outside": {
++      "files": 0,
++      "bytes": 0
++    },
++    "doorAsked": {
++      "questions": 0,
++      "outside": 0
++    },
++    "unlistedMode": "warn",
++    "unlisted": [],
++    "redirects": [],
++    "downloadWaitSeconds": 0
++  },
++  "base": {
++    "path": "/usr/share/base-files",
++    "without": [],
++    "reconstructed": false,
++    "why": "Run only recorded checker binaries and pinned offline fixtures."
++  },
++  "reads": [
++    {
++      "path": "~/.cache/in-the-loop/targets/sha256/a3/a38448c5aac161dee28887fbd59b617ed3577b8b26c710096c96e07799f01156",
++      "verified": true,
++      "sha256": "a38448c5aac161dee28887fbd59b617ed3577b8b26c710096c96e07799f01156",
++      "files": 1,
++      "bytes": 100329
++    },
++    {
++      "path": "~/.cache/in-the-loop/targets/sha256/6c/6c2617dc157ecaaac744fb7d14efa9389b6364e3eb2fd3e083b558c51ddf5247",
++      "verified": true,
++      "sha256": "6c2617dc157ecaaac744fb7d14efa9389b6364e3eb2fd3e083b558c51ddf5247",
++      "files": 1,
++      "bytes": 24541
++    },
++    {
++      "path": "~/code/in-the-loop/verification/.state/tools/jvmcontract/cd805408db234130961a2767dd555a3c7a784371/jvmcontract",
++      "verified": true,
++      "sha256": "4ad9cf01f402d96579f8c736bc5d76b25701c3e629460d6e9f4807cda1c5a44e",
++      "files": 1,
++      "bytes": 18238120
++    },
++    {
++      "path": "~/code/in-the-loop/verification/.state/tools/jvmcontract/c2185382b876bf570f9902717316ada1ea1b989a/jvmcontract",
++      "verified": true,
++      "sha256": "d494b77fbb2635345778b565d66d383213ba3267020fbb3ba20a61c86facf061",
++      "files": 1,
++      "bytes": 18558288
++    },
++    {
++      "path": "~/.cache/in-the-loop/trusted-kernel/src/cadical-1.9.5/build/cadical",
++      "verified": true,
++      "sha256": "0fabbda6d757d7076ca003c8e9ffadd4ef893c3cacaabcf5986c415e0de74ec4",
++      "files": 1,
++      "bytes": 1220952
++    },
++    {
++      "path": "~/.cache/in-the-loop/trusted-kernel/src/cake_lpr-033aad53/cake_lpr",
++      "verified": true,
++      "sha256": "c14ff49853e890436d6a2fbf66a85b9492dad1dcd2d76254f16a89f2236c8a54",
++      "files": 1,
++      "bytes": 657224
++    },
++    {
++      "path": "~/tools/tla2tools.jar",
++      "verified": true,
++      "sha256": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88",
++      "files": 1,
++      "bytes": 2274532
++    },
++    {
++      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "verified": true,
++      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++      "files": 454,
++      "bytes": 361757417
++    },
++    {
++      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
++      "verified": false
++    },
++    {
++      "path": "~/tools/z3/z3-5.3.3-x64-glibc-2.39/bin/z3",
++      "verified": true,
++      "sha256": "fcd0ca765d1c0b4eac776f442ec0f10294b9a6416be91fad4e52fa19012c8d01",
++      "files": 1,
++      "bytes": 41746104
++    },
++    {
++      "path": "~/.cache/in-the-loop/targets/sha256/f3/f3d7f57f67fd622f4d468dfdd692b3a5e3909246c28017ac3263405f0fe617ed",
++      "verified": true,
++      "sha256": "f3d7f57f67fd622f4d468dfdd692b3a5e3909246c28017ac3263405f0fe617ed",
++      "files": 1,
++      "bytes": 3023797
++    },
++    {
++      "path": "~/.cache/in-the-loop/targets/sha256/77/77440e270b0bc9a249903c5a076c36a722c4886ca4f42675f2903a1c53ed61a5",
++      "verified": true,
++      "sha256": "77440e270b0bc9a249903c5a076c36a722c4886ca4f42675f2903a1c53ed61a5",
++      "files": 1,
++      "bytes": 19401
++    },
++    {
++      "path": "~/.cache/in-the-loop/targets/sha256/1f/1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
++      "verified": true,
++      "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
++      "files": 1,
++      "bytes": 3819
++    }
++  ],
++  "resolvedBy": {
++    "job": "20261213-095349-resolve-f3e9ee5f8e7f-check-the-fixed-rel",
++    "host": "claude-vm"
++  },
++  "startedAt": "2026-12-13T09:58:54+00:00",
++  "at": "2026-12-13T09:58:55+00:00",
++  "attempts": [],
++  "starts": {
++    "fetchRun": 0,
++    "offline": 1
++  },
++  "resolution": {
++    "rounds": 1,
++    "fetchRuns": 0,
++    "ceiling": 50,
++    "ceilingFrom": "the resolver's backstop",
++    "askedNew": [
++      0
++    ],
++    "stopped": "ran-through",
++    "why": "round 1 ran through with no network and asked for nothing new"
++  },
++  "disk": {
++    "peakBytes": 36864,
++    "endBytes": 36864,
++    "samples": 2,
++    "seconds": 15.0,
++    "of": "the resolution's work folder and what it staged",
++    "bundleBytes": 8192
++  }
++}
