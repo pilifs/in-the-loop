@@ -12,27 +12,27 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-13T00:42:21Z",
-  "ended": "2026-12-13T11:08:13Z",
-  "duration_seconds": 37552,
+  "ended": "2026-12-13T11:09:31Z",
+  "duration_seconds": 37630,
   "stats": {
     "turns": 9,
-    "api_calls": 272,
-    "tool_calls": 398,
+    "api_calls": 276,
+    "tool_calls": 402,
     "tool_errors": 20,
-    "compactions": 1,
+    "compactions": 2,
     "peak_context_tokens": 510136,
     "usage": {
-      "input_tokens": 2101037,
-      "output_tokens": 260025,
-      "cache_read_input_tokens": 76281260,
+      "input_tokens": 2121016,
+      "output_tokens": 263554,
+      "cache_read_input_tokens": 77307535,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 180,
+    "Bash": 183,
     "Read": 139,
     "manage_task": 55,
-    "Edit": 23,
+    "Edit": 24,
     "Write": 1
   },
   "files_touched": [
@@ -43,6 +43,7 @@
     "lib/tests/costs.json",
     "llm-dlc/loops/09-merged-pr-effort-and-live-evaluation.md",
     "llm-dlc/loops/17-one-session-per-brief-phase.md",
+    "llm-dlc/loops/18-jvmcontract-enhancements.md",
     "llm-dlc/merge-discovery.md",
     "llm-dlc/tools/batch_commands.py",
     "llm-dlc/tools/batch_queue.py",
@@ -74,24 +75,38 @@
     {
       "index": 1,
       "started": "2026-12-13T04:49:01Z",
-      "ended": "2026-12-13T11:08:13Z",
+      "ended": "2026-12-13T11:09:01Z",
       "turns": 2,
-      "api_calls": 127,
+      "api_calls": 129,
       "usage": {
-        "input_tokens": 1016391,
-        "output_tokens": 114657,
-        "cache_read_input_tokens": 32298176,
+        "input_tokens": 1022037,
+        "output_tokens": 117770,
+        "cache_read_input_tokens": 33312244,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 508339
+      "peak_context_tokens": 509963
+    },
+    {
+      "index": 2,
+      "started": "2026-12-13T11:09:01Z",
+      "ended": "2026-12-13T11:09:31Z",
+      "turns": 0,
+      "api_calls": 2,
+      "usage": {
+        "input_tokens": 14333,
+        "output_tokens": 416,
+        "cache_read_input_tokens": 12207,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 14334
     }
   ],
   "log": {
-    "sha256": "908bd5e56ffa719a09e8b5cc23ceacf730f6dbc66a60158980b170aaac565085",
-    "bytes": 2823077,
-    "lines": 715,
-    "gzip_bytes": 759699,
-    "path": "llm-dlc/traces/7eefbf4a-3afb-4e33-a741-004cf4e16f0a/logs/908bd5e56ffa719a09e8b5cc23ceacf730f6dbc66a60158980b170aaac565085.jsonl.gz"
+    "sha256": "f7f5fa6bc5f412d36b77977f2f2249d976b4e51af4291b7e885db24bc5eabc12",
+    "bytes": 2864454,
+    "lines": 724,
+    "gzip_bytes": 769156,
+    "path": "llm-dlc/traces/7eefbf4a-3afb-4e33-a741-004cf4e16f0a/logs/f7f5fa6bc5f412d36b77977f2f2249d976b4e51af4291b7e885db24bc5eabc12.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -118,6 +133,14 @@
       "summary": "Check null receivers before --stop-at cuts and fix adapter edge cases",
       "body": "In lib/src/bmc/boundary.rs, --stop-at previously returned End::Returned before checking receiver_at on instance invocations, which could silently hide a NullPointerException thrown before reaching the cut target (or falsely record a symbolic visit under --require-unreached). Validate null/unbound receivers before both cuts and abstract calls, and add a regression test. In examples/tools/targets/jvm_inspect.py, match exact L<type>; descriptor entries in type_references() with re.findall instead of substring matching (matching runtime_jar.py and class_inspect.rs). In examples/tools/targets/native_selectors.py, safely parse and clamp VERIFY_CPUS into 1..=64 for --batch-jobs so empty, fractional (<1), or >64 values do not crash or exceed batch.rs worker limits. Add unit tests in examples/tools/targets/test_proof_output.py and refresh lib/tests/costs.json. Verified with cargo test --lib (348/348), cargo test --test archive_tools --test induction --test inspect_diff --test lrat_wire --test scoped (6/6), test_proof_output.py (14/14), test_array_induction_native.py (1/1), test_upgrade_review.py (10/10), test_recipes.py (11/11), test_costs.py lint, test_script_inventory.py (8/8), test_architecture.py (6/6), and retired.py check.",
       "log_sha256": "908bd5e56ffa719a09e8b5cc23ceacf730f6dbc66a60158980b170aaac565085"
+    },
+    {
+      "change_id": "pywpwmxlytsrtzrozlzyumtrspluknsw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record pre-landing review and fixer notes for brief 18",
+      "body": "Add Review & Fixer Notes to llm-dlc/loops/18-jvmcontract-enhancements.md summarizing the boundary null-receiver soundness fix and Python adapter fixes in tpzvrxnp (fb3c750dd017), verification results, and non-blocking follow-ups.",
+      "log_sha256": "f7f5fa6bc5f412d36b77977f2f2249d976b4e51af4291b7e885db24bc5eabc12"
     }
   ],
   "logs": {
@@ -137,6 +160,12 @@
       "bytes": 1975973,
       "lines": 539,
       "gzip_bytes": 531328,
+      "url": null
+    },
+    "f7f5fa6bc5f412d36b77977f2f2249d976b4e51af4291b7e885db24bc5eabc12": {
+      "bytes": 2864454,
+      "lines": 724,
+      "gzip_bytes": 769156,
       "url": null
     }
   },
