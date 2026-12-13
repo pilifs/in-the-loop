@@ -1335,6 +1335,11 @@ Streams that remember a failure and rethrow the same instance make the first cas
   - **Not session history.** This is a new session's first turn, so session history is not the trigger here, unlike turns 08 and 09 in `abaf5e8b`.
   - **The same round's other cases went through.** In the same round, fresh sessions for Commons Text #768, JSON-java #1083 and JSON-java #1078 completed their domain phases without a stop.
   - **What was done.** The entry is held with `--policy provider-filter-stop`, neither retried nor rerouted.
+- **Update 2026-12-13, the shared Codex domain session stopped on Lean and XXH32 proof work (`proof-follow-ups-brief`)**:
+  - **What happened.** Its setup ran on Claude Code (Opus 5.5) and landed with all four tasks ready (`llm-dlc/loops/proof-follow-ups-brief-setup.md`). The domain phase then continued the shared Codex Astra 6.3 session `d338b519` at max effort. The provider's filter stopped it at 13:07:50 UTC: "This content was flagged for possible cybersecurity risk" (`error_during_execution`, 102 steps, 17.4 min, $9.35 this turn; the session stood at $482.38).
+  - **Its lead-up.** Before the stop it had committed a pin of the new Jackson 2.x tip and the Codec XXH32 histories and controls. It had waited on the tip's setup, read the Lean 4.36.0 toolchain source for `decide +kernel`, and opened a prepared verification tarball in Python.
+  - **Session history.** This session had run many earlier turns without a stop: briefs 08-2, 17, 09-2 and 18 today. So this is the second shared domain session to be stopped after a long history, after `abaf5e8b`. Lean over bytecode-level checksums is again in the lead-up, as in the 2026-11-24 cluster.
+  - **What was done.** The entry is held with `--policy provider-filter-stop` (13:10 UTC). It was neither retried nor rerouted, and the queue flags `d338b519` for good. Briefs that named that session (`proof-backlog-sweep`, `apache-kafka-30-pr-project-affinity`) cannot continue it. The watcher's log for the user records how the queue went on.
 - **Closes when**: a later Lean or bytecode-level Codex run has followed these precautions and the outcome, stopped or not, is recorded here, or the user decides how such work is routed (for example to Claude Code runs).
 
 ### VF-060: a job can be exported from a conflicted revision and run on jj's conflict layout
