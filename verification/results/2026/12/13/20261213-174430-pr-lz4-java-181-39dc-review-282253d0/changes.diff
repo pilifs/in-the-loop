@@ -1,0 +1,464 @@
+--- /dev/null
++++ b/verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/runs/20261213-174430-pr-lz4-java-181-39dc-review-282253d0/execution.json
+@@ -0,0 +1,248 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/lz4/lz4-java/pull/181",
++  "revisions": {
++    "parent": "a9c1b3a7d51115694ecee0976884f91cf9053d5a",
++    "fix": "d0106013a0e28ad9b8b70216ff8939ffceddc904"
++  },
++  "job": "20261213-174430-pr-lz4-java-181-39dc-review-282253d0",
++  "planSha256": "ba5ec4d1cb56dad205ef4503c8e21c9869d37cf7c9fdfb742da6c816164f3b22",
++  "handoffSha256": "b106ad019ce27614d76a87da235f5f5e64d2af49eef742a5cecf35c582366ec6",
++  "rows": [
++    {
++      "claim": "unsigned",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "cf65b03e/0f65b03e,c671e7b8/0671e7b8,02cc5d05/02cc5d05,cf65b03e/0f65b03e,663e9a55/063e9a55,02cc5d05/02cc5d05,cf65b03e/0f65b03e"
++      }
++    },
++    {
++      "claim": "zero",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "002e0d32/002e0d32,002e0d32/002e0d32"
++      }
++    },
++    {
++      "claim": "round-trip",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "0a2acfb9,equal:1"
++      }
++    },
++    {
++      "claim": "double-close",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "0a2acfb9,equal:1"
++      }
++    },
++    {
++      "claim": "concatenated",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "0a2acfb9,equal:1"
++      }
++    },
++    {
++      "claim": "decompressor",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "0a2acfb9,equal:1"
++      }
++    },
++    {
++      "claim": "explicit-first",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "0a2acfb9,equal:1"
++      }
++    },
++    {
++      "claim": "explicit-all",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "0a2acfb9,equal:2"
++      }
++    },
++    {
++      "claim": "wrong",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "0a2acfb8,Stream is corrupted@261"
++      }
++    },
++    {
++      "claim": "low",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "061f730c,equal:1"
++      }
++    },
++    {
++      "claim": "unsigned",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "cf65b03e/cf65b03e,c671e7b8/c671e7b8,02cc5d05/02cc5d05,cf65b03e/cf65b03e,663e9a55/663e9a55,02cc5d05/02cc5d05,cf65b03e/cf65b03e"
++      }
++    },
++    {
++      "claim": "zero",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "002e0d32/002e0d32,002e0d32/002e0d32"
++      }
++    },
++    {
++      "claim": "round-trip",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "0a2acfb9,Stream is corrupted@261"
++      }
++    },
++    {
++      "claim": "double-close",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "0a2acfb9,Stream is corrupted@261"
++      }
++    },
++    {
++      "claim": "concatenated",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "0a2acfb9,Stream is corrupted@261"
++      }
++    },
++    {
++      "claim": "decompressor",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "0a2acfb9,Stream is corrupted@261"
++      }
++    },
++    {
++      "claim": "explicit-first",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "0a2acfb9,equal:1"
++      }
++    },
++    {
++      "claim": "explicit-all",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "0a2acfb9,equal:2"
++      }
++    },
++    {
++      "claim": "wrong",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "0a2acfb8,Stream is corrupted@261"
++      }
++    },
++    {
++      "claim": "low",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "061f730c,equal:1"
++      }
++    }
++  ],
++  "roleAdmission": {
++    "eligible": [
++      "unsigned",
++      "zero",
++      "round-trip",
++      "double-close",
++      "concatenated",
++      "decompressor",
++      "explicit-first",
++      "explicit-all",
++      "wrong",
++      "low"
++    ],
++    "blocked": {},
++    "prepared": {
++      "observation": {
++        "requested": {
++          "task": "original-archives",
++          "match": "exact",
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++        },
++        "resolved": {
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++        },
++        "receiptKey": "a45c53fec0101073cefd8023ada37e29bf725fe6910bd1cea3167cc9502e2dc8",
++        "jobReceiptSha256": "6f92466dd1301af8bab565fef46b29b4dc4f9447b7dc105dbe1e0b130cdbe3e2",
++        "revisions": {
++          "parent": "a9c1b3a7d51115694ecee0976884f91cf9053d5a",
++          "fix": "d0106013a0e28ad9b8b70216ff8939ffceddc904"
++        }
++      }
++    },
++    "roleStops": {}
++  },
++  "measurement": {
++    "schema": "project-measurement/v1",
++    "key": "662602c0582b4cb03f2a18eab9270c2a87a5e3adb681ff139ec8b8a2b2283953",
++    "fields": {
++      "plan": "3a54922e297dabd0ea5a4a82b2d9671901af056fa88e236b618bface576c5fdd",
++      "handoff": "a64fd5c49329eebc930bc5c3cbae468be535ad252f3369541c8d9d03e1092f4c",
++      "jdk": "25e77734b842f1d6c818ecb9aba1b98dc97f9e3ff56ac1ada61c715bd7951e65",
++      "orderedClasspaths": "2d5143d58fc11dda338bd5f39ff6b35130fd4511a8dbbbbd90ff5b404e25a115",
++      "caller": "1c9f76dc4baf7479a13a15d9955a9dede52b81785b0542b222025eb72787f6f0",
++      "inputs": "eca1b3ef9c66610e20c120f806a0bd91380b107bb8f793436c5a7eb48062b3f1",
++      "runtime": "f4c645534b407b999fa0117bfc42e286d32c1239b0d4be365148037ca5404ecf",
++      "classOrigins": "8b644c845c01ce66377f6f9ccfbb546ff2d8be2e391ccca00d6b3db499412165",
++      "measurement": "34aaf848ed16e8d1a521414852e5d3bcfb62b2d3fd658fde5a5627e4995dbb10"
++    },
++    "records": {
++      "observations.json": "5804f0e5c2908103a334ff1c6347d13401b390a4aaca5fbc1a7eaf8d60b94854",
++      "runtime.json": "41a679c35acc5016d9bfaa24a4ea8218053469b2d3dcf96520528acef511fdc2"
++    }
++  },
++  "classpath": {
++    "pins": {
++      "parent": [
++        {
++          "file": "parent/lz4-java-base.jar",
++          "sha256": "13eb03feace15ca10f3c97250dca88edd9849793cd2e942962b7b2f8c2cb679c"
++        }
++      ],
++      "fix": [
++        {
++          "file": "fix/lz4-java-head.jar",
++          "sha256": "0685742ab6472a87c449dae4c2319f2108df3e7b6080724a1b739c035f8145e3"
++        }
++      ]
++    }
++  },
++  "observations": "observations.json",
++  "jdk": "21.0.13"
++}
+--- /dev/null
++++ b/verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/runs/20261213-174430-pr-lz4-java-181-39dc-review-282253d0/observations.json
+@@ -0,0 +1,179 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "385a4d9394d9055a200c9e76124e9daf7a319c462d1eb98944068d6018cb1c33",
++  "runtimeSha256": "41a679c35acc5016d9bfaa24a4ea8218053469b2d3dcf96520528acef511fdc2",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "cfebfa3b8814ab2033559f69f9b55ca5fc3616d7739a13811bbf91e451fbd6d2"
++  },
++  "deployments": {
++    "pins": {
++      "callerClasses": {
++        "PublicCaller.class": "79996a0c44cfa753c60d9f7c35559940ff2d7e077f62a0072a8e33f472c67afd",
++        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "unsigned",
++          "outcome": {
++            "return": "cf65b03e/0f65b03e,c671e7b8/0671e7b8,02cc5d05/02cc5d05,cf65b03e/0f65b03e,663e9a55/063e9a55,02cc5d05/02cc5d05,cf65b03e/0f65b03e"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "zero",
++          "outcome": {
++            "return": "002e0d32/002e0d32,002e0d32/002e0d32"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "round-trip",
++          "outcome": {
++            "return": "0a2acfb9,equal:1"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "double-close",
++          "outcome": {
++            "return": "0a2acfb9,equal:1"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "concatenated",
++          "outcome": {
++            "return": "0a2acfb9,equal:1"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "decompressor",
++          "outcome": {
++            "return": "0a2acfb9,equal:1"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "explicit-first",
++          "outcome": {
++            "return": "0a2acfb9,equal:1"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "explicit-all",
++          "outcome": {
++            "return": "0a2acfb9,equal:2"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "wrong",
++          "outcome": {
++            "return": "0a2acfb8,Stream is corrupted@261"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "low",
++          "outcome": {
++            "return": "061f730c,equal:1"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "unsigned",
++          "outcome": {
++            "return": "cf65b03e/cf65b03e,c671e7b8/c671e7b8,02cc5d05/02cc5d05,cf65b03e/cf65b03e,663e9a55/663e9a55,02cc5d05/02cc5d05,cf65b03e/cf65b03e"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "zero",
++          "outcome": {
++            "return": "002e0d32/002e0d32,002e0d32/002e0d32"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "round-trip",
++          "outcome": {
++            "return": "0a2acfb9,Stream is corrupted@261"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "double-close",
++          "outcome": {
++            "return": "0a2acfb9,Stream is corrupted@261"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "concatenated",
++          "outcome": {
++            "return": "0a2acfb9,Stream is corrupted@261"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "decompressor",
++          "outcome": {
++            "return": "0a2acfb9,Stream is corrupted@261"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "explicit-first",
++          "outcome": {
++            "return": "0a2acfb9,equal:1"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "explicit-all",
++          "outcome": {
++            "return": "0a2acfb9,equal:2"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "wrong",
++          "outcome": {
++            "return": "0a2acfb8,Stream is corrupted@261"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "low",
++          "outcome": {
++            "return": "061f730c,equal:1"
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/runs/20261213-174430-pr-lz4-java-181-39dc-review-282253d0/runtime.json
+@@ -0,0 +1,28 @@
++{
++  "cache": "prepared",
++  "jdk": "21.0.13.0+9-tem",
++  "jdkReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
++  "sha256": {
++    "parent/lz4-java-base.jar": "13eb03feace15ca10f3c97250dca88edd9849793cd2e942962b7b2f8c2cb679c",
++    "fix/lz4-java-head.jar": "0685742ab6472a87c449dae4c2319f2108df3e7b6080724a1b739c035f8145e3"
++  },
++  "deployments": {
++    "pins": {
++      "classpath": {
++        "parent": [
++          "parent/lz4-java-base.jar"
++        ],
++        "fix": [
++          "fix/lz4-java-head.jar"
++        ]
++      },
++      "providers": {
++        "net.jpountz.xxhash.StreamingXXHash32": 0,
++        "net.jpountz.xxhash.XXHashFactory": 0,
++        "net.jpountz.lz4.LZ4BlockInputStream": 0,
++        "net.jpountz.lz4.LZ4BlockOutputStream": 0,
++        "net.jpountz.lz4.LZ4Factory": 0
++      }
++    }
++  }
++}
