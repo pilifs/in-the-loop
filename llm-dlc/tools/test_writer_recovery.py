@@ -5,17 +5,20 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest import mock
 
 from capture_store import CaptureStore
-from commit_writer import Authority, LINE, WriterError
+from commit_writer import Authority, JOURNAL, LINE, WriterError
 import queue_state
 import run_record
 import single_run
 import sync
 from test_writer_workflows import Outage
+from writer_ledger import Ledger
+import writer_migration
 import writer_polls
 import writer_recovery
 import writer_runs
@@ -139,6 +142,7 @@ with ExitStack() as stack:
             with self.assertRaisesRegex(WriterError, "existing authority"):
                 writer_recovery.restore(fresh, backup)
 
+    @cost("tool")
     def test_pre_admission_rollback_verifies_backup_cancels_unstarted_launch_and_retires_refs(self):
         host = Outage(self, baseline_files={"brief.md": "# Approved brief\n"}, initialize=False)
         qpath = host.root / queue_state.QUEUE
@@ -212,6 +216,57 @@ with ExitStack() as stack:
             self.assertEqual(ledger.command(cmd["id"])["state"], "cancelled")
             self.assertEqual(ledger.consumer_progress("launch")[0]["outstanding"], 0)
         self.assertEqual(cli("status")["mode"]["mode"], "uninitialized")
+
+        # Reinstall over a rollback made by the original command. Both installations can
+        # name the same brief and repository, but the later one approves the new bytes.
+        head = host.fixture.commit("Revise the brief", {"brief.md": "# Revised brief\n"})
+        args = ("init", "--base", head, "--repository", "rollback-demo")
+        with mock.patch("writer_attention.record_report", side_effect=WriterError("import interrupted")):
+            self.assertIn("import interrupted", cli(*args, expect=1))
+        self.assertEqual(writer_recovery.refs(host.authority), {})
+        with host.authority.ledger() as ledger:
+            self.assertEqual(ledger.command(cmd["id"])["state"], "cancelled")
+
+        # A lost ref transaction leaves a staged baseline, never a live partial installation.
+        with mock.patch.object(Authority, "transaction", side_effect=WriterError("refs interrupted")):
+            self.assertIn("refs interrupted", cli(*args, expect=1))
+        self.assertIsNone(writer_workspace.configured(sibling))
+        self.assertEqual(writer_recovery.refs(host.authority), {})
+        (retired,) = host.authority.directory.glob("retired-*/events.sqlite")
+        with Ledger(retired) as prior:
+            self.assertEqual(prior.command(cmd["id"])["state"], "cancelled")
+            self.assertEqual(prior.cursor(), receipt["retiredRefs"][JOURNAL])
+
+        installed = cli(*args)
+        self.assertEqual(installed["mode"]["mode"], "paused")
+        self.assertEqual(cli(*args)["import"], installed["import"])
+        self.assertEqual(cli("activate", "--version", "1")["tip"], head)
+        self.assertEqual(writer_workspace.configured(sibling).baseline()["after"], head)
+        journal = subprocess.check_output(["git", "-C", str(host.root), "rev-parse", JOURNAL], text=True).strip()
+        with host.authority.ledger() as ledger:
+            self.assertEqual(ledger.cursor(), journal)
+            self.assertIsNone(ledger.command(cmd["id"]))
+            self.assertEqual(ledger.status(), [])
+            selected = ledger.selected("brief/case-one")
+            self.assertEqual(selected["generation"], 1)
+            decision = ledger.command(selected["command"])["payload"]
+            self.assertEqual(writer_runs.brief_file(host.authority, decision).read_bytes(), b"# Revised brief\n")
+
+    def test_reinstall_keeps_a_ledger_with_unfinished_work_in_place(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "events.sqlite"
+            with Ledger(path) as ledger:
+                baseline = {"id": "init", "kind": "WriterInitialized", "descriptor": "initial"}
+                ledger.advance(None, "initial", baseline, [])
+                ledger.issue("repo", "leg", "ContinueRun", "run/one", {}, ["launch"])
+            with self.assertRaisesRegex(WriterError, "unretired commands"):
+                writer_migration.archive_retired_ledger(path)
+            with Ledger(path) as ledger:
+                self.assertEqual(ledger.command("leg")["state"], "recorded")
+                ledger.answer("leg", "cancelled", {})
+            with self.assertRaisesRegex(WriterError, "unsettled effects"):
+                writer_migration.archive_retired_ledger(path)
+            self.assertEqual(list(path.parent.glob("retired-*")), [])
 
     def test_pre_admission_rollback_refuses_after_admitted_commit_or_in_flight_launch(self):
         # 1. Refuses once a ContinueRun has already been reserved (state=launching).

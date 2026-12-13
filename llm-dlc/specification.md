@@ -681,6 +681,14 @@ exact parent, queue and outstanding remote intents. This is one ref transaction.
 alert keys and approved brief contents durable identities, preserves the held queue, and leaves past requests as
 observations. `writer polling status --queue brief-queue` also reports the last handled wake.
 
+Before any commit attempt, `writer rollback --backup DIR` can retire a paused installation at its verified
+baseline. It cancels unstarted launches, preserves the ledger and returns routing to the previous writer.
+To install again, use `writer init --base SHA` at the current integration parent. It checks for surviving refs,
+a pending restore, commit attempts and unsettled work. Recover those first if reported. A settled ledger stays
+under `itl-writer-v1/retired-*/events.sqlite` in the common Git directory. The new baseline and its queue
+approvals are ready before the ref transaction selects the writer. If the import or ref transaction fails,
+retry initialization at the current parent. A successful installation starts paused.
+
 To roll back an active generation, pause it, reconcile its receipts, back it up and activate a compatible
 version at that same tip. An unsupported version leaves the line paused. Restore the backup to an empty
 authority to rehearse a cold recovery. The bundle carries the ref history. The private database and input

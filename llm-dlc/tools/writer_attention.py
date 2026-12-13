@@ -11,8 +11,13 @@ from commit_writer import key
 
 def observe(authority, before, actions, observations):
     repo = authority.baseline()["repository"]
+    with authority.ledger() as ledger:
+        record_job_actions(ledger, repo, before, actions)
+
+
+def record_job_actions(ledger, repo, before, actions):
     prior = before.get("jobActions") or {}
-    with authority.ledger() as ledger, ledger.transaction():
+    with ledger.transaction():
         for token, row in actions.items():
             if token not in prior:
                 last = ledger.db.execute(
@@ -51,7 +56,12 @@ def observe(authority, before, actions, observations):
 
 def record_interventions(authority, report):
     repo = authority.baseline()["repository"]
-    with authority.ledger() as ledger, ledger.transaction():
+    with authority.ledger() as ledger:
+        return record_report(ledger, repo, report)
+
+
+def record_report(ledger, repo, report):
+    with ledger.transaction():
         for item in report["events"]:
             cause = key([item["run"], item["kind"], sorted(item["sources"], key=lambda x: (x["source"], x["id"]))])
             ledger.fact(

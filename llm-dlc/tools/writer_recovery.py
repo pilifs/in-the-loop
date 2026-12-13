@@ -372,7 +372,7 @@ def rollback(services, authority, directory):
     if set(hold) != expected_ref_names:
         raise WriterError("pre-admission rollback requires a backup with only the four baseline writer refs")
     reason = "superseded by pre-admission rollback"
-    with writer_migration.old_writers(services, root), authority.lock(), authority.effect_lock(exclusive=True):
+    with writer_migration.old_writers(services, root), authority.effect_lock(exclusive=True), authority.lock():
         if not authority.ref(BASE):
             raise WriterError("no local writer installation to roll back")
         mode = authority.mode()
@@ -468,6 +468,8 @@ def rollback(services, authority, directory):
                 superseded.append({"event": event_id, "consumer": "launch"})
             if ledger.db.execute("SELECT count(*) FROM deliveries WHERE state!='done'").fetchone()[0]:
                 raise WriterError("pre-admission rollback left unsettled deliveries")
+        # A verified live installation has finished any restore that created it.
+        (authority.directory / "restore-intent").unlink(missing_ok=True)
         authority.transaction([f"delete {ref} {oid}" for ref, oid in sorted(live.items())])
         if refs(authority):
             raise WriterError("writer refs remained after pre-admission rollback")

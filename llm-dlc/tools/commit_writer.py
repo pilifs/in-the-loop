@@ -133,7 +133,9 @@ class Authority:
     def transaction(self, lines):
         self.call("update-ref", "--stdin", data=("\n".join(["start", *lines, "prepare", "commit", ""])).encode())
 
-    def initialize(self, base, repository=None, binding_index=None, *, migration=None):
+    def initialize(
+        self, base, repository=None, binding_index=None, *, migration=None, prepare_ledger=None, existing_only=False
+    ):
         base = full_sha(base)
         self.call("cat-file", "-e", base + "^{commit}")
         if binding_index:
@@ -155,7 +157,10 @@ class Authority:
                     and binding_index != doc.get("bindingIndex")
                 ):
                     raise WriterError("this authority already has a different baseline")
+                self._baseline = doc
                 return doc
+            if existing_only:
+                raise WriterError("writer retired during initialization. Retry from the current integration parent")
             doc = {
                 "schema": FORMAT,
                 "repository": identifier(repository or uuid.uuid4().hex),
@@ -184,7 +189,10 @@ class Authority:
                     }
                 )
                 writes.append(f"create {CONTROL} {barrier}")
+            if prepare_ledger is not None:
+                prepare_ledger(self, doc, oid)
             self.transaction(writes)
+            self._baseline = doc
             return doc
 
     def baseline(self):
@@ -387,6 +395,12 @@ class Authority:
             **detail,
         }
 
+    @staticmethod
+    def index_descriptor(ledger, doc, oid):
+        event = {**doc, "id": key([doc["repository"], doc["line"], oid]), "descriptor": oid}
+        consumers = EFFECTS if doc["kind"] == "CommitLanded" else ()
+        return ledger.advance(doc["previous"], oid, event, consumers)
+
     def reconcile(self, ledger):
         """Walk only descriptors beyond the cursor. A restart after Git acceptance rediscovers the landing."""
         inserted = 0
@@ -410,8 +424,7 @@ class Authority:
                 previous = doc["previous"]
                 if previous and self.read(previous)[0]["after"] != doc["before"]:
                     raise WriterError("journal transition has an unexpected old SHA")
-                event = {**doc, "id": key([doc["repository"], doc["line"], oid]), "descriptor": oid}
-                if not ledger.advance(previous, oid, event, EFFECTS if doc["kind"] == "CommitLanded" else ()):
+                if not self.index_descriptor(ledger, doc, oid):
                     break
                 inserted += 1
             else:

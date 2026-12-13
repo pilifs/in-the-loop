@@ -314,8 +314,10 @@ without dispatch. An operator can activate a compatible writer against this exac
 accepted and pending cuts, commands and verified prepared inputs. A restored instance begins paused. A narrow
 pre-admission `sync.py writer rollback --backup DIR` retires a paused, unadvanced installation back to the previous
 writer in one exclusive window after verifying its backup, reconciling unstarted launch intents and removing the four
-baseline refs atomically while preserving `itl-writer-v1/` on disk; rollback refuses once any commit attempt or
-in-flight effect exists.
+baseline refs atomically while preserving `itl-writer-v1/` on disk. Rollback refuses once any commit attempt or
+in-flight effect exists. On reinstallation the migration checks the retired ledger and preserves it in a private
+`retired-*/` directory. It imports the current approvals and observations into a fresh database before creating
+the four refs. The new journal starts at the new baseline even if the repository name and brief IDs are reused.
 [Cutover](llm-dlc/tools/writer_migration.py) · [Backup and restore](llm-dlc/tools/writer_recovery.py)
 
 The site worker builds its release view from the annotated tag and advances its visible local selection only
