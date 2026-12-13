@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-13T13:15:13.353Z",
-  "duration_seconds": 2404067,
+  "ended": "2026-12-13T13:17:48.402Z",
+  "duration_seconds": 2404222,
   "stats": {
     "turns": 3996,
-    "api_calls": 17629,
-    "tool_calls": 15343,
+    "api_calls": 17631,
+    "tool_calls": 15345,
     "tool_errors": 156,
     "compactions": 41,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 43678,
-      "output_tokens": 7175420,
-      "cache_read_input_tokens": 5596426503,
-      "cache_creation_input_tokens": 25185083
+      "input_tokens": 43682,
+      "output_tokens": 7176165,
+      "cache_read_input_tokens": 5597349790,
+      "cache_creation_input_tokens": 25186295
     }
   },
   "tools": {
-    "Bash": 14728,
+    "Bash": 14730,
     "SendMessage": 297,
     "Edit": 96,
     "ToolSearch": 50,
@@ -687,24 +687,24 @@
     {
       "index": 41,
       "started": "2026-12-13T01:24:36.067Z",
-      "ended": "2026-12-13T13:15:13.353Z",
+      "ended": "2026-12-13T13:17:48.402Z",
       "turns": 114,
-      "api_calls": 439,
+      "api_calls": 441,
       "usage": {
-        "input_tokens": 1108,
-        "output_tokens": 165590,
-        "cache_read_input_tokens": 135664549,
-        "cache_creation_input_tokens": 447496
+        "input_tokens": 1112,
+        "output_tokens": 166335,
+        "cache_read_input_tokens": 136587836,
+        "cache_creation_input_tokens": 448708
       },
-      "peak_context_tokens": 461339
+      "peak_context_tokens": 462551
     }
   ],
   "log": {
-    "sha256": "7eaee732506e0a5bed9668e2fc293f9ed93fb93438ff8ac74e6a428d66a1c70e",
-    "bytes": 280815728,
-    "lines": 164466,
-    "gzip_bytes": 44629192,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/7eaee732506e0a5bed9668e2fc293f9ed93fb93438ff8ac74e6a428d66a1c70e.jsonl.gz"
+    "sha256": "5a157f1d6c1f8e3fbecbd23f7bce4ee3939f097a7eae519d99b771be10e0e635",
+    "bytes": 280849197,
+    "lines": 164486,
+    "gzip_bytes": 44634213,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/5a157f1d6c1f8e3fbecbd23f7bce4ee3939f097a7eae519d99b771be10e0e635.jsonl.gz"
   },
   "subagents": [
     {
@@ -50743,6 +50743,14 @@
       "summary": "Bring the script inventory up to the landed scripts",
       "body": "The landing of the workspace foundation-domain-streams left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/experiments/proof-follow-ups/inputs.py, verification/experiments/proof-follow-ups/witness.py, verification/setups/proof-follow-ups-tip/tip.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
       "log_sha256": "7eaee732506e0a5bed9668e2fc293f9ed93fb93438ff8ac74e6a428d66a1c70e"
+    },
+    {
+      "change_id": "qrtpsmoqqnooqtytnvptkumsmvmpyqqu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "5a157f1d6c1f8e3fbecbd23f7bce4ee3939f097a7eae519d99b771be10e0e635"
     }
   ],
   "logs": {
@@ -57685,6 +57693,12 @@
       "lines": 87830,
       "gzip_bytes": 22545864,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/59fa9ab205af020e6319ef2162cc453e6c1ac041bb2e82608959c2f8a6b1ff17.jsonl.gz"
+    },
+    "5a157f1d6c1f8e3fbecbd23f7bce4ee3939f097a7eae519d99b771be10e0e635": {
+      "bytes": 280849197,
+      "lines": 164486,
+      "gzip_bytes": 44634213,
+      "url": null
     },
     "5a355d2db29dca8ac81486807f93db35329a894b0615fb23ea11d018716f1c38": {
       "bytes": 58025092,
