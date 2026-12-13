@@ -1,54 +1,59 @@
 {
   "schema": "llm-trace-metrics/v2",
   "session_id": "01a27080-c972-72b2-9d92-5aada629b2fc",
-  "source": {"log_sha256":"7db995ba3e9a4e230a6c90df850182d6597629553755a92ecbc7d714c4884f01","log_lines":758,"redaction_policy":11},
+  "source": {"log_sha256":"8970ed75c9c6790372c913d727b9755aa07ecea5b8c3148c6979f30ca38b525e","log_lines":1409,"redaction_policy":11},
   "pricing_as_of": "2026-11-15",
-  "totals": {"prompts":1,"commands":0,"commits":2,"compactions":0,"subagents":0,"tool_errors":7,"peak_context_tokens":187847,"api_calls":103,"tool_calls":181,"input_tokens":167114,"output_tokens":21229,"thinking_tokens":2607,"cache_read_tokens":13095424,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":7.424241,"uncached_usd":106.949464,"unpriced_calls":0},
+  "totals": {"prompts":1,"commands":0,"commits":4,"compactions":0,"subagents":0,"tool_errors":9,"peak_context_tokens":263522,"api_calls":186,"tool_calls":332,"input_tokens":224440,"output_tokens":47273,"thinking_tokens":7669,"cache_read_tokens":31891712,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":16.443127,"uncached_usd":258.820136,"unpriced_calls":0},
   "after_last_commit": {"api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0},
-  "time": {"elapsed_ms":854941,"agent_ms":853599,"model_ms":656233,"tool_ms":696714,"busy_ms":853599,"compaction_ms":0,"paused_ms":0},
+  "time": {"elapsed_ms":1728123,"agent_ms":1726781,"model_ms":1423360,"tool_ms":1503478,"busy_ms":1726781,"compaction_ms":0,"paused_ms":0},
   "reported": null,
   "by_model": [
-    {"model":"gpt-6.3-astra","api_calls":103,"tool_calls":181,"input_tokens":167114,"output_tokens":21229,"thinking_tokens":2607,"cache_read_tokens":13095424,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":7.424241,"uncached_usd":106.949464,"unpriced_calls":0}
+    {"model":"gpt-6.3-astra","api_calls":186,"tool_calls":332,"input_tokens":224440,"output_tokens":47273,"thinking_tokens":7669,"cache_read_tokens":31891712,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":16.443127,"uncached_usd":258.820136,"unpriced_calls":0}
   ],
   "by_effort": [
-    {"effort":"max","api_calls":103,"tool_calls":181,"input_tokens":167114,"output_tokens":21229,"thinking_tokens":2607,"cache_read_tokens":13095424,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":7.424241,"uncached_usd":106.949464,"unpriced_calls":0}
+    {"effort":"max","api_calls":186,"tool_calls":332,"input_tokens":224440,"output_tokens":47273,"thinking_tokens":7669,"cache_read_tokens":31891712,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":16.443127,"uncached_usd":258.820136,"unpriced_calls":0}
   ],
   "by_tool": [
-    {"name":"exec","calls":103,"errors":0,"no_result":1,"total_ms":247004,"median_ms":785,"max_ms":13171,"result_chars":546315},
-    {"name":"Bash","calls":78,"errors":7,"no_result":0,"total_ms":857278,"median_ms":1,"max_ms":281481,"result_chars":608279}
+    {"name":"exec","calls":186,"errors":0,"no_result":1,"total_ms":433458,"median_ms":718,"max_ms":13171,"result_chars":715334},
+    {"name":"Bash","calls":146,"errors":9,"no_result":0,"total_ms":1899281,"median_ms":1,"max_ms":337627,"result_chars":787770}
   ],
   "by_bash_family": [
-    {"family":"sed","calls":20,"errors":2,"no_result":0,"total_ms":39510,"median_ms":0,"max_ms":38987,"result_chars":345052},
-    {"family":"python3","calls":15,"errors":1,"no_result":0,"total_ms":175303,"median_ms":2997,"max_ms":41215,"result_chars":26304},
-    {"family":"ls","calls":9,"errors":2,"no_result":0,"total_ms":215,"median_ms":0,"max_ms":110,"result_chars":67477},
-    {"family":"rg","calls":8,"errors":0,"no_result":0,"total_ms":614,"median_ms":1,"max_ms":610,"result_chars":35697},
-    {"family":"cat","calls":7,"errors":0,"no_result":0,"total_ms":38482,"median_ms":1,"max_ms":38479,"result_chars":54129},
-    {"family":"jj","calls":5,"errors":1,"no_result":0,"total_ms":554926,"median_ms":68377,"max_ms":281481,"result_chars":26174},
+    {"family":"python3","calls":36,"errors":3,"no_result":0,"total_ms":833805,"median_ms":3234,"max_ms":337627,"result_chars":60972},
+    {"family":"sed","calls":27,"errors":2,"no_result":0,"total_ms":39743,"median_ms":0,"max_ms":38987,"result_chars":395350},
+    {"family":"ls","calls":20,"errors":2,"no_result":0,"total_ms":408,"median_ms":0,"max_ms":130,"result_chars":85833},
+    {"family":"cat","calls":14,"errors":0,"no_result":0,"total_ms":38795,"median_ms":0,"max_ms":38479,"result_chars":60032},
+    {"family":"rg","calls":14,"errors":0,"no_result":0,"total_ms":615,"median_ms":0,"max_ms":610,"result_chars":53507},
+    {"family":"jj","calls":8,"errors":1,"no_result":0,"total_ms":878005,"median_ms":68377,"max_ms":317551,"result_chars":44822},
+    {"family":"git","calls":7,"errors":1,"no_result":0,"total_ms":1,"median_ms":0,"max_ms":1,"result_chars":23495},
     {"family":"ps","calls":4,"errors":0,"no_result":0,"total_ms":10111,"median_ms":2380,"max_ms":3316,"result_chars":2052},
-    {"family":"git","calls":3,"errors":1,"no_result":0,"total_ms":0,"median_ms":0,"max_ms":0,"result_chars":15954},
-    {"family":"mkdir","calls":2,"errors":0,"no_result":0,"total_ms":543,"median_ms":543,"max_ms":543,"result_chars":2271},
-    {"family":"cp","calls":1,"errors":0,"no_result":0,"total_ms":37480,"median_ms":37480,"max_ms":37480,"result_chars":6004},
-    {"family":"date","calls":1,"errors":0,"no_result":0,"total_ms":1,"median_ms":1,"max_ms":1,"result_chars":4240},
+    {"family":"cp","calls":3,"errors":0,"no_result":0,"total_ms":96986,"median_ms":37480,"max_ms":59164,"result_chars":12974},
+    {"family":"date","calls":3,"errors":0,"no_result":0,"total_ms":1,"median_ms":0,"max_ms":1,"result_chars":7769},
+    {"family":"mkdir","calls":3,"errors":0,"no_result":0,"total_ms":543,"median_ms":0,"max_ms":543,"result_chars":2798},
+    {"family":"grep","calls":2,"errors":0,"no_result":0,"total_ms":24,"median_ms":24,"max_ms":24,"result_chars":14122},
+    {"family":"comm","calls":1,"errors":0,"no_result":0,"total_ms":104,"median_ms":104,"max_ms":104,"result_chars":4228},
     {"family":"find","calls":1,"errors":0,"no_result":0,"total_ms":1,"median_ms":1,"max_ms":1,"result_chars":6456},
-    {"family":"grep","calls":1,"errors":0,"no_result":0,"total_ms":24,"median_ms":24,"max_ms":24,"result_chars":9919},
-    {"family":"pwd","calls":1,"errors":0,"no_result":0,"total_ms":68,"median_ms":68,"max_ms":68,"result_chars":6550}
+    {"family":"head","calls":1,"errors":0,"no_result":0,"total_ms":71,"median_ms":71,"max_ms":71,"result_chars":3115},
+    {"family":"pwd","calls":1,"errors":0,"no_result":0,"total_ms":68,"median_ms":68,"max_ms":68,"result_chars":6550},
+    {"family":"shell","calls":1,"errors":0,"no_result":0,"total_ms":0,"median_ms":0,"max_ms":0,"result_chars":3695}
   ],
   "by_cache_cause": [],
   "by_day": [
-    {"date":"2026-12-13","api_calls":103,"tool_calls":181,"input_tokens":167114,"output_tokens":21229,"thinking_tokens":2607,"cache_read_tokens":13095424,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":7.424241,"uncached_usd":106.949464,"unpriced_calls":0}
+    {"date":"2026-12-13","api_calls":186,"tool_calls":332,"input_tokens":224440,"output_tokens":47273,"thinking_tokens":7669,"cache_read_tokens":31891712,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":16.443127,"uncached_usd":258.820136,"unpriced_calls":0}
   ],
   "windows": [
-    {"index":0,"started":"2026-12-13T17:43:40.011Z","ended":"2026-12-13T17:57:53.610Z","prompts":1,"peak_context_tokens":187847,"api_calls":103,"tool_calls":181,"input_tokens":167114,"output_tokens":21229,"thinking_tokens":2607,"cache_read_tokens":13095424,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":7.424241,"uncached_usd":106.949464,"unpriced_calls":0}
+    {"index":0,"started":"2026-12-13T17:43:40.011Z","ended":"2026-12-13T18:12:26.792Z","prompts":1,"peak_context_tokens":263522,"api_calls":186,"tool_calls":332,"input_tokens":224440,"output_tokens":47273,"thinking_tokens":7669,"cache_read_tokens":31891712,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":16.443127,"uncached_usd":258.820136,"unpriced_calls":0}
   ],
   "compactions": [],
   "pauses": [],
   "commits": [
-    {"index":0,"change_id":"qunrkwukwpyoswutryulyywxnutyxlwp","summary":"Register both JVM follow-ups and pin inputs (verification pending)","log_sha256":"610efe2f2611f1d93e87841ddc58bfcb9ed59c4a7de3d05dce496fc1db24d322","log_lines":517,"log_bytes":1277309,"log_gzip_bytes":275860,"ts":"2026-12-13T17:53:01.848Z","api_calls":72,"tool_calls":127,"input_tokens":143350,"output_tokens":14345,"thinking_tokens":1235,"cache_read_tokens":7708544,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":4.804016,"uncached_usd":63.388952,"unpriced_calls":0,"prompts":1,"agent_ms":853599,"tool_errors":5},
-    {"index":1,"change_id":"zwunqonyxsrurylosumnnxxlrpxqumuo","summary":"Check Jackson getter orders on seven sides (verification pending)","log_sha256":"7db995ba3e9a4e230a6c90df850182d6597629553755a92ecbc7d714c4884f01","log_lines":758,"log_bytes":1542432,"log_gzip_bytes":317034,"ts":"2026-12-13T17:57:53.610Z","api_calls":31,"tool_calls":54,"input_tokens":23764,"output_tokens":6884,"thinking_tokens":1372,"cache_read_tokens":5386880,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.620225,"uncached_usd":43.560512,"unpriced_calls":0,"prompts":0,"agent_ms":0,"tool_errors":2}
+    {"index":0,"change_id":"qunrkwukwpyoswutryulyywxnutyxlwp","summary":"Register both JVM follow-ups and pin inputs (verification pending)","log_sha256":"610efe2f2611f1d93e87841ddc58bfcb9ed59c4a7de3d05dce496fc1db24d322","log_lines":517,"log_bytes":1277309,"log_gzip_bytes":275860,"ts":"2026-12-13T17:53:01.848Z","api_calls":72,"tool_calls":127,"input_tokens":143350,"output_tokens":14345,"thinking_tokens":1235,"cache_read_tokens":7708544,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":4.804016,"uncached_usd":63.388952,"unpriced_calls":0,"prompts":1,"agent_ms":1726781,"tool_errors":5},
+    {"index":1,"change_id":"zwunqonyxsrurylosumnnxxlrpxqumuo","summary":"Check Jackson getter orders on seven sides (verification pending)","log_sha256":"7db995ba3e9a4e230a6c90df850182d6597629553755a92ecbc7d714c4884f01","log_lines":758,"log_bytes":1542432,"log_gzip_bytes":317034,"ts":"2026-12-13T17:57:53.610Z","api_calls":31,"tool_calls":55,"input_tokens":23764,"output_tokens":6884,"thinking_tokens":1372,"cache_read_tokens":5386880,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.620225,"uncached_usd":43.560512,"unpriced_calls":0,"prompts":0,"agent_ms":0,"tool_errors":2},
+    {"index":2,"change_id":"wnluurlomsyzzxppvrvopwppnlulolzq","summary":"Bind lz4 JVMs and cross-read block files (verification pending)","log_sha256":"28c33207b1757ea5098318003e3d5268dbe959b28a6d24321b2543eb2694e4f5","log_lines":1328,"log_bytes":2185002,"log_gzip_bytes":412939,"ts":"2026-12-13T18:11:02.848Z","api_calls":73,"tool_calls":132,"input_tokens":51965,"output_tokens":24262,"thinking_tokens":4572,"cache_read_tokens":16195456,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":7.864385,"uncached_usd":130.949848,"unpriced_calls":0,"prompts":0,"agent_ms":0,"tool_errors":2},
+    {"index":3,"change_id":"qupwkxszquorqzyuvuwkswuplpzqryxw","summary":"Check both standalone report callers (verification pending)","log_sha256":"8970ed75c9c6790372c913d727b9755aa07ecea5b8c3148c6979f30ca38b525e","log_lines":1409,"log_bytes":2251320,"log_gzip_bytes":422488,"ts":"2026-12-13T18:12:26.792Z","api_calls":10,"tool_calls":18,"input_tokens":5361,"output_tokens":1782,"thinking_tokens":490,"cache_read_tokens":2600832,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.154501,"uncached_usd":20.920824,"unpriced_calls":0,"prompts":0,"agent_ms":0,"tool_errors":0}
   ],
   "prompts": [
-    {"index":0,"kind":"human","ts":"2026-12-13T17:43:40.011Z","end":"2026-12-13T17:57:53.610Z","line":13,"window":0,"commit":0,"chars":952,"text":"Review and implement `~/code/in-the-loop/.git/itl-writer-v1/run-inputs/1afd723e785426057e56e33d7984e3d562652ffce3fe51b9b398e3a64c363a71`. Be aspirational with how you approach the work to maximize qu…","api_calls":103,"tool_calls":181,"input_tokens":167114,"output_tokens":21229,"thinking_tokens":2607,"cache_read_tokens":13095424,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":7.424241,"uncached_usd":106.949464,"unpriced_calls":0,"tool_errors":7,"models":["gpt-6.3-astra"],"agent_ms":853599,"model_ms":656233,"tool_ms":696714,"busy_ms":853599,"peak_context_tokens":187847,"efforts":["max"],"by_model":[{"model":"gpt-6.3-astra","api_calls":103,"usd":7.424241}]}
+    {"index":0,"kind":"human","ts":"2026-12-13T17:43:40.011Z","end":"2026-12-13T18:12:26.792Z","line":13,"window":0,"commit":0,"chars":952,"text":"Review and implement `~/code/in-the-loop/.git/itl-writer-v1/run-inputs/1afd723e785426057e56e33d7984e3d562652ffce3fe51b9b398e3a64c363a71`. Be aspirational with how you approach the work to maximize qu…","api_calls":186,"tool_calls":332,"input_tokens":224440,"output_tokens":47273,"thinking_tokens":7669,"cache_read_tokens":31891712,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":16.443127,"uncached_usd":258.820136,"unpriced_calls":0,"tool_errors":9,"models":["gpt-6.3-astra"],"agent_ms":1726781,"model_ms":1423360,"tool_ms":1503478,"busy_ms":1726781,"peak_context_tokens":263522,"efforts":["max"],"by_model":[{"model":"gpt-6.3-astra","api_calls":186,"usd":16.443127}]}
   ],
-  "events": {"schema":"llm-trace-metrics-events/v1","calls":103,"tools":181,"bytes":112477,"sha256":"404c8fcff1dfd6aa54a77e7a5e9ff198f0e9998a5473c34245ce5cc9472c08ae"},
+  "events": {"schema":"llm-trace-metrics-events/v1","calls":186,"tools":332,"bytes":203265,"sha256":"c6e0077fa539a24d7b072eca99cd21d56d00efede29c76890e88c7e1a0270f16"},
   "cache_events": []
 }
