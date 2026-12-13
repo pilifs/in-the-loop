@@ -36,6 +36,25 @@ The baseline used the unchanged library tree in `1586421e619b35b5a4885b386c1d210
 
 Example 346 stopped at the original 120-second checker deadline. This run preserves that outcome and leaves the unmodified checker there. A different circuit implementation on identical inputs justifies a separate after measurement.
 
+ThreeTen reached the 600-second native deadline with CaDiCaL. Its historical command used Bitwuzla finite. The new baseline standardizes on CaDiCaL and retains its first timeout. Only a changed implementation on the same pinned domain can support a matched follow-up.
+
+## First implementation
+
+`3c57169e2e10d8a86745d7360e172e81fb1abcac` covers native setup, caching and the first JDK and array changes. [Ownership](../../lib/README.md#who-owns-which-decision) · [Architecture](../../ARCHITECTURE.md#3-run-the-controls-and-the-checker). The affected run `3c733ffb83b042a6ac3ca80197c8a4e8` passed 2,506 checks across 132 targets, with 21 skips. The revised missing-catch test separates an independently reproduced signed overflow from the missing exception handler. Both behaviors require JVM replay.
+
+## Original caller jobs
+
+[Deployment digests](../../verification/experiments/jvmcontract-18/deployments.json) · [Offline commands](../../verification/experiments/jvmcontract-18/gates.manifest.json) · [Checker and JVM adapter](../../verification/experiments/jvmcontract-18/pr_gates.py). JSON-java archives whose containers differ have all entries checked against the original execution's recorded entry digest. A single case runs the original claim on each side with a registered JVM readback, a matching positive assertion on a sampled input and a deliberately false assertion. Identical positive invocations use the same observed execution.
+
+- codec-434 `20261213-082849-jvmcontract-18-pr-ga-codec-434-b7cbc43f`
+- codec-455 `20261213-082849-jvmcontract-18-pr-ga-codec-455-99bb428b`
+- jackson-1698 `20261213-082849-jvmcontract-18-pr-ga-jackson-1698-ca2fe738`
+- jackson-1772 `20261213-082849-jvmcontract-18-pr-ga-jackson-1772-c4153586`
+- json-1078 `20261213-082849-jvmcontract-18-pr-ga-json-1078-1cae8732`
+- json-1083 `20261213-082849-jvmcontract-18-pr-ga-json-1083-1945d325`
+- json-1083-fragment `20261213-082849-jvmcontract-18-pr-ga-json-1083-fragment-8c2f1746`
+- collections-731 `20261213-082849-jvmcontract-18-pr-ga-collections-731-f6567e24`
+
 ## Stopping point
 
 Open. The four implementation slices, matched measurements and watcher landing are outstanding. Each unsuccessful proof retains its first stop and the condition for a later attempt.

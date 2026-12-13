@@ -13,25 +13,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-11T06:47:00.510Z",
-  "ended": "2026-12-13T08:33:25.763Z",
-  "duration_seconds": 179185,
+  "ended": "2026-12-13T08:41:22.419Z",
+  "duration_seconds": 179662,
   "stats": {
     "turns": 13,
-    "api_calls": 1707,
-    "tool_calls": 4643,
-    "tool_errors": 109,
+    "api_calls": 1744,
+    "tool_calls": 4715,
+    "tool_errors": 110,
     "compactions": 9,
     "peak_context_tokens": 551049,
     "usage": {
-      "input_tokens": 3550492,
-      "output_tokens": 837239,
-      "cache_read_input_tokens": 417577472,
+      "input_tokens": 3573466,
+      "output_tokens": 853766,
+      "cache_read_input_tokens": 435075456,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2812,
-    "exec": 1613,
+    "Bash": 2848,
+    "exec": 1649,
     "apply_patch": 144,
     "wait": 73,
     "sleep": 1
@@ -237,24 +237,24 @@
     {
       "index": 9,
       "started": "2026-12-13T04:42:25.100Z",
-      "ended": "2026-12-13T08:33:25.763Z",
+      "ended": "2026-12-13T08:41:22.419Z",
       "turns": 2,
-      "api_calls": 256,
+      "api_calls": 293,
       "usage": {
-        "input_tokens": 765784,
-        "output_tokens": 86141,
-        "cache_read_input_tokens": 73946880,
+        "input_tokens": 788758,
+        "output_tokens": 102668,
+        "cache_read_input_tokens": 91444864,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 468975
+      "peak_context_tokens": 505023
     }
   ],
   "log": {
-    "sha256": "bafb26de61f638d535691d890369aad0c3b679cb30e5cbcad04336826228b1e7",
-    "bytes": 33318579,
-    "lines": 14904,
-    "gzip_bytes": 6497541,
-    "path": "llm-dlc/traces/01a263da-e69f-7f21-9b83-4e92067fd17d/logs/bafb26de61f638d535691d890369aad0c3b679cb30e5cbcad04336826228b1e7.jsonl.gz"
+    "sha256": "56493c7c8e6460c526c8088ccbfe434e00a5eba454d4de3952a9cd39aeb5a04f",
+    "bytes": 33775624,
+    "lines": 15188,
+    "gzip_bytes": 6560145,
+    "path": "llm-dlc/traces/01a263da-e69f-7f21-9b83-4e92067fd17d/logs/56493c7c8e6460c526c8088ccbfe434e00a5eba454d4de3952a9cd39aeb5a04f.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -625,6 +625,14 @@
       "summary": "Load legacy JVM classes and streamline strict native checks",
       "body": "Bind JDK 8 bootstrap classes and proof identities, share immutable archive and image indexes, cache compiled observers and wait for child exit without polling on Linux. Defer JBMC staging and replay until needed. Index dispatch, solver inputs and call resolution, enforce conflict limits inside CaDiCaL and bound solver probes. Model array fill, guarded primitive copies, checked ranges, symbolic standard charset slices and additional JDK bodies. Keep unqualified exception details opaque.\n\nThe new solver found an independent integer overflow on the missing-catch fixture. Isolated the catch by preserving widening and added its own JVM-replayed overflow check. Preserved the Latin-1 encoding refusal. Cargo's 332 library tests passed. The affected Rust and Python run passed across 132 targets with 2506 executed and 21 skipped (3c733ffb83b042a6ac3ca80197c8a4e8), and tier lint passed. The ThreeTen inputs are ready. The higher-cost PR and benchmark comparisons follow separately.",
       "log_sha256": "bafb26de61f638d535691d890369aad0c3b679cb30e5cbcad04336826228b1e7"
+    },
+    {
+      "change_id": "qlxxszzomtnukkluxklkqqqzvnuuskxy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Measure original PR callers and controls (verification pending)",
+      "body": "Queue eight registered callers across seven PRs against the first implementation. Verify JDK trees, input digests, caller bytecode, original JVM observations, and counterexample agreement on both sides. For repacked JSON-java containers require the original entry digests. The positive point control and deliberately false assertion retain independent results. Verified every input digest locally and all 235 selected tests in 12 suites (30b728ccc8ba4045ab0501073b586e37).\n\nJobs 20261213-082849-jvmcontract-18-pr-ga-codec-434-b7cbc43f, 20261213-082849-jvmcontract-18-pr-ga-codec-455-99bb428b, 20261213-082849-jvmcontract-18-pr-ga-jackson-1698-ca2fe738, 20261213-082849-jvmcontract-18-pr-ga-jackson-1772-c4153586, 20261213-082849-jvmcontract-18-pr-ga-json-1078-1cae8732, 20261213-082849-jvmcontract-18-pr-ga-json-1083-1945d325, 20261213-082849-jvmcontract-18-pr-ga-json-1083-fragment-8c2f1746, 20261213-082849-jvmcontract-18-pr-ga-collections-731-f6567e24.",
+      "log_sha256": "56493c7c8e6460c526c8088ccbfe434e00a5eba454d4de3952a9cd39aeb5a04f"
     }
   ],
   "logs": {
@@ -704,6 +712,12 @@
       "bytes": 30953449,
       "lines": 13677,
       "gzip_bytes": 6141842,
+      "url": null
+    },
+    "56493c7c8e6460c526c8088ccbfe434e00a5eba454d4de3952a9cd39aeb5a04f": {
+      "bytes": 33775624,
+      "lines": 15188,
+      "gzip_bytes": 6560145,
       "url": null
     },
     "5702c9f04b614ff7ee41b1216bf153d04b01e49a8009707caad5c66c71c691e6": {
