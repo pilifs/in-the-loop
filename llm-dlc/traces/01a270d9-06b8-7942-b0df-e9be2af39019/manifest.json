@@ -12,29 +12,31 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-13T19:20:01.524Z",
-  "ended": "2026-12-13T19:36:58.491Z",
-  "duration_seconds": 1017,
+  "ended": "2026-12-13T20:03:10.380Z",
+  "duration_seconds": 2589,
   "stats": {
     "turns": 1,
-    "api_calls": 109,
-    "tool_calls": 211,
-    "tool_errors": 5,
+    "api_calls": 228,
+    "tool_calls": 428,
+    "tool_errors": 10,
     "compactions": 0,
-    "peak_context_tokens": 218678,
+    "peak_context_tokens": 331697,
     "usage": {
-      "input_tokens": 186558,
-      "output_tokens": 32652,
-      "cache_read_input_tokens": 15205376,
+      "input_tokens": 266446,
+      "output_tokens": 76165,
+      "cache_read_input_tokens": 48270720,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 109,
-    "Bash": 99,
-    "apply_patch": 3
+    "exec": 228,
+    "Bash": 193,
+    "apply_patch": 7
   },
   "files_touched": [
+    "verification/experiments/proof-backlog-sweep/confirm.py",
     "verification/experiments/proof-backlog-sweep/hex/step5.py",
+    "verification/findings.md",
     "verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/assessments/backlog-13-v1/architecture.py",
     "verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/assessments/backlog-13-v1/observe.gradle"
   ],
@@ -42,24 +44,24 @@
     {
       "index": 0,
       "started": "2026-12-13T19:20:01.524Z",
-      "ended": "2026-12-13T19:36:58.491Z",
+      "ended": "2026-12-13T20:03:10.380Z",
       "turns": 1,
-      "api_calls": 109,
+      "api_calls": 228,
       "usage": {
-        "input_tokens": 186558,
-        "output_tokens": 32652,
-        "cache_read_input_tokens": 15205376,
+        "input_tokens": 266446,
+        "output_tokens": 76165,
+        "cache_read_input_tokens": 48270720,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 218678
+      "peak_context_tokens": 331697
     }
   ],
   "log": {
-    "sha256": "ab3498d61f4f1c5e1db0ae6ed28fa42befd45e37c8fc4c263844c771a16279c8",
-    "bytes": 1714879,
-    "lines": 848,
+    "sha256": "a4aa7b1c0cdfb811ebb20db1b234de7dd65e7ef6ea3459929042c5c92b7789a1",
+    "bytes": 2821291,
+    "lines": 1765,
     "gzip_bytes": null,
-    "cutId": "38be2913551d2d78308b8a817ba296b0fd8e9a338c22bc16d3065ef76e0121d3",
+    "cutId": "5d511b252b952a987f79c6dcd616e7ba1d594c6b9a5db842e6b0f5e31b90bb51",
     "generation": 1,
     "stream": "01a270d9-06b8-7942-b0df-e9be2af39019"
   },
@@ -104,6 +106,14 @@
       "summary": "Separate Caffeine’s effective module JDKs from the offered set",
       "body": "Checked the compiler, module release and test launcher settings at all six source pins. Verified every base class in the first two JARs per executed classpath against the registered archive digests. Both simulator pairs emit Java 26 classes, while JCache and the sibling library target 11. Recorded upstream and transplant counts separately. Changed-test selection found no tests.",
       "log_sha256": "ab3498d61f4f1c5e1db0ae6ed28fa42befd45e37c8fc4c263844c771a16279c8"
+    },
+    {
+      "change_id": "sumokpwmsozsxsktquxlnvypoyuwsrvr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refresh the script inventory for the JUnit receipt adapter",
+      "body": "The case-local renderer for JUnit #6046 now has a supported campaign replay entry. Regenerated both script indexes, inspected its record and ran all eight inventory tests. The complete changed selection passed 1,065 tests across 56 files.",
+      "log_sha256": "a4aa7b1c0cdfb811ebb20db1b234de7dd65e7ef6ea3459929042c5c92b7789a1"
     }
   ],
   "logs": {
@@ -149,6 +159,15 @@
       "lines": 848,
       "gzip_bytes": null,
       "cutId": "38be2913551d2d78308b8a817ba296b0fd8e9a338c22bc16d3065ef76e0121d3",
+      "stream": "01a270d9-06b8-7942-b0df-e9be2af39019",
+      "generation": 1
+    },
+    "a4aa7b1c0cdfb811ebb20db1b234de7dd65e7ef6ea3459929042c5c92b7789a1": {
+      "url": null,
+      "bytes": 2821291,
+      "lines": 1765,
+      "gzip_bytes": null,
+      "cutId": "5d511b252b952a987f79c6dcd616e7ba1d594c6b9a5db842e6b0f5e31b90bb51",
       "stream": "01a270d9-06b8-7942-b0df-e9be2af39019",
       "generation": 1
     }
