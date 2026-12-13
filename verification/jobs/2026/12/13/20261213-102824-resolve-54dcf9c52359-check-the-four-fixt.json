@@ -1,0 +1,58 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-102824-resolve-54dcf9c52359-check-the-four-fixt",
+  "title": "Resolve readiness 54dcf9c52359: Check the four fixture libraries for the 345 phase breakdown and both preserved binaries",
+  "description": "Makes the operation in verification/readiness/54dcf9c523592b67857e99a5000787b94fbb152a0ab77ac836ee8add33f250d2.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261213-101706-jvmcontract-18-selec-after-0021e746, 20261213-101706-jvmcontract-18-selec-before-98eea0f4.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "54dcf9c523592b67857e99a5000787b94fbb152a0ab77ac836ee8add33f250d2"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261213-101706-jvmcontract-18-selec-after-0021e746",
+      "20261213-101706-jvmcontract-18-selec-before-98eea0f4"
+    ],
+    "paths": [
+      "verification/readiness/54dcf9c523592b67857e99a5000787b94fbb152a0ab77ac836ee8add33f250d2.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "jvmcontract-18-selector-costs",
+  "submitted": {
+    "at": "2026-12-13T10:28:24+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the 18-jvmcontract-enhancements run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "d22589459636a3becb49979b48afcd33e33fda9a"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "2G",
+    "duration": "20m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/54dcf9c523592b67857e99a5000787b94fbb152a0ab77ac836ee8add33f250d2.json --receipt verification/readiness/receipts/54dcf9c523592b67857e99a5000787b94fbb152a0ab77ac836ee8add33f250d2.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/54dcf9c523592b67857e99a5000787b94fbb152a0ab77ac836ee8add33f250d2.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

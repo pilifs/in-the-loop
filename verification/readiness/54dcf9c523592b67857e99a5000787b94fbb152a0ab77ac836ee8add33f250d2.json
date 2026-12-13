@@ -1,0 +1,58 @@
+{
+  "schema": "itl-readiness-operation/v1",
+  "title": "Check the four fixture libraries for the 345 phase breakdown and both preserved binaries",
+  "consumer": "jvmcontract-18-selector-costs",
+  "describes": {
+    "level": "original selector deployment",
+    "libraries": "examples/345-paged-importer-upgrades/controls/libraries.json",
+    "pins": "verification/experiments/jvmcontract-18/guard.json"
+  },
+  "level": "readable",
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "Run only recorded checker binaries and pinned offline fixtures."
+  },
+  "view": {
+    "env": "JVM_GATE_VIEW"
+  },
+  "reads": [
+    {
+      "path": "~/code/in-the-loop/verification/.state/tools/jvmcontract/cd805408db234130961a2767dd555a3c7a784371/jvmcontract",
+      "sha256": "4ad9cf01f402d96579f8c736bc5d76b25701c3e629460d6e9f4807cda1c5a44e"
+    },
+    {
+      "path": "~/code/in-the-loop/verification/.state/tools/jvmcontract/c2185382b876bf570f9902717316ada1ea1b989a/jvmcontract",
+      "sha256": "d494b77fbb2635345778b565d66d383213ba3267020fbb3ba20a61c86facf061"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+    {
+      "path": "~/.cache/in-the-loop/targets/sha256/a9/a9c4200fce16a66172da44a6e7ae276099647d4d84770e15825eddcb628523a4",
+      "sha256": "a9c4200fce16a66172da44a6e7ae276099647d4d84770e15825eddcb628523a4"
+    },
+    {
+      "path": "~/.cache/in-the-loop/targets/sha256/98/98986788babf396a8baa51d3dd3f35e3533ab0212cfb2e90895915bf4fdd9701",
+      "sha256": "98986788babf396a8baa51d3dd3f35e3533ab0212cfb2e90895915bf4fdd9701"
+    },
+    {
+      "path": "~/.cache/in-the-loop/targets/sha256/2b/2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758",
+      "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758"
+    },
+    {
+      "path": "~/.cache/in-the-loop/targets/sha256/d1/d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4",
+      "sha256": "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
+    }
+  ],
+  "task": {
+    "steps": [
+      {
+        "name": "read every fixture input",
+        "run": "set -e\ntest -r \"$HOME/code/in-the-loop/verification/.state/tools/jvmcontract/cd805408db234130961a2767dd555a3c7a784371/jvmcontract\"\ntest -r \"$HOME/code/in-the-loop/verification/.state/tools/jvmcontract/c2185382b876bf570f9902717316ada1ea1b989a/jvmcontract\"\ntest -r \"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\"\ntest -r \"$HOME/.sdkman/candidates/java/25.0.5.0+8-tem\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/a9/a9c4200fce16a66172da44a6e7ae276099647d4d84770e15825eddcb628523a4\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/98/98986788babf396a8baa51d3dd3f35e3533ab0212cfb2e90895915bf4fdd9701\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/2b/2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/d1/d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4\""
+      }
+    ]
+  },
+  "repositories": []
+}
