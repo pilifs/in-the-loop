@@ -1,0 +1,60 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe",
+  "title": "jackson-2x: jackson-releases on the prepared inputs",
+  "description": "A task of the setup proof-follow-ups (request verification/setups/proof-follow-ups/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/7f3522d8edcb6347ee55066961dfc057ab85e556044f694adf07632d3aea56bc.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "proof-follow-ups"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "jackson-2x",
+  "batch": {
+    "id": "proof-follow-ups",
+    "row": "jackson-2x-jackson-releases",
+    "work": "747295fe8f860908e84816d2dda04b69cefd75b0601bf5139f18f398dfd35c79"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/proof-follow-ups-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-13T10:00:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "7f3522d8edcb6347ee55066961dfc057ab85e556044f694adf07632d3aea56bc"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "20m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "releases",
+      "run": "mkdir -p verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases && export ITL_READINESS_OUT=\"$PWD/verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases\" && python3 -I verification/setups/proof-follow-ups/step.py jackson-2x releases",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "reports": [
+            "verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/reports/**/TEST-*.xml"
+          ],
+          "min": 15
+        }
+      }
+    }
+  ],
+  "outputs": [
+    "verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson-2.22.4.json",
+    "verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson-2.23.0.json",
+    "verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson-newest.json",
+    "verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson/maven-metadata.xml"
+  ],
+  "supersedes": "20261213-114931-jackson-2x-jackson-releases-on-the-prepa"
+}

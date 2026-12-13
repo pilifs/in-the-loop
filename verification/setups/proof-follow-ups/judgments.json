@@ -92,5 +92,12 @@
     "case": "lz4-pr181",
     "rely": "may",
     "at": "2026-12-13T11:49:42+00:00"
+  },
+  {
+    "by": "setup agent (Claude Opus 5.5)",
+    "what": "codec-xxh32, lz4-pr181 and jackson-releases each have a consumer: their task's own job runs the same step with ITL_READINESS_OUT at verification/setups/proof-follow-ups/out/CASE/TASK and holds its test promise to the reports under that folder; the readiness operations, their keys and their receipts are unchanged; jackson-tip keeps its job",
+    "why": "The codec-xxh32 task job 20261213-100000-...-codec-xx-fa555ac7 exited 0 with every check passed, then failed as unfulfilled: its promise named reports/**/TEST-*.xml, read from the work tree's root, where no report is, so the count fell back to the Maven log's surefire lines (8 tests, 4 a release) against a minimum of 40. The step's reports (its checks and the upstream tests) are under its output folder, which the resolution counted. jackson-releases runs no Maven test and lz4-pr181 runs JUnit through its own runner, so neither log could ever meet its promise. jackson-tip passed on its Maven log and is not changed",
+    "rely": "may",
+    "at": "2026-12-13T11:59:50+00:00"
   }
 ]

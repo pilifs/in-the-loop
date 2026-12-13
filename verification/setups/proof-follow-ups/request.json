@@ -123,6 +123,23 @@
       "cpus": 2,
       "memory": "3G",
       "duration": "20m"
+     },
+     "consumer": {
+      "steps": [
+       {
+        "name": "both",
+        "run": "mkdir -p verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32 && export ITL_READINESS_OUT=\"$PWD/verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32\" && python3 -I verification/setups/proof-follow-ups/step.py codec-xxh32 both",
+        "phase": "test",
+        "promises": {
+         "tests": {
+          "reports": [
+           "verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/reports/**/TEST-*.xml"
+          ],
+          "min": 40
+         }
+        }
+       }
+      ]
      }
     }
    ]
@@ -183,6 +200,23 @@
       "cpus": 2,
       "memory": "4G",
       "duration": "45m"
+     },
+     "consumer": {
+      "steps": [
+       {
+        "name": "all",
+        "run": "mkdir -p verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181 && export ITL_READINESS_OUT=\"$PWD/verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181\" && python3 -I verification/setups/proof-follow-ups/step.py lz4-pr181 all",
+        "phase": "test",
+        "promises": {
+         "tests": {
+          "reports": [
+           "verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/reports/**/TEST-*.xml"
+          ],
+          "min": 60
+         }
+        }
+       }
+      ]
      }
     }
    ]
@@ -245,6 +279,23 @@
       "cpus": 2,
       "memory": "3G",
       "duration": "20m"
+     },
+     "consumer": {
+      "steps": [
+       {
+        "name": "releases",
+        "run": "mkdir -p verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases && export ITL_READINESS_OUT=\"$PWD/verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases\" && python3 -I verification/setups/proof-follow-ups/step.py jackson-2x releases",
+        "phase": "test",
+        "promises": {
+         "tests": {
+          "reports": [
+           "verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/reports/**/TEST-*.xml"
+          ],
+          "min": 15
+         }
+        }
+       }
+      ]
      }
     },
     {
