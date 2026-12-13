@@ -1,0 +1,179 @@
+case=jackson-databind-6048 step=rebuild door=http://127.0.0.1:18480/ phase=offline jdk=jdk-21.0.13-9-LTS
+rebuilding jackson-bom at 1d54604ffceed03f40123f66d14c95c7c44cbea0 (3.1.5-SNAPSHOT): -B -e --no-transfer-progress -Dmaven.repo.local=/srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56.001.7ecbd6/work/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/rebuilt-inputs/.rebuild-jackson-databind-6048-uvndaj7l/m2 -DskipTests -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true install
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[WARNING] Ignoring checksum policy 'ignore' contributed by repository apache-snapshots (http://people.apache.org/repo/m2-snapshot-repository) declared by a remote artifact descriptor: it would downgrade the checksum policy 'warn' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[INFO] Inspecting build with total of 2 modules
+[INFO] Installing Central Publishing features
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Jackson BOM                                                        [pom]
+[INFO] Jackson Base                                                       [pom]
+[INFO] 
+[INFO] ---------------------< tools.jackson:jackson-bom >----------------------
+[INFO] Building Jackson BOM 3.1.5-SNAPSHOT                                [1/2]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.2:enforce (enforce-java) @ jackson-bom ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- build-helper:3.6.1:add-source (add-generated-sources) @ jackson-bom ---
+[INFO] Source directory: /srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56.001.7ecbd6/work/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/rebuilt-inputs/.rebuild-jackson-databind-6048-uvndaj7l/src/jackson-bom/target/generated-sources added.
+[INFO] 
+[INFO] --- site:4.0.0-M16:attach-descriptor (attach-descriptor) @ jackson-bom ---
+[INFO] No site descriptor found: nothing to attach.
+[INFO] 
+[INFO] --- install:3.1.4:install (default-install) @ jackson-bom ---
+[INFO] Installing /srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56.001.7ecbd6/work/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/rebuilt-inputs/.rebuild-jackson-databind-6048-uvndaj7l/src/jackson-bom/pom.xml to /srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56.001.7ecbd6/work/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/rebuilt-inputs/.rebuild-jackson-databind-6048-uvndaj7l/m2/tools/jackson/jackson-bom/3.1.5-SNAPSHOT/jackson-bom-3.1.5-SNAPSHOT.pom
+[INFO] 
+[INFO] ---------------------< tools.jackson:jackson-base >---------------------
+[INFO] Building Jackson Base 3.1.5-SNAPSHOT                               [2/2]
+[INFO]   from base/pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- build-helper:3.6.1:regex-property (regex-property) @ jackson-base ---
+[INFO] 
+[INFO] --- enforcer:3.6.2:enforce (enforce-java) @ jackson-base ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- jacoco:0.8.14:prepare-agent (default) @ jackson-base ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- build-helper:3.6.1:add-source (add-generated-sources) @ jackson-base ---
+[INFO] Source directory: /srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56.001.7ecbd6/work/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/rebuilt-inputs/.rebuild-jackson-databind-6048-uvndaj7l/src/jackson-bom/base/target/generated-sources added.
+[INFO] 
+[INFO] --- build-helper:3.6.1:add-resource (add-resource) @ jackson-base ---
+[INFO] 
+[INFO] --- bundle:5.1.9:manifest (bundle-manifest) @ jackson-base ---
+[WARNING] Ignoring project type pom - supportedProjectTypes = [jar, bundle]
+[INFO] 
+[INFO] --- site:4.0.0-M16:attach-descriptor (attach-descriptor) @ jackson-base ---
+[INFO] No site descriptor found: nothing to attach.
+[INFO] 
+[INFO] --- jacoco:0.8.14:report (report) @ jackson-base ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] 
+[INFO] --- install:3.1.4:install (default-install) @ jackson-base ---
+[INFO] Installing /srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56.001.7ecbd6/work/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/rebuilt-inputs/.rebuild-jackson-databind-6048-uvndaj7l/src/jackson-bom/base/pom.xml to /srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56.001.7ecbd6/work/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/rebuilt-inputs/.rebuild-jackson-databind-6048-uvndaj7l/m2/tools/jackson/jackson-base/3.1.5-SNAPSHOT/jackson-base-3.1.5-SNAPSHOT.pom
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Jackson BOM 3.1.5-SNAPSHOT:
+[INFO] 
+[INFO] Jackson BOM ........................................ SUCCESS [  7.438 s]
+[INFO] Jackson Base ....................................... SUCCESS [  0.864 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  17.295 s
+[INFO] Finished at: 2026-12-13T13:36:50Z
+[INFO] ------------------------------------------------------------------------
+jackson-bom: installed tools.jackson:jackson-base:3.1.5-SNAPSHOT, tools.jackson:jackson-bom:3.1.5-SNAPSHOT
+rebuilding jackson-core at 42c673cd7eae25ba8f8e525ae9c7fa51ef1489da (3.1.5-SNAPSHOT): -B -e --no-transfer-progress -Dmaven.repo.local=/srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56.001.7ecbd6/work/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/rebuilt-inputs/.rebuild-jackson-databind-6048-uvndaj7l/m2 -DskipTests -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true install
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[WARNING] Ignoring checksum policy 'ignore' contributed by repository apache-snapshots (http://people.apache.org/repo/m2-snapshot-repository) declared by a remote artifact descriptor: it would downgrade the checksum policy 'warn' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[INFO] Inspecting build with total of 1 modules
+[INFO] Installing Central Publishing features
+[INFO] 
+[INFO] ------------------< tools.jackson.core:jackson-core >-------------------
+[INFO] Building Jackson-core 3.1.5-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- build-helper:3.6.1:regex-property (regex-property) @ jackson-core ---
+[INFO] 
+[INFO] --- enforcer:3.6.2:enforce (enforce-java) @ jackson-core ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.2:enforce (enforce-properties) @ jackson-core ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- jacoco:0.8.14:prepare-agent (default) @ jackson-core ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- replacer:1.5.3:replace (process-packageVersion) @ jackson-core ---
+[INFO] Replacement run on 1 file.
+[INFO] 
+[INFO] --- build-helper:3.6.1:add-source (add-generated-sources) @ jackson-core ---
+[INFO] Source directory: /srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56.001.7ecbd6/work/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/rebuilt-inputs/.rebuild-jackson-databind-6048-uvndaj7l/src/jackson-core/target/generated-sources added.
+[INFO] 
+[INFO] --- build-helper:3.6.1:add-resource (add-resource) @ jackson-core ---
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ jackson-core ---
+[INFO] Copying 6 resources from src/main/resources to target/classes
+[INFO] Copying 1 resource from . to target/classes/META-INF
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ jackson-core ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 138 source files with javac [debug:lines,source,vars deprecation target 17 module-path] to target/classes
+[INFO] JDK-8318913 workaround: patched module-info.class requires version from [21.0.13] to [null] on 1 JDK modules [java.base]
+[WARNING] system modules path not set in conjunction with -source 17
+[INFO] /srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56.001.7ecbd6/work/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/rebuilt-inputs/.rebuild-jackson-databind-6048-uvndaj7l/src/jackson-core/src/main/java/tools/jackson/core/json/JsonFactory.java: /srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56.001.7ecbd6/work/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/rebuilt-inputs/.rebuild-jackson-databind-6048-uvndaj7l/src/jackson-core/src/main/java/tools/jackson/core/json/JsonFactory.java uses unchecked or unsafe operations.
+[INFO] /srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56.001.7ecbd6/work/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/rebuilt-inputs/.rebuild-jackson-databind-6048-uvndaj7l/src/jackson-core/src/main/java/tools/jackson/core/json/JsonFactory.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- bundle:5.1.9:manifest (bundle-manifest) @ jackson-core ---
+[INFO] No MANIFEST.MF file found, generating manifest.
+[INFO] Writing manifest: /srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56.001.7ecbd6/work/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/rebuilt-inputs/.rebuild-jackson-databind-6048-uvndaj7l/src/jackson-core/target/classes/META-INF/MANIFEST.MF
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ jackson-core ---
+[INFO] Copying 6 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ jackson-core ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 257 source files with javac [debug:lines,source,vars deprecation target 17 module-path] to target/test-classes
+[INFO] JDK-8318913 workaround: patched module-info.class requires version from [21.0.13] to [null] on 1 JDK modules [java.base]
+[WARNING] system modules path not set in conjunction with -source 17
+[WARNING] /srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56.001.7ecbd6/work/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/rebuilt-inputs/.rebuild-jackson-databind-6048-uvndaj7l/src/jackson-core/src/test/java/tools/jackson/core/unittest/json/InputStreamInitTest.java:[44,31] _optimizedStreamFromURL(java.net.URL) in tools.jackson.core.TokenStreamFactory has been deprecated
+[WARNING] /srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56.001.7ecbd6/work/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/rebuilt-inputs/.rebuild-jackson-databind-6048-uvndaj7l/src/jackson-core/src/test/java/tools/jackson/core/unittest/read/NextNameWithMatcherTest.java:[26,13] Locale(java.lang.String,java.lang.String) in java.util.Locale has been deprecated
+[WARNING] /srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56.001.7ecbd6/work/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/rebuilt-inputs/.rebuild-jackson-databind-6048-uvndaj7l/src/jackson-core/src/test/java/tools/jackson/core/unittest/sym/PropertyNameMatchersTest.java:[95,31] Locale(java.lang.String,java.lang.String) in java.util.Locale has been deprecated
+[INFO] 
+[INFO] --- surefire:3.5.5:test (default-test) @ jackson-core ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.5.0:jar (default-jar) @ jackson-core ---
+[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56.001.7ecbd6/work/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/rebuilt-inputs/.rebuild-jackson-databind-6048-uvndaj7l/src/jackson-core/target/jackson-core-3.1.5-SNAPSHOT.jar
+[INFO] 
+[INFO] --- cyclonedx:2.9.1:makeBom (default) @ jackson-core ---
+[INFO] Skipping CycloneDX goal
+[INFO] 
+[INFO] --- shade:3.6.2:shade (shade-jackson-core) @ jackson-core ---
+[INFO] Minimizing jar tools.jackson.core:jackson-core:jar:3.1.5-SNAPSHOT
+[WARNING] Removing module-info from jackson-core-3.1.5-SNAPSHOT.jar
+[INFO] Dependency-reduced POM written at: /srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56.001.7ecbd6/work/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/rebuilt-inputs/.rebuild-jackson-databind-6048-uvndaj7l/src/jackson-core/dependency-reduced-pom.xml
+[INFO] Minimized 280 -> 228 (81%)
+[INFO] Replacing original artifact with shaded artifact.
+[INFO] 
+[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ jackson-core ---
+[INFO] 
+[INFO] --- gradle-module-metadata:1.2:gmm (default) @ jackson-core ---
+[INFO] 
+[INFO] --- site:4.0.0-M16:attach-descriptor (attach-descriptor) @ jackson-core ---
+[INFO] Skipping because packaging 'jar' is not pom.
+[INFO] 
+[INFO] --- failsafe:3.5.5:integration-test (default) @ jackson-core ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- failsafe:3.5.5:verify (default) @ jackson-core ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco:0.8.14:report (report) @ jackson-core ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] 
+[INFO] --- enforcer:3.6.2:enforce (enforce-jacoco-exec) @ jackson-core ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- install:3.1.4:install (default-install) @ jackson-core ---
+[INFO] Installing /srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56.001.7ecbd6/work/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/rebuilt-inputs/.rebuild-jackson-databind-6048-uvndaj7l/src/jackson-core/dependency-reduced-pom.xml to /srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56.001.7ecbd6/work/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/rebuilt-inputs/.rebuild-jackson-databind-6048-uvndaj7l/m2/tools/jackson/core/jackson-core/3.1.5-SNAPSHOT/jackson-core-3.1.5-SNAPSHOT.pom
+[INFO] Installing /srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56.001.7ecbd6/work/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/rebuilt-inputs/.rebuild-jackson-databind-6048-uvndaj7l/src/jackson-core/target/jackson-core-3.1.5-SNAPSHOT.jar to /srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56.001.7ecbd6/work/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/rebuilt-inputs/.rebuild-jackson-databind-6048-uvndaj7l/m2/tools/jackson/core/jackson-core/3.1.5-SNAPSHOT/jackson-core-3.1.5-SNAPSHOT.jar
+[INFO] Installing /srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56.001.7ecbd6/work/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/rebuilt-inputs/.rebuild-jackson-databind-6048-uvndaj7l/src/jackson-core/target/publications/maven/module.json to /srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56/20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56.001.7ecbd6/work/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/rebuilt-inputs/.rebuild-jackson-databind-6048-uvndaj7l/m2/tools/jackson/core/jackson-core/3.1.5-SNAPSHOT/jackson-core-3.1.5-SNAPSHOT.module
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  17.714 s
+[INFO] Finished at: 2026-12-13T13:37:09Z
+[INFO] ------------------------------------------------------------------------
+jackson-core: installed tools.jackson.core:jackson-core:3.1.5-SNAPSHOT
+rebuilt: 5 file(s), 647713 bytes, tree 72b6a93a166eb56e11ae72021aba2ae2aff8689c1a5c9830491b25ceb8748df6

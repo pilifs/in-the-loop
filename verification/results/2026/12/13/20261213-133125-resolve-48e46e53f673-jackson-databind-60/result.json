@@ -1,0 +1,385 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261213-133125-resolve-48e46e53f673-jackson-databind-60",
+  "title": "Resolve readiness 48e46e53f673: jackson-databind-6048: rebuild its unreleased inputs (jackson-bom, jackson-core) from their own repositories",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1m23s, peak 1.4 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/13/20261213-133125-resolve-48e46e53f673-jackson-databind-60.json",
+    "sha256": "116e3830e0bf9e2b6c27f9b9a1adf9a2e7c6cd633ee09c36e3be28da94470970",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261213-133125-resolve-48e46e53f673-jackson-databind-60",
+      "title": "Resolve readiness 48e46e53f673: jackson-databind-6048: rebuild its unreleased inputs (jackson-bom, jackson-core) from their own repositories",
+      "description": "Makes the operation in verification/readiness/48e46e53f6733da47236578347ddc5333d18741403a819759940ac40b78995bb.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "48e46e53f6733da47236578347ddc5333d18741403a819759940ac40b78995bb"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56"
+        ],
+        "paths": [
+          "verification/readiness/48e46e53f6733da47236578347ddc5333d18741403a819759940ac40b78995bb.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "jackson-databind-6048",
+      "submitted": {
+        "at": "2026-12-13T13:31:25+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the proof-backlog-sweep-setup run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "2573d537b019c7eca91417df2fbbfba8c391e79e"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/48e46e53f6733da47236578347ddc5333d18741403a819759940ac40b78995bb.json --receipt verification/readiness/receipts/48e46e53f6733da47236578347ddc5333d18741403a819759940ac40b78995bb.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/48e46e53f6733da47236578347ddc5333d18741403a819759940ac40b78995bb.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "2573d537b019c7eca91417df2fbbfba8c391e79e",
+  "runnerRoles": {
+    "source": "2573d537b019c7eca91417df2fbbfba8c391e79e",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "0540fcc91ab4a2719e132fea4f959915da701ca2",
+        "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+        "formatLevel": 7
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "0540fcc91ab4a2719e132fea4f959915da701ca2",
+        "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-13T13:33:53+00:00",
+  "finishedAt": "2026-12-13T13:35:34+00:00",
+  "wallSeconds": 101.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2494685,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+      "commit": "0540fcc91ab4a2719e132fea4f959915da701ca2",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1521016832,
+    "wallSeconds": 83.1,
+    "cpuSeconds": 86.4,
+    "memoryOfEstimate": 0.35,
+    "durationOfEstimate": 0.05
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/48e46e53f6733da47236578347ddc5333d18741403a819759940ac40b78995bb.json --receipt verification/readiness/receipts/48e46e53f6733da47236578347ddc5333d18741403a819759940ac40b78995bb.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 83.066,
+      "cpuSeconds": 86.404,
+      "cpuThrottledSeconds": 12.009,
+      "peakMemoryBytes": 1521016832,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 150,
+        "sha256": "4d992f89837d9082759b9e25d31f3fa70b888af22ae8a3d46126bf8eac1b8f56",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness 48e46e53f673: ready after 1 fetch run(s) and 1 round(s), 878 file(s) fetched; round 1 ran through with no network and asked for nothing new"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/48e46e53f6733da47236578347ddc5333d18741403a819759940ac40b78995bb.json",
+      "change": "added",
+      "bytes": 1118787,
+      "sha256": "0c5f67f1082ef4c399e8d77d4a52cb2c5ca24d3ab6b9dd7c08b32c01a9fde7a9",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-13T13:38:36+00:00",
+    "applied": [
+      "verification/readiness/receipts/48e46e53f6733da47236578347ddc5333d18741403a819759940ac40b78995bb.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "2b6eaba73b6f2d9adc6bdbe88dc1748a053e15207d00d1755bc15bcf4175d27e",
+    "disk": {
+      "resultBytes": 28672,
+      "retainedBytes": 3421126656
+    }
+  },
+  "attempt": {
+    "id": "20261213-133125-resolve-48e46e53f673-jackson-databind-60.001.d901ab",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261213-133125-resolve-48e46e53f673-jackson-databind-60/001-d901ab",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 17.2,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/48e46e53f6733da47236578347ddc5333d18741403a819759940ac40b78995bb.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-133125-resolve-48e46e53f673-jackson-databind-60.001.d901ab"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 148.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 101.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 17.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 83.1,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 86.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 83.1
+    },
+    "queue": {
+      "writtenAt": "2026-12-13T13:31:25+00:00",
+      "announcedAt": "2026-12-13T13:31:58+00:00",
+      "seenAt": "2026-12-13T13:33:53+00:00",
+      "admittedAt": "2026-12-13T13:33:53+00:00",
+      "startedAt": "2026-12-13T13:33:53+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 33.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 115.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 148.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "verdict": "ready",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "48e46e53f6733da47236578347ddc5333d18741403a819759940ac40b78995bb",
+        "verdict": "ready",
+        "stage": null,
+        "outcome": "ready",
+        "why": null,
+        "level": "builds",
+        "rounds": 1,
+        "fetch": {
+          "files": 878,
+          "bytes": 109749917,
+          "seconds": 1.305,
+          "reused": 878,
+          "reusedBytes": 109749917,
+          "outside": {
+            "files": 0,
+            "bytes": 0
+          },
+          "doorAsked": {
+            "questions": 1543,
+            "outside": 666
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": [],
+          "downloadWaitSeconds": 0
+        },
+        "reused": false,
+        "bundleDigest": "2e3b7e89052efc74c9b00d7cd693b92c4efb012c1ba8aaa6133bc80fcee6b5c9",
+        "downloadWaitSeconds": 0,
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261213T133534Z-249339a5dcf5d64a",
+      "outputs": "20261213T133534Z-284730ecfac32eef",
+      "diff": "20261213T133534Z-303424865188d833"
+    }
+  },
+  "storage": {
+    "allocation": "20261213-133125-resolve-48e46e53f673-jackson-databind-60.001.d901ab",
+    "generation": "2f66a686bb1b622aaa28b948d8350cb3",
+    "access": "ordinary",
+    "review": {
+      "members": 39,
+      "bytes": 1785751,
+      "allocation": "d7722e1e77e8e48844f0664c43648ae8",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 326307184640,
+    "peakBytes": 3600809984,
+    "endBytes": 3421114368,
+    "retainedBytes": 3421114368,
+    "samples": 7,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt",
+      "readiness-store"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3600793600,
+        "bytes": 3421093888,
+        "inodes": 138980
+      }
+    }
+  }
+}

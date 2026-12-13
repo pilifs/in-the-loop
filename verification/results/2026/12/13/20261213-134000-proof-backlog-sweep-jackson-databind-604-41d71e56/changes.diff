@@ -1,0 +1,67 @@
+--- /dev/null
++++ b/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/rebuilt-inputs/rebuilt.json
+@@ -0,0 +1,64 @@
++{
++ "case": "jackson-databind-6048",
++ "files": [
++  {
++   "bytes": 598184,
++   "module": "tools.jackson.core:jackson-core:3.1.5-SNAPSHOT",
++   "path": "tools/jackson/core/jackson-core/3.1.5-SNAPSHOT/jackson-core-3.1.5-SNAPSHOT.jar",
++   "sha256": "77b10c1db9157ea58fe3231f713a5387f68fe6dbf8b72db20f03f2b71d65713b"
++  },
++  {
++   "bytes": 2462,
++   "module": "tools.jackson.core:jackson-core:3.1.5-SNAPSHOT",
++   "path": "tools/jackson/core/jackson-core/3.1.5-SNAPSHOT/jackson-core-3.1.5-SNAPSHOT.module",
++   "sha256": "b9b83cd645af8775924bf91ec4ac7e1a9a947fd23d4382755224a504dd68e534"
++  },
++  {
++   "bytes": 11096,
++   "module": "tools.jackson.core:jackson-core:3.1.5-SNAPSHOT",
++   "path": "tools/jackson/core/jackson-core/3.1.5-SNAPSHOT/jackson-core-3.1.5-SNAPSHOT.pom",
++   "sha256": "e2c9c9def518e499feb6cc8396ebd26b96adb5eb04edf2a7b7bc87c7728879ef"
++  },
++  {
++   "bytes": 16103,
++   "module": "tools.jackson:jackson-base:3.1.5-SNAPSHOT",
++   "path": "tools/jackson/jackson-base/3.1.5-SNAPSHOT/jackson-base-3.1.5-SNAPSHOT.pom",
++   "sha256": "f345370d5efa2e981fb49bda36ae6ba3442be3ec6cf0671282f02919fd68bd62"
++  },
++  {
++   "bytes": 19868,
++   "module": "tools.jackson:jackson-bom:3.1.5-SNAPSHOT",
++   "path": "tools/jackson/jackson-bom/3.1.5-SNAPSHOT/jackson-bom-3.1.5-SNAPSHOT.pom",
++   "sha256": "f40fa1bf8a054670e6e43ed4bcbb65893aee8224770e7ef3f2accffa68dfa907"
++  }
++ ],
++ "inputs": [
++  {
++   "commit": "1d54604ffceed03f40123f66d14c95c7c44cbea0",
++   "commitTime": "2026-05-29T20:16:00+00:00",
++   "installed": [
++    "tools.jackson:jackson-base:3.1.5-SNAPSHOT",
++    "tools.jackson:jackson-bom:3.1.5-SNAPSHOT"
++   ],
++   "source": "jackson-bom",
++   "version": "3.1.5-SNAPSHOT"
++  },
++  {
++   "commit": "42c673cd7eae25ba8f8e525ae9c7fa51ef1489da",
++   "commitTime": "2026-06-03T16:37:32+00:00",
++   "installed": [
++    "tools.jackson.core:jackson-core:3.1.5-SNAPSHOT"
++   ],
++   "source": "jackson-core",
++   "version": "3.1.5-SNAPSHOT"
++  }
++ ],
++ "is": "a reconstruction: what each input's own repository builds at the chosen revision, not what its project published",
++ "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
++ "schema": "itl-rebuilt/v1",
++ "tree": {
++  "bytes": 647713,
++  "files": 5,
++  "sha256": "72b6a93a166eb56e11ae72021aba2ae2aff8689c1a5c9830491b25ceb8748df6"
++ }
++}
