@@ -12,27 +12,27 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-13T23:05:34.769Z",
-  "duration_seconds": 2439488,
+  "ended": "2026-12-13T23:08:03.307Z",
+  "duration_seconds": 2439637,
   "stats": {
     "turns": 4026,
-    "api_calls": 18044,
-    "tool_calls": 15701,
-    "tool_errors": 157,
+    "api_calls": 18053,
+    "tool_calls": 15710,
+    "tool_errors": 158,
     "compactions": 43,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 44668,
-      "output_tokens": 7394928,
-      "cache_read_input_tokens": 5718055195,
-      "cache_creation_input_tokens": 25980854
+      "input_tokens": 44688,
+      "output_tokens": 7402267,
+      "cache_read_input_tokens": 5719925807,
+      "cache_creation_input_tokens": 25993139
     }
   },
   "tools": {
-    "Bash": 15073,
-    "SendMessage": 303,
+    "Bash": 15080,
+    "SendMessage": 304,
     "Edit": 97,
-    "ToolSearch": 51,
+    "ToolSearch": 52,
     "Read": 47,
     "Write": 38,
     "TaskStop": 35,
@@ -717,24 +717,24 @@
     {
       "index": 43,
       "started": "2026-12-13T21:15:53.704Z",
-      "ended": "2026-12-13T23:05:34.769Z",
+      "ended": "2026-12-13T23:08:03.307Z",
       "turns": 6,
-      "api_calls": 52,
+      "api_calls": 61,
       "usage": {
-        "input_tokens": 118,
-        "output_tokens": 31632,
-        "cache_read_input_tokens": 8049850,
-        "cache_creation_input_tokens": 337158
+        "input_tokens": 138,
+        "output_tokens": 38971,
+        "cache_read_input_tokens": 9920462,
+        "cache_creation_input_tokens": 349443
       },
-      "peak_context_tokens": 203141
+      "peak_context_tokens": 215426
     }
   ],
   "log": {
-    "sha256": "68f1c3690cb1cf50335aea99729540cc30a4c09d7c38e39d9a81709f4f85e7b2",
-    "bytes": 68021432,
-    "lines": 88855,
+    "sha256": "765be9dae8afac343fb86e2af7d08bbc98a58379f38ca58268c27b9212745372",
+    "bytes": 68066613,
+    "lines": 88901,
     "gzip_bytes": null,
-    "cutId": "f8bd614bb1db80d02596f1c9861da9d1ae739f259e67d6b67be483d38e90ca18",
+    "cutId": "20345f345395df8b50507cb837bb828797cd928f8bfc1fa3768baf68cab1f0d3",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -51321,6 +51321,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "68f1c3690cb1cf50335aea99729540cc30a4c09d7c38e39d9a81709f4f85e7b2"
+    },
+    {
+      "change_id": "zlrvrstvwppsyqstmuzonlmnvuvxtzru",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record in VF-131 two false landing failures after accepted commits",
+      "body": "Landing brief 19 through the queue failed twice in domain-land, each time after the commit itself had been accepted on the canonical line: once because the integration checkout was not refreshed after the watcher's decisions commit (stale parent), once because the queue's receipt check found no matching acceptance for a commit that had landed, probably because a metrics projection was admitted in between. A third run landed 19. VF-131 gains item 10 with what each needs.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "log_sha256": "765be9dae8afac343fb86e2af7d08bbc98a58379f38ca58268c27b9212745372"
     }
   ],
   "logs": {
@@ -71394,6 +71402,15 @@
       "lines": 88855,
       "gzip_bytes": null,
       "cutId": "f8bd614bb1db80d02596f1c9861da9d1ae739f259e67d6b67be483d38e90ca18",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "765be9dae8afac343fb86e2af7d08bbc98a58379f38ca58268c27b9212745372": {
+      "url": null,
+      "bytes": 68066613,
+      "lines": 88901,
+      "gzip_bytes": null,
+      "cutId": "20345f345395df8b50507cb837bb828797cd928f8bfc1fa3768baf68cab1f0d3",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }

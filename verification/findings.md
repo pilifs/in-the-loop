@@ -78,6 +78,11 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
       - The queue ran on `brief_queue.py` and `single_run.py`, so nothing drains them.
       - The watcher deliberately left `launch` alone, since it could start agent runs.
       - Needed (main:2): say which operator drains these on the writer line, or whether they may be retired while the queue runs on its own path.
+  - **10. Brief 19's landing (23:03-23:07 UTC) failed twice in `domain-land`, both times after its commit was accepted.**
+    - **First failure.** `single_run.py land` committed the watcher's decisions (`577016b9`, accepted on the line), but the integration checkout was not refreshed afterwards. The next commit then failed with "stale integration parent adc751c6...". The watcher moved the checkout onto the tip by hand (`jj rebase -r @ -d TIP`; the overlapping files were byte-identical to the tip).
+    - **Second failure.** On the retry, the queue's commit of its log was accepted (`4e5ed4f8`, *Record the brief queue's handover*). But `brief_queue.commit` raised "the queue change has no matching canonical acceptance receipt" anyway. Maintenance's *Render metrics* (`8a62450f`) had been admitted seven seconds before it, which may be why the receipt and the descriptor it compares did not match.
+    - A third `next` carried on and landed 19.
+    - **Needed (main:2).** Refresh the integration checkout after every accepted commit made from it. Make `brief_queue.commit`'s receipt check tolerate a projection admitted between its commit and its read.
 
 ### VF-130: a failed job that wrote none of its declared outputs is counted as a job-outputs original with custody `missing_input`
 
