@@ -1,0 +1,66 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-095349-resolve-f3e9ee5f8e7f-check-the-fixed-rel",
+  "title": "Resolve readiness f3e9ee5f8e7f: Check the fixed-release timer inputs, both original checker binaries and the SAT and TLC tools",
+  "description": "Makes the operation in verification/readiness/f3e9ee5f8e7f2be46c7447226e0712802d1c1b9c6234c2033d8839f3c76d2368.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261213-093840-jvmcontract-18-contr-336-first-any-length-a02e8b5a, 20261213-093840-jvmcontract-18-contr-337-caller-any-lengt-0cb7e794, 20261213-093840-jvmcontract-18-contr-337-caller-extra-any-fb1318f0, 20261213-093840-jvmcontract-18-contr-337-fill-any-length-f7e506a3, 20261213-093840-jvmcontract-18-contr-346-first-any-length-48fb9c30, 20261213-093840-jvmcontract-18-contr-after-d777ed1a, 20261213-093840-jvmcontract-18-contr-before-a188ae49, 20261213-093840-jvmcontract-18-contr-certificate-242c5ae2, 20261213-094030-jvmcontract-18-phase-after-dae41a82, 20261213-094030-jvmcontract-18-phase-before-8950ba4c.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "f3e9ee5f8e7f2be46c7447226e0712802d1c1b9c6234c2033d8839f3c76d2368"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261213-093840-jvmcontract-18-contr-336-first-any-length-a02e8b5a",
+      "20261213-093840-jvmcontract-18-contr-337-caller-any-lengt-0cb7e794",
+      "20261213-093840-jvmcontract-18-contr-337-caller-extra-any-fb1318f0",
+      "20261213-093840-jvmcontract-18-contr-337-fill-any-length-f7e506a3",
+      "20261213-093840-jvmcontract-18-contr-346-first-any-length-48fb9c30",
+      "20261213-093840-jvmcontract-18-contr-after-d777ed1a",
+      "20261213-093840-jvmcontract-18-contr-before-a188ae49",
+      "20261213-093840-jvmcontract-18-contr-certificate-242c5ae2",
+      "20261213-094030-jvmcontract-18-phase-after-dae41a82",
+      "20261213-094030-jvmcontract-18-phase-before-8950ba4c"
+    ],
+    "paths": [
+      "verification/readiness/f3e9ee5f8e7f2be46c7447226e0712802d1c1b9c6234c2033d8839f3c76d2368.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "jvmcontract-18-controls",
+  "submitted": {
+    "at": "2026-12-13T09:53:49+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the 18-jvmcontract-enhancements run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "f0a459968e5046e4cfe18b90c8a7e435fb85aac2"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "2G",
+    "duration": "20m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/f3e9ee5f8e7f2be46c7447226e0712802d1c1b9c6234c2033d8839f3c76d2368.json --receipt verification/readiness/receipts/f3e9ee5f8e7f2be46c7447226e0712802d1c1b9c6234c2033d8839f3c76d2368.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/f3e9ee5f8e7f2be46c7447226e0712802d1c1b9c6234c2033d8839f3c76d2368.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
