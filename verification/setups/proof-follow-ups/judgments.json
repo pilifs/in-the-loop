@@ -106,5 +106,14 @@
     "why": "pipeline.py resolve --again wrote both at 6c2b45fc, the revision of the first job that asked for each key, which is superseded but still among those asking; at 6c2b45fc the step is the old one, so both resolutions failed exactly as before. 112964c6 holds the fixed step, the operations and the consumers",
     "rely": "may",
     "at": "2026-12-13T12:00:30+00:00"
+  },
+  {
+    "by": "setup agent (Claude Opus 5.5)",
+    "what": "The native provider of each lz4-pr181 side is the pin's own JNI library: lz4-java commits net/jpountz/util/*/liblz4-java.* under src/resources, the build's jar target packs them, and the step holds the packed linux/amd64 file to the pin's blob (3f9959d1, the same blob as the 1.8.0 release's). Each side's tests and provider record run on its own JAR alone; the release's file is kept beside them for comparison only",
+    "why": "J5 assumed the pins' JAR would hold no native library, and the first resolution at the fixed step (20261213-120022-resolve-readiness-63fca1b5a104-lz4-pr181) showed otherwise: the base built, its 102 upstream tests passed, and the checks that its JAR had no native and that a Java-only class path loaded none failed. src/resources is the same tree (a0e7253b) at 1.8.0 and at all three pins. The library is still a binary the repository committed, not one built from src/jni at the pin",
+    "case": "lz4-pr181",
+    "rely": "may",
+    "supersedes": 5,
+    "at": "2026-12-13T12:08:35+00:00"
   }
 ]

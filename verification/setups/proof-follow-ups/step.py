@@ -64,9 +64,10 @@ CODEC_TEST = "src/test/java/org/apache/commons/codec/digest/XXHash32Test.java"
 SCALAR = "examples/649-lz4-streaming-xxh32/adapter/streams/Scalar32.java"
 
 # lz4-java #181: the proposal's merge base, the mask-only intermediate revision and the submitted head; the 1.8.0
-# release whose JNI library serves as the native provider (the JNI sources, the lz4 submodule, the templates and
-# the tests are the same trees at 1.8.0 and at all three pins: J4); Ant as the release was built with, and Ivy as
-# the build names it.
+# release, whose linux/amd64 JNI library is kept beside them for comparison (each pin commits its own under
+# src/resources, which the build packs, and the JNI sources, the submodule, the templates, the tests and the
+# resources are the same trees at 1.8.0 and at all three pins); Ant as the release was built with, and Ivy as the
+# build names it.
 LZ4 = {"base": "a9c1b3a7d51115694ecee0976884f91cf9053d5a", "mask": "0c20de6d7951ca8c756ce1b4ef17ce08fa8ad15a",
        "head": "d0106013a0e28ad9b8b70216ff8939ffceddc904"}
 LZ4_CHANGED = {("base", "mask"): ["net/jpountz/xxhash/StreamingXXHash32"],
@@ -436,8 +437,8 @@ def ivy_settings(cache: Path) -> Path:
 
 def lz4_side(report: Report, side: str, home: Path, natives: Path) -> dict:
     """One pin of lz4-java #181, built by its own Ant build without the JNI step, its generated Java sources and its
-    runtime archive kept, its upstream streaming, factory and block-stream tests run with the 1.8.0 native provider,
-    and the providers it selects recorded."""
+    runtime archive kept (with the JNI library the pin commits under src/resources, which the build packs), its
+    upstream streaming, factory and block-stream tests run on that JAR alone, and the providers it selects recorded."""
     commit = LZ4[side]
     tree = work() / f"lz4-{side}"
     checkout(MIRRORS / "lz4-java.git", commit, tree)
@@ -456,7 +457,14 @@ def lz4_side(report: Report, side: str, home: Path, natives: Path) -> dict:
     shutil.copy2(built, jar)
     inventory = jar_members(jar)
     (keep / "inventory.json").write_text(json.dumps({"jar": jar.name, "sha256": sha256_file(jar), "commit": commit, "entries": inventory}, indent=1) + "\n")
-    report.check(f"{side}-jar-has-no-native-library", not any(k.endswith(".so") or k.endswith(".dll") or k.endswith(".dylib") for k in inventory))
+    # lz4-java commits its JNI libraries under src/resources, and the build's jar target packs them: the native
+    # provider of each side is the pin's own committed file, held here to the pin's blob.
+    with zipfile.ZipFile(jar) as z:
+        packed = z.read(LZ4_NATIVE) if LZ4_NATIVE in z.namelist() else None
+    committed = subprocess.run(["git", "-C", str(MIRRORS / "lz4-java.git"), "rev-parse", f"{commit}:src/resources/{LZ4_NATIVE}"],
+                               capture_output=True, text=True).stdout.strip()
+    blob = hashlib.sha1(b"blob %d\0" % len(packed) + packed).hexdigest() if packed is not None else None
+    report.check(f"{side}-jar-native-is-the-pins-committed-file", packed is not None and blob == committed, f"jar blob {blob}, pin {committed}")
     generated = tar_folder(tree / "build/java", keep / "generated-sources.tar")
     report.check(f"{side}-generated-javasafe-streaming", any(k.endswith("StreamingXXHash32JavaSafe.java") for k in generated["files"]),
                  f"{len(generated['files'])} generated files")
@@ -464,12 +472,12 @@ def lz4_side(report: Report, side: str, home: Path, natives: Path) -> dict:
     report.check(f"{side}-test-libraries-retrieved", any("randomizedtesting-runner" in p.name for p in libs) and any(p.name.startswith("junit-") for p in libs),
                  ", ".join(p.name for p in libs))
 
-    # The upstream tests, on JDK 8, each side's own classes alone, the 1.8.0 native provider first.
+    # The upstream tests, on JDK 8, each side's own JAR alone (its native library is its own, packed from src/resources).
     runner = work() / "runner"
     shutil.rmtree(runner, ignore_errors=True)
     runner.mkdir()
     run([J8 / "bin/javac", "-d", runner, "-cp", ":".join(map(str, libs)), JAVA / "RunJUnit.java"], env=env)
-    classpath = [natives, jar, tree / "src/test-resources", tree / "build/test-classes", *libs, runner]
+    classpath = [jar, tree / "src/test-resources", tree / "build/test-classes", *libs, runner]
     reports = OUT / "reports" / f"lz4-{side}-upstream"
     shutil.rmtree(reports, ignore_errors=True)
     tests = run([J8 / "bin/java", "-Xmx512m", "-ea:net.jpountz.lz4...", f"-Dtests.seed={LZ4_SEED}", "-cp", ":".join(map(str, classpath)),
@@ -477,21 +485,20 @@ def lz4_side(report: Report, side: str, home: Path, natives: Path) -> dict:
     counts = junit_counts(reports)
     report.check(f"{side}-upstream-tests-ran", tests.returncode == 0 and counts["tests"] > 0, json.dumps(counts))
 
-    # The providers this build selects, on JDK 21, with the native provider and without it.
+    # The providers this build selects, on JDK 21, from its own JAR.
     providers = work() / "providers"
     shutil.rmtree(providers, ignore_errors=True)
     run([J21 / "bin/javac", "--release", "8", "-d", providers, JAVA / "Lz4Providers.java"], env=jenv(J21))
     seen = {}
-    for name, path in (("withNative", [natives, jar, providers]), ("javaOnly", [jar, providers])):
+    for name, path in (("fromJar", [jar, providers]),):
         done = run([J21 / "bin/java", "-cp", ":".join(map(str, path)), "Lz4Providers"], env=jenv(J21), check=False,
                    log=OUT / f"logs/lz4-{side}-providers-{name}.log")
         seen[name] = last_json(done.stdout)
         report.check(f"{side}-providers-{name}-recorded", done.returncode == 0 and bool(seen[name]), f"exit {done.returncode}")
-    report.check(f"{side}-native-provider-loads", seen["withNative"].get("nativeLoaded") is True, str(seen["withNative"].get("nativeError", "")))
-    report.check(f"{side}-java-only-has-no-native", seen["javaOnly"].get("nativeLoaded") is False)
+    report.check(f"{side}-native-provider-loads", seen["fromJar"].get("nativeLoaded") is True, str(seen["fromJar"].get("nativeError", "")))
     want = side == "head"
-    report.check(f"{side}-drop4bits-checksum-{'present' if want else 'absent'}", seen["withNative"].get("hasDrop4BitsChecksum") is want)
-    where = ((seen["withNative"].get("origins") or {}).get("streamingXXHash32") or {}).get("location", "")
+    report.check(f"{side}-drop4bits-checksum-{'present' if want else 'absent'}", seen["fromJar"].get("hasDrop4BitsChecksum") is want)
+    where = ((seen["fromJar"].get("origins") or {}).get("streamingXXHash32") or {}).get("location", "")
     report.check(f"{side}-streaming-class-from-this-build", where.rstrip("/") in (jar.resolve().as_uri(), "file:" + str(jar.resolve())), where)
     facts = {"side": side, "commit": commit, "jar": {"file": f"lz4/{side}/{jar.name}", "sha256": sha256_file(jar), "entries": len(inventory),
                                                      "inventory": f"lz4/{side}/inventory.json"},
@@ -526,7 +533,7 @@ def lz4_all(_report: Report) -> None:
         (natives / LZ4_NATIVE).write_bytes(data)
         mirror = MIRRORS / "lz4-java.git"
         same = {}
-        for path in ("src/jni", "src/lz4", "src/build", "src/test"):
+        for path in ("src/jni", "src/lz4", "src/build", "src/test", "src/resources"):
             ids = {s: subprocess.run(["git", "-C", str(mirror), "rev-parse", f"{c}:{path}"], capture_output=True, text=True).stdout.strip()
                    for s, c in [("1.8.0", "78eae489e8163e4df56735a79dd8ef9c4f4ec056"), *LZ4.items()]}
             same[path] = ids
