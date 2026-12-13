@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-053800-lean-live-hardening-codec-seed-inputs-se-67bf3789",
+  "title": "codec-seed-inputs: seed-jars-and-lean on the prepared inputs",
+  "description": "A task of the setup lean-live-hardening-inputs (request verification/setups/lean-live-hardening-inputs/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/8bef26652f00e78c5e17676fd09a25b7e5b0c6116080828ca7f19ecf83ac9754.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "lean-live-hardening-inputs"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "codec-seed-inputs",
+  "batch": {
+    "id": "lean-live-hardening-inputs",
+    "row": "codec-seed-inputs-seed-jars-and-lean",
+    "work": "67bf3789368fb1d9292168de3f346a0682e14c40b15d41d9e3ab9047fa03da62"
+  },
+  "submitted": {
+    "by": "Brief 11 (in-the-loop-lean-live-hardening-5) mid-run /run-setup for H3 Lucene 8.11/9.0 and H4 Codec 1.13/1.14/1.15 Lean-equipped readiness",
+    "at": "2026-12-13T05:38:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "8bef26652f00e78c5e17676fd09a25b7e5b0c6116080828ca7f19ecf83ac9754"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "2m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "verify-codec-seed-inputs",
+      "run": "mkdir -p verification/setups/lean-live-hardening-inputs/out/codec-seed-inputs/seed-jars-and-lean && export ITL_READINESS_OUT=\"$PWD/verification/setups/lean-live-hardening-inputs/out/codec-seed-inputs/seed-jars-and-lean\" && python3 verification/setups/lean-live-hardening-inputs/inspect_inputs.py codec",
+      "phase": "build"
+    }
+  ],
+  "outputs": [
+    "verification/setups/lean-live-hardening-inputs/out/codec-seed-inputs/seed-jars-and-lean/codec-seed.json"
+  ]
+}

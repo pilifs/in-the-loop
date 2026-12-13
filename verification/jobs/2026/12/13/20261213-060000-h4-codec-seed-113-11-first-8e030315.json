@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-060000-h4-codec-seed-113-11-first-8e030315",
+  "title": "H4a · Commons Codec Seed128 foundational injectivity and 1.13/1.14 wrapper bindings",
+  "description": "Check all four Seed128 foundational injectivity theorems (step_inj, avalanche_inj, output_inj, signed_seed_boundary) with zero compiled reductions and verify Codec 1.13 (direct sign-extend) and 1.14 (unsigned delegation) wrapper bytecode while keeping arbitrary-length Java loop correspondence explicitly open. Validate each named proposition, its dependencies, the negative control and both original Java bindings.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "source:provenance"
+    ],
+    "proof-case": [
+      "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/h4-codec-seed-113-114"
+    ]
+  },
+  "case": "h4-codec-seed-113-114",
+  "batch": {
+    "id": "h4-codec-seed-113-114",
+    "row": "first",
+    "work": "8e030315625364297d152703c24afa68f0bedcd5b69bf39d027f144441f45a7c"
+  },
+  "submitted": {
+    "at": "2026-12-13T06:00:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "8bef26652f00e78c5e17676fd09a25b7e5b0c6116080828ca7f19ecf83ac9754"
+    }
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "2G",
+    "memoryLimit": "4G",
+    "duration": "3m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check the registered model and original deployments",
+      "phase": "proof",
+      "run": "python3 jobs/lean.py worker verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/h4-codec-seed-113-114/plan.json e4346d19b9e5e8c99d66699329739d2a50ce0d7c4c9f5fc5ee4ce71b5dc89961 first"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/h4-codec-seed-113-114/runs"
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-053800-h1-h2-controls-h2-relocated-env-0c5937e8",
+  "title": "H2 · Replay ThreeTen floorMod86400 from alternate checkout with private HOME, relocated ITL_LEAN_ROOT, and no elan on PATH",
+  "description": "Verify ThreeTen floorMod86400 model stability and 2/2 Java side qualifications from an alternate checkout copy with empty private HOME, ITL_LEAN_ROOT outside HOME, stripped PATH with zero elan/lean binaries, and zero host installs or updates.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "hardening": [
+      "h1-h2-controls"
+    ]
+  },
+  "case": "h1-h2-controls",
+  "batch": {
+    "id": "h1-h2-controls",
+    "row": "h2-relocated-env",
+    "work": "0c5937e820d63446a1b73f9ab61e833cc20cfee41d19e044acffc1ca9313988d"
+  },
+  "submitted": {
+    "by": "Brief 11 parent (agy gemini-4-neon)",
+    "at": "2026-12-13T05:38:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "c558abe5f88f816240fa9f6c3fd3b9f22842f0b2203952fb083b7d0e54448dbf"
+    }
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "2G",
+    "memoryLimit": "4G",
+    "duration": "3m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Run H2 alternate-checkout and no-elan-on-PATH replay",
+      "phase": "proof",
+      "run": "python3 verification/experiments/lean-live-hardening-5/h1_h2_controls.py h2 verification/experiments/lean-live-hardening-5/records/h2-relocated-env.json"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/lean-live-hardening-5/records/h2-relocated-env.json"
+  ],
+  "supersedes": "20261213-053800-h1-h2-controls-h2-relocated-env-79dd4012"
+}

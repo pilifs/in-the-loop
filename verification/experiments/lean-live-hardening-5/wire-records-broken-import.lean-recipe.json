@@ -1,0 +1,61 @@
+{
+  "schema": "lean-kernel-recipe/v1",
+  "id": "lucene-wire-records-broken-import-control/v1",
+  "algorithm": "lucene-wire-records-control",
+  "property": "Negative control confirming a broken import in Control.lean is reported as missing import rather than false proposition rejected.",
+  "parameters": {
+    "brokenImport": "MissingWireImport"
+  },
+  "tool": "tool:lean-4.36.0",
+  "policy": "foundational-v1",
+  "application": "lucene-wire-records/v1",
+  "modules": [
+    {
+      "name": "WireRecords",
+      "source": "lib/benchmark/beyond-jbmc/wire/WireRecords.lean",
+      "sha256": "64e8c92cc043866c542516d0681f70a1c72b85051f0a69d52e3a4262aa8e97f9",
+      "imports": [],
+      "open": [
+        "WireRecords"
+      ],
+      "universes": [
+        "u_1",
+        "u_2"
+      ]
+    }
+  ],
+  "declarations": [
+    {
+      "name": "WireRecords.fourCompositions",
+      "module": "WireRecords",
+      "type": "∀ (w : BitVec 32), oldRead (oldWrite w) = w ∧ newRead (newWrite w) = w ∧ newRead (oldWrite w) = reverseWord w ∧ oldRead (newWrite w) = reverseWord w"
+    },
+    {
+      "name": "WireRecords.compatible",
+      "module": "WireRecords",
+      "type": "∀ (w : BitVec 32), newRead (oldWrite w) = w ↔ isPalindrome w"
+    },
+    {
+      "name": "WireRecords.palindromeBijection",
+      "module": "WireRecords",
+      "type": "∀ (w : BitVec 32), isPalindrome w ↔ ∃ b0 b1 : BitVec 8, w = pack b0 b1 b1 b0"
+    },
+    {
+      "name": "WireRecords.wrongIdentity",
+      "module": "WireRecords",
+      "type": "reverseWord (0x01020304#32) ≠ 0x01020304#32"
+    },
+    {
+      "name": "WireRecords.finiteRecords",
+      "module": "WireRecords",
+      "type": "∀ {α : Type u_1} {β : Type u_2} (encode : α → List β) (decode : List β → Option (α × List β)) (step : ∀ (x : α) (rest : List β), decode (encode x ++ rest) = some (x, rest)) (xs : List α), decodeAll decode (xs.flatMap encode) = some xs"
+    }
+  ],
+  "control": {
+    "module": "WireRecords",
+    "imports": [
+      "MissingWireImport"
+    ],
+    "proposition": "WireRecords.reverseWord (0x01020304#32) = 0x01020304#32"
+  }
+}

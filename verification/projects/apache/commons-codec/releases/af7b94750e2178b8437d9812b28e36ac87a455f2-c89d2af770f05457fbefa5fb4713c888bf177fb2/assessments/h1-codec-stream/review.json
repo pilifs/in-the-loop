@@ -1,0 +1,347 @@
+{
+  "schema": "project-pr-review/v1",
+  "evidenceKind": "lean-kernel/v1",
+  "kind": "release",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/commons-codec/compare/af7b94750e2178b8437d9812b28e36ac87a455f2...c89d2af770f05457fbefa5fb4713c888bf177fb2",
+  "assessment": "h1-codec-stream",
+  "revisions": {
+    "parent": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+    "fix": "c89d2af770f05457fbefa5fb4713c888bf177fb2"
+  },
+  "recipe": "murmur3-x86-32-chunks/v1",
+  "attempts": [
+    {
+      "job": "20261213-053800-h1-codec-stream-first-e5b1d58c",
+      "attempt": "20261213-053800-h1-codec-stream-first-e5b1d58c.001.2291a1",
+      "source": "7b107c5ce5237f9a9e2903efffc10b0b9e6b33b8",
+      "collectorSha256": "450181f902f0d3c9ceaa2b8a46b00f766009ecc90b9473d062979b239d3ccd48",
+      "collector": "verification/results/2026/12/13/20261213-053800-h1-codec-stream-first-e5b1d58c/result.json",
+      "startedAt": "2026-12-13T05:44:54+00:00",
+      "finishedAt": "2026-12-13T05:46:33+00:00",
+      "run": "completed",
+      "firstBlocker": "ReleasedStream.rot13: additional dependency",
+      "receipts": {
+        "model": {
+          "path": "proofs/models/b211644a63ff0e7e69769289c03b7b85aadb3ba42699a92e6a2d65fd44bf5ce4.json",
+          "sha256": "b211644a63ff0e7e69769289c03b7b85aadb3ba42699a92e6a2d65fd44bf5ce4"
+        },
+        "parent": {
+          "path": "proofs/applications/8e5c664265d01aa664a2dcb373f4db324cd3a2ff16b6d9b60bf2e82a3fc98930.json",
+          "sha256": "8e5c664265d01aa664a2dcb373f4db324cd3a2ff16b6d9b60bf2e82a3fc98930"
+        },
+        "fix": {
+          "path": "proofs/applications/f09d350da82fd557a28f710d3d7d37ee9beb14c6ea8caa0225f03c1a57245613.json",
+          "sha256": "f09d350da82fd557a28f710d3d7d37ee9beb14c6ea8caa0225f03c1a57245613"
+        }
+      },
+      "raw": "runs/20261213-053800-h1-codec-stream-first-e5b1d58c/model.json"
+    }
+  ],
+  "state": "reported",
+  "metrics": {
+    "attempts": 1,
+    "declarations": 17,
+    "checked": 5,
+    "qualifiedSides": 0
+  },
+  "previous": {
+    "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/review.json",
+    "sha256": "256549a2af0f5be5bd0cc4d4d7736129149c78ef6a1685de835bb5d0292db0aa"
+  },
+  "run": "completed",
+  "model": {
+    "path": "proofs/models/b211644a63ff0e7e69769289c03b7b85aadb3ba42699a92e6a2d65fd44bf5ce4.json",
+    "sha256": "b211644a63ff0e7e69769289c03b7b85aadb3ba42699a92e6a2d65fd44bf5ce4",
+    "id": "a1d80c9791a9a2d71e538472ab7dc727425d98856655bc1f0f20b5f3ce8c6d43"
+  },
+  "declarations": [
+    {
+      "name": "StreamHash.fold_blocks",
+      "module": "StreamHash",
+      "type": "∀ (xs : List Byte) (h : Word), xs.foldl push ⟨h,.zero⟩ = blocks h xs",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StreamHash.all_partitions",
+      "module": "StreamHash",
+      "type": "∀ (s : State) (parts : List (List Byte)), parts.foldl add s = add s parts.flatten",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StreamHash.arbitrary_stream",
+      "module": "StreamHash",
+      "type": "∀ (parts : List (List Byte)) (seed : Word), endValue (parts.foldl add (start seed)) = oneShot parts.flatten seed",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StreamHash.reset_stream",
+      "module": "StreamHash",
+      "type": "∀ (before : State) (parts : List (List Byte)) (seed : Word), endValue (parts.foldl add (reset before seed)) = oneShot parts.flatten seed",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StreamHash.empty_negative_byte",
+      "module": "StreamHash",
+      "type": "oneShot [0xff] 0 = 0xfd6cf10d",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "ReleasedStream.rot13",
+      "module": "Bridge",
+      "type": "∀ (h : Word), ((h <<< 13) ||| (h >>> 19)) = h.rotateLeft 13",
+      "status": "additional dependency",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "ReleasedStream.rot13._native.bv_decide.ax_1_5": "native evaluation",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "ReleasedStream.rot15",
+      "module": "Bridge",
+      "type": "∀ (h : Word), ((h <<< 15) ||| (h >>> 17)) = h.rotateLeft 15",
+      "status": "additional dependency",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "ReleasedStream.rot15._native.bv_decide.ax_1_5": "native evaluation",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "ReleasedStream.pack1",
+      "module": "Bridge",
+      "type": "∀ (a : Byte), ((a.signExtend 32) &&& (0x000000ff : BitVec 32)) = (a).zeroExtend 32",
+      "status": "additional dependency",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "ReleasedStream.pack1._native.bv_decide.ax_1_5": "native evaluation",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "ReleasedStream.pack2",
+      "module": "Bridge",
+      "type": "∀ (a b : Byte), (((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) = (b ++ a).zeroExtend 32",
+      "status": "additional dependency",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "ReleasedStream.pack2._native.bv_decide.ax_1_5": "native evaluation",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "ReleasedStream.pack3",
+      "module": "Bridge",
+      "type": "∀ (a b c : Byte), ((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) = (c ++ b ++ a).zeroExtend 32",
+      "status": "additional dependency",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "ReleasedStream.pack3._native.bv_decide.ax_1_5": "native evaluation",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "ReleasedStream.pack4",
+      "module": "Bridge",
+      "type": "∀ (a b c d : Byte), (((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) ||| (((d.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 24)) = (d ++ c ++ b ++ a)",
+      "status": "additional dependency",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "ReleasedStream.pack4._native.bv_decide.ax_1_5": "native evaluation",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "ReleasedStream.keyed",
+      "module": "Bridge",
+      "type": "∀ (h : Word), ((((h * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((h * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32)) = key h",
+      "status": "additional dependency",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "ReleasedStream.rot15._native.bv_decide.ax_1_5": "native evaluation",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "ReleasedStream.mixed",
+      "module": "Bridge",
+      "type": "∀ (h : Word) (a b c d : Byte), (((((h ^^^ (((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) ||| (((d.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 24)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) ||| (((d.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 24)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) <<< 13) ||| ((h ^^^ (((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) ||| (((d.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 24)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) ||| (((d.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 24)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) >>> 19)) * (0x00000005 : BitVec 32)) + (0xe6546b64 : BitVec 32)) = block h a b c d",
+      "status": "additional dependency",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "ReleasedStream.pack4._native.bv_decide.ax_1_5": "native evaluation",
+        "ReleasedStream.rot13._native.bv_decide.ax_1_5": "native evaluation",
+        "ReleasedStream.rot15._native.bv_decide.ax_1_5": "native evaluation",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "ReleasedStream.end0",
+      "module": "Bridge",
+      "type": "∀ (h count : Word), ((((((h ^^^ count) ^^^ ((h ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) ^^^ ((((h ^^^ count) ^^^ ((h ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) >>> 13)) * (0xc2b2ae35 : BitVec 32)) ^^^ ((((((h ^^^ count) ^^^ ((h ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) ^^^ ((((h ^^^ count) ^^^ ((h ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) >>> 13)) * (0xc2b2ae35 : BitVec 32)) >>> 16)) = finish ⟨h, .zero⟩ count",
+      "status": "additional dependency",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "ReleasedStream.end0._native.bv_decide.ax_1_5": "native evaluation",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "ReleasedStream.end1",
+      "module": "Bridge",
+      "type": "∀ (h count : Word) (a : Byte), (((((((h ^^^ ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) ^^^ (((((h ^^^ ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) >>> 13)) * (0xc2b2ae35 : BitVec 32)) ^^^ (((((((h ^^^ ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) ^^^ (((((h ^^^ ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) >>> 13)) * (0xc2b2ae35 : BitVec 32)) >>> 16)) = finish ⟨h, .one a⟩ count",
+      "status": "additional dependency",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "ReleasedStream.pack1._native.bv_decide.ax_1_5": "native evaluation",
+        "ReleasedStream.rot15._native.bv_decide.ax_1_5": "native evaluation",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "ReleasedStream.end2",
+      "module": "Bridge",
+      "type": "∀ (h count : Word) (a b : Byte), (((((((h ^^^ (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) ^^^ (((((h ^^^ (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) >>> 13)) * (0xc2b2ae35 : BitVec 32)) ^^^ (((((((h ^^^ (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) ^^^ (((((h ^^^ (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) >>> 13)) * (0xc2b2ae35 : BitVec 32)) >>> 16)) = finish ⟨h, .two a b⟩ count",
+      "status": "additional dependency",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "ReleasedStream.pack2._native.bv_decide.ax_1_5": "native evaluation",
+        "ReleasedStream.rot15._native.bv_decide.ax_1_5": "native evaluation",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "ReleasedStream.end3",
+      "module": "Bridge",
+      "type": "∀ (h count : Word) (a b c : Byte), (((((((h ^^^ ((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ ((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) ^^^ (((((h ^^^ ((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ ((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) >>> 13)) * (0xc2b2ae35 : BitVec 32)) ^^^ (((((((h ^^^ ((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ ((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) ^^^ (((((h ^^^ ((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ ((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) >>> 13)) * (0xc2b2ae35 : BitVec 32)) >>> 16)) = finish ⟨h, .three a b c⟩ count",
+      "status": "additional dependency",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "ReleasedStream.pack3._native.bv_decide.ax_1_5": "native evaluation",
+        "ReleasedStream.rot15._native.bv_decide.ax_1_5": "native evaluation",
+        "propext": "foundational"
+      }
+    }
+  ],
+  "control": {
+    "module": "StreamHash",
+    "proposition": "StreamHash.oneShot [0xff] 0 = 0x79a8e694",
+    "status": "false proposition rejected"
+  },
+  "sides": {
+    "parent": {
+      "path": "proofs/applications/8e5c664265d01aa664a2dcb373f4db324cd3a2ff16b6d9b60bf2e82a3fc98930.json",
+      "sha256": "8e5c664265d01aa664a2dcb373f4db324cd3a2ff16b6d9b60bf2e82a3fc98930",
+      "applicationId": "a75c5b8cc6050b5bb2a428a585e3c8a6f38cae859c6a2d323d187288fe76678d",
+      "revision": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+      "domain": "For every non-null byte array of length at most eight, valid offset and length, every admitted split and int seed, two updates agree with one-shot on both end calls and preserve the whole input. Invalid slice or split returns true as in the caller.",
+      "status": "open",
+      "firstBlocker": "ReleasedStream.rot13: additional dependency (ReleasedStream.rot13._native.bv_decide.ax_1_5)"
+    },
+    "fix": {
+      "path": "proofs/applications/f09d350da82fd557a28f710d3d7d37ee9beb14c6ea8caa0225f03c1a57245613.json",
+      "sha256": "f09d350da82fd557a28f710d3d7d37ee9beb14c6ea8caa0225f03c1a57245613",
+      "applicationId": "f0a7457c75b53758f7205e553a1c6c99124643c336c44625a80184c5c882c419",
+      "revision": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
+      "domain": "For every non-null byte array of length at most eight, valid offset and length, every admitted split and int seed, two updates agree with one-shot on both end calls and preserve the whole input. Invalid slice or split returns true as in the caller.",
+      "status": "open",
+      "firstBlocker": "ReleasedStream.rot13: additional dependency (ReleasedStream.rot13._native.bv_decide.ax_1_5)"
+    }
+  },
+  "firstBlocker": "ReleasedStream.rot13: additional dependency (ReleasedStream.rot13._native.bv_decide.ax_1_5)",
+  "claims": [
+    {
+      "id": "application",
+      "role": "Preservation",
+      "statement": "For every non-null byte array of length at most eight, valid offset and length, every admitted split and int seed, two updates agree with one-shot on both end calls and preserve the whole input. Invalid slice or split returns true as in the caller.",
+      "basis": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/stream-partitions/review.json",
+      "domain": "For every non-null byte array of length at most eight, valid offset and length, every admitted split and int seed, two updates agree with one-shot on both end calls and preserve the whole input. Invalid slice or split returns true as in the caller.",
+      "falsifier": "StreamHash.oneShot [0xff] 0 = 0x79a8e694",
+      "sides": {
+        "parent": {
+          "path": "proofs/applications/8e5c664265d01aa664a2dcb373f4db324cd3a2ff16b6d9b60bf2e82a3fc98930.json",
+          "sha256": "8e5c664265d01aa664a2dcb373f4db324cd3a2ff16b6d9b60bf2e82a3fc98930",
+          "applicationId": "a75c5b8cc6050b5bb2a428a585e3c8a6f38cae859c6a2d323d187288fe76678d",
+          "revision": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+          "domain": "For every non-null byte array of length at most eight, valid offset and length, every admitted split and int seed, two updates agree with one-shot on both end calls and preserve the whole input. Invalid slice or split returns true as in the caller.",
+          "status": "open",
+          "firstBlocker": "ReleasedStream.rot13: additional dependency (ReleasedStream.rot13._native.bv_decide.ax_1_5)"
+        },
+        "fix": {
+          "path": "proofs/applications/f09d350da82fd557a28f710d3d7d37ee9beb14c6ea8caa0225f03c1a57245613.json",
+          "sha256": "f09d350da82fd557a28f710d3d7d37ee9beb14c6ea8caa0225f03c1a57245613",
+          "applicationId": "f0a7457c75b53758f7205e553a1c6c99124643c336c44625a80184c5c882c419",
+          "revision": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
+          "domain": "For every non-null byte array of length at most eight, valid offset and length, every admitted split and int seed, two updates agree with one-shot on both end calls and preserve the whole input. Invalid slice or split returns true as in the caller.",
+          "status": "open",
+          "firstBlocker": "ReleasedStream.rot13: additional dependency (ReleasedStream.rot13._native.bv_decide.ax_1_5)"
+        }
+      }
+    }
+  ],
+  "qualifiedQuestions": [
+    {
+      "id": "application",
+      "role": "Preservation",
+      "statement": "For every non-null byte array of length at most eight, valid offset and length, every admitted split and int seed, two updates agree with one-shot on both end calls and preserve the whole input. Invalid slice or split returns true as in the caller.",
+      "domain": "For every non-null byte array of length at most eight, valid offset and length, every admitted split and int seed, two updates agree with one-shot on both end calls and preserve the whole input. Invalid slice or split returns true as in the caller.",
+      "sides": {
+        "parent": {
+          "path": "proofs/applications/8e5c664265d01aa664a2dcb373f4db324cd3a2ff16b6d9b60bf2e82a3fc98930.json",
+          "sha256": "8e5c664265d01aa664a2dcb373f4db324cd3a2ff16b6d9b60bf2e82a3fc98930",
+          "applicationId": "a75c5b8cc6050b5bb2a428a585e3c8a6f38cae859c6a2d323d187288fe76678d",
+          "revision": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+          "domain": "For every non-null byte array of length at most eight, valid offset and length, every admitted split and int seed, two updates agree with one-shot on both end calls and preserve the whole input. Invalid slice or split returns true as in the caller.",
+          "status": "open",
+          "firstBlocker": "ReleasedStream.rot13: additional dependency (ReleasedStream.rot13._native.bv_decide.ax_1_5)"
+        },
+        "fix": {
+          "path": "proofs/applications/f09d350da82fd557a28f710d3d7d37ee9beb14c6ea8caa0225f03c1a57245613.json",
+          "sha256": "f09d350da82fd557a28f710d3d7d37ee9beb14c6ea8caa0225f03c1a57245613",
+          "applicationId": "f0a7457c75b53758f7205e553a1c6c99124643c336c44625a80184c5c882c419",
+          "revision": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
+          "domain": "For every non-null byte array of length at most eight, valid offset and length, every admitted split and int seed, two updates agree with one-shot on both end calls and preserve the whole input. Invalid slice or split returns true as in the caller.",
+          "status": "open",
+          "firstBlocker": "ReleasedStream.rot13: additional dependency (ReleasedStream.rot13._native.bv_decide.ax_1_5)"
+        }
+      },
+      "verdict": "open",
+      "firstOperation": "ReleasedStream.rot13: additional dependency (ReleasedStream.rot13._native.bv_decide.ax_1_5)"
+    }
+  ],
+  "primaryOutcome": "open",
+  "findings": []
+}

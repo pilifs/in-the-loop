@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-060000-h3-lucene-wire-recor-first-a11b716f",
+  "title": "H3a · Lucene WireRecords mixed-trust exports (8.11.0 → 9.0.0)",
+  "description": "Check all five WireRecords exports (fourCompositions, compatible, palindromeBijection, wrongIdentity, finiteRecords), isolating native-evaluation axioms individually under foundational-v1 and binding Lucene 8.11.0 and 9.0.0 original store classes. Validate each named proposition, its dependencies, the negative control and both original Java bindings.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "source:provenance"
+    ],
+    "proof-case": [
+      "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-wire-records"
+    ]
+  },
+  "case": "h3-lucene-wire-records",
+  "batch": {
+    "id": "h3-lucene-wire-records",
+    "row": "first",
+    "work": "a11b716f3a3ad8ff944a5b259392bb8be08d0988500deab1a31808fc321f5ced"
+  },
+  "submitted": {
+    "at": "2026-12-13T06:00:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "6ccc761fc2f1db639e1bebccd4a76aae0230719b4789723cbf354fdc4dad1e64"
+    }
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "2G",
+    "memoryLimit": "4G",
+    "duration": "3m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check the registered model and original deployments",
+      "phase": "proof",
+      "run": "python3 jobs/lean.py worker verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-wire-records/plan.json ff5b87130f0fccfe2852ab0b9a93018da214028d6f02d1b40a70bc38ea9c66ad first"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-wire-records/runs"
+  ]
+}

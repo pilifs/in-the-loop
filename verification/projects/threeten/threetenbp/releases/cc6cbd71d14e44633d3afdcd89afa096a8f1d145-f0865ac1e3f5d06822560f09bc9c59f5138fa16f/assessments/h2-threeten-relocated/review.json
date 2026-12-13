@@ -1,0 +1,159 @@
+{
+  "schema": "project-pr-review/v1",
+  "evidenceKind": "lean-kernel/v1",
+  "kind": "release",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/ThreeTen/threetenbp/compare/cc6cbd71d14e44633d3afdcd89afa096a8f1d145...f0865ac1e3f5d06822560f09bc9c59f5138fa16f",
+  "assessment": "h2-threeten-relocated",
+  "revisions": {
+    "parent": "cc6cbd71d14e44633d3afdcd89afa096a8f1d145",
+    "fix": "f0865ac1e3f5d06822560f09bc9c59f5138fa16f"
+  },
+  "recipe": "threeten-floor-mod-86400/v1",
+  "attempts": [
+    {
+      "job": "20261213-053800-h2-threeten-relocate-first-5175e0ff",
+      "attempt": "20261213-053800-h2-threeten-relocate-first-5175e0ff.001.6d5ff4",
+      "source": "7b107c5ce5237f9a9e2903efffc10b0b9e6b33b8",
+      "collectorSha256": "5d0329382466f9e3308e63246150c451278c119c269420e3eec3f1fbdb4a08e4",
+      "collector": "verification/results/2026/12/13/20261213-053800-h2-threeten-relocate-first-5175e0ff/result.json",
+      "startedAt": "2026-12-13T05:44:54+00:00",
+      "finishedAt": "2026-12-13T05:46:25+00:00",
+      "run": "completed",
+      "firstBlocker": null,
+      "receipts": {
+        "model": {
+          "path": "proofs/models/7d4d0dde86ef3e82c921ad1e526dbb2bdacdf5a6c7b6ff259cdfbf31ff81dde7.json",
+          "sha256": "7d4d0dde86ef3e82c921ad1e526dbb2bdacdf5a6c7b6ff259cdfbf31ff81dde7"
+        },
+        "parent": {
+          "path": "proofs/applications/9d609b54550043f196282ef5a3866ebbf994b796893502c904ea4791ed0a4e46.json",
+          "sha256": "9d609b54550043f196282ef5a3866ebbf994b796893502c904ea4791ed0a4e46"
+        },
+        "fix": {
+          "path": "proofs/applications/6ab595155a35edd6b6b971eb4476ca04817cb52253d820a0febaee9954d4f9ef.json",
+          "sha256": "6ab595155a35edd6b6b971eb4476ca04817cb52253d820a0febaee9954d4f9ef"
+        }
+      },
+      "raw": "runs/20261213-053800-h2-threeten-relocate-first-5175e0ff/model.json"
+    }
+  ],
+  "state": "reported",
+  "metrics": {
+    "attempts": 1,
+    "declarations": 1,
+    "checked": 1,
+    "qualifiedSides": 2
+  },
+  "previous": {
+    "path": "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use/review.json",
+    "sha256": "463b1992df689f77b1bd700860b7b031abde8647291e32af09f1b80e22f131f1"
+  },
+  "run": "completed",
+  "model": {
+    "path": "proofs/models/7d4d0dde86ef3e82c921ad1e526dbb2bdacdf5a6c7b6ff259cdfbf31ff81dde7.json",
+    "sha256": "7d4d0dde86ef3e82c921ad1e526dbb2bdacdf5a6c7b6ff259cdfbf31ff81dde7",
+    "id": "f37a3bc54696ce65bf110e9bedacfb7fcf20e18f5a9e515fdc9b5310724c823f"
+  },
+  "declarations": [
+    {
+      "name": "ThreeTen.floorMod86400",
+      "module": "FloorMod",
+      "type": "∀ a : Int, let r := a.tmod 86400; 0 < r + 86400 ∧ r + 86400 < 172800 ∧ (r + 86400).tmod 86400 = a % 86400 ∧ 0 ≤ a % 86400 ∧ a % 86400 < 86400",
+      "status": "checked",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    }
+  ],
+  "control": {
+    "module": "FloorMod",
+    "proposition": "((-1 : Int) % 86400) = 0",
+    "status": "false proposition rejected"
+  },
+  "sides": {
+    "parent": {
+      "path": "proofs/applications/9d609b54550043f196282ef5a3866ebbf994b796893502c904ea4791ed0a4e46.json",
+      "sha256": "9d609b54550043f196282ef5a3866ebbf994b796893502c904ea4791ed0a4e46",
+      "applicationId": "5e2d69881c53e40a5d859f65af59c81e1ddc11b9c212ee6dd81f8d167e7bd548",
+      "revision": "cc6cbd71d14e44633d3afdcd89afa096a8f1d145",
+      "domain": "every signed long dividend, divisor 86400, after successful class initialization",
+      "status": "qualified",
+      "firstBlocker": null
+    },
+    "fix": {
+      "path": "proofs/applications/6ab595155a35edd6b6b971eb4476ca04817cb52253d820a0febaee9954d4f9ef.json",
+      "sha256": "6ab595155a35edd6b6b971eb4476ca04817cb52253d820a0febaee9954d4f9ef",
+      "applicationId": "da74339bf3e2072e36ed5ffb554f393533d6165f14bbcf4270eecf3b24a9edd8",
+      "revision": "f0865ac1e3f5d06822560f09bc9c59f5138fa16f",
+      "domain": "every signed long dividend, divisor 86400, after successful class initialization",
+      "status": "qualified",
+      "firstBlocker": null
+    }
+  },
+  "firstBlocker": null,
+  "claims": [
+    {
+      "id": "application",
+      "role": "Preservation",
+      "statement": "every signed long dividend, divisor 86400, after successful class initialization",
+      "basis": "verification/organic-composition/threeten/all-long-remainder.json",
+      "domain": "every signed long dividend, divisor 86400, after successful class initialization",
+      "falsifier": "((-1 : Int) % 86400) = 0",
+      "sides": {
+        "parent": {
+          "path": "proofs/applications/9d609b54550043f196282ef5a3866ebbf994b796893502c904ea4791ed0a4e46.json",
+          "sha256": "9d609b54550043f196282ef5a3866ebbf994b796893502c904ea4791ed0a4e46",
+          "applicationId": "5e2d69881c53e40a5d859f65af59c81e1ddc11b9c212ee6dd81f8d167e7bd548",
+          "revision": "cc6cbd71d14e44633d3afdcd89afa096a8f1d145",
+          "domain": "every signed long dividend, divisor 86400, after successful class initialization",
+          "status": "qualified",
+          "firstBlocker": null
+        },
+        "fix": {
+          "path": "proofs/applications/6ab595155a35edd6b6b971eb4476ca04817cb52253d820a0febaee9954d4f9ef.json",
+          "sha256": "6ab595155a35edd6b6b971eb4476ca04817cb52253d820a0febaee9954d4f9ef",
+          "applicationId": "da74339bf3e2072e36ed5ffb554f393533d6165f14bbcf4270eecf3b24a9edd8",
+          "revision": "f0865ac1e3f5d06822560f09bc9c59f5138fa16f",
+          "domain": "every signed long dividend, divisor 86400, after successful class initialization",
+          "status": "qualified",
+          "firstBlocker": null
+        }
+      }
+    }
+  ],
+  "qualifiedQuestions": [
+    {
+      "id": "application",
+      "role": "Preservation",
+      "statement": "every signed long dividend, divisor 86400, after successful class initialization",
+      "domain": "every signed long dividend, divisor 86400, after successful class initialization",
+      "sides": {
+        "parent": {
+          "path": "proofs/applications/9d609b54550043f196282ef5a3866ebbf994b796893502c904ea4791ed0a4e46.json",
+          "sha256": "9d609b54550043f196282ef5a3866ebbf994b796893502c904ea4791ed0a4e46",
+          "applicationId": "5e2d69881c53e40a5d859f65af59c81e1ddc11b9c212ee6dd81f8d167e7bd548",
+          "revision": "cc6cbd71d14e44633d3afdcd89afa096a8f1d145",
+          "domain": "every signed long dividend, divisor 86400, after successful class initialization",
+          "status": "qualified",
+          "firstBlocker": null
+        },
+        "fix": {
+          "path": "proofs/applications/6ab595155a35edd6b6b971eb4476ca04817cb52253d820a0febaee9954d4f9ef.json",
+          "sha256": "6ab595155a35edd6b6b971eb4476ca04817cb52253d820a0febaee9954d4f9ef",
+          "applicationId": "da74339bf3e2072e36ed5ffb554f393533d6165f14bbcf4270eecf3b24a9edd8",
+          "revision": "f0865ac1e3f5d06822560f09bc9c59f5138fa16f",
+          "domain": "every signed long dividend, divisor 86400, after successful class initialization",
+          "status": "qualified",
+          "firstBlocker": null
+        }
+      },
+      "verdict": "established",
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "findings": []
+}

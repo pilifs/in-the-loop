@@ -150,13 +150,14 @@ def run_h1_controls(out_path: Path) -> dict:
 
     # 3. Verify missing Lean artifact and missing theorem declaration still fail their own gates!
     base_recipe = kernel.load(ROOT / "lib/benchmark/beyond-jbmc/extended/murmur-stream.lean-recipe.json")
+    floor_recipe = kernel.load(ROOT / "lib/benchmark/organic-composition/threeten/floor-mod.lean-recipe.json")
     with tempfile.TemporaryDirectory(prefix="h1-lean-gates-") as tmp:
         tmp_path = Path(tmp)
         # Missing artifact gate (wrong source SHA / missing file)
         missing_art = copy.deepcopy(base_recipe)
         missing_art["modules"][0]["source"] = "lib/benchmark/beyond-jbmc/extended/MissingStreamHash.lean"
         rec_missing_art = kernel.check(missing_art, tmp_path / "missing-art", root=ROOT)
-        # Missing declaration gate (register a non-existent declaration name)
+        # Missing declaration gate (register a non-existent declaration on Codec AND on single-decl ThreeTen)
         missing_decl = copy.deepcopy(base_recipe)
         missing_decl["declarations"].append({
             "name": "StreamHash.nonexistent_theorem",
@@ -164,15 +165,33 @@ def run_h1_controls(out_path: Path) -> dict:
             "type": "True",
         })
         rec_missing_decl = kernel.check(missing_decl, tmp_path / "missing-decl", root=ROOT)
+        missing_floor = copy.deepcopy(floor_recipe)
+        missing_floor["declarations"] = [{
+            "name": "ThreeTen.nonexistent_theorem",
+            "module": "FloorMod",
+            "type": "True",
+        }]
+        rec_missing_floor = kernel.check(missing_floor, tmp_path / "missing-floor", root=ROOT)
 
+    missing_decl_row = next(d for d in rec_missing_decl["declarations"] if d["name"] == "StreamHash.nonexistent_theorem")
     lean_gates = {
         "missingArtifact": {"run": rec_missing_art["run"], "firstBlocker": rec_missing_art["firstBlocker"], "checked": sum(d["status"] == "checked" for d in rec_missing_art["declarations"])},
-        "missingDeclaration": {"run": rec_missing_decl["run"], "firstBlocker": rec_missing_decl["firstBlocker"], "checked": sum(d["status"] == "checked" for d in rec_missing_decl["declarations"])},
+        "missingDeclarationCodec": {
+            "run": rec_missing_decl["run"],
+            "missingRowStatus": missing_decl_row["status"],
+            "firstBlocker": rec_missing_decl["firstBlocker"],
+            "checked": sum(d["status"] == "checked" for d in rec_missing_decl["declarations"]),
+        },
+        "missingDeclarationSingleDecl": {
+            "run": rec_missing_floor["run"],
+            "firstBlocker": rec_missing_floor["firstBlocker"],
+            "checked": sum(d["status"] == "checked" for d in rec_missing_floor["declarations"]),
+        },
     }
     if lean_gates["missingArtifact"]["run"] != "missing inputs" or lean_gates["missingArtifact"]["checked"] != 0:
         raise ValueError(f"missing artifact gate failed to stop: {lean_gates['missingArtifact']}")
-    if not lean_gates["missingDeclaration"]["firstBlocker"] or lean_gates["missingDeclaration"]["checked"] != 0:
-        raise ValueError(f"missing declaration gate failed to stop: {lean_gates['missingDeclaration']}")
+    if missing_decl_row["status"] != "missing declaration" or lean_gates["missingDeclarationSingleDecl"]["checked"] != 0 or "missing declaration" not in (lean_gates["missingDeclarationSingleDecl"]["firstBlocker"] or ""):
+        raise ValueError(f"missing declaration gate failed to stop: {lean_gates}")
 
     # 4. Verify the 3 Dec 5 historical bridge receipts retain status=passed and archived mathematical outcomes open, open, established.
     dec5_jobs = [
@@ -386,8 +405,11 @@ def run_h2_relocated_control(out_path: Path) -> dict:
                 "applicationId": v["applicationId"],
                 "jarSha256": v["evidence"]["jarSha256"],
                 "classSha256": v["evidence"]["classSha256"],
-                "bytecode": v["evidence"]["bytecode"],
+                "methodSha256": v["evidence"]["methodSha256"],
+                "flags": v["evidence"]["flags"],
+                "handlers": v["evidence"]["handlers"],
                 "frame": v["evidence"]["frame"],
+                "semantics": v["evidence"]["semantics"],
             }
             for k, v in sides.items()
         },
