@@ -1,0 +1,46 @@
+{
+  "schema": "itl-readiness-operation/v1",
+  "title": "Read the original checker benchmark inputs without rebuilding upstream",
+  "consumer": "brief-18-timings",
+  "describes": {
+    "task": "Benchmark original target class paths",
+    "baseline": "4e333a9f69f6b33429c35b7e7f4a3ef8ac96d838",
+    "jdk": [
+      "21.0.13+9",
+      "25.0.5+8",
+      "17.0.10+7"
+    ]
+  },
+  "level": "readable",
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "Use the content addressed jars recorded by the original jobs."
+  },
+  "view": {
+    "env": "JVM_TIMING_VIEW"
+  },
+  "reads": [
+    "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+    "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "~/.cache/in-the-loop/targets/sha256",
+    "~/.cache/in-the-loop/git-mirrors/guava.git",
+    "~/.cache/in-the-loop/readiness/work/e8f19222180ef96f-1968504a/out-1/jdk-17.0.10+7",
+    {
+      "path": "~/.cache/in-the-loop/readiness/work/e6c51401d3c0914f-334437eb/out-1/artifacts/parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
+      "sha256": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
+    },
+    {
+      "path": "~/.cache/in-the-loop/readiness/work/e6c51401d3c0914f-334437eb/out-1/artifacts/fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
+      "sha256": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
+    }
+  ],
+  "task": {
+    "steps": [
+      {
+        "name": "read original JDKs and cached checker inputs",
+        "run": "set -e\n\"$HOME/.sdkman/candidates/java/25.0.5.0+8-tem/bin/java\" -version\n\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java\" -version\n\"$HOME/.cache/in-the-loop/readiness/work/e8f19222180ef96f-1968504a/out-1/jdk-17.0.10+7/bin/java\" -version\ntest -r \"$HOME/.cache/in-the-loop/git-mirrors/guava.git/HEAD\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/f3/f3d7f57f67fd622f4d468dfdd692b3a5e3909246c28017ac3263405f0fe617ed\""
+      }
+    ]
+  },
+  "repositories": []
+}
