@@ -1,19 +1,30 @@
 """Provider finality, cut restoration, scanner parity and bounded corrections on synthetic input."""
 import contextlib
+from dataclasses import replace
+import gzip
+import hashlib
 import io
 import json
 import os
+import sqlite3
 from pathlib import Path
 import tempfile
 import unittest
 from unittest import mock
 
 import agy_transcript
+import artifacts
+import capture_index
+import capture_store
 import codex_rollout
 from capture_store import CaptureStore
 from commit_writer import WriterError
 import redactor
+import sync
 import trace_cut
+import trace_publisher
+import writer_projections
+from writer_ledger import Ledger
 
 
 def row(doc):
@@ -58,9 +69,131 @@ class Cuts(unittest.TestCase):
         self.assertEqual(restored, (a, plain))
         rr, _, _ = self.capture(later)
         self.assertGreater(rr["generation"], b["generation"])
-        self.store.object(a["segments"][0]["sha256"]).write_bytes(b"changed")
+        with contextlib.closing(sqlite3.connect(self.store.stream("fixture/child") / "index.sqlite")) as db:
+            db.execute("UPDATE segments SET data=? WHERE sha=?", (b"changed", a["segments"][0]["sha256"]))
+            db.commit()
         with self.assertRaisesRegex(WriterError, "altered segment"):
             self.store.restore("fixture", a["sha256"], once["cutId"])
+
+    def test_one_batch_for_a_hundred_records_and_two_new_redactions_after_append(self):
+        records = [row({"type": "user", "message": {"role": "user", "content": str(i)}}) for i in range(102)]
+        with mock.patch.object(artifacts, "write_durably", wraps=artifacts.write_durably) as writes:
+            first, work, plain = self.capture(b"".join(records[:100]))
+            self.assertEqual((work["batches"], work["recordsRedacted"]), (1, 100))
+            self.assertEqual(writes.call_count, 3)  # cut, binding, current state
+            writes.reset_mock()
+            _, work, extended = self.capture(b"".join(records))
+            self.assertEqual((work["batches"], work["recordsRedacted"]), (1, 2))
+            self.assertEqual(writes.call_count, 3)
+        self.assertTrue(extended.startswith(plain))
+        self.assertEqual(self.store.restore("fixture", first["sha256"]), (first, plain))
+
+    @mock.patch("artifacts.os.fsync", lambda fd: None)
+    def test_twenty_cuts_share_their_prefix_and_restore_independently(self):
+        raw = b""
+        history = []
+        for i in range(20):
+            raw += b"".join(row({"type": "progress", "timestamp": f"2026-01-01T00:{i:02}:{j:02}Z"})
+                            for j in range(5))
+            cut, state, plain = self.capture(raw)
+            history.append((cut, state["cutId"], plain))
+        folder = self.store.stream("fixture/child")
+        sizes = [f.stat().st_size for f in (folder / "cuts").iterdir()]
+        self.assertEqual(len(sizes), 20)
+        self.assertLess(max(sizes) - min(sizes), 32)
+        with contextlib.closing(sqlite3.connect(folder / "index.sqlite")) as db:
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM observations").fetchone()[0], 100)
+        for cut, identity, plain in history:
+            self.assertEqual(self.store.restore("fixture", cut["sha256"], identity), (cut, plain))
+
+    def test_interruption_resumes_a_committed_batch_and_old_loose_cuts_still_restore(self):
+        raw = b"".join(row({"type": "user", "message": {"role": "user", "content": str(i)}}) for i in range(5))
+        folder = self.store.stream("fixture/child")
+        original = capture_index.CaptureIndex.flush
+        def interrupt(index, **kwargs):
+            original(index, **kwargs)
+            if index.batches:
+                raise InterruptedError()
+        with mock.patch.object(capture_index, "BATCH_ROWS", 4), mock.patch.object(
+                capture_index.CaptureIndex, "flush", interrupt), self.assertRaises(InterruptedError):
+            self.capture(raw)
+        self.assertFalse((folder / "state.json").exists())
+        cut, work, plain = self.capture(raw)
+        self.assertEqual(work["recordsRedacted"], 3)
+        self.assertEqual(len(list((folder / "cuts").iterdir())), 1)
+        self.assertEqual(self.store.restore("fixture", cut["sha256"]), (cut, plain))
+        legacy = CaptureStore(self.store.root / "old", legacy=True)
+        old, _, old_data = legacy.capture(self.source, "fixture", "fixture/child", self.policy)
+        (legacy.stream("fixture/child") / "index.sqlite").unlink()
+        self.assertEqual(CaptureStore(legacy.root).restore("fixture", old["sha256"]), (cut, plain))
+        self.assertEqual(old_data, plain)
+
+    def test_hook_requests_coalesce_and_an_interrupted_claim_is_recoverable(self):
+        authority = mock.Mock(root=self.source.parent, directory=self.store.root)
+        authority.directory.mkdir()
+        self.source.write_bytes(b"")
+        with mock.patch("run_common.detached"), mock.patch.object(capture_store, "capture_session") as worker:
+            for _ in range(2):
+                capture_store.request_capture(authority, "fixture", self.source)
+            worker.assert_not_called()
+            worker.side_effect = [InterruptedError(), {"ok": True}]
+            with self.assertRaises(InterruptedError):
+                capture_store.capture_pending(None, authority, "fixture")
+            self.assertEqual(capture_store.capture_pending(None, authority, "fixture"), {"ok": True})
+            self.assertEqual(capture_store.capture_pending(None, authority, "fixture")["state"], "covered")
+            self.assertEqual(worker.call_count, 2)
+
+    def test_metrics_read_only_the_affected_session_and_match_the_complete_input(self):
+        traces = self.source.parent / "traces"
+        policy = self.policy
+        entries = [{"type": "user", "timestamp": "2026-01-01T00:00:00Z",
+                    "message": {"role": "user", "content": "First"}}]
+        payload = row(entries[0])
+        sha = hashlib.sha256(payload).hexdigest()
+        size = len(gzip.compress(payload))
+        log = {"sha256": sha, "bytes": len(payload), "lines": 1, "gzip_bytes": None, "cutId": "c" * 64}
+        manifest = {**sync.summarize(entries, "/fixture"), "workspace": "/fixture", "session_id": "second",
+                    "schema": sync.SCHEMA, "status": "open", "log": log, "logs": {sha: log},
+                    "commits": [{"log_sha256": sha, "change_id": "change", "summary": "Fixture"}]}
+        services = sync.services()
+        reader = mock.Mock()
+        reader.read.return_value = (payload, size)
+        reader.gzip_size.return_value = size
+        outputs = {}
+        sources = {name: {**manifest, "session_id": name} for name in ("first", "second", "third")}
+        services = replace(services,
+            repo=replace(services.repo, repo_web_url=lambda: None),
+            traces=replace(services.traces, all_manifests=lambda: sources, trace_reader=lambda **kw: reader,
+                           session_dir=lambda sid: traces / sid, SESSION_NOTES=traces, write_index=mock.Mock()),
+            state=replace(services.state, Redactor=lambda: policy, write_if_changed=outputs.__setitem__))
+        changed = ["llm-dlc/traces/second/manifest.json", "llm-dlc/session-notes/second.md"]
+        sessions = writer_projections.metric_sessions(changed)
+        self.assertEqual(sessions, ["second"])
+        self.assertIsNone(writer_projections.metric_sessions([*changed, "llm-dlc/pricing.json"]))
+        trace_publisher.render_sessions(services, set(sessions))
+        complete = {**manifest, "logs": {sha: {**log, "gzip_bytes": size}}}
+        reader.gzip_size.assert_called_once_with("second", sha, manifest["logs"])
+        reader.read.assert_called_once_with("second", sha, complete["logs"], "metrics rendering")
+        self.assertEqual(outputs[traces / "second/metrics.json"], sync.session_metrics("second", complete, entries, policy))
+        self.assertIn("0.0 MB", outputs[traces / "second/summary.md"])
+        self.assertIsNone(log["gzip_bytes"])
+        services.traces.write_index.assert_called_once_with()
+
+    def test_metric_deliveries_cover_the_union_then_skip_late_requests(self):
+        authority = mock.Mock()
+        authority.baseline.return_value = {"after": "base"}
+        authority.changes.return_value = ["llm-dlc/traces/a/manifest.json", "llm-dlc/traces/b/manifest.json"]
+        with Ledger(self.source.parent / "views.sqlite") as ledger:
+            scope = writer_projections.metric_scope(authority, ledger, "one", "two")
+            self.assertEqual(scope, {"sessions": ["a", "b"]})
+            authority.changes.assert_called_once_with("base", "two")
+            with ledger.transaction():
+                ledger.fact("repo", "ViewPublished", "projection/metrics", "receipt", {"input": "two"})
+            authority.ancestor.return_value = True
+            self.assertEqual(writer_projections.metric_scope(authority, ledger, "one", "three")["state"], "covered")
+            authority.ancestor.return_value = False
+            writer_projections.metric_scope(authority, ledger, "three", "three")
+            authority.changes.assert_called_with("two", "three")
 
     def test_codex_waits_for_the_response_id_and_uses_the_full_reader_on_restart(self):
         docs = [{"type": "session_meta", "payload": {"cwd": "/fixture"}},

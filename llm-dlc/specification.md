@@ -609,7 +609,10 @@ The watcher validates the producer's phase files at their immutable revision and
 refresh separately.
 
 `sync.py writer capture SESSION` resolves the session through the provider registry and seals each completed
-stream. A client hook on an initialized line runs this local capture as well. Incomplete JSON, UTF-8 tails and
+stream. Client hooks on an initialized line record a request and start a detached worker. Overlapping requests
+for the same session share a pending marker. A later hook or `writer capture SESSION --pending` reclaims an
+interrupted request. The commit still captures the producer synchronously, reporting elapsed time, progress
+and redaction counts on stderr. Incomplete JSON, UTF-8 tails and
 Codex items awaiting a response identity stay private. The full provider reader supplies normalized records.
 A cut binds the exact scanner, generation, offsets, per-record digest and predecessor, and the uncompressed
 JSONL digest and length. The restricted index identifies which source records a decision affects. Each rendition
@@ -618,6 +621,21 @@ keeps its own immutable identity. A later append or correction can reuse unchang
 `sync.py writer work private-transfer --limit N` claims individual admitted deliveries and assembles their
 legacy gzip files from verified segments outside the writer lock. It records completion after the ordinary
 archive verifies the requested occurrences off host. A public link still needs separate public readback.
+
+An operator can run `python3 llm-dlc/tools/sync.py writer serve maintenance` in the integration checkout
+independently of dispatch. It services private transfer, notification, projection scheduling, finding numbers,
+test costs, script inventory, candidate pages and metrics. Use `--once` for one pass and inspect delivery states
+with `writer status`. Existing individual workers use the same leases. Restart the worker after landing changes
+to the writer. Launch, polling and public delivery retain their own controls.
+Temporary writer workspaces and renderers use the worker's disk scratch. When `TMPDIR` is absent or points
+under `/tmp`, the writer uses `in-the-loop/writer-tmp` under the user's cache directory.
+
+The metrics worker uses `release render --sessions SID ...` on the pinned tree for the union of sessions
+changed since its last successful input. A later delivery already covered by that input can finish without
+another render. Archive measurements supply compressed sizes for previously admitted cuts with a null size.
+The ordinary `release render` remains the complete rebuild. During rollout a producer emits loose segments
+and full descriptors until the canonical line carries the packed reader. Refresh older workspaces before
+using them to read new cuts.
 
 `sync.py checkpoint --rev REV --queue` and `sync.py release --rev REV --queue` acknowledge durable requests.
 On an initialized line the ordinary synchronous forms execute the deliveries of their own request. A rejected

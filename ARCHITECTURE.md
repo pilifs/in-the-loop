@@ -309,10 +309,23 @@ an empty sparse jj workspace. An ordinary private phase retains its candidate an
 phase. The integration workspace follows the admitted SHA. The watcher can report a pending checkout refresh
 separately from an accepted submission. [Commit preparation](llm-dlc/tools/writer_commit.py) · [Watcher landing](llm-dlc/tools/writer_workspace.py)
 
+A producer reports `prepared` and pending integrity checks until admission. The canonical receipt records
+the checked range and binding count, or that the candidate was already reachable. The watcher can run
+`sync.py writer serve maintenance` independently to drain local projections, notifications and private transfers.
+
 The capture store seals normalized, redacted records under the archive root. A cut names their order, source
 offsets, stream generation, policy and the uncompressed SHA-256. The private-transfer consumer assembles the
 legacy gzip, uses the existing archive uploader and reports remote verification for the bound occurrence.
 The public publisher still requires authorization of a frozen promotion range. [Capture and custody](llm-dlc/tools/capture_store.py)
+
+Stop hooks record a request and wake a detached capture worker. The producer still seals its own exact cut
+before submitting. Per-stream SQLite batches pack immutable redacted bytes, cache entries and observations.
+Each new descriptor points at its observation chain. Readers reconstruct and verify the original v1 identity
+and can still read loose segments. [Capture index](llm-dlc/tools/capture_index.py)
+
+The metrics worker compares the last published input with the current admitted tree. It renders changed
+sessions together, rebuilds the aggregate pages and acknowledges covered deliveries. Shared renderer inputs
+require a complete render. Finding numbering materializes the pinned page, map and candidate citations.
 
 An initialized line records the remote command before its effect. A checkpoint keeps the selected and expected
 SHAs. A promotion freezes its original range, gives each public transfer an independent delivery, and uses the

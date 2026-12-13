@@ -177,7 +177,8 @@ class Evidence:
         if self.policy(new) != request["policy"]:
             raise WriterError("scanner policy changed. Prepare a linked attempt with the current policy")
         if satisfied:
-            return {"bindings": [], "checkedBase": old, "alreadyReachable": True}
+            return {"bindings": [], "checkedBase": old, "alreadyReachable": True,
+                    "integrity": {"status": "already-reachable", "errors": 0}}
         issues = checkpoint.altered_view(self.s)
         if issues:
             raise WriterError("altered repository view: " + ", ".join(issues))
@@ -200,6 +201,7 @@ class Evidence:
                 receipts = [self.custody(archive, *b, new) for b in bindings]
         return {
             "checkedBase": old,
+            "integrity": {"status": "passed", "errors": 0, "commits": len(commits), "bindings": len(receipts)},
             "candidate": new,
             "tree": request["tree"],
             "exposure": stats,

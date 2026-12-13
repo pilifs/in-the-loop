@@ -117,6 +117,10 @@ class Outage:
                 "prepare-" + name, lambda: sync.run("commit", ["--only", relative, "-m", "Record " + name])
             )
         self.case.assertEqual(result, 0, err.getvalue() or out.getvalue())
+        prepared = json.loads(out.getvalue().splitlines()[-1])
+        self.case.assertEqual(prepared["state"], "prepared")
+        self.case.assertEqual(prepared["integrity"]["status"], "pending-admission")
+        self.case.assertNotIn("committed ", out.getvalue())
         self.case.assertIn("in the commit: " + relative, out.getvalue())
         self.case.assertEqual((folder / "unrelated.txt").read_text(), "another edit\n")
         run = run_common.Run(self.root, self.root / "llm-dlc/loop-summaries" / ("single-" + name))
@@ -126,6 +130,8 @@ class Outage:
         self.timings["writer-lock-" + name] = landed["timing"]["underWriterSeconds"]
         self.timings["writer-wait-" + name] = landed["timing"]["waitingForWriterSeconds"]
         self.case.assertEqual(landed["workspaceView"]["state"], "refreshed", landed)
+        self.case.assertEqual(landed["integrity"]["status"], "passed")
+        self.case.assertEqual(landed["integrity"]["errors"], 0)
         self.case.assertEqual(run_common.working_parents(self.root), [landed["commit"]])
         self.case.assertEqual(landing.land(run, name)["receipt"], landed["receipt"])
         receipt = self.authority.receipt(landed["submission"])

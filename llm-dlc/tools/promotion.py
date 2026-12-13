@@ -1870,10 +1870,14 @@ def cmd_render(s: Services, args: list[str]) -> int:
     each release tag gets its public summary under llm-dlc/artifacts, and the summaries, the metrics, the index and
     the overview are rendered from them (`sync.py sync`). It is never part of a promotion: a page that is behind is
     a rendering job, and the release it would describe is already verified. Commit what it changed like any change."""
-    if args:
-        return usage()
     from writer_workspace import configured
     authority = configured(s.repo.REPO)
+    if args:
+        if not authority or args[0] != "--sessions" or not all(re.fullmatch(r"[a-zA-Z0-9_-]+", sid) for sid in args[1:]):
+            return usage()
+        import trace_publisher
+        trace_publisher.render_sessions(s, set(args[1:]))
+        return 0
     urls, manifests, touched = published_urls(s), s.traces.all_manifests(), 0
     for sid, m in manifests.items():
         on_disk = json.loads(s.traces.manifest_path(sid).read_text())

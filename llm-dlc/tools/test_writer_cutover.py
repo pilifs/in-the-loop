@@ -4,6 +4,7 @@ import contextlib
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -236,6 +237,9 @@ class Cutover(unittest.TestCase):
             initialize=False,
         )
         root = host.root
+        with mock.patch.dict(os.environ, {"TMPDIR": "/tmp", "XDG_CACHE_HOME": str(root.parent)}):
+            with writer_workspace.scratch("renderer-") as scratch:
+                self.assertEqual(Path(scratch).parent, root.parent / "in-the-loop/writer-tmp")
         qpath = root / queue_state.QUEUE
         qpath.parent.mkdir(parents=True, exist_ok=True)
         entry = {

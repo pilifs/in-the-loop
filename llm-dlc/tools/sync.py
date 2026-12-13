@@ -4538,6 +4538,11 @@ class TraceReader:
         self.scratch = None
         self.scans = scans
 
+    def gzip_size(self, sid, sha, logs):
+        if self.closures is not None and not self.blocked(sid, sha, logs):
+            return self.closures.gzip_size(sha)
+        return None
+
     def admit_peer(self, sid, sha, path, size):
         """A peer cannot introduce a refused snapshot into the ordinary host archive."""
         if self.scans is None:

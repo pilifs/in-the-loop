@@ -3,12 +3,24 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import PurePosixPath, Path
 import sys
+import tempfile
 import uuid
 
 from commit_writer import Authority, BASE, LINE, WriterError
 import run_common
+
+
+def scratch(prefix):
+    """Use the worker's disk scratch or the host cache, even from a bare operator shell."""
+    configured_tmp = os.environ.get("TMPDIR")
+    root = Path(configured_tmp).resolve() if configured_tmp else None
+    if root is None or root.is_relative_to("/tmp"):
+        root = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "in-the-loop/writer-tmp"
+    root.mkdir(mode=0o700, parents=True, exist_ok=True)
+    return tempfile.TemporaryDirectory(prefix=prefix, dir=root)
 
 
 def configured(root):
@@ -192,6 +204,7 @@ def land(run, workspace, message, authority):
             "commit": result["after"],
             "submission": submission,
             "receipt": result["descriptor"],
+            "integrity": result.get("evidence", {}).get("integrity"),
             "workspaceView": checkout,
         }
     except (WriterError, OSError) as exc:

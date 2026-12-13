@@ -8,7 +8,6 @@ import json
 from pathlib import Path
 import re
 import sqlite3
-import tempfile
 
 from commit_writer import Authority, key
 import git_objects
@@ -16,12 +15,13 @@ import promotion
 import queue_state
 import artifacts
 import trace_publisher
+from writer_workspace import scratch
 
 
 def metrics_parity(services, authority, schemas, objects):
     """Run the existing metrics reader against the same pinned files in bounded batches."""
     matched, skipped, differences = {}, [], []
-    with tempfile.TemporaryDirectory(prefix="writer-metric-shadow-") as tmp:
+    with scratch("writer-metric-shadow-") as tmp:
         root = Path(tmp)
         bound = replace(services, traces=replace(services.traces, session_dir=lambda sid: root / sid))
         batch = {}

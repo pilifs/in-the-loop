@@ -118,6 +118,7 @@ def run(services: Services, argv: list[str]) -> int:
     status.add_argument("--consumer")
     capture = commands.add_parser("capture", help="seal complete public records of a known provider session")
     capture.add_argument("session")
+    capture.add_argument("--pending", action="store_true", help="consume a pending or interrupted client hook")
     retry = commands.add_parser("retry")
     retry.add_argument("event")
     retry.add_argument("consumer")
@@ -139,7 +140,7 @@ def run(services: Services, argv: list[str]) -> int:
     work.add_argument("consumer", choices=writer_effects.CONSUMERS)
     work.add_argument("--limit", type=int, default=1)
     serve = commands.add_parser("serve", help="run an independent consumer between watcher turns")
-    serve.add_argument("consumer", choices=writer_effects.CONSUMERS)
+    serve.add_argument("consumer", choices=(*writer_effects.CONSUMERS, "maintenance"))
     serve.add_argument("--interval", type=float, default=15)
     serve.add_argument("--once", action="store_true")
     poll = commands.add_parser("polling", help="inspect or explicitly configure cross-turn queue authority")
@@ -230,17 +231,20 @@ def run(services: Services, argv: list[str]) -> int:
             while True:
                 if args.consumer == "poll" and writer.mode()["mode"] == "active":
                     writer_polls.due(writer, args.interval)
-                rows = writer_effects.consume(services, writer, args.consumer, 1)
+                if args.consumer == "maintenance":
+                    rows = writer_effects.maintenance(services, writer)
+                else:
+                    rows = writer_effects.consume(services, writer, args.consumer, 1)
                 if args.once:
                     result = {"receipts": rows}
                     break
                 if not rows:
                     time.sleep(args.interval)
         elif args.action == "capture":
-            from capture_store import capture_session
+            from capture_store import capture_pending, capture_session
 
             writer.baseline()
-            result = capture_session(services, writer, args.session)
+            result = (capture_pending if args.pending else capture_session)(services, writer, args.session)
         elif args.action in ("pause", "activate"):
             if args.action == "pause":
                 result = writer.set_mode("paused")

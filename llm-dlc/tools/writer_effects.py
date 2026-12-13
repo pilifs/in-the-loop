@@ -31,6 +31,16 @@ CONSUMERS = (
 )
 
 
+def maintenance(services, authority):
+    """Drain routine landing effects independently of the operator's dispatcher."""
+    authority.baseline()
+    receipts = []
+    for name in ("private-transfer", "notify", "projections", "finding-numbers",
+                 "test-costs", "script-inventory", "candidate-page", "metrics"):
+        receipts.extend(consume(services, authority, name, 1))
+    return receipts
+
+
 def consume(s, authority, name, limit):
     import writer_attention
     import writer_polls

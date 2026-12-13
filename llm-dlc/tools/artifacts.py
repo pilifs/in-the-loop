@@ -818,6 +818,15 @@ class TraceClosures:
         self.identity = None
         self.close = None
 
+    def gzip_size(self, sha):
+        """Measured length from ordinary archive ingress. This is metadata only, never proof of custody."""
+        if self.closed(sha) or self.db is None:
+            return None
+        row = self.db.execute(
+            "SELECT stored_bytes FROM objects WHERE digest=? AND access='ordinary' AND encoding='gzip'", (sha,)
+        ).fetchone()
+        return row[0] if row else None
+
     def closed(self, sha: str, *, refresh: bool = False) -> bool:
         # A reader may already have learned a closure from the remote store.
         marks = []

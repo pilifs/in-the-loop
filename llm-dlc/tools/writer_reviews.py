@@ -15,6 +15,7 @@ import project_pr
 import review_preparation as preparation
 import writer_effects
 import writer_outputs
+from writer_workspace import scratch
 
 
 HANDLER = key(
@@ -191,7 +192,7 @@ def apply(services, authority, event):
             raw = authority.call("cat-file", "blob", f"{before}:{case}/{name}")
             if expected and hashlib.sha256(raw).hexdigest() != expected:
                 raise WriterError(f"stale assessment {name} at {before}")
-        with tempfile.TemporaryDirectory(prefix="writer-review-") as tmp:
+        with scratch("writer-review-") as tmp:
             stage = Path(tmp) / "prepared"
             if Path(snap["root"]) != (archive / "source").resolve():
                 # A restored frozen tree's source links belonged to another host. Recreate them solely

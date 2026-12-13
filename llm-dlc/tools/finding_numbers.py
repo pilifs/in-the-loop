@@ -166,7 +166,7 @@ def survey(root: Path) -> dict:
 
 
 def number(root: Path, dry_run: bool = False, others: set[str] | None = None, originals: dict | None = None,
-           *, include_left: bool = True) -> dict:
+           *, include_left: bool = True, citations=None) -> dict:
     """Give every provisional entry of the page its number, rewrite its citations (and stale citations of ids
     numbered before), and record the numbers. Returns {"numbered": {provisional: number}, "files": [paths rewritten],
     "left": {path: [ids]} for what is kept as it is and resolves by the map}. Nothing to do is not a problem.
@@ -198,7 +198,9 @@ def number(root: Path, dry_run: bool = False, others: set[str] | None = None, or
     # An id that heads a new entry though it was numbered before is rewritten nowhere: its citations cannot be told apart.
     numbers = {**{k: v for k, v in before.items() if k not in clashes}, **fresh}
     files, left, skipped, written = [], {}, [], {}
-    for path in citing(root, include_kept=include_left) if numbers else []:
+    if numbers and citations is None:
+        citations = citing(root, include_kept=include_left)
+    for path in citations if numbers else []:
         if path == MAP:
             continue
         try:

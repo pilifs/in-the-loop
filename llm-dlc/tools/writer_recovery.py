@@ -134,21 +134,8 @@ def _backup(authority, destination, state_root, witness, version):
                 restored = capture.restore(sid, sha, binding["cutId"])
                 if not restored:
                     raise WriterError("cannot back up missing accepted cut " + sha)
-                cut = restored[0]
-                for part in cut["segments"]:
-                    obj = capture.object(part["sha256"])
-                    copies["capture/" + str(obj.relative_to(capture.root))] = obj
-                for obj in (
-                    capture.stream(cut["stream"]) / "cuts" / binding["cutId"],
-                    capture.root / "bindings" / key([sid, sha]) / binding["cutId"],
-                ):
-                    copies["capture/" + str(obj.relative_to(capture.root))] = obj
-                stream = capture.stream(cut["stream"])
-                for part in ("state.json", "records", "observations"):
-                    member = stream / part
-                    for obj in [member] if member.is_file() else member.rglob("*"):
-                        if obj.is_file():
-                            copies["capture/" + str(obj.relative_to(capture.root))] = obj
+                # The complete streams and loose v1 objects were included above.
+                # restore verified the descriptor and every referenced byte under the capture fence.
             elif binding.get("access") == "ordinary":
                 obj = artifacts.home() / "spool/ordinary" / sha[:2] / (sha + ".gz")
                 if obj.is_file():

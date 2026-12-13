@@ -2,12 +2,22 @@
 
 import hashlib
 import json
+import os
 from pathlib import Path
+import re
 import subprocess
 import sys
-import tempfile
 
 from commit_writer import LINE, WriterError, key
+from writer_workspace import scratch
+
+
+SESSION_INPUT = re.compile(r"llm-dlc/(?:traces/([A-Za-z0-9_-]+)/manifest\.json|session-notes/([A-Za-z0-9_-]+)\.md)$")
+SHARED_INPUTS = {
+    "llm-dlc/pricing.json", "llm-dlc/summary-template.md", "llm-dlc/traces-readme-template.md",
+    "llm-dlc/tools/metrics.py", "llm-dlc/tools/loop_stats.py", "llm-dlc/tools/trace_publisher.py",
+    "llm-dlc/tools/redaction_rules.py", "llm-dlc/tools/redactor.py",
+}
 
 
 def _is_verification_script(authority, revisions, path):
@@ -65,7 +75,7 @@ def schedule(authority, event):
             consumers.add("candidate-page")
         if path == "verification/findings.md":
             consumers.add("finding-numbers")
-        if path.startswith("llm-dlc/traces/") and path.endswith("/manifest.json"):
+        if SESSION_INPUT.fullmatch(path) or path in SHARED_INPUTS:
             consumers.add("metrics")
     with authority.ledger() as ledger, ledger.transaction():
         for record in reviews:
@@ -110,8 +120,41 @@ def candidate_outputs(authority, revision, directory):
     return {review_candidates.PAGE: review_candidates.render(directory).encode()}
 
 
-def render(services, authority, event):
+def finding_outputs(authority, revision, folder):
     import finding_numbers
+    import writer_outputs
+
+    # Search the pinned tree, including stale citations outside the findings page.
+    excluded = [":!" + prefix.rstrip("/") for prefix in finding_numbers.KEPT]
+    found = authority.command("grep", "-IlzF", "-e", finding_numbers.PREFIX, revision, "--", ".", *excluded)
+    if found.returncode not in (0, 1):
+        raise WriterError("could not enumerate finding citations on the admitted tree")
+    paths = {path.removeprefix(revision + ":") for path in found.stdout.decode().split("\0") if path}
+    paths.add(finding_numbers.PAGE)
+    writer_outputs.materialize(authority, revision, [*paths, finding_numbers.MAP], folder)
+    result = finding_numbers.number(folder, citations=sorted(paths))
+    outputs = result["files"] + ([finding_numbers.MAP] if result["numbered"] else [])
+    return {path: (folder / path).read_bytes() for path in outputs}
+
+
+def metric_sessions(paths):
+    """None requests a full render when a common input changed."""
+    if SHARED_INPUTS.intersection(paths):
+        return None
+    return sorted({match[1] or match[2] for path in paths if (match := SESSION_INPUT.fullmatch(path))})
+
+
+def metric_scope(authority, ledger, original, before):
+    # The previous successfully published input covers all earlier requests,
+    # including those delivered late. A retry must still include intervening edits.
+    prior = ledger.db.execute("SELECT payload FROM views WHERE aggregate='projection/metrics'").fetchone()
+    since = json.loads(prior[0])["input"] if prior else authority.baseline()["after"]
+    if prior and authority.ancestor(original, since):
+        return {"state": "covered", "revision": since}
+    return {"sessions": metric_sessions(authority.changes(since, before))}
+
+
+def render(services, authority, event):
     import writer_outputs
     from writer_commit import preparation
 
@@ -130,11 +173,20 @@ def render(services, authority, event):
             ).fetchone()
             if needs and needs["state"] != "done":
                 raise WriterError("waiting for the test-cost projection for " + original)
-        if name == "candidate-page":
-            with tempfile.TemporaryDirectory(prefix="writer-candidates-") as tmp:
+        sparse = ()
+        if name == "metrics":
+            scope = metric_scope(authority, ledger, original, before)
+            if scope.get("state") == "covered":
+                return scope
+            sparse = ("llm-dlc", "jobs", "lib/tools", "verification/jobs", "verification/layout.py")
+        if name == "finding-numbers":
+            with scratch("writer-findings-") as tmp:
+                files = finding_outputs(authority, before, Path(tmp))
+        elif name == "candidate-page":
+            with scratch("writer-candidates-") as tmp:
                 files = candidate_outputs(authority, before, Path(tmp))
         else:
-            with preparation(authority.root, [before], full=True) as folder:
+            with preparation(authority.root, [before], full=not sparse, sparse=sparse) as folder:
                 if name == "test-costs":
                     if not (folder / "verification/test-costs/baseline.json.gz").is_file():
                         return {"state": "not-applicable", "revision": before}
@@ -143,23 +195,22 @@ def render(services, authority, event):
                 elif name == "script-inventory":
                     command = ["jobs/script_inventory.py", "--write"]
                     outputs = ["verification/scripts.md", "verification/scripts.json"]
-                elif name == "finding-numbers":
-                    if not (folder / finding_numbers.PAGE).exists():
-                        return {"state": "not-applicable", "revision": before}
-                    result = finding_numbers.number(folder, others=set())
-                    outputs = result["files"] + ([finding_numbers.MAP] if result["numbered"] else [])
-                    command = None
                 elif name == "metrics":
-                    # The existing renderer reads every required historical session snapshot. It runs only in this
-                    # fetched generation. Its publication facts remain receipts and only the derived pages move.
+                    # The loop rollup needs result metadata, never the job outputs.
+                    paths = authority.call("ls-tree", "-rz", "--name-only", before, "--", "verification/results")
+                    results = [p.decode() for p in paths.split(b"\0") if p.endswith(b"/result.json")]
+                    writer_outputs.materialize(authority, before, results, folder)
                     command = ["llm-dlc/tools/sync.py", "release", "render"]
+                    if scope["sessions"] is not None:
+                        command.extend(["--sessions", *scope["sessions"]])
                     outputs = None
                 else:
                     raise WriterError("unknown projection " + name)
                 if command:
                     if not (folder / command[0]).is_file():
                         return {"state": "not-applicable", "revision": before}
-                    done = subprocess.run([sys.executable, *command], cwd=folder, capture_output=True, text=True)
+                    done = subprocess.run([sys.executable, *command], cwd=folder, capture_output=True, text=True,
+                                          env={**os.environ, "TMPDIR": str(folder.parent)})
                     if done.returncode:
                         raise WriterError(name + " renderer failed: " + (done.stderr or done.stdout)[-400:])
                 if outputs is None:
@@ -194,7 +245,7 @@ def classify(services, authority, args, expected=None):
     import review_candidates
 
     before = expected or authority.ref(LINE)
-    with tempfile.TemporaryDirectory(prefix="classify-candidate-") as tmp:
+    with scratch("classify-candidate-") as tmp:
         path = Path(tmp)
         candidate_outputs(authority, before, path)
         old = review_candidates.decisions(path)
@@ -238,7 +289,7 @@ def apply_decisions(services, authority, event):
         if cmd["state"] == "completed":
             return cmd["answer"]
         before = authority.ref(LINE)
-        with tempfile.TemporaryDirectory(prefix="candidate-decisions-") as tmp:
+        with scratch("candidate-decisions-") as tmp:
             folder = Path(tmp)
             candidate_outputs(authority, before, folder)
             decision_map = review_candidates.decisions(folder)

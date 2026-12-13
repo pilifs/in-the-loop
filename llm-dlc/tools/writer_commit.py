@@ -5,11 +5,10 @@ from __future__ import annotations
 import contextlib
 import json
 from pathlib import Path
-import tempfile
 import uuid
 
 from commit_writer import LINE, WriterError, key
-from writer_workspace import jj, phase_workspace
+from writer_workspace import jj, phase_workspace, scratch
 
 
 def selected(paths, only):
@@ -36,9 +35,9 @@ def check_sizes(authority, only):
 
 
 @contextlib.contextmanager
-def preparation(root, parents, *, full=False):
+def preparation(root, parents, *, full=False, sparse=()):
     name = "prepare-" + uuid.uuid4().hex
-    with tempfile.TemporaryDirectory(prefix="itl-writer-") as tmp:
+    with scratch("itl-writer-") as tmp:
         folder = Path(tmp) / "workspace"
         args = [arg for parent in parents for arg in ("-r", parent)]
         jj(
@@ -47,7 +46,7 @@ def preparation(root, parents, *, full=False):
             "add",
             "--name",
             name,
-            "--colocate" if full else "--no-colocate",
+            "--colocate" if full or sparse else "--no-colocate",
             "--sparse-patterns",
             "full" if full else "empty",
             *args,
@@ -55,6 +54,8 @@ def preparation(root, parents, *, full=False):
             snapshot=True,
         )
         try:
+            if sparse:
+                jj(folder, "sparse", "set", *(arg for path in sparse for arg in ("--add", path)), snapshot=True)
             yield folder
         finally:
             jj(root, "workspace", "forget", name, snapshot=True)
@@ -75,9 +76,10 @@ def manifests(services, authority, base, folder, message, change):
     targets = [f"llm-dlc/traces/{sid}/manifest.json" for sid in sorted(sessions)]
     for target in targets:
         jj(folder, "sparse", "set", "--add", target, snapshot=True)
+    store = CaptureStore.producer(authority)
     for sid, source in sorted(sessions.items()):
         prior = checker.manifest(base, sid)
-        _, m, _, _ = sync.sync_session(source, redact, "open", prior=prior, save=False, capture=CaptureStore().snapshot)
+        _, m, _, _ = sync.sync_session(source, redact, "open", prior=prior, save=False, capture=store.snapshot)
         cut = m["log"]["sha256"]
         if (sid, cut) not in services.repo.session_trailers(message):
             message = message.rstrip("\n") + ("\n" if services.repo.session_trailers(message) else "\n\n")
@@ -192,12 +194,18 @@ def commit(services, authority, only, message, explicit=None):
             phase={"workspace": phase} if phase else None,
         )
         # A phase's private commit can be retained before its watcher admits the complete phase.
-        result = {"state": "prepared", "submission": submission, "attempt": attempt["attempt"], "candidate": candidate}
+        result = {"state": "prepared", "submission": submission, "attempt": attempt["attempt"],
+                  "candidate": candidate, "integrity": {"status": "pending-admission"}}
     try:
         update_view(root, candidate, snapshot, parents[1:] if only else [])
     except WriterError as exc:
         result["workspaceView"] = {"state": "pending", "reason": str(exc)}
-    print(f"committed {change[:12]}")
+    if result["state"] == "prepared":
+        print(f"prepared {change[:12]} in this workspace, awaiting canonical admission and integrity checks")
+    else:
+        print(f"committed {change[:12]}: {result['state']} on the canonical line")
+        if integrity := result.get("evidence", {}).get("integrity"):
+            print(f"admission integrity: {integrity['status']}, {integrity['errors']} error(s)")
     for path in only or ():
         if selected(own, [path]):
             print("in the commit: " + path)
