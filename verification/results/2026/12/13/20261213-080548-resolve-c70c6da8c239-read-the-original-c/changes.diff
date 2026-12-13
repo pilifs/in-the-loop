@@ -1,0 +1,209 @@
+--- /dev/null
++++ b/verification/readiness/receipts/c70c6da8c23984a0068d2a1c743ab5fd4c3b36faa3af8ff04d3cf7201df9760b.json
+@@ -0,0 +1,206 @@
++{
++  "schema": "itl-readiness-receipt/v1",
++  "key": "c70c6da8c23984a0068d2a1c743ab5fd4c3b36faa3af8ff04d3cf7201df9760b",
++  "operation": {
++    "schema": "itl-readiness-operation/v1",
++    "title": "Read the original checker benchmark inputs without rebuilding upstream",
++    "consumer": "brief-18-timings",
++    "describes": {
++      "task": "Benchmark original target class paths",
++      "baseline": "4e333a9f69f6b33429c35b7e7f4a3ef8ac96d838",
++      "jdk": [
++        "21.0.13+9",
++        "25.0.5+8",
++        "17.0.10+7"
++      ]
++    },
++    "level": "readable",
++    "base": {
++      "path": "/usr/share/base-files",
++      "why": "Use the content addressed jars recorded by the original jobs."
++    },
++    "view": {
++      "env": "JVM_TIMING_VIEW"
++    },
++    "reads": [
++      "~/.sdkman/candidates/java/25.0.5.0+8-tem",
++      "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "~/.cache/in-the-loop/targets/sha256",
++      "~/.cache/in-the-loop/git-mirrors/guava.git",
++      "~/.cache/in-the-loop/readiness/work/e8f19222180ef96f-1968504a/out-1/jdk-17.0.10+7",
++      {
++        "path": "~/.cache/in-the-loop/readiness/work/e6c51401d3c0914f-334437eb/out-1/artifacts/parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++        "sha256": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
++      },
++      {
++        "path": "~/.cache/in-the-loop/readiness/work/e6c51401d3c0914f-334437eb/out-1/artifacts/fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++        "sha256": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
++      }
++    ],
++    "task": {
++      "steps": [
++        {
++          "name": "read original JDKs and cached checker inputs",
++          "run": "set -e\n\"$HOME/.sdkman/candidates/java/25.0.5.0+8-tem/bin/java\" -version\n\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java\" -version\n\"$HOME/.cache/in-the-loop/readiness/work/e8f19222180ef96f-1968504a/out-1/jdk-17.0.10+7/bin/java\" -version\ntest -r \"$HOME/.cache/in-the-loop/git-mirrors/guava.git/HEAD\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/f3/f3d7f57f67fd622f4d468dfdd692b3a5e3909246c28017ac3263405f0fe617ed\""
++        }
++      ]
++    },
++    "repositories": []
++  },
++  "level": "readable",
++  "state": "ready",
++  "stage": null,
++  "outcome": "ready",
++  "why": null,
++  "bundle": {
++    "path": "/home/filip/.cache/in-the-loop/readiness/bundles/c70c6da8c23984a0068d2a1c743ab5fd4c3b36faa3af8ff04d3cf7201df9760b",
++    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
++    "files": []
++  },
++  "offline": {
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/usr/share/base-files",
++          "/home/filip/.cache/in-the-loop/readiness/staging/c70c6da8c23984a0-6c88b068",
++          "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
++          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++          "/home/filip/.cache/in-the-loop/targets/sha256",
++          "/home/filip/.cache/in-the-loop/git-mirrors/guava.git",
++          "/home/filip/.cache/in-the-loop/readiness/work/e8f19222180ef96f-1968504a/out-1/jdk-17.0.10+7",
++          "/home/filip/.cache/in-the-loop/readiness/work/e6c51401d3c0914f-334437eb/out-1/artifacts/parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++          "/home/filip/.cache/in-the-loop/readiness/work/e6c51401d3c0914f-334437eb/out-1/artifacts/fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar"
++        ],
++        "workTree": "the task's own, as each round leaves it for the next"
++      }
++    },
++    "steps": [
++      {
++        "name": "read original JDKs and cached checker inputs",
++        "run": "set -e\n\"$HOME/.sdkman/candidates/java/25.0.5.0+8-tem/bin/java\" -version\n\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java\" -version\n\"$HOME/.cache/in-the-loop/readiness/work/e8f19222180ef96f-1968504a/out-1/jdk-17.0.10+7/bin/java\" -version\ntest -r \"$HOME/.cache/in-the-loop/git-mirrors/guava.git/HEAD\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/f3/f3d7f57f67fd622f4d468dfdd692b3a5e3909246c28017ac3263405f0fe617ed\"",
++        "exitCode": 0,
++        "seconds": 0.1,
++        "logStart": 49,
++        "logEnd": 617
++      }
++    ],
++    "round": 1,
++    "log": "/srv/in-the-loop/proof-data/work/20261213-080548-resolve-c70c6da8c239-read-the-original-c/20261213-080548-resolve-c70c6da8c239-read-the-original-c.001.78d07d/resolution/c70c6da8c23984a0-8d6c7400/consumer-1.log",
++    "outputs": []
++  },
++  "rounds": [
++    {
++      "n": 1,
++      "fetched": [],
++      "missing": [],
++      "result": "passed",
++      "offlineSeconds": 0.1,
++      "askedNew": 0
++    }
++  ],
++  "fetch": {
++    "files": 0,
++    "bytes": 0,
++    "seconds": 0,
++    "reused": 0,
++    "reusedBytes": 0,
++    "outside": {
++      "files": 0,
++      "bytes": 0
++    },
++    "doorAsked": {
++      "questions": 0,
++      "outside": 0
++    },
++    "unlistedMode": "warn",
++    "unlisted": [],
++    "redirects": [],
++    "downloadWaitSeconds": 0
++  },
++  "base": {
++    "path": "/usr/share/base-files",
++    "without": [],
++    "reconstructed": false,
++    "why": "Use the content addressed jars recorded by the original jobs."
++  },
++  "reads": [
++    {
++      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
++      "verified": false
++    },
++    {
++      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "verified": false
++    },
++    {
++      "path": "~/.cache/in-the-loop/targets/sha256",
++      "verified": false
++    },
++    {
++      "path": "~/.cache/in-the-loop/git-mirrors/guava.git",
++      "verified": false
++    },
++    {
++      "path": "~/.cache/in-the-loop/readiness/work/e8f19222180ef96f-1968504a/out-1/jdk-17.0.10+7",
++      "verified": false
++    },
++    {
++      "path": "~/.cache/in-the-loop/readiness/work/e6c51401d3c0914f-334437eb/out-1/artifacts/parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++      "verified": true,
++      "sha256": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8",
++      "files": 1,
++      "bytes": 3086703
++    },
++    {
++      "path": "~/.cache/in-the-loop/readiness/work/e6c51401d3c0914f-334437eb/out-1/artifacts/fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++      "verified": true,
++      "sha256": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071",
++      "files": 1,
++      "bytes": 3087714
++    }
++  ],
++  "resolvedBy": {
++    "job": "20261213-080548-resolve-c70c6da8c239-read-the-original-c",
++    "host": "claude-vm"
++  },
++  "startedAt": "2026-12-13T08:06:43+00:00",
++  "at": "2026-12-13T08:06:44+00:00",
++  "attempts": [],
++  "starts": {
++    "fetchRun": 0,
++    "offline": 1
++  },
++  "resolution": {
++    "rounds": 1,
++    "fetchRuns": 0,
++    "ceiling": 50,
++    "ceilingFrom": "the resolver's backstop",
++    "askedNew": [
++      0
++    ],
++    "stopped": "ran-through",
++    "why": "round 1 ran through with no network and asked for nothing new"
++  },
++  "disk": {
++    "peakBytes": 36864,
++    "endBytes": 36864,
++    "samples": 2,
++    "seconds": 15.0,
++    "of": "the resolution's work folder and what it staged",
++    "bundleBytes": 8192
++  }
++}

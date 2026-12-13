@@ -1,0 +1,334 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261213-075226-jvmcontract-18-three-pin-d2d271f8",
+  "title": "Pin the inputs of the setup jvmcontract-18-threeten",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 4.0s, peak 90.8 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (pin) was held back 11.3s by its 1-CPU quota in 4.0s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/13/20261213-075226-jvmcontract-18-three-pin-d2d271f8.json",
+    "sha256": "fcf158f14661a1120cbcbed129d3d11e053852def3b270601addb15bdf5f8ee1",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261213-075226-jvmcontract-18-three-pin-d2d271f8",
+      "title": "Pin the inputs of the setup jvmcontract-18-threeten",
+      "description": "The pin job of the setup request verification/setups/jvmcontract-18-threeten/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "jvmcontract-18-threeten"
+        ]
+      },
+      "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+      "case": "pin",
+      "batch": {
+        "id": "jvmcontract-18-threeten-pin",
+        "row": "pin",
+        "work": "d2d271f839cee6be8ca77f073090f088d4457c259284671ae20f8055440aafed"
+      },
+      "submitted": {
+        "by": "Brief 18",
+        "at": "2026-12-13T07:52:26+00:00"
+      },
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "1G",
+        "duration": "5m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "pin",
+          "phase": "fetch",
+          "run": "python3 jobs/setup.py pin verification/setups/jvmcontract-18-threeten/request.json --run --out verification/setups/jvmcontract-18-threeten/pins.json --inputs 61d2d7cb45abdab87ee658647b2cbe128f313d73ebbeab1b1e5ab0c2c5b52f11"
+        }
+      ],
+      "outputs": [
+        "verification/setups/jvmcontract-18-threeten/pins.json"
+      ]
+    }
+  },
+  "sourceCommit": "1586421e619b35b5a4885b386c1d210340e05029",
+  "runnerRoles": {
+    "source": "1586421e619b35b5a4885b386c1d210340e05029",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "264746e3447ccb898002d374ec797746a34930f4",
+        "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+        "formatLevel": 7
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "264746e3447ccb898002d374ec797746a34930f4",
+        "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-13T08:05:12+00:00",
+  "finishedAt": "2026-12-13T08:05:33+00:00",
+  "wallSeconds": 21.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 575838,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+      "commit": "264746e3447ccb898002d374ec797746a34930f4",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 1610612736,
+    "timeoutSeconds": 1200.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 1073741824,
+    "durationSeconds": 300.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 95219712,
+    "wallSeconds": 4.0,
+    "cpuSeconds": 2.8,
+    "memoryOfEstimate": 0.09,
+    "durationOfEstimate": 0.01
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "pin",
+      "run": "python3 jobs/setup.py pin verification/setups/jvmcontract-18-threeten/request.json --run --out verification/setups/jvmcontract-18-threeten/pins.json --inputs 61d2d7cb45abdab87ee658647b2cbe128f313d73ebbeab1b1e5ab0c2c5b52f11",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 1200.0,
+      "cancelled": false,
+      "wallSeconds": 4.009,
+      "cpuSeconds": 2.789,
+      "cpuThrottledSeconds": 11.299,
+      "peakMemoryBytes": 95219712,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-pin.log",
+        "lines": 1,
+        "bytes": 18,
+        "sha256": "bbe5815b3a5dcfa20eadec8de5ad2ccacbd5c8c752e3e2f40986de7b2ab39d76",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pinned: 4 entries"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "fetch",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/jvmcontract-18-threeten/pins.json",
+      "change": "added",
+      "bytes": 1989,
+      "sha256": "767435e9d60e162885c5fa23854840b6b00ce97c117ee8af69715e8ab221da0c",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-13T08:07:38+00:00",
+    "applied": [
+      "verification/setups/jvmcontract-18-threeten/pins.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "b49f4e8b4c6c1e6bed9c78f40d45b391bd25c630fdd07e91567f14d6958a731d",
+    "disk": {
+      "resultBytes": 28672,
+      "retainedBytes": 3379474432
+    }
+  },
+  "attempt": {
+    "id": "20261213-075226-jvmcontract-18-three-pin-d2d271f8.001.ef377e",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261213-075226-jvmcontract-18-three-pin-d2d271f8/001-ef377e",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 16.6,
+  "declared": [
+    {
+      "path": "verification/setups/jvmcontract-18-threeten/pins.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-075226-jvmcontract-18-three-pin-d2d271f8.001.ef377e"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 766.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 21.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 16.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 4.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 2.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "fetch": 4.0
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-13T08:04:02+00:00",
+      "seenAt": "2026-12-13T08:05:10+00:00",
+      "admittedAt": "2026-12-13T08:05:12+00:00",
+      "startedAt": "2026-12-13T08:05:12+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 68.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261213T080533Z-6642172d821590a5",
+      "outputs": "20261213T080533Z-686579b35dde2e54",
+      "diff": "20261213T080533Z-706899a01291d9a0"
+    }
+  },
+  "storage": {
+    "allocation": "20261213-075226-jvmcontract-18-three-pin-d2d271f8.001.ef377e",
+    "generation": "2273bdc7068c29c5c3383ad7c96ae43a",
+    "access": "ordinary",
+    "review": {
+      "members": 29,
+      "bytes": 3568,
+      "allocation": "d54e5366a236923b98d2e5bc55d2146e",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 334255783936,
+    "peakBytes": 3379462144,
+    "endBytes": 3379462144,
+    "retainedBytes": 3379462144,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3379441664,
+        "bytes": 3379441664,
+        "inodes": 132491
+      }
+    }
+  }
+}

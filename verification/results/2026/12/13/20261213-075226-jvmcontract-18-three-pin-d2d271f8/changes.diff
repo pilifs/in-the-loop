@@ -1,0 +1,73 @@
+--- /dev/null
++++ b/verification/setups/jvmcontract-18-threeten/pins.json
+@@ -0,0 +1,70 @@
++{
++  "schema": "itl-input-pins/v1",
++  "batch": "jvmcontract-18-threeten",
++  "state": "pinned",
++  "pinnedAt": "2026-12-13T08:05:33+00:00",
++  "sourceHistoryVersion": 1,
++  "job": "20261213-075226-jvmcontract-18-three-pin-d2d271f8",
++  "inputs": "61d2d7cb45abdab87ee658647b2cbe128f313d73ebbeab1b1e5ab0c2c5b52f11",
++  "keys": "~/.cache/in-the-loop/organic-composition-ff/keys",
++  "entries": [
++    {
++      "id": "source:threetenbp",
++      "kind": "git-mirror",
++      "name": "threetenbp",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/threetenbp.git",
++      "url": "https://github.com/ThreeTen/threetenbp.git",
++      "how": "fetched"
++    },
++    {
++      "id": "revision:threetenbp@fea38bd81e10d35ef8d991a4463733587e3ee7bc",
++      "kind": "revision",
++      "source": "threetenbp",
++      "commit": "fea38bd81e10d35ef8d991a4463733587e3ee7bc",
++      "cases": [
++        {
++          "case": "threeten-310",
++          "as": "parent"
++        }
++      ],
++      "inMirror": true,
++      "tree": "3ec3b2f8ceaef1a7190be12349dd6b6a0f588652",
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "revision:threetenbp@f0b2eaf1856b7fb5fdf78de3cedc9781b6619b88",
++      "kind": "revision",
++      "source": "threetenbp",
++      "commit": "f0b2eaf1856b7fb5fdf78de3cedc9781b6619b88",
++      "cases": [
++        {
++          "case": "threeten-310",
++          "as": "fix"
++        }
++      ],
++      "inMirror": true,
++      "tree": "81ed98d4c196b3efcdd959b40c5fc47b7d106bad",
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "tool:temurin-21",
++      "kind": "jdk",
++      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "tree": {
++        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++        "files": 454,
++        "bytes": 361757417
++      },
++      "release": {
++        "JAVA_VERSION": "21.0.13",
++        "IMPLEMENTOR": "Eclipse Adoptium",
++        "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS"
++      }
++    }
++  ],
++  "problems": []
++}
