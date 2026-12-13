@@ -1,0 +1,159 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "PBS_VIEW"
+  },
+  "door": {
+    "tools": [
+      "maven"
+    ],
+    "held": [
+      {
+        "layout": "maven",
+        "read": "/home/filip/.cache/in-the-loop/readiness/produced/72b6a93a166eb56e11ae72021aba2ae2aff8689c1a5c9830491b25ceb8748df6",
+        "owns": true
+      }
+    ]
+  },
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://central.sonatype.com/repository/",
+    "https://central.sonatype.com/repository/maven-snapshots/"
+  ],
+  "schema": "itl-readiness-operation/v1",
+  "title": "jackson-databind-6048: the plan's task source-runtime (route): the task template's step on the same spec, at the level builds",
+  "consumer": "jackson-databind-6048",
+  "describes": {
+    "batch": "proof-backlog-sweep",
+    "case": "jackson-databind-6048",
+    "project": "https://github.com/FasterXML/jackson-databind.git",
+    "pullRequest": "https://github.com/fasterxml/jackson-databind/pull/6048",
+    "revisions": {
+      "fix": "f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625",
+      "parent": "93a315d523ce8e065595984bad86e9547658245a"
+    },
+    "task": "source-runtime",
+    "jdk": "jdk-21.0.13-9-LTS",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "brief": "13-proof-backlog-sweep",
+    "template": "jobs/case_task.py",
+    "templateSha256": "b2e9b243994e8f696bf3415048fa345a4db11ecf1f7b1e6141d9dbe395439ba3",
+    "spec": {
+      "path": "verification/setups/proof-backlog-sweep/cases/jackson-databind-6048.json",
+      "sha256": "faea0daebe76b1f90d3a4c72ee9c01cdfec9dd3876e34771c871ccdbfba8a2fb"
+    },
+    "build": "maven on JDK 21",
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+    "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+    "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+    "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+    "profile": {
+      "repository": "fasterxml/jackson-databind",
+      "settings": [
+        "package-version-template"
+      ]
+    },
+    "fromPlan": {
+      "task": "source-runtime",
+      "roles": [
+        "route"
+      ],
+      "is": "the task template's step under the name the registered plan looks it up by, with a receipt of its own; the landed tests' own result is the task landed-tests"
+    },
+    "rebuilt": {
+      "receipt": "48e46e53f6733da47236578347ddc5333d18741403a819759940ac40b78995bb",
+      "tree": "72b6a93a166eb56e11ae72021aba2ae2aff8689c1a5c9830491b25ceb8748df6",
+      "files": 5,
+      "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+      "inputs": [
+        {
+          "source": "jackson-bom",
+          "commit": "1d54604ffceed03f40123f66d14c95c7c44cbea0",
+          "version": "3.1.5-SNAPSHOT",
+          "commitTime": "2026-05-29T20:16:00+00:00"
+        },
+        {
+          "source": "jackson-core",
+          "commit": "42c673cd7eae25ba8f8e525ae9c7fa51ef1489da",
+          "version": "3.1.5-SNAPSHOT",
+          "commitTime": "2026-06-03T16:37:32+00:00"
+        }
+      ],
+      "is": "a reconstruction: both sides are built against this one tree, which is what the inputs' own repositories build at the chosen revisions, not what their project published"
+    }
+  },
+  "level": "builds",
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/jackson-databind.git",
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    },
+    {
+      "path": "/home/filip/.cache/in-the-loop/readiness/produced/72b6a93a166eb56e11ae72021aba2ae2aff8689c1a5c9830491b25ceb8748df6",
+      "sha256": "72b6a93a166eb56e11ae72021aba2ae2aff8689c1a5c9830491b25ceb8748df6"
+    }
+  ],
+  "pinned": [
+    {
+      "path": "downloads/maven-wrapper-3.9.11-0a8e45f9de5adff0/apache-maven-3.9.11-bin.zip",
+      "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.11/apache-maven-3.9.11-bin.zip",
+      "sha512": "03e2d65d4483a3396980629f260e25cac0d8b6f7f2791e4dc20bc83f9514db8d0f05b0479e699a5f34679250c49c8e52e961262ded468a20de0be254d8207076"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/proof-backlog-sweep/input-lock.json",
+    "entries": [
+      "revision:jackson-databind@93a315d523ce8e065595984bad86e9547658245a",
+      "revision:jackson-databind@f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625",
+      "tool:jdk-21.0.13-9-LTS",
+      "tool:maven-3.10.0",
+      "tool:maven-wrapper-3.9.11-0a8e45f9de5adff0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/jackson-databind-6048.json fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/jackson-databind-6048.json parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 3600,
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "artifacts-fix.json",
+      "archives": true
+    },
+    {
+      "path": "tests-parent.json"
+    },
+    {
+      "path": "artifacts-parent.json",
+      "archives": true
+    }
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  }
+}

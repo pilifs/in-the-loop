@@ -186,6 +186,63 @@
       }
     },
     {
+      "row": "jackson-databind-6048-landed-tests",
+      "override": {
+        "title": "jackson-databind-6048: landed-tests on the prepared inputs",
+        "case": "jackson-databind-6048",
+        "description": "A task of the setup proof-backlog-sweep (request verification/setups/proof-backlog-sweep/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/9c393dc08c3dad57fd5504635c4cd83a616643aa2283b2bcc84145fb5715a347.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "9c393dc08c3dad57fd5504635c4cd83a616643aa2283b2bcc84145fb5715a347"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/jackson-databind-6048.json fix verification/setups/proof-backlog-sweep/out/jackson-databind-6048/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/proof-backlog-sweep/out/jackson-databind-6048/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/jackson-databind-6048.json parent verification/setups/proof-backlog-sweep/out/jackson-databind-6048/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/jackson-databind-6048.json transplant verification/setups/proof-backlog-sweep/out/jackson-databind-6048/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/proof-backlog-sweep/out/jackson-databind-6048/landed-tests/tests-fix.json",
+          "verification/setups/proof-backlog-sweep/out/jackson-databind-6048/landed-tests/artifacts-fix.json",
+          "verification/setups/proof-backlog-sweep/out/jackson-databind-6048/landed-tests/tests-parent.json",
+          "verification/setups/proof-backlog-sweep/out/jackson-databind-6048/landed-tests/artifacts-parent.json",
+          "verification/setups/proof-backlog-sweep/out/jackson-databind-6048/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
       "row": "jackson-databind-6048-rebuilt-inputs",
       "override": {
         "title": "jackson-databind-6048: rebuilt-inputs on the prepared inputs",
@@ -209,6 +266,48 @@
         ],
         "outputs": [
           "verification/setups/proof-backlog-sweep/out/jackson-databind-6048/rebuilt-inputs/rebuilt.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
+      "row": "jackson-databind-6048-source-runtime",
+      "override": {
+        "title": "jackson-databind-6048: source-runtime on the prepared inputs",
+        "case": "jackson-databind-6048",
+        "description": "A task of the setup proof-backlog-sweep (request verification/setups/proof-backlog-sweep/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/a47bfeee681f5d10a1503e758ea4ee29379308992be72aabd0d86dd7802c28e8.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "a47bfeee681f5d10a1503e758ea4ee29379308992be72aabd0d86dd7802c28e8"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "mkdir -p verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime\" && python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/jackson-databind-6048.json fix \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          },
+          {
+            "name": "parent",
+            "run": "mkdir -p verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime\" && python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/jackson-databind-6048.json parent \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime/tests-fix.json",
+          "verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime/artifacts-fix.json",
+          "verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime/tests-parent.json",
+          "verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime/artifacts-parent.json"
         ],
         "resources": {
           "cpus": 2,
