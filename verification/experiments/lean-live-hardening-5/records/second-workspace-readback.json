@@ -1,0 +1,572 @@
+{
+  "schema": "lean-live-hardening-5-second-workspace/v1",
+  "revision": "4a42eab7241f9d18a2c06fc979dace7870ed2f6f",
+  "at": "2026-12-13T07:19:22.074975+00:00",
+  "workspace": "fresh local --shared --no-checkout Git clone with empty reader HOME/XDG",
+  "caseCount": 11,
+  "cases": {
+    "h1-codec-stream": {
+      "review": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/h1-codec-stream/review.json",
+      "reviewSha256": "32599693028fd23a6b89c5f84e6ee70d17db30b60bb33211a5fe42a30bee972d",
+      "model": {
+        "path": "proofs/models/b211644a63ff0e7e69769289c03b7b85aadb3ba42699a92e6a2d65fd44bf5ce4.json",
+        "sha256": "b211644a63ff0e7e69769289c03b7b85aadb3ba42699a92e6a2d65fd44bf5ce4",
+        "id": "a1d80c9791a9a2d71e538472ab7dc727425d98856655bc1f0f20b5f3ce8c6d43"
+      },
+      "control": {
+        "module": "StreamHash",
+        "proposition": "StreamHash.oneShot [0xff] 0 = 0x79a8e694",
+        "status": "false proposition rejected"
+      },
+      "attempt": "20261213-053800-h1-codec-stream-first-e5b1d58c.001.2291a1",
+      "kernelExecutions": null,
+      "diagnosticFiles": 12,
+      "sides": {
+        "parent": {
+          "status": "open",
+          "firstBlocker": "ReleasedStream.rot13: additional dependency (ReleasedStream.rot13._native.bv_decide.ax_1_5)"
+        },
+        "fix": {
+          "status": "open",
+          "firstBlocker": "ReleasedStream.rot13: additional dependency (ReleasedStream.rot13._native.bv_decide.ax_1_5)"
+        }
+      },
+      "lookup": [
+        "python3",
+        "llm-dlc/tools/brief_queue.py",
+        "report",
+        "https://github.com/apache/commons-codec/compare/af7b94750e2178b8437d9812b28e36ac87a455f2...c89d2af770f05457fbefa5fb4713c888bf177fb2",
+        "--assessment",
+        "h1-codec-stream",
+        "--json"
+      ],
+      "replay": [
+        "python3",
+        "jobs/lean.py",
+        "show",
+        "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/h1-codec-stream"
+      ],
+      "visibleBytes": 577,
+      "summary": "Model        murmur3-x86-32-chunks/v1 · 5/17 checked · proofs/models/b211644a63ff0e7e69769289c03b7b85aadb3ba42699a92e6a2d65fd44bf5ce4.json\nApplication  parent af7b94750e21 · open · proofs/applications/8e5c664265d01aa664a2dcb373f4db324cd3a2ff16b6d9b60bf2e82a3fc98930.json\nApplication  fix c89d2af770f0 · open · proofs/applications/f09d350da82fd557a28f710d3d7d37ee9beb14c6ea8caa0225f03c1a57245613.json\nNext         ReleasedStream.rot13: additional dependency (ReleasedStream.rot13._native.bv_decide.ax_1_5) · runs/20261213-053800-h1-codec-stream-first-e5b1d58c/model.json",
+      "metrics": {
+        "attempts": 1,
+        "declarations": 17,
+        "checked": 5,
+        "qualifiedSides": 0
+      }
+    },
+    "h4-codec-seed-114-115": {
+      "review": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/h4-codec-seed-114-115/review.json",
+      "reviewSha256": "1e1d21fe2e0ef6fb26573d61fa4e3523458af309deed69dd69b3d5b7af3c312f",
+      "model": {
+        "path": "proofs/models/00b4e4877f3aac9b8ba66505ca23747539472a64d43efb1c644a7ae34362e2c3.json",
+        "sha256": "00b4e4877f3aac9b8ba66505ca23747539472a64d43efb1c644a7ae34362e2c3",
+        "id": "2be5ed608c6f5497671dd21627e53b7f2a7f7bb0c50adce62097d9f12c00668c"
+      },
+      "control": {
+        "module": "Seed128",
+        "proposition": "Seed128.output [] (0, 0) 0 (0xffffffffffffffff : Seed128.W) = Seed128.output [] (0, 0) 0 (0xffffffff : Seed128.W)",
+        "status": "false proposition rejected"
+      },
+      "attempt": "20261213-062800-h4-codec-seed-114-11-first-dd2181f7.001.0d8484",
+      "kernelExecutions": 0,
+      "diagnosticFiles": 10,
+      "sides": {
+        "parent": {
+          "status": "open",
+          "firstBlocker": "release 1.14 wrapper bytecode (1.14-unsigned-delegate) and archive bindings verified; arbitrary-length Java loop correspondence to Seed128.output remains open"
+        },
+        "fix": {
+          "status": "open",
+          "firstBlocker": "release 1.15 wrapper bytecode (1.15-signed-wrapper) and archive bindings verified; arbitrary-length Java loop correspondence to Seed128.output remains open"
+        }
+      },
+      "lookup": [
+        "python3",
+        "llm-dlc/tools/brief_queue.py",
+        "report",
+        "https://github.com/apache/commons-codec/compare/af7b94750e2178b8437d9812b28e36ac87a455f2...c89d2af770f05457fbefa5fb4713c888bf177fb2",
+        "--assessment",
+        "h4-codec-seed-114-115",
+        "--json"
+      ],
+      "replay": [
+        "python3",
+        "jobs/lean.py",
+        "show",
+        "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/h4-codec-seed-114-115"
+      ],
+      "visibleBytes": 641,
+      "summary": "Model        codec-seed-128/v1 · 4/4 checked · proofs/models/00b4e4877f3aac9b8ba66505ca23747539472a64d43efb1c644a7ae34362e2c3.json\nApplication  parent af7b94750e21 · open · proofs/applications/d91b4d733ceeae64c6e51f45b06212a64f237516e89f9bcfc684963b62527e86.json\nApplication  fix c89d2af770f0 · open · proofs/applications/45c4b52c048eba87ecc337562c1f598d92d8cef81f3ca9542e37b268837c3619.json\nNext         release 1.14 wrapper bytecode (1.14-unsigned-delegate) and archive bindings verified; arbitrary-length Java loop correspondence to Seed128.output remains open · runs/20261213-062800-h4-codec-seed-114-11-first-dd2181f7/model.json",
+      "metrics": {
+        "attempts": 1,
+        "declarations": 4,
+        "checked": 4,
+        "qualifiedSides": 0
+      },
+      "checkModuleSha256": "b6f9eccadf351b0b1cbc7de2efcd8b729b625e605cef089da85d61ad4197db12"
+    },
+    "h4-codec-seed-substituted-wrapper": {
+      "review": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/h4-codec-seed-substituted-wrapper/review.json",
+      "reviewSha256": "2c29ae8d36dd949bf260531e9e848cb16b785d961711f301de99646f5a26fa43",
+      "model": {
+        "path": "proofs/models/00b4e4877f3aac9b8ba66505ca23747539472a64d43efb1c644a7ae34362e2c3.json",
+        "sha256": "00b4e4877f3aac9b8ba66505ca23747539472a64d43efb1c644a7ae34362e2c3",
+        "id": "2be5ed608c6f5497671dd21627e53b7f2a7f7bb0c50adce62097d9f12c00668c"
+      },
+      "control": {
+        "module": "Seed128",
+        "proposition": "Seed128.output [] (0, 0) 0 (0xffffffffffffffff : Seed128.W) = Seed128.output [] (0, 0) 0 (0xffffffff : Seed128.W)",
+        "status": "false proposition rejected"
+      },
+      "attempt": "20261213-062800-h4-codec-seed-substi-first-48c67be0.001.a8419c",
+      "kernelExecutions": 0,
+      "diagnosticFiles": 10,
+      "sides": {
+        "parent": {
+          "status": "open",
+          "firstBlocker": "release 1.14 wrapper bytecode (1.14-unsigned-delegate) and archive bindings verified; arbitrary-length Java loop correspondence to Seed128.output remains open"
+        },
+        "fix": {
+          "status": "open",
+          "firstBlocker": "substituted wrapper mismatch: release 1.15 requires 1.15-signed-wrapper, observed 1.14-unsigned-delegate (wrapper instructions=6, jar=a128e4f93fab)"
+        }
+      },
+      "lookup": [
+        "python3",
+        "llm-dlc/tools/brief_queue.py",
+        "report",
+        "https://github.com/apache/commons-codec/compare/af7b94750e2178b8437d9812b28e36ac87a455f2...c89d2af770f05457fbefa5fb4713c888bf177fb2",
+        "--assessment",
+        "h4-codec-seed-substituted-wrapper",
+        "--json"
+      ],
+      "replay": [
+        "python3",
+        "jobs/lean.py",
+        "show",
+        "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/h4-codec-seed-substituted-wrapper"
+      ],
+      "visibleBytes": 641,
+      "summary": "Model        codec-seed-128/v1 · 4/4 checked · proofs/models/00b4e4877f3aac9b8ba66505ca23747539472a64d43efb1c644a7ae34362e2c3.json\nApplication  parent af7b94750e21 · open · proofs/applications/d91b4d733ceeae64c6e51f45b06212a64f237516e89f9bcfc684963b62527e86.json\nApplication  fix c89d2af770f0 · open · proofs/applications/41490073cfb6c449d3929a00c3778fcd61d1d7e26658e2b40bdd2fd72dadcb23.json\nNext         release 1.14 wrapper bytecode (1.14-unsigned-delegate) and archive bindings verified; arbitrary-length Java loop correspondence to Seed128.output remains open · runs/20261213-062800-h4-codec-seed-substi-first-48c67be0/model.json",
+      "metrics": {
+        "attempts": 1,
+        "declarations": 4,
+        "checked": 4,
+        "qualifiedSides": 0
+      },
+      "checkModuleSha256": "b6f9eccadf351b0b1cbc7de2efcd8b729b625e605cef089da85d61ad4197db12"
+    },
+    "h4-codec-seed-113-114": {
+      "review": "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/h4-codec-seed-113-114/review.json",
+      "reviewSha256": "785c110fdbbee151c2ceaed38efb866b03164d61ce4c3073222a0baed8763d92",
+      "model": {
+        "path": "proofs/models/00b4e4877f3aac9b8ba66505ca23747539472a64d43efb1c644a7ae34362e2c3.json",
+        "sha256": "00b4e4877f3aac9b8ba66505ca23747539472a64d43efb1c644a7ae34362e2c3",
+        "id": "2be5ed608c6f5497671dd21627e53b7f2a7f7bb0c50adce62097d9f12c00668c"
+      },
+      "control": {
+        "module": "Seed128",
+        "proposition": "Seed128.output [] (0, 0) 0 (0xffffffffffffffff : Seed128.W) = Seed128.output [] (0, 0) 0 (0xffffffff : Seed128.W)",
+        "status": "false proposition rejected"
+      },
+      "attempt": "20261213-060000-h4-codec-seed-113-11-first-8e030315.001.56bb35",
+      "kernelExecutions": null,
+      "diagnosticFiles": 10,
+      "sides": {
+        "parent": {
+          "status": "open",
+          "firstBlocker": "release 1.13 wrapper bytecode (1.13-direct-sign-extend) and archive bindings verified; arbitrary-length Java loop correspondence to Seed128.output remains open"
+        },
+        "fix": {
+          "status": "open",
+          "firstBlocker": "release 1.14 wrapper bytecode (1.14-unsigned-delegate) and archive bindings verified; arbitrary-length Java loop correspondence to Seed128.output remains open"
+        }
+      },
+      "lookup": [
+        "python3",
+        "llm-dlc/tools/brief_queue.py",
+        "report",
+        "https://github.com/apache/commons-codec/compare/beafa49f88be397f89b78d125d2c7c52b0114006...af7b94750e2178b8437d9812b28e36ac87a455f2",
+        "--assessment",
+        "h4-codec-seed-113-114",
+        "--json"
+      ],
+      "replay": [
+        "python3",
+        "jobs/lean.py",
+        "show",
+        "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/h4-codec-seed-113-114"
+      ],
+      "visibleBytes": 642,
+      "summary": "Model        codec-seed-128/v1 · 4/4 checked · proofs/models/00b4e4877f3aac9b8ba66505ca23747539472a64d43efb1c644a7ae34362e2c3.json\nApplication  parent beafa49f88be · open · proofs/applications/4ec68c5da504ffc52a8d3d89ff3fadabc71dbb854192f49f8012cda02515477a.json\nApplication  fix af7b94750e21 · open · proofs/applications/4f08100c83dc05c0d017bdfe847bdeb34e1c13453d6d67f6cb328a2d3708f557.json\nNext         release 1.13 wrapper bytecode (1.13-direct-sign-extend) and archive bindings verified; arbitrary-length Java loop correspondence to Seed128.output remains open · runs/20261213-060000-h4-codec-seed-113-11-first-8e030315/model.json",
+      "metrics": {
+        "attempts": 1,
+        "declarations": 4,
+        "checked": 4,
+        "qualifiedSides": 0
+      },
+      "checkModuleSha256": "b6f9eccadf351b0b1cbc7de2efcd8b729b625e605cef089da85d61ad4197db12"
+    },
+    "h3-lucene-broken-import-control": {
+      "review": "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-broken-import-control/review.json",
+      "reviewSha256": "c3ec301ced312f0176fa6637cc4c5177e03daaaa84ba6410c6ecdf7d29f87825",
+      "model": {
+        "path": "proofs/models/35d52edd23662449caaeeedadfa22172ff686ac451a4679c0a00f7695f3cc106.json",
+        "sha256": "35d52edd23662449caaeeedadfa22172ff686ac451a4679c0a00f7695f3cc106",
+        "id": "ab9f15a72a1eac7e03033879326a53bc1dbbf2b97f5c940ef4d3af57952b90aa"
+      },
+      "control": {
+        "module": "WireRecords",
+        "imports": [
+          "MissingWireImport"
+        ],
+        "proposition": "WireRecords.reverseWord (0x01020304 : BitVec 32) = 0x01020304",
+        "status": "missing import"
+      },
+      "attempt": "20261213-070000-h3-lucene-broken-imp-first-895b3b95.001.fe3f33",
+      "kernelExecutions": null,
+      "diagnosticFiles": 8,
+      "sides": {
+        "parent": {
+          "status": "open",
+          "firstBlocker": "negative control failed on missing import, not falsification; see control.stdout"
+        },
+        "fix": {
+          "status": "open",
+          "firstBlocker": "negative control failed on missing import, not falsification; see control.stdout"
+        }
+      },
+      "lookup": [
+        "python3",
+        "llm-dlc/tools/brief_queue.py",
+        "report",
+        "https://github.com/apache/lucene/compare/e912fdd5b632267a9088507a2a6bcbc75108f381...0b18b3b965cedaf5eb129aa41243a44c83ca826d",
+        "--assessment",
+        "h3-lucene-broken-import-control",
+        "--json"
+      ],
+      "replay": [
+        "python3",
+        "jobs/lean.py",
+        "show",
+        "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-broken-import-control"
+      ],
+      "visibleBytes": 590,
+      "summary": "Model        lucene-wire-records-broken-import-control/v1 · 0/5 checked · proofs/models/35d52edd23662449caaeeedadfa22172ff686ac451a4679c0a00f7695f3cc106.json\nApplication  parent e912fdd5b632 · open · proofs/applications/984f358d09e01e0a08d614026be7662fa4a5c77aba6957551f63c504e8aebd17.json\nApplication  fix 0b18b3b965ce · open · proofs/applications/dd05db2a6ee8764fa257a230e54df506ef06de52d969081d5081b115833e22e0.json\nNext         negative control failed on missing import, not falsification; see control.stdout · runs/20261213-070000-h3-lucene-broken-imp-first-895b3b95/model.json",
+      "metrics": {
+        "attempts": 1,
+        "declarations": 5,
+        "checked": 0,
+        "qualifiedSides": 0
+      }
+    },
+    "h3-lucene-frame-induction": {
+      "review": "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-frame-induction/review.json",
+      "reviewSha256": "281b8a757a33101d3f7aea7ec489860ee160f37239dd342d1d979dbfe7ff2df9",
+      "model": {
+        "path": "proofs/models/76821fe25b015ef7e4d615af8fb000d07d101dfa892fe8f4aff1117677d50e69.json",
+        "sha256": "76821fe25b015ef7e4d615af8fb000d07d101dfa892fe8f4aff1117677d50e69",
+        "id": "1703ea169ded2f8f45a00b48e542910ef8685cb145db6f94e689bd9dd67ff204"
+      },
+      "control": {
+        "module": "FrameInduction",
+        "proposition": "FrameInduction.reverseWord (0x01020304 : FrameInduction.Word) = 0x01020304",
+        "status": "false proposition rejected"
+      },
+      "attempt": "20261213-060000-h3-lucene-frame-indu-first-0252018c.001.7da4d2",
+      "kernelExecutions": null,
+      "diagnosticFiles": 10,
+      "sides": {
+        "parent": {
+          "status": "open",
+          "firstBlocker": "arbitrary-sequence Java loop correspondence remains open beyond separately measured finite caller evidence (physical/wire/receipt.json); single-record suffix premise retained"
+        },
+        "fix": {
+          "status": "open",
+          "firstBlocker": "arbitrary-sequence Java loop correspondence remains open beyond separately measured finite caller evidence (physical/wire/receipt.json); single-record suffix premise retained"
+        }
+      },
+      "lookup": [
+        "python3",
+        "llm-dlc/tools/brief_queue.py",
+        "report",
+        "https://github.com/apache/lucene/compare/e912fdd5b632267a9088507a2a6bcbc75108f381...0b18b3b965cedaf5eb129aa41243a44c83ca826d",
+        "--assessment",
+        "h3-lucene-frame-induction",
+        "--json"
+      ],
+      "replay": [
+        "python3",
+        "jobs/lean.py",
+        "show",
+        "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-frame-induction"
+      ],
+      "visibleBytes": 665,
+      "summary": "Model        lucene-frame-induction/v1 · 7/7 checked · proofs/models/76821fe25b015ef7e4d615af8fb000d07d101dfa892fe8f4aff1117677d50e69.json\nApplication  parent e912fdd5b632 · open · proofs/applications/4d8eea3a238f4ca27809ea15430d8ae85fd5778179abbfa42ca795897857bf4b.json\nApplication  fix 0b18b3b965ce · open · proofs/applications/109fc97088f63615fed05ebae00ef4db62f3a61a5f04f2638b1f2c68bdd2d85b.json\nNext         arbitrary-sequence Java loop correspondence remains open beyond separately measured finite caller evidence (physical/wire/receipt.json); single-record suffix premise retained · runs/20261213-060000-h3-lucene-frame-indu-first-0252018c/model.json",
+      "metrics": {
+        "attempts": 1,
+        "declarations": 7,
+        "checked": 7,
+        "qualifiedSides": 0
+      },
+      "checkModuleSha256": "855ab18cc25c5f7f1bbec518c4a3eee24b20bf876b3cac4502568f997b8c6e7a"
+    },
+    "h3-lucene-wire-records": {
+      "review": "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-wire-records/review.json",
+      "reviewSha256": "c433d4181fa9d0d70e92d48d447325b5dbb6d79c1bad5e3124a87955db77485c",
+      "model": {
+        "path": "proofs/models/6b6742e584cfd011314d854e350c532329c6a174bd2d49c851eb8526f2244b31.json",
+        "sha256": "6b6742e584cfd011314d854e350c532329c6a174bd2d49c851eb8526f2244b31",
+        "id": "45cbbe316e85b3397d2be040947468c36f6eede5e93a211d7b7f0a66a86192d4"
+      },
+      "control": {
+        "module": "WireRecords",
+        "proposition": "WireRecords.reverseWord (0x01020304 : BitVec 32) = 0x01020304",
+        "status": "false proposition rejected"
+      },
+      "attempt": "20261213-060000-h3-lucene-wire-recor-first-a11b716f.001.45cc12",
+      "kernelExecutions": null,
+      "diagnosticFiles": 8,
+      "sides": {
+        "parent": {
+          "status": "open",
+          "firstBlocker": "WireRecords.compatible: additional dependency (WireRecords.compatible._native.bv_decide.ax_1_5)"
+        },
+        "fix": {
+          "status": "open",
+          "firstBlocker": "WireRecords.compatible: additional dependency (WireRecords.compatible._native.bv_decide.ax_1_5)"
+        }
+      },
+      "lookup": [
+        "python3",
+        "llm-dlc/tools/brief_queue.py",
+        "report",
+        "https://github.com/apache/lucene/compare/e912fdd5b632267a9088507a2a6bcbc75108f381...0b18b3b965cedaf5eb129aa41243a44c83ca826d",
+        "--assessment",
+        "h3-lucene-wire-records",
+        "--json"
+      ],
+      "replay": [
+        "python3",
+        "jobs/lean.py",
+        "show",
+        "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-wire-records"
+      ],
+      "visibleBytes": 583,
+      "summary": "Model        lucene-wire-records/v1 · 3/5 checked · proofs/models/6b6742e584cfd011314d854e350c532329c6a174bd2d49c851eb8526f2244b31.json\nApplication  parent e912fdd5b632 · open · proofs/applications/ed92b19fd00d4a6b6f51052d31a73dc79bfc41e008437d15dfec026c7aa0265c.json\nApplication  fix 0b18b3b965ce · open · proofs/applications/4eb589c0c59e6e5513d6cbe60038287c953fee32405acaffbd9002bf173721fe.json\nNext         WireRecords.compatible: additional dependency (WireRecords.compatible._native.bv_decide.ax_1_5) · runs/20261213-060000-h3-lucene-wire-recor-first-a11b716f/model.json",
+      "metrics": {
+        "attempts": 1,
+        "declarations": 5,
+        "checked": 3,
+        "qualifiedSides": 0
+      }
+    },
+    "h5-lz4-wrong-consumer": {
+      "review": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/review.json",
+      "reviewSha256": "a1f2dcfc53d54ac33ba57db0b6da55819f90c02396f67645bd7fe80a36c5f65f",
+      "model": {
+        "path": "proofs/models/b211644a63ff0e7e69769289c03b7b85aadb3ba42699a92e6a2d65fd44bf5ce4.json",
+        "sha256": "b211644a63ff0e7e69769289c03b7b85aadb3ba42699a92e6a2d65fd44bf5ce4",
+        "id": "a1d80c9791a9a2d71e538472ab7dc727425d98856655bc1f0f20b5f3ce8c6d43"
+      },
+      "control": {
+        "module": "StreamHash",
+        "proposition": "StreamHash.oneShot [0xff] 0 = 0x79a8e694",
+        "status": "false proposition rejected"
+      },
+      "attempt": "20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3.001.c6cf8a",
+      "kernelExecutions": 0,
+      "diagnosticFiles": 12,
+      "sides": {
+        "parent": {
+          "status": "inapplicable",
+          "firstBlocker": "inapplicable: side requests algorithm 'xxh32' (net/jpountz/xxhash/StreamingXXHash32#update([BII)V) against registered recipe murmur3-x86-32-chunks/v1 (murmur3-x86-32); typed proposition, algorithm, implementation and transition bridge do not match"
+        },
+        "fix": {
+          "status": "inapplicable",
+          "firstBlocker": "inapplicable: side requests algorithm 'xxh32' (net/jpountz/xxhash/StreamingXXHash32#update([BII)V) against registered recipe murmur3-x86-32-chunks/v1 (murmur3-x86-32); typed proposition, algorithm, implementation and transition bridge do not match"
+        }
+      },
+      "lookup": [
+        "python3",
+        "llm-dlc/tools/brief_queue.py",
+        "report",
+        "https://github.com/lz4/lz4-java/compare/45639f68a3c46df4ddb17ec28ce05738272e3349...78eae489e8163e4df56735a79dd8ef9c4f4ec056",
+        "--assessment",
+        "h5-lz4-wrong-consumer",
+        "--json"
+      ],
+      "replay": [
+        "python3",
+        "jobs/lean.py",
+        "show",
+        "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer"
+      ],
+      "visibleBytes": 754,
+      "summary": "Model        murmur3-x86-32-chunks/v1 · 5/17 checked · proofs/models/b211644a63ff0e7e69769289c03b7b85aadb3ba42699a92e6a2d65fd44bf5ce4.json\nApplication  parent 45639f68a3c4 · inapplicable · proofs/applications/6b97499a858128fde46f838435e6280ffc14c2aace16c4d5ba523d2ad52e7cc7.json\nApplication  fix 78eae489e816 · inapplicable · proofs/applications/0e25d16e790b5726662dbc86d191249052e9305813f2ce946680b36bbec6a123.json\nNext         inapplicable: side requests algorithm 'xxh32' (net/jpountz/xxhash/StreamingXXHash32#update([BII)V) against registered recipe murmur3-x86-32-chunks/v1 (murmur3-x86-32); typed proposition, algorithm, implementation and transition bridge do not match · runs/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/model.json",
+      "metrics": {
+        "attempts": 1,
+        "declarations": 17,
+        "checked": 5,
+        "qualifiedSides": 0
+      }
+    },
+    "h2-threeten-divisor-86399": {
+      "review": "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/h2-threeten-divisor-86399/review.json",
+      "reviewSha256": "1cbadea4609a2db4660c70ceee533b9f5a99507166fd103f7841d9a7b236d566",
+      "model": {
+        "path": "proofs/models/7d4d0dde86ef3e82c921ad1e526dbb2bdacdf5a6c7b6ff259cdfbf31ff81dde7.json",
+        "sha256": "7d4d0dde86ef3e82c921ad1e526dbb2bdacdf5a6c7b6ff259cdfbf31ff81dde7",
+        "id": "f37a3bc54696ce65bf110e9bedacfb7fcf20e18f5a9e515fdc9b5310724c823f"
+      },
+      "control": {
+        "module": "FloorMod",
+        "proposition": "((-1 : Int) % 86400) = 0",
+        "status": "false proposition rejected"
+      },
+      "attempt": "20261213-060100-h2-threeten-divisor-first-b79ffde9.001.27e2eb",
+      "kernelExecutions": 0,
+      "diagnosticFiles": 8,
+      "sides": {
+        "parent": {
+          "status": "qualified",
+          "firstBlocker": null
+        },
+        "fix": {
+          "status": "open",
+          "firstBlocker": "the member call requires divisor 86400"
+        }
+      },
+      "lookup": [
+        "python3",
+        "llm-dlc/tools/brief_queue.py",
+        "report",
+        "https://github.com/ThreeTen/threetenbp/compare/cc6cbd71d14e44633d3afdcd89afa096a8f1d145...f0865ac1e3f5d06822560f09bc9c59f5138fa16f",
+        "--assessment",
+        "h2-threeten-divisor-86399",
+        "--json"
+      ],
+      "replay": [
+        "python3",
+        "jobs/lean.py",
+        "show",
+        "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/h2-threeten-divisor-86399"
+      ],
+      "visibleBytes": 535,
+      "summary": "Model        threeten-floor-mod-86400/v1 · 1/1 checked · proofs/models/7d4d0dde86ef3e82c921ad1e526dbb2bdacdf5a6c7b6ff259cdfbf31ff81dde7.json\nApplication  parent cc6cbd71d14e · qualified · proofs/applications/9d609b54550043f196282ef5a3866ebbf994b796893502c904ea4791ed0a4e46.json\nApplication  fix f0865ac1e3f5 · open · proofs/applications/091b07f548e4c29d76cc87f7732154e861737fab13f9c6045ec58ede957fcff5.json\nNext         the member call requires divisor 86400 · runs/20261213-060100-h2-threeten-divisor-first-b79ffde9/model.json",
+      "metrics": {
+        "attempts": 1,
+        "declarations": 1,
+        "checked": 1,
+        "qualifiedSides": 1
+      }
+    },
+    "h2-threeten-relocated": {
+      "review": "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/h2-threeten-relocated/review.json",
+      "reviewSha256": "f569f389f327b45b25b1edbec6315b12388c8b2f35fec0e45cc680207b3a087b",
+      "model": {
+        "path": "proofs/models/7d4d0dde86ef3e82c921ad1e526dbb2bdacdf5a6c7b6ff259cdfbf31ff81dde7.json",
+        "sha256": "7d4d0dde86ef3e82c921ad1e526dbb2bdacdf5a6c7b6ff259cdfbf31ff81dde7",
+        "id": "f37a3bc54696ce65bf110e9bedacfb7fcf20e18f5a9e515fdc9b5310724c823f"
+      },
+      "control": {
+        "module": "FloorMod",
+        "proposition": "((-1 : Int) % 86400) = 0",
+        "status": "false proposition rejected"
+      },
+      "attempt": "20261213-053800-h2-threeten-relocate-first-5175e0ff.001.6d5ff4",
+      "kernelExecutions": null,
+      "diagnosticFiles": 8,
+      "sides": {
+        "parent": {
+          "status": "qualified",
+          "firstBlocker": null
+        },
+        "fix": {
+          "status": "qualified",
+          "firstBlocker": null
+        }
+      },
+      "lookup": [
+        "python3",
+        "llm-dlc/tools/brief_queue.py",
+        "report",
+        "https://github.com/ThreeTen/threetenbp/compare/cc6cbd71d14e44633d3afdcd89afa096a8f1d145...f0865ac1e3f5d06822560f09bc9c59f5138fa16f",
+        "--assessment",
+        "h2-threeten-relocated",
+        "--json"
+      ],
+      "replay": [
+        "python3",
+        "jobs/lean.py",
+        "show",
+        "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/h2-threeten-relocated"
+      ],
+      "visibleBytes": 544,
+      "summary": "Model        threeten-floor-mod-86400/v1 · 1/1 checked · proofs/models/7d4d0dde86ef3e82c921ad1e526dbb2bdacdf5a6c7b6ff259cdfbf31ff81dde7.json\nApplication  parent cc6cbd71d14e · qualified · proofs/applications/9d609b54550043f196282ef5a3866ebbf994b796893502c904ea4791ed0a4e46.json\nApplication  fix f0865ac1e3f5 · qualified · proofs/applications/6ab595155a35edd6b6b971eb4476ca04817cb52253d820a0febaee9954d4f9ef.json\nNext         No unmet premise in the registered domain · runs/20261213-053800-h2-threeten-relocate-first-5175e0ff/model.json",
+      "metrics": {
+        "attempts": 1,
+        "declarations": 1,
+        "checked": 1,
+        "qualifiedSides": 2
+      }
+    },
+    "h2-threeten-stale-member": {
+      "review": "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/h2-threeten-stale-member/review.json",
+      "reviewSha256": "0f1a85e65683083168d282cff285eca07003c8a08d356edad989926edb22cc7d",
+      "model": {
+        "path": "proofs/models/7d4d0dde86ef3e82c921ad1e526dbb2bdacdf5a6c7b6ff259cdfbf31ff81dde7.json",
+        "sha256": "7d4d0dde86ef3e82c921ad1e526dbb2bdacdf5a6c7b6ff259cdfbf31ff81dde7",
+        "id": "f37a3bc54696ce65bf110e9bedacfb7fcf20e18f5a9e515fdc9b5310724c823f"
+      },
+      "control": {
+        "module": "FloorMod",
+        "proposition": "((-1 : Int) % 86400) = 0",
+        "status": "false proposition rejected"
+      },
+      "attempt": "20261213-060100-h2-threeten-stale-me-first-bc4222c1.001.8ead82",
+      "kernelExecutions": 0,
+      "diagnosticFiles": 8,
+      "sides": {
+        "parent": {
+          "status": "qualified",
+          "firstBlocker": null
+        },
+        "fix": {
+          "status": "open",
+          "firstBlocker": "stale member digest: expected 0000000000000000000000000000000000000000000000000000000000000000, observed 849cc80bef83b3281ff352a50e2a31553d3c014319745995a012c6f5ec5c9fee"
+        }
+      },
+      "lookup": [
+        "python3",
+        "llm-dlc/tools/brief_queue.py",
+        "report",
+        "https://github.com/ThreeTen/threetenbp/compare/cc6cbd71d14e44633d3afdcd89afa096a8f1d145...f0865ac1e3f5d06822560f09bc9c59f5138fa16f",
+        "--assessment",
+        "h2-threeten-stale-member",
+        "--json"
+      ],
+      "replay": [
+        "python3",
+        "jobs/lean.py",
+        "show",
+        "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/h2-threeten-stale-member"
+      ],
+      "visibleBytes": 667,
+      "summary": "Model        threeten-floor-mod-86400/v1 · 1/1 checked · proofs/models/7d4d0dde86ef3e82c921ad1e526dbb2bdacdf5a6c7b6ff259cdfbf31ff81dde7.json\nApplication  parent cc6cbd71d14e · qualified · proofs/applications/9d609b54550043f196282ef5a3866ebbf994b796893502c904ea4791ed0a4e46.json\nApplication  fix f0865ac1e3f5 · open · proofs/applications/afb6a36f8ca9d4f28b386536b34999f5fac4d8dd271cbd25c0a40b1a57dfe936.json\nNext         stale member digest: expected 0000000000000000000000000000000000000000000000000000000000000000, observed 849cc80bef83b3281ff352a50e2a31553d3c014319745995a012c6f5ec5c9fee · runs/20261213-060100-h2-threeten-stale-me-first-bc4222c1/model.json",
+      "metrics": {
+        "attempts": 1,
+        "declarations": 1,
+        "checked": 1,
+        "qualifiedSides": 1
+      }
+    }
+  },
+  "replayedRefusal": {
+    "planAtError": "inapplicable: xxh32 requires its own registered model",
+    "workerStatus": "inapplicable",
+    "workerBlocker": "inapplicable: side requests algorithm 'xxh32' (net/jpountz/xxhash/StreamingXXHash32#update([BII)V) against registered recipe murmur3-x86-32-chunks/v1 (murmur3-x86-32); typed proposition, algorithm, implementation and transition bridge do not match",
+    "modelId": "a1d80c9791a9a2d71e538472ab7dc727425d98856655bc1f0f20b5f3ce8c6d43"
+  }
+}

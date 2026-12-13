@@ -112,7 +112,7 @@ def inspect(revision: str, names: set[str] | None = None, *, replay_refusal: boo
                 "sys.path.insert(0, 'jobs'); sys.path.insert(0, 'lib/python'); sys.path.insert(0, 'llm-dlc/tools'); "
                 "import lean, lean_application as app, lean_kernel as kernel; "
                 "h5 = Path(sys.argv[1]); "
-                "plan_path = h5 / 'plan.json'; plan = kernel.load(plan_path); "
+                "plan_path = (h5 / 'plan.json').resolve(); plan = kernel.load(plan_path); "
                 "bad = copy.deepcopy(plan); bad['route']['lean']['algorithm'] = 'xxh32'; "
                 "real_load = kernel.load; "
                 "err = None\n"
