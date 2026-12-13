@@ -383,6 +383,20 @@ The five properties of the [Quorum](../examples/apps/quorum/README.md) module (q
 
 ## Proof output
 
+### Independent native batches
+
+Use `prove --engine native --gaps strict --json` with one of the following options. Each worker gets separate class lookup caches, shared read-only archive data and the original initializer snapshot. Solvers, mutable program state, time limits and work folders are per item. `--batch-jobs N` selects 1 to 64 workers, with one by default. Supply a fresh `--work` folder to retain the generated classes and item directories.
+
+- `--selectors-range 0:95` specializes a public static `(I)I` target and `--assert 'result == 1'`. The bounds are inclusive. The emitter evaluates the original `--assume` expression for every value, writes an admission class and a class with one constant call site per value, and proves the admitted calls.
+- `--split-range 0:95:8` proves 12 disjoint closed intervals of eight values each. Each leaf keeps the original assumption and assertion. The result is scoped to the requested interval.
+- `--batch-json FILE` reads a `jvmcontract-batch/v1` request. Use `-` for standard input. A `claims` request contains `items`, each with a unique `id`, a `target`, an optional `assume` and an `assert`. A `selectors` request takes `lo` and `hi` and optionally `emit_only`, which generates bytecode without proving any item. An `intervals` request takes `lo`, `hi` and `cells`. Every cell has a closed `lo` and `hi`. The checker rejects gaps, overlaps and reordering before solving.
+
+```json
+{"schema":"jvmcontract-batch/v1","kind":"intervals","lo":0,"hi":7,"cells":[{"lo":0,"hi":2},{"lo":3,"hi":7}]}
+```
+
+The `jvmcontract-batch-result/v1` envelope includes the deployment digest, partition, worker count and ordered items. Each item carries its own exit code, elapsed seconds and ordinary proof-wire outcome. Check every admission, statement and verdict before qualifying coverage. The process returns the maximum item exit code. Generation alone supplies no verdict.
+
 A strict native property that stops at a class initializer can be retried on the original JVM deployment. The startup workflow derives the root from the checker's diagnostic and records the first refusal, launch settings, actual observations, consumed premise IDs and remaining gap. A charset retry can execute the original initializer's bytecode using the measured default. A reflective or live-table capture can qualify a particular heap under its recorded prestate. The JSON property outcome lists completed recordings under `startup_evidence`. The statement's library assumptions identify the ones actually used. [Startup workflow](../examples/tools/targets/startup_facts.py)
 
 For example, with the setting countermodel classes compiled in `classes`, these commands retain the unrestricted result and the conditional result on JDK 21.

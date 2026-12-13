@@ -713,6 +713,18 @@ struct EquivalenceArgs {
 
 #[derive(Args)]
 struct ProveArgs {
+    /// Read a jvmcontract-batch/v1 request from FILE or stdin (-).
+    #[arg(long, conflicts_with_all = ["selectors_range", "split_range", "properties"])]
+    batch_json: Option<PathBuf>,
+    /// Specialize the signed integer selectors LO:HI inclusive using the original guard.
+    #[arg(long, allow_hyphen_values = true, conflicts_with_all = ["split_range", "properties"])]
+    selectors_range: Option<String>,
+    /// Divide the closed interval LO:HI into consecutive cells of SIZE inputs.
+    #[arg(long, allow_hyphen_values = true, conflicts_with = "properties")]
+    split_range: Option<String>,
+    /// Number of independent proof workers in this batch.
+    #[arg(long, default_value_t = 1)]
+    batch_jobs: usize,
     /// After a refused literal property read at startup, seek a violating input and replay the original harness on a fresh JVM.
     #[arg(long)]
     search_startup_witness: bool,
@@ -1037,6 +1049,13 @@ fn run(cli: Cli) -> Result<i32, Error> {
             Ok(jvmcontract::proof_wire::exit_code([outcome.verdict]))
         }
         Command::Prove(args) => {
+            use jvmcontract::batch::Plan;
+            let batch = if let Some(path) = &args.batch_json { Some(Plan::read(path)?) }
+                else if let Some(text) = &args.selectors_range { Some(Plan::range(text, false)?) }
+                else if let Some(text) = &args.split_range { Some(Plan::range(text, true)?) }
+                else { None };
+            if batch.is_none() && args.batch_jobs != 1 { return Err(Error::new("--batch-jobs needs a batch")); }
+            if batch.is_some() && !args.json { return Err(Error::new("batch output requires --json")); }
             let declarations = match (&args.properties, &args.target) {
                 (Some(file), only) => {
                     let all = property::read_declarations(file)?;
@@ -1046,9 +1065,10 @@ fn run(cli: Cli) -> Result<i32, Error> {
                     }
                     selected
                 }
-                (None, Some(target)) => vec![property::Declaration { target: target.clone(), assume: args.assume.clone(), assert: args.assert_.clone(), throws: args.throws.clone(), max_array_length: None, unwind: None, decreases: args.decreases.clone(), writes: args.writes.as_deref().map(|w| w.split(',').map(str::trim).filter(|f| !f.is_empty()).map(String::from).collect()) }],
-                (None, None) => return Err(Error::new("give a target `pkg.Class#method`, or --properties FILE")),
+                (None, target) if target.is_some() || batch.is_some() => vec![property::Declaration { target: target.clone().unwrap_or_default(), assume: args.assume.clone(), assert: args.assert_.clone(), throws: args.throws.clone(), max_array_length: None, unwind: None, decreases: args.decreases.clone(), writes: args.writes.as_deref().map(|w| w.split(',').map(str::trim).filter(|f| !f.is_empty()).map(String::from).collect()) }],
+                (None, _) => return Err(Error::new("give a target `pkg.Class#method`, or --properties FILE")),
             };
+            let mut batch = batch;
             let mut outcomes = Vec::new();
             let mut findings = Vec::new();
             for (i, declaration) in declarations.iter().enumerate() {
@@ -1091,6 +1111,13 @@ fn run(cli: Cli) -> Result<i32, Error> {
                 options.observed_runtime = args.observed_runtime.clone().unwrap_or_default();
                 options.requested_models = args.model.clone();
                 options.stand_ins = args.stand_in.clone();
+                if let Some(plan) = batch.take() {
+                    let scratch = tempfile::tempdir()?;
+                    options.work.get_or_insert_with(|| scratch.path().to_owned());
+                    let (answer, exit) = jvmcontract::batch::run(options, plan, args.batch_jobs)?;
+                    println!("{answer}");
+                    return Ok(exit);
+                }
                 let outcome = property::run(&options)?;
                 if !args.json {
                     print!("{}", outcome.output);

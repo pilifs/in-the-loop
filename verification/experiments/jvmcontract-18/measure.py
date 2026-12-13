@@ -183,6 +183,16 @@ def intervals(work, exe):
     argv = list(inv.argv)
     at = argv.index("--assume") + 1
     guard = argv[at]
+    if "--batch-json" in subprocess.run([exe, "prove", "--help"], capture_output=True, check=True, text=True).stdout:
+        from targets import interval_cover
+        cells = [{"lo": i, "hi": i+1} for i in range(8)]
+        # The registered slice is [0,8). Keep the original guard in every emitted leaf.
+        rows, usage = interval_cover.batch(guard, cells, cells, argv, work,
+            runtime._verifier_env({"home": str(JAVA)}), workers=max(1,int(float(os.environ["VERIFY_CPUS"]))),
+            slice_end=8)
+        return dict(guard=guard, slice=[0,8], batch=usage, measurements=[
+            dict(profile(row["outcome"]), wall=row["seconds"], exit=row["exit"], **cell)
+            for row, cell in zip(rows, cells, strict=True)])
     rows = []
     for i in range(8):
         argv[at] = f"{guard} && code >= {i} && code < {i+1}"
@@ -206,7 +216,7 @@ def selectors(work):
         data = read(created / "tasks" / name / "result.json")
         if [c["selector"] for c in data["checked"]] != data["admitted"]:
             raise ValueError("selector coverage incomplete for " + name)
-        results.append({k: data[k] for k in ("task", "wallSeconds", "status", "admitted", "checked")})
+        results.append({k: data[k] for k in ("task", "wallSeconds", "status", "admitted", "checked", "batch", "cost") if k in data})
     if code or sum(len(r["checked"]) for r in results) != 312:
         raise ValueError("the registered 312 selectors did not all pass")
     return dict(wall=elapsed, tasks=results)

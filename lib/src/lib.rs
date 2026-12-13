@@ -26,6 +26,7 @@ pub mod alignment;
 pub mod api;
 pub mod binding;
 pub mod bmc;
+pub mod batch;
 pub mod boundaries;
 pub mod capabilities;
 pub mod classfile;

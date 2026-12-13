@@ -24,6 +24,24 @@ pub const FALSE: Lit = -1;
 /// A machine integer of some width, as bits, least significant first.
 pub type Bits = Vec<Lit>;
 
+// Only fixed-size tuples of internal gate identifiers use Fx mixing. Keep
+// the standard randomized hasher for external names and variable-sized keys.
+#[derive(Default)]
+struct GateHasher(u64);
+impl std::hash::Hasher for GateHasher {
+    fn finish(&self) -> u64 { self.0 }
+    fn write(&mut self, bytes: &[u8]) {
+        for &byte in bytes { self.write_u64(u64::from(byte)); }
+    }
+    fn write_u8(&mut self, x: u8) { self.write_u64(u64::from(x)); }
+    fn write_i32(&mut self, x: i32) { self.write_u64(u64::from(x as u32)); }
+    fn write_u64(&mut self, x: u64) {
+        self.0 = (self.0.rotate_left(5) ^ x).wrapping_mul(0x517c_c1b7_2722_0a95);
+    }
+}
+
+type GateMap = HashMap<(u8, Lit, Lit, Lit), Lit, std::hash::BuildHasherDefault<GateHasher>>;
+
 /// What a variable is: an input, chosen freely (a parameter's bit), or a gate over earlier literals. Every
 /// clause the solver holds defines a gate, so any choice of the inputs extends to exactly one model, and a model
 /// is kept as the inputs' values alone ([`Model`]).
@@ -240,7 +258,7 @@ pub struct Blaster {
     /// Gates already built, by operation and inputs, so that the same function of the same inputs is one
     /// variable: two copies of a circuit (the method's own multiplication and the harness's check of it, say)
     /// then fold to the same literals, and their comparison to a constant.
-    gates: HashMap<(u8, Lit, Lit, Lit), Lit>,
+    gates: GateMap,
     /// The divisions and multiplications left to the solver, and which one is of which operands, so that the
     /// same operation on the same values is the same bits (a product's operands in either order).
     lazy: Vec<Lazy>,
@@ -352,7 +370,7 @@ impl Blaster {
         let words = solver.terms().is_some();
         assert!(!(words && transcript.is_some()), "a transcript records clauses, and this solver is given terms");
         let call_boundary = transcript.as_ref().map(|_| String::new());
-        let mut b = Blaster { words, word_ops: Vec::new(), word_keys: HashMap::new(), solver, next: 2, defs: vec![Def::Input, Def::Input], inputs: Vec::new(), gates: HashMap::new(), lazy: Vec::new(), divisions: HashMap::new(), products: HashMap::new(), congruences: 0, clauses: 0, solves: 0, solving: std::time::Duration::ZERO, evaluated: 0, evaluating: std::time::Duration::ZERO, encoding: std::time::Duration::ZERO, timing: false, sampling: 0x9E37_79B9_7F4A_7C15, clock: clock_cost(), transcript, call_boundary, limit: None, work_limit: None, deferred: None, given: Vec::new(), needed: Vec::new(), numbered: Vec::new(), numbers: 0, numbered_inputs: Vec::new() };
+        let mut b = Blaster { words, word_ops: Vec::new(), word_keys: HashMap::new(), solver, next: 2, defs: vec![Def::Input, Def::Input], inputs: Vec::new(), gates: GateMap::default(), lazy: Vec::new(), divisions: HashMap::new(), products: HashMap::new(), congruences: 0, clauses: 0, solves: 0, solving: std::time::Duration::ZERO, evaluated: 0, evaluating: std::time::Duration::ZERO, encoding: std::time::Duration::ZERO, timing: false, sampling: 0x9E37_79B9_7F4A_7C15, clock: clock_cost(), transcript, call_boundary, limit: None, work_limit: None, deferred: None, given: Vec::new(), needed: Vec::new(), numbered: Vec::new(), numbers: 0, numbered_inputs: Vec::new() };
         b.clause(&[TRUE]);
         b
     }
@@ -652,6 +670,11 @@ impl Blaster {
 
     pub fn variables(&self) -> i32 {
         self.next - 1
+    }
+
+    /// Count the emitted formula, excluding allocated gates outside its cone.
+    pub(super) fn emitted_variables(&self) -> i32 {
+        if self.deferred.is_some() { self.numbers } else { self.variables() }
     }
 
     /// `width` fresh bits.
@@ -1001,20 +1024,18 @@ impl Blaster {
         if a.iter().chain(b).all(|&l| is_const(l)) || self.words {
             return self.sdivrem(a, b);
         }
-        // By a constant power of two, once clauses are deferred: shifts, as a compiler divides by one. The
+        // By a constant power of two: shifts, as a compiler divides by one. The
         // quotient is `(a + bias) >> k`, the bias `2^k - 1` for a negative `a` (the JVM rounds toward zero), and the
         // remainder `a` less the quotient shifted back.
-        if self.deferred.is_some() {
-            if let Some(k) = self.constant_value(b).filter(|&v| v > 0 && v & (v - 1) == 0).map(|v| v.trailing_zeros() as usize) {
-                let width = a.len();
-                let sa = self.negative(a);
-                let bias: Bits = (0..width).map(|i| if i < k { sa } else { FALSE }).collect();
-                let sum = self.add(a, &bias);
-                let q: Bits = (0..width).map(|i| sum[(i + k).min(width - 1)]).collect();
-                let back: Bits = (0..width).map(|i| if i < k { FALSE } else { q[i - k] }).collect();
-                let r = self.sub(a, &back);
-                return (q, r);
-            }
+        if let Some(k) = self.constant_value(b).filter(|&v| v > 0 && v & (v - 1) == 0).map(|v| v.trailing_zeros() as usize) {
+            let width = a.len();
+            let sa = self.negative(a);
+            let bias: Bits = (0..width).map(|i| if i < k { sa } else { FALSE }).collect();
+            let sum = self.add(a, &bias);
+            let q: Bits = (0..width).map(|i| sum[(i + k).min(width - 1)]).collect();
+            let back: Bits = (0..width).map(|i| if i < k { FALSE } else { q[i - k] }).collect();
+            let r = self.sub(a, &back);
+            return (q, r);
         }
         if let Some(&i) = self.divisions.get(&(a.clone(), b.clone())) {
             return (self.lazy[i].q.clone(), self.lazy[i].r.clone());
@@ -1362,8 +1383,8 @@ impl Blaster {
             // rem = (rem << 1) | a[i]
             let mut shifted = vec![a[i]];
             shifted.extend_from_slice(&rem[..width - 1]);
-            let fits = -self.ult(&shifted, b); // shifted >= b
-            let diff = self.sub(&shifted, b);
+            // The carry of shifted + !divisor + 1 is the unsigned comparison.
+            let (diff, fits) = self.add_carry(&shifted, &self.not_bits(b), TRUE);
             rem = self.ite_bits(fits, &diff, &shifted);
             quot[i] = fits;
         }

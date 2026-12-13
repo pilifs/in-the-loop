@@ -55,6 +55,23 @@ ThreeTen reached the 600-second native deadline with CaDiCaL. Its historical com
 - json-1083-fragment `20261213-082849-jvmcontract-18-pr-ga-json-1083-fragment-8c2f1746`
 - collections-731 `20261213-082849-jvmcontract-18-pr-ga-collections-731-f6567e24`
 
+The PR inputs use readiness job `20261213-084347-resolve-947b8166d208-verify-the-original`.
+
+## Matched jobs
+
+The [comparison manifest](../../verification/experiments/jvmcontract-18/after.manifest.json) preserves the original bounds. The 341 slice uses four workers and 345 uses ten. Their elapsed ratios include parallel execution. Other workloads use their original single-process checker. The 345 baseline required 670.58 seconds.
+
+- 345 `20261213-084607-jvmcontract-18-after-345-64e71343`
+- 337 `20261213-084607-jvmcontract-18-after-337-d7e3c730`
+- 346 `20261213-084607-jvmcontract-18-after-346-e6b09243`
+- 354 `20261213-084607-jvmcontract-18-after-354-0a534dd7`
+- 359 `20261213-084607-jvmcontract-18-after-359-68394f38`
+- 355 `20261213-084607-jvmcontract-18-after-355-cea6da1b`
+- 360 `20261213-084607-jvmcontract-18-after-360-10e040a9`
+- guava `20261213-084607-jvmcontract-18-after-guava-c283adb3`
+- 341 `20261213-084607-jvmcontract-18-after-341-18c8fd0a`
+- 310 `20261213-084607-jvmcontract-18-after-310-d41f15b2`
+
 ## Stopping point
 
-Open. The four implementation slices, matched measurements and watcher landing are outstanding. Each unsuccessful proof retains its first stop and the condition for a later attempt.
+Open. The PR gates, matched measurements, remaining capability and migration work and watcher landing are outstanding. Each unsuccessful proof retains its first stop and the condition for a later attempt.

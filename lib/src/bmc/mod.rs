@@ -1633,9 +1633,12 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
             Some(transcript::Transcript::create(&path, &header).map_err(|e| Error::new(format!("cannot write the transcript {}: {e}", path.display())))?)
         }
     };
+    let mut b = Blaster::over(solver, transcript);
+    // Emit a gate when an assertion or a solver query first observes it.
+    b.defer();
     let mut engine = Engine {
         cp,
-        b: Blaster::over(solver, transcript),
+        b,
         codes: HashMap::new(),
         pending: Vec::new(),
         deferred: Vec::new(),
@@ -1713,7 +1716,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         evaluated: engine.b.evaluated,
         evaluating: engine.b.evaluating.as_secs_f64(),
         clauses: engine.b.clauses,
-        variables: engine.b.variables(),
+        variables: engine.b.emitted_variables(),
         divisions: engine.b.divisions().0,
         refined: engine.b.divisions().1,
         multiplications: engine.b.multiplications().0,

@@ -166,13 +166,9 @@ impl Engine<'_> {
             return usize::try_from(index).ok().and_then(|i| s.cells.get(i)).cloned()
                 .unwrap_or_else(|| self.b.constant(0, 16));
         }
-        let mut unit = self.b.constant(0, 16);
-        for (i, cell) in s.cells.iter().enumerate().rev() {
-            let here = self.b.constant(i as i64, 32);
-            let is = self.b.eq(at, &here);
-            unit = self.b.ite_bits(is, cell, &unit);
-        }
-        unit
+        let selected = self.b.select_cell(&s.cells, at, 16);
+        let held = self.b.ult(at, &self.b.constant(s.cells.len() as i64, 32));
+        self.b.ite_bits(held, &selected, &self.b.constant(0, 16))
     }
 
     fn matches_units_at(&mut self, text: &Array, needle: &Array, offset: &Bits, fits: Lit) -> Lit {
@@ -200,18 +196,16 @@ impl Engine<'_> {
     /// `i - length` from there.
     pub(super) fn joined(&mut self, s: &Array, t: &Array) -> Array {
         let length = self.b.add(&s.length, &t.length);
-        let cells = (0..s.cells.len() + t.cells.len())
-            .map(|i| {
-                let here = self.b.constant(i as i64, 32);
-                let own = self.b.slt(&here, &s.length);
-                let at = self.b.sub(&here, &s.length);
-                let other = self.unit_at(t, &at);
-                match s.cells.get(i) {
-                    Some(cell) => self.b.ite_bits(own, cell, &other),
-                    None => other,
-                }
-            })
-            .collect();
+        // Align the right operand once. The displacement can equal capacity
+        // only when the right operand is empty.
+        let zero = self.b.constant(0, 16);
+        let mut cells = t.cells.clone();
+        cells.resize(cells.len() + s.cells.len(), zero.clone());
+        let mut cells = self.b.shift_cells(&cells, &s.length, false, &zero);
+        for (i, (cell, left)) in cells.iter_mut().zip(&s.cells).enumerate() {
+            let own = self.b.ult(&self.b.constant(i as i64, 32), &s.length);
+            *cell = self.b.ite_bits(own, left, cell);
+        }
         Array { element: Type::Char, length, cells, refs: Vec::new() }
     }
 
@@ -263,12 +257,8 @@ impl Engine<'_> {
             Some(e) => e.min(s.cells.len()).saturating_sub(skipped),
             None => s.cells.len() - skipped,
         };
-        let mut cells = Vec::with_capacity(most);
-        for i in 0..most {
-            let offset = self.b.constant(i as i64, 32);
-            let at = self.b.add(begin, &offset);
-            cells.push(self.unit_at(s, &at));
-        }
+        let mut cells = self.b.shift_cells(&s.cells, begin, true, &self.b.constant(0, 16));
+        cells.truncate(most);
         let length = self.b.sub(end, begin);
         Array { element: Type::Char, length, cells, refs: Vec::new() }
     }

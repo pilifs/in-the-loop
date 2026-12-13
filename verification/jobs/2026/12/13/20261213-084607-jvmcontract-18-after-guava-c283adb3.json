@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-084607-jvmcontract-18-after-guava-c283adb3",
+  "title": "Measure guava after native driver and circuit changes",
+  "description": "Reopen the same ordered inputs and bounds as the baseline. Use one in-process batch for the 341 slice and per specialized entry for 345. Keep elapsed time, process RSS, solver phases and every first stop.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove"
+    ]
+  },
+  "case": "jvmcontract-18",
+  "batch": {
+    "id": "jvmcontract-18-after",
+    "row": "guava",
+    "work": "c283adb39dbb2ec220ee183fb3a9cd0c7df59d804d7c749ccaf71a899cbfdfd7"
+  },
+  "submitted": {
+    "at": "2026-12-13T08:46:07+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "c70c6da8c23984a0068d2a1c743ab5fd4c3b36faa3af8ff04d3cf7201df9760b"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "5m",
+    "timeout": "30m",
+    "disk": "5G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "time original subject",
+      "phase": "proof",
+      "run": "python3 verification/experiments/jvmcontract-18/measure.py guava verification/experiments/jvmcontract-18/after/guava.json"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/jvmcontract-18/after/guava.json"
+  ]
+}

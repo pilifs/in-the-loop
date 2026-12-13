@@ -291,6 +291,15 @@ pub fn run(options: &Options) -> Result<Outcome, Error> {
 }
 
 pub(crate) fn run_with_pair(options: &Options, original_pair: Option<&mut crate::pairing::replay::ScalarPair<'_>>) -> Result<Outcome, Error> {
+    run_inner(options, original_pair, None)
+}
+
+pub(crate) fn run_prepared(options: &Options, prepared: &crate::batch::Prepared<'_>) -> Result<Outcome, Error> {
+    run_inner(options, None, Some(prepared))
+}
+
+fn run_inner(options: &Options, original_pair: Option<&mut crate::pairing::replay::ScalarPair<'_>>,
+             prepared: Option<&crate::batch::Prepared<'_>>) -> Result<Outcome, Error> {
     if options.observed_runtime.charset_locale.is_some() && (options.previous.is_some() || options.engine != crate::Engine::Native
         || options.search_startup_witness || options.gaps != crate::bmc::gaps::GapMode::Strict) {
         return Err(Error::new("a charset recording requires a single original deployment with --engine native --gaps strict"));
@@ -339,7 +348,7 @@ pub(crate) fn run_with_pair(options: &Options, original_pair: Option<&mut crate:
             Ok(None) => {}
         }
     }
-    let mut outcome = run_check(options, original_pair);
+    let mut outcome = run_check(options, original_pair, prepared);
     if let (Some(_), Ok(o)) = (&options.cache, &mut outcome) {
         if matches!(o.verdict, crate::Verdict::Verified | crate::Verdict::Violation) {
             crate::reuse::property_store(options, o).map_err(|u| Error::new(u.to_string()))?;
@@ -407,7 +416,7 @@ fn thrown_name(i: usize) -> String {
     format!("thrown{i}")
 }
 
-fn run_check(options: &Options, original_pair: Option<&mut crate::pairing::replay::ScalarPair<'_>>) -> Result<Outcome, Error> {
+fn run_check(options: &Options, original_pair: Option<&mut crate::pairing::replay::ScalarPair<'_>>, prepared: Option<&crate::batch::Prepared<'_>>) -> Result<Outcome, Error> {
     let work = match &options.work {
         Some(w) => w.clone(),
         None => crate::tla::tempfile_path("jvmcontract-property"),
@@ -471,12 +480,13 @@ fn run_check(options: &Options, original_pair: Option<&mut crate::pairing::repla
     };
 
     // 1. The method.
-    let mut cp = ClassPath::new();
-    for path in options.classes.iter().chain(&options.classpath) {
-        if path.exists() {
-            cp.add(path)?;
+    let mut local = ClassPath::new();
+    let cp = if let Some(shared) = prepared { &shared.classes } else {
+        for path in options.classes.iter().chain(&options.classpath) {
+            if path.exists() { local.add(path)?; }
         }
-    }
+        &local
+    };
     let Some(class) = cp.application(&class_internal)? else {
         return refuse(&mut out, 1, format!("class not found: {}", class_internal.replace('/', ".")));
     };
@@ -720,7 +730,11 @@ fn run_check(options: &Options, original_pair: Option<&mut crate::pairing::repla
 
     // 2. The statement. A declared exception is named as in Java, `java.lang.ArithmeticException`, or by its simple
     // name when it is in java.lang or the target's package.
-    let cp = cp.with_default_jdk();
+    let runtime;
+    let cp = if let Some(shared) = prepared { &shared.runtime } else {
+        runtime = local.with_default_jdk();
+        &runtime
+    };
     if options.engine == crate::Engine::Jbmc || options.confirm {
         if let Some(problem) = cp.jbmc_multi_release_gap() { return refuse(&mut out, line, problem); }
     }
@@ -798,7 +812,7 @@ fn run_check(options: &Options, original_pair: Option<&mut crate::pairing::repla
                     ..options.clone()
                 };
                 let started = std::time::Instant::now();
-                let proved = run_check(&contract, None)?;
+                let proved = run_check(&contract, None, None)?;
                 let seconds = started.elapsed().as_secs_f64();
                 for said in proved.output.lines() {
                     let _ = writeln!(out, "effect: {said}");
@@ -839,7 +853,7 @@ fn run_check(options: &Options, original_pair: Option<&mut crate::pairing::repla
                 ..options.clone()
             };
             let started = std::time::Instant::now();
-            let proved = run_check(&lemma, None)?;
+            let proved = run_check(&lemma, None, None)?;
             let seconds = started.elapsed().as_secs_f64();
             for said in proved.output.lines() {
                 let _ = writeln!(out, "lemma: {said}");
@@ -1069,7 +1083,11 @@ fn run_check(options: &Options, original_pair: Option<&mut crate::pairing::repla
         || options.observed_runtime.live_properties || options.observed_runtime.fixed_zone.is_some() {
         &entries[1..]
     } else { &entries[..] };
-    let mut observed = crate::observed::observe_for_runtime(&options.observed_initializers, observation_entries, &work, options.observed_runtime.clone())?;
+    let mut observed = if let Some(shared) = prepared {
+        shared.observed.clone()
+    } else {
+        crate::observed::observe_for_runtime(&options.observed_initializers, observation_entries, &work, options.observed_runtime.clone())?
+    };
     if let Some((previous, classes)) = &options.previous {
         observed.extend(crate::observed::observe_previous_on(classes, previous, &work, options.observed_runtime.clone())?);
     }
