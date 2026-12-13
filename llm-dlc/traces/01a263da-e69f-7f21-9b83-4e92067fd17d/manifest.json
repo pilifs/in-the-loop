@@ -9,30 +9,32 @@
     "version": "0.174.0"
   },
   "models": [
-    "gpt-6.2-astra"
+    "gpt-6.2-astra",
+    "gpt-6.3-astra"
   ],
   "started": "2026-12-11T06:47:00.510Z",
-  "ended": "2026-12-13T00:39:50.369Z",
-  "duration_seconds": 150770,
+  "ended": "2026-12-13T04:45:12.327Z",
+  "duration_seconds": 165492,
   "stats": {
-    "turns": 10,
-    "api_calls": 1292,
-    "tool_calls": 3633,
-    "tool_errors": 98,
-    "compactions": 8,
+    "turns": 12,
+    "api_calls": 1468,
+    "tool_calls": 4177,
+    "tool_errors": 103,
+    "compactions": 9,
     "peak_context_tokens": 551049,
     "usage": {
-      "input_tokens": 2395471,
-      "output_tokens": 691657,
-      "cache_read_input_tokens": 310786176,
+      "input_tokens": 2827225,
+      "output_tokens": 755793,
+      "cache_read_input_tokens": 344261888,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2228,
-    "exec": 1202,
-    "apply_patch": 130,
-    "wait": 73
+    "Bash": 2585,
+    "exec": 1374,
+    "apply_patch": 144,
+    "wait": 73,
+    "sleep": 1
   },
   "files_touched": [
     ".claude/skills/orchestrate-run/queue.md",
@@ -41,9 +43,11 @@
     "jobs/pipeline.py",
     "jobs/setup.py",
     "jobs/test_setup.py",
+    "llm-dlc/loops/09-merged-pr-effort-and-live-evaluation-results.md",
     "llm-dlc/loops/17-one-session-per-brief-phase-results.md",
     "llm-dlc/loops/brief-generation-template.md",
     "llm-dlc/loops/in-the-loop-merge-intake-hardening-brief-results.md",
+    "llm-dlc/merge-discovery.md",
     "llm-dlc/project-proof.md",
     "llm-dlc/tools/batch_commands.py",
     "llm-dlc/tools/batch_evidence.py",
@@ -86,6 +90,11 @@
     "verification/experiments/merge-intake-hardening/register.py",
     "verification/experiments/merge-intake-hardening/replay.py",
     "verification/experiments/merge-intake-hardening/windows.json",
+    "verification/experiments/merged-pr-effort/calibration.py",
+    "verification/experiments/merged-pr-effort/cohort.py",
+    "verification/experiments/merged-pr-effort/evaluate.py",
+    "verification/experiments/merged-pr-effort/protocol.md",
+    "verification/experiments/merged-pr-effort/spend.py",
     "~/.cache/in-the-loop/agent-tmp/d338b519-2940-401f-ae58-7a6af38bc9dc/brief17-results-draft.md",
     "~/.cache/in-the-loop/agent-tmp/d338b519-2940-401f-ae58-7a6af38bc9dc/brief17-rollout.py",
     "~/.cache/in-the-loop/agent-tmp/d338b519-2940-401f-ae58-7a6af38bc9dc/intake-4-repair-readback.py",
@@ -214,24 +223,38 @@
     {
       "index": 8,
       "started": "2026-12-13T00:35:40.189Z",
-      "ended": "2026-12-13T00:39:50.369Z",
+      "ended": "2026-12-13T04:42:25.093Z",
+      "turns": 2,
+      "api_calls": 176,
+      "usage": {
+        "input_tokens": 428548,
+        "output_tokens": 67693,
+        "cache_read_input_tokens": 33556992,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 266051
+    },
+    {
+      "index": 9,
+      "started": "2026-12-13T04:42:25.100Z",
+      "ended": "2026-12-13T04:45:12.327Z",
       "turns": 1,
       "api_calls": 17,
       "usage": {
-        "input_tokens": 39311,
-        "output_tokens": 8252,
-        "cache_read_input_tokens": 712576,
+        "input_tokens": 42517,
+        "output_tokens": 4695,
+        "cache_read_input_tokens": 631296,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 55722
+      "peak_context_tokens": 52685
     }
   ],
   "log": {
-    "sha256": "7ccd92d94504e618b1e4d03cadadb521b6807111c588224580ccb9800e8ee69b",
-    "bytes": 25615386,
-    "lines": 11484,
-    "gzip_bytes": 5116741,
-    "path": "llm-dlc/traces/01a263da-e69f-7f21-9b83-4e92067fd17d/logs/7ccd92d94504e618b1e4d03cadadb521b6807111c588224580ccb9800e8ee69b.jsonl.gz"
+    "sha256": "82492b896165b198a064fb4fc9494d5cb6a5984dfba1a2b0553bfe89440b5a90",
+    "bytes": 28866645,
+    "lines": 13066,
+    "gzip_bytes": 5758408,
+    "path": "llm-dlc/traces/01a263da-e69f-7f21-9b83-4e92067fd17d/logs/82492b896165b198a064fb4fc9494d5cb6a5984dfba1a2b0553bfe89440b5a90.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -554,6 +577,30 @@
       "summary": "Preserve whole-brief handoffs and publish the 15-PR rehearsal",
       "body": "Verify the full phase and position receipt histories before reusing them. Honor a persisted whole-brief claim during the launch acknowledgement gap, check the roster and isolation on entry, and reserve the final session slot for domain. Regressions passed 2,254 checks across 116 affected suites with no skips (766c39325de34ea592d8d32b515927dc).\n\nThe local watcher replay used one generation, one setup and one domain controller for 15 disclosed PRs. Two concurrent return polls resumed the same domain owner. All 15 original review digests matched. Five later briefs exercised advance preparation, a global hold and a reorder. A clean extraction of the two-position external handoff returned the original operator instruction with zero generator starts.\n\nThe results page preserves both isolated job failures. A later runner attempt needs a verified jj tool in its task filesystem. Default rollout awaits an already-owed ordinary commission with real provider turns and two job-backed reviews owned by its domain session. The replay started no provider sessions and establishes no paid savings.",
       "log_sha256": "26edd1164a82f3b15d60d57ada9e2b649b71d2651128f03145f9f98d64203fbd"
+    },
+    {
+      "change_id": "kzttvnoqurnsunprzntnkotwpntvzrxw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preregister the independent Core effort comparison",
+      "body": "Freeze the complete post-landing Core interval and reconciliation back to the prior frontier before polling GitHub. Record the fixed wave override, adaptive v2 configuration, evidence cutoff, isolated first attempts, sampling, budgets and stopping rules. Verified all 20 input digests and both prerequisite ancestors. The live policy loader resolved all eight tier and arm combinations, including the supported ultra, high and max control. The changed-test selector found no executable changes.",
+      "log_sha256": "e5eed15907003718c43d7f59e8409f135f3b2e6383e18669b0626c1a3f7bfdf6"
+    },
+    {
+      "change_id": "tokquzuqoynwkqlqnrxxqzkltukrkxpr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Index earlier disclosures and compare complete effort charges",
+      "body": "Bind the sampler to the pre-exposure freeze, join campaign aliases and prior Core records, and rank the audit sample independently of arm output. The comparison charges each execution once and retains unknown turns, failed first outcomes, later allowances and independent audit spend. Synthetic equal first attempts stay at $12 each despite inherited spend and an assisted retry. Omitting the last turn makes savings unavailable. Verified the disclosure and cost readbacks, weighted aggregation, interval boundaries, tier selection, duplicate rejection and audit disjointness. All 467 checks in 18 affected suites passed with zero skips (c86d5d40bbaf47bcb9b9d0872673464e).",
+      "log_sha256": "ec97feb5e519419cdf6f3c10fb1d4d56b86c4a1866b8c4727fb7a60f16658ced"
+    },
+    {
+      "change_id": "rotoroupwovyvpmkzsnnpoqsqlkmptsv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reconcile the Core study and record the unmet expansion gate",
+      "body": "The poll and independent searches confirmed zero post-landing merges through 04:30 UTC on December 13. All 33 arrivals since the old frontier preceded the window. Rechecking 14 earlier identities after a metadata update restored continuous coverage of 80 merges. Preserve the shortfall of six matched pairs and five additional audits, the queue cost snapshot and the continuation point. A separate historical replay rated 119 disclosed subjects across the 47 prior merges. Six PRs would move from transfer to routine. Keep v2 at its current scope and Databind in shadow. The ordinary collector replayed all four reads twice with the same 43 new journal events. Independent commands reproduced all four outputs byte for byte. All 353 checks across 15 affected suites passed with zero skips (5fae7494337b4b13bb2dc421732ce289).",
+      "log_sha256": "95f5263a25aa2ff0f10068ef77ac99718252c2cffc24cb3337c87e3ea505f444"
     }
   ],
   "logs": {
@@ -647,10 +694,10 @@
       "gzip_bytes": 1219477,
       "url": "https://terminalvalue.net/raw-traces/01a263da-e69f-7f21-9b83-4e92067fd17d/7449d0e765d4079d6dfce3c88a42123ebcc00fce8731061adb649ab4276a8958.jsonl.gz"
     },
-    "7ccd92d94504e618b1e4d03cadadb521b6807111c588224580ccb9800e8ee69b": {
-      "bytes": 25615386,
-      "lines": 11484,
-      "gzip_bytes": 5116741,
+    "82492b896165b198a064fb4fc9494d5cb6a5984dfba1a2b0553bfe89440b5a90": {
+      "bytes": 28866645,
+      "lines": 13066,
+      "gzip_bytes": 5758408,
       "url": null
     },
     "8dee8907ee4a8499df3c0d6cc8f1b45e95f7531254ec9dc071fe519c7bc278b4": {
@@ -663,6 +710,12 @@
       "bytes": 9968633,
       "lines": 4683,
       "gzip_bytes": 1981547,
+      "url": null
+    },
+    "95f5263a25aa2ff0f10068ef77ac99718252c2cffc24cb3337c87e3ea505f444": {
+      "bytes": 28269733,
+      "lines": 12905,
+      "gzip_bytes": 5637971,
       "url": null
     },
     "97aea266abcd0359af2ad73ea1acb080b51ecdc42150630e6c55f5ca73d2005d": {
@@ -730,6 +783,18 @@
       "lines": 1630,
       "gzip_bytes": 677660,
       "url": "https://terminalvalue.net/raw-traces/01a263da-e69f-7f21-9b83-4e92067fd17d/de674d0645198cb3b40e3424a6926357449912679cc8cd951d7d974e92332814.jsonl.gz"
+    },
+    "e5eed15907003718c43d7f59e8409f135f3b2e6383e18669b0626c1a3f7bfdf6": {
+      "bytes": 26680494,
+      "lines": 11679,
+      "gzip_bytes": 5393846,
+      "url": null
+    },
+    "ec97feb5e519419cdf6f3c10fb1d4d56b86c4a1866b8c4727fb7a60f16658ced": {
+      "bytes": 27599603,
+      "lines": 12259,
+      "gzip_bytes": 5539467,
+      "url": null
     },
     "f47b8098cba350c63a8c9ef2711d17764819ca920ae64407c31d5409b78ea3d4": {
       "bytes": 23305466,
