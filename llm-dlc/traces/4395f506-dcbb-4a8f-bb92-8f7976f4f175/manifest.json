@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-13T11:16:36.434Z",
-  "ended": "2026-12-13T12:28:04.899Z",
-  "duration_seconds": 4288,
+  "ended": "2026-12-13T12:38:15.631Z",
+  "duration_seconds": 4899,
   "stats": {
-    "turns": 6,
-    "api_calls": 140,
-    "tool_calls": 139,
+    "turns": 7,
+    "api_calls": 148,
+    "tool_calls": 146,
     "tool_errors": 2,
     "compactions": 0,
-    "peak_context_tokens": 357774,
+    "peak_context_tokens": 367136,
     "usage": {
-      "input_tokens": 290,
-      "output_tokens": 137353,
-      "cache_read_input_tokens": 34563374,
-      "cache_creation_input_tokens": 345875
+      "input_tokens": 308,
+      "output_tokens": 142027,
+      "cache_read_input_tokens": 37448190,
+      "cache_creation_input_tokens": 355237
     }
   },
   "tools": {
-    "Bash": 130,
+    "Bash": 137,
     "Write": 6,
     "Read": 3
   },
@@ -45,24 +45,24 @@
     {
       "index": 0,
       "started": "2026-12-13T11:16:36.434Z",
-      "ended": "2026-12-13T12:28:04.899Z",
-      "turns": 6,
-      "api_calls": 140,
+      "ended": "2026-12-13T12:38:15.631Z",
+      "turns": 7,
+      "api_calls": 148,
       "usage": {
-        "input_tokens": 290,
-        "output_tokens": 137353,
-        "cache_read_input_tokens": 34563374,
-        "cache_creation_input_tokens": 345875
+        "input_tokens": 308,
+        "output_tokens": 142027,
+        "cache_read_input_tokens": 37448190,
+        "cache_creation_input_tokens": 355237
       },
-      "peak_context_tokens": 357774
+      "peak_context_tokens": 367136
     }
   ],
   "log": {
-    "sha256": "548176ab202d43a0e4b1c8f75695281d036dbf79632a26b2977b872df4ec6f71",
-    "bytes": 3292163,
-    "lines": 1247,
-    "gzip_bytes": 571699,
-    "path": "llm-dlc/traces/4395f506-dcbb-4a8f-bb92-8f7976f4f175/logs/548176ab202d43a0e4b1c8f75695281d036dbf79632a26b2977b872df4ec6f71.jsonl.gz"
+    "sha256": "832da3f29ce9d8b87f9419df0db8248e4cb1a584e143a86573c191c761c18e4c",
+    "bytes": 3517249,
+    "lines": 1312,
+    "gzip_bytes": 602609,
+    "path": "llm-dlc/traces/4395f506-dcbb-4a8f-bb92-8f7976f4f175/logs/832da3f29ce9d8b87f9419df0db8248e4cb1a584e143a86573c191c761c18e4c.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -177,6 +177,14 @@
       "summary": "Resolve the lz4-pr181 readiness under its new key (verification pending)",
       "body": "20261213-122838-resolve-c197432e29be-lz4-pr181-lz4-java resolves readiness c197432e29be, the lz4-pr181 operation that declares the head's two expected test failures (J18), at the revision of the one task job that asks for it.",
       "log_sha256": "548176ab202d43a0e4b1c8f75695281d036dbf79632a26b2977b872df4ec6f71"
+    },
+    {
+      "change_id": "zmlvomtyssmwswrmuwpvoqnorqommrqq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Complete the proof-follow-ups setup: all four tasks ready",
+      "body": "The setup record in llm-dlc/loops/proof-follow-ups-brief-setup.md, written by setup.py record, has all four new tasks ready at tests-run, nothing withheld, and 18 judgment calls (J5 withdrawn, replaced by J15). Ready by receipt: codec-xxh32 d84d027353e7 (Commons Codec 1.13 and 1.14, signed JARs verified, XXHash32Test on each, the smoke equal to example 649's scalar on every vector asked); lz4-pr181 c197432e29be (lz4-java #181's base, mask-only revision and head built by their own Ant build, 348 tests, each side's native library held to its pin's committed blob); jackson-releases 7f3522d8edcb (2.22.4, 2.23.0 and Central's newest 2.x release, 2.23.1, signatures verified); jackson-tip e7ed9bceaf19 (the dated 2.x tip b144204f built and four number-test classes run). Reused December receipts: lz4 1.7.1/1.8.0 f6a03a02680d, the matched checker 042cc9534a0f, Jackson #1818's pair dd447998c355. The page also records two observations for the proof work: released jackson-core 2.22.4 throws IllegalStateException on the original #1818 control history (issue #1814's), and lz4 #181's head fails LZ4BlockStreamingTest.testDoubleClose and testConcatenationOfSerializedStreams ('Stream is corrupted'), which the base and the mask-only revision pass.",
+      "log_sha256": "832da3f29ce9d8b87f9419df0db8248e4cb1a584e143a86573c191c761c18e4c"
     }
   ],
   "logs": {
@@ -238,6 +246,12 @@
       "bytes": 2069274,
       "lines": 625,
       "gzip_bytes": 423125,
+      "url": null
+    },
+    "832da3f29ce9d8b87f9419df0db8248e4cb1a584e143a86573c191c761c18e4c": {
+      "bytes": 3517249,
+      "lines": 1312,
+      "gzip_bytes": 602609,
       "url": null
     },
     "93242b67297a63bf38480e368c3f2f4f4c44de836e0e0f8043ed7cbaaa254acd": {
