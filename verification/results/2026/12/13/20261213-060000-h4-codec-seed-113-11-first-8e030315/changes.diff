@@ -1,0 +1,711 @@
+--- /dev/null
++++ b/verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/h4-codec-seed-113-114/runs/20261213-060000-h4-codec-seed-113-11-first-8e030315/Check.lean
+@@ -0,0 +1,13 @@
++import Seed128
++
++namespace AttemptCheck
++open Seed128
++
++/-- Attempt-local entry wrapper for Commons Codec Seed128 (same basename Check.lean as H3). -/
++def sampleSeed : BitVec 32 := (0xffffffff : BitVec 32)
++
++theorem sampleSeedBoundary :
++    output [] (0, 0) 0 (sampleSeed.signExtend 64) = output [] (0, 0) 0 (sampleSeed.zeroExtend 64) ↔
++    sampleSeed.msb = false :=
++  signed_seed_boundary [] (0, 0) 0 sampleSeed
++end AttemptCheck
+--- /dev/null
++++ b/verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/h4-codec-seed-113-114/runs/20261213-060000-h4-codec-seed-113-11-first-8e030315/Seed128.lean
+@@ -0,0 +1,138 @@
++import Std.Tactic.BVDecide
++import Init.Data.Function
++
++namespace Seed128
++abbrev W := BitVec 64
++abbrev Pair := W × W
++open Function
++
++theorem mul_inj (k inv : W) (valid : k*inv=1) : Injective (fun x : W => x*k) := by
++  intro a b equal
++  have h := congrArg (fun y : W => y*inv) equal
++  simpa [BitVec.mul_assoc,valid] using h
++
++theorem rotate_inj {k : Nat} (hk : k < 64) : Injective (fun x : W => x.rotateLeft k) := by
++  intro a b equal
++  apply BitVec.eq_of_getLsbD_eq_iff.mpr
++  intro i hi
++  by_cases wrap : i+k < 64
++  · have obs := congrArg (fun x : W => x.getLsbD (i+k)) equal
++    have pos : ¬ i+k < k := by omega
++    simpa [BitVec.getLsbD_rotateLeft_of_le hk, Nat.mod_eq_of_lt hk, wrap, pos, BitVec.getLsbD_eq_getElem hi] using obs
++  · have obs := congrArg (fun x : W => x.getLsbD (i+k-64)) equal
++    have pos : i+k-64 < k := by omega
++    have restore : 64-k+(i+k-64) = i := by omega
++    simpa [BitVec.getLsbD_rotateLeft_of_le hk, Nat.mod_eq_of_lt hk, pos, restore] using obs
++
++def shiftXor (x : W) := x ^^^ (x >>> 33)
++theorem shift_inj : Injective shiftXor := by
++  have twice (x : W) : shiftXor (shiftXor x) = x := by
++    have double : (x >>> 33) >>> 33 = 0 := by
++      apply BitVec.eq_of_getLsbD_eq_iff.mpr
++      intro i _
++      simp [BitVec.getLsbD_of_ge x (66+i) (by omega)]
++    unfold shiftXor
++    rw [BitVec.ushiftRight_xor_distrib,double]
++    simp [BitVec.xor_assoc]
++  intro a b equal
++  simpa only [twice] using congrArg shiftXor equal
++
++def component (k n : W) (rot : W → W) (other h : W) : W :=
++  (rot (h ^^^ k) + other)*5 + n
++
++theorem component_inj (k n other : W) (rot : W → W) (inject : Injective rot) :
++    Injective (component k n rot other) := by
++  intro a b h
++  unfold component at h
++  apply (BitVec.xor_left_inj k).mp
++  apply inject
++  apply (BitVec.add_left_inj other).mp
++  apply mul_inj 5 0xcccccccccccccccd (by decide)
++  exact (BitVec.add_left_inj n).mp h
++
++def coupled (f g : W → W → W) (s : Pair) : Pair :=
++  let x := f s.2 s.1
++  (x,g x s.2)
++
++theorem coupled_inj (f g : W → W → W) (hf : ∀ o, Injective (f o)) (hg : ∀ o, Injective (g o)) :
++    Injective (coupled f g) := by
++  rintro ⟨a,b⟩ ⟨c,d⟩ equal
++  have first : f b a = f d c := congrArg Prod.fst equal
++  have second : g (f b a) b = g (f d c) d := congrArg Prod.snd equal
++  rw [← first] at second
++  have same : b=d := hg _ second
++  cases same
++  have same : a=c := hf _ first
++  cases same
++  rfl
++
++def step (s k : Pair) : Pair := coupled
++  (component k.1 0x52dce729 (fun x => x.rotateLeft 27))
++  (component k.2 0x38495ab5 (fun x => x.rotateLeft 31)) s
++
++theorem step_inj (k : Pair) : Injective (fun s => step s k) :=
++  coupled_inj _ _ (fun _ => component_inj _ _ _ _ (rotate_inj (by decide))) (fun _ => component_inj _ _ _ _ (rotate_inj (by decide)))
++
++def addPair := coupled (fun other x => x+other) (fun other x => x+other)
++theorem addPair_inj : Injective addPair :=
++  coupled_inj _ _ (fun o _ _ h => (BitVec.add_left_inj o).mp h) (fun o _ _ h => (BitVec.add_left_inj o).mp h)
++
++def avalanche (x : W) : W := shiftXor ((shiftXor ((shiftXor x)*0xff51afd7ed558ccd))*0xc4ceb9fe1a85ec53)
++theorem avalanche_inj : Injective avalanche := by
++  intro a b h
++  exact shift_inj (mul_inj 0xff51afd7ed558ccd 0x4f74430c22a54005 (by decide) (shift_inj (mul_inj 0xc4ceb9fe1a85ec53 0x9cb4b2f8129337db (by decide) (shift_inj h))))
++
++def finalPair (tail : Pair) (length : W) (s : Pair) : Pair :=
++  let v := addPair (s.1 ^^^ tail.1 ^^^ length, s.2 ^^^ tail.2 ^^^ length)
++  addPair (avalanche v.1,avalanche v.2)
++
++theorem final_inj (tail : Pair) (length : W) : Injective (finalPair tail length) := by
++  intro a b h
++  let x := addPair (a.1 ^^^ tail.1 ^^^ length,a.2 ^^^ tail.2 ^^^ length)
++  let y := addPair (b.1 ^^^ tail.1 ^^^ length,b.2 ^^^ tail.2 ^^^ length)
++  have e : (avalanche x.1,avalanche x.2)=(avalanche y.1,avalanche y.2) := addPair_inj h
++  have v : x=y := Prod.ext (avalanche_inj (congrArg Prod.fst e)) (avalanche_inj (congrArg Prod.snd e))
++  have z := addPair_inj v
++  apply Prod.ext
++  · exact (BitVec.xor_left_inj tail.1).mp ((BitVec.xor_left_inj length).mp (congrArg Prod.fst z))
++  · exact (BitVec.xor_left_inj tail.2).mp ((BitVec.xor_left_inj length).mp (congrArg Prod.snd z))
++
++theorem fold_inj {α β : Type} (f : α → β → α) (one : ∀ k, Injective (fun s => f s k)) (ks : List β) :
++    Injective (fun s => ks.foldl f s) := by
++  induction ks with
++  | nil => exact fun _ _ eq => eq
++  | cons k ks ih =>
++    intro a b eq
++    have rest : ks.foldl f (f a k) = ks.foldl f (f b k) := eq
++    exact @one k a b (@ih (f a k) (f b k) rest)
++
++def output (ks : List Pair) (tail : Pair) (length seed : W) : Pair :=
++  finalPair tail length (ks.foldl step (seed,seed))
++
++theorem output_inj (ks : List Pair) (tail : Pair) (length : W) : Injective (output ks tail length) := by
++  intro a b h
++  let x := ks.foldl step (a,a)
++  let y := ks.foldl step (b,b)
++  have same : x=y := @final_inj tail length x y h
++  have seeds : (a,a)=(b,b) := @fold_inj Pair Pair step step_inj ks (a,a) (b,b) same
++  exact congrArg Prod.fst seeds
++
++/-- Blocks and tail words have already been mixed with the fixed input bytes. None depends on the seed. -/
++theorem signed_seed_boundary (ks : List Pair) (tail : Pair) (length : W) (seed : BitVec 32) :
++    output ks tail length (seed.signExtend 64) = output ks tail length (seed.zeroExtend 64) ↔ seed.msb=false := by
++  have boundary : seed.signExtend 64 = seed.zeroExtend 64 ↔ seed.msb=false := by
++    constructor
++    · intro same
++      have highest := congrArg (fun x : W => x.msb) same
++      simpa [BitVec.msb_signExtend,BitVec.zeroExtend_eq_setWidth,BitVec.msb_setWidth,
++        BitVec.getLsbD_of_ge seed 63 (by decide)] using highest
++    · exact fun h => BitVec.signExtend_eq_setWidth_of_msb_false h
++  constructor
++  · exact fun h => boundary.mp (output_inj ks tail length h)
++  · intro h; rw [boundary.mpr h]
++
++#print axioms step_inj
++#print axioms avalanche_inj
++#print axioms output_inj
++#print axioms signed_seed_boundary
++end Seed128
+--- /dev/null
++++ b/verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/h4-codec-seed-113-114/runs/20261213-060000-h4-codec-seed-113-11-first-8e030315/applications.json
+@@ -0,0 +1,280 @@
++{
++  "schema": "lean-application-attempt/v1",
++  "planSha256": "f1c78e9c22caabda7ea9ee0503cc91c00a14f7ff6add031d36b3b2235d0bc3bb",
++  "work": "e4346d19b9e5e8c99d66699329739d2a50ce0d7c4c9f5fc5ee4ce71b5dc89961",
++  "job": "20261213-060000-h4-codec-seed-113-11-first-8e030315",
++  "attempt": "20261213-060000-h4-codec-seed-113-11-first-8e030315.001.56bb35",
++  "modelSha256": "5d934dde54f90b3a77e477f29bc0a5e86ac3cd562f5ad2d74912ad6cc601dffc",
++  "sides": {
++    "parent": {
++      "schema": "lean-java-application/v2",
++      "modelId": "2be5ed608c6f5497671dd21627e53b7f2a7f7bb0c50adce62097d9f12c00668c",
++      "side": "parent",
++      "revision": "beafa49f88be397f89b78d125d2c7c52b0114006",
++      "claim": "seed-128",
++      "domain": "Arbitrary 16-byte block sequences and 32-bit signed vs unsigned seed extension; arbitrary-length Java loop correspondence open",
++      "binding": {
++        "side": "parent",
++        "revision": "beafa49f88be397f89b78d125d2c7c52b0114006",
++        "release": "1.13",
++        "wrapperKind": "1.13-direct-sign-extend",
++        "algorithm": "murmur3-x64-128-seed",
++        "claim": "seed-128",
++        "domain": "Arbitrary 16-byte block sequences and 32-bit signed vs unsigned seed extension; arbitrary-length Java loop correspondence open",
++        "member": "org/apache/commons/codec/digest/MurmurHash3#hash128([BIII)[J",
++        "jarSha256": "61f7a3079e92b9fdd605238d0295af5fd11ac411a0a0af48deace1f6c5ffa072",
++        "archiveSha256": "9e701d13c191e2aab5fa122c3cea5e9aad873ef450dc5d6da18ffa7f72e1a7d2",
++        "jdkLockPath": "verification/setups/formal-verification-opportunities/input-lock.json",
++        "jdkLockSha256": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee",
++        "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
++        "required": [
++          "Seed128.step_inj",
++          "Seed128.avalanche_inj",
++          "Seed128.output_inj",
++          "Seed128.signed_seed_boundary"
++        ]
++      },
++      "correspondence": "codec-seed-128/v1",
++      "binderSha256": "78b8f33a0120fb6c9005f915519ac94110edb3cb05fb855882f620a3487f5f0e",
++      "status": "open",
++      "firstBlocker": "release 1.13 wrapper bytecode (1.13-direct-sign-extend) and archive bindings verified; arbitrary-length Java loop correspondence to Seed128.output remains open",
++      "evidence": {
++        "release": "1.13",
++        "artifact": "commons-codec-1.13.jar",
++        "jarSha256": "61f7a3079e92b9fdd605238d0295af5fd11ac411a0a0af48deace1f6c5ffa072",
++        "classSha256": "a02592bcb2a95b6a7cceecd38674ea8480e07989ea5f52a2837f127bfa63c1c9",
++        "member": "org/apache/commons/codec/digest/MurmurHash3#hash128([BIII)[J",
++        "domain": "Arbitrary 16-byte block sequences and 32-bit signed vs unsigned seed extension; arbitrary-length Java loop correspondence open",
++        "wrapperKind": "1.13-direct-sign-extend",
++        "wrapperInstructions": 604,
++        "wrapperHead": [
++          [
++            0,
++            "iload_3",
++            "",
++            ""
++          ],
++          [
++            1,
++            "i2l",
++            "",
++            ""
++          ],
++          [
++            2,
++            "lstore",
++            "4",
++            ""
++          ],
++          [
++            4,
++            "iload_3",
++            "",
++            ""
++          ],
++          [
++            5,
++            "i2l",
++            "",
++            ""
++          ],
++          [
++            6,
++            "lstore",
++            "6",
++            ""
++          ],
++          [
++            8,
++            "iload_2",
++            "",
++            ""
++          ],
++          [
++            9,
++            "iconst_4",
++            "",
++            ""
++          ],
++          [
++            10,
++            "ishr",
++            "",
++            ""
++          ]
++        ],
++        "callersSha256": {
++          "extended/CodecChanges.java": "f76b87b613b3568b72ec99104de1561cf43299a13cfd2fb122195c452c33a5e5",
++          "extended/CodecPublic.java": "b6411ea381a4a320b0eda337da6c8bbb5ca6557edf68b5807977823ddaf6d020"
++        },
++        "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
++        "archive": "9e701d13c191e2aab5fa122c3cea5e9aad873ef450dc5d6da18ffa7f72e1a7d2",
++        "scope": "Executable algebra over fixed-width bit vectors and finite byte lists. Original Java correspondence is measured separately on the released caller and its bounds.",
++        "bindingVerified": true,
++        "correspondenceBlocker": "release 1.13 wrapper bytecode (1.13-direct-sign-extend) and archive bindings verified; arbitrary-length Java loop correspondence to Seed128.output remains open"
++      },
++      "applicationId": "d0b25c6ebb29c04293f6d3c48fe1ede47d1435d347cbd1a00de570eabd8be807"
++    },
++    "fix": {
++      "schema": "lean-java-application/v2",
++      "modelId": "2be5ed608c6f5497671dd21627e53b7f2a7f7bb0c50adce62097d9f12c00668c",
++      "side": "fix",
++      "revision": "af7b94750e2178b8437d9812b28e36ac87a455f2",
++      "claim": "seed-128",
++      "domain": "Arbitrary 16-byte block sequences and 32-bit signed vs unsigned seed extension; arbitrary-length Java loop correspondence open",
++      "binding": {
++        "side": "fix",
++        "revision": "af7b94750e2178b8437d9812b28e36ac87a455f2",
++        "release": "1.14",
++        "wrapperKind": "1.14-unsigned-delegate",
++        "algorithm": "murmur3-x64-128-seed",
++        "claim": "seed-128",
++        "domain": "Arbitrary 16-byte block sequences and 32-bit signed vs unsigned seed extension; arbitrary-length Java loop correspondence open",
++        "member": "org/apache/commons/codec/digest/MurmurHash3#hash128([BIII)[J",
++        "jarSha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
++        "archiveSha256": "9e701d13c191e2aab5fa122c3cea5e9aad873ef450dc5d6da18ffa7f72e1a7d2",
++        "jdkLockPath": "verification/setups/formal-verification-opportunities/input-lock.json",
++        "jdkLockSha256": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee",
++        "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
++        "required": [
++          "Seed128.step_inj",
++          "Seed128.avalanche_inj",
++          "Seed128.output_inj",
++          "Seed128.signed_seed_boundary"
++        ]
++      },
++      "correspondence": "codec-seed-128/v1",
++      "binderSha256": "78b8f33a0120fb6c9005f915519ac94110edb3cb05fb855882f620a3487f5f0e",
++      "status": "open",
++      "firstBlocker": "release 1.14 wrapper bytecode (1.14-unsigned-delegate) and archive bindings verified; arbitrary-length Java loop correspondence to Seed128.output remains open",
++      "evidence": {
++        "release": "1.14",
++        "artifact": "commons-codec-1.14.jar",
++        "jarSha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
++        "classSha256": "69a0315c33c1e7d02f82f56fb878b3b5473e927e77d03ee3010c3858a67e1813",
++        "member": "org/apache/commons/codec/digest/MurmurHash3#hash128([BIII)[J",
++        "domain": "Arbitrary 16-byte block sequences and 32-bit signed vs unsigned seed extension; arbitrary-length Java loop correspondence open",
++        "wrapperKind": "1.14-unsigned-delegate",
++        "wrapperInstructions": 6,
++        "wrapperHead": [
++          [
++            0,
++            "aload_0",
++            "",
++            ""
++          ],
++          [
++            1,
++            "iload_1",
++            "",
++            ""
++          ],
++          [
++            2,
++            "iload_2",
++            "",
++            ""
++          ],
++          [
++            3,
++            "iload_3",
++            "",
++            ""
++          ],
++          [
++            4,
++            "invokestatic",
++            "#",
++            "Method hash128x64:([BIII)[J"
++          ],
++          [
++            7,
++            "areturn",
++            "",
++            ""
++          ]
++        ],
++        "unsignedWrapper": [
++          [
++            0,
++            "aload_0",
++            "",
++            ""
++          ],
++          [
++            1,
++            "iload_1",
++            "",
++            ""
++          ],
++          [
++            2,
++            "iload_2",
++            "",
++            ""
++          ],
++          [
++            3,
++            "iload_3",
++            "",
++            ""
++          ],
++          [
++            4,
++            "i2l",
++            "",
++            ""
++          ],
++          [
++            5,
++            "ldc2_w",
++            "#",
++            "long 4294967295l"
++          ],
++          [
++            8,
++            "land",
++            "",
++            ""
++          ],
++          [
++            9,
++            "invokestatic",
++            "#",
++            "Method hash128x64:([BIIJ)[J"
++          ],
++          [
++            12,
++            "areturn",
++            "",
++            ""
++          ]
++        ],
++        "common14And15": {
++          "body": {
++            "instructions": 386,
++            "sha256": "52ab839f3ab7f71f261e6bd5f1db1de37cf96ad9f737d1edfb9fbc22929bc665"
++          },
++          "avalanche": {
++            "instructions": 28,
++            "sha256": "98efdd8acfccf4899666ded474e7313641e417a8465aa8791a64814bd8bc3b2e"
++          },
++          "readWord": {
++            "instructions": 84,
++            "sha256": "c128e7d55bcbbf02dca976bebe8bd4943794241dcb3179afe50817bff1d96523"
++          }
++        },
++        "callersSha256": {
++          "extended/CodecChanges.java": "f76b87b613b3568b72ec99104de1561cf43299a13cfd2fb122195c452c33a5e5",
++          "extended/CodecPublic.java": "b6411ea381a4a320b0eda337da6c8bbb5ca6557edf68b5807977823ddaf6d020"
++        },
++        "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
++        "archive": "9e701d13c191e2aab5fa122c3cea5e9aad873ef450dc5d6da18ffa7f72e1a7d2",
++        "scope": "Executable algebra over fixed-width bit vectors and finite byte lists. Original Java correspondence is measured separately on the released caller and its bounds.",
++        "bindingVerified": true,
++        "correspondenceBlocker": "release 1.14 wrapper bytecode (1.14-unsigned-delegate) and archive bindings verified; arbitrary-length Java loop correspondence to Seed128.output remains open"
++      },
++      "applicationId": "850722eb34891b043ee6b8a7439f95e451174fa8eb700059519cfca4c3c19bbb"
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/h4-codec-seed-113-114/runs/20261213-060000-h4-codec-seed-113-11-first-8e030315/compile-Seed128.stdout
+@@ -0,0 +1,4 @@
++'Seed128.step_inj' depends on axioms: [propext, Quot.sound]
++'Seed128.avalanche_inj' depends on axioms: [propext, Quot.sound]
++'Seed128.output_inj' depends on axioms: [propext, Quot.sound]
++'Seed128.signed_seed_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+--- /dev/null
++++ b/verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/h4-codec-seed-113-114/runs/20261213-060000-h4-codec-seed-113-11-first-8e030315/control.stdout
+@@ -0,0 +1,3 @@
++Control.lean:2:130: error: Tactic `decide` proved that the proposition
++  Seed128.output [] (0, 0) 0 18446744073709551615 = Seed128.output [] (0, 0) 0 4294967295
++is false
+--- /dev/null
++++ b/verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/h4-codec-seed-113-114/runs/20261213-060000-h4-codec-seed-113-11-first-8e030315/inspect-Seed128.stdout
+@@ -0,0 +1,4 @@
++ITL_THEOREM {"axioms":["propext","Quot.sound"],"name":"Seed128.step_inj","statement":"matched"}
++ITL_THEOREM {"axioms":["propext","Quot.sound"],"name":"Seed128.avalanche_inj","statement":"matched"}
++ITL_THEOREM {"axioms":["propext","Quot.sound"],"name":"Seed128.output_inj","statement":"matched"}
++ITL_THEOREM {"axioms":["propext","Classical.choice","Quot.sound"],"name":"Seed128.signed_seed_boundary","statement":"matched"}
+--- /dev/null
++++ b/verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/h4-codec-seed-113-114/runs/20261213-060000-h4-codec-seed-113-11-first-8e030315/model.json
+@@ -0,0 +1,237 @@
++{
++  "schema": "lean-model-attempt/v1",
++  "recipe": "codec-seed-128/v1",
++  "run": "completed",
++  "declarations": [
++    {
++      "name": "Seed128.step_inj",
++      "module": "Seed128",
++      "type": "∀ (k : Pair), Injective (fun s => step s k)",
++      "status": "checked",
++      "dependencies": {
++        "Quot.sound": "foundational",
++        "propext": "foundational"
++      }
++    },
++    {
++      "name": "Seed128.avalanche_inj",
++      "module": "Seed128",
++      "type": "Injective avalanche",
++      "status": "checked",
++      "dependencies": {
++        "Quot.sound": "foundational",
++        "propext": "foundational"
++      }
++    },
++    {
++      "name": "Seed128.output_inj",
++      "module": "Seed128",
++      "type": "∀ (ks : List Pair) (tail : Pair) (length : W), Injective (output ks tail length)",
++      "status": "checked",
++      "dependencies": {
++        "Quot.sound": "foundational",
++        "propext": "foundational"
++      }
++    },
++    {
++      "name": "Seed128.signed_seed_boundary",
++      "module": "Seed128",
++      "type": "∀ (ks : List Pair) (tail : Pair) (length : W) (seed : BitVec 32), output ks tail length (seed.signExtend 64) = output ks tail length (seed.zeroExtend 64) ↔ seed.msb = false",
++      "status": "checked",
++      "dependencies": {
++        "Classical.choice": "foundational",
++        "Quot.sound": "foundational",
++        "propext": "foundational"
++      }
++    }
++  ],
++  "control": {
++    "module": "Seed128",
++    "proposition": "Seed128.output [] (0, 0) 0 (0xffffffffffffffff : Seed128.W) = Seed128.output [] (0, 0) 0 (0xffffffff : Seed128.W)",
++    "status": "false proposition rejected"
++  },
++  "logs": {
++    "inspector": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "-o",
++        "Inspect.olean",
++        "Inspect.lean"
++      ],
++      "exit": 0,
++      "stdout": {
++        "file": "inspector.stdout",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      },
++      "stderr": {
++        "file": "inspector.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    },
++    "compile-Seed128": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "-o",
++        "Seed128.olean",
++        "Seed128.lean"
++      ],
++      "exit": 0,
++      "stdout": {
++        "file": "compile-Seed128.stdout",
++        "sha256": "a6544361302f97777765597dbfc0c14f234a164cf362a263316ddd3721063cf5"
++      },
++      "stderr": {
++        "file": "compile-Seed128.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    },
++    "compile-Check": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "-o",
++        "Check.olean",
++        "Check.lean"
++      ],
++      "exit": 0,
++      "stdout": {
++        "file": "compile-Check.stdout",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      },
++      "stderr": {
++        "file": "compile-Check.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    },
++    "inspect-Seed128": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "Query.lean"
++      ],
++      "exit": 0,
++      "stdout": {
++        "file": "inspect-Seed128.stdout",
++        "sha256": "80b92ca246b212a81f4c5cc63ca7e58468d10061887e83659ed854437b578c26"
++      },
++      "stderr": {
++        "file": "inspect-Seed128.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    },
++    "control": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "Control.lean"
++      ],
++      "exit": 1,
++      "stdout": {
++        "file": "control.stdout",
++        "sha256": "d66c8f5fe7650beb3658b2bb895c4724b4b5627b5eecfb5474ac834be65e0431"
++      },
++      "stderr": {
++        "file": "control.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    }
++  },
++  "job": "20261213-060000-h4-codec-seed-113-11-first-8e030315",
++  "attempt": "20261213-060000-h4-codec-seed-113-11-first-8e030315.001.56bb35",
++  "registrationSha256": "2034fcd1ddc9b8840470b22d659cc767ef5977ac426d579009c84adabb23bfce",
++  "firstBlocker": null,
++  "inputs": {
++    "schema": "lean-model-input/v1",
++    "recipe": "codec-seed-128/v1",
++    "algorithm": "murmur3-x64-128-seed",
++    "modules": [
++      {
++        "name": "Seed128",
++        "sha256": "df2c5774265a3280145d81b9a71a893f4f24bc4517886fe588d15f289bfb7774",
++        "imports": [],
++        "open": [
++          "Seed128",
++          "Function"
++        ]
++      },
++      {
++        "name": "Check",
++        "imports": [
++          "Seed128"
++        ],
++        "open": [
++          "Seed128",
++          "AttemptCheck"
++        ],
++        "sha256": "b6f9eccadf351b0b1cbc7de2efcd8b729b625e605cef089da85d61ad4197db12",
++        "generator": {
++          "program": "lib/benchmark/beyond-jbmc/check_module.py",
++          "arguments": [
++            "seed-128"
++          ],
++          "template": "attempt-check/seed-128",
++          "inputs": {
++            "lib/benchmark/beyond-jbmc/check_module.py": "14fc3e5c203d998bc06d58fa07bd26b1370aed7b6c3aecef605c529b1777d599"
++          }
++        }
++      }
++    ],
++    "declarations": [
++      {
++        "name": "Seed128.step_inj",
++        "module": "Seed128",
++        "type": "∀ (k : Pair), Injective (fun s => step s k)"
++      },
++      {
++        "name": "Seed128.avalanche_inj",
++        "module": "Seed128",
++        "type": "Injective avalanche"
++      },
++      {
++        "name": "Seed128.output_inj",
++        "module": "Seed128",
++        "type": "∀ (ks : List Pair) (tail : Pair) (length : W), Injective (output ks tail length)"
++      },
++      {
++        "name": "Seed128.signed_seed_boundary",
++        "module": "Seed128",
++        "type": "∀ (ks : List Pair) (tail : Pair) (length : W) (seed : BitVec 32), output ks tail length (seed.signExtend 64) = output ks tail length (seed.zeroExtend 64) ↔ seed.msb = false"
++      }
++    ],
++    "control": {
++      "module": "Seed128",
++      "proposition": "Seed128.output [] (0, 0) 0 (0xffffffffffffffff : Seed128.W) = Seed128.output [] (0, 0) 0 (0xffffffff : Seed128.W)"
++    },
++    "parameters": {
++      "seedBits": 32,
++      "stateBits": 128
++    },
++    "options": [
++      "-j1"
++    ],
++    "tool": {
++      "id": "tool:lean-4.36.0",
++      "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
++      "tree": {
++        "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0",
++        "files": 18261,
++        "bytes": 3216410722
++      },
++      "executableSha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00"
++    },
++    "policy": {
++      "schema": "lean-trust-policy/v1",
++      "id": "foundational-v1",
++      "allowed": [
++        "Classical.choice",
++        "Quot.sound",
++        "propext"
++      ]
++    },
++    "validatorSha256": "920f46ad3ed54abb2bfe91242d2752339c03ea341b6914dee64ee0c52f4f8b0f",
++    "inspectorSha256": "f9d38d84d65c4ea109d070cd7c309ee04d2c1fb39e38386c6676469c7f156706"
++  },
++  "modelId": "2be5ed608c6f5497671dd21627e53b7f2a7f7bb0c50adce62097d9f12c00668c"
++}
+--- /dev/null
++++ b/verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/h4-codec-seed-113-114/runs/20261213-060000-h4-codec-seed-113-11-first-8e030315/query-Seed128.lean
+@@ -0,0 +1,8 @@
++import Inspect
++import Seed128
++open Seed128
++open Function
++#registered_theorem Seed128.step_inj : (∀ (k : Pair), Injective (fun s => step s k))
++#registered_theorem Seed128.avalanche_inj : (Injective avalanche)
++#registered_theorem Seed128.output_inj : (∀ (ks : List Pair) (tail : Pair) (length : W), Injective (output ks tail length))
++#registered_theorem Seed128.signed_seed_boundary : (∀ (ks : List Pair) (tail : Pair) (length : W) (seed : BitVec 32), output ks tail length (seed.signExtend 64) = output ks tail length (seed.zeroExtend 64) ↔ seed.msb = false)

@@ -1,0 +1,425 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261213-053800-lean-live-hardening-codec-seed-inputs-se-67bf3789",
+  "title": "codec-seed-inputs: seed-jars-and-lean on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 4.1s, peak 66.7 MiB (estimated 2m00s, 1.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/13/20261213-053800-lean-live-hardening-codec-seed-inputs-se-67bf3789.json",
+    "sha256": "427598fa0753ff7ac42429cca87930ae4a036385da286d1113c4450a19674e1f",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261213-053800-lean-live-hardening-codec-seed-inputs-se-67bf3789",
+      "title": "codec-seed-inputs: seed-jars-and-lean on the prepared inputs",
+      "description": "A task of the setup lean-live-hardening-inputs (request verification/setups/lean-live-hardening-inputs/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/8bef26652f00e78c5e17676fd09a25b7e5b0c6116080828ca7f19ecf83ac9754.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "lean-live-hardening-inputs"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "codec-seed-inputs",
+      "batch": {
+        "id": "lean-live-hardening-inputs",
+        "row": "codec-seed-inputs-seed-jars-and-lean",
+        "work": "67bf3789368fb1d9292168de3f346a0682e14c40b15d41d9e3ab9047fa03da62"
+      },
+      "submitted": {
+        "by": "Brief 11 (in-the-loop-lean-live-hardening-5) mid-run /run-setup for H3 Lucene 8.11/9.0 and H4 Codec 1.13/1.14/1.15 Lean-equipped readiness",
+        "at": "2026-12-13T05:38:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "8bef26652f00e78c5e17676fd09a25b7e5b0c6116080828ca7f19ecf83ac9754"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 1,
+        "memory": "1G",
+        "duration": "2m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "verify-codec-seed-inputs",
+          "run": "mkdir -p verification/setups/lean-live-hardening-inputs/out/codec-seed-inputs/seed-jars-and-lean && export ITL_READINESS_OUT=\"$PWD/verification/setups/lean-live-hardening-inputs/out/codec-seed-inputs/seed-jars-and-lean\" && python3 verification/setups/lean-live-hardening-inputs/inspect_inputs.py codec",
+          "phase": "build"
+        }
+      ],
+      "outputs": [
+        "verification/setups/lean-live-hardening-inputs/out/codec-seed-inputs/seed-jars-and-lean/codec-seed.json"
+      ]
+    }
+  },
+  "sourceCommit": "49fde627465f03f1dc2e0f58bff858531e3c2f2e",
+  "runnerRoles": {
+    "source": "49fde627465f03f1dc2e0f58bff858531e3c2f2e",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "3900729bbc6895f449084984adea3ebd6da101ee",
+        "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "8bef26652f00e78c5e17676fd09a25b7e5b0c6116080828ca7f19ecf83ac9754",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261213-060549-resolve-8bef26652f00-codec-seed-inputs-s",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "3900729bbc6895f449084984adea3ebd6da101ee",
+        "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-13T06:12:28+00:00",
+  "finishedAt": "2026-12-13T06:13:41+00:00",
+  "wallSeconds": 73.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3386095,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+      "commit": "3900729bbc6895f449084984adea3ebd6da101ee",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 1610612736,
+    "timeoutSeconds": 480.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 1073741824,
+    "durationSeconds": 120.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 69918720,
+    "wallSeconds": 4.1,
+    "cpuSeconds": 4.0,
+    "memoryOfEstimate": 0.07,
+    "durationOfEstimate": 0.03
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "verify-codec-seed-inputs",
+      "run": "mkdir -p verification/setups/lean-live-hardening-inputs/out/codec-seed-inputs/seed-jars-and-lean && export ITL_READINESS_OUT=\"$PWD/verification/setups/lean-live-hardening-inputs/out/codec-seed-inputs/seed-jars-and-lean\" && python3 verification/setups/lean-live-hardening-inputs/inspect_inputs.py codec",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 480.0,
+      "cancelled": false,
+      "wallSeconds": 4.096,
+      "cpuSeconds": 3.994,
+      "cpuThrottledSeconds": 0.004,
+      "peakMemoryBytes": 69918720,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-verify-codec-seed-inputs.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/lean-live-hardening-inputs/out/codec-seed-inputs/seed-jars-and-lean/codec-seed.json",
+      "change": "added",
+      "bytes": 1536,
+      "sha256": "c74656425dfe6f4d0bcff4a27308f4d5074aa3d423af8463bb69889d91b9e4be",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-13T06:21:08+00:00",
+    "applied": [
+      "verification/setups/lean-live-hardening-inputs/out/codec-seed-inputs/seed-jars-and-lean/codec-seed.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "de8a72b4654bf12deacba2b33b261b93739375c8fa5e68753fc53bafd45a9d18",
+    "disk": {
+      "resultBytes": 28672,
+      "retainedBytes": 3377557504
+    }
+  },
+  "attempt": {
+    "id": "20261213-053800-lean-live-hardening-codec-seed-inputs-se-67bf3789.001.cf88c4",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261213-053800-lean-live-hardening-codec-seed-inputs-se-67bf3789/001-cf88c4",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "8bef26652f00e78c5e17676fd09a25b7e5b0c6116080828ca7f19ecf83ac9754",
+      "view": "/srv/in-the-loop/proof-data/work/20261213-053800-lean-live-hardening-codec-seed-inputs-se-67bf3789/20261213-053800-lean-live-hardening-codec-seed-inputs-se-67bf3789.001.cf88c4/readiness/8bef26652f00e78c",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261213-053800-lean-live-hardening-codec-seed-inputs-se-67bf3789/20261213-053800-lean-live-hardening-codec-seed-inputs-se-67bf3789.001.cf88c4/readiness/8bef26652f00e78c/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261213-053800-lean-live-hardening-codec-seed-inputs-se-67bf3789/20261213-053800-lean-live-hardening-codec-seed-inputs-se-67bf3789.001.cf88c4/readiness/8bef26652f00e78c/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261213-053800-lean-live-hardening-codec-seed-inputs-se-67bf3789/20261213-053800-lean-live-hardening-codec-seed-inputs-se-67bf3789.001.cf88c4/readiness/8bef26652f00e78c/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-13T06:07:55+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/beyond-jbmc/releases/commons-codec-1.13/lib/commons-codec-1.13.jar",
+          "verified": true,
+          "sha256": "61f7a3079e92b9fdd605238d0295af5fd11ac411a0a0af48deace1f6c5ffa072",
+          "files": 1,
+          "bytes": 344339
+        },
+        {
+          "path": "~/.cache/in-the-loop/beyond-jbmc/releases/commons-codec-1.14/lib/commons-codec-1.14.jar",
+          "verified": true,
+          "sha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
+          "files": 1,
+          "bytes": 347669
+        },
+        {
+          "path": "~/.cache/in-the-loop/beyond-jbmc/releases/commons-codec-1.15/lib/commons-codec-1.15.jar",
+          "verified": true,
+          "sha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63",
+          "files": 1,
+          "bytes": 353793
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-codec-full.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.elan/toolchains/leanprover--lean4---v4.36.0",
+          "verified": true,
+          "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0",
+          "files": 18261,
+          "bytes": 3216410722
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261213-060549-resolve-8bef26652f00-codec-seed-inputs-s",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "preparationSeconds": 68.4,
+  "declared": [
+    {
+      "path": "verification/setups/lean-live-hardening-inputs/out/codec-seed-inputs/seed-jars-and-lean/codec-seed.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-053800-lean-live-hardening-codec-seed-inputs-se-67bf3789.001.cf88c4"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2068.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 73.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 68.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 4.1,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 4.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "build": 4.1
+    },
+    "queue": {
+      "writtenAt": "2026-12-13T06:00:03+00:00",
+      "announcedAt": "2026-12-13T06:03:42+00:00",
+      "seenAt": "2026-12-13T06:05:07+00:00",
+      "admittedAt": "2026-12-13T06:12:28+00:00",
+      "startedAt": "2026-12-13T06:12:28+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 219.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 85.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 441.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 745.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "readiness 8bef26652f00 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)",
+          "at": "2026-12-13T06:05:09+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261213T061342Z-25470779592b0c0d",
+      "outputs": "20261213T061342Z-297056f072231659",
+      "diff": "20261213T061342Z-660976581713fa08"
+    }
+  },
+  "storage": {
+    "allocation": "20261213-053800-lean-live-hardening-codec-seed-inputs-se-67bf3789.001.cf88c4",
+    "generation": "f62705fc4d9d7009384df930e4868ab6",
+    "access": "ordinary",
+    "review": {
+      "members": 50,
+      "bytes": 1425465,
+      "allocation": "b8efc6cb5672f4b6a8ebda08c1db1257",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 335190589440,
+    "peakBytes": 3377541120,
+    "endBytes": 3377541120,
+    "retainedBytes": 3377541120,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3377520640,
+        "bytes": 3377520640,
+        "inodes": 132029
+      }
+    }
+  }
+}

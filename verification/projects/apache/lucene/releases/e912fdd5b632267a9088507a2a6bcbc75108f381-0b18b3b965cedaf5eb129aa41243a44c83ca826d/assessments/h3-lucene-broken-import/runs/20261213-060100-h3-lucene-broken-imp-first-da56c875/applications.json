@@ -1,0 +1,74 @@
+{
+  "schema": "lean-application-attempt/v1",
+  "planSha256": "929d07a05fcf4a252958bf25d940f561a694fa582da3b81bd818703dfd1bb7c6",
+  "work": "96cc41d98099133fa874a4c62965604c15aec2243e073b968294a564afbd5a17",
+  "job": "20261213-060100-h3-lucene-broken-imp-first-da56c875",
+  "attempt": "20261213-060100-h3-lucene-broken-imp-first-da56c875.001.a2562c",
+  "modelSha256": "7c670a809d7c1a53746d8d573b1bfed894a38e2759ffd6108588402deb3a854f",
+  "sides": {
+    "parent": {
+      "schema": "lean-java-application/v2",
+      "modelId": "ce3b419f8af30a531e3d67663e83fdb3caa3f31722073c623f8b9bbd5be37253",
+      "side": "parent",
+      "revision": "e912fdd5b632267a9088507a2a6bcbc75108f381",
+      "claim": "broken-import-control",
+      "domain": "WireRecords negative control with broken import MissingWireImport",
+      "binding": {
+        "side": "parent",
+        "revision": "e912fdd5b632267a9088507a2a6bcbc75108f381",
+        "release": "8.11.0",
+        "algorithm": "lucene-wire-records-control",
+        "claim": "broken-import-control",
+        "domain": "WireRecords negative control with broken import MissingWireImport",
+        "member": "org/apache/lucene/store/DataOutput#writeInt(I)V + DataInput#readInt()I",
+        "jarSha256": "5069436519426486f74a84a77763895ec9ace807929dc931ab36760893cb8267",
+        "archiveSha256": "2807a5e6f80678e40edcd2ecb03610485fe02ee2aa5aa61b8cf17e7713855158",
+        "sequenceArchiveSha256": "a5538c65dc91a3598fc288fa176ba47b345451b4ff5b493a6faa90aa121f3666",
+        "required": [
+          "WireRecords.fourCompositions",
+          "WireRecords.compatible",
+          "WireRecords.palindromeBijection",
+          "WireRecords.wrongIdentity",
+          "WireRecords.finiteRecords"
+        ]
+      },
+      "correspondence": "lucene-wire-records/v1",
+      "binderSha256": "78b8f33a0120fb6c9005f915519ac94110edb3cb05fb855882f620a3487f5f0e",
+      "status": "open",
+      "firstBlocker": "WireRecords source digest differs from archive",
+      "applicationId": "cd13206dde6e8dde25763aa7a00582c19f5a4bc8c9f3f4551d8a929e6d078a2a"
+    },
+    "fix": {
+      "schema": "lean-java-application/v2",
+      "modelId": "ce3b419f8af30a531e3d67663e83fdb3caa3f31722073c623f8b9bbd5be37253",
+      "side": "fix",
+      "revision": "0b18b3b965cedaf5eb129aa41243a44c83ca826d",
+      "claim": "broken-import-control",
+      "domain": "WireRecords negative control with broken import MissingWireImport",
+      "binding": {
+        "side": "fix",
+        "revision": "0b18b3b965cedaf5eb129aa41243a44c83ca826d",
+        "release": "9.0.0",
+        "algorithm": "lucene-wire-records-control",
+        "claim": "broken-import-control",
+        "domain": "WireRecords negative control with broken import MissingWireImport",
+        "member": "org/apache/lucene/store/DataOutput#writeInt(I)V + DataInput#readInt()I",
+        "jarSha256": "f03aa0afc676ac80d111189c235974e6f4c628182e511aeb7e58b01db577c91a",
+        "archiveSha256": "2807a5e6f80678e40edcd2ecb03610485fe02ee2aa5aa61b8cf17e7713855158",
+        "sequenceArchiveSha256": "a5538c65dc91a3598fc288fa176ba47b345451b4ff5b493a6faa90aa121f3666",
+        "required": [
+          "WireRecords.fourCompositions",
+          "WireRecords.compatible",
+          "WireRecords.palindromeBijection",
+          "WireRecords.wrongIdentity",
+          "WireRecords.finiteRecords"
+        ]
+      },
+      "correspondence": "lucene-wire-records/v1",
+      "binderSha256": "78b8f33a0120fb6c9005f915519ac94110edb3cb05fb855882f620a3487f5f0e",
+      "status": "open",
+      "firstBlocker": "WireRecords source digest differs from archive",
+      "applicationId": "acd9497c2e8f3387197d2a7e1537a155ca8a27e165635df3ca0e25ca4da21d93"
+    }
+  }
+}

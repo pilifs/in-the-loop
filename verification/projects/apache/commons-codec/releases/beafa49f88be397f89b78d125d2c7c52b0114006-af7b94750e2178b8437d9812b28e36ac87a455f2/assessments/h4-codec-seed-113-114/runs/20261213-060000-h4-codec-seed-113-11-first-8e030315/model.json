@@ -1,0 +1,237 @@
+{
+  "schema": "lean-model-attempt/v1",
+  "recipe": "codec-seed-128/v1",
+  "run": "completed",
+  "declarations": [
+    {
+      "name": "Seed128.step_inj",
+      "module": "Seed128",
+      "type": "∀ (k : Pair), Injective (fun s => step s k)",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "Seed128.avalanche_inj",
+      "module": "Seed128",
+      "type": "Injective avalanche",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "Seed128.output_inj",
+      "module": "Seed128",
+      "type": "∀ (ks : List Pair) (tail : Pair) (length : W), Injective (output ks tail length)",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "Seed128.signed_seed_boundary",
+      "module": "Seed128",
+      "type": "∀ (ks : List Pair) (tail : Pair) (length : W) (seed : BitVec 32), output ks tail length (seed.signExtend 64) = output ks tail length (seed.zeroExtend 64) ↔ seed.msb = false",
+      "status": "checked",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    }
+  ],
+  "control": {
+    "module": "Seed128",
+    "proposition": "Seed128.output [] (0, 0) 0 (0xffffffffffffffff : Seed128.W) = Seed128.output [] (0, 0) 0 (0xffffffff : Seed128.W)",
+    "status": "false proposition rejected"
+  },
+  "logs": {
+    "inspector": {
+      "command": [
+        "<pinned-lean>",
+        "-j1",
+        "-o",
+        "Inspect.olean",
+        "Inspect.lean"
+      ],
+      "exit": 0,
+      "stdout": {
+        "file": "inspector.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "inspector.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "compile-Seed128": {
+      "command": [
+        "<pinned-lean>",
+        "-j1",
+        "-o",
+        "Seed128.olean",
+        "Seed128.lean"
+      ],
+      "exit": 0,
+      "stdout": {
+        "file": "compile-Seed128.stdout",
+        "sha256": "a6544361302f97777765597dbfc0c14f234a164cf362a263316ddd3721063cf5"
+      },
+      "stderr": {
+        "file": "compile-Seed128.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "compile-Check": {
+      "command": [
+        "<pinned-lean>",
+        "-j1",
+        "-o",
+        "Check.olean",
+        "Check.lean"
+      ],
+      "exit": 0,
+      "stdout": {
+        "file": "compile-Check.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "compile-Check.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "inspect-Seed128": {
+      "command": [
+        "<pinned-lean>",
+        "-j1",
+        "Query.lean"
+      ],
+      "exit": 0,
+      "stdout": {
+        "file": "inspect-Seed128.stdout",
+        "sha256": "80b92ca246b212a81f4c5cc63ca7e58468d10061887e83659ed854437b578c26"
+      },
+      "stderr": {
+        "file": "inspect-Seed128.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "control": {
+      "command": [
+        "<pinned-lean>",
+        "-j1",
+        "Control.lean"
+      ],
+      "exit": 1,
+      "stdout": {
+        "file": "control.stdout",
+        "sha256": "d66c8f5fe7650beb3658b2bb895c4724b4b5627b5eecfb5474ac834be65e0431"
+      },
+      "stderr": {
+        "file": "control.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  },
+  "job": "20261213-060000-h4-codec-seed-113-11-first-8e030315",
+  "attempt": "20261213-060000-h4-codec-seed-113-11-first-8e030315.001.56bb35",
+  "registrationSha256": "2034fcd1ddc9b8840470b22d659cc767ef5977ac426d579009c84adabb23bfce",
+  "firstBlocker": null,
+  "inputs": {
+    "schema": "lean-model-input/v1",
+    "recipe": "codec-seed-128/v1",
+    "algorithm": "murmur3-x64-128-seed",
+    "modules": [
+      {
+        "name": "Seed128",
+        "sha256": "df2c5774265a3280145d81b9a71a893f4f24bc4517886fe588d15f289bfb7774",
+        "imports": [],
+        "open": [
+          "Seed128",
+          "Function"
+        ]
+      },
+      {
+        "name": "Check",
+        "imports": [
+          "Seed128"
+        ],
+        "open": [
+          "Seed128",
+          "AttemptCheck"
+        ],
+        "sha256": "b6f9eccadf351b0b1cbc7de2efcd8b729b625e605cef089da85d61ad4197db12",
+        "generator": {
+          "program": "lib/benchmark/beyond-jbmc/check_module.py",
+          "arguments": [
+            "seed-128"
+          ],
+          "template": "attempt-check/seed-128",
+          "inputs": {
+            "lib/benchmark/beyond-jbmc/check_module.py": "14fc3e5c203d998bc06d58fa07bd26b1370aed7b6c3aecef605c529b1777d599"
+          }
+        }
+      }
+    ],
+    "declarations": [
+      {
+        "name": "Seed128.step_inj",
+        "module": "Seed128",
+        "type": "∀ (k : Pair), Injective (fun s => step s k)"
+      },
+      {
+        "name": "Seed128.avalanche_inj",
+        "module": "Seed128",
+        "type": "Injective avalanche"
+      },
+      {
+        "name": "Seed128.output_inj",
+        "module": "Seed128",
+        "type": "∀ (ks : List Pair) (tail : Pair) (length : W), Injective (output ks tail length)"
+      },
+      {
+        "name": "Seed128.signed_seed_boundary",
+        "module": "Seed128",
+        "type": "∀ (ks : List Pair) (tail : Pair) (length : W) (seed : BitVec 32), output ks tail length (seed.signExtend 64) = output ks tail length (seed.zeroExtend 64) ↔ seed.msb = false"
+      }
+    ],
+    "control": {
+      "module": "Seed128",
+      "proposition": "Seed128.output [] (0, 0) 0 (0xffffffffffffffff : Seed128.W) = Seed128.output [] (0, 0) 0 (0xffffffff : Seed128.W)"
+    },
+    "parameters": {
+      "seedBits": 32,
+      "stateBits": 128
+    },
+    "options": [
+      "-j1"
+    ],
+    "tool": {
+      "id": "tool:lean-4.36.0",
+      "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+      "tree": {
+        "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0",
+        "files": 18261,
+        "bytes": 3216410722
+      },
+      "executableSha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00"
+    },
+    "policy": {
+      "schema": "lean-trust-policy/v1",
+      "id": "foundational-v1",
+      "allowed": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "validatorSha256": "920f46ad3ed54abb2bfe91242d2752339c03ea341b6914dee64ee0c52f4f8b0f",
+    "inspectorSha256": "f9d38d84d65c4ea109d070cd7c309ee04d2c1fb39e38386c6676469c7f156706"
+  },
+  "modelId": "2be5ed608c6f5497671dd21627e53b7f2a7f7bb0c50adce62097d9f12c00668c"
+}

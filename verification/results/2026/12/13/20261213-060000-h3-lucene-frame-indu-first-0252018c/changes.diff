@@ -1,0 +1,651 @@
+--- /dev/null
++++ b/verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-frame-induction/runs/20261213-060000-h3-lucene-frame-indu-first-0252018c/Check.lean
+@@ -0,0 +1,11 @@
++import FrameInduction
++
++namespace AttemptCheck
++open FrameInduction
++
++/-- Attempt-local entry wrapper for Lucene FrameInduction (same basename Check.lean as H4). -/
++def sampleEntry : Entry := ⟨(0x01020304 : Word), (0x0000007f : Word)⟩
++
++theorem sampleRoundTrip : readEntry false false (emit false false sampleEntry ++ []) = some (sampleEntry, []) :=
++  record_suffix false false false sampleEntry []
++end AttemptCheck
+--- /dev/null
++++ b/verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-frame-induction/runs/20261213-060000-h3-lucene-frame-indu-first-0252018c/FrameInduction.lean
+@@ -0,0 +1,174 @@
++import Std.Tactic.BVDecide
++
++namespace FrameInduction
++
++abbrev Byte := BitVec 8
++abbrev Seven := BitVec 7
++abbrev Word := BitVec 32
++
++inductive Groups where
++  | one (a : Seven)
++  | two (a b : Seven)
++  | three (a b c : Seven)
++  | four (a b c d : Seven)
++  | five (a b c d : Seven) (e : BitVec 4)
++
++def groups (v : Word) : Groups :=
++  let a := v.extractLsb' 0 7
++  let b := v.extractLsb' 7 7
++  let c := v.extractLsb' 14 7
++  let d := v.extractLsb' 21 7
++  if v.extractLsb' 7 25 = 0 then .one a
++  else if v.extractLsb' 14 18 = 0 then .two a b
++  else if v.extractLsb' 21 11 = 0 then .three a b c
++  else if v.extractLsb' 28 4 = 0 then .four a b c d
++  else .five a b c d (v.extractLsb' 28 4)
++
++def value : Groups → Word
++  | .one a => (0 : BitVec 25) ++ a
++  | .two a b => (0 : BitVec 18) ++ (b ++ a)
++  | .three a b c => (0 : BitVec 11) ++ (c ++ (b ++ a))
++  | .four a b c d => (0 : BitVec 4) ++ (d ++ (c ++ (b ++ a)))
++  | .five a b c d e => e ++ (d ++ (c ++ (b ++ a)))
++
++theorem full_word (v : Word) : value (groups v) = v := by
++  have low14 : v.extractLsb' 7 7 ++ v.extractLsb' 0 7 = v.extractLsb' 0 14 :=
++    BitVec.extractLsb'_append_extractLsb'_eq_extractLsb' (by decide)
++  have low21 : v.extractLsb' 14 7 ++ v.extractLsb' 0 14 = v.extractLsb' 0 21 :=
++    BitVec.extractLsb'_append_extractLsb'_eq_extractLsb' (by decide)
++  have low28 : v.extractLsb' 21 7 ++ v.extractLsb' 0 21 = v.extractLsb' 0 28 :=
++    BitVec.extractLsb'_append_extractLsb'_eq_extractLsb' (by decide)
++  by_cases a : v.extractLsb' 7 25 = 0
++  · simp only [groups,ite_eq_left a,value]
++    simpa only [a] using (BitVec.extractLsb'_append_extractLsb' (x:=v) (w:=25) (len:=7))
++  by_cases b : v.extractLsb' 14 18 = 0
++  · simp only [groups,ite_eq_right a,ite_eq_left b,value,low14]
++    simpa only [b] using (BitVec.extractLsb'_append_extractLsb' (x:=v) (w:=18) (len:=14))
++  by_cases c : v.extractLsb' 21 11 = 0
++  · simp only [groups,ite_eq_right a,ite_eq_right b,ite_eq_left c,value,low14,low21]
++    simpa only [c] using (BitVec.extractLsb'_append_extractLsb' (x:=v) (w:=11) (len:=21))
++  by_cases d : v.extractLsb' 28 4 = 0
++  · simp only [groups,ite_eq_right a,ite_eq_right b,ite_eq_right c,ite_eq_left d,value,low14,low21,low28]
++    simpa only [d] using (BitVec.extractLsb'_append_extractLsb' (x:=v) (w:=4) (len:=28))
++  · simp only [groups,ite_eq_right a,ite_eq_right b,ite_eq_right c,ite_eq_right d,value,low14,low21,low28]
++    exact BitVec.extractLsb'_append_extractLsb' (x:=v) (w:=4) (len:=28)
++
++def cont (v : Seven) : Byte := (1 : BitVec 1) ++ v
++def last (v : Seven) : Byte := (0 : BitVec 1) ++ v
++def high (v : BitVec 4) : Byte := (0 : BitVec 4) ++ v
++
++theorem flags (v : Seven) : (cont v).msb = true ∧ (last v).msb = false ∧
++    (cont v).extractLsb' 0 7 = v ∧ (last v).extractLsb' 0 7 = v := by
++  simp [cont, last] <;> bv_decide
++theorem highBits (v : BitVec 4) : (high v).extractLsb' 4 4 = 0 ∧ (high v).extractLsb' 0 4 = v := by
++  simp [high] <;> bv_decide
++
++def varBytes : Groups → List Byte
++  | .one a => [last a]
++  | .two a b => [cont a,last b]
++  | .three a b c => [cont a,cont b,last c]
++  | .four a b c d => [cont a,cont b,cont c,last d]
++  | .five a b c d e => [cont a,cont b,cont c,cont d,high e]
++
++def parse5 (a b c d : Seven) : List Byte → Option (Groups × List Byte)
++  | e::t => if e.extractLsb' 4 4 = 0 then some (.five a b c d (e.extractLsb' 0 4),t) else none
++  | [] => none
++def parse4 (a b c : Seven) : List Byte → Option (Groups × List Byte)
++  | d::t => if d.msb then parse5 a b c (d.extractLsb' 0 7) t else some (.four a b c (d.extractLsb' 0 7),t)
++  | [] => none
++def parse3 (a b : Seven) : List Byte → Option (Groups × List Byte)
++  | c::t => if c.msb then parse4 a b (c.extractLsb' 0 7) t else some (.three a b (c.extractLsb' 0 7),t)
++  | [] => none
++def parse2 (a : Seven) : List Byte → Option (Groups × List Byte)
++  | b::t => if b.msb then parse3 a (b.extractLsb' 0 7) t else some (.two a (b.extractLsb' 0 7),t)
++  | [] => none
++def parse : List Byte → Option (Groups × List Byte)
++  | a::t => if a.msb then parse2 (a.extractLsb' 0 7) t else some (.one (a.extractLsb' 0 7),t)
++  | [] => none
++
++theorem parse_suffix (g : Groups) (t : List Byte) : parse (varBytes g ++ t) = some (g,t) := by
++  have hc := fun (v : Seven) => (flags v).1
++  have hl := fun (v : Seven) => (flags v).2.1
++  have dc := fun (v : Seven) => (flags v).2.2.1
++  have dl := fun (v : Seven) => (flags v).2.2.2
++  have eh := fun (v : BitVec 4) => (highBits v).1
++  have el := fun (v : BitVec 4) => (highBits v).2
++  cases g <;> simp [varBytes,parse,parse2,parse3,parse4,parse5,hc,hl,dc,dl,eh,el]
++
++def wordBytes (little : Bool) (v : Word) : List Byte :=
++  let a := v.extractLsb' 0 8
++  let b := v.extractLsb' 8 8
++  let c := v.extractLsb' 16 8
++  let d := v.extractLsb' 24 8
++  if little then [a,b,c,d] else [d,c,b,a]
++
++def wordRead (little : Bool) : List Byte → Option (Word × List Byte)
++  | a::b::c::d::tail => some (if little then d ++ c ++ b ++ a else a ++ b ++ c ++ d,tail)
++  | _ => none
++
++def reverseWord (v : Word) : Word :=
++  v.extractLsb' 0 8 ++ v.extractLsb' 8 8 ++ v.extractLsb' 16 8 ++ v.extractLsb' 24 8
++
++theorem word_suffix (w r : Bool) (v : Word) (t : List Byte) :
++    wordRead r (wordBytes w v ++ t) = some (if w=r then v else reverseWord v,t) := by
++  cases w <;> cases r <;> simp [wordBytes,wordRead,reverseWord] <;> bv_decide
++
++structure Entry where
++  header : Word
++  payload : Word
++
++def change (w r : Bool) (x : Entry) : Entry :=
++  ⟨if w=r then x.header else reverseWord x.header,x.payload⟩
++
++def emit (little payloadFirst : Bool) (x : Entry) : List Byte :=
++  let h := wordBytes little x.header
++  let p := varBytes (groups x.payload)
++  if payloadFirst then p ++ h else h ++ p
++
++def readEntry (little payloadFirst : Bool) (input : List Byte) : Option (Entry × List Byte) := do
++  if payloadFirst then
++    let (g,t) ← parse input
++    let (h,s) ← wordRead little t
++    return (⟨h,value g⟩,s)
++  else
++    let (h,t) ← wordRead little input
++    let (g,s) ← parse t
++    return (⟨h,value g⟩,s)
++
++theorem record_suffix (w r ordering : Bool) (entry : Entry) (tail : List Byte) :
++    readEntry r ordering (emit w ordering entry ++ tail) = some (change w r entry,tail) := by
++  cases ordering <;> simp [readEntry,emit,change,List.append_assoc,word_suffix,parse_suffix,full_word]
++
++def consume (r ordering : Bool) : Nat → List Byte → Option (List Entry × List Byte)
++  | 0, input => some ([],input)
++  | n+1, input => do
++    let (x,t) ← readEntry r ordering input
++    let (xs,s) ← consume r ordering n t
++    return (x::xs,s)
++
++theorem entire_sequence (w r ordering : Bool) (xs : List Entry) (tail : List Byte) :
++    consume r ordering xs.length (xs.flatMap (emit w ordering) ++ tail) =
++      some (xs.map (change w r),tail) := by
++  induction xs with
++  | nil => rfl
++  | cons x xs ih => simp [consume,List.append_assoc,record_suffix,ih]
++
++theorem record_progress (w ordering : Bool) (e : Entry) :
++    5 ≤ (emit w ordering e).length ∧ (emit w ordering e).length ≤ 9 := by
++  cases w <;> cases ordering <;> cases h : groups e.payload <;> simp [emit,wordBytes,h,varBytes]
++
++theorem prefix_capacity (w ordering : Bool) (pre rest : List Entry) (pos cap : Nat)
++    (fit : pos + ((pre++rest).flatMap (emit w ordering)).length ≤ cap) (valid : cap ≤ 2147483647) :
++    pos + (pre.flatMap (emit w ordering)).length ≤ cap ∧
++    pos + (pre.flatMap (emit w ordering)).length ≤ 2147483647 := by
++  simp only [List.flatMap_append,List.length_append] at fit
++  omega
++
++#print axioms full_word
++#print axioms parse_suffix
++#print axioms word_suffix
++#print axioms record_suffix
++#print axioms entire_sequence
++#print axioms record_progress
++#print axioms prefix_capacity
++end FrameInduction
+--- /dev/null
++++ b/verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-frame-induction/runs/20261213-060000-h3-lucene-frame-indu-first-0252018c/applications.json
+@@ -0,0 +1,128 @@
++{
++  "schema": "lean-application-attempt/v1",
++  "planSha256": "52b6b6a40096782c56ddc5d5fad8283c01f2c794467598c8f4862b30d04f7af5",
++  "work": "07bd9759a9d6f9a39e8b4e92a243a8bd0d2ca9b984dae68fc2f319aab60248fb",
++  "job": "20261213-060000-h3-lucene-frame-indu-first-0252018c",
++  "attempt": "20261213-060000-h3-lucene-frame-indu-first-0252018c.001.7da4d2",
++  "modelSha256": "4cc1481c51b374f11c3ec2a05bb550a3a1cfa21ba74a42a9572a2ae45f793cfc",
++  "sides": {
++    "parent": {
++      "schema": "lean-java-application/v2",
++      "modelId": "1703ea169ded2f8f45a00b48e542910ef8685cb145db6f94e689bd9dd67ff204",
++      "side": "parent",
++      "revision": "e912fdd5b632267a9088507a2a6bcbc75108f381",
++      "claim": "frame-induction",
++      "domain": "Arbitrary finite sequences of valid records under single-record suffix premise; Java loop correspondence open beyond finite physical measurements",
++      "binding": {
++        "side": "parent",
++        "revision": "e912fdd5b632267a9088507a2a6bcbc75108f381",
++        "release": "8.11.0",
++        "algorithm": "lucene-wire-frame-induction",
++        "claim": "frame-induction",
++        "domain": "Arbitrary finite sequences of valid records under single-record suffix premise; Java loop correspondence open beyond finite physical measurements",
++        "member": "org/apache/lucene/store/DataOutput#writeInt(I)V + DataInput#readInt()I",
++        "jarSha256": "5069436519426486f74a84a77763895ec9ace807929dc931ab36760893cb8267",
++        "archiveSha256": "a5538c65dc91a3598fc288fa176ba47b345451b4ff5b493a6faa90aa121f3666",
++        "physicalArchiveSha256": "c7b3d02270dfd41a33b4103ef6a5d4b8bff7108f7fc82f63d8627c893668bc41",
++        "required": [
++          "FrameInduction.full_word",
++          "FrameInduction.parse_suffix",
++          "FrameInduction.word_suffix",
++          "FrameInduction.record_suffix",
++          "FrameInduction.entire_sequence",
++          "FrameInduction.record_progress",
++          "FrameInduction.prefix_capacity"
++        ]
++      },
++      "correspondence": "lucene-wire-frame/v1",
++      "binderSha256": "78b8f33a0120fb6c9005f915519ac94110edb3cb05fb855882f620a3487f5f0e",
++      "status": "open",
++      "firstBlocker": "arbitrary-sequence Java loop correspondence remains open beyond separately measured finite caller evidence (physical/wire/receipt.json); single-record suffix premise retained",
++      "evidence": {
++        "release": "8.11.0",
++        "artifact": "lucene-core-8.11.0.jar",
++        "jarSha256": "5069436519426486f74a84a77763895ec9ace807929dc931ab36760893cb8267",
++        "member": "org/apache/lucene/store/DataOutput#writeInt(I)V + DataInput#readInt()I",
++        "domain": "Arbitrary finite sequences of valid records under single-record suffix premise; Java loop correspondence open beyond finite physical measurements",
++        "members": {
++          "org/apache/lucene/store/ByteArrayDataInput": "182cfde9fa11d3063762e3bd2a1095e442d1e26ef02a27b459ed8747a3193664",
++          "org/apache/lucene/store/ByteArrayDataOutput": "345aee36fd0e36a98191dff65ed3ca2552390821605e51e153be6d918801e7e8",
++          "org/apache/lucene/store/DataInput": "b49d9f9e3188e5377e18fa4d131f031c1b54da6bd4e9a9d145318caf20eb3963",
++          "org/apache/lucene/store/DataOutput": "21c1589146bea5516fb7a9f26e3a755d73b2235fd8e05b88dc74ea47c84a10d6"
++        },
++        "callersSha256": {
++          "wire-more/PayloadFirst.java": "1442d6e465bce87f4434c70e5fb9c49ef744d0edb3cb0f3f63381eb1f6066ed8",
++          "wire-more/PayloadFirstClaims.java": "d851e6081ed7a264ec683548c711da14bcc16e223bb7eb29343a917f676d6780",
++          "wire-more/WireMore.java": "f9c65a36efbd98ff0ffbe6be16e99a33285c2a430d59516665f59b69e1132bdc",
++          "wire/WireAPI.java": "e0ac13008f420ea248f5336a1e5969a253f14d192d0be6fdc51137bb7cfb2b23"
++        },
++        "archive": "a5538c65dc91a3598fc288fa176ba47b345451b4ff5b493a6faa90aa121f3666",
++        "physicalArchive": "c7b3d02270dfd41a33b4103ef6a5d4b8bff7108f7fc82f63d8627c893668bc41",
++        "physicalObservations": 0,
++        "scope": "Executable algebra over fixed-width bit vectors and finite byte lists. Original Java correspondence is measured separately on the released caller and its bounds.",
++        "bindingVerified": true,
++        "correspondenceBlocker": "arbitrary-sequence Java loop correspondence remains open beyond separately measured finite caller evidence (physical/wire/receipt.json); single-record suffix premise retained"
++      },
++      "applicationId": "50d1bb2a787875cdb42493446c7724903350e07bdafa52843d571026c1bebb1f"
++    },
++    "fix": {
++      "schema": "lean-java-application/v2",
++      "modelId": "1703ea169ded2f8f45a00b48e542910ef8685cb145db6f94e689bd9dd67ff204",
++      "side": "fix",
++      "revision": "0b18b3b965cedaf5eb129aa41243a44c83ca826d",
++      "claim": "frame-induction",
++      "domain": "Arbitrary finite sequences of valid records under single-record suffix premise; Java loop correspondence open beyond finite physical measurements",
++      "binding": {
++        "side": "fix",
++        "revision": "0b18b3b965cedaf5eb129aa41243a44c83ca826d",
++        "release": "9.0.0",
++        "algorithm": "lucene-wire-frame-induction",
++        "claim": "frame-induction",
++        "domain": "Arbitrary finite sequences of valid records under single-record suffix premise; Java loop correspondence open beyond finite physical measurements",
++        "member": "org/apache/lucene/store/DataOutput#writeInt(I)V + DataInput#readInt()I",
++        "jarSha256": "f03aa0afc676ac80d111189c235974e6f4c628182e511aeb7e58b01db577c91a",
++        "archiveSha256": "a5538c65dc91a3598fc288fa176ba47b345451b4ff5b493a6faa90aa121f3666",
++        "physicalArchiveSha256": "c7b3d02270dfd41a33b4103ef6a5d4b8bff7108f7fc82f63d8627c893668bc41",
++        "required": [
++          "FrameInduction.full_word",
++          "FrameInduction.parse_suffix",
++          "FrameInduction.word_suffix",
++          "FrameInduction.record_suffix",
++          "FrameInduction.entire_sequence",
++          "FrameInduction.record_progress",
++          "FrameInduction.prefix_capacity"
++        ]
++      },
++      "correspondence": "lucene-wire-frame/v1",
++      "binderSha256": "78b8f33a0120fb6c9005f915519ac94110edb3cb05fb855882f620a3487f5f0e",
++      "status": "open",
++      "firstBlocker": "arbitrary-sequence Java loop correspondence remains open beyond separately measured finite caller evidence (physical/wire/receipt.json); single-record suffix premise retained",
++      "evidence": {
++        "release": "9.0.0",
++        "artifact": "lucene-core-9.0.0.jar",
++        "jarSha256": "f03aa0afc676ac80d111189c235974e6f4c628182e511aeb7e58b01db577c91a",
++        "member": "org/apache/lucene/store/DataOutput#writeInt(I)V + DataInput#readInt()I",
++        "domain": "Arbitrary finite sequences of valid records under single-record suffix premise; Java loop correspondence open beyond finite physical measurements",
++        "members": {
++          "org/apache/lucene/store/ByteArrayDataInput": "ecc4294b2c044e52adb577607855dad3ef3c0f2bff75f8e38f270be85de94943",
++          "org/apache/lucene/store/ByteArrayDataOutput": "5bb17be51a09c9fc604120e8f210dddf803150ebdf28a7de7a6fcae37f034b9f",
++          "org/apache/lucene/store/DataInput": "2adec6a1ddf27fd0767ed04285bbb486b19b4ee3c35cbd959992ae377a7e3bdf",
++          "org/apache/lucene/store/DataOutput": "88a969509ecd78db682ff609684cbde2ceeaca327d3c695b3965016311b51785"
++        },
++        "callersSha256": {
++          "wire-more/PayloadFirst.java": "1442d6e465bce87f4434c70e5fb9c49ef744d0edb3cb0f3f63381eb1f6066ed8",
++          "wire-more/PayloadFirstClaims.java": "d851e6081ed7a264ec683548c711da14bcc16e223bb7eb29343a917f676d6780",
++          "wire-more/WireMore.java": "f9c65a36efbd98ff0ffbe6be16e99a33285c2a430d59516665f59b69e1132bdc",
++          "wire/WireAPI.java": "e0ac13008f420ea248f5336a1e5969a253f14d192d0be6fdc51137bb7cfb2b23"
++        },
++        "archive": "a5538c65dc91a3598fc288fa176ba47b345451b4ff5b493a6faa90aa121f3666",
++        "physicalArchive": "c7b3d02270dfd41a33b4103ef6a5d4b8bff7108f7fc82f63d8627c893668bc41",
++        "physicalObservations": 0,
++        "scope": "Executable algebra over fixed-width bit vectors and finite byte lists. Original Java correspondence is measured separately on the released caller and its bounds.",
++        "bindingVerified": true,
++        "correspondenceBlocker": "arbitrary-sequence Java loop correspondence remains open beyond separately measured finite caller evidence (physical/wire/receipt.json); single-record suffix premise retained"
++      },
++      "applicationId": "b0b881f0379b65ba81e8c0610fc438d380dbceea115f2349a94b8f8e0ad82fe1"
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-frame-induction/runs/20261213-060000-h3-lucene-frame-indu-first-0252018c/compile-FrameInduction.stdout
+@@ -0,0 +1,7 @@
++'FrameInduction.full_word' depends on axioms: [propext, Quot.sound]
++'FrameInduction.parse_suffix' depends on axioms: [propext, Classical.choice, Quot.sound]
++'FrameInduction.word_suffix' depends on axioms: [propext, Classical.choice, Quot.sound]
++'FrameInduction.record_suffix' depends on axioms: [propext, Classical.choice, Quot.sound]
++'FrameInduction.entire_sequence' depends on axioms: [propext, Classical.choice, Quot.sound]
++'FrameInduction.record_progress' depends on axioms: [propext, Quot.sound]
++'FrameInduction.prefix_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+--- /dev/null
++++ b/verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-frame-induction/runs/20261213-060000-h3-lucene-frame-indu-first-0252018c/control.stdout
+@@ -0,0 +1,3 @@
++Control.lean:2:91: error: Tactic `decide` proved that the proposition
++  FrameInduction.reverseWord 16909060 = 16909060
++is false
+--- /dev/null
++++ b/verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-frame-induction/runs/20261213-060000-h3-lucene-frame-indu-first-0252018c/inspect-FrameInduction.stdout
+@@ -0,0 +1,7 @@
++ITL_THEOREM {"axioms":["propext","Quot.sound"],"name":"FrameInduction.full_word","statement":"matched"}
++ITL_THEOREM {"axioms":["propext","Classical.choice","Quot.sound"],"name":"FrameInduction.parse_suffix","statement":"matched"}
++ITL_THEOREM {"axioms":["propext","Classical.choice","Quot.sound"],"name":"FrameInduction.word_suffix","statement":"matched"}
++ITL_THEOREM {"axioms":["propext","Classical.choice","Quot.sound"],"name":"FrameInduction.record_suffix","statement":"matched"}
++ITL_THEOREM {"axioms":["propext","Classical.choice","Quot.sound"],"name":"FrameInduction.entire_sequence","statement":"matched"}
++ITL_THEOREM {"axioms":["propext","Quot.sound"],"name":"FrameInduction.record_progress","statement":"matched"}
++ITL_THEOREM {"axioms":["propext","Classical.choice","Quot.sound"],"name":"FrameInduction.prefix_capacity","statement":"matched"}
+--- /dev/null
++++ b/verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-frame-induction/runs/20261213-060000-h3-lucene-frame-indu-first-0252018c/model.json
+@@ -0,0 +1,287 @@
++{
++  "schema": "lean-model-attempt/v1",
++  "recipe": "lucene-frame-induction/v1",
++  "run": "completed",
++  "declarations": [
++    {
++      "name": "FrameInduction.full_word",
++      "module": "FrameInduction",
++      "type": "∀ (v : Word), value (groups v) = v",
++      "status": "checked",
++      "dependencies": {
++        "Quot.sound": "foundational",
++        "propext": "foundational"
++      }
++    },
++    {
++      "name": "FrameInduction.parse_suffix",
++      "module": "FrameInduction",
++      "type": "∀ (g : Groups) (t : List Byte), parse (varBytes g ++ t) = some (g, t)",
++      "status": "checked",
++      "dependencies": {
++        "Classical.choice": "foundational",
++        "Quot.sound": "foundational",
++        "propext": "foundational"
++      }
++    },
++    {
++      "name": "FrameInduction.word_suffix",
++      "module": "FrameInduction",
++      "type": "∀ (w r : Bool) (v : Word) (t : List Byte), wordRead r (wordBytes w v ++ t) = some (if w = r then v else reverseWord v, t)",
++      "status": "checked",
++      "dependencies": {
++        "Classical.choice": "foundational",
++        "Quot.sound": "foundational",
++        "propext": "foundational"
++      }
++    },
++    {
++      "name": "FrameInduction.record_suffix",
++      "module": "FrameInduction",
++      "type": "∀ (w r ordering : Bool) (entry : Entry) (tail : List Byte), readEntry r ordering (emit w ordering entry ++ tail) = some (change w r entry, tail)",
++      "status": "checked",
++      "dependencies": {
++        "Classical.choice": "foundational",
++        "Quot.sound": "foundational",
++        "propext": "foundational"
++      }
++    },
++    {
++      "name": "FrameInduction.entire_sequence",
++      "module": "FrameInduction",
++      "type": "∀ (w r ordering : Bool) (xs : List Entry) (tail : List Byte), consume r ordering xs.length (xs.flatMap (emit w ordering) ++ tail) = some (xs.map (change w r), tail)",
++      "status": "checked",
++      "dependencies": {
++        "Classical.choice": "foundational",
++        "Quot.sound": "foundational",
++        "propext": "foundational"
++      }
++    },
++    {
++      "name": "FrameInduction.record_progress",
++      "module": "FrameInduction",
++      "type": "∀ (w ordering : Bool) (e : Entry), 5 ≤ (emit w ordering e).length ∧ (emit w ordering e).length ≤ 9",
++      "status": "checked",
++      "dependencies": {
++        "Quot.sound": "foundational",
++        "propext": "foundational"
++      }
++    },
++    {
++      "name": "FrameInduction.prefix_capacity",
++      "module": "FrameInduction",
++      "type": "∀ (w ordering : Bool) (pre rest : List Entry) (pos cap : Nat), pos + ((pre ++ rest).flatMap (emit w ordering)).length ≤ cap → cap ≤ 2147483647 → pos + (pre.flatMap (emit w ordering)).length ≤ cap ∧ pos + (pre.flatMap (emit w ordering)).length ≤ 2147483647",
++      "status": "checked",
++      "dependencies": {
++        "Classical.choice": "foundational",
++        "Quot.sound": "foundational",
++        "propext": "foundational"
++      }
++    }
++  ],
++  "control": {
++    "module": "FrameInduction",
++    "proposition": "FrameInduction.reverseWord (0x01020304 : FrameInduction.Word) = 0x01020304",
++    "status": "false proposition rejected"
++  },
++  "logs": {
++    "inspector": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "-o",
++        "Inspect.olean",
++        "Inspect.lean"
++      ],
++      "exit": 0,
++      "stdout": {
++        "file": "inspector.stdout",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      },
++      "stderr": {
++        "file": "inspector.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    },
++    "compile-FrameInduction": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "-o",
++        "FrameInduction.olean",
++        "FrameInduction.lean"
++      ],
++      "exit": 0,
++      "stdout": {
++        "file": "compile-FrameInduction.stdout",
++        "sha256": "03c90610bacc3550cde7ce8922b2afeae34b5c4a370e77a39891dcb58c894a22"
++      },
++      "stderr": {
++        "file": "compile-FrameInduction.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    },
++    "compile-Check": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "-o",
++        "Check.olean",
++        "Check.lean"
++      ],
++      "exit": 0,
++      "stdout": {
++        "file": "compile-Check.stdout",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      },
++      "stderr": {
++        "file": "compile-Check.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    },
++    "inspect-FrameInduction": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "Query.lean"
++      ],
++      "exit": 0,
++      "stdout": {
++        "file": "inspect-FrameInduction.stdout",
++        "sha256": "cfea39fa5fc63f3936a56ec78f4cd489b5fff646efb6ddcc5b771b5f9b0cbe17"
++      },
++      "stderr": {
++        "file": "inspect-FrameInduction.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    },
++    "control": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "Control.lean"
++      ],
++      "exit": 1,
++      "stdout": {
++        "file": "control.stdout",
++        "sha256": "223ca40ad1d1e4fc49057942fb46c8228e601131cde6dd19ab2c2fb687222882"
++      },
++      "stderr": {
++        "file": "control.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    }
++  },
++  "job": "20261213-060000-h3-lucene-frame-indu-first-0252018c",
++  "attempt": "20261213-060000-h3-lucene-frame-indu-first-0252018c.001.7da4d2",
++  "registrationSha256": "d5bfcb8ed92d8a686f3cb82239e3c65f032a3297ac52174cba180e6c0c17cad9",
++  "firstBlocker": null,
++  "inputs": {
++    "schema": "lean-model-input/v1",
++    "recipe": "lucene-frame-induction/v1",
++    "algorithm": "lucene-wire-frame-induction",
++    "modules": [
++      {
++        "name": "FrameInduction",
++        "sha256": "885fd2f1c3af9ce588ec46d5f23a27e22c3b81e945c5aa4cf4084f928d74913f",
++        "imports": [],
++        "open": [
++          "FrameInduction"
++        ]
++      },
++      {
++        "name": "Check",
++        "imports": [
++          "FrameInduction"
++        ],
++        "open": [
++          "FrameInduction",
++          "AttemptCheck"
++        ],
++        "sha256": "855ab18cc25c5f7f1bbec518c4a3eee24b20bf876b3cac4502568f997b8c6e7a",
++        "generator": {
++          "program": "lib/benchmark/beyond-jbmc/check_module.py",
++          "arguments": [
++            "frame-induction"
++          ],
++          "template": "attempt-check/frame-induction",
++          "inputs": {
++            "lib/benchmark/beyond-jbmc/check_module.py": "14fc3e5c203d998bc06d58fa07bd26b1370aed7b6c3aecef605c529b1777d599"
++          }
++        }
++      }
++    ],
++    "declarations": [
++      {
++        "name": "FrameInduction.full_word",
++        "module": "FrameInduction",
++        "type": "∀ (v : Word), value (groups v) = v"
++      },
++      {
++        "name": "FrameInduction.parse_suffix",
++        "module": "FrameInduction",
++        "type": "∀ (g : Groups) (t : List Byte), parse (varBytes g ++ t) = some (g, t)"
++      },
++      {
++        "name": "FrameInduction.word_suffix",
++        "module": "FrameInduction",
++        "type": "∀ (w r : Bool) (v : Word) (t : List Byte), wordRead r (wordBytes w v ++ t) = some (if w = r then v else reverseWord v, t)"
++      },
++      {
++        "name": "FrameInduction.record_suffix",
++        "module": "FrameInduction",
++        "type": "∀ (w r ordering : Bool) (entry : Entry) (tail : List Byte), readEntry r ordering (emit w ordering entry ++ tail) = some (change w r entry, tail)"
++      },
++      {
++        "name": "FrameInduction.entire_sequence",
++        "module": "FrameInduction",
++        "type": "∀ (w r ordering : Bool) (xs : List Entry) (tail : List Byte), consume r ordering xs.length (xs.flatMap (emit w ordering) ++ tail) = some (xs.map (change w r), tail)"
++      },
++      {
++        "name": "FrameInduction.record_progress",
++        "module": "FrameInduction",
++        "type": "∀ (w ordering : Bool) (e : Entry), 5 ≤ (emit w ordering e).length ∧ (emit w ordering e).length ≤ 9"
++      },
++      {
++        "name": "FrameInduction.prefix_capacity",
++        "module": "FrameInduction",
++        "type": "∀ (w ordering : Bool) (pre rest : List Entry) (pos cap : Nat), pos + ((pre ++ rest).flatMap (emit w ordering)).length ≤ cap → cap ≤ 2147483647 → pos + (pre.flatMap (emit w ordering)).length ≤ cap ∧ pos + (pre.flatMap (emit w ordering)).length ≤ 2147483647"
++      }
++    ],
++    "control": {
++      "module": "FrameInduction",
++      "proposition": "FrameInduction.reverseWord (0x01020304 : FrameInduction.Word) = 0x01020304"
++    },
++    "parameters": {
++      "wordBits": 32,
++      "minRecordBytes": 5,
++      "maxRecordBytes": 9,
++      "maxCapacity": 2147483647
++    },
++    "options": [
++      "-j1"
++    ],
++    "tool": {
++      "id": "tool:lean-4.36.0",
++      "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
++      "tree": {
++        "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0",
++        "files": 18261,
++        "bytes": 3216410722
++      },
++      "executableSha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00"
++    },
++    "policy": {
++      "schema": "lean-trust-policy/v1",
++      "id": "foundational-v1",
++      "allowed": [
++        "Classical.choice",
++        "Quot.sound",
++        "propext"
++      ]
++    },
++    "validatorSha256": "920f46ad3ed54abb2bfe91242d2752339c03ea341b6914dee64ee0c52f4f8b0f",
++    "inspectorSha256": "f9d38d84d65c4ea109d070cd7c309ee04d2c1fb39e38386c6676469c7f156706"
++  },
++  "modelId": "1703ea169ded2f8f45a00b48e542910ef8685cb145db6f94e689bd9dd67ff204"
++}
+--- /dev/null
++++ b/verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-frame-induction/runs/20261213-060000-h3-lucene-frame-indu-first-0252018c/query-FrameInduction.lean
+@@ -0,0 +1,10 @@
++import Inspect
++import FrameInduction
++open FrameInduction
++#registered_theorem FrameInduction.full_word : (∀ (v : Word), value (groups v) = v)
++#registered_theorem FrameInduction.parse_suffix : (∀ (g : Groups) (t : List Byte), parse (varBytes g ++ t) = some (g, t))
++#registered_theorem FrameInduction.word_suffix : (∀ (w r : Bool) (v : Word) (t : List Byte), wordRead r (wordBytes w v ++ t) = some (if w = r then v else reverseWord v, t))
++#registered_theorem FrameInduction.record_suffix : (∀ (w r ordering : Bool) (entry : Entry) (tail : List Byte), readEntry r ordering (emit w ordering entry ++ tail) = some (change w r entry, tail))
++#registered_theorem FrameInduction.entire_sequence : (∀ (w r ordering : Bool) (xs : List Entry) (tail : List Byte), consume r ordering xs.length (xs.flatMap (emit w ordering) ++ tail) = some (xs.map (change w r), tail))
++#registered_theorem FrameInduction.record_progress : (∀ (w ordering : Bool) (e : Entry), 5 ≤ (emit w ordering e).length ∧ (emit w ordering e).length ≤ 9)
++#registered_theorem FrameInduction.prefix_capacity : (∀ (w ordering : Bool) (pre rest : List Entry) (pos cap : Nat), pos + ((pre ++ rest).flatMap (emit w ordering)).length ≤ cap → cap ≤ 2147483647 → pos + (pre.flatMap (emit w ordering)).length ≤ cap ∧ pos + (pre.flatMap (emit w ordering)).length ≤ 2147483647)
