@@ -1,0 +1,38 @@
+[
+  {
+    "by": "the setup agent of brief 13 (Claude Opus 5.5)",
+    "what": "Reuse, with zero preparation submissions, ten earlier receipts for nine roster items: Jackson Dataformats Binary #905 (rebuilt-inputs 50f09edc537b947d8eeb26086749ca7ff424f7f233381e69ffbaf6d7ddaf5554, reconstructed tree 6766416eebf0, and landed-tests 49ab5418b7bdd078fc64ecf1dbefe90c6117cf092f25107ddf1b43854b9fc0a3, both of proof-campaign-replays); Gradle #39630 (landed-tests 2f1731b20a445d7f80efe1eaf2b92cb2ced7917da12970ee46b817493668e332 at builds, proof-campaign-replays); Commons CLI #443 (original-jars ac3ecfb517294e59396f279a488cc0119c525fef4d975c311615b68f332edc6d, pr-commons-cli-443-4dde07de0306); Arrow Java #1459 (landed-tests d509b39b1f85711ebe20efcb959a8b01878140945f746d435854064cd48bcb22, guided-java-pr-calibration-10); JUnit #6046 (caller-runtime 1e954b02dc92f2b26f0f6b422e6e38b6bf1aa969ee5151e4d58dda95b19f4c16, java-pr-fast-follow); Agrona #385 (landed-tests fd31e2051785c3221de5ccbf685694b313ddc58c2dbf5a287d9d5d1f2295d4fd, java-pr-proof-transfer-20); Commons Lang #1519 (landed-tests d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55, java-pr-proof-transfer-20 P15); Reactor Core #4440 (landed-tests 58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f, java-pr-proof-transfer-20 P18); gRPC #13083 (landed-tests 82e04fb3505e8362cec1422f6ce16deea6903683c651dcf8d02c9eaebdbac50f, proof-campaign-replays; held, see the next call). Each is read under verification/readiness/receipts/KEY.json; a readiness key includes the batch that asked for it, so this request cannot hold them by identity.",
+    "why": "Checked from this session on 2026-12-13, reading only files this machine holds: jobs/readiness.py status says each is satisfied; each receipt's bundle folder is present under ~/.cache/in-the-loop/readiness/bundles/; and jobs/readiness.py entries read every archive each receipt records, each entry list held to its digest (905 landed-tests 2 archives/340 entries, Arrow 16/3,662, Agrona 2/626, gRPC 6/1,676, Lang 2/909, Reactor 2/1,968; the four builds-level receipts record no archives). The brief names exactly these receipts for these rows, and no newer receipt at the same pins was found. What remains for the domain agent and is not set up here: opening the loaded class bytes in its own caller job (the brief's per-case byte checks, Agrona's UnsafeApi.class drift, Reactor's differing rebuilt-JAR manifests), and the parent sides the receipts record as build-only (#905, Lang #1519, Gradle #39630).",
+    "rely": "may",
+    "at": "2026-12-13T13:28:19+00:00"
+  },
+  {
+    "by": "the setup agent of brief 13 (Claude Opus 5.5)",
+    "what": "gRPC Java #13083 stays on a named hold (VF-105): no new setup and no proof start; its receipt 82e04fb3505e8362cec1422f6ce16deea6903683c651dcf8d02c9eaebdbac50f is reusable only once the hold is answered.",
+    "why": "The brief makes this row conditional on an operator trust decision for the r8 8.1.44 inputs. The source https://storage.googleapis.com/r8-releases/ was allowed on 2026-12-05 (pipeline.py sources), but VF-105 in verification/findings.md is still 'open, for the user's review': its question is the trust-on-first-use pins of r8-8.1.44.pom (sha256 6410aa87...) and r8-8.1.44.jar (sha256 88e704c9...) in jobs/profiles/grpc/grpc-java.json, which no independent digest stands behind. Allowing the host is not that decision. The user's answer to VF-105 lifts the hold.",
+    "rely": "may-not",
+    "at": "2026-12-13T13:28:20+00:00"
+  },
+  {
+    "by": "the setup agent of brief 13 (Claude Opus 5.5)",
+    "what": "Caffeine #1982, #1990 and #2028: a successor setup on the exact source pins, the template's landed-tests with the runtime closure (runtime: true), served by the build profile's prepared downloadCaffeine jar on loopback (caffeine 3.2.4 for #1982 and #1990, 3.3.1 for #2028, each pinned by Maven Central's published sha256), each pin's own wrapper distribution (Gradle 9.6.0, 9.6.1, 9.8.2) pinned by Gradle's published checksum, and the JDKs the build names: Temurin 26.0.2.1+1 (daemon and compiler), 25.0.5+8 (build logic), 11.0.33+10 (test start).",
+    "why": "No newer qualifying receipt exists at the six pins: the only operation at any of them is vf097-replays-jdks's d30bd2ea0545 for #1982, withheld undiagnosed offline before the profile's prepared-file route existed, and #1990 and #2028 have none. Caffeine #2010's success (receipt 24eb54c71d47) went without the download (-x downloadCaffeine), so it validates the profile only; this setup takes the profile's prepared route so Error Prone runs as the build has it. The JDK 26 is the held tree ~/.cache/in-the-loop/jdks/jdk-temurin-26 (tree sha256 738221399e48...), unpacked by hold-jdks from the archive vf097-replays-jdks pinned by Adoptium's published checksum (sha256 451c12e6...); its release file says Eclipse Adoptium 26.0.2.1+1. No plan of these cases pins a runtime, so no jdkExact is declared. An absent parent test stays build-only until the registered caller exercises that side.",
+    "rely": "may",
+    "at": "2026-12-13T13:28:20+00:00"
+  },
+  {
+    "by": "the setup agent of brief 13 (Claude Opus 5.5)",
+    "what": "Jackson Databind #6048 is set up on a reconstruction: jackson-base/jackson-bom 3.1.5-SNAPSHOT rebuilt from jackson-bom branch 3.1 and jackson-core 3.1.5-SNAPSHOT from jackson-core branch 3.1, each at the commit the rebuild rule chose (jackson-bom 1d54604ffceed03f40123f66d14c95c7c44cbea0, jackson-core 42c673cd7eae25ba8f8e525ae9c7fa51ef1489da), then both Databind deployments built on that closure with the landed tests and the runtime closure; the plan's source-runtime task is written by expand under its own name on the same closure.",
+    "why": "The expired-parent readiness 8ea4418a6362 was withheld at fetch: tools.jackson:jackson-base:3.1.5-SNAPSHOT is absent at every repository named. Databind's pom also takes jackson-core at the BOM's jackson.version, 3.1.5-SNAPSHOT after the 3.1.4 post-release bump, so jackson-core is an unreleased input of the same line and is rebuilt too; jackson-annotations is the 2.21 release. The 3.1.7 rebuild (pr-jackson-core-1693) gives the procedure, not bytes. A reconstruction is what the inputs' own repositories build at the chosen commits, not the SNAPSHOT that was published: the historic published-SNAPSHOT obligation stays open unless independent identity evidence equates them, and the four source-projection results q101-q104 and receipt 8ea4418a6362 are kept as they are.",
+    "case": "jackson-databind-6048",
+    "rely": "may-not",
+    "at": "2026-12-13T13:28:20+00:00"
+  },
+  {
+    "by": "the setup agent of brief 13 (Claude Opus 5.5)",
+    "what": "No setup for the rows the brief closes or routes without new inputs: example 109 (its inputs are the numbered example's own class files and the historical job 20261108-024648-vf-015-example-109-revisited-hex-todigit; whether an engine delta warrants one small job is the domain agent's call), examples 354 and 359 (close by receipt), Spring Boot S16, Spring Petclinic, example 290, the transfer-10 schedule-cover-2 cases (brief 14), the VF-061 provider-policy holds, the proof-follow-ups items (brief 12) and the settled or owned-elsewhere rows of the brief's last table.",
+    "why": "The brief's roster asks for no upstream setup for any of them: each is a receipt to match, a hold, a deferral or another owner's work, and creating preparation jobs for them would duplicate an owner or start work the brief keeps outside this run.",
+    "rely": "may",
+    "at": "2026-12-13T13:28:20+00:00"
+  }
+]

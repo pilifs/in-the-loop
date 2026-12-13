@@ -1,0 +1,71 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-134000-proof-backlog-sweep-caffeine-1982-landed-1a797b57",
+  "title": "caffeine-1982: landed-tests on the prepared inputs",
+  "description": "A task of the setup proof-backlog-sweep (request verification/setups/proof-backlog-sweep/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/c2086bdbc925fe48f50cddd2ff8fe4f7cc887311b475a5a69dfc491c97a18d23.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "proof-backlog-sweep"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "caffeine-1982",
+  "batch": {
+    "id": "proof-backlog-sweep",
+    "row": "caffeine-1982-landed-tests",
+    "work": "1a797b570135e14cf820224662a6ed4874c0e27fc9e6d9deeb77a6b4c297cd19"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/13-proof-backlog-sweep.md (Claude Opus 5.5)",
+    "at": "2026-12-13T13:40:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "c2086bdbc925fe48f50cddd2ff8fe4f7cc887311b475a5a69dfc491c97a18d23"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/caffeine-1982.json fix verification/setups/proof-backlog-sweep/out/caffeine-1982/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/proof-backlog-sweep/out/caffeine-1982/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/caffeine-1982.json parent verification/setups/proof-backlog-sweep/out/caffeine-1982/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/caffeine-1982.json transplant verification/setups/proof-backlog-sweep/out/caffeine-1982/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/proof-backlog-sweep/out/caffeine-1982/landed-tests/tests-fix.json",
+    "verification/setups/proof-backlog-sweep/out/caffeine-1982/landed-tests/artifacts-fix.json",
+    "verification/setups/proof-backlog-sweep/out/caffeine-1982/landed-tests/tests-parent.json",
+    "verification/setups/proof-backlog-sweep/out/caffeine-1982/landed-tests/artifacts-parent.json",
+    "verification/setups/proof-backlog-sweep/out/caffeine-1982/landed-tests/tests-transplant.json"
+  ]
+}

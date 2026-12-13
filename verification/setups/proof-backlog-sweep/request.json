@@ -1,0 +1,866 @@
+{
+  "schema": "itl-setup-request/v1",
+  "batch": "proof-backlog-sweep",
+  "title": "Brief 13, the proof backlog sweep: the parts of four comparisons no qualifying receipt covers (Caffeine #1982, #1990 and #2028 on their exact source pins; Jackson Databind #6048 on a reconstructed jackson-base/jackson-core 3.1.5-SNAPSHOT closure). Every other roster item reuses an earlier receipt or is held, by judgment call",
+  "created": "2026-12-13T13:40:00+00:00",
+  "askedBy": "the setup agent of llm-dlc/loops/13-proof-backlog-sweep.md (Claude Opus 5.5)",
+  "sources": [
+    {
+      "name": "caffeine",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/caffeine.git",
+      "url": "https://github.com/ben-manes/caffeine.git"
+    },
+    {
+      "name": "jackson-databind",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-databind.git",
+      "url": "https://github.com/FasterXML/jackson-databind.git"
+    },
+    {
+      "name": "jackson-bom",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-bom.git",
+      "url": "https://github.com/FasterXML/jackson-bom.git"
+    },
+    {
+      "name": "jackson-core",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
+      "url": "https://github.com/FasterXML/jackson-core.git"
+    }
+  ],
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://central.sonatype.com/repository/"
+  ],
+  "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
+  "pinNetwork": "fetch",
+  "pinResources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "60m"
+  },
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each distribution as a pinned input in the view."
+    },
+    "view": {
+      "env": "PBS_VIEW"
+    },
+    "describes": {
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first",
+      "brief": "13-proof-backlog-sweep"
+    }
+  },
+  "cases": [
+    {
+      "case": "caffeine-1982",
+      "source": "caffeine",
+      "pullRequest": "https://github.com/ben-manes/caffeine/pull/1982",
+      "revisions": {
+        "fix": "a9454a0486cbd6e4949ff42eb2801e3b759b56fc",
+        "parent": "ca8d5a554f31312008fb69e6f2448dc5787ec575"
+      },
+      "comparison": "verification/projects/ben-manes/caffeine/1982/ca8d5a554f31312008fb69e6f2448dc5787ec575-a9454a0486cbd6e4949ff42eb2801e3b759b56fc/comparison.json",
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      },
+      "jdk": "jdk-26.0.2.1-1",
+      "tools": [
+        "jdk-11.0.33-10",
+        "jdk-25.0.5-8-LTS",
+        "jdk-26.0.2.1-1",
+        "prepared-caffeine-release-for-error-prone-3.2.4",
+        "gradle-9.6.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "caffeine-1982: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/caffeine-1982.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/caffeine-1982.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "60m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "b2e9b243994e8f696bf3415048fa345a4db11ecf1f7b1e6141d9dbe395439ba3",
+            "spec": {
+              "path": "verification/setups/proof-backlog-sweep/cases/caffeine-1982.json",
+              "sha256": "37ecdd775c804436b3782785a082dde97492d59fe88a3aff04cae04874aec9c1"
+            },
+            "build": "gradle on JDK 26",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "prepared": [
+              {
+                "id": "caffeine-release-for-error-prone",
+                "opens": "https://repo1.maven.org/maven2/com/github/ben-manes/caffeine/caffeine/3.2.4/caffeine-3.2.4.jar",
+                "from": "https://repo.maven.apache.org/maven2/com/github/ben-manes/caffeine/caffeine/3.2.4/caffeine-3.2.4.jar",
+                "sides": [
+                  "fix",
+                  "parent"
+                ],
+                "how": "answered on loopback at the address the build opens"
+              }
+            ],
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "ben-manes/caffeine",
+              "settings": [
+                "error-prone-off-without-its-download"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/caffeine-1982.json fix verification/setups/proof-backlog-sweep/out/caffeine-1982/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/proof-backlog-sweep/out/caffeine-1982/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/caffeine-1982.json parent verification/setups/proof-backlog-sweep/out/caffeine-1982/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/caffeine-1982.json transplant verification/setups/proof-backlog-sweep/out/caffeine-1982/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/proof-backlog-sweep/out/caffeine-1982/landed-tests/tests-fix.json",
+              "verification/setups/proof-backlog-sweep/out/caffeine-1982/landed-tests/artifacts-fix.json",
+              "verification/setups/proof-backlog-sweep/out/caffeine-1982/landed-tests/tests-parent.json",
+              "verification/setups/proof-backlog-sweep/out/caffeine-1982/landed-tests/artifacts-parent.json",
+              "verification/setups/proof-backlog-sweep/out/caffeine-1982/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "caffeine-1990",
+      "source": "caffeine",
+      "pullRequest": "https://github.com/ben-manes/caffeine/pull/1990",
+      "revisions": {
+        "fix": "b1a39030476a7667bc1b78de687d901686d93618",
+        "parent": "37b9bd971a122eb36f0dcd13c80deb263df1f935"
+      },
+      "comparison": "verification/projects/ben-manes/caffeine/1990/37b9bd971a122eb36f0dcd13c80deb263df1f935-b1a39030476a7667bc1b78de687d901686d93618/comparison.json",
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      },
+      "jdk": "jdk-26.0.2.1-1",
+      "tools": [
+        "jdk-11.0.33-10",
+        "jdk-25.0.5-8-LTS",
+        "jdk-26.0.2.1-1",
+        "prepared-caffeine-release-for-error-prone-3.2.4",
+        "gradle-9.6.1"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "caffeine-1990: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/caffeine-1990.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/caffeine-1990.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "60m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "b2e9b243994e8f696bf3415048fa345a4db11ecf1f7b1e6141d9dbe395439ba3",
+            "spec": {
+              "path": "verification/setups/proof-backlog-sweep/cases/caffeine-1990.json",
+              "sha256": "c9feb80ac7d055a4c25f5ef82b8ff1695c98ecb0cbf2b7df7aa487da108a1f53"
+            },
+            "build": "gradle on JDK 26",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "prepared": [
+              {
+                "id": "caffeine-release-for-error-prone",
+                "opens": "https://repo1.maven.org/maven2/com/github/ben-manes/caffeine/caffeine/3.2.4/caffeine-3.2.4.jar",
+                "from": "https://repo.maven.apache.org/maven2/com/github/ben-manes/caffeine/caffeine/3.2.4/caffeine-3.2.4.jar",
+                "sides": [
+                  "fix",
+                  "parent"
+                ],
+                "how": "answered on loopback at the address the build opens"
+              }
+            ],
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "ben-manes/caffeine",
+              "settings": [
+                "error-prone-off-without-its-download"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/caffeine-1990.json fix verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/caffeine-1990.json parent verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/caffeine-1990.json transplant verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests/tests-fix.json",
+              "verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests/artifacts-fix.json",
+              "verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests/tests-parent.json",
+              "verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests/artifacts-parent.json",
+              "verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "caffeine-2028",
+      "source": "caffeine",
+      "pullRequest": "https://github.com/ben-manes/caffeine/pull/2028",
+      "revisions": {
+        "fix": "b9e876532a618690936c933f593911d0e3a9ce63",
+        "parent": "6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5"
+      },
+      "comparison": "verification/projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/comparison.json",
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      },
+      "jdk": "jdk-26.0.2.1-1",
+      "tools": [
+        "jdk-11.0.33-10",
+        "jdk-25.0.5-8-LTS",
+        "jdk-26.0.2.1-1",
+        "prepared-caffeine-release-for-error-prone-3.3.1",
+        "gradle-9.8.2"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "caffeine-2028: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/caffeine-2028.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/caffeine-2028.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "60m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "b2e9b243994e8f696bf3415048fa345a4db11ecf1f7b1e6141d9dbe395439ba3",
+            "spec": {
+              "path": "verification/setups/proof-backlog-sweep/cases/caffeine-2028.json",
+              "sha256": "e8f5c8e73b24788d38ede5283faac351ce6ce5616ee344628a6b3d002cb495b2"
+            },
+            "build": "gradle on JDK 26",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "prepared": [
+              {
+                "id": "caffeine-release-for-error-prone",
+                "opens": "https://repo1.maven.org/maven2/com/github/ben-manes/caffeine/caffeine/3.3.1/caffeine-3.3.1.jar",
+                "from": "https://repo.maven.apache.org/maven2/com/github/ben-manes/caffeine/caffeine/3.3.1/caffeine-3.3.1.jar",
+                "sides": [
+                  "fix",
+                  "parent"
+                ],
+                "how": "answered on loopback at the address the build opens"
+              }
+            ],
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "ben-manes/caffeine",
+              "settings": [
+                "error-prone-off-without-its-download"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/caffeine-2028.json fix verification/setups/proof-backlog-sweep/out/caffeine-2028/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/proof-backlog-sweep/out/caffeine-2028/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/caffeine-2028.json parent verification/setups/proof-backlog-sweep/out/caffeine-2028/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/caffeine-2028.json transplant verification/setups/proof-backlog-sweep/out/caffeine-2028/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/proof-backlog-sweep/out/caffeine-2028/landed-tests/tests-fix.json",
+              "verification/setups/proof-backlog-sweep/out/caffeine-2028/landed-tests/artifacts-fix.json",
+              "verification/setups/proof-backlog-sweep/out/caffeine-2028/landed-tests/tests-parent.json",
+              "verification/setups/proof-backlog-sweep/out/caffeine-2028/landed-tests/artifacts-parent.json",
+              "verification/setups/proof-backlog-sweep/out/caffeine-2028/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "jackson-databind-6048",
+      "source": "jackson-databind",
+      "pullRequest": "https://github.com/fasterxml/jackson-databind/pull/6048",
+      "revisions": {
+        "fix": "f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625",
+        "parent": "93a315d523ce8e065595984bad86e9547658245a"
+      },
+      "comparison": "verification/projects/fasterxml/jackson-databind/6048/93a315d523ce8e065595984bad86e9547658245a-f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625/comparison.json",
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      },
+      "rebuild": [
+        {
+          "source": "jackson-bom",
+          "branch": "3.1",
+          "version": "3.1.5-SNAPSHOT",
+          "provides": [
+            "tools.jackson:jackson-bom",
+            "tools.jackson:jackson-base"
+          ],
+          "why": "Both pins name the parent tools.jackson:jackson-base:3.1.5-SNAPSHOT (jackson-bom's base module). The expired-parent readiness 8ea4418a6362 (java-pr-project-depth) was withheld at fetch as absent for it at the S-batch mirror, Maven Central, the Gradle plugin portal and Central's snapshot repository. jackson-bom 3.1.5 was released 2026-07-07, after the fix (2026-06-21); on branch 3.1 the BOM states 3.1.5-SNAPSHOT from 2026-05-29 (after the 3.1.4 release) until then. Same route as the 3.1.7 precedent (pr-jackson-core-1693) and #905's 3.4.0 rebuild."
+        },
+        {
+          "source": "jackson-core",
+          "branch": "3.1",
+          "version": "3.1.5-SNAPSHOT",
+          "provides": [
+            "tools.jackson.core:jackson-core"
+          ],
+          "why": "jackson-base 3.1.5-SNAPSHOT manages jackson-core at ${jackson.version} = 3.1.5-SNAPSHOT (jackson-bom pom.xml after the 3.1.4 post-release bump), and Databind's pom takes jackson-core at that version: an unreleased input of the same line, which no repository serves now. jackson-annotations is 2.21, a release, and is fetched as one."
+        }
+      ],
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-wrapper-3.9.11-0a8e45f9de5adff0",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://central.sonatype.com/repository/",
+          "https://central.sonatype.com/repository/maven-snapshots/"
+        ]
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "jackson-databind-6048: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/jackson-databind-6048.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/jackson-databind-6048.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "b2e9b243994e8f696bf3415048fa345a4db11ecf1f7b1e6141d9dbe395439ba3",
+            "spec": {
+              "path": "verification/setups/proof-backlog-sweep/cases/jackson-databind-6048.json",
+              "sha256": "faea0daebe76b1f90d3a4c72ee9c01cdfec9dd3876e34771c871ccdbfba8a2fb"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "fasterxml/jackson-databind",
+              "settings": [
+                "package-version-template"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/jackson-databind-6048.json fix verification/setups/proof-backlog-sweep/out/jackson-databind-6048/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/proof-backlog-sweep/out/jackson-databind-6048/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/jackson-databind-6048.json parent verification/setups/proof-backlog-sweep/out/jackson-databind-6048/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/jackson-databind-6048.json transplant verification/setups/proof-backlog-sweep/out/jackson-databind-6048/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/proof-backlog-sweep/out/jackson-databind-6048/landed-tests/tests-fix.json",
+              "verification/setups/proof-backlog-sweep/out/jackson-databind-6048/landed-tests/artifacts-fix.json",
+              "verification/setups/proof-backlog-sweep/out/jackson-databind-6048/landed-tests/tests-parent.json",
+              "verification/setups/proof-backlog-sweep/out/jackson-databind-6048/landed-tests/artifacts-parent.json",
+              "verification/setups/proof-backlog-sweep/out/jackson-databind-6048/landed-tests/tests-transplant.json"
+            ]
+          }
+        },
+        {
+          "name": "rebuilt-inputs",
+          "level": "builds",
+          "timeout": 3600,
+          "tools": [
+            "jdk-21.0.13-9-LTS",
+            "maven-3.10.0"
+          ],
+          "title": "jackson-databind-6048: rebuild its unreleased inputs (jackson-bom, jackson-core) from their own repositories",
+          "steps": [
+            {
+              "name": "rebuild",
+              "run": "python3 jobs/rebuild.py verification/setups/proof-backlog-sweep/cases/jackson-databind-6048.rebuild.json \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "outputs": [
+            {
+              "path": "rebuilt.json"
+            },
+            {
+              "path": "rebuilt",
+              "tree": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "operation": {
+            "door": {
+              "tools": [
+                "maven"
+              ]
+            }
+          },
+          "describes": {
+            "template": "jobs/rebuild.py",
+            "templateSha256": "0ba0b3ac9dde251a540f7145cca8c1576b1e772ec1e9bcad9631b7ba62a33737",
+            "spec": {
+              "path": "verification/setups/proof-backlog-sweep/cases/jackson-databind-6048.rebuild.json",
+              "sha256": "6a2180aaa1504536fd2da843ca560b0e9db65c3cad1f1bcc8cb1fafcdef07c38"
+            },
+            "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+            "inputs": [
+              {
+                "source": "jackson-bom",
+                "branch": "3.1",
+                "version": "3.1.5-SNAPSHOT",
+                "provides": [
+                  "tools.jackson:jackson-bom",
+                  "tools.jackson:jackson-base"
+                ],
+                "why": "Both pins name the parent tools.jackson:jackson-base:3.1.5-SNAPSHOT (jackson-bom's base module). The expired-parent readiness 8ea4418a6362 (java-pr-project-depth) was withheld at fetch as absent for it at the S-batch mirror, Maven Central, the Gradle plugin portal and Central's snapshot repository. jackson-bom 3.1.5 was released 2026-07-07, after the fix (2026-06-21); on branch 3.1 the BOM states 3.1.5-SNAPSHOT from 2026-05-29 (after the 3.1.4 release) until then. Same route as the 3.1.7 precedent (pr-jackson-core-1693) and #905's 3.4.0 rebuild."
+              },
+              {
+                "source": "jackson-core",
+                "branch": "3.1",
+                "version": "3.1.5-SNAPSHOT",
+                "provides": [
+                  "tools.jackson.core:jackson-core"
+                ],
+                "why": "jackson-base 3.1.5-SNAPSHOT manages jackson-core at ${jackson.version} = 3.1.5-SNAPSHOT (jackson-bom pom.xml after the 3.1.4 post-release bump), and Databind's pom takes jackson-core at that version: an unreleased input of the same line, which no repository serves now. jackson-annotations is 2.21, a release, and is fetched as one."
+              }
+            ],
+            "is": "a reconstruction: what the inputs' own repositories build at the chosen revisions, not what their project published"
+          },
+          "consumer": {
+            "steps": [
+              {
+                "name": "rebuild",
+                "run": "REBUILT_TREE_TO=/tmp/rebuilt python3 jobs/rebuild.py verification/setups/proof-backlog-sweep/cases/jackson-databind-6048.rebuild.json verification/setups/proof-backlog-sweep/out/jackson-databind-6048/rebuilt-inputs",
+                "phase": "build"
+              }
+            ],
+            "outputs": [
+              "verification/setups/proof-backlog-sweep/out/jackson-databind-6048/rebuilt-inputs/rebuilt.json"
+            ]
+          }
+        },
+        {
+          "name": "source-runtime",
+          "level": "builds",
+          "independent": true,
+          "timeout": 3600,
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/jackson-databind-6048.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/jackson-databind-6048.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "title": "jackson-databind-6048: the plan's task source-runtime (route): the task template's step on the same spec, at the level builds",
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "b2e9b243994e8f696bf3415048fa345a4db11ecf1f7b1e6141d9dbe395439ba3",
+            "spec": {
+              "path": "verification/setups/proof-backlog-sweep/cases/jackson-databind-6048.json",
+              "sha256": "faea0daebe76b1f90d3a4c72ee9c01cdfec9dd3876e34771c871ccdbfba8a2fb"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "fasterxml/jackson-databind",
+              "settings": [
+                "package-version-template"
+              ]
+            },
+            "fromPlan": {
+              "task": "source-runtime",
+              "roles": [
+                "route"
+              ],
+              "is": "the task template's step under the name the registered plan looks it up by, with a receipt of its own; the landed tests' own result is the task landed-tests"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "id": "jdk-11.0.33-10",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem"
+    },
+    {
+      "id": "jdk-25.0.5-8-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem"
+    },
+    {
+      "id": "jdk-26.0.2.1-1",
+      "kind": "jdk",
+      "path": "~/.cache/in-the-loop/jdks/jdk-temurin-26"
+    },
+    {
+      "id": "prepared-caffeine-release-for-error-prone-3.2.4",
+      "kind": "file",
+      "url": "https://repo.maven.apache.org/maven2/com/github/ben-manes/caffeine/caffeine/3.2.4/caffeine-3.2.4.jar",
+      "as": "downloads/prepared/caffeine-release-for-error-prone/3.2.4/caffeine-3.2.4.jar"
+    },
+    {
+      "id": "gradle-9.6.0",
+      "kind": "gradle-distribution",
+      "version": "9.6.0",
+      "wrapperOf": {
+        "source": "caffeine",
+        "revision": "a9454a0486cbd6e4949ff42eb2801e3b759b56fc"
+      },
+      "as": "downloads/gradle-9.6.0-bin.zip"
+    },
+    {
+      "id": "gradle-9.6.1",
+      "kind": "gradle-distribution",
+      "version": "9.6.1",
+      "wrapperOf": {
+        "source": "caffeine",
+        "revision": "b1a39030476a7667bc1b78de687d901686d93618"
+      },
+      "as": "downloads/gradle-9.6.1-bin.zip",
+      "path": "~/.cache/in-the-loop/merged-pr-links/dl/gradle/gradle-9.6.1-bin.zip",
+      "checksumFile": "~/.cache/in-the-loop/merged-pr-links/dl/gradle/gradle-9.6.1-bin.zip.sha256"
+    },
+    {
+      "id": "prepared-caffeine-release-for-error-prone-3.3.1",
+      "kind": "file",
+      "url": "https://repo.maven.apache.org/maven2/com/github/ben-manes/caffeine/caffeine/3.3.1/caffeine-3.3.1.jar",
+      "as": "downloads/prepared/caffeine-release-for-error-prone/3.3.1/caffeine-3.3.1.jar"
+    },
+    {
+      "id": "gradle-9.8.2",
+      "kind": "gradle-distribution",
+      "version": "9.8.2",
+      "wrapperOf": {
+        "source": "caffeine",
+        "revision": "b9e876532a618690936c933f593911d0e3a9ce63"
+      },
+      "as": "downloads/gradle-9.8.2-bin.zip",
+      "checksumFile": "~/.cache/in-the-loop/spring-pr-links-o01-o20/dl/gradle/gradle-9.8.2-bin.zip.sha256"
+    },
+    {
+      "id": "jdk-21.0.13-9-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    },
+    {
+      "id": "maven-wrapper-3.9.11-0a8e45f9de5adff0",
+      "kind": "maven-distribution",
+      "version": "3.9.11",
+      "as": "downloads/maven-wrapper-3.9.11-0a8e45f9de5adff0/apache-maven-3.9.11-bin.zip",
+      "wrapperOf": {
+        "source": "jackson-databind",
+        "revision": "f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625"
+      },
+      "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.11/apache-maven-3.9.11-bin.zip"
+    },
+    {
+      "id": "maven-3.10.0",
+      "kind": "tree",
+      "path": "~/.sdkman/candidates/maven/3.10.0"
+    }
+  ]
+}

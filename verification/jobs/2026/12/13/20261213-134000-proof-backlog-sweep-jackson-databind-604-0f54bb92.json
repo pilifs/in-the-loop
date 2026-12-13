@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92",
+  "title": "jackson-databind-6048: source-runtime on the prepared inputs",
+  "description": "A task of the setup proof-backlog-sweep (request verification/setups/proof-backlog-sweep/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/a47bfeee681f5d10a1503e758ea4ee29379308992be72aabd0d86dd7802c28e8.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "proof-backlog-sweep"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "jackson-databind-6048",
+  "batch": {
+    "id": "proof-backlog-sweep",
+    "row": "jackson-databind-6048-source-runtime",
+    "work": "0f54bb928e8499be5d7ef44e867539d761b132d2af3274285e297c6d629c7e15"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/13-proof-backlog-sweep.md (Claude Opus 5.5)",
+    "at": "2026-12-13T13:40:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "a47bfeee681f5d10a1503e758ea4ee29379308992be72aabd0d86dd7802c28e8"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "mkdir -p verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime\" && python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/jackson-databind-6048.json fix \"$ITL_READINESS_OUT\"",
+      "phase": "build"
+    },
+    {
+      "name": "parent",
+      "run": "mkdir -p verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime\" && python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/jackson-databind-6048.json parent \"$ITL_READINESS_OUT\"",
+      "phase": "build"
+    }
+  ],
+  "outputs": [
+    "verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime/tests-fix.json",
+    "verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime/artifacts-fix.json",
+    "verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime/tests-parent.json",
+    "verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime/artifacts-parent.json"
+  ],
+  "format": 4
+}
