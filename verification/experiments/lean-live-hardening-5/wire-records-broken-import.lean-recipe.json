@@ -1,14 +1,20 @@
 {
   "schema": "lean-kernel-recipe/v1",
+  "tool": "tool:lean-4.36.0",
+  "policy": "foundational-v1",
   "id": "lucene-wire-records-broken-import-control/v1",
   "algorithm": "lucene-wire-records-control",
   "property": "Negative control confirming a broken import in Control.lean is reported as missing import rather than false proposition rejected.",
   "parameters": {
+    "wordBits": 32,
+    "byteBits": 8,
     "brokenImport": "MissingWireImport"
   },
-  "tool": "tool:lean-4.36.0",
-  "policy": "foundational-v1",
   "application": "lucene-wire-records/v1",
+  "prerequisites": [
+    "original Lucene 8.11.0 and 9.0.0 store classes (DataInput, DataOutput, ByteArrayDataInput, ByteArrayDataOutput)",
+    "independent discharge of native Boolean evaluations on compatible and palindromeBijection, plus single-record suffix correspondence"
+  ],
   "modules": [
     {
       "name": "WireRecords",
@@ -28,27 +34,27 @@
     {
       "name": "WireRecords.fourCompositions",
       "module": "WireRecords",
-      "type": "∀ (w : BitVec 32), oldRead (oldWrite w) = w ∧ newRead (newWrite w) = w ∧ newRead (oldWrite w) = reverseWord w ∧ oldRead (newWrite w) = reverseWord w"
+      "type": "∀ (v : BitVec 32), readBig (big v) = v ∧ readLittle (little v) = v ∧ readBig (little v) = reverseWord v ∧ readLittle (big v) = reverseWord v"
     },
     {
       "name": "WireRecords.compatible",
       "module": "WireRecords",
-      "type": "∀ (w : BitVec 32), newRead (oldWrite w) = w ↔ isPalindrome w"
+      "type": "∀ (v : BitVec 32), reverseWord v = v ↔ (big v).b0 = (big v).b3 ∧ (big v).b1 = (big v).b2"
     },
     {
       "name": "WireRecords.palindromeBijection",
       "module": "WireRecords",
-      "type": "∀ (w : BitVec 32), isPalindrome w ↔ ∃ b0 b1 : BitVec 8, w = pack b0 b1 b1 b0"
+      "type": "∀ (high : BitVec 16) (v : BitVec 32), (palindrome high).extractLsb' 16 16 = high ∧ reverseWord (palindrome high) = palindrome high ∧ (reverseWord v = v → palindrome (v.extractLsb' 16 16) = v)"
     },
     {
       "name": "WireRecords.wrongIdentity",
       "module": "WireRecords",
-      "type": "reverseWord (0x01020304#32) ≠ 0x01020304#32"
+      "type": "reverseWord (0x01020304 : BitVec 32) ≠ 0x01020304"
     },
     {
       "name": "WireRecords.finiteRecords",
       "module": "WireRecords",
-      "type": "∀ {α : Type u_1} {β : Type u_2} (encode : α → List β) (decode : List β → Option (α × List β)) (step : ∀ (x : α) (rest : List β), decode (encode x ++ rest) = some (x, rest)) (xs : List α), decodeAll decode (xs.flatMap encode) = some xs"
+      "type": "∀ {α : Type u_1} {β : Type u_2} (write : α → List UInt8) (read : List UInt8 → Option (β × List UInt8)) (transform : α → β) (_record : ∀ v tail, read (write v ++ tail) = some (transform v, tail)) (xs : List α) (suffix : List UInt8), readN read xs.length (xs.flatMap write ++ suffix) = some (xs.map transform, suffix)"
     }
   ],
   "control": {
@@ -56,6 +62,6 @@
     "imports": [
       "MissingWireImport"
     ],
-    "proposition": "WireRecords.reverseWord (0x01020304#32) = 0x01020304#32"
+    "proposition": "WireRecords.reverseWord (0x01020304 : BitVec 32) = 0x01020304"
   }
 }

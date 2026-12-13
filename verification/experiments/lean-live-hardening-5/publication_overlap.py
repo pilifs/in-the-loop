@@ -146,13 +146,28 @@ def verify(scope: Path) -> dict:
     refs = load(HERE / "collectors.json")
     cases = [case(H4_CASE), case(H3_CASE)]
     blobs = {}
+    host_git = Path(os.environ["VERIFY_RUNNER_ROOT"])
+
+    def host_blob(rel: str, commit: str) -> bytes:
+        return subprocess.check_output(["git", "-C", str(host_git), "show", f"{commit}:{rel}"])
+
+    result_dirs = []
     for name in (H4_CASE, H3_CASE):
         ref = refs[name]
-        reader = JobOutput(Path(os.environ["VERIFY_RUNNER_ROOT"]), ref["job"])
-        require(digest(reader.raw) == ref["receiptSha256"] and reader.receipt["attempt"]["id"] == ref["attempt"], f"wrong collector for {name}")
-        blobs[reader.directory / "result.json"] = reader.raw
-        for path in reader.outputs:
-            blobs[Path(path)] = reader.output(path)
+        commit = ref["collectorCommit"]
+        job = ref["job"]
+        res_dir = Path("verification/results") / job[:4] / job[4:6] / job[6:8] / job
+        result_dirs.append(str(res_dir))
+        raw = host_blob(str(res_dir / "result.json"), commit)
+        receipt = json.loads(raw)
+        require(digest(raw) == ref["receiptSha256"] and receipt["attempt"]["id"] == ref["attempt"], f"wrong collector for {name}")
+        blobs[res_dir / "result.json"] = raw
+        for item in receipt["outputs"]:
+            rel = item["path"]
+            data = host_blob(rel, commit)
+            require(digest(data) == item["sha256"], f"output digest mismatch for {name}:{rel}")
+            blobs[Path(rel)] = data
+
     unpublished = [p.relative_to(ROOT) for c in cases for p in (ROOT / c / "proofs").rglob("*.json")]
     work, env, published = fixture.install(
         scope, cases, input_blobs=blobs, unpublished=unpublished,
@@ -163,6 +178,7 @@ def verify(scope: Path) -> dict:
             "verification/beyond-jbmc/assurance",
             "verification/beyond-jbmc/physical/wire",
             "verification/batches",
+            *result_dirs,
         ],
     )
     env.update(LEAN_REPLAY_DIR=str(scope), VERIFY_RUNNER_ROOT=str(work), VERIFY_REPO_STORE=str(work / ".jj/repo"))

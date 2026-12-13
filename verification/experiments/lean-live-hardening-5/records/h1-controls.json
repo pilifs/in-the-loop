@@ -1,0 +1,241 @@
+{
+  "schema": "h1-controls-receipt/v1",
+  "job": "20261213-062931-h1-replay-j11-j12-tests-min-rules-java-m",
+  "attempt": "20261213-062931-h1-replay-j11-j12-tests-min-rules-java-m.001.7cc03e",
+  "sourceCommit": "ddf99986ea83ddcbc79cd75e1344e3c4e4c07030",
+  "testsMinReplay": {
+    "oldMin40PerStep": {
+      "side-1.14": {
+        "executed": 25,
+        "promisedMin": 40,
+        "unmet": [
+          "25 test(s) executed, and the step promised at least 40 (read from log: maven surefire)"
+        ]
+      },
+      "side-1.15": {
+        "executed": 26,
+        "promisedMin": 40,
+        "unmet": [
+          "26 test(s) executed, and the step promised at least 40 (read from log: maven surefire)"
+        ]
+      },
+      "lean": {
+        "executed": 0,
+        "promisedMin": 40,
+        "unmet": [
+          "0 test(s) executed, and the step promised at least 40 (no file matches reports/**/TEST-*.xml, and the log has no test summary of this repository's test runner, cargo, unittest, pytest, Maven or Gradle)"
+        ]
+      }
+    },
+    "j12PerStep": {
+      "side-1.14": {
+        "phase": "test",
+        "executed": 25,
+        "promisedMin": 25,
+        "unmet": []
+      },
+      "side-1.15": {
+        "phase": "test",
+        "executed": 26,
+        "promisedMin": 26,
+        "unmet": []
+      },
+      "lean": {
+        "phase": "build",
+        "junitPromise": null,
+        "leanChecksPassed": 5,
+        "checks": [
+          "prover-digest",
+          "model-digest",
+          "caller-digest",
+          "prover-version",
+          "kernel-output-as-recorded"
+        ]
+      }
+    },
+    "readinessOperationUnchanged": true,
+    "javaMinimaEnforced": {
+      "side-1.14-with-24-executed": [
+        "24 test(s) executed, and the step promised at least 25 (read from log: maven surefire)"
+      ],
+      "side-1.15-with-25-executed": [
+        "25 test(s) executed, and the step promised at least 26 (read from log: maven surefire)"
+      ]
+    }
+  },
+  "j11SourceCommitResolution": {
+    "firstResolve": {
+      "job": "20261205-054839-resolve-aa0973f61cbb-codec-stream-both-s",
+      "status": "failed",
+      "sourceCommit": "c7663358c6c64c8361b8b52b43252917a62cf54d"
+    },
+    "staleAskingJobResolve": {
+      "job": "20261205-060609-resolve-aa0973f61cbb-codec-stream-both-s",
+      "status": "failed",
+      "sourceCommit": "c7663358c6c64c8361b8b52b43252917a62cf54d"
+    },
+    "j11FixedSourceResolve": {
+      "job": "20261205-061634-resolve-aa0973f61cbb-codec-stream-both-s",
+      "status": "passed",
+      "sourceCommit": "2cd84aab36012c9082fe36d90b0bdc2e9293d641"
+    },
+    "preJ12TaskJob": {
+      "job": "20261205-061531-codec-stream-codec-stream-on-the-prepare",
+      "status": "failed",
+      "sourceCommit": "2cd84aab36012c9082fe36d90b0bdc2e9293d641",
+      "stepPromises": [
+        [
+          "side-1.14",
+          "test",
+          40
+        ],
+        [
+          "side-1.15",
+          "test",
+          40
+        ],
+        [
+          "lean",
+          "test",
+          40
+        ]
+      ],
+      "summary": "failed: 1 failed, 2 skipped step(s) in 13.0s, peak 308.4 MiB (estimated 40m00s, 4.0 GiB); 1 output file(s) changed; not fulfilled: 25 test(s) executed, and the step promised at least 40 (read from log: maven surefire) (and 2 more)"
+    },
+    "j12SuccessorTaskJob": {
+      "job": "20261205-100000-formal-verification-codec-stream-codec-s-15aa41ba",
+      "status": "passed",
+      "sourceCommit": "49705fccc425dbae102286449103e4cc5213d933",
+      "stepPromises": [
+        [
+          "side-1.14",
+          "test",
+          25
+        ],
+        [
+          "side-1.15",
+          "test",
+          26
+        ],
+        [
+          "lean",
+          "build",
+          null
+        ]
+      ],
+      "summary": "passed: 3 passed step(s) in 21.2s, peak 335.5 MiB (estimated 40m00s, 4.0 GiB); 3 output file(s) changed"
+    }
+  },
+  "leanFailureGates": {
+    "missingArtifact": {
+      "run": "missing inputs",
+      "firstBlocker": "recover MissingStreamHash.lean at SHA-256 4f743a3a26626bb9a14fb512be488103bba07e0d54c360e6b223218634fa0936",
+      "checked": 0
+    },
+    "missingDeclarationCodec": {
+      "run": "completed",
+      "missingRowStatus": "missing statement",
+      "firstBlocker": "ReleasedStream.rot13: additional dependency",
+      "checked": 5
+    },
+    "missingDeclarationSingleDecl": {
+      "run": "completed",
+      "firstBlocker": "ThreeTen.nonexistent_theorem: missing statement",
+      "checked": 0
+    }
+  },
+  "dec5HistoricalBridges": [
+    {
+      "job": "20261205-071653-formal-stream-clean-kernel-chunks-1-15-5565e9fd",
+      "work": "5565e9fd883de2e371f471df1eb49b267a5ac752bc1a8677d1daa82d712db3c2",
+      "runnerStatus": "passed",
+      "archivedMathOutcome": "open",
+      "receiptSha256": "8f5974f96b4236d1592b498432f6eb232af83f520de6c0503640cf355a9e12fd",
+      "archiveSha256": "841d32c3acc07f7c1db89e587a4e2e7299919241ab88dc663ca0dc72101ef184"
+    },
+    {
+      "job": "20261205-074448-formal-stream-kernel-kernel-chunks-1-15-22aca63e",
+      "work": "22aca63e997bf87b0811941d4320a477e97db1ea0ec2ed5273bfd76ca15cbc9a",
+      "runnerStatus": "passed",
+      "archivedMathOutcome": "open",
+      "receiptSha256": "4503f317ce1cadbce51ca8dee027352a33499697f3b0a9d0481e581746662812",
+      "archiveSha256": "65595e45a395c77e932f022a8eee7b205e2b5d98fa9cd3b546af31d512156271"
+    },
+    {
+      "job": "20261205-081430-formal-stream-kernel-kernel-chunks-1-15-af3f598a",
+      "work": "af3f598a88ac01c701c26b0c2c8a1e703245e58f45eb7db2581b248803f3b684",
+      "runnerStatus": "passed",
+      "archivedMathOutcome": "established",
+      "receiptSha256": "26c5e9e876e95a073f7fcd21da1a4c0eb0e95c903b61ae563803417092af44dc",
+      "archiveSha256": "ec7e966462e7ef8f6de60e31e737b675e186d9b9071959ce5e3b3fd323310b13"
+    }
+  ],
+  "brief10FormatArrivalOrderAndRedelivery": {
+    "forwardFinal": {
+      "state": "reported",
+      "run": "completed",
+      "modelSha256": "85063f73e2e7fc3733193884ebad8519bc50f0ea6f9eb71aec4f3756462d0aa2",
+      "checked": 5,
+      "qualifiedSides": 0,
+      "attemptJobs": [
+        "20261210-150000-lean-codec-earlier-00000001",
+        "20261210-160000-lean-codec-first-use-first-00461451"
+      ],
+      "attemptRuns": [
+        "completed",
+        "completed"
+      ],
+      "reviewSha256": "75f4912efc9589dbef93091da196f7d4b4e245ecb63128042d0f6821398030c2"
+    },
+    "reverseFirst": {
+      "state": "reported",
+      "run": "completed",
+      "modelSha256": "85063f73e2e7fc3733193884ebad8519bc50f0ea6f9eb71aec4f3756462d0aa2",
+      "checked": 5,
+      "qualifiedSides": 0,
+      "attemptJobs": [
+        "20261210-150000-lean-codec-earlier-00000001",
+        "20261210-160000-lean-codec-first-use-first-00461451"
+      ],
+      "attemptRuns": [
+        "awaiting collection",
+        "completed"
+      ],
+      "reviewSha256": "9d89ca4a54ca0e4aa89eb4908917254d7d4ef5c5778fd646d00d4bdf9e76fc15"
+    },
+    "reverseFinal": {
+      "state": "reported",
+      "run": "completed",
+      "modelSha256": "85063f73e2e7fc3733193884ebad8519bc50f0ea6f9eb71aec4f3756462d0aa2",
+      "checked": 5,
+      "qualifiedSides": 0,
+      "attemptJobs": [
+        "20261210-150000-lean-codec-earlier-00000001",
+        "20261210-160000-lean-codec-first-use-first-00461451"
+      ],
+      "attemptRuns": [
+        "completed",
+        "completed"
+      ],
+      "reviewSha256": "75f4912efc9589dbef93091da196f7d4b4e245ecb63128042d0f6821398030c2"
+    },
+    "redeliveredFinal": {
+      "state": "reported",
+      "run": "completed",
+      "modelSha256": "85063f73e2e7fc3733193884ebad8519bc50f0ea6f9eb71aec4f3756462d0aa2",
+      "checked": 5,
+      "qualifiedSides": 0,
+      "attemptJobs": [
+        "20261210-150000-lean-codec-earlier-00000001",
+        "20261210-160000-lean-codec-first-use-first-00461451"
+      ],
+      "attemptRuns": [
+        "completed",
+        "completed"
+      ],
+      "reviewSha256": "75f4912efc9589dbef93091da196f7d4b4e245ecb63128042d0f6821398030c2"
+    },
+    "orderIndependent": true,
+    "redeliveryIdempotent": true
+  }
+}

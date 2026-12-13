@@ -1,0 +1,213 @@
+{
+  "schema": "project-pr-review/v1",
+  "evidenceKind": "lean-kernel/v1",
+  "kind": "release",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/commons-codec/compare/af7b94750e2178b8437d9812b28e36ac87a455f2...c89d2af770f05457fbefa5fb4713c888bf177fb2",
+  "assessment": "h4-codec-seed-substituted-wrapper",
+  "revisions": {
+    "parent": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+    "fix": "c89d2af770f05457fbefa5fb4713c888bf177fb2"
+  },
+  "recipe": "codec-seed-128/v1",
+  "attempts": [
+    {
+      "job": "20261213-062800-h4-codec-seed-substi-first-48c67be0",
+      "attempt": "20261213-062800-h4-codec-seed-substi-first-48c67be0.001.a8419c",
+      "source": "ddf99986ea83ddcbc79cd75e1344e3c4e4c07030",
+      "collectorSha256": "c68c0457544e61e52d9b43dba52961d2b92b46b254f577d02fdd1c67f93838a8",
+      "collector": "verification/results/2026/12/13/20261213-062800-h4-codec-seed-substi-first-48c67be0/result.json",
+      "startedAt": "2026-12-13T06:31:58+00:00",
+      "finishedAt": "2026-12-13T06:32:51+00:00",
+      "run": "completed",
+      "firstBlocker": null,
+      "receipts": {
+        "model": {
+          "path": "proofs/models/00b4e4877f3aac9b8ba66505ca23747539472a64d43efb1c644a7ae34362e2c3.json",
+          "sha256": "00b4e4877f3aac9b8ba66505ca23747539472a64d43efb1c644a7ae34362e2c3"
+        },
+        "parent": {
+          "path": "proofs/applications/d91b4d733ceeae64c6e51f45b06212a64f237516e89f9bcfc684963b62527e86.json",
+          "sha256": "d91b4d733ceeae64c6e51f45b06212a64f237516e89f9bcfc684963b62527e86"
+        },
+        "fix": {
+          "path": "proofs/applications/41490073cfb6c449d3929a00c3778fcd61d1d7e26658e2b40bdd2fd72dadcb23.json",
+          "sha256": "41490073cfb6c449d3929a00c3778fcd61d1d7e26658e2b40bdd2fd72dadcb23"
+        }
+      },
+      "raw": "runs/20261213-062800-h4-codec-seed-substi-first-48c67be0/model.json",
+      "reusedModel": {
+        "case": "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/h4-codec-seed-113-114",
+        "reviewSha256": "785c110fdbbee151c2ceaed38efb866b03164d61ce4c3073222a0baed8763d92",
+        "job": "20261213-060000-h4-codec-seed-113-11-first-8e030315",
+        "collectorSha256": "28e9d092edc9b329e32e6f4219b17dbcad9e9fdd8c6922baaa4e0f837197aea7",
+        "modelReceiptSha256": "00b4e4877f3aac9b8ba66505ca23747539472a64d43efb1c644a7ae34362e2c3"
+      },
+      "kernelExecutions": 0
+    }
+  ],
+  "state": "reported",
+  "metrics": {
+    "attempts": 1,
+    "declarations": 4,
+    "checked": 4,
+    "qualifiedSides": 0
+  },
+  "run": "completed",
+  "model": {
+    "path": "proofs/models/00b4e4877f3aac9b8ba66505ca23747539472a64d43efb1c644a7ae34362e2c3.json",
+    "sha256": "00b4e4877f3aac9b8ba66505ca23747539472a64d43efb1c644a7ae34362e2c3",
+    "id": "2be5ed608c6f5497671dd21627e53b7f2a7f7bb0c50adce62097d9f12c00668c"
+  },
+  "declarations": [
+    {
+      "name": "Seed128.step_inj",
+      "module": "Seed128",
+      "type": "∀ (k : Pair), Injective (fun s => step s k)",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "Seed128.avalanche_inj",
+      "module": "Seed128",
+      "type": "Injective avalanche",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "Seed128.output_inj",
+      "module": "Seed128",
+      "type": "∀ (ks : List Pair) (tail : Pair) (length : W), Injective (output ks tail length)",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "Seed128.signed_seed_boundary",
+      "module": "Seed128",
+      "type": "∀ (ks : List Pair) (tail : Pair) (length : W) (seed : BitVec 32), output ks tail length (seed.signExtend 64) = output ks tail length (seed.zeroExtend 64) ↔ seed.msb = false",
+      "status": "checked",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    }
+  ],
+  "control": {
+    "module": "Seed128",
+    "proposition": "Seed128.output [] (0, 0) 0 (0xffffffffffffffff : Seed128.W) = Seed128.output [] (0, 0) 0 (0xffffffff : Seed128.W)",
+    "status": "false proposition rejected"
+  },
+  "sides": {
+    "parent": {
+      "path": "proofs/applications/d91b4d733ceeae64c6e51f45b06212a64f237516e89f9bcfc684963b62527e86.json",
+      "sha256": "d91b4d733ceeae64c6e51f45b06212a64f237516e89f9bcfc684963b62527e86",
+      "applicationId": "eaa0eef66eae8ff55fb752d50ed86bbf178ba62a6302403fd4aa7258fa1dcded",
+      "revision": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+      "domain": "Arbitrary 16-byte block sequences and 32-bit signed vs unsigned seed extension; arbitrary-length Java loop correspondence open",
+      "status": "open",
+      "firstBlocker": "release 1.14 wrapper bytecode (1.14-unsigned-delegate) and archive bindings verified; arbitrary-length Java loop correspondence to Seed128.output remains open"
+    },
+    "fix": {
+      "path": "proofs/applications/41490073cfb6c449d3929a00c3778fcd61d1d7e26658e2b40bdd2fd72dadcb23.json",
+      "sha256": "41490073cfb6c449d3929a00c3778fcd61d1d7e26658e2b40bdd2fd72dadcb23",
+      "applicationId": "c058af0e1d97f57979ac965f99f611352047dc986f9e9862b9db9b8d083316a5",
+      "revision": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
+      "domain": "Negative trial: 1.14 wrapper supplied for 1.15-locked Seed128 binding",
+      "status": "open",
+      "firstBlocker": "substituted wrapper mismatch: release 1.15 requires 1.15-signed-wrapper, observed 1.14-unsigned-delegate (wrapper instructions=6, jar=a128e4f93fab)"
+    }
+  },
+  "firstBlocker": "release 1.14 wrapper bytecode (1.14-unsigned-delegate) and archive bindings verified; arbitrary-length Java loop correspondence to Seed128.output remains open",
+  "claims": [
+    {
+      "id": "seed-128",
+      "role": "Preservation",
+      "statement": "Verify Codec 1.14 unsigned delegation wrapper on parent side while reusing validated Seed128 model.",
+      "basis": "verification/beyond-jbmc/assurance/seed-sequence/receipt.json",
+      "domain": "Arbitrary 16-byte block sequences and 32-bit signed vs unsigned seed extension; arbitrary-length Java loop correspondence open",
+      "falsifier": "Seed128.output [] (Seed128.signExt (BitVec.ofInt 32 (-1))) = Seed128.output [] (Seed128.zeroExt (BitVec.ofInt 32 (-1)))",
+      "sides": {
+        "parent": {
+          "path": "proofs/applications/d91b4d733ceeae64c6e51f45b06212a64f237516e89f9bcfc684963b62527e86.json",
+          "sha256": "d91b4d733ceeae64c6e51f45b06212a64f237516e89f9bcfc684963b62527e86",
+          "applicationId": "eaa0eef66eae8ff55fb752d50ed86bbf178ba62a6302403fd4aa7258fa1dcded",
+          "revision": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+          "domain": "Arbitrary 16-byte block sequences and 32-bit signed vs unsigned seed extension; arbitrary-length Java loop correspondence open",
+          "status": "open",
+          "firstBlocker": "release 1.14 wrapper bytecode (1.14-unsigned-delegate) and archive bindings verified; arbitrary-length Java loop correspondence to Seed128.output remains open"
+        }
+      }
+    },
+    {
+      "id": "substituted-wrapper",
+      "role": "Preservation",
+      "statement": "Negative control: supply the Codec 1.14 wrapper artifact to a request locked to release 1.15 (1.15-signed-wrapper) and confirm explicit substituted-wrapper refusal.",
+      "basis": "Brief 11 H4 substituted-wrapper negative trial; archive records remain intact.",
+      "domain": "Negative trial: 1.14 wrapper supplied for 1.15-locked Seed128 binding",
+      "falsifier": "Seed128.output [] (Seed128.signExt (BitVec.ofInt 32 (-1))) = Seed128.output [] (Seed128.zeroExt (BitVec.ofInt 32 (-1)))",
+      "sides": {
+        "fix": {
+          "path": "proofs/applications/41490073cfb6c449d3929a00c3778fcd61d1d7e26658e2b40bdd2fd72dadcb23.json",
+          "sha256": "41490073cfb6c449d3929a00c3778fcd61d1d7e26658e2b40bdd2fd72dadcb23",
+          "applicationId": "c058af0e1d97f57979ac965f99f611352047dc986f9e9862b9db9b8d083316a5",
+          "revision": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
+          "domain": "Negative trial: 1.14 wrapper supplied for 1.15-locked Seed128 binding",
+          "status": "open",
+          "firstBlocker": "substituted wrapper mismatch: release 1.15 requires 1.15-signed-wrapper, observed 1.14-unsigned-delegate (wrapper instructions=6, jar=a128e4f93fab)"
+        }
+      }
+    }
+  ],
+  "qualifiedQuestions": [
+    {
+      "id": "seed-128",
+      "role": "Preservation",
+      "statement": "Verify Codec 1.14 unsigned delegation wrapper on parent side while reusing validated Seed128 model.",
+      "domain": "Arbitrary 16-byte block sequences and 32-bit signed vs unsigned seed extension; arbitrary-length Java loop correspondence open",
+      "sides": {
+        "parent": {
+          "path": "proofs/applications/d91b4d733ceeae64c6e51f45b06212a64f237516e89f9bcfc684963b62527e86.json",
+          "sha256": "d91b4d733ceeae64c6e51f45b06212a64f237516e89f9bcfc684963b62527e86",
+          "applicationId": "eaa0eef66eae8ff55fb752d50ed86bbf178ba62a6302403fd4aa7258fa1dcded",
+          "revision": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+          "domain": "Arbitrary 16-byte block sequences and 32-bit signed vs unsigned seed extension; arbitrary-length Java loop correspondence open",
+          "status": "open",
+          "firstBlocker": "release 1.14 wrapper bytecode (1.14-unsigned-delegate) and archive bindings verified; arbitrary-length Java loop correspondence to Seed128.output remains open"
+        }
+      },
+      "verdict": "open",
+      "firstOperation": "release 1.14 wrapper bytecode (1.14-unsigned-delegate) and archive bindings verified; arbitrary-length Java loop correspondence to Seed128.output remains open"
+    },
+    {
+      "id": "substituted-wrapper",
+      "role": "Preservation",
+      "statement": "Negative control: supply the Codec 1.14 wrapper artifact to a request locked to release 1.15 (1.15-signed-wrapper) and confirm explicit substituted-wrapper refusal.",
+      "domain": "Negative trial: 1.14 wrapper supplied for 1.15-locked Seed128 binding",
+      "sides": {
+        "fix": {
+          "path": "proofs/applications/41490073cfb6c449d3929a00c3778fcd61d1d7e26658e2b40bdd2fd72dadcb23.json",
+          "sha256": "41490073cfb6c449d3929a00c3778fcd61d1d7e26658e2b40bdd2fd72dadcb23",
+          "applicationId": "c058af0e1d97f57979ac965f99f611352047dc986f9e9862b9db9b8d083316a5",
+          "revision": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
+          "domain": "Negative trial: 1.14 wrapper supplied for 1.15-locked Seed128 binding",
+          "status": "open",
+          "firstBlocker": "substituted wrapper mismatch: release 1.15 requires 1.15-signed-wrapper, observed 1.14-unsigned-delegate (wrapper instructions=6, jar=a128e4f93fab)"
+        }
+      },
+      "verdict": "open",
+      "firstOperation": "substituted wrapper mismatch: release 1.15 requires 1.15-signed-wrapper, observed 1.14-unsigned-delegate (wrapper instructions=6, jar=a128e4f93fab)"
+    }
+  ],
+  "primaryOutcome": "open",
+  "findings": []
+}
