@@ -1,0 +1,31 @@
+Traceback (most recent call last):
+  File "/srv/in-the-loop/proof-data/work/20261213-174430-pr-lz4-java-181-39dc-review-8d16c7ba/20261213-174430-pr-lz4-java-181-39dc-review-8d16c7ba.001.f1c98d/work/llm-dlc/tools/project_worker.py", line 436, in <module>
+    main(location)
+    ~~~~^^^^^^^^^^
+  File "/srv/in-the-loop/proof-data/work/20261213-174430-pr-lz4-java-181-39dc-review-8d16c7ba/20261213-174430-pr-lz4-java-181-39dc-review-8d16c7ba.001.f1c98d/work/llm-dlc/tools/project_worker.py", line 422, in main
+    worker(plan, handoff, task, asset, out, Path(tmp), result)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/in-the-loop/proof-data/work/20261213-174430-pr-lz4-java-181-39dc-review-8d16c7ba/20261213-174430-pr-lz4-java-181-39dc-review-8d16c7ba.001.f1c98d/work/llm-dlc/tools/project_worker.py", line 259, in run_public
+    measured, result["measurement"] = project_reuse.observed(
+                                      ~~~~~~~~~~~~~~~~~~~~~~^
+        ROOT, out.parent.parent, result["job"], case, out,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        project_reuse.fields(ROOT, result, handoff, release, bound, case),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        lambda: public_comparison.replay(case, record=True, authored=True),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        why_fresh=project_reuse.unbound(runtime, plan))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/in-the-loop/proof-data/work/20261213-174430-pr-lz4-java-181-39dc-review-8d16c7ba/20261213-174430-pr-lz4-java-181-39dc-review-8d16c7ba.001.f1c98d/work/llm-dlc/tools/project_reuse.py", line 263, in observed
+    measured = measure()
+  File "/srv/in-the-loop/proof-data/work/20261213-174430-pr-lz4-java-181-39dc-review-8d16c7ba/20261213-174430-pr-lz4-java-181-39dc-review-8d16c7ba.001.f1c98d/work/llm-dlc/tools/project_worker.py", line 262, in <lambda>
+    lambda: public_comparison.replay(case, record=True, authored=True),
+            ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/in-the-loop/proof-data/work/20261213-174430-pr-lz4-java-181-39dc-review-8d16c7ba/20261213-174430-pr-lz4-java-181-39dc-review-8d16c7ba.001.f1c98d/work/examples/tools/targets/public_comparison.py", line 454, in replay
+    actual = observe(jdk, os.pathsep.join(caller_path), trial, "PublicCaller",
+                     row["args"], providers, label=f"{folder.name} {side} {row['id']}",
+                     service_env=service_env, open_modules=deploy.get("openModules", ()), expected=expected,
+                     **({"prepared":prepared,"bindings":bindings} if prepared is not None else {}))
+  File "/srv/in-the-loop/proof-data/work/20261213-174430-pr-lz4-java-181-39dc-review-8d16c7ba/20261213-174430-pr-lz4-java-181-39dc-review-8d16c7ba.001.f1c98d/work/examples/tools/targets/public_comparison.py", line 248, in observe
+    raise ValueError(f"{label}: {cls} did not load from {required.name}. {detail}")
+ValueError: public parent unsigned: net.jpountz.lz4.LZ4BlockInputStream did not load from lz4-java-base.jar. 
