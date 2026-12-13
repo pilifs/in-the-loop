@@ -34535,6 +34535,12 @@ change `ynxzomklpvsw` · [log `e11d82b4b316`](https://terminalvalue.net/raw-trac
 
 Record the watcher’s progress on the single-agent run setup-hardening before landing its work.
 
+### Record the brief queue's handover
+
+change `ympumlwmnnqs` · [log `e11d82b4b316`](https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/e11d82b4b3165f3f46629d411540d69f8a4339146cbe70e7a988a970fd20939a.jsonl.gz)
+
+The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.
+
 ## Conversation
 
 Each prompt with the final reply to it, shortened where long. The [log](https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/e11d82b4b3165f3f46629d411540d69f8a4339146cbe70e7a988a970fd20939a.jsonl.gz) has every step in between: reasoning, tool calls and their results.
