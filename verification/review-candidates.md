@@ -606,4 +606,4 @@ The plan registered each as a `Remaining defect` and no JVM observation was made
 - <a id="rc-8cee7ad8c2"></a>**`RC-8cee7ad8c2`** · [junit-team/junit-framework #6046](https://github.com/junit-team/junit-framework/pull/6046) · `q5` (Remaining defect) · registered as a defect; not observed
   Both are predicted to reuse the first directory and expose the old marker in the second. Independent random draws permit collisions despite the placeholder’s advertised uniqueness.
   Neither revision was observed.
-  [Review](projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/review.md#remaining-defect--q5)
+  [Review](projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/review.md#remaining-defect--q5) · not in the [newest review](projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/assessments/backlog-13-v1/review.md) of this pair of revisions
