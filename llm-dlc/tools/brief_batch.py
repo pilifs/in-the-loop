@@ -69,7 +69,8 @@ def commission(root, source, name, family, product, options=None):
     if "allReady" in options and type(options["allReady"]) is not bool:
         raise Problem("allReady must be true or false")
     body = source.read_bytes()
-    supplied = urls(body.decode())
+    import durable_brief
+    supplied = urls(durable_brief.strip_for_body(body.decode()))
     requested = options.get("positions", [{"url": url} for url in supplied])
     if len(requested) < 2:
         raise Problem("whole-brief execution needs at least two authorized PR positions")

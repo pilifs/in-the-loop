@@ -406,7 +406,15 @@ def handoff(root, entry):
         if hashlib.sha256(authored).hexdigest() != entry.get("briefSha256"):
             return None, "the registered brief differs from its frozen questions"
         current = (root / entry["copy"]).read_bytes()
-        if current.split(b"\n## Setup record", 1)[0].rstrip() != authored.split(b"\n## Setup record", 1)[0].rstrip():
+        import durable_brief
+        cur_txt = current.decode("utf-8", errors="replace")
+        auth_txt = authored.decode("utf-8", errors="replace")
+        if durable_brief.is_durable_text(cur_txt) or durable_brief.is_durable_text(auth_txt):
+            cur_body = durable_brief.strip_for_body(cur_txt).split("\n## Setup record", 1)[0].rstrip()
+            auth_body = durable_brief.strip_for_body(auth_txt).split("\n## Setup record", 1)[0].rstrip()
+            if cur_body != auth_body:
+                return None, "the case brief changed after generation"
+        elif current.split(b"\n## Setup record", 1)[0].rstrip() != authored.split(b"\n## Setup record", 1)[0].rstrip():
             return None, "the case brief changed after generation"
         raw = (directory / "handoff.json").read_bytes()
         bound = json.loads(raw)

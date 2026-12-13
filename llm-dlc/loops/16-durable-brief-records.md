@@ -81,3 +81,26 @@ Use one fresh live path for the feature and the following retained examples for 
 [admission]: https://github.com/pilifs/in-the-loop/blob/7039ade9d920538cc84a158320f9b7e52431e6bc/llm-dlc/loops/queue-journal/2026-12-09/20261209T123150.160928Z-8ffba565f5d6.json
 [generation]: https://github.com/pilifs/in-the-loop/blob/7039ade9d920538cc84a158320f9b7e52431e6bc/llm-dlc/loops/queue-journal/2026-12-09/20261209T123150.151086Z-2c8a5e85fd04.json
 [pilot]: https://github.com/pilifs/in-the-loop/blob/7039ade9d920538cc84a158320f9b7e52431e6bc/llm-dlc/loops/in-the-loop-proof-storage-two-drives-brief-results.md
+
+## Review & Fixer Notes
+
+Reviewed `da9e9dfdec26..9e9c8e8f1214` on 2026-12-13. No live starts, proof jobs, pushes or promotions.
+
+### Fixes applied
+
+| Change / commit | Fix and regression coverage |
+|---|---|
+| `zxollkrwuzoo` / `011a8140144d` | Used the worker-view sealed-note index, scrubbed historical sessions and nested fields, required explicit evidence approval, and preserved the original source on repeat sharing. Import preview now flags digest mismatches. |
+| `wxnqutzsyprq` / `1ad2af918abd` | Checked the admitted digest and embedded prompts for ordinary phase starts. Kept unrelated amendments from adopting local templates, preserved multiline prompt files and historical durable exports, and checked the actual launch parsers against the inventory. Corrected the digest documentation and architecture map. |
+| `ttwmlorxotrn` / `0b57ba6bad47` | Bound landings to the launched revision, handled same-second events, recorded failed reviews separately, and kept publication pending. Preserved corrections during delayed delivery and limited mirrored notes to authored prose. |
+| `ywplnqrtxnnz` / `378a5e95fe3a` | Shared PR-list generation inference between migration and admission, including explicit disablement. Checked routing and generated handoffs against the parsed body. |
+
+All 117 tests passed on unchanged files across `test_durable_brief.py`, `test_brief_queue.py`, `test_brief_batch.py`, `test_review_phase.py`, `test_writer_runs.py` and `test_architecture.py` in `llm-dlc/tools/`. Cost inventory lint and the retired-file check passed. The earlier `test_costs.py run --changed` run `1e175536ccdf4ec68c5d99a83ddf6b6b` passed all 120 suites (2,330 tests) but recorded an incomplete result because edits continued during execution.
+
+### Notes / follow-ups
+
+- **Live acceptance.** The smoke in `llm-dlc/tools/test_durable_brief.py` mocks launch. Capture a real post-landing dispatch or continuation and publication receipt when one is due. The bootstrap record in `llm-dlc/loops/records/` re-exported byte-for-byte and all 15 evidence digests matched `9e9c8e8f1214`. Seven files changed during review. Keep that snapshot tied to its original revision. All 17 pilot links still verify.
+- **Concurrent edits and recovery.** In `llm-dlc/tools/durable_brief.py` and `brief_records.py`, atomic replacement alone leaves a race between reading a predecessor and writing a result. Exercise simultaneous amendments and deliveries, interrupted watcher writes and replay. In `brief_queue.py`, check that launch and landing edits reach a scoped commit alongside the journal even without a setup step.
+- **Writer and batch dispatch.** Exercise `writer_runs.py` replacement through the next queue start. Check that the approved bytes, queue metadata and visible copy all advance together. In `batch_queue.py`, verify a moved whole-brief file reuses its identity, frozen roster, preparation controls and external-generation receipt. The ordinary phase tests do not cover that path.
+- **Portability and sharing.** In `llm-dlc/tools/durable_brief.py`, the preview reports workspace presence separately from portability. Check missing tools and workspaces before relying on a positive preview. Review free text and the `--keep-prompts` and `--keep-sessions` options in `brief_records.py` before distributing private material. Automatic masking cannot identify every paraphrase of an evaluator note.
+- **Cost evidence.** `lib/tests/costs.json` estimates the durable suite as unit tier. The staging writer and Git-history cases use subprocesses through helpers. Revisit their tiers with measured observations.

@@ -1,0 +1,146 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a26d76-d8fc-7552-9a77-685c63367850",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the pre-landing FIXER / REVIEW AGENT for `llm-dlc/loops/16-durable-brief-records.md`. You are reviewing the unlanded commits `da9e9dfdec26..9e9c8e8f1214` produced by `durable-brief-records` in",
+  "client": {
+    "tool": "codex",
+    "version": "0.177.4"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-13T03:33:55.716Z",
+  "ended": "2026-12-13T03:56:09.818Z",
+  "duration_seconds": 1334,
+  "stats": {
+    "turns": 1,
+    "api_calls": 158,
+    "tool_calls": 288,
+    "tool_errors": 2,
+    "compactions": 0,
+    "peak_context_tokens": 299778,
+    "usage": {
+      "input_tokens": 264760,
+      "output_tokens": 39970,
+      "cache_read_input_tokens": 34109824,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 158,
+    "Bash": 110,
+    "apply_patch": 20
+  },
+  "files_touched": [
+    "llm-dlc/durable-briefs.md",
+    "llm-dlc/loops/16-durable-brief-records.md",
+    "llm-dlc/tools/brief_queue.py",
+    "llm-dlc/tools/brief_records.py",
+    "llm-dlc/tools/durable_brief.py",
+    "llm-dlc/tools/single_run.py",
+    "llm-dlc/tools/test_durable_brief.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-13T03:33:55.716Z",
+      "ended": "2026-12-13T03:56:09.818Z",
+      "turns": 1,
+      "api_calls": 158,
+      "usage": {
+        "input_tokens": 264760,
+        "output_tokens": 39970,
+        "cache_read_input_tokens": 34109824,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 299778
+    }
+  ],
+  "log": {
+    "sha256": "b8731b3961b9aa93b58e00590782ac5aa345d25b7280786201fe8f5c84103373",
+    "bytes": 3166134,
+    "lines": 1242,
+    "gzip_bytes": 598622,
+    "path": "llm-dlc/traces/01a26d76-d8fc-7552-9a77-685c63367850/logs/b8731b3961b9aa93b58e00590782ac5aa345d25b7280786201fe8f5c84103373.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "zxollkrwuzoolpvzyolkktkvzlrtqtzw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Protect durable brief history and verify shared evidence",
+      "body": "Use the worker-view index and publication checks for sealed notes, withhold old session IDs across amendments and prose, and retain only explicitly approved evidence links. Preserve the source digest across repeated exports and report evidence digest mismatches during import preview. All 17 durable brief tests and test_costs.py lint passed. Both retained records round-tripped through repeated sharing.",
+      "log_sha256": "96059e1bcc14f7fdde2776d0aa4363dedf15de1f0efacfe287ce84a3ade91f2d"
+    },
+    {
+      "change_id": "wxnqutzsyprqzqlpptzlvzknlxrmxmyn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Use the admitted definition and prompts for durable brief phases",
+      "body": "Check the queued digest before using embedded phase prompts, keep template changes out of unrelated amendments, and read the original document when inspecting a historical durable file. Validate missing settings and unknown launch and whole-brief fields. Check the actual launch parsers against the inventory and correct the digest description. The durable brief, single-run and architecture suites passed (18, 50 and 6 tests), as did test_costs.py lint.",
+      "log_sha256": "9ba405dcb93293336da02f73089d70aca25f82b5a8a1ab89fa7fa0fe468c93a5"
+    },
+    {
+      "change_id": "ttwmlorxotrnmpwrystnlotptlrzxuyk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep landing and review receipts bound to the launched revision",
+      "body": "Use leg and launch evidence for the consumed revision and requested resources, leave unknown legacy revisions unset, and distinguish landing from publication. Record a failed review on its own row and mirror just the authored notes. Order same-second launches before landings and merge delayed result fields without replacing newer corrections. All 19 durable brief tests and 12 review phase tests passed, and test_costs.py lint passed.",
+      "log_sha256": "eccb30958b72a84ebe6beeb965927255c51863fa27e9543f449d9b662ad8a597"
+    },
+    {
+      "change_id": "ywplnqrtxnnzyqpxopnuoszwkrtkytro",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve generation policy when migrating pull request lists",
+      "body": "Share list inference between admission and migration, honor disabled generation and product-planning inputs, and check routing, revisions and setup instructions against the authored body. Added coverage for automatic and disabled generation and a URL that appears only in metadata. The six affected suites passed all 117 tests on a stable tree. The cost lint and retired-file checks passed.",
+      "log_sha256": "790983ff4ef1edb7da3b557e8b05f7964c542b7fa5204f50e2bd99548118a306"
+    },
+    {
+      "change_id": "mpxtkxmvwsmspunulmsyrwtqlylkynvp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record pre-landing fixes and follow-ups for Brief 16",
+      "body": "List the four fixes, their verification and the remaining live, recovery and transfer checks in the commissioned brief. The changed-test selector passed all 19 durable brief tests on the updated file. Verified that the queue header and the review notes still parse separately.",
+      "log_sha256": "b8731b3961b9aa93b58e00590782ac5aa345d25b7280786201fe8f5c84103373"
+    }
+  ],
+  "logs": {
+    "790983ff4ef1edb7da3b557e8b05f7964c542b7fa5204f50e2bd99548118a306": {
+      "bytes": 3096558,
+      "lines": 1175,
+      "gzip_bytes": 589892,
+      "url": null
+    },
+    "96059e1bcc14f7fdde2776d0aa4363dedf15de1f0efacfe287ce84a3ade91f2d": {
+      "bytes": 1765532,
+      "lines": 282,
+      "gzip_bytes": 403539,
+      "url": null
+    },
+    "9ba405dcb93293336da02f73089d70aca25f82b5a8a1ab89fa7fa0fe468c93a5": {
+      "bytes": 2569256,
+      "lines": 754,
+      "gzip_bytes": 518744,
+      "url": null
+    },
+    "b8731b3961b9aa93b58e00590782ac5aa345d25b7280786201fe8f5c84103373": {
+      "bytes": 3166134,
+      "lines": 1242,
+      "gzip_bytes": 598622,
+      "url": null
+    },
+    "eccb30958b72a84ebe6beeb965927255c51863fa27e9543f449d9b662ad8a597": {
+      "bytes": 2862556,
+      "lines": 981,
+      "gzip_bytes": 557078,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}

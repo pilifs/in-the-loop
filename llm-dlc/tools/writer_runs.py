@@ -73,14 +73,40 @@ def input_file(authority, raw):
     return path
 
 
+def _brief_custody_bytes(raw: bytes) -> tuple[bytes, dict]:
+    """Extract canonical definition-only bytes for a durable brief so delivery/result annotations never break
+    raw-file launch custody, while legacy briefs keep exact raw-byte custody unchanged."""
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return raw, {}
+    import durable_brief
+    if not durable_brief.is_durable_text(text):
+        return raw, {}
+    try:
+        doc = durable_brief.parse(text, strict=True)
+    except durable_brief.Problem as exc:
+        raise WriterError(f"invalid durable brief: {exc}") from None
+    return (
+        durable_brief.render_definition_only(doc).encode("utf-8"),
+        {
+            "definitionSha256": doc["definitionSha256"],
+            "briefId": doc["header"]["briefId"],
+            "revision": doc["header"]["revision"],
+        },
+    )
+
+
 def freeze_entry(authority, root, entry, source=None):
     source = Path(source or root / entry["copy"])
-    stored = input_file(authority, source.read_bytes())
+    payload_bytes, meta = _brief_custody_bytes(source.read_bytes())
+    stored = input_file(authority, payload_bytes)
     return {
         "digest": stored.name,
         "copy": entry["copy"],
         "generation": entry.get("generation") or 0,
         "prerequisite": entry.get("parked") or entry.get("afterParent"),
+        **meta,
     }
 
 
@@ -108,11 +134,12 @@ def replace_brief(authority, root, name, source, expected):
         if len(matches) != 1:
             raise WriterError("brief replacement needs one named queue entry")
         entry = matches[0]
-        old = entry.get("approvedBrief") or {"digest": hashlib.sha256((root / entry["copy"]).read_bytes()).hexdigest()}
-        if old["digest"] != expected or any(step.endswith("-start") for step in entry.get("done", [])):
+        old = entry.get("approvedBrief") or {"digest": hashlib.sha256(_brief_custody_bytes((root / entry["copy"]).read_bytes())[0]).hexdigest()}
+        expected_ok = old["digest"] == expected or (old.get("definitionSha256") and old["definitionSha256"] == expected)
+        if not expected_ok or any(step.endswith("-start") for step in entry.get("done", [])):
             raise WriterError("brief selection is stale or its generation already started")
         selected = freeze_entry(authority, root, entry, source)
-        selected["replaces"] = expected
+        selected["replaces"] = old["digest"]
         with authority.lock(), authority.ledger() as ledger:
             started = ledger.db.execute(
                 """SELECT 1 FROM commands WHERE kind='ContinueRun'
@@ -126,7 +153,7 @@ def replace_brief(authority, root, name, source, expected):
             current = ledger.selected(group)
             payload = ledger.command(current["command"])["payload"] if current["command"] else {}
             if payload != selected:
-                if payload and payload["digest"] != expected:
+                if payload and payload["digest"] != old["digest"]:
                     raise WriterError("brief selection changed concurrently")
                 ledger.issue(
                     authority.baseline()["repository"],
@@ -151,8 +178,11 @@ def brief_at(authority, root, entry, generation):
             raise WriterError("invalid approved brief identity")
         held = authority.directory / "run-inputs" / selected["digest"]
         if not held.is_file():
-            restored = input_file(authority, (root / copy).read_bytes())
-            if restored.name != selected["digest"]:
+            payload_bytes, meta = _brief_custody_bytes((root / copy).read_bytes())
+            restored = input_file(authority, payload_bytes)
+            if restored.name != selected["digest"] or (
+                selected.get("definitionSha256") and meta.get("definitionSha256") != selected["definitionSha256"]
+            ):
                 raise WriterError("approved brief bytes are missing. Restore their recorded input")
         if hashlib.sha256(held.read_bytes()).hexdigest() != selected["digest"]:
             raise WriterError("approved brief bytes differ from their identity")
@@ -170,20 +200,22 @@ def brief_at(authority, root, entry, generation):
             outside = root / outside
         outside = outside.resolve()
         approved_roots = (root.resolve(), Path.home() / "code/scripts/analysis")
+        path_bytes, path_meta = _brief_custody_bytes(path.read_bytes())
         if outside != path and (
             outside.suffix.lower() not in (".md", ".txt")
             or not any(outside.is_relative_to(allowed) for allowed in approved_roots)
             or not outside.is_file()
-            or outside.read_bytes() != path.read_bytes()
+            or _brief_custody_bytes(outside.read_bytes())[0] != path_bytes
         ):
             raise WriterError("existing queue entry requires an explicit source choice for " + entry["name"])
-        frozen = input_file(authority, path.read_bytes())
+        frozen = input_file(authority, path_bytes)
         payload = {
             "digest": frozen.name,
             "copy": copy,
             "memberGeneration": generation,
             "prerequisite": entry.get("parked") or entry.get("afterParent"),
             "source": authority.ref(LINE),
+            **path_meta,
         }
         return ledger.issue(
             authority.baseline()["repository"],

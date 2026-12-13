@@ -612,8 +612,42 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
             raise Problem("the launch already has a reservation. Reconcile its controller receipt")
     owed = prepare_leg_files(run, new, prompt, given, owes)
     base = change_id(folder)
-    legs = list(data.get("legs") or []) + [{"started": conductor.now(), "first": "the prompt" if prompt or owed else "the continue message",
-                                            "base": base, **({"compactFirst": True} if compact_first else {})}]
+    leg_model = a.model or data.get("model") or MODEL
+    leg_effort = a.effort or data.get("effort") or EFFORT
+    is_durable_leg = bool(queued_as and queued_as.get("definitionSha256"))
+    prior_legs = [dict(x) for x in (data.get("legs") or [])]
+    leg_override = bool(
+        prior_legs
+        and (
+            (data.get("model") and leg_model != data.get("model"))
+            or (data.get("effort") and leg_effort != data.get("effort"))
+            or (data.get("client") and client != data.get("client"))
+        )
+    )
+    if leg_override:
+        for prev in prior_legs:
+            prev.setdefault("client", data.get("client") or client)
+            prev.setdefault("model", data.get("model") or MODEL)
+            prev.setdefault("runs", data.get("runs") or prev["model"])
+            prev.setdefault("effort", data.get("effort") or EFFORT)
+    leg_entry = {
+        "started": conductor.now(),
+        "first": "the prompt" if prompt or owed else "the continue message",
+        "base": base,
+        **({"compactFirst": True} if compact_first else {}),
+    }
+    if is_durable_leg or leg_override:
+        leg_entry.update({
+            "client": client,
+            "model": leg_model,
+            "runs": resolved["model"],
+            "effort": leg_effort,
+        })
+    if queued_as and queued_as.get("definitionSha256"):
+        leg_entry["definitionSha256"] = queued_as["definitionSha256"]
+    if queued_as and queued_as.get("briefRevision") is not None:
+        leg_entry["briefRevision"] = queued_as["briefRevision"]
+    legs = prior_legs + [leg_entry]
     if claimed is not None:
         run.update(scope=claimed)   # the landing reads the case from here, and refuses a marker that names another (landing.integrate)
     if narrowed is not None:
@@ -1800,6 +1834,28 @@ def with_notes(text: str, notes: str) -> str:
     return text.rstrip() + "\n\n" + notes + "\n"
 
 
+def phase_template(run: Run, args: argparse.Namespace, phase: str, path: str) -> str:
+    """Use the two admitted sections with the same placeholder expansion as legacy templates."""
+    queued = start_queue_record(args, {}) or {}
+    if not queued.get("definitionSha256"):
+        return (run.root / path).read_text()
+    import durable_brief
+    import queue_settings
+    source = args.input if phase == "generate" else args.brief
+    try:
+        doc = durable_brief.read_admitted(run.root / source, queued["definitionSha256"])
+        texts = doc["definition"]["prompts"].get(phase) or {}
+        if not texts.get("first") or not texts.get("continue"):
+            raise Problem(f"prompts.{phase}: the admitted brief is missing its first or continue text")
+        if phase == "generate" and texts.get("handoffSha256"):
+            handoff = run.root / GENERATE_KINDS[args.kind][1]
+            if durable_brief.sha256_bytes(handoff.read_bytes()) != texts["handoffSha256"]:
+                raise Problem(f"prompts.generate.handoffSha256: {handoff} differs from the admitted handoff")
+    except (OSError, queue_settings.Problem) as exc:
+        raise Problem(str(exc)) from None
+    return f"## First text\n\n{texts['first']}\n\n## Continue message\n\n{texts['continue']}\n"
+
+
 def cmd_setup(run: Run, a: argparse.Namespace) -> int:
     data = run.read()
     texts = a.prompt or a.prompt_file or getattr(a, "continue") or a.continue_file
@@ -1812,7 +1868,7 @@ def cmd_setup(run: Run, a: argparse.Namespace) -> int:
     if not a.brief:
         raise Problem("a setup phase is for a brief: --brief FILE")
     try:
-        template = (run.root / SETUP_TEMPLATE).read_text()
+        template = phase_template(run, a, "setup", SETUP_TEMPLATE)
     except OSError:
         raise Problem(f"no {SETUP_TEMPLATE} in {run.root}: this checkout is on a line from before setup phases")
     brief = brief_named(run, a.brief, a.workspace)
@@ -1879,7 +1935,7 @@ def cmd_generate(run: Run, a: argparse.Namespace) -> int:
         raise Problem(f"a generation run's texts are {template_name}'s: change the template, or `start` a run with "
                       f"texts of your own")
     try:
-        template = (run.root / template_name).read_text()
+        template = phase_template(run, a, "generate", template_name)
     except OSError:
         raise Problem(f"no {template_name} in {run.root}: this checkout is on a line from before generation phases of kind {kind}")
     if not (run.root / handoff).is_file():
@@ -1942,7 +1998,7 @@ def cmd_review(run: Run, a: argparse.Namespace) -> int:
     if not a.brief:
         raise Problem("a review phase is for a brief: --brief FILE")
     try:
-        template = (run.root / REVIEW_TEMPLATE).read_text()
+        template = phase_template(run, a, "review", REVIEW_TEMPLATE)
     except OSError:
         raise Problem(f"no {REVIEW_TEMPLATE} in {run.root}: this checkout is on a line from before pre-landing review phases")
     brief = brief_named(run, a.brief, a.workspace)
@@ -2010,10 +2066,29 @@ def cmd_notes(run: Run, targets: list[str]) -> int:
     changed = []
     for path in files:
         old = path.read_text()
-        new = with_notes(old, notes)
-        if new != old:
-            path.write_text(new)
-            changed.append(path)
+        import durable_brief
+        if durable_brief.is_durable_text(old):
+            doc = durable_brief.parse(old, strict=True, root=run.root)
+            new_body = with_notes(doc["body"], notes)
+            if durable_brief.normalize_body(new_body) != doc["body"]:
+                amended = durable_brief.amend(
+                    doc,
+                    expected=doc["definitionSha256"],
+                    actor=f"single_run.py notes {run.name}",
+                    reason=f"Record setup handoff from {setup['record']}",
+                    kind="setup-handoff",
+                    body=new_body,
+                    lineage_updates={"preSetupSha256": doc["definition"]["identity"]["lineage"].get("preSetupSha256") or doc["definitionSha256"]},
+                    event_ref=setup["record"],
+                    root=run.root,
+                )
+                durable_brief.write_atomic(path, amended["raw"])
+                changed.append(path)
+        else:
+            new = with_notes(old, notes)
+            if new != old:
+                path.write_text(new)
+                changed.append(path)
     inside = [str(f.resolve().relative_to(run.root.resolve())) for f in changed if f.resolve().is_relative_to(run.root.resolve())]
     print(json.dumps({"notes": str(record), "files": [str(f) for f in files], "changed": [str(f) for f in changed],
                       **({"next": f"commit {' '.join(inside)} with `sync.py commit --only`"} if inside else {})}, indent=1))
@@ -2038,7 +2113,7 @@ def cmd_list(root: Path) -> int:
     return 0
 
 
-def main(argv: list[str] | None = None, root: Path = REPO) -> int:
+def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--root", type=Path, help=argparse.SUPPRESS)  # the detached loop's, and the tests'
     sub = ap.add_subparsers(dest="command", required=True)
@@ -2133,7 +2208,11 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
     h.add_argument("start")
     sub.add_parser("loop").add_argument("name")  # the detached process of a run: `start` runs it
     sub.add_parser("list", help="the runs this checkout knows")
-    args = ap.parse_args(argv)
+    return ap
+
+
+def main(argv: list[str] | None = None, root: Path = REPO) -> int:
+    args = build_parser().parse_args(argv)
     root = (args.root or root).resolve()
     try:
         if args.command == "list":

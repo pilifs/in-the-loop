@@ -251,8 +251,14 @@
           "required": ["digest", "copy", "generation"],
           "properties": {
             "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
-            "copy": {"type": "string"}
+            "copy": {"type": "string"},
+            "definitionSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+            "briefId": {"type": "string"},
+            "revision": {"type": "integer"}
           }
+        },
+        "durableBrief": {
+          "type": "object"
         },
         "copy": {
           "type": "string"

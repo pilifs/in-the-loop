@@ -436,6 +436,7 @@ class EntryFields(TypedDict, total=False):
     wholeBrief: dict
     ownedCases: list[str]
     approvedBrief: dict
+    durableBrief: dict
     jobObservations: list
     added: str
     agent: dict

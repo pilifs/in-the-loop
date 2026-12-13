@@ -1,0 +1,197 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "e8f44f09-b8e5-4866-bcdc-de8b1923af95",
+  "status": "ended",
+  "title": null,
+  "first_prompt": "Review and implement `~/code/scripts/analysis/16-durable-brief-records.md`. Be aspirational with how you approach the work to maximize quality and efficiency.\n\nI trust you to carry this brief through ",
+  "client": {
+    "tool": "agy",
+    "version": null
+  },
+  "models": [
+    "gemini-4-neon"
+  ],
+  "started": "2026-12-13T02:30:50Z",
+  "ended": "2026-12-13T03:31:28Z",
+  "duration_seconds": 3638,
+  "stats": {
+    "turns": 2,
+    "api_calls": 96,
+    "tool_calls": 145,
+    "tool_errors": 5,
+    "compactions": 1,
+    "peak_context_tokens": 509202,
+    "usage": {
+      "input_tokens": 1099029,
+      "output_tokens": 198735,
+      "cache_read_input_tokens": 24460558,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Read": 68,
+    "Bash": 35,
+    "Edit": 27,
+    "Write": 5,
+    "update_steps": 5,
+    "manage_task": 3,
+    "Agent": 2
+  },
+  "files_touched": [
+    "ARCHITECTURE.md",
+    "llm-dlc/durable-briefs.md",
+    "llm-dlc/loops/16-durable-brief-records-results.md",
+    "llm-dlc/tools/batch_queue.py",
+    "llm-dlc/tools/brief_batch.py",
+    "llm-dlc/tools/brief_queue.py",
+    "llm-dlc/tools/brief_records.py",
+    "llm-dlc/tools/durable_brief.py",
+    "llm-dlc/tools/proof_line.py",
+    "llm-dlc/tools/queue.schema.json",
+    "llm-dlc/tools/queue_settings.py",
+    "llm-dlc/tools/queue_state.py",
+    "llm-dlc/tools/single_run.py",
+    "llm-dlc/tools/test_durable_brief.py",
+    "llm-dlc/tools/writer_runs.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-13T02:30:50Z",
+      "ended": "2026-12-13T02:52:41Z",
+      "turns": 1,
+      "api_calls": 34,
+      "usage": {
+        "input_tokens": 517831,
+        "output_tokens": 141902,
+        "cache_read_input_tokens": 11933086,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 509202
+    },
+    {
+      "index": 1,
+      "started": "2026-12-13T02:52:41Z",
+      "ended": "2026-12-13T03:31:28Z",
+      "turns": 1,
+      "api_calls": 62,
+      "usage": {
+        "input_tokens": 581198,
+        "output_tokens": 56833,
+        "cache_read_input_tokens": 12527472,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 306288
+    }
+  ],
+  "log": {
+    "sha256": "c728356aca1f806755c03308df335263f6bed151c4097564d30e295d27967467",
+    "bytes": 2151362,
+    "lines": 259,
+    "gzip_bytes": 573644,
+    "path": "llm-dlc/traces/e8f44f09-b8e5-4866-bcdc-de8b1923af95/logs/c728356aca1f806755c03308df335263f6bed151c4097564d30e295d27967467.jsonl.gz"
+  },
+  "subagents": [
+    {
+      "agent": "6562630b-22ed-4313-b732-e39bca38bef9",
+      "models": [
+        "gemini-4-neon"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 20,
+        "tool_calls": 75,
+        "tool_errors": 1,
+        "compactions": 1,
+        "peak_context_tokens": 512340,
+        "usage": {
+          "input_tokens": 573362,
+          "output_tokens": 23114,
+          "cache_read_input_tokens": 3324399,
+          "cache_creation_input_tokens": 0
+        }
+      },
+      "log": {
+        "sha256": "cdb97ff9b3c9b1e0af3994efc434f02df1044ab35d37731d7e1c647a16fb0ed6",
+        "bytes": 1866208,
+        "lines": 97,
+        "gzip_bytes": 556452,
+        "path": "llm-dlc/traces/e8f44f09-b8e5-4866-bcdc-de8b1923af95/logs/cdb97ff9b3c9b1e0af3994efc434f02df1044ab35d37731d7e1c647a16fb0ed6.jsonl.gz"
+      }
+    },
+    {
+      "agent": "6e669d29-8887-4cda-abaa-e149ace9c911",
+      "models": [
+        "gemini-4-neon"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 30,
+        "tool_calls": 92,
+        "tool_errors": 3,
+        "compactions": 0,
+        "peak_context_tokens": 293822,
+        "usage": {
+          "input_tokens": 331802,
+          "output_tokens": 42644,
+          "cache_read_input_tokens": 3608205,
+          "cache_creation_input_tokens": 0
+        }
+      },
+      "log": {
+        "sha256": "933440254b05716c4aebd506f10ce4b16e182b0de6135cdbec6d449da2646945",
+        "bytes": 756468,
+        "lines": 123,
+        "gzip_bytes": 190480,
+        "path": "llm-dlc/traces/e8f44f09-b8e5-4866-bcdc-de8b1923af95/logs/933440254b05716c4aebd506f10ce4b16e182b0de6135cdbec6d449da2646945.jsonl.gz"
+      }
+    }
+  ],
+  "commits": [
+    {
+      "change_id": "mxpuplptkquumvnpvpnlxmrntuolupno",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Implement durable brief records (durable-brief/v1)",
+      "body": "Add the durable-brief/v1 + durable-brief-delivery/v1 Markdown format (llm-dlc/tools/durable_brief.py) and operator CLI / O(1) watcher delivery hooks (llm-dlc/tools/brief_records.py, exposed via brief_queue.py brief) so a brief carries its identity, lineage, instructions, complete effective settings with per-choice origins, embedded multiline prompt templates, runtime bindings, append-only changelog, and runs/results in one file while keeping legacy queue.KEY: and headerless briefs working unchanged.\n\nKey changes:\n- Definition-only digest (definitionSha256) excludes its own frontmatter field and the delivery/results block so launch receipts, runtime bindings, and delayed results never alter the consumed definition.\n- Queue/watcher integration (brief_queue.py, queue_settings.py, queue_state.py, queue.schema.json, single_run.py, proof_line.py, brief_batch.py, batch_queue.py): settingsBy='durable' ambient-defaults immunity with explicit adopt-defaults, (briefId, revision, definitionSha256) dedup and conflict detection across renames/moves, predecessor-checked amendments with 3-way conflict reconciliation, body-only H1/PR validation on generated durable briefs, per-leg model/effort/definition recording, and Brief 17 whole-brief + review* + agy session bindings.\n- Canonical writer custody reconciliation (writer_runs.py): freeze_entry, brief_at, and replace_brief freeze/verify definition-only bytes for durable-brief/v1 while keeping raw-byte custody for legacy briefs, verified on an isolated staging canonical writer (Outage) with N166 run-input checks.\n- Shareable export (--shareable) enforces privacy, local-trace, and worker_view sealed.json embargo boundaries across current and historical changelog values with explicit withheld labels while preserving source revision/digest, outer-job receipts, and approved evidence links.\n- Documentation & release-gate records: llm-dlc/durable-briefs.md, ARCHITECTURE.md, llm-dlc/loops/16-durable-brief-records-results.md, llm-dlc/loops/records/16-durable-brief-records-runnable.md, and llm-dlc/loops/records/in-the-loop-proof-storage-two-drives-shareable.md.\n\nVerified with:\n- python3 lib/tools/test_costs.py run --changed (run be87102e507f4a5ab2b952a3bc79dd3c): 120/120 suites passed, 2,328 tests executed, 0 failures, 0 skips.\n- Post-polish direct suites (test_durable_brief, test_architecture, test_queue_state, test_queue_kinds, test_brief_batch, test_writer_runs, test_brief_queue, verification/test_workflow_replay.py): 136/136 tests passed.\n- python3 lib/tools/test_costs.py lint (exit 0) and python3 llm-dlc/tools/retired.py check (0 problems).\n- Clean-checkout and host CLI inspect, diff (Kafka 5af6253766 vs 3adf934445), export, and import-preview checks (zero side effects; 15/15 and 17/17 evidence links verified by SHA-256).",
+      "log_sha256": "ce468b39d020b6b5e76fd89aa25d9aee7a6af077c9d0ca38be6022776466eb25"
+    },
+    {
+      "change_id": "zxollkrwuzoolpvzyolkktkvzlrtqtzw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Protect durable brief history and verify shared evidence",
+      "body": "Use the worker-view index and publication checks for sealed notes, withhold old session IDs across amendments and prose, and retain only explicitly approved evidence links. Preserve the source digest across repeated exports and report evidence digest mismatches during import preview. All 17 durable brief tests and test_costs.py lint passed. Both retained records round-tripped through repeated sharing.",
+      "log_sha256": "c728356aca1f806755c03308df335263f6bed151c4097564d30e295d27967467"
+    }
+  ],
+  "logs": {
+    "933440254b05716c4aebd506f10ce4b16e182b0de6135cdbec6d449da2646945": {
+      "bytes": 756468,
+      "lines": 123,
+      "gzip_bytes": 190480,
+      "url": null
+    },
+    "c728356aca1f806755c03308df335263f6bed151c4097564d30e295d27967467": {
+      "bytes": 2151362,
+      "lines": 259,
+      "gzip_bytes": 573644,
+      "url": null
+    },
+    "cdb97ff9b3c9b1e0af3994efc434f02df1044ab35d37731d7e1c647a16fb0ed6": {
+      "bytes": 1866208,
+      "lines": 97,
+      "gzip_bytes": 556452,
+      "url": null
+    },
+    "ce468b39d020b6b5e76fd89aa25d9aee7a6af077c9d0ca38be6022776466eb25": {
+      "bytes": 2041831,
+      "lines": 234,
+      "gzip_bytes": 552417,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}
