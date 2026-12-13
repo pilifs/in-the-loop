@@ -1,0 +1,60 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-060549-resolve-6ccc761fc2f1-lucene-wire-inputs",
+  "title": "Resolve readiness 6ccc761fc2f1: lucene-wire-inputs: wire-jars-and-lean (builds)",
+  "description": "Makes the operation in verification/readiness/6ccc761fc2f1db639e1bebccd4a76aae0230719b4789723cbf354fdc4dad1e64.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261213-053800-lean-live-hardening-lucene-wire-inputs-w-f3207e3e, 20261213-060000-h3-lucene-frame-indu-first-0252018c, 20261213-060000-h3-lucene-wire-recor-first-a11b716f, 20261213-060100-h3-lucene-broken-imp-first-da56c875.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "6ccc761fc2f1db639e1bebccd4a76aae0230719b4789723cbf354fdc4dad1e64"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261213-053800-lean-live-hardening-lucene-wire-inputs-w-f3207e3e",
+      "20261213-060000-h3-lucene-frame-indu-first-0252018c",
+      "20261213-060000-h3-lucene-wire-recor-first-a11b716f",
+      "20261213-060100-h3-lucene-broken-imp-first-da56c875"
+    ],
+    "paths": [
+      "verification/readiness/6ccc761fc2f1db639e1bebccd4a76aae0230719b4789723cbf354fdc4dad1e64.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "lucene-wire-inputs",
+  "submitted": {
+    "at": "2026-12-13T06:05:49+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the in-the-loop-lean-live-hardening-5 run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "49fde627465f03f1dc2e0f58bff858531e3c2f2e"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "2m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/6ccc761fc2f1db639e1bebccd4a76aae0230719b4789723cbf354fdc4dad1e64.json --receipt verification/readiness/receipts/6ccc761fc2f1db639e1bebccd4a76aae0230719b4789723cbf354fdc4dad1e64.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/6ccc761fc2f1db639e1bebccd4a76aae0230719b4789723cbf354fdc4dad1e64.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

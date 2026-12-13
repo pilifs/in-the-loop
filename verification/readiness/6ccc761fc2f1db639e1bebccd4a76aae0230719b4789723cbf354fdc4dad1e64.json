@@ -1,0 +1,64 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "Every original release JAR, JDK 21, and the Lean 4.36.0 installation are read-only inputs held to their archived digests with zero network fetches."
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "lucene-wire-inputs: wire-jars-and-lean (builds)",
+  "consumer": "lucene-wire-inputs",
+  "describes": {
+    "batch": "lean-live-hardening-inputs",
+    "case": "lucene-wire-inputs",
+    "project": "https://github.com/pilifs/in-the-loop.git",
+    "revisions": {
+      "baseline": "c7f85a2b867b8c0d642c5dd4c99cff53c546e90c"
+    },
+    "task": "wire-jars-and-lean",
+    "jdk": "jdk-21.0.13-9"
+  },
+  "level": "builds",
+  "repositories": [],
+  "reads": [
+    {
+      "path": "~/.cache/in-the-loop/beyond-jbmc/releases/lucene-core-8.11.0/lib/lucene-core-8.11.0.jar",
+      "sha256": "5069436519426486f74a84a77763895ec9ace807929dc931ab36760893cb8267"
+    },
+    {
+      "path": "~/.cache/in-the-loop/beyond-jbmc/releases/lucene-core-9.0.0/lib/lucene-core-9.0.0.jar",
+      "sha256": "f03aa0afc676ac80d111189c235974e6f4c628182e511aeb7e58b01db577c91a"
+    },
+    "~/code/in-the-loop/.git",
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.elan/toolchains/leanprover--lean4---v4.36.0",
+      "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/lean-live-hardening-inputs/input-lock.json",
+    "entries": [
+      "revision:in-the-loop@c7f85a2b867b8c0d642c5dd4c99cff53c546e90c",
+      "tool:jdk-21.0.13-9",
+      "tool:lean-4.36.0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "verify-lucene-wire-inputs",
+        "run": "python3 verification/setups/lean-live-hardening-inputs/inspect_inputs.py lucene"
+      }
+    ]
+  },
+  "outputs": [
+    "lucene-wire.json"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "2m"
+  }
+}
