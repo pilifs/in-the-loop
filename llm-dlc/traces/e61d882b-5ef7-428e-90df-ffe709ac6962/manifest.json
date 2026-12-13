@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-13T14:05:11.180Z",
-  "duration_seconds": 2251648,
+  "ended": "2026-12-13T14:08:40.212Z",
+  "duration_seconds": 2251857,
   "stats": {
     "turns": 857,
-    "api_calls": 9656,
-    "tool_calls": 8365,
+    "api_calls": 9658,
+    "tool_calls": 8366,
     "tool_errors": 79,
     "compactions": 34,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 122675,
-      "output_tokens": 6485821,
-      "cache_read_input_tokens": 3098269963,
-      "cache_creation_input_tokens": 18471032
+      "input_tokens": 122681,
+      "output_tokens": 6486713,
+      "cache_read_input_tokens": 3099184376,
+      "cache_creation_input_tokens": 18473255
     }
   },
   "tools": {
-    "Bash": 7544,
+    "Bash": 7545,
     "SendMessage": 283,
     "Edit": 132,
     "Read": 109,
@@ -668,24 +668,24 @@
     {
       "index": 34,
       "started": "2026-12-12T22:28:47.392Z",
-      "ended": "2026-12-13T14:05:11.180Z",
+      "ended": "2026-12-13T14:08:40.212Z",
       "turns": 15,
-      "api_calls": 219,
+      "api_calls": 221,
       "usage": {
-        "input_tokens": 524,
-        "output_tokens": 147966,
-        "cache_read_input_tokens": 60976126,
-        "cache_creation_input_tokens": 439816
+        "input_tokens": 530,
+        "output_tokens": 148858,
+        "cache_read_input_tokens": 61890539,
+        "cache_creation_input_tokens": 442039
       },
-      "peak_context_tokens": 456582
+      "peak_context_tokens": 458805
     }
   ],
   "log": {
-    "sha256": "2822962b30ff09261e22bda0fab77d6f83e980c7f98ac56d10092d4dd491380d",
-    "bytes": 176288499,
-    "lines": 86068,
-    "gzip_bytes": 30505651,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/2822962b30ff09261e22bda0fab77d6f83e980c7f98ac56d10092d4dd491380d.jsonl.gz"
+    "sha256": "6da3b20fd38aae38db820820f61cb03adb7077df2736c10bc946afd90dc9ee5f",
+    "bytes": 176310257,
+    "lines": 86088,
+    "gzip_bytes": 30509022,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/6da3b20fd38aae38db820820f61cb03adb7077df2736c10bc946afd90dc9ee5f.jsonl.gz"
   },
   "subagents": [
     {
@@ -42345,6 +42345,14 @@
       "summary": "Park the family proof-follow-ups-2",
       "body": "`brief_queue.py families park`: the family proof-follow-ups-2 is given no turn until the queue entry proof-backlog-sweep is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: Brief 12b, queued at the user's word relayed by the advisor session (2026-12-13 ~14:10Z: 'Ask the watcher to place it next in the queue. No need to wait for my approval'). 'Next' read as the next family after the active one (13, proof-backlog-sweep, in setup), without interrupting 13 and ahead of Kafka. A new non-PR-link brief takes no free turn (the user's admission rule, 2026-12-09), so it starts once 13 lands.",
       "log_sha256": "2822962b30ff09261e22bda0fab77d6f83e980c7f98ac56d10092d4dd491380d"
+    },
+    {
+      "change_id": "lsmlwzmlsktytzonnnpnoprvowpvuomw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261213-134000-proof-backlog-sweep-jackson-databind-604-5ea815c5: passed: 3 passed step(s) in 4m09s, peak 1.4 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261213-135444-resolve-a47bfeee681f-jackson-databind-60: passed: 1 passed step(s) in 3m47s, peak 2.1 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the proof-backlog-sweep-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "6da3b20fd38aae38db820820f61cb03adb7077df2736c10bc946afd90dc9ee5f"
     }
   ],
   "logs": {
@@ -46285,6 +46293,12 @@
       "gzip_bytes": 19076331,
       "url": null,
       "resealed": "909b6916c5001b75e49a1cf96713884751d4866c1898d79da979904bdeb3dd16"
+    },
+    "6da3b20fd38aae38db820820f61cb03adb7077df2736c10bc946afd90dc9ee5f": {
+      "bytes": 176310257,
+      "lines": 86088,
+      "gzip_bytes": 30509022,
+      "url": null
     },
     "6da3e8712251df1238d1dbfe5576b1c5414e52c3eb4a15b9cfc98412d34d817a": {
       "bytes": null,
