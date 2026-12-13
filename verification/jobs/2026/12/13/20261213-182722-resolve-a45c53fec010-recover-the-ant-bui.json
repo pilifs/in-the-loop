@@ -1,0 +1,59 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-182722-resolve-a45c53fec010-recover-the-ant-bui",
+  "title": "Resolve readiness a45c53fec010: Recover the Ant builds of the proposed pair from the verified upstream test run. Check the intermediate and release archives against their receipts.",
+  "description": "Makes the operation in verification/readiness/a45c53fec0101073cefd8023ada37e29bf725fe6910bd1cea3167cc9502e2dc8.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261213-174430-pr-lz4-java-181-39dc-pr-181-original-arch-536fec21, 20261213-181124-proof-follow-ups-2-r-lz4-71fdb3af, 20261213-181923-cross-read-lz4-java-releases-and-pr-181-2c418aabf3ba.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "a45c53fec0101073cefd8023ada37e29bf725fe6910bd1cea3167cc9502e2dc8"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261213-174430-pr-lz4-java-181-39dc-pr-181-original-arch-536fec21",
+      "20261213-181124-proof-follow-ups-2-r-lz4-71fdb3af",
+      "20261213-181923-cross-read-lz4-java-releases-and-pr-181-2c418aabf3ba"
+    ],
+    "paths": [
+      "verification/readiness/a45c53fec0101073cefd8023ada37e29bf725fe6910bd1cea3167cc9502e2dc8.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "pr-181",
+  "submitted": {
+    "at": "2026-12-13T18:27:22+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the proof-follow-ups-2 run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "66a6e0ec7fb1245cbc264f23e8fa8f0f434114ae"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "2m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/a45c53fec0101073cefd8023ada37e29bf725fe6910bd1cea3167cc9502e2dc8.json --receipt verification/readiness/receipts/a45c53fec0101073cefd8023ada37e29bf725fe6910bd1cea3167cc9502e2dc8.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/a45c53fec0101073cefd8023ada37e29bf725fe6910bd1cea3167cc9502e2dc8.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
