@@ -69,6 +69,15 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
       - The domain workspace was made before the line moved under it: maintenance's generated commits (metrics, inventories, candidate pages) and the watcher's collected results land on the line throughout a run. So the check fails for any run longer than a few minutes.
       - The queue then landed 13b with a `pre-landing review warning`, as designed for a review that cannot start.
     - **So, at present, no product brief gets its pre-landing review on the writer line.** Brief 19 (setup-hardening), started at 20:08, will meet the same check unless it is fixed first. Needed: the review launch takes the domain workspace's own parent (or rebases it onto the tip) rather than the current tip (main:2).
+  - **9. Two delivery faults, seen at 21:55 UTC.**
+    - **A projections delivery has retried 35 times over four hours.** The error is "collector path and receipt identify different jobs" (`writer_projections.schedule`, line 56).
+      - The scheduler takes every changed path under `verification/results/` that ends in `/result.json` as a job's receipt. A job's own outputs can hold a file of that name too.
+      - Brief 13's two Gradle #39630 architect jobs (`20261213-143500-backlog-13-architect-{fix,parent}-*`) carry one under `outputs/verification/projects/.../runs/JOB/result.json`, with no `id`. So the event can never settle.
+      - Needed: match only `verification/results/YYYY/MM/DD/JOB/result.json`.
+    - **Operator deliveries are never attempted.** At 21:55 these were pending with 0 tries, the oldest about four hours: 4 `launch` (ContinueRun), 2 `wake-queue` (AgentLegEnded), 2 `poll` (OrdinaryPollDue) and 12 `review-intake` (ReviewEvidenceAvailable).
+      - The queue ran on `brief_queue.py` and `single_run.py`, so nothing drains them.
+      - The watcher deliberately left `launch` alone, since it could start agent runs.
+      - Needed (main:2): say which operator drains these on the writer line, or whether they may be retired while the queue runs on its own path.
 
 ### VF-130: a failed job that wrote none of its declared outputs is counted as a job-outputs original with custody `missing_input`
 

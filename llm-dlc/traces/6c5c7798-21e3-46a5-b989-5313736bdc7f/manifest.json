@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-13T21:18:58.619Z",
-  "duration_seconds": 2433092,
+  "ended": "2026-12-13T21:50:38.188Z",
+  "duration_seconds": 2434991,
   "stats": {
-    "turns": 4021,
-    "api_calls": 17998,
-    "tool_calls": 15656,
+    "turns": 4024,
+    "api_calls": 18017,
+    "tool_calls": 15675,
     "tool_errors": 156,
     "compactions": 43,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 44564,
-      "output_tokens": 7365060,
-      "cache_read_input_tokens": 5710662343,
-      "cache_creation_input_tokens": 25760130
+      "input_tokens": 44608,
+      "output_tokens": 7376321,
+      "cache_read_input_tokens": 5713367630,
+      "cache_creation_input_tokens": 25784538
     }
   },
   "tools": {
-    "Bash": 15030,
+    "Bash": 15049,
     "SendMessage": 303,
     "Edit": 97,
     "ToolSearch": 51,
@@ -715,24 +715,24 @@
     {
       "index": 43,
       "started": "2026-12-13T21:15:53.704Z",
-      "ended": "2026-12-13T21:18:58.619Z",
-      "turns": 1,
-      "api_calls": 6,
+      "ended": "2026-12-13T21:50:38.188Z",
+      "turns": 4,
+      "api_calls": 25,
       "usage": {
-        "input_tokens": 14,
-        "output_tokens": 1764,
-        "cache_read_input_tokens": 656998,
-        "cache_creation_input_tokens": 116434
+        "input_tokens": 58,
+        "output_tokens": 13025,
+        "cache_read_input_tokens": 3362285,
+        "cache_creation_input_tokens": 140842
       },
-      "peak_context_tokens": 130168
+      "peak_context_tokens": 154576
     }
   ],
   "log": {
-    "sha256": "a007d1ef335fa80631fbbd996aaa64aa3a6bfd877d13548c477c5523020e495d",
-    "bytes": 67772145,
-    "lines": 88629,
+    "sha256": "005fb20f2c08660dbabaf5ffa2d596f79fc21c43001192c5bf240ad0b3259456",
+    "bytes": 67860744,
+    "lines": 88722,
     "gzip_bytes": null,
-    "cutId": "d4e80dcc5922d7ec7e63e7429b669ce91c15f378584566c322f8e7fb0c93e484",
+    "cutId": "b8c2deb18138a44ee6dc82b94cdaa22327b01ef6633c8db48ed0a8609c54e330",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -51295,6 +51295,14 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e: passed: 3 passed step(s) in 2m16s, peak 957.7 MiB (estimated 30m00s, 4.0 GiB); 7 output file(s) changed Applied 7 output(s). Collected by the watcher of the setup-hardening run, which keeps the queue while the run is under way.",
       "log_sha256": "a007d1ef335fa80631fbbd996aaa64aa3a6bfd877d13548c477c5523020e495d"
+    },
+    {
+      "change_id": "ywxowkotpqzpmpmwluttulktrpztovym",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record in VF-131 a stuck projections delivery and undrained operator deliveries",
+      "body": "Two faults seen in the new writer's deliveries during the queue's evening. A projections delivery has retried for four hours: its scheduler treats an output file named result.json inside a job's outputs (brief 13's Gradle #39630 architect jobs) as a job receipt, finds no id, and refuses. And the operator deliveries (launch, wake-queue, poll, review-intake) stay pending with no tries because no operator drains them while the queue runs on its own tools. VF-131 gains item 9 with the fix each needs.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "log_sha256": "005fb20f2c08660dbabaf5ffa2d596f79fc21c43001192c5bf240ad0b3259456"
     }
   ],
   "logs": {
@@ -71341,6 +71349,15 @@
       "lines": 88629,
       "gzip_bytes": null,
       "cutId": "d4e80dcc5922d7ec7e63e7429b669ce91c15f378584566c322f8e7fb0c93e484",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "005fb20f2c08660dbabaf5ffa2d596f79fc21c43001192c5bf240ad0b3259456": {
+      "url": null,
+      "bytes": 67860744,
+      "lines": 88722,
+      "gzip_bytes": null,
+      "cutId": "b8c2deb18138a44ee6dc82b94cdaa22327b01ef6633c8db48ed0a8609c54e330",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }
