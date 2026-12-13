@@ -13,25 +13,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-11T06:47:00.510Z",
-  "ended": "2026-12-13T08:03:35.327Z",
-  "duration_seconds": 177395,
+  "ended": "2026-12-13T08:15:00.151Z",
+  "duration_seconds": 178080,
   "stats": {
     "turns": 13,
-    "api_calls": 1553,
-    "tool_calls": 4337,
-    "tool_errors": 104,
+    "api_calls": 1610,
+    "tool_calls": 4445,
+    "tool_errors": 105,
     "compactions": 9,
     "peak_context_tokens": 551049,
     "usage": {
-      "input_tokens": 3028713,
-      "output_tokens": 787294,
-      "cache_read_input_tokens": 360018432,
+      "input_tokens": 3095387,
+      "output_tokens": 803480,
+      "cache_read_input_tokens": 377628160,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2660,
-    "exec": 1459,
+    "Bash": 2712,
+    "exec": 1515,
     "apply_patch": 144,
     "wait": 73,
     "sleep": 1
@@ -237,24 +237,24 @@
     {
       "index": 9,
       "started": "2026-12-13T04:42:25.100Z",
-      "ended": "2026-12-13T08:03:35.327Z",
+      "ended": "2026-12-13T08:15:00.151Z",
       "turns": 2,
-      "api_calls": 102,
+      "api_calls": 159,
       "usage": {
-        "input_tokens": 244005,
-        "output_tokens": 36196,
-        "cache_read_input_tokens": 16387840,
+        "input_tokens": 310679,
+        "output_tokens": 52382,
+        "cache_read_input_tokens": 33997568,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 276960
+      "peak_context_tokens": 351414
     }
   ],
   "log": {
-    "sha256": "4c7312f32dcd38cf2b80a22b8f779066d4bb0bbb11df060c2bc45f9d540c622b",
-    "bytes": 30953449,
-    "lines": 13677,
-    "gzip_bytes": 6141842,
-    "path": "llm-dlc/traces/01a263da-e69f-7f21-9b83-4e92067fd17d/logs/4c7312f32dcd38cf2b80a22b8f779066d4bb0bbb11df060c2bc45f9d540c622b.jsonl.gz"
+    "sha256": "179acb717ddda07aa4a2aee72744f9a3ea94b5e803a849e664cc64bd79294716",
+    "bytes": 31926839,
+    "lines": 14128,
+    "gzip_bytes": 6290195,
+    "path": "llm-dlc/traces/01a263da-e69f-7f21-9b83-4e92067fd17d/logs/179acb717ddda07aa4a2aee72744f9a3ea94b5e803a849e664cc64bd79294716.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -609,6 +609,14 @@
       "summary": "Freeze native checker baselines (verification pending)",
       "body": "Record the starting develop revision and driver timings. Reopen original checker commands and verify classpath digests before measuring each run. Queue the missing ThreeTen pins separately from the nine jobs on existing inputs. Validated the manifests, original provider records and both JDK releases. All 2334 affected tests passed across 121 suites with no skips (39b715a30f0d43b99307d05ed4e30151).\n\nJobs 20261213-075226-jvmcontract-18-three-pin-d2d271f8, 20261213-075628-jvmcontract-18-basel-345-e024480e, 20261213-075628-jvmcontract-18-basel-337-bd359591, 20261213-075628-jvmcontract-18-basel-346-05228c21, 20261213-075628-jvmcontract-18-basel-354-f559e333, 20261213-075628-jvmcontract-18-basel-359-cd999807, 20261213-075628-jvmcontract-18-basel-355-80383730, 20261213-075628-jvmcontract-18-basel-360-cc48a310, 20261213-075628-jvmcontract-18-basel-guava-b4f4a3e2, 20261213-075628-jvmcontract-18-basel-341-12f8288a.",
       "log_sha256": "4c7312f32dcd38cf2b80a22b8f779066d4bb0bbb11df060c2bc45f9d540c622b"
+    },
+    {
+      "change_id": "yrwrwsmznlkwlpvptunmnskqxpkkmvnu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind the ThreeTen timing inputs (verification pending)",
+      "body": "The original pin job passed on both source revisions and the selected compiler. Queue 20261213-075226-jvmcontract-18-three-threeten-310-source-566878ef to check the mirror offline and 20261213-080924-jvmcontract-18-basel-310-b6e73d70 to run the timing probe on the unmodified checker. The affected Python selection passed all 46 suites with 1168 executed and two skipped (cb0db66b714e4cea9b3e7b5ee54cfa7f).",
+      "log_sha256": "179acb717ddda07aa4a2aee72744f9a3ea94b5e803a849e664cc64bd79294716"
     }
   ],
   "logs": {
@@ -629,6 +637,12 @@
       "lines": 2150,
       "gzip_bytes": 1124334,
       "url": "https://terminalvalue.net/raw-traces/01a263da-e69f-7f21-9b83-4e92067fd17d/1567f95147812d8635ef525b8b445811a98ce7290e07a919e190e1fcba63e441.jsonl.gz"
+    },
+    "179acb717ddda07aa4a2aee72744f9a3ea94b5e803a849e664cc64bd79294716": {
+      "bytes": 31926839,
+      "lines": 14128,
+      "gzip_bytes": 6290195,
+      "url": null
     },
     "1a10ba1306abde02ace53622de8802b463d7868f9d1f74d2c748045315a496a5": {
       "bytes": 9605948,

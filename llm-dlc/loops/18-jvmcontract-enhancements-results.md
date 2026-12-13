@@ -24,6 +24,10 @@ Before editing the checker, five separate invocations of the existing test-fast 
 - guava `20261213-075628-jvmcontract-18-basel-guava-b4f4a3e2`
 - 341 `20261213-075628-jvmcontract-18-basel-341-12f8288a`
 
+- Readiness `20261213-080548-resolve-c70c6da8c239-read-the-original-c` supplied the pinned benchmark inputs offline.
+- `20261213-075226-jvmcontract-18-three-threeten-310-source-566878ef` checks the source tree. The [input lock](../../verification/setups/jvmcontract-18-threeten/input-lock.json) records both pins and the compiler.
+- `20261213-080924-jvmcontract-18-basel-310-b6e73d70` measures ThreeTen on that tree and the common benchmark inputs.
+
 ## Stopping point
 
 Open. The four implementation slices, matched measurements and watcher landing are outstanding. Each unsuccessful proof retains its first stop and the condition for a later attempt.

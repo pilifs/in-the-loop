@@ -1,0 +1,47 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "Read the exact source slice from the pinned mirror."
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "threeten-310: source (readable)",
+  "consumer": "threeten-310",
+  "describes": {
+    "batch": "jvmcontract-18-threeten",
+    "case": "threeten-310",
+    "project": "https://github.com/ThreeTen/threetenbp.git",
+    "revisions": {
+      "parent": "fea38bd81e10d35ef8d991a4463733587e3ee7bc",
+      "fix": "f0b2eaf1856b7fb5fdf78de3cedc9781b6619b88"
+    },
+    "task": "source"
+  },
+  "level": "readable",
+  "repositories": [],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/threetenbp.git",
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/jvmcontract-18-threeten/input-lock.json",
+    "entries": [
+      "revision:threetenbp@f0b2eaf1856b7fb5fdf78de3cedc9781b6619b88",
+      "revision:threetenbp@fea38bd81e10d35ef8d991a4463733587e3ee7bc",
+      "tool:temurin-21"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "read slice",
+        "run": "git --git-dir=\"$HOME/.cache/in-the-loop/git-mirrors/threetenbp.git\" rev-parse f0b2eaf1856b7fb5fdf78de3cedc9781b6619b88^{tree} > \"$ITL_READINESS_OUT/tree.txt\""
+      }
+    ]
+  },
+  "outputs": [
+    "tree.txt"
+  ]
+}

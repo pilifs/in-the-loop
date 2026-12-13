@@ -1,0 +1,52 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "jvmcontract-18-threeten",
+  "title": "Pin Example 310 source for the initializer timing comparison",
+  "created": "2026-12-13T07:52:26+00:00",
+  "submitted": {
+    "by": "Brief 18"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "jvmcontract-18-threeten"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "threeten-310-source",
+      "override": {
+        "title": "threeten-310: source on the prepared inputs",
+        "case": "threeten-310",
+        "description": "A task of the setup jvmcontract-18-threeten (request verification/setups/jvmcontract-18-threeten/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585.json at the level readable, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "read slice",
+            "run": "mkdir -p verification/setups/jvmcontract-18-threeten/out/threeten-310/source && export ITL_READINESS_OUT=\"$PWD/verification/setups/jvmcontract-18-threeten/out/threeten-310/source\" && git --git-dir=\"$HOME/.cache/in-the-loop/git-mirrors/threetenbp.git\" rev-parse f0b2eaf1856b7fb5fdf78de3cedc9781b6619b88^{tree} > \"$ITL_READINESS_OUT/tree.txt\"",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/jvmcontract-18-threeten/out/threeten-310/source/tree.txt"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "2G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level readable"
+      }
+    }
+  ]
+}
