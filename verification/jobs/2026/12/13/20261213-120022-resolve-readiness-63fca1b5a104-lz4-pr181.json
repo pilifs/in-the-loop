@@ -1,0 +1,59 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-120022-resolve-readiness-63fca1b5a104-lz4-pr181",
+  "title": "Resolve readiness 63fca1b5a104: lz4-pr181: lz4-java #181's merge base, mask-only revision and submitted head, each built by its own Ant build (Ant 1.9.15 and Ivy 2.5.0 from Central through the door, -",
+  "description": "Makes the operation in verification/readiness/63fca1b5a1047c8fa2eb91cb2100df02c6d57727f22172d9faaf2b2ff035db1b.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261213-100000-proof-follow-ups-lz4-pr181-lz4-pr181-63da103e, 20261213-114931-lz4-pr181-lz4-pr181-on-the-prepared-inpu.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "63fca1b5a1047c8fa2eb91cb2100df02c6d57727f22172d9faaf2b2ff035db1b"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261213-100000-proof-follow-ups-lz4-pr181-lz4-pr181-63da103e",
+      "20261213-114931-lz4-pr181-lz4-pr181-on-the-prepared-inpu"
+    ],
+    "paths": [
+      "verification/readiness/63fca1b5a1047c8fa2eb91cb2100df02c6d57727f22172d9faaf2b2ff035db1b.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "lz4-pr181",
+  "submitted": {
+    "at": "2026-12-13T12:00:22+00:00",
+    "session": "4395f506-dcbb-4a8f-bb92-8f7976f4f175",
+    "by": "setup agent of proof-follow-ups (Claude Opus 5.5)",
+    "run": "single-proof-follow-ups-brief-setup"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "45m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/63fca1b5a1047c8fa2eb91cb2100df02c6d57727f22172d9faaf2b2ff035db1b.json --receipt verification/readiness/receipts/63fca1b5a1047c8fa2eb91cb2100df02c6d57727f22172d9faaf2b2ff035db1b.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/63fca1b5a1047c8fa2eb91cb2100df02c6d57727f22172d9faaf2b2ff035db1b.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ],
+  "supersedes": "20261213-115211-resolve-63fca1b5a104-lz4-pr181-lz4-java",
+  "source": {
+    "revision": "112964c6943b19a9db7575e7241488dc937abd50"
+  }
+}

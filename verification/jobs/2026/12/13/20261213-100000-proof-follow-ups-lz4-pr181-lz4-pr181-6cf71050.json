@@ -1,0 +1,68 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-100000-proof-follow-ups-lz4-pr181-lz4-pr181-6cf71050",
+  "title": "lz4-pr181: lz4-pr181 on the prepared inputs",
+  "description": "A task of the setup proof-follow-ups (request verification/setups/proof-follow-ups/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/63fca1b5a1047c8fa2eb91cb2100df02c6d57727f22172d9faaf2b2ff035db1b.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "proof-follow-ups"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "lz4-pr181",
+  "batch": {
+    "id": "proof-follow-ups",
+    "row": "lz4-pr181-lz4-pr181",
+    "work": "6cf71050100b90e889c171111801ebb541cb6a3239c422f0abe67967b1a3bf04"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/proof-follow-ups-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-13T10:00:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "63fca1b5a1047c8fa2eb91cb2100df02c6d57727f22172d9faaf2b2ff035db1b"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "45m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "all",
+      "run": "mkdir -p verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181 && export ITL_READINESS_OUT=\"$PWD/verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181\" && python3 -I verification/setups/proof-follow-ups/step.py lz4-pr181 all",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "reports": [
+            "verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/reports/**/TEST-*.xml"
+          ],
+          "min": 60
+        }
+      }
+    }
+  ],
+  "outputs": [
+    "verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/lz4-toolkit.json",
+    "verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/lz4-base.json",
+    "verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/lz4-mask.json",
+    "verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/lz4-head.json",
+    "verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/lz4-compare.json",
+    "verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/lz4/base/lz4-java-base.jar",
+    "verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/lz4/mask/lz4-java-mask.jar",
+    "verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/lz4/head/lz4-java-head.jar",
+    "verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/lz4/base/generated-sources.tar",
+    "verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/lz4/mask/generated-sources.tar",
+    "verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/lz4/head/generated-sources.tar",
+    "verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/lz4/natives/net/jpountz/util/linux/amd64/liblz4-java.so"
+  ],
+  "supersedes": "20261213-114931-lz4-pr181-lz4-pr181-on-the-prepared-inpu"
+}

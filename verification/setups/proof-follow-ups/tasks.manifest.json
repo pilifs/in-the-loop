@@ -1,0 +1,209 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "proof-follow-ups",
+  "title": "Setup for the proof-follow-ups brief: Commons Codec 1.13 and 1.14 for the XXH32 stripe boundary, lz4-java #181's base, mask-only revision and submitted head built from source, and Jackson Core 2.22.4, 2.23.0, the newest 2.x release and the dated 2.x tip; the December receipts of lz4 1.7.1/1.8.0, the matched checker and Jackson #1818's pair reused",
+  "created": "2026-12-13T10:00:00+00:00",
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/proof-follow-ups-brief.md (Claude Opus 5.5), following the /run-setup skill's steps"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "proof-follow-ups"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "codec-xxh32-codec-xxh32",
+      "override": {
+        "title": "codec-xxh32: codec-xxh32 on the prepared inputs",
+        "case": "codec-xxh32",
+        "description": "A task of the setup proof-follow-ups (request verification/setups/proof-follow-ups/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/d84d027353e74dc459e87c7ee18982e26bf4debb198715e02312b607c5b72744.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "d84d027353e74dc459e87c7ee18982e26bf4debb198715e02312b607c5b72744"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "both",
+            "run": "mkdir -p verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32 && export ITL_READINESS_OUT=\"$PWD/verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32\" && python3 -I verification/setups/proof-follow-ups/step.py codec-xxh32 both",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "reports": [
+                  "verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/reports/**/TEST-*.xml"
+                ],
+                "min": 40
+              }
+            }
+          }
+        ],
+        "outputs": [
+          "verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec-1.13.json",
+          "verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec-1.14.json",
+          "verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec/1.13/inventory.json",
+          "verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec/1.14/inventory.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "3G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "lz4-pr181-lz4-pr181",
+      "override": {
+        "title": "lz4-pr181: lz4-pr181 on the prepared inputs",
+        "case": "lz4-pr181",
+        "description": "A task of the setup proof-follow-ups (request verification/setups/proof-follow-ups/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/c197432e29be35e25230369395c31a8394c09f33f33dca66027b9d5ba18e0313.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "c197432e29be35e25230369395c31a8394c09f33f33dca66027b9d5ba18e0313"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "all",
+            "run": "mkdir -p verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181 && export ITL_READINESS_OUT=\"$PWD/verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181\" && python3 -I verification/setups/proof-follow-ups/step.py lz4-pr181 all",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "reports": [
+                  "verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/reports/**/TEST-*.xml"
+                ],
+                "min": 60,
+                "failing": [
+                  "net.jpountz.lz4.LZ4BlockStreamingTest.testConcatenationOfSerializedStreams",
+                  "net.jpountz.lz4.LZ4BlockStreamingTest.testDoubleClose"
+                ]
+              }
+            }
+          }
+        ],
+        "outputs": [
+          "verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/lz4-toolkit.json",
+          "verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/lz4-base.json",
+          "verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/lz4-mask.json",
+          "verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/lz4-head.json",
+          "verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/lz4-compare.json",
+          "verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/lz4/base/lz4-java-base.jar",
+          "verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/lz4/mask/lz4-java-mask.jar",
+          "verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/lz4/head/lz4-java-head.jar",
+          "verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/lz4/base/generated-sources.tar",
+          "verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/lz4/mask/generated-sources.tar",
+          "verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/lz4/head/generated-sources.tar",
+          "verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/lz4/natives/net/jpountz/util/linux/amd64/liblz4-java.so"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "45m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "jackson-2x-jackson-releases",
+      "override": {
+        "title": "jackson-2x: jackson-releases on the prepared inputs",
+        "case": "jackson-2x",
+        "description": "A task of the setup proof-follow-ups (request verification/setups/proof-follow-ups/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/7f3522d8edcb6347ee55066961dfc057ab85e556044f694adf07632d3aea56bc.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "7f3522d8edcb6347ee55066961dfc057ab85e556044f694adf07632d3aea56bc"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "releases",
+            "run": "mkdir -p verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases && export ITL_READINESS_OUT=\"$PWD/verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases\" && python3 -I verification/setups/proof-follow-ups/step.py jackson-2x releases",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "reports": [
+                  "verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/reports/**/TEST-*.xml"
+                ],
+                "min": 15
+              }
+            }
+          }
+        ],
+        "outputs": [
+          "verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson-2.22.4.json",
+          "verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson-2.23.0.json",
+          "verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson-newest.json",
+          "verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson/maven-metadata.xml"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "3G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "jackson-2x-jackson-tip",
+      "override": {
+        "title": "jackson-2x: jackson-tip on the prepared inputs",
+        "case": "jackson-2x",
+        "description": "A task of the setup proof-follow-ups (request verification/setups/proof-follow-ups/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/e7ed9bceaf192a79c598610e0f9c1cdf6efcaec40d0d2a954772df74780a5a08.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "e7ed9bceaf192a79c598610e0f9c1cdf6efcaec40d0d2a954772df74780a5a08"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "tip",
+            "run": "mkdir -p verification/setups/proof-follow-ups/out/jackson-2x/jackson-tip && export ITL_READINESS_OUT=\"$PWD/verification/setups/proof-follow-ups/out/jackson-2x/jackson-tip\" && python3 -I verification/setups/proof-follow-ups/step.py jackson-2x tip",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "reports": [
+                  "reports/**/TEST-*.xml"
+                ],
+                "min": 20
+              }
+            }
+          }
+        ],
+        "outputs": [
+          "verification/setups/proof-follow-ups/out/jackson-2x/jackson-tip/jackson-tip.json",
+          "verification/setups/proof-follow-ups/out/jackson-2x/jackson-tip/jackson/tip/inventory.json",
+          "verification/setups/proof-follow-ups/out/jackson-2x/jackson-tip/jackson/tip/runtime-classpath.txt"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "40m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    }
+  ]
+}

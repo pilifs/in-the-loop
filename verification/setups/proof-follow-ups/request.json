@@ -1,0 +1,340 @@
+{
+ "schema": "itl-setup-request/v1",
+ "batch": "proof-follow-ups",
+ "created": "2026-12-13T10:00:00+00:00",
+ "title": "Setup for the proof-follow-ups brief: Commons Codec 1.13 and 1.14 for the XXH32 stripe boundary, lz4-java #181's base, mask-only revision and submitted head built from source, and Jackson Core 2.22.4, 2.23.0, the newest 2.x release and the dated 2.x tip; the December receipts of lz4 1.7.1/1.8.0, the matched checker and Jackson #1818's pair reused",
+ "askedBy": "the setup agent of llm-dlc/loops/proof-follow-ups-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+ "sources": [
+  {
+   "name": "commons-codec",
+   "mirror": "~/.cache/in-the-loop/git-mirrors/commons-codec-full.git",
+   "url": "https://github.com/apache/commons-codec.git"
+  },
+  {
+   "name": "lz4-java",
+   "mirror": "~/.cache/in-the-loop/git-mirrors/lz4-java.git",
+   "url": "https://github.com/lz4/lz4-java.git"
+  },
+  {
+   "name": "jackson-core",
+   "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
+   "url": "https://github.com/FasterXML/jackson-core.git",
+   "tags": [
+    "jackson-core-2.22.4",
+    "jackson-core-2.23.0"
+   ]
+  }
+ ],
+ "keys": "~/.cache/in-the-loop/merged-pr-links-n01-n05/keys",
+ "resolveFrom": [
+  "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+  "https://repo.maven.apache.org/maven2/"
+ ],
+ "pinNetwork": "fetch",
+ "pinResources": {
+  "cpus": 2,
+  "memory": "4G",
+  "duration": "60m"
+ },
+ "tools": [
+  {
+   "id": "jdk-21.0.13-9",
+   "kind": "jdk",
+   "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+  },
+  {
+   "id": "jdk-8.0.512-9",
+   "kind": "jdk",
+   "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem"
+  },
+  {
+   "id": "maven-3.10.0",
+   "kind": "tree",
+   "path": "~/.sdkman/candidates/maven/3.10.0"
+  }
+ ],
+ "operation": {
+  "base": {
+   "path": "/usr/share/base-files",
+   "why": "No cache of an earlier campaign: each pin's tree comes from its bare mirror by its commit id, every Maven and Ivy artifact through the door (this machine's S-batch mirror first, then Central; Sonatype's snapshots for the Jackson tip's parent), and each JDK and tool tree is read at its path against the lock's digest."
+  },
+  "view": {
+   "env": "PFU_VIEW"
+  },
+  "describes": {
+   "platform": "linux-x86_64"
+  }
+ },
+ "cases": [
+  {
+   "case": "codec-xxh32",
+   "source": "commons-codec",
+   "revisions": {
+    "1.13": "beafa49f88be397f89b78d125d2c7c52b0114006",
+    "1.14": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+    "repair": "33491ff84299cc1a48031fba066e6e69f21e1861"
+   },
+   "jdk": "jdk-21.0.13-9",
+   "tools": [
+    "maven-3.10.0"
+   ],
+   "operation": {
+    "door": {
+     "tools": [
+      "maven"
+     ]
+    },
+    "reads": [
+     {
+      "path": "~/.cache/in-the-loop/beyond-jbmc/gnupg/pubring.kbx",
+      "sha256": "7c2ce87bc5adb7bf5f369b22f2af152de9be735957b0dd87eb7db04a04897ff6"
+     },
+     {
+      "path": "~/.cache/in-the-loop/beyond-jbmc/keys/central/commons-codec",
+      "sha256": "ad5c34cf0ccf9e4d7ca6a6f3a7684159459b7f346000c82275255dfb126b625c"
+     }
+    ]
+   },
+   "tasks": [
+    {
+     "name": "codec-xxh32",
+     "level": "tests-run",
+     "timeout": 2400,
+     "title": "codec-xxh32: both signed Commons Codec JARs (1.13 and 1.14) through the door, held to the digests and signatures the beyond-JBMC setup checked; XXHash32.java of each sources JAR against its pin; each JAR's class inventory; each release's own XXHash32Test on its JAR; example 649's scalar and a smoke of the public XXHash32(int) on the official empty vector, lengths 15 and 17 at seeds 0 and -1 and a reset, on JDK 21.0.13 (the 16-byte witness left to the proof work)",
+     "steps": [
+      {
+       "name": "both",
+       "run": "python3 -I verification/setups/proof-follow-ups/step.py codec-xxh32 both"
+      }
+     ],
+     "tests": {
+      "reports": [
+       "reports/**/TEST-*.xml"
+      ],
+      "min": 40
+     },
+     "outputs": [
+      "codec-1.13.json",
+      "codec-1.14.json",
+      "codec/1.13/inventory.json",
+      "codec/1.14/inventory.json"
+     ],
+     "resources": {
+      "cpus": 2,
+      "memory": "3G",
+      "duration": "20m"
+     },
+     "consumer": {
+      "steps": [
+       {
+        "name": "both",
+        "run": "mkdir -p verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32 && export ITL_READINESS_OUT=\"$PWD/verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32\" && python3 -I verification/setups/proof-follow-ups/step.py codec-xxh32 both",
+        "phase": "test",
+        "promises": {
+         "tests": {
+          "reports": [
+           "verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/reports/**/TEST-*.xml"
+          ],
+          "min": 40
+         }
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "case": "lz4-pr181",
+   "source": "lz4-java",
+   "revisions": {
+    "base": "a9c1b3a7d51115694ecee0976884f91cf9053d5a",
+    "mask": "0c20de6d7951ca8c756ce1b4ef17ce08fa8ad15a",
+    "head": "d0106013a0e28ad9b8b70216ff8939ffceddc904"
+   },
+   "jdk": "jdk-8.0.512-9",
+   "tools": [
+    "jdk-21.0.13-9",
+    "maven-3.10.0"
+   ],
+   "operation": {
+    "door": {
+     "tools": [
+      "maven"
+     ]
+    }
+   },
+   "tasks": [
+    {
+     "name": "lz4-pr181",
+     "level": "tests-run",
+     "timeout": 3600,
+     "title": "lz4-pr181: lz4-java #181's merge base, mask-only revision and submitted head, each built by its own Ant build (Ant 1.9.15 and Ivy 2.5.0 from Central through the door, -Dskip.jni=true, JDK 8) with its generated Java sources and runtime JAR kept; XXHash32Test, XXHashFactoryTest and LZ4BlockStreamingTest run on each side's JAR alone, whose JNI library is the one the pin commits under src/resources (the same blob as the 1.8.0 release's); the providers each build selects recorded on JDK 21.0.13; the classes that differ between sides held to the changed files",
+     "steps": [
+      {
+       "name": "all",
+       "run": "python3 -I verification/setups/proof-follow-ups/step.py lz4-pr181 all"
+      }
+     ],
+     "tests": {
+      "reports": [
+       "reports/**/TEST-*.xml"
+      ],
+      "min": 60,
+      "failing": [
+       "net.jpountz.lz4.LZ4BlockStreamingTest.testConcatenationOfSerializedStreams",
+       "net.jpountz.lz4.LZ4BlockStreamingTest.testDoubleClose"
+      ]
+     },
+     "outputs": [
+      "lz4-toolkit.json",
+      "lz4-base.json",
+      "lz4-mask.json",
+      "lz4-head.json",
+      "lz4-compare.json",
+      "lz4/base/lz4-java-base.jar",
+      "lz4/mask/lz4-java-mask.jar",
+      "lz4/head/lz4-java-head.jar",
+      "lz4/base/generated-sources.tar",
+      "lz4/mask/generated-sources.tar",
+      "lz4/head/generated-sources.tar",
+      "lz4/natives/net/jpountz/util/linux/amd64/liblz4-java.so"
+     ],
+     "resources": {
+      "cpus": 2,
+      "memory": "4G",
+      "duration": "45m"
+     },
+     "consumer": {
+      "steps": [
+       {
+        "name": "all",
+        "run": "mkdir -p verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181 && export ITL_READINESS_OUT=\"$PWD/verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181\" && python3 -I verification/setups/proof-follow-ups/step.py lz4-pr181 all",
+        "phase": "test",
+        "promises": {
+         "tests": {
+          "reports": [
+           "verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/reports/**/TEST-*.xml"
+          ],
+          "min": 60,
+          "failing": [
+           "net.jpountz.lz4.LZ4BlockStreamingTest.testConcatenationOfSerializedStreams",
+           "net.jpountz.lz4.LZ4BlockStreamingTest.testDoubleClose"
+          ]
+         }
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "case": "jackson-2x",
+   "source": "jackson-core",
+   "revisions": {
+    "2.22.4": "822b0a05a510871cb4d836fa36142c60f4501b9a",
+    "2.23.0": "c2c637f03b61e2e27c9525c20c3365b7737792ef",
+    "tip": "b144204f3e9055befe003246b4c5722e5f17cc5c"
+   },
+   "jdk": "jdk-21.0.13-9",
+   "tools": [
+    "maven-3.10.0"
+   ],
+   "operation": {
+    "door": {
+     "tools": [
+      "maven"
+     ]
+    },
+    "repositories": [
+     "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+     "https://repo.maven.apache.org/maven2/",
+     "https://central.sonatype.com/repository/maven-snapshots/"
+    ],
+    "reads": [
+     {
+      "path": "~/.cache/in-the-loop/beyond-jbmc/gnupg/pubring.kbx",
+      "sha256": "7c2ce87bc5adb7bf5f369b22f2af152de9be735957b0dd87eb7db04a04897ff6"
+     }
+    ]
+   },
+   "tasks": [
+    {
+     "name": "jackson-releases",
+     "level": "tests-run",
+     "timeout": 2400,
+     "title": "jackson-releases: jackson-core 2.22.4 and 2.23.0 from Central through the door with their signatures checked against the retained keyring, ParserBase.java of each sources JAR against its tag commit, each JAR's class inventory, and a fresh public parser on JDK 21.0.13 recording its version, class origins, default features and the original #1818 control (q3) readback; the newest 2.x release Central's metadata names now, set up the same way when it is neither",
+     "steps": [
+      {
+       "name": "releases",
+       "run": "python3 -I verification/setups/proof-follow-ups/step.py jackson-2x releases"
+      }
+     ],
+     "tests": {
+      "reports": [
+       "reports/**/TEST-*.xml"
+      ],
+      "min": 15
+     },
+     "outputs": [
+      "jackson-2.22.4.json",
+      "jackson-2.23.0.json",
+      "jackson-newest.json",
+      "jackson/maven-metadata.xml"
+     ],
+     "resources": {
+      "cpus": 2,
+      "memory": "3G",
+      "duration": "20m"
+     },
+     "consumer": {
+      "steps": [
+       {
+        "name": "releases",
+        "run": "mkdir -p verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases && export ITL_READINESS_OUT=\"$PWD/verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases\" && python3 -I verification/setups/proof-follow-ups/step.py jackson-2x releases",
+        "phase": "test",
+        "promises": {
+         "tests": {
+          "reports": [
+           "verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/reports/**/TEST-*.xml"
+          ],
+          "min": 15
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "name": "jackson-tip",
+     "level": "tests-run",
+     "timeout": 3600,
+     "title": "jackson-tip: the dated 2.x tip b144204f built from source with Maven 3.10.0 on JDK 21.0.13 through the door (its jackson-base 2.24.0-SNAPSHOT parent from Sonatype's snapshots), NumberDeferredAccess1814Test, NumberCoercionTest, NumberOverflowTest and NumberBigDecimalOverflow1828Test run, the JAR and its runtime scope kept, and the same public-parser smoke",
+     "steps": [
+      {
+       "name": "tip",
+       "run": "python3 -I verification/setups/proof-follow-ups/step.py jackson-2x tip"
+      }
+     ],
+     "tests": {
+      "reports": [
+       "reports/**/TEST-*.xml"
+      ],
+      "min": 20
+     },
+     "outputs": [
+      "jackson-tip.json",
+      "jackson/tip/inventory.json",
+      "jackson/tip/runtime-classpath.txt"
+     ],
+     "resources": {
+      "cpus": 2,
+      "memory": "4G",
+      "duration": "40m"
+     }
+    }
+   ]
+  }
+ ]
+}
