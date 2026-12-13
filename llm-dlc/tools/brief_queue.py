@@ -185,10 +185,12 @@ from pathlib import Path
 
 import conductor
 import brief_batch
+import brief_records
 import batch_queue
 import batch_commands
 import batch_rollout
 import dead_letter
+import durable_brief
 import queue_blockers
 import families
 import landing
@@ -432,7 +434,14 @@ def cleanup(root: Path) -> dict:
 
 
 def front_matter(text: str) -> dict:
-    """A brief's own settings: `queue.KEY: VALUE` lines in a `---` block at its very top."""
+    """A brief's own settings: `durable-brief/v1` specification, or legacy `queue.KEY: VALUE` lines in a `---` block at its very top."""
+    if durable_brief.is_durable_text(text):
+        parsed = durable_brief.parse(text, strict=True)
+        out = durable_brief.extract_flat_settings(parsed["definition"])
+        fam = (parsed["definition"]["identity"].get("family") or {})
+        if isinstance(fam, dict) and fam.get("key"):
+            out["family"] = fam["key"]
+        return out
     m = re.match(r"---[ \t]*\n(.*?)\n---[ \t]*\n", text, re.S)
     if not m:
         return {}
@@ -449,9 +458,12 @@ def ran_with(entry: dict, s: dict, base: dict, origin: dict, phase: str) -> dict
     Proof Workflow phase's own), and each setting with where it came from. S is what the run is started with and BASE
     what the entry resolves to (`resolved`): where they differ, the dispatcher set it (a project phase's session)."""
     kind = f"proof-{phase}" if entry.get("project") else s["kind"]
+    durable = entry.get("durableBrief") if isinstance(entry.get("durableBrief"), dict) else None
     record = {"entry": entry["name"], "phase": phase, "kind": kind,
               "settings": {k: s.get(k, base.get(k)) for k in PHASE_KEYS[phase]},
-              "from": {k: origin.get(k, "built-in") if s.get(k, base.get(k)) == base.get(k) else "dispatcher" for k in PHASE_KEYS[phase]}}
+              "from": {k: origin.get(k, "built-in") if s.get(k, base.get(k)) == base.get(k) else "dispatcher" for k in PHASE_KEYS[phase]},
+              **({"briefId": durable["briefId"], "briefRevision": durable["revision"],
+                  "definitionSha256": durable["definitionSha256"]} if durable else {})}
     texts = [k for k in (("first", "continue") if phase == "domain"
                          else ("setupFirst", "setupContinue") if phase == "setup"
                          else ("reviewFirst", "reviewContinue") if phase == "review"
@@ -650,7 +662,10 @@ def self_commissioning(text: str) -> list[str]:
     """The lines of a brief that tell whoever reads it to queue or start it. A brief is read by the agent that
     works it, and an agent never starts a run or queues its own brief: how to queue a brief is said to the
     person, outside it."""
-    body = re.sub(r"\A---[ \t]*\n.*?\n---[ \t]*\n", "", text, flags=re.S)
+    if durable_brief.is_durable_text(text):
+        body = durable_brief.strip_for_body(text)
+    else:
+        body = re.sub(r"\A---[ \t]*\n.*?\n---[ \t]*\n", "", text, flags=re.S)
     return [f"line {n}: {' '.join(line.split())[:160]}" for n, line in enumerate(body.splitlines(), 1 + text.count("\n") - body.count("\n"))
             if SELF_COMMISSION.search(line)]
 
@@ -739,7 +754,8 @@ PULL_LINE = re.compile(r"\s*(?:[-*+]|\d+[.)])?\s*(?:\[[^\]]*\]\(\s*<?|<)?" + PUL
 def is_pull_request_list(text: str) -> bool:
     """A list of pull requests, not a brief: every line with words on it is a pull request's link (a heading
     aside). A brief that mentions one in a sentence is a brief."""
-    lines = [l for l in text.splitlines() if l.strip() and not l.lstrip().startswith("#")]
+    body = durable_brief.strip_for_body(text) if durable_brief.is_durable_text(text) else re.sub(r"\A---[ \t]*\n.*?\n---[ \t]*\n", "", text, flags=re.S)
+    lines = [l for l in body.splitlines() if l.strip() and not l.lstrip().startswith("#")]
     return bool(lines) and all(PULL_LINE.fullmatch(l) for l in lines)
 
 
@@ -752,8 +768,56 @@ def make_entry(root: Path, data: dict, source: Path, name: str | None = None, wh
     if not source.is_file():
         raise Problem(f"no brief at {source}")
     text = source.read_text()
-    over = {**front_matter(text), **(over or {})}
-    family = over.pop("family", None)   # whom the brief is for (families.py): its own family unless one is named
+    durable_doc = None
+    if durable_brief.is_durable_text(text):
+        durable_doc = durable_brief.parse(text, strict=True, root=root if (root / LOOPS).is_dir() else None)
+        if durable_doc["header"]["recordKind"] != "runnable":
+            raise Problem(f"{shown(source)} is a `{durable_doc['header']['recordKind']}` durable brief and cannot be dispatched directly; "
+                          "inspect it or commission a runnable brief")
+        db_ident = durable_doc["definition"]["identity"]
+        db_id = db_ident["briefId"]
+        db_rev = db_ident["revision"]
+        db_sha = durable_doc["definitionSha256"]
+        for existing in dead_letter.everywhere(data):
+            if existing.get("state") == "removed":
+                continue
+            edb = existing.get("durableBrief") or {}
+            if edb.get("briefId") == db_id:
+                if edb.get("revision") == db_rev and edb.get("definitionSha256") == db_sha and not over:
+                    return existing
+                if edb.get("revision") == db_rev and edb.get("definitionSha256") != db_sha:
+                    raise durable_brief.ConflictError(
+                        f"conflicting payload claiming immutable revision {db_rev} of brief {db_id}: "
+                        f"queued has {edb.get('definitionSha256')}, supplied has {db_sha}",
+                        expected=edb.get("definitionSha256"),
+                        actual=db_sha,
+                    )
+        pinned_flat = durable_brief.extract_flat_settings(durable_doc["definition"])
+        cli_over = {k: v for k, v in (over or {}).items() if k != "family"}
+        cli_family = (over or {}).get("family")
+        if cli_over and any(pinned_flat.get(k) != v for k, v in cli_over.items()):
+            durable_doc = durable_brief.amend(
+                durable_doc,
+                expected=db_sha,
+                actor=who(),
+                reason="Admission settings override via `brief_queue.py add`",
+                kind="settings-change",
+                settings_updates={**cli_over, **({"family": cli_family} if cli_family else {})},
+                origin_label="cli",
+                root=root if (root / LOOPS).is_dir() else None,
+            )
+            text = durable_doc["raw"]
+            pinned_flat = durable_brief.extract_flat_settings(durable_doc["definition"])
+        over = dict(pinned_flat)
+        fam_info = durable_doc["definition"]["identity"].get("family")
+        family = cli_family or (fam_info["key"] if isinstance(fam_info, dict) else fam_info)
+        if name is None:
+            name = durable_doc["definition"]["identity"].get("queueName") or db_id
+        body_text = durable_doc["body"]
+    else:
+        over = {**front_matter(text), **(over or {})}
+        family = over.pop("family", None)   # whom the brief is for (families.py): its own family unless one is named
+        body_text = text
     if family:
         families.checked_key(family)
     auto = [k for k in auto if k in over]
@@ -762,13 +826,13 @@ def make_entry(root: Path, data: dict, source: Path, name: str | None = None, wh
         auto = [*auto, "generate"] if "generate" not in auto else auto
     elif over.get("generate") == "auto":
         over.pop("generate")
-    checked(over, root=root if (root / LOOPS).is_dir() else None, source=str(source))
+    checked(over, root=None if durable_doc else (root if (root / LOOPS).is_dir() else None), source=str(source))
     _check_unflagged_session(data, over.get("session"), shown(source))
     _check_unflagged_session(data, over.get("reviewSession"), f"{shown(source)} reviewSession")
     generating = over.get("generate", "none") != "none"
     planning = generating and over.get("generateKind", DEFAULTS["generateKind"]) != "pull-requests"
     whole = over.get("proofMode") == brief_batch.MODE
-    if generating and not planning and not (brief_batch.urls(text) if whole else pull_requests(text)):
+    if generating and not planning and not (brief_batch.urls(body_text) if whole else pull_requests(body_text)):
         raise Problem(f"{shown(source)} names no GitHub pull request (https://github.com/OWNER/REPO/pull/N): a "
                       f"generation phase writes a brief from a list of them")
     copy = f"{LOOPS}/{source.name}"
@@ -799,35 +863,47 @@ def make_entry(root: Path, data: dict, source: Path, name: str | None = None, wh
             if path.exists() and not recover:
                 raise Problem(f"{shown(path)} exists: the brief generated from {shown(source)} would overwrite it. "
                               f"Give another --name")
-        extra = {"brief": written, "beside": shown(beside), "pullRequests": [] if planning else pull_requests(text)}
+        extra = {"brief": written, "beside": shown(beside), "pullRequests": [] if planning else pull_requests(body_text)}
     target = root / copy
     if inside is None:
         raw = source.read_bytes()
-        if target.exists() and (target.read_bytes() != raw if whole else target.read_text() != text):
-            raise Problem(f"{copy} exists and differs from {shown(source)}: name the brief's file differently")
+        if target.exists():
+            if durable_doc is not None and durable_brief.is_durable_text(target.read_text()):
+                existing_target = durable_brief.parse(target.read_text(), strict=True)
+                if existing_target["definitionSha256"] != durable_doc["definitionSha256"]:
+                    raise Problem(f"{copy} exists and differs from {shown(source)}: name the brief's file differently")
+            elif (target.read_bytes() != raw if whole else target.read_text() != text):
+                raise Problem(f"{copy} exists and differs from {shown(source)}: name the brief's file differently")
         target.parent.mkdir(parents=True, exist_ok=True)
         if whole:
             target.write_bytes(raw)
+        elif durable_doc is not None:
+            durable_brief.write_atomic(target, text)
         else:
             target.write_text(text)
     else:
         copy = str(inside)
+        if durable_doc is not None and (root / copy).read_text() != text:
+            durable_brief.write_atomic(root / copy, text)
     # What the brief is for decides the texts it gets when nothing names any (KIND_PROMPT): it proves pull requests
     # when it is a list of them or names any, and is product work otherwise. `kind=...` says so where this is wrong.
-    kind = "pull-requests" if (generating and not planning) or (not planning and pull_requests(text)) else "product"
+    kind = (over["kind"] if durable_doc is not None and over.get("kind") not in (None, "auto") else
+            "pull-requests" if (generating and not planning) or (not planning and pull_requests(body_text)) else "product")
     warnings = [f"the brief tells whoever reads it to queue or start it ({where_}): an agent never queues its own brief, so say "
                 f"that to the person, outside the brief" for where_ in self_commissioning(text)]
     entry = {**queue_state.new_entry(name), "source": shown(source), "copy": copy, "settings": over,
              "runs": {}, "added": now(), "kind": kind, **({"warnings": warnings} if warnings else {}), **extra,
-             # Queued while the kinds' file is there: its kind's settings stand between its own and the queue's
-             # defaults, as they are when a phase of it starts. An entry without this resolves as it always did.
-             **({SETTINGS_BY: "kind"} if data.get("kinds") else {}), **({"auto": auto} if auto else {})}
+             # Durable briefs pin their settings (`settingsBy: durable`); legacy briefs use kinds when present.
+             **({SETTINGS_BY: "durable", "durableBrief": durable_brief.queue_metadata(durable_doc, copy_path=copy)}
+                if durable_doc is not None
+                else ({SETTINGS_BY: "kind"} if data.get("kinds") else {})),
+             **({"auto": auto} if auto else {})}
     if family:
         families.assign(entry, family, method="named when it was queued", by=who(), at=now())
     from writer_workspace import configured
     if authority := configured(root):
         import writer_runs
-        queue_state.update_entry(entry,approvedBrief=writer_runs.freeze_entry(authority,root,entry,source))
+        queue_state.update_entry(entry,approvedBrief=writer_runs.freeze_entry(authority,root,entry,root / copy if durable_doc is not None else source))
     placed(data["entries"], entry, where, other)
     return entry
 
@@ -881,10 +957,14 @@ def add(root: Path, source: Path, name: str | None = None, where: str | None = N
     if roster is not None:
         raise Problem("--roster belongs to proofMode=whole-brief")
     with locked(root) as data:
+        before_names = {e["name"] for e in dead_letter.everywhere(data)}
         entry = make_entry(root, data, source, name, where, other, over, auto=auto)
-        if entry.get("brief") and not planned(entry):
+        resolved_existing = entry["name"] in before_names
+        if not resolved_existing and entry.get("brief") and not planned(entry):
             queue_state.update_entry(entry, routingFile=str(Path(entry["brief"]).with_suffix(".routing.json")))
         took, origin = resolved(data, entry)
+    if resolved_existing:
+        return {**entry, "resolvedExisting": True}
     queued(root, entry, where, other)
     for warning in entry.get("warnings") or []:
         print(f"warn: {entry['name']}: {warning}", file=sys.stderr)
@@ -1483,6 +1563,14 @@ def prompt_files(root: Path, entry: dict, s: dict) -> tuple[Path, Path]:
     template = root / PROMPT_TEMPLATE.format(s["prompt"])
     first = inline_text(s["first"], entry["source"]) if s.get("first") else None
     cont = inline_text(s["continue"], entry["source"]) if s.get("continue") else None
+    if (first is None or cont is None) and entry.get("durableBrief") and entry.get("copy"):
+        copy_path = root / entry["copy"]
+        if copy_path.is_file() and durable_brief.is_durable_text(copy_path.read_text()):
+            dom_p = (durable_brief.parse(copy_path.read_text(), strict=True).get("definition", {}).get("prompts") or {}).get("domain") or {}
+            if first is None and dom_p.get("first"):
+                first = inline_text(dom_p["first"], entry["source"])
+            if cont is None and dom_p.get("continue"):
+                cont = inline_text(dom_p["continue"], entry["source"])
     if first is None or cont is None:  # the template gives what the entry does not give itself
         try:
             texts = single_run.setup_texts(template.read_text(), entry["source"], "")
@@ -1898,12 +1986,19 @@ def _mirror_review_notes(root: Path, entry: dict, review_run: str) -> str | None
         if not source_path.is_file() or source_path.resolve() == copy_path.resolve():
             return None
         old = source_path.read_text()
-        new = single_run.with_review_notes(old, notes)
-        if new != old:
-            source_path.write_text(new)
-            dest = shown(source_path)
-            log(root, "review-notes-mirrored", entry["name"], run=review_run, source=dest)
-            return dest
+        if durable_brief.is_durable_text(old):
+            changed = brief_records.record_review_notes_on_file(source_path, review_run, notes)
+            if changed:
+                dest = shown(source_path)
+                log(root, "review-notes-mirrored", entry["name"], run=review_run, source=dest)
+                return dest
+        else:
+            new = single_run.with_review_notes(old, notes)
+            if new != old:
+                source_path.write_text(new)
+                dest = shown(source_path)
+                log(root, "review-notes-mirrored", entry["name"], run=review_run, source=dest)
+                return dest
     except OSError as exc:
         why = recordable(root, str(exc))[:300]
         log(root, "review-warning", entry["name"], run=review_run, why=f"could not mirror review notes to {source_raw}: {why}")
@@ -2026,6 +2121,8 @@ def _start_review_step(root: Path, data: dict, entry: dict, s: dict, finished: b
     queue_state.transition(entry, "phase-start", "queue", "controller returned a run", phase="review")
     queue_state.run_settings(entry, "review", ran)
     queue_state.discard_field(entry, "reviewNote", None)
+    with contextlib.suppress(durable_brief.Problem, OSError):
+        brief_records.record_launch_on_file(root, entry, "review", run, ran, out, handed=handed)
     return {"started": run, "phase": "review", "workspace": workspace, "session": out.get("session"),
             "model": out.get("model"), "ranWith": ran,
             **({"handover": handed} if handed else {}),
@@ -2105,6 +2202,9 @@ def land_phase(root: Path, data: dict, entry: dict, name: str, finished: bool) -
             note = dict(entry.get("reviewNote") or {"status": "ok", "run": review_run, "at": now()})
             note["mirrored"] = mirrored
             queue_state.update_entry(entry, reviewNote=note)
+    if entry.get("durableBrief"):
+        with contextlib.suppress(durable_brief.Problem, OSError):
+            brief_records.record_landing_on_file(root, entry, name.split("-")[0], run, (entry.get("landed") or {}).get(run) or line(root))
     # What "after each landing" is measured by: the dead-letter list is asked again when this count has moved,
     # and never because the queue committed a line of its own log (dead_letter.still_blocked). A run somebody
     # landed by hand (`single_run.py land`) counts here too, when this step meets it.
@@ -2241,6 +2341,9 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
         queue_state.bind_run(entry, kind, run)
         queue_state.transition(entry, "phase-start", "queue", "controller returned a run", phase=kind)
         queue_state.run_settings(entry, kind, ran)
+        if entry.get("durableBrief"):
+            with contextlib.suppress(durable_brief.Problem, OSError):
+                brief_records.record_launch_on_file(root, entry, kind, run, ran, out, handed=handed, forked=forked)
         if released:
             queue_state.release_generator(entry, {"at": now(), "why": released})
         return {"started": run, "workspace": moved, "session": out.get("session"), "model": out.get("model"), "ranWith": ran,
@@ -2275,6 +2378,27 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
             if annotation not in annotations:
                 annotations.append(annotation)
             queue_state.update_entry(entry,approvedBrief={**approved,"annotations":annotations})
+            if entry.get("durableBrief") and (root / entry["copy"]).is_file():
+                with contextlib.suppress(durable_brief.Problem, OSError):
+                    dcur = durable_brief.parse((root / entry["copy"]).read_text(), strict=True, root=root)
+                    dupd, dch = durable_brief.deliver_event(dcur, {
+                        "eventId": f"setup-ann-{annotation['digest'][:16]}",
+                        "kind": "annotation",
+                        "at": now(),
+                        "actor": run,
+                        "changelogKind": "setup-handoff",
+                        "affected": ["annotations.setupRecord"],
+                        "reason": f"Attached setup record annotation from {annotation.get('record')}",
+                        "eventRef": annotation["digest"],
+                        "payload": {"kind": "setup-annotation", **annotation},
+                    })
+                    if dch:
+                        durable_brief.write_atomic(root / entry["copy"], dupd["raw"])
+        elif entry.get("durableBrief") and (root / entry["copy"]).is_file():
+            with contextlib.suppress(durable_brief.Problem, OSError):
+                refreshed = durable_brief.parse((root / entry["copy"]).read_text(), strict=True, root=root)
+                if refreshed["kind"] == "durable":
+                    queue_state.update_entry(entry, durableBrief=durable_brief.queue_metadata(refreshed, copy_path=entry["copy"]))
         project_files = []
         refused = None    # why the proof stage would admit no claim on what was set up, where the handoff says so
         if directory := entry.get("project"):
@@ -2409,10 +2533,20 @@ def written_brief(root: Path, data: dict, entry: dict) -> None:
                        f"`brief_queue.py next --finished` lands it again and checks the brief")
     if not brief.is_file():
         raise again(f"the generation run {run} landed no brief at {entry['brief']}")
+    # Idempotent repeated landing: if this list already queued its active child, keep that single child and do not duplicate.
+    if existing_child := entry.get("queued"):
+        if any(row.get("name") == existing_child and row.get("generatedBy") == entry["name"] and row.get("state") != "removed"
+               for row in dead_letter.everywhere(data)):
+            return None
     text = brief.read_text()
-    if not text.lstrip().startswith("# "):
+    if durable_brief.is_durable_text(text):
+        parsed_gen = durable_brief.parse(text, strict=True, root=root)
+        body_for_check = parsed_gen["body"]
+    else:
+        body_for_check = re.sub(r"\A---[ \t]*\r?\n.*?\r?\n---[ \t]*(?:\r?\n|\Z)", "", text, flags=re.S)
+    if not body_for_check.lstrip().startswith("# "):
         raise again(f"{entry['brief']} does not start with a title (`# ...`), as the handoff's format does")
-    named = {k.lower() for k in pull_requests(text)}
+    named = {k.lower() for k in pull_requests(body_for_check)}
     missing = [k for k in entry.get("pullRequests") or [] if k.lower() not in named]
     if missing:
         raise again(f"{entry['brief']} does not name {len(missing)} of the list's pull requests by URL "
@@ -2488,7 +2622,7 @@ def written_brief(root: Path, data: dict, entry: dict) -> None:
     for key in ("family", "member", "work", "view"):
         if isinstance(entry.get(key), dict):
             queue_state.update_entry(made, **{key: json.loads(json.dumps(entry[key]))})
-    if not entry.get(SETTINGS_BY):
+    if not entry.get(SETTINGS_BY) and not made.get("durableBrief"):
         queue_state.discard_field(made, SETTINGS_BY, None)  # the brief of a list queued before the kinds' settings resolves as its list does
     if entry.get("routingFile"):
         queue_state.update_entry(made, routingFile=entry["routingFile"], routingSha256=entry["routingSha256"])
@@ -4491,9 +4625,35 @@ def cli_set(root: Path, args: argparse.Namespace):
         for key in TEXT_KEYS:  # KEY= takes an inline text away: the template's is back
             if key in over and not over[key]:
                 queue_state.settings_of(e).pop(key)
+        durable_updated_copy = None
+        if e.get("durableBrief") and (over or over_family is not None) and e.get("copy") and (root / e["copy"]).is_file():
+            copy_file = root / e["copy"]
+            cur_doc = durable_brief.parse(copy_file.read_text(), strict=True, root=root)
+            amend_updates = {**over, **({"family": over_family["key"]} if isinstance(over_family, dict) and over_family.get("key") else {})}
+            expected_pred = getattr(args, "expected", None) or cur_doc["definitionSha256"]
+            amend_reason = getattr(args, "reason", None) or f"Updated settings via `brief_queue.py set {args.name}`"
+            amended_doc = durable_brief.amend(
+                cur_doc,
+                expected=expected_pred,
+                actor=who(),
+                reason=amend_reason,
+                kind="settings-change",
+                settings_updates=amend_updates,
+                origin_label="entry",
+                root=root,
+            )
+            durable_brief.write_atomic(copy_file, amended_doc["raw"])
+            queue_state.update_entry(e, durableBrief=durable_brief.queue_metadata(amended_doc, copy_path=e["copy"]))
+            from writer_workspace import configured
+            if (authority := configured(root)) and not any(st.endswith("-start") for st in e.get("done") or []):
+                import writer_runs
+                queue_state.update_entry(e, approvedBrief=writer_runs.freeze_entry(authority, root, e, copy_file))
+            durable_updated_copy = e["copy"]
     log(root, "set", args.name, settings=over, **({"generatorRunRemoved": freed} if freed else {}),
-        **({"family": over_family} if over_family else {}))
-    commit(root, [LOG], f"Change the settings of {args.name} on the brief queue",
+        **({"family": over_family} if over_family else {}),
+        **({"reason": getattr(args, "reason", None)} if getattr(args, "reason", None) else {}))
+    commit_paths = [durable_updated_copy, LOG] if durable_updated_copy else [LOG]
+    commit(root, commit_paths, f"Change the settings of {args.name} on the brief queue",
            f"`brief_queue.py set {args.name}`: {json.dumps(over) if over else 'no setting'}"
            + (", and the entry is given back to the queue (generatorRun=none)" if freed else "")
            + ". The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.")
@@ -4930,6 +5090,7 @@ def cli_report(root: Path, args: argparse.Namespace):
 
 COMMAND_HANDLERS = {
     "batch": lambda root, args: batch_commands.cli(sys.modules[__name__], root, args),
+    "brief": brief_records.cli,
     "add": cli_add,
     "assembly": cli_assembly,
     "blocked": cli_blocked,
@@ -4969,6 +5130,7 @@ def queue_parser() -> argparse.ArgumentParser:
     ap.add_argument("--root", type=Path, help=argparse.SUPPRESS)
     sub = ap.add_subparsers(dest="command", required=True)
     batch_commands.parser(sub)
+    brief_records.parser(sub)
 
     def where(p):
         g = p.add_mutually_exclusive_group()
@@ -5029,6 +5191,8 @@ def queue_parser() -> argparse.ArgumentParser:
     remove.add_argument("--run", help="the stopped project phase being withdrawn")
     s = sub.add_parser("set", help="change a brief's settings")
     s.add_argument("name")
+    s.add_argument("--reason", help="why the setting changed (recorded in durable brief changelog and queue log)")
+    s.add_argument("--expected", help="expected predecessor definitionSha256 or revision for a durable brief")
     s.add_argument("settings", nargs="+", metavar="KEY=VALUE")
     d = sub.add_parser("defaults", help="print or change the defaults")
     d.add_argument("settings", nargs="*", metavar="KEY=VALUE")

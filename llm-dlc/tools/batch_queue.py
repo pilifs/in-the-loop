@@ -67,7 +67,7 @@ def register(api, root, source, name, over, *, options=None, where=None, other=N
         settings.setdefault("generate", api.single_run.GENERATE_MODEL)
         name = name or api.name_for(source, {e["name"] for e in queue_state.everywhere(data)})
         family = settings.get("family", name)
-        urls = batch.urls(source.read_text())
+        urls = batch.urls(api.durable_brief.strip_for_body(source.read_text()))
         if stopped := exclusion(root, data, options["positions"] if options and "positions" in options else urls):
             raise Problem(stopped)
         roster = batch.commission(root, source, name, family, api.line(root), options)

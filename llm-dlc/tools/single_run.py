@@ -612,8 +612,42 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
             raise Problem("the launch already has a reservation. Reconcile its controller receipt")
     owed = prepare_leg_files(run, new, prompt, given, owes)
     base = change_id(folder)
-    legs = list(data.get("legs") or []) + [{"started": conductor.now(), "first": "the prompt" if prompt or owed else "the continue message",
-                                            "base": base, **({"compactFirst": True} if compact_first else {})}]
+    leg_model = a.model or data.get("model") or MODEL
+    leg_effort = a.effort or data.get("effort") or EFFORT
+    is_durable_leg = bool(queued_as and queued_as.get("definitionSha256"))
+    prior_legs = [dict(x) for x in (data.get("legs") or [])]
+    leg_override = bool(
+        prior_legs
+        and (
+            (data.get("model") and leg_model != data.get("model"))
+            or (data.get("effort") and leg_effort != data.get("effort"))
+            or (data.get("client") and client != data.get("client"))
+        )
+    )
+    if leg_override:
+        for prev in prior_legs:
+            prev.setdefault("client", data.get("client") or client)
+            prev.setdefault("model", data.get("model") or MODEL)
+            prev.setdefault("runs", data.get("runs") or prev["model"])
+            prev.setdefault("effort", data.get("effort") or EFFORT)
+    leg_entry = {
+        "started": conductor.now(),
+        "first": "the prompt" if prompt or owed else "the continue message",
+        "base": base,
+        **({"compactFirst": True} if compact_first else {}),
+    }
+    if is_durable_leg or leg_override:
+        leg_entry.update({
+            "client": client,
+            "model": leg_model,
+            "runs": resolved["model"],
+            "effort": leg_effort,
+        })
+    if queued_as and queued_as.get("definitionSha256"):
+        leg_entry["definitionSha256"] = queued_as["definitionSha256"]
+    if queued_as and queued_as.get("briefRevision") is not None:
+        leg_entry["briefRevision"] = queued_as["briefRevision"]
+    legs = prior_legs + [leg_entry]
     if claimed is not None:
         run.update(scope=claimed)   # the landing reads the case from here, and refuses a marker that names another (landing.integrate)
     if narrowed is not None:
@@ -2010,10 +2044,29 @@ def cmd_notes(run: Run, targets: list[str]) -> int:
     changed = []
     for path in files:
         old = path.read_text()
-        new = with_notes(old, notes)
-        if new != old:
-            path.write_text(new)
-            changed.append(path)
+        import durable_brief
+        if durable_brief.is_durable_text(old):
+            doc = durable_brief.parse(old, strict=True, root=run.root)
+            new_body = with_notes(doc["body"], notes)
+            if durable_brief.normalize_body(new_body) != doc["body"]:
+                amended = durable_brief.amend(
+                    doc,
+                    expected=doc["definitionSha256"],
+                    actor=f"single_run.py notes {run.name}",
+                    reason=f"Record setup handoff from {setup['record']}",
+                    kind="setup-handoff",
+                    body=new_body,
+                    lineage_updates={"preSetupSha256": doc["definition"]["identity"]["lineage"].get("preSetupSha256") or doc["definitionSha256"]},
+                    event_ref=setup["record"],
+                    root=run.root,
+                )
+                durable_brief.write_atomic(path, amended["raw"])
+                changed.append(path)
+        else:
+            new = with_notes(old, notes)
+            if new != old:
+                path.write_text(new)
+                changed.append(path)
     inside = [str(f.resolve().relative_to(run.root.resolve())) for f in changed if f.resolve().is_relative_to(run.root.resolve())]
     print(json.dumps({"notes": str(record), "files": [str(f) for f in files], "changed": [str(f) for f in changed],
                       **({"next": f"commit {' '.join(inside)} with `sync.py commit --only`"} if inside else {})}, indent=1))

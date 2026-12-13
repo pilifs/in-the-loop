@@ -262,7 +262,35 @@ def resolved(data: dict, entry: dict) -> tuple[dict, dict]:
     """An entry's settings, and for each where it came from: `entry` (given with it: `add`, `set`, its front
     matter), `kind KIND` (KINDS), `queue` (the queue's defaults, `defaults KEY=VALUE`), `built-in` (DEFAULTS), or
     `workflow` (what the Proof Workflow or a generated brief fixes). The order is the entry's own, then its kind's,
-    then the queue's defaults."""
+    then the queue's defaults. For an admitted durable brief (`settingsBy == 'durable'`), its pinned settings are
+    authoritative and immune to ambient default drift until an explicit amendment or defaults adoption."""
+    durable = entry.get("durableBrief")
+    if entry.get(SETTINGS_BY) == "durable" and isinstance(durable, dict) and isinstance(durable.get("pinnedSettings"), dict):
+        s = {**DEFAULTS, **durable["pinnedSettings"]}
+        pinned_orig = durable.get("pinnedOrigins") or {}
+        origin = {k: pinned_orig.get(k, "durable") for k in DEFAULTS}
+        own = entry.get("settings") or {}
+        for k, v in own.items():
+            if k in DEFAULTS and s.get(k) != v:
+                s[k], origin[k] = v, "entry"
+        kind = kind_of(s, entry, data.get("kinds"))
+        if entry.get("generatedBy"):
+            s["generate"], origin["generate"] = "none", "workflow"
+        if entry.get("project"):
+            s["review"], origin["review"] = "none", "workflow"
+        elif s["review"] != "none":
+            raw_client, raw_model, raw_effort = s["reviewClient"], s["review"], s["reviewEffort"]
+            r_client, r_model, r_effort = run_record.resolve_review(raw_client, raw_model, raw_effort, s["client"], s["model"])
+            if raw_model == run_record.REVIEW_AUTO:
+                s["review"], origin["review"] = r_model, f"opposing family ({origin['review']})"
+            if raw_client == run_record.REVIEW_AUTO:
+                s["reviewClient"], origin["reviewClient"] = r_client, f"opposing family ({origin['reviewClient']})"
+            if raw_effort == run_record.REVIEW_AUTO:
+                s["reviewEffort"], origin["reviewEffort"] = r_effort, f"opposing family ({origin['reviewEffort']})"
+        s["kind"] = kind
+        if s["prompt"] == BY_KIND:
+            s["prompt"], origin["prompt"] = KIND_PROMPT.get(kind, KIND_PROMPT["pull-requests"]), f"kind {kind}"
+        return s, origin
     own = entry.get("settings", {})
     filled = {k: own[k] for k in entry.get("auto") or [] if k in own}  # put there by `add`, not given: a kind's stands over it
     given = {k: v for k, v in own.items() if k not in filled}
