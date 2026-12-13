@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-092121-resolve-9060dc703afa-read-the-original-x",
+  "title": "Resolve readiness 9060dc703afa: Read the original XTable 906 bundled fix JAR for identity measurements",
+  "description": "Makes the operation in verification/readiness/9060dc703afa1394829af222d3ae296f9fc58fceb53e9a841da770c0dccbbe3f.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261213-090847-jvmcontract-18-archi-xtable-ec54ce82.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "9060dc703afa1394829af222d3ae296f9fc58fceb53e9a841da770c0dccbbe3f"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261213-090847-jvmcontract-18-archi-xtable-ec54ce82"
+    ],
+    "paths": [
+      "verification/readiness/9060dc703afa1394829af222d3ae296f9fc58fceb53e9a841da770c0dccbbe3f.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "jvmcontract-18-archives",
+  "submitted": {
+    "at": "2026-12-13T09:21:21+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the 18-jvmcontract-enhancements run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "802a9e555557fca614b4aa41f8f3292de850c9fb"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "2G",
+    "duration": "20m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/9060dc703afa1394829af222d3ae296f9fc58fceb53e9a841da770c0dccbbe3f.json --receipt verification/readiness/receipts/9060dc703afa1394829af222d3ae296f9fc58fceb53e9a841da770c0dccbbe3f.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/9060dc703afa1394829af222d3ae296f9fc58fceb53e9a841da770c0dccbbe3f.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

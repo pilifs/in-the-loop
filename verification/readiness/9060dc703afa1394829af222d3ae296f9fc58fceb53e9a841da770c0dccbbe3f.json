@@ -1,0 +1,32 @@
+{
+  "schema": "itl-readiness-operation/v1",
+  "title": "Read the original XTable 906 bundled fix JAR for identity measurements",
+  "consumer": "jvmcontract-18-archives",
+  "describes": {
+    "level": "original archive",
+    "receipt": "verification/readiness/receipts/9620d4ce5e56631fb28f2a6f07d326b98973b9b33c58e320bd4fe9e8dd8317ce.json"
+  },
+  "level": "readable",
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "Read one existing artifact by its setup digest."
+  },
+  "view": {
+    "env": "JVM_GATE_VIEW"
+  },
+  "reads": [
+    {
+      "path": "~/.cache/in-the-loop/readiness/work/9620d4ce5e56631f-f36c0368/out-1/artifacts/fix/xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar",
+      "sha256": "d2b5c81644fdb1db18871cb41350cb94f47e1d048656992ad69e5cec87972299"
+    }
+  ],
+  "task": {
+    "steps": [
+      {
+        "name": "check original bundle",
+        "run": "test -r \"$HOME/.cache/in-the-loop/readiness/work/9620d4ce5e56631f-f36c0368/out-1/artifacts/fix/xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar\""
+      }
+    ]
+  },
+  "repositories": []
+}
