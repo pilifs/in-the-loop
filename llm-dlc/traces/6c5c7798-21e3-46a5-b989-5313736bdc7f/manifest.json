@@ -12,26 +12,26 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-13T16:17:33.992Z",
-  "duration_seconds": 2415007,
+  "ended": "2026-12-13T16:18:34.634Z",
+  "duration_seconds": 2415068,
   "stats": {
     "turns": 3980,
-    "api_calls": 17796,
-    "tool_calls": 15492,
+    "api_calls": 17800,
+    "tool_calls": 15496,
     "tool_errors": 156,
     "compactions": 42,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 44076,
-      "output_tokens": 7262671,
-      "cache_read_input_tokens": 5633350238,
-      "cache_creation_input_tokens": 25473838
+      "input_tokens": 44084,
+      "output_tokens": 7265945,
+      "cache_read_input_tokens": 5634544123,
+      "cache_creation_input_tokens": 25478342
     }
   },
   "tools": {
-    "Bash": 14870,
+    "Bash": 14873,
     "SendMessage": 302,
-    "Edit": 96,
+    "Edit": 97,
     "ToolSearch": 51,
     "Read": 47,
     "Write": 36,
@@ -701,24 +701,24 @@
     {
       "index": 42,
       "started": "2026-12-13T13:24:56.913Z",
-      "ended": "2026-12-13T16:17:33.992Z",
+      "ended": "2026-12-13T16:18:34.634Z",
       "turns": 23,
-      "api_calls": 158,
+      "api_calls": 162,
       "usage": {
-        "input_tokens": 376,
-        "output_tokens": 83621,
-        "cache_read_input_tokens": 32749485,
-        "cache_creation_input_tokens": 283319
+        "input_tokens": 384,
+        "output_tokens": 86895,
+        "cache_read_input_tokens": 33943370,
+        "cache_creation_input_tokens": 287823
       },
-      "peak_context_tokens": 297053
+      "peak_context_tokens": 301557
     }
   ],
   "log": {
-    "sha256": "9e4cc5c300656926e92dea20518fdc51f9aa7caab1b5987d91118a709faa33bd",
-    "bytes": 67044127,
-    "lines": 87625,
+    "sha256": "c77ef7c2f148d9aea7534d13966356c64b2075d43631acf33cc8a0dca239127c",
+    "bytes": 67064061,
+    "lines": 87644,
     "gzip_bytes": null,
-    "cutId": "3b8e6114232143717c9f389f9d4d4027ccde1aea1b34f57b64a3ac7d067073eb",
+    "cutId": "2785780b85cd7ce91fac6f3b4db1b35a7f507be94adf73c19db65cd7753a436a",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -51017,6 +51017,14 @@
       "summary": "Park the family proof-backlog-sweep-2",
       "body": "`brief_queue.py families park`: the family proof-backlog-sweep-2 is given no turn until the queue entry proof-follow-ups-2 is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: Brief 13b, queued at the user's approval (relayed by the advisor, 2026-12-13 ~15:35Z) in the order 12b (proof-follow-ups-2), then 13b, then Kafka. A new non-PR-link brief takes no free turn (the user's admission rule, 2026-12-09), so it starts once 12b lands. The queue's hold stays as the user set it.",
       "log_sha256": "9e4cc5c300656926e92dea20518fdc51f9aa7caab1b5987d91118a709faa33bd"
+    },
+    {
+      "change_id": "qpqksrpvtrtkkwvuttuupxwwuzylxyzz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the local commit writer's first live use",
+      "body": "The writer was enabled at the user's word on 2026-12-13 (active at 15:20 UTC, generation 2, at 6c545ae5) and took its first three commits: the advisor's VF-061 update from advisor-notes, and the watcher's queueing and parking of brief 13b from the integration checkout. A new finding records what that showed. Every commit's metrics delivery fails, because the committed manifest carries gzip_bytes null and trace_publisher.render_summary divides it. The renderer works under /tmp. A commit from another workspace is only prepared until the watcher submits it. Deliveries run only when the watcher asks. A session's first commit is slow (33 minutes for the watcher's, then 28 s). The new path prints no check line. main:2 is making the writer fixes for the user's review.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "log_sha256": "c77ef7c2f148d9aea7534d13966356c64b2075d43631acf33cc8a0dca239127c"
     }
   ],
   "logs": {
@@ -70793,6 +70801,15 @@
       "lines": 87625,
       "gzip_bytes": null,
       "cutId": "3b8e6114232143717c9f389f9d4d4027ccde1aea1b34f57b64a3ac7d067073eb",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "c77ef7c2f148d9aea7534d13966356c64b2075d43631acf33cc8a0dca239127c": {
+      "url": null,
+      "bytes": 67064061,
+      "lines": 87644,
+      "gzip_bytes": null,
+      "cutId": "2785780b85cd7ce91fac6f3b4db1b35a7f507be94adf73c19db65cd7753a436a",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }

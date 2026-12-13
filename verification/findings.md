@@ -18,6 +18,35 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
+### VF-NEW-writer-first-live-use: the local commit writer's first live use: every commit's metrics delivery fails, and admission, deliveries and a session's first capture need attention
+
+- **Status**: open, for main:2's writer fixes (in progress at the user's word, 2026-12-13) and the user's review.
+- **Raised**: 2026-12-13 by the brief queue's watcher (vm-1).
+  - **Install.** The user asked to enable the writer on their return. `sync.py writer init --base 6c545ae54169` was refused at first by an orphan `events.sqlite-shm` (from 02:33 the same day, with no database or WAL beside it and no process holding it). The same attempt had already retired an earlier ledger, with no events, attempts or commands, into `.git/itl-writer-v1/retired-eqhx5uwm/`. The watcher moved the orphan beside it, and the second `init` installed paused (import `0597b230`). `writer activate --version 1` then made it active (generation 2) at 15:20 UTC.
+  - **First commits.** The advisor's VF-061 update (`lrrznkwo`, `7dad57b8`, from the advisor-notes workspace) went first, then the watcher's queueing of 13b (`lystmyxl`, `68e5f920`) and parking of 13b (`oulrupls`, `6c13f8b3`), the last two from the integration checkout.
+- **Found**:
+  1. **Every commit's metrics delivery fails.**
+     - A commit through the writer binds the session's log as a cut, and the manifest it commits carries `"log": {..., "gzip_bytes": null}`: the gzip is assembled later, by `private-transfer`.
+     - `trace_publisher.render_summary` formats `m['log']['gzip_bytes'] / 1e6` (`llm-dlc/tools/trace_publisher.py`, line 151), so `writer work metrics` fails with `TypeError: unsupported operand type(s) for /: 'NoneType' and 'float'`, and the delivery stays in `retry`.
+     - Both commits so far left one. The session summary pages and the metrics they would render are not updated until it is fixed.
+  2. **The renderer works under `/tmp`.** The failing render ran in `/tmp/itl-writer-*/workspace`, against the rule that temporary files stay off `/tmp` on this machine (its `/tmp` is memory with a quota per user).
+  3. **A commit from another workspace is only prepared.** From advisor-notes, `sync.py commit --only ...` printed `committed lrrznkwoslrz` and `{"state": "prepared", ...}`, and `writer receipt` read `pending` (`writer_commit.py`: a phase's private commit is retained until its watcher admits it). Nothing told the committer the change was not on the line yet, and a `prepared` that follows `committed` reads as done.
+     - The watcher admitted it with `writer submit --submission KEY --attempt ID --expected 6c545ae5… --rev 7dad57b8…`, which was accepted in 3 s. The integration checkout followed the admitted commit on its own.
+     - A commit from the integration checkout is submitted and admitted in the same call.
+  4. **Deliveries run only when asked.** After an admission, `writer reconcile` indexed the new descriptor and scheduled `notify`, `private-transfer` and `projections`, and those fanned out to `finding-numbers` and `metrics`. Each ran only when the watcher called `writer work CONSUMER`. No consumer is served by default, so without that step nothing reaches the private archive.
+     - `private-transfer` verified 25 occurrences in 19 s, then 13 in 17 s; the other consumers finished within a second.
+  5. **A session's first commit through the writer is slow.** The advisor's commit took about 5 minutes (its own account) and the watcher's first took 33 minutes (15:43 to 16:17 UTC). Both were spent almost entirely sealing the whole session into `trace-cuts` at about 30 records a second, with a file and an fsync for each record. The same session's next commit took 28 s, so the cost is paid once per session. While it lasts, the commit holds the capture locks, and another session's commit waits or races it to the tip.
+  6. **The new path prints no `check` summary line**, so a committer no longer sees `0 error(s)` after a commit; `sync.py check` run on its own still reports 0 errors.
+- **Needs**:
+  - The fix for 1, and either a recorded `gzip_bytes` or a renderer that reads it once the transfer has assembled the gzip. Then `writer retry EVENT metrics` for the two deliveries left in `retry`.
+  - For 2 to 6: main:2's writer fixes, reviewed by the user.
+  - The user's choice of whether consumers are served (`writer serve`) or run by the watcher after each admission.
+- **Tracked in**: this entry; the watcher's log for the user (`~/.cache/in-the-loop/advisor/away-log-2026-12-13.md`); the advisor's product notes (P500).
+- **Closes when**:
+  - a commit through the writer settles every delivery it schedules, metrics included, with no step by hand beyond what the user chooses;
+  - a non-integration commit says plainly that it waits for admission;
+  - the two `retry` deliveries are settled.
+
 ### VF-130: a failed job that wrote none of its declared outputs is counted as a job-outputs original with custody `missing_input`
 
 - **Status**: open. The user asked for it to be recorded and not fixed for now (2026-12-11).
