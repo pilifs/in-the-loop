@@ -1,0 +1,82 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "The two original Ant outputs are already sealed. Read only their digest-locked copies and the pinned JDK."
+  },
+  "view": {
+    "env": "LZ4_PR_VIEW"
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "Recover the Ant builds of the proposed pair from the verified upstream test run. Check the intermediate and release archives against their receipts.",
+  "consumer": "pr-181",
+  "describes": {
+    "batch": "pr-lz4-java-181-39dcb2b5bb15",
+    "case": "pr-181",
+    "project": "https://github.com/lz4/lz4-java.git",
+    "pullRequest": "https://github.com/lz4/lz4-java/pull/181",
+    "revisions": {
+      "parent": "a9c1b3a7d51115694ecee0976884f91cf9053d5a",
+      "fix": "d0106013a0e28ad9b8b70216ff8939ffceddc904"
+    },
+    "task": "original-archives",
+    "jdk": "jdk-21.0.13-9"
+  },
+  "level": "builds",
+  "repositories": [],
+  "reads": [
+    {
+      "path": "/home/filip/.cache/in-the-loop/archived-inputs/20261213T123612Z-92311611e06f254c/verification/results/2026/12/13/20261213-100000-proof-follow-ups-lz4-pr181-lz4-pr181-27021d24/outputs/verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/lz4/base/lz4-java-base.jar",
+      "sha256": "13eb03feace15ca10f3c97250dca88edd9849793cd2e942962b7b2f8c2cb679c"
+    },
+    {
+      "path": "/home/filip/.cache/in-the-loop/archived-inputs/20261213T123612Z-92311611e06f254c/verification/results/2026/12/13/20261213-100000-proof-follow-ups-lz4-pr181-lz4-pr181-27021d24/outputs/verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/lz4/mask/lz4-java-mask.jar",
+      "sha256": "835173e8774a5bcca533862da32c41139f20c3a96fc8640eacb043620544c8e7"
+    },
+    {
+      "path": "/home/filip/.cache/in-the-loop/archived-inputs/20261213T123612Z-92311611e06f254c/verification/results/2026/12/13/20261213-100000-proof-follow-ups-lz4-pr181-lz4-pr181-27021d24/outputs/verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/lz4/head/lz4-java-head.jar",
+      "sha256": "0685742ab6472a87c449dae4c2319f2108df3e7b6080724a1b739c035f8145e3"
+    },
+    {
+      "path": "/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.7.1/lz4-java-1.7.1.jar",
+      "sha256": "f1167a45d4b8002053670ef6991ca66d1bab9dcc03e4ef00183674d2f3fb9cac"
+    },
+    {
+      "path": "/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
+      "sha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef"
+    },
+    "~/.cache/in-the-loop/git-mirrors/lz4-java.git",
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/pr-lz4-java-181-39dcb2b5bb15/input-lock.json",
+    "entries": [
+      "revision:lz4-java@a9c1b3a7d51115694ecee0976884f91cf9053d5a",
+      "revision:lz4-java@d0106013a0e28ad9b8b70216ff8939ffceddc904",
+      "tool:jdk-21.0.13-9"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "inventory",
+        "run": "python3 -I verification/setups/pr-lz4-java-181-39dcb2b5bb15/stage.py"
+      }
+    ]
+  },
+  "outputs": [
+    "artifacts-parent.json",
+    "artifacts-fix.json"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "2m"
+  },
+  "requestedBy": {
+    "missing": "Resolution 20261213-181226-resolve-b37e72fefcc9-recover-the-ant-bui could not mount registered scratch. The archive reader restored the three ordinary JARs as declared inputs and the storage router accepted all five SHA-256 checks.",
+    "askedBy": "proof-follow-ups-2"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-174430-pr-lz4-java-181-39dc-pr-181-original-arch-536fec21",
+  "title": "pr-181: original-archives on the prepared inputs",
+  "description": "A task of the setup pr-lz4-java-181-39dcb2b5bb15 (request verification/setups/pr-lz4-java-181-39dcb2b5bb15/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/a45c53fec0101073cefd8023ada37e29bf725fe6910bd1cea3167cc9502e2dc8.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "pr-lz4-java-181-39dcb2b5bb15"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "pr-181",
+  "batch": {
+    "id": "pr-lz4-java-181-39dcb2b5bb15",
+    "row": "pr-181-original-archives",
+    "work": "536fec213e5f66b62cefc539aad120170b7eb3457569b427488c5d96a35262f5"
+  },
+  "submitted": {
+    "by": "Proof Workflow",
+    "at": "2026-12-13T17:44:30.123280+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "a45c53fec0101073cefd8023ada37e29bf725fe6910bd1cea3167cc9502e2dc8"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "2m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "inventory",
+      "run": "mkdir -p verification/setups/pr-lz4-java-181-39dcb2b5bb15/out/pr-181/original-archives && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-lz4-java-181-39dcb2b5bb15/out/pr-181/original-archives\" && python3 -I verification/setups/pr-lz4-java-181-39dcb2b5bb15/stage.py",
+      "phase": "build"
+    }
+  ],
+  "outputs": [
+    "verification/setups/pr-lz4-java-181-39dcb2b5bb15/out/pr-181/original-archives/artifacts-parent.json",
+    "verification/setups/pr-lz4-java-181-39dcb2b5bb15/out/pr-181/original-archives/artifacts-fix.json"
+  ],
+  "supersedes": "20261213-174430-pr-lz4-java-181-39dc-pr-181-original-arch-a632526a"
+}

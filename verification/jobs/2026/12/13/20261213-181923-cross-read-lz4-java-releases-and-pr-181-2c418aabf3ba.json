@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-181923-cross-read-lz4-java-releases-and-pr-181-2c418aabf3ba",
+  "title": "Cross-read lz4-java releases and PR 181 files on the JVM",
+  "description": "Open the exact archives from the three-pin JUnit job and the two published releases. Compare the public view against the unsigned stream and example 649. Save complete default block files and controlled header variants. Test all writer and reader pairs with both bundled JNI and Java-only factories in separate JVMs.",
+  "purpose": "test",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "expected": "All 280 view snapshots, 90 complete files and 4500 read outcomes across ten deployments, with class and native provenance.",
+  "case": "lz4-block-matrix",
+  "submitted": {
+    "at": "2026-12-13T18:19:23+00:00",
+    "session": "01a27080-c972-72b2-9d92-5aada629b2fc",
+    "run": "single-proof-follow-ups-2"
+  },
+  "needs": [
+    {
+      "readiness": "a45c53fec0101073cefd8023ada37e29bf725fe6910bd1cea3167cc9502e2dc8"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 1.0,
+    "memory": "1G",
+    "duration": "3m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "python3 -I verification/projects/lz4/lz4-java/181/a9c1b3a7d5",
+      "run": "python3 -I verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/compatibility/measure.py",
+      "cwd": ".",
+      "phase": "test"
+    }
+  ],
+  "outputs": [
+    "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/compatibility/matrix.json"
+  ],
+  "supersedes": "20261213-180534-cross-read-lz4-java-releases-and-pr-181-86c0609e87b1"
+}
