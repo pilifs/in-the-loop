@@ -1,0 +1,82 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "0f6aa998-4cc0-4b8b-9543-bb4ffd04b185",
+  "status": "open",
+  "title": null,
+  "first_prompt": "I'm having issues with agy rejecting commands in headless runs. This repo includes both Claude Code and Codex that run perfectly in headless, yet agy seems to require more permissions. I'd prefer to h",
+  "client": {
+    "tool": "agy",
+    "version": null
+  },
+  "models": [
+    "gemini-4-neon"
+  ],
+  "started": "2026-12-13T01:34:33Z",
+  "ended": "2026-12-13T01:39:14Z",
+  "duration_seconds": 281,
+  "stats": {
+    "turns": 1,
+    "api_calls": 22,
+    "tool_calls": 50,
+    "tool_errors": 1,
+    "compactions": 0,
+    "peak_context_tokens": 189928,
+    "usage": {
+      "input_tokens": 191671,
+      "output_tokens": 28555,
+      "cache_read_input_tokens": 2677827,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 29,
+    "Read": 18,
+    "manage_task": 3
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-13T01:34:33Z",
+      "ended": "2026-12-13T01:39:14Z",
+      "turns": 1,
+      "api_calls": 22,
+      "usage": {
+        "input_tokens": 191671,
+        "output_tokens": 28555,
+        "cache_read_input_tokens": 2677827,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 189928
+    }
+  ],
+  "log": {
+    "sha256": "a8ec10b6468ac8c84694ed3724ebc845690ea4ab4ebcc19e0ca953ce7a1dce91",
+    "bytes": 575969,
+    "lines": 76,
+    "gzip_bytes": 174706,
+    "path": "llm-dlc/traces/0f6aa998-4cc0-4b8b-9543-bb4ffd04b185/logs/a8ec10b6468ac8c84694ed3724ebc845690ea4ab4ebcc19e0ca953ce7a1dce91.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "okwloosozxrtxwwtoxwvntqvlwkqsnpv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for 17-one-session-per-brief-phase",
+      "body": "Record the watcher’s progress on the single-agent run 17-one-session-per-brief-phase and its pre-landing review run 17-one-session-per-brief-phase-review before landing its work.",
+      "log_sha256": "a8ec10b6468ac8c84694ed3724ebc845690ea4ab4ebcc19e0ca953ce7a1dce91"
+    }
+  ],
+  "logs": {
+    "a8ec10b6468ac8c84694ed3724ebc845690ea4ab4ebcc19e0ca953ce7a1dce91": {
+      "bytes": 575969,
+      "lines": 76,
+      "gzip_bytes": 174706,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}

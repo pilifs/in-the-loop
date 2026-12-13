@@ -12,30 +12,30 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-13T00:42:09.269Z",
-  "duration_seconds": 2358883,
+  "ended": "2026-12-13T01:43:07.339Z",
+  "duration_seconds": 2362541,
   "stats": {
-    "turns": 3877,
-    "api_calls": 17170,
-    "tool_calls": 14969,
+    "turns": 3885,
+    "api_calls": 17208,
+    "tool_calls": 15003,
     "tool_errors": 152,
-    "compactions": 40,
+    "compactions": 41,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 42520,
-      "output_tokens": 6996992,
-      "cache_read_input_tokens": 5451623777,
-      "cache_creation_input_tokens": 24719034
+      "input_tokens": 42612,
+      "output_tokens": 7020796,
+      "cache_read_input_tokens": 5463175858,
+      "cache_creation_input_tokens": 24877356
     }
   },
   "tools": {
-    "Bash": 14358,
+    "Bash": 14389,
     "SendMessage": 297,
     "Edit": 95,
-    "ToolSearch": 49,
+    "ToolSearch": 50,
     "Read": 47,
-    "Write": 35,
-    "TaskStop": 34,
+    "Write": 36,
+    "TaskStop": 35,
     "AskUserQuestion": 25,
     "ListAgents": 10,
     "Skill": 5,
@@ -81,6 +81,7 @@
     "~/.cache/in-the-loop/tmp/domain-foundations-continue-2.txt",
     "~/.cache/in-the-loop/tmp/pr_entry_check.py",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/astra-63-always.md",
+    "~/.claude/projects/-home-user-code-in-the-loop/memory/away-2026-12-13-instructions.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/brief-generation-flow.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/filter-stop-no-fallback.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/next-briefs-queue.md",
@@ -672,24 +673,38 @@
     {
       "index": 40,
       "started": "2026-12-11T20:24:14.623Z",
-      "ended": "2026-12-13T00:42:09.269Z",
-      "turns": 41,
-      "api_calls": 318,
+      "ended": "2026-12-13T01:24:35.399Z",
+      "turns": 46,
+      "api_calls": 338,
       "usage": {
-        "input_tokens": 722,
-        "output_tokens": 167868,
-        "cache_read_input_tokens": 90118319,
-        "cache_creation_input_tokens": 696361
+        "input_tokens": 772,
+        "output_tokens": 180706,
+        "cache_read_input_tokens": 99256496,
+        "cache_creation_input_tokens": 714914
       },
-      "peak_context_tokens": 447719
+      "peak_context_tokens": 466270
+    },
+    {
+      "index": 41,
+      "started": "2026-12-13T01:24:36.067Z",
+      "ended": "2026-12-13T01:43:07.339Z",
+      "turns": 3,
+      "api_calls": 18,
+      "usage": {
+        "input_tokens": 42,
+        "output_tokens": 10966,
+        "cache_read_input_tokens": 2413904,
+        "cache_creation_input_tokens": 139769
+      },
+      "peak_context_tokens": 153534
     }
   ],
   "log": {
-    "sha256": "111d734c9ed2fe594cde9e96115bf6cc5e0b2ba70dc4cc6a2d0c6c7fa39162d2",
-    "bytes": 273153653,
-    "lines": 159733,
-    "gzip_bytes": 43413712,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/111d734c9ed2fe594cde9e96115bf6cc5e0b2ba70dc4cc6a2d0c6c7fa39162d2.jsonl.gz"
+    "sha256": "3c7029883fbc25a00d53736f041881010d5fb8ea716e2ed9fcc638a2712887ba",
+    "bytes": 275448914,
+    "lines": 160314,
+    "gzip_bytes": 43980094,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/3c7029883fbc25a00d53736f041881010d5fb8ea716e2ed9fcc638a2712887ba.jsonl.gz"
   },
   "subagents": [
     {
@@ -50040,6 +50055,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "111d734c9ed2fe594cde9e96115bf6cc5e0b2ba70dc4cc6a2d0c6c7fa39162d2"
+    },
+    {
+      "change_id": "okwloosozxrtxwwtoxwvntqvlwkqsnpv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for 17-one-session-per-brief-phase",
+      "body": "Record the watcher’s progress on the single-agent run 17-one-session-per-brief-phase and its pre-landing review run 17-one-session-per-brief-phase-review before landing its work.",
+      "log_sha256": "3c7029883fbc25a00d53736f041881010d5fb8ea716e2ed9fcc638a2712887ba"
     }
   ],
   "logs": {
@@ -54723,6 +54746,12 @@
       "lines": 111239,
       "gzip_bytes": 29351778,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/3c63f95fe1810ac04da2ae34e389490c97bd3d9de628b4a57890f21c48fdbdb9.jsonl.gz"
+    },
+    "3c7029883fbc25a00d53736f041881010d5fb8ea716e2ed9fcc638a2712887ba": {
+      "bytes": 275448914,
+      "lines": 160314,
+      "gzip_bytes": 43980094,
+      "url": null
     },
     "3c877c4da319655089b87378aad0e5069881b5cf46c861d15a29c2e7d38cb1df": {
       "bytes": 248208771,

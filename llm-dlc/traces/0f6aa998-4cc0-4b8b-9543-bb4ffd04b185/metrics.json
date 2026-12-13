@@ -1,0 +1,47 @@
+{
+  "schema": "llm-trace-metrics/v2",
+  "session_id": "0f6aa998-4cc0-4b8b-9543-bb4ffd04b185",
+  "source": {"log_sha256":"a8ec10b6468ac8c84694ed3724ebc845690ea4ab4ebcc19e0ca953ce7a1dce91","log_lines":76,"redaction_policy":11},
+  "pricing_as_of": "2026-11-15",
+  "totals": {"prompts":1,"commands":0,"commits":1,"compactions":0,"subagents":0,"tool_errors":1,"peak_context_tokens":189928,"api_calls":22,"tool_calls":50,"input_tokens":191671,"output_tokens":28555,"thinking_tokens":0,"cache_read_tokens":2677827,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.405012,"uncached_usd":9.036819,"unpriced_calls":0},
+  "after_last_commit": {"api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0},
+  "time": {"elapsed_ms":281000,"agent_ms":281000,"model_ms":21000,"tool_ms":261000,"busy_ms":281000,"compaction_ms":0,"paused_ms":0},
+  "reported": null,
+  "by_model": [
+    {"model":"gemini-4-neon","api_calls":22,"tool_calls":50,"input_tokens":191671,"output_tokens":28555,"thinking_tokens":0,"cache_read_tokens":2677827,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.405012,"uncached_usd":9.036819,"unpriced_calls":0}
+  ],
+  "by_effort": [
+    {"effort":"xhigh","api_calls":22,"tool_calls":50,"input_tokens":191671,"output_tokens":28555,"thinking_tokens":0,"cache_read_tokens":2677827,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.405012,"uncached_usd":9.036819,"unpriced_calls":0}
+  ],
+  "by_tool": [
+    {"name":"Bash","calls":29,"errors":1,"no_result":0,"total_ms":364000,"median_ms":9000,"max_ms":53000,"result_chars":175731},
+    {"name":"Read","calls":18,"errors":0,"no_result":0,"total_ms":172000,"median_ms":8000,"max_ms":36000,"result_chars":331356},
+    {"name":"manage_task","calls":3,"errors":0,"no_result":0,"total_ms":15000,"median_ms":5000,"max_ms":6000,"result_chars":390}
+  ],
+  "by_bash_family": [
+    {"family":"agy","calls":14,"errors":1,"no_result":0,"total_ms":152000,"median_ms":9000,"max_ms":36000,"result_chars":110295},
+    {"family":"grep","calls":7,"errors":0,"no_result":0,"total_ms":122000,"median_ms":9000,"max_ms":53000,"result_chars":27598},
+    {"family":"jj","calls":3,"errors":0,"no_result":0,"total_ms":45000,"median_ms":17000,"max_ms":18000,"result_chars":22652},
+    {"family":"ls","calls":2,"errors":0,"no_result":0,"total_ms":22000,"median_ms":14000,"max_ms":14000,"result_chars":12901},
+    {"family":"other","calls":1,"errors":0,"no_result":0,"total_ms":5000,"median_ms":5000,"max_ms":5000,"result_chars":1622},
+    {"family":"rm","calls":1,"errors":0,"no_result":0,"total_ms":9000,"median_ms":9000,"max_ms":9000,"result_chars":534},
+    {"family":"shell","calls":1,"errors":0,"no_result":0,"total_ms":9000,"median_ms":9000,"max_ms":9000,"result_chars":129}
+  ],
+  "by_cache_cause": [],
+  "by_day": [
+    {"date":"2026-12-13","api_calls":22,"tool_calls":50,"input_tokens":191671,"output_tokens":28555,"thinking_tokens":0,"cache_read_tokens":2677827,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.405012,"uncached_usd":9.036819,"unpriced_calls":0}
+  ],
+  "windows": [
+    {"index":0,"started":"2026-12-13T01:34:33Z","ended":"2026-12-13T01:39:14Z","prompts":1,"peak_context_tokens":189928,"api_calls":22,"tool_calls":50,"input_tokens":191671,"output_tokens":28555,"thinking_tokens":0,"cache_read_tokens":2677827,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.405012,"uncached_usd":9.036819,"unpriced_calls":0}
+  ],
+  "compactions": [],
+  "pauses": [],
+  "commits": [
+    {"index":0,"change_id":"okwloosozxrtxwwtoxwvntqvlwkqsnpv","summary":"Record the watcher’s decisions and queue log for 17-one-session-per-brief-phase","log_sha256":"a8ec10b6468ac8c84694ed3724ebc845690ea4ab4ebcc19e0ca953ce7a1dce91","log_lines":76,"log_bytes":575969,"log_gzip_bytes":174706,"ts":"2026-12-13T01:39:14Z","api_calls":22,"tool_calls":50,"input_tokens":191671,"output_tokens":28555,"thinking_tokens":0,"cache_read_tokens":2677827,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.405012,"uncached_usd":9.036819,"unpriced_calls":0,"prompts":1,"agent_ms":281000,"tool_errors":1}
+  ],
+  "prompts": [
+    {"index":0,"kind":"human","ts":"2026-12-13T01:34:33Z","end":"2026-12-13T01:39:14Z","line":1,"window":0,"commit":0,"chars":3034,"text":"I'm having issues with agy rejecting commands in headless runs. This repo includes both Claude Code and Codex that run perfectly in headless, yet agy seems to require more permissions. I'd prefer to…","api_calls":22,"tool_calls":50,"input_tokens":191671,"output_tokens":28555,"thinking_tokens":0,"cache_read_tokens":2677827,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.405012,"uncached_usd":9.036819,"unpriced_calls":0,"tool_errors":1,"models":["gemini-4-neon"],"agent_ms":281000,"model_ms":21000,"tool_ms":261000,"busy_ms":281000,"peak_context_tokens":189928,"efforts":["xhigh"],"by_model":[{"model":"gemini-4-neon","api_calls":22,"usd":1.405012}]}
+  ],
+  "events": {"schema":"llm-trace-metrics-events/v1","calls":22,"tools":50,"bytes":25216,"sha256":"d6c2b417e870f1d4fb76acc661f74ef84c7cc7354bd56f91e9f5ac12b8daf1d8"},
+  "cache_events": []
+}

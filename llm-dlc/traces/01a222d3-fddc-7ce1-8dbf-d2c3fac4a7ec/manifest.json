@@ -13,25 +13,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-13T01:37:22.649Z",
-  "duration_seconds": 1245093,
+  "ended": "2026-12-13T01:38:08.647Z",
+  "duration_seconds": 1245139,
   "stats": {
     "turns": 86,
-    "api_calls": 3890,
-    "tool_calls": 7780,
+    "api_calls": 3893,
+    "tool_calls": 7784,
     "tool_errors": 198,
     "compactions": 9,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 9044951,
-      "output_tokens": 1662023,
-      "cache_read_input_tokens": 1159715712,
+      "input_tokens": 9046797,
+      "output_tokens": 1662872,
+      "cache_read_input_tokens": 1160796160,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3944,
-    "exec": 3599,
+    "Bash": 3946,
+    "exec": 3601,
     "wait": 164,
     "apply_patch": 48,
     "sleep": 10,
@@ -42,6 +42,8 @@
     "spawn_agent": 1
   },
   "files_touched": [
+    "llm-dlc/tools/redaction_rules.py",
+    "llm-dlc/tools/test_performance.py",
     "~/.cache/in-the-loop/advisor/product-notes-2026-12-02.md",
     "~/code/in-the-loop-junit6281-contract/verification/experiments/java-pr-fast-follow/audit.py",
     "~/code/in-the-loop-junit6281-contract/verification/findings.md",
@@ -72,8 +74,6 @@
     "~/code/in-the-loop-workflow-replay/verification/replay/workflow-corpus.json",
     "~/code/in-the-loop-workflow-state/llm-dlc/tools/sync.py",
     "~/code/in-the-loop-workflow-state/llm-dlc/tools/test_performance.py",
-    "~/code/in-the-loop/llm-dlc/tools/redaction_rules.py",
-    "~/code/in-the-loop/llm-dlc/tools/test_performance.py",
     "~/code/scripts/analysis/formal-verification-product-opportunities-2026-12-04.md",
     "~/code/scripts/analysis/in-the-loop-promotion-log-throughput-brief.md",
     "~/code/scripts/analysis/in-the-loop-proof-storage-lifecycle-brief.md",
@@ -210,24 +210,24 @@
     {
       "index": 9,
       "started": "2026-12-08T01:27:57.561Z",
-      "ended": "2026-12-13T01:37:22.649Z",
+      "ended": "2026-12-13T01:38:08.647Z",
       "turns": 8,
-      "api_calls": 443,
+      "api_calls": 446,
       "usage": {
-        "input_tokens": 823279,
-        "output_tokens": 102373,
-        "cache_read_input_tokens": 94859392,
+        "input_tokens": 825125,
+        "output_tokens": 103222,
+        "cache_read_input_tokens": 95939840,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 359375
+      "peak_context_tokens": 361473
     }
   ],
   "log": {
-    "sha256": "d936872327bd0a71179ebd3da50990b434ef1b62d343cb4f5a8e4827b3cff192",
-    "bytes": 59035095,
-    "lines": 29294,
-    "gzip_bytes": 11087620,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/d936872327bd0a71179ebd3da50990b434ef1b62d343cb4f5a8e4827b3cff192.jsonl.gz"
+    "sha256": "b408d7fe3dbd158262aec73900e4e6330086f4c97325161c16c6a7f7586d1fed",
+    "bytes": 59061274,
+    "lines": 29315,
+    "gzip_bytes": 11091212,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/b408d7fe3dbd158262aec73900e4e6330086f4c97325161c16c6a7f7586d1fed.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -7030,6 +7030,14 @@
       "summary": "Honor late holds on whole-brief starts and continuations",
       "body": "Integrate the writer reinstall fix and brief 17. Recover the eight review edits from Neon snapshot ac6f17e630f3 after compaction timed out. Preserve queue history through amendments, keep drafts inspectable, isolate whole-brief lanes and deliver authorized inputs durably. Record the recovery in the brief.\n\nSave a proposed phase claim, continuation authorization and budget charge against the same queue version under lock. A competing queue edit releases the host reservation and leaves the prior claim and authorization available. Pin the trace index test to one jj operation after the writer commit changed its parent between queries.\n\nAll 126 affected suites passed without retries or skips, 2416 tests in f8531b33911848e7ad4845483d798728. The 14 whole-brief tests include three late-hold replays. Inventory lint and the historical 15-PR, external and advance-preparation rehearsals passed.",
       "log_sha256": "d936872327bd0a71179ebd3da50990b434ef1b62d343cb4f5a8e4827b3cff192"
+    },
+    {
+      "change_id": "okwloosozxrtxwwtoxwvntqvlwkqsnpv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for 17-one-session-per-brief-phase",
+      "body": "Record the watcher’s progress on the single-agent run 17-one-session-per-brief-phase and its pre-landing review run 17-one-session-per-brief-phase-review before landing its work.",
+      "log_sha256": "b408d7fe3dbd158262aec73900e4e6330086f4c97325161c16c6a7f7586d1fed"
     }
   ],
   "logs": {
@@ -8424,6 +8432,12 @@
       "lines": 27533,
       "gzip_bytes": 10661606,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/b32671ec93fb0c6a74f8fdf9b3e7baab6e22f6fd9123f81336f2820451fb48a5.jsonl.gz"
+    },
+    "b408d7fe3dbd158262aec73900e4e6330086f4c97325161c16c6a7f7586d1fed": {
+      "bytes": 59061274,
+      "lines": 29315,
+      "gzip_bytes": 11091212,
+      "url": null
     },
     "b426aec2a9e62bd911a25768b09c95fddbbf35ef25798d00420a3e08f0bff735": {
       "bytes": 50882245,
