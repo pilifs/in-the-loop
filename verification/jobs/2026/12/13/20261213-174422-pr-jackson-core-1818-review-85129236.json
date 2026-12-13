@@ -1,0 +1,71 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-174422-pr-jackson-core-1818-review-85129236",
+  "title": "Review https://github.com/fasterxml/jackson-core/pull/1818 on the pinned landed change",
+  "description": "Does the float-to-double repair preserve exact integral decimal values and reject overflow after a decimal read?",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-jackson-core-1818-6a13e0993db7",
+  "batch": {
+    "id": "pr-jackson-core-1818-6a13e0993db7-proof",
+    "row": "review",
+    "work": "85129236d0d19819d8843d073f5f1daa13f9d0a310ba27b97b7a8296ec210ccb"
+  },
+  "submitted": {
+    "at": "2026-12-13T17:44:22.781441+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "dd447998c3559577b06f3398507f5745c6acc4d6a50de7576b7ed357bccf3d29"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789/assessments/release-confirm-1 4431749d6844e33aa5cd8bedde8599a4a6bc92452c9826372500f529dbbf3e0b",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789/assessments/release-confirm-1/runs"
+  ],
+  "projectWork": {
+    "directory": "verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789/assessments/release-confirm-1",
+    "key": "4431749d6844e33aa5cd8bedde8599a4a6bc92452c9826372500f529dbbf3e0b",
+    "inputs": {
+      "verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789/assessments/release-confirm-1/comparison.json": "2647e0e2ce4241a3ee4ef53ec0858cce55349cdaea179c0c6c3fd76f32202b60",
+      "verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789/assessments/release-confirm-1/plan.json": "1db1bdd5f5da4e6c421d315da9e3861204d4d68d35a41144ac737e4e078da93f",
+      "verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789/assessments/release-confirm-1/handoff.json": "0bc8020507084c37493141a47a2cc3808c756ad5533b5ccce28ee86c49464ea1",
+      "llm-dlc/tools/project_worker.py": "38e4b5b4fd14f30c2be266b5d40af0ab4fb752ba6cc440f650641c58b1d475f2",
+      "llm-dlc/tools/project_evidence.py": "576163f04f2470ad824b71ad0d3fb0411ce8714604cb06231e76ade19d20f7ed",
+      "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+      "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+      "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+      "llm-dlc/tools/project_environment.py": "88e56a6a58c7401b65067c7be04ba8423ff159bb996f56c06bb940c35019d1d9",
+      "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+      "verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789/assessments/release-confirm-1/public/comparison.json": "74518139553e934017a12f828ef1cfab6dff9040842cc8b04e6d51d9717c5a74",
+      "verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789/assessments/release-confirm-1/public/runtime.json": "a70b5dcfbb577d67726e0d2e7388c14bd254345e55fa618fd240c0138c384a6e",
+      "verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789/assessments/release-confirm-1/public/caller/PublicCaller.java": "3e0dc6e8785c61ddf45a00a80d5e5d3cd3bb688ecdbf456812cdcb4e1a2ac64f"
+    }
+  },
+  "format": 6
+}

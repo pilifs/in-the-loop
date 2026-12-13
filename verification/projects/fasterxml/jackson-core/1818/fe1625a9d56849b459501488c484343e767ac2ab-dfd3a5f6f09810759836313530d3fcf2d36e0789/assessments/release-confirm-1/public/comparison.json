@@ -1,0 +1,242 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/fasterxml/jackson-core/pull/1818",
+  "revisions": {
+    "parent": "fe1625a9d56849b459501488c484343e767ac2ab",
+    "fix": "dfd3a5f6f09810759836313530d3fcf2d36e0789"
+  },
+  "entry": "com.fasterxml.jackson.core.JsonFactory",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "basis": "The JDK parses the same text independently at each precision. The first flag checks the float bits, then the caller reports the raw double bits.",
+      "control": "q2",
+      "expected": {
+        "parent": {
+          "return": "true,3fb99999a0000000"
+        },
+        "fix": {
+          "return": "true,3fb999999999999a"
+        }
+      },
+      "args": [
+        "float",
+        "0.1"
+      ],
+      "history": "0.1, float then double",
+      "prediction": "The second getter should round the original token to double. Expect the parent to widen the float and the merge to recover the double.",
+      "refutation": "The first getter disagrees or the second retains float rounding on the merge."
+    },
+    {
+      "id": "q2",
+      "role": "Control",
+      "basis": "The first double has the original text. Its nearest float agrees with Float.parseFloat.",
+      "control": "q2",
+      "expected": {
+        "parent": {
+          "return": "true,3fb999999999999a"
+        },
+        "fix": {
+          "return": "true,3fb999999999999a"
+        }
+      },
+      "args": [
+        "double",
+        "0.1"
+      ],
+      "history": "0.1, double then float",
+      "prediction": "Double first preserves both independently rounded results.",
+      "refutation": "Either getter differs from the JDK."
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "basis": "Check the type, compare with BigInteger.doubleValue(), then read back the original digits.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "BIG_INTEGER,true,123456789012345678901234567890"
+        },
+        "fix": {
+          "return": "BIG_INTEGER,true,123456789012345678901234567890"
+        }
+      },
+      "args": [
+        "integer",
+        "123456789012345678901234567890"
+      ],
+      "history": "Get number type, double, then BigInteger on 123456789012345678901234567890.",
+      "prediction": "Both PR revisions retain the deferred BigInteger. This checks #1814 separately.",
+      "refutation": "Missing parser state, a different type or changed digits."
+    },
+    {
+      "id": "q4",
+      "role": "Control",
+      "basis": "2⁵³ is exactly representable at both precisions used in the conversion.",
+      "control": "q4",
+      "expected": {
+        "parent": {
+          "return": "true,9007199254740992"
+        },
+        "fix": {
+          "return": "true,9007199254740992"
+        }
+      },
+      "args": [
+        "decimal",
+        "9007199254740992.0"
+      ],
+      "history": "9007199254740992.0, getDecimalValue() then getLongValue(). The flag compares the decimal to the literal.",
+      "prediction": "Both should yield 9007199254740992.",
+      "refutation": "Any change to the predicted integer, exception or preceding decimal equality."
+    },
+    {
+      "id": "direct-4",
+      "role": "Variation",
+      "basis": "2⁵³ is exactly representable at both precisions used in the conversion.",
+      "control": "q4",
+      "expected": {
+        "parent": {
+          "return": "9007199254740992"
+        },
+        "fix": {
+          "return": "9007199254740992"
+        }
+      },
+      "args": [
+        "direct",
+        "9007199254740992.0"
+      ],
+      "history": "9007199254740992.0, getLongValue() first.",
+      "prediction": "Both should yield 9007199254740992.",
+      "refutation": "Any change to the predicted integer, exception or preceding decimal equality."
+    },
+    {
+      "id": "near-limit",
+      "role": "Control",
+      "basis": "2⁶³ − 1024 is the greatest binary64 value below the overflow boundary.",
+      "control": "near-limit",
+      "expected": {
+        "parent": {
+          "return": "true,9223372036854774784"
+        },
+        "fix": {
+          "return": "true,9223372036854774784"
+        }
+      },
+      "args": [
+        "decimal",
+        "9223372036854774784.0"
+      ],
+      "history": "9223372036854774784.0, getDecimalValue() then getLongValue(). The flag compares the decimal to the literal.",
+      "prediction": "Both should yield 9223372036854774784.",
+      "refutation": "Any change to the predicted integer, exception or preceding decimal equality."
+    },
+    {
+      "id": "direct-5",
+      "role": "Variation",
+      "basis": "2⁶³ − 1024 is the greatest binary64 value below the overflow boundary.",
+      "control": "near-limit",
+      "expected": {
+        "parent": {
+          "return": "9223372036854774784"
+        },
+        "fix": {
+          "return": "9223372036854774784"
+        }
+      },
+      "args": [
+        "direct",
+        "9223372036854774784.0"
+      ],
+      "history": "9223372036854774784.0, getLongValue() first.",
+      "prediction": "Both should yield 9223372036854774784.",
+      "refutation": "Any change to the predicted integer, exception or preceding decimal equality."
+    },
+    {
+      "id": "q6",
+      "role": "Remaining defect",
+      "basis": "2⁵³ + 1 is an exact long but lies halfway between consecutive doubles.",
+      "control": "q4",
+      "expected": {
+        "parent": {
+          "return": "true,9007199254740993"
+        },
+        "fix": {
+          "return": "true,9007199254740992"
+        }
+      },
+      "args": [
+        "decimal",
+        "9007199254740993.0"
+      ],
+      "history": "9007199254740993.0, getDecimalValue() then getLongValue(). The flag compares the decimal to the literal.",
+      "prediction": "After an exact decimal read the parent gives 9007199254740993 and the merge gives 9007199254740992.",
+      "refutation": "Any change to the predicted integer, exception or preceding decimal equality."
+    },
+    {
+      "id": "direct-6",
+      "role": "Variation",
+      "basis": "2⁵³ + 1 is an exact long but lies halfway between consecutive doubles.",
+      "control": "q4",
+      "expected": {
+        "parent": {
+          "return": "9007199254740992"
+        },
+        "fix": {
+          "return": "9007199254740992"
+        }
+      },
+      "args": [
+        "direct",
+        "9007199254740993.0"
+      ],
+      "history": "9007199254740993.0, getLongValue() first.",
+      "prediction": "Expect direct access to yield 9007199254740992 on both sides, against 9007199254740993 from the exact decimal.",
+      "refutation": "Any change to the predicted integer, exception or preceding decimal equality."
+    },
+    {
+      "id": "q7",
+      "role": "Remaining defect",
+      "basis": "2⁶³ exceeds Long.MAX_VALUE by one and rounds to the same double as that limit.",
+      "control": "near-limit",
+      "expected": {
+        "parent": {
+          "return": "true,overflow"
+        },
+        "fix": {
+          "return": "true,9223372036854775807"
+        }
+      },
+      "args": [
+        "decimal",
+        "9223372036854775808.0"
+      ],
+      "history": "9223372036854775808.0, getDecimalValue() then getLongValue(). The flag compares the decimal to the literal.",
+      "prediction": "After an exact decimal read the parent gives overflow and the merge gives 9223372036854775807.",
+      "refutation": "Any change to the predicted integer, exception or preceding decimal equality."
+    },
+    {
+      "id": "direct-7",
+      "role": "Variation",
+      "basis": "2⁶³ exceeds Long.MAX_VALUE by one and rounds to the same double as that limit.",
+      "control": "near-limit",
+      "expected": {
+        "parent": {
+          "return": "9223372036854775807"
+        },
+        "fix": {
+          "return": "9223372036854775807"
+        }
+      },
+      "args": [
+        "direct",
+        "9223372036854775808.0"
+      ],
+      "history": "9223372036854775808.0, getLongValue() first.",
+      "prediction": "Expect direct access to yield 9223372036854775807 on both sides, against overflow from the exact decimal.",
+      "refutation": "Any change to the predicted integer, exception or preceding decimal equality."
+    }
+  ]
+}
