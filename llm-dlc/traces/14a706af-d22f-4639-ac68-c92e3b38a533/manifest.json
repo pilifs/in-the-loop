@@ -12,28 +12,28 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-12T22:49:01Z",
-  "ended": "2026-12-13T00:40:28Z",
-  "duration_seconds": 6687,
+  "ended": "2026-12-13T00:42:49Z",
+  "duration_seconds": 6828,
   "stats": {
-    "turns": 5,
-    "api_calls": 144,
-    "tool_calls": 258,
+    "turns": 6,
+    "api_calls": 147,
+    "tool_calls": 262,
     "tool_errors": 14,
     "compactions": 1,
     "peak_context_tokens": 498204,
     "usage": {
-      "input_tokens": 863870,
-      "output_tokens": 186391,
-      "cache_read_input_tokens": 30169959,
+      "input_tokens": 873635,
+      "output_tokens": 190361,
+      "cache_read_input_tokens": 30950127,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 113,
+    "Bash": 115,
     "Read": 74,
-    "Edit": 36,
+    "Edit": 37,
+    "manage_task": 13,
     "update_steps": 13,
-    "manage_task": 12,
     "Agent": 4,
     "AskUserQuestion": 3,
     "Write": 1,
@@ -83,24 +83,24 @@
     {
       "index": 1,
       "started": "2026-12-12T23:28:10Z",
-      "ended": "2026-12-13T00:40:28Z",
-      "turns": 3,
-      "api_calls": 81,
+      "ended": "2026-12-13T00:42:49Z",
+      "turns": 4,
+      "api_calls": 84,
       "usage": {
-        "input_tokens": 336033,
-        "output_tokens": 60947,
-        "cache_read_input_tokens": 12278553,
+        "input_tokens": 345798,
+        "output_tokens": 64917,
+        "cache_read_input_tokens": 13058721,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 260779
+      "peak_context_tokens": 266160
     }
   ],
   "log": {
-    "sha256": "f8c375c0fad93300e315be6d7ce315b79bdd827db905261b8a19ae0c0d479de1",
-    "bytes": 1903590,
-    "lines": 428,
-    "gzip_bytes": 521446,
-    "path": "llm-dlc/traces/14a706af-d22f-4639-ac68-c92e3b38a533/logs/f8c375c0fad93300e315be6d7ce315b79bdd827db905261b8a19ae0c0d479de1.jsonl.gz"
+    "sha256": "6d653e53fd45e4a9fce0712b476d55f072cd09181f08dfa00b75ee44a65a17c8",
+    "bytes": 1915555,
+    "lines": 437,
+    "gzip_bytes": 524004,
+    "path": "llm-dlc/traces/14a706af-d22f-4639-ac68-c92e3b38a533/logs/6d653e53fd45e4a9fce0712b476d55f072cd09181f08dfa00b75ee44a65a17c8.jsonl.gz"
   },
   "subagents": [
     {
@@ -412,6 +412,14 @@
       "summary": "Withdraw one project generation",
       "body": "pr-reactor-core-4440-80bfe18d752b is taken off the brief queue (llm-dlc/tools/brief_queue.py remove). Its records and whatever of it landed stay as they are, and `brief_queue.py reopen` returns a withdrawn generation with them.",
       "log_sha256": "f8c375c0fad93300e315be6d7ce315b79bdd827db905261b8a19ae0c0d479de1"
+    },
+    {
+      "change_id": "rywzuzwzxlxvmlmqzxpummwvmlulvlvv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "6d653e53fd45e4a9fce0712b476d55f072cd09181f08dfa00b75ee44a65a17c8"
     }
   ],
   "logs": {
@@ -479,6 +487,12 @@
       "bytes": 1790176,
       "lines": 370,
       "gzip_bytes": 499913,
+      "url": null
+    },
+    "6d653e53fd45e4a9fce0712b476d55f072cd09181f08dfa00b75ee44a65a17c8": {
+      "bytes": 1915555,
+      "lines": 437,
+      "gzip_bytes": 524004,
       "url": null
     },
     "6dc9dc2ef0cdac65c25dcdebaaf436b144baf28b8201c10bb907b4a8939cf64f": {

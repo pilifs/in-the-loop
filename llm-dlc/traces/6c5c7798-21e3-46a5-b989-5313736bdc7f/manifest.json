@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-13T00:36:09.350Z",
-  "duration_seconds": 2358523,
+  "ended": "2026-12-13T00:42:09.269Z",
+  "duration_seconds": 2358883,
   "stats": {
-    "turns": 3876,
-    "api_calls": 17169,
-    "tool_calls": 14968,
+    "turns": 3877,
+    "api_calls": 17170,
+    "tool_calls": 14969,
     "tool_errors": 152,
     "compactions": 40,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 42516,
-      "output_tokens": 6996392,
-      "cache_read_input_tokens": 5451176796,
-      "cache_creation_input_tokens": 24718300
+      "input_tokens": 42520,
+      "output_tokens": 6996992,
+      "cache_read_input_tokens": 5451623777,
+      "cache_creation_input_tokens": 24719034
     }
   },
   "tools": {
-    "Bash": 14357,
+    "Bash": 14358,
     "SendMessage": 297,
     "Edit": 95,
     "ToolSearch": 49,
@@ -672,24 +672,24 @@
     {
       "index": 40,
       "started": "2026-12-11T20:24:14.623Z",
-      "ended": "2026-12-13T00:36:09.350Z",
-      "turns": 40,
-      "api_calls": 317,
+      "ended": "2026-12-13T00:42:09.269Z",
+      "turns": 41,
+      "api_calls": 318,
       "usage": {
-        "input_tokens": 718,
-        "output_tokens": 167268,
-        "cache_read_input_tokens": 89671338,
-        "cache_creation_input_tokens": 695627
+        "input_tokens": 722,
+        "output_tokens": 167868,
+        "cache_read_input_tokens": 90118319,
+        "cache_creation_input_tokens": 696361
       },
-      "peak_context_tokens": 446983
+      "peak_context_tokens": 447719
     }
   ],
   "log": {
-    "sha256": "f43582a0c05f560f2313a6dad3e539ab3b7231be456ed99820eca245b35d830c",
-    "bytes": 273144465,
-    "lines": 159726,
-    "gzip_bytes": 43411988,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/f43582a0c05f560f2313a6dad3e539ab3b7231be456ed99820eca245b35d830c.jsonl.gz"
+    "sha256": "111d734c9ed2fe594cde9e96115bf6cc5e0b2ba70dc4cc6a2d0c6c7fa39162d2",
+    "bytes": 273153653,
+    "lines": 159733,
+    "gzip_bytes": 43413712,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/111d734c9ed2fe594cde9e96115bf6cc5e0b2ba70dc4cc6a2d0c6c7fa39162d2.jsonl.gz"
   },
   "subagents": [
     {
@@ -50032,6 +50032,14 @@
       "summary": "Withdraw one project generation",
       "body": "pr-reactor-core-4440-80bfe18d752b is taken off the brief queue (llm-dlc/tools/brief_queue.py remove). Its records and whatever of it landed stay as they are, and `brief_queue.py reopen` returns a withdrawn generation with them.",
       "log_sha256": "f43582a0c05f560f2313a6dad3e539ab3b7231be456ed99820eca245b35d830c"
+    },
+    {
+      "change_id": "rywzuzwzxlxvmlmqzxpummwvmlulvlvv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "111d734c9ed2fe594cde9e96115bf6cc5e0b2ba70dc4cc6a2d0c6c7fa39162d2"
     }
   ],
   "logs": {
@@ -51603,6 +51611,12 @@
       "gzip_bytes": 30498971,
       "url": null,
       "resealed": "4af99a702a3a2923afdabfb481a02e0675d91befc36b0e7565c4f4e7f92cdbd9"
+    },
+    "111d734c9ed2fe594cde9e96115bf6cc5e0b2ba70dc4cc6a2d0c6c7fa39162d2": {
+      "bytes": 273153653,
+      "lines": 159733,
+      "gzip_bytes": 43413712,
+      "url": null
     },
     "1129cad3da822401506fc3d8dc7181e3c805a5aa7d2306d9e61c25f4e1c0e302": {
       "bytes": 110435592,
