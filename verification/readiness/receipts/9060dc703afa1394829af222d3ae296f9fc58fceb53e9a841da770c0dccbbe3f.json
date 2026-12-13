@@ -1,0 +1,159 @@
+{
+  "schema": "itl-readiness-receipt/v1",
+  "key": "9060dc703afa1394829af222d3ae296f9fc58fceb53e9a841da770c0dccbbe3f",
+  "operation": {
+    "schema": "itl-readiness-operation/v1",
+    "title": "Read the original XTable 906 bundled fix JAR for identity measurements",
+    "consumer": "jvmcontract-18-archives",
+    "describes": {
+      "level": "original archive",
+      "receipt": "verification/readiness/receipts/9620d4ce5e56631fb28f2a6f07d326b98973b9b33c58e320bd4fe9e8dd8317ce.json"
+    },
+    "level": "readable",
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "Read one existing artifact by its setup digest."
+    },
+    "view": {
+      "env": "JVM_GATE_VIEW"
+    },
+    "reads": [
+      {
+        "path": "~/.cache/in-the-loop/readiness/work/9620d4ce5e56631f-f36c0368/out-1/artifacts/fix/xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar",
+        "sha256": "d2b5c81644fdb1db18871cb41350cb94f47e1d048656992ad69e5cec87972299"
+      }
+    ],
+    "task": {
+      "steps": [
+        {
+          "name": "check original bundle",
+          "run": "test -r \"$HOME/.cache/in-the-loop/readiness/work/9620d4ce5e56631f-f36c0368/out-1/artifacts/fix/xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar\""
+        }
+      ]
+    },
+    "repositories": []
+  },
+  "level": "readable",
+  "state": "ready",
+  "stage": null,
+  "outcome": "ready",
+  "why": null,
+  "bundle": {
+    "path": "/home/filip/.cache/in-the-loop/readiness/bundles/9060dc703afa1394829af222d3ae296f9fc58fceb53e9a841da770c0dccbbe3f",
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "files": []
+  },
+  "offline": {
+    "network": {
+      "mode": "none",
+      "enforced": true,
+      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+      "probe": {
+        "interfaces": [
+          "lo"
+        ],
+        "connect": "OSError: Network is unreachable",
+        "lookup": "gaierror: Temporary failure in name resolution",
+        "processes": 2,
+        "sockets": []
+      },
+      "alone": {
+        "home": "empty, of this run",
+        "tmp": "empty, of this run",
+        "reads": [
+          "/usr/share/base-files",
+          "/home/filip/.cache/in-the-loop/readiness/staging/9060dc703afa1394-5d5ef865",
+          "/home/filip/.cache/in-the-loop/readiness/work/9620d4ce5e56631f-f36c0368/out-1/artifacts/fix/xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar"
+        ],
+        "workTree": "the task's own, as each round leaves it for the next"
+      }
+    },
+    "steps": [
+      {
+        "name": "check original bundle",
+        "run": "test -r \"$HOME/.cache/in-the-loop/readiness/work/9620d4ce5e56631f-f36c0368/out-1/artifacts/fix/xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar\"",
+        "exitCode": 0,
+        "seconds": 0.0,
+        "logStart": 26,
+        "logEnd": 26
+      }
+    ],
+    "round": 1,
+    "log": "/srv/in-the-loop/proof-data/work/20261213-092121-resolve-9060dc703afa-read-the-original-x/20261213-092121-resolve-9060dc703afa-read-the-original-x.001.c868b3/resolution/9060dc703afa1394-7dbf7232/consumer-1.log",
+    "outputs": []
+  },
+  "rounds": [
+    {
+      "n": 1,
+      "fetched": [],
+      "missing": [],
+      "result": "passed",
+      "offlineSeconds": 0.0,
+      "askedNew": 0
+    }
+  ],
+  "fetch": {
+    "files": 0,
+    "bytes": 0,
+    "seconds": 0,
+    "reused": 0,
+    "reusedBytes": 0,
+    "outside": {
+      "files": 0,
+      "bytes": 0
+    },
+    "doorAsked": {
+      "questions": 0,
+      "outside": 0
+    },
+    "unlistedMode": "warn",
+    "unlisted": [],
+    "redirects": [],
+    "downloadWaitSeconds": 0
+  },
+  "base": {
+    "path": "/usr/share/base-files",
+    "without": [],
+    "reconstructed": false,
+    "why": "Read one existing artifact by its setup digest."
+  },
+  "reads": [
+    {
+      "path": "~/.cache/in-the-loop/readiness/work/9620d4ce5e56631f-f36c0368/out-1/artifacts/fix/xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar",
+      "verified": true,
+      "sha256": "d2b5c81644fdb1db18871cb41350cb94f47e1d048656992ad69e5cec87972299",
+      "files": 1,
+      "bytes": 1097358426
+    }
+  ],
+  "resolvedBy": {
+    "job": "20261213-092121-resolve-9060dc703afa-read-the-original-x",
+    "host": "claude-vm"
+  },
+  "startedAt": "2026-12-13T09:25:48+00:00",
+  "at": "2026-12-13T09:25:50+00:00",
+  "attempts": [],
+  "starts": {
+    "fetchRun": 0,
+    "offline": 1
+  },
+  "resolution": {
+    "rounds": 1,
+    "fetchRuns": 0,
+    "ceiling": 50,
+    "ceilingFrom": "the resolver's backstop",
+    "askedNew": [
+      0
+    ],
+    "stopped": "ran-through",
+    "why": "round 1 ran through with no network and asked for nothing new"
+  },
+  "disk": {
+    "peakBytes": 36864,
+    "endBytes": 36864,
+    "samples": 2,
+    "seconds": 15.0,
+    "of": "the resolution's work folder and what it staged",
+    "bundleBytes": 8192
+  }
+}
