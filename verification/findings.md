@@ -20,7 +20,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ### VF-131: the local commit writer's first live use: every commit's metrics delivery fails, and admission, deliveries and a session's first capture need attention
 
-- **Status**: open, for main:2's writer fixes (in progress at the user's word, 2026-12-13) and the user's review.
+- **Status**: open. Items 1 to 5 are fixed and piloted live: the fixes landed and the maintenance consumer is running (see *Update 17:40*). Left: one closing condition not yet seen live, and item 7, a defect found while landing brief 19.
 - **Raised**: 2026-12-13 by the brief queue's watcher (vm-1).
   - **Install.** The user asked to enable the writer on their return. `sync.py writer init --base 6c545ae54169` was refused at first by an orphan `events.sqlite-shm` (from 02:33 the same day, with no database or WAL beside it and no process holding it). The same attempt had already retired an earlier ledger, with no events, attempts or commands, into `.git/itl-writer-v1/retired-eqhx5uwm/`. The watcher moved the orphan beside it, and the second `init` installed paused (import `0597b230`). `writer activate --version 1` then made it active (generation 2) at 15:20 UTC.
   - **First commits.** The advisor's VF-061 update (`lrrznkwo`, `7dad57b8`, from the advisor-notes workspace) went first, then the watcher's queueing of 13b (`lystmyxl`, `68e5f920`) and parking of 13b (`oulrupls`, `6c13f8b3`), the last two from the integration checkout.
@@ -46,6 +46,19 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
   - a commit through the writer settles every delivery it schedules, metrics included, with no step by hand beyond what the user chooses;
   - a non-integration commit says plainly that it waits for admission;
   - the two `retry` deliveries are settled.
+- **Update 17:40, the fixes landed and maintenance piloted live** (the watcher, at the user's word, following main:2's instructions):
+  - **Landing.** Two commits from the writer-throughput workspace were admitted in dependency order with `writer submit`, each accepted in about 1.5 s: main:2's `lzyvqkxt` (`e300df56`: batched capture, cut-aware rendering, `writer serve maintenance`, temporary workspaces on disk) and main:9's `nxxlpsqm` (`fa5528cf`: capture index hardening, maintenance ordering, projection materialization). The line went `da53471a` → `fa5528cf`. The integration checkout was refreshed by the same rebase `writer_workspace.refresh` makes, and both receipts read `accepted`.
+  - **Maintenance pilot.** `writer serve maintenance` runs in tmux `main:12` (`writer-maintenance`), with `TMPDIR` under `~/.cache/in-the-loop/writer-tmp`.
+    - It drained all 34 deliveries in about 2 minutes, the four stuck metrics deliveries included, and rendered `cb83a728` (625 files: the full rebuild expected after the renderer changed).
+    - The integration checkout followed its generated commits on its own. `check` went from 2 errors (the two authoring sessions' logs not yet copied) to 0.
+    - The session summaries behind the VF-061 and 13b commits render with their gzipped sizes (9.1 MB and 11.1 MB). Item 1 is fixed, and the two `retry` deliveries are settled.
+  - **First ordinary commit after the fixes** (the watcher's unparking of 12b, `yoptyvsu`, `5e7b1dcc`, from the integration checkout):
+    - 17.2 s wall, peak RSS 1.8 GiB (the largest child), 24 s user and 20 s system time; the trace-cut store grew by about 105 KB.
+    - Maintenance settled its 7 deliveries within 50 s of admission, with no step by hand, and rendered `40a66963` (6 files). So a new commit no longer re-renders the whole history.
+    - The maintenance process held about 277 MB after 9 minutes.
+  - **Closing conditions.** Conditions 1 and 3 are met. Condition 2 (a non-integration commit says plainly that it waits for admission) has not been seen live since the fixes: brief 19 was re-committed from the integration checkout (item 7).
+  - **7. A conflicted rebase of a writer-era session manifest comes out short.** Brief 19's candidate (main:10's `qpnqvxpr`, made on `6c545ae5`) had to be revalidated against the tip, and its session's manifest conflicted. `merge_resolution.py resolve` regenerated that manifest from the session files on this machine. The result had 29 logs where the tip and the candidate had 36: it dropped the logs that exist only as cuts in the capture store. The writer refused the candidate ("missing prior binding fd6bbba7 … 1ee0e3ea …: the manifest producer owns repair"), which is right. Hand edits under `llm-dlc/traces/` are not allowed, so at the user's word the watcher re-committed the brief from its own session on main:10's behalf, and the process is to be fixed later.
+  - **Needs, now.** A cut-aware manifest merge, or a producer-side revalidation path that does not regenerate manifests from legacy session files (main:2). A live sighting of condition 2 at the next non-integration commit.
 
 ### VF-130: a failed job that wrote none of its declared outputs is counted as a job-outputs original with custody `missing_input`
 
