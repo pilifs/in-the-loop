@@ -1,0 +1,331 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261213-202500-setup-19-text-pin-pin-00f5b21d",
+  "title": "Pin the inputs of the setup setup-19-text",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 0.6s, peak 38.7 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/13/20261213-202500-setup-19-text-pin-pin-00f5b21d.json",
+    "sha256": "765b050d6300d24a2d1298195b85aa6f1a691bd9bb090c26998c5485ba070a5a",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261213-202500-setup-19-text-pin-pin-00f5b21d",
+      "title": "Pin the inputs of the setup setup-19-text",
+      "description": "The pin job of the setup request verification/setups/setup-19-text/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "setup-19-text"
+        ]
+      },
+      "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+      "case": "pin",
+      "batch": {
+        "id": "setup-19-text-pin",
+        "row": "pin",
+        "work": "00f5b21da4f53234b79ff4c9ff48cd568ba6f77feeceb2a2560df95157e9a4ca"
+      },
+      "submitted": {
+        "by": "Brief 19",
+        "at": "2026-12-13T20:25:00+00:00"
+      },
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "1G",
+        "duration": "5m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "pin",
+          "phase": "fetch",
+          "run": "python3 jobs/setup.py pin verification/setups/setup-19-text/request.json --run --out verification/setups/setup-19-text/pins.json --inputs 3b94b3be114848e22d16effe3a221dbcf92dd142a33deb3385a225196313e57f"
+        }
+      ],
+      "outputs": [
+        "verification/setups/setup-19-text/pins.json"
+      ]
+    }
+  },
+  "sourceCommit": "c2cfb292f9a78b87c7e0d963dbfdd077de4edae3",
+  "runnerRoles": {
+    "source": "c2cfb292f9a78b87c7e0d963dbfdd077de4edae3",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "8e9bbf69cf6c94c68202b3f0982f3798e89afec3",
+        "digest": "5f50a102e1c83f026472f61ea91ef6a7eef2ea93cd15f82d694e5bb0172824d5",
+        "formatLevel": 7
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "8e9bbf69cf6c94c68202b3f0982f3798e89afec3",
+        "digest": "5f50a102e1c83f026472f61ea91ef6a7eef2ea93cd15f82d694e5bb0172824d5",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-13T20:54:27+00:00",
+  "finishedAt": "2026-12-13T20:54:41+00:00",
+  "wallSeconds": 14.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 409980,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "5f50a102e1c83f026472f61ea91ef6a7eef2ea93cd15f82d694e5bb0172824d5",
+      "commit": "8e9bbf69cf6c94c68202b3f0982f3798e89afec3",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 1610612736,
+    "timeoutSeconds": 1200.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 1073741824,
+    "durationSeconds": 300.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 40620032,
+    "wallSeconds": 0.6,
+    "cpuSeconds": 0.4,
+    "memoryOfEstimate": 0.04,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "pin",
+      "run": "python3 jobs/setup.py pin verification/setups/setup-19-text/request.json --run --out verification/setups/setup-19-text/pins.json --inputs 3b94b3be114848e22d16effe3a221dbcf92dd142a33deb3385a225196313e57f",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 1200.0,
+      "cancelled": false,
+      "wallSeconds": 0.602,
+      "cpuSeconds": 0.402,
+      "cpuThrottledSeconds": 0.012,
+      "peakMemoryBytes": 40620032,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-pin.log",
+        "lines": 1,
+        "bytes": 18,
+        "sha256": "b65e531a3f63447f3c639a583ea45f87ef0d52d608f003c8c0ee2ef2a915b802",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pinned: 5 entries"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "fetch",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/setup-19-text/pins.json",
+      "change": "added",
+      "bytes": 2523,
+      "sha256": "4e2c167da307175427677b9650faabf3baae3a54ba20ec5c2809904bb12b7f53",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-13T20:57:15+00:00",
+    "applied": [
+      "verification/setups/setup-19-text/pins.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "9e2c681bd1295edb26fb8bcaf6573194874d50d228f0f68e329a109c16d1c98e",
+    "disk": {
+      "resultBytes": 28672,
+      "retainedBytes": 3431137280
+    }
+  },
+  "attempt": {
+    "id": "20261213-202500-setup-19-text-pin-pin-00f5b21d.001.37ada2",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261213-202500-setup-19-text-pin-pin-00f5b21d/001-37ada2",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 14.0,
+  "declared": [
+    {
+      "path": "verification/setups/setup-19-text/pins.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-202500-setup-19-text-pin-pin-00f5b21d.001.37ada2"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1767.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 14.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 14.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 0.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "fetch": 0.6
+    },
+    "queue": {
+      "writtenAt": "2026-12-13T20:26:16+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-13T20:54:25+00:00",
+      "admittedAt": "2026-12-13T20:54:27+00:00",
+      "startedAt": "2026-12-13T20:54:27+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 1691.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261213T205441Z-91157760ef973e21",
+      "outputs": "20261213T205441Z-950141acbe6a0283",
+      "diff": "20261213T205441Z-981240133321ef53"
+    }
+  },
+  "storage": {
+    "allocation": "20261213-202500-setup-19-text-pin-pin-00f5b21d.001.37ada2",
+    "generation": "c5ee058676a5c88782c9b701b42b5a6a",
+    "access": "ordinary",
+    "review": {
+      "members": 29,
+      "bytes": 4102,
+      "allocation": "e3ab0f0e78ba98c5983c46c2c4492d86",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 311874129920,
+    "peakBytes": 3431124992,
+    "endBytes": 3431124992,
+    "retainedBytes": 3431124992,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 16384,
+        "bytes": 16384,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3431108608,
+        "bytes": 3431108608,
+        "inodes": 134315
+      }
+    }
+  }
+}
