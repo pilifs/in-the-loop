@@ -1,0 +1,378 @@
+--- /dev/null
++++ b/verification/readiness/receipts/947b8166d20837c0694832b6ab34c91e6370fcd5f0c84643040d7ada9f6d1d90.json
+@@ -0,0 +1,375 @@
++{
++  "schema": "itl-readiness-receipt/v1",
++  "key": "947b8166d20837c0694832b6ab34c91e6370fcd5f0c84643040d7ada9f6d1d90",
++  "operation": {
++    "schema": "itl-readiness-operation/v1",
++    "title": "Verify the original seven PR deployments and both JDKs for Brief 18",
++    "consumer": "jvmcontract-18-pr-gates",
++    "describes": {
++      "level": "original deployment",
++      "rosterSha256": "67816ce5152ffe18963031a2ec9c6f2f7dfad80db5707dbe282f03c9974fb0dc"
++    },
++    "level": "readable",
++    "base": {
++      "path": "/usr/share/base-files",
++      "why": "Use original archives by digest and the installed JDKs."
++    },
++    "view": {
++      "env": "JVM_GATE_VIEW"
++    },
++    "reads": [
++      {
++        "path": "~/.cache/in-the-loop/readiness/bundles/1945dec9ba36e91de8ce65d966c67ffdc2a17cbda0d777a6372b9e0d7d384582/m2/ch/randelshofer/fastdoubleparser/1.0.90/fastdoubleparser-1.0.90.jar",
++        "sha256": "e06f1063e1df20b187ef5d06c56c0a3feed079dfaf85a01a6948f3dcb602472f"
++      },
++      {
++        "path": "~/.cache/in-the-loop/readiness/bundles/42a687ba234e88312c23d0286d9c0d67fe8f59b19a48313651d6a53f8b9e9ce0/m2/ch/randelshofer/fastdoubleparser/2.0.1/fastdoubleparser-2.0.1.jar",
++        "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
++      },
++      {
++        "path": "~/.cache/in-the-loop/readiness/bundles/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47/m2/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar",
++        "sha256": "78a5d732fbd715e2d10bd7150d2f8030bae57267f8aacc5c88f642cb6c2e5d3f"
++      },
++      {
++        "path": "~/.cache/in-the-loop/readiness/work/1945dec9ba36e91d-4484ef5e/out-1/artifacts/fix/jackson-core-2.18.11-SNAPSHOT.jar",
++        "sha256": "d07f0868e8fa924d83d9b7e5a8f957a24e355f4f00138204d292a936dfe4badb"
++      },
++      {
++        "path": "~/.cache/in-the-loop/readiness/work/1945dec9ba36e91d-4484ef5e/out-1/artifacts/parent/jackson-core-2.18.11-SNAPSHOT.jar",
++        "sha256": "122c023c870e68c9413d8ea23d2f737488cde20ef6d8e8350291cadaee33e238"
++      },
++      {
++        "path": "~/.cache/in-the-loop/readiness/work/42a687ba234e8831-e9ba44e2/out-1/artifacts/fix/jackson-core-3.3.0-SNAPSHOT.jar",
++        "sha256": "e3331ec48caee74f9589cbaa60bdc201f6e4a8d699bd1cffe52f548c924bd3f1"
++      },
++      {
++        "path": "~/.cache/in-the-loop/readiness/work/42a687ba234e8831-e9ba44e2/out-1/artifacts/parent/jackson-core-3.3.0-SNAPSHOT.jar",
++        "sha256": "2116a53417cf7f4d954e11d28992b96062ecdd5ff6353ab1811412ab8c24de15"
++      },
++      {
++        "path": "~/.cache/in-the-loop/readiness/work/588d6661a380b17e-44457537/out-1/artifacts/fix/commons-codec-1.23.1-SNAPSHOT.jar",
++        "sha256": "b02c753258be11f7d867b26776e5991d8f1e7fc1a691ae5f67d377ea74bae6d5"
++      },
++      {
++        "path": "~/.cache/in-the-loop/readiness/work/588d6661a380b17e-44457537/out-1/artifacts/parent/commons-codec-1.23.1-SNAPSHOT.jar",
++        "sha256": "802054a9fa955f36316bbce6a1f68191f5a8b2fdb5b019940052fd633e11c8a2"
++      },
++      {
++        "path": "~/.cache/in-the-loop/readiness/work/5899e26373dc17ac-1da9a13b/out-1/artifacts/fix/json-20260814.jar",
++        "sha256": "be8328501a36e9dc3bce5d525d9756864539d0872f079ec60e1961ee7e3b3829"
++      },
++      {
++        "path": "~/.cache/in-the-loop/readiness/work/5899e26373dc17ac-1da9a13b/out-1/artifacts/parent/json-20260814.jar",
++        "sha256": "16f6bd73c7c256b8e10eca3e7d93be5a0b1f06a22fe9fa199dfcce244d2f6e95"
++      },
++      {
++        "path": "~/.cache/in-the-loop/readiness/work/6f034b839b32a8d4-44b6b94f/out-1/artifacts/fix/commons-codec-1.22.1-SNAPSHOT.jar",
++        "sha256": "53aa87c18c4d3b419b031b85c734a3fd3c76ddaee34d2de7cca5669d3c9dc268"
++      },
++      {
++        "path": "~/.cache/in-the-loop/readiness/work/6f034b839b32a8d4-44b6b94f/out-1/artifacts/parent/commons-codec-1.22.1-SNAPSHOT.jar",
++        "sha256": "555af88c020a630f03fdeecc8935a7cf5cb680305bba65eb5452e286373377f8"
++      },
++      {
++        "path": "~/.cache/in-the-loop/readiness/work/86c45447e7dd3e6b-c0a8a024/out-1/artifacts/fix/json-20260814.jar",
++        "sha256": "803eb08367266e1fd2ef9ac558401f1bac725717fb49921b8dc64949638ce40a"
++      },
++      {
++        "path": "~/.cache/in-the-loop/readiness/work/86c45447e7dd3e6b-c0a8a024/out-1/artifacts/parent/json-20260814.jar",
++        "sha256": "50b00f8b7dcade9c84f9a256e322009e231cbbb5d7e4079f5cb3832b15b801a4"
++      },
++      {
++        "path": "~/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/fix/commons-collections4-4.6.1-SNAPSHOT.jar",
++        "sha256": "61c095767bc591b819f8a6c500b5b02ee9ac4d33785ded7e04205f2b9413456a"
++      },
++      {
++        "path": "~/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/parent/commons-collections4-4.6.1-SNAPSHOT.jar",
++        "sha256": "5d27ac7c702de19fb80a7316ddc4fc11db59d5c6b08372c1ee313e961db558d6"
++      },
++      {
++        "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++      },
++      {
++        "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
++        "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
++      }
++    ],
++    "task": {
++      "steps": [
++        {
++          "name": "check JDKs and original archives",
++          "run": "set -e\n\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java\" -version\ntest -r \"$HOME/.cache/in-the-loop/readiness/work/6f034b839b32a8d4-44b6b94f/out-1/artifacts/parent/commons-codec-1.22.1-SNAPSHOT.jar\"\ntest -r \"$HOME/.cache/in-the-loop/readiness/work/6f034b839b32a8d4-44b6b94f/out-1/artifacts/fix/commons-codec-1.22.1-SNAPSHOT.jar\"\ntest -r \"$HOME/.cache/in-the-loop/readiness/work/588d6661a380b17e-44457537/out-1/artifacts/parent/commons-codec-1.23.1-SNAPSHOT.jar\"\ntest -r \"$HOME/.cache/in-the-loop/readiness/work/588d6661a380b17e-44457537/out-1/artifacts/fix/commons-codec-1.23.1-SNAPSHOT.jar\"\ntest -r \"$HOME/.cache/in-the-loop/readiness/work/1945dec9ba36e91d-4484ef5e/out-1/artifacts/parent/jackson-core-2.18.11-SNAPSHOT.jar\"\ntest -r \"$HOME/.cache/in-the-loop/readiness/bundles/1945dec9ba36e91de8ce65d966c67ffdc2a17cbda0d777a6372b9e0d7d384582/m2/ch/randelshofer/fastdoubleparser/1.0.90/fastdoubleparser-1.0.90.jar\"\ntest -r \"$HOME/.cache/in-the-loop/readiness/work/1945dec9ba36e91d-4484ef5e/out-1/artifacts/fix/jackson-core-2.18.11-SNAPSHOT.jar\"\ntest -r \"$HOME/.cache/in-the-loop/readiness/work/42a687ba234e8831-e9ba44e2/out-1/artifacts/parent/jackson-core-3.3.0-SNAPSHOT.jar\"\ntest -r \"$HOME/.cache/in-the-loop/readiness/bundles/42a687ba234e88312c23d0286d9c0d67fe8f59b19a48313651d6a53f8b9e9ce0/m2/ch/randelshofer/fastdoubleparser/2.0.1/fastdoubleparser-2.0.1.jar\"\ntest -r \"$HOME/.cache/in-the-loop/readiness/work/42a687ba234e8831-e9ba44e2/out-1/artifacts/fix/jackson-core-3.3.0-SNAPSHOT.jar\"\n\"$HOME/.sdkman/candidates/java/8.0.512.0+9-tem/bin/java\" -version\ntest -r \"$HOME/.cache/in-the-loop/readiness/work/5899e26373dc17ac-1da9a13b/out-1/artifacts/parent/json-20260814.jar\"\ntest -r \"$HOME/.cache/in-the-loop/readiness/work/5899e26373dc17ac-1da9a13b/out-1/artifacts/fix/json-20260814.jar\"\ntest -r \"$HOME/.cache/in-the-loop/readiness/work/86c45447e7dd3e6b-c0a8a024/out-1/artifacts/parent/json-20260814.jar\"\ntest -r \"$HOME/.cache/in-the-loop/readiness/work/86c45447e7dd3e6b-c0a8a024/out-1/artifacts/fix/json-20260814.jar\"\ntest -r \"$HOME/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/parent/commons-collections4-4.6.1-SNAPSHOT.jar\"\ntest -r \"$HOME/.cache/in-the-loop/readiness/bundles/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47/m2/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar\"\ntest -r \"$HOME/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/fix/commons-collections4-4.6.1-SNAPSHOT.jar\""
++        }
++      ]
++    },
++    "repositories": []
++  },
++  "level": "readable",
++  "state": "ready",
++  "stage": null,
++  "outcome": "ready",
++  "why": null,
++  "bundle": {
++    "path": "/home/filip/.cache/in-the-loop/readiness/bundles/947b8166d20837c0694832b6ab34c91e6370fcd5f0c84643040d7ada9f6d1d90",
++    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
++    "files": []
++  },
++  "offline": {
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/usr/share/base-files",
++          "/home/filip/.cache/in-the-loop/readiness/staging/947b8166d20837c0-69c60279",
++          "/home/filip/.cache/in-the-loop/readiness/bundles/1945dec9ba36e91de8ce65d966c67ffdc2a17cbda0d777a6372b9e0d7d384582/m2/ch/randelshofer/fastdoubleparser/1.0.90/fastdoubleparser-1.0.90.jar",
++          "/home/filip/.cache/in-the-loop/readiness/bundles/42a687ba234e88312c23d0286d9c0d67fe8f59b19a48313651d6a53f8b9e9ce0/m2/ch/randelshofer/fastdoubleparser/2.0.1/fastdoubleparser-2.0.1.jar",
++          "/home/filip/.cache/in-the-loop/readiness/bundles/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47/m2/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar",
++          "/home/filip/.cache/in-the-loop/readiness/work/1945dec9ba36e91d-4484ef5e/out-1/artifacts/fix/jackson-core-2.18.11-SNAPSHOT.jar",
++          "/home/filip/.cache/in-the-loop/readiness/work/1945dec9ba36e91d-4484ef5e/out-1/artifacts/parent/jackson-core-2.18.11-SNAPSHOT.jar",
++          "/home/filip/.cache/in-the-loop/readiness/work/42a687ba234e8831-e9ba44e2/out-1/artifacts/fix/jackson-core-3.3.0-SNAPSHOT.jar",
++          "/home/filip/.cache/in-the-loop/readiness/work/42a687ba234e8831-e9ba44e2/out-1/artifacts/parent/jackson-core-3.3.0-SNAPSHOT.jar",
++          "/home/filip/.cache/in-the-loop/readiness/work/588d6661a380b17e-44457537/out-1/artifacts/fix/commons-codec-1.23.1-SNAPSHOT.jar",
++          "/home/filip/.cache/in-the-loop/readiness/work/588d6661a380b17e-44457537/out-1/artifacts/parent/commons-codec-1.23.1-SNAPSHOT.jar",
++          "/home/filip/.cache/in-the-loop/readiness/work/5899e26373dc17ac-1da9a13b/out-1/artifacts/fix/json-20260814.jar",
++          "/home/filip/.cache/in-the-loop/readiness/work/5899e26373dc17ac-1da9a13b/out-1/artifacts/parent/json-20260814.jar",
++          "/home/filip/.cache/in-the-loop/readiness/work/6f034b839b32a8d4-44b6b94f/out-1/artifacts/fix/commons-codec-1.22.1-SNAPSHOT.jar",
++          "/home/filip/.cache/in-the-loop/readiness/work/6f034b839b32a8d4-44b6b94f/out-1/artifacts/parent/commons-codec-1.22.1-SNAPSHOT.jar",
++          "/home/filip/.cache/in-the-loop/readiness/work/86c45447e7dd3e6b-c0a8a024/out-1/artifacts/fix/json-20260814.jar",
++          "/home/filip/.cache/in-the-loop/readiness/work/86c45447e7dd3e6b-c0a8a024/out-1/artifacts/parent/json-20260814.jar",
++          "/home/filip/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/fix/commons-collections4-4.6.1-SNAPSHOT.jar",
++          "/home/filip/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/parent/commons-collections4-4.6.1-SNAPSHOT.jar",
++          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++          "/home/filip/.sdkman/candidates/java/8.0.512.0+9-tem"
++        ],
++        "workTree": "the task's own, as each round leaves it for the next"
++      }
++    },
++    "steps": [
++      {
++        "name": "check JDKs and original archives",
++        "run": "set -e\n\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java\" -version\ntest -r \"$HOME/.cache/in-the-loop/readiness/work/6f034b839b32a8d4-44b6b94f/out-1/artifacts/parent/commons-codec-1.22.1-SNAPSHOT.jar\"\ntest -r \"$HOME/.cache/in-the-loop/readiness/work/6f034b839b32a8d4-44b6b94f/out-1/artifacts/fix/commons-codec-1.22.1-SNAPSHOT.jar\"\ntest -r \"$HOME/.cache/in-the-loop/readiness/work/588d6661a380b17e-44457537/out-1/artifacts/parent/commons-codec-1.23.1-SNAPSHOT.jar\"\ntest -r \"$HOME/.cache/in-the-loop/readiness/work/588d6661a380b17e-44457537/out-1/artifacts/fix/commons-codec-1.23.1-SNAPSHOT.jar\"\ntest -r \"$HOME/.cache/in-the-loop/readiness/work/1945dec9ba36e91d-4484ef5e/out-1/artifacts/parent/jackson-core-2.18.11-SNAPSHOT.jar\"\ntest -r \"$HOME/.cache/in-the-loop/readiness/bundles/1945dec9ba36e91de8ce65d966c67ffdc2a17cbda0d777a6372b9e0d7d384582/m2/ch/randelshofer/fastdoubleparser/1.0.90/fastdoubleparser-1.0.90.jar\"\ntest -r \"$HOME/.cache/in-the-loop/readiness/work/1945dec9ba36e91d-4484ef5e/out-1/artifacts/fix/jackson-core-2.18.11-SNAPSHOT.jar\"\ntest -r \"$HOME/.cache/in-the-loop/readiness/work/42a687ba234e8831-e9ba44e2/out-1/artifacts/parent/jackson-core-3.3.0-SNAPSHOT.jar\"\ntest -r \"$HOME/.cache/in-the-loop/readiness/bundles/42a687ba234e88312c23d0286d9c0d67fe8f59b19a48313651d6a53f8b9e9ce0/m2/ch/randelshofer/fastdoubleparser/2.0.1/fastdoubleparser-2.0.1.jar\"\ntest -r \"$HOME/.cache/in-the-loop/readiness/work/42a687ba234e8831-e9ba44e2/out-1/artifacts/fix/jackson-core-3.3.0-SNAPSHOT.jar\"\n\"$HOME/.sdkman/candidates/java/8.0.512.0+9-tem/bin/java\" -version\ntest -r \"$HOME/.cache/in-the-loop/readiness/work/5899e26373dc17ac-1da9a13b/out-1/artifacts/parent/json-20260814.jar\"\ntest -r \"$HOME/.cache/in-the-loop/readiness/work/5899e26373dc17ac-1da9a13b/out-1/artifacts/fix/json-20260814.jar\"\ntest -r \"$HOME/.cache/in-the-loop/readiness/work/86c45447e7dd3e6b-c0a8a024/out-1/artifacts/parent/json-20260814.jar\"\ntest -r \"$HOME/.cache/in-the-loop/readiness/work/86c45447e7dd3e6b-c0a8a024/out-1/artifacts/fix/json-20260814.jar\"\ntest -r \"$HOME/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/parent/commons-collections4-4.6.1-SNAPSHOT.jar\"\ntest -r \"$HOME/.cache/in-the-loop/readiness/bundles/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47/m2/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar\"\ntest -r \"$HOME/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/fix/commons-collections4-4.6.1-SNAPSHOT.jar\"",
++        "exitCode": 0,
++        "seconds": 0.1,
++        "logStart": 37,
++        "logEnd": 384
++      }
++    ],
++    "round": 1,
++    "log": "/srv/in-the-loop/proof-data/work/20261213-084347-resolve-947b8166d208-verify-the-original/20261213-084347-resolve-947b8166d208-verify-the-original.001.f5bcd2/resolution/947b8166d20837c0-c0222164/consumer-1.log",
++    "outputs": []
++  },
++  "rounds": [
++    {
++      "n": 1,
++      "fetched": [],
++      "missing": [],
++      "result": "passed",
++      "offlineSeconds": 0.1,
++      "askedNew": 0
++    }
++  ],
++  "fetch": {
++    "files": 0,
++    "bytes": 0,
++    "seconds": 0,
++    "reused": 0,
++    "reusedBytes": 0,
++    "outside": {
++      "files": 0,
++      "bytes": 0
++    },
++    "doorAsked": {
++      "questions": 0,
++      "outside": 0
++    },
++    "unlistedMode": "warn",
++    "unlisted": [],
++    "redirects": [],
++    "downloadWaitSeconds": 0
++  },
++  "base": {
++    "path": "/usr/share/base-files",
++    "without": [],
++    "reconstructed": false,
++    "why": "Use original archives by digest and the installed JDKs."
++  },
++  "reads": [
++    {
++      "path": "~/.cache/in-the-loop/readiness/bundles/1945dec9ba36e91de8ce65d966c67ffdc2a17cbda0d777a6372b9e0d7d384582/m2/ch/randelshofer/fastdoubleparser/1.0.90/fastdoubleparser-1.0.90.jar",
++      "verified": true,
++      "sha256": "e06f1063e1df20b187ef5d06c56c0a3feed079dfaf85a01a6948f3dcb602472f",
++      "files": 1,
++      "bytes": 133767
++    },
++    {
++      "path": "~/.cache/in-the-loop/readiness/bundles/42a687ba234e88312c23d0286d9c0d67fe8f59b19a48313651d6a53f8b9e9ce0/m2/ch/randelshofer/fastdoubleparser/2.0.1/fastdoubleparser-2.0.1.jar",
++      "verified": true,
++      "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1",
++      "files": 1,
++      "bytes": 195941
++    },
++    {
++      "path": "~/.cache/in-the-loop/readiness/bundles/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47/m2/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar",
++      "verified": true,
++      "sha256": "78a5d732fbd715e2d10bd7150d2f8030bae57267f8aacc5c88f642cb6c2e5d3f",
++      "files": 1,
++      "bytes": 422738
++    },
++    {
++      "path": "~/.cache/in-the-loop/readiness/work/1945dec9ba36e91d-4484ef5e/out-1/artifacts/fix/jackson-core-2.18.11-SNAPSHOT.jar",
++      "verified": true,
++      "sha256": "d07f0868e8fa924d83d9b7e5a8f957a24e355f4f00138204d292a936dfe4badb",
++      "files": 1,
++      "bytes": 594597
++    },
++    {
++      "path": "~/.cache/in-the-loop/readiness/work/1945dec9ba36e91d-4484ef5e/out-1/artifacts/parent/jackson-core-2.18.11-SNAPSHOT.jar",
++      "verified": true,
++      "sha256": "122c023c870e68c9413d8ea23d2f737488cde20ef6d8e8350291cadaee33e238",
++      "files": 1,
++      "bytes": 594151
++    },
++    {
++      "path": "~/.cache/in-the-loop/readiness/work/42a687ba234e8831-e9ba44e2/out-1/artifacts/fix/jackson-core-3.3.0-SNAPSHOT.jar",
++      "verified": true,
++      "sha256": "e3331ec48caee74f9589cbaa60bdc201f6e4a8d699bd1cffe52f548c924bd3f1",
++      "files": 1,
++      "bytes": 622698
++    },
++    {
++      "path": "~/.cache/in-the-loop/readiness/work/42a687ba234e8831-e9ba44e2/out-1/artifacts/parent/jackson-core-3.3.0-SNAPSHOT.jar",
++      "verified": true,
++      "sha256": "2116a53417cf7f4d954e11d28992b96062ecdd5ff6353ab1811412ab8c24de15",
++      "files": 1,
++      "bytes": 622599
++    },
++    {
++      "path": "~/.cache/in-the-loop/readiness/work/588d6661a380b17e-44457537/out-1/artifacts/fix/commons-codec-1.23.1-SNAPSHOT.jar",
++      "verified": true,
++      "sha256": "b02c753258be11f7d867b26776e5991d8f1e7fc1a691ae5f67d377ea74bae6d5",
++      "files": 1,
++      "bytes": 440924
++    },
++    {
++      "path": "~/.cache/in-the-loop/readiness/work/588d6661a380b17e-44457537/out-1/artifacts/parent/commons-codec-1.23.1-SNAPSHOT.jar",
++      "verified": true,
++      "sha256": "802054a9fa955f36316bbce6a1f68191f5a8b2fdb5b019940052fd633e11c8a2",
++      "files": 1,
++      "bytes": 440856
++    },
++    {
++      "path": "~/.cache/in-the-loop/readiness/work/5899e26373dc17ac-1da9a13b/out-1/artifacts/fix/json-20260814.jar",
++      "verified": true,
++      "sha256": "be8328501a36e9dc3bce5d525d9756864539d0872f079ec60e1961ee7e3b3829",
++      "files": 1,
++      "bytes": 90270
++    },
++    {
++      "path": "~/.cache/in-the-loop/readiness/work/5899e26373dc17ac-1da9a13b/out-1/artifacts/parent/json-20260814.jar",
++      "verified": true,
++      "sha256": "16f6bd73c7c256b8e10eca3e7d93be5a0b1f06a22fe9fa199dfcce244d2f6e95",
++      "files": 1,
++      "bytes": 90273
++    },
++    {
++      "path": "~/.cache/in-the-loop/readiness/work/6f034b839b32a8d4-44b6b94f/out-1/artifacts/fix/commons-codec-1.22.1-SNAPSHOT.jar",
++      "verified": true,
++      "sha256": "53aa87c18c4d3b419b031b85c734a3fd3c76ddaee34d2de7cca5669d3c9dc268",
++      "files": 1,
++      "bytes": 421377
++    },
++    {
++      "path": "~/.cache/in-the-loop/readiness/work/6f034b839b32a8d4-44b6b94f/out-1/artifacts/parent/commons-codec-1.22.1-SNAPSHOT.jar",
++      "verified": true,
++      "sha256": "555af88c020a630f03fdeecc8935a7cf5cb680305bba65eb5452e286373377f8",
++      "files": 1,
++      "bytes": 420972
++    },
++    {
++      "path": "~/.cache/in-the-loop/readiness/work/86c45447e7dd3e6b-c0a8a024/out-1/artifacts/fix/json-20260814.jar",
++      "verified": true,
++      "sha256": "803eb08367266e1fd2ef9ac558401f1bac725717fb49921b8dc64949638ce40a",
++      "files": 1,
++      "bytes": 90271
++    },
++    {
++      "path": "~/.cache/in-the-loop/readiness/work/86c45447e7dd3e6b-c0a8a024/out-1/artifacts/parent/json-20260814.jar",
++      "verified": true,
++      "sha256": "50b00f8b7dcade9c84f9a256e322009e231cbbb5d7e4079f5cb3832b15b801a4",
++      "files": 1,
++      "bytes": 90270
++    },
++    {
++      "path": "~/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/fix/commons-collections4-4.6.1-SNAPSHOT.jar",
++      "verified": true,
++      "sha256": "61c095767bc591b819f8a6c500b5b02ee9ac4d33785ded7e04205f2b9413456a",
++      "files": 1,
++      "bytes": 936337
++    },
++    {
++      "path": "~/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/parent/commons-collections4-4.6.1-SNAPSHOT.jar",
++      "verified": true,
++      "sha256": "5d27ac7c702de19fb80a7316ddc4fc11db59d5c6b08372c1ee313e961db558d6",
++      "files": 1,
++      "bytes": 936177
++    },
++    {
++      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "verified": true,
++      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++      "files": 454,
++      "bytes": 361757417
++    },
++    {
++      "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
++      "verified": true,
++      "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7",
++      "files": 407,
++      "bytes": 205694412
++    }
++  ],
++  "resolvedBy": {
++    "job": "20261213-084347-resolve-947b8166d208-verify-the-original",
++    "host": "claude-vm"
++  },
++  "startedAt": "2026-12-13T08:46:40+00:00",
++  "at": "2026-12-13T08:46:41+00:00",
++  "attempts": [],
++  "starts": {
++    "fetchRun": 0,
++    "offline": 1
++  },
++  "resolution": {
++    "rounds": 1,
++    "fetchRuns": 0,
++    "ceiling": 50,
++    "ceilingFrom": "the resolver's backstop",
++    "askedNew": [
++      0
++    ],
++    "stopped": "ran-through",
++    "why": "round 1 ran through with no network and asked for nothing new"
++  },
++  "disk": {
++    "peakBytes": 36864,
++    "endBytes": 36864,
++    "samples": 2,
++    "seconds": 15.0,
++    "of": "the resolution's work folder and what it staged",
++    "bundleBytes": 8192
++  }
++}
