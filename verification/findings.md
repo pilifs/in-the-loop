@@ -18,7 +18,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-NEW-writer-first-live-use: the local commit writer's first live use: every commit's metrics delivery fails, and admission, deliveries and a session's first capture need attention
+### VF-131: the local commit writer's first live use: every commit's metrics delivery fails, and admission, deliveries and a session's first capture need attention
 
 - **Status**: open, for main:2's writer fixes (in progress at the user's word, 2026-12-13) and the user's review.
 - **Raised**: 2026-12-13 by the brief queue's watcher (vm-1).
