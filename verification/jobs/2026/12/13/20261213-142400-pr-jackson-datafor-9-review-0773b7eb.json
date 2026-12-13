@@ -1,0 +1,79 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-142400-pr-jackson-datafor-9-review-0773b7eb",
+  "title": "Review https://github.com/fasterxml/jackson-dataformats-binary/pull/905 on the pinned landed change",
+  "description": "Read independent Apache Avro messages through both Jackson defaults and the new opt-in",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-jackson-datafor-905-386311116a7c",
+  "batch": {
+    "id": "pr-jackson-datafor-905-386311116a7c-proof",
+    "row": "review",
+    "work": "0773b7ebb31a1a4b0f669d23ecbab9d4dfaa780d10d986cba5f2d7a73c41ec99"
+  },
+  "submitted": {
+    "at": "2026-12-13T14:24:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "49ab5418b7bdd078fc64ecf1dbefe90c6117cf092f25107ddf1b43854b9fc0a3"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1 71a68e4079a74931eaa6651672d358124a17636f01f032e874421a718085c6c1",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/runs"
+  ],
+  "projectWork": {
+    "directory": "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1",
+    "key": "71a68e4079a74931eaa6651672d358124a17636f01f032e874421a718085c6c1",
+    "inputs": {
+      "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/comparison.json": "bfa7e377660551bb04cdea700e15a8d0237eb2419bfe212c0c5e755d58080907",
+      "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/plan.json": "fcdbb930c408df3f5ac9e3d7596713d6cc50ae666e0ed9f9a5d7493c72bcaa14",
+      "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/handoff.json": "41d90724bd04e3c77cf0021d226f10640e7a6e3c76d9a1a5a1641f70c9fc411e",
+      "llm-dlc/tools/project_worker.py": "38e4b5b4fd14f30c2be266b5d40af0ab4fb752ba6cc440f650641c58b1d475f2",
+      "llm-dlc/tools/project_evidence.py": "576163f04f2470ad824b71ad0d3fb0411ce8714604cb06231e76ade19d20f7ed",
+      "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+      "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+      "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+      "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+      "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+      "llm-dlc/tools/project_environment.py": "88e56a6a58c7401b65067c7be04ba8423ff159bb996f56c06bb940c35019d1d9",
+      "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+      "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/public/comparison.json": "ba12e57c3739453d01b91e21a57d0f329d61ca0cebb6bca83c839c9da54d06be",
+      "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/public/runtime.json": "bdd2533905bd1d34e16c3b5eccedefa8cfc62aae8def405e825e2ef839b86179",
+      "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/public/caller/PublicCaller.java": "1619d91f21a152f43e4edcbce6a9b8f575a611c207072c87b06d9f8f3c276f86",
+      "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/public/fixtures/concatenated.avro": "acdb5caeb9c7da0fd5607e0cc5147a50e31984b11f49b84c2a44888456bcb28f",
+      "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/public/fixtures/reader.avsc": "67195b5ba29e13471ae44ffba3d15eca59c69d7acc5fb4bf0a01c3d32ec190ed",
+      "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/public/fixtures/record-42.avro": "1e7845d6b46fe272e3bfb84e2c0539ae2bff378092e297f8729474567be83cf5",
+      "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/public/fixtures/record-7.avro": "c11f922f900df4b61e3fe073a625ad5ed510142f74e415f0dbf1f2208d828edc",
+      "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/public/fixtures/unframed.avro": "bf34cb6ab90549727dd22d6f2e9ad50b825872a8931c1a36854b54bd1d40d336",
+      "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/public/fixtures/writer.avsc": "78f842df0730dd1a4f705659ccc3a5acb956a6224c7859b5670298badd45fa91"
+    }
+  },
+  "format": 6
+}

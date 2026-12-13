@@ -1,0 +1,71 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/commons-cli/pull/443",
+  "revisions": {
+    "parent": "340b50c30ef3774403518e4210c17bbf61572635",
+    "fix": "b263d66d990f30200ed9e647f7f227d9db784330"
+  },
+  "entry": "HelpFormatter.printHelp",
+  "questions": [
+    {
+      "id": "aligned",
+      "role": "Intent",
+      "basis": "Compare positions within each rendering.",
+      "expected": {
+        "parent": {
+          "return": "8,8 10,10 12,12 14,14 16,16 18,18 true"
+        },
+        "fix": {
+          "return": "10,10 11,11 12,12 14,14 16,16 18,18 true"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "aligned"
+      ],
+      "history": "Width 80, one -n with version 1.0, left padding 3 through 8 inclusive. Report zero-based header and version offsets in order.",
+      "prediction": "Both revisions align the version and header for all six paddings.",
+      "refutation": "The row moves independently of the header or either label is missing."
+    },
+    {
+      "id": "formula",
+      "role": "Variation",
+      "basis": "The short option uses p spaces plus two characters. Only the submitted head floors that width at seven.",
+      "expected": {
+        "parent": {
+          "return": "8,8 10,10 12,12 14,14 16,16 18,18 false"
+        },
+        "fix": {
+          "return": "10,10 11,11 12,12 14,14 16,16 18,18 true"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "formula"
+      ],
+      "history": "Width 80, one -n with version 1.0, left padding 3 through 8 inclusive. Report zero-based header and version offsets in order.",
+      "prediction": "The submitted head follows max(7, p + 2) + p throughout. The parent fails this rule below 5.",
+      "refutation": "The width stays fixed at seven even after the prefix outgrows it."
+    },
+    {
+      "id": "wide",
+      "role": "Control",
+      "basis": "The 14-character prefix exceeds the floor.",
+      "expected": {
+        "parent": {
+          "return": "17,17"
+        },
+        "fix": {
+          "return": "17,17"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "wide"
+      ],
+      "history": "Use -n,--number with p = 3.",
+      "prediction": "Both wide renderings put both labels at offset 17.",
+      "refutation": "An unconditional header shift moves a long option."
+    }
+  ]
+}

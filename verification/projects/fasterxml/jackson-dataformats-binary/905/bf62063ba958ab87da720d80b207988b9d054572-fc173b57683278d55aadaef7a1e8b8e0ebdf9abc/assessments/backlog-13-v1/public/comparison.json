@@ -1,0 +1,94 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/fasterxml/jackson-dataformats-binary/pull/905",
+  "revisions": {
+    "parent": "bf62063ba958ab87da720d80b207988b9d054572",
+    "fix": "fc173b57683278d55aadaef7a1e8b8e0ebdf9abc"
+  },
+  "entry": "AvroMapper.reader with a resolving AvroSchema and MappingIterator",
+  "questions": [
+    {
+      "id": "wire",
+      "role": "Intent",
+      "basis": "Apache Avro round-tripped each record with the same reader alias.",
+      "expected": {
+        "parent": {
+          "return": "feature absent"
+        },
+        "fix": {
+          "return": "1aedafb33a8308fc 2 [7, 42] EOF"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "opt",
+        "concatenated"
+      ],
+      "history": "Two independently framed Meter records read as reading with writer fingerprint 1aedafb33a8308fc.",
+      "prediction": "The opt-in reads exactly 7 then 42 under the alias. The parent lacks the option.",
+      "refutation": "The reader consumes only one message, rejects the alias, or returns header bytes as data."
+    },
+    {
+      "id": "single",
+      "role": "Variation",
+      "basis": "The independent writer recorded 7.",
+      "expected": {
+        "parent": {
+          "return": "feature absent"
+        },
+        "fix": {
+          "return": "1aedafb33a8308fc 1 [7] EOF"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "opt",
+        "record-7"
+      ],
+      "history": "Only the first 11-byte frame.",
+      "prediction": "One message yields one aliased value with opt-in.",
+      "refutation": "The reader requires a following record or decodes the wrong field."
+    },
+    {
+      "id": "default",
+      "role": "Challenge",
+      "basis": "Unsigned varints and zigzag decoding of the header and fingerprint give four extra values per frame.",
+      "expected": {
+        "parent": {
+          "return": "1aedafb33a8308fc 10 [-98, 574, -3714, -28158938, 7, -98, 574, -3714, -28158938, 42] EOF"
+        },
+        "fix": {
+          "return": "1aedafb33a8308fc 10 [-98, 574, -3714, -28158938, 7, -98, 574, -3714, -28158938, 42] EOF"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "default",
+        "concatenated"
+      ],
+      "history": "Same concatenated input with default settings.",
+      "prediction": "Both default readers interpret framing and fingerprint as ordinary integers.",
+      "refutation": "Either default automatically strips a frame or stops early."
+    },
+    {
+      "id": "raw",
+      "role": "Control",
+      "basis": "The independent Avro encoder and decoder agree on −98.",
+      "expected": {
+        "parent": {
+          "return": "-98"
+        },
+        "fix": {
+          "return": "-98"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "raw"
+      ],
+      "history": "Raw two-byte integer equal to the message prefix.",
+      "prediction": "The unframed integer decodes as −98 on both defaults.",
+      "refutation": "A reader mistakes the ordinary integer for a frame and waits for a fingerprint."
+    }
+  ]
+}
