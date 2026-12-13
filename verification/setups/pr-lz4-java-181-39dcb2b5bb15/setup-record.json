@@ -21,35 +21,55 @@
       },
       "task": "original-archives",
       "level": "builds",
-      "missing": "The review requires parent and fix inventories for exactly the submitted pair. The original three-pin setup used base, mask and head and kept its archives in the ordinary result store.",
+      "missing": "Resolution 20261213-181226-resolve-b37e72fefcc9-recover-the-ant-bui could not mount registered scratch. The archive reader restored the three ordinary JARs as declared inputs and the storage router accepted all five SHA-256 checks.",
       "askedBy": "proof-follow-ups-2"
     }
   ],
-  "ready": [],
-  "withheld": [
+  "ready": [
     {
       "case": "pr-181",
       "task": "original-archives",
       "level": "builds",
-      "key": "b37e72fefcc983625549890c1284a6b55a50bf0f72ed92ef84e8819e6c01feee",
-      "operation": "verification/readiness/b37e72fefcc983625549890c1284a6b55a50bf0f72ed92ef84e8819e6c01feee.json",
+      "key": "a45c53fec0101073cefd8023ada37e29bf725fe6910bd1cea3167cc9502e2dc8",
+      "operation": "verification/readiness/a45c53fec0101073cefd8023ada37e29bf725fe6910bd1cea3167cc9502e2dc8.json",
       "job": {
-        "id": "20261213-174430-pr-lz4-java-181-39dc-pr-181-original-arch-a632526a",
-        "state": "blocked",
-        "status": null
+        "id": "20261213-174430-pr-lz4-java-181-39dc-pr-181-original-arch-536fec21",
+        "state": "collected",
+        "status": "passed"
       },
-      "stage": null,
-      "outcome": null,
-      "why": "failed: resolution job 20261213-181226-resolve-b37e72fefcc9-recover-the-ant-bui ended failed and left no receipt for readiness b37e72fefcc9"
-    },
-    {
-      "case": "pr-181",
-      "task": "original-archives",
-      "stage": "plan",
-      "outcome": "needed-by-every-claim",
-      "why": "the plan's task `original-archives` (`route`, `observation`) is asked for and not ready (failed: resolution job 20261213-181226-resolve-b37e72fefcc9-recover-the-ant-bui ended failed and left no receipt for readiness b37e72fefcc9): the proof stage admits no claim of the plan without it (it serves `observation`, `route`), so the setup is not complete. Make it ready, map the name to a ready task that meets the role (`setup.py map`), or revise the plan (`project_plan.py revise`)"
+      "receipt": "verification/readiness/receipts/a45c53fec0101073cefd8023ada37e29bf725fe6910bd1cea3167cc9502e2dc8.json",
+      "starts": {
+        "fetchRun": 0,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 0,
+        "bytes": 0,
+        "seconds": 0,
+        "reused": 0,
+        "reusedBytes": 0,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 0,
+          "outside": 0
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0
+      },
+      "lock": [
+        "revision:lz4-java@a9c1b3a7d51115694ecee0976884f91cf9053d5a",
+        "revision:lz4-java@d0106013a0e28ad9b8b70216ff8939ffceddc904",
+        "tool:jdk-21.0.13-9"
+      ],
+      "bundle": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     }
   ],
+  "withheld": [],
   "judgments": [
     {
       "by": "proof-follow-ups-2",
@@ -74,17 +94,16 @@
   ],
   "rely": {
     "may": [
+      "pr-181 original-archives: ready at `builds` by receipt `a45c53fec010`: the task ran through with no network on the base and the bundle the receipt names.",
       "pr-181: Use the ordinary archive restore of 20261213T123612Z-92311611e06f254c at ~/.cache/in-the-loop/archived-inputs and the f6a03a02680d release bundle, each file bound to the digest of its collector or release receipt. Run on Temurin 21.0.13+9 and retain the Ant and JUnit provenance on 8u512. (proof-follow-ups-2: The storage router refused the scratch allocation as a job input before setup ran. The declared ordinary inputs contain the same bytes. Rebuilding the pins would needlessly change the ZIP metadata.)"
     ],
     "mayNot": [
-      "pr-181 original-archives: no readiness yet (failed).",
-      "pr-181: the plan's task `original-archives` (`route`, `observation`) is asked for and not ready (failed: resolution job 20261213-181226-resolve-b37e72fefcc9-recover-the-ant-bui ended failed and left no receipt for readiness b37e72fefcc9): the proof stage admits no claim of the plan without it (it serves `observation`, `route`), so the setup is not complete. Make it ready, map the name to a ready task that meets the role (`setup.py map`), or revise the plan (`project_plan.py revise`).",
       "revision `a9c1b3a7d51115694ecee0976884f91cf9053d5a` of lz4-java is pinned by its id alone: unsigned (no signature).",
       "revision `d0106013a0e28ad9b8b70216ff8939ffceddc904` of lz4-java is pinned by its id alone: signed, key not held: not checked (key `7067AE298F0C655B`)."
     ]
   },
   "plan": {
-    "complete": false,
+    "complete": true,
     "tasks": [
       {
         "case": "pr-181",
@@ -93,10 +112,9 @@
           "route",
           "observation"
         ],
-        "state": "withheld",
+        "state": "ready",
         "task": "original-archives",
-        "blocksEveryClaim": true,
-        "why": "the plan's task `original-archives` (`route`, `observation`) is asked for and not ready (failed: resolution job 20261213-181226-resolve-b37e72fefcc9-recover-the-ant-bui ended failed and left no receipt for readiness b37e72fefcc9): the proof stage admits no claim of the plan without it (it serves `observation`, `route`), so the setup is not complete. Make it ready, map the name to a ready task that meets the role (`setup.py map`), or revise the plan (`project_plan.py revise`)"
+        "key": "a45c53fec0101073cefd8023ada37e29bf725fe6910bd1cea3167cc9502e2dc8"
       }
     ]
   }
