@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-13T13:17:57.748Z",
-  "ended": "2026-12-13T13:49:10.656Z",
-  "duration_seconds": 1873,
+  "ended": "2026-12-13T14:11:54.954Z",
+  "duration_seconds": 3237,
   "stats": {
     "turns": 1,
-    "api_calls": 64,
-    "tool_calls": 65,
+    "api_calls": 72,
+    "tool_calls": 73,
     "tool_errors": 0,
     "compactions": 0,
-    "peak_context_tokens": 188653,
+    "peak_context_tokens": 204471,
     "usage": {
-      "input_tokens": 128,
-      "output_tokens": 35381,
-      "cache_read_input_tokens": 8501305,
-      "cache_creation_input_tokens": 176754
+      "input_tokens": 144,
+      "output_tokens": 39340,
+      "cache_read_input_tokens": 10029523,
+      "cache_creation_input_tokens": 192572
     }
   },
   "tools": {
-    "Bash": 62,
+    "Bash": 70,
     "Read": 2,
     "Write": 1
   },
@@ -40,24 +40,24 @@
     {
       "index": 0,
       "started": "2026-12-13T13:17:57.748Z",
-      "ended": "2026-12-13T13:49:10.656Z",
+      "ended": "2026-12-13T14:11:54.954Z",
       "turns": 1,
-      "api_calls": 64,
+      "api_calls": 72,
       "usage": {
-        "input_tokens": 128,
-        "output_tokens": 35381,
-        "cache_read_input_tokens": 8501305,
-        "cache_creation_input_tokens": 176754
+        "input_tokens": 144,
+        "output_tokens": 39340,
+        "cache_read_input_tokens": 10029523,
+        "cache_creation_input_tokens": 192572
       },
-      "peak_context_tokens": 188653
+      "peak_context_tokens": 204471
     }
   ],
   "log": {
-    "sha256": "ea0fef2dab5a20913184f6542545ff3445a29f69f128a6982ce99e4aada2bbc2",
-    "bytes": 1842279,
-    "lines": 593,
-    "gzip_bytes": 390516,
-    "path": "llm-dlc/traces/d4a6b1d3-b3ab-428d-91c4-635117075e32/logs/ea0fef2dab5a20913184f6542545ff3445a29f69f128a6982ce99e4aada2bbc2.jsonl.gz"
+    "sha256": "09d783c82b177b7c5433d1913b2288a80ff99a7efec7603427b49824edfa8138",
+    "bytes": 2081662,
+    "lines": 671,
+    "gzip_bytes": 424998,
+    "path": "llm-dlc/traces/d4a6b1d3-b3ab-428d-91c4-635117075e32/logs/09d783c82b177b7c5433d1913b2288a80ff99a7efec7603427b49824edfa8138.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -92,6 +92,14 @@
       "summary": "Ask for Databind #6048's tasks on its rebuilt inputs (verification pending)",
       "body": "The rebuild of jackson-base and jackson-core 3.1.5-SNAPSHOT for Jackson Databind #6048 is ready (readiness 48e46e53f673, resolved 2026-12-13T13:35Z), so setup.py tasks wrote the case's two tasks that read its kept tree: landed-tests at tests-run (both Databind deployments with the runtime closure) and the plan's source-runtime at builds. Their jobs join batch proof-backlog-sweep. Caffeine #2028's readiness 8adf16848ece is already resolved; #1982 and #1990 are still resolving.",
       "log_sha256": "ea0fef2dab5a20913184f6542545ff3445a29f69f128a6982ce99e4aada2bbc2"
+    },
+    {
+      "change_id": "nvkrwlnmyuwrupkzrklpotmmrlyynpxq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record brief 13's setup: six tasks ready, nothing withheld",
+      "body": "All six tasks of verification/setups/proof-backlog-sweep are ready, each by a receipt with an offline run that passed: Caffeine #1982 (c2086bdbc925, tests-run, 2 tests), #1990 (e9283da1c0d2, 1 test) and #2028 (8adf16848ece, 75 tests), each with its runtime closure and the profile's prepared downloadCaffeine jar answered on loopback; Jackson Databind #6048's rebuilt jackson-bom/jackson-core 3.1.5-SNAPSHOT tree (48e46e53f673, tree 72b6a93a166e), its landed-tests on that reconstruction (9c393dc08c3d, 28 tests) and the plan's source-runtime (a47bfeee681f, builds). setup.py record found every plan task accounted for and wrote the five-section Setup record into llm-dlc/loops/13-proof-backlog-sweep-setup.md. The other nine upstream roster items reuse earlier receipts (J1) or are held (gRPC, J2).",
+      "log_sha256": "09d783c82b177b7c5433d1913b2288a80ff99a7efec7603427b49824edfa8138"
     }
   ],
   "logs": {
@@ -99,6 +107,12 @@
       "bytes": 1765846,
       "lines": 553,
       "gzip_bytes": 380533,
+      "url": null
+    },
+    "09d783c82b177b7c5433d1913b2288a80ff99a7efec7603427b49824edfa8138": {
+      "bytes": 2081662,
+      "lines": 671,
+      "gzip_bytes": 424998,
       "url": null
     },
     "2b312c21fef0ba73e59f608ad53dba89232236f857c3821b743e49c94e4cd2d3": {
