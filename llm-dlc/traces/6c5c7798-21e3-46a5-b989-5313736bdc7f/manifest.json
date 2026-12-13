@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-13T15:45:55.146Z",
-  "duration_seconds": 2413108,
+  "ended": "2026-12-13T16:17:33.992Z",
+  "duration_seconds": 2415007,
   "stats": {
-    "turns": 3977,
-    "api_calls": 17789,
-    "tool_calls": 15487,
+    "turns": 3980,
+    "api_calls": 17796,
+    "tool_calls": 15492,
     "tool_errors": 156,
     "compactions": 42,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 44056,
-      "output_tokens": 7258583,
-      "cache_read_input_tokens": 5631296329,
-      "cache_creation_input_tokens": 25467642
+      "input_tokens": 44076,
+      "output_tokens": 7262671,
+      "cache_read_input_tokens": 5633350238,
+      "cache_creation_input_tokens": 25473838
     }
   },
   "tools": {
-    "Bash": 14865,
+    "Bash": 14870,
     "SendMessage": 302,
     "Edit": 96,
     "ToolSearch": 51,
@@ -701,24 +701,24 @@
     {
       "index": 42,
       "started": "2026-12-13T13:24:56.913Z",
-      "ended": "2026-12-13T15:45:55.146Z",
-      "turns": 20,
-      "api_calls": 151,
+      "ended": "2026-12-13T16:17:33.992Z",
+      "turns": 23,
+      "api_calls": 158,
       "usage": {
-        "input_tokens": 356,
-        "output_tokens": 79533,
-        "cache_read_input_tokens": 30695576,
-        "cache_creation_input_tokens": 277123
+        "input_tokens": 376,
+        "output_tokens": 83621,
+        "cache_read_input_tokens": 32749485,
+        "cache_creation_input_tokens": 283319
       },
-      "peak_context_tokens": 290857
+      "peak_context_tokens": 297053
     }
   ],
   "log": {
-    "sha256": "fa5115ba4716800d3d1d77758221a2e46c3fac124555b0026023c9ade5cf6ee0",
-    "bytes": 67012429,
-    "lines": 87584,
+    "sha256": "9e4cc5c300656926e92dea20518fdc51f9aa7caab1b5987d91118a709faa33bd",
+    "bytes": 67044127,
+    "lines": 87625,
     "gzip_bytes": null,
-    "cutId": "7b79449126cc7d3f07080ca6f1e8924729f9e10ffbc5ec50c11782ba7c7c3030",
+    "cutId": "3b8e6114232143717c9f389f9d4d4027ccde1aea1b34f57b64a3ac7d067073eb",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -51009,6 +51009,14 @@
       "summary": "Queue the brief proof-backlog-sweep-2",
       "body": "The brief ~/code/scripts/analysis/13b-proof-backlog-sweep-2.md is copied unchanged to llm-dlc/loops/13b-proof-backlog-sweep-2.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after proof-follow-ups-2, with its own settings {\"kind\": \"product\", \"client\": \"codex\", \"model\": \"gpt-6.3-astra\", \"effort\": \"max\", \"session\": \"new\", \"proofMode\": \"single-parent\", \"prompt\": \"aspirational-product\", \"setup\": \"none\", \"generate\": \"none\"}.",
       "log_sha256": "fa5115ba4716800d3d1d77758221a2e46c3fac124555b0026023c9ade5cf6ee0"
+    },
+    {
+      "change_id": "oulruplsokkwxuzuvummylqwsxtwwxpv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Park the family proof-backlog-sweep-2",
+      "body": "`brief_queue.py families park`: the family proof-backlog-sweep-2 is given no turn until the queue entry proof-follow-ups-2 is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: Brief 13b, queued at the user's approval (relayed by the advisor, 2026-12-13 ~15:35Z) in the order 12b (proof-follow-ups-2), then 13b, then Kafka. A new non-PR-link brief takes no free turn (the user's admission rule, 2026-12-09), so it starts once 12b lands. The queue's hold stays as the user set it.",
+      "log_sha256": "9e4cc5c300656926e92dea20518fdc51f9aa7caab1b5987d91118a709faa33bd"
     }
   ],
   "logs": {
@@ -70777,6 +70785,15 @@
       "gzip_bytes": null,
       "cutId": "826c4785366720be5c639b9e36b70228101165247550b0a6cf9efafd418e13db",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f/agent-a5ef3d56a176ba7c9",
+      "generation": 1
+    },
+    "9e4cc5c300656926e92dea20518fdc51f9aa7caab1b5987d91118a709faa33bd": {
+      "url": null,
+      "bytes": 67044127,
+      "lines": 87625,
+      "gzip_bytes": null,
+      "cutId": "3b8e6114232143717c9f389f9d4d4027ccde1aea1b34f57b64a3ac7d067073eb",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }
   },
