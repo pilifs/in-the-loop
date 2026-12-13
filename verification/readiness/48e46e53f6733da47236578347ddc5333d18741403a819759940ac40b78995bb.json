@@ -1,0 +1,144 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "PBS_VIEW"
+  },
+  "door": {
+    "tools": [
+      "maven"
+    ]
+  },
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://central.sonatype.com/repository/",
+    "https://central.sonatype.com/repository/maven-snapshots/"
+  ],
+  "schema": "itl-readiness-operation/v1",
+  "title": "jackson-databind-6048: rebuild its unreleased inputs (jackson-bom, jackson-core) from their own repositories",
+  "consumer": "jackson-databind-6048",
+  "describes": {
+    "batch": "proof-backlog-sweep",
+    "case": "jackson-databind-6048",
+    "project": "https://github.com/FasterXML/jackson-databind.git",
+    "pullRequest": "https://github.com/fasterxml/jackson-databind/pull/6048",
+    "revisions": {
+      "fix": "f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625",
+      "parent": "93a315d523ce8e065595984bad86e9547658245a"
+    },
+    "task": "rebuilt-inputs",
+    "jdk": "jdk-21.0.13-9-LTS",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "brief": "13-proof-backlog-sweep",
+    "template": "jobs/rebuild.py",
+    "templateSha256": "0ba0b3ac9dde251a540f7145cca8c1576b1e772ec1e9bcad9631b7ba62a33737",
+    "spec": {
+      "path": "verification/setups/proof-backlog-sweep/cases/jackson-databind-6048.rebuild.json",
+      "sha256": "6a2180aaa1504536fd2da843ca560b0e9db65c3cad1f1bcc8cb1fafcdef07c38"
+    },
+    "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+    "inputs": [
+      {
+        "source": "jackson-bom",
+        "branch": "3.1",
+        "version": "3.1.5-SNAPSHOT",
+        "provides": [
+          "tools.jackson:jackson-bom",
+          "tools.jackson:jackson-base"
+        ],
+        "why": "Both pins name the parent tools.jackson:jackson-base:3.1.5-SNAPSHOT (jackson-bom's base module). The expired-parent readiness 8ea4418a6362 (java-pr-project-depth) was withheld at fetch as absent for it at the S-batch mirror, Maven Central, the Gradle plugin portal and Central's snapshot repository. jackson-bom 3.1.5 was released 2026-07-07, after the fix (2026-06-21); on branch 3.1 the BOM states 3.1.5-SNAPSHOT from 2026-05-29 (after the 3.1.4 release) until then. Same route as the 3.1.7 precedent (pr-jackson-core-1693) and #905's 3.4.0 rebuild."
+      },
+      {
+        "source": "jackson-core",
+        "branch": "3.1",
+        "version": "3.1.5-SNAPSHOT",
+        "provides": [
+          "tools.jackson.core:jackson-core"
+        ],
+        "why": "jackson-base 3.1.5-SNAPSHOT manages jackson-core at ${jackson.version} = 3.1.5-SNAPSHOT (jackson-bom pom.xml after the 3.1.4 post-release bump), and Databind's pom takes jackson-core at that version: an unreleased input of the same line, which no repository serves now. jackson-annotations is 2.21, a release, and is fetched as one."
+      }
+    ],
+    "is": "a reconstruction: what the inputs' own repositories build at the chosen revisions, not what their project published",
+    "chosen": [
+      {
+        "source": "jackson-bom",
+        "commit": "1d54604ffceed03f40123f66d14c95c7c44cbea0",
+        "branch": "3.1",
+        "at": "2026-06-22T01:34:30+00:00",
+        "atCommit": "f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625",
+        "commitTime": "2026-05-29T20:16:00+00:00",
+        "walked": 5
+      },
+      {
+        "source": "jackson-core",
+        "commit": "42c673cd7eae25ba8f8e525ae9c7fa51ef1489da",
+        "branch": "3.1",
+        "at": "2026-06-22T01:34:30+00:00",
+        "atCommit": "f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625",
+        "commitTime": "2026-06-03T16:37:32+00:00",
+        "walked": 0
+      }
+    ]
+  },
+  "level": "builds",
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/jackson-databind.git",
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    },
+    "~/.cache/in-the-loop/git-mirrors/jackson-bom.git",
+    "~/.cache/in-the-loop/git-mirrors/jackson-core.git"
+  ],
+  "pinned": [
+    {
+      "path": "downloads/maven-wrapper-3.9.11-0a8e45f9de5adff0/apache-maven-3.9.11-bin.zip",
+      "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.11/apache-maven-3.9.11-bin.zip",
+      "sha512": "03e2d65d4483a3396980629f260e25cac0d8b6f7f2791e4dc20bc83f9514db8d0f05b0479e699a5f34679250c49c8e52e961262ded468a20de0be254d8207076"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/proof-backlog-sweep/input-lock.json",
+    "entries": [
+      "revision:jackson-bom@1d54604ffceed03f40123f66d14c95c7c44cbea0",
+      "revision:jackson-core@42c673cd7eae25ba8f8e525ae9c7fa51ef1489da",
+      "revision:jackson-databind@93a315d523ce8e065595984bad86e9547658245a",
+      "revision:jackson-databind@f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625",
+      "tool:jdk-21.0.13-9-LTS",
+      "tool:maven-3.10.0",
+      "tool:maven-wrapper-3.9.11-0a8e45f9de5adff0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "rebuild",
+        "run": "python3 jobs/rebuild.py verification/setups/proof-backlog-sweep/cases/jackson-databind-6048.rebuild.json \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 3600
+  },
+  "outputs": [
+    {
+      "path": "rebuilt.json"
+    },
+    {
+      "path": "rebuilt",
+      "tree": true
+    }
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-133125-resolve-48e46e53f673-jackson-databind-60",
+  "title": "Resolve readiness 48e46e53f673: jackson-databind-6048: rebuild its unreleased inputs (jackson-bom, jackson-core) from their own repositories",
+  "description": "Makes the operation in verification/readiness/48e46e53f6733da47236578347ddc5333d18741403a819759940ac40b78995bb.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "48e46e53f6733da47236578347ddc5333d18741403a819759940ac40b78995bb"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56"
+    ],
+    "paths": [
+      "verification/readiness/48e46e53f6733da47236578347ddc5333d18741403a819759940ac40b78995bb.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "jackson-databind-6048",
+  "submitted": {
+    "at": "2026-12-13T13:31:25+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the proof-backlog-sweep-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "2573d537b019c7eca91417df2fbbfba8c391e79e"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/48e46e53f6733da47236578347ddc5333d18741403a819759940ac40b78995bb.json --receipt verification/readiness/receipts/48e46e53f6733da47236578347ddc5333d18741403a819759940ac40b78995bb.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/48e46e53f6733da47236578347ddc5333d18741403a819759940ac40b78995bb.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

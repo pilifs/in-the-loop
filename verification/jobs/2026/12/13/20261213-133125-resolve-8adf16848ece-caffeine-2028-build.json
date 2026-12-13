@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-133125-resolve-8adf16848ece-caffeine-2028-build",
+  "title": "Resolve readiness 8adf16848ece: caffeine-2028: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/8adf16848ece525d46796a92f32f678294a096b47acf1e21a5db693a2ec2096e.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261213-134000-proof-backlog-sweep-caffeine-2028-landed-36d53bb5.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "8adf16848ece525d46796a92f32f678294a096b47acf1e21a5db693a2ec2096e"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261213-134000-proof-backlog-sweep-caffeine-2028-landed-36d53bb5"
+    ],
+    "paths": [
+      "verification/readiness/8adf16848ece525d46796a92f32f678294a096b47acf1e21a5db693a2ec2096e.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "caffeine-2028",
+  "submitted": {
+    "at": "2026-12-13T13:31:25+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the proof-backlog-sweep-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "2573d537b019c7eca91417df2fbbfba8c391e79e"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/8adf16848ece525d46796a92f32f678294a096b47acf1e21a5db693a2ec2096e.json --receipt verification/readiness/receipts/8adf16848ece525d46796a92f32f678294a096b47acf1e21a5db693a2ec2096e.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/8adf16848ece525d46796a92f32f678294a096b47acf1e21a5db693a2ec2096e.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
