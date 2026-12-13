@@ -3,6 +3,67 @@
   "shard": "2026/12/13",
   "results": [
     {
+      "id": "20261213-181124-proof-follow-ups-2-r-jackson-522da5b8",
+      "title": "Standalone reproduction of jackson getter or block behavior",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 1.2s, peak 82.8 MiB (estimated 1m00s, 1.0 GiB); 1 output file(s) changed",
+      "attention": [
+        "step 1 (DecimalLong) was held back 1.3s by its 1-CPU quota in 1.2s: it would run faster with more CPUs (a JVM needs 2)"
+      ],
+      "capabilities": [
+        "public:jvm"
+      ],
+      "purpose": "test",
+      "case": "follow-ups-2-drafts",
+      "links": {},
+      "sourceCommit": "455bd01f8282b9200d5a3551110b9b9096a61790",
+      "finishedAt": "2026-12-13T18:15:00+00:00",
+      "wallSeconds": 1.2,
+      "peakMemoryBytes": 86831104,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 1073741824,
+        "durationSeconds": 60.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/13/20261213-181124-proof-follow-ups-2-r-jackson-522da5b8/result.json"
+    },
+    {
+      "id": "20261213-181226-resolve-b37e72fefcc9-recover-the-ant-bui",
+      "title": "Resolve readiness b37e72fefcc9: Recover the Ant builds of the proposed pair from the verified upstream test run. Check the intermediate and release archives against their receipts.",
+      "status": "failed",
+      "summary": "failed: 1 failed step(s) in 0.2s, peak 23.9 MiB (estimated 2m00s, 1.0 GiB)",
+      "attention": [
+        "declared output verification/readiness/receipts/b37e72fefcc983625549890c1284a6b55a50bf0f72ed92ef84e8819e6c01feee.json was not produced",
+        "step 1 (resolve) exited 1, expected 0"
+      ],
+      "capabilities": [],
+      "purpose": "resolve",
+      "case": "pr-181",
+      "links": {
+        "jobs": [
+          "20261213-174430-pr-lz4-java-181-39dc-pr-181-original-arch-a632526a",
+          "20261213-180534-cross-read-lz4-java-releases-and-pr-181-86c0609e87b1"
+        ],
+        "paths": [
+          "verification/readiness/b37e72fefcc983625549890c1284a6b55a50bf0f72ed92ef84e8819e6c01feee.json"
+        ]
+      },
+      "sourceCommit": "c1a45c2b2f77bfb9aaf798e253a69b329342667a",
+      "finishedAt": "2026-12-13T18:14:56+00:00",
+      "wallSeconds": 0.2,
+      "peakMemoryBytes": 25030656,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 1073741824,
+        "durationSeconds": 120.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/13/20261213-181226-resolve-b37e72fefcc9-recover-the-ant-bui/result.json"
+    },
+    {
       "id": "20261213-174422-jackson-1818-release-dec13-b7d5f243",
       "title": "Jackson #1818 on 2.x 89da16dd",
       "status": "passed",

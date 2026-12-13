@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/home/filip/code/in-the-loop/jobs/readiness.py", line 2846, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/filip/code/in-the-loop/jobs/readiness.py", line 2816, in main
+    receipt = resolve(operation, store, Path.cwd(), work, allow, by={"job": os.environ.get("VERIFY_JOB_ID")})
+  File "/home/filip/code/in-the-loop/jobs/readiness.py", line 2188, in resolve
+    volume.declared_read(read["path"], store.access, digest=read.get("sha256"))
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/filip/code/in-the-loop/jobs/storage.py", line 445, in declared_read
+    raise Held("declared input belongs to another allocation or access scope")
+storage.Held: declared input belongs to another allocation or access scope
