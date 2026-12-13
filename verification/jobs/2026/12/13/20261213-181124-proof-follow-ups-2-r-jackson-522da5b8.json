@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-181124-proof-follow-ups-2-r-jackson-522da5b8",
+  "title": "Standalone reproduction of jackson getter or block behavior",
+  "description": "Launch the short DecimalLong.java report draft on the exact archived bytes with no harness and retain all caller output.",
+  "purpose": "test",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "expected": "Readback from the public getters or the first read from the default block reader, including any exception.",
+  "case": "follow-ups-2-drafts",
+  "batch": {
+    "id": "proof-follow-ups-2-repros",
+    "row": "jackson",
+    "work": "522da5b85735bef52fccd6d8d6fc73e7879e7e48c73d290548896616c439b40a"
+  },
+  "submitted": {
+    "by": "proof-follow-ups-2",
+    "at": "2026-12-13T18:11:24.644935+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "7f3522d8edcb6347ee55066961dfc057ab85e556044f694adf07632d3aea56bc"
+    }
+  ],
+  "requires": [
+    "java"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "1m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "DecimalLong",
+      "phase": "test",
+      "run": "\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java\" -cp \"$ITL_READINESS_M2/com/fasterxml/jackson/core/jackson-core/2.23.1/jackson-core-2.23.1.jar\" verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789/assessments/release-confirm-1/DecimalLong.java > verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789/assessments/release-confirm-1/DecimalLong.txt && cat verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789/assessments/release-confirm-1/DecimalLong.txt"
+    }
+  ],
+  "outputs": [
+    "verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789/assessments/release-confirm-1/DecimalLong.txt"
+  ]
+}

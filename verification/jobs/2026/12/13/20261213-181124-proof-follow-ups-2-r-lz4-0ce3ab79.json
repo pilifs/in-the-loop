@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-181124-proof-follow-ups-2-r-lz4-0ce3ab79",
+  "title": "Standalone reproduction of lz4 getter or block behavior",
+  "description": "Launch the short BlockRead.java report draft on the exact archived bytes with no harness and retain all caller output.",
+  "purpose": "test",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "expected": "Readback from the public getters or the first read from the default block reader, including any exception.",
+  "case": "follow-ups-2-drafts",
+  "batch": {
+    "id": "proof-follow-ups-2-repros",
+    "row": "lz4",
+    "work": "0ce3ab794882b5f0cdad8ccaa944db25dd30540cd36b2ac36bea720591daadf5"
+  },
+  "submitted": {
+    "by": "proof-follow-ups-2",
+    "at": "2026-12-13T18:11:24.644935+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "b37e72fefcc983625549890c1284a6b55a50bf0f72ed92ef84e8819e6c01feee"
+    }
+  ],
+  "requires": [
+    "java"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "1m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "BlockRead",
+      "phase": "test",
+      "run": "\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java\" -cp /srv/in-the-loop/proof-data/scratch/proof-follow-ups-2/3fb0e0fbb47f5eef5082177682ee06e6/lz4/verification/results/2026/12/13/20261213-100000-proof-follow-ups-lz4-pr181-lz4-pr181-27021d24/outputs/verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/lz4/head/lz4-java-head.jar verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/BlockRead.java > verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/BlockRead.txt && cat verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/BlockRead.txt"
+    }
+  ],
+  "outputs": [
+    "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/BlockRead.txt"
+  ]
+}
