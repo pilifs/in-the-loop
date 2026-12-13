@@ -11,14 +11,46 @@ from unittest.mock import patch
 
 import project_lean
 import project_pr
+import case_helpers
 from pinned_first_evidence import replay
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
+HARDENING = ROOT / "verification/experiments/lean-live-hardening-5"
 
 
 class LeanReview(unittest.TestCase):
+    def test_historical_bridge_grades_come_from_the_archives(self):
+        controls = case_helpers.load(HARDENING / "h1_h2_controls.py")
+        rows = project_lean.load(HARDENING / "records/h1-controls.json")["dec5HistoricalBridges"]
+        for row, expected in zip(rows, ("open", "open", "established"), strict=True):
+            self.assertEqual(controls.historical_bridge(row["job"], expected), row)
+        with self.assertRaisesRegex(ValueError, "expected established, got open"):
+            controls.historical_bridge(rows[0]["job"], "established")
+
+    def test_xxh32_replay_requires_the_registered_history_count(self):
+        replay = case_helpers.load(HARDENING / "h5_jvm_replay.py")
+        for version in replay.RELEASES:
+            recorded = project_lean.load(HARDENING / f"records/h5-jvm-{version}.json")
+            self.assertEqual(replay.historical_grid(version), recorded["retainedHistoricalFullGrid"])
+        short = SimpleNamespace(stdout="selection net.jpountz.xxhash.StreamingXXHash32JavaSafe\nhistories 0 failures 0\n")
+        with tempfile.TemporaryDirectory() as tmp, patch.object(replay, "locate_bundle_jar", return_value=Path("release.jar")), \
+                patch.object(replay.app, "resolve_jdk", return_value=Path("jdk")), \
+                patch.object(replay.subprocess, "run", return_value=short):
+            with self.assertRaisesRegex(ValueError, "unexpected result"):
+                replay.replay_release("1.7.1", Path(tmp) / "readback.json")
+
+    def test_second_workspace_requires_each_requested_assessment_once(self):
+        reader = case_helpers.load(HARDENING / "readback.py")
+        cases = project_lean.load(HARDENING / "records/second-workspace-readback.json")["cases"]
+        tracked = [row["review"] for row in cases.values()]
+        self.assertEqual(len(reader.selected_cases(tracked, reader.DEFAULT_CASES)), 11)
+        with self.assertRaisesRegex(ValueError, "missing assessments"):
+            reader.selected_cases(tracked[:-1], reader.DEFAULT_CASES)
+        with self.assertRaisesRegex(ValueError, "ambiguous assessment"):
+            reader.selected_cases([*tracked, "other/" + tracked[0]], reader.DEFAULT_CASES)
+
     @cost("tool")
     def test_catalog_excludes_an_attempt_copy_but_keeps_owned_recipes(self):
         import lean
@@ -164,3 +196,319 @@ class LeanReview(unittest.TestCase):
             with patch.dict(os.environ, {"HOME": str(empty_home), "ITL_READINESS_CACHE": str(jar_dir)}, clear=False):
                 found = app.resolve_jar("/nonexistent/.cache/in-the-loop/artifacts/A-threetenbp-parent.jar", jar_sha)
                 self.assertEqual(found, jar_file)
+
+    @cost("tool")
+    def test_wire_frame_and_seed_recipes_register_with_distinct_same_basename_generators(self):
+        import lean_kernel as kernel
+        catalog = json.loads(subprocess.check_output([sys.executable, ROOT / "jobs/lean.py", "find"]))
+        cat = {r["id"]: ROOT / r["path"] for r in catalog["recipes"]}
+        expected = {
+            "lucene-wire-records/v1": ROOT / "lib/benchmark/beyond-jbmc/wire/wire-records.lean-recipe.json",
+            "lucene-frame-induction/v1": ROOT / "lib/benchmark/beyond-jbmc/wire/frame-induction.lean-recipe.json",
+            "codec-seed-128/v1": ROOT / "lib/benchmark/beyond-jbmc/extended/seed-128.lean-recipe.json",
+        }
+        for rid, path in expected.items():
+            self.assertEqual(cat[rid], path)
+            recipe = kernel.load(path)
+            kernel.validate(recipe)
+            for mod in recipe["modules"]:
+                raw = kernel.module_bytes(ROOT, mod)
+                self.assertEqual(kernel.immutable.digest(raw), mod["sha256"])
+
+        frame = kernel.load(expected["lucene-frame-induction/v1"])
+        seed = kernel.load(expected["codec-seed-128/v1"])
+        frame_gen = frame["modules"][1]
+        seed_gen = seed["modules"][1]
+        self.assertEqual(frame_gen["name"], "Check")
+        self.assertEqual(seed_gen["name"], "Check")
+        self.assertNotEqual(frame_gen["sha256"], seed_gen["sha256"])
+        self.assertNotEqual(kernel.module_bytes(ROOT, frame_gen), kernel.module_bytes(ROOT, seed_gen))
+
+        bad_univ = copy.deepcopy(kernel.load(expected["lucene-wire-records/v1"]))
+        bad_univ["modules"][0]["universes"] = ["bad universe!"]
+        with self.assertRaisesRegex(ValueError, "module universes"):
+            kernel.validate(bad_univ)
+        bad_ctrl_imp = copy.deepcopy(kernel.load(expected["lucene-wire-records/v1"]))
+        bad_ctrl_imp["control"]["imports"] = ["bad import!"]
+        with self.assertRaisesRegex(ValueError, "control imports"):
+            kernel.validate(bad_ctrl_imp)
+
+    def test_wrong_consumer_xxh32_refused_at_plan_and_worker_application(self):
+        import lean
+        import lean_application as app
+        import lean_kernel as kernel
+        # A future XXH32 registration cannot make the MurmurHash3 recipe applicable here.
+        murmur = kernel.load(ROOT / "lib/benchmark/beyond-jbmc/extended/murmur-stream.lean-recipe.json")
+        fake_model = {
+            "modelId": "1" * 64,
+            "run": "completed",
+            "control": {"status": "false proposition rejected"},
+            "declarations": [{**d, "status": "checked", "dependencies": {"propext": "foundational"}} for d in murmur["declarations"]],
+            "firstBlocker": None,
+        }
+        side = {
+            "side": "parent",
+            "revision": "45639f68a3c46df4ddb17ec28ce05738272e3349",
+            "algorithm": "xxh32",
+            "member": "net/jpountz/xxhash/StreamingXXHash32#update([BII)V",
+            "claim": "xxh32-stream",
+            "domain": "lz4-java 1.7.1 streaming XXH32 updates",
+            "required": [d["name"] for d in murmur["declarations"]],
+        }
+        res = app.apply(ROOT, murmur, fake_model, side)
+        self.assertEqual(res["status"], "inapplicable")
+        self.assertIn("xxh32", res["firstBlocker"])
+        self.assertIn("murmur3-x86-32", res["firstBlocker"])
+        self.assertEqual(res["modelId"], "1" * 64)
+
+        # Submission-time refusal when plan algorithm disagrees with recipe algorithm.
+        codec_dir, = ROOT.glob("verification/projects/apache/commons-codec/releases/*/assessments/lean-codec-first-use")
+        plan_path = codec_dir / "plan.json"
+        plan = kernel.load(plan_path)
+        plan["route"]["lean"]["algorithm"] = "xxh32"
+        real_load = kernel.load
+        with patch.object(kernel, "load", side_effect=lambda p: plan if Path(p) == plan_path else real_load(p)):
+            with self.assertRaisesRegex(ValueError, r"inapplicable: xxh32 requires its own registered model"):
+                lean.plan_at(plan_path)
+
+    def test_correspondence_blocker_keeps_java_open_while_retaining_verified_binding(self):
+        import lean_application as app
+        import lean_kernel as kernel
+        recipe = kernel.load(ROOT / "lib/benchmark/beyond-jbmc/wire/frame-induction.lean-recipe.json")
+        fake_model = {
+            "modelId": "2" * 64,
+            "run": "completed",
+            "control": {"status": "false proposition rejected"},
+            "declarations": [{**d, "status": "checked", "dependencies": {"propext": "foundational"}} for d in recipe["declarations"]],
+            "firstBlocker": None,
+        }
+        side = {
+            "side": "parent",
+            "revision": "e912fdd5b632267a9088507a2a6bcbc75108f381",
+            "algorithm": recipe["algorithm"],
+            "claim": "frame-seq",
+            "domain": "arbitrary valid frame sequences",
+            "required": [d["name"] for d in recipe["declarations"]],
+        }
+        verified = {"bindingVerified": True, "correspondenceBlocker": "arbitrary-sequence Java loop correspondence remains open"}
+        with patch.object(app, "wire_frame_binding", return_value=verified):
+            res = app.apply(ROOT, recipe, fake_model, side)
+        self.assertEqual(res["status"], "open")
+        self.assertEqual(res["firstBlocker"], verified["correspondenceBlocker"])
+        self.assertTrue(res["evidence"]["bindingVerified"])
+
+    def test_lucene_binds_only_registered_members_and_counts_original_jvm_observations(self):
+        import lean_application as app
+        case, = ROOT.glob("verification/projects/apache/lucene/releases/*/assessments/h3-lucene-frame-induction")
+        reg = project_lean.load(case / "plan.json")["route"]["lean"]
+        recipe = project_lean.load(ROOT / reg["recipe"])
+        side = reg["sides"]["parent"]
+        with patch.object(app, "resolve_jar") as resolve:
+            with self.assertRaisesRegex(ValueError, "wire member binding differs"):
+                app.wire_frame_binding(ROOT, {**side, "member": "DataInput#readLong()J"}, recipe)
+            resolve.assert_not_called()
+        with patch.object(app, "_verify_lucene_release", return_value=("lucene-core-8.11.0.jar", {})):
+            evidence = app.wire_frame_binding(ROOT, side, recipe)
+        self.assertEqual(evidence["physicalObservations"], 4)
+        self.assertIn("correspondence remains open", evidence["correspondenceBlocker"])
+
+    def test_publisher_rejects_a_verified_wrapper_with_an_open_java_correspondence(self):
+        case, = ROOT.glob("verification/projects/apache/commons-codec/releases/*/assessments/h4-codec-seed-113-114")
+        reg = project_lean.load(case / "plan.json")["route"]["lean"]
+        recipe = project_lean.load(ROOT / reg["recipe"])
+        review = project_lean.load(case / "review.json")
+        model = project_lean.load(case / review["model"]["path"])
+        app = project_lean.load(case / review["sides"]["fix"]["path"])
+        self.assertTrue(app["evidence"]["bindingVerified"])
+        self.assertTrue(app["evidence"]["correspondenceBlocker"])
+        app.update(status="qualified", firstBlocker=None)
+        with self.assertRaisesRegex(project_pr.Problem, "qualification lost a premise"):
+            project_lean.validate_qualification(app, reg["sides"]["fix"], recipe, model)
+
+    def test_readback_requires_the_collected_control_grades_and_both_sides(self):
+        case, = ROOT.glob("verification/projects/apache/lucene/releases/*/assessments/h3-lucene-broken-import-control")
+        review = project_lean.reopen(ROOT, case)
+        self.assertEqual(review["control"]["status"], "missing import")
+        load = project_lean.load
+        for field, changed in (
+            ("control", {**review["control"], "status": "false proposition rejected"}),
+            ("metrics", {**review["metrics"], "checked": 5}),
+            ("primaryOutcome", "covered"),
+            ("sides", {"parent": review["sides"]["parent"]}),
+        ):
+            with self.subTest(field=field), patch.object(
+                project_lean, "load", side_effect=lambda p: {**review, field: changed} if p == case / "review.json" else load(p)
+            ), self.assertRaisesRegex(project_pr.Problem, "visible"):
+                project_lean.reopen(ROOT, case)
+
+    def test_stale_threeten_class_digest_refuses_affected_side(self):
+        import lean_application as app
+        import lean_kernel as kernel
+        floor_dir, = ROOT.glob("verification/projects/threeten/threetenbp/releases/*/assessments/lean-threeten-first-use")
+        plan = kernel.load(floor_dir / "plan.json")
+        recipe = kernel.load(ROOT / plan["route"]["lean"]["recipe"])
+        side = copy.deepcopy(plan["route"]["lean"]["sides"]["parent"])
+        side["classSha256"] = "0" * 64
+        fake_model = {
+            "modelId": "3" * 64,
+            "run": "completed",
+            "control": {"status": "false proposition rejected"},
+            "declarations": [{**d, "status": "checked", "dependencies": {"propext": "foundational"}} for d in recipe["declarations"]],
+            "firstBlocker": None,
+        }
+        fake_decls = (None, {("floorMod", "(JI)I"): (9, bytes.fromhex("1e1c85711c85611c857188ac"), 0)})
+        with patch.object(app, "resolve_jar", return_value=Path("fake.jar")), \
+             patch.object(app.runtime_jar, "read_class", return_value=b"synthetic-class-bytes"), \
+             patch.object(app.runtime_jar, "_declarations", return_value=fake_decls):
+            res = app.apply(ROOT, recipe, fake_model, side)
+        self.assertEqual(res["status"], "open")
+        self.assertIn("stale member digest", res["firstBlocker"])
+
+    def test_seed_substituted_wrapper_refused_in_memory(self):
+        import jvm_disassembly
+        import lean_application as app
+        import lean_kernel as kernel
+        recipe = kernel.load(ROOT / "lib/benchmark/beyond-jbmc/extended/seed-128.lean-recipe.json")
+        seq = kernel.load(ROOT / app.SEED_SEQUENCE)
+        entry15 = [r for r in seq["originalClasses"] if r["artifact"] == "commons-codec-1.15.jar"][0]
+        fake_model = {
+            "modelId": "4" * 64,
+            "run": "completed",
+            "control": {"status": "false proposition rejected"},
+            "declarations": [{**d, "status": "checked", "dependencies": {"propext": "foundational"}} for d in recipe["declarations"]],
+            "firstBlocker": None,
+        }
+        side = {
+            "side": "fix",
+            "revision": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
+            "release": "1.15",
+            "observedRelease": "1.14",
+            "wrapperKind": "1.15-signed-wrapper",
+            "algorithm": recipe["algorithm"],
+            "member": "org/apache/commons/codec/digest/MurmurHash3#hash128([BIII)[J",
+            "claim": "seed-128",
+            "domain": "Codec 1.15 signed seed wrapper",
+            "jarSha256": entry15["sha256"],
+            "observedJarSha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
+            "archiveSha256": kernel.sha(ROOT / app.SEED_SEQUENCE),
+            "jdkLockPath": "verification/setups/formal-verification-opportunities/input-lock.json",
+            "jdkLockSha256": kernel.sha(ROOT / "verification/setups/formal-verification-opportunities/input-lock.json"),
+            "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+            "required": [d["name"] for d in recipe["declarations"]],
+        }
+        # Simulate Codec 1.14's 6-instruction hash128 wrapper delegating to hash128x64([BIII)[J.
+        ins = lambda pc, op, arg="", member="": SimpleNamespace(pc=pc, op=op, arg=arg, member=member)
+        fake_listing = {
+            ("hash128", "([BIII)[J"): {
+                "code": [
+                    ins(0, "aload_0"), ins(1, "iload_1"), ins(2, "iload_2"), ins(3, "iload_3"),
+                    ins(4, "invokestatic", "#1", "Method hash128x64:([BIII)[J"), ins(7, "areturn"),
+                ]
+            }
+        }
+        class FakeZip:
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read(self, name): return b"fake-1.14-class"
+        with patch.object(app, "resolve_jar", return_value=Path("fake-1.14.jar")), \
+             patch.object(app, "resolve_jdk", return_value=Path("/fake/jdk")), \
+             patch.object(app.zipfile, "ZipFile", return_value=FakeZip()), \
+             patch.object(jvm_disassembly, "methods", return_value=(fake_listing, {})):
+            res = app.apply(ROOT, recipe, fake_model, side)
+            wrong = app.apply(ROOT, recipe, fake_model, {**side, "member": "MurmurHash3#hash32([B)I"})
+            outside = app.apply(ROOT, recipe, fake_model, {**side, "jdkLockPath": "../lock.json"})
+        self.assertIn("wrapper member binding differs", wrong["firstBlocker"])
+        self.assertIn("invalid registered source path", outside["firstBlocker"])
+        self.assertEqual(res["status"], "open")
+        self.assertIn("substituted wrapper mismatch", res["firstBlocker"])
+        self.assertIn("1.15-signed-wrapper", res["firstBlocker"])
+        self.assertIn("1.14-unsigned-delegate", res["firstBlocker"])
+
+    def test_application_key_ignores_local_jar_paths(self):
+        from lean_application import application_key
+        base = {"modelId": "m", "side": "fix", "revision": "r", "claim": "c", "domain": "d",
+                "correspondence": "codec-seed-128/v1", "binderSha256": "b",
+                "binding": {"release": "1.15", "jarSha256": "j"}, "evidence": {"jarSha256": "j"}}
+        with_path = copy.deepcopy(base)
+        with_path["binding"]["jarPath"] = "/tmp/other/commons-codec-1.15.jar"
+        self.assertEqual(application_key(base), application_key(with_path))
+
+    def test_validate_attempt_retains_module_source_when_control_has_missing_import(self):
+        import hashlib
+        import lean_kernel as kernel
+        from project_evidence import load
+        case_dir, = ROOT.glob("verification/projects/apache/lucene/releases/*/assessments/h3-lucene-broken-import-control")
+        pair = load(case_dir / "comparison.json")
+        plan = load(case_dir / "plan.json")
+        reg = plan["route"]["lean"]
+        recipe = load(ROOT / reg["recipe"])
+        job = "20261213-070000-h3-lucene-broken-imp-first-895b3b95"
+        rel_case = case_dir.relative_to(ROOT)
+        prefix = str(rel_case / "runs" / job) + "/"
+        pin = load(ROOT / "lib/lean/toolchain.json")
+        tool, = [e for e in load(ROOT / pin["lock"])["entries"] if e["id"] == pin["id"]]
+        policy = load(ROOT / "lib/lean/foundational-v1.json")
+        inputs = kernel.ident_inputs(recipe, {"id": pin["id"], "version": pin["version"], "tree": tool["tree"],
+                                              "executableSha256": pin["executableSha256"]})
+        inputs.update(validatorSha256=kernel.sha(ROOT / "lib/python/lean_kernel.py"),
+                      inspectorSha256=kernel.sha(ROOT / "lib/lean/Inspect.lean"), policy=policy)
+        model_id = kernel.key(inputs)
+        empty_sha = hashlib.sha256(b"").hexdigest()
+        wire_bytes = (ROOT / recipe["modules"][0]["source"]).read_bytes()
+        ctrl_out = b"Control.lean:1:0: error: unknown module prefix 'MissingWireImport'\n"
+        model = {
+            "schema": "lean-model-attempt/v1", "recipe": recipe["id"], "run": "completed",
+            "declarations": [{**d, "status": "unresolved proof", "dependencies": {"propext": "foundational"},
+                              "diagnosis": "negative control failed on missing import, not falsification; see control.stdout"}
+                             for d in recipe["declarations"]],
+            "control": {**recipe["control"], "status": "missing import"},
+            "logs": {"control": {"exit": 1, "stdout": {"file": "control.stdout", "sha256": hashlib.sha256(ctrl_out).hexdigest()},
+                                 "stderr": {"file": "control.stderr", "sha256": empty_sha}}},
+            "job": job, "attempt": job + ".001.test00", "registrationSha256": kernel.key(recipe),
+            "firstBlocker": "negative control failed on missing import, not falsification; see control.stdout",
+            "inputs": inputs, "modelId": model_id,
+        }
+        model_bytes = json.dumps(model).encode()
+        work_files = ["jobs/lean.py", "lib/python/lean_kernel.py", "lib/python/lean_application.py",
+                      "lib/lean/Inspect.lean", "lib/lean/toolchain.json", "lib/lean/foundational-v1.json"]
+        work = kernel.key([kernel.sha(case_dir / "plan.json"), *(kernel.sha(ROOT / p) for p in work_files)])
+        from lean_application import application_key
+        sides = {}
+        for name, side in reg["sides"].items():
+            doc = {"schema": "lean-java-application/v2", "modelId": model_id, "side": name,
+                   "revision": side["revision"], "claim": side["claim"], "domain": side["domain"],
+                   "correspondence": recipe["application"], "binderSha256": kernel.sha(ROOT / "lib/python/lean_application.py"),
+                   "binding": {k: v for k, v in side.items() if k != "prepared"}, "status": "open",
+                   "firstBlocker": model["firstBlocker"], "evidence": {"bindingVerified": True}}
+            doc["applicationId"] = application_key(doc)
+            sides[name] = doc
+        apps_bytes = json.dumps({"schema": "lean-application-attempt/v1", "planSha256": kernel.sha(case_dir / "plan.json"),
+                                 "work": work, "job": job, "attempt": job + ".001.test00",
+                                 "modelSha256": hashlib.sha256(model_bytes).hexdigest(), "sides": sides}).encode()
+        blobs = {
+            prefix + "model.json": model_bytes, prefix + "applications.json": apps_bytes,
+            prefix + "WireRecords.lean": wire_bytes, prefix + "query-WireRecords.lean": b"-- q\n",
+            prefix + "control.stdout": ctrl_out, prefix + "control.stderr": b"",
+        }
+        reader = SimpleNamespace(
+            receipt={"id": job, "status": "passed", "fulfillment": {"state": "fulfilled"},
+                     "sourceCommit": "0" * 40, "attempt": {"id": job + ".001.test00"},
+                     "job": {"spec": {"case": pair["entry"]}}, "steps": [{"network": {"enforced": True}}]},
+            outputs=set(blobs),
+            output=lambda p: blobs[p],
+        )
+        with patch.object(project_lean, "source_blob", side_effect=lambda r, rev, p: (ROOT / p).read_bytes()):
+            _, _, retained = project_lean.validate_attempt(ROOT, pair, plan, reader)
+            with patch.dict(blobs, {prefix + "WireRecords.lean": b"-- different module\n"}):
+                with self.assertRaisesRegex(project_pr.Problem, "compiled source differs"):
+                    project_lean.validate_attempt(ROOT, pair, plan, reader)
+            wrong = b"Control.lean:2:1: error: unexpected identifier\n"
+            model["logs"]["control"]["stdout"]["sha256"] = hashlib.sha256(wrong).hexdigest()
+            model_bytes = json.dumps(model).encode()
+            changed = {**json.loads(apps_bytes), "modelSha256": hashlib.sha256(model_bytes).hexdigest()}
+            with patch.dict(blobs, {prefix + "control.stdout": wrong, prefix + "model.json": model_bytes,
+                                    prefix + "applications.json": json.dumps(changed).encode()}):
+                with self.assertRaisesRegex(project_pr.Problem, "missing import diagnostic differs"):
+                    project_lean.validate_attempt(ROOT, pair, plan, reader)
+        self.assertIn("WireRecords.lean", retained)
+        self.assertEqual(retained["WireRecords.lean"], wire_bytes)

@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3",
+  "title": "H5 · Refuse MurmurHash3 StreamHash application to lz4-java XXH32 while keeping the valid MurmurHash3 model intact",
+  "description": "Offer the valid MurmurHash3 StreamHash model as a chunking proof for lz4-java XXH32 1.7.1 and 1.8.0 and verify worker-side inapplicable refusal while keeping the valid MurmurHash3 model intact, historical 262,144-history finite JVM evidence retained, and cold ClassLoader.loadClass boundaries preserved. Validate each named proposition, its dependencies, the negative control and both original Java bindings.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "source:provenance"
+    ],
+    "proof-case": [
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer"
+    ]
+  },
+  "case": "h5-lz4-wrong-consumer",
+  "batch": {
+    "id": "h5-lz4-wrong-consumer",
+    "row": "first",
+    "work": "7ce48bd39a290e50fc7e0cf1ba6b4e52ef3965d44351b5492337fc7878547b99"
+  },
+  "submitted": {
+    "at": "2026-12-13T06:01:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab"
+    }
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "2G",
+    "memoryLimit": "4G",
+    "duration": "3m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check the registered model and original deployments",
+      "phase": "proof",
+      "run": "python3 jobs/lean.py worker verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/plan.json 02c9432dab92af3974aee3c459db9964743fcb7bf4256621af5c075b7f3cf39f first"
+    }
+  ],
+  "outputs": [
+    "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs"
+  ]
+}

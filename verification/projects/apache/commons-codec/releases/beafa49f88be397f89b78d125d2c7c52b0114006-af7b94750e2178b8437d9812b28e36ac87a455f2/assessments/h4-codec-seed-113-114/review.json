@@ -1,0 +1,189 @@
+{
+  "schema": "project-pr-review/v1",
+  "evidenceKind": "lean-kernel/v1",
+  "kind": "release",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/commons-codec/compare/beafa49f88be397f89b78d125d2c7c52b0114006...af7b94750e2178b8437d9812b28e36ac87a455f2",
+  "assessment": "h4-codec-seed-113-114",
+  "revisions": {
+    "parent": "beafa49f88be397f89b78d125d2c7c52b0114006",
+    "fix": "af7b94750e2178b8437d9812b28e36ac87a455f2"
+  },
+  "recipe": "codec-seed-128/v1",
+  "attempts": [
+    {
+      "job": "20261213-060000-h4-codec-seed-113-11-first-8e030315",
+      "attempt": "20261213-060000-h4-codec-seed-113-11-first-8e030315.001.56bb35",
+      "source": "49fde627465f03f1dc2e0f58bff858531e3c2f2e",
+      "collectorSha256": "28e9d092edc9b329e32e6f4219b17dbcad9e9fdd8c6922baaa4e0f837197aea7",
+      "collector": "verification/results/2026/12/13/20261213-060000-h4-codec-seed-113-11-first-8e030315/result.json",
+      "startedAt": "2026-12-13T06:12:28+00:00",
+      "finishedAt": "2026-12-13T06:13:54+00:00",
+      "run": "completed",
+      "firstBlocker": null,
+      "receipts": {
+        "model": {
+          "path": "proofs/models/00b4e4877f3aac9b8ba66505ca23747539472a64d43efb1c644a7ae34362e2c3.json",
+          "sha256": "00b4e4877f3aac9b8ba66505ca23747539472a64d43efb1c644a7ae34362e2c3"
+        },
+        "parent": {
+          "path": "proofs/applications/4ec68c5da504ffc52a8d3d89ff3fadabc71dbb854192f49f8012cda02515477a.json",
+          "sha256": "4ec68c5da504ffc52a8d3d89ff3fadabc71dbb854192f49f8012cda02515477a"
+        },
+        "fix": {
+          "path": "proofs/applications/4f08100c83dc05c0d017bdfe847bdeb34e1c13453d6d67f6cb328a2d3708f557.json",
+          "sha256": "4f08100c83dc05c0d017bdfe847bdeb34e1c13453d6d67f6cb328a2d3708f557"
+        }
+      },
+      "raw": "runs/20261213-060000-h4-codec-seed-113-11-first-8e030315/model.json"
+    }
+  ],
+  "state": "reported",
+  "metrics": {
+    "attempts": 1,
+    "declarations": 4,
+    "checked": 4,
+    "qualifiedSides": 0
+  },
+  "previous": {
+    "path": "verification/beyond-jbmc/assurance/seed-sequence/receipt.json",
+    "sha256": "9e701d13c191e2aab5fa122c3cea5e9aad873ef450dc5d6da18ffa7f72e1a7d2"
+  },
+  "run": "completed",
+  "model": {
+    "path": "proofs/models/00b4e4877f3aac9b8ba66505ca23747539472a64d43efb1c644a7ae34362e2c3.json",
+    "sha256": "00b4e4877f3aac9b8ba66505ca23747539472a64d43efb1c644a7ae34362e2c3",
+    "id": "2be5ed608c6f5497671dd21627e53b7f2a7f7bb0c50adce62097d9f12c00668c"
+  },
+  "declarations": [
+    {
+      "name": "Seed128.step_inj",
+      "module": "Seed128",
+      "type": "∀ (k : Pair), Injective (fun s => step s k)",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "Seed128.avalanche_inj",
+      "module": "Seed128",
+      "type": "Injective avalanche",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "Seed128.output_inj",
+      "module": "Seed128",
+      "type": "∀ (ks : List Pair) (tail : Pair) (length : W), Injective (output ks tail length)",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "Seed128.signed_seed_boundary",
+      "module": "Seed128",
+      "type": "∀ (ks : List Pair) (tail : Pair) (length : W) (seed : BitVec 32), output ks tail length (seed.signExtend 64) = output ks tail length (seed.zeroExtend 64) ↔ seed.msb = false",
+      "status": "checked",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    }
+  ],
+  "control": {
+    "module": "Seed128",
+    "proposition": "Seed128.output [] (0, 0) 0 (0xffffffffffffffff : Seed128.W) = Seed128.output [] (0, 0) 0 (0xffffffff : Seed128.W)",
+    "status": "false proposition rejected"
+  },
+  "sides": {
+    "parent": {
+      "path": "proofs/applications/4ec68c5da504ffc52a8d3d89ff3fadabc71dbb854192f49f8012cda02515477a.json",
+      "sha256": "4ec68c5da504ffc52a8d3d89ff3fadabc71dbb854192f49f8012cda02515477a",
+      "applicationId": "d0b25c6ebb29c04293f6d3c48fe1ede47d1435d347cbd1a00de570eabd8be807",
+      "revision": "beafa49f88be397f89b78d125d2c7c52b0114006",
+      "domain": "Arbitrary 16-byte block sequences and 32-bit signed vs unsigned seed extension; arbitrary-length Java loop correspondence open",
+      "status": "open",
+      "firstBlocker": "release 1.13 wrapper bytecode (1.13-direct-sign-extend) and archive bindings verified; arbitrary-length Java loop correspondence to Seed128.output remains open"
+    },
+    "fix": {
+      "path": "proofs/applications/4f08100c83dc05c0d017bdfe847bdeb34e1c13453d6d67f6cb328a2d3708f557.json",
+      "sha256": "4f08100c83dc05c0d017bdfe847bdeb34e1c13453d6d67f6cb328a2d3708f557",
+      "applicationId": "850722eb34891b043ee6b8a7439f95e451174fa8eb700059519cfca4c3c19bbb",
+      "revision": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+      "domain": "Arbitrary 16-byte block sequences and 32-bit signed vs unsigned seed extension; arbitrary-length Java loop correspondence open",
+      "status": "open",
+      "firstBlocker": "release 1.14 wrapper bytecode (1.14-unsigned-delegate) and archive bindings verified; arbitrary-length Java loop correspondence to Seed128.output remains open"
+    }
+  },
+  "firstBlocker": "release 1.13 wrapper bytecode (1.13-direct-sign-extend) and archive bindings verified; arbitrary-length Java loop correspondence to Seed128.output remains open",
+  "claims": [
+    {
+      "id": "seed-128",
+      "role": "Preservation",
+      "statement": "Check all four Seed128 foundational injectivity theorems (step_inj, avalanche_inj, output_inj, signed_seed_boundary) with zero compiled reductions and verify Codec 1.13 (direct sign-extend) and 1.14 (unsigned delegation) wrapper bytecode while keeping arbitrary-length Java loop correspondence explicitly open.",
+      "basis": "verification/beyond-jbmc/assurance/seed-sequence/receipt.json",
+      "domain": "Arbitrary 16-byte block sequences and 32-bit signed vs unsigned seed extension; arbitrary-length Java loop correspondence open",
+      "falsifier": "Seed128.output [] (Seed128.signExt (BitVec.ofInt 32 (-1))) = Seed128.output [] (Seed128.zeroExt (BitVec.ofInt 32 (-1)))",
+      "sides": {
+        "parent": {
+          "path": "proofs/applications/4ec68c5da504ffc52a8d3d89ff3fadabc71dbb854192f49f8012cda02515477a.json",
+          "sha256": "4ec68c5da504ffc52a8d3d89ff3fadabc71dbb854192f49f8012cda02515477a",
+          "applicationId": "d0b25c6ebb29c04293f6d3c48fe1ede47d1435d347cbd1a00de570eabd8be807",
+          "revision": "beafa49f88be397f89b78d125d2c7c52b0114006",
+          "domain": "Arbitrary 16-byte block sequences and 32-bit signed vs unsigned seed extension; arbitrary-length Java loop correspondence open",
+          "status": "open",
+          "firstBlocker": "release 1.13 wrapper bytecode (1.13-direct-sign-extend) and archive bindings verified; arbitrary-length Java loop correspondence to Seed128.output remains open"
+        },
+        "fix": {
+          "path": "proofs/applications/4f08100c83dc05c0d017bdfe847bdeb34e1c13453d6d67f6cb328a2d3708f557.json",
+          "sha256": "4f08100c83dc05c0d017bdfe847bdeb34e1c13453d6d67f6cb328a2d3708f557",
+          "applicationId": "850722eb34891b043ee6b8a7439f95e451174fa8eb700059519cfca4c3c19bbb",
+          "revision": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+          "domain": "Arbitrary 16-byte block sequences and 32-bit signed vs unsigned seed extension; arbitrary-length Java loop correspondence open",
+          "status": "open",
+          "firstBlocker": "release 1.14 wrapper bytecode (1.14-unsigned-delegate) and archive bindings verified; arbitrary-length Java loop correspondence to Seed128.output remains open"
+        }
+      }
+    }
+  ],
+  "qualifiedQuestions": [
+    {
+      "id": "seed-128",
+      "role": "Preservation",
+      "statement": "Check all four Seed128 foundational injectivity theorems (step_inj, avalanche_inj, output_inj, signed_seed_boundary) with zero compiled reductions and verify Codec 1.13 (direct sign-extend) and 1.14 (unsigned delegation) wrapper bytecode while keeping arbitrary-length Java loop correspondence explicitly open.",
+      "domain": "Arbitrary 16-byte block sequences and 32-bit signed vs unsigned seed extension; arbitrary-length Java loop correspondence open",
+      "sides": {
+        "parent": {
+          "path": "proofs/applications/4ec68c5da504ffc52a8d3d89ff3fadabc71dbb854192f49f8012cda02515477a.json",
+          "sha256": "4ec68c5da504ffc52a8d3d89ff3fadabc71dbb854192f49f8012cda02515477a",
+          "applicationId": "d0b25c6ebb29c04293f6d3c48fe1ede47d1435d347cbd1a00de570eabd8be807",
+          "revision": "beafa49f88be397f89b78d125d2c7c52b0114006",
+          "domain": "Arbitrary 16-byte block sequences and 32-bit signed vs unsigned seed extension; arbitrary-length Java loop correspondence open",
+          "status": "open",
+          "firstBlocker": "release 1.13 wrapper bytecode (1.13-direct-sign-extend) and archive bindings verified; arbitrary-length Java loop correspondence to Seed128.output remains open"
+        },
+        "fix": {
+          "path": "proofs/applications/4f08100c83dc05c0d017bdfe847bdeb34e1c13453d6d67f6cb328a2d3708f557.json",
+          "sha256": "4f08100c83dc05c0d017bdfe847bdeb34e1c13453d6d67f6cb328a2d3708f557",
+          "applicationId": "850722eb34891b043ee6b8a7439f95e451174fa8eb700059519cfca4c3c19bbb",
+          "revision": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+          "domain": "Arbitrary 16-byte block sequences and 32-bit signed vs unsigned seed extension; arbitrary-length Java loop correspondence open",
+          "status": "open",
+          "firstBlocker": "release 1.14 wrapper bytecode (1.14-unsigned-delegate) and archive bindings verified; arbitrary-length Java loop correspondence to Seed128.output remains open"
+        }
+      },
+      "verdict": "open",
+      "firstOperation": "release 1.13 wrapper bytecode (1.13-direct-sign-extend) and archive bindings verified; arbitrary-length Java loop correspondence to Seed128.output remains open"
+    }
+  ],
+  "primaryOutcome": "open",
+  "findings": []
+}

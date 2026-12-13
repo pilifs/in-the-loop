@@ -1,0 +1,210 @@
+{
+  "schema": "project-pr-review/v1",
+  "evidenceKind": "lean-kernel/v1",
+  "kind": "release",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/lucene/compare/e912fdd5b632267a9088507a2a6bcbc75108f381...0b18b3b965cedaf5eb129aa41243a44c83ca826d",
+  "assessment": "h3-lucene-broken-import-control",
+  "revisions": {
+    "parent": "e912fdd5b632267a9088507a2a6bcbc75108f381",
+    "fix": "0b18b3b965cedaf5eb129aa41243a44c83ca826d"
+  },
+  "recipe": "lucene-wire-records-broken-import-control/v1",
+  "attempts": [
+    {
+      "job": "20261213-070000-h3-lucene-broken-imp-first-895b3b95",
+      "attempt": "20261213-070000-h3-lucene-broken-imp-first-895b3b95.001.fe3f33",
+      "source": "c2654ca0166b730a7f1db5e81624c2c537839acd",
+      "collectorSha256": "e1a4da52b1835d7cd8bf7bcbc3ee34bb900862bca0d10f07cb55c5229341f89c",
+      "collector": "verification/results/2026/12/13/20261213-070000-h3-lucene-broken-imp-first-895b3b95/result.json",
+      "startedAt": "2026-12-13T07:00:47+00:00",
+      "finishedAt": "2026-12-13T07:01:11+00:00",
+      "run": "completed",
+      "firstBlocker": "negative control failed on missing import, not falsification; see control.stdout",
+      "receipts": {
+        "model": {
+          "path": "proofs/models/35d52edd23662449caaeeedadfa22172ff686ac451a4679c0a00f7695f3cc106.json",
+          "sha256": "35d52edd23662449caaeeedadfa22172ff686ac451a4679c0a00f7695f3cc106"
+        },
+        "parent": {
+          "path": "proofs/applications/984f358d09e01e0a08d614026be7662fa4a5c77aba6957551f63c504e8aebd17.json",
+          "sha256": "984f358d09e01e0a08d614026be7662fa4a5c77aba6957551f63c504e8aebd17"
+        },
+        "fix": {
+          "path": "proofs/applications/dd05db2a6ee8764fa257a230e54df506ef06de52d969081d5081b115833e22e0.json",
+          "sha256": "dd05db2a6ee8764fa257a230e54df506ef06de52d969081d5081b115833e22e0"
+        }
+      },
+      "raw": "runs/20261213-070000-h3-lucene-broken-imp-first-895b3b95/model.json"
+    }
+  ],
+  "state": "reported",
+  "metrics": {
+    "attempts": 1,
+    "declarations": 5,
+    "checked": 0,
+    "qualifiedSides": 0
+  },
+  "previous": {
+    "assessment": "h3-lucene-broken-import",
+    "verifiedJob": "20261213-060100-h3-lucene-broken-imp-first-323854b9",
+    "collectorCommit": "c0b9233dab45",
+    "why": "Earlier harness-typo attempts da56c875 and 89ba9352 shared batch h3-lucene-broken-import before the recipe was fixed, preventing project_lean.py single-plan validation of history."
+  },
+  "run": "completed",
+  "model": {
+    "path": "proofs/models/35d52edd23662449caaeeedadfa22172ff686ac451a4679c0a00f7695f3cc106.json",
+    "sha256": "35d52edd23662449caaeeedadfa22172ff686ac451a4679c0a00f7695f3cc106",
+    "id": "ab9f15a72a1eac7e03033879326a53bc1dbbf2b97f5c940ef4d3af57952b90aa"
+  },
+  "declarations": [
+    {
+      "name": "WireRecords.fourCompositions",
+      "module": "WireRecords",
+      "type": "∀ (v : BitVec 32), readBig (big v) = v ∧ readLittle (little v) = v ∧ readBig (little v) = reverseWord v ∧ readLittle (big v) = reverseWord v",
+      "status": "unresolved proof",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      },
+      "diagnosis": "negative control failed on missing import, not falsification; see control.stdout"
+    },
+    {
+      "name": "WireRecords.compatible",
+      "module": "WireRecords",
+      "type": "∀ (v : BitVec 32), reverseWord v = v ↔ (big v).b0 = (big v).b3 ∧ (big v).b1 = (big v).b2",
+      "status": "additional dependency",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "WireRecords.compatible._native.bv_decide.ax_1_5": "native evaluation",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "WireRecords.palindromeBijection",
+      "module": "WireRecords",
+      "type": "∀ (high : BitVec 16) (v : BitVec 32), (palindrome high).extractLsb' 16 16 = high ∧ reverseWord (palindrome high) = palindrome high ∧ (reverseWord v = v → palindrome (v.extractLsb' 16 16) = v)",
+      "status": "additional dependency",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "WireRecords.palindromeBijection._native.bv_decide.ax_1_5": "native evaluation",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "WireRecords.wrongIdentity",
+      "module": "WireRecords",
+      "type": "reverseWord (0x01020304 : BitVec 32) ≠ 0x01020304",
+      "status": "unresolved proof",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      },
+      "diagnosis": "negative control failed on missing import, not falsification; see control.stdout"
+    },
+    {
+      "name": "WireRecords.finiteRecords",
+      "module": "WireRecords",
+      "type": "∀ {α : Type u_1} {β : Type u_2} (write : α → List UInt8) (read : List UInt8 → Option (β × List UInt8)) (transform : α → β) (_record : ∀ v tail, read (write v ++ tail) = some (transform v, tail)) (xs : List α) (suffix : List UInt8), readN read xs.length (xs.flatMap write ++ suffix) = some (xs.map transform, suffix)",
+      "status": "unresolved proof",
+      "dependencies": {
+        "propext": "foundational"
+      },
+      "diagnosis": "negative control failed on missing import, not falsification; see control.stdout"
+    }
+  ],
+  "control": {
+    "module": "WireRecords",
+    "imports": [
+      "MissingWireImport"
+    ],
+    "proposition": "WireRecords.reverseWord (0x01020304 : BitVec 32) = 0x01020304",
+    "status": "missing import"
+  },
+  "sides": {
+    "parent": {
+      "path": "proofs/applications/984f358d09e01e0a08d614026be7662fa4a5c77aba6957551f63c504e8aebd17.json",
+      "sha256": "984f358d09e01e0a08d614026be7662fa4a5c77aba6957551f63c504e8aebd17",
+      "applicationId": "0674dee55c2df8a8c51bc91e825a1778542f50cf6a13c391724420be3fb156b4",
+      "revision": "e912fdd5b632267a9088507a2a6bcbc75108f381",
+      "domain": "WireRecords negative control with broken import MissingWireImport",
+      "status": "open",
+      "firstBlocker": "negative control failed on missing import, not falsification; see control.stdout"
+    },
+    "fix": {
+      "path": "proofs/applications/dd05db2a6ee8764fa257a230e54df506ef06de52d969081d5081b115833e22e0.json",
+      "sha256": "dd05db2a6ee8764fa257a230e54df506ef06de52d969081d5081b115833e22e0",
+      "applicationId": "034178adc53581d261dff3112facbb09ddf198c3d2e51188632da05694f0e10b",
+      "revision": "0b18b3b965cedaf5eb129aa41243a44c83ca826d",
+      "domain": "WireRecords negative control with broken import MissingWireImport",
+      "status": "open",
+      "firstBlocker": "negative control failed on missing import, not falsification; see control.stdout"
+    }
+  },
+  "firstBlocker": "negative control failed on missing import, not falsification; see control.stdout",
+  "claims": [
+    {
+      "id": "broken-import-control",
+      "role": "Preservation",
+      "statement": "Negative control: inject an unrelated missing import into WireRecords Control.lean and confirm the job reports missing import rather than false proposition rejected.",
+      "basis": "Brief 11 H3 broken-import control (clean immutable plan after harness recipe fixes on h3-lucene-broken-import).",
+      "domain": "WireRecords negative control with broken import MissingWireImport",
+      "falsifier": "WireRecords.reverseWord (0x01020304#32) = 0x01020304#32",
+      "sides": {
+        "parent": {
+          "path": "proofs/applications/984f358d09e01e0a08d614026be7662fa4a5c77aba6957551f63c504e8aebd17.json",
+          "sha256": "984f358d09e01e0a08d614026be7662fa4a5c77aba6957551f63c504e8aebd17",
+          "applicationId": "0674dee55c2df8a8c51bc91e825a1778542f50cf6a13c391724420be3fb156b4",
+          "revision": "e912fdd5b632267a9088507a2a6bcbc75108f381",
+          "domain": "WireRecords negative control with broken import MissingWireImport",
+          "status": "open",
+          "firstBlocker": "negative control failed on missing import, not falsification; see control.stdout"
+        },
+        "fix": {
+          "path": "proofs/applications/dd05db2a6ee8764fa257a230e54df506ef06de52d969081d5081b115833e22e0.json",
+          "sha256": "dd05db2a6ee8764fa257a230e54df506ef06de52d969081d5081b115833e22e0",
+          "applicationId": "034178adc53581d261dff3112facbb09ddf198c3d2e51188632da05694f0e10b",
+          "revision": "0b18b3b965cedaf5eb129aa41243a44c83ca826d",
+          "domain": "WireRecords negative control with broken import MissingWireImport",
+          "status": "open",
+          "firstBlocker": "negative control failed on missing import, not falsification; see control.stdout"
+        }
+      }
+    }
+  ],
+  "qualifiedQuestions": [
+    {
+      "id": "broken-import-control",
+      "role": "Preservation",
+      "statement": "Negative control: inject an unrelated missing import into WireRecords Control.lean and confirm the job reports missing import rather than false proposition rejected.",
+      "domain": "WireRecords negative control with broken import MissingWireImport",
+      "sides": {
+        "parent": {
+          "path": "proofs/applications/984f358d09e01e0a08d614026be7662fa4a5c77aba6957551f63c504e8aebd17.json",
+          "sha256": "984f358d09e01e0a08d614026be7662fa4a5c77aba6957551f63c504e8aebd17",
+          "applicationId": "0674dee55c2df8a8c51bc91e825a1778542f50cf6a13c391724420be3fb156b4",
+          "revision": "e912fdd5b632267a9088507a2a6bcbc75108f381",
+          "domain": "WireRecords negative control with broken import MissingWireImport",
+          "status": "open",
+          "firstBlocker": "negative control failed on missing import, not falsification; see control.stdout"
+        },
+        "fix": {
+          "path": "proofs/applications/dd05db2a6ee8764fa257a230e54df506ef06de52d969081d5081b115833e22e0.json",
+          "sha256": "dd05db2a6ee8764fa257a230e54df506ef06de52d969081d5081b115833e22e0",
+          "applicationId": "034178adc53581d261dff3112facbb09ddf198c3d2e51188632da05694f0e10b",
+          "revision": "0b18b3b965cedaf5eb129aa41243a44c83ca826d",
+          "domain": "WireRecords negative control with broken import MissingWireImport",
+          "status": "open",
+          "firstBlocker": "negative control failed on missing import, not falsification; see control.stdout"
+        }
+      },
+      "verdict": "open",
+      "firstOperation": "negative control failed on missing import, not falsification; see control.stdout"
+    }
+  ],
+  "primaryOutcome": "open",
+  "findings": []
+}

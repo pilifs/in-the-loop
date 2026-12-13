@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-060100-h2-threeten-stale-me-first-bc4222c1",
+  "title": "H2 negative control · stale fix-side member digest leaves fix open while preserving valid model and parent",
+  "description": "every signed long dividend, divisor 86400, after successful class initialization Validate each named proposition, its dependencies, the negative control and both original Java bindings.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "source:provenance"
+    ],
+    "proof-case": [
+      "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/h2-threeten-stale-member"
+    ]
+  },
+  "case": "h2-threeten-stale-member",
+  "batch": {
+    "id": "h2-threeten-stale-member",
+    "row": "first",
+    "work": "bc4222c1555c1951d644732f5a3cfe033062d57accd7df2e37abd6020c19ab21"
+  },
+  "submitted": {
+    "at": "2026-12-13T06:01:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "c558abe5f88f816240fa9f6c3fd3b9f22842f0b2203952fb083b7d0e54448dbf"
+    }
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "2G",
+    "memoryLimit": "4G",
+    "duration": "3m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check the registered model and original deployments",
+      "phase": "proof",
+      "run": "python3 jobs/lean.py worker verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/h2-threeten-stale-member/plan.json dae343ed53fe54f4e8180b89c4527357aa63fd9965a5d68870c601af4309a0af first"
+    }
+  ],
+  "outputs": [
+    "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/h2-threeten-stale-member/runs"
+  ]
+}

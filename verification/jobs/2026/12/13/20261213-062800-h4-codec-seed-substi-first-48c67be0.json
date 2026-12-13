@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-062800-h4-codec-seed-substi-first-48c67be0",
+  "title": "H4c negative control · 1.14 wrapper substituted for 1.15-locked Seed128 request fails application check",
+  "description": "Verify Codec 1.14 unsigned delegation wrapper on parent side while reusing validated Seed128 model. Validate each named proposition, its dependencies, the negative control and both original Java bindings.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "source:provenance"
+    ],
+    "proof-case": [
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/h4-codec-seed-substituted-wrapper"
+    ]
+  },
+  "case": "h4-codec-seed-substituted-wrapper",
+  "batch": {
+    "id": "h4-codec-seed-substituted-wrapper",
+    "row": "first",
+    "work": "48c67be0f579fdc53db1f07a2114a23e5e8952f0b51b7228250c28d22c27debb"
+  },
+  "submitted": {
+    "at": "2026-12-13T06:28:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "8bef26652f00e78c5e17676fd09a25b7e5b0c6116080828ca7f19ecf83ac9754"
+    }
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "2G",
+    "memoryLimit": "4G",
+    "duration": "3m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check the registered model and original deployments",
+      "phase": "proof",
+      "run": "python3 jobs/lean.py worker verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/h4-codec-seed-substituted-wrapper/plan.json fbd775d5a1a591e179f01a0ce3a963232a4f8e1384cad2c8b6f10f108c6430b6 first"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/h4-codec-seed-substituted-wrapper/runs"
+  ]
+}

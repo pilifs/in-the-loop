@@ -1,0 +1,50 @@
+{
+  "schema": "h5-xxh32-jvm-readback/v1",
+  "kind": "fresh-original-jvm-readback",
+  "scopeNote": "Fresh bounded original-JVM readback (2,048 histories across seeds 0 and -1) on the pinned release JAR. Does not replace the retained exhaustive 262,144-history historical receipt and preserves the cold native ClassLoader.loadClass boundary unchanged.",
+  "job": "20261213-053800-h5-lz4-jvm-replay-lz4-1-7-1-e10930ec",
+  "attempt": "20261213-053800-h5-lz4-jvm-replay-lz4-1-7-1-e10930ec.001.bcaecc",
+  "sourceCommit": "7b107c5ce5237f9a9e2903efffc10b0b9e6b33b8",
+  "readiness": "f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab",
+  "release": "1.7.1",
+  "revision": "45639f68a3c46df4ddb17ec28ce05738272e3349",
+  "jarSha256": "f1167a45d4b8002053670ef6991ca66d1bab9dcc03e4ef00183674d2f3fb9cac",
+  "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+  "receiver": "net.jpountz.xxhash.StreamingXXHash32JavaSafe",
+  "emptyVectorControl": "0x02cc5d05",
+  "slices": [
+    {
+      "label": "seed-0-prefix",
+      "seed": 0,
+      "low": 0,
+      "high": 1024,
+      "histories": 1024,
+      "failures": 0,
+      "selection": "net.jpountz.xxhash.StreamingXXHash32JavaSafe",
+      "emptyControl": "0x02cc5d05"
+    },
+    {
+      "label": "seed-neg1-prefix",
+      "seed": -1,
+      "low": 131072,
+      "high": 132096,
+      "histories": 1024,
+      "failures": 0,
+      "selection": "net.jpountz.xxhash.StreamingXXHash32JavaSafe",
+      "emptyControl": "0x02cc5d05"
+    }
+  ],
+  "totalHistories": 2048,
+  "totalFailures": 0,
+  "sources": {
+    "examples/649-lz4-streaming-xxh32/adapter/streams/Scalar32.java": "978d5ec18484d6eef7cac7bc8b0be751b2b573160631e9b9db1ae0fe4e00d491",
+    "examples/649-lz4-streaming-xxh32/adapter/streams/Partitions.java": "39b3032da16d9fcf29a10828c44a4bfcf11d175b8b678b9b2e9f3dd88f666b26",
+    "examples/649-lz4-streaming-xxh32/driver/streams/HistoryCases.java": "c5d7651ea1ae1b948f228c4e5799cc2369f5020baf6bfb3da7a7d8abfdbb1b61"
+  },
+  "retainedHistoricalFullGrid": {
+    "histories": 262144,
+    "receipt": "verification/experiments/formal-verification-opportunities/receipts/20261205-071653-formal-stream-clean-jvm-history-1-7-1-bde88edb/result.json",
+    "receiptSha256": "4a7791ec32a6346a8aa5d217857947debcc3a155a0d467f6791a973cc7e5930e",
+    "coldNativeBoundary": "java.lang.ClassLoader.loadClass(java.lang.String) at net.jpountz.xxhash.XXHashFactory.classInstance:164"
+  }
+}

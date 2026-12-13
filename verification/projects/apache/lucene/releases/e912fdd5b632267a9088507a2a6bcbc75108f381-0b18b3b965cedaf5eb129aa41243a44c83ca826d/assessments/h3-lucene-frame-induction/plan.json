@@ -1,0 +1,84 @@
+{
+  "schema": "project-review-plan/v1",
+  "summary": "H3b · Lucene FrameInduction foundational sequence proof and 8.11.0/9.0.0 bindings",
+  "assessment": "h3-lucene-frame-induction",
+  "entry": "h3-lucene-frame-induction",
+  "url": "https://github.com/apache/lucene/compare/e912fdd5b632267a9088507a2a6bcbc75108f381...0b18b3b965cedaf5eb129aa41243a44c83ca826d",
+  "revisions": {
+    "parent": "e912fdd5b632267a9088507a2a6bcbc75108f381",
+    "fix": "0b18b3b965cedaf5eb129aa41243a44c83ca826d"
+  },
+  "verificationBatch": {
+    "name": "h3-lucene-frame-induction",
+    "row": "first"
+  },
+  "claims": [
+    {
+      "id": "frame-induction",
+      "role": "Preservation",
+      "statement": "Check all seven FrameInduction sequence theorems (full_word, parse_suffix, word_suffix, record_suffix, entire_sequence, record_progress, prefix_capacity) with zero compiled reductions and verify Lucene 8.11.0/9.0.0 store classes and callers while keeping arbitrary-sequence Java loop correspondence explicitly open.",
+      "basis": "verification/beyond-jbmc/assurance/wire-sequence/receipt.json",
+      "domain": "Arbitrary finite sequences of valid records under single-record suffix premise; Java loop correspondence open beyond finite physical measurements",
+      "falsifier": "FrameInduction.parse [1, 2, 3] = some (0x01020304, [])"
+    }
+  ],
+  "route": {
+    "kind": "lean-kernel",
+    "lean": {
+      "recipe": "lib/benchmark/beyond-jbmc/wire/frame-induction.lean-recipe.json",
+      "recipeId": "lucene-frame-induction/v1",
+      "recipeSha256": "bc5f6493441160dd260e00980a8a55da1e3626bbbc15df9231717929167be0bc",
+      "algorithm": "lucene-wire-frame-induction",
+      "readiness": "6ccc761fc2f1db639e1bebccd4a76aae0230719b4789723cbf354fdc4dad1e64",
+      "registeredAt": "2026-12-13T06:00:00Z",
+      "sides": {
+        "parent": {
+          "side": "parent",
+          "revision": "e912fdd5b632267a9088507a2a6bcbc75108f381",
+          "release": "8.11.0",
+          "algorithm": "lucene-wire-frame-induction",
+          "claim": "frame-induction",
+          "domain": "Arbitrary finite sequences of valid records under single-record suffix premise; Java loop correspondence open beyond finite physical measurements",
+          "member": "org/apache/lucene/store/DataOutput#writeInt(I)V + DataInput#readInt()I",
+          "jarSha256": "5069436519426486f74a84a77763895ec9ace807929dc931ab36760893cb8267",
+          "archiveSha256": "a5538c65dc91a3598fc288fa176ba47b345451b4ff5b493a6faa90aa121f3666",
+          "physicalArchiveSha256": "c7b3d02270dfd41a33b4103ef6a5d4b8bff7108f7fc82f63d8627c893668bc41",
+          "required": [
+            "FrameInduction.full_word",
+            "FrameInduction.parse_suffix",
+            "FrameInduction.word_suffix",
+            "FrameInduction.record_suffix",
+            "FrameInduction.entire_sequence",
+            "FrameInduction.record_progress",
+            "FrameInduction.prefix_capacity"
+          ]
+        },
+        "fix": {
+          "side": "fix",
+          "revision": "0b18b3b965cedaf5eb129aa41243a44c83ca826d",
+          "release": "9.0.0",
+          "algorithm": "lucene-wire-frame-induction",
+          "claim": "frame-induction",
+          "domain": "Arbitrary finite sequences of valid records under single-record suffix premise; Java loop correspondence open beyond finite physical measurements",
+          "member": "org/apache/lucene/store/DataOutput#writeInt(I)V + DataInput#readInt()I",
+          "jarSha256": "f03aa0afc676ac80d111189c235974e6f4c628182e511aeb7e58b01db577c91a",
+          "archiveSha256": "a5538c65dc91a3598fc288fa176ba47b345451b4ff5b493a6faa90aa121f3666",
+          "physicalArchiveSha256": "c7b3d02270dfd41a33b4103ef6a5d4b8bff7108f7fc82f63d8627c893668bc41",
+          "required": [
+            "FrameInduction.full_word",
+            "FrameInduction.parse_suffix",
+            "FrameInduction.word_suffix",
+            "FrameInduction.record_suffix",
+            "FrameInduction.entire_sequence",
+            "FrameInduction.record_progress",
+            "FrameInduction.prefix_capacity"
+          ]
+        }
+      },
+      "previous": {
+        "path": "verification/beyond-jbmc/assurance/wire-sequence/receipt.json",
+        "sha256": "a5538c65dc91a3598fc288fa176ba47b345451b4ff5b493a6faa90aa121f3666"
+      }
+    }
+  }
+}

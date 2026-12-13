@@ -1,0 +1,183 @@
+{
+  "schema": "project-pr-review/v1",
+  "evidenceKind": "lean-kernel/v1",
+  "kind": "release",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/ThreeTen/threetenbp/compare/cc6cbd71d14e44633d3afdcd89afa096a8f1d145...f0865ac1e3f5d06822560f09bc9c59f5138fa16f",
+  "assessment": "h2-threeten-divisor-86399",
+  "revisions": {
+    "parent": "cc6cbd71d14e44633d3afdcd89afa096a8f1d145",
+    "fix": "f0865ac1e3f5d06822560f09bc9c59f5138fa16f"
+  },
+  "recipe": "threeten-floor-mod-86400/v1",
+  "attempts": [
+    {
+      "job": "20261213-060100-h2-threeten-divisor-first-b79ffde9",
+      "attempt": "20261213-060100-h2-threeten-divisor-first-b79ffde9.001.27e2eb",
+      "source": "49fde627465f03f1dc2e0f58bff858531e3c2f2e",
+      "collectorSha256": "3ad5dab9859793caea7a33ae048e81a5fa21f0997ea38a00353d8456a5b3820d",
+      "collector": "verification/results/2026/12/13/20261213-060100-h2-threeten-divisor-first-b79ffde9/result.json",
+      "startedAt": "2026-12-13T06:05:09+00:00",
+      "finishedAt": "2026-12-13T06:06:10+00:00",
+      "run": "completed",
+      "firstBlocker": null,
+      "receipts": {
+        "model": {
+          "path": "proofs/models/7d4d0dde86ef3e82c921ad1e526dbb2bdacdf5a6c7b6ff259cdfbf31ff81dde7.json",
+          "sha256": "7d4d0dde86ef3e82c921ad1e526dbb2bdacdf5a6c7b6ff259cdfbf31ff81dde7"
+        },
+        "parent": {
+          "path": "proofs/applications/9d609b54550043f196282ef5a3866ebbf994b796893502c904ea4791ed0a4e46.json",
+          "sha256": "9d609b54550043f196282ef5a3866ebbf994b796893502c904ea4791ed0a4e46"
+        },
+        "fix": {
+          "path": "proofs/applications/091b07f548e4c29d76cc87f7732154e861737fab13f9c6045ec58ede957fcff5.json",
+          "sha256": "091b07f548e4c29d76cc87f7732154e861737fab13f9c6045ec58ede957fcff5"
+        }
+      },
+      "raw": "runs/20261213-060100-h2-threeten-divisor-first-b79ffde9/model.json",
+      "reusedModel": {
+        "case": "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/h2-threeten-relocated",
+        "reviewSha256": "f569f389f327b45b25b1edbec6315b12388c8b2f35fec0e45cc680207b3a087b",
+        "job": "20261213-053800-h2-threeten-relocate-first-5175e0ff",
+        "collectorSha256": "5d0329382466f9e3308e63246150c451278c119c269420e3eec3f1fbdb4a08e4",
+        "modelReceiptSha256": "7d4d0dde86ef3e82c921ad1e526dbb2bdacdf5a6c7b6ff259cdfbf31ff81dde7"
+      },
+      "kernelExecutions": 0
+    }
+  ],
+  "state": "reported",
+  "metrics": {
+    "attempts": 1,
+    "declarations": 1,
+    "checked": 1,
+    "qualifiedSides": 1
+  },
+  "run": "completed",
+  "model": {
+    "path": "proofs/models/7d4d0dde86ef3e82c921ad1e526dbb2bdacdf5a6c7b6ff259cdfbf31ff81dde7.json",
+    "sha256": "7d4d0dde86ef3e82c921ad1e526dbb2bdacdf5a6c7b6ff259cdfbf31ff81dde7",
+    "id": "f37a3bc54696ce65bf110e9bedacfb7fcf20e18f5a9e515fdc9b5310724c823f"
+  },
+  "declarations": [
+    {
+      "name": "ThreeTen.floorMod86400",
+      "module": "FloorMod",
+      "type": "∀ a : Int, let r := a.tmod 86400; 0 < r + 86400 ∧ r + 86400 < 172800 ∧ (r + 86400).tmod 86400 = a % 86400 ∧ 0 ≤ a % 86400 ∧ a % 86400 < 86400",
+      "status": "checked",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    }
+  ],
+  "control": {
+    "module": "FloorMod",
+    "proposition": "((-1 : Int) % 86400) = 0",
+    "status": "false proposition rejected"
+  },
+  "sides": {
+    "parent": {
+      "path": "proofs/applications/9d609b54550043f196282ef5a3866ebbf994b796893502c904ea4791ed0a4e46.json",
+      "sha256": "9d609b54550043f196282ef5a3866ebbf994b796893502c904ea4791ed0a4e46",
+      "applicationId": "5e2d69881c53e40a5d859f65af59c81e1ddc11b9c212ee6dd81f8d167e7bd548",
+      "revision": "cc6cbd71d14e44633d3afdcd89afa096a8f1d145",
+      "domain": "every signed long dividend, divisor 86400, after successful class initialization",
+      "status": "qualified",
+      "firstBlocker": null
+    },
+    "fix": {
+      "path": "proofs/applications/091b07f548e4c29d76cc87f7732154e861737fab13f9c6045ec58ede957fcff5.json",
+      "sha256": "091b07f548e4c29d76cc87f7732154e861737fab13f9c6045ec58ede957fcff5",
+      "applicationId": "cc8557f3e567f9bd84c188ea33c2b8e86eec3fe283a49d18a4c0f080f5677d9a",
+      "revision": "f0865ac1e3f5d06822560f09bc9c59f5138fa16f",
+      "domain": "every signed long dividend, divisor 86399, after successful class initialization",
+      "status": "open",
+      "firstBlocker": "the member call requires divisor 86400"
+    }
+  },
+  "firstBlocker": "the member call requires divisor 86400",
+  "claims": [
+    {
+      "id": "application",
+      "role": "Preservation",
+      "statement": "every signed long dividend, divisor 86400, after successful class initialization",
+      "basis": "verification/organic-composition/threeten/all-long-remainder.json",
+      "domain": "every signed long dividend, divisor 86400, after successful class initialization",
+      "falsifier": "((-1 : Int) % 86400) = 0",
+      "sides": {
+        "parent": {
+          "path": "proofs/applications/9d609b54550043f196282ef5a3866ebbf994b796893502c904ea4791ed0a4e46.json",
+          "sha256": "9d609b54550043f196282ef5a3866ebbf994b796893502c904ea4791ed0a4e46",
+          "applicationId": "5e2d69881c53e40a5d859f65af59c81e1ddc11b9c212ee6dd81f8d167e7bd548",
+          "revision": "cc6cbd71d14e44633d3afdcd89afa096a8f1d145",
+          "domain": "every signed long dividend, divisor 86400, after successful class initialization",
+          "status": "qualified",
+          "firstBlocker": null
+        }
+      }
+    },
+    {
+      "id": "divisor-86399",
+      "role": "Preservation",
+      "statement": "Negative control: request divisor 86,399 against the registered 86,400 proposition.",
+      "basis": "Brief 11 H2 negative control; archive records remain intact.",
+      "domain": "every signed long dividend, divisor 86399, after successful class initialization",
+      "falsifier": "((-1 : Int) % 86400) = 0",
+      "sides": {
+        "fix": {
+          "path": "proofs/applications/091b07f548e4c29d76cc87f7732154e861737fab13f9c6045ec58ede957fcff5.json",
+          "sha256": "091b07f548e4c29d76cc87f7732154e861737fab13f9c6045ec58ede957fcff5",
+          "applicationId": "cc8557f3e567f9bd84c188ea33c2b8e86eec3fe283a49d18a4c0f080f5677d9a",
+          "revision": "f0865ac1e3f5d06822560f09bc9c59f5138fa16f",
+          "domain": "every signed long dividend, divisor 86399, after successful class initialization",
+          "status": "open",
+          "firstBlocker": "the member call requires divisor 86400"
+        }
+      }
+    }
+  ],
+  "qualifiedQuestions": [
+    {
+      "id": "application",
+      "role": "Preservation",
+      "statement": "every signed long dividend, divisor 86400, after successful class initialization",
+      "domain": "every signed long dividend, divisor 86400, after successful class initialization",
+      "sides": {
+        "parent": {
+          "path": "proofs/applications/9d609b54550043f196282ef5a3866ebbf994b796893502c904ea4791ed0a4e46.json",
+          "sha256": "9d609b54550043f196282ef5a3866ebbf994b796893502c904ea4791ed0a4e46",
+          "applicationId": "5e2d69881c53e40a5d859f65af59c81e1ddc11b9c212ee6dd81f8d167e7bd548",
+          "revision": "cc6cbd71d14e44633d3afdcd89afa096a8f1d145",
+          "domain": "every signed long dividend, divisor 86400, after successful class initialization",
+          "status": "qualified",
+          "firstBlocker": null
+        }
+      },
+      "verdict": "established",
+      "firstOperation": null
+    },
+    {
+      "id": "divisor-86399",
+      "role": "Preservation",
+      "statement": "Negative control: request divisor 86,399 against the registered 86,400 proposition.",
+      "domain": "every signed long dividend, divisor 86399, after successful class initialization",
+      "sides": {
+        "fix": {
+          "path": "proofs/applications/091b07f548e4c29d76cc87f7732154e861737fab13f9c6045ec58ede957fcff5.json",
+          "sha256": "091b07f548e4c29d76cc87f7732154e861737fab13f9c6045ec58ede957fcff5",
+          "applicationId": "cc8557f3e567f9bd84c188ea33c2b8e86eec3fe283a49d18a4c0f080f5677d9a",
+          "revision": "f0865ac1e3f5d06822560f09bc9c59f5138fa16f",
+          "domain": "every signed long dividend, divisor 86399, after successful class initialization",
+          "status": "open",
+          "firstBlocker": "the member call requires divisor 86400"
+        }
+      },
+      "verdict": "open",
+      "firstOperation": "the member call requires divisor 86400"
+    }
+  ],
+  "primaryOutcome": "open",
+  "findings": []
+}

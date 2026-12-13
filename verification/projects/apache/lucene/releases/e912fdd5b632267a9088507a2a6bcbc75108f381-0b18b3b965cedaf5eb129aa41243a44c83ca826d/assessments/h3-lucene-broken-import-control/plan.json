@@ -1,0 +1,82 @@
+{
+  "schema": "project-review-plan/v1",
+  "summary": "H3 negative control · distinguish broken import (missing import) from rejected false identity",
+  "assessment": "h3-lucene-broken-import-control",
+  "entry": "h3-lucene-broken-import-control",
+  "url": "https://github.com/apache/lucene/compare/e912fdd5b632267a9088507a2a6bcbc75108f381...0b18b3b965cedaf5eb129aa41243a44c83ca826d",
+  "revisions": {
+    "parent": "e912fdd5b632267a9088507a2a6bcbc75108f381",
+    "fix": "0b18b3b965cedaf5eb129aa41243a44c83ca826d"
+  },
+  "verificationBatch": {
+    "name": "h3-lucene-broken-import-control",
+    "row": "first"
+  },
+  "claims": [
+    {
+      "id": "broken-import-control",
+      "role": "Preservation",
+      "statement": "Negative control: inject an unrelated missing import into WireRecords Control.lean and confirm the job reports missing import rather than false proposition rejected.",
+      "basis": "Brief 11 H3 broken-import control (clean immutable plan after harness recipe fixes on h3-lucene-broken-import).",
+      "domain": "WireRecords negative control with broken import MissingWireImport",
+      "falsifier": "WireRecords.reverseWord (0x01020304#32) = 0x01020304#32"
+    }
+  ],
+  "route": {
+    "kind": "lean-kernel",
+    "lean": {
+      "recipe": "verification/experiments/lean-live-hardening-5/wire-records-broken-import.lean-recipe.json",
+      "recipeId": "lucene-wire-records-broken-import-control/v1",
+      "recipeSha256": "3b08bef7da7201a162f53738ba756bb9001665178de1bda18f7699882ae5f2e9",
+      "algorithm": "lucene-wire-records-control",
+      "readiness": "6ccc761fc2f1db639e1bebccd4a76aae0230719b4789723cbf354fdc4dad1e64",
+      "registeredAt": "2026-12-13T07:00:00Z",
+      "previous": {
+        "assessment": "h3-lucene-broken-import",
+        "verifiedJob": "20261213-060100-h3-lucene-broken-imp-first-323854b9",
+        "collectorCommit": "c0b9233dab45",
+        "why": "Earlier harness-typo attempts da56c875 and 89ba9352 shared batch h3-lucene-broken-import before the recipe was fixed, preventing project_lean.py single-plan validation of history."
+      },
+      "sides": {
+        "parent": {
+          "side": "parent",
+          "revision": "e912fdd5b632267a9088507a2a6bcbc75108f381",
+          "release": "8.11.0",
+          "algorithm": "lucene-wire-records-control",
+          "claim": "broken-import-control",
+          "domain": "WireRecords negative control with broken import MissingWireImport",
+          "member": "org/apache/lucene/store/DataOutput#writeInt(I)V + DataInput#readInt()I",
+          "jarSha256": "5069436519426486f74a84a77763895ec9ace807929dc931ab36760893cb8267",
+          "archiveSha256": "2807a5e6f80678e40edcd2ecb03610485fe02ee2aa5aa61b8cf17e7713855158",
+          "sequenceArchiveSha256": "a5538c65dc91a3598fc288fa176ba47b345451b4ff5b493a6faa90aa121f3666",
+          "required": [
+            "WireRecords.fourCompositions",
+            "WireRecords.compatible",
+            "WireRecords.palindromeBijection",
+            "WireRecords.wrongIdentity",
+            "WireRecords.finiteRecords"
+          ]
+        },
+        "fix": {
+          "side": "fix",
+          "revision": "0b18b3b965cedaf5eb129aa41243a44c83ca826d",
+          "release": "9.0.0",
+          "algorithm": "lucene-wire-records-control",
+          "claim": "broken-import-control",
+          "domain": "WireRecords negative control with broken import MissingWireImport",
+          "member": "org/apache/lucene/store/DataOutput#writeInt(I)V + DataInput#readInt()I",
+          "jarSha256": "f03aa0afc676ac80d111189c235974e6f4c628182e511aeb7e58b01db577c91a",
+          "archiveSha256": "2807a5e6f80678e40edcd2ecb03610485fe02ee2aa5aa61b8cf17e7713855158",
+          "sequenceArchiveSha256": "a5538c65dc91a3598fc288fa176ba47b345451b4ff5b493a6faa90aa121f3666",
+          "required": [
+            "WireRecords.fourCompositions",
+            "WireRecords.compatible",
+            "WireRecords.palindromeBijection",
+            "WireRecords.wrongIdentity",
+            "WireRecords.finiteRecords"
+          ]
+        }
+      }
+    }
+  }
+}

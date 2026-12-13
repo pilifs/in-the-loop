@@ -78,3 +78,24 @@ Close when all five assessments have live evidence, zero claims gain an unsuppor
 This is the frozen Lean consumer/runner hardening wave. Use the commit redesign’s publication interfaces, and reference its failure/recovery tests when diagnosing a finding. The first-attempt evidence and merged-PR work keep their own landing and intake gates. H3 uses historical Lucene releases, independently of PR #15590’s backlog case. H1/H4 exercise distinct MurmurHash propositions. H5 checks refusal and readback for the **XXH32** consumer. [12 · The checksum follow-up](proof-follow-ups-brief.md) owns bounded XXH32 semantics and any new checksum/Java bridge. No full checksum study or fresh performance campaign is required to score these five cases.
 
 [Original five-card brief on the reviewed develop revision](https://github.com/pilifs/in-the-loop/blob/23c8981ef6acb4aa76353013d25a3ca40fe3571d/llm-dlc/loops/in-the-loop-lean-live-hardening-5-brief.md) · [Original streaming and bridge outcomes](https://github.com/pilifs/in-the-loop/blob/23c8981ef6acb4aa76353013d25a3ca40fe3571d/llm-dlc/loops/formal-verification-opportunities-brief-results.md)
+
+## Review & Fixer Notes
+
+Reviewed `cc6c6019cf3c..bc536eb11c85` on 2026-12-13. The five cards have live proof evidence. H2 remains the only positive Java application. No proof jobs, live runs, pushes or promotions were started during review.
+
+### Fixes applied
+
+| Change / commit | Fix and verification |
+|---|---|
+| `lypquptpmywn` / `4044a5e344f2` | Checked compiled source digests and missing-import diagnostics, rejected a Java qualification with an outstanding correspondence obligation, and checked the visible control, grades and both Java sides on readback. Updated the architecture map and corrected the generator test’s cost tier. All 22 Lean and architecture tests and cost lint passed. |
+| `vnmrukqnnuox` / `a5edf83cc23f` | Checked the requested Lucene and Codec member names and the JDK lock path. Counted the four Lucene observations under `originalJvm.observations`. All 23 Lean and architecture tests and cost lint passed. The two frozen H3b receipts retain their original zero count. |
+| `xquwlvtxxxrv` / `81c8aab69380` | Verified H1 outcomes and H5 histories against the archives, rejected short JVM slices and required each requested assessment exactly once. All 34 Lean, architecture and script inventory tests and cost lint passed. Repeating the second-workspace readback at `4a42eab7241f` changed only the timestamp. |
+| `onkqvoztxkry` | Corrected the [scorecard and stopping point](in-the-loop-lean-live-hardening-5-brief-results.md#stopping-point) against 28 collectors at `3b97ab42ec2d`. Primary jobs passed for 5/5 cards. Including each card’s own runner controls, H5 alone needed no repair. |
+
+The normal collector rebuilt all 11 reviews unchanged in a temporary directory. Three Brief 10 reviews also reopened. The original H1 harness in `verification/experiments/lean-live-hardening-5/h1_h2_controls.py` mocked collection. Review separately replayed the real Brief 10 original and replica from `7d84ee515950` in a private two-generation history through `project_lean.prepare`. Forward, reverse and duplicate delivery selected the replica and produced the same final review digest (`321b2cfebf56`).
+
+### Notes / follow-ups
+
+- **Concurrent publication remains open.** In `verification/experiments/lean-live-hardening-5/publication_overlap.py`, H4 exits before H3 starts. The recorded H3 observation follows the interruption by 2.040 seconds, beyond the two-second lease. Recovery, distinct modules and idempotent redelivery are supported. At the next authorized rehearsal, keep the peer active during publication and record both process intervals, any writer wait and the release.
+- **Lucene provenance.** The JAR and class digests match, but `verification/setups/lean-live-hardening-inputs/request.json` pins only the repository baseline for Lucene. The three published H3 plans fail the release revision check in `llm-dlc/tools/project_evidence.py:handoff`. A successor setup needs verified 8.11.0 and 9.0.0 release mappings or a reviewed artifact-only handoff. Keep the original setup and receipts intact.
+- **Control registration.** The H3b plan’s prose falsifier differs from the executed `FrameInduction.reverseWord` control. Use the recipe and retained diagnostic for the exact proposition. In `lib/python/lean_kernel.py`, scalar strings for `universes` or control `imports` can be read as individual characters. Require lists on the next validator revision. Its source digest is part of every model identity, so changing it here would prevent application-only reuse of the frozen models.

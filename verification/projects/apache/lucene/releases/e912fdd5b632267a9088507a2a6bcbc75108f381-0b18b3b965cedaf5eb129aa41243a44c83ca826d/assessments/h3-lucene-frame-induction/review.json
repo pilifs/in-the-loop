@@ -1,0 +1,223 @@
+{
+  "schema": "project-pr-review/v1",
+  "evidenceKind": "lean-kernel/v1",
+  "kind": "release",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/lucene/compare/e912fdd5b632267a9088507a2a6bcbc75108f381...0b18b3b965cedaf5eb129aa41243a44c83ca826d",
+  "assessment": "h3-lucene-frame-induction",
+  "revisions": {
+    "parent": "e912fdd5b632267a9088507a2a6bcbc75108f381",
+    "fix": "0b18b3b965cedaf5eb129aa41243a44c83ca826d"
+  },
+  "recipe": "lucene-frame-induction/v1",
+  "attempts": [
+    {
+      "job": "20261213-060000-h3-lucene-frame-indu-first-0252018c",
+      "attempt": "20261213-060000-h3-lucene-frame-indu-first-0252018c.001.7da4d2",
+      "source": "49fde627465f03f1dc2e0f58bff858531e3c2f2e",
+      "collectorSha256": "3ca332eecf24e764d23938d72d9c3bfc0e50dad12a9ef40f556d01baaf78f312",
+      "collector": "verification/results/2026/12/13/20261213-060000-h3-lucene-frame-indu-first-0252018c/result.json",
+      "startedAt": "2026-12-13T06:12:28+00:00",
+      "finishedAt": "2026-12-13T06:13:53+00:00",
+      "run": "completed",
+      "firstBlocker": null,
+      "receipts": {
+        "model": {
+          "path": "proofs/models/76821fe25b015ef7e4d615af8fb000d07d101dfa892fe8f4aff1117677d50e69.json",
+          "sha256": "76821fe25b015ef7e4d615af8fb000d07d101dfa892fe8f4aff1117677d50e69"
+        },
+        "parent": {
+          "path": "proofs/applications/4d8eea3a238f4ca27809ea15430d8ae85fd5778179abbfa42ca795897857bf4b.json",
+          "sha256": "4d8eea3a238f4ca27809ea15430d8ae85fd5778179abbfa42ca795897857bf4b"
+        },
+        "fix": {
+          "path": "proofs/applications/109fc97088f63615fed05ebae00ef4db62f3a61a5f04f2638b1f2c68bdd2d85b.json",
+          "sha256": "109fc97088f63615fed05ebae00ef4db62f3a61a5f04f2638b1f2c68bdd2d85b"
+        }
+      },
+      "raw": "runs/20261213-060000-h3-lucene-frame-indu-first-0252018c/model.json"
+    }
+  ],
+  "state": "reported",
+  "metrics": {
+    "attempts": 1,
+    "declarations": 7,
+    "checked": 7,
+    "qualifiedSides": 0
+  },
+  "previous": {
+    "path": "verification/beyond-jbmc/assurance/wire-sequence/receipt.json",
+    "sha256": "a5538c65dc91a3598fc288fa176ba47b345451b4ff5b493a6faa90aa121f3666"
+  },
+  "run": "completed",
+  "model": {
+    "path": "proofs/models/76821fe25b015ef7e4d615af8fb000d07d101dfa892fe8f4aff1117677d50e69.json",
+    "sha256": "76821fe25b015ef7e4d615af8fb000d07d101dfa892fe8f4aff1117677d50e69",
+    "id": "1703ea169ded2f8f45a00b48e542910ef8685cb145db6f94e689bd9dd67ff204"
+  },
+  "declarations": [
+    {
+      "name": "FrameInduction.full_word",
+      "module": "FrameInduction",
+      "type": "∀ (v : Word), value (groups v) = v",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "FrameInduction.parse_suffix",
+      "module": "FrameInduction",
+      "type": "∀ (g : Groups) (t : List Byte), parse (varBytes g ++ t) = some (g, t)",
+      "status": "checked",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "FrameInduction.word_suffix",
+      "module": "FrameInduction",
+      "type": "∀ (w r : Bool) (v : Word) (t : List Byte), wordRead r (wordBytes w v ++ t) = some (if w = r then v else reverseWord v, t)",
+      "status": "checked",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "FrameInduction.record_suffix",
+      "module": "FrameInduction",
+      "type": "∀ (w r ordering : Bool) (entry : Entry) (tail : List Byte), readEntry r ordering (emit w ordering entry ++ tail) = some (change w r entry, tail)",
+      "status": "checked",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "FrameInduction.entire_sequence",
+      "module": "FrameInduction",
+      "type": "∀ (w r ordering : Bool) (xs : List Entry) (tail : List Byte), consume r ordering xs.length (xs.flatMap (emit w ordering) ++ tail) = some (xs.map (change w r), tail)",
+      "status": "checked",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "FrameInduction.record_progress",
+      "module": "FrameInduction",
+      "type": "∀ (w ordering : Bool) (e : Entry), 5 ≤ (emit w ordering e).length ∧ (emit w ordering e).length ≤ 9",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "FrameInduction.prefix_capacity",
+      "module": "FrameInduction",
+      "type": "∀ (w ordering : Bool) (pre rest : List Entry) (pos cap : Nat), pos + ((pre ++ rest).flatMap (emit w ordering)).length ≤ cap → cap ≤ 2147483647 → pos + (pre.flatMap (emit w ordering)).length ≤ cap ∧ pos + (pre.flatMap (emit w ordering)).length ≤ 2147483647",
+      "status": "checked",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    }
+  ],
+  "control": {
+    "module": "FrameInduction",
+    "proposition": "FrameInduction.reverseWord (0x01020304 : FrameInduction.Word) = 0x01020304",
+    "status": "false proposition rejected"
+  },
+  "sides": {
+    "parent": {
+      "path": "proofs/applications/4d8eea3a238f4ca27809ea15430d8ae85fd5778179abbfa42ca795897857bf4b.json",
+      "sha256": "4d8eea3a238f4ca27809ea15430d8ae85fd5778179abbfa42ca795897857bf4b",
+      "applicationId": "50d1bb2a787875cdb42493446c7724903350e07bdafa52843d571026c1bebb1f",
+      "revision": "e912fdd5b632267a9088507a2a6bcbc75108f381",
+      "domain": "Arbitrary finite sequences of valid records under single-record suffix premise; Java loop correspondence open beyond finite physical measurements",
+      "status": "open",
+      "firstBlocker": "arbitrary-sequence Java loop correspondence remains open beyond separately measured finite caller evidence (physical/wire/receipt.json); single-record suffix premise retained"
+    },
+    "fix": {
+      "path": "proofs/applications/109fc97088f63615fed05ebae00ef4db62f3a61a5f04f2638b1f2c68bdd2d85b.json",
+      "sha256": "109fc97088f63615fed05ebae00ef4db62f3a61a5f04f2638b1f2c68bdd2d85b",
+      "applicationId": "b0b881f0379b65ba81e8c0610fc438d380dbceea115f2349a94b8f8e0ad82fe1",
+      "revision": "0b18b3b965cedaf5eb129aa41243a44c83ca826d",
+      "domain": "Arbitrary finite sequences of valid records under single-record suffix premise; Java loop correspondence open beyond finite physical measurements",
+      "status": "open",
+      "firstBlocker": "arbitrary-sequence Java loop correspondence remains open beyond separately measured finite caller evidence (physical/wire/receipt.json); single-record suffix premise retained"
+    }
+  },
+  "firstBlocker": "arbitrary-sequence Java loop correspondence remains open beyond separately measured finite caller evidence (physical/wire/receipt.json); single-record suffix premise retained",
+  "claims": [
+    {
+      "id": "frame-induction",
+      "role": "Preservation",
+      "statement": "Check all seven FrameInduction sequence theorems (full_word, parse_suffix, word_suffix, record_suffix, entire_sequence, record_progress, prefix_capacity) with zero compiled reductions and verify Lucene 8.11.0/9.0.0 store classes and callers while keeping arbitrary-sequence Java loop correspondence explicitly open.",
+      "basis": "verification/beyond-jbmc/assurance/wire-sequence/receipt.json",
+      "domain": "Arbitrary finite sequences of valid records under single-record suffix premise; Java loop correspondence open beyond finite physical measurements",
+      "falsifier": "FrameInduction.parse [1, 2, 3] = some (0x01020304, [])",
+      "sides": {
+        "parent": {
+          "path": "proofs/applications/4d8eea3a238f4ca27809ea15430d8ae85fd5778179abbfa42ca795897857bf4b.json",
+          "sha256": "4d8eea3a238f4ca27809ea15430d8ae85fd5778179abbfa42ca795897857bf4b",
+          "applicationId": "50d1bb2a787875cdb42493446c7724903350e07bdafa52843d571026c1bebb1f",
+          "revision": "e912fdd5b632267a9088507a2a6bcbc75108f381",
+          "domain": "Arbitrary finite sequences of valid records under single-record suffix premise; Java loop correspondence open beyond finite physical measurements",
+          "status": "open",
+          "firstBlocker": "arbitrary-sequence Java loop correspondence remains open beyond separately measured finite caller evidence (physical/wire/receipt.json); single-record suffix premise retained"
+        },
+        "fix": {
+          "path": "proofs/applications/109fc97088f63615fed05ebae00ef4db62f3a61a5f04f2638b1f2c68bdd2d85b.json",
+          "sha256": "109fc97088f63615fed05ebae00ef4db62f3a61a5f04f2638b1f2c68bdd2d85b",
+          "applicationId": "b0b881f0379b65ba81e8c0610fc438d380dbceea115f2349a94b8f8e0ad82fe1",
+          "revision": "0b18b3b965cedaf5eb129aa41243a44c83ca826d",
+          "domain": "Arbitrary finite sequences of valid records under single-record suffix premise; Java loop correspondence open beyond finite physical measurements",
+          "status": "open",
+          "firstBlocker": "arbitrary-sequence Java loop correspondence remains open beyond separately measured finite caller evidence (physical/wire/receipt.json); single-record suffix premise retained"
+        }
+      }
+    }
+  ],
+  "qualifiedQuestions": [
+    {
+      "id": "frame-induction",
+      "role": "Preservation",
+      "statement": "Check all seven FrameInduction sequence theorems (full_word, parse_suffix, word_suffix, record_suffix, entire_sequence, record_progress, prefix_capacity) with zero compiled reductions and verify Lucene 8.11.0/9.0.0 store classes and callers while keeping arbitrary-sequence Java loop correspondence explicitly open.",
+      "domain": "Arbitrary finite sequences of valid records under single-record suffix premise; Java loop correspondence open beyond finite physical measurements",
+      "sides": {
+        "parent": {
+          "path": "proofs/applications/4d8eea3a238f4ca27809ea15430d8ae85fd5778179abbfa42ca795897857bf4b.json",
+          "sha256": "4d8eea3a238f4ca27809ea15430d8ae85fd5778179abbfa42ca795897857bf4b",
+          "applicationId": "50d1bb2a787875cdb42493446c7724903350e07bdafa52843d571026c1bebb1f",
+          "revision": "e912fdd5b632267a9088507a2a6bcbc75108f381",
+          "domain": "Arbitrary finite sequences of valid records under single-record suffix premise; Java loop correspondence open beyond finite physical measurements",
+          "status": "open",
+          "firstBlocker": "arbitrary-sequence Java loop correspondence remains open beyond separately measured finite caller evidence (physical/wire/receipt.json); single-record suffix premise retained"
+        },
+        "fix": {
+          "path": "proofs/applications/109fc97088f63615fed05ebae00ef4db62f3a61a5f04f2638b1f2c68bdd2d85b.json",
+          "sha256": "109fc97088f63615fed05ebae00ef4db62f3a61a5f04f2638b1f2c68bdd2d85b",
+          "applicationId": "b0b881f0379b65ba81e8c0610fc438d380dbceea115f2349a94b8f8e0ad82fe1",
+          "revision": "0b18b3b965cedaf5eb129aa41243a44c83ca826d",
+          "domain": "Arbitrary finite sequences of valid records under single-record suffix premise; Java loop correspondence open beyond finite physical measurements",
+          "status": "open",
+          "firstBlocker": "arbitrary-sequence Java loop correspondence remains open beyond separately measured finite caller evidence (physical/wire/receipt.json); single-record suffix premise retained"
+        }
+      },
+      "verdict": "open",
+      "firstOperation": "arbitrary-sequence Java loop correspondence remains open beyond separately measured finite caller evidence (physical/wire/receipt.json); single-record suffix premise retained"
+    }
+  ],
+  "primaryOutcome": "open",
+  "findings": []
+}

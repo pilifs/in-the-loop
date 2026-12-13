@@ -1,0 +1,63 @@
+{
+  "schema": "lean-kernel-recipe/v1",
+  "tool": "tool:lean-4.36.0",
+  "policy": "foundational-v1",
+  "id": "lucene-wire-records/v1",
+  "algorithm": "lucene-wire-records",
+  "property": "Big- and little-endian 32-bit word compositions, palindrome bijection, wrong-identity rejection and finite-record induction conditional on the single-record suffix law",
+  "parameters": {
+    "wordBits": 32,
+    "byteBits": 8
+  },
+  "application": "lucene-wire-records/v1",
+  "prerequisites": [
+    "original Lucene 8.11.0 and 9.0.0 store classes (DataInput, DataOutput, ByteArrayDataInput, ByteArrayDataOutput)",
+    "independent discharge of native Boolean evaluations on compatible and palindromeBijection, plus single-record suffix correspondence"
+  ],
+  "modules": [
+    {
+      "name": "WireRecords",
+      "source": "lib/benchmark/beyond-jbmc/wire/WireRecords.lean",
+      "sha256": "4a907d4740a65ac5b75aa3ba9b2e6e73386ffc345e2b00fa257b210ff83432b9",
+      "imports": [],
+      "open": [
+        "WireRecords"
+      ],
+      "universes": [
+        "u_1",
+        "u_2"
+      ]
+    }
+  ],
+  "declarations": [
+    {
+      "name": "WireRecords.fourCompositions",
+      "module": "WireRecords",
+      "type": "∀ (v : BitVec 32), readBig (big v) = v ∧ readLittle (little v) = v ∧ readBig (little v) = reverseWord v ∧ readLittle (big v) = reverseWord v"
+    },
+    {
+      "name": "WireRecords.compatible",
+      "module": "WireRecords",
+      "type": "∀ (v : BitVec 32), reverseWord v = v ↔ (big v).b0 = (big v).b3 ∧ (big v).b1 = (big v).b2"
+    },
+    {
+      "name": "WireRecords.palindromeBijection",
+      "module": "WireRecords",
+      "type": "∀ (high : BitVec 16) (v : BitVec 32), (palindrome high).extractLsb' 16 16 = high ∧ reverseWord (palindrome high) = palindrome high ∧ (reverseWord v = v → palindrome (v.extractLsb' 16 16) = v)"
+    },
+    {
+      "name": "WireRecords.wrongIdentity",
+      "module": "WireRecords",
+      "type": "reverseWord (0x01020304 : BitVec 32) ≠ 0x01020304"
+    },
+    {
+      "name": "WireRecords.finiteRecords",
+      "module": "WireRecords",
+      "type": "∀ {α : Type u_1} {β : Type u_2} (write : α → List UInt8) (read : List UInt8 → Option (β × List UInt8)) (transform : α → β) (_record : ∀ v tail, read (write v ++ tail) = some (transform v, tail)) (xs : List α) (suffix : List UInt8), readN read xs.length (xs.flatMap write ++ suffix) = some (xs.map transform, suffix)"
+    }
+  ],
+  "control": {
+    "module": "WireRecords",
+    "proposition": "WireRecords.reverseWord (0x01020304 : BitVec 32) = 0x01020304"
+  }
+}

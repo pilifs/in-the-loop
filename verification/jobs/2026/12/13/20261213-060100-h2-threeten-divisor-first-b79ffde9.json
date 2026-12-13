@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-060100-h2-threeten-divisor-first-b79ffde9",
+  "title": "H2 negative control · divisor 86,399 fails proposition matching against 86,400 while preserving valid model",
+  "description": "every signed long dividend, divisor 86400, after successful class initialization Validate each named proposition, its dependencies, the negative control and both original Java bindings.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "source:provenance"
+    ],
+    "proof-case": [
+      "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/h2-threeten-divisor-86399"
+    ]
+  },
+  "case": "h2-threeten-divisor-86399",
+  "batch": {
+    "id": "h2-threeten-divisor-86399",
+    "row": "first",
+    "work": "b79ffde9044f60c3f3925b746a1683935eba37c57dc5a10135c203fdb90c3626"
+  },
+  "submitted": {
+    "at": "2026-12-13T06:01:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "c558abe5f88f816240fa9f6c3fd3b9f22842f0b2203952fb083b7d0e54448dbf"
+    }
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "2G",
+    "memoryLimit": "4G",
+    "duration": "3m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check the registered model and original deployments",
+      "phase": "proof",
+      "run": "python3 jobs/lean.py worker verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/h2-threeten-divisor-86399/plan.json 99896bab8108d77ce8be4dbeec3ccd05fedd40f19f8efd54074b6ed7a0c833f9 first"
+    }
+  ],
+  "outputs": [
+    "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/h2-threeten-divisor-86399/runs"
+  ]
+}

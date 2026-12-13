@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-053800-h5-lz4-jvm-replay-lz4-1-7-1-e10930ec",
+  "title": "H5 · Fresh original-JVM XXH32 readback on lz4-java 1.7.1",
+  "description": "Compile examples/649-lz4-streaming-xxh32 against the pinned lz4-java 1.7.1 JAR on locked JDK 21 and replay 2,048 registered histories across seeds 0 and -1 while retaining the 262,144-history historical receipt and cold ClassLoader.loadClass boundary.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "original-jvm"
+    ],
+    "hardening": [
+      "h5-lz4-xxh32"
+    ]
+  },
+  "case": "h5-lz4-jvm-replay",
+  "batch": {
+    "id": "h5-lz4-jvm-replay",
+    "row": "lz4-1-7-1",
+    "work": "e10930ecab51b0c564f7c24e00a489c1372e5697379ee8a2c584b0a4e8238110"
+  },
+  "submitted": {
+    "by": "Brief 11 parent (agy gemini-4-neon)",
+    "at": "2026-12-13T05:38:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab"
+    }
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "2G",
+    "memoryLimit": "4G",
+    "duration": "2m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Replay registered XXH32 histories on lz4-java 1.7.1",
+      "phase": "proof",
+      "run": "python3 verification/experiments/lean-live-hardening-5/h5_jvm_replay.py 1.7.1 verification/experiments/lean-live-hardening-5/out/h5-jvm-1.7.1.json"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/lean-live-hardening-5/out/h5-jvm-1.7.1.json"
+  ]
+}

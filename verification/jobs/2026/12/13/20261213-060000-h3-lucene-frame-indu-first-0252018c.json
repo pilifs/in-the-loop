@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-060000-h3-lucene-frame-indu-first-0252018c",
+  "title": "H3b · Lucene FrameInduction foundational sequence proof and 8.11.0/9.0.0 bindings",
+  "description": "Check all seven FrameInduction sequence theorems (full_word, parse_suffix, word_suffix, record_suffix, entire_sequence, record_progress, prefix_capacity) with zero compiled reductions and verify Lucene 8.11.0/9.0.0 store classes and callers while keeping arbitrary-sequence Java loop correspondence explicitly open. Validate each named proposition, its dependencies, the negative control and both original Java bindings.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "source:provenance"
+    ],
+    "proof-case": [
+      "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-frame-induction"
+    ]
+  },
+  "case": "h3-lucene-frame-induction",
+  "batch": {
+    "id": "h3-lucene-frame-induction",
+    "row": "first",
+    "work": "0252018c7de89dbd57159b137cbeae3d1f767097c52a6820a7ad73ee134d2ea4"
+  },
+  "submitted": {
+    "at": "2026-12-13T06:00:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "6ccc761fc2f1db639e1bebccd4a76aae0230719b4789723cbf354fdc4dad1e64"
+    }
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "2G",
+    "memoryLimit": "4G",
+    "duration": "3m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check the registered model and original deployments",
+      "phase": "proof",
+      "run": "python3 jobs/lean.py worker verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-frame-induction/plan.json 07bd9759a9d6f9a39e8b4e92a243a8bd0d2ca9b984dae68fc2f319aab60248fb first"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-frame-induction/runs"
+  ]
+}

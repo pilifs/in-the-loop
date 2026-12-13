@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-053800-h2-threeten-relocate-first-5175e0ff",
+  "title": "H2 · Signed-long seconds of day (floorMod86400) on two original ThreeTen revisions",
+  "description": "every signed long dividend, divisor 86400, after successful class initialization Validate each named proposition, its dependencies, the negative control and both original Java bindings.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "source:provenance"
+    ],
+    "proof-case": [
+      "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/h2-threeten-relocated"
+    ]
+  },
+  "case": "h2-threeten-relocated",
+  "batch": {
+    "id": "h2-threeten-relocated",
+    "row": "first",
+    "work": "5175e0ff36861c5c0122d93a4cca987b8585ed481bb95d7349e6d844deada9da"
+  },
+  "submitted": {
+    "at": "2026-12-13T05:38:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "c558abe5f88f816240fa9f6c3fd3b9f22842f0b2203952fb083b7d0e54448dbf"
+    }
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "2G",
+    "memoryLimit": "4G",
+    "duration": "3m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check the registered model and original deployments",
+      "phase": "proof",
+      "run": "python3 jobs/lean.py worker verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/h2-threeten-relocated/plan.json 32ea01084d4cba93810fa0a54347f877357e9b8c0059bc3b5d1855fdee0b377b first"
+    }
+  ],
+  "outputs": [
+    "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/h2-threeten-relocated/runs"
+  ]
+}

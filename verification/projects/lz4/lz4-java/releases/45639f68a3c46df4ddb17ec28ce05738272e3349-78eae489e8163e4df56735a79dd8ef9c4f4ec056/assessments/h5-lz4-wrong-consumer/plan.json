@@ -1,0 +1,109 @@
+{
+  "schema": "project-review-plan/v1",
+  "summary": "H5 · Refuse MurmurHash3 StreamHash application to lz4-java XXH32 while keeping the valid MurmurHash3 model intact",
+  "assessment": "h5-lz4-wrong-consumer",
+  "entry": "h5-lz4-wrong-consumer",
+  "url": "https://github.com/lz4/lz4-java/compare/45639f68a3c46df4ddb17ec28ce05738272e3349...78eae489e8163e4df56735a79dd8ef9c4f4ec056",
+  "revisions": {
+    "parent": "45639f68a3c46df4ddb17ec28ce05738272e3349",
+    "fix": "78eae489e8163e4df56735a79dd8ef9c4f4ec056"
+  },
+  "verificationBatch": {
+    "name": "h5-lz4-wrong-consumer",
+    "row": "first"
+  },
+  "claims": [
+    {
+      "id": "xxh32-wrong-consumer",
+      "role": "Preservation",
+      "statement": "Offer the valid MurmurHash3 StreamHash model as a chunking proof for lz4-java XXH32 1.7.1 and 1.8.0 and verify worker-side inapplicable refusal while keeping the valid MurmurHash3 model intact, historical 262,144-history finite JVM evidence retained, and cold ClassLoader.loadClass boundaries preserved.",
+      "basis": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/stream-partitions/review.json",
+      "domain": "lz4-java 1.7.1 and 1.8.0 streaming XXH32 updates (wrong-consumer refusal against murmur3-x86-32)",
+      "falsifier": "StreamHash.oneShot [0xff] 0 = 0x79a8e694"
+    }
+  ],
+  "route": {
+    "kind": "lean-kernel",
+    "lean": {
+      "recipe": "lib/benchmark/beyond-jbmc/extended/murmur-stream.lean-recipe.json",
+      "recipeId": "murmur3-x86-32-chunks/v1",
+      "recipeSha256": "ed8b4839f03f25e29690c3316ae64b133668698c92aaaf36029e3dbdcd3f667d",
+      "algorithm": "murmur3-x86-32",
+      "readiness": "f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab",
+      "registeredAt": "2026-12-13T06:01:00Z",
+      "sides": {
+        "parent": {
+          "side": "parent",
+          "revision": "45639f68a3c46df4ddb17ec28ce05738272e3349",
+          "release": "1.7.1",
+          "algorithm": "xxh32",
+          "claim": "xxh32-wrong-consumer",
+          "domain": "lz4-java 1.7.1 and 1.8.0 streaming XXH32 updates (wrong-consumer refusal against murmur3-x86-32)",
+          "member": "net/jpountz/xxhash/StreamingXXHash32#update([BII)V",
+          "jarSha256": "f1167a45d4b8002053670ef6991ca66d1bab9dcc03e4ef00183674d2f3fb9cac",
+          "coldNativeBoundary": "java.lang.ClassLoader.loadClass(java.lang.String) at net.jpountz.xxhash.XXHashFactory.classInstance:164",
+          "required": [
+            "StreamHash.fold_blocks",
+            "StreamHash.all_partitions",
+            "StreamHash.arbitrary_stream",
+            "StreamHash.reset_stream",
+            "StreamHash.empty_negative_byte",
+            "ReleasedStream.rot13",
+            "ReleasedStream.rot15",
+            "ReleasedStream.pack1",
+            "ReleasedStream.pack2",
+            "ReleasedStream.pack3",
+            "ReleasedStream.pack4",
+            "ReleasedStream.keyed",
+            "ReleasedStream.mixed",
+            "ReleasedStream.end0",
+            "ReleasedStream.end1",
+            "ReleasedStream.end2",
+            "ReleasedStream.end3"
+          ]
+        },
+        "fix": {
+          "side": "fix",
+          "revision": "78eae489e8163e4df56735a79dd8ef9c4f4ec056",
+          "release": "1.8.0",
+          "algorithm": "xxh32",
+          "claim": "xxh32-wrong-consumer",
+          "domain": "lz4-java 1.7.1 and 1.8.0 streaming XXH32 updates (wrong-consumer refusal against murmur3-x86-32)",
+          "member": "net/jpountz/xxhash/StreamingXXHash32#update([BII)V",
+          "jarSha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef",
+          "coldNativeBoundary": "java.lang.ClassLoader.loadClass(java.lang.String) at net.jpountz.xxhash.XXHashFactory.classInstance:166",
+          "required": [
+            "StreamHash.fold_blocks",
+            "StreamHash.all_partitions",
+            "StreamHash.arbitrary_stream",
+            "StreamHash.reset_stream",
+            "StreamHash.empty_negative_byte",
+            "ReleasedStream.rot13",
+            "ReleasedStream.rot15",
+            "ReleasedStream.pack1",
+            "ReleasedStream.pack2",
+            "ReleasedStream.pack3",
+            "ReleasedStream.pack4",
+            "ReleasedStream.keyed",
+            "ReleasedStream.mixed",
+            "ReleasedStream.end0",
+            "ReleasedStream.end1",
+            "ReleasedStream.end2",
+            "ReleasedStream.end3"
+          ]
+        }
+      },
+      "reuseModel": {
+        "case": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/h1-codec-stream",
+        "reviewSha256": "32599693028fd23a6b89c5f84e6ee70d17db30b60bb33211a5fe42a30bee972d",
+        "job": "20261213-053800-h1-codec-stream-first-e5b1d58c",
+        "collectorSha256": "450181f902f0d3c9ceaa2b8a46b00f766009ecc90b9473d062979b239d3ccd48",
+        "modelReceiptSha256": "b211644a63ff0e7e69769289c03b7b85aadb3ba42699a92e6a2d65fd44bf5ce4"
+      },
+      "previous": {
+        "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/stream-partitions/review.json",
+        "sha256": "2a7bc82c3b6b18059fcd98ced3d2f5dbcb76bd67bd6555dd9da647e59e937be3"
+      }
+    }
+  }
+}

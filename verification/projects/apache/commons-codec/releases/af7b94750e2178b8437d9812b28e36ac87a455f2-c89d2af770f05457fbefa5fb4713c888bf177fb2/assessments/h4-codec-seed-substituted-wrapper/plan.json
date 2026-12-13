@@ -1,0 +1,97 @@
+{
+  "schema": "project-review-plan/v1",
+  "summary": "H4c negative control · 1.14 wrapper substituted for 1.15-locked Seed128 request fails application check",
+  "assessment": "h4-codec-seed-substituted-wrapper",
+  "entry": "h4-codec-seed-substituted-wrapper",
+  "url": "https://github.com/apache/commons-codec/compare/af7b94750e2178b8437d9812b28e36ac87a455f2...c89d2af770f05457fbefa5fb4713c888bf177fb2",
+  "revisions": {
+    "parent": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+    "fix": "c89d2af770f05457fbefa5fb4713c888bf177fb2"
+  },
+  "verificationBatch": {
+    "name": "h4-codec-seed-substituted-wrapper",
+    "row": "first"
+  },
+  "claims": [
+    {
+      "id": "seed-128",
+      "role": "Preservation",
+      "statement": "Verify Codec 1.14 unsigned delegation wrapper on parent side while reusing validated Seed128 model.",
+      "basis": "verification/beyond-jbmc/assurance/seed-sequence/receipt.json",
+      "domain": "Arbitrary 16-byte block sequences and 32-bit signed vs unsigned seed extension; arbitrary-length Java loop correspondence open",
+      "falsifier": "Seed128.output [] (Seed128.signExt (BitVec.ofInt 32 (-1))) = Seed128.output [] (Seed128.zeroExt (BitVec.ofInt 32 (-1)))"
+    },
+    {
+      "id": "substituted-wrapper",
+      "role": "Preservation",
+      "statement": "Negative control: supply the Codec 1.14 wrapper artifact to a request locked to release 1.15 (1.15-signed-wrapper) and confirm explicit substituted-wrapper refusal.",
+      "basis": "Brief 11 H4 substituted-wrapper negative trial; archive records remain intact.",
+      "domain": "Negative trial: 1.14 wrapper supplied for 1.15-locked Seed128 binding",
+      "falsifier": "Seed128.output [] (Seed128.signExt (BitVec.ofInt 32 (-1))) = Seed128.output [] (Seed128.zeroExt (BitVec.ofInt 32 (-1)))"
+    }
+  ],
+  "route": {
+    "kind": "lean-kernel",
+    "lean": {
+      "recipe": "lib/benchmark/beyond-jbmc/extended/seed-128.lean-recipe.json",
+      "recipeId": "codec-seed-128/v1",
+      "recipeSha256": "09649d42dc69dfa68f89b74a7b215ae83c601c7a7aaa01aadd837dc7171d788e",
+      "algorithm": "murmur3-x64-128-seed",
+      "readiness": "8bef26652f00e78c5e17676fd09a25b7e5b0c6116080828ca7f19ecf83ac9754",
+      "registeredAt": "2026-12-13T06:28:00Z",
+      "sides": {
+        "parent": {
+          "side": "parent",
+          "revision": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+          "release": "1.14",
+          "wrapperKind": "1.14-unsigned-delegate",
+          "algorithm": "murmur3-x64-128-seed",
+          "claim": "seed-128",
+          "domain": "Arbitrary 16-byte block sequences and 32-bit signed vs unsigned seed extension; arbitrary-length Java loop correspondence open",
+          "member": "org/apache/commons/codec/digest/MurmurHash3#hash128([BIII)[J",
+          "jarSha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
+          "archiveSha256": "9e701d13c191e2aab5fa122c3cea5e9aad873ef450dc5d6da18ffa7f72e1a7d2",
+          "jdkLockPath": "verification/setups/formal-verification-opportunities/input-lock.json",
+          "jdkLockSha256": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee",
+          "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+          "required": [
+            "Seed128.step_inj",
+            "Seed128.avalanche_inj",
+            "Seed128.output_inj",
+            "Seed128.signed_seed_boundary"
+          ]
+        },
+        "fix": {
+          "side": "fix",
+          "revision": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
+          "release": "1.15",
+          "observedRelease": "1.14",
+          "wrapperKind": "1.15-signed-wrapper",
+          "algorithm": "murmur3-x64-128-seed",
+          "claim": "substituted-wrapper",
+          "domain": "Negative trial: 1.14 wrapper supplied for 1.15-locked Seed128 binding",
+          "member": "org/apache/commons/codec/digest/MurmurHash3#hash128([BIII)[J",
+          "jarSha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63",
+          "observedJarSha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
+          "archiveSha256": "9e701d13c191e2aab5fa122c3cea5e9aad873ef450dc5d6da18ffa7f72e1a7d2",
+          "jdkLockPath": "verification/setups/formal-verification-opportunities/input-lock.json",
+          "jdkLockSha256": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee",
+          "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+          "required": [
+            "Seed128.step_inj",
+            "Seed128.avalanche_inj",
+            "Seed128.output_inj",
+            "Seed128.signed_seed_boundary"
+          ]
+        }
+      },
+      "reuseModel": {
+        "case": "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/h4-codec-seed-113-114",
+        "reviewSha256": "785c110fdbbee151c2ceaed38efb866b03164d61ce4c3073222a0baed8763d92",
+        "job": "20261213-060000-h4-codec-seed-113-11-first-8e030315",
+        "collectorSha256": "28e9d092edc9b329e32e6f4219b17dbcad9e9fdd8c6922baaa4e0f837197aea7",
+        "modelReceiptSha256": "00b4e4877f3aac9b8ba66505ca23747539472a64d43efb1c644a7ae34362e2c3"
+      }
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-053800-h1-codec-stream-first-e5b1d58c",
+  "title": "H1 · MurmurHash3 stream partitions on two original Commons Codec revisions (1.14 → 1.15)",
+  "description": "For every non-null byte array of length at most eight, valid offset and length, every admitted split and int seed, two updates agree with one-shot on both end calls and preserve the whole input. Invalid slice or split returns true as in the caller. Validate each named proposition, its dependencies, the negative control and both original Java bindings.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "source:provenance"
+    ],
+    "proof-case": [
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/h1-codec-stream"
+    ]
+  },
+  "case": "h1-codec-stream",
+  "batch": {
+    "id": "h1-codec-stream",
+    "row": "first",
+    "work": "e5b1d58c0ff96e82fbfe2139ebf0fdc7f530e7f6851551db898fbbcca642b3d3"
+  },
+  "submitted": {
+    "at": "2026-12-13T05:38:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5"
+    }
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "2G",
+    "memoryLimit": "4G",
+    "duration": "3m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check the registered model and original deployments",
+      "phase": "proof",
+      "run": "python3 jobs/lean.py worker verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/h1-codec-stream/plan.json 3e379c4357c1aef091b5093747d9ccff8550fe325e868c0f82571defd3b694b9 first"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/h1-codec-stream/runs"
+  ]
+}

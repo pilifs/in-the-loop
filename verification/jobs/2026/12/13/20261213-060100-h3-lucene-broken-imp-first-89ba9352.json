@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-060100-h3-lucene-broken-imp-first-89ba9352",
+  "title": "H3 negative control · distinguish broken import (missing import) from rejected false identity",
+  "description": "Negative control: inject an unrelated missing import into WireRecords Control.lean and confirm the job reports missing import rather than false proposition rejected. Validate each named proposition, its dependencies, the negative control and both original Java bindings.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "source:provenance"
+    ],
+    "proof-case": [
+      "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-broken-import"
+    ]
+  },
+  "case": "h3-lucene-broken-import",
+  "batch": {
+    "id": "h3-lucene-broken-import",
+    "row": "first",
+    "work": "89ba9352b4dd9f198dead31c6c4dea05a6d39c7138803ba4002ecba15480e06e"
+  },
+  "submitted": {
+    "at": "2026-12-13T06:01:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "6ccc761fc2f1db639e1bebccd4a76aae0230719b4789723cbf354fdc4dad1e64"
+    }
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "2G",
+    "memoryLimit": "4G",
+    "duration": "3m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check the registered model and original deployments",
+      "phase": "proof",
+      "run": "python3 jobs/lean.py worker verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-broken-import/plan.json 45b16809f18e3636484efd16358327d2d3c8652a59995c781c6936b87749d8f3 first"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-broken-import/runs"
+  ],
+  "supersedes": "20261213-060100-h3-lucene-broken-imp-first-da56c875"
+}

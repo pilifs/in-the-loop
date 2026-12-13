@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-062931-h1-replay-j11-j12-tests-min-rules-java-m",
+  "title": "H1 · Replay J11/J12 tests.min rules, Java minima, Lean failure gates, and reverse-order collection",
+  "description": "Replay old tests.min=40 vs J12 per-step promises on private copies of real Dec 5 setup logs, confirm J11/J12 source commits, confirm missing Lean artifact and missing declaration fail their gates, and verify reverse-arrival-order collection and duplicate redelivery on Brief-10-format receipts.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "hardening": [
+      "h1-h2-controls"
+    ]
+  },
+  "case": "h1-h2-controls",
+  "batch": {
+    "id": "h1-h2-controls",
+    "row": "h1-controls",
+    "work": "dc0cf1db899b4fac1f3a97b360c77948f1d4ec153c146a066644b161eee6397c"
+  },
+  "submitted": {
+    "by": "Brief 11 parent (agy gemini-4-neon)",
+    "at": "2026-12-13T06:29:31+00:00",
+    "session": "e8f44f09-b8e5-4866-bcdc-de8b1923af95",
+    "run": "single-in-the-loop-lean-live-hardening-5"
+  },
+  "needs": [
+    {
+      "readiness": "aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5"
+    }
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "2G",
+    "memoryLimit": "4G",
+    "duration": "3m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Run H1 private-copy setup, gate, and arrival-order controls",
+      "phase": "proof",
+      "run": "python3 verification/experiments/lean-live-hardening-5/h1_h2_controls.py h1 verification/experiments/lean-live-hardening-5/records/h1-controls.json"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/lean-live-hardening-5/records/h1-controls.json"
+  ],
+  "supersedes": "20261213-053800-h1-h2-controls-h1-controls-dc0cf1db"
+}

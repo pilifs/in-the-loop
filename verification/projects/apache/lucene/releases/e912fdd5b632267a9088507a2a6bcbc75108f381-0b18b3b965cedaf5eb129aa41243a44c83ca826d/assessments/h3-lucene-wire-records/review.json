@@ -1,0 +1,202 @@
+{
+  "schema": "project-pr-review/v1",
+  "evidenceKind": "lean-kernel/v1",
+  "kind": "release",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/lucene/compare/e912fdd5b632267a9088507a2a6bcbc75108f381...0b18b3b965cedaf5eb129aa41243a44c83ca826d",
+  "assessment": "h3-lucene-wire-records",
+  "revisions": {
+    "parent": "e912fdd5b632267a9088507a2a6bcbc75108f381",
+    "fix": "0b18b3b965cedaf5eb129aa41243a44c83ca826d"
+  },
+  "recipe": "lucene-wire-records/v1",
+  "attempts": [
+    {
+      "job": "20261213-060000-h3-lucene-wire-recor-first-a11b716f",
+      "attempt": "20261213-060000-h3-lucene-wire-recor-first-a11b716f.001.45cc12",
+      "source": "49fde627465f03f1dc2e0f58bff858531e3c2f2e",
+      "collectorSha256": "08681f85de6378fd1a568d856e0bf310f224842fac6b0b5b8a0af69caf4c5b98",
+      "collector": "verification/results/2026/12/13/20261213-060000-h3-lucene-wire-recor-first-a11b716f/result.json",
+      "startedAt": "2026-12-13T06:12:28+00:00",
+      "finishedAt": "2026-12-13T06:13:52+00:00",
+      "run": "completed",
+      "firstBlocker": "WireRecords.compatible: additional dependency",
+      "receipts": {
+        "model": {
+          "path": "proofs/models/6b6742e584cfd011314d854e350c532329c6a174bd2d49c851eb8526f2244b31.json",
+          "sha256": "6b6742e584cfd011314d854e350c532329c6a174bd2d49c851eb8526f2244b31"
+        },
+        "parent": {
+          "path": "proofs/applications/ed92b19fd00d4a6b6f51052d31a73dc79bfc41e008437d15dfec026c7aa0265c.json",
+          "sha256": "ed92b19fd00d4a6b6f51052d31a73dc79bfc41e008437d15dfec026c7aa0265c"
+        },
+        "fix": {
+          "path": "proofs/applications/4eb589c0c59e6e5513d6cbe60038287c953fee32405acaffbd9002bf173721fe.json",
+          "sha256": "4eb589c0c59e6e5513d6cbe60038287c953fee32405acaffbd9002bf173721fe"
+        }
+      },
+      "raw": "runs/20261213-060000-h3-lucene-wire-recor-first-a11b716f/model.json"
+    }
+  ],
+  "state": "reported",
+  "metrics": {
+    "attempts": 1,
+    "declarations": 5,
+    "checked": 3,
+    "qualifiedSides": 0
+  },
+  "previous": {
+    "path": "verification/beyond-jbmc/assurance/wire-calculus.json",
+    "sha256": "2807a5e6f80678e40edcd2ecb03610485fe02ee2aa5aa61b8cf17e7713855158"
+  },
+  "run": "completed",
+  "model": {
+    "path": "proofs/models/6b6742e584cfd011314d854e350c532329c6a174bd2d49c851eb8526f2244b31.json",
+    "sha256": "6b6742e584cfd011314d854e350c532329c6a174bd2d49c851eb8526f2244b31",
+    "id": "45cbbe316e85b3397d2be040947468c36f6eede5e93a211d7b7f0a66a86192d4"
+  },
+  "declarations": [
+    {
+      "name": "WireRecords.fourCompositions",
+      "module": "WireRecords",
+      "type": "∀ (v : BitVec 32), readBig (big v) = v ∧ readLittle (little v) = v ∧ readBig (little v) = reverseWord v ∧ readLittle (big v) = reverseWord v",
+      "status": "checked",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "WireRecords.compatible",
+      "module": "WireRecords",
+      "type": "∀ (v : BitVec 32), reverseWord v = v ↔ (big v).b0 = (big v).b3 ∧ (big v).b1 = (big v).b2",
+      "status": "additional dependency",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "WireRecords.compatible._native.bv_decide.ax_1_5": "native evaluation",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "WireRecords.palindromeBijection",
+      "module": "WireRecords",
+      "type": "∀ (high : BitVec 16) (v : BitVec 32), (palindrome high).extractLsb' 16 16 = high ∧ reverseWord (palindrome high) = palindrome high ∧ (reverseWord v = v → palindrome (v.extractLsb' 16 16) = v)",
+      "status": "additional dependency",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "WireRecords.palindromeBijection._native.bv_decide.ax_1_5": "native evaluation",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "WireRecords.wrongIdentity",
+      "module": "WireRecords",
+      "type": "reverseWord (0x01020304 : BitVec 32) ≠ 0x01020304",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "WireRecords.finiteRecords",
+      "module": "WireRecords",
+      "type": "∀ {α : Type u_1} {β : Type u_2} (write : α → List UInt8) (read : List UInt8 → Option (β × List UInt8)) (transform : α → β) (_record : ∀ v tail, read (write v ++ tail) = some (transform v, tail)) (xs : List α) (suffix : List UInt8), readN read xs.length (xs.flatMap write ++ suffix) = some (xs.map transform, suffix)",
+      "status": "checked",
+      "dependencies": {
+        "propext": "foundational"
+      }
+    }
+  ],
+  "control": {
+    "module": "WireRecords",
+    "proposition": "WireRecords.reverseWord (0x01020304 : BitVec 32) = 0x01020304",
+    "status": "false proposition rejected"
+  },
+  "sides": {
+    "parent": {
+      "path": "proofs/applications/ed92b19fd00d4a6b6f51052d31a73dc79bfc41e008437d15dfec026c7aa0265c.json",
+      "sha256": "ed92b19fd00d4a6b6f51052d31a73dc79bfc41e008437d15dfec026c7aa0265c",
+      "applicationId": "84788b5570e8f6c2e836e19cee1f78cc5a2d1cbd88c93cdabbe4c3484fff1397",
+      "revision": "e912fdd5b632267a9088507a2a6bcbc75108f381",
+      "domain": "All 32-bit wire words and arbitrary finite record lists under single-record suffix premise",
+      "status": "open",
+      "firstBlocker": "WireRecords.compatible: additional dependency (WireRecords.compatible._native.bv_decide.ax_1_5)"
+    },
+    "fix": {
+      "path": "proofs/applications/4eb589c0c59e6e5513d6cbe60038287c953fee32405acaffbd9002bf173721fe.json",
+      "sha256": "4eb589c0c59e6e5513d6cbe60038287c953fee32405acaffbd9002bf173721fe",
+      "applicationId": "60c211bb5594dc799c2681a0328b26f86f31cfee76964b3ebd2a1e6e4f042377",
+      "revision": "0b18b3b965cedaf5eb129aa41243a44c83ca826d",
+      "domain": "All 32-bit wire words and arbitrary finite record lists under single-record suffix premise",
+      "status": "open",
+      "firstBlocker": "WireRecords.compatible: additional dependency (WireRecords.compatible._native.bv_decide.ax_1_5)"
+    }
+  },
+  "firstBlocker": "WireRecords.compatible: additional dependency (WireRecords.compatible._native.bv_decide.ax_1_5)",
+  "claims": [
+    {
+      "id": "wire-records",
+      "role": "Preservation",
+      "statement": "Check all five WireRecords exports (fourCompositions, compatible, palindromeBijection, wrongIdentity, finiteRecords), isolating native-evaluation axioms individually under foundational-v1 and binding Lucene 8.11.0 and 9.0.0 original store classes.",
+      "basis": "verification/beyond-jbmc/assurance/wire-calculus.json",
+      "domain": "All 32-bit wire words and arbitrary finite record lists under single-record suffix premise",
+      "falsifier": "WireRecords.reverseWord (0x01020304#32) = 0x01020304#32",
+      "sides": {
+        "parent": {
+          "path": "proofs/applications/ed92b19fd00d4a6b6f51052d31a73dc79bfc41e008437d15dfec026c7aa0265c.json",
+          "sha256": "ed92b19fd00d4a6b6f51052d31a73dc79bfc41e008437d15dfec026c7aa0265c",
+          "applicationId": "84788b5570e8f6c2e836e19cee1f78cc5a2d1cbd88c93cdabbe4c3484fff1397",
+          "revision": "e912fdd5b632267a9088507a2a6bcbc75108f381",
+          "domain": "All 32-bit wire words and arbitrary finite record lists under single-record suffix premise",
+          "status": "open",
+          "firstBlocker": "WireRecords.compatible: additional dependency (WireRecords.compatible._native.bv_decide.ax_1_5)"
+        },
+        "fix": {
+          "path": "proofs/applications/4eb589c0c59e6e5513d6cbe60038287c953fee32405acaffbd9002bf173721fe.json",
+          "sha256": "4eb589c0c59e6e5513d6cbe60038287c953fee32405acaffbd9002bf173721fe",
+          "applicationId": "60c211bb5594dc799c2681a0328b26f86f31cfee76964b3ebd2a1e6e4f042377",
+          "revision": "0b18b3b965cedaf5eb129aa41243a44c83ca826d",
+          "domain": "All 32-bit wire words and arbitrary finite record lists under single-record suffix premise",
+          "status": "open",
+          "firstBlocker": "WireRecords.compatible: additional dependency (WireRecords.compatible._native.bv_decide.ax_1_5)"
+        }
+      }
+    }
+  ],
+  "qualifiedQuestions": [
+    {
+      "id": "wire-records",
+      "role": "Preservation",
+      "statement": "Check all five WireRecords exports (fourCompositions, compatible, palindromeBijection, wrongIdentity, finiteRecords), isolating native-evaluation axioms individually under foundational-v1 and binding Lucene 8.11.0 and 9.0.0 original store classes.",
+      "domain": "All 32-bit wire words and arbitrary finite record lists under single-record suffix premise",
+      "sides": {
+        "parent": {
+          "path": "proofs/applications/ed92b19fd00d4a6b6f51052d31a73dc79bfc41e008437d15dfec026c7aa0265c.json",
+          "sha256": "ed92b19fd00d4a6b6f51052d31a73dc79bfc41e008437d15dfec026c7aa0265c",
+          "applicationId": "84788b5570e8f6c2e836e19cee1f78cc5a2d1cbd88c93cdabbe4c3484fff1397",
+          "revision": "e912fdd5b632267a9088507a2a6bcbc75108f381",
+          "domain": "All 32-bit wire words and arbitrary finite record lists under single-record suffix premise",
+          "status": "open",
+          "firstBlocker": "WireRecords.compatible: additional dependency (WireRecords.compatible._native.bv_decide.ax_1_5)"
+        },
+        "fix": {
+          "path": "proofs/applications/4eb589c0c59e6e5513d6cbe60038287c953fee32405acaffbd9002bf173721fe.json",
+          "sha256": "4eb589c0c59e6e5513d6cbe60038287c953fee32405acaffbd9002bf173721fe",
+          "applicationId": "60c211bb5594dc799c2681a0328b26f86f31cfee76964b3ebd2a1e6e4f042377",
+          "revision": "0b18b3b965cedaf5eb129aa41243a44c83ca826d",
+          "domain": "All 32-bit wire words and arbitrary finite record lists under single-record suffix premise",
+          "status": "open",
+          "firstBlocker": "WireRecords.compatible: additional dependency (WireRecords.compatible._native.bv_decide.ax_1_5)"
+        }
+      },
+      "verdict": "open",
+      "firstOperation": "WireRecords.compatible: additional dependency (WireRecords.compatible._native.bv_decide.ax_1_5)"
+    }
+  ],
+  "primaryOutcome": "open",
+  "findings": []
+}

@@ -1,0 +1,86 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "lean-live-hardening-inputs",
+  "title": "Expose pinned Lucene 8.11.0/9.0.0, Commons Codec 1.13/1.14/1.15, JDK 21, and Lean 4.36.0 to offline Lean proof workers",
+  "created": "2026-12-13T05:38:00+00:00",
+  "submitted": {
+    "by": "Brief 11 (in-the-loop-lean-live-hardening-5) mid-run /run-setup for H3 Lucene 8.11/9.0 and H4 Codec 1.13/1.14/1.15 Lean-equipped readiness"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "lean-live-hardening-inputs"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "lucene-wire-inputs-wire-jars-and-lean",
+      "override": {
+        "title": "lucene-wire-inputs: wire-jars-and-lean on the prepared inputs",
+        "case": "lucene-wire-inputs",
+        "description": "A task of the setup lean-live-hardening-inputs (request verification/setups/lean-live-hardening-inputs/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/6ccc761fc2f1db639e1bebccd4a76aae0230719b4789723cbf354fdc4dad1e64.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "6ccc761fc2f1db639e1bebccd4a76aae0230719b4789723cbf354fdc4dad1e64"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "verify-lucene-wire-inputs",
+            "run": "mkdir -p verification/setups/lean-live-hardening-inputs/out/lucene-wire-inputs/wire-jars-and-lean && export ITL_READINESS_OUT=\"$PWD/verification/setups/lean-live-hardening-inputs/out/lucene-wire-inputs/wire-jars-and-lean\" && python3 verification/setups/lean-live-hardening-inputs/inspect_inputs.py lucene",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/lean-live-hardening-inputs/out/lucene-wire-inputs/wire-jars-and-lean/lucene-wire.json"
+        ],
+        "resources": {
+          "cpus": 1,
+          "memory": "1G",
+          "duration": "2m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
+      "row": "codec-seed-inputs-seed-jars-and-lean",
+      "override": {
+        "title": "codec-seed-inputs: seed-jars-and-lean on the prepared inputs",
+        "case": "codec-seed-inputs",
+        "description": "A task of the setup lean-live-hardening-inputs (request verification/setups/lean-live-hardening-inputs/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/8bef26652f00e78c5e17676fd09a25b7e5b0c6116080828ca7f19ecf83ac9754.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "8bef26652f00e78c5e17676fd09a25b7e5b0c6116080828ca7f19ecf83ac9754"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "verify-codec-seed-inputs",
+            "run": "mkdir -p verification/setups/lean-live-hardening-inputs/out/codec-seed-inputs/seed-jars-and-lean && export ITL_READINESS_OUT=\"$PWD/verification/setups/lean-live-hardening-inputs/out/codec-seed-inputs/seed-jars-and-lean\" && python3 verification/setups/lean-live-hardening-inputs/inspect_inputs.py codec",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/lean-live-hardening-inputs/out/codec-seed-inputs/seed-jars-and-lean/codec-seed.json"
+        ],
+        "resources": {
+          "cpus": 1,
+          "memory": "1G",
+          "duration": "2m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    }
+  ]
+}

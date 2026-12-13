@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a26d76-d8fc-7552-9a77-685c63367850",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "You are the pre-landing FIXER / REVIEW AGENT for `llm-dlc/loops/16-durable-brief-records.md`. You are reviewing the unlanded commits `da9e9dfdec26..9e9c8e8f1214` produced by `durable-brief-records` in",
   "client": {
@@ -12,35 +12,45 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-13T03:33:55.716Z",
-  "ended": "2026-12-13T04:00:07.027Z",
-  "duration_seconds": 1571,
+  "ended": "2026-12-13T07:40:11.719Z",
+  "duration_seconds": 14776,
   "stats": {
-    "turns": 2,
-    "api_calls": 183,
-    "tool_calls": 325,
-    "tool_errors": 2,
+    "turns": 3,
+    "api_calls": 263,
+    "tool_calls": 482,
+    "tool_errors": 4,
     "compactions": 1,
     "peak_context_tokens": 301370,
     "usage": {
-      "input_tokens": 306989,
-      "output_tokens": 45723,
-      "cache_read_input_tokens": 36330624,
+      "input_tokens": 500287,
+      "output_tokens": 72578,
+      "cache_read_input_tokens": 49517824,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 180,
-    "Bash": 125,
-    "apply_patch": 20
+    "exec": 259,
+    "Bash": 192,
+    "apply_patch": 31
   },
   "files_touched": [
+    "ARCHITECTURE.md",
+    "jobs/lean.md",
+    "lib/python/lean_application.py",
     "llm-dlc/durable-briefs.md",
     "llm-dlc/loops/16-durable-brief-records.md",
+    "llm-dlc/loops/in-the-loop-lean-live-hardening-5-brief-results.md",
+    "llm-dlc/loops/in-the-loop-lean-live-hardening-5-brief.md",
     "llm-dlc/tools/brief_queue.py",
     "llm-dlc/tools/brief_records.py",
     "llm-dlc/tools/durable_brief.py",
+    "llm-dlc/tools/project_lean.py",
     "llm-dlc/tools/single_run.py",
-    "llm-dlc/tools/test_durable_brief.py"
+    "llm-dlc/tools/test_durable_brief.py",
+    "llm-dlc/tools/test_project_lean.py",
+    "verification/experiments/lean-live-hardening-5/h1_h2_controls.py",
+    "verification/experiments/lean-live-hardening-5/h5_jvm_replay.py",
+    "verification/experiments/lean-live-hardening-5/readback.py"
   ],
   "context_windows": [
     {
@@ -60,24 +70,24 @@
     {
       "index": 1,
       "started": "2026-12-13T03:57:42.447Z",
-      "ended": "2026-12-13T04:00:07.027Z",
-      "turns": 1,
-      "api_calls": 20,
+      "ended": "2026-12-13T07:40:11.719Z",
+      "turns": 2,
+      "api_calls": 100,
       "usage": {
-        "input_tokens": 40801,
-        "output_tokens": 3422,
-        "cache_read_input_tokens": 718976,
+        "input_tokens": 234099,
+        "output_tokens": 30277,
+        "cache_read_input_tokens": 13906176,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 49960
+      "peak_context_tokens": 222648
     }
   ],
   "log": {
-    "sha256": "83c12e6b665fd51e1b3045c2f40339e011ee414d73830dca973c4355b9d112a7",
-    "bytes": 3771061,
-    "lines": 1430,
-    "gzip_bytes": 720857,
-    "path": "llm-dlc/traces/01a26d76-d8fc-7552-9a77-685c63367850/logs/83c12e6b665fd51e1b3045c2f40339e011ee414d73830dca973c4355b9d112a7.jsonl.gz"
+    "sha256": "daa74434a1dbd7922e9fb9530d06cb2b225500d87ed141d3d4fd5e4b37abad5b",
+    "bytes": 5389463,
+    "lines": 2035,
+    "gzip_bytes": 991384,
+    "path": "llm-dlc/traces/01a26d76-d8fc-7552-9a77-685c63367850/logs/daa74434a1dbd7922e9fb9530d06cb2b225500d87ed141d3d4fd5e4b37abad5b.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -120,19 +130,57 @@
       "summary": "Record pre-landing fixes and follow-ups for Brief 16",
       "body": "List the four fixes, their verification and the remaining live, recovery and transfer checks in the commissioned brief. The changed-test selector passed all 19 durable brief tests on the updated file. Verified that the queue header and the review notes still parse separately.",
       "log_sha256": "b8731b3961b9aa93b58e00590782ac5aa345d25b7280786201fe8f5c84103373"
+    },
+    {
+      "change_id": "lypquptpmywnzztswplzsvwvrsnxmurn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check Lean control diagnostics and Java grades on publication",
+      "body": "Verify retained sources and missing-import diagnostics even when the control failed. Refuse a Java qualification that contradicts its correspondence evidence, and check the visible control, both sides and counts when reopening a review. Update the architecture map and test costs. All 22 Lean and architecture tests and cost lint passed. Rebuilt all 11 Brief 11 reviews from the original collectors at 3b97ab42ec2d in a temporary directory, including duplicate H1 delivery. Each matched the saved review, and three Brief 10 reviews reopened.",
+      "log_sha256": "475d820aee32dac55980bc711c3a5a65e73049e7102c7c4a47aff51e51bf6386"
+    },
+    {
+      "change_id": "vnmrukqnnuoxqpxmpwyloosvltzustwy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Verify the named wire and seed members in Lean applications",
+      "body": "Reject an unrelated Lucene or Codec member before returning binding evidence and check the JDK lock path relative to the source tree. Count all four writer and reader observations in the original JVM receipt. All 23 Lean and architecture tests and cost lint passed. The 11 collector replays and three historical readbacks still agree. Frozen receipts were left unchanged.",
+      "log_sha256": "20f6a5ae1c1c2474752053224c1adffcdec9e9e34e3694d2cc8eed2e172e6330"
+    },
+    {
+      "change_id": "xquwlvtxxxrvrwmxzyzrwwqzovxyxrun",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Verify the archived Lean outcomes and requested readback cases",
+      "body": "Read the three historical Codec outcomes and both XXH32 grids from their original archived attempts, require the expected number of histories per fresh slice, and reject missing or ambiguous requested assessments. The 34 Lean, architecture and inventory tests passed with cost lint. The second-workspace reader reproduced all 11 records and the selected refusal at 4a42eab7241f with only the readback time changed.",
+      "log_sha256": "c4b739a5070917f39ad396142b6bdea0613e1a7530d16f517e245c09a5aa81a5"
+    },
+    {
+      "change_id": "onkqvoztxkrysrnrzyktwqmnqqxsvxvy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the Lean hardening review and qualify the overlap evidence",
+      "body": "Separate the five primary job successes from first-attempt control outcomes, and distinguish overlapping proof jobs from sequential writer recovery. Record the remaining Lucene readiness mismatch, the real two-receipt Codec replay and all pre-landing fixes. Checked 28 collected jobs, the brief header, review note extraction and local links. All seven tests selected by test_costs.py run --changed passed.",
+      "log_sha256": "daa74434a1dbd7922e9fb9530d06cb2b225500d87ed141d3d4fd5e4b37abad5b"
     }
   ],
   "logs": {
+    "20f6a5ae1c1c2474752053224c1adffcdec9e9e34e3694d2cc8eed2e172e6330": {
+      "bytes": 5023063,
+      "lines": 1789,
+      "gzip_bytes": 937735,
+      "url": null
+    },
+    "475d820aee32dac55980bc711c3a5a65e73049e7102c7c4a47aff51e51bf6386": {
+      "bytes": 4891230,
+      "lines": 1684,
+      "gzip_bytes": 917977,
+      "url": null
+    },
     "790983ff4ef1edb7da3b557e8b05f7964c542b7fa5204f50e2bd99548118a306": {
       "bytes": 3096558,
       "lines": 1175,
       "gzip_bytes": 589892,
-      "url": null
-    },
-    "83c12e6b665fd51e1b3045c2f40339e011ee414d73830dca973c4355b9d112a7": {
-      "bytes": 3771061,
-      "lines": 1430,
-      "gzip_bytes": 720857,
       "url": null
     },
     "96059e1bcc14f7fdde2776d0aa4363dedf15de1f0efacfe287ce84a3ade91f2d": {
@@ -151,6 +199,18 @@
       "bytes": 3166134,
       "lines": 1242,
       "gzip_bytes": 598622,
+      "url": null
+    },
+    "c4b739a5070917f39ad396142b6bdea0613e1a7530d16f517e245c09a5aa81a5": {
+      "bytes": 5167535,
+      "lines": 1906,
+      "gzip_bytes": 957467,
+      "url": null
+    },
+    "daa74434a1dbd7922e9fb9530d06cb2b225500d87ed141d3d4fd5e4b37abad5b": {
+      "bytes": 5389463,
+      "lines": 2035,
+      "gzip_bytes": 991384,
       "url": null
     },
     "eccb30958b72a84ebe6beeb965927255c51863fa27e9543f449d9b662ad8a597": {

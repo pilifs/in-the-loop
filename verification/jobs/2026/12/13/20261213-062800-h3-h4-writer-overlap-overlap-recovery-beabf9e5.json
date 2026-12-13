@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-062800-h3-h4-writer-overlap-overlap-recovery-beabf9e5",
+  "title": "H3/H4 · Overlap H3 FrameInduction landing with interrupted H4 Seed128 writer, recover once, redeliver idempotently, and reopen in second checkout",
+  "description": "Use the real Cycle 2 collector receipts for H3 (FrameInduction) and H4 (Seed128) in an isolated canonical writer. Crash H4 after its validated model is durable and before LINE updates, land H3 while H4's lease is active, resume H4 after lease expiry, redeliver H4 twice, confirm Check.lean same-basename distinct hashes and H5 submission-time plan_at refusal, and reopen both from a fresh offline Git clone.",
+  "purpose": "test",
+  "workload": "generic",
+  "case": "h3-h4-writer-overlap",
+  "batch": {
+    "id": "h3-h4-writer-overlap",
+    "row": "overlap-recovery",
+    "work": "beabf9e5cd8a6f27ab08f4dab7d15b9b3cb9039d3843d545374e3797f83ea6e5"
+  },
+  "submitted": {
+    "by": "Brief 11 parent (agy gemini-4-neon)",
+    "at": "2026-12-13T06:28:00+00:00"
+  },
+  "requires": [
+    "git",
+    "jj",
+    "python3"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "1G",
+    "memoryLimit": "2G",
+    "duration": "2m",
+    "timeout": "8m",
+    "disk": "650M"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Run H3/H4 staging-writer overlap, recovery, and second-workspace verification",
+      "phase": "test",
+      "run": "python3 verification/experiments/lean-live-hardening-5/publication_overlap.py"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/lean-live-hardening-5/records/h3-h4-writer-overlap.json"
+  ]
+}
