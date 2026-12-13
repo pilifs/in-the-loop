@@ -53,6 +53,7 @@ import hashlib
 import json
 import os
 import secrets
+import subprocess
 import sys
 import zipfile
 from pathlib import Path
@@ -73,7 +74,39 @@ def is_archive(path: Path | str) -> bool:
     return str(path).lower().endswith(SUFFIXES)
 
 
+def _native(path: Path, listed: bool):
+    """Read the same canonical record from the installed checker, if available.
+
+    Bootstrapping and old checker trees still need the standard-library reader.
+    Python also handles CP437 names and compression outside the JAR subset.
+    """
+    binary = Path(os.environ.get("JVMCONTRACT") or Path(__file__).resolve().parents[1] / "lib/target/release/jvmcontract")
+    if not binary.is_file():
+        return None
+    try:
+        proc = subprocess.run([binary, "archive-id", "--json", *(["--members"] if listed else []), "--", path],
+                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=False)
+        if proc.returncode:
+            return None
+        record = json.loads(proc.stdout)
+        if not isinstance(record, dict) or record.pop("schema", None) != "jvmcontract-archive-id/v1":
+            return None
+        if (record.get("bytes") != Path(path).stat().st_size or not isinstance(record.get("entries"), dict)
+                or not isinstance(record.get("sha256"), str) or len(record["sha256"]) != 64):
+            return None
+        if listed and (not isinstance(record.get("members"), dict) or len(record["members"]) != record["entries"].get("count")):
+            return None
+        return record
+    except (OSError, ValueError):
+        return None
+
+
 def members(path: Path) -> dict[str, str]:
+    native = _native(path, True)
+    return native["members"] if native else _python_members(path)
+
+
+def _python_members(path: Path) -> dict[str, str]:
     """Every entry of an archive by its name, with the SHA-256 of its bytes (a folder's entry has none: the digest
     of nothing). Raises ValueError for a file that is no archive, or that holds one name twice: which of the two a
     class loader takes is then not something a list of names can say."""
@@ -197,20 +230,28 @@ def entries(path: Path) -> dict | None:
     """An archive's entries digest, or None for a file that cannot be read as one (the record then has its bytes'
     digest alone, and it can be bound at that level only)."""
     try:
-        return entries_of(members(path))
+        native = _native(path, False)
+        return native["entries"] if native else entries_of(_python_members(path))
     except ValueError:
         return None
 
 
 def identity(path: Path, with_members: bool = False) -> dict:
     """An archive's record: its bytes' digest, its size and its entries digest; with `with_members`, every entry too."""
+    native = _native(path, with_members)
+    if native:
+        return native
+    return _python_identity(path, with_members)
+
+
+def _python_identity(path: Path, with_members: bool = False) -> dict:
     h = hashlib.sha256()
     with open(path, "rb") as f:
         for block in iter(lambda: f.read(1 << 20), b""):
             h.update(block)
     record = {"sha256": h.hexdigest(), "bytes": Path(path).stat().st_size}
     try:
-        listed = members(path)
+        listed = _python_members(path)
     except ValueError as e:
         return {**record, "entries": None, "unreadable": str(e)}
     return {**record, "entries": entries_of(listed), **({"members": listed} if with_members else {})}

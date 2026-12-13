@@ -104,6 +104,12 @@ python3 verification/experiments/jvmcontract-18/pr_gates.py json-1083-fragment
 
 `2f0257db8e6b92c15d81fa07447ccb311db2bf47` introduced the [batch interface](../../lib/README.md#independent-native-batches) and changed the encoding. Affected run `10d0dfccf25b43399d3b68bf2832bf5d` passed 166 groups with 3,703 clean checks and 24 skips. The 62 process-management checks in test_fork_record passed on the test runner's verified retry after a client cleanup error. The separate Python validator confirmed 96 generated calls and 24 admissions in a small guard fixture.
 
+## Scoped proving and archive verification
+
+`944d0774854de42fcc2258b34a6b2ac5d295736b` introduced [scoped properties](../../lib/README.md#scoped-native-properties), same-package histories and access checks. Test run `5cc4aee36c954f7c9bfc591c61ca8950` passed 1,314 checks across 77 targets, with 19 skips. The CLI test uses a protected method, cuts, a precondition excluding the call, an abstract return, a PrintWriter and a deliberately false assertion witnessed on the JVM.
+
+Archive job `20261213-090847-jvmcontract-18-archi-xtable-ec54ce82` compares both orders of native and Python processing against the original [XTable fix bundle](../../verification/experiments/jvmcontract-18/xtable.json). [Measurement protocol](../../verification/experiments/jvmcontract-18/archive_bench.py)
+
 ## Stopping point
 
 Open. Matched measurements, migration work and watcher landing are outstanding. The original failed PR proofs remain closed for this run. Later code changes and unit controls do not upgrade these results.

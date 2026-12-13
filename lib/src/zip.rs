@@ -1,5 +1,5 @@
-//! A minimal reader for zip archives (jars): the central directory, stored and deflated entries. It covers what a
-//! jar built by any JVM tool contains; zip64 archives (over 4 GB or 65,535 entries) are rejected.
+//! Single-disk ZIP and ZIP64 central directories, stored and deflated members.
+//! All offsets are checked against the loaded archive before use.
 
 use std::collections::BTreeMap;
 use std::io::Read;
@@ -13,9 +13,9 @@ struct Entry {
     flags: u16,
     crc: u32,
     method: u16,
-    compressed_size: u32,
-    uncompressed_size: u32,
-    local_header_offset: u32,
+    compressed_size: usize,
+    uncompressed_size: usize,
+    local_header_offset: usize,
 }
 
 /// A zip archive held in memory.
@@ -41,6 +41,72 @@ fn u32_at(data: &[u8], at: usize) -> Result<u32, Error> {
     data.get(at..at + 4)
         .map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]))
         .ok_or_else(|| Error::new("zip: truncated archive"))
+}
+
+const ZIP64_END: u32 = 0x0606_4b50;
+const ZIP64_LOCATOR: u32 = 0x0706_4b50;
+
+fn u64_at(bytes: &[u8], at: usize) -> Result<usize, Error> {
+    let b = bytes.get(at..).and_then(|s| s.get(..8)).ok_or_else(|| Error::new("zip64: truncated integer"))?;
+    usize::try_from(u64::from_le_bytes(b.try_into().unwrap())).map_err(|_| Error::new("zip64: offset out of range"))
+}
+
+fn directory(data: &[u8], end: usize) -> Result<(usize, usize, usize), Error> {
+    if u32_at(data, end + 4)? != 0 { return Err(Error::new("zip: multiple disks")); }
+    let count = u16_at(data, end + 10)? as usize;
+    let size = u32_at(data, end + 12)? as usize;
+    let offset = u32_at(data, end + 16)? as usize;
+    let (count, size, offset, limit) = if end >= 20 && u32_at(data, end - 20)? == ZIP64_LOCATOR {
+        let loc = end - 20;
+        let at = u64_at(data, loc + 8)?;
+        if u32_at(data, loc + 4)? != 0 || u32_at(data, loc + 16)? != 1
+            || at.checked_add(56).is_none_or(|v| v > loc) || u32_at(data, at)? != ZIP64_END
+            || u64_at(data, at + 4)? != loc - at - 12 || u64_at(data, at + 16)? != 0 {
+            return Err(Error::new("zip64: invalid end record or multiple disks"));
+        }
+        let (n, size64, off64) = (u64_at(data, at + 32)?, u64_at(data, at + 40)?, u64_at(data, at + 48)?);
+        if u64_at(data, at + 24)? != n || (count != 65535 && count != n)
+            || (size != u32::MAX as usize && size != size64) || (offset != u32::MAX as usize && offset != off64) {
+            return Err(Error::new("zip64: inconsistent directory"));
+        }
+        (n, size64, off64, at)
+    } else {
+        if u16_at(data, end + 8)? as usize != count { return Err(Error::new("zip: inconsistent entry count")); }
+        (count, size, offset, end)
+    };
+    if count > size / 46 || offset.checked_add(size) != Some(limit) {
+        return Err(Error::new("zip: invalid central directory bounds"));
+    }
+    Ok((offset, count, limit))
+}
+
+// ZIP64 stores *only* fields that have sentinel values, in size, compressed
+// size, offset, disk order. A 65535-entry archive can still be ordinary ZIP.
+fn sizes(mut extra: &[u8], size: u32, compressed: u32, offset: u32, disk: u16) -> Result<(usize, usize, usize), Error> {
+    if disk == 0 && ![size, compressed, offset].contains(&u32::MAX) {
+        return Ok((size as usize, compressed as usize, offset as usize));
+    }
+    while extra.len() >= 4 {
+        let id = u16_at(extra, 0)?;
+        let len = u16_at(extra, 2)? as usize;
+        let field = extra.get(4..4 + len).ok_or_else(|| Error::new("zip64: truncated extra field"))?;
+        if id == 1 {
+            let mut at = 0;
+            let mut value = |short: u32| -> Result<usize, Error> {
+                if short != u32::MAX { return Ok(short as usize); }
+                let n = u64_at(field, at)?;
+                at += 8;
+                Ok(n)
+            };
+            let result = (value(size)?, value(compressed)?, value(offset)?);
+            if disk != 0 && (disk != u16::MAX || u32_at(field, at)? != 0) {
+                return Err(Error::new("zip64: multiple disks"));
+            }
+            return Ok(result);
+        }
+        extra = &extra[4 + len..];
+    }
+    Err(Error::new("zip64: missing member dimensions or multiple disks"))
 }
 
 impl ZipArchive {
@@ -89,7 +155,7 @@ impl ZipArchive {
         let mut eocd = None;
         let mut at = len - 22;
         loop {
-            if u32_at(&data, at)? == EOCD {
+            if u32_at(&data, at)? == EOCD && at + 22 + u16_at(&data, at + 20)? as usize == len {
                 eocd = Some(at);
                 break;
             }
@@ -99,17 +165,11 @@ impl ZipArchive {
             at -= 1;
         }
         let eocd = eocd.ok_or_else(|| Error::new("zip: no end of central directory record"))?;
-        let total = u16_at(&data, eocd + 10)?;
-        let cd_size = u32_at(&data, eocd + 12)?;
-        let cd_offset = u32_at(&data, eocd + 16)?;
-        if total == 0xFFFF || cd_size == 0xFFFF_FFFF || cd_offset == 0xFFFF_FFFF {
-            return Err(Error::new("zip: zip64 archives are not supported"));
-        }
+        let (mut pos, total, limit) = directory(&data, eocd)?;
         let mut entries = BTreeMap::new();
         let mut duplicate_names = false;
-        let mut pos = cd_offset as usize;
         for _ in 0..total {
-            if u32_at(&data, pos)? != CENTRAL {
+            if pos + 46 > limit || u32_at(&data, pos)? != CENTRAL {
                 return Err(Error::new("zip: bad central directory entry"));
             }
             let method = u16_at(&data, pos + 10)?;
@@ -119,15 +179,23 @@ impl ZipArchive {
             let extra_len = u16_at(&data, pos + 30)? as usize;
             let comment_len = u16_at(&data, pos + 32)? as usize;
             let local_header_offset = u32_at(&data, pos + 42)?;
+            let extra = pos + 46 + name_len;
+            if extra + extra_len + comment_len > limit { return Err(Error::new("zip: truncated central record")); }
+            let (uncompressed_size, compressed_size, local_header_offset) = sizes(
+                &data[extra..extra + extra_len], uncompressed_size, compressed_size, local_header_offset, u16_at(&data, pos + 34)?)?;
+            if local_header_offset.checked_add(30).is_none_or(|v| v > data.len()) {
+                return Err(Error::new("zip: bad member offset"));
+            }
             let name = data
                 .get(pos + 46..pos + 46 + name_len)
                 .ok_or_else(|| Error::new("zip: truncated entry name"))?;
-            let name = String::from_utf8_lossy(name).into_owned();
+            let name = std::str::from_utf8(name).map_err(|_| Error::new("zip: non-UTF-8 member name"))?.to_owned();
             let flags = u16_at(&data, pos + 8)?;
             let crc = u32_at(&data, pos + 16)?;
             duplicate_names |= entries.insert(name, Entry { flags, crc, method, compressed_size, uncompressed_size, local_header_offset }).is_some();
             pos += 46 + name_len + extra_len + comment_len;
         }
+        if pos != limit { return Err(Error::new("zip: directory size mismatch")); }
         Ok(ZipArchive { data: Arc::new(data), entries: Arc::new(entries), duplicate_names, digest: Arc::default() })
     }
 
@@ -141,22 +209,59 @@ impl ZipArchive {
     }
 
     fn payload(&self, name: &str, entry: &Entry) -> Result<&[u8], Error> {
-        let at = entry.local_header_offset as usize;
+        let at = entry.local_header_offset;
         if u32_at(&self.data, at)? != LOCAL {
             return Err(Error::new(format!("zip: bad local header for {name}")));
         }
         let name_len = u16_at(&self.data, at + 26)? as usize;
         let extra_len = u16_at(&self.data, at + 28)? as usize;
         let start = at + 30 + name_len + extra_len;
-        let end = start + entry.compressed_size as usize;
+        let end = start.checked_add(entry.compressed_size).ok_or_else(|| Error::new("zip: bad member size"))?;
+        if self.data.get(at + 30..at + 30 + name_len) != Some(name.as_bytes()) || u16_at(&self.data, at + 8)? != entry.method {
+            return Err(Error::new(format!("zip: local header differs for {name}")));
+        }
         self.data.get(start..end).ok_or_else(|| Error::new(format!("zip: truncated data for {name}")))
+    }
+
+    pub(crate) fn byte_len(&self) -> usize { self.data.len() }
+
+    /// Feed decompressed bytes to both digests in one pass. Stop at the
+    /// declared size plus a byte so corrupt dimensions cannot hide extra data.
+    pub(crate) fn member_digest(&self, name: &str) -> Result<String, Error> {
+        let entry = &self.entries[name];
+        if entry.flags & 1 != 0 || name.contains('\0') || (entry.flags & 0x800 == 0 && !name.is_ascii()) {
+            return Err(Error::new("zip: encrypted entry or ambiguous file name"));
+        }
+        struct Checked<R> { inner: R, crc: flate2::Crc, count: u64 }
+        impl<R: Read> Read for Checked<R> {
+            fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+                let n = self.inner.read(buf)?;
+                self.count += n as u64;
+                self.crc.update(&buf[..n]);
+                Ok(n)
+            }
+        }
+        let raw = self.payload(name, entry)?;
+        let mut decoder;
+        let mut stored;
+        let input: &mut dyn Read = match entry.method {
+            0 => { stored = raw; &mut stored }
+            8 => { decoder = flate2::read::DeflateDecoder::new(raw); &mut decoder }
+            _ => return Err(Error::new(format!("zip: unsupported compression for {name}"))),
+        };
+        let mut reader = Checked { inner: input.take((entry.uncompressed_size as u64).saturating_add(1)), count: 0, crc: flate2::Crc::new() };
+        let digest = crate::digest::sha256_reader(&mut reader)?;
+        if reader.count != entry.uncompressed_size as u64 || reader.crc.sum() != entry.crc {
+            return Err(Error::new(format!("zip: size or CRC mismatch for {name}")));
+        }
+        Ok(digest)
     }
 
     /// Small class-loader resources must have unambiguous, unencrypted bytes. Limit the
     /// inflation itself and validate the central-directory size and CRC before using them.
     pub(crate) fn checked_resource(&self, name: &str, limit: usize) -> Option<Vec<u8>> {
         let entry = self.entries.get(name)?;
-        if entry.flags & 1 != 0 || entry.uncompressed_size as usize > limit || self.duplicate_names { return None; }
+        if entry.flags & 1 != 0 || entry.uncompressed_size > limit || self.duplicate_names { return None; }
         let raw = self.payload(name, entry).ok()?;
         let data = match entry.method {
             0 if raw.len() <= limit => raw.to_vec(),
@@ -169,7 +274,7 @@ impl ZipArchive {
         };
         let mut crc = flate2::Crc::new();
         crc.update(&data);
-        (entry.uncompressed_size as usize == data.len() && crc.sum() == entry.crc).then_some(data)
+        (entry.uncompressed_size == data.len() && crc.sum() == entry.crc).then_some(data)
     }
 
     /// The uncompressed content of an entry, or `None` if there is no such entry.
@@ -181,7 +286,7 @@ impl ZipArchive {
         match entry.method {
             0 => Ok(Some(raw.to_vec())),
             8 => {
-                let mut out = Vec::with_capacity(entry.uncompressed_size as usize);
+                let mut out = Vec::with_capacity(entry.uncompressed_size.min(1 << 20));
                 flate2::read::DeflateDecoder::new(raw)
                     .read_to_end(&mut out)
                     .map_err(|e| Error::new(format!("zip: cannot inflate {name}: {e}")))?;
@@ -301,4 +406,49 @@ mod tests {
         let archive = ZipArchive::from_bytes(zip).unwrap();
         assert_eq!(archive.read("x").unwrap().unwrap(), b"deflated content, deflated content");
     }
+
+    #[test]
+    fn zip64_counts_offsets_and_member_dimensions_are_checked() {
+        let names: Vec<_> = (0..65536).map(|n| format!("{n:05}")).collect();
+        let files: Vec<_> = names.iter().map(|n| (n.as_str(), b"x".as_slice())).collect();
+        let mut data = stored_zip(&files);
+        let at = data.len() - 22;
+        let mut end = data.split_off(at);
+        let size = u32_at(&end, 12).unwrap() as u64;
+        let offset = u32_at(&end, 16).unwrap() as u64;
+        end[8..20].fill(255);
+        data.extend(ZIP64_END.to_le_bytes());
+        data.extend(44u64.to_le_bytes());
+        data.extend([45, 0, 45, 0]);
+        data.extend([0; 8]);
+        for n in [65536u64, 65536, size, offset] { data.extend(n.to_le_bytes()); }
+        data.extend(ZIP64_LOCATOR.to_le_bytes());
+        data.extend(0u32.to_le_bytes());
+        data.extend((at as u64).to_le_bytes());
+        data.extend(1u32.to_le_bytes());
+        data.extend(end);
+        let mut bad = data.clone();
+        bad[at + 64..at + 72].fill(255);
+        assert!(ZipArchive::from_bytes(bad).is_err());
+        let archive = ZipArchive::from_bytes(data).unwrap();
+        assert_eq!(archive.names().count(), 65536);
+        assert_eq!(archive.member_digest("65535").unwrap(), crate::digest::sha256_hex(b"x"));
+        let mut extra = vec![1,0,16,0];
+        extra.extend(32u64.to_le_bytes());
+        extra.extend(128u64.to_le_bytes());
+        assert_eq!(sizes(&extra, u32::MAX, 1, u32::MAX, 0).unwrap(), (32,1,128));
+        assert!(sizes(&extra, u32::MAX, u32::MAX, u32::MAX, 0).is_err());
+    }
+
+    #[test]
+    fn archive_identity_refuses_corruption_and_duplicate_names() {
+        let mut data = stored_zip(&[("a", b"text")]);
+        data[31] ^= 1;
+        let archive = ZipArchive::from_bytes(data).unwrap();
+        assert!(archive.member_digest("a").is_err());
+        let file = tempfile::NamedTempFile::new().unwrap();
+        std::fs::write(file.path(), stored_zip(&[("a", b"text"),("a", b"text")])).unwrap();
+        assert!(crate::archive_id::identity(file.path(), false, 2).is_err());
+    }
+
 }

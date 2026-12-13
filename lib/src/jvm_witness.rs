@@ -362,7 +362,8 @@ fn open_classes(out: &Path, harness_class: &str, calls: &[DirectCall], entries: 
     };
     let mut wrote = false;
     for name in names.iter().filter(|n| n.as_str() != harness_class) {
-        if find(name).is_none() && !inherited.contains(name) { continue; }
+        if !crate::class_bindings::safe_name(name) { return Err("invalid harness class reference".into()); }
+        if find(name).is_none() && !inherited.contains(name) && !cp.is_application(name) { continue; }
         let Some(bytes) = cp.application_bytes(name).map_err(|e| e.to_string())? else { continue };
         let may_open = |m: &str, d: &str| {
             !classes.values().any(|c| c.name != *name && package(&c.name) != package(name) && extends(c, name) && c.methods.iter().any(|x| x.name == m && x.descriptor == d && !x.is_static() && !x.is_private()))

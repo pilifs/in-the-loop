@@ -68,8 +68,11 @@ enum Command {
     /// List the gaps of the tool's own checker a method reaches: JDK calls, string conversions and class
     /// initializers it approximates rather than implements, found statically.
     Gaps {
+        /// Scan every method body, including constructors, initializers, bridges and overloads.
+        #[arg(long, conflicts_with = "targets")]
+        all_methods: bool,
         /// `pkg.Class#method` (repeatable), or `pkg.Class#method(int, long[])` to name one of several overloads.
-        #[arg(long = "target", required = true)]
+        #[arg(long = "target", required_unless_present = "all_methods")]
         targets: Vec<String>,
         #[command(flatten)]
         classes: ClassesArgs,
@@ -427,6 +430,18 @@ enum Command {
         #[arg(long)]
         rank: Option<u32>,
     },
+    /// Hash a ZIP or ZIP64 file and its canonical ordered list of member digests.
+    ArchiveId {
+        file: PathBuf,
+        /// Include the digest of every named member.
+        #[arg(long)]
+        members: bool,
+        /// Number of workers. By default use at most eight.
+        #[arg(long, default_value_t = 0)]
+        jobs: usize,
+        #[arg(long)]
+        json: bool,
+    },
     /// Say which exact class file the checker inspects for each class asked about, on an ordered class path and
     /// the bound runtime (JAVA_HOME, JVMCONTRACT_JAR_RELEASE, JVMCONTRACT_CLASS_OBSERVATIONS): the provider, the
     /// JAR entry and its SHA-256, or a typed refusal with both digests where two readers would differ; whether it
@@ -434,6 +449,9 @@ enum Command {
     /// for every side and class of a request (`lib/src/class_bindings.rs` has its JSON). Prints JSON; exits 0
     /// whether or not a class is refused, and 2 when the request cannot be read.
     ClassBindings {
+        /// Ignore only META-INF/MANIFEST.MF in requested archive member diffs.
+        #[arg(long)]
+        ignore_manifest: bool,
         /// The request file, or `-` for standard input.
         #[arg(long, default_value = "-")]
         request: String,
@@ -1348,11 +1366,24 @@ fn run(cli: Cli) -> Result<i32, Error> {
             }
             Ok(0)
         }
-        Command::Gaps { targets, classes, json } => {
+        Command::Gaps { mut targets, classes, json, all_methods } => {
             let mut entries = classes.classes.clone();
             entries.extend(classes.classpath_entries());
             let cp = jvmcontract::witness::classpath(entries.iter().map(PathBuf::as_path))?.with_models(true);
-            let roots = jvmcontract::bmc::gaps::roots(&cp, &targets)?;
+            let roots = if all_methods {
+                let mut owner = ClassPath::new();
+                for entry in &classes.classes { owner.add(entry)?; }
+                let mut roots = Vec::new();
+                for name in owner.application_class_names()?.into_iter().collect::<std::collections::BTreeSet<_>>() {
+                    let Some(class) = cp.application(&name)? else { continue; };
+                    for method in class.methods.iter().filter(|m| m.code.is_some()) {
+                        roots.push(jvmcontract::classfile::MemberRef::new(&name, &method.name, &method.descriptor));
+                        targets.push(format!("{}#{}{}", name.replace('/', "."), method.name, method.descriptor));
+                    }
+                }
+                if roots.is_empty() { return Err(Error::new("no application method bodies")); }
+                roots
+            } else { jvmcontract::bmc::gaps::roots(&cp, &targets)? };
             let scan = jvmcontract::bmc::gaps::scan(&cp, &roots)?;
             if json {
                 println!("{}", serde_json::to_string_pretty(&scan.record(&targets)).map_err(|e| Error::new(e.to_string()))?);
@@ -1448,9 +1479,16 @@ fn run(cli: Cli) -> Result<i32, Error> {
             println!("approved  {subject} ({kind}{}): intent approved; evidence {}", rank.map(|r| format!(", rank {r}")).unwrap_or_default(), jvmcontract::alignment::questions::describe(&approved.evidence));
             Ok(0)
         }
-        Command::ClassBindings { request } => {
+        Command::ArchiveId { file, members, jobs, json } => {
+            let row = jvmcontract::archive_id::identity(&file, members, jobs)?;
+            if json { println!("{row}"); }
+            else { println!("{}  {} ({} entries, {})", row["sha256"].as_str().unwrap(), file.display(), row["entries"]["count"], row["entries"]["sha256"].as_str().unwrap()); }
+            Ok(0)
+        }
+        Command::ClassBindings { request, ignore_manifest } => {
             let text = if request == "-" { std::io::read_to_string(std::io::stdin())? } else { std::fs::read_to_string(&request).map_err(|e| Error::new(format!("{request}: {e}")))? };
-            let request: jvmcontract::class_bindings::Request = serde_json::from_str(&text).map_err(|e| Error::new(format!("not a class-bindings request: {e}")))?;
+            let mut request: jvmcontract::class_bindings::Request = serde_json::from_str(&text).map_err(|e| Error::new(format!("not a class-bindings request: {e}")))?;
+            if ignore_manifest { for side in request.sides.values_mut() { side.ignore_manifest = true; } }
             println!("{}", serde_json::to_string_pretty(&jvmcontract::class_bindings::answer(&request)?).map_err(|e| Error::new(e.to_string()))?);
             Ok(0)
         }

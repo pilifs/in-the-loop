@@ -33,6 +33,7 @@ pub mod classfile;
 pub mod claim;
 pub mod summary;
 /// The class bindings of a prepared revision, answered in one process.
+pub mod archive_id;
 pub mod class_bindings;
 pub mod classpath;
 mod file_cache;

@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-090847-jvmcontract-18-archi-xtable-ec54ce82",
+  "title": "Check xtable archive bytes and every member in both orders",
+  "description": "Measure two fresh processes per implementation in opposite orders on the same 582,962-entry XTable bundle. Require identical archive bytes, count and canonical entries digest against the setup receipt.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:archive-id"
+    ]
+  },
+  "case": "jvmcontract-18",
+  "batch": {
+    "id": "jvmcontract-18-archive",
+    "row": "xtable",
+    "work": "ec54ce822f9d710ba81d03ad1ed6e02345a3b86b3330bfcbd86e2e5c61224a32"
+  },
+  "submitted": {
+    "at": "2026-12-13T09:08:47+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "9060dc703afa1394829af222d3ae296f9fc58fceb53e9a841da770c0dccbbe3f"
+    }
+  ],
+  "requires": [
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 8,
+    "memory": "7G",
+    "duration": "3m",
+    "timeout": "12m",
+    "disk": "2G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "canonical digest agreement and throughput",
+      "phase": "other",
+      "run": "python3 verification/experiments/jvmcontract-18/archive_bench.py"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/jvmcontract-18/archive.json"
+  ]
+}
