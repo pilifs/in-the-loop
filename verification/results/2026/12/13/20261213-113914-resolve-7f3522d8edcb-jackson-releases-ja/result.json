@@ -1,0 +1,399 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261213-113914-resolve-7f3522d8edcb-jackson-releases-ja",
+  "title": "Resolve readiness 7f3522d8edcb: jackson-releases: jackson-core 2.22.4 and 2.23.0 from Central through the door with their signatures checked against the retained keyring, ParserBase.java of each sourc",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 29.9s, peak 333.7 MiB (estimated 20m00s, 3.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/13/20261213-113914-resolve-7f3522d8edcb-jackson-releases-ja.json",
+    "sha256": "042f015b456918300f61efb1ecafc1930e5db2658923f20ed6af5772a71edac7",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261213-113914-resolve-7f3522d8edcb-jackson-releases-ja",
+      "title": "Resolve readiness 7f3522d8edcb: jackson-releases: jackson-core 2.22.4 and 2.23.0 from Central through the door with their signatures checked against the retained keyring, ParserBase.java of each sourc",
+      "description": "Makes the operation in verification/readiness/7f3522d8edcb6347ee55066961dfc057ab85e556044f694adf07632d3aea56bc.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261213-100000-proof-follow-ups-jackson-2x-jackson-r-b66e0dcf.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "7f3522d8edcb6347ee55066961dfc057ab85e556044f694adf07632d3aea56bc"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261213-100000-proof-follow-ups-jackson-2x-jackson-r-b66e0dcf"
+        ],
+        "paths": [
+          "verification/readiness/7f3522d8edcb6347ee55066961dfc057ab85e556044f694adf07632d3aea56bc.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "jackson-2x",
+      "submitted": {
+        "at": "2026-12-13T11:39:14+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the proof-follow-ups-brief-setup run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "6c2b45fce06fb2156b59a8b6b8ce42b236d2ed14"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "3G",
+        "duration": "20m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/7f3522d8edcb6347ee55066961dfc057ab85e556044f694adf07632d3aea56bc.json --receipt verification/readiness/receipts/7f3522d8edcb6347ee55066961dfc057ab85e556044f694adf07632d3aea56bc.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/7f3522d8edcb6347ee55066961dfc057ab85e556044f694adf07632d3aea56bc.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "6c2b45fce06fb2156b59a8b6b8ce42b236d2ed14",
+  "runnerRoles": {
+    "source": "6c2b45fce06fb2156b59a8b6b8ce42b236d2ed14",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "914a43efe7f994d4ee8ca07c91af32c595d5ad5f",
+        "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+        "formatLevel": 7
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "914a43efe7f994d4ee8ca07c91af32c595d5ad5f",
+        "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-13T11:41:46+00:00",
+  "finishedAt": "2026-12-13T11:42:34+00:00",
+  "wallSeconds": 48.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1591395,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+      "commit": "914a43efe7f994d4ee8ca07c91af32c595d5ad5f",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 4800.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 1200.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 349949952,
+    "wallSeconds": 29.9,
+    "cpuSeconds": 40.9,
+    "memoryOfEstimate": 0.11,
+    "durationOfEstimate": 0.02
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/7f3522d8edcb6347ee55066961dfc057ab85e556044f694adf07632d3aea56bc.json --receipt verification/readiness/receipts/7f3522d8edcb6347ee55066961dfc057ab85e556044f694adf07632d3aea56bc.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 4800.0,
+      "cancelled": false,
+      "wallSeconds": 29.89,
+      "cpuSeconds": 40.934,
+      "cpuThrottledSeconds": 12.335,
+      "peakMemoryBytes": 349949952,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 678,
+        "sha256": "b5de7939f565972a10d9e9485423b7a2815aab65574a9bec23272b4456ee085f",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness 7f3522d8edcb: failed after 1 fetch run(s) and 1 round(s), 196 file(s) fetched; round 1 failed and asked for nothing a repository of the operation could still bring; withheld at the consumer stage (undiagnosed): step releases exited 1 offline: named nothing it lacks: erBase.java:826) at Jac"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/7f3522d8edcb6347ee55066961dfc057ab85e556044f694adf07632d3aea56bc.json",
+      "change": "added",
+      "bytes": 115232,
+      "sha256": "bfc597cbe7590cee826ea8d1d38c611e5876dd303bac12083036fbcdefcfc54a",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-13T11:44:18+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/readiness/receipts/7f3522d8edcb6347ee55066961dfc057ab85e556044f694adf07632d3aea56bc.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "ab4626bedded955e84ffe15b24d17388164d8c98177a87ab45e478a69137c121",
+    "disk": {
+      "resultBytes": 282624,
+      "retainedBytes": 3413770240
+    }
+  },
+  "attempt": {
+    "id": "20261213-113914-resolve-7f3522d8edcb-jackson-releases-ja.001.c35e8d",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261213-113914-resolve-7f3522d8edcb-jackson-releases-ja/001-c35e8d",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 18.2,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/7f3522d8edcb6347ee55066961dfc057ab85e556044f694adf07632d3aea56bc.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-113914-resolve-7f3522d8edcb-jackson-releases-ja.001.c35e8d"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "resolve",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 152.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 48.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 18.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 29.9,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 40.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 29.9
+    },
+    "queue": {
+      "writtenAt": "2026-12-13T11:39:14+00:00",
+      "announcedAt": "2026-12-13T11:39:52+00:00",
+      "seenAt": "2026-12-13T11:41:45+00:00",
+      "admittedAt": "2026-12-13T11:41:46+00:00",
+      "startedAt": "2026-12-13T11:41:46+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 38.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 113.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 152.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "verdict": "withheld",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "7f3522d8edcb6347ee55066961dfc057ab85e556044f694adf07632d3aea56bc",
+        "verdict": "withheld",
+        "stage": "consumer",
+        "outcome": "undiagnosed",
+        "why": "step releases exited 1 offline: named nothing it lacks: erBase.java:826) at JacksonSmoke.main(JacksonSmoke.java:33) FAIL release-2.22.4-smoke-ran: exit 1 FAIL release-2.22.4-reports-version-2.22.4: None FAIL release-2.22.4-parser-from-this-jar FAIL release-2.22.4-original-control-q3-readback: None (the original review's expected BIG_INTEGER,true,123456789012345678901234567890) FAIL step-completed: Stop: jackson 2.22.4 failed jackson-2x releases: FAILED",
+        "level": "tests-run",
+        "rounds": 1,
+        "fetch": {
+          "files": 196,
+          "bytes": 18464525,
+          "seconds": 1.363,
+          "reused": 193,
+          "reusedBytes": 17952423,
+          "outside": {
+            "files": 3,
+            "bytes": 512102
+          },
+          "doorAsked": {
+            "questions": 315,
+            "outside": 119
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": [],
+          "downloadWaitSeconds": 0
+        },
+        "reused": false,
+        "bundleDigest": null,
+        "downloadWaitSeconds": 0,
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261213T114234Z-40555984a45e9ee0",
+      "outputs": "20261213T114234Z-446019514306127b",
+      "diff": "20261213T114234Z-478856a8a52ee662",
+      "workdir": "20261213T114248Z-146186f11e32ad94"
+    }
+  },
+  "storage": {
+    "allocation": "20261213-113914-resolve-7f3522d8edcb-jackson-releases-ja.001.c35e8d",
+    "generation": "23bf56ece14a1e8938f89a44b59aee9b",
+    "access": "ordinary",
+    "review": {
+      "members": 562,
+      "bytes": 18631088,
+      "allocation": "ff354ede7364f0b5c915ff49ed835d82",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 329272455168,
+    "peakBytes": 3429777408,
+    "endBytes": 3413753856,
+    "retainedBytes": 3413753856,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt",
+      "readiness-store"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3429761024,
+        "bytes": 3413733376,
+        "inodes": 135249
+      }
+    }
+  }
+}
