@@ -1,0 +1,623 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/ben-manes/caffeine/pull/1990",
+  "kind": "landed",
+  "summary": "Printing a simulator report to the console should flush the completed report and leave the process output stream usable.",
+  "revisions": {
+    "parent": "37b9bd971a122eb36f0dcd13c80deb263df1f935",
+    "fix": "b1a39030476a7667bc1b78de687d901686d93618"
+  },
+  "compare": "https://github.com/ben-manes/caffeine/compare/37b9bd971a122eb36f0dcd13c80deb263df1f935...b1a39030476a7667bc1b78de687d901686d93618",
+  "submittedHead": "a082f5dabb610e9b038a022f27c1fed1fa555ea5",
+  "targetTip": "37b9bd971a122eb36f0dcd13c80deb263df1f935",
+  "previousReport": "verification/projects/ben-manes/caffeine/1990/37b9bd971a122eb36f0dcd13c80deb263df1f935-b1a39030476a7667bc1b78de687d901686d93618/review.md",
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "statement": "Before, expect report bytes only, one close and an error on the later write. After, expect the identical report, an additional platform line separator, then [done], zero closes and a clear error flag.",
+      "domain": "Print the report, then write the marker.",
+      "basis": "The process supplies the console and retains the right to append bytes after the report.",
+      "falsifier": "The landed reporter swallows the marker, changes its position or closes the stream.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "closes=1 error=true marker=none tables=1 rows=1 LF=false firstBytes="
+          ]
+        },
+        "fix": {
+          "contains": [
+            "closes=0 error=false marker=last tables=1 rows=1 LF=false firstBytes="
+          ]
+        }
+      },
+      "briefId": "ben-manes/caffeine#1990.1",
+      "deployment": "pins",
+      "subjectId": "subject-af0190bfc1b8",
+      "observerChallenge": {
+        "alternative": "The landed reporter swallows the marker, changes its position or closes the stream.",
+        "observation": "Print the report, then write the marker.",
+        "independentControl": "Both produce the same headers and test row, in the same column order. Compare those records independently of the final separator."
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "closes=1 error=true marker=none tables=1 rows=1 LF=false firstBytes=931 bytes=4pWU4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWXCuKVkSBQb2xpY3kg4pSCIEhpdCBSYXRlIOKUgiBNaXNzIFJhdGUg4pSCIEhpdHMg4pSCIE1pc3NlcyDilIIgUmVxdWVzdHMg4pSCIEV2aWN0aW9ucyDilIIgVGltZSAgIOKVkQrilaDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilaMK4pWRIHRlc3QgICDilIIgIDUwLjAwICUg4pSCICAgNTAuMDAgJSDilIIgICAgMSDilIIgICAgICAxIOKUgiAgICAgICAgMiDilIIgICAgICAgICAwIOKUgiAwLjAgbnMg4pWRCuKVmuKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVnQ=="
+          },
+          "receipt": "runs/20261213-142900-backlog-13-source-1990-71796128/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "closes=0 error=false marker=last tables=1 rows=1 LF=false firstBytes=932 bytes=4pWU4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWXCuKVkSBQb2xpY3kg4pSCIEhpdCBSYXRlIOKUgiBNaXNzIFJhdGUg4pSCIEhpdHMg4pSCIE1pc3NlcyDilIIgUmVxdWVzdHMg4pSCIEV2aWN0aW9ucyDilIIgVGltZSAgIOKVkQrilaDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilaMK4pWRIHRlc3QgICDilIIgIDUwLjAwICUg4pSCICAgNTAuMDAgJSDilIIgICAgMSDilIIgICAgICAxIOKUgiAgICAgICAgMiDilIIgICAgICAgICAwIOKUgiAwLjAgbnMg4pWRCuKVmuKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVnQpbZG9uZV0="
+          },
+          "receipt": "runs/20261213-142900-backlog-13-source-1990-71796128/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "statement": "Both sinks contain [done] followed by the report. Before, the reporter then closes the stream once. After, it adds a line separator and stays open.",
+      "domain": "Reverse only the order of the report and marker writes, retaining the same marker flush.",
+      "basis": "The marker precedes any possible close in this ordering.",
+      "falsifier": "A missing or displaced leading marker, or a landed close.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "closes=1 error=false marker=first tables=1 rows=1 LF=false firstBytes="
+          ]
+        },
+        "fix": {
+          "contains": [
+            "closes=0 error=false marker=first tables=1 rows=1 LF=true firstBytes="
+          ]
+        }
+      },
+      "briefId": "ben-manes/caffeine#1990.2",
+      "deployment": "pins",
+      "subjectId": "subject-af0190bfc1b8",
+      "observerChallenge": {
+        "alternative": "A missing or displaced leading marker, or a landed close.",
+        "observation": "Reverse only the order of the report and marker writes, retaining the same marker flush.",
+        "independentControl": "Both produce the same headers and test row, in the same column order. Compare those records independently of the final separator."
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "closes=1 error=false marker=first tables=1 rows=1 LF=false firstBytes=937 bytes=W2RvbmVd4pWU4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWXCuKVkSBQb2xpY3kg4pSCIEhpdCBSYXRlIOKUgiBNaXNzIFJhdGUg4pSCIEhpdHMg4pSCIE1pc3NlcyDilIIgUmVxdWVzdHMg4pSCIEV2aWN0aW9ucyDilIIgVGltZSAgIOKVkQrilaDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilaMK4pWRIHRlc3QgICDilIIgIDUwLjAwICUg4pSCICAgNTAuMDAgJSDilIIgICAgMSDilIIgICAgICAxIOKUgiAgICAgICAgMiDilIIgICAgICAgICAwIOKUgiAwLjAgbnMg4pWRCuKVmuKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVnQ=="
+          },
+          "receipt": "runs/20261213-142900-backlog-13-source-1990-71796128/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "closes=0 error=false marker=first tables=1 rows=1 LF=true firstBytes=938 bytes=W2RvbmVd4pWU4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWXCuKVkSBQb2xpY3kg4pSCIEhpdCBSYXRlIOKUgiBNaXNzIFJhdGUg4pSCIEhpdHMg4pSCIE1pc3NlcyDilIIgUmVxdWVzdHMg4pSCIEV2aWN0aW9ucyDilIIgVGltZSAgIOKVkQrilaDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilaMK4pWRIHRlc3QgICDilIIgIDUwLjAwICUg4pSCICAgNTAuMDAgJSDilIIgICAgMSDilIIgICAgICAxIOKUgiAgICAgICAgMiDilIIgICAgICAgICAwIOKUgiAwLjAgbnMg4pWRCuKVmuKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVnQo="
+          },
+          "receipt": "runs/20261213-142900-backlog-13-source-1990-71796128/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "statement": "Both produce the same headers and test row, in the same column order. Compare those records independently of the final separator.",
+      "domain": "Capture the first report with the same fixture and no later writer.",
+      "basis": "Changing stream ownership should preserve the visible report columns and data.",
+      "falsifier": "Different rendered data, missing headers or a truncated first report.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "closes=1 error=false marker=none tables=1 rows=1 LF=false firstBytes="
+          ]
+        },
+        "fix": {
+          "contains": [
+            "closes=0 error=false marker=none tables=1 rows=1 LF=true firstBytes="
+          ]
+        }
+      },
+      "briefId": "ben-manes/caffeine#1990.3",
+      "deployment": "pins",
+      "subjectId": "subject-af0190bfc1b8",
+      "observerChallenge": {
+        "alternative": "Different rendered data, missing headers or a truncated first report.",
+        "observation": "Capture the first report with the same fixture and no later writer.",
+        "independentControl": "Both produce the same headers and test row, in the same column order. Compare those records independently of the final separator."
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "closes=1 error=false marker=none tables=1 rows=1 LF=false firstBytes=931 bytes=4pWU4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWXCuKVkSBQb2xpY3kg4pSCIEhpdCBSYXRlIOKUgiBNaXNzIFJhdGUg4pSCIEhpdHMg4pSCIE1pc3NlcyDilIIgUmVxdWVzdHMg4pSCIEV2aWN0aW9ucyDilIIgVGltZSAgIOKVkQrilaDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilaMK4pWRIHRlc3QgICDilIIgIDUwLjAwICUg4pSCICAgNTAuMDAgJSDilIIgICAgMSDilIIgICAgICAxIOKUgiAgICAgICAgMiDilIIgICAgICAgICAwIOKUgiAwLjAgbnMg4pWRCuKVmuKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVnQ=="
+          },
+          "receipt": "runs/20261213-142900-backlog-13-source-1990-71796128/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "closes=0 error=false marker=none tables=1 rows=1 LF=true firstBytes=932 bytes=4pWU4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWXCuKVkSBQb2xpY3kg4pSCIEhpdCBSYXRlIOKUgiBNaXNzIFJhdGUg4pSCIEhpdHMg4pSCIE1pc3NlcyDilIIgUmVxdWVzdHMg4pSCIEV2aWN0aW9ucyDilIIgVGltZSAgIOKVkQrilaDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilaMK4pWRIHRlc3QgICDilIIgIDUwLjAwICUg4pSCICAgNTAuMDAgJSDilIIgICAgMSDilIIgICAgICAxIOKUgiAgICAgICAgMiDilIIgICAgICAgICAwIOKUgiAwLjAgbnMg4pWRCuKVmuKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVnQo="
+          },
+          "receipt": "runs/20261213-142900-backlog-13-source-1990-71796128/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "statement": "Before, expect just the first report. After, expect two adjacent complete copies in call order and no close.",
+      "domain": "Call print(List.of(stats)) twice on the same reporter, emitting no marker between calls.",
+      "basis": "Each report should equal the single-report control.",
+      "falsifier": "Only the first copy is visible after the fix, or the second differs from the first.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "closes=1 error=true marker=none tables=1 rows=1 LF=false firstBytes="
+          ]
+        },
+        "fix": {
+          "contains": [
+            "closes=0 error=false marker=none tables=2 rows=2 LF=true firstBytes="
+          ]
+        }
+      },
+      "briefId": "ben-manes/caffeine#1990.4",
+      "deployment": "pins",
+      "subjectId": "subject-af0190bfc1b8",
+      "observerChallenge": {
+        "alternative": "Only the first copy is visible after the fix, or the second differs from the first.",
+        "observation": "Call print(List.of(stats)) twice on the same reporter, emitting no marker between calls.",
+        "independentControl": "Both produce the same headers and test row, in the same column order. Compare those records independently of the final separator."
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "closes=1 error=true marker=none tables=1 rows=1 LF=false firstBytes=931 bytes=4pWU4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWXCuKVkSBQb2xpY3kg4pSCIEhpdCBSYXRlIOKUgiBNaXNzIFJhdGUg4pSCIEhpdHMg4pSCIE1pc3NlcyDilIIgUmVxdWVzdHMg4pSCIEV2aWN0aW9ucyDilIIgVGltZSAgIOKVkQrilaDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilaMK4pWRIHRlc3QgICDilIIgIDUwLjAwICUg4pSCICAgNTAuMDAgJSDilIIgICAgMSDilIIgICAgICAxIOKUgiAgICAgICAgMiDilIIgICAgICAgICAwIOKUgiAwLjAgbnMg4pWRCuKVmuKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVnQ=="
+          },
+          "receipt": "runs/20261213-142900-backlog-13-source-1990-71796128/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "closes=0 error=false marker=none tables=2 rows=2 LF=true firstBytes=932 bytes=4pWU4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWXCuKVkSBQb2xpY3kg4pSCIEhpdCBSYXRlIOKUgiBNaXNzIFJhdGUg4pSCIEhpdHMg4pSCIE1pc3NlcyDilIIgUmVxdWVzdHMg4pSCIEV2aWN0aW9ucyDilIIgVGltZSAgIOKVkQrilaDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilaMK4pWRIHRlc3QgICDilIIgIDUwLjAwICUg4pSCICAgNTAuMDAgJSDilIIgICAgMSDilIIgICAgICAxIOKUgiAgICAgICAgMiDilIIgICAgICAgICAwIOKUgiAwLjAgbnMg4pWRCuKVmuKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVnQrilZTilZDilZDilZDilZDilZDilZDilZDilZDilaTilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilaTilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilaTilZDilZDilZDilZDilZDilZDilaTilZDilZDilZDilZDilZDilZDilZDilZDilaTilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilaTilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilaTilZDilZDilZDilZDilZDilZDilZDilZDilZcK4pWRIFBvbGljeSDilIIgSGl0IFJhdGUg4pSCIE1pc3MgUmF0ZSDilIIgSGl0cyDilIIgTWlzc2VzIOKUgiBSZXF1ZXN0cyDilIIgRXZpY3Rpb25zIOKUgiBUaW1lICAg4pWRCuKVoOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVquKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVquKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVquKVkOKVkOKVkOKVkOKVkOKVkOKVquKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVquKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVquKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVquKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVowrilZEgdGVzdCAgIOKUgiAgNTAuMDAgJSDilIIgICA1MC4wMCAlIOKUgiAgICAxIOKUgiAgICAgIDEg4pSCICAgICAgICAyIOKUgiAgICAgICAgIDAg4pSCIDAuMCBucyDilZEK4pWa4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWn4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWn4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWn4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWn4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWn4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWn4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWn4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWdCg=="
+          },
+          "receipt": "runs/20261213-142900-backlog-13-source-1990-71796128/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261213-142900-backlog-13-source-1990-71796128",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "79959274b662b596141a2e489317514f04141f6a",
+      "finishedAt": "2026-12-13T14:39:55+00:00",
+      "receiptSha256": "6e56041665b68cc8a34bd085e237bd4b25b54ab2dddfd458e8b9c48c8cadf7a1",
+      "specification": "../../../../../../../jobs/2026/12/13/20261213-142900-backlog-13-source-1990-71796128.json",
+      "wallSeconds": 376.9,
+      "evidence": "runs/20261213-142900-backlog-13-source-1990-71796128/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/proof-backlog-sweep/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-26.0.2.1-1",
+      "path": "~/.cache/in-the-loop/jdks/jdk-temurin-26",
+      "treeSha256": "738221399e48c0a3fa0d2791a385613d805dabc007f777175512eb7c097cd499"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/e9283da1c0d2861b231697205c440bff185ef4b216c01538303e39b08e055e48.json",
+        "job": "20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8
+    },
+    "timeToFirstUsefulSeconds": 955.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "The original comparison stopped at toolchain setup. The successor has both source modules, the prepared Error Prone input and their ordered runtime dependencies.",
+  "planSha256": "8772a501fecee101d4675700866dff42d07e049a7703224f8572c5f5446a4450",
+  "assessment": "backlog-13-v1",
+  "previousAssessment": "../../review.md",
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/ben-manes/caffeine/pull/1990",
+    "revisions": {
+      "parent": "37b9bd971a122eb36f0dcd13c80deb263df1f935",
+      "fix": "b1a39030476a7667bc1b78de687d901686d93618"
+    },
+    "trees": {
+      "parent": "2bbca0a9b9c1b656ba9ed3eb7c95ce874dd414b0",
+      "fix": "193140f02f5303c986cee94c131d0940b5af9c4f"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "simulator/src/main/java/com/github/benmanes/caffeine/cache/simulator/report/TextReporter.java",
+            "blob": "e5456fc68b026d4409f0cfcfb60bc45d66a549e6",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "simulator/src/main/java/com/github/benmanes/caffeine/cache/simulator/report/TextReporter.java",
+            "blob": "3dc26845a4ef1cf0ec35850ab0af1ac9a7e0c98c",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "fix",
+            "path": "simulator/src/test/java/com/github/benmanes/caffeine/cache/simulator/report/TextReporterTest.java",
+            "blob": "9c06b912945f9bec81df40bf335079d7288b2954",
+            "mode": "100644",
+            "change": "A"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "q1",
+      "domain": "Print the report, then write the marker.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Before, expect report bytes only, one close and an error on the later write. After, expect the identical report, an additional platform line separator, then [done], zero closes and a clear error flag.",
+      "basis": "The process supplies the console and retains the right to append bytes after the report.",
+      "falsifier": "The landed reporter swallows the marker, changes its position or closes the stream.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "contains": [
+            "closes=1 error=true marker=none tables=1 rows=1 LF=false firstBytes="
+          ]
+        },
+        "fix": {
+          "contains": [
+            "closes=0 error=false marker=last tables=1 rows=1 LF=false firstBytes="
+          ]
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142900-backlog-13-source-1990-71796128/observations.json",
+          "observed": {
+            "return": "closes=1 error=true marker=none tables=1 rows=1 LF=false firstBytes=931 bytes=4pWU4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWXCuKVkSBQb2xpY3kg4pSCIEhpdCBSYXRlIOKUgiBNaXNzIFJhdGUg4pSCIEhpdHMg4pSCIE1pc3NlcyDilIIgUmVxdWVzdHMg4pSCIEV2aWN0aW9ucyDilIIgVGltZSAgIOKVkQrilaDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilaMK4pWRIHRlc3QgICDilIIgIDUwLjAwICUg4pSCICAgNTAuMDAgJSDilIIgICAgMSDilIIgICAgICAxIOKUgiAgICAgICAgMiDilIIgICAgICAgICAwIOKUgiAwLjAgbnMg4pWRCuKVmuKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVnQ=="
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142900-backlog-13-source-1990-71796128/observations.json",
+          "observed": {
+            "return": "closes=0 error=false marker=last tables=1 rows=1 LF=false firstBytes=932 bytes=4pWU4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWXCuKVkSBQb2xpY3kg4pSCIEhpdCBSYXRlIOKUgiBNaXNzIFJhdGUg4pSCIEhpdHMg4pSCIE1pc3NlcyDilIIgUmVxdWVzdHMg4pSCIEV2aWN0aW9ucyDilIIgVGltZSAgIOKVkQrilaDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilaMK4pWRIHRlc3QgICDilIIgIDUwLjAwICUg4pSCICAgNTAuMDAgJSDilIIgICAgMSDilIIgICAgICAxIOKUgiAgICAgICAgMiDilIIgICAgICAgICAwIOKUgiAwLjAgbnMg4pWRCuKVmuKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVnQpbZG9uZV0="
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q2",
+      "domain": "Reverse only the order of the report and marker writes, retaining the same marker flush.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Both sinks contain [done] followed by the report. Before, the reporter then closes the stream once. After, it adds a line separator and stays open.",
+      "basis": "The marker precedes any possible close in this ordering.",
+      "falsifier": "A missing or displaced leading marker, or a landed close.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "contains": [
+            "closes=1 error=false marker=first tables=1 rows=1 LF=false firstBytes="
+          ]
+        },
+        "fix": {
+          "contains": [
+            "closes=0 error=false marker=first tables=1 rows=1 LF=true firstBytes="
+          ]
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142900-backlog-13-source-1990-71796128/observations.json",
+          "observed": {
+            "return": "closes=1 error=false marker=first tables=1 rows=1 LF=false firstBytes=937 bytes=W2RvbmVd4pWU4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWXCuKVkSBQb2xpY3kg4pSCIEhpdCBSYXRlIOKUgiBNaXNzIFJhdGUg4pSCIEhpdHMg4pSCIE1pc3NlcyDilIIgUmVxdWVzdHMg4pSCIEV2aWN0aW9ucyDilIIgVGltZSAgIOKVkQrilaDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilaMK4pWRIHRlc3QgICDilIIgIDUwLjAwICUg4pSCICAgNTAuMDAgJSDilIIgICAgMSDilIIgICAgICAxIOKUgiAgICAgICAgMiDilIIgICAgICAgICAwIOKUgiAwLjAgbnMg4pWRCuKVmuKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVnQ=="
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142900-backlog-13-source-1990-71796128/observations.json",
+          "observed": {
+            "return": "closes=0 error=false marker=first tables=1 rows=1 LF=true firstBytes=938 bytes=W2RvbmVd4pWU4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWXCuKVkSBQb2xpY3kg4pSCIEhpdCBSYXRlIOKUgiBNaXNzIFJhdGUg4pSCIEhpdHMg4pSCIE1pc3NlcyDilIIgUmVxdWVzdHMg4pSCIEV2aWN0aW9ucyDilIIgVGltZSAgIOKVkQrilaDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilaMK4pWRIHRlc3QgICDilIIgIDUwLjAwICUg4pSCICAgNTAuMDAgJSDilIIgICAgMSDilIIgICAgICAxIOKUgiAgICAgICAgMiDilIIgICAgICAgICAwIOKUgiAwLjAgbnMg4pWRCuKVmuKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVnQo="
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q3",
+      "domain": "Capture the first report with the same fixture and no later writer.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both produce the same headers and test row, in the same column order. Compare those records independently of the final separator.",
+      "basis": "Changing stream ownership should preserve the visible report columns and data.",
+      "falsifier": "Different rendered data, missing headers or a truncated first report.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "contains": [
+            "closes=1 error=false marker=none tables=1 rows=1 LF=false firstBytes="
+          ]
+        },
+        "fix": {
+          "contains": [
+            "closes=0 error=false marker=none tables=1 rows=1 LF=true firstBytes="
+          ]
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142900-backlog-13-source-1990-71796128/observations.json",
+          "observed": {
+            "return": "closes=1 error=false marker=none tables=1 rows=1 LF=false firstBytes=931 bytes=4pWU4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWXCuKVkSBQb2xpY3kg4pSCIEhpdCBSYXRlIOKUgiBNaXNzIFJhdGUg4pSCIEhpdHMg4pSCIE1pc3NlcyDilIIgUmVxdWVzdHMg4pSCIEV2aWN0aW9ucyDilIIgVGltZSAgIOKVkQrilaDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilaMK4pWRIHRlc3QgICDilIIgIDUwLjAwICUg4pSCICAgNTAuMDAgJSDilIIgICAgMSDilIIgICAgICAxIOKUgiAgICAgICAgMiDilIIgICAgICAgICAwIOKUgiAwLjAgbnMg4pWRCuKVmuKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVnQ=="
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142900-backlog-13-source-1990-71796128/observations.json",
+          "observed": {
+            "return": "closes=0 error=false marker=none tables=1 rows=1 LF=true firstBytes=932 bytes=4pWU4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWXCuKVkSBQb2xpY3kg4pSCIEhpdCBSYXRlIOKUgiBNaXNzIFJhdGUg4pSCIEhpdHMg4pSCIE1pc3NlcyDilIIgUmVxdWVzdHMg4pSCIEV2aWN0aW9ucyDilIIgVGltZSAgIOKVkQrilaDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilaMK4pWRIHRlc3QgICDilIIgIDUwLjAwICUg4pSCICAgNTAuMDAgJSDilIIgICAgMSDilIIgICAgICAxIOKUgiAgICAgICAgMiDilIIgICAgICAgICAwIOKUgiAwLjAgbnMg4pWRCuKVmuKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVnQo="
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q4",
+      "domain": "Call print(List.of(stats)) twice on the same reporter, emitting no marker between calls.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Before, expect just the first report. After, expect two adjacent complete copies in call order and no close.",
+      "basis": "Each report should equal the single-report control.",
+      "falsifier": "Only the first copy is visible after the fix, or the second differs from the first.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "contains": [
+            "closes=1 error=true marker=none tables=1 rows=1 LF=false firstBytes="
+          ]
+        },
+        "fix": {
+          "contains": [
+            "closes=0 error=false marker=none tables=2 rows=2 LF=true firstBytes="
+          ]
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142900-backlog-13-source-1990-71796128/observations.json",
+          "observed": {
+            "return": "closes=1 error=true marker=none tables=1 rows=1 LF=false firstBytes=931 bytes=4pWU4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWXCuKVkSBQb2xpY3kg4pSCIEhpdCBSYXRlIOKUgiBNaXNzIFJhdGUg4pSCIEhpdHMg4pSCIE1pc3NlcyDilIIgUmVxdWVzdHMg4pSCIEV2aWN0aW9ucyDilIIgVGltZSAgIOKVkQrilaDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilaMK4pWRIHRlc3QgICDilIIgIDUwLjAwICUg4pSCICAgNTAuMDAgJSDilIIgICAgMSDilIIgICAgICAxIOKUgiAgICAgICAgMiDilIIgICAgICAgICAwIOKUgiAwLjAgbnMg4pWRCuKVmuKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVnQ=="
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142900-backlog-13-source-1990-71796128/observations.json",
+          "observed": {
+            "return": "closes=0 error=false marker=none tables=2 rows=2 LF=true firstBytes=932 bytes=4pWU4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWXCuKVkSBQb2xpY3kg4pSCIEhpdCBSYXRlIOKUgiBNaXNzIFJhdGUg4pSCIEhpdHMg4pSCIE1pc3NlcyDilIIgUmVxdWVzdHMg4pSCIEV2aWN0aW9ucyDilIIgVGltZSAgIOKVkQrilaDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilaMK4pWRIHRlc3QgICDilIIgIDUwLjAwICUg4pSCICAgNTAuMDAgJSDilIIgICAgMSDilIIgICAgICAxIOKUgiAgICAgICAgMiDilIIgICAgICAgICAwIOKUgiAwLjAgbnMg4pWRCuKVmuKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVnQrilZTilZDilZDilZDilZDilZDilZDilZDilZDilaTilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilaTilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilaTilZDilZDilZDilZDilZDilZDilaTilZDilZDilZDilZDilZDilZDilZDilZDilaTilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilaTilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilaTilZDilZDilZDilZDilZDilZDilZDilZDilZcK4pWRIFBvbGljeSDilIIgSGl0IFJhdGUg4pSCIE1pc3MgUmF0ZSDilIIgSGl0cyDilIIgTWlzc2VzIOKUgiBSZXF1ZXN0cyDilIIgRXZpY3Rpb25zIOKUgiBUaW1lICAg4pWRCuKVoOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVquKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVquKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVquKVkOKVkOKVkOKVkOKVkOKVkOKVquKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVquKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVquKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVquKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVowrilZEgdGVzdCAgIOKUgiAgNTAuMDAgJSDilIIgICA1MC4wMCAlIOKUgiAgICAxIOKUgiAgICAgIDEg4pSCICAgICAgICAyIOKUgiAgICAgICAgIDAg4pSCIDAuMCBucyDilZEK4pWa4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWn4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWn4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWn4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWn4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWn4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWn4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWn4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWdCg=="
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 4
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "q1",
+      "q2",
+      "q3",
+      "q4"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "26.0.2.1+1",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "738221399e48c0a3fa0d2791a385613d805dabc007f777175512eb7c097cd499"
+        },
+        "resolved": {
+          "version": "26.0.2.1+1",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "738221399e48c0a3fa0d2791a385613d805dabc007f777175512eb7c097cd499"
+        },
+        "receiptKey": "e9283da1c0d2861b231697205c440bff185ef4b216c01538303e39b08e055e48",
+        "jobReceiptSha256": "8f8de422bde392b41cdfb4bf1ad4c2db8a0db273ca84490a5f59b5a150e73c0f",
+        "revisions": {
+          "parent": "37b9bd971a122eb36f0dcd13c80deb263df1f935",
+          "fix": "b1a39030476a7667bc1b78de687d901686d93618"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "26.0.2.1+1",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "738221399e48c0a3fa0d2791a385613d805dabc007f777175512eb7c097cd499"
+        },
+        "resolved": {
+          "version": "26.0.2.1+1",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "738221399e48c0a3fa0d2791a385613d805dabc007f777175512eb7c097cd499"
+        },
+        "receiptKey": "e9283da1c0d2861b231697205c440bff185ef4b216c01538303e39b08e055e48",
+        "jobReceiptSha256": "8f8de422bde392b41cdfb4bf1ad4c2db8a0db273ca84490a5f59b5a150e73c0f",
+        "revisions": {
+          "parent": "37b9bd971a122eb36f0dcd13c80deb263df1f935",
+          "fix": "b1a39030476a7667bc1b78de687d901686d93618"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Finite histories only. The general claim stays open. Compare the recorded UTF-8 bytes across q1–q4 after removing just the registered marker and final separator. The per-side prediction checks shape and stream state.",
+  "findings": []
+}

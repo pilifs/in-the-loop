@@ -1,0 +1,271 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/ben-manes/caffeine/pull/2028",
+  "revisions": {
+    "parent": "6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5",
+    "fix": "b9e876532a618690936c933f593911d0e3a9ce63"
+  },
+  "job": "20261213-142900-backlog-13-source-2028-d51f13ac",
+  "planSha256": "11672b8f02d0df05f64db07c0dd66456023359b14c7f230f5789a333d701c316",
+  "handoffSha256": "09c0e3bd87ef627d47e37ad33ee01f199fdc922f4e168ed68d9048bf086d093b",
+  "rows": [
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "javax.cache.CacheException <- com.typesafe.config.ConfigException$Missing String: 2: No configuration setting found for key 'old-value-required'"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "javax.cache.CacheException <- com.typesafe.config.ConfigException$Missing String: 2: No configuration setting found for key 'old-value-required'"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "true,true"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "javax.cache.CacheException <- com.typesafe.config.ConfigException$WrongType String: 3: synchronous has type LIST rather than BOOLEAN"
+      }
+    },
+    {
+      "claim": "q5",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "explicit null | javax.cache.CacheException <- com.typesafe.config.ConfigException$Null String: 3: Configuration key 'old-value-required' is set to null but expected BOOLEAN"
+      }
+    },
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "false,false"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "false,true"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "true,true"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "javax.cache.CacheException <- com.typesafe.config.ConfigException$WrongType String: 3: synchronous has type LIST rather than BOOLEAN"
+      }
+    },
+    {
+      "claim": "q5",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "explicit null | false,true"
+      }
+    }
+  ],
+  "roleAdmission": {
+    "eligible": [
+      "q1",
+      "q2",
+      "q3",
+      "q4",
+      "q5"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "26.0.2.1+1",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "738221399e48c0a3fa0d2791a385613d805dabc007f777175512eb7c097cd499"
+        },
+        "resolved": {
+          "version": "26.0.2.1+1",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "738221399e48c0a3fa0d2791a385613d805dabc007f777175512eb7c097cd499"
+        },
+        "receiptKey": "8adf16848ece525d46796a92f32f678294a096b47acf1e21a5db693a2ec2096e",
+        "jobReceiptSha256": "cc2128a7601ecdc3c70169be2c697f4c2b371b530e41b2b845ebad763d57f3bd",
+        "revisions": {
+          "parent": "6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5",
+          "fix": "b9e876532a618690936c933f593911d0e3a9ce63"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "26.0.2.1+1",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "738221399e48c0a3fa0d2791a385613d805dabc007f777175512eb7c097cd499"
+        },
+        "resolved": {
+          "version": "26.0.2.1+1",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "738221399e48c0a3fa0d2791a385613d805dabc007f777175512eb7c097cd499"
+        },
+        "receiptKey": "8adf16848ece525d46796a92f32f678294a096b47acf1e21a5db693a2ec2096e",
+        "jobReceiptSha256": "cc2128a7601ecdc3c70169be2c697f4c2b371b530e41b2b845ebad763d57f3bd",
+        "revisions": {
+          "parent": "6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5",
+          "fix": "b9e876532a618690936c933f593911d0e3a9ce63"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "measurement": {
+    "schema": "project-measurement/v1",
+    "key": "8e98a4cf22b3376d34680633a4af6c4388775b5c1fcbdace178f7a67c4f89324",
+    "fields": {
+      "plan": "8386b35f445896047b8b27852773d007f72a0cfeb4be5338695453695f6fef27",
+      "handoff": "4758b0582d8ad38110b717cf7df46cedee1148254a629b1f0572f291a68c23bb",
+      "jdk": "9beb342907c6c4f782fac67321d2e2726a0571d97e31ac41ef8edf3ab5d46130",
+      "orderedClasspaths": "60dcddc25d3b265741ef487192f7d9bd594a8cdf9a16fa5771c21d4d4f3a6f82",
+      "caller": "475ee835a54f3a416c22cfbdf77de022cf3b33c5b6cbc7dc69fb7fbb49afd856",
+      "inputs": "2c468c40670fde57319343ba9bc569b95a5498162935d83ba9762c357c33aee7",
+      "runtime": "7ff65d991df83639610bf0034dc9d72790265869e6b56f2cf34d02ca47b0fe5f",
+      "classOrigins": "b1d4d7a77019d1d21e5d64678d3341c1b81a868089b49c3c93f3d80706d8dc14",
+      "measurement": "34aaf848ed16e8d1a521414852e5d3bcfb62b2d3fd658fde5a5627e4995dbb10"
+    },
+    "records": {
+      "observations.json": "7a8be610c811d7b2f0d596110fdc8cc0f6618821cf3d61326f5cfdc960e8e24d",
+      "runtime.json": "d4607d6df1622c6affed9717b69d14ef17382dda45bd148902038ed46023bd7c"
+    }
+  },
+  "classpath": {
+    "pins": {
+      "fix": [
+        {
+          "file": "fix/jcache-3.3.2-SNAPSHOT.jar",
+          "sha256": "231801502703f4ba899ab8da284e502f55299abaded7146bac20b3b7ac5feac4"
+        },
+        {
+          "file": "fix/caffeine-3.3.2-SNAPSHOT.jar",
+          "sha256": "525cf84588362fb8e53c3401de3534c11c8f670607f1fd7077f8e54fa4ca9055"
+        },
+        {
+          "file": "dependencies/org.osgi.service.component.annotations-1.5.1.jar",
+          "sha256": "42c080de090896f45d2a4e980a261d5b6addeee07ec4b201f01de95ab562b448"
+        },
+        {
+          "file": "dependencies/jakarta.inject-api-2.0.1.jar",
+          "sha256": "f7dc98062fccf14126abb751b64fab12c312566e8cbdc8483598bffcea93af7c"
+        },
+        {
+          "file": "dependencies/cache-api-1.1.1.jar",
+          "sha256": "9f34e007edfa82a7b2a2e1b969477dcf5099ce7f4f926fb54ce7e27c4a0cd54b"
+        },
+        {
+          "file": "dependencies/config-1.4.9.jar",
+          "sha256": "47d13e3196c84f2a8ccd014ae563738c3da5b7406b38e03505ec0601a2f4fc37"
+        },
+        {
+          "file": "dependencies/jspecify-1.0.1.jar",
+          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
+        },
+        {
+          "file": "dependencies/error_prone_annotations-2.50.0.jar",
+          "sha256": "4667724877f1d37a689202da191e23efa7657c62eef93ccdac406eccfe5cdd0a"
+        },
+        {
+          "file": "dependencies/osgi.annotation-8.1.0.jar",
+          "sha256": "68afeb86a5322675d4dfe3df5863c7d8a37b34c18e3a8e41553f1ab3ac15d78f"
+        },
+        {
+          "file": "dependencies/org.osgi.namespace.extender-1.0.1.jar",
+          "sha256": "93d798bde7fa760961408c8a10a965ca7ba1dbf98a3a706c86d8290f528ad519"
+        },
+        {
+          "file": "dependencies/org.osgi.util.function-1.0.0.jar",
+          "sha256": "4ff9329012c01a0c69c05721a6bd0b910d40a0d32108284e59c1a6215cee7a43"
+        },
+        {
+          "file": "dependencies/org.osgi.util.promise-1.0.0.jar",
+          "sha256": "7d619c925716f21ae17654529543d00ea56810784040f6ed8c6d6f901526ee67"
+        }
+      ],
+      "parent": [
+        {
+          "file": "parent/jcache-3.3.2-SNAPSHOT.jar",
+          "sha256": "733312278b7dc6ed289a0e20b893226dd537a646b52086bb64b37713d07b746e"
+        },
+        {
+          "file": "parent/caffeine-3.3.2-SNAPSHOT.jar",
+          "sha256": "525cf84588362fb8e53c3401de3534c11c8f670607f1fd7077f8e54fa4ca9055"
+        },
+        {
+          "file": "dependencies/org.osgi.service.component.annotations-1.5.1.jar",
+          "sha256": "42c080de090896f45d2a4e980a261d5b6addeee07ec4b201f01de95ab562b448"
+        },
+        {
+          "file": "dependencies/jakarta.inject-api-2.0.1.jar",
+          "sha256": "f7dc98062fccf14126abb751b64fab12c312566e8cbdc8483598bffcea93af7c"
+        },
+        {
+          "file": "dependencies/cache-api-1.1.1.jar",
+          "sha256": "9f34e007edfa82a7b2a2e1b969477dcf5099ce7f4f926fb54ce7e27c4a0cd54b"
+        },
+        {
+          "file": "dependencies/config-1.4.9.jar",
+          "sha256": "47d13e3196c84f2a8ccd014ae563738c3da5b7406b38e03505ec0601a2f4fc37"
+        },
+        {
+          "file": "dependencies/jspecify-1.0.1.jar",
+          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
+        },
+        {
+          "file": "dependencies/error_prone_annotations-2.50.0.jar",
+          "sha256": "4667724877f1d37a689202da191e23efa7657c62eef93ccdac406eccfe5cdd0a"
+        },
+        {
+          "file": "dependencies/osgi.annotation-8.1.0.jar",
+          "sha256": "68afeb86a5322675d4dfe3df5863c7d8a37b34c18e3a8e41553f1ab3ac15d78f"
+        },
+        {
+          "file": "dependencies/org.osgi.namespace.extender-1.0.1.jar",
+          "sha256": "93d798bde7fa760961408c8a10a965ca7ba1dbf98a3a706c86d8290f528ad519"
+        },
+        {
+          "file": "dependencies/org.osgi.util.function-1.0.0.jar",
+          "sha256": "4ff9329012c01a0c69c05721a6bd0b910d40a0d32108284e59c1a6215cee7a43"
+        },
+        {
+          "file": "dependencies/org.osgi.util.promise-1.0.0.jar",
+          "sha256": "7d619c925716f21ae17654529543d00ea56810784040f6ed8c6d6f901526ee67"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json",
+  "jdk": "26.0.2.1"
+}

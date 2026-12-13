@@ -1,0 +1,763 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/ben-manes/caffeine/pull/2028",
+  "kind": "landed",
+  "summary": "Configuring a JCache listener should allow either boolean flag to be omitted while honoring each supplied value.",
+  "revisions": {
+    "parent": "6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5",
+    "fix": "b9e876532a618690936c933f593911d0e3a9ce63"
+  },
+  "compare": "https://github.com/ben-manes/caffeine/compare/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5...b9e876532a618690936c933f593911d0e3a9ce63",
+  "submittedHead": "aebc1805af53d8677ea87ecb7084e18cc3f4336e",
+  "targetTip": "6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5",
+  "previousReport": "verification/projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/review.md",
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "statement": "Parent throws CacheException caused by ConfigException.Missing on the old-value setting. Merge returns one listener with flags `(false,false)`.",
+      "domain": "Omit both booleans from the listener definition.",
+      "basis": "Reference defaults demonstrate an asynchronous listener without old values. A missing setting contributes no opt-in.",
+      "falsifier": "The merge rejects the definition, loses the listener, or enables either flag.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "javax.cache.CacheException <- com.typesafe.config.ConfigException$Missing",
+            "old-value-required"
+          ]
+        },
+        "fix": {
+          "return": "false,false"
+        }
+      },
+      "briefId": "ben-manes/caffeine#2028.1",
+      "deployment": "pins",
+      "subjectId": "subject-af0190bfc1b8",
+      "observerChallenge": {
+        "alternative": "The merge rejects the definition, loses the listener, or enables either flag.",
+        "observation": "Omit both booleans from the listener definition.",
+        "independentControl": "Both yield `(true,true)` for the one listener."
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "javax.cache.CacheException <- com.typesafe.config.ConfigException$Missing String: 2: No configuration setting found for key 'old-value-required'"
+          },
+          "receipt": "runs/20261213-142900-backlog-13-source-2028-d51f13ac/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "false,false"
+          },
+          "receipt": "runs/20261213-142900-backlog-13-source-2028-d51f13ac/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "statement": "Parent still throws for missing `old-value-required`. Merge yields `(false,true)`.",
+      "domain": "Change only `synchronous` from absent to true.",
+      "basis": "Each boolean controls its own JCache property.",
+      "falsifier": "The supplied true is ignored, or the other flag is enabled.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "javax.cache.CacheException <- com.typesafe.config.ConfigException$Missing",
+            "old-value-required"
+          ]
+        },
+        "fix": {
+          "return": "false,true"
+        }
+      },
+      "briefId": "ben-manes/caffeine#2028.2",
+      "deployment": "pins",
+      "subjectId": "subject-af0190bfc1b8",
+      "observerChallenge": {
+        "alternative": "The supplied true is ignored, or the other flag is enabled.",
+        "observation": "Change only `synchronous` from absent to true.",
+        "independentControl": "Both yield `(true,true)` for the one listener."
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "javax.cache.CacheException <- com.typesafe.config.ConfigException$Missing String: 2: No configuration setting found for key 'old-value-required'"
+          },
+          "receipt": "runs/20261213-142900-backlog-13-source-2028-d51f13ac/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "false,true"
+          },
+          "receipt": "runs/20261213-142900-backlog-13-source-2028-d51f13ac/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "statement": "Both yield `(true,true)` for the one listener.",
+      "domain": "Set both booleans explicitly to true.",
+      "basis": "The configured values determine the listener contract on both revisions.",
+      "falsifier": "Either getter is false or configuration construction fails.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true,true"
+        },
+        "fix": {
+          "return": "true,true"
+        }
+      },
+      "briefId": "ben-manes/caffeine#2028.3",
+      "deployment": "pins",
+      "subjectId": "subject-af0190bfc1b8",
+      "observerChallenge": {
+        "alternative": "Either getter is false or configuration construction fails.",
+        "observation": "Set both booleans explicitly to true.",
+        "independentControl": "Both yield `(true,true)` for the one listener."
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true,true"
+          },
+          "receipt": "runs/20261213-142900-backlog-13-source-2028-d51f13ac/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true,true"
+          },
+          "receipt": "runs/20261213-142900-backlog-13-source-2028-d51f13ac/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "statement": "Both throw CacheException caused by ConfigException.WrongType for the present list.",
+      "domain": "Set `old-value-required=true` and `synchronous=[1]`; call the same public factory.",
+      "basis": "Defaulting an absent setting must preserve HOCON validation of a present one.",
+      "falsifier": "Either factory returns a listener for the malformed configuration.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "javax.cache.CacheException <- com.typesafe.config.ConfigException$WrongType",
+            "synchronous"
+          ]
+        },
+        "fix": {
+          "contains": [
+            "javax.cache.CacheException <- com.typesafe.config.ConfigException$WrongType",
+            "synchronous"
+          ]
+        }
+      },
+      "briefId": "ben-manes/caffeine#2028.4",
+      "deployment": "pins",
+      "subjectId": "subject-af0190bfc1b8",
+      "observerChallenge": {
+        "alternative": "Either factory returns a listener for the malformed configuration.",
+        "observation": "Set `old-value-required=true` and `synchronous=[1]`; call the same public factory.",
+        "independentControl": "Both yield `(true,true)` for the one listener."
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "javax.cache.CacheException <- com.typesafe.config.ConfigException$WrongType String: 3: synchronous has type LIST rather than BOOLEAN"
+          },
+          "receipt": "runs/20261213-142900-backlog-13-source-2028-d51f13ac/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "javax.cache.CacheException <- com.typesafe.config.ConfigException$WrongType String: 3: synchronous has type LIST rather than BOOLEAN"
+          },
+          "receipt": "runs/20261213-142900-backlog-13-source-2028-d51f13ac/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Remaining defect",
+      "statement": "Parent predicts a CacheException wrapping ConfigException.Null. The merge treats the explicit null like an omission and returns (false,true).",
+      "domain": "Supply an explicit HOCON null for old-value-required, with synchronous=true. First confirm the parsed config has the path via hasPathOrNull and reports its value as null.",
+      "basis": "Config.hasPath excludes null. This changes acceptance of an explicitly present, non-boolean value. It is a validation regression if only absence was intended to select the default.",
+      "falsifier": "The merge rejects this configuration, or the project specifies null as a supported spelling of the default.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "explicit null | javax.cache.CacheException <- com.typesafe.config.ConfigException$Null",
+            "old-value-required"
+          ]
+        },
+        "fix": {
+          "return": "explicit null | false,true"
+        }
+      },
+      "briefId": "ben-manes/caffeine#2028.5",
+      "deployment": "pins",
+      "subjectId": "subject-af0190bfc1b8",
+      "observerChallenge": {
+        "alternative": "The merge rejects this configuration, or the project specifies null as a supported spelling of the default.",
+        "observation": "Supply an explicit HOCON null for old-value-required, with synchronous=true. First confirm the parsed config has the path via hasPathOrNull and reports its value as null.",
+        "independentControl": "Both yield `(true,true)` for the one listener."
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "explicit null | javax.cache.CacheException <- com.typesafe.config.ConfigException$Null String: 3: Configuration key 'old-value-required' is set to null but expected BOOLEAN"
+          },
+          "receipt": "runs/20261213-142900-backlog-13-source-2028-d51f13ac/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "explicit null | false,true"
+          },
+          "receipt": "runs/20261213-142900-backlog-13-source-2028-d51f13ac/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261213-142900-backlog-13-source-2028-d51f13ac",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "79959274b662b596141a2e489317514f04141f6a",
+      "finishedAt": "2026-12-13T14:40:09+00:00",
+      "receiptSha256": "e1e3520c7630413a0777b85ec31118ea6cfb5526f4b6e3a4e5a0e1c50676691c",
+      "specification": "../../../../../../../jobs/2026/12/13/20261213-142900-backlog-13-source-2028-d51f13ac.json",
+      "wallSeconds": 390.6,
+      "evidence": "runs/20261213-142900-backlog-13-source-2028-d51f13ac/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/proof-backlog-sweep/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-26.0.2.1-1",
+      "path": "~/.cache/in-the-loop/jdks/jdk-temurin-26",
+      "treeSha256": "738221399e48c0a3fa0d2791a385613d805dabc007f777175512eb7c097cd499"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/8adf16848ece525d46796a92f32f678294a096b47acf1e21a5db693a2ec2096e.json",
+        "job": "20261213-134000-proof-backlog-sweep-caffeine-2028-landed-36d53bb5",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 10
+    },
+    "timeToFirstUsefulSeconds": 969.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "The original comparison stopped at toolchain setup. The successor has both source modules, the prepared Error Prone input and their ordered runtime dependencies.",
+  "planSha256": "11672b8f02d0df05f64db07c0dd66456023359b14c7f230f5789a333d701c316",
+  "assessment": "backlog-13-v1",
+  "previousAssessment": "../../review.md",
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/ben-manes/caffeine/pull/2028",
+    "revisions": {
+      "parent": "6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5",
+      "fix": "b9e876532a618690936c933f593911d0e3a9ce63"
+    },
+    "trees": {
+      "parent": "2ddcd946d5417005a2a5d1c30c9c7016feb114c5",
+      "fix": "e1b362057ba5fd1e57b6507605f5c18b9e6d7a1d"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "jcache/src/main/java/com/github/benmanes/caffeine/jcache/configuration/TypesafeConfigurator.java",
+            "blob": "793ce6d35ecf4160f2931b752ded160d59d0575f",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "jcache/src/main/java/com/github/benmanes/caffeine/jcache/configuration/TypesafeConfigurator.java",
+            "blob": "c04e33f9ff25d0f69d9b2227bf1dc63c665015c6",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "jcache/src/test/java/com/github/benmanes/caffeine/jcache/configuration/TypesafeConfigurationTest.java",
+            "blob": "3f9bab6f6f8f33c56fa045e6b87234a006e263cf",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "jcache/src/test/java/com/github/benmanes/caffeine/jcache/configuration/TypesafeConfigurationTest.java",
+            "blob": "9508c913cd8e225af2c1062fd3d4e105c17be751",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "q1",
+      "domain": "Omit both booleans from the listener definition.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Parent throws CacheException caused by ConfigException.Missing on the old-value setting. Merge returns one listener with flags `(false,false)`.",
+      "basis": "Reference defaults demonstrate an asynchronous listener without old values. A missing setting contributes no opt-in.",
+      "falsifier": "The merge rejects the definition, loses the listener, or enables either flag.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "contains": [
+            "javax.cache.CacheException <- com.typesafe.config.ConfigException$Missing",
+            "old-value-required"
+          ]
+        },
+        "fix": {
+          "return": "false,false"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142900-backlog-13-source-2028-d51f13ac/observations.json",
+          "observed": {
+            "return": "javax.cache.CacheException <- com.typesafe.config.ConfigException$Missing String: 2: No configuration setting found for key 'old-value-required'"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142900-backlog-13-source-2028-d51f13ac/observations.json",
+          "observed": {
+            "return": "false,false"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q2",
+      "domain": "Change only `synchronous` from absent to true.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Parent still throws for missing `old-value-required`. Merge yields `(false,true)`.",
+      "basis": "Each boolean controls its own JCache property.",
+      "falsifier": "The supplied true is ignored, or the other flag is enabled.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "contains": [
+            "javax.cache.CacheException <- com.typesafe.config.ConfigException$Missing",
+            "old-value-required"
+          ]
+        },
+        "fix": {
+          "return": "false,true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142900-backlog-13-source-2028-d51f13ac/observations.json",
+          "observed": {
+            "return": "javax.cache.CacheException <- com.typesafe.config.ConfigException$Missing String: 2: No configuration setting found for key 'old-value-required'"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142900-backlog-13-source-2028-d51f13ac/observations.json",
+          "observed": {
+            "return": "false,true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q3",
+      "domain": "Set both booleans explicitly to true.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both yield `(true,true)` for the one listener.",
+      "basis": "The configured values determine the listener contract on both revisions.",
+      "falsifier": "Either getter is false or configuration construction fails.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "true,true"
+        },
+        "fix": {
+          "return": "true,true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142900-backlog-13-source-2028-d51f13ac/observations.json",
+          "observed": {
+            "return": "true,true"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142900-backlog-13-source-2028-d51f13ac/observations.json",
+          "observed": {
+            "return": "true,true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q4",
+      "domain": "Set `old-value-required=true` and `synchronous=[1]`; call the same public factory.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Both throw CacheException caused by ConfigException.WrongType for the present list.",
+      "basis": "Defaulting an absent setting must preserve HOCON validation of a present one.",
+      "falsifier": "Either factory returns a listener for the malformed configuration.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "contains": [
+            "javax.cache.CacheException <- com.typesafe.config.ConfigException$WrongType",
+            "synchronous"
+          ]
+        },
+        "fix": {
+          "contains": [
+            "javax.cache.CacheException <- com.typesafe.config.ConfigException$WrongType",
+            "synchronous"
+          ]
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142900-backlog-13-source-2028-d51f13ac/observations.json",
+          "observed": {
+            "return": "javax.cache.CacheException <- com.typesafe.config.ConfigException$WrongType String: 3: synchronous has type LIST rather than BOOLEAN"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142900-backlog-13-source-2028-d51f13ac/observations.json",
+          "observed": {
+            "return": "javax.cache.CacheException <- com.typesafe.config.ConfigException$WrongType String: 3: synchronous has type LIST rather than BOOLEAN"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q5",
+      "domain": "Supply an explicit HOCON null for old-value-required, with synchronous=true. First confirm the parsed config has the path via hasPathOrNull and reports its value as null.",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "Parent predicts a CacheException wrapping ConfigException.Null. The merge treats the explicit null like an omission and returns (false,true).",
+      "basis": "Config.hasPath excludes null. This changes acceptance of an explicitly present, non-boolean value. It is a validation regression if only absence was intended to select the default.",
+      "falsifier": "The merge rejects this configuration, or the project specifies null as a supported spelling of the default.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "contains": [
+            "explicit null | javax.cache.CacheException <- com.typesafe.config.ConfigException$Null",
+            "old-value-required"
+          ]
+        },
+        "fix": {
+          "return": "explicit null | false,true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142900-backlog-13-source-2028-d51f13ac/observations.json",
+          "observed": {
+            "return": "explicit null | javax.cache.CacheException <- com.typesafe.config.ConfigException$Null String: 3: Configuration key 'old-value-required' is set to null but expected BOOLEAN"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-142900-backlog-13-source-2028-d51f13ac/observations.json",
+          "observed": {
+            "return": "explicit null | false,true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 5
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "q1",
+      "q2",
+      "q3",
+      "q4",
+      "q5"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "26.0.2.1+1",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "738221399e48c0a3fa0d2791a385613d805dabc007f777175512eb7c097cd499"
+        },
+        "resolved": {
+          "version": "26.0.2.1+1",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "738221399e48c0a3fa0d2791a385613d805dabc007f777175512eb7c097cd499"
+        },
+        "receiptKey": "8adf16848ece525d46796a92f32f678294a096b47acf1e21a5db693a2ec2096e",
+        "jobReceiptSha256": "cc2128a7601ecdc3c70169be2c697f4c2b371b530e41b2b845ebad763d57f3bd",
+        "revisions": {
+          "parent": "6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5",
+          "fix": "b9e876532a618690936c933f593911d0e3a9ce63"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "26.0.2.1+1",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "738221399e48c0a3fa0d2791a385613d805dabc007f777175512eb7c097cd499"
+        },
+        "resolved": {
+          "version": "26.0.2.1+1",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "738221399e48c0a3fa0d2791a385613d805dabc007f777175512eb7c097cd499"
+        },
+        "receiptKey": "8adf16848ece525d46796a92f32f678294a096b47acf1e21a5db693a2ec2096e",
+        "jobReceiptSha256": "cc2128a7601ecdc3c70169be2c697f4c2b371b530e41b2b845ebad763d57f3bd",
+        "revisions": {
+          "parent": "6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5",
+          "fix": "b9e876532a618690936c933f593911d0e3a9ce63"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Finite histories only. The general claim stays open. An explicit null observation cannot decide maintainer intent.",
+  "findings": [
+    {
+      "id": "RC-b05543fb80",
+      "kind": "remaining-defect",
+      "shape": "changed",
+      "claim": "q5",
+      "role": "Remaining defect",
+      "statement": "Parent predicts a CacheException wrapping ConfigException.Null. The merge treats the explicit null like an omission and returns (false,true).",
+      "domain": "Supply an explicit HOCON null for old-value-required, with synchronous=true. First confirm the parsed config has the path via hasPathOrNull and reports its value as null.",
+      "observed": {
+        "parent": {
+          "return": "explicit null | javax.cache.CacheException <- com.typesafe.config.ConfigException$Null String: 3: Configuration key 'old-value-required' is set to null but expected BOOLEAN"
+        },
+        "fix": {
+          "return": "explicit null | false,true"
+        }
+      },
+      "standing": {
+        "parent": "held",
+        "fix": "held"
+      },
+      "conclusions": {
+        "parent": "matched",
+        "fix": "matched"
+      },
+      "evidence": {
+        "parent": "runs/20261213-142900-backlog-13-source-2028-d51f13ac/observations.json",
+        "fix": "runs/20261213-142900-backlog-13-source-2028-d51f13ac/observations.json"
+      },
+      "observedSha256": "0a107b5ade8b7d19c85f931909d45d1662c756d359d601fdf26b0e667b3d577e",
+      "expected": {
+        "parent": {
+          "contains": [
+            "explicit null | javax.cache.CacheException <- com.typesafe.config.ConfigException$Null",
+            "old-value-required"
+          ]
+        },
+        "fix": {
+          "return": "explicit null | false,true"
+        }
+      }
+    }
+  ]
+}
