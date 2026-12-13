@@ -1,0 +1,106 @@
+case=jackson-2x step=tip door=http://127.0.0.1:18480/ phase=offline
++ git -c init.defaultBranch=pin init -q /srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343.001.878a58/work/.pfu-work/jackson-tip
+
++ git -C /srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343.001.878a58/work/.pfu-work/jackson-tip fetch -q --no-tags --depth=1 --upload-pack=git -c uploadpack.allowAnySHA1InWant=true upload-pack /home/filip/.cache/in-the-loop/git-mirrors/jackson-core.git b144204f3e9055befe003246b4c5722e5f17cc5c
+
++ git -C /srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343.001.878a58/work/.pfu-work/jackson-tip -c advice.detachedHead=false checkout -q --detach FETCH_HEAD
+
++ git -C /srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343.001.878a58/work/.pfu-work/jackson-tip rev-parse HEAD
+b144204f3e9055befe003246b4c5722e5f17cc5c
++ /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B --no-transfer-progress -Dmaven.repo.local=/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343.001.878a58/work/.pfu-work/m2-tip -s /home/filip/.m2/settings.xml package -Dtest=NumberDeferredAccess1814Test,NumberCoercionTest,NumberOverflowTest,NumberBigDecimalOverflow1828Test -Dsurefire.failIfNoSpecifiedTests=false
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ jackson-core ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 276 source files with javac [debug:lines,source,vars deprecation target 1.8] to target/test-classes
+[WARNING] bootstrap class path not set in conjunction with -source 8
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] 
+[INFO] --- surefire:3.6.1:test (default-test) @ jackson-core ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.fasterxml.jackson.core.read.NumberBigDecimalOverflow1828Test
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.152 s -- in com.fasterxml.jackson.core.read.NumberBigDecimalOverflow1828Test
+[INFO] Running com.fasterxml.jackson.core.read.NumberDeferredAccess1814Test
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.505 s -- in com.fasterxml.jackson.core.read.NumberDeferredAccess1814Test
+[INFO] Running com.fasterxml.jackson.core.read.NumberOverflowTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.130 s -- in com.fasterxml.jackson.core.read.NumberOverflowTest
+[INFO] Running com.fasterxml.jackson.core.read.NumberCoercionTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in com.fasterxml.jackson.core.read.NumberCoercionTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ jackson-core ---
+[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343.001.878a58/work/.pfu-work/jackson-tip/target/jackson-core-2.24.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- cyclonedx:2.9.3:makeBom (default) @ jackson-core ---
+[INFO] CycloneDX: Resolving Dependencies
+[INFO] CycloneDX: Creating BOM version 1.6 with 1 component(s)
+[INFO] CycloneDX: Writing and validating BOM (XML): /srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343.001.878a58/work/.pfu-work/jackson-tip/target/bom.xml
+[INFO]            attaching as jackson-core-2.24.0-SNAPSHOT-sbom-cyclonedx.xml
+[INFO] CycloneDX: Writing and validating BOM (JSON): /srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343.001.878a58/work/.pfu-work/jackson-tip/target/bom.json
+[WARNING] Unknown keyword meta:enum - you should define your own Meta Schema. If the keyword is irrelevant for validation, just use a NonValidationKeyword or if it should generate annotations AnnotationKeyword
+[WARNING] Unknown keyword deprecated - you should define your own Meta Schema. If the keyword is irrelevant for validation, just use a NonValidationKeyword or if it should generate annotations AnnotationKeyword
+[INFO]            attaching as jackson-core-2.24.0-SNAPSHOT-sbom-cyclonedx.json
+[INFO] 
+[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ jackson-core ---
+[INFO] 
+[INFO] --- shade:3.6.2:shade (shade-jackson-core) @ jackson-core ---
+[INFO] Minimizing jar com.fasterxml.jackson.core:jackson-core:jar:2.24.0-SNAPSHOT
+[WARNING] Removing module-info from jackson-core-2.24.0-SNAPSHOT.jar
+[INFO] Dependency-reduced POM written at: /srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343.001.878a58/work/.pfu-work/jackson-tip/dependency-reduced-pom.xml
+[INFO] Minimized 283 -> 231 (81%)
+[INFO] Replacing original artifact with shaded artifact.
+[INFO] 
+[INFO] --- gradle-module-metadata:1.2:gmm (default) @ jackson-core ---
+[INFO] 
+[INFO] --- site:4.0.0-M16:attach-descriptor (attach-descriptor) @ jackson-core ---
+[INFO] Skipping because packaging 'jar' is not pom.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  36.522 s
+[INFO] Finished at: 2026-12-13T11:47:11Z
+[INFO] ------------------------------------------------------------------------
+PASS tip-upstream-number-tests-ran: {"tests": 22, "failures": 0, "errors": 0, "skipped": 0}
+PASS tip-jar-built: jackson-core-2.24.0-SNAPSHOT.jar
++ /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B --no-transfer-progress -Dmaven.repo.local=/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343.001.878a58/work/.pfu-work/m2-tip -s /home/filip/.m2/settings.xml org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath -Dmdep.includeScope=runtime -Dmdep.outputFile=/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343.001.878a58/work/verification/setups/proof-follow-ups/out/jackson-2x/jackson-tip/jackson/tip/runtime-classpath.txt
+[INFO] Scanning for projects...
+[WARNING] Ignoring checksum policy 'ignore' contributed by repository apache-snapshots (http://people.apache.org/repo/m2-snapshot-repository) declared by a remote artifact descriptor: it would downgrade the checksum policy 'warn' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[INFO] Inspecting build with total of 1 modules
+[INFO] Installing Central Publishing features
+[INFO] 
+[INFO] --------------< com.fasterxml.jackson.core:jackson-core >---------------
+[INFO] Building Jackson-core 2.24.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ jackson-core ---
+[INFO] Wrote classpath file '/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343.001.878a58/work/verification/setups/proof-follow-ups/out/jackson-2x/jackson-tip/jackson/tip/runtime-classpath.txt'.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  2.969 s
+[INFO] Finished at: 2026-12-13T11:47:15Z
+[INFO] ------------------------------------------------------------------------
+PASS tip-runtime-scope-recorded: 11 runtime dependencies
++ /home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javac --release 8 -d /srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343.001.878a58/work/.pfu-work/jackson-smoke-tip -cp /srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343.001.878a58/work/verification/setups/proof-follow-ups/out/jackson-2x/jackson-tip/jackson/tip/jackson-core-2.24.0-SNAPSHOT.jar /srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343.001.878a58/work/verification/setups/proof-follow-ups/java/JacksonSmoke.java
+
+warning: [options] source value 8 is obsolete and will be removed in a future release
+warning: [options] target value 8 is obsolete and will be removed in a future release
+warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.
+3 warnings
++ /home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java -cp /srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343.001.878a58/work/.pfu-work/jackson-smoke-tip:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343.001.878a58/work/verification/setups/proof-follow-ups/out/jackson-2x/jackson-tip/jackson/tip/jackson-core-2.24.0-SNAPSHOT.jar JacksonSmoke
+{"control":{"input":"123456789012345678901234567890","token":"VALUE_NUMBER_INT","numberType":"BIG_INTEGER","doubleBits":"45f8ee90ff6c373e","doubleIsJdkApproximation":true,"bigInteger":"123456789012345678901234567890","readback":"BIG_INTEGER,true,123456789012345678901234567890"},"version":"2.24.0-SNAPSHOT","origins":{"factory":{"class":"com.fasterxml.jackson.core.JsonFactory","location":"file:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343.001.878a58/work/verification/setups/proof-follow-ups/out/jackson-2x/jackson-tip/jackson/tip/jackson-core-2.24.0-SNAPSHOT.jar"},"parser":{"class":"com.fasterxml.jackson.core.json.ReaderBasedJsonParser","location":"file:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343.001.878a58/work/verification/setups/proof-follow-ups/out/jackson-2x/jackson-tip/jackson/tip/jackson-core-2.24.0-SNAPSHOT.jar"},"parserBase":{"class":"com.fasterxml.jackson.core.base.ParserBase","location":"file:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343.001.878a58/work/verification/setups/proof-follow-ups/out/jackson-2x/jackson-tip/jackson/tip/jackson-core-2.24.0-SNAPSHOT.jar"}},"features":{"factory":{"INTERN_FIELD_NAMES":true,"CANONICALIZE_FIELD_NAMES":true,"FAIL_ON_SYMBOL_HASH_OVERFLOW":true,"USE_THREAD_LOCAL_FOR_BUFFER_RECYCLING":true,"CHARSET_DETECTION":true},"parser":{"AUTO_CLOSE_SOURCE":true,"ALLOW_COMMENTS":false,"ALLOW_YAML_COMMENTS":false,"ALLOW_UNQUOTED_FIELD_NAMES":false,"ALLOW_SINGLE_QUOTES":false,"ALLOW_UNQUOTED_CONTROL_CHARS":false,"ALLOW_RS_CONTROL_CHAR":false,"ALLOW_BACKSLASH_ESCAPING_ANY_CHARACTER":false,"ALLOW_NUMERIC_LEADING_ZEROS":false,"ALLOW_LEADING_PLUS_SIGN_FOR_NUMBERS":false,"ALLOW_LEADING_DECIMAL_POINT_FOR_NUMBERS":false,"ALLOW_TRAILING_DECIMAL_POINT_FOR_NUMBERS":false,"ALLOW_NON_NUMERIC_NUMBERS":false,"ALLOW_MISSING_VALUES":false,"ALLOW_TRAILING_COMMA":false,"STRICT_DUPLICATE_DETECTION":false,"IGNORE_UNDEFINED":false,"INCLUDE_SOURCE_IN_LOCATION":false,"USE_FAST_DOUBLE_PARSER":false,"USE_FAST_BIG_NUMBER_PARSER":false,"CLEAR_CURRENT_TOKEN_ON_CLOSE":true},"streamRead":{"AUTO_CLOSE_SOURCE":true,"IGNORE_UNDEFINED":false,"STRICT_DUPLICATE_DETECTION":false,"CLEAR_CURRENT_TOKEN_ON_CLOSE":true,"INCLUDE_SOURCE_IN_LOCATION":false,"USE_FAST_BIG_NUMBER_PARSER":false,"USE_FAST_DOUBLE_PARSER":false}},"java":"21.0.13+9-LTS"}
+PASS tip-smoke-ran: exit 0
+PASS tip-reports-version-2.24.0: 2.24.0-SNAPSHOT
+PASS tip-parser-from-this-jar: file:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343.001.878a58/work/verification/setups/proof-follow-ups/out/jackson-2x/jackson-tip/jackson/tip/jackson-core-2.24.0-SNAPSHOT.jar
+PASS tip-original-control-q3-readback: BIG_INTEGER,true,123456789012345678901234567890 (the original review's expected BIG_INTEGER,true,123456789012345678901234567890)
+PASS step-completed
+jackson-2x tip: passed

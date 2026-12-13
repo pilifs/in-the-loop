@@ -1,0 +1,537 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343",
+  "title": "jackson-2x: jackson-tip on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 42.5s, peak 761.5 MiB (estimated 40m00s, 4.0 GiB); 3 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/13/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343.json",
+    "sha256": "9191d9302726c95d2e141fafdc17b83df07ff3f01f491e44facbfb609ed3c224",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343",
+      "title": "jackson-2x: jackson-tip on the prepared inputs",
+      "description": "A task of the setup proof-follow-ups (request verification/setups/proof-follow-ups/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/e7ed9bceaf192a79c598610e0f9c1cdf6efcaec40d0d2a954772df74780a5a08.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "proof-follow-ups"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "jackson-2x",
+      "batch": {
+        "id": "proof-follow-ups",
+        "row": "jackson-2x-jackson-tip",
+        "work": "c18ac343fbf7e4c084514884a74e3a70b71799f58cd02201a21d82243fb3487c"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/proof-follow-ups-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-13T10:00:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "e7ed9bceaf192a79c598610e0f9c1cdf6efcaec40d0d2a954772df74780a5a08"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "40m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "tip",
+          "run": "mkdir -p verification/setups/proof-follow-ups/out/jackson-2x/jackson-tip && export ITL_READINESS_OUT=\"$PWD/verification/setups/proof-follow-ups/out/jackson-2x/jackson-tip\" && python3 -I verification/setups/proof-follow-ups/step.py jackson-2x tip",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "reports": [
+                "reports/**/TEST-*.xml"
+              ],
+              "min": 20
+            }
+          }
+        }
+      ],
+      "outputs": [
+        "verification/setups/proof-follow-ups/out/jackson-2x/jackson-tip/jackson-tip.json",
+        "verification/setups/proof-follow-ups/out/jackson-2x/jackson-tip/jackson/tip/inventory.json",
+        "verification/setups/proof-follow-ups/out/jackson-2x/jackson-tip/jackson/tip/runtime-classpath.txt"
+      ]
+    }
+  },
+  "sourceCommit": "6c2b45fce06fb2156b59a8b6b8ce42b236d2ed14",
+  "runnerRoles": {
+    "source": "6c2b45fce06fb2156b59a8b6b8ce42b236d2ed14",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "914a43efe7f994d4ee8ca07c91af32c595d5ad5f",
+        "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "e7ed9bceaf192a79c598610e0f9c1cdf6efcaec40d0d2a954772df74780a5a08",
+          "bundleDigest": "5a6476a2a08cfc241fb4350fa21d4d060194ce72e57a419852ca626c5d99778d",
+          "resolvedBy": {
+            "job": "20261213-113914-resolve-e7ed9bceaf19-jackson-tip-the-dat",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "914a43efe7f994d4ee8ca07c91af32c595d5ad5f",
+        "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-13T11:46:18+00:00",
+  "finishedAt": "2026-12-13T11:47:15+00:00",
+  "wallSeconds": 57.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1591395,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+      "commit": "914a43efe7f994d4ee8ca07c91af32c595d5ad5f",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 9600.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 2400.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 798461952,
+    "wallSeconds": 42.5,
+    "cpuSeconds": 47.0,
+    "memoryOfEstimate": 0.19,
+    "durationOfEstimate": 0.02
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "tip",
+      "run": "mkdir -p verification/setups/proof-follow-ups/out/jackson-2x/jackson-tip && export ITL_READINESS_OUT=\"$PWD/verification/setups/proof-follow-ups/out/jackson-2x/jackson-tip\" && python3 -I verification/setups/proof-follow-ups/step.py jackson-2x tip",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 9600.0,
+      "cancelled": false,
+      "wallSeconds": 42.501,
+      "cpuSeconds": 46.962,
+      "cpuThrottledSeconds": 8.171,
+      "peakMemoryBytes": 798461952,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-tip.log",
+        "lines": 106,
+        "bytes": 13620,
+        "sha256": "db30027952b8f090c26034fa4c7544ed10074247f6398f27859f0785b1bcb518",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  36.522 s",
+        "[INFO] Finished at: 2026-12-13T11:47:11Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "PASS tip-upstream-number-tests-ran: {\"tests\": 22, \"failures\": 0, \"errors\": 0, \"skipped\": 0}",
+        "PASS tip-jar-built: jackson-core-2.24.0-SNAPSHOT.jar",
+        "+ /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B --no-transfer-progress -Dmaven.repo.local=/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343.001.878a58/work/.pfu-work/m2-tip -s /home/",
+        "[INFO] Scanning for projects...",
+        "[WARNING] Ignoring checksum policy 'ignore' contributed by repository apache-snapshots (http://people.apache.org/repo/m2-snapshot-repository) declared by a remote artifact descriptor: it would downgrade the checksum policy 'warn' of the mirror serving it; set aether.remoteRepositoryManager.rawReposi",
+        "[INFO] Inspecting build with total of 1 modules",
+        "[INFO] Installing Central Publishing features",
+        "[INFO] ",
+        "[INFO] --------------< com.fasterxml.jackson.core:jackson-core >---------------",
+        "[INFO] Building Jackson-core 2.24.0-SNAPSHOT",
+        "[INFO]   from pom.xml",
+        "[INFO] --------------------------------[ jar ]---------------------------------",
+        "[INFO] ",
+        "[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ jackson-core ---",
+        "[INFO] Wrote classpath file '/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343.001.878a58/work/verification/setups/proof-follow-ups/out/jackson-2x/jackson-tip/jackson/tip/runtime-classpath.tx",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  2.969 s",
+        "[INFO] Finished at: 2026-12-13T11:47:15Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "PASS tip-runtime-scope-recorded: 11 runtime dependencies",
+        "+ /home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javac --release 8 -d /srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343.001.878a58/work/.pfu-work/jackson-smoke-tip -cp /srv/in-the-lo",
+        "",
+        "warning: [options] source value 8 is obsolete and will be removed in a future release",
+        "warning: [options] target value 8 is obsolete and will be removed in a future release",
+        "warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.",
+        "3 warnings",
+        "+ /home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java -cp /srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343.001.878a58/work/.pfu-work/jackson-smoke-tip:/srv/in-the-loop/proof-data/wo",
+        "{\"control\":{\"input\":\"123456789012345678901234567890\",\"token\":\"VALUE_NUMBER_INT\",\"numberType\":\"BIG_INTEGER\",\"doubleBits\":\"45f8ee90ff6c373e\",\"doubleIsJdkApproximation\":true,\"bigInteger\":\"123456789012345678901234567890\",\"readback\":\"BIG_INTEGER,true,123456789012345678901234567890\"},\"version\":\"2.24.0-SNA",
+        "PASS tip-smoke-ran: exit 0",
+        "PASS tip-reports-version-2.24.0: 2.24.0-SNAPSHOT",
+        "PASS tip-parser-from-this-jar: file:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343.001.878a58/work/verification/setups/proof-follow-ups/out/jackson-2x/jackson-tip/jackson/tip/jackson-core-",
+        "PASS tip-original-control-q3-readback: BIG_INTEGER,true,123456789012345678901234567890 (the original review's expected BIG_INTEGER,true,123456789012345678901234567890)",
+        "PASS step-completed",
+        "jackson-2x tip: passed"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "log: maven surefire",
+          "runs": 1,
+          "suites": [],
+          "executed": 22,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 20
+          },
+          "unmet": []
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/proof-follow-ups/out/jackson-2x/jackson-tip/jackson-tip.json",
+      "change": "added",
+      "bytes": 9212,
+      "sha256": "8975c518057ae075fe667266bbc314645db06221aa9a6cfa80aa29ca08bb4b34",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-follow-ups/out/jackson-2x/jackson-tip/jackson/tip/inventory.json",
+      "change": "added",
+      "bytes": 31381,
+      "sha256": "51d37f584173d68922ec853f913589913d60720559ce3e6bccc2ffe4827ae67e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-follow-ups/out/jackson-2x/jackson-tip/jackson/tip/runtime-classpath.txt",
+      "change": "added",
+      "bytes": 2860,
+      "sha256": "d9cfd7aa3e10fd505b8896da428ebfe014ffd9c207997844bd333f5396b33d20",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-13T11:49:17+00:00",
+    "applied": [
+      "verification/setups/proof-follow-ups/out/jackson-2x/jackson-tip/jackson-tip.json",
+      "verification/setups/proof-follow-ups/out/jackson-2x/jackson-tip/jackson/tip/inventory.json",
+      "verification/setups/proof-follow-ups/out/jackson-2x/jackson-tip/jackson/tip/runtime-classpath.txt"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "21f68bdddc68f00a2a1a4745474eaca9c8ddb9ca31ea8ed540dee3587a098f46",
+    "disk": {
+      "resultBytes": 94208,
+      "retainedBytes": 3548164096
+    }
+  },
+  "attempt": {
+    "id": "20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343.001.878a58",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343/001-878a58",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "e7ed9bceaf192a79c598610e0f9c1cdf6efcaec40d0d2a954772df74780a5a08",
+      "view": "/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343.001.878a58/readiness/e7ed9bceaf192a79",
+      "env": "PFU_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343.001.878a58/readiness/e7ed9bceaf192a79/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343.001.878a58/readiness/e7ed9bceaf192a79/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343/20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343.001.878a58/readiness/e7ed9bceaf192a79/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "5a6476a2a08cfc241fb4350fa21d4d060194ce72e57a419852ca626c5d99778d",
+      "receiptAt": "2026-12-13T11:45:45+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/beyond-jbmc/gnupg/pubring.kbx",
+          "verified": true,
+          "sha256": "7c2ce87bc5adb7bf5f369b22f2af152de9be735957b0dd87eb7db04a04897ff6",
+          "files": 1,
+          "bytes": 38570
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261213-113914-resolve-e7ed9bceaf19-jackson-tip-the-dat",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 14.3,
+  "declared": [
+    {
+      "path": "verification/setups/proof-follow-ups/out/jackson-2x/jackson-tip/jackson-tip.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343.001.878a58"
+    },
+    {
+      "path": "verification/setups/proof-follow-ups/out/jackson-2x/jackson-tip/jackson/tip/inventory.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343.001.878a58"
+    },
+    {
+      "path": "verification/setups/proof-follow-ups/out/jackson-2x/jackson-tip/jackson/tip/runtime-classpath.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343.001.878a58"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 6378.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 57.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 14.3,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 42.5,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 47.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 42.5
+    },
+    "queue": {
+      "writtenAt": "2026-12-13T11:35:51+00:00",
+      "announcedAt": "2026-12-13T11:37:01+00:00",
+      "seenAt": "2026-12-13T11:41:45+00:00",
+      "admittedAt": "2026-12-13T11:46:18+00:00",
+      "startedAt": "2026-12-13T11:46:18+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 70.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 284.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 273.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 627.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261213-113914-resolve-e7ed9bceaf19-jackson-tip-the-dat for readiness e7ed9bceaf19 has not finished",
+          "at": "2026-12-13T11:41:48+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261213T114715Z-767452b366341cab",
+      "outputs": "20261213T114715Z-8033606108021bff",
+      "diff": "20261213T114715Z-834582a575906f23"
+    }
+  },
+  "storage": {
+    "allocation": "20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343.001.878a58",
+    "generation": "e1342aecc92cac2abe2d395daca5994c",
+    "access": "ordinary",
+    "review": {
+      "members": 3710,
+      "bytes": 122228911,
+      "allocation": "42d6801f49539575d7493c546e29aa33",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 329112825856,
+    "peakBytes": 3548139520,
+    "endBytes": 3548139520,
+    "retainedBytes": 3548139520,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3548119040,
+        "bytes": 3548119040,
+        "inodes": 144012
+      }
+    }
+  }
+}
