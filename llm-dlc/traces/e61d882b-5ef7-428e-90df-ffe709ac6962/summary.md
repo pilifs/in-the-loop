@@ -34517,6 +34517,12 @@ change `xqlromoztmsv` · [log `241b968eba7e`](https://terminalvalue.net/raw-trac
 
 Jobs: 20261213-192808-resolve-447acd8c3fcc-read-both-complete. Each makes ready, once, what the jobs that wait for it asked for: 447acd8c3fcc for 20261213-192542-example-109-strict-ascii-check-from-comp-5df886e28cb4. Admitted by the watcher of the proof-backlog-sweep-2 run, which keeps the queue while the run is under way.
 
+### Record verification results for 1 job(s)
+
+change `kpxqssmxvmym` · [log `241b968eba7e`](https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/241b968eba7e54ed2a5866cfa49c04514fd11194b78d7f1722cbe0d7da292551.jsonl.gz)
+
+Outputs applied for 1 of the 1 job(s). 20261213-192808-resolve-447acd8c3fcc-read-both-complete: passed: 1 passed step(s) in 0.6s, peak 30.8 MiB (estimated 20m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the proof-backlog-sweep-2 run, which keeps the queue while the run is under way.
+
 ## Conversation
 
 Each prompt with the final reply to it, shortened where long. The [log](https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/241b968eba7e54ed2a5866cfa49c04514fd11194b78d7f1722cbe0d7da292551.jsonl.gz) has every step in between: reasoning, tool calls and their results.
