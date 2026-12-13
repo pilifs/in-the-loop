@@ -12,10 +12,10 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-13T01:34:33Z",
-  "ended": "2026-12-13T01:39:14Z",
-  "duration_seconds": 281,
+  "ended": "2026-12-13T01:48:06Z",
+  "duration_seconds": 813,
   "stats": {
-    "turns": 1,
+    "turns": 2,
     "api_calls": 22,
     "tool_calls": 50,
     "tool_errors": 1,
@@ -38,8 +38,8 @@
     {
       "index": 0,
       "started": "2026-12-13T01:34:33Z",
-      "ended": "2026-12-13T01:39:14Z",
-      "turns": 1,
+      "ended": "2026-12-13T01:48:06Z",
+      "turns": 2,
       "api_calls": 22,
       "usage": {
         "input_tokens": 191671,
@@ -51,32 +51,46 @@
     }
   ],
   "log": {
-    "sha256": "a8ec10b6468ac8c84694ed3724ebc845690ea4ab4ebcc19e0ca953ce7a1dce91",
-    "bytes": 575969,
-    "lines": 76,
-    "gzip_bytes": 174706,
-    "path": "llm-dlc/traces/0f6aa998-4cc0-4b8b-9543-bb4ffd04b185/logs/a8ec10b6468ac8c84694ed3724ebc845690ea4ab4ebcc19e0ca953ce7a1dce91.jsonl.gz"
+    "sha256": "8bded236235f6cf083e187e1707a38c073f87f7fbd649e2aff14e01afa1ab625",
+    "bytes": 576302,
+    "lines": 77,
+    "gzip_bytes": 174836,
+    "path": "llm-dlc/traces/0f6aa998-4cc0-4b8b-9543-bb4ffd04b185/logs/8bded236235f6cf083e187e1707a38c073f87f7fbd649e2aff14e01afa1ab625.jsonl.gz"
   },
   "subagents": [],
   "commits": [
     {
       "change_id": "okwloosozxrtxwwtoxwvntqvlwkqsnpv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "10ed9d9adf050269bb4001d2ea8b72bc6b096e28",
+      "immutable": true,
       "summary": "Record the watcher’s decisions and queue log for 17-one-session-per-brief-phase",
       "body": "Record the watcher’s progress on the single-agent run 17-one-session-per-brief-phase and its pre-landing review run 17-one-session-per-brief-phase-review before landing its work.",
       "log_sha256": "a8ec10b6468ac8c84694ed3724ebc845690ea4ab4ebcc19e0ca953ce7a1dce91"
     },
     {
       "change_id": "zuqskonkqnmryzvzmzupmmvzryxqztro",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "497a78ac5e3bc0dc160dcea4b3180b89d40562ca",
+      "immutable": true,
       "summary": "Join develop's copy of a queue-journal commit written twice",
       "body": "The queue-journal commit wmymlrzw (Change the settings of durable-brief-records, 00:30Z on 2026-12-13) was written twice by two concurrent jj operations, 17 seconds apart, with the same parent and the same one-file diff (interdiff empty). The 00:20 checkpoint put the first copy (869b0c9a) on origin's develop, while the line was built on the second (dbedef01), so the checkpoint after brief 17's landing was refused: the line did not descend from develop. This merge makes the line descend from develop again without rewriting any commit other workspaces are built on. It changes no file.",
       "log_sha256": "a8ec10b6468ac8c84694ed3724ebc845690ea4ab4ebcc19e0ca953ce7a1dce91"
+    },
+    {
+      "change_id": "wvspsnmvmykvupmmzuznkrvnqxysupmk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "8bded236235f6cf083e187e1707a38c073f87f7fbd649e2aff14e01afa1ab625"
     }
   ],
   "logs": {
+    "8bded236235f6cf083e187e1707a38c073f87f7fbd649e2aff14e01afa1ab625": {
+      "bytes": 576302,
+      "lines": 77,
+      "gzip_bytes": 174836,
+      "url": null
+    },
     "a8ec10b6468ac8c84694ed3724ebc845690ea4ab4ebcc19e0ca953ce7a1dce91": {
       "bytes": 575969,
       "lines": 76,

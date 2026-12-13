@@ -7025,34 +7025,42 @@
     },
     {
       "change_id": "wklsxpwruzkrxpkswppmtwwozwppuqqq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e1e351758ac1add4761802a8ffcfd52f852f255f",
+      "immutable": true,
       "summary": "Honor late holds on whole-brief starts and continuations",
       "body": "Integrate the writer reinstall fix and brief 17. Recover the eight review edits from Neon snapshot ac6f17e630f3 after compaction timed out. Preserve queue history through amendments, keep drafts inspectable, isolate whole-brief lanes and deliver authorized inputs durably. Record the recovery in the brief.\n\nSave a proposed phase claim, continuation authorization and budget charge against the same queue version under lock. A competing queue edit releases the host reservation and leaves the prior claim and authorization available. Pin the trace index test to one jj operation after the writer commit changed its parent between queries.\n\nAll 126 affected suites passed without retries or skips, 2416 tests in f8531b33911848e7ad4845483d798728. The 14 whole-brief tests include three late-hold replays. Inventory lint and the historical 15-PR, external and advance-preparation rehearsals passed.",
       "log_sha256": "d936872327bd0a71179ebd3da50990b434ef1b62d343cb4f5a8e4827b3cff192"
     },
     {
       "change_id": "okwloosozxrtxwwtoxwvntqvlwkqsnpv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "10ed9d9adf050269bb4001d2ea8b72bc6b096e28",
+      "immutable": true,
       "summary": "Record the watcher’s decisions and queue log for 17-one-session-per-brief-phase",
       "body": "Record the watcher’s progress on the single-agent run 17-one-session-per-brief-phase and its pre-landing review run 17-one-session-per-brief-phase-review before landing its work.",
       "log_sha256": "b408d7fe3dbd158262aec73900e4e6330086f4c97325161c16c6a7f7586d1fed"
     },
     {
       "change_id": "wzxkoyyuknroowvpquqvxnqqvtmpluot",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "53e0a0b7837fd353414615768be2a39df09a17e3",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "b408d7fe3dbd158262aec73900e4e6330086f4c97325161c16c6a7f7586d1fed"
     },
     {
       "change_id": "zuqskonkqnmryzvzmzupmmvzryxqztro",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "497a78ac5e3bc0dc160dcea4b3180b89d40562ca",
+      "immutable": true,
       "summary": "Join develop's copy of a queue-journal commit written twice",
       "body": "The queue-journal commit wmymlrzw (Change the settings of durable-brief-records, 00:30Z on 2026-12-13) was written twice by two concurrent jj operations, 17 seconds apart, with the same parent and the same one-file diff (interdiff empty). The 00:20 checkpoint put the first copy (869b0c9a) on origin's develop, while the line was built on the second (dbedef01), so the checkpoint after brief 17's landing was refused: the line did not descend from develop. This merge makes the line descend from develop again without rewriting any commit other workspaces are built on. It changes no file.",
+      "log_sha256": "b408d7fe3dbd158262aec73900e4e6330086f4c97325161c16c6a7f7586d1fed"
+    },
+    {
+      "change_id": "wvspsnmvmykvupmmzuznkrvnqxysupmk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "b408d7fe3dbd158262aec73900e4e6330086f4c97325161c16c6a7f7586d1fed"
     }
   ],

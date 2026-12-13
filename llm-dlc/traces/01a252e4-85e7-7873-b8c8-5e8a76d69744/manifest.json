@@ -1870,8 +1870,8 @@
     },
     {
       "change_id": "ttouskwvwmpxompmwqvvvqzmlxmpmslt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "75754b8eee0a7d68c99d0f30c024bffec79e731c",
+      "immutable": true,
       "summary": "Prepare a fresh writer ledger before reinstalling after rollback",
       "body": "A pre-admission rollback preserved the old journal cursor and cancelled launch. The next initialization installed its refs before discovering that the cursor belonged to a different journal, leaving every checkout routed to a paused writer. Stage the complete baseline and current brief approvals before publishing the refs. Preserve settled ledgers in private retired directories and refuse to retire a ledger with outstanding work.\n\nExtended the rollback rehearsal through a changed brief, interrupted import, failed ref transaction, retry and activation. A second disposable rehearsal exercised two rollbacks, a worker commit and repeated landing. Test inventory lint passed and test_costs.py run --changed passed all 1,636 tests across 87 suites with zero skips.",
       "log_sha256": "df6cf1a61017c25bad9ec371a0f8df94b32c0df566b8d02c76015290fd24a24b"
