@@ -1,0 +1,182 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/fasterxml/jackson-databind/pull/6048",
+  "revisions": {
+    "parent": "93a315d523ce8e065595984bad86e9547658245a",
+    "fix": "f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625"
+  },
+  "job": "20261213-142900-backlog-13-source-6048-1e66ee29",
+  "planSha256": "25630e171e7f0df544fa07efaf864c4902508b98e58b279f6497b91cbc370c3f",
+  "handoffSha256": "91b946accb6f665ee98708b8d3685e34fe7e53eb3949aa2c35a2b374b7aad8a7",
+  "rows": [
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[AB!, CD!]"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[CD!, AB!]"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[ab, cd]"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[AB!, CD!]|[D(ab), D(cd)]"
+      }
+    },
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[ab!, cd!]"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[cd!, ab!]"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[ab, cd]"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[ab!, cd!]|[D(ab), C(AB!), D(cd), C(CD!)]"
+      }
+    }
+  ],
+  "roleAdmission": {
+    "eligible": [
+      "q1",
+      "q2",
+      "q3",
+      "q4"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "9c393dc08c3dad57fd5504635c4cd83a616643aa2283b2bcc84145fb5715a347",
+        "jobReceiptSha256": "2e535ee25c044b57e5643721e6378230398f74c69d576b40ea5df7a11ea666cf",
+        "revisions": {
+          "parent": "93a315d523ce8e065595984bad86e9547658245a",
+          "fix": "f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "9c393dc08c3dad57fd5504635c4cd83a616643aa2283b2bcc84145fb5715a347",
+        "jobReceiptSha256": "2e535ee25c044b57e5643721e6378230398f74c69d576b40ea5df7a11ea666cf",
+        "revisions": {
+          "parent": "93a315d523ce8e065595984bad86e9547658245a",
+          "fix": "f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "measurement": {
+    "schema": "project-measurement/v1",
+    "key": "1872a88a79f7440b399cc57510da71a7a310ee785176bcc59bea3535e4406b08",
+    "fields": {
+      "plan": "78cc10c6a38e2b11cb77250c88d39d6f9adc022c7470ba4f42cc5619d10e53a1",
+      "handoff": "51d426750118f657111f837073b8f52ec7c53646e617d28ec923c8231c6c8d73",
+      "jdk": "f642a1d96f0205454e4a3b7e54d29c411cafba122776421056f082b22b9e27ee",
+      "orderedClasspaths": "c2c340b8041a9b67d9dc51554541d5b79af30d95a25c07946570cb36a4fe98f3",
+      "caller": "c0d9edb18a911ecbbc533ed7e6ad9aa32dffc7af07ac4a387fc2ecd929c56251",
+      "inputs": "67e1fe6f4ae443f42d112066e12f54cac441af8d905399388a256c5ea5c04f99",
+      "runtime": "16b4e02d5ab6f1ea2f5d2abf26112339d5b7508c5673f1e46166b35c9ea63484",
+      "classOrigins": "29a5c587af65e1d7a814df21a536530eedc8a527034a84f41e8e0f793a3498f3",
+      "measurement": "34aaf848ed16e8d1a521414852e5d3bcfb62b2d3fd658fde5a5627e4995dbb10"
+    },
+    "records": {
+      "observations.json": "51b2a00e5a19f377591b81c2aa32c5517e73b4487d46558e91cbcdf9518ab715",
+      "runtime.json": "8c144646a3f2ab3847734d5632c6fd7f5a04dc60f8067545a74288f92987a205"
+    }
+  },
+  "classpath": {
+    "pins": {
+      "fix": [
+        {
+          "file": "fix/jackson-databind-3.1.5-SNAPSHOT.jar",
+          "sha256": "fec96ec2781db684b0f1965684523369fcdfd06646edc00beefb8310667e846f"
+        },
+        {
+          "file": "dependencies/jackson-annotations-2.21.jar",
+          "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
+        },
+        {
+          "file": "dependencies/jackson-core-3.1.5-SNAPSHOT.jar",
+          "sha256": "77b10c1db9157ea58fe3231f713a5387f68fe6dbf8b72db20f03f2b71d65713b"
+        }
+      ],
+      "parent": [
+        {
+          "file": "parent/jackson-databind-3.1.5-SNAPSHOT.jar",
+          "sha256": "a4dd9fb06b96a0e2a8b88381b372a4bd0ec1f9362881b8d7deaac3c0c9e8018f"
+        },
+        {
+          "file": "dependencies/jackson-annotations-2.21.jar",
+          "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
+        },
+        {
+          "file": "dependencies/jackson-core-3.1.5-SNAPSHOT.jar",
+          "sha256": "77b10c1db9157ea58fe3231f713a5387f68fe6dbf8b72db20f03f2b71d65713b"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json",
+  "jdk": "21.0.13"
+}

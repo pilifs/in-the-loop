@@ -1,0 +1,450 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261213-142400-pr-commons-cli-443-7-review-301848f4",
+  "title": "Review https://github.com/apache/commons-cli/pull/443 on the pinned proposed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 5.7s, peak 168.1 MiB (estimated 2m00s, 2.0 GiB); 3 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/13/20261213-142400-pr-commons-cli-443-7-review-301848f4.json",
+    "sha256": "b69e4889e9bbb46e767e79b9105ffd9e83dfe7b7d38ecc25fcbf26fd3330bb70",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261213-142400-pr-commons-cli-443-7-review-301848f4",
+      "title": "Review https://github.com/apache/commons-cli/pull/443 on the pinned proposed change",
+      "description": "Align 1.0 under Since and check the submitted option-width formula The source-only predecessor lacked both declared reads in its isolated home. Supply the existing readiness view for the first measurement.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm"
+        ]
+      },
+      "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+      "case": "pr-commons-cli-443-78b9a04f4e24",
+      "batch": {
+        "id": "pr-commons-cli-443-78b9a04f4e24-proof",
+        "row": "review",
+        "work": "301848f4d094c7c1755944815e36d1e079d74d91ec3ac90bb1e2de945ed3f9aa"
+      },
+      "submitted": {
+        "at": "2026-12-13T14:24:00Z"
+      },
+      "needs": [
+        {
+          "readiness": "ac3ecfb517294e59396f279a488cc0119c525fef4d975c311615b68f332edc6d"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "2G",
+        "duration": "2m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check registered project claims",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/assessments/backlog-13-v1 a45c9859104a5b60df77454578a647bdac90dbfe0ae699504c1081758df6f2c0",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/assessments/backlog-13-v1/runs"
+      ],
+      "supersedes": "20261213-142400-pr-commons-cli-443-7-review-c41b2ccc",
+      "projectWork": {
+        "directory": "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/assessments/backlog-13-v1",
+        "key": "a45c9859104a5b60df77454578a647bdac90dbfe0ae699504c1081758df6f2c0",
+        "inputs": {
+          "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/assessments/backlog-13-v1/comparison.json": "73fc8aaa7601bad908105ecba2cc1f655b46f9c61e1536e096d81d0764abfc06",
+          "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/assessments/backlog-13-v1/plan.json": "eab79753d6010c9d92263d8890152ad18ff668212e842f60e1407a0ae8bea257",
+          "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/assessments/backlog-13-v1/handoff.json": "ea9cd82e7bd4720a2a38bdd3116eafac4c5369b639e56475d273acc76695585e",
+          "llm-dlc/tools/project_worker.py": "38e4b5b4fd14f30c2be266b5d40af0ab4fb752ba6cc440f650641c58b1d475f2",
+          "llm-dlc/tools/project_evidence.py": "576163f04f2470ad824b71ad0d3fb0411ce8714604cb06231e76ade19d20f7ed",
+          "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+          "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+          "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+          "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+          "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+          "llm-dlc/tools/project_environment.py": "88e56a6a58c7401b65067c7be04ba8423ff159bb996f56c06bb940c35019d1d9",
+          "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+          "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/assessments/backlog-13-v1/public/comparison.json": "55fa1aed3bb519bed7c201c4a066dadc41b01b7ed7f2e131655ac0ff1e7890fe",
+          "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/assessments/backlog-13-v1/public/runtime.json": "af4af0c145b3a64e9b1e5876f7289bbdcb6249916105e3f807b9dbbd147e4e9a",
+          "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/assessments/backlog-13-v1/public/caller/PublicCaller.java": "b00ac089c308dbec24fe9f746a0af99c6c30eb708c37f3e2832f1ad2322d5410"
+        }
+      },
+      "format": 6
+    }
+  },
+  "sourceCommit": "3d4abb79e9d9eea170f05be3f6c906348ac84c59",
+  "runnerRoles": {
+    "source": "3d4abb79e9d9eea170f05be3f6c906348ac84c59",
+    "requiredLevel": 6,
+    "capabilities": [
+      "projectWork"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "4b57efdb0d5865802299b3e0ff34524abcb4935b",
+        "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "ac3ecfb517294e59396f279a488cc0119c525fef4d975c311615b68f332edc6d",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261130-003724-resolve-ac3ecfb51729-build-the-two-compl",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "4b57efdb0d5865802299b3e0ff34524abcb4935b",
+        "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-13T14:34:12+00:00",
+  "finishedAt": "2026-12-13T14:34:40+00:00",
+  "wallSeconds": 28.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2967799,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+      "commit": "4b57efdb0d5865802299b3e0ff34524abcb4935b",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 480.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 120.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 176226304,
+    "wallSeconds": 5.7,
+    "cpuSeconds": 9.9,
+    "memoryOfEstimate": 0.08,
+    "durationOfEstimate": 0.05
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/assessments/backlog-13-v1 a45c9859104a5b60df77454578a647bdac90dbfe0ae699504c1081758df6f2c0",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 480.0,
+      "cancelled": false,
+      "wallSeconds": 5.674,
+      "cpuSeconds": 9.935,
+      "cpuThrottledSeconds": 2.034,
+      "peakMemoryBytes": 176226304,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-registered-project-claim.log",
+        "lines": 16,
+        "bytes": 1053,
+        "sha256": "a0fe79a058957cb19aa1840408f5abb6e75c60d45b6023f083048e616c3076cb",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "warning: [options] source value 8 is obsolete and will be removed in a future release",
+        "warning: [options] target value 8 is obsolete and will be removed in a future release",
+        "warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.",
+        "3 warnings",
+        "warning: [options] source value 8 is obsolete and will be removed in a future release",
+        "warning: [options] target value 8 is obsolete and will be removed in a future release",
+        "warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.",
+        "3 warnings",
+        "Note: /tmp/project-proof-zmwl9tjs/public/caller/PublicCaller.java uses or overrides a deprecated API.",
+        "Note: Recompile with -Xlint:deprecation for details.",
+        "pins parent aligned {'return': '8,8 10,10 12,12 14,14 16,16 18,18 true'}",
+        "pins parent formula {'return': '8,8 10,10 12,12 14,14 16,16 18,18 false'}",
+        "pins parent wide {'return': '17,17'}",
+        "pins fix aligned {'return': '10,10 11,11 12,12 14,14 16,16 18,18 true'}",
+        "pins fix formula {'return': '10,10 11,11 12,12 14,14 16,16 18,18 true'}",
+        "pins fix wide {'return': '17,17'}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/assessments/backlog-13-v1/runs/20261213-142400-pr-commons-cli-443-7-review-301848f4/execution.json",
+      "change": "added",
+      "bytes": 4880,
+      "sha256": "d45ce546b34f3f456ac4bc11ff4881cab9ff9ac7eaad5f6a3acfd435eb988b10",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/assessments/backlog-13-v1/runs/20261213-142400-pr-commons-cli-443-7-review-301848f4/observations.json",
+      "change": "added",
+      "bytes": 1912,
+      "sha256": "d59b3c3e6d184ef44938b4722566bdef3f02607b7151ae62ee700cdc03ebe3fd",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/assessments/backlog-13-v1/runs/20261213-142400-pr-commons-cli-443-7-review-301848f4/runtime.json",
+      "change": "added",
+      "bytes": 621,
+      "sha256": "af4af0c145b3a64e9b1e5876f7289bbdcb6249916105e3f807b9dbbd147e4e9a",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-13T14:37:53+00:00",
+    "applied": [
+      "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/assessments/backlog-13-v1/runs/20261213-142400-pr-commons-cli-443-7-review-301848f4/execution.json",
+      "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/assessments/backlog-13-v1/runs/20261213-142400-pr-commons-cli-443-7-review-301848f4/observations.json",
+      "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/assessments/backlog-13-v1/runs/20261213-142400-pr-commons-cli-443-7-review-301848f4/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "d53fa4333f63cb1d5bad5a81c48b0b11de05c9904cd1df2dc6e7b8ece6747794",
+    "disk": {
+      "resultBytes": 45056,
+      "retainedBytes": 3411136512
+    }
+  },
+  "attempt": {
+    "id": "20261213-142400-pr-commons-cli-443-7-review-301848f4.001.52edae",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261213-142400-pr-commons-cli-443-7-review-301848f4/001-52edae",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "ac3ecfb517294e59396f279a488cc0119c525fef4d975c311615b68f332edc6d",
+      "view": "/srv/in-the-loop/proof-data/work/20261213-142400-pr-commons-cli-443-7-review-301848f4/20261213-142400-pr-commons-cli-443-7-review-301848f4.001.52edae/readiness/ac3ecfb517294e59",
+      "env": "PR_INPUTS",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261213-142400-pr-commons-cli-443-7-review-301848f4/20261213-142400-pr-commons-cli-443-7-review-301848f4.001.52edae/readiness/ac3ecfb517294e59/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261213-142400-pr-commons-cli-443-7-review-301848f4/20261213-142400-pr-commons-cli-443-7-review-301848f4.001.52edae/readiness/ac3ecfb517294e59/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261213-142400-pr-commons-cli-443-7-review-301848f4/20261213-142400-pr-commons-cli-443-7-review-301848f4.001.52edae/readiness/ac3ecfb517294e59/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-11-30T00:38:56+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-cli.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261130-003724-resolve-ac3ecfb51729-build-the-two-compl",
+        "host": "claude-vm"
+      }
+    }
+  ],
+  "preparationSeconds": 21.7,
+  "declared": [
+    {
+      "path": "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/assessments/backlog-13-v1/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 3
+      },
+      "producer": "20261213-142400-pr-commons-cli-443-7-review-301848f4.001.52edae"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 612.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 28.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 21.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 5.7,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 9.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 5.7
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-13T14:33:15+00:00",
+      "seenAt": "2026-12-13T14:34:10+00:00",
+      "admittedAt": "2026-12-13T14:34:12+00:00",
+      "startedAt": "2026-12-13T14:34:12+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 55.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261213T143440Z-3507126eff4cae17",
+      "outputs": "20261213T143440Z-390958ab48b14240",
+      "diff": "20261213T143440Z-4247319b227cd649"
+    }
+  },
+  "storage": {
+    "allocation": "20261213-142400-pr-commons-cli-443-7-review-301848f4.001.52edae",
+    "generation": "1525b3ed8664280f2afbec7ab109206f",
+    "access": "ordinary",
+    "review": {
+      "members": 76,
+      "bytes": 2210529,
+      "allocation": "eebdbc42cd76174817f49b39c4fe3eac",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 324779991040,
+    "peakBytes": 3411116032,
+    "endBytes": 3411116032,
+    "retainedBytes": 3411116032,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3411095552,
+        "bytes": 3411095552,
+        "inodes": 133728
+      }
+    }
+  }
+}
