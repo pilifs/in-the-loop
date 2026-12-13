@@ -50957,6 +50957,14 @@
       "summary": "Merge the single-agent run proof-backlog-sweep into the line",
       "body": "The single-agent run proof-backlog-sweep (session 2ab7c9c1-055d-4180-a5ee-34dfe37bf6bd) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "51b8d2c0f8feb570ffac61014c8cca61614d07733ff5132357134a028de1d153"
+    },
+    {
+      "change_id": "wrquwxnomvsnztvtzkrlszzoulpxpnru",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the script inventory up to the landed scripts",
+      "body": "The landing of the workspace foundation-domain-streams left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/experiments/proof-backlog-sweep/confirm.py, verification/experiments/proof-backlog-sweep/hex/step5.py, verification/experiments/proof-backlog-sweep/replay.py, verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/assessments/backlog-13-v1/architecture.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
+      "log_sha256": "51b8d2c0f8feb570ffac61014c8cca61614d07733ff5132357134a028de1d153"
     }
   ],
   "logs": {

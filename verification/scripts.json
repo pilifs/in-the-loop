@@ -4648,6 +4648,74 @@
    "recordsCount": 1
   },
   {
+   "script": "verification/experiments/proof-backlog-sweep/confirm.py",
+   "class": "orphan candidate",
+   "why": "no caller of any kind was found",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/proof-backlog-sweep/hex/step5.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "experiments",
+   "jobs": 1,
+   "lastJob": "20261213-144700-backlog-13-hex-ascii-72189fff",
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/experiments/proof-backlog-sweep/hex/jobs.manifest.json"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/proof-backlog-sweep/replay.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "experiments",
+   "jobs": 4,
+   "lastJob": "20261213-144200-backlog-13-retained-6046-a3df75f6",
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/experiments/proof-backlog-sweep/backlog-13-retained.manifest.json",
+    "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1/plan.json",
+    "verification/projects/apache/arrow-java/1459/1ba29db6142f94329e3db8367b1e3fd4e48b6f30-1c571606649af3065d3352a8499d7ab811ac9670/assessments/backlog-13-v1/plan.json",
+    "verification/projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/assessments/backlog-13-v1/plan.json",
+    "verification/projects/reactor/reactor-core/4440/23630dfe55bc874ff4e2f375f04380d228f8ec46-4879646289bab14c87c9704fa518b1f1cd55152a/assessments/backlog-13-v1/plan.json"
+   ],
+   "pagesCount": 5,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
    "script": "verification/experiments/proof-campaign-fast-follow/codec_455_first_stop.py",
    "class": "historical-only tool",
    "why": "committed jobs ran it, and nothing live names it: it stays where their commands find it",
@@ -4697,11 +4765,12 @@
    "owner": "experiments",
    "jobs": 1,
    "lastJob": "20261213-125815-read-the-first-xxh32-stripe-on-both-sign-34519bd4881e",
-   "lastJobStatus": null,
-   "lastWorkedAt": null,
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "e6f6587239b1e84e0d237a592104dda271040d3a",
    "replayCheck": {
-    "kind": "none",
-    "by": null
+    "kind": "job",
+    "by": "20261213-125815-read-the-first-xxh32-stripe-on-both-sign-34519bd4881e",
+    "at": "e6f6587239b1e84e0d237a592104dda271040d3a"
    },
    "tests": [],
    "code": [],
@@ -6347,16 +6416,16 @@
     "examples/349-commons-text-csv-upgrade/target.json",
     "examples/README.md"
    ],
-   "pagesCount": 41,
+   "pagesCount": 45,
    "records": [
     "llm-dlc/loops/05-first-attempt-evidence-hardening-setup.md",
     "llm-dlc/loops/05-first-attempt-evidence-hardening.md",
+    "llm-dlc/loops/13-proof-backlog-sweep-setup.md",
+    "llm-dlc/loops/13-proof-backlog-sweep.md",
     "llm-dlc/loops/application-core.md",
-    "llm-dlc/loops/build-orchestration-review.md",
-    "llm-dlc/loops/build-orchestration.md",
-    "llm-dlc/loops/cleanup-examples.md"
+    "llm-dlc/loops/build-orchestration-review.md"
    ],
-   "recordsCount": 44
+   "recordsCount": 46
   },
   {
    "script": "verification/preservation/campaign.py",
@@ -8405,6 +8474,28 @@
    "recordsCount": 0
   },
   {
+   "script": "verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/assessments/backlog-13-v1/architecture.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "projects",
+   "jobs": 2,
+   "lastJob": "20261213-143500-backlog-13-architect-parent-90c328df",
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/assessments/backlog-13-v1/jobs.manifest.json"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
    "script": "verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/fixture/observe.py",
    "class": "supported campaign replay",
    "why": "a test names it, and the default test run runs that test",
@@ -10384,14 +10475,14 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 383,
+  "of": 387,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 10,
-   "supported campaign replay": 250,
+   "supported campaign replay": 253,
    "historical-only tool": 89,
-   "orphan candidate": 31
+   "orphan candidate": 32
   }
  }
 }

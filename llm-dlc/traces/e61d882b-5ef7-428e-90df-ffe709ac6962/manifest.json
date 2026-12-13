@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-13T15:02:11.022Z",
-  "duration_seconds": 2255068,
+  "ended": "2026-12-13T15:03:24.927Z",
+  "duration_seconds": 2255141,
   "stats": {
     "turns": 860,
-    "api_calls": 9673,
-    "tool_calls": 8380,
+    "api_calls": 9676,
+    "tool_calls": 8383,
     "tool_errors": 80,
     "compactions": 35,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 122717,
-      "output_tokens": 6496228,
-      "cache_read_input_tokens": 3102755416,
-      "cache_creation_input_tokens": 18613340
+      "input_tokens": 122723,
+      "output_tokens": 6499299,
+      "cache_read_input_tokens": 3103208760,
+      "cache_creation_input_tokens": 18619162
     }
   },
   "tools": {
-    "Bash": 7559,
+    "Bash": 7562,
     "SendMessage": 283,
     "Edit": 132,
     "Read": 109,
@@ -682,24 +682,24 @@
     {
       "index": 35,
       "started": "2026-12-13T14:50:40.394Z",
-      "ended": "2026-12-13T15:02:11.022Z",
+      "ended": "2026-12-13T15:03:24.927Z",
       "turns": 2,
-      "api_calls": 10,
+      "api_calls": 13,
       "usage": {
-        "input_tokens": 22,
-        "output_tokens": 6995,
-        "cache_read_input_tokens": 1266238,
-        "cache_creation_input_tokens": 135704
+        "input_tokens": 28,
+        "output_tokens": 10066,
+        "cache_read_input_tokens": 1719582,
+        "cache_creation_input_tokens": 141526
       },
-      "peak_context_tokens": 149438
+      "peak_context_tokens": 155260
     }
   ],
   "log": {
-    "sha256": "1e3ffb716ab5ef7d8caf5b3f372f2a46a594ddd438e46fbf6e726c538088dd1c",
-    "bytes": 178000674,
-    "lines": 86329,
-    "gzip_bytes": 30950290,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/1e3ffb716ab5ef7d8caf5b3f372f2a46a594ddd438e46fbf6e726c538088dd1c.jsonl.gz"
+    "sha256": "49c4965e9dce249f8f5e8b6dcaeeb6dfa7b7c7745d39f0dc21acd32682c0630a",
+    "bytes": 178065718,
+    "lines": 86352,
+    "gzip_bytes": 30960514,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/49c4965e9dce249f8f5e8b6dcaeeb6dfa7b7c7745d39f0dc21acd32682c0630a.jsonl.gz"
   },
   "subagents": [
     {
@@ -42423,6 +42423,14 @@
       "summary": "Merge the single-agent run proof-backlog-sweep into the line",
       "body": "The single-agent run proof-backlog-sweep (session 2ab7c9c1-055d-4180-a5ee-34dfe37bf6bd) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "1e3ffb716ab5ef7d8caf5b3f372f2a46a594ddd438e46fbf6e726c538088dd1c"
+    },
+    {
+      "change_id": "wrquwxnomvsnztvtzkrlszzoulpxpnru",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the script inventory up to the landed scripts",
+      "body": "The landing of the workspace foundation-domain-streams left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/experiments/proof-backlog-sweep/confirm.py, verification/experiments/proof-backlog-sweep/hex/step5.py, verification/experiments/proof-backlog-sweep/replay.py, verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/assessments/backlog-13-v1/architecture.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
+      "log_sha256": "49c4965e9dce249f8f5e8b6dcaeeb6dfa7b7c7745d39f0dc21acd32682c0630a"
     }
   ],
   "logs": {
@@ -45121,6 +45129,12 @@
       "lines": 43857,
       "gzip_bytes": 15078756,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/49c0a0af5166aeb62f94b3daabe852c9fea4870b481908ece9977dd94b3df6aa.jsonl.gz"
+    },
+    "49c4965e9dce249f8f5e8b6dcaeeb6dfa7b7c7745d39f0dc21acd32682c0630a": {
+      "bytes": 178065718,
+      "lines": 86352,
+      "gzip_bytes": 30960514,
+      "url": null
     },
     "49d57b89bfdf06e8d0426875182e5eaa09f15a16ef87ac319f24eef0f6946864": {
       "bytes": 80700354,
