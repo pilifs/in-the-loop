@@ -142,7 +142,7 @@ pub fn parse_goto(text: &str) -> Program {
 
 /// The callee of a call's text (`f(args)`): the longest function id it starts with, followed by its arguments.
 fn callee<'a>(ids: &'a BTreeSet<String>, text: &str) -> Option<&'a String> {
-    ids.iter().filter(|c| text.starts_with(c.as_str()) && text[c.len()..].starts_with('(')).max_by_key(|c| c.len())
+    text.rmatch_indices('(').find_map(|(at, _)| ids.get(&text[..at]))
 }
 
 /// The value after `word ` in a goto comment: `line 5` gives `5`.

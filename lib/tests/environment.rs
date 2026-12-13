@@ -428,8 +428,10 @@ fn a_newly_missing_catch_of_a_modelled_failure_is_refuted_and_replayed() {
     assert_eq!(state(&c, "exception"), ObservationState::Preserved);
     assert!(c.assumptions.iter().any(|a| a.contains("any int, or a throw of java.io.IOException (made with no arguments")), "{:?}", c.assumptions);
     assert!(c.assumptions.iter().any(|a| a.starts_with("only Rates.rate may fail")), "{:?}", c.assumptions);
-    // The catch goes missing: the failure escapes the handler.
-    let missing = "        long total = rates.rate(code) * quantity;\n        if (total > 0) kafka.send(\"prices\", new PriceEvent(code, total));\n        return total;";
+    // The fallible rate returns int. Match the original promotion before multiplication
+    // so that only the missing catch can refute this pair. An int multiplication
+    // supplies a second real witness, checked independently below.
+    let missing = "        long total = (long) rates.rate(code) * quantity;\n        if (total > 0) kafka.send(\"prices\", new PriceEvent(code, total));\n        return total;";
     let Some(c) = check_failing("io-missing", CATCHING, missing, &io) else { return };
     let c = c.unwrap();
     assert_eq!(c.outcome.verdict, Verdict::Refuted, "{c:?}");
@@ -439,6 +441,12 @@ fn a_newly_missing_catch_of_a_modelled_failure_is_refuted_and_replayed() {
     let (b, a) = (c.before.as_ref().unwrap(), c.after.as_ref().unwrap());
     assert_eq!((b.outcome.as_str(), a.outcome.as_str()), ("returns -1", "throws java.io.IOException"), "{witness}");
     assert_eq!(b.attempts.len(), 1, "the old build sent the failures event: {witness}");
+    let narrow = CATCHING.replace("long total = rate * quantity;", "long total = (int) rate * quantity;");
+    let Some(overflow) = check_failing("io-narrow", CATCHING, &narrow, &io) else { return };
+    let overflow = overflow.unwrap();
+    assert_eq!(overflow.outcome.verdict, Verdict::Refuted, "{overflow:?}");
+    assert_eq!(state(&overflow, "result"), ObservationState::Refuted);
+    assert!(overflow.outcome.witness.as_deref().unwrap().contains("Replayed on a JVM"));
     // The catch sends its event on the wrong topic, or drops it.
     for (name, catch) in [("io-wrong-topic", "kafka.send(\"prices\", new PriceEvent(code, 0));\n            "), ("io-dropped", "")] {
         let after = CATCHING.replace("kafka.send(\"failures\", new PriceEvent(code, 0));\n            ", catch);

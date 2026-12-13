@@ -1973,14 +1973,7 @@ fn run_check(options: &Options) -> Result<Outcome, Error> {
 
     // 5. The JDK bytecode JBMC needs beyond its own models, and the tool's models of the JDK classes it has none of.
     let jdk_dir = work.join("jdk");
-    if let Err(e) = extract_jdk_classes(&jdk_dir, options.java_home.as_deref()) {
-        let _ = writeln!(out, "note: {e}; JBMC will use its own models of java.lang.Math");
-    }
     let models_dir = work.join("models");
-    if options.models {
-        crate::models::write_to(&models_dir)?;
-    }
-
     // 6. Prove, or search for a counterexample: small inputs first, then all of them. The models come last on the
     // class path, so that a class the application or its class path has takes precedence. With callees to share,
     // the stub and the classes whose calls are redirected to it come first, ahead of the versions as written.
@@ -2070,6 +2063,16 @@ fn run_check(options: &Options) -> Result<Outcome, Error> {
             fallback = Some(result.problem.clone().unwrap_or_else(|| "no reason".into()));
         }
     }
+    // Only materialize the JBMC overlay after the native decision.
+    if !stages.is_empty() || (options.confirm && options.engine == crate::Engine::Auto
+        && last.as_ref().is_some_and(|l| l.verdict == Verdict::Verified)) {
+        if let Err(e) = extract_jdk_classes(&jdk_dir, options.java_home.as_deref()) {
+            let _ = writeln!(out, "note: {e}; JBMC will use its own models of java.lang.Math");
+        }
+        if options.models {
+            crate::models::write_to(&models_dir)?;
+        }
+    }
     // An array parameter is never null, and is bounded in length: the copying and comparing loops, and the
     // method's own, are what the unwinding bound must cover.
     let extra_args = if has_arrays {
@@ -2103,7 +2106,7 @@ fn run_check(options: &Options) -> Result<Outcome, Error> {
             return stop_with(&mut out, advice);
         }
     }
-    let contract_cp = witness::classpath(entries.iter().map(PathBuf::as_path))?;
+    let contract_cp = || witness::classpath(entries.iter().map(PathBuf::as_path));
     // Each class path's runs are held to what JBMC approximates on it (its stubs, the call sites it does not
     // link), from its goto program ([`crate::jbmc_gaps`]); under advised, with the contracts for its gaps applied.
     let run_stages = |classpath: &[PathBuf], tag: &str, purpose: &str, runs: &mut Vec<Run>, notes: &mut String| -> Result<Option<JbmcResult>, Error> {
@@ -2115,7 +2118,7 @@ fn run_check(options: &Options) -> Result<Outcome, Error> {
             if !gap_setting.contracts.is_empty() {
                 let dir = work.join(format!("jbmc-contracts{tag}"));
                 let rewrite: Vec<PathBuf> = classpath.iter().filter(|p| **p != jdk_dir && **p != models_dir).cloned().collect();
-                let a = crate::jbmc_contracts::apply(&gap_setting, found, classpath, &rewrite, &contract_cp, &dir)?;
+                let a = crate::jbmc_contracts::apply(&gap_setting, found, classpath, &rewrite, &contract_cp()?, &dir)?;
                 notes.push_str(&a.notes);
                 if !a.records.is_empty() {
                     let _ = writeln!(notes, "note: JBMC applies {} contract{} for its gaps, at their call sites in {} class{} rewritten ({})", a.records.len(), if a.records.len() == 1 { "" } else { "s" }, a.classes, if a.classes == 1 { "" } else { "es" }, dir.display());
@@ -2151,7 +2154,10 @@ fn run_check(options: &Options) -> Result<Outcome, Error> {
         let entries = [harness_dir.as_path(), options.after.as_path(), before_dir.as_path()];
         witness::classpath(entries.into_iter().chain(options.classpath.iter().map(PathBuf::as_path))).map(replay_config)
     };
-    let replay_cp = witness::classpath([options.after.as_path(), before_dir.as_path()].into_iter().chain(options.classpath.iter().map(PathBuf::as_path))).map(replay_config)?;
+    let replay_cp = std::cell::LazyCell::new(|| {
+        witness::classpath([options.after.as_path(), before_dir.as_path()].into_iter()
+            .chain(options.classpath.iter().map(PathBuf::as_path))).map(replay_config)
+    });
     let before_owner = format!("before/{before_class_internal}");
     // The previous version's method as relocated: its records are under before/ too.
     let before_relocated = match &previous {
@@ -2341,7 +2347,9 @@ fn run_check(options: &Options) -> Result<Outcome, Error> {
         }
         finish(Replays { before: before_text, after: after_text, agree, relation_note, differs })
     };
-    let replay_both = |arguments: &[Argument]| replay_on(&replay_cp, arguments);
+    let replay_both = |arguments: &[Argument]| -> Result<Replays, Error> {
+        Ok(replay_on(replay_cp.as_ref().map_err(Clone::clone)?, arguments))
+    };
     // With the shared callees first: a proof with them is a proof, and a counterexample with them is one when it
     // reproduces through the bytecode as written. Otherwise the abstraction was too coarse: the callees whose stubs
     // the counterexample rests on are computed as written, and the rest stay one function, until a run's verdict
@@ -2357,7 +2365,7 @@ fn run_check(options: &Options) -> Result<Outcome, Error> {
             while let Some(result) = run_stages(&cp, &if round == 0 { "-shared".to_string() } else { format!("-shared-{round}") }, "shared", &mut runs, &mut jbmc_notes)? {
                 let names: Vec<String> = stubbed.iter().map(|&i| shared_names[i].clone()).collect();
                 let found = if result.verdict == Verdict::Violation { Some(result.arguments(&flat_types)?) } else { None };
-                let Some(found) = found.filter(|a| replay_both(a).agree) else {
+                let Some(found) = (match found { Some(a) if replay_both(&a)?.agree => Some(a), _ => None }) else {
                     shared_used = names;
                     last = Some(result);
                     break;
@@ -2407,7 +2415,7 @@ fn run_check(options: &Options) -> Result<Outcome, Error> {
     let (confirmation, refuting) = if options.confirm && options.engine == crate::Engine::Auto && last.native.is_some() && last.verdict == Verdict::Verified {
         let run = JbmcRun { timeout: Duration::from_secs(options.timeout_seconds), log: work.join("jbmc-confirm.log"), ..base(&classpath, "") };
         let rewrite: Vec<PathBuf> = classpath.iter().filter(|p| **p != jdk_dir && **p != models_dir).cloned().collect();
-        let contracts = ConfirmContracts { setting: &gap_setting, rewrite, cp: &contract_cp, dir: work.join("jbmc-confirm-contracts") };
+        let contracts = ConfirmContracts { setting: &gap_setting, rewrite, cp: &contract_cp()?, dir: work.join("jbmc-confirm-contracts") };
         let harness_cp = harness_classpath()?;
         let reproduces = |r: &JbmcResult| -> Result<Option<bool>, Error> { Ok(witness::fails_in_harness(&harness_cp, harness::CLASS, &flat_types, &r.arguments(&flat_types)?)) };
         if strings.is_some() {
@@ -2455,7 +2463,7 @@ fn run_check(options: &Options) -> Result<Outcome, Error> {
     // both versions run on it in the interpreter, which shares the own checker's models and so settles nothing.
     if let Some(refuting) = &refuting {
         let found = refuting.arguments(&flat_types)?;
-        let replays = replay_both(&found);
+        let replays = replay_both(&found)?;
         let harness_cp = harness_classpath()?;
         let reproduced = witness::fails_in_harness(&harness_cp, harness::CLASS, &flat_types, &found);
         let (mut rendered, values) = witness::call_in(&method_name, &layout, &found);
@@ -2554,7 +2562,7 @@ fn run_check(options: &Options) -> Result<Outcome, Error> {
         }
         Verdict::Violation => {
             let found = last.arguments(&flat_types)?;
-            let mut replays = replay_both(&found);
+            let mut replays = replay_both(&found)?;
             let unreplayed = [(&replays.before, "the previous version"), (&replays.after, "the new version")].into_iter().find(|(t, _)| t.starts_with("<could not replay"));
             replay = Some(Replay { by: "interpreter".into(), reproduced: !replays.agree && unreplayed.is_none() });
             // A replay that could not run a version reproduces nothing: that outcome is unknown (O2, after VF-015's
@@ -2674,7 +2682,7 @@ fn run_check(options: &Options) -> Result<Outcome, Error> {
                 // A candidate is the same failure where its replay differs in the same observations as the input
                 // found's (O2): never a witness of another difference, a narrower constructor's say.
                 let same = |candidate: &[Argument]| {
-                    let r = replay_both(candidate);
+                    let r = replay_on(replay_cp.as_ref().expect("first replay succeeded"), candidate);
                     !r.agree && r.differs == replays.differs
                 };
                 let shrunk = witness::shrink_in_harness_keeping(&harness_cp, harness::CLASS, &flat_types, found.clone(), &layout.flags(), same);
@@ -2682,7 +2690,7 @@ fn run_check(options: &Options) -> Result<Outcome, Error> {
                 arguments = shrunk.arguments;
             }
             let shrunk = arguments != found;
-            let replays = if shrunk { replay_both(&arguments) } else { replays };
+            let replays = if shrunk { replay_both(&arguments)? } else { replays };
             let Replays { before: before_outcome, after: after_outcome, relation_note, differs, .. } = replays;
             let (mut rendered, witnesses) = witness::call_in(&method_name, &layout, &arguments);
             let (rendered_found, _) = witness::call_in(&method_name, &layout, &found);

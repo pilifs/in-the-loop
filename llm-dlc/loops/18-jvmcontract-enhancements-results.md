@@ -28,6 +28,14 @@ Before editing the checker, five separate invocations of the existing test-fast 
 - `20261213-075226-jvmcontract-18-three-threeten-310-source-566878ef` checks the source tree. The [input lock](../../verification/setups/jvmcontract-18-threeten/input-lock.json) records both pins and the compiler.
 - `20261213-080924-jvmcontract-18-basel-310-b6e73d70` measures ThreeTen on that tree and the common benchmark inputs.
 
+- `20261213-081615-resolve-2bf8e5b101a7-threeten-310-source` completed with a readable source. [Setup record](../../verification/setups/jvmcontract-18-threeten/setup-record.md)
+
+## Timing observations
+
+The baseline used the unchanged library tree in `1586421e619b35b5a4885b386c1d210340e05029` and `7d83acaacfd2b832453856d61273cc73055f0f69`. The runner collected the receipts in the integration workspace. For observed initialization the second invocation shares a helper cache directory with the first. Each has a private checker work directory. Case 341 restricts the original stream claim to the first eight selectors. Case 345 includes the JVM controls and all four fix-fix tasks, with 312 admitted rows including reuse.
+
+Example 346 stopped at the original 120-second checker deadline. This run preserves that outcome and leaves the unmodified checker there. A different circuit implementation on identical inputs justifies a separate after measurement.
+
 ## Stopping point
 
 Open. The four implementation slices, matched measurements and watcher landing are outstanding. Each unsuccessful proof retains its first stop and the condition for a later attempt.

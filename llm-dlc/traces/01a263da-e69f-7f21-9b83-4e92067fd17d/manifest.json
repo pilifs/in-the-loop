@@ -13,25 +13,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-11T06:47:00.510Z",
-  "ended": "2026-12-13T08:15:00.151Z",
-  "duration_seconds": 178080,
+  "ended": "2026-12-13T08:33:25.763Z",
+  "duration_seconds": 179185,
   "stats": {
     "turns": 13,
-    "api_calls": 1610,
-    "tool_calls": 4445,
-    "tool_errors": 105,
+    "api_calls": 1707,
+    "tool_calls": 4643,
+    "tool_errors": 109,
     "compactions": 9,
     "peak_context_tokens": 551049,
     "usage": {
-      "input_tokens": 3095387,
-      "output_tokens": 803480,
-      "cache_read_input_tokens": 377628160,
+      "input_tokens": 3550492,
+      "output_tokens": 837239,
+      "cache_read_input_tokens": 417577472,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2712,
-    "exec": 1515,
+    "Bash": 2812,
+    "exec": 1613,
     "apply_patch": 144,
     "wait": 73,
     "sleep": 1
@@ -237,24 +237,24 @@
     {
       "index": 9,
       "started": "2026-12-13T04:42:25.100Z",
-      "ended": "2026-12-13T08:15:00.151Z",
+      "ended": "2026-12-13T08:33:25.763Z",
       "turns": 2,
-      "api_calls": 159,
+      "api_calls": 256,
       "usage": {
-        "input_tokens": 310679,
-        "output_tokens": 52382,
-        "cache_read_input_tokens": 33997568,
+        "input_tokens": 765784,
+        "output_tokens": 86141,
+        "cache_read_input_tokens": 73946880,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 351414
+      "peak_context_tokens": 468975
     }
   ],
   "log": {
-    "sha256": "179acb717ddda07aa4a2aee72744f9a3ea94b5e803a849e664cc64bd79294716",
-    "bytes": 31926839,
-    "lines": 14128,
-    "gzip_bytes": 6290195,
-    "path": "llm-dlc/traces/01a263da-e69f-7f21-9b83-4e92067fd17d/logs/179acb717ddda07aa4a2aee72744f9a3ea94b5e803a849e664cc64bd79294716.jsonl.gz"
+    "sha256": "bafb26de61f638d535691d890369aad0c3b679cb30e5cbcad04336826228b1e7",
+    "bytes": 33318579,
+    "lines": 14904,
+    "gzip_bytes": 6497541,
+    "path": "llm-dlc/traces/01a263da-e69f-7f21-9b83-4e92067fd17d/logs/bafb26de61f638d535691d890369aad0c3b679cb30e5cbcad04336826228b1e7.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -617,6 +617,14 @@
       "summary": "Bind the ThreeTen timing inputs (verification pending)",
       "body": "The original pin job passed on both source revisions and the selected compiler. Queue 20261213-075226-jvmcontract-18-three-threeten-310-source-566878ef to check the mirror offline and 20261213-080924-jvmcontract-18-basel-310-b6e73d70 to run the timing probe on the unmodified checker. The affected Python selection passed all 46 suites with 1168 executed and two skipped (cb0db66b714e4cea9b3e7b5ee54cfa7f).",
       "log_sha256": "179acb717ddda07aa4a2aee72744f9a3ea94b5e803a849e664cc64bd79294716"
+    },
+    {
+      "change_id": "umlmmpmmxvwnourryowqsyvktumlzkor",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Load legacy JVM classes and streamline strict native checks",
+      "body": "Bind JDK 8 bootstrap classes and proof identities, share immutable archive and image indexes, cache compiled observers and wait for child exit without polling on Linux. Defer JBMC staging and replay until needed. Index dispatch, solver inputs and call resolution, enforce conflict limits inside CaDiCaL and bound solver probes. Model array fill, guarded primitive copies, checked ranges, symbolic standard charset slices and additional JDK bodies. Keep unqualified exception details opaque.\n\nThe new solver found an independent integer overflow on the missing-catch fixture. Isolated the catch by preserving widening and added its own JVM-replayed overflow check. Preserved the Latin-1 encoding refusal. Cargo's 332 library tests passed. The affected Rust and Python run passed across 132 targets with 2506 executed and 21 skipped (3c733ffb83b042a6ac3ca80197c8a4e8), and tier lint passed. The ThreeTen inputs are ready. The higher-cost PR and benchmark comparisons follow separately.",
+      "log_sha256": "bafb26de61f638d535691d890369aad0c3b679cb30e5cbcad04336826228b1e7"
     }
   ],
   "logs": {
@@ -774,6 +782,12 @@
       "bytes": 16283601,
       "lines": 7434,
       "gzip_bytes": 3221906,
+      "url": null
+    },
+    "bafb26de61f638d535691d890369aad0c3b679cb30e5cbcad04336826228b1e7": {
+      "bytes": 33318579,
+      "lines": 14904,
+      "gzip_bytes": 6497541,
       "url": null
     },
     "bb63fbef3e0e6091995bd426241f82e69aa4acd317af8c29455e85df0075cf5a": {

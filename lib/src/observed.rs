@@ -97,7 +97,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::time::{Duration, Instant};
+use std::time::Duration;
+mod helper;
 
 use crate::Error;
 
@@ -400,7 +401,7 @@ fn observe_on(classes: &[String], classpath: &[PathBuf], work: &Path, runtime: R
     if classes.is_empty() {
         return Ok(out);
     }
-    let home = crate::jimage::JImage::find_java_home().ok_or_else(|| Error::new("--observed-initializer: no JDK to observe a class initializer on (set JAVA_HOME)"))?;
+    let home = crate::classpath::binding_java_home().ok_or_else(|| Error::new("--observed-initializer: no JDK to observe a class initializer on (set JAVA_HOME)"))?;
     // Absolute: the JVM runs in this folder, and is given the log's path in it (an option and an argument).
     let temp;
     let traced = runtime.charset_locale.is_some() || runtime.reflective_members || runtime.live_properties;
@@ -415,26 +416,7 @@ fn observe_on(classes: &[String], classpath: &[PathBuf], work: &Path, runtime: R
         dir
     };
     std::fs::create_dir_all(&dir)?;
-    let source = dir.join(format!("{CLASS}.java"));
-    std::fs::write(&source, SOURCE)?;
-    let javac = home.join("bin").join("javac");
-    let mut compile = Command::new(&javac);
-    compile.args(["-proc:none", "-Xlint:none", "-nowarn", "-encoding", "UTF-8", "-d"]).arg(&dir).arg(&source);
-    if traced {
-        let tracer = dir.join("StartupTrace.java");
-        std::fs::write(&tracer, receipt::TRACER)?;
-        compile.arg(tracer);
-        let table = dir.join("LiveTableTrace.java");
-        std::fs::write(&table, table::SOURCE)?;
-        compile.arg(table);
-        let properties = dir.join("PropertyLoadTrace.java");
-        std::fs::write(&properties, include_str!("observed/PropertyLoadTrace.java"))?;
-        compile.arg(properties);
-    }
-    let compiled = compile.output().map_err(|e| Error::new(format!("{}: {e}", javac.display())))?;
-    if !compiled.status.success() {
-        return Err(Error::new(format!("--observed-initializer: javac did not compile the observer: {}", String::from_utf8_lossy(&compiled.stderr).trim())));
-    }
+    helper::prepare(&home, &dir, traced)?;
     let absolute = |p: &Path| std::path::absolute(p).unwrap_or_else(|_| p.to_path_buf());
     let entries: Vec<PathBuf> = std::iter::once(absolute(&dir)).chain(classpath.iter().map(|e| absolute(e))).collect();
     let class_path = std::env::join_paths(&entries).map_err(|e| Error::new(format!("a class path entry cannot be joined: {e}")))?;
@@ -672,14 +654,8 @@ impl Jvm {
             .stderr(std::fs::File::create(&stderr)?)
             .spawn()
             .map_err(|e| Error::new(format!("cannot run the JVM: {e}")))?;
-        let started = Instant::now();
-        while child.try_wait()?.is_none() {
-            if started.elapsed() > TIMEOUT {
-                let _ = child.kill();
-                let _ = child.wait();
-                return Err(Error::new(format!("--observed-initializer {binary}: the JVM did not finish within {} s", TIMEOUT.as_secs())));
-            }
-            std::thread::sleep(Duration::from_millis(20));
+        if !crate::deadline::wait_child(&mut child, TIMEOUT)? {
+            return Err(Error::new(format!("--observed-initializer {binary}: the JVM did not finish within {} s", TIMEOUT.as_secs())));
         }
         let text = std::fs::read_to_string(&stdout).unwrap_or_default();
         let mut lines = text.lines().filter_map(|l| l.strip_prefix(MARK));

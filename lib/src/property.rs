@@ -1037,19 +1037,7 @@ fn run_check(options: &Options, original_pair: Option<&mut crate::pairing::repla
 
     // 3. The JDK bytecode JBMC needs beyond its own models, and the tool's models of the JDK classes it has none of.
     let jdk_dir = work.join("jdk");
-    if let Err(e) = extract_jdk_classes(&jdk_dir, options.java_home.as_deref()) {
-        let _ = writeln!(out, "note: {e}; JBMC will use its own models of java.lang.Math");
-    }
     let models_dir = work.join("models");
-    if options.models {
-        crate::models::write_to(&models_dir)?;
-    }
-    // A declared JDK exception JBMC has no model of (a ClassFormatError, say) is taken from the JDK image with its
-    // superclasses up to one JBMC models, so that the harness's handler for it and the method's `new` of it agree.
-    if let Err(e) = extract_exception_classes(&jdk_dir, &cp, &signals) {
-        let _ = writeln!(out, "note: {e}");
-    }
-
     // 4. Prove, or search for a counterexample: small inputs first, then all of them.
     let mut classpath = vec![harness_dir.clone()];
     classpath.extend(options.classes.iter().cloned());
@@ -1170,6 +1158,21 @@ fn run_check(options: &Options, original_pair: Option<&mut crate::pairing::repla
             let _ = writeln!(out, "note: the tool's own checker gave no verdict ({}); JBMC", result.problem.as_deref().unwrap_or("no reason"));
             if let Some(problem) = cp.jbmc_multi_release_gap() { return refuse(&mut out, line, problem); }
             fallback = Some(result.problem.clone().unwrap_or_else(|| "no reason".into()));
+        }
+    }
+    // Only materialize the JBMC overlay after the native decision.
+    if !stages.is_empty() || (options.confirm && options.engine == crate::Engine::Auto
+        && last.as_ref().is_some_and(|l| l.verdict == Verdict::Verified)) {
+        if let Err(e) = extract_jdk_classes(&jdk_dir, options.java_home.as_deref()) {
+            let _ = writeln!(out, "note: {e}; JBMC will use its own models of java.lang.Math");
+        }
+        if options.models {
+            crate::models::write_to(&models_dir)?;
+        }
+        // A declared JDK exception JBMC has no model of (a ClassFormatError, say) is taken from the JDK image with its
+        // superclasses up to one JBMC models, so that the harness's handler for it and the method's `new` of it agree.
+        if let Err(e) = extract_exception_classes(&jdk_dir, &cp, &signals) {
+            let _ = writeln!(out, "note: {e}");
         }
     }
     // An array parameter is never null, and is bounded in length: a quantifier over it is a loop the unwinding

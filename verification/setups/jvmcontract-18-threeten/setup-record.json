@@ -1,0 +1,80 @@
+{
+  "schema": "itl-setup-record/v1",
+  "batch": "jvmcontract-18-threeten",
+  "request": "verification/setups/jvmcontract-18-threeten/request.json",
+  "folder": "verification/setups/jvmcontract-18-threeten",
+  "askedBy": "Brief 18",
+  "lock": {
+    "path": "verification/setups/jvmcontract-18-threeten/input-lock.json",
+    "state": "pinned",
+    "entries": 4
+  },
+  "resolveFrom": [],
+  "asked": [
+    {
+      "case": "threeten-310",
+      "source": "threetenbp",
+      "revisions": {
+        "parent": "fea38bd81e10d35ef8d991a4463733587e3ee7bc",
+        "fix": "f0b2eaf1856b7fb5fdf78de3cedc9781b6619b88"
+      },
+      "task": "source",
+      "level": "readable"
+    }
+  ],
+  "ready": [
+    {
+      "case": "threeten-310",
+      "task": "source",
+      "level": "readable",
+      "key": "2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585",
+      "operation": "verification/readiness/2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585.json",
+      "job": {
+        "id": "20261213-075226-jvmcontract-18-three-threeten-310-source-566878ef",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585.json",
+      "starts": {
+        "fetchRun": 0,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 0,
+        "bytes": 0,
+        "seconds": 0,
+        "reused": 0,
+        "reusedBytes": 0,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 0,
+          "outside": 0
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0
+      },
+      "lock": [
+        "revision:threetenbp@f0b2eaf1856b7fb5fdf78de3cedc9781b6619b88",
+        "revision:threetenbp@fea38bd81e10d35ef8d991a4463733587e3ee7bc",
+        "tool:temurin-21"
+      ],
+      "bundle": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  ],
+  "withheld": [],
+  "judgments": [],
+  "rely": {
+    "may": [
+      "threeten-310 source: ready at `readable` by receipt `2bf8e5b101a7`: the task ran through with no network on the base and the bundle the receipt names."
+    ],
+    "mayNot": [
+      "revision `fea38bd81e10d35ef8d991a4463733587e3ee7bc` of threetenbp is pinned by its id alone: unsigned (no signature).",
+      "revision `f0b2eaf1856b7fb5fdf78de3cedc9781b6619b88` of threetenbp is pinned by its id alone: unsigned (no signature)."
+    ]
+  }
+}

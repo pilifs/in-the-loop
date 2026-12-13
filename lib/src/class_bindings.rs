@@ -86,7 +86,14 @@ pub fn answer(request: &Request) -> Result<Value, Error> {
         sides.insert(name.clone(), side_answer);
     }
     let home = crate::classpath::binding_java_home().map(|h| h.display().to_string());
-    Ok(json!({ "schema": SCHEMA, "bound_release": bound, "java_home": home, "sides": sides }))
+    let mut answer = json!({ "schema": SCHEMA, "bound_release": bound, "java_home": home, "sides": sides });
+    if let Some(home) = crate::classpath::binding_java_home() {
+        if let Some(archive) = crate::classpath::legacy_boot_archive(&home) {
+            answer["bootstrap"] = json!({"archive": archive, "sha256": crate::zip::ZipArchive::open(&archive)?.sha256(),
+                "releaseSha256": crate::digest::sha256_hex(&std::fs::read(home.join("release"))?)});
+        }
+    }
+    Ok(answer)
 }
 
 fn bind(cp: &ClassPath, asked: &Asked) -> Result<Value, Error> {

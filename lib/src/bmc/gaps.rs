@@ -483,7 +483,7 @@ pub fn jdk_release() -> Option<String> {
     static RELEASE: OnceLock<Option<String>> = OnceLock::new();
     RELEASE
         .get_or_init(|| {
-            let home = crate::jimage::JImage::find_java_home()?;
+            let home = crate::classpath::binding_java_home()?;
             let text = std::fs::read_to_string(home.join("release")).ok()?;
             text.lines().find_map(|l| l.strip_prefix("JAVA_VERSION=")).map(|v| v.trim().trim_matches('"').to_string())
         })

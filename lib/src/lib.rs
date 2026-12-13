@@ -34,6 +34,7 @@ pub mod summary;
 /// The class bindings of a prepared revision, answered in one process.
 pub mod class_bindings;
 pub mod classpath;
+mod file_cache;
 pub mod closure;
 pub mod compare;
 pub mod config;

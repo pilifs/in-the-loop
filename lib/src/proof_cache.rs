@@ -74,14 +74,17 @@ pub fn binary() -> String {
         .clone()
 }
 
-/// `sha256:` and the digest of the JDK's `release` file; empty when no JDK is found.
+/// Bind JDK 8 to both its release metadata and its complete bootstrap archive.
+/// Do not fall back to a modular JDK on PATH when JAVA_HOME selects rt.jar.
 pub fn jdk() -> String {
-    static JDK: OnceLock<String> = OnceLock::new();
-    JDK.get_or_init(|| {
-        let release = crate::jimage::JImage::find_java_home().and_then(|home| std::fs::read(home.join("release")).ok());
-        release.map(|b| format!("sha256:{}", sha256_hex(&b))).unwrap_or_default()
-    })
-    .clone()
+    let Some(home) = crate::classpath::binding_java_home() else { return String::new() };
+    let Ok(mut bytes) = std::fs::read(home.join("release")) else { return String::new() };
+    if let Some(path) = crate::classpath::legacy_boot_archive(&home) {
+        let Ok(boot) = crate::zip::ZipArchive::open(&path) else { return String::new() };
+        bytes.extend_from_slice(b"\0rt.jar\0");
+        bytes.extend_from_slice(boot.sha256().as_bytes());
+    }
+    format!("sha256:{}", sha256_hex(&bytes))
 }
 
 /// The models' digest when they are used, `none` otherwise.

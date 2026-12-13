@@ -18,6 +18,9 @@ path = "src/lib.rs"
 name = "jvmcontract"
 path = "src/main.rs"
 
+[target.'cfg(target_os = "linux")'.dependencies]
+rustix = { version = "1", features = ["event", "process"] }
+
 [dependencies]
 flate2 = "1"
 regex = "1"

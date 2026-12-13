@@ -119,6 +119,8 @@
 
 pub mod bitwuzla;
 mod arraycopy;
+mod bulk;
+mod decode;
 mod array_list;
 mod calendar;
 mod class_tables;
@@ -2559,8 +2561,8 @@ impl<'a> Engine<'a> {
     ///
     /// The budget is the solver's conflicts, not its time, so that which side is left undecided, and with it the
     /// order of the paths, is the same on every machine and every run (VF-010). Only the run's deadline is the
-    /// clock's. A solver with no conflict limit ([`sat::Sat::set_work_limit`]) is given the time the calls so far
-    /// took instead, at least a second.
+    /// clock's. A solver with no conflict limit ([`sat::Sat::set_work_limit`]) gets a fixed one-second probe.
+    /// Prior expensive probes must never double the next call's timeout.
     fn probe(&mut self, assumptions: &[Lit]) -> Result<Option<bool>, Stop> {
         let budget = self.b.work().max(PROBE_CONFLICTS);
         if self.b.set_work_limit(Some(budget)) {
@@ -2568,7 +2570,7 @@ impl<'a> Engine<'a> {
             self.b.set_work_limit(None);
             return answer;
         }
-        let budget = self.b.solving.max(Duration::from_secs(1));
+        let budget = Duration::from_secs(1);
         let until = self.deadline.min(Instant::now() + budget);
         self.solve_until(assumptions, until, None)
     }
@@ -3159,13 +3161,7 @@ impl<'a> Engine<'a> {
                     };
                     cell.clone()
                 } else {
-                    let mut value = array.cells.last().cloned().unwrap_or_else(|| self.b.constant(0, width));
-                    for (i, cell) in array.cells.iter().enumerate().rev().skip(1) {
-                        let here = self.b.constant(i as i64, 32);
-                        let is = self.b.eq(&index, &here);
-                        value = self.b.ite_bits(is, cell, &value);
-                    }
-                    value
+                    self.b.select_cell(&array.cells, &index, width)
                 };
                 let value = self.b.extend_cell(&array.element, &value);
                 let value = if array.element.slots() == 2 { Val::J(value) } else { Val::I(value) };
@@ -5511,6 +5507,10 @@ impl<'a> Engine<'a> {
             let args = self.pop_args(path, descriptor.params.len())?;
             return self.call(path, &member.owner, &member.name, &member.descriptor, args);
         }
+        if member.owner == "java/util/Arrays" && member.name == "fill" && !member.interface
+            && self.cp.bootstrap_method(&member.owner, &member.name, &member.descriptor).is_some_and(|(_, m)| m.is_static()) {
+            return self.fill_array(path, &descriptor.params);
+        }
         if arraycopy::is_call(&member.owner, &member.name, &member.descriptor) {
             return self.array_copy(path);
         }
@@ -5541,6 +5541,27 @@ impl<'a> Engine<'a> {
             }
         }
         let args = self.pop_args(path, descriptor.params.len())?;
+        if let Some(step) = self.checked_range(path, member, &args) { return step; }
+        if (member.owner.as_str(), member.name.as_str(), member.descriptor.as_str()) == ("java/lang/Character", "toUpperCase", "(C)C")
+            && self.cp.has_jdk() {
+            if let [Val::I(c)] = args.as_slice() {
+                let unit = self.b.trunc(c, 16);
+                let ascii = self.b.ult(&unit, &self.b.constant(128, 16));
+                let mut outside = path.cond.clone();
+                outside.push(-ascii);
+                // The selected JDK remains authoritative for all non-ASCII cases.
+                if ascii == TRUE || (ascii != FALSE && !self.solve(&outside)?) {
+                    let below = self.b.ult(&unit, &self.b.constant(97, 16));
+                    let above = self.b.ult(&self.b.constant(122, 16), &unit);
+                    let lower = self.b.and(-below, -above);
+                    let mut result = unit;
+                    result[5] = self.b.and(result[5], -lower);
+                    self.push(path, Val::I(self.b.zext(&result, 32)));
+                    self.advance(path);
+                    return Ok(None);
+                }
+            }
+        }
         if member.owner == byte_views::HANDLES && member.name == "arrayElementVarHandle"
             && member.descriptor == "(Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;" && !member.interface
             && self.gap_mode == GapMode::Strict && self.contracts.is_empty() && self.cp.reference_array_handle_image() {
@@ -5940,7 +5961,7 @@ impl<'a> Engine<'a> {
             }
             if special && member.owner == STRING && member.name == "<init>"
                 && matches!(member.descriptor.as_str(), "([BLjava/nio/charset/Charset;)V" | "([BIILjava/nio/charset/Charset;)V") {
-                if let Some(step) = self.string_from_utf8(path, o, &args) { return step; }
+                if let Some(step) = self.decode_bytes(path, o, &args) { return step; }
             }
             if (member.owner.as_str(), member.name.as_str(), member.descriptor.as_str()) ==
                 ("jdk/internal/access/JavaLangAccess", "decodeASCII", "([BI[CII)I")

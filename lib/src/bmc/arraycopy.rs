@@ -114,11 +114,34 @@ impl Engine<'_> {
         if !path.objects[src].is_array() || !path.objects[dst].is_array() {
             return self.raise(path, "java/lang/ArrayStoreException");
         }
-        let (Some(source), Some(dest)) = (path.objects[src].as_array(), path.objects[dst].as_array()) else {
-            return unsupported("arraycopy of summarized array cells");
-        };
+        for o in [src, dst] {
+            if path.objects[o].unknown {
+                if !path.loose { return unsupported("arraycopy needs a loop summary for unknown cells"); }
+                // Reify exactly the loose reader's cells. Repeated reads of a named
+                // content use the same tie. A fresh cell never supplies a proof of
+                // a particular value. Keep the path loose for witness qualification.
+                let array = path.objects[o].array.as_ref().unwrap();
+                if holds_references(&array.element) { return unsupported("summarized reference copy"); }
+                let width = cell_width(&array.element);
+                let cells = (0..array.cells.len()).map(|i| {
+                    let index = self.b.constant(i as i64, 32);
+                    self.loose_read(path, o, &index, width)
+                }).collect();
+                let object = &mut path.objects[o];
+                object.array.as_mut().unwrap().cells = cells;
+                object.unknown = false;
+                object.content = None;
+            }
+        }
+        let source = path.objects[src].as_array().unwrap();
+        let dest = path.objects[dst].as_array().unwrap();
         if source.element != dest.element && !(holds_references(&source.element) && holds_references(&dest.element)) {
-            return self.raise(path, "java/lang/ArrayStoreException");
+            return self.throw_class_only(path, "java/lang/ArrayStoreException");
+        }
+        if !holds_references(&source.element)
+            && [src_pos, dst_pos, len].iter().any(|v| self.b.constant_value(v).is_none()) {
+            let (a, b, n) = (src_pos.clone(), dst_pos.clone(), len.clone());
+            return self.symbolic_copy(path, src, dst, &a, &b, &n);
         }
         let src_capacity = source.refs.len().max(source.cells.len());
         let dst_capacity = dest.refs.len().max(dest.cells.len());
@@ -184,6 +207,46 @@ impl Engine<'_> {
         }
         path.frames.last_mut().expect("a frame").stack.truncate(start);
         if copied != count { return self.raise(path, "java/lang/ArrayStoreException"); }
+        self.advance(path);
+        Ok(None)
+    }
+
+    /// Source and destination positions and the length may all vary. Subtract
+    /// the length before comparing to avoid accepting signed overflow. Shifts
+    /// build a snapshot before committing any destination cells, including aliasing.
+    fn symbolic_copy(&mut self, path: &mut Path, src: usize, dst: usize, from: &Bits, into: &Bits, n: &Bits) -> Step {
+        let source = path.objects[src].as_array().unwrap();
+        let dest = path.objects[dst].as_array().unwrap();
+        let src_room = self.b.sub(&source.length, n);
+        let dst_room = self.b.sub(&dest.length, n);
+        let too_far = self.b.slt(&src_room, from);
+        let too_long = self.b.slt(&dst_room, into);
+        let valid = self.b.all(&[-self.b.negative(n), -self.b.negative(from), -self.b.negative(into), -too_far, -too_long]);
+        if valid != TRUE && !path.cond.contains(&valid) {
+            return self.branch_exception_or(path, -valid, "java/lang/ArrayIndexOutOfBoundsException",
+                Self::throw_class_only, |_, p| p.resumed = true);
+        }
+        if self.b.constant_value(n) != Some(0) {
+            if self.there_before(path, src) {
+                self.reads(path, || "arraycopy reads a pre-existing array".into())?;
+            }
+            self.keeps(path, Some(dst), "arraycopy writes a pre-existing array")?;
+            let pad = self.b.constant(0, cell_width(&source.element));
+            let mut segment = self.b.shift_cells(&source.cells, from, true, &pad);
+            segment.resize(dest.cells.len(), pad.clone());
+            let aligned = self.b.shift_cells(&segment, into, false, &pad);
+            let end = self.b.add(into, n);
+            let cells = &mut path.objects[dst].array.as_mut().unwrap().cells;
+            for (i, (cell, value)) in cells.iter_mut().zip(aligned).enumerate() {
+                let index = self.b.constant(i as i64, 32);
+                let before = self.b.ult(&index, into);
+                let inside = self.b.ult(&index, &end);
+                let write = self.b.and(-before, inside);
+                *cell = self.b.ite_bits(write, &value, cell);
+            }
+        }
+        let stack = &mut path.frames.last_mut().unwrap().stack;
+        stack.truncate(stack.len() - 5);
         self.advance(path);
         Ok(None)
     }

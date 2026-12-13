@@ -3,6 +3,7 @@
 
 use std::collections::BTreeMap;
 use std::io::Read;
+use std::sync::{Arc, Mutex, OnceLock};
 use std::path::Path;
 
 use crate::Error;
@@ -18,9 +19,11 @@ struct Entry {
 }
 
 /// A zip archive held in memory.
+#[derive(Clone)]
 pub struct ZipArchive {
-    data: Vec<u8>,
-    entries: BTreeMap<String, Entry>,
+    data: Arc<Vec<u8>>,
+    entries: Arc<BTreeMap<String, Entry>>,
+    digest: Arc<OnceLock<String>>,
     pub(crate) duplicate_names: bool,
 }
 
@@ -42,12 +45,39 @@ fn u32_at(data: &[u8], at: usize) -> Result<u32, Error> {
 
 impl ZipArchive {
     pub(crate) fn sha256(&self) -> String {
-        crate::digest::sha256_hex(&self.data)
+        self.digest.get_or_init(|| crate::digest::sha256_hex(&self.data)).clone()
     }
 
     pub fn open(path: &Path) -> Result<ZipArchive, Error> {
-        let data = std::fs::read(path).map_err(|e| Error::new(format!("cannot read {}: {e}", path.display())))?;
-        ZipArchive::from_bytes(data).map_err(|e| Error::new(format!("{}: {e}", path.display())))
+        let mut file = std::fs::File::open(path).map_err(|e| Error::new(format!("cannot read {}: {e}", path.display())))?;
+        let key = crate::file_cache::Key::of(&file, path);
+        static ARCHIVES: Mutex<Vec<(crate::file_cache::Key, ZipArchive)>> = Mutex::new(Vec::new());
+        if let Some(key) = &key {
+            let held = ARCHIVES.lock().unwrap_or_else(|e| e.into_inner());
+            if let Some((_, hit)) = held.iter().find(|(k, _)| k == key) { return Ok(hit.clone()); }
+        }
+        let mut data = Vec::new();
+        file.read_to_end(&mut data)?;
+        let archive = Self::from_bytes(data).map_err(|e| Error::new(format!("{}: {e}", path.display())))?;
+        if let Some(key) = key {
+            if Some(&key) != crate::file_cache::Key::of(&file, path).as_ref() {
+                return Err(Error::new(format!("archive changed during read: {}", path.display())));
+            }
+            let mut held = ARCHIVES.lock().unwrap_or_else(|e| e.into_inner());
+            let size = |a: &ZipArchive| a.data.len().saturating_add(a.entries.len() * 128);
+            let mut bytes = size(&archive);
+            const LIMIT: usize = 256 << 20;
+            if bytes <= LIMIT {
+                held.retain(|(k, a)| {
+                    if *k == key || bytes + size(a) > LIMIT { return false; }
+                    bytes += size(a);
+                    true
+                });
+                held.insert(0, (key, archive.clone()));
+                held.truncate(256);
+            }
+        }
+        Ok(archive)
     }
 
     pub fn from_bytes(data: Vec<u8>) -> Result<ZipArchive, Error> {
@@ -98,7 +128,7 @@ impl ZipArchive {
             duplicate_names |= entries.insert(name, Entry { flags, crc, method, compressed_size, uncompressed_size, local_header_offset }).is_some();
             pos += 46 + name_len + extra_len + comment_len;
         }
-        Ok(ZipArchive { data, entries, duplicate_names })
+        Ok(ZipArchive { data: Arc::new(data), entries: Arc::new(entries), duplicate_names, digest: Arc::default() })
     }
 
     /// Entry names, sorted.
@@ -226,6 +256,27 @@ mod tests {
         assert_eq!(ZipArchive::from_bytes(data).unwrap().checked_resource("resource", 2), None);
         let repeated = stored_zip(&[("resource", &[1]), ("resource", &[2])]);
         assert_eq!(ZipArchive::from_bytes(repeated).unwrap().checked_resource("resource", 2), None);
+    }
+
+    #[test]
+    fn replacing_an_archive_preserving_size_and_mtime_invalidates_the_directory() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("deployment.jar");
+        std::fs::write(&file, stored_zip(&[("v", b"one")])).unwrap();
+        let mtime = file.metadata().unwrap().modified().unwrap();
+        let first = ZipArchive::open(&file).unwrap();
+        let again = ZipArchive::open(&file).unwrap();
+        #[cfg(unix)]
+        assert!(Arc::ptr_eq(&first.entries, &again.entries));
+        assert_eq!(first.sha256(), again.sha256());
+        let next = dir.path().join("next");
+        std::fs::write(&next, stored_zip(&[("v", b"two")])).unwrap();
+        std::fs::File::options().write(true).open(&next).unwrap().set_modified(mtime).unwrap();
+        std::fs::rename(next, &file).unwrap();
+        let second = ZipArchive::open(&file).unwrap();
+        assert_ne!(first.sha256(), second.sha256());
+        assert_eq!(first.read("v").unwrap().unwrap(), b"one");
+        assert_eq!(second.read("v").unwrap().unwrap(), b"two");
     }
 
     #[test]

@@ -235,6 +235,8 @@ pub struct Blaster {
     next: i32,
     /// What each variable is, by number (0 is no variable, 1 the constant true).
     defs: Vec<Def>,
+    /// Input variables allocated before deferred numbering began.
+    inputs: Vec<usize>,
     /// Gates already built, by operation and inputs, so that the same function of the same inputs is one
     /// variable: two copies of a circuit (the method's own multiplication and the harness's check of it, say)
     /// then fold to the same literals, and their comparison to a constant.
@@ -350,7 +352,7 @@ impl Blaster {
         let words = solver.terms().is_some();
         assert!(!(words && transcript.is_some()), "a transcript records clauses, and this solver is given terms");
         let call_boundary = transcript.as_ref().map(|_| String::new());
-        let mut b = Blaster { words, word_ops: Vec::new(), word_keys: HashMap::new(), solver, next: 2, defs: vec![Def::Input, Def::Input], gates: HashMap::new(), lazy: Vec::new(), divisions: HashMap::new(), products: HashMap::new(), congruences: 0, clauses: 0, solves: 0, solving: std::time::Duration::ZERO, evaluated: 0, evaluating: std::time::Duration::ZERO, encoding: std::time::Duration::ZERO, timing: false, sampling: 0x9E37_79B9_7F4A_7C15, clock: clock_cost(), transcript, call_boundary, limit: None, work_limit: None, deferred: None, given: Vec::new(), needed: Vec::new(), numbered: Vec::new(), numbers: 0, numbered_inputs: Vec::new() };
+        let mut b = Blaster { words, word_ops: Vec::new(), word_keys: HashMap::new(), solver, next: 2, defs: vec![Def::Input, Def::Input], inputs: Vec::new(), gates: HashMap::new(), lazy: Vec::new(), divisions: HashMap::new(), products: HashMap::new(), congruences: 0, clauses: 0, solves: 0, solving: std::time::Duration::ZERO, evaluated: 0, evaluating: std::time::Duration::ZERO, encoding: std::time::Duration::ZERO, timing: false, sampling: 0x9E37_79B9_7F4A_7C15, clock: clock_cost(), transcript, call_boundary, limit: None, work_limit: None, deferred: None, given: Vec::new(), needed: Vec::new(), numbered: Vec::new(), numbers: 0, numbered_inputs: Vec::new() };
         b.clause(&[TRUE]);
         b
     }
@@ -594,18 +596,59 @@ impl Blaster {
 
     /// A fresh variable: an input.
     pub fn var(&mut self) -> Lit {
+        if self.deferred.is_none() {
+            self.inputs.push(self.defs.len());
+        }
+        self.gate(Def::Input)
+    }
+
+    fn gate(&mut self, def: Def) -> Lit {
         let v = self.next;
         self.next += 1;
-        self.defs.push(Def::Input);
+        self.defs.push(def);
         v
     }
 
-    /// A fresh variable that is a gate.
-    fn gate(&mut self, def: Def) -> Lit {
-        let o = self.var();
-        self.defs[o as usize] = def;
-        o
+    /// Select a cell with a logarithmic-depth tree. Its caller handles the
+    /// out-of-range case separately, so only bits below the capacity matter.
+    pub(super) fn select_cell(&mut self, cells: &[Bits], index: &Bits, width: usize) -> Bits {
+        if cells.is_empty() { return self.constant(0, width); }
+        if let Some(i) = self.constant_value(index) {
+            return cells.get(i as usize).cloned().unwrap_or_else(|| self.constant(0, width));
+        }
+        let mut level = cells.to_vec();
+        for &bit in index {
+            if level.len() == 1 { break; }
+            for i in 0..level.len()/2 {
+                level[i] = self.ite_bits(bit, &level[2*i+1], &level[2*i]);
+            }
+            let mid = level.len() / 2;
+            if level.len() % 2 != 0 { level[mid] = level.last().unwrap().clone(); }
+            level.truncate(level.len().div_ceil(2));
+        }
+        level.swap_remove(0)
     }
+
+    /// A whole-vector barrel shift by a nonnegative, bounded displacement.
+    /// A read to the right moves later source cells into earlier positions.
+    pub(super) fn shift_cells(&mut self, cells: &[Bits], amount: &Bits, read_right: bool, pad: &Bits) -> Vec<Bits> {
+        let n = cells.len();
+        let mut values = cells.to_vec();
+        for (k, &bit) in amount.iter().enumerate() {
+            if bit == FALSE { continue; }
+            let distance = 1usize << k;
+            if distance >= n { break; }
+            // Visit the destination in the order which preserves every source cell.
+            for i in 0..n {
+                let i = if read_right { i } else { n-1-i };
+                let source = if read_right { i + distance } else { i.wrapping_sub(distance) };
+                let shifted = values.get(source).unwrap_or(pad);
+                values[i] = self.ite_bits(bit, shifted, &values[i]);
+            }
+        }
+        values
+    }
+
 
     pub fn variables(&self) -> i32 {
         self.next - 1
@@ -1169,6 +1212,7 @@ impl Blaster {
     /// none of them depends on decides nothing of them, whatever the solver chose for it, and a model kept for
     /// later is the inputs' values alone ([`Blaster::snapshot`]), from which every operation is computed anew.
     pub fn operations_under(&self, lits: &[Lit]) -> Vec<usize> {
+        if self.lazy.is_empty() { return Vec::new(); }
         let mut seen = vec![false; self.defs.len()];
         let mut found = vec![false; self.lazy.len()];
         let mut stack: Vec<usize> = lits.iter().map(|l| l.unsigned_abs() as usize).collect();
@@ -1450,11 +1494,8 @@ impl Blaster {
     pub fn snapshot(&self) -> Model {
         let mut model = Model::default();
         // An input the solver does not hold is free, and false when it is asked for ([`Blaster::holds`]).
-        let before = self.deferred.unwrap_or(self.defs.len());
-        for (v, def) in self.defs.iter().enumerate().take(before).skip(2) {
-            if matches!(def, Def::Input) {
-                model.set(v, self.solver.value(v as Lit).unwrap_or(false));
-            }
+        for &v in &self.inputs {
+            model.set(v, self.solver.value(v as Lit).unwrap_or(false));
         }
         for &v in &self.numbered_inputs {
             model.set(v, self.value(v as Lit));

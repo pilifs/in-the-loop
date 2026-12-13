@@ -83,7 +83,7 @@ impl Engine<'_> {
             let declaring = if special { member.owner.as_str() } else { class };
             self.cp.library_image_method(declaring, name, descriptor).or_else(|| {
                 let (cf, m) = self.cp.find_method(class, name, descriptor)?;
-                let inherited = (view && cf.name == "java/util/AbstractList") || (class == LIST_ITERATOR && cf.name == ITERATOR);
+                let inherited = ((view || class == LIST && name == "equals") && cf.name == "java/util/AbstractList") || (class == LIST_ITERATOR && cf.name == ITERATOR);
                 if !inherited || name == "<init>" { return None; }
                 self.cp.library_image_method(&cf.name, &m.name, &m.descriptor)
             })?
@@ -132,6 +132,10 @@ impl Engine<'_> {
                 if cf.name != "java/util/AbstractList" || !method.is_static() { return None; }
                 let (cf, method) = self.cp.library_image_method(&cf.name, &m.name, &m.descriptor)?;
                 Some(self.enter_method(path, &m.owner, cf, method, args.to_vec()))
+            }
+            (LIST, LIST, "calculateCapacity", "([Ljava/lang/Object;I)I", _) => {
+                let (cf, method) = self.cp.library_image_method(LIST, &m.name, &m.descriptor)?;
+                Some(self.enter_method(path, LIST, cf, method, args.to_vec()))
             }
             (LIST | "java/util/ArrayList$Itr" | SUBLIST | VIEW_ITERATOR, LIST, "elementAt", "([Ljava/lang/Object;I)Ljava/lang/Object;", _)
                 if self.cp.library_image_method(LIST, &m.name, &m.descriptor).is_some() => {

@@ -321,3 +321,36 @@ mod tests {
         assert!(late.for_stage(Some("[0:20]"), Staging::Tight) <= Duration::from_secs(2));
     }
 }
+
+/// Wait for process exit without adding a polling interval to every launch.
+/// A pidfd observes the original child. The fallback covers older kernels.
+pub(crate) fn wait_child(child: &mut std::process::Child, timeout: Duration) -> std::io::Result<bool> {
+    let start = Instant::now();
+    #[cfg(target_os = "linux")]
+    if let Some(fd) = rustix::process::Pid::from_raw(child.id() as i32)
+        .and_then(|pid| rustix::process::pidfd_open(pid, rustix::process::PidfdFlags::empty()).ok())
+    {
+        use rustix::event::{poll, PollFd, PollFlags, Timespec};
+        let mut fds = [PollFd::new(&fd, PollFlags::IN)];
+        loop {
+            let left = timeout.saturating_sub(start.elapsed());
+            let wait = Timespec { tv_sec: left.as_secs() as _, tv_nsec: left.subsec_nanos() as _ };
+            match poll(&mut fds, Some(&wait)) {
+                Ok(0) => break,
+                Ok(_) => { child.wait()?; return Ok(true); }
+                Err(rustix::io::Errno::INTR) => continue,
+                Err(_) => break,
+            }
+        }
+    }
+    while child.try_wait()?.is_none() {
+        let left = timeout.saturating_sub(start.elapsed());
+        if left.is_zero() {
+            let _ = child.kill();
+            child.wait()?;
+            return Ok(false);
+        }
+        std::thread::sleep(left.min(Duration::from_millis(5)));
+    }
+    Ok(true)
+}
