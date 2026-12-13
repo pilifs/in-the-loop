@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-100000-proof-follow-ups-pin-pin-2afa3cbf",
+  "title": "Pin the inputs of the setup proof-follow-ups",
+  "description": "The pin job of the setup request verification/setups/proof-follow-ups/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "proof-follow-ups"
+    ]
+  },
+  "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+  "case": "pin",
+  "batch": {
+    "id": "proof-follow-ups-pin",
+    "row": "pin",
+    "work": "2afa3cbf974ae6f3a03c58f20180133be078a4ddbc92bc02e49ab50d6d32857c"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/proof-follow-ups-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-13T10:00:00+00:00"
+  },
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "pin",
+      "phase": "fetch",
+      "run": "python3 jobs/setup.py pin verification/setups/proof-follow-ups/request.json --run --out verification/setups/proof-follow-ups/pins.json --inputs 22368cbff2360e791a098047e7d245fee60ed1ea42e381782bca6e7c4f352e26"
+    }
+  ],
+  "outputs": [
+    "verification/setups/proof-follow-ups/pins.json"
+  ]
+}

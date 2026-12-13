@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a",
-  "status": "open",
+  "status": "ended",
   "title": null,
   "first_prompt": "You are the pre-landing FIXER / REVIEW AGENT for `llm-dlc/loops/17-one-session-per-brief-phase.md`. You are reviewing the unlanded commits `7f4dfc380940..d5e434f31b09` produced by `17-one-session-per-",
   "client": {
@@ -12,26 +12,26 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-13T00:42:21Z",
-  "ended": "2026-12-13T11:09:31Z",
-  "duration_seconds": 37630,
+  "ended": "2026-12-13T11:11:35Z",
+  "duration_seconds": 37754,
   "stats": {
-    "turns": 9,
-    "api_calls": 276,
-    "tool_calls": 402,
+    "turns": 10,
+    "api_calls": 292,
+    "tool_calls": 419,
     "tool_errors": 20,
     "compactions": 2,
     "peak_context_tokens": 510136,
     "usage": {
-      "input_tokens": 2121016,
-      "output_tokens": 263554,
-      "cache_read_input_tokens": 77307535,
+      "input_tokens": 2176394,
+      "output_tokens": 273149,
+      "cache_read_input_tokens": 77741325,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 183,
-    "Read": 139,
-    "manage_task": 55,
+    "Bash": 194,
+    "Read": 141,
+    "manage_task": 59,
     "Edit": 24,
     "Write": 1
   },
@@ -89,24 +89,24 @@
     {
       "index": 2,
       "started": "2026-12-13T11:09:01Z",
-      "ended": "2026-12-13T11:09:31Z",
-      "turns": 0,
-      "api_calls": 2,
+      "ended": "2026-12-13T11:11:35Z",
+      "turns": 1,
+      "api_calls": 18,
       "usage": {
-        "input_tokens": 14333,
-        "output_tokens": 416,
-        "cache_read_input_tokens": 12207,
+        "input_tokens": 69711,
+        "output_tokens": 10011,
+        "cache_read_input_tokens": 445997,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 14334
+      "peak_context_tokens": 47643
     }
   ],
   "log": {
-    "sha256": "f7f5fa6bc5f412d36b77977f2f2249d976b4e51af4291b7e885db24bc5eabc12",
-    "bytes": 2864454,
-    "lines": 724,
-    "gzip_bytes": 769156,
-    "path": "llm-dlc/traces/7eefbf4a-3afb-4e33-a741-004cf4e16f0a/logs/f7f5fa6bc5f412d36b77977f2f2249d976b4e51af4291b7e885db24bc5eabc12.jsonl.gz"
+    "sha256": "b61d36ec36e2816073626232bb158e484a06998659d856d3169272d72208c0f2",
+    "bytes": 2960014,
+    "lines": 763,
+    "gzip_bytes": 786926,
+    "path": "llm-dlc/traces/7eefbf4a-3afb-4e33-a741-004cf4e16f0a/logs/b61d36ec36e2816073626232bb158e484a06998659d856d3169272d72208c0f2.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -128,16 +128,16 @@
     },
     {
       "change_id": "tpzvrxnpqvsumtkzqqxxknmwuqqmskom",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "fb3c750dd017a8a6c96507e073219ffb0c1b8655",
+      "immutable": true,
       "summary": "Check null receivers before --stop-at cuts and fix adapter edge cases",
       "body": "In lib/src/bmc/boundary.rs, --stop-at previously returned End::Returned before checking receiver_at on instance invocations, which could silently hide a NullPointerException thrown before reaching the cut target (or falsely record a symbolic visit under --require-unreached). Validate null/unbound receivers before both cuts and abstract calls, and add a regression test. In examples/tools/targets/jvm_inspect.py, match exact L<type>; descriptor entries in type_references() with re.findall instead of substring matching (matching runtime_jar.py and class_inspect.rs). In examples/tools/targets/native_selectors.py, safely parse and clamp VERIFY_CPUS into 1..=64 for --batch-jobs so empty, fractional (<1), or >64 values do not crash or exceed batch.rs worker limits. Add unit tests in examples/tools/targets/test_proof_output.py and refresh lib/tests/costs.json. Verified with cargo test --lib (348/348), cargo test --test archive_tools --test induction --test inspect_diff --test lrat_wire --test scoped (6/6), test_proof_output.py (14/14), test_array_induction_native.py (1/1), test_upgrade_review.py (10/10), test_recipes.py (11/11), test_costs.py lint, test_script_inventory.py (8/8), test_architecture.py (6/6), and retired.py check.",
       "log_sha256": "908bd5e56ffa719a09e8b5cc23ceacf730f6dbc66a60158980b170aaac565085"
     },
     {
       "change_id": "pywpwmxlytsrtzrozlzyumtrspluknsw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a19104425347d47d947455e693d678ae4261a2b3",
+      "immutable": true,
       "summary": "Record pre-landing review and fixer notes for brief 18",
       "body": "Add Review & Fixer Notes to llm-dlc/loops/18-jvmcontract-enhancements.md summarizing the boundary null-receiver soundness fix and Python adapter fixes in tpzvrxnp (fb3c750dd017), verification results, and non-blocking follow-ups.",
       "log_sha256": "f7f5fa6bc5f412d36b77977f2f2249d976b4e51af4291b7e885db24bc5eabc12"
@@ -154,6 +154,12 @@
       "bytes": 2823077,
       "lines": 715,
       "gzip_bytes": 759699,
+      "url": null
+    },
+    "b61d36ec36e2816073626232bb158e484a06998659d856d3169272d72208c0f2": {
+      "bytes": 2960014,
+      "lines": 763,
+      "gzip_bytes": 786926,
       "url": null
     },
     "ef20de3f4fabaca33b847d749e95028d5fdb8cc9082d326d8c761c5eb8757194": {
