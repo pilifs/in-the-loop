@@ -58,8 +58,24 @@ def locate_bundle_jar(jar_rel: str, expected_sha: str) -> Path:
     raise FileNotFoundError(f"unable to locate {jar_rel} at SHA-256 {expected_sha}")
 
 
+def historical_grid(version: str) -> dict:
+    meta = RELEASES[version]
+    receipt = ROOT / meta["historicalFullReceipt"]
+    ref = {"job": receipt.parent.name, "receiptSha256": sha(receipt),
+           "archiveSha256": sha(receipt.with_name("evidence.tar.gz"))}
+    attempt, _ = app.archive(ROOT, ref)
+    binding, obs = attempt["binding"], attempt["observation"]
+    originals = [entry["sha256"] for entry in binding["classpath"] if entry["role"] == "original"]
+    if (attempt["side"] != version or binding["revision"] != meta["revision"] or originals != [meta["jarSha256"]]
+            or obs["histories"] != 262144 or obs["failures"] != 0):
+        raise ValueError(f"{version}: historical JVM grid or original release differs")
+    return {"histories": obs["histories"], "receipt": meta["historicalFullReceipt"],
+            "receiptSha256": ref["receiptSha256"], "coldNativeBoundary": meta["coldNativeBoundary"]}
+
+
 def replay_release(version: str, out_path: Path) -> dict:
     meta = RELEASES[version]
+    historical = historical_grid(version)
     jar = locate_bundle_jar(meta["jarRel"], meta["jarSha256"])
     lock = json.loads(LOCK_PATH.read_bytes())
     jdk = app.resolve_jdk(lock, "tool:jdk-21.0.13-9", JDK_MODULES_SHA)
@@ -101,10 +117,9 @@ def replay_release(version: str, out_path: Path) -> dict:
             sel_line = next(ln for ln in lines if ln.startswith("selection "))
             hist_line = next(ln for ln in lines if ln.startswith("histories "))
             parts = hist_line.split()
-            count = int(parts[1])
-            fails = int(parts[3])
-            if fails != 0:
-                raise ValueError(f"{version} slice {sl['label']} reported {fails} failures")
+            if parts != ["histories", str(sl["high"] - sl["low"]), "failures", "0"]:
+                raise ValueError(f"{version} slice {sl['label']} unexpected result: {hist_line}")
+            count, fails = int(parts[1]), int(parts[3])
             selection = sel_line.split()[1]
             if selection != "net.jpountz.xxhash.StreamingXXHash32JavaSafe":
                 raise ValueError(f"{version}: unexpected receiver selection {selection}")
@@ -112,7 +127,6 @@ def replay_release(version: str, out_path: Path) -> dict:
             total_failures += fails
             runs.append({**sl, "histories": count, "failures": fails, "selection": selection, "emptyControl": "0x02cc5d05"})
 
-    hist_receipt = ROOT / meta["historicalFullReceipt"]
     result = {
         "schema": "h5-xxh32-jvm-readback/v1",
         "kind": "fresh-original-jvm-readback",
@@ -135,12 +149,7 @@ def replay_release(version: str, out_path: Path) -> dict:
         "totalHistories": total_histories,
         "totalFailures": total_failures,
         "sources": source_digests,
-        "retainedHistoricalFullGrid": {
-            "histories": 262144,
-            "receipt": meta["historicalFullReceipt"],
-            "receiptSha256": sha(hist_receipt),
-            "coldNativeBoundary": meta["coldNativeBoundary"],
-        },
+        "retainedHistoricalFullGrid": historical,
     }
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")

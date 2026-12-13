@@ -36,6 +36,21 @@ RELEASE_ROOTS = [
 ]
 
 
+def selected_cases(tracked: list[str], wanted: set[str]) -> list[Path]:
+    cases = {}
+    for name in tracked:
+        path = Path(name)
+        assessment = path.parent.name
+        if path.name != "review.json" or assessment not in wanted:
+            continue
+        if assessment in cases:
+            raise ValueError(f"ambiguous assessment: {assessment}")
+        cases[assessment] = path.parent
+    if missing := wanted - cases.keys():
+        raise ValueError(f"missing assessments: {sorted(missing)}")
+    return sorted(cases.values())
+
+
 def inspect(revision: str, names: set[str] | None = None, *, replay_refusal: bool = True) -> dict:
     wanted = names or DEFAULT_CASES
     resolved = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "--verify", revision + "^{commit}"], text=True).strip()
@@ -60,9 +75,7 @@ def inspect(revision: str, names: set[str] | None = None, *, replay_refusal: boo
 
         call(scope, ["git", "clone", "--shared", "--no-checkout", "--quiet", str(ROOT), str(other)])
         tracked = call(ROOT, ["git", "ls-tree", "-r", "--name-only", resolved, "--", *RELEASE_ROOTS]).decode().splitlines()
-        cases = sorted(p.parent for name in tracked if (p := Path(name)).name == "review.json" and p.parent.name in wanted)
-        if not cases:
-            raise ValueError(f"revision {resolved} contains none of the requested assessments: {sorted(wanted)}")
+        cases = selected_cases(tracked, wanted)
         call(other, [
             "git", "sparse-checkout", "set", "--cone",
             "jobs", "llm-dlc/tools", "llm-dlc/loops/queue-journal",

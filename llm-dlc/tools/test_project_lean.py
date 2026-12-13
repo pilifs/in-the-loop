@@ -11,14 +11,46 @@ from unittest.mock import patch
 
 import project_lean
 import project_pr
+import case_helpers
 from pinned_first_evidence import replay
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
+HARDENING = ROOT / "verification/experiments/lean-live-hardening-5"
 
 
 class LeanReview(unittest.TestCase):
+    def test_historical_bridge_grades_come_from_the_archives(self):
+        controls = case_helpers.load(HARDENING / "h1_h2_controls.py")
+        rows = project_lean.load(HARDENING / "records/h1-controls.json")["dec5HistoricalBridges"]
+        for row, expected in zip(rows, ("open", "open", "established"), strict=True):
+            self.assertEqual(controls.historical_bridge(row["job"], expected), row)
+        with self.assertRaisesRegex(ValueError, "expected established, got open"):
+            controls.historical_bridge(rows[0]["job"], "established")
+
+    def test_xxh32_replay_requires_the_registered_history_count(self):
+        replay = case_helpers.load(HARDENING / "h5_jvm_replay.py")
+        for version in replay.RELEASES:
+            recorded = project_lean.load(HARDENING / f"records/h5-jvm-{version}.json")
+            self.assertEqual(replay.historical_grid(version), recorded["retainedHistoricalFullGrid"])
+        short = SimpleNamespace(stdout="selection net.jpountz.xxhash.StreamingXXHash32JavaSafe\nhistories 0 failures 0\n")
+        with tempfile.TemporaryDirectory() as tmp, patch.object(replay, "locate_bundle_jar", return_value=Path("release.jar")), \
+                patch.object(replay.app, "resolve_jdk", return_value=Path("jdk")), \
+                patch.object(replay.subprocess, "run", return_value=short):
+            with self.assertRaisesRegex(ValueError, "unexpected result"):
+                replay.replay_release("1.7.1", Path(tmp) / "readback.json")
+
+    def test_second_workspace_requires_each_requested_assessment_once(self):
+        reader = case_helpers.load(HARDENING / "readback.py")
+        cases = project_lean.load(HARDENING / "records/second-workspace-readback.json")["cases"]
+        tracked = [row["review"] for row in cases.values()]
+        self.assertEqual(len(reader.selected_cases(tracked, reader.DEFAULT_CASES)), 11)
+        with self.assertRaisesRegex(ValueError, "missing assessments"):
+            reader.selected_cases(tracked[:-1], reader.DEFAULT_CASES)
+        with self.assertRaisesRegex(ValueError, "ambiguous assessment"):
+            reader.selected_cases([*tracked, "other/" + tracked[0]], reader.DEFAULT_CASES)
+
     @cost("tool")
     def test_catalog_excludes_an_attempt_copy_but_keeps_owned_recipes(self):
         import lean

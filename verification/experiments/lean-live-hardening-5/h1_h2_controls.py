@@ -26,6 +26,21 @@ def sha_file(path: Path) -> str:
     return sha_bytes(path.read_bytes())
 
 
+def historical_bridge(job_id: str, expected_math: str) -> dict:
+    from lean_application import archive
+
+    folder = ROOT / "verification/experiments/formal-verification-opportunities/receipts" / job_id
+    res = json.loads((folder / "result.json").read_bytes())
+    ref = {"job": job_id, "receiptSha256": sha_file(folder / "result.json"),
+           "archiveSha256": sha_file(folder / "evidence.tar.gz")}
+    attempt, _ = archive(ROOT, ref)
+    observed = attempt["observation"]["status"]
+    if observed != expected_math:
+        raise ValueError(f"{job_id}: expected {expected_math}, got {observed}")
+    return {**ref, "work": res["job"]["spec"]["batch"]["work"], "runnerStatus": res["status"],
+            "archivedMathOutcome": observed}
+
+
 def run_h1_controls(out_path: Path) -> dict:
     import evidence
     import lean_kernel as kernel
@@ -199,20 +214,7 @@ def run_h1_controls(out_path: Path) -> dict:
         ("20261205-074448-formal-stream-kernel-kernel-chunks-1-15-22aca63e", "open"),
         ("20261205-081430-formal-stream-kernel-kernel-chunks-1-15-af3f598a", "established"),
     ]
-    dec5_records = []
-    for job_id, expected_math in dec5_jobs:
-        folder = ROOT / "verification/experiments/formal-verification-opportunities/receipts" / job_id
-        res = json.loads((folder / "result.json").read_bytes())
-        if res["status"] != "passed":
-            raise ValueError(f"{job_id}: expected passed, got {res['status']}")
-        dec5_records.append({
-            "job": job_id,
-            "work": res["job"]["spec"]["batch"]["work"],
-            "runnerStatus": res["status"],
-            "archivedMathOutcome": expected_math,
-            "receiptSha256": sha_file(folder / "result.json"),
-            "archiveSha256": sha_file(folder / "evidence.tar.gz"),
-        })
+    dec5_records = [historical_bridge(job, expected) for job, expected in dec5_jobs]
 
     # 5. Exercise reverse-arrival-order collection and duplicate-receipt redelivery on Brief-10-format batch receipts through project_lean.prepare!
     b10_codec = ROOT / "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use"
