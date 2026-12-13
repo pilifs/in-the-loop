@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-13T13:02:12.604Z",
-  "duration_seconds": 2247869,
+  "ended": "2026-12-13T13:25:51.895Z",
+  "duration_seconds": 2249288,
   "stats": {
     "turns": 855,
-    "api_calls": 9638,
-    "tool_calls": 8349,
+    "api_calls": 9642,
+    "tool_calls": 8353,
     "tool_errors": 79,
     "compactions": 34,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 122631,
-      "output_tokens": 6468137,
-      "cache_read_input_tokens": 3090708773,
-      "cache_creation_input_tokens": 18412366
+      "input_tokens": 122641,
+      "output_tokens": 6471668,
+      "cache_read_input_tokens": 3092307448,
+      "cache_creation_input_tokens": 18418373
     }
   },
   "tools": {
-    "Bash": 7534,
+    "Bash": 7538,
     "SendMessage": 282,
     "Edit": 132,
     "Read": 107,
@@ -667,24 +667,24 @@
     {
       "index": 34,
       "started": "2026-12-12T22:28:47.392Z",
-      "ended": "2026-12-13T13:02:12.604Z",
+      "ended": "2026-12-13T13:25:51.895Z",
       "turns": 13,
-      "api_calls": 201,
+      "api_calls": 205,
       "usage": {
-        "input_tokens": 480,
-        "output_tokens": 130282,
-        "cache_read_input_tokens": 53414936,
-        "cache_creation_input_tokens": 381150
+        "input_tokens": 490,
+        "output_tokens": 133813,
+        "cache_read_input_tokens": 55013611,
+        "cache_creation_input_tokens": 387157
       },
-      "peak_context_tokens": 397916
+      "peak_context_tokens": 403923
     }
   ],
   "log": {
-    "sha256": "6f579a905d190bf02f70c7378bcd9842a4ed59438c11b5c11909380f0658987b",
-    "bytes": 175794240,
-    "lines": 85869,
-    "gzip_bytes": 30414001,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/6f579a905d190bf02f70c7378bcd9842a4ed59438c11b5c11909380f0658987b.jsonl.gz"
+    "sha256": "7d1a84194ce1bbb3ae88a5447b731e5032c88b97cb357399b662c6185550b012",
+    "bytes": 175853344,
+    "lines": 85910,
+    "gzip_bytes": 30422625,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/7d1a84194ce1bbb3ae88a5447b731e5032c88b97cb357399b662c6185550b012.jsonl.gz"
   },
   "subagents": [
     {
@@ -42304,6 +42304,14 @@
       "summary": "Bring the script inventory up to the landed scripts",
       "body": "The landing of the workspace foundation-domain-streams left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/experiments/proof-follow-ups/inputs.py, verification/experiments/proof-follow-ups/witness.py, verification/setups/proof-follow-ups-tip/tip.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
       "log_sha256": "6f579a905d190bf02f70c7378bcd9842a4ed59438c11b5c11909380f0658987b"
+    },
+    {
+      "change_id": "nqvznyukwmsyspknrztwtyvlzxrzvrsu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261213-134000-proof-backlog-sweep-pin-ad465c14: passed: 1 passed step(s) in 3.4s, peak 903.1 MiB (estimated 1h00m, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the proof-backlog-sweep-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "7d1a84194ce1bbb3ae88a5447b731e5032c88b97cb357399b662c6185550b012"
     }
   ],
   "logs": {
@@ -46956,6 +46964,12 @@
       "lines": 27232,
       "gzip_bytes": 9515855,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/7d14e2d81014b1cb95a2f7a2226a42e4bf7edf1aaf1caf75bc5eaf556d844f1b.jsonl.gz"
+    },
+    "7d1a84194ce1bbb3ae88a5447b731e5032c88b97cb357399b662c6185550b012": {
+      "bytes": 175853344,
+      "lines": 85910,
+      "gzip_bytes": 30422625,
+      "url": null
     },
     "7d55a474b1c0de0cfe89ad1999d71807062f26cf8660a56c10c3cfbdd8dc29c0": {
       "bytes": 146746529,
