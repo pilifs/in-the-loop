@@ -131,7 +131,7 @@ def _page_candidates(root: Path, bases: dict[str, list[str]]) -> dict[str, set[s
     return found
 
 
-def text_callers(root: Path, files: list[str], names: list[str]) -> dict[str, dict[str, list[str]]]:
+def text_callers(root: Path, files: list[str], names: list[str], *, page_hits: dict[str, set[str]] | None = None) -> dict[str, dict[str, list[str]]]:
     """For each script, the tests, the other code, the live pages and the run records that name it."""
     found = {name: {"tests": [], "code": [], "pages": [], "records": []} for name in names}
     stems = {}
@@ -143,7 +143,8 @@ def text_callers(root: Path, files: list[str], names: list[str]) -> dict[str, di
     for name in names:
         bases.setdefault(Path(name).name, []).append(name)
     any_base = re.compile("|".join(sorted(map(re.escape, bases), key=len, reverse=True)))
-    page_hits = _page_candidates(root, bases) if len(files) > 200 else None
+    if page_hits is None and len(files) > 200:
+        page_hits = _page_candidates(root, bases)
     for entry in files:
         path = entry.partition("\0")[0]
         if path.startswith(RECORDS) or path.startswith("llm-dlc/traces/") or path in ("verification/scripts.md", "verification/scripts.json"):
@@ -263,10 +264,10 @@ def replay_check(jobs: list, callers: dict) -> dict:
     return {"kind": "none", "by": None}
 
 
-def inventory(root: Path = ROOT) -> dict:
-    files = tracked(root)
+def inventory(root: Path = ROOT, *, files: list[str] | None = None, page_hits: dict[str, set[str]] | None = None) -> dict:
+    files = tracked(root) if files is None else files
     names = scripts(files)
-    jobs, callers = job_callers(root, names), text_callers(root, files, names)
+    jobs, callers = job_callers(root, names), text_callers(root, files, names, page_hits=page_hits)
     rows = []
     for name in names:
         kind, why = classify(name, jobs[name], callers[name])

@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import sqlite3
 import sys
 import tempfile
 import time
@@ -23,6 +24,7 @@ import cache_files
 from writer_ledger import encoded
 
 FORMAT = "itl-redacted-cut/v1"
+WORKER_LOG_LIMIT = 512 * 1024
 NORMALIZER = key(
     [
         sys.version,
@@ -75,8 +77,9 @@ class CaptureStore:
 
     def read_object(self, sha, index):
         data = index.read(sha)
-        if data is None:
-            data = self.object(sha).read_bytes()
+        if data is not None:
+            return data
+        data = self.object(sha).read_bytes()
         if digest(data) != sha:
             raise WriterError("altered segment " + sha)
         return data
@@ -91,7 +94,7 @@ class CaptureStore:
             fcntl.flock(lock, fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH)
             yield
 
-    def capture(self, source, session, stream, redact, *, full=False):
+    def capture(self, source, session, stream, redact, *, full=False, return_plain=True):
         if artifacts.off():
             raise WriterError("required local capture storage is disabled")
         self.root.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -100,7 +103,9 @@ class CaptureStore:
         with self.boundary(), (directory / "capture.lock").open("ab") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
             with contextlib.closing(CaptureIndex(directory)) as index:
-                return self._capture(Path(source), session, stream, directory, redact, full, index)
+                return self._capture(
+                    Path(source), session, stream, directory, redact, full, index, return_plain=return_plain
+                )
 
     def save_cut(self, directory, cut):
         identity = key(cut)
@@ -110,7 +115,7 @@ class CaptureStore:
         save(directory / "cuts" / identity, stored, replace=False)
         return identity
 
-    def _capture(self, source, session, stream, directory, redact, full, store):
+    def _capture(self, source, session, stream, directory, redact, full, store, *, return_plain=True):
         started = time.monotonic()
         report_at = started + 5
         with source.open("rb") as f:
@@ -127,21 +132,62 @@ class CaptureStore:
             and len(raw) >= prior_end
             and digest(memoryview(raw)[:prior_end]) == old["sourceSha256"]
         )
+        safe_at = time.time()
+        scanner = redact.fingerprint()
+        decisions = sorted(set(redact.approved_ids()) | set(redact.reviewed))
+        allowed = set(decisions)
+        policy_selection = key(decisions)
+        prior = load(directory / "cuts" / old["cutId"]) if same_source and old.get("cutId") else None
+        if (
+            same_source
+            and len(raw) == prior_end
+            and not full
+            and prior
+            and not old.get("unknownRecordTypes")
+            and (
+                prior.get("session"),
+                prior.get("stream"),
+                prior.get("normalizer"),
+                prior.get("scanner"),
+                prior.get("policySelection"),
+            )
+            == (session, stream, NORMALIZER, scanner, policy_selection)
+            and (not self.legacy or "segments" in prior)
+            and (self.root / "bindings" / key([session, prior["sha256"]]) / old["cutId"]).is_file()
+        ):
+            cut = store.expand(prior)
+            if return_plain:
+                cut, plain = self.verify(cut, old["cutId"], session, cut["sha256"], store)
+            else:
+                if key(cut) != old["cutId"] or (cut["session"], cut["sha256"]) != (session, old.get("sha256")):
+                    raise WriterError("immutable cut descriptor failed verification")
+                plain = b""
+            if not self.legacy or all(self.object(p["sha256"]).exists() for p in cut["segments"]):
+                state = {
+                    **old,
+                    "safeAt": safe_at,
+                    "sealedAt": time.time(),
+                    "recordsRedacted": 0,
+                    "batches": 0,
+                    "bytesHashed": cut["bytes"],
+                    "pendingSourceBytes": len(raw) - cut["sourceEnd"],
+                }
+                return cut, state, plain
         generation = old.get("generation", 0) + (0 if same_source else 1)
         rows, offsets = trace_cut.complete(raw)
         unknown: dict[str, set[str]] = {}
         normalized, safe = trace_cut.normalize(rows, unknown=unknown)
         for warning in trace_cut.format_unknown_warnings(unknown):
             print(warning, file=sys.stderr)
-        safe_at = time.time()
-        scanner = redact.fingerprint()
-        decisions = sorted(set(redact.approved_ids()) | set(redact.reviewed))
-        allowed = set(decisions)
-        chunks, parts, chain, hashed, rescanned, previous_end = [], [], None, 0, 0, 0
+        need_renditions = bool(prior and (prior["policySelection"], prior["scanner"]) != (policy_selection, scanner))
+        keep_chunks = return_plain or need_renditions
+        chunks, parts, chain, hashed, line_count, rescanned, previous_end = [], [], None, 0, 0, 0, 0
         running = hashlib.sha256()
         # The source is private and provider-dependent. Replay the verified prefix to restore provider state.
         # Cached normalized records avoid re-redacting it and the concatenated digest is rebuilt outside admission.
         loose_cache = (directory / "records").is_dir()
+        records_cache = store.all_records() if normalized else {}
+        observed_heads = store.all_observation_heads() if normalized else set()
         for index, row in enumerate(normalized):
             if self.progress and time.monotonic() >= report_at:
                 print(f"capture {stream}: {index}/{len(normalized)} records, {rescanned} redacted, "
@@ -154,7 +200,7 @@ class CaptureStore:
             text = trace_cut.serialize(row)
             normalized_sha = digest(text.encode())
             identity = key([NORMALIZER, scanner, normalized_sha])
-            cached = store.record(identity)
+            cached = records_cache.get(identity)
             if cached is None:
                 cached = load(directory / "records" / identity, {}) if loose_cache else {}
             affected = sorted(set(cached.get("findings", ())) & allowed)
@@ -173,15 +219,18 @@ class CaptureStore:
                     }
                 )
                 affected = sorted(set(findings) & allowed)
-                variants = cached.get("variants", {})
+                variants = dict(cached.get("variants", {}))
                 if variants.get(key(affected), segment) != segment:
                     raise WriterError("cached redaction disagrees with a fresh scan")
                 variants[key(affected)] = segment
-                store.remember(identity, {"findings": findings, "variants": variants}, segment, data)
+                meta = {"findings": findings, "variants": variants}
+                store.remember(identity, meta, segment, data)
+                records_cache[identity] = meta
                 rescanned += 1
             else:
                 data = self.read_object(segment, store)
             if self.legacy and not self.object(segment).exists():
+                store.check_space(len(data))
                 artifacts.write_durably(self.object(segment), data, replace=False)
             item = {
                 "stream": stream,
@@ -196,12 +245,16 @@ class CaptureStore:
                 "normalizer": NORMALIZER,
             }
             chain = key(item)
-            store.observe(chain, item, safe_at, time.time())
+            if chain not in observed_heads:
+                store.observe(chain, item, safe_at, time.time())
+                observed_heads.add(chain)
             store.flush()
             parts.append(item)
             running.update(data)
             hashed += len(data)
-            chunks.append(data)
+            line_count += data.count(b"\n")
+            if keep_chunks:
+                chunks.append(data)
             previous_end = end
         store.flush(final=True)
         sha = running.hexdigest()
@@ -212,10 +265,10 @@ class CaptureStore:
             "generation": generation,
             "normalizer": NORMALIZER,
             "scanner": scanner,
-            "policySelection": key(decisions),
+            "policySelection": policy_selection,
             "sha256": sha,
             "bytes": hashed,
-            "lines": sum(data.count(b"\n") for data in chunks),
+            "lines": line_count,
             "head": chain,
             "sourceEnd": offsets[safe - 1] if safe else 0,
             "segments": parts,
@@ -223,8 +276,7 @@ class CaptureStore:
         cut_id = self.save_cut(directory, cut)
         # One byte digest can have several qualified versions. A binding names the exact cutId it used.
         save(self.root / "bindings" / key([session, sha]) / cut_id, {"stream": stream, "cutId": cut_id}, replace=False)
-        prior = load(directory / "cuts" / old["cutId"]) if same_source else None
-        if prior and (prior["policySelection"], prior["scanner"]) != (cut["policySelection"], cut["scanner"]):
+        if need_renditions:
             self.record_renditions(directory, cut, chunks, store)
         state = {
             "sourceIdentity": [st.st_dev, st.st_ino],
@@ -249,7 +301,7 @@ class CaptureStore:
         if self.progress and time.monotonic() - started >= 1:
             print(f"sealed {stream}: {len(parts)} records, {rescanned} redacted, {store.batches} batches, "
                   f"{time.monotonic() - started:.1f}s", file=sys.stderr, flush=True)
-        return cut, state, b"".join(chunks)
+        return cut, state, b"".join(chunks) if return_plain else b""
 
     def record_renditions(self, directory, new, chunks, store):
         """Qualify earlier frozen prefixes of this same source generation under the newly selected policy."""
@@ -315,6 +367,28 @@ class CaptureStore:
                 raise WriterError("successor cut differs from the frozen policy selection")
         return row
 
+    @contextlib.contextmanager
+    def _read_lock(self, directory):
+        if not directory.is_dir():
+            yield
+            return
+        try:
+            lock = (directory / "capture.lock").open("ab")
+        except PermissionError:
+            yield
+            return
+        with lock:
+            if (directory / "index.sqlite-journal").exists():
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                try:
+                    CaptureIndex.recover_journal(directory)
+                except (OSError, sqlite3.Error):
+                    pass
+                fcntl.flock(lock, fcntl.LOCK_SH)
+            else:
+                fcntl.flock(lock, fcntl.LOCK_SH)
+            yield
+
     def restore(self, session, sha, cut_id=None):
         where = self.root / "bindings" / key([session, sha])
         if cut_id is not None:
@@ -324,9 +398,15 @@ class CaptureStore:
             return None
         ref = load(names[0])
         directory = self.stream(ref["stream"])
-        with contextlib.closing(CaptureIndex(directory, readonly=True)) as index:
-            cut = index.expand(load(directory / "cuts" / ref["cutId"]))
-            return self.verify(cut, ref["cutId"], session, sha, index)
+        try:
+            with self._read_lock(directory), contextlib.closing(CaptureIndex(directory, readonly=True)) as index:
+                raw_cut = load(directory / "cuts" / ref["cutId"])
+                if raw_cut is None:
+                    raise WriterError("missing capture cut descriptor " + ref["cutId"])
+                cut = index.expand(raw_cut)
+                return self.verify(cut, ref["cutId"], session, sha, index)
+        except sqlite3.Error as exc:
+            raise WriterError(f"capture index unavailable for {session} {sha}: {exc}") from exc
 
     def verify(self, cut, cut_id, session, sha, index):
         if key(cut) != cut_id or (cut["session"], cut["sha256"]) != (session, sha):
@@ -382,7 +462,7 @@ class CaptureStore:
 
 
 def request_capture(authority, sid, source):
-    """The hook returns after recording intent. One waiting child can cover several requests."""
+    """The hook returns after recording intent. One active worker drains all coalesced requests."""
     from commit_writer import identifier
     import run_common
 
@@ -390,9 +470,23 @@ def request_capture(authority, sid, source):
     register_activity(authority, sid, source)
     requests = authority.directory / "capture-requests"
     requests.mkdir(mode=0o700, exist_ok=True)
-    save(requests / key(sid), {"session": sid, "requested": time.time_ns()})
+    pending = requests / key(sid)
+    save(pending, {"session": sid, "requested": time.time_ns()})
+    # Skip spawning a redundant waiting child if a worker is already holding this session's lock;
+    # capture_pending rechecks pending after releasing the lock so no request is stranded.
+    with pending.with_suffix(".lock").open("ab") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return None
+    worker_log = requests / "worker.log"
+    try:
+        if worker_log.is_file() and worker_log.stat().st_size > WORKER_LOG_LIMIT:
+            worker_log.replace(worker_log.with_suffix(".log.1"))
+    except OSError:
+        pass
     command = [sys.executable, str(authority.root / "llm-dlc/tools/sync.py"), "writer", "capture", sid, "--pending"]
-    return run_common.detached(command, authority.root, requests / "worker.log")
+    return run_common.detached(command, authority.root, worker_log)
 
 
 def capture_pending(services, authority, sid):
@@ -401,15 +495,27 @@ def capture_pending(services, authority, sid):
     folder.mkdir(mode=0o700, exist_ok=True)
     pending = folder / key(sid)
     claimed = pending.with_suffix(".claimed")
+    result = None
     with pending.with_suffix(".lock").open("ab") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        if pending.exists():
-            pending.replace(claimed)
-        if not claimed.exists():
-            return {"session": sid, "state": "covered"}
-        result = capture_session(services, authority, sid, register=False)
-        claimed.unlink()
-        return result
+        while True:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            try:
+                while pending.exists() or claimed.exists():
+                    if pending.exists():
+                        pending.replace(claimed)
+                    try:
+                        result = capture_session(services, authority, sid, register=False)
+                    except WriterError as exc:
+                        if "capture source is unavailable" in str(exc):
+                            claimed.unlink(missing_ok=True)
+                            return {"session": sid, "state": "unavailable", "reason": str(exc)}
+                        raise
+                    claimed.unlink(missing_ok=True)
+            finally:
+                fcntl.flock(lock, fcntl.LOCK_UN)
+            if not pending.exists() and not claimed.exists():
+                break
+    return result if result is not None else {"session": sid, "state": "covered"}
 
 
 def capture_session(services, authority, sid, *, register=True):
@@ -428,7 +534,7 @@ def capture_session(services, authority, sid, *, register=True):
     outputs = []
     store = CaptureStore.producer(authority)
     for stream, path in services.traces.transcripts_of(source):
-        cut, state, _ = store.capture(path, sid, stream, redact, full=services.state.full_audit([]))
+        cut, state, _ = store.capture(path, sid, stream, redact, full=services.state.full_audit([]), return_plain=False)
         outputs.append(
             {
                 k: state[k]

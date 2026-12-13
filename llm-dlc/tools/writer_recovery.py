@@ -122,26 +122,36 @@ def _backup(authority, destination, state_root, witness, version):
             if source.is_file() and not source.is_symlink():
                 copies["controller/" + relative] = source
         capture = CaptureStore()
-        # Include the retained cuts of recorded but unadmitted producers and locally prepared successors.
-        # Every member is redacted evidence or a private index. Raw provider streams have separate custody.
-        for part in ("bindings", "streams", "segments", "renditions"):
-            for obj in (capture.root / part).rglob("*"):
-                if obj.is_file() and not obj.is_symlink() and not obj.name.endswith(".lock"):
-                    copies["capture/" + str(obj.relative_to(capture.root))] = obj
+        # Verify accepted cuts under the capture fence before snapshotting stream databases
+        # (restore also rolls back any orphaned hot journal left by an interrupted capture).
         for binding in bindings:
             sid, sha = binding["session"], binding["sha256"]
             if binding.get("cutId"):
                 restored = capture.restore(sid, sha, binding["cutId"])
                 if not restored:
                     raise WriterError("cannot back up missing accepted cut " + sha)
-                # The complete streams and loose v1 objects were included above.
-                # restore verified the descriptor and every referenced byte under the capture fence.
             elif binding.get("access") == "ordinary":
                 obj = artifacts.home() / "spool/ordinary" / sha[:2] / (sha + ".gz")
                 if obj.is_file():
                     copies["ordinary/" + sha + ".gz"] = obj
                 else:
                     raise WriterError("restore the verified private archive copy before backing up cut " + sha)
+        # Include the retained cuts of recorded but unadmitted producers and locally prepared successors.
+        # Every member is redacted evidence or a private index. Raw provider streams have separate custody.
+        sqlite_copies = {}
+        for part in ("bindings", "streams", "segments", "renditions"):
+            for obj in (capture.root / part).rglob("*"):
+                if (
+                    not obj.is_file()
+                    or obj.is_symlink()
+                    or obj.name.endswith((".lock", "-journal", "-wal", "-shm"))
+                ):
+                    continue
+                relative = "capture/" + str(obj.relative_to(capture.root))
+                if part == "streams" and obj.name == "index.sqlite":
+                    sqlite_copies[relative] = obj
+                else:
+                    copies[relative] = obj
         # Private prepared inputs and launch envelopes are local obligations. They are never placed in a public refspec.
         for sub in ("prepared-reviews", "run-inputs", "view-generations"):
             folder = authority.directory / sub
@@ -169,6 +179,14 @@ def _backup(authority, destination, state_root, witness, version):
             dest = stage / relative
             dest.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
             shutil.copyfile(source, dest)
+        for relative, source in sqlite_copies.items():
+            dest = stage / relative
+            dest.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+            with (
+                contextlib.closing(sqlite3.connect(source, timeout=30)) as src_db,
+                contextlib.closing(sqlite3.connect(dest)) as dst_db,
+            ):
+                src_db.backup(dst_db)
         pack = {str(p.relative_to(stage)): file_hash(p) for p in stage.rglob("*") if p.is_file()}
         descriptor = {
             "schema": "itl-writer-backup/v1",
@@ -263,9 +281,14 @@ def verify_backup(authority, directory):
     )
     if actual != hold:
         raise WriterError("Git bundle and boundary ref inventory differ")
-    with contextlib.closing(sqlite3.connect(f"file:{source / 'events.sqlite'}?mode=ro", uri=True)) as db:
-        if db.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
-            raise WriterError("backup events.sqlite failed integrity check")
+    for name in sorted(descriptor["files"]):
+        if name == "events.sqlite" or (name.startswith("capture/streams/") and name.endswith("/index.sqlite")):
+            try:
+                with contextlib.closing(sqlite3.connect((source / name).resolve().as_uri() + "?mode=ro", uri=True)) as db:
+                    if db.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
+                        raise WriterError(f"backup {name} failed integrity check")
+            except sqlite3.Error as exc:
+                raise WriterError(f"backup {name} failed integrity check") from exc
     return source, descriptor, hold
 
 

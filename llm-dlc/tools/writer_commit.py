@@ -74,8 +74,8 @@ def manifests(services, authority, base, folder, message, change):
     checker = Evidence(authority, services)
     redact = services.state.Redactor(at=base)
     targets = [f"llm-dlc/traces/{sid}/manifest.json" for sid in sorted(sessions)]
-    for target in targets:
-        jj(folder, "sparse", "set", "--add", target, snapshot=True)
+    for i in range(0, len(targets), 150):
+        jj(folder, "sparse", "set", *(arg for target in targets[i : i + 150] for arg in ("--add", target)), snapshot=True)
     store = CaptureStore.producer(authority)
     for sid, source in sorted(sessions.items()):
         prior = checker.manifest(base, sid)

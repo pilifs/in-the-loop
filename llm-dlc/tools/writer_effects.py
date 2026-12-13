@@ -31,13 +31,53 @@ CONSUMERS = (
 )
 
 
+MAINTENANCE_DRAIN = ("private-transfer", "notify", "projections")
+MAINTENANCE_PROJECTIONS = ("finding-numbers", "test-costs", "script-inventory", "candidate-page", "metrics")
+MAINTENANCE_CONSUMERS = MAINTENANCE_DRAIN + MAINTENANCE_PROJECTIONS
+
+
+def _due_consumers(authority, names):
+    now = time.time()
+    placeholders = ",".join("?" for _ in names)
+    with authority.effect_lock(), authority.ledger() as ledger:
+        authority.reconcile(ledger)
+        if authority.mode()["mode"] != "active":
+            return set()
+        rows = ledger.db.execute(
+            f"""SELECT DISTINCT consumer FROM deliveries
+            WHERE consumer IN ({placeholders})
+            AND ((state IN ('pending','retry') AND due<=?) OR (state='leased' AND expiry<=?))""",
+            (*names, now, now),
+        ).fetchall()
+        return {row["consumer"] for row in rows}
+
+
 def maintenance(services, authority):
     """Drain routine landing effects independently of the operator's dispatcher."""
     authority.baseline()
+    due = _due_consumers(authority, MAINTENANCE_CONSUMERS)
+    if not due:
+        return []
     receipts = []
-    for name in ("private-transfer", "notify", "projections", "finding-numbers",
-                 "test-costs", "script-inventory", "candidate-page", "metrics"):
-        receipts.extend(consume(services, authority, name, 1))
+    if "private-transfer" in due:
+        # Drain all assembled cuts before projections/metrics run so a multi-commit burst
+        # does not render metrics ahead of an unassembled cut. Stop early on retry so an
+        # offline archive upload does not stall the whole maintenance tick.
+        for _ in range(64):
+            batch = consume(services, authority, "private-transfer", 1)
+            if not batch:
+                break
+            receipts.extend(batch)
+            if batch[-1]["state"] != "done":
+                break
+    for name in ("notify", "projections"):
+        if name in due:
+            receipts.extend(consume(services, authority, name, 64))
+    if "projections" in due:
+        due |= _due_consumers(authority, MAINTENANCE_PROJECTIONS)
+    for name in MAINTENANCE_PROJECTIONS:
+        if name in due:
+            receipts.extend(consume(services, authority, name, 1))
     return receipts
 
 
@@ -138,6 +178,12 @@ def work(authority, consumer, handler, *, limit=1, lease_seconds=600, event=None
             accepted = ledger.settle(
                 lease, state, result, delay=min(600, 2 ** min(lease["try"], 9)) if state == "retry" else 0
             )
+            if (
+                accepted
+                and consumer == "private-transfer"
+                and (state == "done" or "awaiting verified private transfer" in str(result.get("reason", "")))
+            ):
+                ledger.db.execute("UPDATE deliveries SET due=0 WHERE consumer='metrics' AND state='retry'")
             receipts.append(
                 {
                     "event": lease["event"]["id"],

@@ -112,6 +112,20 @@ with ExitStack() as stack:
         backup = host.root.parent / "durable-backup"
         record = writer_recovery.backup(original, backup)
         self.assertEqual(record["tip"], cuts[-1][0]["after"])
+        # Backup includes stream SQLite indexes cleanly without sidecars and verifies their integrity.
+        stream_dbs = [p for p in (backup / "capture/streams").rglob("index.sqlite")]
+        self.assertTrue(stream_dbs)
+        self.assertEqual(list((backup / "capture/streams").rglob("*-journal")), [])
+        corrupt_backup = host.root.parent / "corrupt-stream-backup"
+        import shutil
+        shutil.copytree(backup, corrupt_backup)
+        bad_rel = str(stream_dbs[0].relative_to(backup))
+        (corrupt_backup / bad_rel).write_bytes(b"corrupt sqlite index")
+        desc = json.loads((corrupt_backup / "boundary.json").read_bytes())
+        desc["files"][bad_rel] = writer_recovery.file_hash(corrupt_backup / bad_rel)
+        (corrupt_backup / "boundary.json").write_text(json.dumps(desc, sort_keys=True) + "\n")
+        with self.assertRaisesRegex(WriterError, "failed integrity check"):
+            writer_recovery.verify_backup(original, corrupt_backup)
         with self.assertRaisesRegex(WriterError, "version"):
             original.set_mode("active", 2)
         self.assertEqual(original.mode(), boundary)

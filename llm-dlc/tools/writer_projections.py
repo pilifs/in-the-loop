@@ -12,9 +12,13 @@ from commit_writer import LINE, WriterError, key
 from writer_workspace import scratch
 
 
-SESSION_INPUT = re.compile(r"llm-dlc/(?:traces/([A-Za-z0-9_-]+)/manifest\.json|session-notes/([A-Za-z0-9_-]+)\.md)$")
+SESSION_INPUT = re.compile(
+    r"llm-dlc/(?:traces/([A-Za-z0-9_-]+)/(?:manifest\.json|runs/[^/]+\.md)|session-notes/([A-Za-z0-9_-]+)\.md)$"
+)
 SHARED_INPUTS = {
-    "llm-dlc/pricing.json", "llm-dlc/summary-template.md", "llm-dlc/traces-readme-template.md",
+    "llm-dlc/pricing.json", "llm-dlc/standing-sessions.json",
+    "llm-dlc/summary-template.md", "llm-dlc/traces-readme-template.md",
+    "llm-dlc/tools/sync.py", "llm-dlc/tools/codex_rollout.py", "llm-dlc/tools/agy_transcript.py",
     "llm-dlc/tools/metrics.py", "llm-dlc/tools/loop_stats.py", "llm-dlc/tools/trace_publisher.py",
     "llm-dlc/tools/redaction_rules.py", "llm-dlc/tools/redactor.py",
 }
@@ -124,17 +128,127 @@ def finding_outputs(authority, revision, folder):
     import finding_numbers
     import writer_outputs
 
+    if authority.command("cat-file", "-e", revision + ":" + finding_numbers.PAGE).returncode != 0:
+        return None
     # Search the pinned tree, including stale citations outside the findings page.
     excluded = [":!" + prefix.rstrip("/") for prefix in finding_numbers.KEPT]
     found = authority.command("grep", "-IlzF", "-e", finding_numbers.PREFIX, revision, "--", ".", *excluded)
     if found.returncode not in (0, 1):
         raise WriterError("could not enumerate finding citations on the admitted tree")
-    paths = {path.removeprefix(revision + ":") for path in found.stdout.decode().split("\0") if path}
-    paths.add(finding_numbers.PAGE)
-    writer_outputs.materialize(authority, revision, [*paths, finding_numbers.MAP], folder)
-    result = finding_numbers.number(folder, citations=sorted(paths))
+    candidates = {path.removeprefix(revision + ":") for path in found.stdout.decode().split("\0") if path}
+    candidates.add(finding_numbers.PAGE)
+    regular = set()
+    ordered = sorted(candidates)
+    for i in range(0, len(ordered), 150):
+        listed = authority.call("--literal-pathspecs", "ls-tree", "-z", revision, "--", *ordered[i : i + 150])
+        for row in filter(None, listed.split(b"\0")):
+            meta, raw = row.split(b"\t", 1)
+            mode, kind, _oid = meta.decode().split()
+            if mode in ("100644", "100755") and kind == "blob":
+                regular.add(raw.decode())
+    writer_outputs.materialize(authority, revision, [*sorted(regular), finding_numbers.MAP], folder)
+    result = finding_numbers.number(folder, citations=sorted(regular))
     outputs = result["files"] + ([finding_numbers.MAP] if result["numbered"] else [])
     return {path: (folder / path).read_bytes() for path in outputs}
+
+
+def _tree_entries(authority, revision):
+    tracked_entries, regular_paths = [], set()
+    for row in filter(None, authority.call("ls-tree", "-r", "-z", revision).split(b"\0")):
+        meta, raw = row.split(b"\t", 1)
+        mode, kind, _oid = meta.decode().split()
+        path = raw.decode()
+        tracked_entries.append(path + ("\0x" if mode == "100755" else ""))
+        if mode in ("100644", "100755") and kind == "blob":
+            regular_paths.add(path)
+    return tracked_entries, regular_paths
+
+
+def script_outputs(authority, revision, folder):
+    import writer_outputs
+
+    if authority.command("cat-file", "-e", revision + ":jobs/script_inventory.py").returncode != 0:
+        return None
+    jobs_dir = str(Path(__file__).resolve().parents[2] / "jobs")
+    if jobs_dir not in sys.path:
+        sys.path.insert(0, jobs_dir)
+    import script_inventory
+
+    tracked_entries, regular_paths = _tree_entries(authority, revision)
+    names = script_inventory.scripts(tracked_entries)
+    bases = sorted({Path(name).name for name in names})
+    page_hits = {}
+    if bases:
+        cmd = ["grep", "-o", "-I", "-F", "-z"]
+        for base in bases:
+            cmd += ["-e", base]
+        cmd += [
+            revision,
+            "--",
+            "*.md",
+            "*.json",
+            "*.toml",
+            "*.yml",
+            "*.yaml",
+            *(f":!{prefix.rstrip('/')}" for prefix in (*script_inventory.RECORDS, "llm-dlc/traces/")),
+            ":!verification/scripts.md",
+            ":!verification/scripts.json",
+        ]
+        found = authority.command(*cmd)
+        if found.returncode not in (0, 1):
+            raise WriterError("could not enumerate script callers on the admitted tree")
+        if found.returncode == 0:
+            prefix = revision + ":"
+            for line in found.stdout.decode(errors="replace").splitlines():
+                rev_path, sep, base = line.partition("\0")
+                if sep:
+                    path = rev_path.removeprefix(prefix)
+                    if path in regular_paths:
+                        page_hits.setdefault(path, set()).add(base)
+    needed = [
+        path
+        for path in regular_paths
+        if (path.startswith("verification/results/") and path.endswith("/index.json"))
+        or (path.startswith("verification/jobs/") and path.endswith(".json"))
+        or (not path.startswith((*script_inventory.RECORDS, "llm-dlc/traces/")) and path.endswith((".py", ".sh")))
+        or path in page_hits
+    ]
+    writer_outputs.materialize(authority, revision, needed, folder)
+    doc = script_inventory.inventory(folder, files=tracked_entries, page_hits=page_hits)
+    return {
+        "verification/scripts.json": (json.dumps(doc, indent=1) + "\n").encode(),
+        "verification/scripts.md": (script_inventory.render(doc) + "\n").encode(),
+    }
+
+
+def test_costs_outputs(authority, revision, folder):
+    import writer_outputs
+
+    for required in ("verification/test-costs/baseline.json.gz", "lib/tools/test_costs.py"):
+        if authority.command("cat-file", "-e", revision + ":" + required).returncode != 0:
+            return None
+    _, regular_paths = _tree_entries(authority, revision)
+    needed = []
+    for path in regular_paths:
+        if path == "lib/tests/costs.json" or path.startswith("verification/test-costs/"):
+            needed.append(path)
+        elif path.startswith(("lib/src/", "lib/tests/")) and path.endswith(".rs"):
+            needed.append(path)
+        elif path.endswith(".py") and not path.startswith(("verification/jobs/", "verification/results/", "llm-dlc/traces/")):
+            parts = path.split("/")
+            if not (parts[0] == "examples" and len(parts) > 2 and parts[1][:1].isdigit()):
+                needed.append(path)
+    writer_outputs.materialize(authority, revision, needed, folder)
+    done = subprocess.run(
+        [sys.executable, "lib/tools/test_costs.py", "estimate"],
+        cwd=folder,
+        capture_output=True,
+        text=True,
+        env={**os.environ, "TMPDIR": str(folder.parent)},
+    )
+    if done.returncode:
+        raise WriterError("test-costs renderer failed: " + (done.stderr or done.stdout)[-400:])
+    return {"lib/tests/costs.json": (folder / "lib/tests/costs.json").read_bytes()}
 
 
 def metric_sessions(paths):
@@ -152,6 +266,37 @@ def metric_scope(authority, ledger, original, before):
     if prior and authority.ancestor(original, since):
         return {"state": "covered", "revision": since}
     return {"sessions": metric_sessions(authority.changes(since, before))}
+
+
+def _awaiting_private_transfer(services, authority, ledger, before, sessions):
+    """Ensure every cut needed by this metrics delta has been assembled into the ordinary archive."""
+    import artifacts
+
+    if artifacts.off():
+        return None
+    rows = ledger.db.execute(
+        """SELECT e.payload FROM deliveries d JOIN events e ON e.id=d.event
+        WHERE d.consumer='private-transfer' AND d.state!='done' AND e.kind='CommitLanded'"""
+    ).fetchall()
+    if not rows:
+        return None
+    reader = None
+    target = set(sessions) if sessions is not None else None
+    for row in rows:
+        landed = json.loads(row[0])
+        after = landed.get("after")
+        if not after or not authority.ancestor(after, before):
+            continue
+        for cut in landed.get("evidence", {}).get("bindings", []):
+            if not cut.get("cutId"):
+                continue
+            sid, sha = cut["session"], cut["sha256"]
+            if target is not None and sid not in target:
+                continue
+            reader = reader or services.traces.trace_reader(bound=services)
+            if reader.gzip_size(sid, sha, {sha: {"cutId": cut["cutId"]}}) is None:
+                return f"{sid} {sha[:12]}"
+    return None
 
 
 def render(services, authority, event):
@@ -178,51 +323,53 @@ def render(services, authority, event):
             scope = metric_scope(authority, ledger, original, before)
             if scope.get("state") == "covered":
                 return scope
+            if waiting := _awaiting_private_transfer(services, authority, ledger, before, scope["sessions"]):
+                raise WriterError("waiting for private-transfer for " + waiting)
             sparse = ("llm-dlc", "jobs", "lib/tools", "verification/jobs", "verification/layout.py")
         if name == "finding-numbers":
             with scratch("writer-findings-") as tmp:
                 files = finding_outputs(authority, before, Path(tmp))
+            if files is None:
+                return {"state": "not-applicable", "revision": before}
         elif name == "candidate-page":
             with scratch("writer-candidates-") as tmp:
                 files = candidate_outputs(authority, before, Path(tmp))
-        else:
-            with preparation(authority.root, [before], full=not sparse, sparse=sparse) as folder:
-                if name == "test-costs":
-                    if not (folder / "verification/test-costs/baseline.json.gz").is_file():
-                        return {"state": "not-applicable", "revision": before}
-                    command = ["lib/tools/test_costs.py", "estimate"]
-                    outputs = ["lib/tests/costs.json"]
-                elif name == "script-inventory":
-                    command = ["jobs/script_inventory.py", "--write"]
-                    outputs = ["verification/scripts.md", "verification/scripts.json"]
-                elif name == "metrics":
-                    # The loop rollup needs result metadata, never the job outputs.
-                    paths = authority.call("ls-tree", "-rz", "--name-only", before, "--", "verification/results")
-                    results = [p.decode() for p in paths.split(b"\0") if p.endswith(b"/result.json")]
-                    writer_outputs.materialize(authority, before, results, folder)
-                    command = ["llm-dlc/tools/sync.py", "release", "render"]
-                    if scope["sessions"] is not None:
-                        command.extend(["--sessions", *scope["sessions"]])
-                    outputs = None
-                else:
-                    raise WriterError("unknown projection " + name)
-                if command:
-                    if not (folder / command[0]).is_file():
-                        return {"state": "not-applicable", "revision": before}
-                    done = subprocess.run([sys.executable, *command], cwd=folder, capture_output=True, text=True,
-                                          env={**os.environ, "TMPDIR": str(folder.parent)})
-                    if done.returncode:
-                        raise WriterError(name + " renderer failed: " + (done.stderr or done.stdout)[-400:])
-                if outputs is None:
-                    from writer_workspace import jj
+        elif name == "script-inventory":
+            with scratch("writer-scripts-") as tmp:
+                files = script_outputs(authority, before, Path(tmp))
+            if files is None:
+                return {"state": "not-applicable", "revision": before}
+        elif name == "test-costs":
+            with scratch("writer-test-costs-") as tmp:
+                files = test_costs_outputs(authority, before, Path(tmp))
+            if files is None:
+                return {"state": "not-applicable", "revision": before}
+        elif name == "metrics":
+            with preparation(authority.root, [before], full=False, sparse=sparse) as folder:
+                # The loop rollup needs result metadata, never the job outputs.
+                paths = authority.call("ls-tree", "-rz", "--name-only", before, "--", "verification/results")
+                results = [p.decode() for p in paths.split(b"\0") if p.endswith(b"/result.json")]
+                writer_outputs.materialize(authority, before, results, folder)
+                command = ["llm-dlc/tools/sync.py", "release", "render"]
+                if scope["sessions"] is not None:
+                    command.extend(["--sessions", *scope["sessions"]])
+                if not (folder / command[0]).is_file():
+                    return {"state": "not-applicable", "revision": before}
+                done = subprocess.run([sys.executable, *command], cwd=folder, capture_output=True, text=True,
+                                      env={**os.environ, "TMPDIR": str(folder.parent)})
+                if done.returncode:
+                    raise WriterError(name + " renderer failed: " + (done.stderr or done.stdout)[-400:])
+                from writer_workspace import jj
 
-                    outputs = [
-                        n
-                        for n in jj(folder, "diff", "--name-only", snapshot=True).splitlines()
-                        if n in ("llm-dlc/index.json", "llm-dlc/README.md")
-                        or (n.startswith("llm-dlc/traces/") and not n.endswith("/manifest.json"))
-                    ]
+                outputs = [
+                    n
+                    for n in jj(folder, "diff", "--name-only", snapshot=True).splitlines()
+                    if n in ("llm-dlc/index.json", "llm-dlc/README.md")
+                    or (n.startswith("llm-dlc/traces/") and not n.endswith("/manifest.json"))
+                ]
                 files = {str(path): (folder / path).read_bytes() for path in outputs}
+        else:
+            raise WriterError("unknown projection " + name)
         submission = "projection/" + key(
             [name, original, before, {p: hashlib.sha256(v).hexdigest() for p, v in files.items()}]
         )

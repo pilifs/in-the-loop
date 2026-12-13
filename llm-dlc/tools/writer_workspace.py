@@ -16,7 +16,7 @@ import run_common
 def scratch(prefix):
     """Use the worker's disk scratch or the host cache, even from a bare operator shell."""
     configured_tmp = os.environ.get("TMPDIR")
-    root = Path(configured_tmp).resolve() if configured_tmp else None
+    root = Path(configured_tmp).resolve() if configured_tmp and Path(configured_tmp).is_absolute() else None
     if root is None or root.is_relative_to("/tmp"):
         root = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "in-the-loop/writer-tmp"
     root.mkdir(mode=0o700, parents=True, exist_ok=True)

@@ -1663,8 +1663,8 @@ def loops_warnings() -> list[str]:
 
 
 def metrics_problems(sid: str, m: dict, data, redact: Redactor, checks: CheckCache | None = None,
-                     logs: list[str | None] | None = None, rendered: bool = True, view=None) -> tuple[list[str], list[str]]:
-    return trace_publisher.metrics_problems(services(), sid, m, data, redact, checks, logs, rendered, view)
+                     logs: list[str | None] | None = None, rendered: bool = True, view=None, reader=None) -> tuple[list[str], list[str]]:
+    return trace_publisher.metrics_problems(services(), sid, m, data, redact, checks, logs, rendered, view, reader=reader)
 
 
 def promotion_watermark() -> list[tuple[str, str]]:
@@ -4060,7 +4060,7 @@ def _check_session(sid, m, redact, remote, scans, checks, rendered, reader, view
     with perf.phase("metrics"):
         found_errors, found_warnings = metrics_problems(sid, m, content if present else None, redact, checks,
                                                         inputs if current_gz is not None and "unverified" not in inputs else None,
-                                                        rendered, view=view)
+                                                        rendered, view=view, reader=reader)
     errors += found_errors
     warnings += found_warnings
     # Logs are append-only: every log a commit points at should be a prefix of the current one.

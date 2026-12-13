@@ -306,13 +306,13 @@ def whole_metrics(services: Services, sid: str, m: dict, entries: list[dict], re
     return metrics.session(m, entries, subagents, json.loads(services.traces.PRICING.read_text()), redact.string)
 
 
-def measured_manifest(services, sid, manifest):
+def measured_manifest(services, sid, manifest, reader=None):
     """Overlay archive measurements on a render view, leaving immutable cut bindings alone."""
     logs = manifest.get("logs", {})
     missing = [sha for sha, info in logs.items() if info.get("cutId") and info.get("gzip_bytes") is None]
     if not missing:
         return manifest
-    reader = services.traces.trace_reader(bound=services)
+    reader = reader or services.traces.trace_reader(bound=services)
     sizes = {}
     for sha in missing:
         size = reader.gzip_size(sid, sha, logs)
@@ -336,9 +336,11 @@ def render_sessions(services: Services, sessions: set[str] | None) -> None:
             continue
         if m.get("schema") != services.traces.SCHEMA:
             continue
-        m = measured_manifest(services, sid, m)
+        m = measured_manifest(services, sid, m, reader=reader)
         log = m["log"]
         sha = log["sha256"]
+        if (m.get("logs") or {}).get(sha, {}).get("withdrawn") or reader.blocked(sid, sha, m["logs"]) is True:
+            continue
         data, size = reader.read(sid, sha, m["logs"], "metrics rendering")
         entries = services.traces.log_entries(data)
         if log.get("gzip_bytes") is None:
@@ -363,7 +365,7 @@ def refresh_metrics(services: Services, here: set[str], redact: Redactor, states
     for sid, m in services.traces.all_manifests().items():
         if sid in here or m.get("schema") != services.traces.SCHEMA or not (complete or metrics_path(services, sid).exists()):
             continue
-        m = measured_manifest(services, sid, m)
+        m = measured_manifest(services, sid, m, reader=reader)
         logs = [m["log"]["sha256"]] + [s["log"]["sha256"] for s in m.get("subagents", [])]
         key = sha256(json.dumps(m, sort_keys=True).encode())
         if metrics_path(services, sid).exists() and complete_cut_points(m) and states.entries.get(f"metrics:{sid}") == [key, sha256(metrics_path(services, sid).read_bytes())]:
@@ -434,7 +436,7 @@ def complete_cut_points(m: dict) -> bool:
 
 
 def metrics_problems(services: Services, sid: str, m: dict, data, redact: Redactor, checks: CheckCache | None = None,
-                     logs: list[str | None] | None = None, rendered: bool = True, view=None) -> tuple[list[str], list[str]]:
+                     logs: list[str | None] | None = None, rendered: bool = True, view=None, reader=None) -> tuple[list[str], list[str]]:
     """(errors, warnings) for a session's metrics.json. Without the log here, as in a fresh clone,
     the file can only be read. With it, the file must be what the log gives, and its token totals
     must equal the manifest's, which `summarize` counts separately. data may be a function giving
@@ -456,7 +458,7 @@ def metrics_problems(services: Services, sid: str, m: dict, data, redact: Redact
     if not rendered:  # between two renderings the file describes an earlier log of the session (RENDERING)
         data = None
     if data is not None:
-        m = measured_manifest(services, sid, m)
+        m = measured_manifest(services, sid, m, reader=reader)
         key = same = None
         # A legacy manifest can take its cut points and encoded sizes from the
         # historical objects. Recompute until those dependencies are in the manifest.
@@ -574,9 +576,17 @@ def overview_commits(services: Services, active, repo, short):
 def render_traces_readme(services: Services, manifests: dict[str, dict] | None = None) -> str:
     """llm-dlc/traces/README.md: every session added up. It is a function of the manifests and the
     session notes alone, so a sync rewrites it identically and `check` can tell when it is stale."""
-    manifests = {sid: measured_manifest(services, sid, m)
-                 for sid, m in (services.traces.all_manifests() if manifests is None else manifests).items()
-                 if m.get("schema") == services.traces.SCHEMA}
+    raw_manifests = services.traces.all_manifests() if manifests is None else manifests
+    reader = None
+    measured = {}
+    for sid, m in raw_manifests.items():
+        if m.get("schema") != services.traces.SCHEMA:
+            continue
+        if any(info.get("cutId") and info.get("gzip_bytes") is None for info in (m.get("logs") or {}).values()):
+            reader = reader or services.traces.trace_reader(bound=services)
+            m = measured_manifest(services, sid, m, reader=reader)
+        measured[sid] = m
+    manifests = measured
     ordered = sorted(manifests.items(), key=lambda kv: kv[1].get("started") or "")
     active = [(sid, m) for sid, m in ordered if m["stats"]["turns"]]
     idle = [sid for sid, m in ordered if not m["stats"]["turns"]]
@@ -661,23 +671,29 @@ def render_elsewhere(services: Services, here: set[str], redact: Redactor, state
     do (RENDERING). refresh_metrics has done its metrics.json. Only a session whose manifest records its workspace
     is rendered, since the summary shortens paths by it: an older session's summary stays as its workspace left it.
     Once for each manifest and log, by the entry "summary:SID" in the sync cache. Returns how many files changed."""
-    changed = 0
+    changed, reader = 0, None
     for sid, m in services.traces.all_manifests().items():
         if sid in here or m.get("schema") != services.traces.SCHEMA or not m.get("workspace"):
             continue
-        m = measured_manifest(services, sid, m)
+        if any(info.get("cutId") and info.get("gzip_bytes") is None for info in (m.get("logs") or {}).values()):
+            reader = reader or services.traces.trace_reader(bound=services)
+            m = measured_manifest(services, sid, m, reader=reader)
         key = sha256(json.dumps([m, [s["log"]["sha256"] for s in m.get("subagents", [])]], sort_keys=True, ensure_ascii=False).encode())
         if states.entries.get(f"summary:{sid}") == key and summary_path(services, sid).exists():
             continue
+        size = None
         if (data := services.traces.load_log(sid, m["log"]["sha256"])) is None:
             if not complete:
                 continue
-            reader = services.traces.trace_reader(bound=services)
-            data, _ = reader.read(sid, m["log"]["sha256"], m["logs"], "summary generation")
+            reader = reader or services.traces.trace_reader(bound=services)
+            data, size = reader.read(sid, m["log"]["sha256"], m["logs"], "summary generation")
         if m["log"].get("gzip_bytes") is None:
-            reader = services.traces.trace_reader(bound=services)
-            size = reader.resolve(sid, m["log"]["sha256"], m["logs"], "summary generation").stat().st_size
-            m = {**m, "log": {**m["log"], "gzip_bytes": size}}
+            if size is None:
+                reader = reader or services.traces.trace_reader(bound=services)
+                resolved = reader.resolve(sid, m["log"]["sha256"], m["logs"], "summary generation", required=complete)
+                size = resolved.stat().st_size if resolved is not None else None
+            if size is not None:
+                m = {**m, "log": {**m["log"], "gzip_bytes": size}}
         before = summary_path(services, sid).read_bytes() if summary_path(services, sid).exists() else None
         render_summary(services, sid, m, services.traces.log_entries(data), m["workspace"])
         if summary_path(services, sid).read_bytes() != before:

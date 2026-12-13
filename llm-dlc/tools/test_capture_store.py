@@ -19,11 +19,15 @@ import capture_store
 import codex_rollout
 from capture_store import CaptureStore
 from commit_writer import WriterError
+import fcntl
 import redactor
+import shutil
 import sync
 import trace_cut
 import trace_publisher
+import writer_effects
 import writer_projections
+import writer_workspace
 from writer_ledger import Ledger
 
 
@@ -348,6 +352,245 @@ class Cuts(unittest.TestCase):
                      [{"type": "PLANNER_RESPONSE", "source": "MODEL", "step_index": 0,
                        "content": private, "visibility": "private"}]):
             self.assertNotIn(private.encode(), self.capture(b"".join(map(row, docs)))[2])
+
+    def test_hot_journal_recovery_non_mutating_expand_and_corrupt_index_error(self):
+        raw = row({"type": "user", "message": {"role": "user", "content": "Committed record"}})
+        cut, state, plain = self.capture(raw)
+        folder = self.store.stream("fixture/child")
+        stored_cut = json.loads((folder / "cuts" / state["cutId"]).read_text())
+        self.assertIn("segmentCount", stored_cut)
+        with contextlib.closing(capture_index.CaptureIndex(folder, readonly=True)) as index:
+            expanded = index.expand(stored_cut)
+            self.assertIn("segmentCount", stored_cut)
+            self.assertEqual(expanded, cut)
+            with self.assertRaisesRegex(WriterError, "missing capture cut descriptor"):
+                index.expand(None)
+        # Simulate a writer killed mid-batch after spilling dirty pages, leaving a genuine hot rollback journal.
+        db_path = folder / "index.sqlite"
+        journal_path = folder / "index.sqlite-journal"
+        snap_dir = self.source.parent / "hot-journal-snap"
+        snap_dir.mkdir()
+        conn = sqlite3.connect(db_path, isolation_level=None)
+        try:
+            conn.execute("PRAGMA cache_size=1")
+            conn.execute("BEGIN IMMEDIATE")
+            conn.execute("DELETE FROM segments")
+            for i in range(20):
+                conn.execute("INSERT INTO segments VALUES (?,?)", (f"{i:064x}", bytes([i]) * 8000))
+            self.assertTrue(journal_path.exists())
+            shutil.copyfile(db_path, snap_dir / "index.sqlite")
+            shutil.copyfile(journal_path, snap_dir / "index.sqlite-journal")
+            conn.execute("ROLLBACK")
+        finally:
+            conn.close()
+        shutil.copyfile(snap_dir / "index.sqlite", db_path)
+        shutil.copyfile(snap_dir / "index.sqlite-journal", journal_path)
+        # Confirm a plain mode=ro open would fail on the hot journal, while restore() recovers cleanly.
+        with contextlib.closing(sqlite3.connect(db_path.resolve().as_uri() + "?mode=ro", uri=True)) as ro:
+            with self.assertRaises(sqlite3.OperationalError):
+                ro.execute("SELECT COUNT(*) FROM segments").fetchone()
+        self.assertEqual(self.store.restore("fixture", cut["sha256"], state["cutId"]), (cut, plain))
+        self.assertFalse(journal_path.exists())
+        # Corrupt SQLite raises WriterError rather than uncaught sqlite3.DatabaseError.
+        db_path.write_bytes(b"not a sqlite database")
+        with self.assertRaisesRegex(WriterError, "capture index unavailable"):
+            self.store.restore("fixture", cut["sha256"], state["cutId"])
+
+    def test_hook_request_skips_spawn_when_locked_drains_late_arrival_and_rotates_log(self):
+        authority = mock.Mock(root=self.source.parent, directory=self.store.root)
+        authority.directory.mkdir()
+        self.source.write_bytes(b"")
+        requests = authority.directory / "capture-requests"
+        requests.mkdir(mode=0o700)
+        pending = requests / capture_store.key("fixture")
+        worker_log = requests / "worker.log"
+        worker_log.write_bytes(b"x" * (capture_store.WORKER_LOG_LIMIT + 1))
+        # While locked, request_capture records pending without spawning another child.
+        with pending.with_suffix(".lock").open("ab") as held:
+            fcntl.flock(held, fcntl.LOCK_EX)
+            with mock.patch("run_common.detached") as spawn:
+                self.assertIsNone(capture_store.request_capture(authority, "fixture", self.source))
+                spawn.assert_not_called()
+            self.assertTrue(pending.exists())
+        # Unlocked: oversized worker.log rotates before spawning.
+        with mock.patch("run_common.detached") as spawn:
+            capture_store.request_capture(authority, "fixture", self.source)
+            spawn.assert_called_once()
+        self.assertTrue(worker_log.with_suffix(".log.1").is_file())
+        self.assertFalse(worker_log.exists())
+        # Late arrival during capture_pending is drained by the active worker without a second spawn.
+        calls = []
+        def fake_worker(services, auth, sid, register=False):
+            calls.append(sid)
+            if len(calls) == 1:
+                capture_store.save(pending, {"session": sid, "requested": 2})
+            return {"call": len(calls)}
+        with mock.patch.object(capture_store, "capture_session", side_effect=fake_worker):
+            self.assertEqual(capture_store.capture_pending(None, authority, "fixture"), {"call": 2})
+        self.assertEqual(len(calls), 2)
+        # Missing source clears .claimed instead of wedging future workers.
+        capture_store.save(pending, {"session": "fixture", "requested": 3})
+        with mock.patch.object(
+            capture_store, "capture_session", side_effect=WriterError("capture source is unavailable for fixture")
+        ):
+            out = capture_store.capture_pending(None, authority, "fixture")
+        self.assertEqual(out["state"], "unavailable")
+        self.assertFalse(pending.with_suffix(".claimed").exists())
+
+    def test_unchanged_source_fast_path_skips_reparse_and_return_plain_false(self):
+        raw = row({"type": "user", "message": {"role": "user", "content": "Unchanged"}})
+        cut, _, plain = self.capture(raw)
+        with mock.patch.object(trace_cut, "complete", side_effect=AssertionError("reparsed unchanged source")):
+            fast_cut, fast_state, fast_plain = self.capture(raw)
+            self.assertEqual((fast_cut, fast_plain, fast_state["recordsRedacted"]), (cut, plain, 0))
+            quiet_cut, quiet_state, quiet_plain = self.capture(raw, return_plain=False)
+            self.assertEqual((quiet_cut, quiet_plain, quiet_state["recordsRedacted"]), (cut, b"", 0))
+
+    def test_traces_readme_shares_one_reader_and_render_sessions_skips_withdrawn_log(self):
+        traces = self.source.parent / "traces"
+        policy = self.policy
+        entries = [{"type": "user", "timestamp": "2026-01-01T00:00:00Z",
+                    "message": {"role": "user", "content": "Visible"}}]
+        payload = row(entries[0])
+        sha = hashlib.sha256(payload).hexdigest()
+        size = len(gzip.compress(payload))
+        log = {"sha256": sha, "bytes": len(payload), "lines": 1, "gzip_bytes": None, "cutId": "a" * 64}
+        withdrawn_log = {**log, "withdrawn": "policy retraction"}
+        base_manifest = {
+            **sync.summarize(entries, "/fixture"), "workspace": "/fixture",
+            "schema": sync.SCHEMA, "status": "open", "log": log, "logs": {sha: log},
+            "commits": [{"log_sha256": sha, "change_id": "change", "summary": "Fixture"}],
+        }
+        manifests = {
+            "one": {**base_manifest, "session_id": "one"},
+            "two": {**base_manifest, "session_id": "two"},
+            "gone": {**base_manifest, "session_id": "gone", "log": withdrawn_log, "logs": {sha: withdrawn_log}},
+        }
+        reader = mock.Mock()
+        reader.gzip_size.return_value = size
+        reader.blocked.return_value = False
+        reader.read.return_value = (payload, size)
+        reader_factory = mock.Mock(return_value=reader)
+        outputs = {}
+        template = self.source.parent / "traces-readme.md"
+        template.write_text("$glance\n")
+        services = sync.services()
+        services = replace(
+            services,
+            repo=replace(services.repo, repo_web_url=lambda: None),
+            traces=replace(
+                services.traces,
+                all_manifests=lambda: manifests,
+                trace_reader=reader_factory,
+                session_dir=lambda sid: traces / sid,
+                SESSION_NOTES=traces,
+                TRACES_README_TEMPLATE=template,
+                promotion_watermark=lambda: [],
+                write_index=mock.Mock(),
+            ),
+            state=replace(services.state, Redactor=lambda: policy, write_if_changed=outputs.__setitem__),
+        )
+        trace_publisher.render_traces_readme(services, manifests)
+        reader_factory.assert_called_once()
+        reader_factory.reset_mock()
+        trace_publisher.render_sessions(services, {"one", "gone"})
+        reader.read.assert_called_once_with("one", sha, {sha: {**log, "gzip_bytes": size}}, "metrics rendering")
+        self.assertIn(traces / "one/metrics.json", outputs)
+        self.assertNotIn(traces / "gone/metrics.json", outputs)
+        self.assertEqual(
+            writer_projections.metric_sessions(["llm-dlc/traces/one/runs/loop.md"]), ["one"]
+        )
+        self.assertIsNone(writer_projections.metric_sessions(["llm-dlc/standing-sessions.json"]))
+
+    def test_maintenance_skips_idle_drains_private_transfer_and_metrics_waits_for_unassembled_cut(self):
+        with Ledger(self.source.parent / "maint.sqlite") as ledger:
+            authority = mock.Mock()
+            authority.effect_lock.return_value = contextlib.nullcontext()
+            authority.ledger.return_value = contextlib.nullcontext(ledger)
+            authority.mode.return_value = {"mode": "active"}
+            authority.ancestor.return_value = True
+            with mock.patch.object(writer_effects, "consume") as consume:
+                self.assertEqual(writer_effects.maintenance(None, authority), [])
+                consume.assert_not_called()
+            with ledger.transaction():
+                for idx, sha in enumerate(("1" * 64, "2" * 64), 1):
+                    ledger.fact(
+                        "repo",
+                        "CommitLanded",
+                        "line",
+                        f"c{idx}",
+                        {
+                            "after": f"rev{idx}",
+                            "evidence": {"bindings": [{"session": f"s{idx}", "sha256": sha, "cutId": "c" * 64}]},
+                        },
+                        ["private-transfer"],
+                    )
+                ledger.fact("repo", "ProjectionRequested", "metrics", "c2", {"revision": "rev2", "handler": "metrics"}, ["metrics"])
+            # Metrics waits while private-transfer has not yet sealed the cut into archive.
+            reader = mock.Mock()
+            reader.gzip_size.return_value = None
+            services = replace(sync.services(), traces=replace(sync.services().traces, trace_reader=lambda **kw: reader))
+            self.assertEqual(
+                writer_projections._awaiting_private_transfer(services, authority, ledger, "rev2", ["s2"]),
+                "s2 " + "2" * 12,
+            )
+            reader.gzip_size.return_value = 123
+            self.assertIsNone(
+                writer_projections._awaiting_private_transfer(services, authority, ledger, "rev2", ["s2"])
+            )
+            # maintenance() drains both pending private-transfer items before calling metrics.
+            order = []
+            def fake_consume(_svc, _auth, name, limit):
+                order.append((name, limit))
+                if name == "private-transfer":
+                    lease = ledger.claim("private-transfer")
+                    if lease is None:
+                        return []
+                    ledger.settle(lease, "done", {"verified": 1})
+                    return [{"consumer": name, "state": "done"}]
+                return [{"consumer": name, "state": "done"}]
+            with mock.patch.object(writer_effects, "consume", side_effect=fake_consume):
+                receipts = writer_effects.maintenance(services, authority)
+            self.assertEqual(
+                [name for name, _ in order],
+                ["private-transfer", "private-transfer", "private-transfer", "metrics"],
+            )
+            self.assertEqual([r["consumer"] for r in receipts], ["private-transfer", "private-transfer", "metrics"])
+
+    def test_scratch_ignores_relative_tmpdir(self):
+        with mock.patch.dict(os.environ, {"TMPDIR": "relative-tmp", "XDG_CACHE_HOME": str(self.source.parent)}):
+            with writer_workspace.scratch("check-") as folder:
+                self.assertEqual(Path(folder).parent, self.source.parent / "in-the-loop/writer-tmp")
+
+    def test_finding_outputs_handles_missing_page_and_skips_symlinks(self):
+        import finding_numbers
+        import writer_outputs
+
+        missing_auth = mock.Mock()
+        missing_auth.command.return_value = mock.Mock(returncode=1)
+        self.assertIsNone(writer_projections.finding_outputs(missing_auth, "rev1", self.source.parent))
+
+        auth = mock.Mock()
+        auth.command.side_effect = [
+            mock.Mock(returncode=0),  # cat-file -e verification/findings.md
+            mock.Mock(returncode=0, stdout=b"rev1:link.md\x00rev1:doc.md\x00"),  # git grep
+        ]
+        auth.call.return_value = (
+            b"120000 blob " + b"a" * 40 + b"\tlink.md\x00"
+            b"100644 blob " + b"b" * 40 + b"\tdoc.md\x00"
+            b"100644 blob " + b"c" * 40 + b"\tverification/findings.md\x00"
+        )
+        folder = self.source.parent / "findings-out"
+        folder.mkdir()
+        with (
+            mock.patch.object(writer_outputs, "materialize") as materialize,
+            mock.patch.object(finding_numbers, "number", return_value={"files": [], "numbered": {}}) as number,
+        ):
+            self.assertEqual(writer_projections.finding_outputs(auth, "rev1", folder), {})
+        materialize.assert_called_once_with(
+            auth, "rev1", ["doc.md", "verification/findings.md", finding_numbers.MAP], folder
+        )
+        number.assert_called_once_with(folder, citations=["doc.md", "verification/findings.md"])
 
 
 if __name__ == "__main__":

@@ -324,8 +324,9 @@ Each new descriptor points at its observation chain. Readers reconstruct and ver
 and can still read loose segments. [Capture index](llm-dlc/tools/capture_index.py)
 
 The metrics worker compares the last published input with the current admitted tree. It renders changed
-sessions together, rebuilds the aggregate pages and acknowledges covered deliveries. Shared renderer inputs
-require a complete render. Finding numbering materializes the pinned page, map and candidate citations.
+sessions together after private-transfer seals their cuts, rebuilds the aggregate pages and acknowledges
+covered deliveries. Shared renderer inputs require a complete render. Finding numbering, script inventory
+and test-cost estimation materialize their pinned inputs without a full checkout.
 
 An initialized line records the remote command before its effect. A checkpoint keeps the selected and expected
 SHAs. A promotion freezes its original range, gives each public transfer an independent delivery, and uses the

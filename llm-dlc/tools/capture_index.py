@@ -1,6 +1,7 @@
 """Per-stream redacted storage. One SQLite commit seals a batch of immutable segments and their indexes."""
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import os
@@ -29,7 +30,7 @@ class CaptureIndex:
         self.pending = self.size = self.batches = 0
         if readonly:
             if path.is_file():
-                self.db = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
+                self.db = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True, timeout=30)
             return
         self.db = sqlite3.connect(path, timeout=30)
         self.directory = directory
@@ -44,6 +45,15 @@ class CaptureIndex:
                 sha TEXT, bytes INTEGER, safe REAL, sealed REAL);
         """)
 
+    @staticmethod
+    def recover_journal(directory: Path) -> None:
+        """Roll back an orphaned rollback journal left by an interrupted writer before a read-only open."""
+        path = directory / "index.sqlite"
+        if not path.is_file() or not (directory / "index.sqlite-journal").exists():
+            return
+        with contextlib.closing(sqlite3.connect(path, timeout=30)) as db:
+            db.execute("SELECT 1 FROM sqlite_master LIMIT 1").fetchone()
+
     def close(self):
         if self.db is not None:
             self.db.close()
@@ -51,6 +61,12 @@ class CaptureIndex:
     def record(self, identity):
         row = self.db.execute("SELECT metadata FROM records WHERE id=?", (identity,)).fetchone()
         return json.loads(row[0]) if row else None
+
+    def all_records(self):
+        return {row[0]: json.loads(row[1]) for row in self.db.execute("SELECT id, metadata FROM records")}
+
+    def all_observation_heads(self):
+        return {row[0] for row in self.db.execute("SELECT head FROM observations")}
 
     def read(self, sha):
         if self.db is None:
@@ -63,10 +79,10 @@ class CaptureIndex:
         return row[0]
 
     def remember(self, identity, metadata, sha, data):
-        if not self.pending:
-            self.check_space(len(data))
-        self.db.execute("INSERT OR IGNORE INTO segments VALUES (?,?)", (sha, data))
-        if self.read(sha) != data:
+        if not self.size or len(data) >= BATCH_BYTES:
+            self.check_space(self.size + len(data))
+        cur = self.db.execute("INSERT OR IGNORE INTO segments VALUES (?,?)", (sha, data))
+        if cur.rowcount == 0 and self.read(sha) != data:
             raise WriterError("segment readback differs from the normalized record")
         self.db.execute("INSERT OR REPLACE INTO records VALUES (?,?)", (identity, json.dumps(metadata)))
         self.size += len(data)
@@ -77,13 +93,21 @@ class CaptureIndex:
             raise WriterError("local segment custody lacks headroom. The producer retains its source")
 
     def observe(self, head, item, safe, sealed):
-        if self.db.execute("SELECT 1 FROM observations WHERE head=?", (head,)).fetchone():
-            return
-        self.db.execute("INSERT INTO observations VALUES (?,?,?,?,?,?,?,?)", (
-            head, item["predecessor"], item["sourceStart"], item["sourceEnd"], item["sha256"],
-            item["bytes"], safe, sealed,
-        ))
-        self.pending += 1
+        cur = self.db.execute(
+            "INSERT OR IGNORE INTO observations VALUES (?,?,?,?,?,?,?,?)",
+            (
+                head,
+                item["predecessor"],
+                item["sourceStart"],
+                item["sourceEnd"],
+                item["sha256"],
+                item["bytes"],
+                safe,
+                sealed,
+            ),
+        )
+        if cur.rowcount:
+            self.pending += 1
 
     def flush(self, *, final=False):
         if not self.pending or not (final or self.pending >= BATCH_ROWS or self.size >= BATCH_BYTES):
@@ -95,18 +119,37 @@ class CaptureIndex:
 
     def expand(self, cut):
         """Reconstruct the original v1 descriptor so its existing identity verifies unchanged."""
+        if not isinstance(cut, dict):
+            raise WriterError("missing capture cut descriptor")
         if "segments" in cut:
             return cut
         if self.db is None:
-            raise WriterError("missing capture index for " + cut["stream"])
+            raise WriterError("missing capture index for " + str(cut.get("stream", "")))
+        count = cut.get("segmentCount")
+        if not isinstance(count, int) or isinstance(count, bool) or count < 0:
+            raise WriterError("invalid capture segment count")
         common = {name: cut[name] for name in ("stream", "generation", "scanner", "normalizer")}
         parts = []
         head = cut["head"]
-        count = cut.pop("segmentCount")
+        rows = {}
+        if head is not None and count > 0:
+            rows = {
+                row[0]: row[1:]
+                for row in self.db.execute(
+                    """WITH RECURSIVE chain(h, n) AS (
+                        SELECT ?, 0
+                        UNION ALL
+                        SELECT o.previous, c.n + 1
+                        FROM chain c JOIN observations o ON o.head = c.h
+                        WHERE o.previous IS NOT NULL AND c.n < ?
+                    )
+                    SELECT o.head, o.previous, o.start, o.end, o.sha, o.bytes
+                    FROM chain c JOIN observations o ON o.head = c.h""",
+                    (head, count),
+                )
+            }
         while head is not None:
-            row = self.db.execute(
-                "SELECT previous,start,end,sha,bytes FROM observations WHERE head=?", (head,)
-            ).fetchone()
+            row = rows.get(head)
             if not row or len(parts) >= count:
                 raise WriterError("missing or cyclic capture observation " + head)
             previous, start, end, sha, size = row
@@ -118,4 +161,4 @@ class CaptureIndex:
             head = previous
         if len(parts) != count:
             raise WriterError("incomplete capture observation chain")
-        return {**cut, "segments": parts[::-1]}
+        return {k: v for k, v in cut.items() if k != "segmentCount"} | {"segments": parts[::-1]}
