@@ -165,10 +165,11 @@ class LeanReview(unittest.TestCase):
                 found = app.resolve_jar("/nonexistent/.cache/in-the-loop/artifacts/A-threetenbp-parent.jar", jar_sha)
                 self.assertEqual(found, jar_file)
 
+    @cost("tool")
     def test_wire_frame_and_seed_recipes_register_with_distinct_same_basename_generators(self):
-        import lean
         import lean_kernel as kernel
-        cat = lean.catalog(ROOT)
+        catalog = json.loads(subprocess.check_output([sys.executable, ROOT / "jobs/lean.py", "find"]))
+        cat = {r["id"]: ROOT / r["path"] for r in catalog["recipes"]}
         expected = {
             "lucene-wire-records/v1": ROOT / "lib/benchmark/beyond-jbmc/wire/wire-records.lean-recipe.json",
             "lucene-frame-induction/v1": ROOT / "lib/benchmark/beyond-jbmc/wire/frame-induction.lean-recipe.json",
@@ -204,9 +205,7 @@ class LeanReview(unittest.TestCase):
         import lean
         import lean_application as app
         import lean_kernel as kernel
-        # Confirm no xxh32 recipe is registered yet.
-        xxh = [rid for rid, p in lean.catalog(ROOT).items() if kernel.load(p)["algorithm"] == "xxh32"]
-        self.assertEqual(xxh, [])
+        # A future XXH32 registration cannot make the MurmurHash3 recipe applicable here.
         murmur = kernel.load(ROOT / "lib/benchmark/beyond-jbmc/extended/murmur-stream.lean-recipe.json")
         fake_model = {
             "modelId": "1" * 64,
@@ -265,6 +264,35 @@ class LeanReview(unittest.TestCase):
         self.assertEqual(res["status"], "open")
         self.assertEqual(res["firstBlocker"], verified["correspondenceBlocker"])
         self.assertTrue(res["evidence"]["bindingVerified"])
+
+    def test_publisher_rejects_a_verified_wrapper_with_an_open_java_correspondence(self):
+        case, = ROOT.glob("verification/projects/apache/commons-codec/releases/*/assessments/h4-codec-seed-113-114")
+        reg = project_lean.load(case / "plan.json")["route"]["lean"]
+        recipe = project_lean.load(ROOT / reg["recipe"])
+        review = project_lean.load(case / "review.json")
+        model = project_lean.load(case / review["model"]["path"])
+        app = project_lean.load(case / review["sides"]["fix"]["path"])
+        self.assertTrue(app["evidence"]["bindingVerified"])
+        self.assertTrue(app["evidence"]["correspondenceBlocker"])
+        app.update(status="qualified", firstBlocker=None)
+        with self.assertRaisesRegex(project_pr.Problem, "qualification lost a premise"):
+            project_lean.validate_qualification(app, reg["sides"]["fix"], recipe, model)
+
+    def test_readback_requires_the_collected_control_grades_and_both_sides(self):
+        case, = ROOT.glob("verification/projects/apache/lucene/releases/*/assessments/h3-lucene-broken-import-control")
+        review = project_lean.reopen(ROOT, case)
+        self.assertEqual(review["control"]["status"], "missing import")
+        load = project_lean.load
+        for field, changed in (
+            ("control", {**review["control"], "status": "false proposition rejected"}),
+            ("metrics", {**review["metrics"], "checked": 5}),
+            ("primaryOutcome", "covered"),
+            ("sides", {"parent": review["sides"]["parent"]}),
+        ):
+            with self.subTest(field=field), patch.object(
+                project_lean, "load", side_effect=lambda p: {**review, field: changed} if p == case / "review.json" else load(p)
+            ), self.assertRaisesRegex(project_pr.Problem, "visible"):
+                project_lean.reopen(ROOT, case)
 
     def test_stale_threeten_class_digest_refuses_affected_side(self):
         import lean_application as app
@@ -420,5 +448,16 @@ class LeanReview(unittest.TestCase):
         )
         with patch.object(project_lean, "source_blob", side_effect=lambda r, rev, p: (ROOT / p).read_bytes()):
             _, _, retained = project_lean.validate_attempt(ROOT, pair, plan, reader)
+            with patch.dict(blobs, {prefix + "WireRecords.lean": b"-- different module\n"}):
+                with self.assertRaisesRegex(project_pr.Problem, "compiled source differs"):
+                    project_lean.validate_attempt(ROOT, pair, plan, reader)
+            wrong = b"Control.lean:2:1: error: unexpected identifier\n"
+            model["logs"]["control"]["stdout"]["sha256"] = hashlib.sha256(wrong).hexdigest()
+            model_bytes = json.dumps(model).encode()
+            changed = {**json.loads(apps_bytes), "modelSha256": hashlib.sha256(model_bytes).hexdigest()}
+            with patch.dict(blobs, {prefix + "control.stdout": wrong, prefix + "model.json": model_bytes,
+                                    prefix + "applications.json": json.dumps(changed).encode()}):
+                with self.assertRaisesRegex(project_pr.Problem, "missing import diagnostic differs"):
+                    project_lean.validate_attempt(ROOT, pair, plan, reader)
         self.assertIn("WireRecords.lean", retained)
         self.assertEqual(retained["WireRecords.lean"], wire_bytes)

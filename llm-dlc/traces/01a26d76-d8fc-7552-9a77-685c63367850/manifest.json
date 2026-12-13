@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a26d76-d8fc-7552-9a77-685c63367850",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "You are the pre-landing FIXER / REVIEW AGENT for `llm-dlc/loops/16-durable-brief-records.md`. You are reviewing the unlanded commits `da9e9dfdec26..9e9c8e8f1214` produced by `durable-brief-records` in",
   "client": {
@@ -12,35 +12,38 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-13T03:33:55.716Z",
-  "ended": "2026-12-13T04:00:07.027Z",
-  "duration_seconds": 1571,
+  "ended": "2026-12-13T07:31:59.909Z",
+  "duration_seconds": 14284,
   "stats": {
-    "turns": 2,
-    "api_calls": 183,
-    "tool_calls": 325,
+    "turns": 3,
+    "api_calls": 219,
+    "tool_calls": 394,
     "tool_errors": 2,
     "compactions": 1,
     "peak_context_tokens": 301370,
     "usage": {
-      "input_tokens": 306989,
-      "output_tokens": 45723,
-      "cache_read_input_tokens": 36330624,
+      "input_tokens": 468272,
+      "output_tokens": 56408,
+      "cache_read_input_tokens": 40770176,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 180,
-    "Bash": 125,
-    "apply_patch": 20
+    "exec": 215,
+    "Bash": 155,
+    "apply_patch": 24
   },
   "files_touched": [
+    "ARCHITECTURE.md",
     "llm-dlc/durable-briefs.md",
     "llm-dlc/loops/16-durable-brief-records.md",
     "llm-dlc/tools/brief_queue.py",
     "llm-dlc/tools/brief_records.py",
     "llm-dlc/tools/durable_brief.py",
+    "llm-dlc/tools/project_lean.py",
     "llm-dlc/tools/single_run.py",
-    "llm-dlc/tools/test_durable_brief.py"
+    "llm-dlc/tools/test_durable_brief.py",
+    "llm-dlc/tools/test_project_lean.py"
   ],
   "context_windows": [
     {
@@ -60,24 +63,24 @@
     {
       "index": 1,
       "started": "2026-12-13T03:57:42.447Z",
-      "ended": "2026-12-13T04:00:07.027Z",
-      "turns": 1,
-      "api_calls": 20,
+      "ended": "2026-12-13T07:31:59.909Z",
+      "turns": 2,
+      "api_calls": 56,
       "usage": {
-        "input_tokens": 40801,
-        "output_tokens": 3422,
-        "cache_read_input_tokens": 718976,
+        "input_tokens": 202084,
+        "output_tokens": 14107,
+        "cache_read_input_tokens": 5158528,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 49960
+      "peak_context_tokens": 178231
     }
   ],
   "log": {
-    "sha256": "83c12e6b665fd51e1b3045c2f40339e011ee414d73830dca973c4355b9d112a7",
-    "bytes": 3771061,
-    "lines": 1430,
-    "gzip_bytes": 720857,
-    "path": "llm-dlc/traces/01a26d76-d8fc-7552-9a77-685c63367850/logs/83c12e6b665fd51e1b3045c2f40339e011ee414d73830dca973c4355b9d112a7.jsonl.gz"
+    "sha256": "475d820aee32dac55980bc711c3a5a65e73049e7102c7c4a47aff51e51bf6386",
+    "bytes": 4891230,
+    "lines": 1684,
+    "gzip_bytes": 917977,
+    "path": "llm-dlc/traces/01a26d76-d8fc-7552-9a77-685c63367850/logs/475d820aee32dac55980bc711c3a5a65e73049e7102c7c4a47aff51e51bf6386.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -120,19 +123,27 @@
       "summary": "Record pre-landing fixes and follow-ups for Brief 16",
       "body": "List the four fixes, their verification and the remaining live, recovery and transfer checks in the commissioned brief. The changed-test selector passed all 19 durable brief tests on the updated file. Verified that the queue header and the review notes still parse separately.",
       "log_sha256": "b8731b3961b9aa93b58e00590782ac5aa345d25b7280786201fe8f5c84103373"
+    },
+    {
+      "change_id": "lypquptpmywnzztswplzsvwvrsnxmurn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check Lean control diagnostics and Java grades on publication",
+      "body": "Verify retained sources and missing-import diagnostics even when the control failed. Refuse a Java qualification that contradicts its correspondence evidence, and check the visible control, both sides and counts when reopening a review. Update the architecture map and test costs. All 22 Lean and architecture tests and cost lint passed. Rebuilt all 11 Brief 11 reviews from the original collectors at 3b97ab42ec2d in a temporary directory, including duplicate H1 delivery. Each matched the saved review, and three Brief 10 reviews reopened.",
+      "log_sha256": "475d820aee32dac55980bc711c3a5a65e73049e7102c7c4a47aff51e51bf6386"
     }
   ],
   "logs": {
+    "475d820aee32dac55980bc711c3a5a65e73049e7102c7c4a47aff51e51bf6386": {
+      "bytes": 4891230,
+      "lines": 1684,
+      "gzip_bytes": 917977,
+      "url": null
+    },
     "790983ff4ef1edb7da3b557e8b05f7964c542b7fa5204f50e2bd99548118a306": {
       "bytes": 3096558,
       "lines": 1175,
       "gzip_bytes": 589892,
-      "url": null
-    },
-    "83c12e6b665fd51e1b3045c2f40339e011ee414d73830dca973c4355b9d112a7": {
-      "bytes": 3771061,
-      "lines": 1430,
-      "gzip_bytes": 720857,
       "url": null
     },
     "96059e1bcc14f7fdde2776d0aa4363dedf15de1f0efacfe287ce84a3ade91f2d": {

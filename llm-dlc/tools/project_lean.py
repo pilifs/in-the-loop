@@ -18,6 +18,18 @@ def require(value, why):
         raise Problem(why)
 
 
+def validate_qualification(app, side, recipe, model):
+    """An original wrapper can be verified while its Java correspondence is still open."""
+    ev = app.get("evidence") or {}
+    require(model["run"] == "completed" and model["control"]["status"] == "false proposition rejected"
+            and all(r["status"] == "checked" for r in model["declarations"])
+            and side["required"] == [r["name"] for r in model["declarations"]]
+            and side["algorithm"] == recipe["algorithm"] and app["correspondence"] == recipe.get("application")
+            and not ev.get("correspondenceBlocker") and app["firstBlocker"] is None
+            and ev.get("jarSha256") == side["jarSha256"] and ev.get("member") == side["member"]
+            and ev.get("domain") == side["domain"], "Java qualification lost a premise")
+
+
 def validate_attempt(root, pair, plan, reader):
     """Validate the collector, registration, normalized theorem facts and both application identities."""
     rec = reader.receipt
@@ -74,16 +86,21 @@ def validate_attempt(root, pair, plan, reader):
                 and model["modelId"] == json.loads(prior_bytes)["modelId"]
                 and model["declarations"] == json.loads(prior_bytes)["declarations"], "retained model differs from its original collection")
     for module in recipe["modules"]:
-        for filename in (module["name"] + ".lean", "query-" + module["name"] + ".lean"):
-            if prefix + filename in reader.outputs:
-                take(filename)
+        name = module["name"]
+        # A failed control still ran against the compiled sources. An earlier stop may have none.
+        if prefix + name + ".lean" in reader.outputs or "compile-" + name in model["logs"]:
+            require(digest(take(name + ".lean")) == module["sha256"], f"{name}: compiled source differs")
+        query = "query-" + name + ".lean"
+        if prefix + query in reader.outputs:
+            take(query)
     for log in model["logs"].values():
         for stream in ("stdout", "stderr"):
             ref = log[stream]
             require(Path(ref["file"]).name == ref["file"] and digest(take(ref["file"])) == ref["sha256"],
                     "kernel output differs from its collector")
     inp = model.get("inputs")
-    checked = model["run"] == "completed" and model["control"]["status"] == "false proposition rejected"
+    control_status = model["control"]["status"]
+    checked = model["run"] == "completed" and control_status == "false proposition rejected"
     if inp:
         expected = kernel.ident_inputs(recipe, {"id":pin["id"], "version":pin["version"], "tree":tool["tree"],
                                                "executableSha256":pin["executableSha256"]})
@@ -94,17 +111,23 @@ def validate_attempt(root, pair, plan, reader):
         require(not checked, "completed kernel result lacks an installation identity")
     require([{k:r[k] for k in ("name","type","module")} for r in model["declarations"]] == recipe["declarations"],
             "actual declarations differ from the registered names and propositions")
-    if checked:
-        require(model["control"] == {**recipe["control"], "status":"false proposition rejected"}, "false control changed")
+    if checked or control_status == "missing import":
+        require(model["control"] == {**recipe["control"], "status":control_status}, "registered control changed")
+        require("control" in model["logs"], "control diagnostic missing")
         control = model["logs"]["control"]
         diagnostic = (take(control["stdout"]["file"]) + take(control["stderr"]["file"])).decode()
-        require(control["exit"] == 1 and len([line for line in diagnostic.splitlines() if ": error" in line]) == 1
-                and kernel.FALSE.search(diagnostic), "expected control diagnostic missing")
+        missing_import = "unknown module" in diagnostic.lower() or "object file" in diagnostic.lower()
+        if checked:
+            require(control["exit"] == 1 and not missing_import
+                    and len([line for line in diagnostic.splitlines() if ": error" in line]) == 1
+                    and kernel.FALSE.search(diagnostic), "expected control diagnostic missing")
+        else:
+            require(control["exit"] != 0 and missing_import, "missing import diagnostic differs")
+    if checked:
         require(model["logs"]["inspector"]["exit"] == 0, "trusted inspector did not compile")
         for module in recipe["modules"]:
             name = module["name"]
-            require(model["logs"]["compile-" + name]["exit"] == 0 and digest(take(name + ".lean")) == module["sha256"],
-                    f"{name}: compiled source differs")
+            require(model["logs"]["compile-" + name]["exit"] == 0, f"{name}: compilation failed")
             expected_rows = [r for r in model["declarations"] if r["module"] == name]
             if not expected_rows:
                 continue
@@ -133,11 +156,7 @@ def validate_attempt(root, pair, plan, reader):
                 and app["binding"] == {k:v for k,v in side.items() if k != "prepared"} and app["domain"] == side["domain"]
                 and app["modelId"] == model.get("modelId") and app["claim"] == side["claim"], "Java application identity differs")
         if app["status"] == "qualified":
-            ev = app["evidence"]
-            require(checked and all(r["status"] == "checked" for r in model["declarations"])
-                    and side["required"] == [r["name"] for r in model["declarations"]]
-                    and ev["jarSha256"] == side["jarSha256"] and ev["member"] == side["member"]
-                    and ev["domain"] == side["domain"] and app["firstBlocker"] is None, "Java qualification lost a premise")
+            validate_qualification(app, side, recipe, model)
         else:
             require(app["status"] in ("open", "inapplicable") and app["firstBlocker"], "Java open result lacks a first blocker")
     record = {"schema":"validated-lean-model/v1", "modelId": model.get("modelId"), "run":model["run"],
@@ -179,6 +198,12 @@ def incomplete_view(review, registration, recipe, latest):
                   sides={name:{"revision":row["revision"], "domain":row["domain"], "status":"open", "firstBlocker":reason}
                          for name,row in registration["sides"].items()})
     return reason
+
+
+def review_metrics(review):
+    return {"attempts":len(review["attempts"]), "declarations":len(review.get("declarations",[])),
+            "checked":sum(r["status"] == "checked" for r in review.get("declarations",[])),
+            "qualifiedSides":sum(s["status"] == "qualified" for s in review.get("sides",{}).values())}
 
 
 def prepare(root, pair, plan, view):
@@ -245,9 +270,7 @@ def prepare(root, pair, plan, view):
         incomplete_view(review, reg, registered, latest)
     if history and latest.get("attempt"):
         review["state"] = "reported"
-    review["metrics"] = {"attempts":len(review["attempts"]), "declarations":len(review.get("declarations",[])),
-                         "checked":sum(r["status"] == "checked" for r in review.get("declarations",[])),
-                         "qualifiedSides":sum(s["status"] == "qualified" for s in review.get("sides",{}).values())}
+    review["metrics"] = review_metrics(review)
     review["firstBlocker"] = next((s["firstBlocker"] for s in review.get("sides",{}).values() if s["firstBlocker"]),
                                   latest.get("firstBlocker"))
     review["claims"], review["qualifiedQuestions"] = [], []
@@ -317,21 +340,22 @@ def reopen(root, path):
                 if p.parent == folder(pair) / "runs" / a["job"]:
                     kernel.checked(kernel.inside(raw.parent,p.name),item["sha256"])
             require(model["job"] == a["job"] and model["attempt"] == a["attempt"]
-                    and model["declarations"] == documents["model"]["declarations"]
-                    and model["control"] == documents["model"]["control"]
-                    and model.get("modelId") == documents["model"]["modelId"], "reopened model attempt differs")
+                    and all(model.get(k) == documents["model"][k] for k in
+                            ("run","declarations","control","modelId","firstBlocker")), "reopened model attempt differs")
             for log in model["logs"].values():
                 for stream in ("stdout","stderr"):
                     kernel.checked(kernel.inside(raw.parent,log[stream]["file"]),log[stream]["sha256"])
             both = load(raw.with_name("applications.json"))
             require(both["modelSha256"] == kernel.sha(raw) and both["sides"] == {n:documents[n] for n in ("parent","fix")},
                     "reopened Java receipts differ from the collected applications")
-            latest = documents, a["receipts"]
+            latest = documents, a["receipts"], model["recipe"]
     if latest and "raw" in review["attempts"][-1]:
-        documents, references = latest
-        require(review["declarations"] == documents["model"]["declarations"]
+        documents, references, recipe = latest
+        require(review["recipe"] == recipe
+                and all(review.get(k) == documents["model"][k] for k in ("run","declarations","control"))
                 and review["model"] == {**references["model"], "id":documents["model"]["modelId"]},
                 "visible model differs from validated receipt")
+        require(set(review["sides"]) == {"parent","fix"}, "visible review must include both Java sides")
         for name, side in review["sides"].items():
             require(all(side.get(k) == v for k,v in references[name].items()) and
                     all(side[k] == documents[name][k] for k in ("applicationId","revision","domain","status","firstBlocker")),
@@ -339,4 +363,7 @@ def reopen(root, path):
     else:
         require(not review.get("model") and all(s["status"] == "open" for s in review.get("sides",{}).values()),
                 "an unfinished attempt cannot publish a qualified model or application")
+    require(review["metrics"] == review_metrics(review)
+            and review["primaryOutcome"] == ("covered" if review["metrics"]["qualifiedSides"] == 2 else "open"),
+            "visible grades differ from the validated results")
     return review
