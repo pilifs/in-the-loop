@@ -1,0 +1,64 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-084347-resolve-947b8166d208-verify-the-original",
+  "title": "Resolve readiness 947b8166d208: Verify the original seven PR deployments and both JDKs for Brief 18",
+  "description": "Makes the operation in verification/readiness/947b8166d20837c0694832b6ab34c91e6370fcd5f0c84643040d7ada9f6d1d90.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261213-082849-jvmcontract-18-pr-ga-codec-434-b7cbc43f, 20261213-082849-jvmcontract-18-pr-ga-codec-455-99bb428b, 20261213-082849-jvmcontract-18-pr-ga-collections-731-f6567e24, 20261213-082849-jvmcontract-18-pr-ga-jackson-1698-ca2fe738, 20261213-082849-jvmcontract-18-pr-ga-jackson-1772-c4153586, 20261213-082849-jvmcontract-18-pr-ga-json-1078-1cae8732, 20261213-082849-jvmcontract-18-pr-ga-json-1083-1945d325, 20261213-082849-jvmcontract-18-pr-ga-json-1083-fragment-8c2f1746.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "947b8166d20837c0694832b6ab34c91e6370fcd5f0c84643040d7ada9f6d1d90"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261213-082849-jvmcontract-18-pr-ga-codec-434-b7cbc43f",
+      "20261213-082849-jvmcontract-18-pr-ga-codec-455-99bb428b",
+      "20261213-082849-jvmcontract-18-pr-ga-collections-731-f6567e24",
+      "20261213-082849-jvmcontract-18-pr-ga-jackson-1698-ca2fe738",
+      "20261213-082849-jvmcontract-18-pr-ga-jackson-1772-c4153586",
+      "20261213-082849-jvmcontract-18-pr-ga-json-1078-1cae8732",
+      "20261213-082849-jvmcontract-18-pr-ga-json-1083-1945d325",
+      "20261213-082849-jvmcontract-18-pr-ga-json-1083-fragment-8c2f1746"
+    ],
+    "paths": [
+      "verification/readiness/947b8166d20837c0694832b6ab34c91e6370fcd5f0c84643040d7ada9f6d1d90.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "jvmcontract-18-pr-gates",
+  "submitted": {
+    "at": "2026-12-13T08:43:47+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the 18-jvmcontract-enhancements run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "ae44545994aa8eb8ea1040ac2c4834e616a8cab2"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "2G",
+    "duration": "20m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/947b8166d20837c0694832b6ab34c91e6370fcd5f0c84643040d7ada9f6d1d90.json --receipt verification/readiness/receipts/947b8166d20837c0694832b6ab34c91e6370fcd5f0c84643040d7ada9f6d1d90.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/947b8166d20837c0694832b6ab34c91e6370fcd5f0c84643040d7ada9f6d1d90.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
