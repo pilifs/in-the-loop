@@ -1745,7 +1745,7 @@
    "owner": "experiments",
    "jobs": 2,
    "lastJob": "20261212-234248-qualify-whole-brief-handoffs-with-the-pi-2ddf4a5b1c35",
-   "lastJobStatus": null,
+   "lastJobStatus": "failed",
    "lastWorkedAt": null,
    "replayCheck": {
     "kind": "none",
@@ -3628,8 +3628,8 @@
   },
   {
    "script": "verification/experiments/merged-pr-discovery/catalog.py",
-   "class": "historical-only tool",
-   "why": "a run's record names it, and only historical tools or orphan candidates call it: it stays for that record's reader",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
    "owner": "experiments",
    "jobs": 0,
    "lastJob": null,
@@ -3641,7 +3641,8 @@
    },
    "tests": [],
    "code": [
-    "verification/experiments/merged-pr-discovery/audit.py"
+    "verification/experiments/merged-pr-discovery/audit.py",
+    "verification/experiments/merged-pr-effort/cohort.py"
    ],
    "pages": [],
    "pagesCount": 0,
@@ -3669,6 +3670,54 @@
    ],
    "pages": [],
    "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/merged-pr-effort/cohort.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/experiments/merged-pr-effort/spend.py"
+   ],
+   "pages": [
+    "ARCHITECTURE.md",
+    "llm-dlc/merge-discovery.md"
+   ],
+   "pagesCount": 2,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/merged-pr-effort/spend.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "ARCHITECTURE.md",
+    "llm-dlc/merge-discovery.md"
+   ],
+   "pagesCount": 2,
    "records": [],
    "recordsCount": 0
   },
@@ -9445,8 +9494,10 @@
     "verification/storage/two-drives/jobs.json"
    ],
    "pagesCount": 2,
-   "records": [],
-   "recordsCount": 0
+   "records": [
+    "llm-dlc/loops/records/in-the-loop-proof-storage-two-drives-shareable.md"
+   ],
+   "recordsCount": 1
   },
   {
    "script": "verification/storage/two-drives/inventory.py",
@@ -9473,8 +9524,10 @@
     "verification/storage/two-drives/jobs.json"
    ],
    "pagesCount": 1,
-   "records": [],
-   "recordsCount": 0
+   "records": [
+    "llm-dlc/loops/records/in-the-loop-proof-storage-two-drives-shareable.md"
+   ],
+   "recordsCount": 1
   },
   {
    "script": "verification/storage/two-drives/migrate.py",
@@ -9496,8 +9549,10 @@
     "verification/storage/two-drives/jobs.json"
    ],
    "pagesCount": 1,
-   "records": [],
-   "recordsCount": 0
+   "records": [
+    "llm-dlc/loops/records/in-the-loop-proof-storage-two-drives-shareable.md"
+   ],
+   "recordsCount": 1
   },
   {
    "script": "verification/storage/two-drives/service.py",
@@ -9519,8 +9574,10 @@
     "verification/storage/two-drives/jobs.json"
    ],
    "pagesCount": 1,
-   "records": [],
-   "recordsCount": 0
+   "records": [
+    "llm-dlc/loops/records/in-the-loop-proof-storage-two-drives-shareable.md"
+   ],
+   "recordsCount": 1
   },
   {
    "script": "verification/storage/two-drives/spring.py",
@@ -9542,8 +9599,10 @@
     "verification/storage/two-drives/jobs.json"
    ],
    "pagesCount": 1,
-   "records": [],
-   "recordsCount": 0
+   "records": [
+    "llm-dlc/loops/records/in-the-loop-proof-storage-two-drives-shareable.md"
+   ],
+   "recordsCount": 1
   },
   {
    "script": "verification/test_capture.py",
@@ -9698,8 +9757,10 @@
     "verification/test-costs/observations/d6/d648a192b4089b06a9a24c3d2bcb71eb08125f1ff7e9dc0ed6955fc3c782f055.json"
    ],
    "pagesCount": 2,
-   "records": [],
-   "recordsCount": 0
+   "records": [
+    "llm-dlc/loops/16-durable-brief-records-results.md"
+   ],
+   "recordsCount": 1
   },
   {
    "script": "verification/triage/stub-reachability.sh",
@@ -9823,13 +9884,13 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 362,
+  "of": 364,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 9,
-   "supported campaign replay": 229,
-   "historical-only tool": 90,
+   "supported campaign replay": 232,
+   "historical-only tool": 89,
    "orphan candidate": 31
   }
  }

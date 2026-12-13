@@ -13,26 +13,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-11T06:47:00.510Z",
-  "ended": "2026-12-13T04:09:57.933Z",
-  "duration_seconds": 163377,
+  "ended": "2026-12-13T04:22:50.078Z",
+  "duration_seconds": 164150,
   "stats": {
     "turns": 11,
-    "api_calls": 1311,
-    "tool_calls": 3728,
+    "api_calls": 1372,
+    "tool_calls": 3954,
     "tool_errors": 100,
     "compactions": 8,
     "peak_context_tokens": 551049,
     "usage": {
-      "input_tokens": 2523071,
-      "output_tokens": 699084,
-      "cache_read_input_tokens": 312661760,
+      "input_tokens": 2585803,
+      "output_tokens": 724205,
+      "cache_read_input_tokens": 324386944,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2304,
-    "exec": 1220,
-    "apply_patch": 131,
+    "Bash": 2463,
+    "exec": 1281,
+    "apply_patch": 137,
     "wait": 73
   },
   "files_touched": [
@@ -45,6 +45,7 @@
     "llm-dlc/loops/17-one-session-per-brief-phase-results.md",
     "llm-dlc/loops/brief-generation-template.md",
     "llm-dlc/loops/in-the-loop-merge-intake-hardening-brief-results.md",
+    "llm-dlc/merge-discovery.md",
     "llm-dlc/project-proof.md",
     "llm-dlc/tools/batch_commands.py",
     "llm-dlc/tools/batch_evidence.py",
@@ -87,7 +88,9 @@
     "verification/experiments/merge-intake-hardening/register.py",
     "verification/experiments/merge-intake-hardening/replay.py",
     "verification/experiments/merge-intake-hardening/windows.json",
+    "verification/experiments/merged-pr-effort/cohort.py",
     "verification/experiments/merged-pr-effort/protocol.md",
+    "verification/experiments/merged-pr-effort/spend.py",
     "~/.cache/in-the-loop/agent-tmp/d338b519-2940-401f-ae58-7a6af38bc9dc/brief17-results-draft.md",
     "~/.cache/in-the-loop/agent-tmp/d338b519-2940-401f-ae58-7a6af38bc9dc/brief17-rollout.py",
     "~/.cache/in-the-loop/agent-tmp/d338b519-2940-401f-ae58-7a6af38bc9dc/intake-4-repair-readback.py",
@@ -216,24 +219,24 @@
     {
       "index": 8,
       "started": "2026-12-13T00:35:40.189Z",
-      "ended": "2026-12-13T04:09:57.933Z",
+      "ended": "2026-12-13T04:22:50.078Z",
       "turns": 2,
-      "api_calls": 36,
+      "api_calls": 97,
       "usage": {
-        "input_tokens": 166911,
-        "output_tokens": 15679,
-        "cache_read_input_tokens": 2588160,
+        "input_tokens": 229643,
+        "output_tokens": 40800,
+        "cache_read_input_tokens": 14313344,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 138635
+      "peak_context_tokens": 219850
     }
   ],
   "log": {
-    "sha256": "e5eed15907003718c43d7f59e8409f135f3b2e6383e18669b0626c1a3f7bfdf6",
-    "bytes": 26680494,
-    "lines": 11679,
-    "gzip_bytes": 5393846,
-    "path": "llm-dlc/traces/01a263da-e69f-7f21-9b83-4e92067fd17d/logs/e5eed15907003718c43d7f59e8409f135f3b2e6383e18669b0626c1a3f7bfdf6.jsonl.gz"
+    "sha256": "ec97feb5e519419cdf6f3c10fb1d4d56b86c4a1866b8c4727fb7a60f16658ced",
+    "bytes": 27599603,
+    "lines": 12259,
+    "gzip_bytes": 5539467,
+    "path": "llm-dlc/traces/01a263da-e69f-7f21-9b83-4e92067fd17d/logs/ec97feb5e519419cdf6f3c10fb1d4d56b86c4a1866b8c4727fb7a60f16658ced.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -564,6 +567,14 @@
       "summary": "Preregister the independent Core effort comparison",
       "body": "Freeze the complete post-landing Core interval and reconciliation back to the prior frontier before polling GitHub. Record the fixed wave override, adaptive v2 configuration, evidence cutoff, isolated first attempts, sampling, budgets and stopping rules. Verified all 20 input digests and both prerequisite ancestors. The live policy loader resolved all eight tier and arm combinations, including the supported ultra, high and max control. The changed-test selector found no executable changes.",
       "log_sha256": "e5eed15907003718c43d7f59e8409f135f3b2e6383e18669b0626c1a3f7bfdf6"
+    },
+    {
+      "change_id": "tokquzuqoynwkqlqnrxxqzkltukrkxpr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Index earlier disclosures and compare complete effort charges",
+      "body": "Bind the sampler to the pre-exposure freeze, join campaign aliases and prior Core records, and rank the audit sample independently of arm output. The comparison charges each execution once and retains unknown turns, failed first outcomes, later allowances and independent audit spend. Synthetic equal first attempts stay at $12 each despite inherited spend and an assisted retry. Omitting the last turn makes savings unavailable. Verified the disclosure and cost readbacks, weighted aggregation, interval boundaries, tier selection, duplicate rejection and audit disjointness. All 467 checks in 18 affected suites passed with zero skips (c86d5d40bbaf47bcb9b9d0872673464e).",
+      "log_sha256": "ec97feb5e519419cdf6f3c10fb1d4d56b86c4a1866b8c4727fb7a60f16658ced"
     }
   ],
   "logs": {
@@ -739,6 +750,12 @@
       "bytes": 26680494,
       "lines": 11679,
       "gzip_bytes": 5393846,
+      "url": null
+    },
+    "ec97feb5e519419cdf6f3c10fb1d4d56b86c4a1866b8c4727fb7a60f16658ced": {
+      "bytes": 27599603,
+      "lines": 12259,
+      "gzip_bytes": 5539467,
       "url": null
     },
     "f47b8098cba350c63a8c9ef2711d17764819ca920ae64407c31d5409b78ea3d4": {

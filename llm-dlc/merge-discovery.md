@@ -82,9 +82,20 @@ python3 llm-dlc/tools/merge_project.py "$campaign/commissioning.json" \
 
 The earlier cut `65732d00c2636b3e57651ff40a81e04d7521a685` shows the same cases waiting for capacity. A release refusal appears under that membership. If the ordinary submission already published the exact assessment for that slot, its merge row also links the review. For a currently active run, `brief_queue.py rounds PARENT --json` reports live queue problems and `python3 jobs/pipeline.py status JOB` reports the runner's first stop. After settlement, supply the returned receipt to the project reader. The history, delay distributions and dated backlog share the original merge identities. The machine view lists the observed sample and unpriced routes in every shadow cost projection.
 
+## Compare merged-PR effort
+
+Brief 09 freezes the two policies, tool revisions, eligible interval, spend limits and evidence cut before the first provider read. The evaluator's public exposure index joins the original round identities, campaign aliases, setup inputs, shared fixtures, project registrations and numbered examples. An absent reference still requires an independent check of the worker's session and view. [Study protocol](../verification/experiments/merged-pr-effort/protocol.md)
+
+From the repository root at the study revision, these commands reproduce the public exposure index and the accounting controls. Supply the identity-only frame to the first command to reproduce the selected positions and exclusion-audit order. The controls exercise the same turn-cost calculation as the session ledger, including the summary and compaction turns.
+
+```sh
+python3 verification/experiments/merged-pr-effort/cohort.py
+python3 verification/experiments/merged-pr-effort/spend.py
+```
+
 ## Change an enrollment's mode
 
-Keep the commissioned Databind enrollment in shadow until the rollout decision in Brief 09. Once the operator has approved the scope, allocations and reserved evaluation interval, the existing enrollment can change mode. Use the same state directory for every command.
+Keep the commissioned Databind enrollment in shadow until a separate operator decision. Once the operator has approved the scope, allocations and reserved evaluation interval, the existing enrollment can change mode. Use the same state directory for every command.
 
 ```sh
 state="${XDG_STATE_HOME:-$HOME/.local/state}/in-the-loop/jackson-discovery"
