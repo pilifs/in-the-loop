@@ -2307,6 +2307,17 @@ that did not execute can also cause refusal.
   initializers can really throw (a model of the charset constants, or the defect check recognising that no path
   reaches the throw, as the gap preflight now does for stubs), or the job to use `--engine auto`. Then resubmit.
   Logs: `verification/results/20261108-024648-vf-015-example-109-revisited-hex-todigit/logs/5-*.log`. Stays open.
+- **2026-12-13 · Step 5 remains open under auto.** The [first job](results/2026/12/13/20261213-144700-backlog-13-hex-ascii-72189fff/result.json)
+  stopped before compilation. Its partial mirror lacked 64 Java blobs per side. The [linked correction](results/2026/12/13/20261213-192542-example-109-strict-ascii-check-from-comp-5df886e28cb4/result.json)
+  read the same two trees from the complete local mirror. Both the checked-exception harness (source and class)
+  and the relocated old Hex class [matched the archived digests](experiments/proof-backlog-sweep/hex/runs/20261213-192542-example-109-strict-ascii-check-from-comp-5df886e28cb4/receipt.json).
+  The [strict verdict](experiments/proof-backlog-sweep/hex/runs/20261213-192542-example-109-strict-ascii-check-from-comp-5df886e28cb4/outcome.json)
+  is **unverifiable** for ASCII and every signed int index. Native stopped on the nonconstant
+  `StandardCharsets.UTF_16` read. JBMC 6.11.0 checked two properties at unwind 16 and array bound 8,
+  but the qualifier refused the four throwing initializers in CharEncoding and Hex across the two revisions.
+  No assumption was added. The earlier steps 3 and 4 stand with their replay limitations.
+  The one auto attempt is spent. Reopen only after the checker can model the relevant charset initialization
+  or prove the exceptional paths unreachable under the [same registration](experiments/proof-backlog-sweep/hex/registration.json).
 
 ### VF-002: examples 147, 148 and 149 never reach a proof
 
