@@ -12,7 +12,7 @@ door answers each path from, in order:
   held      what the task's prepared inputs already hold (the view of its base: a Maven-layout folder, or the file
             store of a Gradle cache), served as it is and never copied;
   upstream  the operation's repositories, asked by the resolver that owns the door, under its rules (the sources the
-            machine allows, one request at a time for the machine, each file against the repository's own checksum).
+            machine allows, one request at a time per host, each file against the repository's own checksum).
             A file a repository has with nothing to vouch for it reaches the tool that asked, is counted apart
             (`unverified`) and is never staged.
 
@@ -121,7 +121,11 @@ def owns(held: dict, path: str) -> bool:
     for the case, laid in Maven's layout) answers for every file of a folder it has, and what it lacks there no
     repository is asked for. A rebuilt snapshot has no index of builds beside it; asked upstream, a repository that
     still serves some build of that version would hand the tool another input than the one the case names."""
-    return bool(held.get("owns")) and held["layout"] == "maven" and "/" in path and (Path(held["path"]) / path).parent.is_dir()
+    if not held.get("owns") or held["layout"] != "maven" or len(path.split("/")) < 4:
+        return False
+    version = (Path(held["path"]) / path).parent
+    prefix = version.parent.name + "-" + version.name
+    return version.is_dir() and any(p.is_file() and p.name.startswith((prefix + ".", prefix + "-")) for p in version.iterdir())
 
 
 class Door:
@@ -141,21 +145,31 @@ class Door:
         self.digests: dict[tuple, str] = {}
         self.requests = 0
         self.ended = False               # an open door whose run is over asks nobody: `end()`
-        self._lock = threading.Lock()
+        self._lock = threading.Condition()
+        self._fetching = set()
         self._connections: set = set()
 
     def find(self, path: str) -> dict:
         """Where a path is, decided once for this door's life: an upstream is asked for a file one time."""
         with self._lock:
-            if path not in self.known:
-                started = time.monotonic()
-                found = self._find(path)
-                found["seconds"] = round(time.monotonic() - started, 3)
+            self._lock.wait_for(lambda: path not in self._fetching)
+            if path in self.known:
+                return self.known[path]
+            self._fetching.add(path)
+        try:
+            started = time.monotonic()
+            found = self._find(path)
+            found["seconds"] = round(time.monotonic() - started, 3)
+            with self._lock:
                 self.known[path] = found
                 if self.log:
                     with open(self.log, "a") as out:
                         out.write(json.dumps({"path": path, **{k: (str(v) if isinstance(v, Path) else v) for k, v in found.items()}}) + "\n")
-            return self.known[path]
+            return found
+        finally:
+            with self._lock:
+                self._fetching.remove(path)
+                self._lock.notify_all()
 
     def end(self) -> None:
         """The run this door was opened for is over: nothing more is asked upstream, whoever still holds a connection
@@ -163,11 +177,14 @@ class Door:
         question that was on its way upstream has been answered: none is, afterwards."""
         with self._lock:
             self.ended = True
+            self._lock.wait_for(lambda: not self._fetching)
         self.hang_up()
 
     def hang_up(self) -> None:
         """Close every connection this door still holds: the command it answered has ended."""
-        for connection in list(self._connections):
+        with self._lock:
+            active = list(self._connections)
+        for connection in active:
             try:
                 connection.shutdown(socket.SHUT_RDWR)
             except OSError:
@@ -220,7 +237,8 @@ class Door:
         path = clean(raw)
         if path == ABOUT:
             return 200, json.dumps({"door": "open" if self.upstream else "closed"}).encode() + b"\n"
-        self.requests += 1
+        with self._lock:
+            self.requests += 1
         if path is None:
             return 400, b"not a path of a repository\n"
         suffix = next((s for s in CHECKSUMS if path.endswith(s)), None)
@@ -257,10 +275,12 @@ class Door:
 
             def setup(self):
                 super().setup()
-                door._connections.add(self.connection)
+                with door._lock:
+                    door._connections.add(self.connection)
 
             def finish(self):
-                door._connections.discard(self.connection)
+                with door._lock:
+                    door._connections.discard(self.connection)
                 super().finish()
 
             def reply(self, body: bool) -> None:

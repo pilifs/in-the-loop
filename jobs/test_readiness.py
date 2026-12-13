@@ -406,6 +406,35 @@ class WhatARealGraphAsksFor(NestedBuild):
 
 
 class BuildDiagnostics(unittest.TestCase):
+    def test_step_outcomes_have_specific_first_blockers(self):
+        for code, message, kind in ((137,"","out-of-memory"),(124,"","timeout"),
+                (1,"[ERROR] Failed to execute goal org.apache.maven.plugins:maven-toolchains-plugin:3.2.0:toolchain","toolchain-missing"),
+                *((1, "case_task: " + k + " on fix", k) for k in ("zero-tests","missing-jar","zero-changed-classes","missing-classpath"))):
+            failure = readiness.consumer_failure({"exitCode":code,"name":"fix"},message)
+            self.assertEqual(failure.outcome,kind)
+
+    def test_bsd_checksums_strict_cdn_redirects_and_maven_misses(self):
+        import urllib.request
+        sha = "ab"*32
+        self.assertEqual(readiness.checksum(f"SHA256 (x.jar) = {sha}", "sha256"),sha)
+        self.assertEqual(readiness.checksum(f"SHA-256(x.jar)= {sha.upper()}", "sha256"),sha)
+        self.assertIsNone(readiness.checksum(f"SHA1 (x.jar) = {sha}", "sha256"))
+        self.assertIn("<requestTimeout>1800000",readiness.MAVEN_SETTINGS)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            m2 = root / ".m2/repository/g/a/1"
+            m2.mkdir(parents=True)
+            for name in ("a.jar", "a.jar.lastUpdated", "resolver-status.properties"):
+                (m2/name).touch()
+            self.assertEqual(readiness.forget_misses(root)[0]["tool"],"maven")
+            self.assertEqual([p.name for p in m2.iterdir()],["a.jar"])
+        hops = readiness._EveryHop(["https://github.com/adoptium/"],mode="refuse")
+        req = urllib.request.Request("https://github.com/adoptium/releases/x")
+        target = "https://release-assets.githubusercontent.com/test"
+        self.assertEqual(hops.redirect_request(req,None,302,"Found",{},target).full_url,target)
+        self.assertRaises(readiness.Withheld,hops.redirect_request,req,None,302,"Found",{},"https://unlisted.example.invalid/x")
+
+
     def test_transfer_ten_failed_steps_report_the_tool_error_and_preserve_fetch_withholds(self):
         rows = json.loads((Path(__file__).parent / "fixtures/transfer-10-setup.json").read_bytes())
         expected = [("toolchain-missing", "JDK 26"), ("maven-model", "duplicate declaration"),
@@ -705,8 +734,14 @@ class AnOperation(unittest.TestCase):
                 t.join(30)
         seen.sort()
         self.assertEqual(len(seen), 4)
-        # One at a time, whichever host: a request begins when the one before it has ended.
-        self.assertTrue(all(later[0] >= earlier[1] for earlier, later in zip(seen, seen[1:])), seen)
+        other, = [row for row in seen if row[2] == "two.example"]
+        self.assertLess(other[0], seen[-1][0])
+        with tempfile.TemporaryDirectory() as d, unittest.mock.patch.dict(os.environ, {"ITL_FETCH_QUEUE": str(Path(d)/"queue")}):
+            with readiness.turn("https://a.invalid/x"):
+                thread = threading.Thread(target=ask, args=("https://b.invalid/y",))
+                thread.start()
+                thread.join(.5)
+                self.assertFalse(thread.is_alive())
         # And two requests to one host keep the rule's distance; one to another host does not wait for it.
         one = [row for row in seen if row[2] == "one.example"]
         self.assertTrue(all(later[0] - earlier[1] >= gap - 0.02 for earlier, later in zip(one, one[1:])), one)

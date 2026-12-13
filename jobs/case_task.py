@@ -1220,6 +1220,24 @@ def maven_observations(spec, root, work, out, side, env, common, selection):
         maven_consumer(spec, root, work, out, side, env, common, work / f"m2-{side}")
 
 
+# Only included build logic can write cache entries. The project and its reports are built from clean outputs.
+GRADLE_LOGIC = r"""
+gradle.settingsEvaluated { settings ->
+    if (settings.settingsDir.name in ['build-logic', 'buildSrc']) {
+        gradle.startParameter.buildCacheEnabled = true
+        settings.buildCache {
+            if (remote != null) remote.enabled = false
+            local {
+                enabled = true
+                directory = new File(System.getenv('ITL_LOGIC_CACHE'))
+                push = System.getenv('ITL_READINESS_PHASE') == 'fetch'
+            }
+        }
+    }
+}
+"""
+
+
 def gradle_inspection(configurations):
     """Generate one lazy resolver per declared closure, including detached dependencies."""
     scripts = []
@@ -1374,6 +1392,11 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
         for i, home in homes.items():
             env[f"JDK{releases[i]['feature']}"] = env[f"JAVA{releases[i]['feature']}_HOME"] = str(home)
         inits = [os.environ["ITL_READINESS_GRADLE_INIT"]] if os.environ.get("ITL_READINESS_GRADLE_INIT") else []
+        if env.get("ITL_READINESS_SCRATCH") and any((root / folder).is_dir() for folder in ("build-logic", "buildSrc")):
+            env["ITL_LOGIC_CACHE"] = str(scratch / f"itl-build-logic-{case}-{step}")
+            logic = work / "build-logic.init.gradle"
+            logic.write_text(GRADLE_LOGIC)
+            inits.append(str(logic))
         if wanted:
             (work / "preload.init.gradle").write_text(GRADLE_PRELOAD)
             inits.append(str(work / "preload.init.gradle"))
@@ -1542,7 +1565,8 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
     if step == "transplant":
         return 0                                       # evidence, not a gate: the verdict says what happened
     if chosen and not ran and not (parent and parent["mode"] == "build-only"):
-        return 1                                       # landed classes were asked for and the build ran none
+        print(f"case_task: zero-tests {step} ran none of the {len(chosen)} selected tests")
+        return 1
     # A kept jar must hold the classes compiled from the changed production files; a landing that changed none
     # (a test alone) must leave the jars it was asked to keep, if any.
     has_jars = any(j["changedClasses"] for j in kept["jars"]) if main_classes else (bool(kept["jars"]) or not jar_modules)
@@ -1551,6 +1575,12 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
     whole = code == 0 or (allow_failures and bool(failing) and bool(ran))
     # A case that asked for its runtime closure has one for every module it keeps jars of.
     closed = not wants_runtime or all(m in runtime for m in jar_modules if runtime_of(m))
+    if not kept["jars"] and (main_classes or jar_modules):
+        print(f"case_task: missing-jar {step} produced no JAR for {jar_modules}")
+    elif not has_jars:
+        print(f"case_task: zero-changed-classes {step} matched no classes for {main_classes[:5]}")
+    if not closed:
+        print(f"case_task: missing-classpath {step} did not resolve a requested runtime classpath")
     return 0 if whole and (not failing or allow_failures) and has_jars and closed else 1
 
 
@@ -1725,6 +1755,8 @@ def from_sources(spec, step, revision, mirror, view, scratch, work, out, root, c
     (out / f"artifacts-{side}.json").write_text(json.dumps(kept, indent=1, sort_keys=True) + "\n")
     found = sum(len(j["changedClasses"]) for j in kept["jars"])
     print(f"{len(sources)} source file(s), {len(made)} generated; changed classes found: {found}")
+    if not found:
+        print(f"case_task: zero-changed-classes {step} compiled no changed classes")
     return 0 if code == 0 and found else 1
 
 

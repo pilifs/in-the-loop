@@ -22,6 +22,11 @@ under its tree digest. [The template](jobs/template.py) fingerprints the selecte
 [worker](jobs/case_task.py) records the requested classifiers and class paths. [Classpath selection](jobs/classpath.py)
 can choose a named scope and attached artifacts.
 
+The [door](jobs/door.py) coalesces concurrent reads of the same file. The [resolver](jobs/readiness.py)
+serializes external requests per host across workspaces, records all refused paths seen in a round and
+retains the original source URL for every file needing a digest. It can carry verified Gradle distributions
+and isolated build-logic cache entries across the fetch boundary. Project outputs still require a closed-door run.
+
 ## The path the project is built around
 
 ```mermaid

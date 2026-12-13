@@ -325,9 +325,9 @@ The user's decision of 2026-11-28, taken when delayed setup was given sources to
 dependencies are what a repository is for, and how many files a build needs is not what is limited. How many
 requests are open at once is.
 
-- **One queue for the machine.** Every request the pipeline sends to a repository outside the machine waits its
-  turn in one queue ([`jobs/readiness.py`](../jobs/readiness.py), `turn`): a new one begins when the one before
-  it has ended, whichever job, checkout or workspace asks, and however many resolutions run at once. Two
+- **One queue per host across the machine.** Brief 19 allows unrelated repositories to proceed together.
+  Each host serves one request at a time across jobs, checkouts and workers. The shared completion clock
+  in [readiness](../jobs/readiness.py) is held just while reading and updating it. Two
   requests to one host are 0.2 seconds apart (`fetch_gap`). A folder and the machine's own loopback take no
   turn (`fetch_local`).
 - **Outside the list, judgment, a warning and a proposal** (the user, 2026-11-29, replacing "only the sources the

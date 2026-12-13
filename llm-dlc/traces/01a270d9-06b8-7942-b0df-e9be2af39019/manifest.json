@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-13T19:20:01.524Z",
-  "ended": "2026-12-13T21:07:38.067Z",
-  "duration_seconds": 6457,
+  "ended": "2026-12-13T21:18:26.912Z",
+  "duration_seconds": 7105,
   "stats": {
     "turns": 3,
-    "api_calls": 506,
-    "tool_calls": 961,
-    "tool_errors": 23,
+    "api_calls": 586,
+    "tool_calls": 1124,
+    "tool_errors": 29,
     "compactions": 2,
     "peak_context_tokens": 549834,
     "usage": {
-      "input_tokens": 746762,
-      "output_tokens": 202260,
-      "cache_read_input_tokens": 142120576,
+      "input_tokens": 838298,
+      "output_tokens": 222150,
+      "cache_read_input_tokens": 149786496,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 501,
-    "Bash": 452,
+    "exec": 581,
+    "Bash": 535,
     "apply_patch": 7,
     "request_user_input_async": 1
   },
@@ -73,24 +73,24 @@
     {
       "index": 2,
       "started": "2026-12-13T21:07:19.829Z",
-      "ended": "2026-12-13T21:07:38.067Z",
+      "ended": "2026-12-13T21:18:26.912Z",
       "turns": 0,
-      "api_calls": 3,
+      "api_calls": 83,
       "usage": {
-        "input_tokens": 27878,
-        "output_tokens": 395,
-        "cache_read_input_tokens": 63232,
+        "input_tokens": 119414,
+        "output_tokens": 20285,
+        "cache_read_input_tokens": 7729152,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 37212
+      "peak_context_tokens": 141747
     }
   ],
   "log": {
-    "sha256": "8d9c4b6435ecdcd07cb8bba8ad956f70d04ce342d810b47cb3305c967336c9c5",
-    "bytes": 7737397,
-    "lines": 3877,
+    "sha256": "a630a0bda931e5c2c9833b1017f4a601a2c960a39bfc78fb7e1d5be39d8b82b2",
+    "bytes": 8689893,
+    "lines": 4485,
     "gzip_bytes": null,
-    "cutId": "339d67bab538e4288a3a41e2aa826a19b5135bb55f127418779b46d0d5cb6962",
+    "cutId": "93ba30df72070148cda86bd7c031c74ac83c3547a622c6e47f0a8273586783cb",
     "generation": 1,
     "stream": "01a270d9-06b8-7942-b0df-e9be2af39019"
   },
@@ -183,6 +183,14 @@
       "summary": "Reuse verified builds and capture task-specific artifacts (verification pending)",
       "body": "Bind cross-batch reuse to the original pins, operation, role, JDK, tool and receipt bytes. Share revision-specific rebuilt inputs, verify the resolver's tree without a second build and hash template behavior by mode. Add dated pins, promoted JDKs, named toolchains, Maven classifiers, scopes, plugin and consumer checks, and Gradle configurations. Cost lint and all 2,492 tests in 130 changed targets passed without skips. Offline replay reused the #1772 Jackson BOM for #1769 without a rebuild row. Queued 20261213-202500-setup-19-text-pr-770-landed-tests-80e55d8e to compare the combined Commons Text #770 outputs and 20261213-205300-setup-19-reuse-pin-pin-c8bec735 to qualify two prior Commons Text setups.",
       "log_sha256": "8d9c4b6435ecdcd07cb8bba8ad956f70d04ce342d810b47cb3305c967336c9c5"
+    },
+    {
+      "change_id": "ntllpzrtzywylnoswkzrrnxtnoprzspo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let cached repository reads proceed during downloads and report every missed artifact",
+      "body": "Coalesce requests by path and pace upstream requests by host. Retain only verified Gradle inputs between the fetch and offline runs, keep parent metadata reachable, and report all unvouched URLs together. Add explicit diagnostics for missing tests, artifacts, toolchains and resource exits. Cost lint and all 2,384 tests in 124 changed targets passed with no skips. The door fixtures exercise a blocked upstream, three unverifiable files in one round, and isolation of build outputs. The separate Commons Text resolver and consumer passed on the preceding slice with 886 offline tests.",
+      "log_sha256": "a630a0bda931e5c2c9833b1017f4a601a2c960a39bfc78fb7e1d5be39d8b82b2"
     }
   ],
   "logs": {
@@ -282,6 +290,15 @@
       "lines": 3877,
       "gzip_bytes": null,
       "cutId": "339d67bab538e4288a3a41e2aa826a19b5135bb55f127418779b46d0d5cb6962",
+      "stream": "01a270d9-06b8-7942-b0df-e9be2af39019",
+      "generation": 1
+    },
+    "a630a0bda931e5c2c9833b1017f4a601a2c960a39bfc78fb7e1d5be39d8b82b2": {
+      "url": null,
+      "bytes": 8689893,
+      "lines": 4485,
+      "gzip_bytes": null,
+      "cutId": "93ba30df72070148cda86bd7c031c74ac83c3547a622c6e47f0a8273586783cb",
       "stream": "01a270d9-06b8-7942-b0df-e9be2af39019",
       "generation": 1
     }

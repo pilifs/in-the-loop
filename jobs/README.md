@@ -498,12 +498,9 @@ to a host outside, allowed or not, since a source outside is asked by its own ad
 takes its turn and is counted (name it among the operation's `repositories`). A local mirror may send on to
 another address of the machine, and an outside source to another allowed one.
 
-**Every request to a repository outside the machine takes its turn in one queue**
-([`operating-notes.md`](../llm-dlc/operating-notes.md#fetches-of-a-builds-inputs-go-through-one-queue); the
-user's decision of 2026-11-28). The queue is one file for the machine
-(`~/.cache/in-the-loop/fetch-queue.lock`, found by the user's own home and not `$HOME`), so however many
-resolutions run at once, in whichever checkout, one request is open at a time and a new one begins as the one
-before it ends. Two requests to one host are `fetch_gap` seconds apart (0.2). A folder (`file://`) and the hosts
+**External repository requests take turns per host** across the machine. The shared
+[queue](../llm-dlc/operating-notes.md#fetches-of-a-builds-inputs-go-through-one-queue) records the last
+completion by host. Each host has its own lock. Other hosts and staged reads can proceed concurrently. Two requests to one host are `fetch_gap` seconds apart (0.2). A folder (`file://`) and the hosts
 in `fetch_local` (the machine's loopback) take no turn. A repository that answers 429 or 503 is asked once
 more, after its `Retry-After` (two minutes at most), and a second refusal ends the resolution as
 `repository-unavailable`. A receipt says what left the machine (`fetch.outside`: files and bytes, not counting
