@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-135444-resolve-9c393dc08c3d-jackson-databind-60",
+  "title": "Resolve readiness 9c393dc08c3d: jackson-databind-6048: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/9c393dc08c3dad57fd5504635c4cd83a616643aa2283b2bcc84145fb5715a347.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261213-134000-proof-backlog-sweep-jackson-databind-604-5ea815c5.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "9c393dc08c3dad57fd5504635c4cd83a616643aa2283b2bcc84145fb5715a347"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261213-134000-proof-backlog-sweep-jackson-databind-604-5ea815c5"
+    ],
+    "paths": [
+      "verification/readiness/9c393dc08c3dad57fd5504635c4cd83a616643aa2283b2bcc84145fb5715a347.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "jackson-databind-6048",
+  "submitted": {
+    "at": "2026-12-13T13:54:44+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the proof-backlog-sweep-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "9a471cffd3e5b6b3590ee1245e527fe6d6845cf9"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/9c393dc08c3dad57fd5504635c4cd83a616643aa2283b2bcc84145fb5715a347.json --receipt verification/readiness/receipts/9c393dc08c3dad57fd5504635c4cd83a616643aa2283b2bcc84145fb5715a347.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/9c393dc08c3dad57fd5504635c4cd83a616643aa2283b2bcc84145fb5715a347.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-135444-resolve-a47bfeee681f-jackson-databind-60",
+  "title": "Resolve readiness a47bfeee681f: jackson-databind-6048: the plan's task source-runtime (route): the task template's step on the same spec, at the level builds",
+  "description": "Makes the operation in verification/readiness/a47bfeee681f5d10a1503e758ea4ee29379308992be72aabd0d86dd7802c28e8.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "a47bfeee681f5d10a1503e758ea4ee29379308992be72aabd0d86dd7802c28e8"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92"
+    ],
+    "paths": [
+      "verification/readiness/a47bfeee681f5d10a1503e758ea4ee29379308992be72aabd0d86dd7802c28e8.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "jackson-databind-6048",
+  "submitted": {
+    "at": "2026-12-13T13:54:44+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the proof-backlog-sweep-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "9a471cffd3e5b6b3590ee1245e527fe6d6845cf9"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/a47bfeee681f5d10a1503e758ea4ee29379308992be72aabd0d86dd7802c28e8.json --receipt verification/readiness/receipts/a47bfeee681f5d10a1503e758ea4ee29379308992be72aabd0d86dd7802c28e8.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/a47bfeee681f5d10a1503e758ea4ee29379308992be72aabd0d86dd7802c28e8.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
