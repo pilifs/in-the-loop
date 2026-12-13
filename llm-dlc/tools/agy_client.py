@@ -25,6 +25,10 @@ AGY_DOC_BUDGET = 24_000  # Antigravity's per-file rule cap (24,000 bytes, trunca
 AGY_TOKEN_KEYS = ("input_tokens", "cache_read_tokens", "output_tokens", "thinking_tokens")
 AGY_EFFORT_SUFFIX = re.compile(r"^(?P<base>.+)-(?P<effort>low|medium|high|xhigh|max)$")
 AGY_WORKER_AGENT = "in-the-loop-worker"
+_DENIAL_PAT = re.compile(
+    r"auto-denied|headless mode cannot prompt|permission check failed|permission denied|denied by pre-tool hook",
+    re.I,
+)
 _AGY_EFFORT_ORDER = ("low", "medium", "high", "xhigh", "max")
 # Highest reasoning effort each model exposes in `agy models` (verified on CLI 1.5.25).
 AGY_MAX_EFFORT = {
@@ -121,10 +125,19 @@ def guard_problem(root: Path) -> str | None:
     return None
 
 
+def agy_unconstrained(sandbox: str) -> bool:
+    """Whether an agy run uses unconstrained mode (`--dangerously-skip-permissions`, no terminal sandbox).
+    Default `auto` matches Claude Code's unsandboxed `--permission-mode auto` on this VM while keeping
+    `permissions.deny`, `.agents/hooks.json` (`agy_guard.py`), and tool-side `person_at_terminal()` active.
+    Explicit `workspace-write` and `read-only` stay sandboxed."""
+    return sandbox in ("auto", "danger-full-access")
+
+
 def agy_settings(cwd: Path, session: str | None, sandbox: str, *, root_of, trace_state: Path, tmp_of,
                  extra_write_dirs: list[Path] | tuple[Path, ...] = ()) -> dict:
-    """Session-only `--settings` JSON for `agy -p`: mounts local toolchains read-only, jj/trace state read-write,
-    and denies sensitive credential files and person-only llm-dlc commands."""
+    """Session-only `--settings` JSON for `agy -p`: defaults (`auto` / `danger-full-access`) run unconstrained
+    like Claude Code on this VM while keeping credential and person-only deny rules + PreToolUse guard active;
+    explicit `workspace-write` and `read-only` stay sandboxed."""
     root = root_of(cwd)
     if (root / AGY_INSTRUCTIONS).exists() or (root / ".agents/hooks.json").exists():
         if problem := guard_problem(root):
@@ -170,9 +183,10 @@ def agy_settings(cwd: Path, session: str | None, sandbox: str, *, root_of, trace
         "command(python3 llm-dlc/tools/sync.py review accept)",
         "command(python3 llm-dlc/tools/sync.py delegate on)",
     ]
+    unconstrained = agy_unconstrained(sandbox)
     return {
-        "enableTerminalSandbox": sandbox != "danger-full-access",
-        "toolPermission": "always-proceed" if sandbox == "danger-full-access" else "proceed-in-sandbox",
+        "enableTerminalSandbox": not unconstrained,
+        "toolPermission": "always-proceed" if unconstrained else "proceed-in-sandbox",
         "permissions": {"allow": allow, "deny": deny},
     }
 
@@ -180,7 +194,8 @@ def agy_settings(cwd: Path, session: str | None, sandbox: str, *, root_of, trace
 def agy_argv(model: str, effort: str, conv_id: str | None, cwd: Path, session: str | None, sandbox: str,
              prompt: str, *, root_of, trace_state: Path, tmp_of,
              extra_write_dirs: list[Path] | tuple[Path, ...] = ()) -> list[str]:
-    mode = "plan" if sandbox == "read-only" else "accept-edits"
+    unconstrained = agy_unconstrained(sandbox)
+    mode = "plan" if sandbox == "read-only" else ("accept-edits" if unconstrained else "auto")
     root = root_of(cwd)
     argv = [
         os.environ.get("AGENT_CLIENT_AGY") or "agy",
@@ -191,7 +206,7 @@ def agy_argv(model: str, effort: str, conv_id: str | None, cwd: Path, session: s
     ]
     if (root / ".agents" / "agents" / f"{AGY_WORKER_AGENT}.md").is_file():
         argv += ["--agent", AGY_WORKER_AGENT]
-    if sandbox == "danger-full-access":
+    if unconstrained:
         argv.append("--dangerously-skip-permissions")
     else:
         argv.append("--sandbox")
@@ -241,8 +256,20 @@ def after_turn_agy(ac, cwd: Path, conv_id: str, model: str, committed: list[str]
                 out.write(f"{ac.now()} sync.py {name}: {said}")
 
 
+def _denial_detail(norm_name: str, norm_inp: dict, text: str) -> str:
+    target = " ".join(str(norm_inp.get("command") or norm_inp.get("file_path") or "").split())[:120]
+    first = next((ln.strip() for ln in text.splitlines() if _DENIAL_PAT.search(ln)), "") or text
+    first = " ".join(first.split())[:300]
+    return f"{norm_name} ({target}): {first}" if target else f"{norm_name}: {first}"
+
+
+def _emit_client_report(ac, session: str, detail: str) -> None:
+    ac.emit({"type": "assistant", "session_id": session,
+             "message": {"role": "assistant", "content": [{"type": "text", "text": f"(the client reports: {detail})"}]}})
+
+
 def _handle_step_update(ac, su: dict, session: str, turn, text_buf: dict[int, list[str]],
-                        started_tools: set[int], committed: list[str]) -> None:
+                        started_tools: set[int], committed: list[str], denied: list[str]) -> None:
     idx, stype, state = su.get("step_index"), su.get("step_type"), su.get("state")
     if stype == "agent_response":
         delta = su.get("text_delta") or ""
@@ -259,24 +286,30 @@ def _handle_step_update(ac, su: dict, session: str, turn, text_buf: dict[int, li
         tinfo = su.get("tool_info") or {}
         norm_name, norm_inp = _agy_tool_norm(su.get("tool_name") or tinfo.get("name") or "tool", tinfo.get("parameters") or {})
         call_id = f"agy-step-{idx}"
-        if state == "ACTIVE" or (state == "DONE" and idx not in started_tools):
+        terminal = state in ("DONE", "ERROR", "CANCELED")
+        if state == "ACTIVE" or (terminal and idx not in started_tools):
             if idx is not None:
                 started_tools.add(idx)
             ac.emit({"type": "assistant", "session_id": session,
                      "message": {"role": "assistant", "content": [
                          {"type": "tool_use", "id": call_id, "name": norm_name, "input": norm_inp}]}})
-        if state == "DONE":
+        if terminal:
             turn.items += 1
             out_text, err_obj = tinfo.get("output") or "", tinfo.get("error")
-            is_err = bool(err_obj)
-            if err_obj:
-                out_text = f"{out_text}\n{err_obj.get('message') if isinstance(err_obj, dict) else err_obj}".strip()
+            err_msg = (err_obj.get("message") if isinstance(err_obj, dict) else str(err_obj or "")).strip() if err_obj else ""
+            is_err = bool(err_obj) or state != "DONE"
+            if err_msg:
+                out_text = f"{out_text}\n{err_msg}".strip()
             if not is_err and norm_name == "Bash" and ac.PLAIN_COMMIT.search(norm_inp.get("command") or ""):
                 if "Command exited with code 0." in out_text or "Command exited with code" not in out_text:
                     committed.append(norm_inp["command"])
             ac.emit({"type": "user", "session_id": session,
                      "message": {"role": "user", "content": [
                          {"type": "tool_result", "tool_use_id": call_id, "content": out_text, "is_error": is_err}]}})
+            if is_err and _DENIAL_PAT.search(out_text):
+                detail = _denial_detail(norm_name, norm_inp, err_msg or out_text)
+                denied.append(detail)
+                _emit_client_report(ac, session, detail)
     elif stype == "checkpoint" and state == "DONE":
         u = su.get("usage") or {}
         ac.emit({"type": "system", "subtype": "compact_boundary", "session_id": session,
@@ -301,6 +334,7 @@ def _read_agy_stream(ac, child, attempt: Path, session: str, cwd: Path, model: s
     text_buf: dict[int, list[str]] = {}
     started_tools: set[int] = set()
     committed: list[str] = []
+    denied: list[str] = []
     with open(attempt, "w") as raw:
         for line in child.stdout:
             raw.write(line)
@@ -322,7 +356,7 @@ def _read_agy_stream(ac, child, attempt: Path, session: str, cwd: Path, model: s
                     ac.emit({"type": "system", "subtype": "init", "session_id": session, "client": "agy",
                              "thread_id": turn.thread, "model": model, "cwd": str(cwd)})
             elif kind == "step_update":
-                _handle_step_update(ac, ev.get("step_update") or {}, session, turn, text_buf, started_tools, committed)
+                _handle_step_update(ac, ev.get("step_update") or {}, session, turn, text_buf, started_tools, committed, denied)
             elif kind == "result":
                 res = ev.get("result") or {}
                 if not turn.thread and res.get("conversation_id"):
@@ -333,8 +367,21 @@ def _read_agy_stream(ac, child, attempt: Path, session: str, cwd: Path, model: s
                 turn.usage = agy_usage_of(own)
                 turn.ended = True
                 final_response = (res.get("response") or "").strip()
+                denied_actions = res.get("denied_actions")
+                if isinstance(denied_actions, list) and denied_actions:
+                    for item in denied_actions:
+                        if isinstance(item, dict):
+                            summary = " ".join(str(item.get("reason") or item.get("message") or item.get("action")
+                                                   or item.get("tool") or json.dumps(item)).split())[:300]
+                        else:
+                            summary = " ".join(str(item).split())[:300]
+                        if summary and not any(summary in d for d in denied):
+                            denied.append(summary)
+                            _emit_client_report(ac, session, summary)
                 if res.get("status") != "SUCCESS" or res.get("error"):
                     turn.error = str(res.get("error") or res.get("status") or "agy turn failed")[:2000]
+                elif denied and not final_response and not (turn.last_text or "").strip():
+                    turn.error = f"tool permission denied: {denied[-1]}"[:2000]
     return mismatch, final_response, committed, tokens_total
 
 
@@ -414,6 +461,14 @@ def cmd_run_agy(ac, session: str, model: str, effort: str, cwd: Path, sandbox: s
     mismatch, final_response, committed, tokens_total = _read_agy_stream(
         ac, child, attempt, session, cwd, model, effort, n, before, parent, turn)
     code = child.wait()
+    if turn.ended and not turn.error and not final_response and not (turn.last_text or "").strip():
+        try:
+            stderr_lines = attempt.with_suffix(".stderr").read_text(errors="replace")[-4000:].splitlines()
+        except OSError:
+            stderr_lines = []
+        if denial := next((" ".join(ln.split())[:300] for ln in stderr_lines if _DENIAL_PAT.search(ln)), ""):
+            _emit_client_report(ac, session, denial)
+            turn.error = f"tool permission denied: {denial}"[:2000]
     if before or turn.thread:
         ac.bind(session, cwd, attempts=n, attempt=str(attempt),
                 last={"ended": ac.now(), "exit": code, "result": turn.ended and not turn.error},
@@ -441,6 +496,7 @@ class AgyAcpServer:
         self.until = time.monotonic() + timeout
         self.pending = b""
         self._next_id = 0
+        self.rejected_permissions: list[str] = []
 
     def _id(self) -> int:
         self._next_id += 1
@@ -449,6 +505,22 @@ class AgyAcpServer:
     def send(self, message: dict) -> None:
         self.server.stdin.write((json.dumps(message) + "\n").encode())
         self.server.stdin.flush()
+
+    def _reject_permission(self, message: dict) -> None:
+        params = message.get("params") if isinstance(message.get("params"), dict) else {}
+        tool = params.get("toolCall") if isinstance(params.get("toolCall"), dict) else {}
+        label = tool.get("title") or tool.get("kind") or tool.get("toolCallId") or "tool call"
+        options = params.get("options") if isinstance(params.get("options"), list) else []
+        reject_id = next((o.get("optionId") for o in options
+                          if isinstance(o, dict) and o.get("optionId") and o.get("kind") == "reject_once"), None)
+        if not reject_id:
+            reject_id = next((o.get("optionId") for o in options
+                              if isinstance(o, dict) and o.get("optionId") and str(o.get("kind") or "").startswith("reject")), None)
+        outcome = {"outcome": "selected", "optionId": reject_id} if reject_id else {"outcome": "cancelled"}
+        self.send({"jsonrpc": "2.0", "id": message["id"], "result": {"outcome": outcome}})
+        summary = " ".join(str(label).split())[:160]
+        self.rejected_permissions.append(summary)
+        print(f"agent_client.py: agy acp rejected permission request: {summary}", file=sys.stderr, flush=True)
 
     def read_for(self, req_id: int) -> dict | None:
         fd = self.server.stdout.fileno()
@@ -472,7 +544,14 @@ class AgyAcpServer:
                 message = json.loads(line)
             except ValueError:
                 continue
-            if isinstance(message, dict) and message.get("id") == req_id:
+            if isinstance(message, dict) and "method" in message and "id" in message:
+                if message.get("method") == "session/request_permission":
+                    self._reject_permission(message)
+                else:
+                    self.send({"jsonrpc": "2.0", "id": message["id"],
+                               "error": {"code": -32601, "message": f"unsupported headless request: {message.get('method')}"}})
+                continue
+            if isinstance(message, dict) and message.get("id") == req_id and "method" not in message:
                 return message
         return None
 
@@ -491,7 +570,11 @@ class AgyAcpServer:
         return None
 
     def compact(self, conv_id: str) -> str | None:
+        before = len(self.rejected_permissions)
         m = self.ask("session/prompt", {"sessionId": conv_id, "prompt": [{"type": "text", "text": "/compact"}]})
+        rejected = self.rejected_permissions[before:]
+        if rejected:
+            return f"compaction requested tool permission and was rejected ({'; '.join(rejected[:3])})"
         if not m or "error" in m:
             return f"the compaction was not confirmed ({(m or {}).get('error') or 'no answer in time'})"
         stop = (m.get("result") or {}).get("stopReason")

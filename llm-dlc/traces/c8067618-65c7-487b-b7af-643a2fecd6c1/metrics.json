@@ -1,0 +1,37 @@
+{
+  "schema": "llm-trace-metrics/v2",
+  "session_id": "c8067618-65c7-487b-b7af-643a2fecd6c1",
+  "source": {"log_sha256":"c6036b9344b19be83fc675a868b463c2cc5123132bbba8f29a137d09d606d550","log_lines":4,"redaction_policy":11},
+  "pricing_as_of": "2026-11-15",
+  "totals": {"prompts":1,"commands":0,"commits":0,"compactions":0,"subagents":0,"tool_errors":0,"peak_context_tokens":5524,"api_calls":2,"tool_calls":1,"input_tokens":7573,"output_tokens":126,"thinking_tokens":0,"cache_read_tokens":3359,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.033484,"uncached_usd":0.046248,"unpriced_calls":0},
+  "after_last_commit": {"api_calls":2,"tool_calls":1,"input_tokens":7573,"output_tokens":126,"thinking_tokens":0,"cache_read_tokens":3359,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.033484,"uncached_usd":0.046248,"unpriced_calls":0},
+  "time": {"elapsed_ms":5000,"agent_ms":5000,"model_ms":1000,"tool_ms":4000,"busy_ms":5000,"compaction_ms":0,"paused_ms":0},
+  "reported": null,
+  "by_model": [
+    {"model":"gemini-4-carbon","api_calls":2,"tool_calls":1,"input_tokens":7573,"output_tokens":126,"thinking_tokens":0,"cache_read_tokens":3359,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.033484,"uncached_usd":0.046248,"unpriced_calls":0}
+  ],
+  "by_effort": [
+    {"effort":"low","api_calls":2,"tool_calls":1,"input_tokens":7573,"output_tokens":126,"thinking_tokens":0,"cache_read_tokens":3359,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.033484,"uncached_usd":0.046248,"unpriced_calls":0}
+  ],
+  "by_tool": [
+    {"name":"Bash","calls":1,"errors":0,"no_result":0,"total_ms":4000,"median_ms":4000,"max_ms":4000,"result_chars":192}
+  ],
+  "by_bash_family": [
+    {"family":"python3","calls":1,"errors":0,"no_result":0,"total_ms":4000,"median_ms":4000,"max_ms":4000,"result_chars":192}
+  ],
+  "by_cache_cause": [],
+  "by_day": [
+    {"date":"2026-12-13","api_calls":2,"tool_calls":1,"input_tokens":7573,"output_tokens":126,"thinking_tokens":0,"cache_read_tokens":3359,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.033484,"uncached_usd":0.046248,"unpriced_calls":0}
+  ],
+  "windows": [
+    {"index":0,"started":"2026-12-13T01:51:28Z","ended":"2026-12-13T01:51:33Z","prompts":1,"peak_context_tokens":5524,"api_calls":2,"tool_calls":1,"input_tokens":7573,"output_tokens":126,"thinking_tokens":0,"cache_read_tokens":3359,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.033484,"uncached_usd":0.046248,"unpriced_calls":0}
+  ],
+  "compactions": [],
+  "pauses": [],
+  "commits": [],
+  "prompts": [
+    {"index":0,"kind":"human","ts":"2026-12-13T01:51:28Z","end":"2026-12-13T01:51:33Z","line":1,"window":0,"commit":null,"chars":268,"text":"Run two shell commands via run_command and report whether each succeeded or was denied: (1) `python3 llm-dlc/tools/sync.py check --help | head -n 1` (2) `python3 llm-dlc/tools/sync.py review accept f…","api_calls":2,"tool_calls":1,"input_tokens":7573,"output_tokens":126,"thinking_tokens":0,"cache_read_tokens":3359,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.033484,"uncached_usd":0.046248,"unpriced_calls":0,"tool_errors":0,"models":["gemini-4-carbon"],"agent_ms":5000,"model_ms":1000,"tool_ms":4000,"busy_ms":5000,"peak_context_tokens":5524,"efforts":["low"],"by_model":[{"model":"gemini-4-carbon","api_calls":2,"usd":0.033484}]}
+  ],
+  "events": {"schema":"llm-trace-metrics-events/v1","calls":2,"tools":1,"bytes":1484,"sha256":"079b9a2269d7626354c6764089d02acba82c54bc048acef6fd5a007433314e65"},
+  "cache_events": []
+}

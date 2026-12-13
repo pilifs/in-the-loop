@@ -757,8 +757,8 @@ fork_session() {
 # is not as it was, the fork wrote to the session it copied, and the log and the record say so. The copy stands.
 fork_codex() {
   local compact=() status signed_out
-  [[ -n "$COMPACT_FIRST" ]] && compact=(--compact)
-  log "starting session $SESSION_ID as a fork of $FORK_FROM, the $CLIENT session bound in $FORK_FOLDER${COMPACT_FIRST:+; its copy is compacted before the first text}"
+  [[ -n "$COMPACT_FIRST" && ( "$CLIENT" != agy || "${FEATURE_LOOP_AGY_COMPACT:-}" == 1 ) ]] && compact=(--compact)
+  log "starting session $SESSION_ID as a fork of $FORK_FROM, the $CLIENT session bound in $FORK_FOLDER${compact:+; its copy is compacted before the first text}"
   (
     unset "${!RUN_STREAMS_@}" "${!FEATURE_LOOP_@}" "${!LOOP_WATCH_@}" "${!PROVE_LOOP_@}" LOOP_CONDUCTOR
     exec python3 "$AGENT_CLIENT" fork --client "$CLIENT" --session "$SESSION_ID" --of "$FORK_FROM" --of-cwd "$FORK_FOLDER" \
@@ -840,7 +840,9 @@ with_state standing
 # (a login that ran out at the compaction, an interrupt). The run's record keeps what the copy is still owed
 # (single_run.py, forkOwes), and while it is owed anything this loop is given FEATURE_LOOP_FORK though there is no
 # fork to make: the copy is then compacted here, by either client's own compaction, and said in the same words.
-if [[ -n "$COMPACT_FIRST" ]]; then
+if [[ -n "$COMPACT_FIRST" && "$CLIENT" == agy && "${FEATURE_LOOP_AGY_COMPACT:-}" != 1 ]]; then
+  log "before cycle 1: skipping manual compaction for agy (agy uses automatic mid-turn compaction)"
+elif [[ -n "$COMPACT_FIRST" ]]; then
   if [[ -n "$FORKED" || ( -n "$FORK_FROM" && -z "$FRESH" ) ]]; then
     if [[ -n "$FORKED" && ( "$CLIENT" == codex || "$CLIENT" == agy ) ]]; then
       failure=$fork_compaction
@@ -912,7 +914,8 @@ while :; do
   [[ "$CLIENT" == codex || "$CLIENT" == agy ]] && export LOOP_WATCH_TRANSCRIPT="$ROOT/llm-dlc/loop-summaries/agent-sessions/$SESSION_ID.json"
   # What the cycle is told, by digest: the same task given to another client shows the same one.
   log "cycle $cycle: the instruction is ${#INSTRUCTION} characters, sha256 $(printf '%s' "$INSTRUCTION" | sha256sum | cut -c1-16), carried by $CLIENT ($MODEL at $EFFORT effort)"
-  run_claude "$INSTRUCTION" "$STATE.turn" cycle || log "cycle $cycle: $CLIENT exited with status $?"
+  turn_status=0
+  run_claude "$INSTRUCTION" "$STATE.turn" cycle || { turn_status=$?; log "cycle $cycle: $CLIENT exited with status $turn_status"; }
   if [[ ( "$CLIENT" == codex || "$CLIENT" == agy ) && -z "$CODEX_THREAD" ]]; then
     CODEX_THREAD=$(python3 "$AGENT_CLIENT" thread --session "$SESSION_ID" --cwd "$ROOT" 2>/dev/null) || CODEX_THREAD=
     if [[ -n "$CODEX_THREAD" ]]; then
@@ -930,6 +933,9 @@ while :; do
 
   after=$(last_change) || exit 1
   failure=$(turn_failure "$STATE.turn")
+  if [[ -z "$failure" && "$turn_status" != 0 ]]; then
+    failure="the client exited with status $turn_status"
+  fi
   if signed_out=$(turn_sign_in "$STATE.turn"); then
     # Before anything else is read into the turn's end: whether the cycle had committed and closed or not, no
     # further turn can run. What it committed is in the record, and the loop stops for a person, not for a verdict.
@@ -994,16 +1000,20 @@ while :; do
     exit 1
   fi
 
-  compact_session "cycle $cycle"
-  if [[ -n "$failure" ]]; then
-    # A cycle is one context window, so the next would start on this one's: the loop stops and says so. A run
-    # that was ending here anyway still gets its summary, since its work is committed; its status is not 0.
-    log "cycle $cycle: the compaction did not end well ($failure), stopping; session $SESSION_ID needs attention"
-    read -r _ left <"$STATE"
-    [[ "$decision" == stop || "$left" == 0 ]] && summarize
-    note; note "Stopped $(stamp): the compaction after cycle $cycle did not end well: $failure; session $SESSION_ID needs attention."
-    log "record of the run: $SUMMARY"
-    exit 1
+  if [[ "$CLIENT" == agy && "${FEATURE_LOOP_AGY_COMPACT:-}" != 1 ]]; then
+    log "cycle $cycle: skipping end-of-cycle compaction for agy (agy uses automatic mid-turn compaction)"
+  else
+    compact_session "cycle $cycle"
+    if [[ -n "$failure" ]]; then
+      # A cycle is one context window, so the next would start on this one's: the loop stops and says so. A run
+      # that was ending here anyway still gets its summary, since its work is committed; its status is not 0.
+      log "cycle $cycle: the compaction did not end well ($failure), stopping; session $SESSION_ID needs attention"
+      read -r _ left <"$STATE"
+      [[ "$decision" == stop || "$left" == 0 ]] && summarize
+      note; note "Stopped $(stamp): the compaction after cycle $cycle did not end well: $failure; session $SESSION_ID needs attention."
+      log "record of the run: $SUMMARY"
+      exit 1
+    fi
   fi
 
   apply_commands

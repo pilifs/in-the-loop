@@ -1,0 +1,71 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "c8067618-65c7-487b-b7af-643a2fecd6c1",
+  "status": "ended",
+  "title": null,
+  "first_prompt": "Run two shell commands via run_command and report whether each succeeded or was denied: (1) `python3 llm-dlc/tools/sync.py check --help | head -n 1` (2) `python3 llm-dlc/tools/sync.py review accept fa",
+  "client": {
+    "tool": "agy",
+    "version": null
+  },
+  "models": [
+    "gemini-4-carbon"
+  ],
+  "started": "2026-12-13T01:51:28Z",
+  "ended": "2026-12-13T01:51:33Z",
+  "duration_seconds": 5,
+  "stats": {
+    "turns": 1,
+    "api_calls": 2,
+    "tool_calls": 1,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 5524,
+    "usage": {
+      "input_tokens": 7573,
+      "output_tokens": 126,
+      "cache_read_input_tokens": 3359,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 1
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-13T01:51:28Z",
+      "ended": "2026-12-13T01:51:33Z",
+      "turns": 1,
+      "api_calls": 2,
+      "usage": {
+        "input_tokens": 7573,
+        "output_tokens": 126,
+        "cache_read_input_tokens": 3359,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 5524
+    }
+  ],
+  "log": {
+    "sha256": "c6036b9344b19be83fc675a868b463c2cc5123132bbba8f29a137d09d606d550",
+    "bytes": 1968,
+    "lines": 4,
+    "gzip_bytes": 936,
+    "path": "llm-dlc/traces/c8067618-65c7-487b-b7af-643a2fecd6c1/logs/c6036b9344b19be83fc675a868b463c2cc5123132bbba8f29a137d09d606d550.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [],
+  "logs": {
+    "c6036b9344b19be83fc675a868b463c2cc5123132bbba8f29a137d09d606d550": {
+      "bytes": 1968,
+      "lines": 4,
+      "gzip_bytes": 936,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-agy-headless-unconstrained"
+}

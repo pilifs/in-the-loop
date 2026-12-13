@@ -1295,7 +1295,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--model", required=True)
     r.add_argument("--effort", required=True)
     r.add_argument("--sandbox", default=os.environ.get("AGENT_CLIENT_SANDBOX") or "auto",
-                   help="auto (the default: workspace-write, requests to leave it reviewed automatically), or a "
+                   help="auto (the default: Codex workspace-write with auto_review; agy unconstrained with deny rules and PreToolUse guard), or a "
                         "sandbox named outright: read-only, workspace-write, danger-full-access")
     r.add_argument("--require-thread", action="store_true", help="refuse to start a new Codex thread on this turn")
     r.add_argument("--no-subagents", action="store_true", help="disable native Codex agent spawning for this turn")
