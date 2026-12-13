@@ -1,0 +1,397 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261213-075226-jvmcontract-18-three-threeten-310-source-566878ef",
+  "title": "threeten-310: source on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 0.3s, peak 12.0 MiB (estimated 20m00s, 2.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/13/20261213-075226-jvmcontract-18-three-threeten-310-source-566878ef.json",
+    "sha256": "88a09b1ce3c46a5a7c741e17fe2865eb3898734d1fdb7de2066dca67ffb09f30",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261213-075226-jvmcontract-18-three-threeten-310-source-566878ef",
+      "title": "threeten-310: source on the prepared inputs",
+      "description": "A task of the setup jvmcontract-18-threeten (request verification/setups/jvmcontract-18-threeten/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585.json at the level readable, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "jvmcontract-18-threeten"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level readable",
+      "case": "threeten-310",
+      "batch": {
+        "id": "jvmcontract-18-threeten",
+        "row": "threeten-310-source",
+        "work": "566878ef7c3b75e3f1728f063265c40b0750904950978546f1bb7fc05e87bcd8"
+      },
+      "submitted": {
+        "by": "Brief 18",
+        "at": "2026-12-13T07:52:26+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "2G",
+        "duration": "20m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "read slice",
+          "run": "mkdir -p verification/setups/jvmcontract-18-threeten/out/threeten-310/source && export ITL_READINESS_OUT=\"$PWD/verification/setups/jvmcontract-18-threeten/out/threeten-310/source\" && git --git-dir=\"$HOME/.cache/in-the-loop/git-mirrors/threetenbp.git\" rev-parse f0b2eaf1856b7fb5fdf78de3cedc9781b6619b88^{tree} > \"$ITL_READINESS_OUT/tree.txt\"",
+          "phase": "build"
+        }
+      ],
+      "outputs": [
+        "verification/setups/jvmcontract-18-threeten/out/threeten-310/source/tree.txt"
+      ]
+    }
+  },
+  "sourceCommit": "7d83acaacfd2b832453856d61273cc73055f0f69",
+  "runnerRoles": {
+    "source": "7d83acaacfd2b832453856d61273cc73055f0f69",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "264746e3447ccb898002d374ec797746a34930f4",
+        "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261213-081615-resolve-2bf8e5b101a7-threeten-310-source",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "264746e3447ccb898002d374ec797746a34930f4",
+        "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-13T08:20:31+00:00",
+  "finishedAt": "2026-12-13T08:20:48+00:00",
+  "wallSeconds": 17.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 575838,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+      "commit": "264746e3447ccb898002d374ec797746a34930f4",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 4800.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 1200.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 12611584,
+    "wallSeconds": 0.3,
+    "cpuSeconds": 0.0,
+    "memoryOfEstimate": 0.01,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "read slice",
+      "run": "mkdir -p verification/setups/jvmcontract-18-threeten/out/threeten-310/source && export ITL_READINESS_OUT=\"$PWD/verification/setups/jvmcontract-18-threeten/out/threeten-310/source\" && git --git-dir=\"$HOME/.cache/in-the-loop/git-mirrors/threetenbp.git\" rev-parse f0b2eaf1856b7fb5fdf78de3cedc9781b6619b88^{tree} > \"$ITL_READINESS_OUT/tree.txt\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 4800.0,
+      "cancelled": false,
+      "wallSeconds": 0.261,
+      "cpuSeconds": 0.023,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 12611584,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-read-slice.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/jvmcontract-18-threeten/out/threeten-310/source/tree.txt",
+      "change": "added",
+      "bytes": 41,
+      "sha256": "c8308af1cbc3cf186fb219b1cf38c22bf6750d3b7553d5fe84b91f9d66d9beae",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-13T08:23:41+00:00",
+    "applied": [
+      "verification/setups/jvmcontract-18-threeten/out/threeten-310/source/tree.txt"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "f730e585474de19e5497a4699e0456fb59613ec74dae9036fb3e09cfa27aaf26",
+    "disk": {
+      "resultBytes": 28672,
+      "retainedBytes": 3379634176
+    }
+  },
+  "attempt": {
+    "id": "20261213-075226-jvmcontract-18-three-threeten-310-source-566878ef.001.e6d9e7",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261213-075226-jvmcontract-18-three-threeten-310-source-566878ef/001-e6d9e7",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585",
+      "view": "/srv/in-the-loop/proof-data/work/20261213-075226-jvmcontract-18-three-threeten-310-source-566878ef/20261213-075226-jvmcontract-18-three-threeten-310-source-566878ef.001.e6d9e7/readiness/2bf8e5b101a78f06",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261213-075226-jvmcontract-18-three-threeten-310-source-566878ef/20261213-075226-jvmcontract-18-three-threeten-310-source-566878ef.001.e6d9e7/readiness/2bf8e5b101a78f06/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261213-075226-jvmcontract-18-three-threeten-310-source-566878ef/20261213-075226-jvmcontract-18-three-threeten-310-source-566878ef.001.e6d9e7/readiness/2bf8e5b101a78f06/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261213-075226-jvmcontract-18-three-threeten-310-source-566878ef/20261213-075226-jvmcontract-18-three-threeten-310-source-566878ef.001.e6d9e7/readiness/2bf8e5b101a78f06/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-13T08:19:02+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/threetenbp.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261213-081615-resolve-2bf8e5b101a7-threeten-310-source",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "preparationSeconds": 17.1,
+  "declared": [
+    {
+      "path": "verification/setups/jvmcontract-18-threeten/out/threeten-310/source/tree.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-075226-jvmcontract-18-three-threeten-310-source-566878ef.001.e6d9e7"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1685.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 17.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 17.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 0.3,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "build": 0.3
+    },
+    "queue": {
+      "writtenAt": "2026-12-13T08:08:39+00:00",
+      "announcedAt": "2026-12-13T08:15:27+00:00",
+      "seenAt": "2026-12-13T08:15:40+00:00",
+      "admittedAt": "2026-12-13T08:20:31+00:00",
+      "startedAt": "2026-12-13T08:20:31+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": 408.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 13.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 291.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 712.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "readiness 2bf8e5b101a7 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)",
+          "at": "2026-12-13T08:15:48+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261213T082048Z-946192965c200f01",
+      "outputs": "20261213T082048Z-98373642bb6d7843",
+      "diff": "20261213T082049Z-0221525c5a9d9e4f"
+    }
+  },
+  "storage": {
+    "allocation": "20261213-075226-jvmcontract-18-three-threeten-310-source-566878ef.001.e6d9e7",
+    "generation": "44fa6ed16307d46100b0b925b4dd284c",
+    "access": "ordinary",
+    "review": {
+      "members": 29,
+      "bytes": 1620,
+      "allocation": "0721145f9ac1e24e557161560bac500d",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 333822529536,
+    "peakBytes": 3379617792,
+    "endBytes": 3379617792,
+    "retainedBytes": 3379617792,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3379597312,
+        "bytes": 3379597312,
+        "inodes": 132526
+      }
+    }
+  }
+}
