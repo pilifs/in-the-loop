@@ -213,4 +213,6 @@ The first useful job result arrived 15.5 minutes after submission.
 
 [Execution record and original classpath](runs/20261213-174422-pr-jackson-core-1818-review-85129236/execution.json)
 
+[Original obligations, independent controls and supporting receipts](evidence-notes.md)
+
 [Job states, qualified conclusions and reproduction details](review.json)
