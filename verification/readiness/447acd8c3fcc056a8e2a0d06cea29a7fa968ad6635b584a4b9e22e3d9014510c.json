@@ -1,0 +1,44 @@
+{
+  "schema": "itl-readiness-operation/v1",
+  "title": "Read both complete example 109 source trees offline with JDK 25.0.5",
+  "consumer": "backlog-13-hex",
+  "describes": {
+    "task": "read-hex-sources",
+    "revisions": {
+      "parent": "87f6aa2818836998528ff4b0d1ea35545a800ee5",
+      "fix": "43a9aa663c1b10b32a7cc6bbc1eccc10bba5f9be"
+    },
+    "listingSha256": {
+      "parent": "69b35bb0ba1d24b206db2b5d5a5aaf1cd725685c956c58fd87c1c235661e6f5f",
+      "fix": "131becc88e471d005d1e4499ed175fb41644a8170adf0c560718aa630f09d8a6"
+    }
+  },
+  "level": "readable",
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "Use only existing Git objects and the held toolchain."
+  },
+  "view": {
+    "env": "HEX_VIEW"
+  },
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/commons-codec-full.git",
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    }
+  ],
+  "task": {
+    "steps": [
+      {
+        "name": "Open every Java source on parent",
+        "run": "export GIT_NO_LAZY_FETCH=1\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/commons-codec-full.git\" archive 87f6aa2818836998528ff4b0d1ea35545a800ee5 src/main/java > /dev/null"
+      },
+      {
+        "name": "Open every Java source on fix",
+        "run": "export GIT_NO_LAZY_FETCH=1\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/commons-codec-full.git\" archive 43a9aa663c1b10b32a7cc6bbc1eccc10bba5f9be src/main/java > /dev/null"
+      }
+    ]
+  },
+  "repositories": []
+}
