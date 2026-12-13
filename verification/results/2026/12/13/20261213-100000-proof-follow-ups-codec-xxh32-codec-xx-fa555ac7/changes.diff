@@ -1,0 +1,953 @@
+--- /dev/null
++++ b/verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec-1.13.json
+@@ -0,0 +1,230 @@
++{
++  "part": "codec-1.13",
++  "checks": [
++    {
++      "name": "jar-1.13-digest",
++      "passed": true,
++      "detail": "61f7a3079e92b9fdd605238d0295af5fd11ac411a0a0af48deace1f6c5ffa072 (expected 61f7a3079e92b9fdd605238d0295af5fd11ac411a0a0af48deace1f6c5ffa072)"
++    },
++    {
++      "name": "jar-1.13-signature",
++      "passed": true,
++      "detail": "{\"state\": \"verified\", \"mark\": \"GOODSIG\", \"key\": \"86FDC7E2A11262CB\", \"who\": \"Gary David Gregory (Code signing key) <ggregory@apache.org>\", \"fingerprint\": \"2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB\"}"
++    },
++    {
++      "name": "sources-1.13-signature",
++      "passed": true,
++      "detail": "{\"state\": \"verified\", \"mark\": \"GOODSIG\", \"key\": \"86FDC7E2A11262CB\", \"who\": \"Gary David Gregory (Code signing key) <ggregory@apache.org>\", \"fingerprint\": \"2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB\"}"
++    },
++    {
++      "name": "sources-1.13-xxhash32-equals-pin",
++      "passed": true,
++      "detail": "line endings only: released d8b008aa0a3f2d434bbae16b00e9ec504f776500ec57c64e8ad90c137adaf1d0 (197 CRLF), pin 8850d28de4011047706e73249975d9745f94ef196400c4baa184f94eb185a647"
++    },
++    {
++      "name": "1.13-repair-33491ff8-absent",
++      "passed": true,
++      "detail": "upstream repair is not an ancestor of beafa49f88be"
++    },
++    {
++      "name": "1.13-jar-has-xxhash32",
++      "passed": true,
++      "detail": "{\"org/apache/commons/codec/digest/XXHash32.class\": \"57a25de239e3012f80cb068041df8abcf0c1e7efff6483fa6b0082f127f9ae42\"}"
++    },
++    {
++      "name": "upstream-xxhash32test-1.13-ran",
++      "passed": true,
++      "detail": "{\"tests\": 2, \"failures\": 0, \"errors\": 0, \"skipped\": 0}"
++    },
++    {
++      "name": "1.13-smoke-ran",
++      "passed": true,
++      "detail": "exit 0"
++    },
++    {
++      "name": "1.13-codec-empty-seed0-is-official-vector",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "1.13-len15-seed-1-equals-unsigned-scalar",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "1.13-len15-seed-1-reset-gives-empty-digest",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "1.13-len15-seed-1-second-read-unchanged",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "1.13-len15-seed0-equals-unsigned-scalar",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "1.13-len15-seed0-reset-gives-empty-digest",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "1.13-len15-seed0-second-read-unchanged",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "1.13-len17-seed-1-equals-unsigned-scalar",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "1.13-len17-seed-1-reset-gives-empty-digest",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "1.13-len17-seed-1-second-read-unchanged",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "1.13-len17-seed0-equals-unsigned-scalar",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "1.13-len17-seed0-reset-gives-empty-digest",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "1.13-len17-seed0-second-read-unchanged",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "1.13-scalar-empty-seed0-is-official-vector",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "1.13-subject-loaded-from-released-jar",
++      "passed": true,
++      "detail": "file:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7.001.ed7605/work/verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec/1.13/commons-codec-1.13.jar"
++    }
++  ],
++  "release": "1.13",
++  "commit": "beafa49f88be397f89b78d125d2c7c52b0114006",
++  "repairIncluded": false,
++  "jar": {
++    "file": "codec/1.13/commons-codec-1.13.jar",
++    "sha256": "61f7a3079e92b9fdd605238d0295af5fd11ac411a0a0af48deace1f6c5ffa072",
++    "entries": 234,
++    "inventory": "codec/1.13/inventory.json"
++  },
++  "sources": {
++    "file": "codec/1.13/commons-codec-1.13-sources.jar",
++    "sha256": "09a72795a920c1a9c0209cfb8395f8d97089832d249cba8c0938a3423b3ed1d1"
++  },
++  "signatures": {
++    "jar": {
++      "state": "verified",
++      "mark": "GOODSIG",
++      "key": "86FDC7E2A11262CB",
++      "who": "Gary David Gregory (Code signing key) <ggregory@apache.org>",
++      "fingerprint": "2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB"
++    },
++    "sources": {
++      "state": "verified",
++      "mark": "GOODSIG",
++      "key": "86FDC7E2A11262CB",
++      "who": "Gary David Gregory (Code signing key) <ggregory@apache.org>",
++      "fingerprint": "2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB"
++    }
++  },
++  "subjectMembers": {
++    "org/apache/commons/codec/digest/XXHash32.class": "57a25de239e3012f80cb068041df8abcf0c1e7efff6483fa6b0082f127f9ae42"
++  },
++  "upstreamTests": {
++    "class": "org.apache.commons.codec.digest.XXHash32Test",
++    "commit": "beafa49f88be397f89b78d125d2c7c52b0114006",
++    "tests": 2,
++    "failures": 0,
++    "errors": 0,
++    "skipped": 0
++  },
++  "orderedClasspath": [
++    "smoke classes (streams.CodecXxh32Smoke, streams.Scalar32)",
++    "commons-codec-1.13.jar"
++  ],
++  "smoke": {
++    "source": "verification/setups/proof-follow-ups/java/streams/CodecXxh32Smoke.java",
++    "sha256": "c6ed2d9c2987042e5958d0d8b3e35ab930122d0fa1535142cd048cd8149b23d5",
++    "scalar": "examples/649-lz4-streaming-xxh32/adapter/streams/Scalar32.java",
++    "scalarSha256": "978d5ec18484d6eef7cac7bc8b0be751b2b573160631e9b9db1ae0fe4e00d491",
++    "javac": "21.0.13+9-LTS",
++    "release": 8,
++    "classes": {
++      "CodecXxh32Smoke.class": "4392cc840ce371a630c2b6b3ea14ac4eae9622d9a4f0e1830e20543aba98e419",
++      "Scalar32.class": "a4916c232adc39b8016c90f471120df0be8d0232fef32428ee04d47868ca15be"
++    },
++    "java": "21.0.13+9-LTS",
++    "observed": {
++      "empty-seed0": {
++        "codec": "02cc5d05",
++        "scalar": "02cc5d05"
++      },
++      "len15-seed0": {
++        "codec": "d42dac75",
++        "scalar": "d42dac75"
++      },
++      "len15-seed0-after-reset": {
++        "codec": "02cc5d05",
++        "scalar": "02cc5d05"
++      },
++      "len17-seed0": {
++        "codec": "7b6fd715",
++        "scalar": "7b6fd715"
++      },
++      "len17-seed0-after-reset": {
++        "codec": "02cc5d05",
++        "scalar": "02cc5d05"
++      },
++      "len15-seed-1": {
++        "codec": "c495c081",
++        "scalar": "c495c081"
++      },
++      "len15-seed-1-after-reset": {
++        "codec": "9061da9d",
++        "scalar": "9061da9d"
++      },
++      "len17-seed-1": {
++        "codec": "26f2248f",
++        "scalar": "26f2248f"
++      },
++      "len17-seed-1-after-reset": {
++        "codec": "9061da9d",
++        "scalar": "9061da9d"
++      }
++    },
++    "origins": {
++      "subject": {
++        "class": "org.apache.commons.codec.digest.XXHash32",
++        "location": "file:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7.001.ed7605/work/verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec/1.13/commons-codec-1.13.jar"
++      },
++      "scalar": {
++        "class": "streams.Scalar32",
++        "location": "file:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7.001.ed7605/work/.pfu-work/codec-smoke-1.13/out/"
++      },
++      "smoke": {
++        "class": "streams.CodecXxh32Smoke",
++        "location": "file:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7.001.ed7605/work/.pfu-work/codec-smoke-1.13/out/"
++      }
++    },
++    "leftOut": "a total of exactly 16 bytes (the 1.13 finalizer's boundary): the proof work's witness"
++  }
++}
+--- /dev/null
++++ b/verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec-1.14.json
+@@ -0,0 +1,230 @@
++{
++  "part": "codec-1.14",
++  "checks": [
++    {
++      "name": "jar-1.14-digest",
++      "passed": true,
++      "detail": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9 (expected a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9)"
++    },
++    {
++      "name": "jar-1.14-signature",
++      "passed": true,
++      "detail": "{\"state\": \"verified\", \"mark\": \"GOODSIG\", \"key\": \"86FDC7E2A11262CB\", \"who\": \"Gary David Gregory (Code signing key) <ggregory@apache.org>\", \"fingerprint\": \"2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB\"}"
++    },
++    {
++      "name": "sources-1.14-signature",
++      "passed": true,
++      "detail": "{\"state\": \"verified\", \"mark\": \"GOODSIG\", \"key\": \"86FDC7E2A11262CB\", \"who\": \"Gary David Gregory (Code signing key) <ggregory@apache.org>\", \"fingerprint\": \"2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB\"}"
++    },
++    {
++      "name": "sources-1.14-xxhash32-equals-pin",
++      "passed": true,
++      "detail": "line endings only: released 90fed4f7815b969e33e3c9cdda51bc6ac13b7713e3cd8c04d11190082624a0b0 (205 CRLF), pin aa670817443366481d4aec52cff67604c4fc50b8a56b618032c1f2e6ccb3bf5b"
++    },
++    {
++      "name": "1.14-repair-33491ff8-included",
++      "passed": true,
++      "detail": "upstream repair is an ancestor of af7b94750e21"
++    },
++    {
++      "name": "1.14-jar-has-xxhash32",
++      "passed": true,
++      "detail": "{\"org/apache/commons/codec/digest/XXHash32.class\": \"13e2ef9cff5dc00bc4e6a57a4b5af36839122a6dfbaca40100be8ecba00dabcc\"}"
++    },
++    {
++      "name": "upstream-xxhash32test-1.14-ran",
++      "passed": true,
++      "detail": "{\"tests\": 6, \"failures\": 0, \"errors\": 0, \"skipped\": 0}"
++    },
++    {
++      "name": "1.14-smoke-ran",
++      "passed": true,
++      "detail": "exit 0"
++    },
++    {
++      "name": "1.14-codec-empty-seed0-is-official-vector",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "1.14-len15-seed-1-equals-unsigned-scalar",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "1.14-len15-seed-1-reset-gives-empty-digest",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "1.14-len15-seed-1-second-read-unchanged",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "1.14-len15-seed0-equals-unsigned-scalar",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "1.14-len15-seed0-reset-gives-empty-digest",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "1.14-len15-seed0-second-read-unchanged",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "1.14-len17-seed-1-equals-unsigned-scalar",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "1.14-len17-seed-1-reset-gives-empty-digest",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "1.14-len17-seed-1-second-read-unchanged",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "1.14-len17-seed0-equals-unsigned-scalar",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "1.14-len17-seed0-reset-gives-empty-digest",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "1.14-len17-seed0-second-read-unchanged",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "1.14-scalar-empty-seed0-is-official-vector",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "1.14-subject-loaded-from-released-jar",
++      "passed": true,
++      "detail": "file:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7.001.ed7605/work/verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec/1.14/commons-codec-1.14.jar"
++    }
++  ],
++  "release": "1.14",
++  "commit": "af7b94750e2178b8437d9812b28e36ac87a455f2",
++  "repairIncluded": true,
++  "jar": {
++    "file": "codec/1.14/commons-codec-1.14.jar",
++    "sha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
++    "entries": 235,
++    "inventory": "codec/1.14/inventory.json"
++  },
++  "sources": {
++    "file": "codec/1.14/commons-codec-1.14-sources.jar",
++    "sha256": "8f039d63b9e02a66f47c8bda13d389f2c7ca6fdd115f6294c58a0b628f7e568a"
++  },
++  "signatures": {
++    "jar": {
++      "state": "verified",
++      "mark": "GOODSIG",
++      "key": "86FDC7E2A11262CB",
++      "who": "Gary David Gregory (Code signing key) <ggregory@apache.org>",
++      "fingerprint": "2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB"
++    },
++    "sources": {
++      "state": "verified",
++      "mark": "GOODSIG",
++      "key": "86FDC7E2A11262CB",
++      "who": "Gary David Gregory (Code signing key) <ggregory@apache.org>",
++      "fingerprint": "2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB"
++    }
++  },
++  "subjectMembers": {
++    "org/apache/commons/codec/digest/XXHash32.class": "13e2ef9cff5dc00bc4e6a57a4b5af36839122a6dfbaca40100be8ecba00dabcc"
++  },
++  "upstreamTests": {
++    "class": "org.apache.commons.codec.digest.XXHash32Test",
++    "commit": "af7b94750e2178b8437d9812b28e36ac87a455f2",
++    "tests": 6,
++    "failures": 0,
++    "errors": 0,
++    "skipped": 0
++  },
++  "orderedClasspath": [
++    "smoke classes (streams.CodecXxh32Smoke, streams.Scalar32)",
++    "commons-codec-1.14.jar"
++  ],
++  "smoke": {
++    "source": "verification/setups/proof-follow-ups/java/streams/CodecXxh32Smoke.java",
++    "sha256": "c6ed2d9c2987042e5958d0d8b3e35ab930122d0fa1535142cd048cd8149b23d5",
++    "scalar": "examples/649-lz4-streaming-xxh32/adapter/streams/Scalar32.java",
++    "scalarSha256": "978d5ec18484d6eef7cac7bc8b0be751b2b573160631e9b9db1ae0fe4e00d491",
++    "javac": "21.0.13+9-LTS",
++    "release": 8,
++    "classes": {
++      "CodecXxh32Smoke.class": "4392cc840ce371a630c2b6b3ea14ac4eae9622d9a4f0e1830e20543aba98e419",
++      "Scalar32.class": "a4916c232adc39b8016c90f471120df0be8d0232fef32428ee04d47868ca15be"
++    },
++    "java": "21.0.13+9-LTS",
++    "observed": {
++      "empty-seed0": {
++        "codec": "02cc5d05",
++        "scalar": "02cc5d05"
++      },
++      "len15-seed0": {
++        "codec": "d42dac75",
++        "scalar": "d42dac75"
++      },
++      "len15-seed0-after-reset": {
++        "codec": "02cc5d05",
++        "scalar": "02cc5d05"
++      },
++      "len17-seed0": {
++        "codec": "7b6fd715",
++        "scalar": "7b6fd715"
++      },
++      "len17-seed0-after-reset": {
++        "codec": "02cc5d05",
++        "scalar": "02cc5d05"
++      },
++      "len15-seed-1": {
++        "codec": "c495c081",
++        "scalar": "c495c081"
++      },
++      "len15-seed-1-after-reset": {
++        "codec": "9061da9d",
++        "scalar": "9061da9d"
++      },
++      "len17-seed-1": {
++        "codec": "26f2248f",
++        "scalar": "26f2248f"
++      },
++      "len17-seed-1-after-reset": {
++        "codec": "9061da9d",
++        "scalar": "9061da9d"
++      }
++    },
++    "origins": {
++      "subject": {
++        "class": "org.apache.commons.codec.digest.XXHash32",
++        "location": "file:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7.001.ed7605/work/verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec/1.14/commons-codec-1.14.jar"
++      },
++      "scalar": {
++        "class": "streams.Scalar32",
++        "location": "file:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7.001.ed7605/work/.pfu-work/codec-smoke-1.14/out/"
++      },
++      "smoke": {
++        "class": "streams.CodecXxh32Smoke",
++        "location": "file:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7.001.ed7605/work/.pfu-work/codec-smoke-1.14/out/"
++      }
++    },
++    "leftOut": "a total of exactly 16 bytes (the 1.13 finalizer's boundary): the proof work's witness"
++  }
++}
+--- /dev/null
++++ b/verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec/1.13/inventory.json
+@@ -0,0 +1,240 @@
++{
++ "jar": "commons-codec-1.13.jar",
++ "sha256": "61f7a3079e92b9fdd605238d0295af5fd11ac411a0a0af48deace1f6c5ffa072",
++ "entries": {
++  "META-INF/LICENSE.txt": "3ddf9be5c28fe27dad143a5dc76eea25222ad1dd68934a047064e56ed2fa40c5",
++  "META-INF/MANIFEST.MF": "0709dc90fa9ae9787707285aaeb0252cb619980b23bd948fd77b1c2f2779656d",
++  "META-INF/NOTICE.txt": "6318e5c0741d943ce16ebd41c140438082f03f8eaaca03dfbd64aec88d5d2882",
++  "META-INF/maven/commons-codec/commons-codec/pom.properties": "71dbb43d1a5109e4af9366fe93933319dc5025f793b154d60e76fcb7db65abbf",
++  "META-INF/maven/commons-codec/commons-codec/pom.xml": "c2e2a902d38230cf3031d0b434d5de2614fa0ff26d384b6d282aab56c7d3fc69",
++  "org/apache/commons/codec/BinaryDecoder.class": "1706e993a03a279e0c584fb351edd2eb814a158b49a946bcc9ad64b598888b43",
++  "org/apache/commons/codec/BinaryEncoder.class": "92a1348c5cd4605427290923abd04a0000ac1800171d044b8b9b2b7825a781e4",
++  "org/apache/commons/codec/CharEncoding.class": "29b316c424d28ec96e439447a3522b44632b0a8679c6968bcb570382785d56e3",
++  "org/apache/commons/codec/Charsets.class": "94fa813b2b5b006dd6072698b1c5d329a92785c616054730ee65614c07c7d6f7",
++  "org/apache/commons/codec/Decoder.class": "5584bdcccdd05e2f72e1af7188a17d4ec647200a418c78b4384f640518c2794b",
++  "org/apache/commons/codec/DecoderException.class": "98fe00f4f9bca4c69851b55b2208f50b56e02adf24a792ea389107bd5af1bcfe",
++  "org/apache/commons/codec/Encoder.class": "bb1139d7d4a5fdca40e97e59903ba91e348afc42d996a88913de7d2e6c6de789",
++  "org/apache/commons/codec/EncoderException.class": "b281813a720843b8f8d0b905e2187c15731955a3fa317ec4acc53e31f40e070c",
++  "org/apache/commons/codec/Resources.class": "c7991260377833dfc6798845571fa451447c7cb34b4f033e51346eb38ef6eb4c",
++  "org/apache/commons/codec/StringDecoder.class": "d03c0cbc824c19595dc8a36b704965fd460f3229c0a6778d5f1d86eb0faffc94",
++  "org/apache/commons/codec/StringEncoder.class": "6df1571dd26e5748a540bcca660eab0cd86be82641948c48b13aae80c0ef6d7e",
++  "org/apache/commons/codec/StringEncoderComparator.class": "87f7e020df1b18cb8b4d984d7b4fb79bfbe4f68f40da3595a9c6d69d3faa4683",
++  "org/apache/commons/codec/binary/Base32.class": "ab4baed9659c9c8a1d4c7176c814883867c81457f4e7851fd04c51e8a923f8df",
++  "org/apache/commons/codec/binary/Base32InputStream.class": "12615b9ac4b98ec8e15851f972a063393f13703aff14bcfc4f1a835efe27408b",
++  "org/apache/commons/codec/binary/Base32OutputStream.class": "e55d5876e233bc836bcf4d3f652dd49ee94c8b0a4e7f8e16c893a576a1a6a3df",
++  "org/apache/commons/codec/binary/Base64.class": "88be6ad25bda33dae3e8abed2b17d5110130afc84523245cd4c385b5e497c06c",
++  "org/apache/commons/codec/binary/Base64InputStream.class": "400d3cfd18d3313eb912326e10ad99c77fe2ba9647dbb2f04c2d2b0a71b3c35a",
++  "org/apache/commons/codec/binary/Base64OutputStream.class": "7e58f2734c8b0453d0abec125e92bb8f071248c4526347aa78cb5bd16fadba24",
++  "org/apache/commons/codec/binary/BaseNCodec$Context.class": "c9b2e0dfcdf22056fa4d314ccbcfcd915a68265f558a5f71f0ee820d525d7fd4",
++  "org/apache/commons/codec/binary/BaseNCodec.class": "fb3135d83545f50052c9647d569a5f76ed1c4a78643a5c232f2059a0dd9e0697",
++  "org/apache/commons/codec/binary/BaseNCodecInputStream.class": "b8fac171f6b79c46bb4f9bd111faf3b72f71071bacebe2dfc5d1a7b9a2202aad",
++  "org/apache/commons/codec/binary/BaseNCodecOutputStream.class": "2aacf121cadd5e75f0cb537f256365432ce078c5d23bcefc3e7abb3d8cb41a47",
++  "org/apache/commons/codec/binary/BinaryCodec.class": "d75c464c863969a79284bb17c97dce201e6f6ff2e3c52d81a3fa5d8716f1012a",
++  "org/apache/commons/codec/binary/CharSequenceUtils.class": "3cbe8c4187170b10367461958f453c4fbd04b13b966500755daa84d3011b21e7",
++  "org/apache/commons/codec/binary/Hex.class": "bd87511710c774029d7e70ee0d5670796a49a59f4dc3926f86134f1229db8090",
++  "org/apache/commons/codec/binary/StringUtils.class": "564c1b8d87f924ceeefa6ec2e3630eea00057212796bc8c327ab0c9f0198d635",
++  "org/apache/commons/codec/cli/Digest.class": "54e3baf491bca44aa0ea626e16c050944d698eef6aeeafed146046468447719b",
++  "org/apache/commons/codec/digest/B64.class": "e3b3bc09dfcccdc68774e69ca81095697b3985b5458a2c91893b020ad670ab0d",
++  "org/apache/commons/codec/digest/Crypt.class": "d9b02739d16fca27ce7602d4927306033faa22356e349137acdb6c569461e9c6",
++  "org/apache/commons/codec/digest/DigestUtils.class": "49aab49b34cf7ea44c5bb06b26c7228cd8110680815297d7f77ea8e32c89afe3",
++  "org/apache/commons/codec/digest/HmacAlgorithms.class": "e0001ec3bdc94f05400b595fb46e98f364ede13809e3dd3e9ff3ca26e283ee67",
++  "org/apache/commons/codec/digest/HmacUtils.class": "da1c4be479bafe61aadf800204cf4f0d242e209edb7a051a133868e175b0d173",
++  "org/apache/commons/codec/digest/Md5Crypt.class": "1af9bdc5d93e6d3f66d8ef2ad28295985861c47edadc84d6401e99769f5c8f02",
++  "org/apache/commons/codec/digest/MessageDigestAlgorithms.class": "3e009db75cc2ccfb50f29c3fec39188fd0b2816de260599aaec8c3a4904ffb03",
++  "org/apache/commons/codec/digest/MurmurHash2.class": "d7e8f2056097a9e4c0b48875b1771ab8c64dc3758cf88b5e403502546c5ee25b",
++  "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32.class": "4792bcb1a75cb0c50924e7f554fc63737fc02584ed9cbf1b51d79cb9054551a7",
++  "org/apache/commons/codec/digest/MurmurHash3.class": "a02592bcb2a95b6a7cceecd38674ea8480e07989ea5f52a2837f127bfa63c1c9",
++  "org/apache/commons/codec/digest/PureJavaCrc32.class": "646f51f79015bfbb0a3b9de4fc666e3465b37be0758cc4e6b48c6011bacf5c4a",
++  "org/apache/commons/codec/digest/PureJavaCrc32C.class": "47b5997daf9180b5623bff1b1840f18fad42eabb8690a0ce20f6c512708498e5",
++  "org/apache/commons/codec/digest/Sha2Crypt.class": "1c97532c7b89b030d101e4900d2c8f42c8c2c705d61b44fe6f7075f0f196ac08",
++  "org/apache/commons/codec/digest/UnixCrypt.class": "7774e36f378c4be181af9093dad90ba82e82c212eda2909844d63c90cfae5cb6",
++  "org/apache/commons/codec/digest/XXHash32.class": "57a25de239e3012f80cb068041df8abcf0c1e7efff6483fa6b0082f127f9ae42",
++  "org/apache/commons/codec/language/AbstractCaverphone.class": "19e7ebe6faebd482b543e207035aa763b746ab1ab15fc5cf800d56d5c2f24feb",
++  "org/apache/commons/codec/language/Caverphone.class": "78438a6ec7a8d5c68ebd9aac06a7370b790d6fc9179e8956d72c53ae998879ff",
++  "org/apache/commons/codec/language/Caverphone1.class": "c7729d794a9ca5cc63ab4b4f59ffdcab656e7560acfbcb6ab0bc7fc0b8fbfe23",
++  "org/apache/commons/codec/language/Caverphone2.class": "91168e09041bd5f4967a36d99faa646ac3253811c84bcc88fb5ba3c9c4657f48",
++  "org/apache/commons/codec/language/ColognePhonetic$CologneBuffer.class": "3eaf5384114da1496c6bb977ebea736d4f9b703eedbc908738829e035280ca44",
++  "org/apache/commons/codec/language/ColognePhonetic$CologneInputBuffer.class": "5f20c968f90edf61a59c181ec524ba7c86cac733752360f91f13071d084b2ef0",
++  "org/apache/commons/codec/language/ColognePhonetic$CologneOutputBuffer.class": "c3eb2932fa45ec71b794a4195163743c58ccc3903cae102cf69374ad1c1ea574",
++  "org/apache/commons/codec/language/ColognePhonetic.class": "7e5041d6261dfbabf9049866b3ee956724bc65e6b0c327295a4599cbd15246d6",
++  "org/apache/commons/codec/language/DaitchMokotoffSoundex$1.class": "a30e63f78bfc93c337c6a0de256c0bfabc631d85e4f7bfc5da34d0e80256ffba",
++  "org/apache/commons/codec/language/DaitchMokotoffSoundex$Branch.class": "42ee0f679acaf1370be83f00887191e7acc4cc1c686869b8382469f0da9a1790",
++  "org/apache/commons/codec/language/DaitchMokotoffSoundex$Rule.class": "06e326f70de378cbfb784bf171cd5a3c6fd3dc367e947c2b8f102e3ddee9f31d",
++  "org/apache/commons/codec/language/DaitchMokotoffSoundex.class": "0f5e0123a348084767fc96cc2a0cec2297d969ff027c1fe800a9f7280c62b13e",
++  "org/apache/commons/codec/language/DoubleMetaphone$DoubleMetaphoneResult.class": "02aa9544329050b7dd4a899c6f130f11f5be24eb8b262a64aeda2def0dd4205b",
++  "org/apache/commons/codec/language/DoubleMetaphone.class": "e2621bfb390fae696e0a02b80a168862f4aedc942075e6122baf648d63fb1e3c",
++  "org/apache/commons/codec/language/MatchRatingApproachEncoder.class": "07e6d726ce0181e8df32c448116dc4aa7a51fc8cfa7d8d12583cf45775be3fb7",
++  "org/apache/commons/codec/language/Metaphone.class": "c006dfc4ee7a4f2c5b1cd34fc0ee30093fda4f68b2c9af4d194b2a6e26fc1e59",
++  "org/apache/commons/codec/language/Nysiis.class": "af9cedb9827d6b8d12024dd690df403edf361edc43c71d55aa82698456d515c7",
++  "org/apache/commons/codec/language/RefinedSoundex.class": "5965edd15199c232001467b2b45720a83933856d49279d203fdc9f8257a75075",
++  "org/apache/commons/codec/language/Soundex.class": "5d75683bf9b0b44d5420bdde43fa167853ddf2bccdc11a6e06c598fa9005f277",
++  "org/apache/commons/codec/language/SoundexUtils.class": "23aabce06992244a3ee5ac369e2cea8f4d48d889e2200e493c2301f57e0ecc74",
++  "org/apache/commons/codec/language/bm/BeiderMorseEncoder.class": "b80b4cb080682ba60bd8666532f3affae0b0ccb49121a7ba0a2cad942a65c4a5",
++  "org/apache/commons/codec/language/bm/Lang$1.class": "ef9a3e05882be4ef1a80b8d2e58d77c3737199bcea64e095649047120521a00e",
++  "org/apache/commons/codec/language/bm/Lang$LangRule.class": "d373d79d3c7b3c00bb474528c2970b34bc23845ba727e3830a4728ce9bfcb9e2",
++  "org/apache/commons/codec/language/bm/Lang.class": "49222717819bfaa8eaebdb7e93124b89d7b4c50a8a0aaf845d3a2010984473ef",
++  "org/apache/commons/codec/language/bm/Languages$1.class": "2e7a88f5c8e94f96351c9a54e2151d8cbc5f23b8d3f2df1cd6f84ca52d4803d7",
++  "org/apache/commons/codec/language/bm/Languages$2.class": "88e6f4cea4c241ae855c34f980f7f2f75872beb542fc1050955f9a91a1fb8120",
++  "org/apache/commons/codec/language/bm/Languages$LanguageSet.class": "e6e0ba60e2e2e2b821b6457fc6fe5c99b9eb02c3c1dbc632e79935f08aa417f4",
++  "org/apache/commons/codec/language/bm/Languages$SomeLanguages.class": "36615b75b62720fa4f374fcf0cd283b0d5421361b90082601bc12ce40267ded4",
++  "org/apache/commons/codec/language/bm/Languages.class": "4962ebd511e618301554db1763900a3edc76210977d7cffe343480fd3baed076",
++  "org/apache/commons/codec/language/bm/NameType.class": "080b0251afdcee2c01dccd64e49fd6285ba3e481307bcb6bf8e0108500b54a3f",
++  "org/apache/commons/codec/language/bm/PhoneticEngine$1.class": "aaa64c8b4c83145c3f15ec4aa68d65d622df5d655e0d02d2aa49e3d9ee5d0ac4",
++  "org/apache/commons/codec/language/bm/PhoneticEngine$PhonemeBuilder.class": "a4c6db78e5d2738b3ee5830fb2e7b6030c93bfdec6be655cb9924093e4c78569",
++  "org/apache/commons/codec/language/bm/PhoneticEngine$RulesApplication.class": "b4f64d3aa2d8e4149dfc6ee326648e801a5bf5b557fd68fd2bb8fb996905f7be",
++  "org/apache/commons/codec/language/bm/PhoneticEngine.class": "5163183aa5b8b53b5b5df6b7d25444bd73a33e79869c67aa842f233e7316b4a3",
++  "org/apache/commons/codec/language/bm/ResourceConstants.class": "de2f054c9cafadaa1ac5573cedcc13f5fbcfb08a8115f829f6cfc12e0286e154",
++  "org/apache/commons/codec/language/bm/Rule$1.class": "82c616170985cabdc277e8ba1ee89b9b8fd0d10c96f1794528fbe193122885ee",
++  "org/apache/commons/codec/language/bm/Rule$10.class": "bebd427410636784c3ebf0eabfa67c3a22c0562e0e8b9fd0a81f608a011a135d",
++  "org/apache/commons/codec/language/bm/Rule$2.class": "d14e658e17ff2ae0f443ff5dd2a3f4af2a2fabc2879f1836391fa7ab3de8c0bc",
++  "org/apache/commons/codec/language/bm/Rule$3.class": "8563bd2fc3cfdbcd10d1e63715819422efa52479bf21bd18bb047fa4b25df615",
++  "org/apache/commons/codec/language/bm/Rule$4.class": "edc8574eb111880fa602dfcf2f655cb35925357019b53a2ad03e956201b51e87",
++  "org/apache/commons/codec/language/bm/Rule$5.class": "c09522a7fb3a5c02294d11ad17b2fb45f5edd85829a8534fe2cbd3f03f00d452",
++  "org/apache/commons/codec/language/bm/Rule$6.class": "f5cf63efbd80458b7ebc9b08147dd4bd41969c4eaac45bd894301da785093768",
++  "org/apache/commons/codec/language/bm/Rule$7.class": "5b9c123d1a4dac8fdc74b620681147cec333b3b29ad4a0e44ee3fa0d045f90f9",
++  "org/apache/commons/codec/language/bm/Rule$8.class": "0c440fa434b69d5a21917b21892da518f1ada7c44500fcf72771512cf1837374",
++  "org/apache/commons/codec/language/bm/Rule$9.class": "0196cd143b2e41d8634b919c2b5dccb287d9e2d026f014877e332b03b5474d83",
++  "org/apache/commons/codec/language/bm/Rule$Phoneme$1.class": "6b338ec9ebdc35b60b81ac915a474c11e2c7fa122219c38dbd482a50ca5737c3",
++  "org/apache/commons/codec/language/bm/Rule$Phoneme.class": "8185f68ab68555316052553d9689aead20d2b176355472bf20d4bb5f200c42a7",
++  "org/apache/commons/codec/language/bm/Rule$PhonemeExpr.class": "dc104d2de9930c8a91f2afff3a268f571af3b180add125fa99b8c6fe17cf8086",
++  "org/apache/commons/codec/language/bm/Rule$PhonemeList.class": "d4c572b815f7fedf59158712912f45cec395da5fa11bf328d3912f03d125f3be",
++  "org/apache/commons/codec/language/bm/Rule$RPattern.class": "22e405a406162aaf60ce7d1ebe1d4ca36726084fbc99ff9ef189e591c562a2c1",
++  "org/apache/commons/codec/language/bm/Rule.class": "e3994e870764ad93820b8824b4e1e825f97d8779c5ced49cd3a70c20982b0d3e",
++  "org/apache/commons/codec/language/bm/RuleType.class": "414c97e7d2bdf0b3611e7765c384a9507b3b2fd65ce91094ebd2d276d3c0c7bd",
++  "org/apache/commons/codec/language/bm/ash_approx_any.txt": "061dec91eb904ea0bb09db93edc50f9316b553d9eeb5944ec4ed8f4cbeeac789",
++  "org/apache/commons/codec/language/bm/ash_approx_common.txt": "d210bd7bbe7d72d4c70532016bc6e4b7496380a1e67cb454ab8299426ab391ce",
++  "org/apache/commons/codec/language/bm/ash_approx_cyrillic.txt": "20da23b81502603cd3818c996a533936293e03052caa9ba7426b391545a71807",
++  "org/apache/commons/codec/language/bm/ash_approx_english.txt": "3ba90b7b9b29f6f9818e06152cac9c5e33adf3bd0d04bea331170b9116f7912f",
++  "org/apache/commons/codec/language/bm/ash_approx_french.txt": "57bf47a5a7382ec8548692ddf3af6f1060d3a3c8b77c2e6bbb3051bd24f70b0a",
++  "org/apache/commons/codec/language/bm/ash_approx_german.txt": "5b267f687a04f562e0b0226213434edb800f1db5948ff07b60cd4eac46b6caae",
++  "org/apache/commons/codec/language/bm/ash_approx_hebrew.txt": "b29b40a7b7daeb83d036340d711caee93c3ad8f029e0b2d5a414fdfad2f370a5",
++  "org/apache/commons/codec/language/bm/ash_approx_hungarian.txt": "d57dcb0f19eec030ba4bd0e4800757caf1220a29b4a7b155149db5e93f940bdb",
++  "org/apache/commons/codec/language/bm/ash_approx_polish.txt": "5282b06433a6ecdd5b5465247629e9701f172d882277e63b55e46ae0a8a7257a",
++  "org/apache/commons/codec/language/bm/ash_approx_romanian.txt": "cc2d731743b9eda4edae6dc44b6b34d1d67845655923f892c80f59e74276eb46",
++  "org/apache/commons/codec/language/bm/ash_approx_russian.txt": "7c393b3de43c714089df52209d7b4f1b40f025a4e574f8ae0a1a1bbe44d42f33",
++  "org/apache/commons/codec/language/bm/ash_approx_spanish.txt": "d57dcb0f19eec030ba4bd0e4800757caf1220a29b4a7b155149db5e93f940bdb",
++  "org/apache/commons/codec/language/bm/ash_exact_any.txt": "f482a28048cf648d176e768a8bf54a4af785d731b140f14e0533bb79cfdc8370",
++  "org/apache/commons/codec/language/bm/ash_exact_approx_common.txt": "33047c33f199e237e7eafbdbb68fcae7354705aa3d01a08f2fc0fcc62e05bdcb",
++  "org/apache/commons/codec/language/bm/ash_exact_common.txt": "13a7d357f3db39a55b2976bc14357c1468a924cff5bb7a9ab3745d22b604d1d4",
++  "org/apache/commons/codec/language/bm/ash_exact_cyrillic.txt": "164118ca18b6eac070875ac8dd5a76e19053d62e4f8b1023ab1c0b449f216c19",
++  "org/apache/commons/codec/language/bm/ash_exact_english.txt": "164118ca18b6eac070875ac8dd5a76e19053d62e4f8b1023ab1c0b449f216c19",
++  "org/apache/commons/codec/language/bm/ash_exact_french.txt": "164118ca18b6eac070875ac8dd5a76e19053d62e4f8b1023ab1c0b449f216c19",
++  "org/apache/commons/codec/language/bm/ash_exact_german.txt": "7caea6643ec55bfd9ad3cf319a72b0f85eed01239b3ae1f3d27ae71d607c0c56",
++  "org/apache/commons/codec/language/bm/ash_exact_hebrew.txt": "b29b40a7b7daeb83d036340d711caee93c3ad8f029e0b2d5a414fdfad2f370a5",
++  "org/apache/commons/codec/language/bm/ash_exact_hungarian.txt": "164118ca18b6eac070875ac8dd5a76e19053d62e4f8b1023ab1c0b449f216c19",
++  "org/apache/commons/codec/language/bm/ash_exact_polish.txt": "02659b9c945155e2a5fdb2eb74c2467e717142976907e659356c5da7fe21b432",
++  "org/apache/commons/codec/language/bm/ash_exact_romanian.txt": "164118ca18b6eac070875ac8dd5a76e19053d62e4f8b1023ab1c0b449f216c19",
++  "org/apache/commons/codec/language/bm/ash_exact_russian.txt": "b5755d74a1a6bb7734c008327b89d30f626817cc558063003cac58f4d4281e44",
++  "org/apache/commons/codec/language/bm/ash_exact_spanish.txt": "164118ca18b6eac070875ac8dd5a76e19053d62e4f8b1023ab1c0b449f216c19",
++  "org/apache/commons/codec/language/bm/ash_hebrew_common.txt": "a0bcd3859a816e9eb90945e569c9ba6f785d14770df100f6a7ad6dce9d76af07",
++  "org/apache/commons/codec/language/bm/ash_lang.txt": "74950c1da02012bffced1707342fc5505fdda9e62b555c6798162240c42a4e81",
++  "org/apache/commons/codec/language/bm/ash_languages.txt": "5a372ed08b6ba76395fc8a343ec04e343ce21d41a8466e048126adc258942279",
++  "org/apache/commons/codec/language/bm/ash_rules_any.txt": "61920d14dae2146ec7127a9233ef99e51c3c886cf14e97c3069efd7eeea242c7",
++  "org/apache/commons/codec/language/bm/ash_rules_cyrillic.txt": "72e11abb64649552da25f9f9bac193e27c7cf315d46d28b89cf8179897075dcb",
++  "org/apache/commons/codec/language/bm/ash_rules_english.txt": "a3e3e3f3df077ad2454acb0e73090cefbd6dc0ea6e6a50e9864ba7c06b9453ae",
++  "org/apache/commons/codec/language/bm/ash_rules_french.txt": "cb0a7cfac177932e07cd99429f925b4042cda2a91205b339e5afebd85edc878f",
++  "org/apache/commons/codec/language/bm/ash_rules_german.txt": "caca7b119d71885a28ce5545d6fc9f8bdb7cb2ccb32f68e7652024b6082c8104",
++  "org/apache/commons/codec/language/bm/ash_rules_hebrew.txt": "59d66eaf9ecde22f2eeac38755bcf7103f759c46a28dad2e45590925e55b09f6",
++  "org/apache/commons/codec/language/bm/ash_rules_hungarian.txt": "079eb3084a3e7fa8a4f27795bb2b0de74a8627e6fc44c2630d246e495a94a225",
++  "org/apache/commons/codec/language/bm/ash_rules_polish.txt": "ffb86e47c9186090704c288dbcb46ad74ef12742dc87c62deafc246c0e026ff7",
++  "org/apache/commons/codec/language/bm/ash_rules_romanian.txt": "49ad25780bd36311bdf4d7de826dffe378c5323ac4c6b727506cfc7f392b79b0",
++  "org/apache/commons/codec/language/bm/ash_rules_russian.txt": "e27e329eeb7f506c921e1c64da814b8deee0f1df446e1111816e975a36110dd1",
++  "org/apache/commons/codec/language/bm/ash_rules_spanish.txt": "03f02cf3f8fe5bedbb0c53284fcba01fe101cfabc2592f994f7d99cebaf39a75",
++  "org/apache/commons/codec/language/bm/gen_approx_any.txt": "77446d3119ad244523928441d1b7ff5cd9bc9cdc5a0cc557361d8eb47cb4ad48",
++  "org/apache/commons/codec/language/bm/gen_approx_arabic.txt": "1bbc3b7c76f09db22a0435df01e7a08158d6e9e0252e4904a3f9b22df2b4179d",
++  "org/apache/commons/codec/language/bm/gen_approx_common.txt": "89133c2b97d9b109a4266c4db0dfbd29f607de7db26975a5b25dcbadc35dbb38",
++  "org/apache/commons/codec/language/bm/gen_approx_cyrillic.txt": "67c1393a45aab69ebb8949dc83ed18e3cbdced94aa80b9f937a0b471fe3c7805",
++  "org/apache/commons/codec/language/bm/gen_approx_czech.txt": "0d08372e7b3441285777c6cb1cc55a71426563a98c24205471f59d46799c59b0",
++  "org/apache/commons/codec/language/bm/gen_approx_dutch.txt": "0d08372e7b3441285777c6cb1cc55a71426563a98c24205471f59d46799c59b0",
++  "org/apache/commons/codec/language/bm/gen_approx_english.txt": "3ba90b7b9b29f6f9818e06152cac9c5e33adf3bd0d04bea331170b9116f7912f",
++  "org/apache/commons/codec/language/bm/gen_approx_french.txt": "b7111bfa50c8a31944a1a881b02b268965b344c6e4b4bcf738c0da743c4c377b",
++  "org/apache/commons/codec/language/bm/gen_approx_german.txt": "fefefd2b4af6d811564ad5cb220177a9fadd399769d0f5ad315d204fc606463b",
++  "org/apache/commons/codec/language/bm/gen_approx_greek.txt": "0d08372e7b3441285777c6cb1cc55a71426563a98c24205471f59d46799c59b0",
++  "org/apache/commons/codec/language/bm/gen_approx_greeklatin.txt": "b186cea531d0f3f3a2b3ae9d6d9603de801c6b9b095aaf8730c6c7ddbf33ed0f",
++  "org/apache/commons/codec/language/bm/gen_approx_hebrew.txt": "b29b40a7b7daeb83d036340d711caee93c3ad8f029e0b2d5a414fdfad2f370a5",
++  "org/apache/commons/codec/language/bm/gen_approx_hungarian.txt": "c9a4d2949347a085036b7ff603b89b4a61debc372d10d1fa3c76d7010b378d52",
++  "org/apache/commons/codec/language/bm/gen_approx_italian.txt": "c9a4d2949347a085036b7ff603b89b4a61debc372d10d1fa3c76d7010b378d52",
++  "org/apache/commons/codec/language/bm/gen_approx_polish.txt": "2bf62dbd9ba62db449ac04f6b6f42a9e6171f49f5fc91a3f25ed46b5abf9f56a",
++  "org/apache/commons/codec/language/bm/gen_approx_portuguese.txt": "0d08372e7b3441285777c6cb1cc55a71426563a98c24205471f59d46799c59b0",
++  "org/apache/commons/codec/language/bm/gen_approx_romanian.txt": "01831cc4b64049fb35c5966346c31c03f347dff19f6e94502a024ebdcf40258b",
++  "org/apache/commons/codec/language/bm/gen_approx_russian.txt": "b5ac2c758988eb5c0b1c1f5f8e13f65c8b544303883cf13688cf58f74bf34d26",
++  "org/apache/commons/codec/language/bm/gen_approx_spanish.txt": "329333b71c7b785eb8ddfd5a0be4578c1230ff2d33e857b3c33f0178d991bd58",
++  "org/apache/commons/codec/language/bm/gen_approx_turkish.txt": "0d08372e7b3441285777c6cb1cc55a71426563a98c24205471f59d46799c59b0",
++  "org/apache/commons/codec/language/bm/gen_exact_any.txt": "50ef87e8c2c4f4073e24eb9178b8c24d096445fc2d59c8495d858897cd3d5aae",
++  "org/apache/commons/codec/language/bm/gen_exact_approx_common.txt": "11b4a335e19024c005d1acf1778f0761c287d62d7a64e45f4e7826eeac7998bc",
++  "org/apache/commons/codec/language/bm/gen_exact_arabic.txt": "166160117b81da951319510bbd01d23ddf72ff135531bf1438c6dba7aae86d58",
++  "org/apache/commons/codec/language/bm/gen_exact_common.txt": "fc13a2aefe39ee2f70f595364caf28112b8850ebd08d68d8977868655095cff1",
++  "org/apache/commons/codec/language/bm/gen_exact_cyrillic.txt": "1657c298f1ec89110e41b87f41ca23657a1bb3a1ec25b6a40b941fe07403421f",
++  "org/apache/commons/codec/language/bm/gen_exact_czech.txt": "1657c298f1ec89110e41b87f41ca23657a1bb3a1ec25b6a40b941fe07403421f",
++  "org/apache/commons/codec/language/bm/gen_exact_dutch.txt": "b29b40a7b7daeb83d036340d711caee93c3ad8f029e0b2d5a414fdfad2f370a5",
++  "org/apache/commons/codec/language/bm/gen_exact_english.txt": "1657c298f1ec89110e41b87f41ca23657a1bb3a1ec25b6a40b941fe07403421f",
++  "org/apache/commons/codec/language/bm/gen_exact_french.txt": "b29b40a7b7daeb83d036340d711caee93c3ad8f029e0b2d5a414fdfad2f370a5",
++  "org/apache/commons/codec/language/bm/gen_exact_german.txt": "930396689712bbf25bef98ca429f45a7e50803c38b5ad959033a1f1a69ad10f5",
++  "org/apache/commons/codec/language/bm/gen_exact_greek.txt": "b29b40a7b7daeb83d036340d711caee93c3ad8f029e0b2d5a414fdfad2f370a5",
++  "org/apache/commons/codec/language/bm/gen_exact_greeklatin.txt": "7d33cd43738fa8b0c5c5e55cf53de3b98c8bd9d062934794722957d7900aaf8e",
++  "org/apache/commons/codec/language/bm/gen_exact_hebrew.txt": "b29b40a7b7daeb83d036340d711caee93c3ad8f029e0b2d5a414fdfad2f370a5",
++  "org/apache/commons/codec/language/bm/gen_exact_hungarian.txt": "b29b40a7b7daeb83d036340d711caee93c3ad8f029e0b2d5a414fdfad2f370a5",
++  "org/apache/commons/codec/language/bm/gen_exact_italian.txt": "b29b40a7b7daeb83d036340d711caee93c3ad8f029e0b2d5a414fdfad2f370a5",
++  "org/apache/commons/codec/language/bm/gen_exact_polish.txt": "3eca6c3ec9d38e270a5b3427f2f99f2ce202e143457d9f2212f239abed82488c",
++  "org/apache/commons/codec/language/bm/gen_exact_portuguese.txt": "b29b40a7b7daeb83d036340d711caee93c3ad8f029e0b2d5a414fdfad2f370a5",
++  "org/apache/commons/codec/language/bm/gen_exact_romanian.txt": "b29b40a7b7daeb83d036340d711caee93c3ad8f029e0b2d5a414fdfad2f370a5",
++  "org/apache/commons/codec/language/bm/gen_exact_russian.txt": "b5755d74a1a6bb7734c008327b89d30f626817cc558063003cac58f4d4281e44",
++  "org/apache/commons/codec/language/bm/gen_exact_spanish.txt": "bd8397a91ced92434478b7a72435b723d0ef6d19306726eaca3b15eb135a7b86",
++  "org/apache/commons/codec/language/bm/gen_exact_turkish.txt": "b29b40a7b7daeb83d036340d711caee93c3ad8f029e0b2d5a414fdfad2f370a5",
++  "org/apache/commons/codec/language/bm/gen_hebrew_common.txt": "2a5076bfb41edd92c1802472c4595fae6ba1b1cb07e88be6bb1532a9ad6df8f6",
++  "org/apache/commons/codec/language/bm/gen_lang.txt": "cbc7a4cf7bf28a6bfc4a1804eaae511125f459f2a73da4c1c33b1ca9f58aabdb",
++  "org/apache/commons/codec/language/bm/gen_languages.txt": "2f9791b7e6af20f6db3851228f8ce0fc644d6aebd78f4fbb481f08ba9ef418c5",
++  "org/apache/commons/codec/language/bm/gen_rules_any.txt": "0c68d4586031f5ffbd0d2b1db69703364cd625041c95fefff7dc537d8e9493d8",
++  "org/apache/commons/codec/language/bm/gen_rules_arabic.txt": "40e0ffe5ad4738195a8cf2f2f5dc75ddf30de275088fed8a0b44c39d52fced87",
++  "org/apache/commons/codec/language/bm/gen_rules_cyrillic.txt": "9c46ec82bc8ebeebb65c6eaa7508b211a2660a4b27feeee84a0144e156c33881",
++  "org/apache/commons/codec/language/bm/gen_rules_czech.txt": "fd599570ef65d3e666d99a9956760c5931c092e6a185aafca669bee840648752",
++  "org/apache/commons/codec/language/bm/gen_rules_dutch.txt": "fc3c9c37e3b0ee49761577dba858c40013a52eb96113e3bad3002a55fd8ab2bd",
++  "org/apache/commons/codec/language/bm/gen_rules_english.txt": "a83f59bc1f4047e6ea39d086b51c50791c7a9274d0ed9af58105d3a7808e9733",
++  "org/apache/commons/codec/language/bm/gen_rules_french.txt": "5231ed6755efaf78fc8fef4ad37a3815563dedbb2487180238539373cad130aa",
++  "org/apache/commons/codec/language/bm/gen_rules_german.txt": "898c39ae4b1a4507fc49ec439eae56ae3095eb771cf825294b8472d4988198f1",
++  "org/apache/commons/codec/language/bm/gen_rules_greek.txt": "26a0c5afe1dc44bea8e7daa8d9e2ead09e4944be48ec5b1e6f6d3a21af0bf769",
++  "org/apache/commons/codec/language/bm/gen_rules_greeklatin.txt": "0d53c3da7e26a9dd578822cad4a5c800961bab18f11047fa03d3c4437078df12",
++  "org/apache/commons/codec/language/bm/gen_rules_hebrew.txt": "825649ec840dc56a261d31de4f8610924d882976848ec4c2221b831e9f47630b",
++  "org/apache/commons/codec/language/bm/gen_rules_hungarian.txt": "601604d1d7a4fbb6c0f2590a68cffd442bcd058ad2a864941ec4f890a8bd35d9",
++  "org/apache/commons/codec/language/bm/gen_rules_italian.txt": "1b9bc302a22487d3a1f9c41f9e03dcea531415fdf8b47416b5d71d46add421c3",
++  "org/apache/commons/codec/language/bm/gen_rules_polish.txt": "ac865f8d8a0c33603a008a7c165f1f4b67405d03a899cc10a1c711ef2af98381",
++  "org/apache/commons/codec/language/bm/gen_rules_portuguese.txt": "4dc70217d99778c06230ea057a365bba63de650dd3c659a42089649c6d858f14",
++  "org/apache/commons/codec/language/bm/gen_rules_romanian.txt": "d15ac22b919c73e4110a6204377c22bbfc17304ae3ad3cc5324dba7958838a23",
++  "org/apache/commons/codec/language/bm/gen_rules_russian.txt": "94d1e94014397567780ad1d2fee2bbaf45bd5bffdd5e70e8213460b0c9dd1f30",
++  "org/apache/commons/codec/language/bm/gen_rules_spanish.txt": "858c3416959906c27be47af24bf9f7124c18e9e248f837cb18259472535bbe1a",
++  "org/apache/commons/codec/language/bm/gen_rules_turkish.txt": "5359ed5e371fa3dfdf6a1092ef60e486c19335cc64f2242941254aff3c77d25c",
++  "org/apache/commons/codec/language/bm/lang.txt": "05987a68044246aa19eabb6abc5a6d9bd066cb250b7fdc95ae9672b7389dc91e",
++  "org/apache/commons/codec/language/bm/sep_approx_any.txt": "3a1bf1b95e822005e681338bbdfbb215e1d97914b7266bf05ef0d0a446a40eb8",
++  "org/apache/commons/codec/language/bm/sep_approx_common.txt": "d6c2c3f78edfa2c6cb1ce5f28db9b78856f7afe9d413886acd94b83e9426b2b7",
++  "org/apache/commons/codec/language/bm/sep_approx_french.txt": "b29b40a7b7daeb83d036340d711caee93c3ad8f029e0b2d5a414fdfad2f370a5",
++  "org/apache/commons/codec/language/bm/sep_approx_hebrew.txt": "b29b40a7b7daeb83d036340d711caee93c3ad8f029e0b2d5a414fdfad2f370a5",
++  "org/apache/commons/codec/language/bm/sep_approx_italian.txt": "32771a866c33535716e276df91e314ef14d7d95341b5446cc7de6ffb743e7217",
++  "org/apache/commons/codec/language/bm/sep_approx_portuguese.txt": "c5dcfaf51269b5cf044a4998cf766e94cb421b1cccd559369dab969ad3bd5df1",
++  "org/apache/commons/codec/language/bm/sep_approx_spanish.txt": "c5dcfaf51269b5cf044a4998cf766e94cb421b1cccd559369dab969ad3bd5df1",
++  "org/apache/commons/codec/language/bm/sep_exact_any.txt": "180bb93c3a2b7a8ebf7d31622f1b3fea9d9f4740417006dec1aa56f9a1c98f0b",
++  "org/apache/commons/codec/language/bm/sep_exact_approx_common.txt": "8edad68e8dc23fd804eda8a4a9cbd1fc065ac9ce199a6659f5d581888ccded73",
++  "org/apache/commons/codec/language/bm/sep_exact_common.txt": "c51b7e15a3658a17ff1f14a81231a0f11edfdf1087750582b6ce5e148e9c0cc1",
++  "org/apache/commons/codec/language/bm/sep_exact_french.txt": "a800ca90726f8acb459410ff97f0f58c8dcb2aa741b863d40a70fc78f2d6de09",
++  "org/apache/commons/codec/language/bm/sep_exact_hebrew.txt": "b29b40a7b7daeb83d036340d711caee93c3ad8f029e0b2d5a414fdfad2f370a5",
++  "org/apache/commons/codec/language/bm/sep_exact_italian.txt": "b29b40a7b7daeb83d036340d711caee93c3ad8f029e0b2d5a414fdfad2f370a5",
++  "org/apache/commons/codec/language/bm/sep_exact_portuguese.txt": "b29b40a7b7daeb83d036340d711caee93c3ad8f029e0b2d5a414fdfad2f370a5",
++  "org/apache/commons/codec/language/bm/sep_exact_spanish.txt": "b29b40a7b7daeb83d036340d711caee93c3ad8f029e0b2d5a414fdfad2f370a5",
++  "org/apache/commons/codec/language/bm/sep_hebrew_common.txt": "a6e6b511d26184fffbbdeb885ace1c7c079632030096cc58d6f07241140e7cf7",
++  "org/apache/commons/codec/language/bm/sep_lang.txt": "e63319156c076f8d60e944e5f998729f079316abd8e5c2f63e67b8de57fba69f",
++  "org/apache/commons/codec/language/bm/sep_languages.txt": "d14641ca9ff6ac9108fe0062c06ace97de0ce3db31afe6444ed04f5ed037ee8f",
++  "org/apache/commons/codec/language/bm/sep_rules_any.txt": "213cc93cec6caebc316df087b102886ae8b074e392962ca7d3a543054c3228de",
++  "org/apache/commons/codec/language/bm/sep_rules_french.txt": "9b790653651148b5a0f7f2b2e3656ed4abfcef88bef87a23e6c8f1ed64db73b3",
++  "org/apache/commons/codec/language/bm/sep_rules_hebrew.txt": "cab84d00e797da18b5013538bfcdd03f314f4844a1e66179d5e0b26d84567cf7",
++  "org/apache/commons/codec/language/bm/sep_rules_italian.txt": "5b6b18ce04946d8b498822f462b4e24d0eb7ba2779b281261617f77d76573297",
++  "org/apache/commons/codec/language/bm/sep_rules_portuguese.txt": "90312cb45b1875a79a2b00b8314ea0c4dc081a88f83a8d3d8cad25cd847f6edc",
++  "org/apache/commons/codec/language/bm/sep_rules_spanish.txt": "0c5ff307fbdeb0b3e42b0a1f68dd16d8cfeea4d67b1b9b80553d605f151c83fc",
++  "org/apache/commons/codec/language/dmrules.txt": "2081d3acc1c5b5fc6d619f71fd89e9b00219f3f86a963edd2971dded11393c0d",
++  "org/apache/commons/codec/net/BCodec.class": "75d51a0704af7566572fb781687eca68b3dfb583430a408b618915475c52b6ad",
++  "org/apache/commons/codec/net/PercentCodec.class": "7bc0b8cca010e6236e93fae988e546871ecc3500c736eb91716f9bcd09a5fb88",
++  "org/apache/commons/codec/net/QCodec.class": "48f2bd81a532c080f91b7a1a8f1dcb1bf57725c9345ec2cd51a6f6ad1b174467",
++  "org/apache/commons/codec/net/QuotedPrintableCodec.class": "647a6864d2a141b5fdb77c6b931aaa6f80f3347283efa94d25c8324392decfcd",
++  "org/apache/commons/codec/net/RFC1522Codec.class": "c03dc785de425b895c5a1076cf625272aa12ecf77dd5a51d7d26f7b768ebadda",
++  "org/apache/commons/codec/net/URLCodec.class": "02be162a429c924ca924aa03a35c49fda4cad03c0d4db502ed65076b5a387b75",
++  "org/apache/commons/codec/net/Utils.class": "1d7e787f1848edd9a56374d21e76503f71157027170d29027b7af14f1cde5820"
++ }
++}
+--- /dev/null
++++ b/verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec/1.14/inventory.json
+@@ -0,0 +1,241 @@
++{
++ "jar": "commons-codec-1.14.jar",
++ "sha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
++ "entries": {
++  "META-INF/LICENSE.txt": "3ddf9be5c28fe27dad143a5dc76eea25222ad1dd68934a047064e56ed2fa40c5",
++  "META-INF/MANIFEST.MF": "a1a79a1af3078f52043e286adb2ac0ca22329456b60ba84089b92ec94b937444",
++  "META-INF/NOTICE.txt": "6318e5c0741d943ce16ebd41c140438082f03f8eaaca03dfbd64aec88d5d2882",
++  "META-INF/maven/commons-codec/commons-codec/pom.properties": "d6a9c102edf1df0cf431812075f1b8d6eba51760002079e1c40035edef05d1ca",
++  "META-INF/maven/commons-codec/commons-codec/pom.xml": "968560c2f849976ff8bec6c0c81ae1bca2085ec30cbfb36b3afa1cae0610b7a6",
++  "org/apache/commons/codec/BinaryDecoder.class": "1706e993a03a279e0c584fb351edd2eb814a158b49a946bcc9ad64b598888b43",
++  "org/apache/commons/codec/BinaryEncoder.class": "92a1348c5cd4605427290923abd04a0000ac1800171d044b8b9b2b7825a781e4",
++  "org/apache/commons/codec/CharEncoding.class": "29b316c424d28ec96e439447a3522b44632b0a8679c6968bcb570382785d56e3",
++  "org/apache/commons/codec/Charsets.class": "87fb8a86eef092f2ee6bc1b298f516987adac5d35104f7fe624a217639823ce0",
++  "org/apache/commons/codec/Decoder.class": "5584bdcccdd05e2f72e1af7188a17d4ec647200a418c78b4384f640518c2794b",
++  "org/apache/commons/codec/DecoderException.class": "98fe00f4f9bca4c69851b55b2208f50b56e02adf24a792ea389107bd5af1bcfe",
++  "org/apache/commons/codec/Encoder.class": "bb1139d7d4a5fdca40e97e59903ba91e348afc42d996a88913de7d2e6c6de789",
++  "org/apache/commons/codec/EncoderException.class": "b281813a720843b8f8d0b905e2187c15731955a3fa317ec4acc53e31f40e070c",
++  "org/apache/commons/codec/Resources.class": "c7991260377833dfc6798845571fa451447c7cb34b4f033e51346eb38ef6eb4c",
++  "org/apache/commons/codec/StringDecoder.class": "d03c0cbc824c19595dc8a36b704965fd460f3229c0a6778d5f1d86eb0faffc94",
++  "org/apache/commons/codec/StringEncoder.class": "6df1571dd26e5748a540bcca660eab0cd86be82641948c48b13aae80c0ef6d7e",
++  "org/apache/commons/codec/StringEncoderComparator.class": "87f7e020df1b18cb8b4d984d7b4fb79bfbe4f68f40da3595a9c6d69d3faa4683",
++  "org/apache/commons/codec/binary/Base32.class": "0b1f83c0cf581cd5835571e40c8ad3680e90459ee993dfda133784c33ed0add9",
++  "org/apache/commons/codec/binary/Base32InputStream.class": "30d91301dfd6fc1c161bf5b71eeacb71c1650f0095704afc00c13cd8a0ec08c9",
++  "org/apache/commons/codec/binary/Base32OutputStream.class": "a4964124eab75810affe79746fb1844089472d4eafd636d7b8794cbc883eeee6",
++  "org/apache/commons/codec/binary/Base64.class": "4279377b6af57af840b19ca37134cff215c42a91ae32604ab768584edb17b1cd",
++  "org/apache/commons/codec/binary/Base64InputStream.class": "400d3cfd18d3313eb912326e10ad99c77fe2ba9647dbb2f04c2d2b0a71b3c35a",
++  "org/apache/commons/codec/binary/Base64OutputStream.class": "7e58f2734c8b0453d0abec125e92bb8f071248c4526347aa78cb5bd16fadba24",
++  "org/apache/commons/codec/binary/BaseNCodec$Context.class": "c9b2e0dfcdf22056fa4d314ccbcfcd915a68265f558a5f71f0ee820d525d7fd4",
++  "org/apache/commons/codec/binary/BaseNCodec.class": "5458910a6aa86b3398a4e69b961ee3e30fdcb1b69d4f378c1ee49986d0695a2c",
++  "org/apache/commons/codec/binary/BaseNCodecInputStream.class": "a0e2aaac34272417fa5c7de4bff3d3400bf17e8c499c53b4835fbf40c418ade1",
++  "org/apache/commons/codec/binary/BaseNCodecOutputStream.class": "fad51a2627ede7a51d0ed469030e9512981c5cbc8c37fef632051dc6255dd956",
++  "org/apache/commons/codec/binary/BinaryCodec.class": "d75c464c863969a79284bb17c97dce201e6f6ff2e3c52d81a3fa5d8716f1012a",
++  "org/apache/commons/codec/binary/CharSequenceUtils.class": "3cbe8c4187170b10367461958f453c4fbd04b13b966500755daa84d3011b21e7",
++  "org/apache/commons/codec/binary/Hex.class": "01863e6b7c5c1977b16066bdbfe1d919625410cfb05669f60d22592bfd6bc5ca",
++  "org/apache/commons/codec/binary/StringUtils.class": "ae8116e7bbdd954528224232a9c5ff46d1ee07508dd5f98ed299aafa6c09a4c3",
++  "org/apache/commons/codec/cli/Digest.class": "54e3baf491bca44aa0ea626e16c050944d698eef6aeeafed146046468447719b",
++  "org/apache/commons/codec/digest/B64.class": "e3b3bc09dfcccdc68774e69ca81095697b3985b5458a2c91893b020ad670ab0d",
++  "org/apache/commons/codec/digest/Crypt.class": "4b313b9677abda0611839399ef27e1c5d7fb2521369d24fdb7b348e76351811b",
++  "org/apache/commons/codec/digest/DigestUtils.class": "e582858878c11d50e5f8a15c03a14ab29587d4c1080e40912e04e590c95cd144",
++  "org/apache/commons/codec/digest/HmacAlgorithms.class": "e0001ec3bdc94f05400b595fb46e98f364ede13809e3dd3e9ff3ca26e283ee67",
++  "org/apache/commons/codec/digest/HmacUtils.class": "da1c4be479bafe61aadf800204cf4f0d242e209edb7a051a133868e175b0d173",
++  "org/apache/commons/codec/digest/Md5Crypt.class": "efc07a273150378a6e3edbebe7d6e40479d7b7d76d035d53df0f5fb23b84403a",
++  "org/apache/commons/codec/digest/MessageDigestAlgorithms.class": "1da7770e12bf126b5e5a4c5cd786c78446a46e2a7c766ae303bb1da67912079e",
++  "org/apache/commons/codec/digest/MurmurHash2.class": "07c5cb1663016f4cdaa92ab7952c9f9080922454c19dcf93d219c4e25d7eb4a1",
++  "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32.class": "0112d38d63090968fe20011e611ea9f2776424573c6c9903496bf3ee6028f43f",
++  "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.class": "e25d3855703ee496ff7e2d1a26399bdccc2854a2ff6542085611ca5553ff37dc",
++  "org/apache/commons/codec/digest/MurmurHash3.class": "69a0315c33c1e7d02f82f56fb878b3b5473e927e77d03ee3010c3858a67e1813",
++  "org/apache/commons/codec/digest/PureJavaCrc32.class": "646f51f79015bfbb0a3b9de4fc666e3465b37be0758cc4e6b48c6011bacf5c4a",
++  "org/apache/commons/codec/digest/PureJavaCrc32C.class": "47b5997daf9180b5623bff1b1840f18fad42eabb8690a0ce20f6c512708498e5",
++  "org/apache/commons/codec/digest/Sha2Crypt.class": "785b8ba1a9e13fd89d9c49e9fa53833407fb6ad8427e9760b2c1fbf5ef1267ea",
++  "org/apache/commons/codec/digest/UnixCrypt.class": "7755c09e93441e4a851baec13ef9a5ba4c6fe87d70c8870c840e8efa39b49027",
++  "org/apache/commons/codec/digest/XXHash32.class": "13e2ef9cff5dc00bc4e6a57a4b5af36839122a6dfbaca40100be8ecba00dabcc",
++  "org/apache/commons/codec/language/AbstractCaverphone.class": "19e7ebe6faebd482b543e207035aa763b746ab1ab15fc5cf800d56d5c2f24feb",
++  "org/apache/commons/codec/language/Caverphone.class": "78438a6ec7a8d5c68ebd9aac06a7370b790d6fc9179e8956d72c53ae998879ff",
++  "org/apache/commons/codec/language/Caverphone1.class": "c7729d794a9ca5cc63ab4b4f59ffdcab656e7560acfbcb6ab0bc7fc0b8fbfe23",
++  "org/apache/commons/codec/language/Caverphone2.class": "91168e09041bd5f4967a36d99faa646ac3253811c84bcc88fb5ba3c9c4657f48",
++  "org/apache/commons/codec/language/ColognePhonetic$CologneBuffer.class": "3eaf5384114da1496c6bb977ebea736d4f9b703eedbc908738829e035280ca44",
++  "org/apache/commons/codec/language/ColognePhonetic$CologneInputBuffer.class": "dc4cf8b53bc2836fa35be2d2da8d6f04f7558bdfcb4352216ca00e0a893dec73",
++  "org/apache/commons/codec/language/ColognePhonetic$CologneOutputBuffer.class": "78f944a7ce1a3b4c9b60e3ccd5c04e9a12e218070d7568a847038e0854d0ba85",
++  "org/apache/commons/codec/language/ColognePhonetic.class": "519ee5954ca458099931d6398143a69546395c925b147b6a9c7c105c1ccf6888",
++  "org/apache/commons/codec/language/DaitchMokotoffSoundex$1.class": "a30e63f78bfc93c337c6a0de256c0bfabc631d85e4f7bfc5da34d0e80256ffba",
++  "org/apache/commons/codec/language/DaitchMokotoffSoundex$Branch.class": "42ee0f679acaf1370be83f00887191e7acc4cc1c686869b8382469f0da9a1790",
++  "org/apache/commons/codec/language/DaitchMokotoffSoundex$Rule.class": "06e326f70de378cbfb784bf171cd5a3c6fd3dc367e947c2b8f102e3ddee9f31d",
++  "org/apache/commons/codec/language/DaitchMokotoffSoundex.class": "0f5e0123a348084767fc96cc2a0cec2297d969ff027c1fe800a9f7280c62b13e",
++  "org/apache/commons/codec/language/DoubleMetaphone$DoubleMetaphoneResult.class": "02aa9544329050b7dd4a899c6f130f11f5be24eb8b262a64aeda2def0dd4205b",
++  "org/apache/commons/codec/language/DoubleMetaphone.class": "e2621bfb390fae696e0a02b80a168862f4aedc942075e6122baf648d63fb1e3c",
++  "org/apache/commons/codec/language/MatchRatingApproachEncoder.class": "07e6d726ce0181e8df32c448116dc4aa7a51fc8cfa7d8d12583cf45775be3fb7",
++  "org/apache/commons/codec/language/Metaphone.class": "c006dfc4ee7a4f2c5b1cd34fc0ee30093fda4f68b2c9af4d194b2a6e26fc1e59",
++  "org/apache/commons/codec/language/Nysiis.class": "af9cedb9827d6b8d12024dd690df403edf361edc43c71d55aa82698456d515c7",
++  "org/apache/commons/codec/language/RefinedSoundex.class": "5965edd15199c232001467b2b45720a83933856d49279d203fdc9f8257a75075",
++  "org/apache/commons/codec/language/Soundex.class": "5221ecb007dccd6225626c6dcdba0a81815516d8df091f4a7defaffd50898493",
++  "org/apache/commons/codec/language/SoundexUtils.class": "23aabce06992244a3ee5ac369e2cea8f4d48d889e2200e493c2301f57e0ecc74",
++  "org/apache/commons/codec/language/bm/BeiderMorseEncoder.class": "b80b4cb080682ba60bd8666532f3affae0b0ccb49121a7ba0a2cad942a65c4a5",
++  "org/apache/commons/codec/language/bm/Lang$1.class": "ef9a3e05882be4ef1a80b8d2e58d77c3737199bcea64e095649047120521a00e",
++  "org/apache/commons/codec/language/bm/Lang$LangRule.class": "d373d79d3c7b3c00bb474528c2970b34bc23845ba727e3830a4728ce9bfcb9e2",
++  "org/apache/commons/codec/language/bm/Lang.class": "49222717819bfaa8eaebdb7e93124b89d7b4c50a8a0aaf845d3a2010984473ef",
++  "org/apache/commons/codec/language/bm/Languages$1.class": "2e7a88f5c8e94f96351c9a54e2151d8cbc5f23b8d3f2df1cd6f84ca52d4803d7",
++  "org/apache/commons/codec/language/bm/Languages$2.class": "88e6f4cea4c241ae855c34f980f7f2f75872beb542fc1050955f9a91a1fb8120",
++  "org/apache/commons/codec/language/bm/Languages$LanguageSet.class": "e6e0ba60e2e2e2b821b6457fc6fe5c99b9eb02c3c1dbc632e79935f08aa417f4",
++  "org/apache/commons/codec/language/bm/Languages$SomeLanguages.class": "36615b75b62720fa4f374fcf0cd283b0d5421361b90082601bc12ce40267ded4",
++  "org/apache/commons/codec/language/bm/Languages.class": "4962ebd511e618301554db1763900a3edc76210977d7cffe343480fd3baed076",
++  "org/apache/commons/codec/language/bm/NameType.class": "080b0251afdcee2c01dccd64e49fd6285ba3e481307bcb6bf8e0108500b54a3f",
++  "org/apache/commons/codec/language/bm/PhoneticEngine$1.class": "537dc88b6ef72f5b6026e28686b16e1e5d22c92e6e120b42063679989bd1980e",
++  "org/apache/commons/codec/language/bm/PhoneticEngine$PhonemeBuilder.class": "f3a0ff8943918b6f209fc4a945016b6fc0aa2fb54be5e915e889c5584dcbb297",
++  "org/apache/commons/codec/language/bm/PhoneticEngine$RulesApplication.class": "0a63527882c273230e4f5fd783e002efbd1d443bc06d469f595579cfa31650d9",
++  "org/apache/commons/codec/language/bm/PhoneticEngine.class": "e79ad681c86b6ee685f4b9ea237ff971180c7c0e3904a1be1aba1f16778c5dab",
++  "org/apache/commons/codec/language/bm/ResourceConstants.class": "de2f054c9cafadaa1ac5573cedcc13f5fbcfb08a8115f829f6cfc12e0286e154",
++  "org/apache/commons/codec/language/bm/Rule$1.class": "82c616170985cabdc277e8ba1ee89b9b8fd0d10c96f1794528fbe193122885ee",
++  "org/apache/commons/codec/language/bm/Rule$10.class": "bebd427410636784c3ebf0eabfa67c3a22c0562e0e8b9fd0a81f608a011a135d",
++  "org/apache/commons/codec/language/bm/Rule$2.class": "d14e658e17ff2ae0f443ff5dd2a3f4af2a2fabc2879f1836391fa7ab3de8c0bc",
++  "org/apache/commons/codec/language/bm/Rule$3.class": "8563bd2fc3cfdbcd10d1e63715819422efa52479bf21bd18bb047fa4b25df615",
++  "org/apache/commons/codec/language/bm/Rule$4.class": "edc8574eb111880fa602dfcf2f655cb35925357019b53a2ad03e956201b51e87",
++  "org/apache/commons/codec/language/bm/Rule$5.class": "c09522a7fb3a5c02294d11ad17b2fb45f5edd85829a8534fe2cbd3f03f00d452",
++  "org/apache/commons/codec/language/bm/Rule$6.class": "f5cf63efbd80458b7ebc9b08147dd4bd41969c4eaac45bd894301da785093768",
++  "org/apache/commons/codec/language/bm/Rule$7.class": "5b9c123d1a4dac8fdc74b620681147cec333b3b29ad4a0e44ee3fa0d045f90f9",
++  "org/apache/commons/codec/language/bm/Rule$8.class": "0c440fa434b69d5a21917b21892da518f1ada7c44500fcf72771512cf1837374",
++  "org/apache/commons/codec/language/bm/Rule$9.class": "0196cd143b2e41d8634b919c2b5dccb287d9e2d026f014877e332b03b5474d83",
++  "org/apache/commons/codec/language/bm/Rule$Phoneme$1.class": "6b338ec9ebdc35b60b81ac915a474c11e2c7fa122219c38dbd482a50ca5737c3",
++  "org/apache/commons/codec/language/bm/Rule$Phoneme.class": "8185f68ab68555316052553d9689aead20d2b176355472bf20d4bb5f200c42a7",
++  "org/apache/commons/codec/language/bm/Rule$PhonemeExpr.class": "dc104d2de9930c8a91f2afff3a268f571af3b180add125fa99b8c6fe17cf8086",
++  "org/apache/commons/codec/language/bm/Rule$PhonemeList.class": "d4c572b815f7fedf59158712912f45cec395da5fa11bf328d3912f03d125f3be",
++  "org/apache/commons/codec/language/bm/Rule$RPattern.class": "22e405a406162aaf60ce7d1ebe1d4ca36726084fbc99ff9ef189e591c562a2c1",
++  "org/apache/commons/codec/language/bm/Rule.class": "e3994e870764ad93820b8824b4e1e825f97d8779c5ced49cd3a70c20982b0d3e",
++  "org/apache/commons/codec/language/bm/RuleType.class": "414c97e7d2bdf0b3611e7765c384a9507b3b2fd65ce91094ebd2d276d3c0c7bd",
++  "org/apache/commons/codec/language/bm/ash_approx_any.txt": "061dec91eb904ea0bb09db93edc50f9316b553d9eeb5944ec4ed8f4cbeeac789",
++  "org/apache/commons/codec/language/bm/ash_approx_common.txt": "d210bd7bbe7d72d4c70532016bc6e4b7496380a1e67cb454ab8299426ab391ce",
++  "org/apache/commons/codec/language/bm/ash_approx_cyrillic.txt": "20da23b81502603cd3818c996a533936293e03052caa9ba7426b391545a71807",
++  "org/apache/commons/codec/language/bm/ash_approx_english.txt": "3ba90b7b9b29f6f9818e06152cac9c5e33adf3bd0d04bea331170b9116f7912f",
++  "org/apache/commons/codec/language/bm/ash_approx_french.txt": "57bf47a5a7382ec8548692ddf3af6f1060d3a3c8b77c2e6bbb3051bd24f70b0a",
++  "org/apache/commons/codec/language/bm/ash_approx_german.txt": "5b267f687a04f562e0b0226213434edb800f1db5948ff07b60cd4eac46b6caae",
++  "org/apache/commons/codec/language/bm/ash_approx_hebrew.txt": "b29b40a7b7daeb83d036340d711caee93c3ad8f029e0b2d5a414fdfad2f370a5",
++  "org/apache/commons/codec/language/bm/ash_approx_hungarian.txt": "d57dcb0f19eec030ba4bd0e4800757caf1220a29b4a7b155149db5e93f940bdb",
++  "org/apache/commons/codec/language/bm/ash_approx_polish.txt": "5282b06433a6ecdd5b5465247629e9701f172d882277e63b55e46ae0a8a7257a",
++  "org/apache/commons/codec/language/bm/ash_approx_romanian.txt": "cc2d731743b9eda4edae6dc44b6b34d1d67845655923f892c80f59e74276eb46",
++  "org/apache/commons/codec/language/bm/ash_approx_russian.txt": "7c393b3de43c714089df52209d7b4f1b40f025a4e574f8ae0a1a1bbe44d42f33",
++  "org/apache/commons/codec/language/bm/ash_approx_spanish.txt": "d57dcb0f19eec030ba4bd0e4800757caf1220a29b4a7b155149db5e93f940bdb",
++  "org/apache/commons/codec/language/bm/ash_exact_any.txt": "f482a28048cf648d176e768a8bf54a4af785d731b140f14e0533bb79cfdc8370",
++  "org/apache/commons/codec/language/bm/ash_exact_approx_common.txt": "33047c33f199e237e7eafbdbb68fcae7354705aa3d01a08f2fc0fcc62e05bdcb",
++  "org/apache/commons/codec/language/bm/ash_exact_common.txt": "13a7d357f3db39a55b2976bc14357c1468a924cff5bb7a9ab3745d22b604d1d4",
++  "org/apache/commons/codec/language/bm/ash_exact_cyrillic.txt": "164118ca18b6eac070875ac8dd5a76e19053d62e4f8b1023ab1c0b449f216c19",
++  "org/apache/commons/codec/language/bm/ash_exact_english.txt": "164118ca18b6eac070875ac8dd5a76e19053d62e4f8b1023ab1c0b449f216c19",
++  "org/apache/commons/codec/language/bm/ash_exact_french.txt": "164118ca18b6eac070875ac8dd5a76e19053d62e4f8b1023ab1c0b449f216c19",
++  "org/apache/commons/codec/language/bm/ash_exact_german.txt": "7caea6643ec55bfd9ad3cf319a72b0f85eed01239b3ae1f3d27ae71d607c0c56",
++  "org/apache/commons/codec/language/bm/ash_exact_hebrew.txt": "b29b40a7b7daeb83d036340d711caee93c3ad8f029e0b2d5a414fdfad2f370a5",
++  "org/apache/commons/codec/language/bm/ash_exact_hungarian.txt": "164118ca18b6eac070875ac8dd5a76e19053d62e4f8b1023ab1c0b449f216c19",
++  "org/apache/commons/codec/language/bm/ash_exact_polish.txt": "02659b9c945155e2a5fdb2eb74c2467e717142976907e659356c5da7fe21b432",
++  "org/apache/commons/codec/language/bm/ash_exact_romanian.txt": "164118ca18b6eac070875ac8dd5a76e19053d62e4f8b1023ab1c0b449f216c19",
++  "org/apache/commons/codec/language/bm/ash_exact_russian.txt": "b5755d74a1a6bb7734c008327b89d30f626817cc558063003cac58f4d4281e44",
++  "org/apache/commons/codec/language/bm/ash_exact_spanish.txt": "164118ca18b6eac070875ac8dd5a76e19053d62e4f8b1023ab1c0b449f216c19",
++  "org/apache/commons/codec/language/bm/ash_hebrew_common.txt": "a0bcd3859a816e9eb90945e569c9ba6f785d14770df100f6a7ad6dce9d76af07",
++  "org/apache/commons/codec/language/bm/ash_lang.txt": "74950c1da02012bffced1707342fc5505fdda9e62b555c6798162240c42a4e81",
++  "org/apache/commons/codec/language/bm/ash_languages.txt": "5a372ed08b6ba76395fc8a343ec04e343ce21d41a8466e048126adc258942279",
++  "org/apache/commons/codec/language/bm/ash_rules_any.txt": "61920d14dae2146ec7127a9233ef99e51c3c886cf14e97c3069efd7eeea242c7",
++  "org/apache/commons/codec/language/bm/ash_rules_cyrillic.txt": "72e11abb64649552da25f9f9bac193e27c7cf315d46d28b89cf8179897075dcb",
++  "org/apache/commons/codec/language/bm/ash_rules_english.txt": "a3e3e3f3df077ad2454acb0e73090cefbd6dc0ea6e6a50e9864ba7c06b9453ae",
++  "org/apache/commons/codec/language/bm/ash_rules_french.txt": "cb0a7cfac177932e07cd99429f925b4042cda2a91205b339e5afebd85edc878f",
++  "org/apache/commons/codec/language/bm/ash_rules_german.txt": "caca7b119d71885a28ce5545d6fc9f8bdb7cb2ccb32f68e7652024b6082c8104",
++  "org/apache/commons/codec/language/bm/ash_rules_hebrew.txt": "59d66eaf9ecde22f2eeac38755bcf7103f759c46a28dad2e45590925e55b09f6",
++  "org/apache/commons/codec/language/bm/ash_rules_hungarian.txt": "079eb3084a3e7fa8a4f27795bb2b0de74a8627e6fc44c2630d246e495a94a225",
++  "org/apache/commons/codec/language/bm/ash_rules_polish.txt": "ffb86e47c9186090704c288dbcb46ad74ef12742dc87c62deafc246c0e026ff7",
++  "org/apache/commons/codec/language/bm/ash_rules_romanian.txt": "49ad25780bd36311bdf4d7de826dffe378c5323ac4c6b727506cfc7f392b79b0",
++  "org/apache/commons/codec/language/bm/ash_rules_russian.txt": "e27e329eeb7f506c921e1c64da814b8deee0f1df446e1111816e975a36110dd1",
++  "org/apache/commons/codec/language/bm/ash_rules_spanish.txt": "03f02cf3f8fe5bedbb0c53284fcba01fe101cfabc2592f994f7d99cebaf39a75",
++  "org/apache/commons/codec/language/bm/gen_approx_any.txt": "77446d3119ad244523928441d1b7ff5cd9bc9cdc5a0cc557361d8eb47cb4ad48",
++  "org/apache/commons/codec/language/bm/gen_approx_arabic.txt": "1bbc3b7c76f09db22a0435df01e7a08158d6e9e0252e4904a3f9b22df2b4179d",
++  "org/apache/commons/codec/language/bm/gen_approx_common.txt": "89133c2b97d9b109a4266c4db0dfbd29f607de7db26975a5b25dcbadc35dbb38",
++  "org/apache/commons/codec/language/bm/gen_approx_cyrillic.txt": "67c1393a45aab69ebb8949dc83ed18e3cbdced94aa80b9f937a0b471fe3c7805",
++  "org/apache/commons/codec/language/bm/gen_approx_czech.txt": "0d08372e7b3441285777c6cb1cc55a71426563a98c24205471f59d46799c59b0",
++  "org/apache/commons/codec/language/bm/gen_approx_dutch.txt": "0d08372e7b3441285777c6cb1cc55a71426563a98c24205471f59d46799c59b0",
++  "org/apache/commons/codec/language/bm/gen_approx_english.txt": "3ba90b7b9b29f6f9818e06152cac9c5e33adf3bd0d04bea331170b9116f7912f",
++  "org/apache/commons/codec/language/bm/gen_approx_french.txt": "b7111bfa50c8a31944a1a881b02b268965b344c6e4b4bcf738c0da743c4c377b",
++  "org/apache/commons/codec/language/bm/gen_approx_german.txt": "fefefd2b4af6d811564ad5cb220177a9fadd399769d0f5ad315d204fc606463b",
++  "org/apache/commons/codec/language/bm/gen_approx_greek.txt": "0d08372e7b3441285777c6cb1cc55a71426563a98c24205471f59d46799c59b0",
++  "org/apache/commons/codec/language/bm/gen_approx_greeklatin.txt": "b186cea531d0f3f3a2b3ae9d6d9603de801c6b9b095aaf8730c6c7ddbf33ed0f",
++  "org/apache/commons/codec/language/bm/gen_approx_hebrew.txt": "b29b40a7b7daeb83d036340d711caee93c3ad8f029e0b2d5a414fdfad2f370a5",
++  "org/apache/commons/codec/language/bm/gen_approx_hungarian.txt": "c9a4d2949347a085036b7ff603b89b4a61debc372d10d1fa3c76d7010b378d52",
++  "org/apache/commons/codec/language/bm/gen_approx_italian.txt": "c9a4d2949347a085036b7ff603b89b4a61debc372d10d1fa3c76d7010b378d52",
++  "org/apache/commons/codec/language/bm/gen_approx_polish.txt": "2bf62dbd9ba62db449ac04f6b6f42a9e6171f49f5fc91a3f25ed46b5abf9f56a",
++  "org/apache/commons/codec/language/bm/gen_approx_portuguese.txt": "0d08372e7b3441285777c6cb1cc55a71426563a98c24205471f59d46799c59b0",
++  "org/apache/commons/codec/language/bm/gen_approx_romanian.txt": "01831cc4b64049fb35c5966346c31c03f347dff19f6e94502a024ebdcf40258b",
++  "org/apache/commons/codec/language/bm/gen_approx_russian.txt": "b5ac2c758988eb5c0b1c1f5f8e13f65c8b544303883cf13688cf58f74bf34d26",
++  "org/apache/commons/codec/language/bm/gen_approx_spanish.txt": "329333b71c7b785eb8ddfd5a0be4578c1230ff2d33e857b3c33f0178d991bd58",
++  "org/apache/commons/codec/language/bm/gen_approx_turkish.txt": "0d08372e7b3441285777c6cb1cc55a71426563a98c24205471f59d46799c59b0",
++  "org/apache/commons/codec/language/bm/gen_exact_any.txt": "50ef87e8c2c4f4073e24eb9178b8c24d096445fc2d59c8495d858897cd3d5aae",
++  "org/apache/commons/codec/language/bm/gen_exact_approx_common.txt": "11b4a335e19024c005d1acf1778f0761c287d62d7a64e45f4e7826eeac7998bc",
++  "org/apache/commons/codec/language/bm/gen_exact_arabic.txt": "166160117b81da951319510bbd01d23ddf72ff135531bf1438c6dba7aae86d58",
++  "org/apache/commons/codec/language/bm/gen_exact_common.txt": "fc13a2aefe39ee2f70f595364caf28112b8850ebd08d68d8977868655095cff1",
++  "org/apache/commons/codec/language/bm/gen_exact_cyrillic.txt": "1657c298f1ec89110e41b87f41ca23657a1bb3a1ec25b6a40b941fe07403421f",
++  "org/apache/commons/codec/language/bm/gen_exact_czech.txt": "1657c298f1ec89110e41b87f41ca23657a1bb3a1ec25b6a40b941fe07403421f",
++  "org/apache/commons/codec/language/bm/gen_exact_dutch.txt": "b29b40a7b7daeb83d036340d711caee93c3ad8f029e0b2d5a414fdfad2f370a5",
++  "org/apache/commons/codec/language/bm/gen_exact_english.txt": "1657c298f1ec89110e41b87f41ca23657a1bb3a1ec25b6a40b941fe07403421f",
++  "org/apache/commons/codec/language/bm/gen_exact_french.txt": "b29b40a7b7daeb83d036340d711caee93c3ad8f029e0b2d5a414fdfad2f370a5",
++  "org/apache/commons/codec/language/bm/gen_exact_german.txt": "930396689712bbf25bef98ca429f45a7e50803c38b5ad959033a1f1a69ad10f5",
++  "org/apache/commons/codec/language/bm/gen_exact_greek.txt": "b29b40a7b7daeb83d036340d711caee93c3ad8f029e0b2d5a414fdfad2f370a5",
++  "org/apache/commons/codec/language/bm/gen_exact_greeklatin.txt": "7d33cd43738fa8b0c5c5e55cf53de3b98c8bd9d062934794722957d7900aaf8e",
++  "org/apache/commons/codec/language/bm/gen_exact_hebrew.txt": "b29b40a7b7daeb83d036340d711caee93c3ad8f029e0b2d5a414fdfad2f370a5",
++  "org/apache/commons/codec/language/bm/gen_exact_hungarian.txt": "b29b40a7b7daeb83d036340d711caee93c3ad8f029e0b2d5a414fdfad2f370a5",
++  "org/apache/commons/codec/language/bm/gen_exact_italian.txt": "b29b40a7b7daeb83d036340d711caee93c3ad8f029e0b2d5a414fdfad2f370a5",
++  "org/apache/commons/codec/language/bm/gen_exact_polish.txt": "3eca6c3ec9d38e270a5b3427f2f99f2ce202e143457d9f2212f239abed82488c",
++  "org/apache/commons/codec/language/bm/gen_exact_portuguese.txt": "b29b40a7b7daeb83d036340d711caee93c3ad8f029e0b2d5a414fdfad2f370a5",
++  "org/apache/commons/codec/language/bm/gen_exact_romanian.txt": "b29b40a7b7daeb83d036340d711caee93c3ad8f029e0b2d5a414fdfad2f370a5",
++  "org/apache/commons/codec/language/bm/gen_exact_russian.txt": "b5755d74a1a6bb7734c008327b89d30f626817cc558063003cac58f4d4281e44",
++  "org/apache/commons/codec/language/bm/gen_exact_spanish.txt": "bd8397a91ced92434478b7a72435b723d0ef6d19306726eaca3b15eb135a7b86",
++  "org/apache/commons/codec/language/bm/gen_exact_turkish.txt": "b29b40a7b7daeb83d036340d711caee93c3ad8f029e0b2d5a414fdfad2f370a5",
++  "org/apache/commons/codec/language/bm/gen_hebrew_common.txt": "2a5076bfb41edd92c1802472c4595fae6ba1b1cb07e88be6bb1532a9ad6df8f6",
++  "org/apache/commons/codec/language/bm/gen_lang.txt": "cbc7a4cf7bf28a6bfc4a1804eaae511125f459f2a73da4c1c33b1ca9f58aabdb",
++  "org/apache/commons/codec/language/bm/gen_languages.txt": "2f9791b7e6af20f6db3851228f8ce0fc644d6aebd78f4fbb481f08ba9ef418c5",
++  "org/apache/commons/codec/language/bm/gen_rules_any.txt": "0c68d4586031f5ffbd0d2b1db69703364cd625041c95fefff7dc537d8e9493d8",
++  "org/apache/commons/codec/language/bm/gen_rules_arabic.txt": "40e0ffe5ad4738195a8cf2f2f5dc75ddf30de275088fed8a0b44c39d52fced87",
++  "org/apache/commons/codec/language/bm/gen_rules_cyrillic.txt": "9c46ec82bc8ebeebb65c6eaa7508b211a2660a4b27feeee84a0144e156c33881",
++  "org/apache/commons/codec/language/bm/gen_rules_czech.txt": "fd599570ef65d3e666d99a9956760c5931c092e6a185aafca669bee840648752",
++  "org/apache/commons/codec/language/bm/gen_rules_dutch.txt": "fc3c9c37e3b0ee49761577dba858c40013a52eb96113e3bad3002a55fd8ab2bd",
++  "org/apache/commons/codec/language/bm/gen_rules_english.txt": "a83f59bc1f4047e6ea39d086b51c50791c7a9274d0ed9af58105d3a7808e9733",
++  "org/apache/commons/codec/language/bm/gen_rules_french.txt": "5231ed6755efaf78fc8fef4ad37a3815563dedbb2487180238539373cad130aa",
++  "org/apache/commons/codec/language/bm/gen_rules_german.txt": "898c39ae4b1a4507fc49ec439eae56ae3095eb771cf825294b8472d4988198f1",
++  "org/apache/commons/codec/language/bm/gen_rules_greek.txt": "26a0c5afe1dc44bea8e7daa8d9e2ead09e4944be48ec5b1e6f6d3a21af0bf769",
++  "org/apache/commons/codec/language/bm/gen_rules_greeklatin.txt": "0d53c3da7e26a9dd578822cad4a5c800961bab18f11047fa03d3c4437078df12",
++  "org/apache/commons/codec/language/bm/gen_rules_hebrew.txt": "825649ec840dc56a261d31de4f8610924d882976848ec4c2221b831e9f47630b",
++  "org/apache/commons/codec/language/bm/gen_rules_hungarian.txt": "601604d1d7a4fbb6c0f2590a68cffd442bcd058ad2a864941ec4f890a8bd35d9",
++  "org/apache/commons/codec/language/bm/gen_rules_italian.txt": "1b9bc302a22487d3a1f9c41f9e03dcea531415fdf8b47416b5d71d46add421c3",
++  "org/apache/commons/codec/language/bm/gen_rules_polish.txt": "ac865f8d8a0c33603a008a7c165f1f4b67405d03a899cc10a1c711ef2af98381",
++  "org/apache/commons/codec/language/bm/gen_rules_portuguese.txt": "4dc70217d99778c06230ea057a365bba63de650dd3c659a42089649c6d858f14",
++  "org/apache/commons/codec/language/bm/gen_rules_romanian.txt": "d15ac22b919c73e4110a6204377c22bbfc17304ae3ad3cc5324dba7958838a23",
++  "org/apache/commons/codec/language/bm/gen_rules_russian.txt": "94d1e94014397567780ad1d2fee2bbaf45bd5bffdd5e70e8213460b0c9dd1f30",
++  "org/apache/commons/codec/language/bm/gen_rules_spanish.txt": "858c3416959906c27be47af24bf9f7124c18e9e248f837cb18259472535bbe1a",
++  "org/apache/commons/codec/language/bm/gen_rules_turkish.txt": "5359ed5e371fa3dfdf6a1092ef60e486c19335cc64f2242941254aff3c77d25c",
++  "org/apache/commons/codec/language/bm/lang.txt": "05987a68044246aa19eabb6abc5a6d9bd066cb250b7fdc95ae9672b7389dc91e",
++  "org/apache/commons/codec/language/bm/sep_approx_any.txt": "3a1bf1b95e822005e681338bbdfbb215e1d97914b7266bf05ef0d0a446a40eb8",
++  "org/apache/commons/codec/language/bm/sep_approx_common.txt": "d6c2c3f78edfa2c6cb1ce5f28db9b78856f7afe9d413886acd94b83e9426b2b7",
++  "org/apache/commons/codec/language/bm/sep_approx_french.txt": "b29b40a7b7daeb83d036340d711caee93c3ad8f029e0b2d5a414fdfad2f370a5",
++  "org/apache/commons/codec/language/bm/sep_approx_hebrew.txt": "b29b40a7b7daeb83d036340d711caee93c3ad8f029e0b2d5a414fdfad2f370a5",
++  "org/apache/commons/codec/language/bm/sep_approx_italian.txt": "32771a866c33535716e276df91e314ef14d7d95341b5446cc7de6ffb743e7217",
++  "org/apache/commons/codec/language/bm/sep_approx_portuguese.txt": "c5dcfaf51269b5cf044a4998cf766e94cb421b1cccd559369dab969ad3bd5df1",
++  "org/apache/commons/codec/language/bm/sep_approx_spanish.txt": "c5dcfaf51269b5cf044a4998cf766e94cb421b1cccd559369dab969ad3bd5df1",
++  "org/apache/commons/codec/language/bm/sep_exact_any.txt": "180bb93c3a2b7a8ebf7d31622f1b3fea9d9f4740417006dec1aa56f9a1c98f0b",
++  "org/apache/commons/codec/language/bm/sep_exact_approx_common.txt": "8edad68e8dc23fd804eda8a4a9cbd1fc065ac9ce199a6659f5d581888ccded73",
++  "org/apache/commons/codec/language/bm/sep_exact_common.txt": "c51b7e15a3658a17ff1f14a81231a0f11edfdf1087750582b6ce5e148e9c0cc1",
++  "org/apache/commons/codec/language/bm/sep_exact_french.txt": "a800ca90726f8acb459410ff97f0f58c8dcb2aa741b863d40a70fc78f2d6de09",
++  "org/apache/commons/codec/language/bm/sep_exact_hebrew.txt": "b29b40a7b7daeb83d036340d711caee93c3ad8f029e0b2d5a414fdfad2f370a5",
++  "org/apache/commons/codec/language/bm/sep_exact_italian.txt": "b29b40a7b7daeb83d036340d711caee93c3ad8f029e0b2d5a414fdfad2f370a5",
++  "org/apache/commons/codec/language/bm/sep_exact_portuguese.txt": "b29b40a7b7daeb83d036340d711caee93c3ad8f029e0b2d5a414fdfad2f370a5",
++  "org/apache/commons/codec/language/bm/sep_exact_spanish.txt": "b29b40a7b7daeb83d036340d711caee93c3ad8f029e0b2d5a414fdfad2f370a5",
++  "org/apache/commons/codec/language/bm/sep_hebrew_common.txt": "a6e6b511d26184fffbbdeb885ace1c7c079632030096cc58d6f07241140e7cf7",
++  "org/apache/commons/codec/language/bm/sep_lang.txt": "e63319156c076f8d60e944e5f998729f079316abd8e5c2f63e67b8de57fba69f",
++  "org/apache/commons/codec/language/bm/sep_languages.txt": "d14641ca9ff6ac9108fe0062c06ace97de0ce3db31afe6444ed04f5ed037ee8f",
++  "org/apache/commons/codec/language/bm/sep_rules_any.txt": "213cc93cec6caebc316df087b102886ae8b074e392962ca7d3a543054c3228de",
++  "org/apache/commons/codec/language/bm/sep_rules_french.txt": "9b790653651148b5a0f7f2b2e3656ed4abfcef88bef87a23e6c8f1ed64db73b3",
++  "org/apache/commons/codec/language/bm/sep_rules_hebrew.txt": "cab84d00e797da18b5013538bfcdd03f314f4844a1e66179d5e0b26d84567cf7",
++  "org/apache/commons/codec/language/bm/sep_rules_italian.txt": "5b6b18ce04946d8b498822f462b4e24d0eb7ba2779b281261617f77d76573297",
++  "org/apache/commons/codec/language/bm/sep_rules_portuguese.txt": "90312cb45b1875a79a2b00b8314ea0c4dc081a88f83a8d3d8cad25cd847f6edc",
++  "org/apache/commons/codec/language/bm/sep_rules_spanish.txt": "0c5ff307fbdeb0b3e42b0a1f68dd16d8cfeea4d67b1b9b80553d605f151c83fc",
++  "org/apache/commons/codec/language/dmrules.txt": "2081d3acc1c5b5fc6d619f71fd89e9b00219f3f86a963edd2971dded11393c0d",
++  "org/apache/commons/codec/net/BCodec.class": "3c85d81de78f17bf51c60d9eae5161176c84a3b74b21fa5a3399f060ac4c3948",
++  "org/apache/commons/codec/net/PercentCodec.class": "7bc0b8cca010e6236e93fae988e546871ecc3500c736eb91716f9bcd09a5fb88",
++  "org/apache/commons/codec/net/QCodec.class": "49b8830702a7c82fef2750c33c64f9efdc86749ae2734cb65c5c516e6047e960",
++  "org/apache/commons/codec/net/QuotedPrintableCodec.class": "50002d1757b3554133e92b54a5a1982dc3da2fcade4f857c7cf1afb77faeb68e",
++  "org/apache/commons/codec/net/RFC1522Codec.class": "c03dc785de425b895c5a1076cf625272aa12ecf77dd5a51d7d26f7b768ebadda",
++  "org/apache/commons/codec/net/URLCodec.class": "02be162a429c924ca924aa03a35c49fda4cad03c0d4db502ed65076b5a387b75",
++  "org/apache/commons/codec/net/Utils.class": "1d7e787f1848edd9a56374d21e76503f71157027170d29027b7af14f1cde5820"
++ }
++}

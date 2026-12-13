@@ -1,0 +1,576 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7",
+  "title": "codec-xxh32: codec-xxh32 on the prepared inputs",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 21.1s, peak 266.3 MiB (estimated 20m00s, 3.0 GiB); 4 output file(s) changed; not fulfilled: 8 test(s) executed, and the step promised at least 40 (read from log: maven surefire)",
+  "attention": [
+    "step 1 (both) exited as expected and did not keep what it promised: 8 test(s) executed, and the step promised at least 40 (read from log: maven surefire)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/13/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7.json",
+    "sha256": "e7d967450ba5ef44e6e767a298c813dc6d40fc0d275b043253787c61210da68b",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7",
+      "title": "codec-xxh32: codec-xxh32 on the prepared inputs",
+      "description": "A task of the setup proof-follow-ups (request verification/setups/proof-follow-ups/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/d84d027353e74dc459e87c7ee18982e26bf4debb198715e02312b607c5b72744.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "proof-follow-ups"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "codec-xxh32",
+      "batch": {
+        "id": "proof-follow-ups",
+        "row": "codec-xxh32-codec-xxh32",
+        "work": "fa555ac752cd950669a7f628632b00afe502b9310b154822c5828157d84eb722"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/proof-follow-ups-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-13T10:00:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "d84d027353e74dc459e87c7ee18982e26bf4debb198715e02312b607c5b72744"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "3G",
+        "duration": "20m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "both",
+          "run": "mkdir -p verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32 && export ITL_READINESS_OUT=\"$PWD/verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32\" && python3 -I verification/setups/proof-follow-ups/step.py codec-xxh32 both",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "reports": [
+                "reports/**/TEST-*.xml"
+              ],
+              "min": 40
+            }
+          }
+        }
+      ],
+      "outputs": [
+        "verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec-1.13.json",
+        "verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec-1.14.json",
+        "verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec/1.13/inventory.json",
+        "verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec/1.14/inventory.json"
+      ]
+    }
+  },
+  "sourceCommit": "6c2b45fce06fb2156b59a8b6b8ce42b236d2ed14",
+  "runnerRoles": {
+    "source": "6c2b45fce06fb2156b59a8b6b8ce42b236d2ed14",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "914a43efe7f994d4ee8ca07c91af32c595d5ad5f",
+        "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "d84d027353e74dc459e87c7ee18982e26bf4debb198715e02312b607c5b72744",
+          "bundleDigest": "99515172f9e17ba6094b38e2215551d533daac3ff074219e057cf7ba862791e0",
+          "resolvedBy": {
+            "job": "20261213-113914-resolve-d84d027353e7-codec-xxh32-both-si",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "914a43efe7f994d4ee8ca07c91af32c595d5ad5f",
+        "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-13T11:44:31+00:00",
+  "finishedAt": "2026-12-13T11:45:07+00:00",
+  "wallSeconds": 36.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1591395,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+      "commit": "914a43efe7f994d4ee8ca07c91af32c595d5ad5f",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 4800.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 1200.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 279273472,
+    "wallSeconds": 21.1,
+    "cpuSeconds": 33.0,
+    "memoryOfEstimate": 0.09,
+    "durationOfEstimate": 0.02
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "both",
+      "run": "mkdir -p verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32 && export ITL_READINESS_OUT=\"$PWD/verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32\" && python3 -I verification/setups/proof-follow-ups/step.py codec-xxh32 both",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 4800.0,
+      "cancelled": false,
+      "wallSeconds": 21.057,
+      "cpuSeconds": 33.044,
+      "cpuThrottledSeconds": 8.318,
+      "peakMemoryBytes": 279273472,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-both.log",
+        "lines": 227,
+        "bytes": 25967,
+        "sha256": "25c792a0eb38eb546b3bbaa2d379aba228c65ed4d00f593af0f3bcfbc2ac9003",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Running org.apache.commons.codec.digest.XXHash32Test",
+        "[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.038 s -- in org.apache.commons.codec.digest.XXHash32Test",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  1.338 s",
+        "[INFO] Finished at: 2026-12-13T11:45:07Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "PASS upstream-xxhash32test-1.14-ran: {\"tests\": 6, \"failures\": 0, \"errors\": 0, \"skipped\": 0}",
+        "+ /home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javac --release 8 -d /srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7.001.ed7605/work/.pfu-work/codec-smoke-1.14/out -cp /srv/in-the",
+        "",
+        "warning: [options] source value 8 is obsolete and will be removed in a future release",
+        "warning: [options] target value 8 is obsolete and will be removed in a future release",
+        "warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.",
+        "3 warnings",
+        "+ /home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java -cp /srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7.001.ed7605/work/.pfu-work/codec-smoke-1.14/out:/srv/in-the-loop/proof-data",
+        "{\"checks\":{\"scalar-empty-seed0-is-official-vector\":true,\"codec-empty-seed0-is-official-vector\":true,\"len15-seed0-equals-unsigned-scalar\":true,\"len15-seed0-second-read-unchanged\":true,\"len15-seed0-reset-gives-empty-digest\":true,\"len17-seed0-equals-unsigned-scalar\":true,\"len17-seed0-second-read-unchan",
+        "PASS 1.14-smoke-ran: exit 0",
+        "PASS 1.14-codec-empty-seed0-is-official-vector",
+        "PASS 1.14-len15-seed-1-equals-unsigned-scalar",
+        "PASS 1.14-len15-seed-1-reset-gives-empty-digest",
+        "PASS 1.14-len15-seed-1-second-read-unchanged",
+        "PASS 1.14-len15-seed0-equals-unsigned-scalar",
+        "PASS 1.14-len15-seed0-reset-gives-empty-digest",
+        "PASS 1.14-len15-seed0-second-read-unchanged",
+        "PASS 1.14-len17-seed-1-equals-unsigned-scalar",
+        "PASS 1.14-len17-seed-1-reset-gives-empty-digest",
+        "PASS 1.14-len17-seed-1-second-read-unchanged",
+        "PASS 1.14-len17-seed0-equals-unsigned-scalar",
+        "PASS 1.14-len17-seed0-reset-gives-empty-digest",
+        "PASS 1.14-len17-seed0-second-read-unchanged",
+        "PASS 1.14-scalar-empty-seed0-is-official-vector",
+        "PASS 1.14-subject-loaded-from-released-jar: file:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7.001.ed7605/work/verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec/1.14/",
+        "PASS step-completed",
+        "codec-xxh32 both: passed"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "log: maven surefire",
+          "runs": 2,
+          "suites": [],
+          "executed": 8,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 40
+          },
+          "unmet": [
+            "8 test(s) executed, and the step promised at least 40 (read from log: maven surefire)"
+          ]
+        }
+      ],
+      "unmet": [
+        "8 test(s) executed, and the step promised at least 40 (read from log: maven surefire)"
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec-1.13.json",
+      "change": "added",
+      "bytes": 7867,
+      "sha256": "2b6789dd5768a19aa4230eb18f22ef9a6dc8e007c143eadd63a570433f23d5b3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec-1.14.json",
+      "change": "added",
+      "bytes": 7864,
+      "sha256": "f8b7a350585a91df6121a5126556232346f538293371eaf8ba7a894dd966ca32",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec/1.13/inventory.json",
+      "change": "added",
+      "bytes": 30278,
+      "sha256": "f91512764b865794e8405228b368f938abaf9900bf6ada7d2f026aff21fa1d73",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec/1.14/inventory.json",
+      "change": "added",
+      "bytes": 30422,
+      "sha256": "a16aca6ae0d152b4efdb67808aa81da866cdd8f80baac08505ba46140be0aab2",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-13T11:46:26+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec-1.13.json",
+      "verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec-1.14.json",
+      "verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec/1.13/inventory.json",
+      "verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec/1.14/inventory.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "f17b2f36b4bbeb8ed096d24c974bfbbfdc5a19167d0aef3a16e9feebe094f22f",
+    "disk": {
+      "resultBytes": 266240,
+      "retainedBytes": 3431768064
+    }
+  },
+  "attempt": {
+    "id": "20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7.001.ed7605",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7/001-ed7605",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "d84d027353e74dc459e87c7ee18982e26bf4debb198715e02312b607c5b72744",
+      "view": "/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7.001.ed7605/readiness/d84d027353e74dc4",
+      "env": "PFU_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7.001.ed7605/readiness/d84d027353e74dc4/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7.001.ed7605/readiness/d84d027353e74dc4/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7/20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7.001.ed7605/readiness/d84d027353e74dc4/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "99515172f9e17ba6094b38e2215551d533daac3ff074219e057cf7ba862791e0",
+      "receiptAt": "2026-12-13T11:44:08+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/beyond-jbmc/gnupg/pubring.kbx",
+          "verified": true,
+          "sha256": "7c2ce87bc5adb7bf5f369b22f2af152de9be735957b0dd87eb7db04a04897ff6",
+          "files": 1,
+          "bytes": 38570
+        },
+        {
+          "path": "~/.cache/in-the-loop/beyond-jbmc/keys/central/commons-codec",
+          "verified": true,
+          "sha256": "ad5c34cf0ccf9e4d7ca6a6f3a7684159459b7f346000c82275255dfb126b625c",
+          "files": 12,
+          "bytes": 3874
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-codec-full.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261213-113914-resolve-d84d027353e7-codec-xxh32-both-si",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 14.9,
+  "declared": [
+    {
+      "path": "verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec-1.13.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7.001.ed7605"
+    },
+    {
+      "path": "verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec-1.14.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7.001.ed7605"
+    },
+    {
+      "path": "verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec/1.13/inventory.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7.001.ed7605"
+    },
+    {
+      "path": "verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec/1.14/inventory.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7.001.ed7605"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "promise",
+        "step": 1,
+        "why": "8 test(s) executed, and the step promised at least 40 (read from log: maven surefire)"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 6271.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 36.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 14.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 21.1,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 33.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 21.1
+    },
+    "queue": {
+      "writtenAt": "2026-12-13T11:35:51+00:00",
+      "announcedAt": "2026-12-13T11:37:01+00:00",
+      "seenAt": "2026-12-13T11:41:45+00:00",
+      "admittedAt": "2026-12-13T11:44:31+00:00",
+      "startedAt": "2026-12-13T11:44:31+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 70.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 284.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 166.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 520.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261213-113914-resolve-d84d027353e7-codec-xxh32-both-si for readiness d84d027353e7 has not finished",
+          "at": "2026-12-13T11:41:48+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261213T114507Z-8733384bd8cb5e3c",
+      "outputs": "20261213T114507Z-911037c8bbfb757d",
+      "diff": "20261213T114507Z-9426021162685d63",
+      "workdir": "20261213T114513Z-8672310bf93ca794"
+    }
+  },
+  "storage": {
+    "allocation": "20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7.001.ed7605",
+    "generation": "e482e6c1e39ae003a36bc361c5a4af00",
+    "access": "ordinary",
+    "review": {
+      "members": 1482,
+      "bytes": 32779908,
+      "allocation": "ea42a6b01b5ffb90d1272c0b2ef3b599",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 329234489344,
+    "peakBytes": 3431743488,
+    "endBytes": 3431743488,
+    "retainedBytes": 3431743488,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3431723008,
+        "bytes": 3431723008,
+        "inodes": 136848
+      }
+    }
+  }
+}
