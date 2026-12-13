@@ -1,0 +1,56 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "jvmcontract-18-deploy",
+  "title": "Measure both deployment inventory readers on real Jackson upgrades",
+  "created": "2026-12-13T09:18:29+00:00",
+  "template": {
+    "title": "Compare every {row} method in Python and Rust",
+    "description": "Bind each original Jackson deployment and compare the selected providers, class digests, method access, normalized fingerprints, instruction counts, flags for class review and exact direct call sets on both sides.",
+    "purpose": "verify",
+    "workload": "verification",
+    "case": "jvmcontract-18",
+    "labels": {
+      "capability": [
+        "jvmcontract:deploy-diff"
+      ]
+    },
+    "environment": {
+      "network": "none"
+    },
+    "needs": [
+      {
+        "readiness": "947b8166d20837c0694832b6ab34c91e6370fcd5f0c84643040d7ada9f6d1d90"
+      }
+    ],
+    "requires": [
+      "java",
+      "javac",
+      "jvmcontract"
+    ],
+    "resources": {
+      "cpus": 2,
+      "memory": "5G",
+      "duration": "5m",
+      "timeout": "20m",
+      "disk": "3G"
+    },
+    "steps": [
+      {
+        "name": "deployment inventory parity",
+        "phase": "other",
+        "run": "python3 verification/experiments/jvmcontract-18/deploy_bench.py {row}"
+      }
+    ],
+    "outputs": [
+      "verification/experiments/jvmcontract-18/diff/{row}.json"
+    ]
+  },
+  "rows": [
+    {
+      "row": "jackson-1698"
+    },
+    {
+      "row": "jackson-1772"
+    }
+  ]
+}

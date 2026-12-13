@@ -62,6 +62,7 @@ import argparse
 import hashlib
 import json
 import posixpath
+import os
 import re
 import shlex
 import subprocess
@@ -149,6 +150,13 @@ def descriptor_parameters(descriptor: str) -> list[str] | None:
     (`(Ljava/lang/String;[I)V` gives `["java.lang.String", "int[]"]`); None if it is not a descriptor."""
     if not descriptor.startswith("(") or ")" not in descriptor:
         return None
+    if os.environ.get("JVMCONTRACT") or (REPO / "lib/target/release/jvmcontract").is_file():
+        try:
+            from targets import jvm_inspect
+            if parsed := jvm_inspect.descriptor(descriptor):
+                return parsed["parameterTypes"]
+        except (ImportError, ValueError):
+            pass
     inside, out, i = descriptor[1:descriptor.index(")")], [], 0
     while i < len(inside):
         dims = 0

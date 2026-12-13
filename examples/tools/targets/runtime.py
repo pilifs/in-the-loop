@@ -83,7 +83,7 @@ from pathlib import Path
 
 from checker_output import decode as _outcomes
 from targets import recipes
-from targets import class_binding, interfaces, runtime_jar, runtime_jdk, runtime_maven, runtime_upstream, sidecar, upstream_artifact
+from targets import class_binding, interfaces, jvm_inspect as runtime_jar, runtime_jdk, runtime_maven, runtime_upstream, sidecar, upstream_artifact
 from targets.interfaces import RUNTIME, Artifact, PreparedTarget, Unsupported
 
 HERE = Path(__file__).resolve().parent
@@ -2142,8 +2142,20 @@ def _run_verifier(plan, prepared, workdir, *, before_launch, timeout, certify_lr
             "commits": {r: p.commit for r, (_, p, _) in sides.items()},
             "environment": {k: v for k, v in env.items() if k != "PATH"}, "cwd": "the attempt directory"})
         if plan.kind == "equivalence":
-            identities["classes"] = _class_dirs(sides, workdir, attempt, invocation.classpaths, logical,
-                                                 invocation.entries if logical is not None else None)
+            if logical and all(info.get("directJarEquivalence") and info.get("manifest") != "ambiguous"
+                               for info in logical.values()):
+                command = list(argv)
+                identities["classes"] = {}
+                for revision, flag in zip(plan.revisions, ("--before","--after"), strict=True):
+                    jar = invocation.classpaths[revision][0]
+                    selected = f"prepare/{revision}/{jar['path']}"
+                    command[command.index(flag)+1] = selected
+                    identities["classes"][revision] = dict(jar=selected, sha256=jar["sha256"],
+                                                            entries=len(logical[revision]["entries"]))
+                argv = tuple(command)
+            else:
+                identities["classes"] = _class_dirs(sides, workdir, attempt, invocation.classpaths, logical,
+                                                     invocation.entries if logical is not None else None)
         if recipe.correspondence:
             identities["scope"].update(label="adapter", adapter=recipe.correspondence)
             identities["scope"]["meaning"] = recipe.correspondence["mapping"]

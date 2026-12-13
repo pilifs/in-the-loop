@@ -1,5 +1,5 @@
 """Select external readbacks from a changed public operation or a virtual self-call on its concrete receiver."""
-from targets import entry_discovery, runtime_jar
+from targets import entry_discovery, jvm_inspect as runtime_jar
 from targets.change_inventory import digest, entry_name, instructions
 
 POLICY = "original external boundary/v1"

@@ -456,9 +456,30 @@ enum Command {
         #[arg(long, default_value = "-")]
         request: String,
     },
+    /// Compare effective and physical class definitions and normalized method bodies.
+    DeployDiff {
+        /// Classpath entries in runtime order. Repeat the option for more providers.
+        #[arg(long, required=true)]
+        before: Vec<PathBuf>,
+        #[arg(long, required=true)]
+        after: Vec<PathBuf>,
+        /// Feature release for multi-release selection.
+        #[arg(long)]
+        release: Option<u32>,
+        /// Omit per-side graphs and preservation sites.
+        #[arg(long)]
+        summary: bool,
+        #[arg(long)]
+        json: bool,
+    },
     /// Print the structure of a class file: constant pool size, members, attributes and bytecode.
     Inspect {
-        class_file: PathBuf,
+        /// Inspect a JSON request from this file or stdin.
+        #[arg(long, requires = "json")]
+        batch: bool,
+        #[arg(long)]
+        json: bool,
+        class_file: Option<PathBuf>,
         /// Also disassemble each method.
         #[arg(long)]
         code: bool,
@@ -1492,7 +1513,31 @@ fn run(cli: Cli) -> Result<i32, Error> {
             println!("{}", serde_json::to_string_pretty(&jvmcontract::class_bindings::answer(&request)?).map_err(|e| Error::new(e.to_string()))?);
             Ok(0)
         }
-        Command::Inspect { class_file, code } => {
+        Command::DeployDiff { before, after, release, summary, json } => {
+            let result = jvmcontract::deploy_diff::compare(&before,&after,release,summary)?;
+            if json { println!("{result}"); }
+            else {
+                for item in result["methods"].as_array().unwrap() {
+                    println!("{}  {}",item["change"].as_str().unwrap(),item["method"].as_str().unwrap());
+                }
+            }
+            Ok(0)
+        }
+        Command::Inspect { batch, json, class_file, code } => {
+            if json {
+                let request = if batch {
+                    let input = match class_file.as_deref() {
+                        Some(file) if file != std::path::Path::new("-") => std::fs::read_to_string(file)?,
+                        _ => std::io::read_to_string(std::io::stdin())?,
+                    };
+                    serde_json::from_str(&input).map_err(|e| Error::new(format!("invalid inspect request: {e}")))?
+                } else {
+                    jvmcontract::class_inspect::Query { files: vec![class_file.ok_or_else(|| Error::new("give a class file or --batch"))?], ..Default::default() }
+                };
+                println!("{}", jvmcontract::class_inspect::answer(&request)?);
+                return Ok(0);
+            }
+            let class_file = class_file.ok_or_else(|| Error::new("give a class file or --batch --json"))?;
             let bytes = std::fs::read(&class_file)?;
             let class = jvmcontract::classfile::ClassFile::parse(&bytes)?;
             print!("{}", jvmcontract::classfile::describe(&class, code)?);

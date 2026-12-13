@@ -83,7 +83,7 @@ pub fn answer(request: &Request) -> Result<Value, Error> {
             let Some((manifest, logical)) = cp.logical_entries(index) else {
                 return Err(Error::new(format!("side {name}: class path entry {index} is not a JAR")));
             };
-            entries.insert(index.to_string(), json!({ "manifest": manifest, "entries": logical }));
+            entries.insert(index.to_string(), json!({ "manifest": manifest, "entries": logical, "directJarEquivalence": true }));
         }
         let mut side_answer = json!({ "bindings": bindings, "entries": entries });
         if !side.resources.is_empty() {

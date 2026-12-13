@@ -649,6 +649,14 @@ impl ClassPath {
         self.jdk.as_ref()
     }
 
+    pub(crate) fn bootstrap_bytes(&self, name: &str) -> Result<Option<Vec<u8>>, Error> {
+        match (&self.jdk, &self.legacy_boot) {
+            (Some(jdk), _) => jdk.read_class(name),
+            (_, Some(boot)) => boot.read(&format!("{name}.class")),
+            _ => Ok(None),
+        }
+    }
+
     pub fn has_jdk(&self) -> bool {
         self.jdk.is_some() || self.legacy_boot.is_some()
     }
@@ -1051,11 +1059,7 @@ impl ClassPath {
                 return Ok(Some(Loaded { class: Rc::new(class), origin: Origin::Application }));
             }
         }
-        let bytes = match (&self.jdk, &self.legacy_boot) {
-            (Some(jdk), _) => jdk.read_class(name)?,
-            (_, Some(boot)) => boot.read(&format!("{name}.class"))?,
-            _ => None,
-        };
+        let bytes = self.bootstrap_bytes(name)?;
         if let Some(bytes) = bytes {
             let class = ClassFile::parse(&bytes).map_err(|e| Error::new(format!("{name} in the JDK image: {e}")))?;
             if class.name != name { return Err(Error::new(format!("bootstrap class {} stored as {name}", class.name))); }

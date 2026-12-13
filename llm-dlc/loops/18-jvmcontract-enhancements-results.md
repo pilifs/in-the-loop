@@ -110,6 +110,13 @@ python3 verification/experiments/jvmcontract-18/pr_gates.py json-1083-fragment
 
 Archive job `20261213-090847-jvmcontract-18-archi-xtable-ec54ce82` compares both orders of native and Python processing against the original [XTable fix bundle](../../verification/experiments/jvmcontract-18/xtable.json). [Measurement protocol](../../verification/experiments/jvmcontract-18/archive_bench.py)
 
+Archive implementation `802a9e555557fca614b4aa41f8f3292de850c9fb` passed the 65,536-entry ZIP64 test, corrupt and duplicate member refusals, canonical Unicode parity, ordered manifest and service lookup, JAR relocation and overloaded gap roots. Run `a24822ebb2124253bc2f1987d51c5b7d` passed 3,351 checks across 189 targets, with 19 skips.
+
+[Deployment measurements](../../verification/experiments/jvmcontract-18/deploy.manifest.json) use the same readiness receipt as the PR gates. They compare bytecode inventories only and run no claims.
+
+- Jackson 1698 `20261213-091829-jvmcontract-18-deplo-jackson-1698-cb5ea778`
+- Jackson 1772 `20261213-091829-jvmcontract-18-deplo-jackson-1772-ed1cb125`
+
 ## Stopping point
 
 Open. Matched measurements, migration work and watcher landing are outstanding. The original failed PR proofs remain closed for this run. Later code changes and unit controls do not upgrade these results.
