@@ -1,0 +1,53 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-lz4-java-181-39dcb2b5bb15",
+  "title": "Fix the implementation of StreamingXXHash32.asChecksum()",
+  "created": "2026-12-13T17:44:30.123280+00:00",
+  "submitted": {
+    "by": "Proof Workflow"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "pr-lz4-java-181-39dcb2b5bb15"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "pr-181-original-archives",
+      "override": {
+        "title": "pr-181: original-archives on the prepared inputs",
+        "case": "pr-181",
+        "description": "A task of the setup pr-lz4-java-181-39dcb2b5bb15 (request verification/setups/pr-lz4-java-181-39dcb2b5bb15/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/b37e72fefcc983625549890c1284a6b55a50bf0f72ed92ef84e8819e6c01feee.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "b37e72fefcc983625549890c1284a6b55a50bf0f72ed92ef84e8819e6c01feee"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "inventory",
+            "run": "mkdir -p verification/setups/pr-lz4-java-181-39dcb2b5bb15/out/pr-181/original-archives && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-lz4-java-181-39dcb2b5bb15/out/pr-181/original-archives\" && python3 -I verification/setups/pr-lz4-java-181-39dcb2b5bb15/stage.py",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/pr-lz4-java-181-39dcb2b5bb15/out/pr-181/original-archives/artifacts-parent.json",
+          "verification/setups/pr-lz4-java-181-39dcb2b5bb15/out/pr-181/original-archives/artifacts-fix.json"
+        ],
+        "resources": {
+          "cpus": 1,
+          "memory": "1G",
+          "duration": "2m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    }
+  ]
+}

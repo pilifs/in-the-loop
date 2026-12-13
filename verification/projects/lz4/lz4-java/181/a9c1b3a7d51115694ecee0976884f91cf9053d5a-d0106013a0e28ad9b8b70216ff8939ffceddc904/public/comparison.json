@@ -1,0 +1,228 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/lz4/lz4-java/pull/181",
+  "revisions": {
+    "parent": "a9c1b3a7d51115694ecee0976884f91cf9053d5a",
+    "fix": "d0106013a0e28ad9b8b70216ff8939ffceddc904"
+  },
+  "entry": "net.jpountz.xxhash.StreamingXXHash32",
+  "questions": [
+    {
+      "id": "unsigned",
+      "role": "Intent",
+      "basis": "Each entry pairs Integer.toUnsignedLong(stream.getValue()) with the view. Example 649 supplies an independent scalar in the companion matrix.",
+      "control": "zero",
+      "expected": {
+        "parent": {
+          "return": "cf65b03e/0f65b03e,c671e7b8/0671e7b8,02cc5d05/02cc5d05,cf65b03e/0f65b03e,663e9a55/063e9a55,02cc5d05/02cc5d05,cf65b03e/0f65b03e"
+        },
+        "fix": {
+          "return": "cf65b03e/cf65b03e,c671e7b8/c671e7b8,02cc5d05/02cc5d05,cf65b03e/cf65b03e,663e9a55/663e9a55,02cc5d05/02cc5d05,cf65b03e/cf65b03e"
+        }
+      },
+      "args": [
+        "view",
+        "0"
+      ],
+      "history": "Seed zero. Through the view update with 0x100, append 01 on the stream, reset the view, append 00 on the stream, append 01 02 through a slice on the view, reset the stream and update the view with a slice containing 00.",
+      "prediction": "The view should return all 32 bits of the underlying stream as an unsigned long after each operation. The base drops the high nibble.",
+      "refutation": "Any change to the stream result or a view value that differs from the unsigned stream on the submitted revision."
+    },
+    {
+      "id": "zero",
+      "role": "Control",
+      "basis": "The digest begins with zero, so masking four high bits cannot change it.",
+      "control": "zero",
+      "expected": {
+        "parent": {
+          "return": "002e0d32/002e0d32,002e0d32/002e0d32"
+        },
+        "fix": {
+          "return": "002e0d32/002e0d32,002e0d32/002e0d32"
+        }
+      },
+      "args": [
+        "zero"
+      ],
+      "history": "Seed zero, byte 07 via int, reset underlying stream, repeat via a slice.",
+      "prediction": "Both update forms agree on the same low digest.",
+      "refutation": "Either pair differs."
+    },
+    {
+      "id": "round-trip",
+      "role": "Remaining defect",
+      "basis": "The writer seed is 0x9747b28c. For byte 00 the scalar gives ba2acfb9 and the historical header holds 0a2acfb9. The submitted one-argument reader delegates to the unwrapped decompressor overload.",
+      "control": "explicit-first",
+      "expected": {
+        "parent": {
+          "return": "0a2acfb9,equal:1"
+        },
+        "fix": {
+          "return": "0a2acfb9,Stream is corrupted@261"
+        }
+      },
+      "args": [
+        "single",
+        "0",
+        "default"
+      ],
+      "history": "Default writer, one byte 00, single, reader default.",
+      "prediction": "The submitted default reader rejects the valid output of its own default writer after one close.",
+      "refutation": "The base rejects the block, the header changes or the submitted reader returns all expected bytes."
+    },
+    {
+      "id": "double-close",
+      "role": "Remaining defect",
+      "basis": "The writer seed is 0x9747b28c. For byte 00 the scalar gives ba2acfb9 and the historical header holds 0a2acfb9. The submitted one-argument reader delegates to the unwrapped decompressor overload.",
+      "control": "explicit-first",
+      "expected": {
+        "parent": {
+          "return": "0a2acfb9,equal:1"
+        },
+        "fix": {
+          "return": "0a2acfb9,Stream is corrupted@261"
+        }
+      },
+      "args": [
+        "double-close",
+        "0",
+        "default"
+      ],
+      "history": "Default writer, one byte 00, double-close, reader default.",
+      "prediction": "The same valid block fails after closing the writer twice.",
+      "refutation": "The base rejects the block, the header changes or the submitted reader returns all expected bytes."
+    },
+    {
+      "id": "concatenated",
+      "role": "Remaining defect",
+      "basis": "The writer seed is 0x9747b28c. For byte 00 the scalar gives ba2acfb9 and the historical header holds 0a2acfb9. The submitted one-argument reader delegates to the unwrapped decompressor overload.",
+      "control": "explicit-first",
+      "expected": {
+        "parent": {
+          "return": "0a2acfb9,equal:1"
+        },
+        "fix": {
+          "return": "0a2acfb9,Stream is corrupted@261"
+        }
+      },
+      "args": [
+        "concatenate",
+        "0",
+        "default"
+      ],
+      "history": "Default writer, one byte 00, concatenate, reader default. Append an independent stream containing 01.",
+      "prediction": "The default reader should return the first byte and EOF. It rejects the first stream before reaching the second.",
+      "refutation": "The base rejects the block, the header changes or the submitted reader returns all expected bytes."
+    },
+    {
+      "id": "decompressor",
+      "role": "Remaining defect",
+      "basis": "The writer seed is 0x9747b28c. For byte 00 the scalar gives ba2acfb9 and the historical header holds 0a2acfb9. The submitted one-argument reader delegates to the unwrapped decompressor overload.",
+      "control": "explicit-first",
+      "expected": {
+        "parent": {
+          "return": "0a2acfb9,equal:1"
+        },
+        "fix": {
+          "return": "0a2acfb9,Stream is corrupted@261"
+        }
+      },
+      "args": [
+        "single",
+        "0",
+        "decompressor"
+      ],
+      "history": "Default writer, one byte 00, single, reader decompressor.",
+      "prediction": "The overload taking a safe decompressor makes the same checksum rejection.",
+      "refutation": "The base rejects the block, the header changes or the submitted reader returns all expected bytes."
+    },
+    {
+      "id": "explicit-first",
+      "role": "Control",
+      "basis": "The boolean overload preserves the 28-bit checksum in both versions.",
+      "control": "explicit-first",
+      "expected": {
+        "parent": {
+          "return": "0a2acfb9,equal:1"
+        },
+        "fix": {
+          "return": "0a2acfb9,equal:1"
+        }
+      },
+      "args": [
+        "single",
+        "0",
+        "first"
+      ],
+      "history": "Default writer, byte 00, boolean reader set to true.",
+      "prediction": "Explicit stopOnEmptyBlock=true accepts the default output.",
+      "refutation": "Any rejection, extra bytes or changed header."
+    },
+    {
+      "id": "explicit-all",
+      "role": "Control",
+      "basis": "Skipping the first terminator should yield exactly two bytes.",
+      "control": "explicit-all",
+      "expected": {
+        "parent": {
+          "return": "0a2acfb9,equal:2"
+        },
+        "fix": {
+          "return": "0a2acfb9,equal:2"
+        }
+      },
+      "args": [
+        "concatenate",
+        "0",
+        "all"
+      ],
+      "history": "Concatenate independent streams containing 00 and 01.",
+      "prediction": "The boolean false overload returns both payloads in order.",
+      "refutation": "Rejection or any missing or added byte."
+    },
+    {
+      "id": "wrong",
+      "role": "Control",
+      "basis": "The checksum now differs even after both sides mask the high nibble.",
+      "control": "wrong",
+      "expected": {
+        "parent": {
+          "return": "0a2acfb8,Stream is corrupted@261"
+        },
+        "fix": {
+          "return": "0a2acfb8,Stream is corrupted@261"
+        }
+      },
+      "args": [
+        "wrong",
+        "0",
+        "first"
+      ],
+      "history": "Flip bit zero at offset 17, then use the boolean true reader.",
+      "prediction": "Both boolean readers detect a wrong low bit.",
+      "refutation": "Any valid read or an error before checksum comparison."
+    },
+    {
+      "id": "low",
+      "role": "Control",
+      "basis": "At the writer seed the unsigned and 28-bit words both equal 061f730c.",
+      "control": "low",
+      "expected": {
+        "parent": {
+          "return": "061f730c,equal:1"
+        },
+        "fix": {
+          "return": "061f730c,equal:1"
+        }
+      },
+      "args": [
+        "single",
+        "12",
+        "default"
+      ],
+      "history": "One byte 0c, default writer and reader.",
+      "prediction": "The default round-trip works with a zero top nibble.",
+      "refutation": "A rejected block, different bytes or changed header."
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "schema": "itl-setup-record/v1",
+  "batch": "proof-follow-ups-tip",
+  "request": "verification/setups/proof-follow-ups-tip/request.json",
+  "folder": "verification/setups/proof-follow-ups-tip",
+  "askedBy": "Domain agent of proof-follow-ups-brief, new upstream tip after the dated setup pin",
+  "lock": {
+    "path": "verification/setups/proof-follow-ups-tip/input-lock.json",
+    "state": "pinned",
+    "entries": 4
+  },
+  "resolveFrom": [
+    "file://~/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/"
+  ],
+  "asked": [
+    {
+      "case": "jackson-2x",
+      "source": "jackson-core",
+      "revisions": {
+        "tip": "89da16dd1a3eaab702d911b10a949aecac8d78ed"
+      },
+      "task": "jackson-tip",
+      "level": "tests-run",
+      "missing": "Only the input pin had been collected. Build the locked revision with the original numeric setup and keep it separate from the November tip.",
+      "askedBy": "proof-follow-ups-2"
+    }
+  ],
+  "ready": [
+    {
+      "case": "jackson-2x",
+      "task": "jackson-tip",
+      "level": "tests-run",
+      "key": "ef1c570893b954bc4cd6e387b144a4be9a3b6af44ffe56d7d571e76599d76572",
+      "operation": "verification/readiness/ef1c570893b954bc4cd6e387b144a4be9a3b6af44ffe56d7d571e76599d76572.json",
+      "job": {
+        "id": "20261213-130034-proof-follow-ups-tip-jackson-2x-jackson-t-062fb0c6",
+        "state": "finished",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/ef1c570893b954bc4cd6e387b144a4be9a3b6af44ffe56d7d571e76599d76572.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 961,
+        "bytes": 107928435,
+        "seconds": 5.034,
+        "reused": 955,
+        "reusedBytes": 107886114,
+        "outside": {
+          "files": 6,
+          "bytes": 42321
+        },
+        "doorAsked": {
+          "questions": 1707,
+          "outside": 746
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0
+      },
+      "testsExecuted": 30,
+      "lock": [
+        "revision:jackson-core@89da16dd1a3eaab702d911b10a949aecac8d78ed",
+        "tool:jdk-21.0.13-9",
+        "tool:maven-3.10.0"
+      ],
+      "bundle": "5a6476a2a08cfc241fb4350fa21d4d060194ce72e57a419852ca626c5d99778d"
+    }
+  ],
+  "withheld": [],
+  "judgments": [],
+  "rely": {
+    "may": [
+      "jackson-2x jackson-tip: ready at `tests-run` by receipt `ef1c570893b9`: the task ran through with no network on the base and the bundle the receipt names, and 30 test(s) executed."
+    ],
+    "mayNot": [
+      "revision `89da16dd1a3eaab702d911b10a949aecac8d78ed` of jackson-core is pinned by its id alone: unsigned (no signature).",
+      "revision `89da16dd1a3eaab702d911b10a949aecac8d78ed` of jackson-core: its Maven wrapper names `https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.11/apache-maven-3.9.11-bin.zip`, which neither the build nor the lock pins: a task that lets the wrapper run takes whatever it is given (name the distribution as a tool with `wrapperOf`)."
+    ]
+  }
+}
