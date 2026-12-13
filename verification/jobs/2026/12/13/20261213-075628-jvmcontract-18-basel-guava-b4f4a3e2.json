@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-075628-jvmcontract-18-basel-guava-b4f4a3e2",
+  "title": "Measure guava before the native checker changes",
+  "description": "Check original classpath digests, then measure the frozen strict invocation. Capture driver and solver times, process RSS and verdict for the paired comparison. A stop stays open.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove"
+    ]
+  },
+  "case": "jvmcontract-18",
+  "batch": {
+    "id": "jvmcontract-18-baseline",
+    "row": "guava",
+    "work": "b4f4a3e2dee31433a5a707d6472a61dfa6efbba82a702f4650e574094933ead4"
+  },
+  "submitted": {
+    "at": "2026-12-13T07:56:28+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "c70c6da8c23984a0068d2a1c743ab5fd4c3b36faa3af8ff04d3cf7201df9760b"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "5m",
+    "timeout": "30m",
+    "disk": "5G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "time original subject",
+      "phase": "proof",
+      "run": "python3 verification/experiments/jvmcontract-18/measure.py guava verification/experiments/jvmcontract-18/before/guava.json"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/jvmcontract-18/before/guava.json"
+  ]
+}

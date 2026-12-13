@@ -1,0 +1,58 @@
+{
+  "schema": "itl-setup-request/v1",
+  "batch": "jvmcontract-18-threeten",
+  "created": "2026-12-13T07:52:26+00:00",
+  "askedBy": "Brief 18",
+  "title": "Pin Example 310 source for the initializer timing comparison",
+  "keys": "~/.cache/in-the-loop/organic-composition-ff/keys",
+  "sources": [
+    {
+      "name": "threetenbp",
+      "url": "https://github.com/ThreeTen/threetenbp.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/threetenbp.git"
+    }
+  ],
+  "resolveFrom": [],
+  "tools": [
+    {
+      "id": "temurin-21",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    }
+  ],
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "Read the exact source slice from the pinned mirror."
+    }
+  },
+  "cases": [
+    {
+      "case": "threeten-310",
+      "source": "threetenbp",
+      "revisions": {
+        "parent": "fea38bd81e10d35ef8d991a4463733587e3ee7bc",
+        "fix": "f0b2eaf1856b7fb5fdf78de3cedc9781b6619b88"
+      },
+      "tools": [
+        "temurin-21"
+      ],
+      "tasks": [
+        {
+          "name": "source",
+          "level": "readable",
+          "steps": [
+            {
+              "name": "read slice",
+              "run": "git --git-dir=\"$HOME/.cache/in-the-loop/git-mirrors/threetenbp.git\" rev-parse f0b2eaf1856b7fb5fdf78de3cedc9781b6619b88^{tree} > \"$ITL_READINESS_OUT/tree.txt\""
+            }
+          ],
+          "outputs": [
+            "tree.txt"
+          ]
+        }
+      ]
+    }
+  ],
+  "pinNetwork": "fetch"
+}

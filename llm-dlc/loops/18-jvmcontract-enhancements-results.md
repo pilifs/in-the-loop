@@ -1,0 +1,29 @@
+# Brief 18 · Native checker and JVM tooling
+
+## Starting point
+
+On 13 December 2026 the clean workspace parent and `develop@origin` both resolved to `4e333a9f69f6b33429c35b7e7f4a3ef8ac96d838` (library tree `cd805408db234130961a2767dd555a3c7a784371`). Both copies of the [brief](18-jvmcontract-enhancements.md) had SHA-256 `4b6594b2691042b1b81002b634c998d24069697505c4848a9ac4671a52a458d4`.
+
+The starting tree already recognizes legacy bootstrap archives for selected constructors. Its general JDK predicate checks only a modular image. Some bounds, character and fill overloads have bytecode routes. Summarized array copies still stop. Both proof drivers eagerly stage JBMC support. The SAT wrapper counts learned clauses, an input to probe and path budgets. Simply discarding that counter would change those limits. The brief's batch and migration commands are absent. The earlier ArrayList, Duration, reference-array VarHandle, canonical-name, bootstrap miss and loop diagnostic changes are in the base.
+
+Before editing the checker, five separate invocations of the existing test-fast binary (`358390ce220be0bf41e5f4a63e64c20019788ee0a9d58d655935f9cbd3387df9`) each asked class-bindings for eight empty application paths with the same ArrayList.add lookup. Median elapsed time was 226.24 ms on Temurin 8u512 and 11.48 ms on Temurin 21.0.13. These are driver timings for eight refused application lookups. They carry no proof credit.
+
+## Jobs
+
+- `20261213-075226-jvmcontract-18-three-pin-d2d271f8` checks the two Example 310 commits missing from the shallow mirror and pins the compiler. [Request](../../verification/setups/jvmcontract-18-threeten/request.json)
+
+[Baseline manifest](../../verification/experiments/jvmcontract-18/before.manifest.json) · [Measured command](../../verification/experiments/jvmcontract-18/measure.py)
+
+- 345 `20261213-075628-jvmcontract-18-basel-345-e024480e`
+- 337 `20261213-075628-jvmcontract-18-basel-337-bd359591`
+- 346 `20261213-075628-jvmcontract-18-basel-346-05228c21`
+- 354 `20261213-075628-jvmcontract-18-basel-354-f559e333`
+- 359 `20261213-075628-jvmcontract-18-basel-359-cd999807`
+- 355 `20261213-075628-jvmcontract-18-basel-355-80383730`
+- 360 `20261213-075628-jvmcontract-18-basel-360-cc48a310`
+- guava `20261213-075628-jvmcontract-18-basel-guava-b4f4a3e2`
+- 341 `20261213-075628-jvmcontract-18-basel-341-12f8288a`
+
+## Stopping point
+
+Open. The four implementation slices, matched measurements and watcher landing are outstanding. Each unsuccessful proof retains its first stop and the condition for a later attempt.

@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-075628-jvmcontract-18-basel-337-bd359591",
+  "title": "Measure 337 before the native checker changes",
+  "description": "Check original classpath digests, then measure the frozen strict invocation. Capture driver and solver times, process RSS and verdict for the paired comparison. A stop stays open.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove"
+    ]
+  },
+  "case": "jvmcontract-18",
+  "batch": {
+    "id": "jvmcontract-18-baseline",
+    "row": "337",
+    "work": "bd3595912f6103d77dd396c6a07e27f6ccd6d26caff21d6d87cb311430741397"
+  },
+  "submitted": {
+    "at": "2026-12-13T07:56:28+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "c70c6da8c23984a0068d2a1c743ab5fd4c3b36faa3af8ff04d3cf7201df9760b"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "5m",
+    "timeout": "30m",
+    "disk": "5G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "time original subject",
+      "phase": "proof",
+      "run": "python3 verification/experiments/jvmcontract-18/measure.py 337 verification/experiments/jvmcontract-18/before/337.json"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/jvmcontract-18/before/337.json"
+  ]
+}

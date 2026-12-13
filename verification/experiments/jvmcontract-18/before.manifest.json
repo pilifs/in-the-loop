@@ -1,0 +1,104 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "jvmcontract-18-baseline",
+  "title": "Brief 18 timing before checker edits",
+  "created": "2026-12-13T07:56:28+00:00",
+  "template": {
+    "title": "Measure {row} before the native checker changes",
+    "description": "Check original classpath digests, then measure the frozen strict invocation. Capture driver and solver times, process RSS and verdict for the paired comparison. A stop stays open.",
+    "purpose": "verify",
+    "workload": "verification",
+    "case": "jvmcontract-18",
+    "labels": {
+      "capability": [
+        "jvmcontract:prove"
+      ]
+    },
+    "environment": {
+      "network": "none"
+    },
+    "needs": [
+      {
+        "readiness": "c70c6da8c23984a0068d2a1c743ab5fd4c3b36faa3af8ff04d3cf7201df9760b"
+      }
+    ],
+    "requires": [
+      "java",
+      "javac",
+      "jvmcontract"
+    ],
+    "resources": {
+      "cpus": 2,
+      "memory": "5G",
+      "duration": "{duration}",
+      "timeout": "30m",
+      "disk": "5G"
+    },
+    "steps": [
+      {
+        "name": "time original subject",
+        "phase": "proof",
+        "run": "python3 verification/experiments/jvmcontract-18/measure.py {row} verification/experiments/jvmcontract-18/before/{row}.json"
+      }
+    ],
+    "outputs": [
+      "verification/experiments/jvmcontract-18/before/{row}.json"
+    ]
+  },
+  "rows": [
+    {
+      "row": "345",
+      "vars": {
+        "duration": "14m"
+      }
+    },
+    {
+      "row": "337",
+      "vars": {
+        "duration": "5m"
+      }
+    },
+    {
+      "row": "346",
+      "vars": {
+        "duration": "5m"
+      }
+    },
+    {
+      "row": "354",
+      "vars": {
+        "duration": "5m"
+      }
+    },
+    {
+      "row": "359",
+      "vars": {
+        "duration": "5m"
+      }
+    },
+    {
+      "row": "355",
+      "vars": {
+        "duration": "5m"
+      }
+    },
+    {
+      "row": "360",
+      "vars": {
+        "duration": "5m"
+      }
+    },
+    {
+      "row": "guava",
+      "vars": {
+        "duration": "5m"
+      }
+    },
+    {
+      "row": "341",
+      "vars": {
+        "duration": "5m"
+      }
+    }
+  ]
+}

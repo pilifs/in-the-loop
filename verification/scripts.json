@@ -3348,6 +3348,30 @@
    "recordsCount": 0
   },
   {
+   "script": "verification/experiments/jvmcontract-18/measure.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "experiments",
+   "jobs": 9,
+   "lastJob": "20261213-075628-jvmcontract-18-basel-guava-b4f4a3e2",
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/experiments/jvmcontract-18/before.manifest.json"
+   ],
+   "pagesCount": 1,
+   "records": [
+    "llm-dlc/loops/18-jvmcontract-enhancements-results.md"
+   ],
+   "recordsCount": 1
+  },
+  {
    "script": "verification/experiments/lean-kernel-first-use/controls.py",
    "class": "historical-only tool",
    "why": "committed jobs ran it, and nothing live names it: it stays where their commands find it",
@@ -3436,41 +3460,46 @@
   {
    "script": "verification/experiments/lean-live-hardening-5/h1_h2_controls.py",
    "class": "supported campaign replay",
-   "why": "other code or a live page names it, beside the jobs that ran it",
+   "why": "a test names it, and the default test run runs that test",
    "owner": "experiments",
    "jobs": 5,
    "lastJob": "20261213-062931-h1-replay-j11-j12-tests-min-rules-java-m",
-   "lastJobStatus": null,
-   "lastWorkedAt": null,
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "ddf99986ea83ddcbc79cd75e1344e3c4e4c07030",
    "replayCheck": {
-    "kind": "none",
-    "by": null
+    "kind": "test",
+    "by": "llm-dlc/tools/test_project_lean.py"
    },
-   "tests": [],
+   "tests": [
+    "llm-dlc/tools/test_project_lean.py"
+   ],
    "code": [],
    "pages": [
     "verification/experiments/lean-live-hardening-5/h1-h2-controls.manifest.json"
    ],
    "pagesCount": 1,
    "records": [
-    "llm-dlc/loops/in-the-loop-lean-live-hardening-5-brief-results.md"
+    "llm-dlc/loops/in-the-loop-lean-live-hardening-5-brief-results.md",
+    "llm-dlc/loops/in-the-loop-lean-live-hardening-5-brief.md"
    ],
-   "recordsCount": 1
+   "recordsCount": 2
   },
   {
    "script": "verification/experiments/lean-live-hardening-5/h5_jvm_replay.py",
    "class": "supported campaign replay",
-   "why": "other code or a live page names it, beside the jobs that ran it",
+   "why": "a test names it, and the default test run runs that test",
    "owner": "experiments",
    "jobs": 2,
    "lastJob": "20261213-053800-h5-lz4-jvm-replay-lz4-1-8-0-b5e52db9",
-   "lastJobStatus": null,
-   "lastWorkedAt": null,
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "7b107c5ce5237f9a9e2903efffc10b0b9e6b33b8",
    "replayCheck": {
-    "kind": "none",
-    "by": null
+    "kind": "test",
+    "by": "llm-dlc/tools/test_project_lean.py"
    },
-   "tests": [],
+   "tests": [
+    "llm-dlc/tools/test_project_lean.py"
+   ],
    "code": [],
    "pages": [
     "verification/experiments/lean-live-hardening-5/h5-jvm-replay.manifest.json"
@@ -3486,7 +3515,7 @@
    "owner": "experiments",
    "jobs": 2,
    "lastJob": "20261213-064213-h3-h4-overlap-h3-frameinduction-landing",
-   "lastJobStatus": null,
+   "lastJobStatus": "failed",
    "lastWorkedAt": null,
    "replayCheck": {
     "kind": "none",
@@ -3499,24 +3528,27 @@
    ],
    "pagesCount": 1,
    "records": [
-    "llm-dlc/loops/in-the-loop-lean-live-hardening-5-brief-results.md"
+    "llm-dlc/loops/in-the-loop-lean-live-hardening-5-brief-results.md",
+    "llm-dlc/loops/in-the-loop-lean-live-hardening-5-brief.md"
    ],
-   "recordsCount": 1
+   "recordsCount": 2
   },
   {
    "script": "verification/experiments/lean-live-hardening-5/readback.py",
    "class": "supported campaign replay",
-   "why": "other code or a live page names it",
+   "why": "a test names it, and the default test run runs that test",
    "owner": "experiments",
    "jobs": 0,
    "lastJob": null,
    "lastJobStatus": null,
    "lastWorkedAt": null,
    "replayCheck": {
-    "kind": "none",
-    "by": null
+    "kind": "test",
+    "by": "llm-dlc/tools/test_project_lean.py"
    },
-   "tests": [],
+   "tests": [
+    "llm-dlc/tools/test_project_lean.py"
+   ],
    "code": [
     "verification/experiments/lean-live-hardening-5/publication_overlap.py"
    ],
@@ -4212,6 +4244,7 @@
     "llm-dlc/tools/test_case_material.py"
    ],
    "code": [
+    "verification/experiments/jvmcontract-18/measure.py",
     "verification/experiments/pr-intake-routing/cold_target.py",
     "verification/experiments/pr-intake-routing/startup_target.py"
    ],
@@ -9018,21 +9051,24 @@
    "owner": "setups",
    "jobs": 2,
    "lastJob": "20261213-053800-lean-live-hardening-lucene-wire-inputs-w-f3207e3e",
-   "lastJobStatus": null,
-   "lastWorkedAt": null,
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "49fde627465f03f1dc2e0f58bff858531e3c2f2e",
    "replayCheck": {
-    "kind": "none",
-    "by": null
+    "kind": "job",
+    "by": "20261213-053800-lean-live-hardening-lucene-wire-inputs-w-f3207e3e",
+    "at": "49fde627465f03f1dc2e0f58bff858531e3c2f2e"
    },
    "tests": [],
    "code": [],
    "pages": [
     "verification/readiness/6ccc761fc2f1db639e1bebccd4a76aae0230719b4789723cbf354fdc4dad1e64.json",
     "verification/readiness/8bef26652f00e78c5e17676fd09a25b7e5b0c6116080828ca7f19ecf83ac9754.json",
+    "verification/readiness/receipts/6ccc761fc2f1db639e1bebccd4a76aae0230719b4789723cbf354fdc4dad1e64.json",
+    "verification/readiness/receipts/8bef26652f00e78c5e17676fd09a25b7e5b0c6116080828ca7f19ecf83ac9754.json",
     "verification/setups/lean-live-hardening-inputs/request.json",
     "verification/setups/lean-live-hardening-inputs/tasks.manifest.json"
    ],
-   "pagesCount": 4,
+   "pagesCount": 6,
    "records": [],
    "recordsCount": 0
   },
@@ -10097,12 +10133,12 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 372,
+  "of": 373,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 10,
-   "supported campaign replay": 239,
+   "supported campaign replay": 240,
    "historical-only tool": 89,
    "orphan candidate": 31
   }
