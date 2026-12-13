@@ -15,6 +15,7 @@ import artifacts
 from commit_writer import LINE, PREFIX, WriterError, full_sha, identifier, key
 import queue_state
 import run_common
+from run_record import Run
 from writer_checks import Evidence
 import writer_polls
 
@@ -228,6 +229,38 @@ def brief_at(authority, root, entry, generation):
         )["payload"]
 
 
+def review_origin(ledger, root, entry, domain, workspace, generation, brief):
+    """A reviewer inherits a completed domain leg, even after the integration line advances."""
+    if (not entry or entry.get("state") not in ("domain", "review")
+            or not domain or (entry.get("runs") or {}).get("domain") != domain
+            or "domain-land" in entry.get("done", ())
+            or (entry.get("reviewNote") or {}).get("status") == "waived"):
+        raise WriterError("review no longer belongs to the active domain run")
+    record = Run(root, domain).read()
+    selected = ledger.selected("run/" + domain)["command"]
+    if not selected or selected != record.get("launchIntent") or record.get("landed"):
+        raise WriterError("review needs the current unlanded domain leg")
+    cmd = ledger.command(selected)
+    source = cmd["payload"]
+    if (cmd["state"] != "completed" or cmd["answer"]["id"] != record.get("endedLegReceipt")
+            or source["phase"] != "domain" or source["entry"] != entry["name"]
+            or source["memberGeneration"] != generation or source["parent"] != record.get("startRevision")
+            or not workspace or record.get("workspace") != workspace
+            or (source.get("brief") or {}).get("digest") != (brief or {}).get("digest")):
+        raise WriterError("review does not match the completed domain leg, workspace and brief")
+    return {"domain": domain, "receipt": cmd["answer"]["id"], "base": source["parent"], "workspace": workspace}
+
+
+def check_review_workspace(authority, folder, selection):
+    # Snapshot before reading @- so an intervening edit or a second parent cannot slip through.
+    dirty = run_common.jj(folder, "diff", "--name-only")
+    if dirty.returncode or dirty.stdout.strip():
+        raise WriterError("review needs a clean, readable domain workspace")
+    if (run_common.working_parents(folder) != [selection["head"]]
+            or not authority.ancestor(selection["base"], selection["head"])):
+        raise WriterError("review workspace changed since the domain head was selected")
+
+
 def register(authority, services, run, args, *, extra=None, generation=None, dependency=None):
     record = run.read()
     data = queue_state.read(run.root)
@@ -240,7 +273,25 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
     )
     aggregate = "run/" + identifier(run.name)
     approved = brief_at(authority, run.root, entry, member_generation) if entry else None
+    review = None
     with authority.ledger() as ledger:
+        if queue.get("phase") == "review" and queue.get("entry"):
+            meta = (extra or {}).get("review") or record.get("review") or {}
+            workspace = args.workspace or record.get("workspace")
+            review = review_origin(ledger, run.root, entry, meta.get("domainRun"), workspace,
+                                   member_generation, approved)
+            if meta.get("base") != review["base"]:
+                raise WriterError("review range must start at the authorized domain base")
+            head = full_sha(meta.get("head"))
+            if record.get("session"):  # a later leg may include the reviewer's own fixes
+                folder = run_common.workspaces(run.root).get(workspace)
+                parents = run_common.working_parents(folder) if folder else []
+                if len(parents) != 1 or not authority.ancestor(head, parents[0]):
+                    raise WriterError("continued review lost its original head")
+                head = parents[0]
+            if not authority.ancestor(review["base"], head) or authority.ancestor(head, authority.ref(LINE)):
+                raise WriterError("review needs unlanded work descended from the domain base")
+            review["head"] = head
         active = ledger.selected(aggregate)
         control = ledger.selected("run-control/" + run.name)["generation"]
         selected = ledger.selected("parent/" + run.name)
@@ -251,6 +302,8 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
                 getattr(args, "leg_id", None) == last["payload"]["leg"]
                 and last["payload"]["memberGeneration"] == member_generation
             ):
+                if last["payload"].get("review") != review:
+                    raise WriterError("leg ID already names a different review selection")
                 if getattr(args, "start_revision", None) and args.start_revision != last["payload"]["parent"]:
                     raise WriterError("leg ID already names a different selected parent")
                 return last
@@ -260,13 +313,15 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
                 return last
             same_selection = (
                 last["payload"]["memberGeneration"] == member_generation
+                and last["payload"].get("review") == review
                 and (not approved or last["payload"].get("brief") == approved)
                 and (not pin or pin["parent"] == last["payload"]["parent"])
             )
             if last["state"] in ("recorded", "preparing") and not getattr(args, "leg_id", None) and same_selection:
                 return last
     parent = (
-        getattr(args, "start_revision", None)
+        (review and review["base"])
+        or getattr(args, "start_revision", None)
         or entry.get("selectedParent")
         or (pin.get("parent") if str(pin.get("memberGeneration")) == str(member_generation) else None)
         or authority.ref(LINE)
@@ -297,8 +352,10 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
         authority, json.dumps({"args": values, "inputs": inputs, "extra": extra}, sort_keys=True).encode()
     )
     leg = getattr(args, "leg_id", None) or str(len(record.get("legs") or []) + 1)
-    dep = dependency or record.get("endedLegReceipt")
+    dep = dependency or record.get("endedLegReceipt") or (review and review["receipt"])
     default_pin = None if getattr(args, "leg_id", None) else [parent, (approved or {}).get("digest")]
+    if review and default_pin is not None:
+        default_pin.extend([review, active["generation"]])
     logical = key([authority.baseline()["repository"], run.name, member_generation, leg, dep, control, default_pin])
     payload = {
         "run": run.name,
@@ -314,6 +371,7 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
         "pollGeneration": writer_polls.ACTIVE_POLL.get(),
         "runControl": control,
         "phase": queue.get("phase"),
+        **({"review": review} if review else {}),
     }
     with authority.lock(), authority.ledger() as ledger:
         if current := ledger.command(logical):
@@ -372,6 +430,16 @@ def blocked(authority, ledger, run, command):
             return "the current start or spend limit would be exceeded"
     if payload.get("entry") and (not entry or (entry.get("generation") or 0) != payload["memberGeneration"]):
         return "stale member generation"
+    if payload.get("entry") and payload.get("phase") == "review":
+        review = payload.get("review")
+        if not review:
+            return "legacy review ticket needs a new domain selection"
+        origin = review_origin(ledger, run.root, entry, review["domain"], review["workspace"],
+                               payload["memberGeneration"], payload.get("brief"))
+        if (any(review[k] != v for k, v in origin.items())
+                or (entry.get("runs") or {}).get("review") not in (None, run.name)
+                or authority.ancestor(review["head"], authority.ref(LINE))):
+            return "review selection superseded or already landed"
     if entry and entry.get("selectedParent") and entry["selectedParent"] != payload["parent"]:
         return "selected parent changed"
     if (
@@ -407,7 +475,11 @@ def reserve(authority, run, command, folder=None):
             return False
         if reason := blocked(authority, ledger, run, current):
             raise WriterError(reason)
-        if folder is not None:
+        if review := current["payload"].get("review"):
+            if not folder or run_common.workspaces(run.root).get(review["workspace"]) != folder:
+                raise WriterError("review workspace no longer matches the launch ticket")
+            check_review_workspace(authority, folder, review)
+        elif folder is not None:
             parents = run_common.working_parents(folder)
             expected = current["payload"]["parent"]
             if current["payload"].get("phase") == "review":

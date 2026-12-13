@@ -8,7 +8,7 @@ from pathlib import Path
 import uuid
 
 from commit_writer import LINE, WriterError, key
-from writer_workspace import jj, phase_workspace, scratch
+from writer_workspace import jj, private_phase, scratch
 
 
 def selected(paths, only):
@@ -145,8 +145,10 @@ def commit(services, authority, only, message, explicit=None):
 
     root = authority.root
     integration = queue_state.watcher_root(root).resolve() == root.resolve()
-    phase = None if integration else phase_workspace(root)
+    phase = None if integration else private_phase(root)
     if explicit and phase:
+        if "domain" in phase:
+            raise WriterError("review pending: commit privately without --submission or --expected. The watcher lands this brief")
         raise WriterError("a proof phase submits through its watcher's scoped landing")
     if explicit and (prior := authority.receipt(explicit["submission"])):
         print(json.dumps(prior, sort_keys=True))
@@ -191,7 +193,7 @@ def commit(services, authority, only, message, explicit=None):
             paths=sorted(set(own + traced)),
             producer=services.state.running_session(),
             policy=check.policy(candidate),
-            phase={"workspace": phase} if phase else None,
+            phase=phase,
         )
         # A phase's private commit can be retained before its watcher admits the complete phase.
         result = {"state": "prepared", "submission": submission, "attempt": attempt["attempt"],
@@ -242,7 +244,7 @@ def after_plain_commit(services, authority, transcript, parent, working):
             if result["state"] not in ("accepted", "satisfied"):
                 raise WriterError("plain commit awaits admission: " + submission)
         else:
-            phase = phase_workspace(authority.root)
+            phase = private_phase(authority.root)
             result = authority.request(
                 submission,
                 parents[0],
@@ -250,6 +252,6 @@ def after_plain_commit(services, authority, transcript, parent, working):
                 paths=paths,
                 producer=sid,
                 policy=Evidence(authority, services).policy(candidate),
-                phase={"workspace": phase} if phase else None,
+                phase=phase,
             )
     update_view(authority.root, result["candidate"], working["commit_id"], [])

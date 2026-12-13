@@ -83,8 +83,9 @@ Commands (python3 llm-dlc/tools/brief_queue.py COMMAND ...):
         checkpoint develop; for the brief at the head, move the workspace onto the line and start its setup run; when that has finished, land it, put its
         notes into both copies of the brief and commit; move the workspace onto the line again and start the domain
         run; when that has finished, if `review` is configured (default for `product` briefs: persistent Gemini Neon
-        xhigh fixer, 1 cycle), start the pre-landing review run in the same workspace (never blocking landing on
-        failure or findings), and when it has finished, land the workspace, mirror `## Review & Fixer Notes` back to
+        xhigh fixer, 1 cycle), start the pre-landing review run in the same workspace. A failed launch stays
+        pending for another named --finished or a watcher waiver (waive-review RUN --reason TEXT). Once the
+        review finishes, land the workspace regardless of findings, mirror `## Review & Fixer Notes` back to
         the external brief if one exists, checkpoint develop, clear what is safe to clear, and go on to the next
         brief. A run that has stopped is taken as finished only with --finished: one stopped to wait on its jobs is
         continued with `single_run.py jobs` and `start`, not handed over. It never promotes `main` and never runs the
@@ -460,6 +461,8 @@ def ran_with(entry: dict, s: dict, base: dict, origin: dict, phase: str) -> dict
     kind = f"proof-{phase}" if entry.get("project") else s["kind"]
     durable = entry.get("durableBrief") if isinstance(entry.get("durableBrief"), dict) else None
     record = {"entry": entry["name"], "phase": phase, "kind": kind,
+              **({"watcherLanding": True} if phase in ("domain", "review") and not entry.get("project")
+                 and s.get("review", "none") != "none" else {}),
               "settings": {k: s.get(k, base.get(k)) for k in PHASE_KEYS[phase]},
               "from": {k: origin.get(k, "built-in") if s.get(k, base.get(k)) == base.get(k) else "dispatcher" for k in PHASE_KEYS[phase]},
               **({"briefId": durable["briefId"], "briefRevision": durable["revision"],
@@ -1545,6 +1548,8 @@ def run_tool(root: Path, *args: str) -> dict:
     with queue_dispatch.poll_with(nonblocking_next), contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
         status = single_run.main([str(a) for a in args], root=root)
     if status != 0:
+        if status == os.EX_TEMPFAIL and args[0] == "review":
+            raise BlockingIOError(recordable(root, err.getvalue().strip()))
         raise Problem(recordable(root, f"single_run.py {' '.join(map(str, args[:2]))}: {(err.getvalue() or out.getvalue()).strip()}"))
     try:
         return json.loads(out.getvalue())
@@ -2020,18 +2025,33 @@ def _mirror_review_notes(root: Path, entry: dict, review_run: str) -> str | None
     return None
 
 
-def _start_review_step(root: Path, data: dict, entry: dict, s: dict, finished: bool) -> dict | None:
-    """Pre-landing review / fixer phase (`review-start`), running in the domain run's workspace before landing.
+def review_launch_state(authority, run, record=None):
+    if authority:
+        with authority.ledger() as ledger:
+            selected = ledger.selected("run/" + run)["command"]
+            if selected:
+                if record is not None and record.get("launchIntent") != selected:
+                    return "superseded"
+                return ledger.command(selected)["state"]
 
-    Never blocks landing on skip conditions or launch errors: logs a warning/skip note and returns None so
-    `domain-land` runs next.
-    """
+
+def launch_review(root, authority, run, *args):
+    """One retry only for a transient failure known to precede a launch reservation."""
+    try:
+        return run_tool(root, "review", run, *args)
+    except (TimeoutError, BlockingIOError, ConnectionError):
+        if (run_state(root, run) != "none" or review_launch_state(authority, run) not in (None, "recorded", "preparing")):
+            raise
+        return run_tool(root, "review", run, *args)
+
+
+def _start_review_step(root: Path, data: dict, entry: dict, s: dict, finished: bool) -> dict | None:
+    """Keep a failed launch at review-start. Once started, the review's findings remain advisory."""
+    from writer_workspace import configured
+
     domain_run = (entry.get("runs") or {}).get("domain")
     if not domain_run:
-        note = {"status": "skipped", "reason": "no domain run recorded", "at": now()}
-        queue_state.update_entry(entry, reviewNote=note)
-        log(root, "review-skipped", entry["name"], why=note["reason"])
-        return None
+        raise Problem("review needs a recorded domain run")
     d_state = run_state(root, domain_run)
     if d_state == "running":
         return {"underWay": domain_run, "next": f"`single_run.py wait {domain_run}`: nothing to hand over yet"}
@@ -2040,17 +2060,35 @@ def _start_review_step(root: Path, data: dict, entry: dict, s: dict, finished: b
                                                f"its jobs, `single_run.py jobs {domain_run}` and then `single_run.py start {domain_run}`"}
 
     run = entry["runs"].get("review") or f"{entry['name']}-review"
+    authority = configured(root)
+
+    def pending(reason, *, reconcile=False):
+        note = {"status": "pending", "domain": domain_run, "reason": reason, "at": now()}
+        queue_state.update_entry(entry, reviewNote=note)
+        log(root, "review-pending", entry["name"], domainRun=domain_run, why=reason)
+        next_step = (f"Reconcile the existing launch for {run} before continuing" if reconcile else
+                     f"Retry with `brief_queue.py next --finished {domain_run}` or explicitly waive with "
+                     f"`brief_queue.py waive-review {domain_run} --reason TEXT`")
+        return {"reviewPending": domain_run, "reason": reason, "next": next_step}
+
+    state = review_launch_state(authority, run)
+    if state in ("launching", "launch_unknown"):
+        return pending("review launch is unconfirmed", reconcile=True)
     if run_state(root, run) != "none":  # started by an earlier `next` cut off before saving the queue
+        prior = single_run.Run(root, run).read()
+        if ((prior.get("review") or {}).get("domainRun") != domain_run
+                or authority and (prior.get("memberGeneration") != (entry.get("generation") or 0)
+                                  or review_launch_state(authority, run, prior) not in ("started", "completed"))):
+            return pending("existing review has no matching launch acknowledgement", reconcile=True)
         queue_state.bind_run(entry, "review", run)
         if entry["state"] != "review":
             queue_state.transition(entry, "phase-start", "queue", "recovered review run", phase="review")
         return {"started": run, "phase": "review", "recovered": True,
                 "next": f"watch it (`single_run.py wait {run}` as a background task); when it has finished, `brief_queue.py next --finished`"}
 
-    def skip(reason: str, *, warning: bool = False) -> None:
-        status = "warning" if warning else "skipped"
-        queue_state.update_entry(entry, reviewNote={"status": status, "reason": reason, "at": now()})
-        log(root, "review-warning" if warning else "review-skipped", entry["name"], domainRun=domain_run, why=reason)
+    def skip(reason: str) -> None:
+        queue_state.update_entry(entry, reviewNote={"status": "skipped", "reason": reason, "at": now()})
+        log(root, "review-skipped", entry["name"], domainRun=domain_run, why=reason)
         return None
 
     # Skip intermediate await-round pauses: review only runs before final landing.
@@ -2069,7 +2107,7 @@ def _start_review_step(root: Path, data: dict, entry: dict, s: dict, finished: b
     folder = (run_common.workspaces(root).get(workspace) if workspace else None) or (
         Path(domain_data["folder"]) if domain_data.get("folder") else None)
     if not workspace or folder is None or not folder.is_dir():
-        return skip("domain run has no workspace to review before landing")
+        return pending("domain run has no workspace to review before landing")
     try:
         if landing.merged_in(root, workspace):
             return skip("no unlanded commits in workspace")
@@ -2077,11 +2115,18 @@ def _start_review_step(root: Path, data: dict, entry: dict, s: dict, finished: b
         pass
     if dirty := _uncommitted_files(folder):
         shown_files = ", ".join(dirty[:5]) + (f", +{len(dirty) - 5} more" if len(dirty) > 5 else "")
-        return skip(f"workspace has uncommitted edits from {domain_run} ({shown_files}); skipping pre-landing review", warning=True)
+        return pending(f"workspace has uncommitted edits from {domain_run} ({shown_files})")
 
     # Respect queue hold or family park only once we are actually ready to start a fixer run.
     if data.get("hold") or families.park_hold(data):
         return {"_held": True}
+
+    note = entry.get("reviewNote") or {}
+    if note.get("status") == "waived":
+        if (note.get("domain") != domain_run or note.get("generation") != (entry.get("generation") or 0)
+                or note.get("head") != run_common.working_parents(folder)):
+            return pending("review waiver no longer matches the domain work")
+        return None
 
     try:
         base_s, origin = resolved(data, entry)
@@ -2118,12 +2163,15 @@ def _start_review_step(root: Path, data: dict, entry: dict, s: dict, finished: b
                 own += [flag, str(prompt_dir / f"{entry['name']}-{key}.txt")]
         common = ["--workspace", workspace, "--memory", rev_s["memory"], "--cycles", rev_s["reviewCycles"],
                   "--queue-record", json.dumps(ran, sort_keys=True)]
-        out = run_tool(root, "review", run, "--brief", entry["copy"], "--domain-run", domain_run,
+        out = launch_review(root, authority, run, "--brief", entry["copy"], "--domain-run", domain_run,
                        "--client", rev_s["reviewClient"], "--model", rev_s["review"], "--effort", rev_s["reviewEffort"],
                        *common, *own, *(["--session", session] if session else []), *first_compact)
+        if out.get("state") in ("launch_unknown", "cancelled") or run_state(root, run) == "none":
+            return pending("review launch has no confirmed run")
     except (Problem, OSError, ValueError) as exc:
         why = recordable(root, str(exc))[:400]
-        return skip(f"review agent could not start ({why}); proceeding to land", warning=True)
+        reserved = review_launch_state(authority, run) in ("launching", "launch_unknown", "started", "completed")
+        return pending(f"review agent could not start ({why})", reconcile=reserved)
 
     began = out.get("session") or session
     if not entry.get("agent"):
@@ -2151,6 +2199,8 @@ def land_phase(root: Path, data: dict, entry: dict, name: str, finished: bool) -
     review_run = (entry.get("runs") or {}).get("review") if name == "domain-land" else None
     if review_run:
         rev_state = run_state(root, review_run)
+        if rev_state == "none":
+            raise Problem(f"missing run record for {review_run}. Reconcile the review before landing")
         if rev_state == "running":
             return {"underWay": review_run, "next": f"`single_run.py wait {review_run}`: nothing to hand over yet"}
         if rev_state == "stopped" and not finished:
@@ -2193,7 +2243,9 @@ def land_phase(root: Path, data: dict, entry: dict, name: str, finished: bool) -
                            f"Record the watcher’s progress on the single-agent run {run}"
                            + (f" and its pre-landing review run {review_run}" if review_run else "")
                            + " before landing its work.")
-                out = run_tool(root, "land", run)
+                from writer_workspace import queue_landing
+                with queue_landing(root, entry) if name == "domain-land" else contextlib.nullcontext():
+                    out = run_tool(root, "land", run)
         finally:
             if timing is not None and getattr(timing, "record", None):
                 queue_state.phase_log(entry, "landings").append(landing_timing.brief(timing.record))
@@ -3229,7 +3281,7 @@ def cmd_next(root: Path, finished: bool, *, acknowledge=None, parked=None, resum
 # -- a wait on the queue itself
 
 # What a look of `watch` returns at once: something was landed, started, settled, set aside or returned.
-WATCH_EVENTS = ("steps", "startedRuns", "started", "done", "deadLettered", "unblocked", "refusedLandings", "families", "released",
+WATCH_EVENTS = ("steps", "startedRuns", "started", "reviewPending", "done", "deadLettered", "unblocked", "refusedLandings", "families", "released",
                 "settledRounds", "awaitingRounds", "budgetStopped", "reconciled", "handoffsKept", "failedAt", "heldAfter")
 WATCH_LOOK = 30.0
 
@@ -3494,6 +3546,12 @@ def next_steps(root: Path, finished: bool, carried: dict | None = None, *, ackno
                 raise Problem("that project run is outside the active Proof Workflow entries")
             s = as_agent(data, entry, effective(data, entry), working)
             its = finished and entry["name"] == speaks_for  # whether `--finished` speaks for this entry's run
+            # An older dispatcher completed review-start on launch failure. A resumed waiver also
+            # has to match the workspace again if landing was interrupted.
+            if (its and entry.get("state") == "domain" and "review-start" in entry["done"]
+                    and "domain-land" not in entry["done"] and not entry["runs"].get("review")
+                    and (entry.get("reviewNote") or {}).get("status") in ("warning", "waived")):
+                queue_state.transition(entry, "retry-review", "queue", "recheck unstarted review before landing")
             todo = [n for n in steps_of(s) if n not in entry["done"]]
             stop = None
             for name in todo:
@@ -3608,6 +3666,8 @@ def next_steps(root: Path, finished: bool, carried: dict | None = None, *, ackno
                     status_ = review_note.get("status")
                     if status_ == "warning":
                         report["forTheUser"].append(f"{name}: pre-landing review warning — {review_note.get('reason')}")
+                    elif status_ == "waived":
+                        report["forTheUser"].append(f"{name}: pre-landing review waived ({review_note['reason']})")
                     elif status_ == "skipped":
                         report["forTheUser"].append(f"{name}: pre-landing review skipped ({review_note.get('reason')})")
                     elif status_ == "ok" and review_note.get("mirrored"):
@@ -5084,6 +5144,43 @@ def cli_watch(root: Path, args: argparse.Namespace):
     return code
 
 
+def cli_waive_review(root: Path, args: argparse.Namespace):
+    from writer_workspace import configured
+
+    if refusal := run_common.nested_run_refusal("brief_queue.py waive-review"):
+        raise Problem(refusal)
+    if not args.reason.strip() or queue_state.watcher_root(root) != root.resolve():
+        raise Problem("the watcher must give a reason from the integration workspace")
+    authority = configured(root)
+
+    @contextlib.contextmanager
+    def guard(where, what):
+        # Same order as brief replacement. Keep reservations excluded through the durable save.
+        with queue_lock(where, what), authority.lock() if authority else contextlib.nullcontext():
+            yield
+
+    with handover_lock(root), queue_state.locked(root, lock=guard, reader=read) as data:
+        entry = next((e for e in data["entries"] if (e.get("runs") or {}).get("domain") == args.run), None)
+        if (not entry or entry.get("state") != "domain" or "review-start" in entry["done"]
+                or (entry.get("reviewNote") or {}).get("status") != "pending"
+                or (entry.get("reviewNote") or {}).get("domain") != args.run):
+            raise Problem("only a pending, unstarted review may be waived")
+        run = entry["name"] + "-review"
+        if (entry["runs"].get("review") or run_state(root, run) != "none" or run_state(root, args.run) != "stopped"
+                or review_launch_state(authority, run) not in (None, "recorded", "preparing", "cancelled")):
+            raise Problem("a review with a launch reservation cannot be waived")
+        domain = single_run.Run(root, args.run).read()
+        folder = run_common.workspaces(root).get(domain.get("workspace"))
+        if not folder or domain.get("landed"):
+            raise Problem("a review waiver needs the unlanded domain workspace")
+        note = {"status": "waived", "domain": args.run, "generation": entry.get("generation") or 0,
+                "head": run_common.working_parents(folder), "by": who(), "at": now(),
+                "reason": recordable(root, args.reason.strip())}
+        queue_state.update_entry(entry, reviewNote=note)
+        log(root, "review-waived", entry["name"], domainRun=args.run, why=note["reason"], head=note["head"])
+    print(json.dumps({"reviewNote": note, "next": f"brief_queue.py next --finished {args.run}"}))
+
+
 def cli_next(root: Path, args: argparse.Namespace):
     global NEXT_ARGV
     NEXT_ARGV = [*(["--root", str(args.root)] if args.root else []), "next"]
@@ -5180,6 +5277,7 @@ COMMAND_HANDLERS = {
     "list": cli_status,
     "move": cli_move,
     "next": cli_next,
+    "waive-review": cli_waive_review,
     "project-job": cli_project_inputs,
     "project-publish": cli_project_publish,
     "project-setup": cli_project_inputs,
@@ -5287,6 +5385,9 @@ def queue_parser() -> argparse.ArgumentParser:
     watch.add_argument("--timeout", type=float, default=3300.0, help="seconds to watch at most (exit 3 when nothing happened)")
     watch.add_argument("--interval", type=float, default=WATCH_LOOK, help="seconds between two looks")
     next_ = sub.add_parser("next", help="the handover: every step that is due")
+    waive = sub.add_parser("waive-review", help="record a watcher waiver for a pending review launch")
+    waive.add_argument("run", help="the exact stopped domain run")
+    waive.add_argument("--reason", required=True)
     next_.add_argument("--poll", action="store_true", help="return immediately when another handover is active")
     ack = next_.add_mutually_exclusive_group()
     ack.add_argument("--finished", nargs="?", const=True, default=False, metavar="RUN",

@@ -530,6 +530,9 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
             print(json.dumps(reply))
             return 1 if reply.get("state")=="launch_unknown" else 0
         except (OSError,ValueError) as exc:
+            if (extra or {}).get("review") and isinstance(exc, (TimeoutError, BlockingIOError, ConnectionError)):
+                print(f"temporary review launch failure: {exc}", file=sys.stderr)
+                return os.EX_TEMPFAIL
             raise Problem(str(exc)) from exc
     return _start(run,a,extra)
 
@@ -559,7 +562,10 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
             ready_start_workspace(run, folder, workspace, new, made, pinned=is_review))
     if ticket:
         parents = run_common.working_parents(folder)
-        if is_review:
+        if review := ticket[1]["payload"].get("review"):
+            import writer_runs
+            writer_runs.check_review_workspace(ticket[0], folder, review)
+        elif is_review:
             if not parents or not landing.is_ancestor(run.root, selected_parent, parents[0]):
                 raise Problem("the review workspace does not descend from the authorized parent")
         elif parents != [selected_parent]:
@@ -873,7 +879,11 @@ def _loop(run: Run) -> int:
                                             "phase": phase_owner["phase"], "entry": phase_owner["entry"], "run": run.name})
     if routing_index := (data.get("setup") or {}).get("routingIndex"):
         env["ITL_SETUP_ROUTING_INDEX"] = json.dumps(routing_index)
-    if guidance := proof_guidance(data.get("queue") or {}):
+    guidance = proof_guidance(phase_owner)
+    if phase_owner.get("watcherLanding"):
+        guidance = (guidance + "\n\nCommit normally with sync.py commit. Use prepared revisions for jobs and "
+                    "evidence. Leave admission and landing to the watcher after review.").strip()
+    if guidance:
         env["FEATURE_LOOP_PROOF_GUIDANCE"] = guidance
         if single_parent(data["queue"]):
             env["FEATURE_LOOP_SINGLE_PARENT"] = "1"
@@ -2003,9 +2013,11 @@ def cmd_review(run: Run, a: argparse.Namespace) -> int:
         raise Problem(f"no {REVIEW_TEMPLATE} in {run.root}: this checkout is on a line from before pre-landing review phases")
     brief = brief_named(run, a.brief, a.workspace)
     folder = (run_common.workspaces(run.root).get(a.workspace) if a.workspace else None) or run.root
-    base_id, head_id, commits = review_range(run.root, folder, getattr(a, "base", None), getattr(a, "head", None))
-    short = lambda rev: rev[:12] if re.fullmatch(r"[0-9a-f]{12,}", rev) else rev
     domain_run = getattr(a, "domain_run", None) or run.name.removesuffix("-review")
+    domain_data = Run(run.root, domain_run).read() if domain_run and NAME.fullmatch(domain_run) else {}
+    base = getattr(a, "base", None) or (domain_data.get("startRevision") if a.queue_record else None)
+    base_id, head_id, commits = review_range(run.root, folder, base, getattr(a, "head", None))
+    short = lambda rev: rev[:12] if re.fullmatch(r"[0-9a-f]{12,}", rev) else rev
     fills = {"brief": f"`{brief}`", "base": short(base_id), "head": short(head_id),
              "commits": commits, "domain_run": domain_run, "section": REVIEW_SECTION}
     first, cont = review_texts(template, fills)
@@ -2016,9 +2028,6 @@ def cmd_review(run: Run, a: argparse.Namespace) -> int:
     a.prompt, a.prompt_file = own(given[0]) if given[0] else first, None
     setattr(a, "continue", own(given[1]) if given[1] else cont)
     a.continue_file = None
-    domain_data = {}
-    if domain_run and NAME.fullmatch(domain_run):
-        domain_data = Run(run.root, domain_run).read()
     a.client, a.model, a.effort = resolve_review(
         a.client, a.model, a.effort, domain_data.get("client"), domain_data.get("model"))
     if a.cycles is None:

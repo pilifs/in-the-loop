@@ -28,6 +28,24 @@ def attributed(services, candidate):
     return sessions.pop() if len(sessions) == 1 else None
 
 
+def check_owners(authority, expected, candidate, phase=None):
+    """A fresh submission key or a descendant commit must retain its private ancestors' owners."""
+    from commit_writer import PREFIX
+
+    if not authority.ancestor(expected, candidate):
+        return
+    for revision in authority.call("rev-list", candidate, "--not", expected).decode().splitlines():
+        pins = authority.call("for-each-ref", "--format=%(objectname)", PREFIX + "candidates/" + revision + "/")
+        for oid in pins.decode().splitlines():
+            owner = authority.read(oid)[0].get("phase")
+            if not owner:
+                continue
+            if "domain" in owner and owner != phase:
+                raise WriterError("this candidate contains reviewed work reserved for its watcher's queue landing")
+            if not phase or ("domain" in phase and "domain" not in owner):
+                raise WriterError("this candidate contains a proof phase that needs its watcher's scoped landing")
+
+
 def submit(
     services,
     authority,
@@ -48,14 +66,7 @@ def submit(
     # to match its frozen inputs, even if the submission already landed.
     if not attempt and (receipt := authority.receipt(submission)):
         return receipt
-    if phase is None and authority.ancestor(expected, candidate):
-        # Remember the provenance of a prepared proof phase even when another workspace presents its SHA.
-        from commit_writer import PREFIX
-
-        for revision in authority.call("rev-list", candidate, "--not", expected).decode().splitlines():
-            pins = authority.call("for-each-ref", "--format=%(objectname)", PREFIX + "candidates/" + revision + "/")
-            if any(authority.read(oid)[0].get("phase") for oid in pins.decode().splitlines()):
-                raise WriterError("this candidate contains a proof phase that needs its watcher's scoped landing")
+    check_owners(authority, expected, candidate, phase)
     request = authority.request(
         submission,
         expected,
@@ -190,18 +201,21 @@ def run(services: Services, argv: list[str]) -> int:
             result = writer_migration.install(
                 services, writer, full_sha(args.base), args.repository, args.binding_index
             )
-        elif args.action == "submit":
-            from writer_workspace import phase_workspace
+        elif args.action in ("submit", "resume"):
+            from writer_workspace import private_phase
 
-            if phase_workspace(writer.root):
-                raise WriterError("a proof phase submits through its watcher's scoped landing")
-            result = submit(
-                services, writer, args.submission, args.expected, args.rev, paths=args.only, attempt=args.attempt
-            )
-        elif args.action == "resume":
-            if writer.saved_attempt(args.attempt).get("phase"):
-                raise WriterError("resume this scoped phase through the owning watcher's landing")
-            result = writer.admit(args.attempt, Evidence(writer, services).evaluate)
+            if private_phase(writer.root):
+                raise WriterError("a private phase submits through its watcher's scoped landing")
+            if args.action == "submit":
+                result = submit(
+                    services, writer, args.submission, args.expected, args.rev, paths=args.only, attempt=args.attempt
+                )
+            else:
+                request = writer.saved_attempt(args.attempt)
+                if request.get("phase"):
+                    raise WriterError("resume this scoped phase through the owning watcher's landing")
+                check_owners(writer, request["before"], request["candidate"])
+                result = writer.admit(args.attempt, Evidence(writer, services).evaluate)
         elif args.action == "receipt":
             result = (
                 writer.receipt(args.submission) or writer.pending_receipt(args.submission)

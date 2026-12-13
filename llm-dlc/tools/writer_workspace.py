@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from contextlib import contextmanager
+from contextvars import ContextVar
 import json
 import os
 from pathlib import PurePosixPath, Path
@@ -51,9 +53,51 @@ def generated_subject(verb, detail):
     return subject if len(subject) <= 72 else subject[:69].rstrip() + "..."
 
 
-def phase_workspace(root):
+def review_owner(root, workspace):
+    """Resolve ownership from the watcher's active run, never a shared client session."""
+    import queue_state
+    from run_record import Run
+
+    watcher = queue_state.watcher_root(root)
+    data = queue_state.read(watcher)
+    for entry in data.get("entries", ()):
+        domain = (entry.get("runs") or {}).get("domain")
+        if (not domain or entry.get("state") not in ("domain", "review")
+                or "domain-land" in entry.get("done", ()) or entry.get("project")):
+            continue
+        record = Run(watcher, domain).read()
+        if record.get("workspace") != workspace or record.get("landed"):
+            continue
+        if (not (record.get("queue") or {}).get("watcherLanding")
+                and queue_state.effective(data, entry).get("review", "none") == "none"):
+            continue
+        generation = entry.get("generation") or 0
+        if record.get("memberGeneration", generation) != generation:
+            raise WriterError("review workspace generation changed")
+        return {"workspace": workspace, "domain": domain, "entry": entry["name"], "generation": generation}
+
+
+def private_phase(root):
     name = jj(root, "workspace", "list", "-T", "if(current_workspace, name)")
-    return name if name.startswith("proof-line-") else None
+    return {"workspace": name} if name.startswith("proof-line-") else review_owner(root, name)
+
+
+_REVIEW_LANDING = ContextVar("review_landing", default=None)
+
+
+@contextmanager
+def queue_landing(root, entry):
+    """Only the domain-land step can authorize a review-owned submission."""
+    domain = entry["runs"]["domain"]
+    note = entry.get("reviewNote") or {}
+    owner = (root.resolve(), entry["name"], entry.get("generation") or 0, domain)
+    authorized = entry["runs"].get("review") or note.get("status") in ("skipped", "waived")
+    ticket = (owner, note.get("head") if note.get("status") == "waived" else None) if authorized else None
+    token = _REVIEW_LANDING.set(ticket)
+    try:
+        yield
+    finally:
+        _REVIEW_LANDING.reset(token)
 
 
 def jj(root, *args, snapshot=False):
@@ -163,10 +207,19 @@ def land(run, workspace, message, authority):
     result = authority.receipt(submission)
     try:
         if result is None:
+            scope = None
+            if not workspace.startswith("proof-line-") and (scope := review_owner(root, workspace)):
+                import queue_state
+                owner, waived = _REVIEW_LANDING.get() or (None, None)
+                if (queue_state.watcher_root(root) != root.resolve() or scope["domain"] != name
+                        or run_common.nested_run_refusal("land a reviewed brief")
+                        or owner != (root.resolve(), scope["entry"], scope["generation"], name)):
+                    raise WriterError("the watcher lands reviewed work through the queue's domain-land step")
+                if waived is not None and waived != [incoming]:
+                    raise WriterError("review waiver no longer matches the incoming workspace")
             with landing.timing.stage("preparation", "watcher decisions"):
                 landing.commit_pending_decisions(run)
             old = authority.ref(LINE)
-            scope = None
             if workspace.startswith("proof-line-"):
                 sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
                 scope = landing.phase_scope(root, run, folder)
@@ -177,7 +230,10 @@ def land(run, workspace, message, authority):
                 candidate = merge_candidate(root, old, incoming, words)
 
             def fence(request):
-                if scope and landing.phase_scope(root, run, folder) != scope:
+                if scope and "domain" in scope:
+                    if (review_owner(root, workspace) != scope or run_common.working_parents(folder) != [incoming]):
+                        return "review ownership or workspace head changed during preparation"
+                elif scope and landing.phase_scope(root, run, folder) != scope:
                     return "phase ownership or generation changed during preparation"
 
             result = submit(

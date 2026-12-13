@@ -15,6 +15,10 @@ python3 llm-dlc/tools/single_run.py review NAME-review --brief FILE --workspace 
 When the brief runs through the queue (`brief_queue.py next --finished`), the queue starts this phase automatically
 between `domain-start` and `domain-land` whenever `review` is not `none`.
 
+With the local writer, both agents use ordinary private commits. The watcher lands them together through
+the queue. The review starts at the exact head of the completed domain workspace and uses that run's
+authorized starting revision as the base. Leave the workspace in place when the integration tip advances.
+
 - **Default rollout (`product` briefs, opposing model family).** In
   [`llm-dlc/loops/brief-kinds.json`](../../../llm-dlc/loops/brief-kinds.json), `kind=product` enables the fixer by
   default with `review=auto`, `reviewClient=auto`, `reviewEffort=auto`, picking an opposing model family to the domain
@@ -46,9 +50,13 @@ between `domain-start` and `domain-land` whenever `review` is not `none`.
 - **Watch it for one bounded pass.** Watch with `single_run.py wait NAME-review` as usual. Because `reviewCycles=1` by
   default, the fixer runs a single cycle and exits; if a question is asked after a cycle, answer `stop` unless a
   concrete broken fix needs one cleanup pass — never let review spiral into repeated polish cycles.
-- **Never block the queue.** The pre-landing review is strictly non-blocking:
-  - If the fixer fails to start, `review-start` logs a `review-warning`, stores `reviewNote` on the entry, and proceeds
-    immediately to `domain-land`.
+- **If the fixer cannot start**, the queue retries a transient failure once when no launch was reserved.
+  A `reviewPending` report leaves the brief at `review-start`. Check the reason and run
+  `brief_queue.py next --finished DOMAIN_RUN` to retry. Reconcile an unconfirmed launch before taking
+  another action. A reserved launch cannot be waived. If the review cannot run, the watcher can record
+  `brief_queue.py waive-review DOMAIN_RUN --reason "why the review is being skipped"` and then issue
+  `brief_queue.py next --finished DOMAIN_RUN`. The waiver applies to that generation and workspace head.
+- **After the fixer starts**, its findings remain advisory.
   - If the fixer stops with an error, a sign-in prompt, or zero commits, `brief_queue.py next --finished` logs a
     `review-warning` and still lands the domain run cleanly.
   - If the fixer crashes or stops with uncommitted edits in the workspace, `domain-land` saves the diff to

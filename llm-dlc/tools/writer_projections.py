@@ -9,6 +9,7 @@ import subprocess
 import sys
 
 from commit_writer import LINE, WriterError, key
+from promotion_records import layout
 from writer_workspace import scratch
 
 
@@ -48,10 +49,16 @@ def schedule(authority, event):
     projection = event.get("submission", "").startswith("projection/")
     reviews, consumers = [], set()
     for path in paths:
-        if path.startswith("verification/results/") and path.endswith("/result.json"):
-            raw = authority.call("cat-file", "blob", revision + ":" + path)
+        if (found := layout.result_id_of(path)) and found[1] == "result.json":
+            # An output below the receipt directory may itself be named result.json.
+            job = found[0]
+            blob = authority.command("cat-file", "blob", revision + ":" + path)
+            if blob.returncode:
+                if not authority.call("ls-tree", revision, "--", path):
+                    continue  # removed from this revision
+                raise ValueError("cannot read the landed result at " + path)
+            raw = blob.stdout
             result = json.loads(raw)
-            job = Path(path).parent.name
             if result.get("id") != job:
                 raise ValueError("collector path and receipt identify different jobs")
             cases = {

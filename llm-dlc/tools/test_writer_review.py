@@ -25,6 +25,28 @@ from cost_tier import cost  # noqa: E402
 
 
 class PublishedReviews(unittest.TestCase):
+    def test_schedule_reads_only_job_receipts_and_rejects_a_mismatched_id(self):
+        root = "verification/results/"
+        folder = root + "2026/12/07/20261207-early/"
+        nested = folder + "outputs/verification/projects/p/runs/job/result.json"
+        paths = [nested, folder + "result.json", root + "flat/result.json", root + "removed/result.json"]
+        event = {"repository": "fixture", "id": "event", "after": "tip", "evidence": {"changedPaths": paths}}
+        host = mock.MagicMock()
+        case = "verification/projects/p"
+
+        def receipt(job):
+            raw = json.dumps({"id": job, "outputs": [{"path": case + "/runs/job/details"}]}).encode()
+            return SimpleNamespace(returncode=0, stdout=raw)
+
+        host.command.side_effect = [receipt("20261207-early"), receipt("flat"), SimpleNamespace(returncode=1)]
+        host.call.return_value = b""
+        result = writer_projections.schedule(host, event)
+        self.assertEqual([r["job"] for r in result["reviews"]], ["20261207-early", "flat"])
+        self.assertEqual(host.command.call_args_list, [mock.call("cat-file", "blob", "tip:" + p) for p in paths[1:]])
+        host.command.side_effect = [receipt("wrong")]
+        with self.assertRaisesRegex(ValueError, "different jobs"):
+            writer_projections.schedule(host, event)
+
     @cost("tool")
     def test_receipt_before_registration_waits_and_a_late_assessment_preserves_the_newer_review(self):
         host = Outage(self)
