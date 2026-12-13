@@ -190,7 +190,7 @@ def run_h1_controls(out_path: Path) -> dict:
     }
     if lean_gates["missingArtifact"]["run"] != "missing inputs" or lean_gates["missingArtifact"]["checked"] != 0:
         raise ValueError(f"missing artifact gate failed to stop: {lean_gates['missingArtifact']}")
-    if missing_decl_row["status"] != "missing declaration" or lean_gates["missingDeclarationSingleDecl"]["checked"] != 0 or "missing declaration" not in (lean_gates["missingDeclarationSingleDecl"]["firstBlocker"] or ""):
+    if missing_decl_row["status"] != "missing statement" or lean_gates["missingDeclarationSingleDecl"]["checked"] != 0 or "missing statement" not in (lean_gates["missingDeclarationSingleDecl"]["firstBlocker"] or ""):
         raise ValueError(f"missing declaration gate failed to stop: {lean_gates}")
 
     # 4. Verify the 3 Dec 5 historical bridge receipts retain status=passed and archived mathematical outcomes open, open, established.

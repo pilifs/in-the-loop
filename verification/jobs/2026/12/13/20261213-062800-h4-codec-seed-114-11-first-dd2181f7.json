@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-062800-h4-codec-seed-114-11-first-dd2181f7",
+  "title": "H4b · Commons Codec Seed128 1.14 → 1.15 wrapper bindings reusing validated Seed128 model",
+  "description": "Reuse the validated Seed128 foundational model (0 kernel executions) and verify Codec 1.14 (unsigned delegation) and 1.15 (signed wrapper) bytecode bindings while keeping arbitrary-length Java loop correspondence explicitly open. Validate each named proposition, its dependencies, the negative control and both original Java bindings.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "source:provenance"
+    ],
+    "proof-case": [
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/h4-codec-seed-114-115"
+    ]
+  },
+  "case": "h4-codec-seed-114-115",
+  "batch": {
+    "id": "h4-codec-seed-114-115",
+    "row": "first",
+    "work": "dd2181f78cc3110addea56c1c0ce5c06ee2e59a61268e27e54f71761ab7c45a0"
+  },
+  "submitted": {
+    "at": "2026-12-13T06:28:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "8bef26652f00e78c5e17676fd09a25b7e5b0c6116080828ca7f19ecf83ac9754"
+    }
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "2G",
+    "memoryLimit": "4G",
+    "duration": "3m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check the registered model and original deployments",
+      "phase": "proof",
+      "run": "python3 jobs/lean.py worker verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/h4-codec-seed-114-115/plan.json 1dd753527de3aa88bc8dcfd01da3fe4513dd117768600ab19d8f0d30d98527d8 first"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/h4-codec-seed-114-115/runs"
+  ]
+}

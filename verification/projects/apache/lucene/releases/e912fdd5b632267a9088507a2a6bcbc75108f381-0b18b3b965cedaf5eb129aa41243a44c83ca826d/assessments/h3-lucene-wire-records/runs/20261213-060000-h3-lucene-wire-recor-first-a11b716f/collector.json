@@ -1,0 +1,519 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261213-060000-h3-lucene-wire-recor-first-a11b716f",
+  "title": "H3a · Lucene WireRecords mixed-trust exports (8.11.0 → 9.0.0)",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 10.5s, peak 182.8 MiB (estimated 3m00s, 2.0 GiB); 12 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/13/20261213-060000-h3-lucene-wire-recor-first-a11b716f.json",
+    "sha256": "852f69cc998d1cc16b62bf5d4d67ef2e991403d5a39f51ff7145ecd15890e206",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261213-060000-h3-lucene-wire-recor-first-a11b716f",
+      "title": "H3a · Lucene WireRecords mixed-trust exports (8.11.0 → 9.0.0)",
+      "description": "Check all five WireRecords exports (fourCompositions, compatible, palindromeBijection, wrongIdentity, finiteRecords), isolating native-evaluation axioms individually under foundational-v1 and binding Lucene 8.11.0 and 9.0.0 original store classes. Validate each named proposition, its dependencies, the negative control and both original Java bindings.",
+      "purpose": "verify",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "source:provenance"
+        ],
+        "proof-case": [
+          "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-wire-records"
+        ]
+      },
+      "case": "h3-lucene-wire-records",
+      "batch": {
+        "id": "h3-lucene-wire-records",
+        "row": "first",
+        "work": "a11b716f3a3ad8ff944a5b259392bb8be08d0988500deab1a31808fc321f5ced"
+      },
+      "submitted": {
+        "at": "2026-12-13T06:00:00Z"
+      },
+      "needs": [
+        {
+          "readiness": "6ccc761fc2f1db639e1bebccd4a76aae0230719b4789723cbf354fdc4dad1e64"
+        }
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "2G",
+        "memoryLimit": "4G",
+        "duration": "3m",
+        "timeout": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check the registered model and original deployments",
+          "phase": "proof",
+          "run": "python3 jobs/lean.py worker verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-wire-records/plan.json ff5b87130f0fccfe2852ab0b9a93018da214028d6f02d1b40a70bc38ea9c66ad first"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-wire-records/runs"
+      ]
+    }
+  },
+  "sourceCommit": "49fde627465f03f1dc2e0f58bff858531e3c2f2e",
+  "runnerRoles": {
+    "source": "49fde627465f03f1dc2e0f58bff858531e3c2f2e",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "3900729bbc6895f449084984adea3ebd6da101ee",
+        "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "6ccc761fc2f1db639e1bebccd4a76aae0230719b4789723cbf354fdc4dad1e64",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261213-060549-resolve-6ccc761fc2f1-lucene-wire-inputs",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "3900729bbc6895f449084984adea3ebd6da101ee",
+        "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-13T06:12:28+00:00",
+  "finishedAt": "2026-12-13T06:13:52+00:00",
+  "wallSeconds": 84.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3386095,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+      "commit": "3900729bbc6895f449084984adea3ebd6da101ee",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 4294967296,
+    "timeoutSeconds": 600.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 191721472,
+    "wallSeconds": 10.5,
+    "cpuSeconds": 10.3,
+    "memoryOfEstimate": 0.09,
+    "durationOfEstimate": 0.06
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check the registered model and original deployments",
+      "run": "python3 jobs/lean.py worker verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-wire-records/plan.json ff5b87130f0fccfe2852ab0b9a93018da214028d6f02d1b40a70bc38ea9c66ad first",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 600.0,
+      "cancelled": false,
+      "wallSeconds": 10.535,
+      "cpuSeconds": 10.293,
+      "cpuThrottledSeconds": 0.018,
+      "peakMemoryBytes": 191721472,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-the-registered-model-and.log",
+        "lines": 9,
+        "bytes": 120,
+        "sha256": "9a3210e3ba9021c6f5781db90c4ea12c6988959405712f1f9f27f2f37e6a70ac",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "{",
+        "  \"run\": \"completed\",",
+        "  \"checked\": 3,",
+        "  \"declarations\": 5,",
+        "  \"sides\": {",
+        "    \"parent\": \"open\",",
+        "    \"fix\": \"open\"",
+        "  }",
+        "}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-wire-records/runs/20261213-060000-h3-lucene-wire-recor-first-a11b716f/WireRecords.lean",
+      "change": "added",
+      "bytes": 2616,
+      "sha256": "4a907d4740a65ac5b75aa3ba9b2e6e73386ffc345e2b00fa257b210ff83432b9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-wire-records/runs/20261213-060000-h3-lucene-wire-recor-first-a11b716f/applications.json",
+      "change": "added",
+      "bytes": 6665,
+      "sha256": "4a5b1dd619874018ac337d5fbb6c4974b4f9e182074ec50263e75146abcc6b9f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-wire-records/runs/20261213-060000-h3-lucene-wire-recor-first-a11b716f/compile-WireRecords.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-wire-records/runs/20261213-060000-h3-lucene-wire-recor-first-a11b716f/compile-WireRecords.stdout",
+      "change": "added",
+      "bytes": 479,
+      "sha256": "b1430e6dab09963f0dc0e5dfbfd03c7076abc196557aa3e3896a718f00f5ac3f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-wire-records/runs/20261213-060000-h3-lucene-wire-recor-first-a11b716f/control.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-wire-records/runs/20261213-060000-h3-lucene-wire-recor-first-a11b716f/control.stdout",
+      "change": "added",
+      "bytes": 125,
+      "sha256": "d9ce4ea4b7ef7d5aa6fdeb80f5994928b155c1caab4800e1375d1a51dd3f032e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-wire-records/runs/20261213-060000-h3-lucene-wire-recor-first-a11b716f/inspect-WireRecords.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-wire-records/runs/20261213-060000-h3-lucene-wire-recor-first-a11b716f/inspect-WireRecords.stdout",
+      "change": "added",
+      "bytes": 684,
+      "sha256": "0170ce18e00820cffd7033ccfdd3301e1989a9aed0cae072f246e1e3b1fa28a1",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-wire-records/runs/20261213-060000-h3-lucene-wire-recor-first-a11b716f/inspector.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-wire-records/runs/20261213-060000-h3-lucene-wire-recor-first-a11b716f/inspector.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-wire-records/runs/20261213-060000-h3-lucene-wire-recor-first-a11b716f/model.json",
+      "change": "added",
+      "bytes": 7769,
+      "sha256": "cd8a0734e66c9cf896d5a9535ed202fc9b1641bb62b312befb4268d799f908ae",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-wire-records/runs/20261213-060000-h3-lucene-wire-recor-first-a11b716f/query-WireRecords.lean",
+      "change": "added",
+      "bytes": 1154,
+      "sha256": "95200e5a37277f1fcb7eb284bc92d4de6fda9e831f640d0ee34106306e8748b2",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-13T06:21:10+00:00",
+    "applied": [
+      "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-wire-records/runs/20261213-060000-h3-lucene-wire-recor-first-a11b716f/WireRecords.lean",
+      "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-wire-records/runs/20261213-060000-h3-lucene-wire-recor-first-a11b716f/applications.json",
+      "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-wire-records/runs/20261213-060000-h3-lucene-wire-recor-first-a11b716f/compile-WireRecords.stderr",
+      "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-wire-records/runs/20261213-060000-h3-lucene-wire-recor-first-a11b716f/compile-WireRecords.stdout",
+      "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-wire-records/runs/20261213-060000-h3-lucene-wire-recor-first-a11b716f/control.stderr",
+      "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-wire-records/runs/20261213-060000-h3-lucene-wire-recor-first-a11b716f/control.stdout",
+      "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-wire-records/runs/20261213-060000-h3-lucene-wire-recor-first-a11b716f/inspect-WireRecords.stderr",
+      "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-wire-records/runs/20261213-060000-h3-lucene-wire-recor-first-a11b716f/inspect-WireRecords.stdout",
+      "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-wire-records/runs/20261213-060000-h3-lucene-wire-recor-first-a11b716f/inspector.stderr",
+      "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-wire-records/runs/20261213-060000-h3-lucene-wire-recor-first-a11b716f/inspector.stdout",
+      "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-wire-records/runs/20261213-060000-h3-lucene-wire-recor-first-a11b716f/model.json",
+      "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-wire-records/runs/20261213-060000-h3-lucene-wire-recor-first-a11b716f/query-WireRecords.lean"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "65eb3e991f5e0a2d1f702f03ab232e313947f0d12becd6e4d16205081e83fe45",
+    "disk": {
+      "resultBytes": 61440,
+      "retainedBytes": 3377680384
+    }
+  },
+  "attempt": {
+    "id": "20261213-060000-h3-lucene-wire-recor-first-a11b716f.001.45cc12",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261213-060000-h3-lucene-wire-recor-first-a11b716f/001-45cc12",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "6ccc761fc2f1db639e1bebccd4a76aae0230719b4789723cbf354fdc4dad1e64",
+      "view": "/srv/in-the-loop/proof-data/work/20261213-060000-h3-lucene-wire-recor-first-a11b716f/20261213-060000-h3-lucene-wire-recor-first-a11b716f.001.45cc12/readiness/6ccc761fc2f1db63",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261213-060000-h3-lucene-wire-recor-first-a11b716f/20261213-060000-h3-lucene-wire-recor-first-a11b716f.001.45cc12/readiness/6ccc761fc2f1db63/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261213-060000-h3-lucene-wire-recor-first-a11b716f/20261213-060000-h3-lucene-wire-recor-first-a11b716f.001.45cc12/readiness/6ccc761fc2f1db63/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261213-060000-h3-lucene-wire-recor-first-a11b716f/20261213-060000-h3-lucene-wire-recor-first-a11b716f.001.45cc12/readiness/6ccc761fc2f1db63/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-13T06:07:55+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/beyond-jbmc/releases/lucene-core-8.11.0/lib/lucene-core-8.11.0.jar",
+          "verified": true,
+          "sha256": "5069436519426486f74a84a77763895ec9ace807929dc931ab36760893cb8267",
+          "files": 1,
+          "bytes": 3611399
+        },
+        {
+          "path": "~/.cache/in-the-loop/beyond-jbmc/releases/lucene-core-9.0.0/lib/lucene-core-9.0.0.jar",
+          "verified": true,
+          "sha256": "f03aa0afc676ac80d111189c235974e6f4c628182e511aeb7e58b01db577c91a",
+          "files": 1,
+          "bytes": 3452680
+        },
+        {
+          "path": "~/code/in-the-loop/.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.elan/toolchains/leanprover--lean4---v4.36.0",
+          "verified": true,
+          "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0",
+          "files": 18261,
+          "bytes": 3216410722
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261213-060549-resolve-6ccc761fc2f1-lucene-wire-inputs",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "preparationSeconds": 72.8,
+  "declared": [
+    {
+      "path": "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-wire-records/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 12
+      },
+      "producer": "20261213-060000-h3-lucene-wire-recor-first-a11b716f.001.45cc12"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 748.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 84.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 72.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 10.5,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 10.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 10.5
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-13T06:03:42+00:00",
+      "seenAt": "2026-12-13T06:05:07+00:00",
+      "admittedAt": "2026-12-13T06:12:28+00:00",
+      "startedAt": "2026-12-13T06:12:28+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 85.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 441.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "readiness 6ccc761fc2f1 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)",
+          "at": "2026-12-13T06:05:09+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261213T061353Z-016607cad9a9101e",
+      "outputs": "20261213T061353Z-090324051ea4aabc",
+      "diff": "20261213T061353Z-1357899a2c60d2fe"
+    }
+  },
+  "storage": {
+    "allocation": "20261213-060000-h3-lucene-wire-recor-first-a11b716f.001.45cc12",
+    "generation": "fd1facd35c438baf9c3593666d6e3866",
+    "access": "ordinary",
+    "review": {
+      "members": 61,
+      "bytes": 1442833,
+      "allocation": "cba5be268343f7062508ea0afdf0e656",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 335190515712,
+    "peakBytes": 3377659904,
+    "endBytes": 3377659904,
+    "retainedBytes": 3377659904,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3377639424,
+        "bytes": 3377639424,
+        "inodes": 132054
+      }
+    }
+  }
+}

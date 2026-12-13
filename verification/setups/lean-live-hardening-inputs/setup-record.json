@@ -1,0 +1,148 @@
+{
+  "schema": "itl-setup-record/v1",
+  "batch": "lean-live-hardening-inputs",
+  "request": "verification/setups/lean-live-hardening-inputs/request.json",
+  "folder": "verification/setups/lean-live-hardening-inputs",
+  "askedBy": "Brief 11 (in-the-loop-lean-live-hardening-5) mid-run /run-setup for H3 Lucene 8.11/9.0 and H4 Codec 1.13/1.14/1.15 Lean-equipped readiness",
+  "lock": {
+    "path": "verification/setups/lean-live-hardening-inputs/input-lock.json",
+    "state": "pinned",
+    "entries": 8
+  },
+  "resolveFrom": [],
+  "asked": [
+    {
+      "case": "lucene-wire-inputs",
+      "source": "in-the-loop",
+      "revisions": {
+        "baseline": "c7f85a2b867b8c0d642c5dd4c99cff53c546e90c"
+      },
+      "task": "wire-jars-and-lean",
+      "level": "builds"
+    },
+    {
+      "case": "codec-seed-inputs",
+      "source": "commons-codec",
+      "revisions": {
+        "1.13": "beafa49f88be397f89b78d125d2c7c52b0114006",
+        "1.14": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+        "1.15": "c89d2af770f05457fbefa5fb4713c888bf177fb2"
+      },
+      "task": "seed-jars-and-lean",
+      "level": "builds"
+    }
+  ],
+  "ready": [
+    {
+      "case": "lucene-wire-inputs",
+      "task": "wire-jars-and-lean",
+      "level": "builds",
+      "key": "6ccc761fc2f1db639e1bebccd4a76aae0230719b4789723cbf354fdc4dad1e64",
+      "operation": "verification/readiness/6ccc761fc2f1db639e1bebccd4a76aae0230719b4789723cbf354fdc4dad1e64.json",
+      "job": {
+        "id": "20261213-053800-lean-live-hardening-lucene-wire-inputs-w-f3207e3e",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/6ccc761fc2f1db639e1bebccd4a76aae0230719b4789723cbf354fdc4dad1e64.json",
+      "starts": {
+        "fetchRun": 0,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 0,
+        "bytes": 0,
+        "seconds": 0,
+        "reused": 0,
+        "reusedBytes": 0,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 0,
+          "outside": 0
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0
+      },
+      "lock": [
+        "revision:in-the-loop@c7f85a2b867b8c0d642c5dd4c99cff53c546e90c",
+        "tool:jdk-21.0.13-9",
+        "tool:lean-4.36.0"
+      ],
+      "bundle": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "case": "codec-seed-inputs",
+      "task": "seed-jars-and-lean",
+      "level": "builds",
+      "key": "8bef26652f00e78c5e17676fd09a25b7e5b0c6116080828ca7f19ecf83ac9754",
+      "operation": "verification/readiness/8bef26652f00e78c5e17676fd09a25b7e5b0c6116080828ca7f19ecf83ac9754.json",
+      "job": {
+        "id": "20261213-053800-lean-live-hardening-codec-seed-inputs-se-67bf3789",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/8bef26652f00e78c5e17676fd09a25b7e5b0c6116080828ca7f19ecf83ac9754.json",
+      "starts": {
+        "fetchRun": 0,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 0,
+        "bytes": 0,
+        "seconds": 0,
+        "reused": 0,
+        "reusedBytes": 0,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 0,
+          "outside": 0
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0
+      },
+      "lock": [
+        "revision:commons-codec@af7b94750e2178b8437d9812b28e36ac87a455f2",
+        "revision:commons-codec@beafa49f88be397f89b78d125d2c7c52b0114006",
+        "revision:commons-codec@c89d2af770f05457fbefa5fb4713c888bf177fb2",
+        "tool:jdk-21.0.13-9",
+        "tool:lean-4.36.0"
+      ],
+      "bundle": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  ],
+  "withheld": [],
+  "judgments": [
+    {
+      "by": "Brief 11 parent (agy gemini-4-neon)",
+      "what": "Pin Lucene 8.11.0 and 9.0.0 release JARs as digest-verified read-only inputs beside historical control baseline c7f85a2b867b8c0d642c5dd4c99cff53c546e90c rather than fetching Lucene source commits from GitHub",
+      "why": "Local mirror lucene.git lacks the historical 8.11.0 and 9.0.0 release commits while both original release JARs already exist locally at their exact wire-sequence and physical wire receipt SHA-256 digests; zero external network fetches are needed.",
+      "case": "lucene-wire-inputs",
+      "rely": "may",
+      "at": "2026-12-13T05:37:38+00:00",
+      "n": 1
+    }
+  ],
+  "rely": {
+    "may": [
+      "lucene-wire-inputs wire-jars-and-lean: ready at `builds` by receipt `6ccc761fc2f1`: the task ran through with no network on the base and the bundle the receipt names.",
+      "codec-seed-inputs seed-jars-and-lean: ready at `builds` by receipt `8bef26652f00`: the task ran through with no network on the base and the bundle the receipt names.",
+      "lucene-wire-inputs: Pin Lucene 8.11.0 and 9.0.0 release JARs as digest-verified read-only inputs beside historical control baseline c7f85a2b867b8c0d642c5dd4c99cff53c546e90c rather than fetching Lucene source commits from GitHub (Brief 11 parent (agy gemini-4-neon): Local mirror lucene.git lacks the historical 8.11.0 and 9.0.0 release commits while both original release JARs already exist locally at their exact wire-sequence and physical wire receipt SHA-256 digests; zero external network fetches are needed.)"
+    ],
+    "mayNot": [
+      "revision `c7f85a2b867b8c0d642c5dd4c99cff53c546e90c` of in-the-loop is pinned by its id alone: unsigned (no signature).",
+      "revision `beafa49f88be397f89b78d125d2c7c52b0114006` of commons-codec is pinned by its id alone: unsigned (no signature).",
+      "revision `af7b94750e2178b8437d9812b28e36ac87a455f2` of commons-codec is pinned by its id alone: unsigned (no signature).",
+      "revision `c89d2af770f05457fbefa5fb4713c888bf177fb2` of commons-codec is pinned by its id alone: unsigned (no signature)."
+    ]
+  }
+}

@@ -1,0 +1,183 @@
+{
+  "schema": "project-pr-review/v1",
+  "evidenceKind": "lean-kernel/v1",
+  "kind": "release",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/ThreeTen/threetenbp/compare/cc6cbd71d14e44633d3afdcd89afa096a8f1d145...f0865ac1e3f5d06822560f09bc9c59f5138fa16f",
+  "assessment": "h2-threeten-stale-member",
+  "revisions": {
+    "parent": "cc6cbd71d14e44633d3afdcd89afa096a8f1d145",
+    "fix": "f0865ac1e3f5d06822560f09bc9c59f5138fa16f"
+  },
+  "recipe": "threeten-floor-mod-86400/v1",
+  "attempts": [
+    {
+      "job": "20261213-060100-h2-threeten-stale-me-first-bc4222c1",
+      "attempt": "20261213-060100-h2-threeten-stale-me-first-bc4222c1.001.8ead82",
+      "source": "49fde627465f03f1dc2e0f58bff858531e3c2f2e",
+      "collectorSha256": "515a3369e7a2e26c18fde0476bf04d2b47cbd8ede71526f9cfa6d721c7ce3fa9",
+      "collector": "verification/results/2026/12/13/20261213-060100-h2-threeten-stale-me-first-bc4222c1/result.json",
+      "startedAt": "2026-12-13T06:05:09+00:00",
+      "finishedAt": "2026-12-13T06:06:10+00:00",
+      "run": "completed",
+      "firstBlocker": null,
+      "receipts": {
+        "model": {
+          "path": "proofs/models/7d4d0dde86ef3e82c921ad1e526dbb2bdacdf5a6c7b6ff259cdfbf31ff81dde7.json",
+          "sha256": "7d4d0dde86ef3e82c921ad1e526dbb2bdacdf5a6c7b6ff259cdfbf31ff81dde7"
+        },
+        "parent": {
+          "path": "proofs/applications/9d609b54550043f196282ef5a3866ebbf994b796893502c904ea4791ed0a4e46.json",
+          "sha256": "9d609b54550043f196282ef5a3866ebbf994b796893502c904ea4791ed0a4e46"
+        },
+        "fix": {
+          "path": "proofs/applications/afb6a36f8ca9d4f28b386536b34999f5fac4d8dd271cbd25c0a40b1a57dfe936.json",
+          "sha256": "afb6a36f8ca9d4f28b386536b34999f5fac4d8dd271cbd25c0a40b1a57dfe936"
+        }
+      },
+      "raw": "runs/20261213-060100-h2-threeten-stale-me-first-bc4222c1/model.json",
+      "reusedModel": {
+        "case": "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/h2-threeten-relocated",
+        "reviewSha256": "f569f389f327b45b25b1edbec6315b12388c8b2f35fec0e45cc680207b3a087b",
+        "job": "20261213-053800-h2-threeten-relocate-first-5175e0ff",
+        "collectorSha256": "5d0329382466f9e3308e63246150c451278c119c269420e3eec3f1fbdb4a08e4",
+        "modelReceiptSha256": "7d4d0dde86ef3e82c921ad1e526dbb2bdacdf5a6c7b6ff259cdfbf31ff81dde7"
+      },
+      "kernelExecutions": 0
+    }
+  ],
+  "state": "reported",
+  "metrics": {
+    "attempts": 1,
+    "declarations": 1,
+    "checked": 1,
+    "qualifiedSides": 1
+  },
+  "run": "completed",
+  "model": {
+    "path": "proofs/models/7d4d0dde86ef3e82c921ad1e526dbb2bdacdf5a6c7b6ff259cdfbf31ff81dde7.json",
+    "sha256": "7d4d0dde86ef3e82c921ad1e526dbb2bdacdf5a6c7b6ff259cdfbf31ff81dde7",
+    "id": "f37a3bc54696ce65bf110e9bedacfb7fcf20e18f5a9e515fdc9b5310724c823f"
+  },
+  "declarations": [
+    {
+      "name": "ThreeTen.floorMod86400",
+      "module": "FloorMod",
+      "type": "∀ a : Int, let r := a.tmod 86400; 0 < r + 86400 ∧ r + 86400 < 172800 ∧ (r + 86400).tmod 86400 = a % 86400 ∧ 0 ≤ a % 86400 ∧ a % 86400 < 86400",
+      "status": "checked",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    }
+  ],
+  "control": {
+    "module": "FloorMod",
+    "proposition": "((-1 : Int) % 86400) = 0",
+    "status": "false proposition rejected"
+  },
+  "sides": {
+    "parent": {
+      "path": "proofs/applications/9d609b54550043f196282ef5a3866ebbf994b796893502c904ea4791ed0a4e46.json",
+      "sha256": "9d609b54550043f196282ef5a3866ebbf994b796893502c904ea4791ed0a4e46",
+      "applicationId": "5e2d69881c53e40a5d859f65af59c81e1ddc11b9c212ee6dd81f8d167e7bd548",
+      "revision": "cc6cbd71d14e44633d3afdcd89afa096a8f1d145",
+      "domain": "every signed long dividend, divisor 86400, after successful class initialization",
+      "status": "qualified",
+      "firstBlocker": null
+    },
+    "fix": {
+      "path": "proofs/applications/afb6a36f8ca9d4f28b386536b34999f5fac4d8dd271cbd25c0a40b1a57dfe936.json",
+      "sha256": "afb6a36f8ca9d4f28b386536b34999f5fac4d8dd271cbd25c0a40b1a57dfe936",
+      "applicationId": "3b742cafc2e88f9b92472dd05ac2b9bbb7c3b9342091bfb635d797a7fb08f940",
+      "revision": "f0865ac1e3f5d06822560f09bc9c59f5138fa16f",
+      "domain": "every signed long dividend, divisor 86400, with deliberate stale classSha256 on fix side",
+      "status": "open",
+      "firstBlocker": "stale member digest: expected 0000000000000000000000000000000000000000000000000000000000000000, observed 849cc80bef83b3281ff352a50e2a31553d3c014319745995a012c6f5ec5c9fee"
+    }
+  },
+  "firstBlocker": "stale member digest: expected 0000000000000000000000000000000000000000000000000000000000000000, observed 849cc80bef83b3281ff352a50e2a31553d3c014319745995a012c6f5ec5c9fee",
+  "claims": [
+    {
+      "id": "application",
+      "role": "Preservation",
+      "statement": "every signed long dividend, divisor 86400, after successful class initialization",
+      "basis": "verification/organic-composition/threeten/all-long-remainder.json",
+      "domain": "every signed long dividend, divisor 86400, after successful class initialization",
+      "falsifier": "((-1 : Int) % 86400) = 0",
+      "sides": {
+        "parent": {
+          "path": "proofs/applications/9d609b54550043f196282ef5a3866ebbf994b796893502c904ea4791ed0a4e46.json",
+          "sha256": "9d609b54550043f196282ef5a3866ebbf994b796893502c904ea4791ed0a4e46",
+          "applicationId": "5e2d69881c53e40a5d859f65af59c81e1ddc11b9c212ee6dd81f8d167e7bd548",
+          "revision": "cc6cbd71d14e44633d3afdcd89afa096a8f1d145",
+          "domain": "every signed long dividend, divisor 86400, after successful class initialization",
+          "status": "qualified",
+          "firstBlocker": null
+        }
+      }
+    },
+    {
+      "id": "stale-member",
+      "role": "Preservation",
+      "statement": "Negative control: require a stale classSha256 on the fix side and confirm only the affected side stays open while the validated model and genuine parent side remain valid.",
+      "basis": "Private negative control mutation; archive records remain intact.",
+      "domain": "every signed long dividend, divisor 86400, with deliberate stale classSha256 on fix side",
+      "falsifier": "((-1 : Int) % 86400) = 0",
+      "sides": {
+        "fix": {
+          "path": "proofs/applications/afb6a36f8ca9d4f28b386536b34999f5fac4d8dd271cbd25c0a40b1a57dfe936.json",
+          "sha256": "afb6a36f8ca9d4f28b386536b34999f5fac4d8dd271cbd25c0a40b1a57dfe936",
+          "applicationId": "3b742cafc2e88f9b92472dd05ac2b9bbb7c3b9342091bfb635d797a7fb08f940",
+          "revision": "f0865ac1e3f5d06822560f09bc9c59f5138fa16f",
+          "domain": "every signed long dividend, divisor 86400, with deliberate stale classSha256 on fix side",
+          "status": "open",
+          "firstBlocker": "stale member digest: expected 0000000000000000000000000000000000000000000000000000000000000000, observed 849cc80bef83b3281ff352a50e2a31553d3c014319745995a012c6f5ec5c9fee"
+        }
+      }
+    }
+  ],
+  "qualifiedQuestions": [
+    {
+      "id": "application",
+      "role": "Preservation",
+      "statement": "every signed long dividend, divisor 86400, after successful class initialization",
+      "domain": "every signed long dividend, divisor 86400, after successful class initialization",
+      "sides": {
+        "parent": {
+          "path": "proofs/applications/9d609b54550043f196282ef5a3866ebbf994b796893502c904ea4791ed0a4e46.json",
+          "sha256": "9d609b54550043f196282ef5a3866ebbf994b796893502c904ea4791ed0a4e46",
+          "applicationId": "5e2d69881c53e40a5d859f65af59c81e1ddc11b9c212ee6dd81f8d167e7bd548",
+          "revision": "cc6cbd71d14e44633d3afdcd89afa096a8f1d145",
+          "domain": "every signed long dividend, divisor 86400, after successful class initialization",
+          "status": "qualified",
+          "firstBlocker": null
+        }
+      },
+      "verdict": "established",
+      "firstOperation": null
+    },
+    {
+      "id": "stale-member",
+      "role": "Preservation",
+      "statement": "Negative control: require a stale classSha256 on the fix side and confirm only the affected side stays open while the validated model and genuine parent side remain valid.",
+      "domain": "every signed long dividend, divisor 86400, with deliberate stale classSha256 on fix side",
+      "sides": {
+        "fix": {
+          "path": "proofs/applications/afb6a36f8ca9d4f28b386536b34999f5fac4d8dd271cbd25c0a40b1a57dfe936.json",
+          "sha256": "afb6a36f8ca9d4f28b386536b34999f5fac4d8dd271cbd25c0a40b1a57dfe936",
+          "applicationId": "3b742cafc2e88f9b92472dd05ac2b9bbb7c3b9342091bfb635d797a7fb08f940",
+          "revision": "f0865ac1e3f5d06822560f09bc9c59f5138fa16f",
+          "domain": "every signed long dividend, divisor 86400, with deliberate stale classSha256 on fix side",
+          "status": "open",
+          "firstBlocker": "stale member digest: expected 0000000000000000000000000000000000000000000000000000000000000000, observed 849cc80bef83b3281ff352a50e2a31553d3c014319745995a012c6f5ec5c9fee"
+        }
+      },
+      "verdict": "open",
+      "firstOperation": "stale member digest: expected 0000000000000000000000000000000000000000000000000000000000000000, observed 849cc80bef83b3281ff352a50e2a31553d3c014319745995a012c6f5ec5c9fee"
+    }
+  ],
+  "primaryOutcome": "open",
+  "findings": []
+}
