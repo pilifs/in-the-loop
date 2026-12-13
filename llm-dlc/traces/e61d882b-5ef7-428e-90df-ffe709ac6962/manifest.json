@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,27 +12,27 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-13T01:32:03.833Z",
-  "duration_seconds": 2206460,
+  "ended": "2026-12-13T02:01:56.456Z",
+  "duration_seconds": 2208253,
   "stats": {
     "turns": 855,
-    "api_calls": 9548,
-    "tool_calls": 8282,
+    "api_calls": 9556,
+    "tool_calls": 8289,
     "tool_errors": 79,
     "compactions": 34,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 122405,
-      "output_tokens": 6415518,
-      "cache_read_input_tokens": 3059760439,
-      "cache_creation_input_tokens": 18299735
+      "input_tokens": 122423,
+      "output_tokens": 6419783,
+      "cache_read_input_tokens": 3062079569,
+      "cache_creation_input_tokens": 18310582
     }
   },
   "tools": {
-    "Bash": 7468,
+    "Bash": 7474,
     "SendMessage": 282,
     "Edit": 132,
-    "Read": 106,
+    "Read": 107,
     "Write": 106,
     "ToolSearch": 52,
     "AskUserQuestion": 27,
@@ -667,24 +667,24 @@
     {
       "index": 34,
       "started": "2026-12-12T22:28:47.392Z",
-      "ended": "2026-12-13T01:32:03.833Z",
+      "ended": "2026-12-13T02:01:56.456Z",
       "turns": 13,
-      "api_calls": 111,
+      "api_calls": 119,
       "usage": {
-        "input_tokens": 254,
-        "output_tokens": 77663,
-        "cache_read_input_tokens": 22466602,
-        "cache_creation_input_tokens": 268519
+        "input_tokens": 272,
+        "output_tokens": 81928,
+        "cache_read_input_tokens": 24785732,
+        "cache_creation_input_tokens": 279366
       },
-      "peak_context_tokens": 285068
+      "peak_context_tokens": 295915
     }
   ],
   "log": {
-    "sha256": "e807675f1461a0a0b55934d431cc7f6a8d81a2ef1c23f6e382d49adef77d90ff",
-    "bytes": 174658861,
-    "lines": 85117,
-    "gzip_bytes": 30238149,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/e807675f1461a0a0b55934d431cc7f6a8d81a2ef1c23f6e382d49adef77d90ff.jsonl.gz"
+    "sha256": "c0520f6d3b0c85f6ecbe9e303bb0c4104ac37740107660d5120c06063ff90b00",
+    "bytes": 174762275,
+    "lines": 85185,
+    "gzip_bytes": 30253300,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/c0520f6d3b0c85f6ecbe9e303bb0c4104ac37740107660d5120c06063ff90b00.jsonl.gz"
   },
   "subagents": [
     {
@@ -42016,6 +42016,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "1927236f088e4a8d4d1186cfd6dc817fd4679df948b446f22d8bf73da49ab36d"
+    },
+    {
+      "change_id": "smvokysksnvkknksynkqslsvplkwtqzs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Land main:15's upcoming-briefs fixes after brief 17",
+      "body": "Merges znuzmtnm (538f0c27, workspace upcoming-briefs-fixes, main:15 on agy Neon) into the line after brief 17 and main:4's combined revision, at the user's word. It brings four pipeline fixes: multi-arm merge intake and wave views scoped by arm, assessment and policy config; the VF-061 flagged-session guard extended to review sessions; generate-start withheld while comparison.json records an unresolved blocker; and Lean private-HOME path resolution. It also brings the upcoming briefs aligned with the live queue (Astra 6.3, the agy/Neon pilot on 16 and Lean-5, brief 18's placement, the 2026-12-13 withdrawals) and four commission changes (09-2, 11, 14, 15) that the user confirmed on 2026-12-13. The overlapping code with brief 17 (brief_queue.py, proof_line.py, lib/tests/costs.json, test_worker_view.py) merged without conflict. The only conflict was session 14a706af's trace manifest, regenerated. Tests chosen from the merge: clean pass, 121 of 121 targets, 3,178 tests, under an 8G cap. Every queued brief's source under ~/code/scripts/analysis is byte-identical to its llm-dlc/loops copy, as is 14-transfer-10-round-3-handoff.md.",
+      "log_sha256": "c0520f6d3b0c85f6ecbe9e303bb0c4104ac37740107660d5120c06063ff90b00"
     }
   ],
   "logs": {
@@ -49065,6 +49073,12 @@
       "gzip_bytes": 7953420,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/c049de8b3ecebfe2926e6333928bfb790e29ca313a55b37bbdd425958fc23a06.jsonl.gz"
     },
+    "c0520f6d3b0c85f6ecbe9e303bb0c4104ac37740107660d5120c06063ff90b00": {
+      "bytes": 174762275,
+      "lines": 85185,
+      "gzip_bytes": 30253300,
+      "url": null
+    },
     "c086db931499a3085a5836d276214f19750dedf976d80353459e173b7d089745": {
       "bytes": 141885293,
       "lines": 68785,
@@ -50750,12 +50764,6 @@
       "lines": 1827,
       "gzip_bytes": 969025,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/e7f707ac6df7603fae633cfc6c35eea60a8b47c6f9c4120780dc53e4c7e1c203.jsonl.gz"
-    },
-    "e807675f1461a0a0b55934d431cc7f6a8d81a2ef1c23f6e382d49adef77d90ff": {
-      "bytes": 174658861,
-      "lines": 85117,
-      "gzip_bytes": 30238149,
-      "url": null
     },
     "e80ff03674efbed3d89b2fad408cac7136bd3e57b096cd2ca53cecb80d3e6502": {
       "bytes": 145882450,

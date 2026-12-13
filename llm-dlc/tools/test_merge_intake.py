@@ -247,6 +247,84 @@ class MergeIntake(unittest.TestCase):
         with self.assertRaises(rounds.Problem):
             rounds.declared({**req, "positions": [{**one, "mergeIntake": {**ref, "merge": "github:8:2"}}]})
 
+    def test_matched_arms_under_one_comparison_do_not_collide_in_effort_at(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            base_pair = {"url": "https://github.com/acme/lib/pull/42", "kind": "landed", "before": "a"*40, "after": "b"*40}
+            revisions = {"parent": base_pair["before"], "fix": base_pair["after"]}
+            adaptive_pair = {**base_pair, "assessment": "adaptive-v2"}
+            fixed_pair = {**base_pair, "assessment": "fixed-control"}
+            adaptive_case = project_pr.folder(adaptive_pair)
+            fixed_case = project_pr.folder(fixed_pair)
+            for case_dir, pair_doc in ((adaptive_case, adaptive_pair), (fixed_case, fixed_pair)):
+                (root / case_dir).mkdir(parents=True)
+                (root / case_dir / "comparison.json").write_text(json.dumps(pair_doc))
+                (root / case_dir / "plan.json").write_text(json.dumps({"revisions": revisions}))
+                (root / case_dir / "handoff.json").write_text(json.dumps(
+                    {"revisions": revisions, "tasks": [{"jobStatus": "passed", "jobReceiptSha256": "e"*64}]}))
+
+            adaptive_pos = {
+                "position": "pr42-adaptive", "question": "Does it hold?", "control": "Unchanged branch.",
+                "scope": "Finite pair.", "settings": {
+                    "generate": {"client": "codex", "model": "gpt-6.2-astra", "effort": "low"},
+                    "domain": {"client": "codex", "model": "gpt-6.2-astra", "effort": "low"},
+                }, "effortBasis": {"generate": "Routine adaptive.", "domain": "Routine adaptive."}
+            }
+            fixed_pos = {
+                "position": "pr42-fixed", "question": "Does it hold?", "control": "Unchanged branch.",
+                "scope": "Finite pair.", "settings": {
+                    "generate": {"client": "codex", "model": "gpt-6.2-astra", "effort": "ultra"},
+                    "domain": {"client": "codex", "model": "gpt-6.2-astra", "effort": "max"},
+                }, "effortBasis": {"generate": "Fixed control.", "domain": "Fixed control."}
+            }
+            raw_adaptive = json.dumps({"schema": intake.POLICY, "stateName": "local",
+                                       "positions": [adaptive_pos], "at": "2026-12-12T00:00:00Z"}).encode()
+            raw_fixed = json.dumps({
+                "schema": intake.POLICY, "stateName": "local",
+                "effortPolicy": {
+                    "reason": "Fixed-effort control arm",
+                    "tiers": {
+                        "routine": {"generate": "ultra", "setup": "high", "domain": "max"},
+                        "transfer": {"generate": "ultra", "setup": "high", "domain": "max"},
+                        "novel": {"generate": "ultra", "setup": "high", "domain": "max"},
+                    },
+                },
+                "positions": [fixed_pos], "at": "2026-12-12T00:00:00Z"
+            }).encode()
+            (root / "wave-adaptive.json").write_bytes(raw_adaptive)
+            (root / "wave-fixed.json").write_bytes(raw_fixed)
+
+            link_a = {"path": "wave-adaptive.json", "sha256": hashlib.sha256(raw_adaptive).hexdigest(),
+                      "comparison": "1"*64, "observation": "2"*64}
+            link_f = {"path": "wave-fixed.json", "sha256": hashlib.sha256(raw_fixed).hexdigest(),
+                      "comparison": "1"*64, "observation": "2"*64}
+            entry_a = {"project": str(adaptive_case), "generation": "a1",
+                       "member": {"position": "pr42-adaptive", "mergeIntake": link_a, "settings": adaptive_pos["settings"]}}
+            entry_f = {"project": str(fixed_case), "generation": "f1",
+                       "member": {"position": "pr42-fixed", "mergeIntake": link_f, "settings": fixed_pos["settings"]}}
+
+            # Adaptive arm runs generate (low) and domain (low) first.
+            for stage in ("generate", "domain"):
+                p, rec = intake.effort_at(root, entry_a, stage)
+                self.assertEqual((rec["phaseAttempt"], rec["automaticIncrease"]), (1, False))
+                (root / p).parent.mkdir(parents=True, exist_ok=True)
+                (root / p).write_text(json.dumps(rec))
+
+            # Fixed-effort control arm runs generate (ultra) and domain (max) on the SAME comparison and handoff.
+            for stage in ("generate", "domain"):
+                p, rec = intake.effort_at(root, entry_f, stage)
+                self.assertEqual((rec["phaseAttempt"], rec["automaticIncrease"], rec["increasesForSubject"]), (1, False, 0))
+                (root / p).parent.mkdir(parents=True, exist_ok=True)
+                (root / p).write_text(json.dumps(rec))
+
+            # Escalating the SAME adaptive arm without a new handoff is still refused.
+            retry_a = {"project": str(adaptive_case), "generation": "a2",
+                       "member": {"position": "pr42-adaptive", "mergeIntake": link_a,
+                                  "settings": {**adaptive_pos["settings"],
+                                               "domain": {"client": "codex", "model": "gpt-6.2-astra", "effort": "high"}}}}
+            with self.assertRaisesRegex(ValueError, "new deployment evidence"):
+                intake.effort_at(root, retry_a, "domain")
+
 
 if __name__ == "__main__":
     unittest.main()

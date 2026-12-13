@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-13T01:46:59.281Z",
-  "duration_seconds": 2362773,
+  "ended": "2026-12-13T02:01:37.517Z",
+  "duration_seconds": 2363651,
   "stats": {
-    "turns": 3885,
-    "api_calls": 17214,
-    "tool_calls": 15009,
-    "tool_errors": 152,
+    "turns": 3888,
+    "api_calls": 17237,
+    "tool_calls": 15030,
+    "tool_errors": 154,
     "compactions": 41,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 42624,
-      "output_tokens": 7025049,
-      "cache_read_input_tokens": 5464111600,
-      "cache_creation_input_tokens": 24883067
+      "input_tokens": 42678,
+      "output_tokens": 7036058,
+      "cache_read_input_tokens": 5468011603,
+      "cache_creation_input_tokens": 24901866
     }
   },
   "tools": {
-    "Bash": 14395,
+    "Bash": 14416,
     "SendMessage": 297,
     "Edit": 95,
     "ToolSearch": 50,
@@ -687,24 +687,24 @@
     {
       "index": 41,
       "started": "2026-12-13T01:24:36.067Z",
-      "ended": "2026-12-13T01:46:59.281Z",
-      "turns": 3,
-      "api_calls": 24,
+      "ended": "2026-12-13T02:01:37.517Z",
+      "turns": 6,
+      "api_calls": 47,
       "usage": {
-        "input_tokens": 54,
-        "output_tokens": 15219,
-        "cache_read_input_tokens": 3349646,
-        "cache_creation_input_tokens": 145480
+        "input_tokens": 108,
+        "output_tokens": 26228,
+        "cache_read_input_tokens": 7249649,
+        "cache_creation_input_tokens": 164279
       },
-      "peak_context_tokens": 159245
+      "peak_context_tokens": 178044
     }
   ],
   "log": {
-    "sha256": "873233af0d551becf85346c20d0cafa71f35b2e7931693d9cd35247481d4c5a6",
-    "bytes": 275539000,
-    "lines": 160380,
-    "gzip_bytes": 43991599,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/873233af0d551becf85346c20d0cafa71f35b2e7931693d9cd35247481d4c5a6.jsonl.gz"
+    "sha256": "7d1bbc9ce5633c2613e5cb470fab5eccd12ef0266dacf35d6b46991371f771df",
+    "bytes": 275934736,
+    "lines": 160610,
+    "gzip_bytes": 44055360,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/7d1bbc9ce5633c2613e5cb470fab5eccd12ef0266dacf35d6b46991371f771df.jsonl.gz"
   },
   "subagents": [
     {
@@ -50087,6 +50087,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "873233af0d551becf85346c20d0cafa71f35b2e7931693d9cd35247481d4c5a6"
+    },
+    {
+      "change_id": "smvokysksnvkknksynkqslsvplkwtqzs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Land main:15's upcoming-briefs fixes after brief 17",
+      "body": "Merges znuzmtnm (538f0c27, workspace upcoming-briefs-fixes, main:15 on agy Neon) into the line after brief 17 and main:4's combined revision, at the user's word. It brings four pipeline fixes: multi-arm merge intake and wave views scoped by arm, assessment and policy config; the VF-061 flagged-session guard extended to review sessions; generate-start withheld while comparison.json records an unresolved blocker; and Lean private-HOME path resolution. It also brings the upcoming briefs aligned with the live queue (Astra 6.3, the agy/Neon pilot on 16 and Lean-5, brief 18's placement, the 2026-12-13 withdrawals) and four commission changes (09-2, 11, 14, 15) that the user confirmed on 2026-12-13. The overlapping code with brief 17 (brief_queue.py, proof_line.py, lib/tests/costs.json, test_worker_view.py) merged without conflict. The only conflict was session 14a706af's trace manifest, regenerated. Tests chosen from the merge: clean pass, 121 of 121 targets, 3,178 tests, under an 8G cap. Every queued brief's source under ~/code/scripts/analysis is byte-identical to its llm-dlc/loops copy, as is 14-transfer-10-round-3-handoff.md.",
+      "log_sha256": "7d1bbc9ce5633c2613e5cb470fab5eccd12ef0266dacf35d6b46991371f771df"
     }
   ],
   "logs": {
@@ -59387,6 +59395,12 @@
       "gzip_bytes": 30481358,
       "url": null,
       "resealed": "b11f019390935e604381f7552d55469da0324506491b4492267533cf21821d94"
+    },
+    "7d1bbc9ce5633c2613e5cb470fab5eccd12ef0266dacf35d6b46991371f771df": {
+      "bytes": 275934736,
+      "lines": 160610,
+      "gzip_bytes": 44055360,
+      "url": null
     },
     "7d3b0cd506ecd8628e6b43ecba2c0ba1fbdbd0de95a28def9c9913bfe3858eda": {
       "bytes": 123888153,

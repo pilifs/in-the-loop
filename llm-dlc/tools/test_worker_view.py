@@ -1094,9 +1094,9 @@ class KafkasCampaignOnStandIns(Views):
             self.assertIn(f"https://github.com/apache/kafka/pull/{number}", plan["rounds"][int(round_) - 1]["pullRequests"])
         example = rounds.normalized(json.loads((KAFKA / "round-1.example.json").read_text()))
         self.assertEqual([p["url"] for p in example["positions"]], plan["rounds"][0]["pullRequests"])
-        for gone in ("puts this brief back in the queue", "Building that isolation is product work this brief funds", "--reassess KEY"):
-            self.assertNotIn(gone, brief, "the hand requeue, the brief's own isolation work and the hand-made second arm are gone")
-        for there in ("brief_queue.py delegate", "await-round", "worker_view.py seal", "`exposures`"):
+        for gone in ("puts this brief back in the queue", "Building that isolation is product work this brief funds", "--reassess KEY", "worker_view.py seal"):
+            self.assertNotIn(gone, brief, "the hand requeue, the brief's own isolation work, the hand-made second arm and paired exposure scanning are gone")
+        for there in ("brief_queue.py delegate", "await-round", "fresh worker session", "`assets`"):
             self.assertIn(there, brief)
 
     def test_the_whole_campaign_delegates_five_rounds_and_returns_six_times_with_42_memberships_and_matched_costs(self):

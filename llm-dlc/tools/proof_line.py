@@ -486,6 +486,12 @@ def snapshot(root, rows, run_state, steps, settings, now, awaited=None, phase=No
         if edge == "start" and not why and awaited:
             # Not a slot it holds and not a start: the entries behind it stay eligible (choose skips a row with a reason).
             why = awaited(entry)
+        if stage == "generate" and edge == "start" and not why and entry.get("project"):
+            pair_path = root / entry["project"] / "comparison.json"
+            if pair_path.is_file():
+                pair = json.loads(pair_path.read_bytes())
+                if pair.get("blocker"):
+                    why, blocker = f"unresolved comparison blocker: {pair['blocker']}", "routing"
         if stage == "setup" and edge == "start" and not why:
             directory = root / entry["project"]
             pair = json.loads((directory / "comparison.json").read_bytes())

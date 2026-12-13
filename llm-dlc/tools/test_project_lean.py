@@ -129,3 +129,38 @@ class LeanReview(unittest.TestCase):
             path.write_text(json.dumps(registration))
             with self.assertRaisesRegex(ValueError,"recover model.json"):
                 project_lean.kernel.checked(path,"0"*64)
+
+    def test_locked_paths_and_jdk_jar_resolution_survive_private_home(self):
+        import hashlib, os
+        import lean_application as app
+        import lean_kernel as kernel
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            empty_home = base / "empty-home"
+            empty_home.mkdir()
+            jdk_dir = base / "jdk21"
+            (jdk_dir / "lib").mkdir(parents=True)
+            mod_bytes = b"fake-jdk-modules"
+            (jdk_dir / "lib/modules").write_bytes(mod_bytes)
+            mod_sha = hashlib.sha256(mod_bytes).hexdigest()
+            jar_dir = base / "readiness-cache"
+            jar_dir.mkdir()
+            jar_bytes = b"fake-threeten-jar"
+            jar_file = jar_dir / "A-threetenbp-parent.jar"
+            jar_file.write_bytes(jar_bytes)
+            jar_sha = hashlib.sha256(jar_bytes).hexdigest()
+            lock = {"entries": [{"id": "tool:jdk-21.0.13-9", "path": "~/.sdkman/candidates/java/nonexistent"}]}
+
+            with patch.dict(os.environ, {"HOME": str(empty_home), "ITL_JDK_ROOT": str(jdk_dir)}, clear=False):
+                self.assertEqual(app.resolve_jdk(lock, "tool:jdk-21.0.13-9", mod_sha), jdk_dir)
+                cands = kernel.locked_paths("~/.elan/toolchains/test")
+                self.assertEqual(cands[0], empty_home / ".elan/toolchains/test")
+                self.assertGreaterEqual(len(cands), 2)
+
+            with patch.dict(os.environ, {"HOME": str(empty_home), "JAVA_HOME": str(jdk_dir)}, clear=False):
+                os.environ.pop("ITL_JDK_ROOT", None)
+                self.assertEqual(app.resolve_jdk(lock, "tool:jdk-21.0.13-9", mod_sha), jdk_dir)
+
+            with patch.dict(os.environ, {"HOME": str(empty_home), "ITL_READINESS_CACHE": str(jar_dir)}, clear=False):
+                found = app.resolve_jar("/nonexistent/.cache/in-the-loop/artifacts/A-threetenbp-parent.jar", jar_sha)
+                self.assertEqual(found, jar_file)

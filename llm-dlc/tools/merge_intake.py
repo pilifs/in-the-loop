@@ -356,18 +356,40 @@ def effort_at(root, entry, stage):
     paths = sorted([*directory.glob("assembly/*/effort-*.json"), *directory.glob("assessments/*/assembly/*/effort-*.json")])
     history = [json.loads(p.read_bytes()) for p in paths]
     past = [d for d in history if d.get("subject") == subject]
-    increased = [d for d in past if d.get("automaticIncrease")]
-    gen = next((d for d in past if d["stage"] == "generate" and d["wave"] == link["sha256"]), None)
+    arm = selected.get("arm") or request.get("arm")
+    assessment = pair.get("assessment")
+    policy_cfg = effort_policy.for_request(root, request)
+
+    def _same_arm(decision):
+        if arm is not None or decision.get("arm") is not None:
+            return decision.get("arm") == arm
+        if (decision.get("wave") != link["sha256"]
+                and decision.get("assessment") != assessment
+                and decision.get("policyConfig") is not None
+                and decision.get("policyConfig") != policy_cfg["configRef"]):
+            return False
+        return True
+
+    def _matches_gen(decision):
+        if decision.get("stage") != "generate" or decision.get("wave") != link["sha256"]:
+            return False
+        if "assessment" in decision and decision.get("assessment") != assessment:
+            return False
+        if arm is not None or decision.get("arm") is not None:
+            return decision.get("arm") == arm
+        return True
+
+    gen = next((d for d in past if _matches_gen(d)), None)
     if stage == "domain" and gen is None:
         raise ValueError("recover the initial generation effort receipt before domain admission")
 
-    policy_cfg = effort_policy.for_request(root, request)
     legacy_v1 = (
         policy_cfg["policy"] == effort_policy.LEGACY_POLICY
         or (gen is not None and gen.get("policy") == effort_policy.LEGACY_POLICY)
     )
     requested_settings = (selected.get("settings") or {}).get(stage) or settings
     if legacy_v1:
+        increased = [d for d in past if d.get("automaticIncrease")]
         increase = (stage == "domain" and gen is not None and agent_client.EFFORTS.index(invocation["effort"])
                     > agent_client.EFFORTS.index(gen["selectedInvocation"]["effort"]))
         if increase and (len(increased) >= 2 or any(d["evidence"].get("handoff") == evidence["handoff"] for d in increased)):
@@ -380,6 +402,8 @@ def effort_at(root, entry, stage):
                           "reason": selected["effortBasis"][stage], "automaticIncrease": increase,
                           "increasesForSubject": len(increased) + int(increase), "priorDecision": digest(gen) if increase else None}
 
+    arm_past = [d for d in past if _same_arm(d)]
+    increased = [d for d in arm_past if d.get("automaticIncrease")]
     matched_override = effort_policy.match_override(
         policy_cfg,
         repo_name=selected.get("repository"),
@@ -399,7 +423,7 @@ def effort_at(root, entry, stage):
         }
 
     same_stage = sorted(
-        (d for d in past if d.get("stage") == stage),
+        (d for d in arm_past if d.get("stage") == stage),
         key=lambda d: (
             d.get("phaseAttempt") if isinstance(d.get("phaseAttempt"), int)
             else (1 if not d.get("automaticIncrease") and not d.get("priorDecision") else 2),
@@ -421,6 +445,7 @@ def effort_at(root, entry, stage):
     )
     return relative, {"schema": "merge-intake-effort/v1", "policy": policy_cfg["policy"],
                       "policyConfig": policy_cfg["configRef"], "subject": subject,
+                      "assessment": assessment, **({"arm": arm} if arm is not None else {}),
                       "stage": stage, "phaseAttempt": len(same_stage) + 1,
                       "wave": link["sha256"], "observation": link["observation"], "at": utc(),
                       "question": selected["question"], "control": selected["control"], "scope": selected["scope"],

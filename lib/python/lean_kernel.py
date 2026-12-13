@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import pwd
 import re
 import shutil
 import subprocess
@@ -53,6 +54,20 @@ def inside(root, name):
     return root / relative
 
 
+def locked_paths(raw):
+    """Expand a locked path under $HOME and, when a job runs with a private $HOME, under the user's real home."""
+    text = str(raw)
+    candidates = [Path(text).expanduser()]
+    if text == "~" or text.startswith("~/"):
+        try:
+            real_home = Path(pwd.getpwuid(os.getuid()).pw_dir)
+        except KeyError:
+            real_home = None
+        if real_home is not None:
+            candidates.append(real_home if text == "~" else real_home / text[2:])
+    return list(dict.fromkeys(candidates))
+
+
 def resolve(pin=PIN, supplied=None):
     spec = load(pin)
     lock = load(checked(ROOT / spec["lock"], spec["lockSha256"]))
@@ -60,7 +75,7 @@ def resolve(pin=PIN, supplied=None):
     if lock["state"] != "pinned" or lock["problems"]:
         raise Prerequisite(f"{spec['id']} needs a verified input lock")
     selected = supplied or os.environ.get("ITL_LEAN_ROOT")
-    candidates = [Path(selected).expanduser()] if selected else [Path(entry["path"]).expanduser()]
+    candidates = locked_paths(selected) if selected else locked_paths(entry["path"])
     if not selected and (installed := shutil.which("lean")):
         candidates.append(Path(installed).resolve().parents[1])
     for tree in dict.fromkeys(candidates):

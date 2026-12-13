@@ -4,13 +4,15 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import pwd
+import shutil
 import subprocess
 import sys
 import tarfile
 import tempfile
 import zipfile
 
-from lean_kernel import ROOT, checked, inside, key, load, sha
+from lean_kernel import ROOT, checked, inside, key, load, locked_paths, sha
 sys.path.insert(0, str(ROOT / "examples/tools"))
 sys.path.insert(0, str(ROOT / "llm-dlc/tools"))
 from targets import runtime_jar
@@ -43,6 +45,52 @@ def archive(root, ref):
     return json.loads(data["attempt.json"]), data
 
 
+def resolve_jar(raw_path, digest_hex):
+    """Locate a registered original JAR by exact SHA-256 across $HOME, real home cache, and readiness env dirs."""
+    candidates = list(locked_paths(raw_path))
+    text = str(raw_path)
+    if "/.cache/" in text:
+        suffix = text.split("/.cache/", 1)[1]
+        for base in filter(None, [os.environ.get("XDG_CACHE_HOME"),
+                                  str(Path.home() / ".cache")]):
+            candidates.append(Path(base) / suffix)
+        try:
+            candidates.append(Path(pwd.getpwuid(os.getuid()).pw_dir) / ".cache" / suffix)
+        except KeyError:
+            pass
+    for env_name in ("ITL_READINESS_CACHE", "ITL_READINESS_VIEW", "ITL_READINESS_M2"):
+        if base := os.environ.get(env_name):
+            root_dir = Path(base)
+            candidates.append(root_dir / Path(text).name)
+            if root_dir.is_dir():
+                candidates.extend(sorted(root_dir.rglob(Path(text).name)))
+    for candidate in dict.fromkeys(candidates):
+        if candidate.is_file() and sha(candidate) == digest_hex:
+            return candidate
+    return checked(Path(text).expanduser(), digest_hex)
+
+
+def resolve_jdk(lock, tool_id, modules_sha):
+    """Locate a locked JDK by exact lib/modules SHA-256 even under a private job $HOME."""
+    supplied = os.environ.get("ITL_JDK_ROOT")
+    if supplied:
+        candidates = locked_paths(supplied)
+    else:
+        entry, = [e for e in lock["entries"] if e["id"] == tool_id]
+        candidates = list(locked_paths(entry["path"]))
+        if java_home := os.environ.get("JAVA_HOME"):
+            candidates.extend(locked_paths(java_home))
+        if javac := shutil.which("javac"):
+            candidates.append(Path(javac).resolve().parents[1])
+    for candidate in dict.fromkeys(candidates):
+        modules = candidate / "lib/modules"
+        if modules.is_file() and sha(modules) == modules_sha:
+            return candidate
+    fallback = candidates[0] if candidates else Path(tool_id)
+    checked(fallback / "lib/modules", modules_sha)
+    return fallback
+
+
 def floor_binding(root, side, recipe):
     prior = load(checked(root / FLOOR, side["archiveSha256"]))
     historical = prior["sides"][side["original"]]
@@ -50,7 +98,7 @@ def floor_binding(root, side, recipe):
     original = manifest["classpath"][0]
     require(manifest["commit"] == side["revision"] == historical["commit"] and
             original["sha256"] == side["jarSha256"] == historical["jar"], "original revision or JAR binding differs")
-    jar = checked(Path(original["file"]).expanduser(), original["sha256"])
+    jar = resolve_jar(original["file"], original["sha256"])
     require(side["member"] == "org/threeten/bp/jdk8/Jdk8Methods#floorMod(JI)I", "original member binding differs")
     body = runtime_jar.read_class(jar, "org/threeten/bp/jdk8/Jdk8Methods")
     flags, code, handlers = runtime_jar._declarations(body, with_code=True)[1]["floorMod", "(JI)I"]
@@ -109,8 +157,7 @@ def codec_binding(root, side, recipe):
             if name.startswith("org/apache/commons/codec/"):
                 require(digest(z.read(name + ".class")) == expected, f"{release}: changed original class {name}")
     lock = load(checked(root / reg["inputLock"]["path"], reg["inputLock"]["sha256"]))
-    jdk = Path(next(e["path"] for e in lock["entries"] if e["id"] == "tool:jdk-21.0.13-9")).expanduser()
-    checked(jdk / "lib/modules", binding["jdkModulesSha256"])
+    jdk = resolve_jdk(lock, "tool:jdk-21.0.13-9", binding["jdkModulesSha256"])
     caller_src = checked(inside(root, source["callerSource"]), source["sourceSha256"])
     with tempfile.TemporaryDirectory(prefix="lean-caller-") as tmp:
         subprocess.run([jdk / "bin/javac", *source["compile"], "-cp", jar, "-d", tmp, caller_src],

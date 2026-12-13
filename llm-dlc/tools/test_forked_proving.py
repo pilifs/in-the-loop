@@ -477,6 +477,27 @@ class WhenThereIsNothingToFork(Forks):
         with self.assertRaisesRegex(ValueError, "a fork is made on the parent's own client"):
             proving.source({}, entry, {"entry": "brief", "run": "brief", "session": "s", "client": "codex"})
 
+    def test_flagged_session_is_never_continued_by_previous_or_hardcoded_assignment(self):
+        data = {
+            "entries": [], "deadLetter": [],
+            "flaggedSessions": {"bad-sess": {"entry": "stopped-brief", "at": "2026-12-10T19:55:51Z", "why": "filter stop"}},
+            "sessionHistory": {
+                "domain": {"codex": {"last": "bad-sess", "kind": "product", "byKind": {"product": "bad-sess"}}},
+                "review": {"agy": {"last": "bad-sess"}},
+            },
+        }
+        self.assertIsNone(brief_queue.previous_session(data, "codex", "product"))
+        self.assertIsNone(brief_queue.review_session(data, {"reviewClient": "agy", "reviewSession": "previous"}))
+        with self.assertRaisesRegex(brief_queue.Problem, "flagged by a provider policy stop"):
+            brief_queue._check_unflagged_session(data, "bad-sess", "next-brief")
+        with self.assertRaisesRegex(brief_queue.Problem, "flagged by a provider policy stop"):
+            brief_queue.review_session(data, {"reviewClient": "agy", "reviewSession": "bad-sess"})
+        # Non-flagged sessions and special keywords are accepted.
+        brief_queue._check_unflagged_session(data, "previous", "next-brief")
+        brief_queue._check_unflagged_session(data, "new", "next-brief")
+        brief_queue._check_unflagged_session(data, "clean-sess", "next-brief")
+        self.assertEqual(brief_queue.review_session(data, {"reviewClient": "agy", "reviewSession": "clean-sess"}), "clean-sess")
+
 
 class AStartThatWasCutOff(Forks):
     def test_how_the_session_began_is_read_from_the_runs_own_record_when_the_queue_did_not_record_the_start(self):

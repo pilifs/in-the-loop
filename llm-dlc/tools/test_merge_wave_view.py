@@ -215,3 +215,46 @@ class WaveView(unittest.TestCase):
         self.assertEqual(row["nextAction"], view.rounds.POLICY_NOTE)
         self.assertIsNone(row["firstBlocker"])
         self.assertNotIn("backlog", row)
+
+    def test_multi_arm_wave_view_retains_each_slot_publication_and_effort(self):
+        pins = {"parent": "a" * 40, "fix": "b" * 40}
+        link = {"merge": "merge", "observation": "observation", "enrollment": "enrollment", "comparison": "comparison"}
+        m1 = {"slot": "pr1--adaptive", "operation": "delegate", "mergeIntake": link, "revisions": pins,
+              "assessment": "adaptive", "url": "https://github.com/example/sample/pull/1",
+              "settings": {"domain": {"effort": "low"}}}
+        m2 = {"slot": "pr1--fixed", "operation": "delegate", "mergeIntake": link, "revisions": pins,
+              "assessment": "fixed", "url": "https://github.com/example/sample/pull/1",
+              "settings": {"domain": {"effort": "max"}}}
+        wave = {"parent": "sample", "round": "1", "watermark": "mark"}
+        plan = {"planSha256": "plan"}
+        r1 = {"planSha256": "plan", "slot": m1["slot"], "mergeIntake": link, "admitted": {"at": "2026-12-12T10:00:00Z"},
+              "case": "c1", "entry": "e1"}
+        r2 = {"planSha256": "plan", "slot": m2["slot"], "mergeIntake": link, "admitted": {"at": "2026-12-12T10:01:00Z"},
+              "case": "c2", "entry": "e2"}
+        row = {"identity": "merge", "comparison": "comparison", "observation": "observation", "enrollment": "enrollment",
+               "pin": list(pins.values()), "operatingState": "waiting for capacity", "attempts": []}
+        state = {"waves": [], "watermark": "mark", "repositories": {"project": {"rows": [row]}}}
+        files = {
+            "wave.json": wave,
+            "pr1--adaptive.json": r1, "pr1--fixed.json": r2, "declaration.json": plan,
+            "c1/comparison.json": {"before": pins["parent"], "after": pins["fix"], "url": m1["url"], "assessment": "adaptive",
+                                   "submittedAt": "2026-12-12T10:00:00Z", "mergeIntake": {**link, "wave": ["sample", "1"], "slot": m1["slot"]}},
+            "c2/comparison.json": {"before": pins["parent"], "after": pins["fix"], "url": m2["url"], "assessment": "fixed",
+                                   "submittedAt": "2026-12-12T10:01:00Z", "mergeIntake": {**link, "wave": ["sample", "1"], "slot": m2["slot"]}},
+        }
+        def git(root, command, *args):
+            if command == "ls-tree":
+                name = str(args[-1])
+                return b"" if name.endswith("results") or name.endswith("review.json") else b"known"
+            return {"rev-parse": b"cut", "merge-base": b"", "show": b"2026-12-12T10:05:00Z"}[command]
+        def read_blob(root, rev, path):
+            s = str(path)
+            return json.dumps(files.get(s) or files[Path(s).name]).encode()
+        self.enterContext(patch.object(view, "git", side_effect=git))
+        self.enterContext(patch.object(view, "blob", side_effect=read_blob))
+        self.enterContext(patch.object(view, "committed", return_value=wave))
+        self.enterContext(patch.object(view, "queue_events", return_value=[]))
+        self.enterContext(patch.object(view.merge_intake, "declaration", return_value=plan))
+        self.enterContext(patch.object(view.rounds, "memberships", return_value=[m1, m2]))
+        view.active_round(Path("."), state, Path("wave.json"), "cut", "sample")
+        self.assertEqual(set(row["activeMemberships"].keys()), {"pr1--adaptive", "pr1--fixed"})
