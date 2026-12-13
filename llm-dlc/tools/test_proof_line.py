@@ -519,5 +519,27 @@ class Admission(unittest.TestCase):
         frozen["logs"][key]["bytes"]=4
         self.assertIsNone(trace_publication.reconcile(base,active,frozen,url))
 
+    def test_generate_start_is_blocked_when_comparison_has_unresolved_blocker(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            case = root / "verification/projects/acme/lib/1/unresolved"
+            case.mkdir(parents=True)
+            (case / "comparison.json").write_text(json.dumps({
+                "url": "https://github.com/acme/lib/pull/1",
+                "blocker": "the candidate rebased range does not match the complete submitted PR patch",
+            }))
+            entry = {
+                "name": "pr-acme-lib-1-deadbeef", "project": "verification/projects/acme/lib/1/unresolved",
+                "done": [], "runs": {}, "added": "2026-12-05T02:00:00Z",
+            }
+            work, boundaries = line.snapshot(
+                root, [entry], lambda r, run: "none", lambda s: ("generate-start", "generate-land", "brief"),
+                lambda e: {}, lambda: "2026-12-12T00:00:00Z",
+            )
+            self.assertEqual(boundaries, [])
+            self.assertEqual(len(work), 1)
+            self.assertEqual(work[0]["blocker"], "routing")
+            self.assertIn("rebased range", work[0]["why"])
+
 if __name__=="__main__":
     unittest.main()

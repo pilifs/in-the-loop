@@ -224,7 +224,17 @@ ORDER = ("first", "after", "before")
 
 
 def previous_session(data: dict, client: str, kind: str | None = None) -> str | None:
-    return queue_state.previous_domain(data, client, kind)
+    sid = queue_state.previous_domain(data, client, kind)
+    if sid and proving.flag_of(data, sid):
+        return None
+    return sid
+
+
+def _check_unflagged_session(data: dict, sid: str | None, context: str) -> None:
+    if sid and sid not in ("previous", "new") and (flag := proving.flag_of(data, sid)):
+        raise Problem(f"{context} names session {sid}, which is flagged by a provider policy stop "
+                      f"({flag['entry']}): never continue or assign a flagged session (VF-046/VF-061); "
+                      f"use `session=new` or `session=previous`")
 
 
 def record_session(data: dict, client: str, session: str | None, kind: str | None = None) -> None:
@@ -749,6 +759,8 @@ def make_entry(root: Path, data: dict, source: Path, name: str | None = None, wh
     elif over.get("generate") == "auto":
         over.pop("generate")
     checked(over, root=root if (root / LOOPS).is_dir() else None, source=str(source))
+    _check_unflagged_session(data, over.get("session"), shown(source))
+    _check_unflagged_session(data, over.get("reviewSession"), f"{shown(source)} reviewSession")
     generating = over.get("generate", "none") != "none"
     planning = generating and over.get("generateKind", DEFAULTS["generateKind"]) != "pull-requests"
     if generating and not planning and not pull_requests(text):
@@ -2138,6 +2150,7 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
             # settings; one queued before continues the client's last session, as it always did.
             session = (previous_session(data, s["client"], by_kind if entry.get(SETTINGS_BY) else None)
                        if s["session"] == "previous" else None if s["session"] == "new" else s["session"])
+            _check_unflagged_session(data, session, entry["name"])
             first_compact = []
             # A further agent of its kind (`agent`, as_agent) whose session is at work on another entry starts as a
             # fork of it: a copy that knows what the session knew at that point, in the agent's own workspace. The
@@ -2485,7 +2498,12 @@ def record_generate_session(data: dict, s: dict, session: str | None) -> None:
 
 
 def review_session(data: dict, s: dict) -> str | None:
-    return queue_state.review_session(data, s)
+    sid = queue_state.review_session(data, s)
+    if sid and proving.flag_of(data, sid):
+        if s.get("reviewSession") == "previous":
+            return None
+        _check_unflagged_session(data, sid, "reviewSession")
+    return sid
 
 
 def record_review_session(data: dict, s: dict, session: str | None) -> None:
@@ -4383,6 +4401,8 @@ def cli_set(root: Path, args: argparse.Namespace):
         if freed is not None and freed != "none":
             raise Problem("generatorRun is set by `prove` from inside a run; `generatorRun=none` takes it off the entry")
         checked(over, allow_run=True, root=root, source=e.get("source"))
+        _check_unflagged_session(data, over.get("session"), args.name)
+        _check_unflagged_session(data, over.get("reviewSession"), f"{args.name} reviewSession")
         freed = queue_state.discard_field(e, "generatorRun", None) if freed else None
         if "run" in over:
             kind = next((k for k in ("review", "domain", "setup", "generate") if f"{k}-start" in e["done"] or e["state"] == k),

@@ -456,10 +456,15 @@ def assess(root, row, roster, request, selected, previous, assessed_at, *, prior
     result.update(rating=highest["level"], behaviorCandidate=eligible, operatingState="assessed-only", nextAction=(
         "Keep shadow assessment and its cost estimate." if row["consumerDisposition"] == "shadow" else
         "Select a bounded registration and an allowance before dispatch." if eligible else "Publish the qualified source disposition when selected."))
-    if selected:
-        result.update(registration={k: selected[k] for k in ("question", "control", "scope", "pool")},
-                      requestedEffort=selected.get("settings"), nextAction="Read the ordinary round membership and its publication receipt.")
-        if all(m.get("operation") == "observe" for m in selected.get("members") or [{}]):
+    positions = selected if isinstance(selected, list) else ([selected] if selected else [])
+    if positions:
+        primary = positions[0]
+        result.update(registration={k: primary[k] for k in ("question", "control", "scope", "pool")},
+                      requestedEffort=primary.get("settings"), nextAction="Read the ordinary round membership and its publication receipt.")
+        if len(positions) > 1:
+            result["registrations"] = [{k: p[k] for k in ("position", "arm", "question", "control", "scope", "pool") if k in p} for p in positions]
+            result["requestedEffortByPosition"] = {p["position"]: p.get("settings") for p in positions}
+        if all(all(m.get("operation") == "observe" for m in p.get("members") or [{}]) for p in positions):
             result["operatingState"] = "published" if any(x.get("state") == "imported" for x in imports) else "blocked"
         else:
             result["operatingState"] = "waiting for capacity"
@@ -477,7 +482,10 @@ def survey(root, request, *, config_path=None, cli_overrides=None):
     with ThreadPoolExecutor(max_workers=3) as pool:
         for name, source in request["sources"].items():
             roster = merge_intake.snapshot(root, source, request["at"])
-            selected = {p["number"]: p for p in request["positions"] if p["repository"] == name}
+            selected = {}
+            for p in request["positions"]:
+                if p["repository"] == name:
+                    selected.setdefault(p["number"], []).append(p)
             history = earlier_work.comparison_index(root, roster["currentName"].lower(), request["historyRevision"])
             prior = merge_portfolio.prior_index(root, roster["currentName"], roster["rows"], request["historyRevision"],
                                                 registrations=history)

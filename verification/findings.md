@@ -104,11 +104,11 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 - **Answered** (the user, 2026-12-06, relayed by the advisor; applied by the watcher):
   - **1 (the watcher, at the landing)**: done at the landing (`0cd85ee80a45`). `members.domain.session=parent-fork` and `members.domain.forkLife=round` are set for the concurrency library, Lean hardening-5, proof-follow-ups, pr-first-attempt-evidence, continuous and transfer-10. proof-follow-ups stays an Astra parent (the user, who said the brief was wrong to list it among the Fable parents). Kafka 30-PR is not set: its forking stays off until item 4 is answered.
   - **3**: confirmed as built, every build decision the results page lists and the two review changes.
-  - **4**: open. Forking stays off for Kafka 30-PR until the user decides what its rounds 4 and 5 become; its sources stay deferred.
+  - **4**: answered (the user, 2026-12-09 and 2026-12-12). Kafka 30-PR runs as 30 assisted-only first attempts (`pairedComparisons: 0`, no blind arms) in the whole checkout without `narrow: true`; member forking stays off for Kafka.
   - **5**: no hold for now. A missing story or curation stays a note. The advisor reads the library's first live forked round for whether stories and curation happen, and the hardening brief (item 6) decides with that evidence.
   - The run's side workspaces `fps-client`, `fps-views` and `fps-record` held nothing that was not on the line and are forgotten at the user's word.
 - **Tracked in**: this entry and the results page. Related: VF-122 (what a proving session is: updated there), VF-123 (the first live use of a proving session at all, which this now precedes for the library), VF-046 (a flagged session is not continued, and now not forked), VF-061.
-- **Closes when**: the watcher has seen each item of 2 run live once and recorded what differed, and the user has answered 4 (3 and 5 are answered).
+- **Closes when**: the watcher has seen each item of 2 run live once and recorded what differed (items 3, 4, and 5 are answered).
 
 ### VF-123: the fixes after the first live rounds are built and replayed, and none has run live; what the first live use is read for, and what is left
 

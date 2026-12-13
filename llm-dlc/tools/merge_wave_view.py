@@ -365,7 +365,14 @@ def apply_round(root, view, request, path):
             item["queueToFirstPhaseSeconds"] = seconds(receipt["waited"]["since"], phases[0]["at"])
         if report:
             row["operatingState"] = "published"
-            row["publication"] = [{k: report[k] for k in ("path", "sha256", "revision")}]
+            pub_ref = {k: report[k] for k in ("path", "sha256", "revision")}
+            existing_pubs = list(row.get("publication") or [])
+            if len(history) > 1 and any(h.get("slot") != m["slot"] and h.get("publication") for h in history[:-1]):
+                if pub_ref not in existing_pubs:
+                    existing_pubs.append(pub_ref)
+                row["publication"] = existing_pubs
+            else:
+                row["publication"] = [pub_ref]
             row["attempts"] = list(dict.fromkeys([*row["attempts"], *(a["job"] for a in report["attempts"])]))
             row["nextAction"] = report["limitations"] or "Read the pinned review and its open obligations."
             row["firstBlocker"] = None
@@ -376,6 +383,15 @@ def apply_round(root, view, request, path):
             row["nextAction"] = outcome.get("next") or "Resolve the recorded first blocker before a named reassessment."
         if outcome.get("why") and outcome["state"] != "held-by-policy":
             row["firstBlocker"] = {"stage": outcome.get("blocker") or outcome["state"], "reason": outcome["why"]}
+        if len(history) > 1 and len({h["slot"] for h in history}) > 1:
+            by_slot = row.setdefault("bySlot", {})
+            for h in history:
+                by_slot[h["slot"]] = {
+                    "round": h["round"], "assessment": h["assessment"], "state": h["state"],
+                    "effectiveEffort": {p["phase"]: p["invocation"] for p in h["phases"]},
+                    "publication": {k: h["publication"][k] for k in ("path", "sha256", "revision")} if h.get("publication") else None,
+                }
+            by_slot[m["slot"]]["requestedEffort"] = m.get("settings")
     if assigned != set(charges):
         raise ValueError("the sealed round has executions unaccounted for by its membership")
     elapsed = seconds(receipt["waited"]["since"], receipt["waited"]["until"])
@@ -515,7 +531,13 @@ def active_round(root, view, registration, revision, parent):
         record = json.loads(blob(root, line, path))
         if record["planSha256"] != declared["planSha256"] or record["mergeIntake"] != source or record["slot"] != member["slot"]:
             raise ValueError("the active membership belongs to another plan")
-        row["activeMembership"] = {"round": wave["round"], "slot": member["slot"], "record": str(path), "at": record["admitted"]["at"]}
+        active_item = {"round": wave["round"], "slot": member["slot"], "record": str(path), "at": record["admitted"]["at"]}
+        if "activeMembership" in row and row["activeMembership"].get("slot") != member["slot"]:
+            memberships_by_slot = row.setdefault("activeMemberships", {row["activeMembership"]["slot"]: row["activeMembership"]})
+            memberships_by_slot[member["slot"]] = active_item
+        elif "activeMemberships" in row:
+            row["activeMemberships"][member["slot"]] = active_item
+        row["activeMembership"] = active_item
         if refused := record.get("refused"):
             row["activeMembership"].update(disposition="refused", reason=refused["why"])
             row.update(operatingState="blocked", firstBlocker={"stage": "release", "reason": refused["why"]},
