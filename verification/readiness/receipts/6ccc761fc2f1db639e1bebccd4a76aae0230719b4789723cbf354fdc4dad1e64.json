@@ -1,0 +1,233 @@
+{
+  "schema": "itl-readiness-receipt/v1",
+  "key": "6ccc761fc2f1db639e1bebccd4a76aae0230719b4789723cbf354fdc4dad1e64",
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "Every original release JAR, JDK 21, and the Lean 4.36.0 installation are read-only inputs held to their archived digests with zero network fetches."
+    },
+    "schema": "itl-readiness-operation/v1",
+    "title": "lucene-wire-inputs: wire-jars-and-lean (builds)",
+    "consumer": "lucene-wire-inputs",
+    "describes": {
+      "batch": "lean-live-hardening-inputs",
+      "case": "lucene-wire-inputs",
+      "project": "https://github.com/pilifs/in-the-loop.git",
+      "revisions": {
+        "baseline": "c7f85a2b867b8c0d642c5dd4c99cff53c546e90c"
+      },
+      "task": "wire-jars-and-lean",
+      "jdk": "jdk-21.0.13-9"
+    },
+    "level": "builds",
+    "repositories": [],
+    "reads": [
+      {
+        "path": "~/.cache/in-the-loop/beyond-jbmc/releases/lucene-core-8.11.0/lib/lucene-core-8.11.0.jar",
+        "sha256": "5069436519426486f74a84a77763895ec9ace807929dc931ab36760893cb8267"
+      },
+      {
+        "path": "~/.cache/in-the-loop/beyond-jbmc/releases/lucene-core-9.0.0/lib/lucene-core-9.0.0.jar",
+        "sha256": "f03aa0afc676ac80d111189c235974e6f4c628182e511aeb7e58b01db577c91a"
+      },
+      "~/code/in-the-loop/.git",
+      {
+        "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+      },
+      {
+        "path": "~/.elan/toolchains/leanprover--lean4---v4.36.0",
+        "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0"
+      }
+    ],
+    "lock": {
+      "file": "verification/setups/lean-live-hardening-inputs/input-lock.json",
+      "entries": [
+        "revision:in-the-loop@c7f85a2b867b8c0d642c5dd4c99cff53c546e90c",
+        "tool:jdk-21.0.13-9",
+        "tool:lean-4.36.0"
+      ]
+    },
+    "task": {
+      "steps": [
+        {
+          "name": "verify-lucene-wire-inputs",
+          "run": "python3 verification/setups/lean-live-hardening-inputs/inspect_inputs.py lucene"
+        }
+      ]
+    },
+    "outputs": [
+      "lucene-wire.json"
+    ],
+    "resources": {
+      "cpus": 1,
+      "memory": "1G",
+      "duration": "2m"
+    }
+  },
+  "level": "builds",
+  "state": "ready",
+  "stage": null,
+  "outcome": "ready",
+  "why": null,
+  "bundle": {
+    "path": "/home/filip/.cache/in-the-loop/readiness/bundles/6ccc761fc2f1db639e1bebccd4a76aae0230719b4789723cbf354fdc4dad1e64",
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "files": []
+  },
+  "offline": {
+    "network": {
+      "mode": "none",
+      "enforced": true,
+      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+      "probe": {
+        "interfaces": [
+          "lo"
+        ],
+        "connect": "OSError: Network is unreachable",
+        "lookup": "gaierror: Temporary failure in name resolution",
+        "processes": 2,
+        "sockets": []
+      },
+      "alone": {
+        "home": "empty, of this run",
+        "tmp": "empty, of this run",
+        "reads": [
+          "/usr/share/base-files",
+          "/home/filip/.cache/in-the-loop/readiness/staging/6ccc761fc2f1db63-6f2ec2b7",
+          "/home/filip/.cache/in-the-loop/beyond-jbmc/releases/lucene-core-8.11.0/lib/lucene-core-8.11.0.jar",
+          "/home/filip/.cache/in-the-loop/beyond-jbmc/releases/lucene-core-9.0.0/lib/lucene-core-9.0.0.jar",
+          "/home/filip/code/in-the-loop/.git",
+          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "/home/filip/.elan/toolchains/leanprover--lean4---v4.36.0"
+        ],
+        "workTree": "the task's own, as each round leaves it for the next"
+      }
+    },
+    "steps": [
+      {
+        "name": "verify-lucene-wire-inputs",
+        "run": "python3 verification/setups/lean-live-hardening-inputs/inspect_inputs.py lucene",
+        "exitCode": 0,
+        "seconds": 3.9,
+        "logStart": 30,
+        "logEnd": 30
+      }
+    ],
+    "round": 1,
+    "log": "/srv/in-the-loop/proof-data/work/20261213-060549-resolve-6ccc761fc2f1-lucene-wire-inputs/20261213-060549-resolve-6ccc761fc2f1-lucene-wire-inputs.001.3bdb2f/resolution/6ccc761fc2f1db63-69f84a10/consumer-1.log",
+    "outputs": [
+      {
+        "path": "lucene-wire.json",
+        "sha256": "bb4cfb7912e7266a81ec20759ca43e6cbb44eb09592499dec186d18ce1d57573"
+      }
+    ]
+  },
+  "rounds": [
+    {
+      "n": 1,
+      "fetched": [],
+      "missing": [],
+      "result": "passed",
+      "offlineSeconds": 4.0,
+      "askedNew": 0
+    }
+  ],
+  "fetch": {
+    "files": 0,
+    "bytes": 0,
+    "seconds": 0,
+    "reused": 0,
+    "reusedBytes": 0,
+    "outside": {
+      "files": 0,
+      "bytes": 0
+    },
+    "doorAsked": {
+      "questions": 0,
+      "outside": 0
+    },
+    "unlistedMode": "warn",
+    "unlisted": [],
+    "redirects": [],
+    "downloadWaitSeconds": 0
+  },
+  "base": {
+    "path": "/usr/share/base-files",
+    "without": [],
+    "reconstructed": false,
+    "why": "Every original release JAR, JDK 21, and the Lean 4.36.0 installation are read-only inputs held to their archived digests with zero network fetches."
+  },
+  "reads": [
+    {
+      "path": "~/.cache/in-the-loop/beyond-jbmc/releases/lucene-core-8.11.0/lib/lucene-core-8.11.0.jar",
+      "verified": true,
+      "sha256": "5069436519426486f74a84a77763895ec9ace807929dc931ab36760893cb8267",
+      "files": 1,
+      "bytes": 3611399
+    },
+    {
+      "path": "~/.cache/in-the-loop/beyond-jbmc/releases/lucene-core-9.0.0/lib/lucene-core-9.0.0.jar",
+      "verified": true,
+      "sha256": "f03aa0afc676ac80d111189c235974e6f4c628182e511aeb7e58b01db577c91a",
+      "files": 1,
+      "bytes": 3452680
+    },
+    {
+      "path": "~/code/in-the-loop/.git",
+      "verified": false
+    },
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "verified": true,
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "files": 454,
+      "bytes": 361757417
+    },
+    {
+      "path": "~/.elan/toolchains/leanprover--lean4---v4.36.0",
+      "verified": true,
+      "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0",
+      "files": 18261,
+      "bytes": 3216410722
+    }
+  ],
+  "resolvedBy": {
+    "job": "20261213-060549-resolve-6ccc761fc2f1-lucene-wire-inputs",
+    "host": "claude-vm"
+  },
+  "startedAt": "2026-12-13T06:07:48+00:00",
+  "at": "2026-12-13T06:07:55+00:00",
+  "attempts": [],
+  "lock": {
+    "file": "verification/setups/lean-live-hardening-inputs/input-lock.json",
+    "entries": [
+      "revision:in-the-loop@c7f85a2b867b8c0d642c5dd4c99cff53c546e90c",
+      "tool:jdk-21.0.13-9",
+      "tool:lean-4.36.0"
+    ]
+  },
+  "starts": {
+    "fetchRun": 0,
+    "offline": 1
+  },
+  "resolution": {
+    "rounds": 1,
+    "fetchRuns": 0,
+    "ceiling": 50,
+    "ceilingFrom": "the resolver's backstop",
+    "askedNew": [
+      0
+    ],
+    "stopped": "ran-through",
+    "why": "round 1 ran through with no network and asked for nothing new"
+  },
+  "disk": {
+    "peakBytes": 40960,
+    "endBytes": 40960,
+    "samples": 2,
+    "seconds": 15.0,
+    "of": "the resolution's work folder and what it staged",
+    "bundleBytes": 8192
+  }
+}

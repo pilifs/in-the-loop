@@ -1,0 +1,58 @@
+{
+  "schema": "h2-relocated-control/v1",
+  "job": "20261213-053800-h1-h2-controls-h2-relocated-env-0c5937e8",
+  "attempt": "20261213-053800-h1-h2-controls-h2-relocated-env-0c5937e8.001.bf1d4d",
+  "sourceCommit": "49fde627465f03f1dc2e0f58bff858531e3c2f2e",
+  "alternateCheckout": true,
+  "privateHomeEmptyBeforeAndAfter": true,
+  "elanOnPath": null,
+  "leanOnPath": null,
+  "leanResolvedVia": "ITL_LEAN_ROOT outside $HOME",
+  "toolchainUnmodified": true,
+  "modelId": "f37a3bc54696ce65bf110e9bedacfb7fcf20e18f5a9e515fdc9b5310724c823f",
+  "run": "completed",
+  "control": {
+    "module": "FloorMod",
+    "proposition": "((-1 : Int) % 86400) = 0",
+    "status": "false proposition rejected"
+  },
+  "declarations": [
+    {
+      "name": "ThreeTen.floorMod86400",
+      "module": "FloorMod",
+      "type": "∀ a : Int, let r := a.tmod 86400; 0 < r + 86400 ∧ r + 86400 < 172800 ∧ (r + 86400).tmod 86400 = a % 86400 ∧ 0 ≤ a % 86400 ∧ a % 86400 < 86400",
+      "status": "checked",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    }
+  ],
+  "sides": {
+    "parent": {
+      "revision": "cc6cbd71d14e44633d3afdcd89afa096a8f1d145",
+      "status": "qualified",
+      "applicationId": "5e2d69881c53e40a5d859f65af59c81e1ddc11b9c212ee6dd81f8d167e7bd548",
+      "jarSha256": "f2db710ef43a72dc7987b55f23b9397376f6fc6f090e335df721553dfc2d6ebc",
+      "classSha256": "849cc80bef83b3281ff352a50e2a31553d3c014319745995a012c6f5ec5c9fee",
+      "methodSha256": "cf87a654dae84761ca58e7bff51488975546d8bc0fd43708a10eef3bd6cb4457",
+      "flags": 9,
+      "handlers": 0,
+      "frame": "the bound instructions read only primitive arguments and write no heap or static field",
+      "semantics": "Euclidean remainder on mathematical integers; both machine conversions fit"
+    },
+    "fix": {
+      "revision": "f0865ac1e3f5d06822560f09bc9c59f5138fa16f",
+      "status": "qualified",
+      "applicationId": "da74339bf3e2072e36ed5ffb554f393533d6165f14bbcf4270eecf3b24a9edd8",
+      "jarSha256": "568a09e20cecaec3c5df3e8bcaf3bd35809dc3e329992b7799956d35b535df89",
+      "classSha256": "849cc80bef83b3281ff352a50e2a31553d3c014319745995a012c6f5ec5c9fee",
+      "methodSha256": "cf87a654dae84761ca58e7bff51488975546d8bc0fd43708a10eef3bd6cb4457",
+      "flags": 9,
+      "handlers": 0,
+      "frame": "the bound instructions read only primitive arguments and write no heap or static field",
+      "semantics": "Euclidean remainder on mathematical integers; both machine conversions fit"
+    }
+  }
+}

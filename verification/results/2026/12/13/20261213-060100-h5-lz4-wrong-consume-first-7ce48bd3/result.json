@@ -1,0 +1,571 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3",
+  "title": "H5 · Refuse MurmurHash3 StreamHash application to lz4-java XXH32 while keeping the valid MurmurHash3 model intact",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 0.4s, peak 52.8 MiB (estimated 3m00s, 2.0 GiB); 18 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/13/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3.json",
+    "sha256": "f9e8339bb9b7a0871a895151d85bb0bce8021cdbe837d74a3b9a9a1d9c487cbd",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3",
+      "title": "H5 · Refuse MurmurHash3 StreamHash application to lz4-java XXH32 while keeping the valid MurmurHash3 model intact",
+      "description": "Offer the valid MurmurHash3 StreamHash model as a chunking proof for lz4-java XXH32 1.7.1 and 1.8.0 and verify worker-side inapplicable refusal while keeping the valid MurmurHash3 model intact, historical 262,144-history finite JVM evidence retained, and cold ClassLoader.loadClass boundaries preserved. Validate each named proposition, its dependencies, the negative control and both original Java bindings.",
+      "purpose": "verify",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "source:provenance"
+        ],
+        "proof-case": [
+          "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer"
+        ]
+      },
+      "case": "h5-lz4-wrong-consumer",
+      "batch": {
+        "id": "h5-lz4-wrong-consumer",
+        "row": "first",
+        "work": "7ce48bd39a290e50fc7e0cf1ba6b4e52ef3965d44351b5492337fc7878547b99"
+      },
+      "submitted": {
+        "at": "2026-12-13T06:01:00Z"
+      },
+      "needs": [
+        {
+          "readiness": "f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab"
+        }
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "2G",
+        "memoryLimit": "4G",
+        "duration": "3m",
+        "timeout": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check the registered model and original deployments",
+          "phase": "proof",
+          "run": "python3 jobs/lean.py worker verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/plan.json 02c9432dab92af3974aee3c459db9964743fcb7bf4256621af5c075b7f3cf39f first"
+        }
+      ],
+      "outputs": [
+        "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs"
+      ]
+    }
+  },
+  "sourceCommit": "49fde627465f03f1dc2e0f58bff858531e3c2f2e",
+  "runnerRoles": {
+    "source": "49fde627465f03f1dc2e0f58bff858531e3c2f2e",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "3900729bbc6895f449084984adea3ebd6da101ee",
+        "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab",
+          "bundleDigest": "6014f8dc61852aa9647ede8ed90fb829d2713f748f80bb5a502b6b21c60027c5",
+          "resolvedBy": {
+            "job": "20261205-054839-resolve-f6a03a02680d-xxh32-stream-both-p",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "3900729bbc6895f449084984adea3ebd6da101ee",
+        "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-13T06:05:09+00:00",
+  "finishedAt": "2026-12-13T06:05:40+00:00",
+  "wallSeconds": 31.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3386095,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+      "commit": "3900729bbc6895f449084984adea3ebd6da101ee",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 4294967296,
+    "timeoutSeconds": 600.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 55345152,
+    "wallSeconds": 0.4,
+    "cpuSeconds": 0.3,
+    "memoryOfEstimate": 0.03,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check the registered model and original deployments",
+      "run": "python3 jobs/lean.py worker verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/plan.json 02c9432dab92af3974aee3c459db9964743fcb7bf4256621af5c075b7f3cf39f first",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 600.0,
+      "cancelled": false,
+      "wallSeconds": 0.405,
+      "cpuSeconds": 0.334,
+      "cpuThrottledSeconds": 0.003,
+      "peakMemoryBytes": 55345152,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-the-registered-model-and.log",
+        "lines": 9,
+        "bytes": 137,
+        "sha256": "8e4e12bfa3a6c7edd9c2f3094f407ac03cdceb45086075056d450356f9dc18e2",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "{",
+        "  \"run\": \"completed\",",
+        "  \"checked\": 5,",
+        "  \"declarations\": 17,",
+        "  \"sides\": {",
+        "    \"parent\": \"inapplicable\",",
+        "    \"fix\": \"inapplicable\"",
+        "  }",
+        "}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/Bridge.lean",
+      "change": "added",
+      "bytes": 13145,
+      "sha256": "7f0f6237bc5994d746724170b10a077b129e250ab36dd0494650b9e68b750d40",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/StreamHash.lean",
+      "change": "added",
+      "bytes": 3332,
+      "sha256": "4f743a3a26626bb9a14fb512be488103bba07e0d54c360e6b223218634fa0936",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/applications.json",
+      "change": "added",
+      "bytes": 4826,
+      "sha256": "acd7939c2d19c1198689ac23da084140cea650341d870c4d11cd45257ca2730c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/compile-Bridge.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/compile-Bridge.stdout",
+      "change": "added",
+      "bytes": 646,
+      "sha256": "c8753c41cbfe8b5dffb1b23ee1b635f857711b34deabb890416db6f24d1fff86",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/compile-StreamHash.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/compile-StreamHash.stdout",
+      "change": "added",
+      "bytes": 347,
+      "sha256": "bd7256ddbb2b4ea6a53b3e3bb75898d7e95290176ebb294af43aac1243289b94",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/control.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/control.stdout",
+      "change": "added",
+      "bytes": 121,
+      "sha256": "a43d52f5fe4c230049c7bc2d1cce747acf95c4c2121254cd7d2b8e4ee040cfb7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/inspect-Bridge.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/inspect-Bridge.stdout",
+      "change": "added",
+      "bytes": 2239,
+      "sha256": "4bb41126320a9f7e61d7dce9102e188e407eebbbb35ff06d938bce840df59497",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/inspect-StreamHash.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/inspect-StreamHash.stdout",
+      "change": "added",
+      "bytes": 527,
+      "sha256": "3c2ecedacdb803369f5855e83331b04e3332de537a57ab761c2110b470cb7851",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/inspector.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/inspector.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/model.json",
+      "change": "added",
+      "bytes": 39643,
+      "sha256": "82412c6a58b5b55c67faeb8f00932acebbf0183a03e3513b6be6863a4f86c552",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/query-Bridge.lean",
+      "change": "added",
+      "bytes": 12966,
+      "sha256": "a480b083600e0273d7966bb32265cc4e9e5588c4f1f22d85cd81fff3f38fec8c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/query-StreamHash.lean",
+      "change": "added",
+      "bytes": 744,
+      "sha256": "63347e99a5d590e66305323bc88bde40e1326a516c52412d45632ce912679c4e",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-13T06:12:34+00:00",
+    "applied": [
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/Bridge.lean",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/StreamHash.lean",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/applications.json",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/compile-Bridge.stderr",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/compile-Bridge.stdout",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/compile-StreamHash.stderr",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/compile-StreamHash.stdout",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/control.stderr",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/control.stdout",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/inspect-Bridge.stderr",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/inspect-Bridge.stdout",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/inspect-StreamHash.stderr",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/inspect-StreamHash.stdout",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/inspector.stderr",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/inspector.stdout",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/model.json",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/query-Bridge.lean",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/query-StreamHash.lean"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "d18709c774ae3ad86aea8ff334bae483b430f48d857c0aaa8c7816f14320320e",
+    "disk": {
+      "resultBytes": 126976,
+      "retainedBytes": 3383115776
+    }
+  },
+  "attempt": {
+    "id": "20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3.001.c6cf8a",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/001-c6cf8a",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab",
+      "view": "/srv/in-the-loop/proof-data/work/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3.001.c6cf8a/readiness/f6a03a02680dffaf",
+      "env": "FVO_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3.001.c6cf8a/readiness/f6a03a02680dffaf/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3.001.c6cf8a/readiness/f6a03a02680dffaf/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3/20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3.001.c6cf8a/readiness/f6a03a02680dffaf/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "6014f8dc61852aa9647ede8ed90fb829d2713f748f80bb5a502b6b21c60027c5",
+      "receiptAt": "2026-12-05T05:55:39+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/xxHash.git",
+          "verified": false
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/lz4-java.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261205-054839-resolve-f6a03a02680d-xxh32-stream-both-p",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 29.9,
+  "declared": [
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/h5-lz4-wrong-consumer/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 18
+      },
+      "producer": "20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3.001.c6cf8a"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 249.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 31.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 29.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 0.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 0.4
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-13T06:03:42+00:00",
+      "seenAt": "2026-12-13T06:05:07+00:00",
+      "admittedAt": "2026-12-13T06:05:09+00:00",
+      "startedAt": "2026-12-13T06:05:09+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 85.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261213T060540Z-203521f50ba4a009",
+      "outputs": "20261213T060540Z-2958647a85433614",
+      "diff": "20261213T060540Z-3480397c20b2a12b"
+    }
+  },
+  "storage": {
+    "allocation": "20261213-060100-h5-lz4-wrong-consume-first-7ce48bd3.001.c6cf8a",
+    "generation": "ca2e52b65c47ac9aa38f089d646d4f84",
+    "access": "ordinary",
+    "review": {
+      "members": 70,
+      "bytes": 1551621,
+      "allocation": "d557fe1c368370d9b0fd02ba2cd890a6",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 335175774208,
+    "peakBytes": 3383091200,
+    "endBytes": 3383091200,
+    "retainedBytes": 3383091200,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3383070720,
+        "bytes": 3383070720,
+        "inodes": 133329
+      }
+    }
+  }
+}

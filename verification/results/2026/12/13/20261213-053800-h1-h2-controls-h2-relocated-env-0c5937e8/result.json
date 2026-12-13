@@ -1,0 +1,408 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261213-053800-h1-h2-controls-h2-relocated-env-0c5937e8",
+  "title": "H2 · Replay ThreeTen floorMod86400 from alternate checkout with private HOME, relocated ITL_LEAN_ROOT, and no elan on PATH",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 8.5s, peak 209.6 MiB (estimated 3m00s, 2.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/13/20261213-053800-h1-h2-controls-h2-relocated-env-0c5937e8.json",
+    "sha256": "20f9ed5736dbf01d72b7f3ece8abe1f4c348c3e5dd3b3b4d989e7fbe2d2c83d1",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261213-053800-h1-h2-controls-h2-relocated-env-0c5937e8",
+      "title": "H2 · Replay ThreeTen floorMod86400 from alternate checkout with private HOME, relocated ITL_LEAN_ROOT, and no elan on PATH",
+      "description": "Verify ThreeTen floorMod86400 model stability and 2/2 Java side qualifications from an alternate checkout copy with empty private HOME, ITL_LEAN_ROOT outside HOME, stripped PATH with zero elan/lean binaries, and zero host installs or updates.",
+      "purpose": "verify",
+      "workload": "generic",
+      "labels": {
+        "hardening": [
+          "h1-h2-controls"
+        ]
+      },
+      "case": "h1-h2-controls",
+      "batch": {
+        "id": "h1-h2-controls",
+        "row": "h2-relocated-env",
+        "work": "0c5937e820d63446a1b73f9ab61e833cc20cfee41d19e044acffc1ca9313988d"
+      },
+      "submitted": {
+        "by": "Brief 11 parent (agy gemini-4-neon)",
+        "at": "2026-12-13T05:38:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "c558abe5f88f816240fa9f6c3fd3b9f22842f0b2203952fb083b7d0e54448dbf"
+        }
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "2G",
+        "memoryLimit": "4G",
+        "duration": "3m",
+        "timeout": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Run H2 alternate-checkout and no-elan-on-PATH replay",
+          "phase": "proof",
+          "run": "python3 verification/experiments/lean-live-hardening-5/h1_h2_controls.py h2 verification/experiments/lean-live-hardening-5/records/h2-relocated-env.json"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/lean-live-hardening-5/records/h2-relocated-env.json"
+      ],
+      "supersedes": "20261213-053800-h1-h2-controls-h2-relocated-env-79dd4012"
+    }
+  },
+  "sourceCommit": "49fde627465f03f1dc2e0f58bff858531e3c2f2e",
+  "runnerRoles": {
+    "source": "49fde627465f03f1dc2e0f58bff858531e3c2f2e",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "3900729bbc6895f449084984adea3ebd6da101ee",
+        "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "c558abe5f88f816240fa9f6c3fd3b9f22842f0b2203952fb083b7d0e54448dbf",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261210-160214-resolve-c558abe5f88f-threeten-floor-mod",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "3900729bbc6895f449084984adea3ebd6da101ee",
+        "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-13T06:05:08+00:00",
+  "finishedAt": "2026-12-13T06:06:18+00:00",
+  "wallSeconds": 70.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3386095,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+      "commit": "3900729bbc6895f449084984adea3ebd6da101ee",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 4294967296,
+    "timeoutSeconds": 600.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 219787264,
+    "wallSeconds": 8.5,
+    "cpuSeconds": 8.4,
+    "memoryOfEstimate": 0.1,
+    "durationOfEstimate": 0.05
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Run H2 alternate-checkout and no-elan-on-PATH replay",
+      "run": "python3 verification/experiments/lean-live-hardening-5/h1_h2_controls.py h2 verification/experiments/lean-live-hardening-5/records/h2-relocated-env.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 600.0,
+      "cancelled": false,
+      "wallSeconds": 8.492,
+      "cpuSeconds": 8.391,
+      "cpuThrottledSeconds": 0.01,
+      "peakMemoryBytes": 219787264,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-h2-alternate-checkout-and.log",
+        "lines": 1,
+        "bytes": 115,
+        "sha256": "775837837f3c6c894e46f6f91a7527120ac2902c66a55534f9b1cfe37e994f3f",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "{\"mode\": \"h2\", \"modelId\": \"f37a3bc54696ce65bf110e9bedacfb7fcf20e18f5a9e515fdc9b5310724c823f\", \"qualifiedSides\": 2}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/lean-live-hardening-5/records/h2-relocated-env.json",
+      "change": "added",
+      "bytes": 2581,
+      "sha256": "5259be7d34edd999ea71a5b6686bfbda7274b09952569fcfc46133740f4b9f9b",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-13T06:12:32+00:00",
+    "applied": [
+      "verification/experiments/lean-live-hardening-5/records/h2-relocated-env.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "4ba806ead789532a44363be246d95918c477ec121e3fd4c88e43263acbfe0a6b",
+    "disk": {
+      "resultBytes": 32768,
+      "retainedBytes": 3377565696
+    }
+  },
+  "attempt": {
+    "id": "20261213-053800-h1-h2-controls-h2-relocated-env-0c5937e8.001.bf1d4d",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261213-053800-h1-h2-controls-h2-relocated-env-0c5937e8/001-bf1d4d",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "c558abe5f88f816240fa9f6c3fd3b9f22842f0b2203952fb083b7d0e54448dbf",
+      "view": "/srv/in-the-loop/proof-data/work/20261213-053800-h1-h2-controls-h2-relocated-env-0c5937e8/20261213-053800-h1-h2-controls-h2-relocated-env-0c5937e8.001.bf1d4d/readiness/c558abe5f88f8162",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261213-053800-h1-h2-controls-h2-relocated-env-0c5937e8/20261213-053800-h1-h2-controls-h2-relocated-env-0c5937e8.001.bf1d4d/readiness/c558abe5f88f8162/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261213-053800-h1-h2-controls-h2-relocated-env-0c5937e8/20261213-053800-h1-h2-controls-h2-relocated-env-0c5937e8.001.bf1d4d/readiness/c558abe5f88f8162/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261213-053800-h1-h2-controls-h2-relocated-env-0c5937e8/20261213-053800-h1-h2-controls-h2-relocated-env-0c5937e8.001.bf1d4d/readiness/c558abe5f88f8162/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-10T16:07:15+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/organic-composition-ff/artifacts/A-threetenbp-parent.jar",
+          "verified": true,
+          "sha256": "f2db710ef43a72dc7987b55f23b9397376f6fc6f090e335df721553dfc2d6ebc",
+          "files": 1,
+          "bytes": 512747
+        },
+        {
+          "path": "~/.cache/in-the-loop/organic-composition-ff/artifacts/A-threetenbp-fix.jar",
+          "verified": true,
+          "sha256": "568a09e20cecaec3c5df3e8bcaf3bd35809dc3e329992b7799956d35b535df89",
+          "files": 1,
+          "bytes": 512742
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/threetenbp.git",
+          "verified": false
+        },
+        {
+          "path": "~/.elan/toolchains/leanprover--lean4---v4.36.0",
+          "verified": true,
+          "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0",
+          "files": 18261,
+          "bytes": 3216410722
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261210-160214-resolve-c558abe5f88f-threeten-floor-mod",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "preparationSeconds": 61.1,
+  "declared": [
+    {
+      "path": "verification/experiments/lean-live-hardening-5/records/h2-relocated-env.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-053800-h1-h2-controls-h2-relocated-env-0c5937e8.001.bf1d4d"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1628.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 70.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 61.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 8.5,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 8.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 8.5
+    },
+    "queue": {
+      "writtenAt": "2026-12-13T06:02:44+00:00",
+      "announcedAt": "2026-12-13T06:03:42+00:00",
+      "seenAt": "2026-12-13T06:05:07+00:00",
+      "admittedAt": "2026-12-13T06:05:08+00:00",
+      "startedAt": "2026-12-13T06:05:08+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 58.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 85.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 144.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261213T060618Z-943594c0d7e9e4de",
+      "outputs": "20261213T060619Z-01162346be9eb6d1",
+      "diff": "20261213T060619Z-0731751197b17fa9"
+    }
+  },
+  "storage": {
+    "allocation": "20261213-053800-h1-h2-controls-h2-relocated-env-0c5937e8.001.bf1d4d",
+    "generation": "4ff1cc20d0503e1b645ae9588eb974fd",
+    "access": "ordinary",
+    "review": {
+      "members": 50,
+      "bytes": 1426132,
+      "allocation": "ab03bd90cfe70405e65d1b5eb035ea3e",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 335175839744,
+    "peakBytes": 3377549312,
+    "endBytes": 3377549312,
+    "retainedBytes": 3377549312,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3377528832,
+        "bytes": 3377528832,
+        "inodes": 132024
+      }
+    }
+  }
+}

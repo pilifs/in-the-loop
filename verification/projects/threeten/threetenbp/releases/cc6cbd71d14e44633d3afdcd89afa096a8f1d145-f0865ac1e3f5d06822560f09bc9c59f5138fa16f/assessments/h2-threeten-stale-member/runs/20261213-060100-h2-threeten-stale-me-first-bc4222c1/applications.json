@@ -1,0 +1,117 @@
+{
+  "schema": "lean-application-attempt/v1",
+  "planSha256": "217c9f6470f19590b90fbba8502709c72cedfb3ce340274a02623a293beab105",
+  "work": "dae343ed53fe54f4e8180b89c4527357aa63fd9965a5d68870c601af4309a0af",
+  "job": "20261213-060100-h2-threeten-stale-me-first-bc4222c1",
+  "attempt": "20261213-060100-h2-threeten-stale-me-first-bc4222c1.001.8ead82",
+  "modelSha256": "a7424012da9323e197e09a91c9857e76cbd111af8ae46c8bf84be122cdfe5e19",
+  "sides": {
+    "parent": {
+      "schema": "lean-java-application/v2",
+      "modelId": "f37a3bc54696ce65bf110e9bedacfb7fcf20e18f5a9e515fdc9b5310724c823f",
+      "side": "parent",
+      "revision": "cc6cbd71d14e44633d3afdcd89afa096a8f1d145",
+      "claim": "application",
+      "domain": "every signed long dividend, divisor 86400, after successful class initialization",
+      "binding": {
+        "side": "parent",
+        "revision": "cc6cbd71d14e44633d3afdcd89afa096a8f1d145",
+        "algorithm": "signed-floor-mod",
+        "claim": "application",
+        "domain": "every signed long dividend, divisor 86400, after successful class initialization",
+        "required": [
+          "ThreeTen.floorMod86400"
+        ],
+        "original": "old",
+        "archiveSha256": "419e59c7b518c06f8bb37fa16ef68703fb799314b9de0adf17444a19110a6552",
+        "jarSha256": "f2db710ef43a72dc7987b55f23b9397376f6fc6f090e335df721553dfc2d6ebc",
+        "member": "org/threeten/bp/jdk8/Jdk8Methods#floorMod(JI)I",
+        "divisor": 86400
+      },
+      "correspondence": "threeten-floor-mod/v1",
+      "binderSha256": "78b8f33a0120fb6c9005f915519ac94110edb3cb05fb855882f620a3487f5f0e",
+      "status": "qualified",
+      "firstBlocker": null,
+      "evidence": {
+        "archive": "419e59c7b518c06f8bb37fa16ef68703fb799314b9de0adf17444a19110a6552",
+        "member": "org/threeten/bp/jdk8/Jdk8Methods#floorMod(JI)I",
+        "jarSha256": "f2db710ef43a72dc7987b55f23b9397376f6fc6f090e335df721553dfc2d6ebc",
+        "classSha256": "849cc80bef83b3281ff352a50e2a31553d3c014319745995a012c6f5ec5c9fee",
+        "methodSha256": "cf87a654dae84761ca58e7bff51488975546d8bc0fd43708a10eef3bd6cb4457",
+        "flags": 9,
+        "handlers": 0,
+        "divisor": 86400,
+        "domain": "every signed long dividend, divisor 86400, after successful class initialization",
+        "frame": "the bound instructions read only primitive arguments and write no heap or static field",
+        "semantics": "Euclidean remainder on mathematical integers; both machine conversions fit",
+        "original": {
+          "commit": "cc6cbd71d14e44633d3afdcd89afa096a8f1d145",
+          "jar": "f2db710ef43a72dc7987b55f23b9397376f6fc6f090e335df721553dfc2d6ebc",
+          "class": "849cc80bef83b3281ff352a50e2a31553d3c014319745995a012c6f5ec5c9fee",
+          "bytecode": "1e1c85711c85611c857188ac",
+          "flags": 9,
+          "handlers": 0
+        }
+      },
+      "applicationId": "5e2d69881c53e40a5d859f65af59c81e1ddc11b9c212ee6dd81f8d167e7bd548"
+    },
+    "fix": {
+      "schema": "lean-java-application/v2",
+      "modelId": "f37a3bc54696ce65bf110e9bedacfb7fcf20e18f5a9e515fdc9b5310724c823f",
+      "side": "fix",
+      "revision": "f0865ac1e3f5d06822560f09bc9c59f5138fa16f",
+      "claim": "stale-member",
+      "domain": "every signed long dividend, divisor 86400, with deliberate stale classSha256 on fix side",
+      "binding": {
+        "side": "fix",
+        "revision": "f0865ac1e3f5d06822560f09bc9c59f5138fa16f",
+        "algorithm": "signed-floor-mod",
+        "claim": "stale-member",
+        "domain": "every signed long dividend, divisor 86400, with deliberate stale classSha256 on fix side",
+        "required": [
+          "ThreeTen.floorMod86400"
+        ],
+        "original": "new",
+        "archiveSha256": "419e59c7b518c06f8bb37fa16ef68703fb799314b9de0adf17444a19110a6552",
+        "jarSha256": "568a09e20cecaec3c5df3e8bcaf3bd35809dc3e329992b7799956d35b535df89",
+        "classSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "member": "org/threeten/bp/jdk8/Jdk8Methods#floorMod(JI)I",
+        "divisor": 86400
+      },
+      "correspondence": "threeten-floor-mod/v1",
+      "binderSha256": "78b8f33a0120fb6c9005f915519ac94110edb3cb05fb855882f620a3487f5f0e",
+      "status": "open",
+      "firstBlocker": "stale member digest: expected 0000000000000000000000000000000000000000000000000000000000000000, observed 849cc80bef83b3281ff352a50e2a31553d3c014319745995a012c6f5ec5c9fee",
+      "applicationId": "3b742cafc2e88f9b92472dd05ac2b9bbb7c3b9342091bfb635d797a7fb08f940"
+    }
+  },
+  "changedBinding": {
+    "schema": "lean-java-application/v2",
+    "modelId": "f37a3bc54696ce65bf110e9bedacfb7fcf20e18f5a9e515fdc9b5310724c823f",
+    "side": "fix",
+    "revision": "f0865ac1e3f5d06822560f09bc9c59f5138fa16f",
+    "claim": "stale-member",
+    "domain": "every signed long dividend, divisor 86400, with deliberate stale classSha256 on fix side",
+    "binding": {
+      "side": "fix",
+      "revision": "f0865ac1e3f5d06822560f09bc9c59f5138fa16f",
+      "algorithm": "signed-floor-mod",
+      "claim": "stale-member",
+      "domain": "every signed long dividend, divisor 86400, with deliberate stale classSha256 on fix side",
+      "required": [
+        "ThreeTen.floorMod86400"
+      ],
+      "original": "new",
+      "archiveSha256": "419e59c7b518c06f8bb37fa16ef68703fb799314b9de0adf17444a19110a6552",
+      "jarSha256": "568a09e20cecaec3c5df3e8bcaf3bd35809dc3e329992b7799956d35b535df89",
+      "classSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "member": "org/threeten/bp/jdk8/Jdk8Methods#floorMod(JI)I",
+      "divisor": 86401
+    },
+    "correspondence": "threeten-floor-mod/v1",
+    "binderSha256": "78b8f33a0120fb6c9005f915519ac94110edb3cb05fb855882f620a3487f5f0e",
+    "status": "open",
+    "firstBlocker": "stale member digest: expected 0000000000000000000000000000000000000000000000000000000000000000, observed 849cc80bef83b3281ff352a50e2a31553d3c014319745995a012c6f5ec5c9fee",
+    "applicationId": "ecdf012f6312f27399418d54924e5bf766dbb98c21b191df4cff0c80fe9bd5ec"
+  }
+}

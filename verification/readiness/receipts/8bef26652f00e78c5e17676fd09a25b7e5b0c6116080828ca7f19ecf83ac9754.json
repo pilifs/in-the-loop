@@ -1,0 +1,251 @@
+{
+  "schema": "itl-readiness-receipt/v1",
+  "key": "8bef26652f00e78c5e17676fd09a25b7e5b0c6116080828ca7f19ecf83ac9754",
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "Every original release JAR, JDK 21, and the Lean 4.36.0 installation are read-only inputs held to their archived digests with zero network fetches."
+    },
+    "schema": "itl-readiness-operation/v1",
+    "title": "codec-seed-inputs: seed-jars-and-lean (builds)",
+    "consumer": "codec-seed-inputs",
+    "describes": {
+      "batch": "lean-live-hardening-inputs",
+      "case": "codec-seed-inputs",
+      "project": "https://github.com/apache/commons-codec.git",
+      "revisions": {
+        "1.13": "beafa49f88be397f89b78d125d2c7c52b0114006",
+        "1.14": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+        "1.15": "c89d2af770f05457fbefa5fb4713c888bf177fb2"
+      },
+      "task": "seed-jars-and-lean",
+      "jdk": "jdk-21.0.13-9"
+    },
+    "level": "builds",
+    "repositories": [],
+    "reads": [
+      {
+        "path": "~/.cache/in-the-loop/beyond-jbmc/releases/commons-codec-1.13/lib/commons-codec-1.13.jar",
+        "sha256": "61f7a3079e92b9fdd605238d0295af5fd11ac411a0a0af48deace1f6c5ffa072"
+      },
+      {
+        "path": "~/.cache/in-the-loop/beyond-jbmc/releases/commons-codec-1.14/lib/commons-codec-1.14.jar",
+        "sha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9"
+      },
+      {
+        "path": "~/.cache/in-the-loop/beyond-jbmc/releases/commons-codec-1.15/lib/commons-codec-1.15.jar",
+        "sha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63"
+      },
+      "~/.cache/in-the-loop/git-mirrors/commons-codec-full.git",
+      {
+        "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+      },
+      {
+        "path": "~/.elan/toolchains/leanprover--lean4---v4.36.0",
+        "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0"
+      }
+    ],
+    "lock": {
+      "file": "verification/setups/lean-live-hardening-inputs/input-lock.json",
+      "entries": [
+        "revision:commons-codec@af7b94750e2178b8437d9812b28e36ac87a455f2",
+        "revision:commons-codec@beafa49f88be397f89b78d125d2c7c52b0114006",
+        "revision:commons-codec@c89d2af770f05457fbefa5fb4713c888bf177fb2",
+        "tool:jdk-21.0.13-9",
+        "tool:lean-4.36.0"
+      ]
+    },
+    "task": {
+      "steps": [
+        {
+          "name": "verify-codec-seed-inputs",
+          "run": "python3 verification/setups/lean-live-hardening-inputs/inspect_inputs.py codec"
+        }
+      ]
+    },
+    "outputs": [
+      "codec-seed.json"
+    ],
+    "resources": {
+      "cpus": 1,
+      "memory": "1G",
+      "duration": "2m"
+    }
+  },
+  "level": "builds",
+  "state": "ready",
+  "stage": null,
+  "outcome": "ready",
+  "why": null,
+  "bundle": {
+    "path": "/home/filip/.cache/in-the-loop/readiness/bundles/8bef26652f00e78c5e17676fd09a25b7e5b0c6116080828ca7f19ecf83ac9754",
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "files": []
+  },
+  "offline": {
+    "network": {
+      "mode": "none",
+      "enforced": true,
+      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+      "probe": {
+        "interfaces": [
+          "lo"
+        ],
+        "connect": "OSError: Network is unreachable",
+        "lookup": "gaierror: Temporary failure in name resolution",
+        "processes": 2,
+        "sockets": []
+      },
+      "alone": {
+        "home": "empty, of this run",
+        "tmp": "empty, of this run",
+        "reads": [
+          "/usr/share/base-files",
+          "/home/filip/.cache/in-the-loop/readiness/staging/8bef26652f00e78c-40043005",
+          "/home/filip/.cache/in-the-loop/beyond-jbmc/releases/commons-codec-1.13/lib/commons-codec-1.13.jar",
+          "/home/filip/.cache/in-the-loop/beyond-jbmc/releases/commons-codec-1.14/lib/commons-codec-1.14.jar",
+          "/home/filip/.cache/in-the-loop/beyond-jbmc/releases/commons-codec-1.15/lib/commons-codec-1.15.jar",
+          "/home/filip/.cache/in-the-loop/git-mirrors/commons-codec-full.git",
+          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "/home/filip/.elan/toolchains/leanprover--lean4---v4.36.0"
+        ],
+        "workTree": "the task's own, as each round leaves it for the next"
+      }
+    },
+    "steps": [
+      {
+        "name": "verify-codec-seed-inputs",
+        "run": "python3 verification/setups/lean-live-hardening-inputs/inspect_inputs.py codec",
+        "exitCode": 0,
+        "seconds": 3.9,
+        "logStart": 29,
+        "logEnd": 29
+      }
+    ],
+    "round": 1,
+    "log": "/srv/in-the-loop/proof-data/work/20261213-060549-resolve-8bef26652f00-codec-seed-inputs-s/20261213-060549-resolve-8bef26652f00-codec-seed-inputs-s.001.355b1d/resolution/8bef26652f00e78c-c6365154/consumer-1.log",
+    "outputs": [
+      {
+        "path": "codec-seed.json",
+        "sha256": "c74656425dfe6f4d0bcff4a27308f4d5074aa3d423af8463bb69889d91b9e4be"
+      }
+    ]
+  },
+  "rounds": [
+    {
+      "n": 1,
+      "fetched": [],
+      "missing": [],
+      "result": "passed",
+      "offlineSeconds": 4.0,
+      "askedNew": 0
+    }
+  ],
+  "fetch": {
+    "files": 0,
+    "bytes": 0,
+    "seconds": 0,
+    "reused": 0,
+    "reusedBytes": 0,
+    "outside": {
+      "files": 0,
+      "bytes": 0
+    },
+    "doorAsked": {
+      "questions": 0,
+      "outside": 0
+    },
+    "unlistedMode": "warn",
+    "unlisted": [],
+    "redirects": [],
+    "downloadWaitSeconds": 0
+  },
+  "base": {
+    "path": "/usr/share/base-files",
+    "without": [],
+    "reconstructed": false,
+    "why": "Every original release JAR, JDK 21, and the Lean 4.36.0 installation are read-only inputs held to their archived digests with zero network fetches."
+  },
+  "reads": [
+    {
+      "path": "~/.cache/in-the-loop/beyond-jbmc/releases/commons-codec-1.13/lib/commons-codec-1.13.jar",
+      "verified": true,
+      "sha256": "61f7a3079e92b9fdd605238d0295af5fd11ac411a0a0af48deace1f6c5ffa072",
+      "files": 1,
+      "bytes": 344339
+    },
+    {
+      "path": "~/.cache/in-the-loop/beyond-jbmc/releases/commons-codec-1.14/lib/commons-codec-1.14.jar",
+      "verified": true,
+      "sha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
+      "files": 1,
+      "bytes": 347669
+    },
+    {
+      "path": "~/.cache/in-the-loop/beyond-jbmc/releases/commons-codec-1.15/lib/commons-codec-1.15.jar",
+      "verified": true,
+      "sha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63",
+      "files": 1,
+      "bytes": 353793
+    },
+    {
+      "path": "~/.cache/in-the-loop/git-mirrors/commons-codec-full.git",
+      "verified": false
+    },
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "verified": true,
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "files": 454,
+      "bytes": 361757417
+    },
+    {
+      "path": "~/.elan/toolchains/leanprover--lean4---v4.36.0",
+      "verified": true,
+      "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0",
+      "files": 18261,
+      "bytes": 3216410722
+    }
+  ],
+  "resolvedBy": {
+    "job": "20261213-060549-resolve-8bef26652f00-codec-seed-inputs-s",
+    "host": "claude-vm"
+  },
+  "startedAt": "2026-12-13T06:07:48+00:00",
+  "at": "2026-12-13T06:07:55+00:00",
+  "attempts": [],
+  "lock": {
+    "file": "verification/setups/lean-live-hardening-inputs/input-lock.json",
+    "entries": [
+      "revision:commons-codec@af7b94750e2178b8437d9812b28e36ac87a455f2",
+      "revision:commons-codec@beafa49f88be397f89b78d125d2c7c52b0114006",
+      "revision:commons-codec@c89d2af770f05457fbefa5fb4713c888bf177fb2",
+      "tool:jdk-21.0.13-9",
+      "tool:lean-4.36.0"
+    ]
+  },
+  "starts": {
+    "fetchRun": 0,
+    "offline": 1
+  },
+  "resolution": {
+    "rounds": 1,
+    "fetchRuns": 0,
+    "ceiling": 50,
+    "ceilingFrom": "the resolver's backstop",
+    "askedNew": [
+      0
+    ],
+    "stopped": "ran-through",
+    "why": "round 1 ran through with no network and asked for nothing new"
+  },
+  "disk": {
+    "peakBytes": 40960,
+    "endBytes": 40960,
+    "samples": 2,
+    "seconds": 15.0,
+    "of": "the resolution's work folder and what it staged",
+    "bundleBytes": 8192
+  }
+}
