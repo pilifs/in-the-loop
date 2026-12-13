@@ -1,0 +1,110 @@
+{
+  "schema": "lean-application-attempt/v1",
+  "planSha256": "f7942465143a6fe21c8e47b998c765e5444d97f2eaf1c06dcf853ebd07a494f6",
+  "work": "b1ce00c079f0f213277b3dd12bf543758351733b289001ce4aa940663604e21a",
+  "job": "20261213-070000-h3-lucene-broken-imp-first-895b3b95",
+  "attempt": "20261213-070000-h3-lucene-broken-imp-first-895b3b95.001.fe3f33",
+  "modelSha256": "974df12fdd2cad3e9c41eda210b2289619cf5840e9cf356c6ecd15553fcf3fcc",
+  "sides": {
+    "parent": {
+      "schema": "lean-java-application/v2",
+      "modelId": "ab9f15a72a1eac7e03033879326a53bc1dbbf2b97f5c940ef4d3af57952b90aa",
+      "side": "parent",
+      "revision": "e912fdd5b632267a9088507a2a6bcbc75108f381",
+      "claim": "broken-import-control",
+      "domain": "WireRecords negative control with broken import MissingWireImport",
+      "binding": {
+        "side": "parent",
+        "revision": "e912fdd5b632267a9088507a2a6bcbc75108f381",
+        "release": "8.11.0",
+        "algorithm": "lucene-wire-records-control",
+        "claim": "broken-import-control",
+        "domain": "WireRecords negative control with broken import MissingWireImport",
+        "member": "org/apache/lucene/store/DataOutput#writeInt(I)V + DataInput#readInt()I",
+        "jarSha256": "5069436519426486f74a84a77763895ec9ace807929dc931ab36760893cb8267",
+        "archiveSha256": "2807a5e6f80678e40edcd2ecb03610485fe02ee2aa5aa61b8cf17e7713855158",
+        "sequenceArchiveSha256": "a5538c65dc91a3598fc288fa176ba47b345451b4ff5b493a6faa90aa121f3666",
+        "required": [
+          "WireRecords.fourCompositions",
+          "WireRecords.compatible",
+          "WireRecords.palindromeBijection",
+          "WireRecords.wrongIdentity",
+          "WireRecords.finiteRecords"
+        ]
+      },
+      "correspondence": "lucene-wire-records/v1",
+      "binderSha256": "78b8f33a0120fb6c9005f915519ac94110edb3cb05fb855882f620a3487f5f0e",
+      "status": "open",
+      "firstBlocker": "negative control failed on missing import, not falsification; see control.stdout",
+      "evidence": {
+        "release": "8.11.0",
+        "artifact": "lucene-core-8.11.0.jar",
+        "jarSha256": "5069436519426486f74a84a77763895ec9ace807929dc931ab36760893cb8267",
+        "member": "org/apache/lucene/store/DataOutput#writeInt(I)V + DataInput#readInt()I",
+        "domain": "WireRecords negative control with broken import MissingWireImport",
+        "members": {
+          "org/apache/lucene/store/ByteArrayDataInput": "182cfde9fa11d3063762e3bd2a1095e442d1e26ef02a27b459ed8747a3193664",
+          "org/apache/lucene/store/ByteArrayDataOutput": "345aee36fd0e36a98191dff65ed3ca2552390821605e51e153be6d918801e7e8",
+          "org/apache/lucene/store/DataInput": "b49d9f9e3188e5377e18fa4d131f031c1b54da6bd4e9a9d145318caf20eb3963",
+          "org/apache/lucene/store/DataOutput": "21c1589146bea5516fb7a9f26e3a755d73b2235fd8e05b88dc74ea47c84a10d6"
+        },
+        "archive": "2807a5e6f80678e40edcd2ecb03610485fe02ee2aa5aa61b8cf17e7713855158",
+        "sequenceArchive": "a5538c65dc91a3598fc288fa176ba47b345451b4ff5b493a6faa90aa121f3666",
+        "scope": "fixed-width bit-vector algebra; arbitrary finite sequences conditional on the single-record suffix law",
+        "bindingVerified": true,
+        "correspondenceBlocker": "single-record suffix premise and arbitrary-sequence Java correspondence remain open beyond separately measured finite caller evidence"
+      },
+      "applicationId": "0674dee55c2df8a8c51bc91e825a1778542f50cf6a13c391724420be3fb156b4"
+    },
+    "fix": {
+      "schema": "lean-java-application/v2",
+      "modelId": "ab9f15a72a1eac7e03033879326a53bc1dbbf2b97f5c940ef4d3af57952b90aa",
+      "side": "fix",
+      "revision": "0b18b3b965cedaf5eb129aa41243a44c83ca826d",
+      "claim": "broken-import-control",
+      "domain": "WireRecords negative control with broken import MissingWireImport",
+      "binding": {
+        "side": "fix",
+        "revision": "0b18b3b965cedaf5eb129aa41243a44c83ca826d",
+        "release": "9.0.0",
+        "algorithm": "lucene-wire-records-control",
+        "claim": "broken-import-control",
+        "domain": "WireRecords negative control with broken import MissingWireImport",
+        "member": "org/apache/lucene/store/DataOutput#writeInt(I)V + DataInput#readInt()I",
+        "jarSha256": "f03aa0afc676ac80d111189c235974e6f4c628182e511aeb7e58b01db577c91a",
+        "archiveSha256": "2807a5e6f80678e40edcd2ecb03610485fe02ee2aa5aa61b8cf17e7713855158",
+        "sequenceArchiveSha256": "a5538c65dc91a3598fc288fa176ba47b345451b4ff5b493a6faa90aa121f3666",
+        "required": [
+          "WireRecords.fourCompositions",
+          "WireRecords.compatible",
+          "WireRecords.palindromeBijection",
+          "WireRecords.wrongIdentity",
+          "WireRecords.finiteRecords"
+        ]
+      },
+      "correspondence": "lucene-wire-records/v1",
+      "binderSha256": "78b8f33a0120fb6c9005f915519ac94110edb3cb05fb855882f620a3487f5f0e",
+      "status": "open",
+      "firstBlocker": "negative control failed on missing import, not falsification; see control.stdout",
+      "evidence": {
+        "release": "9.0.0",
+        "artifact": "lucene-core-9.0.0.jar",
+        "jarSha256": "f03aa0afc676ac80d111189c235974e6f4c628182e511aeb7e58b01db577c91a",
+        "member": "org/apache/lucene/store/DataOutput#writeInt(I)V + DataInput#readInt()I",
+        "domain": "WireRecords negative control with broken import MissingWireImport",
+        "members": {
+          "org/apache/lucene/store/ByteArrayDataInput": "ecc4294b2c044e52adb577607855dad3ef3c0f2bff75f8e38f270be85de94943",
+          "org/apache/lucene/store/ByteArrayDataOutput": "5bb17be51a09c9fc604120e8f210dddf803150ebdf28a7de7a6fcae37f034b9f",
+          "org/apache/lucene/store/DataInput": "2adec6a1ddf27fd0767ed04285bbb486b19b4ee3c35cbd959992ae377a7e3bdf",
+          "org/apache/lucene/store/DataOutput": "88a969509ecd78db682ff609684cbde2ceeaca327d3c695b3965016311b51785"
+        },
+        "archive": "2807a5e6f80678e40edcd2ecb03610485fe02ee2aa5aa61b8cf17e7713855158",
+        "sequenceArchive": "a5538c65dc91a3598fc288fa176ba47b345451b4ff5b493a6faa90aa121f3666",
+        "scope": "fixed-width bit-vector algebra; arbitrary finite sequences conditional on the single-record suffix law",
+        "bindingVerified": true,
+        "correspondenceBlocker": "single-record suffix premise and arbitrary-sequence Java correspondence remain open beyond separately measured finite caller evidence"
+      },
+      "applicationId": "034178adc53581d261dff3112facbb09ddf198c3d2e51188632da05694f0e10b"
+    }
+  }
+}

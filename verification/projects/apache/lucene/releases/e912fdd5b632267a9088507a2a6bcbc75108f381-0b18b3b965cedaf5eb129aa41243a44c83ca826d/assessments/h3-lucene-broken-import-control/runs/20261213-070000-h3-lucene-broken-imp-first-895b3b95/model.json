@@ -1,0 +1,229 @@
+{
+  "schema": "lean-model-attempt/v1",
+  "recipe": "lucene-wire-records-broken-import-control/v1",
+  "run": "completed",
+  "declarations": [
+    {
+      "name": "WireRecords.fourCompositions",
+      "module": "WireRecords",
+      "type": "∀ (v : BitVec 32), readBig (big v) = v ∧ readLittle (little v) = v ∧ readBig (little v) = reverseWord v ∧ readLittle (big v) = reverseWord v",
+      "status": "unresolved proof",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      },
+      "diagnosis": "negative control failed on missing import, not falsification; see control.stdout"
+    },
+    {
+      "name": "WireRecords.compatible",
+      "module": "WireRecords",
+      "type": "∀ (v : BitVec 32), reverseWord v = v ↔ (big v).b0 = (big v).b3 ∧ (big v).b1 = (big v).b2",
+      "status": "additional dependency",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "WireRecords.compatible._native.bv_decide.ax_1_5": "native evaluation",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "WireRecords.palindromeBijection",
+      "module": "WireRecords",
+      "type": "∀ (high : BitVec 16) (v : BitVec 32), (palindrome high).extractLsb' 16 16 = high ∧ reverseWord (palindrome high) = palindrome high ∧ (reverseWord v = v → palindrome (v.extractLsb' 16 16) = v)",
+      "status": "additional dependency",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "WireRecords.palindromeBijection._native.bv_decide.ax_1_5": "native evaluation",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "WireRecords.wrongIdentity",
+      "module": "WireRecords",
+      "type": "reverseWord (0x01020304 : BitVec 32) ≠ 0x01020304",
+      "status": "unresolved proof",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      },
+      "diagnosis": "negative control failed on missing import, not falsification; see control.stdout"
+    },
+    {
+      "name": "WireRecords.finiteRecords",
+      "module": "WireRecords",
+      "type": "∀ {α : Type u_1} {β : Type u_2} (write : α → List UInt8) (read : List UInt8 → Option (β × List UInt8)) (transform : α → β) (_record : ∀ v tail, read (write v ++ tail) = some (transform v, tail)) (xs : List α) (suffix : List UInt8), readN read xs.length (xs.flatMap write ++ suffix) = some (xs.map transform, suffix)",
+      "status": "unresolved proof",
+      "dependencies": {
+        "propext": "foundational"
+      },
+      "diagnosis": "negative control failed on missing import, not falsification; see control.stdout"
+    }
+  ],
+  "control": {
+    "module": "WireRecords",
+    "imports": [
+      "MissingWireImport"
+    ],
+    "proposition": "WireRecords.reverseWord (0x01020304 : BitVec 32) = 0x01020304",
+    "status": "missing import"
+  },
+  "logs": {
+    "inspector": {
+      "command": [
+        "<pinned-lean>",
+        "-j1",
+        "-o",
+        "Inspect.olean",
+        "Inspect.lean"
+      ],
+      "exit": 0,
+      "stdout": {
+        "file": "inspector.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "inspector.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "compile-WireRecords": {
+      "command": [
+        "<pinned-lean>",
+        "-j1",
+        "-o",
+        "WireRecords.olean",
+        "WireRecords.lean"
+      ],
+      "exit": 0,
+      "stdout": {
+        "file": "compile-WireRecords.stdout",
+        "sha256": "b1430e6dab09963f0dc0e5dfbfd03c7076abc196557aa3e3896a718f00f5ac3f"
+      },
+      "stderr": {
+        "file": "compile-WireRecords.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "inspect-WireRecords": {
+      "command": [
+        "<pinned-lean>",
+        "-j1",
+        "Query.lean"
+      ],
+      "exit": 0,
+      "stdout": {
+        "file": "inspect-WireRecords.stdout",
+        "sha256": "0170ce18e00820cffd7033ccfdd3301e1989a9aed0cae072f246e1e3b1fa28a1"
+      },
+      "stderr": {
+        "file": "inspect-WireRecords.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "control": {
+      "command": [
+        "<pinned-lean>",
+        "-j1",
+        "Control.lean"
+      ],
+      "exit": 1,
+      "stdout": {
+        "file": "control.stdout",
+        "sha256": "c91ebaaf70ea2b2d2dea94a9fb0f87e1614d0204aa4dc1531423419b1228ce40"
+      },
+      "stderr": {
+        "file": "control.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  },
+  "job": "20261213-070000-h3-lucene-broken-imp-first-895b3b95",
+  "attempt": "20261213-070000-h3-lucene-broken-imp-first-895b3b95.001.fe3f33",
+  "registrationSha256": "7740cb300631cc1fcc2852eb8cc3a4e740607527592fabc52727ac1df4929a88",
+  "firstBlocker": "negative control failed on missing import, not falsification; see control.stdout",
+  "inputs": {
+    "schema": "lean-model-input/v1",
+    "recipe": "lucene-wire-records-broken-import-control/v1",
+    "algorithm": "lucene-wire-records-control",
+    "modules": [
+      {
+        "name": "WireRecords",
+        "sha256": "4a907d4740a65ac5b75aa3ba9b2e6e73386ffc345e2b00fa257b210ff83432b9",
+        "imports": [],
+        "open": [
+          "WireRecords"
+        ],
+        "universes": [
+          "u_1",
+          "u_2"
+        ]
+      }
+    ],
+    "declarations": [
+      {
+        "name": "WireRecords.fourCompositions",
+        "module": "WireRecords",
+        "type": "∀ (v : BitVec 32), readBig (big v) = v ∧ readLittle (little v) = v ∧ readBig (little v) = reverseWord v ∧ readLittle (big v) = reverseWord v"
+      },
+      {
+        "name": "WireRecords.compatible",
+        "module": "WireRecords",
+        "type": "∀ (v : BitVec 32), reverseWord v = v ↔ (big v).b0 = (big v).b3 ∧ (big v).b1 = (big v).b2"
+      },
+      {
+        "name": "WireRecords.palindromeBijection",
+        "module": "WireRecords",
+        "type": "∀ (high : BitVec 16) (v : BitVec 32), (palindrome high).extractLsb' 16 16 = high ∧ reverseWord (palindrome high) = palindrome high ∧ (reverseWord v = v → palindrome (v.extractLsb' 16 16) = v)"
+      },
+      {
+        "name": "WireRecords.wrongIdentity",
+        "module": "WireRecords",
+        "type": "reverseWord (0x01020304 : BitVec 32) ≠ 0x01020304"
+      },
+      {
+        "name": "WireRecords.finiteRecords",
+        "module": "WireRecords",
+        "type": "∀ {α : Type u_1} {β : Type u_2} (write : α → List UInt8) (read : List UInt8 → Option (β × List UInt8)) (transform : α → β) (_record : ∀ v tail, read (write v ++ tail) = some (transform v, tail)) (xs : List α) (suffix : List UInt8), readN read xs.length (xs.flatMap write ++ suffix) = some (xs.map transform, suffix)"
+      }
+    ],
+    "control": {
+      "module": "WireRecords",
+      "imports": [
+        "MissingWireImport"
+      ],
+      "proposition": "WireRecords.reverseWord (0x01020304 : BitVec 32) = 0x01020304"
+    },
+    "parameters": {
+      "wordBits": 32,
+      "byteBits": 8,
+      "brokenImport": "MissingWireImport"
+    },
+    "options": [
+      "-j1"
+    ],
+    "tool": {
+      "id": "tool:lean-4.36.0",
+      "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+      "tree": {
+        "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0",
+        "files": 18261,
+        "bytes": 3216410722
+      },
+      "executableSha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00"
+    },
+    "policy": {
+      "schema": "lean-trust-policy/v1",
+      "id": "foundational-v1",
+      "allowed": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "validatorSha256": "920f46ad3ed54abb2bfe91242d2752339c03ea341b6914dee64ee0c52f4f8b0f",
+    "inspectorSha256": "f9d38d84d65c4ea109d070cd7c309ee04d2c1fb39e38386c6676469c7f156706"
+  },
+  "modelId": "ab9f15a72a1eac7e03033879326a53bc1dbbf2b97f5c940ef4d3af57952b90aa"
+}
