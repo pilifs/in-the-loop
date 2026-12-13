@@ -1,0 +1,1302 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1818",
+  "kind": "landed",
+  "summary": "Does the float-to-double repair preserve exact integral decimal values and reject overflow after a decimal read?",
+  "revisions": {
+    "parent": "fe1625a9d56849b459501488c484343e767ac2ab",
+    "fix": "dfd3a5f6f09810759836313530d3fcf2d36e0789"
+  },
+  "compare": "https://github.com/FasterXML/jackson-core/compare/fe1625a9d56849b459501488c484343e767ac2ab...dfd3a5f6f09810759836313530d3fcf2d36e0789",
+  "submittedHead": "d1d4a8ec302f082fe34a7c2c99586dc3d73ea99c",
+  "targetTip": "fe1625a9d56849b459501488c484343e767ac2ab",
+  "previousReport": "verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789/review.md",
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "basis": "The JDK parses the same text independently at each precision. The first flag checks the float bits, then the caller reports the raw double bits.",
+      "control": "q2",
+      "expected": {
+        "parent": {
+          "return": "true,3fb99999a0000000"
+        },
+        "fix": {
+          "return": "true,3fb999999999999a"
+        }
+      },
+      "subjectId": "subject-717b9bb83eab",
+      "statement": "The second getter should round the original token to double. Expect the parent to widen the float and the merge to recover the double.",
+      "domain": "0.1, float then double",
+      "falsifier": "The first getter disagrees or the second retains float rounding on the merge.",
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true,3fb99999a0000000"
+          },
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true,3fb999999999999a"
+          },
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Control",
+      "basis": "The first double has the original text. Its nearest float agrees with Float.parseFloat.",
+      "control": "q2",
+      "expected": {
+        "parent": {
+          "return": "true,3fb999999999999a"
+        },
+        "fix": {
+          "return": "true,3fb999999999999a"
+        }
+      },
+      "subjectId": "subject-717b9bb83eab",
+      "statement": "Double first preserves both independently rounded results.",
+      "domain": "0.1, double then float",
+      "falsifier": "Either getter differs from the JDK.",
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true,3fb999999999999a"
+          },
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true,3fb999999999999a"
+          },
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "basis": "Check the type, compare with BigInteger.doubleValue(), then read back the original digits.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "BIG_INTEGER,true,123456789012345678901234567890"
+        },
+        "fix": {
+          "return": "BIG_INTEGER,true,123456789012345678901234567890"
+        }
+      },
+      "subjectId": "subject-717b9bb83eab",
+      "statement": "Both PR revisions retain the deferred BigInteger. This checks #1814 separately.",
+      "domain": "Get number type, double, then BigInteger on 123456789012345678901234567890.",
+      "falsifier": "Missing parser state, a different type or changed digits.",
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "BIG_INTEGER,true,123456789012345678901234567890"
+          },
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "BIG_INTEGER,true,123456789012345678901234567890"
+          },
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Control",
+      "basis": "2⁵³ is exactly representable at both precisions used in the conversion.",
+      "control": "q4",
+      "expected": {
+        "parent": {
+          "return": "true,9007199254740992"
+        },
+        "fix": {
+          "return": "true,9007199254740992"
+        }
+      },
+      "subjectId": "subject-717b9bb83eab",
+      "statement": "Both should yield 9007199254740992.",
+      "domain": "9007199254740992.0, getDecimalValue() then getLongValue(). The flag compares the decimal to the literal.",
+      "falsifier": "Any change to the predicted integer, exception or preceding decimal equality.",
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true,9007199254740992"
+          },
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true,9007199254740992"
+          },
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json"
+        }
+      }
+    },
+    {
+      "id": "direct-4",
+      "role": "Variation",
+      "basis": "2⁵³ is exactly representable at both precisions used in the conversion.",
+      "control": "q4",
+      "expected": {
+        "parent": {
+          "return": "9007199254740992"
+        },
+        "fix": {
+          "return": "9007199254740992"
+        }
+      },
+      "subjectId": "subject-717b9bb83eab",
+      "statement": "Both should yield 9007199254740992.",
+      "domain": "9007199254740992.0, getLongValue() first.",
+      "falsifier": "Any change to the predicted integer, exception or preceding decimal equality.",
+      "sides": {
+        "parent": {
+          "claim": "direct-4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "9007199254740992"
+          },
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json"
+        },
+        "fix": {
+          "claim": "direct-4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "9007199254740992"
+          },
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json"
+        }
+      }
+    },
+    {
+      "id": "near-limit",
+      "role": "Control",
+      "basis": "2⁶³ − 1024 is the greatest binary64 value below the overflow boundary.",
+      "control": "near-limit",
+      "expected": {
+        "parent": {
+          "return": "true,9223372036854774784"
+        },
+        "fix": {
+          "return": "true,9223372036854774784"
+        }
+      },
+      "subjectId": "subject-717b9bb83eab",
+      "statement": "Both should yield 9223372036854774784.",
+      "domain": "9223372036854774784.0, getDecimalValue() then getLongValue(). The flag compares the decimal to the literal.",
+      "falsifier": "Any change to the predicted integer, exception or preceding decimal equality.",
+      "sides": {
+        "parent": {
+          "claim": "near-limit",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true,9223372036854774784"
+          },
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json"
+        },
+        "fix": {
+          "claim": "near-limit",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true,9223372036854774784"
+          },
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json"
+        }
+      }
+    },
+    {
+      "id": "direct-5",
+      "role": "Variation",
+      "basis": "2⁶³ − 1024 is the greatest binary64 value below the overflow boundary.",
+      "control": "near-limit",
+      "expected": {
+        "parent": {
+          "return": "9223372036854774784"
+        },
+        "fix": {
+          "return": "9223372036854774784"
+        }
+      },
+      "subjectId": "subject-717b9bb83eab",
+      "statement": "Both should yield 9223372036854774784.",
+      "domain": "9223372036854774784.0, getLongValue() first.",
+      "falsifier": "Any change to the predicted integer, exception or preceding decimal equality.",
+      "sides": {
+        "parent": {
+          "claim": "direct-5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "9223372036854774784"
+          },
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json"
+        },
+        "fix": {
+          "claim": "direct-5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "9223372036854774784"
+          },
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json"
+        }
+      }
+    },
+    {
+      "id": "q6",
+      "role": "Remaining defect",
+      "basis": "2⁵³ + 1 is an exact long but lies halfway between consecutive doubles.",
+      "control": "q4",
+      "expected": {
+        "parent": {
+          "return": "true,9007199254740993"
+        },
+        "fix": {
+          "return": "true,9007199254740992"
+        }
+      },
+      "subjectId": "subject-717b9bb83eab",
+      "statement": "After an exact decimal read the parent gives 9007199254740993 and the merge gives 9007199254740992.",
+      "domain": "9007199254740993.0, getDecimalValue() then getLongValue(). The flag compares the decimal to the literal.",
+      "falsifier": "Any change to the predicted integer, exception or preceding decimal equality.",
+      "sides": {
+        "parent": {
+          "claim": "q6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true,9007199254740993"
+          },
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json"
+        },
+        "fix": {
+          "claim": "q6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true,9007199254740992"
+          },
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json"
+        }
+      }
+    },
+    {
+      "id": "direct-6",
+      "role": "Variation",
+      "basis": "2⁵³ + 1 is an exact long but lies halfway between consecutive doubles.",
+      "control": "q4",
+      "expected": {
+        "parent": {
+          "return": "9007199254740992"
+        },
+        "fix": {
+          "return": "9007199254740992"
+        }
+      },
+      "subjectId": "subject-717b9bb83eab",
+      "statement": "Expect direct access to yield 9007199254740992 on both sides, against 9007199254740993 from the exact decimal.",
+      "domain": "9007199254740993.0, getLongValue() first.",
+      "falsifier": "Any change to the predicted integer, exception or preceding decimal equality.",
+      "sides": {
+        "parent": {
+          "claim": "direct-6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "9007199254740992"
+          },
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json"
+        },
+        "fix": {
+          "claim": "direct-6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "9007199254740992"
+          },
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json"
+        }
+      }
+    },
+    {
+      "id": "q7",
+      "role": "Remaining defect",
+      "basis": "2⁶³ exceeds Long.MAX_VALUE by one and rounds to the same double as that limit.",
+      "control": "near-limit",
+      "expected": {
+        "parent": {
+          "return": "true,overflow"
+        },
+        "fix": {
+          "return": "true,9223372036854775807"
+        }
+      },
+      "subjectId": "subject-717b9bb83eab",
+      "statement": "After an exact decimal read the parent gives overflow and the merge gives 9223372036854775807.",
+      "domain": "9223372036854775808.0, getDecimalValue() then getLongValue(). The flag compares the decimal to the literal.",
+      "falsifier": "Any change to the predicted integer, exception or preceding decimal equality.",
+      "sides": {
+        "parent": {
+          "claim": "q7",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true,overflow"
+          },
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json"
+        },
+        "fix": {
+          "claim": "q7",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true,9223372036854775807"
+          },
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json"
+        }
+      }
+    },
+    {
+      "id": "direct-7",
+      "role": "Variation",
+      "basis": "2⁶³ exceeds Long.MAX_VALUE by one and rounds to the same double as that limit.",
+      "control": "near-limit",
+      "expected": {
+        "parent": {
+          "return": "9223372036854775807"
+        },
+        "fix": {
+          "return": "9223372036854775807"
+        }
+      },
+      "subjectId": "subject-717b9bb83eab",
+      "statement": "Expect direct access to yield 9223372036854775807 on both sides, against overflow from the exact decimal.",
+      "domain": "9223372036854775808.0, getLongValue() first.",
+      "falsifier": "Any change to the predicted integer, exception or preceding decimal equality.",
+      "sides": {
+        "parent": {
+          "claim": "direct-7",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "9223372036854775807"
+          },
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json"
+        },
+        "fix": {
+          "claim": "direct-7",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "9223372036854775807"
+          },
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261213-174422-pr-jackson-core-1818-review-85129236",
+      "state": "collected",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "b3ef722aed59aae5ade41dac7dd6fdb376c51442",
+      "finishedAt": "2026-12-13T17:59:51+00:00",
+      "receiptSha256": "a1ccfa217ffe1a38b655d9cc15666c2a3d87c7231daa825d75b80253e1c1d817",
+      "specification": "../../../../../../../jobs/2026/12/13/20261213-174422-pr-jackson-core-1818-review-85129236.json",
+      "wallSeconds": 47.3,
+      "evidence": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/dd447998c3559577b06f3398507f5745c6acc4d6a50de7576b7ed357bccf3d29.json",
+        "job": "20261201-043000-java-pr-fast-follow-jackson-core-1818-la-d9580b0a",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q2",
+      "q3",
+      "q4",
+      "near-limit"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 22
+    },
+    "timeToFirstUsefulSeconds": 928.218559,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": null,
+  "planSha256": "1db1bdd5f5da4e6c421d315da9e3861204d4d68d35a41144ac737e4e078da93f",
+  "assessment": "release-confirm-1",
+  "previousAssessment": "../../review.md",
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/fasterxml/jackson-core/pull/1818",
+    "revisions": {
+      "parent": "fe1625a9d56849b459501488c484343e767ac2ab",
+      "fix": "dfd3a5f6f09810759836313530d3fcf2d36e0789"
+    },
+    "trees": {
+      "parent": "0b18721ed6574fb555053d14a4eda4812fc1f400",
+      "fix": "80874430706022dfbbfa9a0161a5392c370b8a7f"
+    },
+    "changedFiles": 5,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-4ad396ecf24c",
+        "subject": "documentation",
+        "consumer": "API readers",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "changed source blobs",
+        "rationale": [
+          "The changed release note or changelog is read as project documentation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "release-notes/VERSION-2.x",
+            "blob": "0d1b669b4725e4559e756d497976a66cf999f81f",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "release-notes/VERSION-2.x",
+            "blob": "3a49bb833bc1c6ea2490161c9580b5b75d51a466",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      },
+      {
+        "id": "subject-717b9bb83eab",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/main/java/com/fasterxml/jackson/core/base/ParserBase.java",
+            "blob": "f0568e3245231c9fe1f6e0de5810d6cb0a3eb2de",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "8492d90bebfbc4b7bc860dfbe2a407baa027db45"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/com/fasterxml/jackson/core/base/ParserBase.java",
+            "blob": "ea513df15f638689edf90634c854aeda6fdc52a1",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "8492d90bebfbc4b7bc860dfbe2a407baa027db45"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "src/main/java/com/fasterxml/jackson/core/json/JsonParserBase.java",
+            "blob": "0bae9f74bfd0eb5339bc8375081bdcf5accb7e06",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "8492d90bebfbc4b7bc860dfbe2a407baa027db45"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/com/fasterxml/jackson/core/json/JsonParserBase.java",
+            "blob": "51df2dd3799f7ee65507869e9315474ef96c4ec2",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "8492d90bebfbc4b7bc860dfbe2a407baa027db45"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "src/main/java/com/fasterxml/jackson/core/json/async/NonBlockingJsonParserBase.java",
+            "blob": "4f0ec0f216239177aecc5820d956fc3afe526965",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "8492d90bebfbc4b7bc860dfbe2a407baa027db45"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/com/fasterxml/jackson/core/json/async/NonBlockingJsonParserBase.java",
+            "blob": "f10ecf3158889c586fa4777b5dde0ecf45bab108",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "8492d90bebfbc4b7bc860dfbe2a407baa027db45"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-ce32392dd550",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "fix",
+            "path": "src/test/java/com/fasterxml/jackson/core/read/NumberDeferredAccess1814Test.java",
+            "blob": "d21d0d8f94e10426fd81e89399bbf1ada8109154",
+            "mode": "100644",
+            "change": "A",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "8492d90bebfbc4b7bc860dfbe2a407baa027db45"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "q1",
+      "domain": "0.1, float then double",
+      "role": "Intent",
+      "population": "new",
+      "statement": "The second getter should round the original token to double. Expect the parent to widen the float and the merge to recover the double.",
+      "basis": "The JDK parses the same text independently at each precision. The first flag checks the float bits, then the caller reports the raw double bits.",
+      "falsifier": "The first getter disagrees or the second retains float rounding on the merge.",
+      "control": "q2",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "true,3fb99999a0000000"
+        },
+        "fix": {
+          "return": "true,3fb999999999999a"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json",
+          "observed": {
+            "return": "true,3fb99999a0000000"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json",
+          "observed": {
+            "return": "true,3fb999999999999a"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q2",
+      "domain": "0.1, double then float",
+      "role": "Control",
+      "population": "new",
+      "statement": "Double first preserves both independently rounded results.",
+      "basis": "The first double has the original text. Its nearest float agrees with Float.parseFloat.",
+      "falsifier": "Either getter differs from the JDK.",
+      "control": "q2",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "true,3fb999999999999a"
+        },
+        "fix": {
+          "return": "true,3fb999999999999a"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json",
+          "observed": {
+            "return": "true,3fb999999999999a"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json",
+          "observed": {
+            "return": "true,3fb999999999999a"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q3",
+      "domain": "Get number type, double, then BigInteger on 123456789012345678901234567890.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both PR revisions retain the deferred BigInteger. This checks #1814 separately.",
+      "basis": "Check the type, compare with BigInteger.doubleValue(), then read back the original digits.",
+      "falsifier": "Missing parser state, a different type or changed digits.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "BIG_INTEGER,true,123456789012345678901234567890"
+        },
+        "fix": {
+          "return": "BIG_INTEGER,true,123456789012345678901234567890"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json",
+          "observed": {
+            "return": "BIG_INTEGER,true,123456789012345678901234567890"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json",
+          "observed": {
+            "return": "BIG_INTEGER,true,123456789012345678901234567890"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q4",
+      "domain": "9007199254740992.0, getDecimalValue() then getLongValue(). The flag compares the decimal to the literal.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both should yield 9007199254740992.",
+      "basis": "2⁵³ is exactly representable at both precisions used in the conversion.",
+      "falsifier": "Any change to the predicted integer, exception or preceding decimal equality.",
+      "control": "q4",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "true,9007199254740992"
+        },
+        "fix": {
+          "return": "true,9007199254740992"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json",
+          "observed": {
+            "return": "true,9007199254740992"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json",
+          "observed": {
+            "return": "true,9007199254740992"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "direct-4",
+      "domain": "9007199254740992.0, getLongValue() first.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Both should yield 9007199254740992.",
+      "basis": "2⁵³ is exactly representable at both precisions used in the conversion.",
+      "falsifier": "Any change to the predicted integer, exception or preceding decimal equality.",
+      "control": "q4",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "9007199254740992"
+        },
+        "fix": {
+          "return": "9007199254740992"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json",
+          "observed": {
+            "return": "9007199254740992"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json",
+          "observed": {
+            "return": "9007199254740992"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "near-limit",
+      "domain": "9223372036854774784.0, getDecimalValue() then getLongValue(). The flag compares the decimal to the literal.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both should yield 9223372036854774784.",
+      "basis": "2⁶³ − 1024 is the greatest binary64 value below the overflow boundary.",
+      "falsifier": "Any change to the predicted integer, exception or preceding decimal equality.",
+      "control": "near-limit",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "true,9223372036854774784"
+        },
+        "fix": {
+          "return": "true,9223372036854774784"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json",
+          "observed": {
+            "return": "true,9223372036854774784"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json",
+          "observed": {
+            "return": "true,9223372036854774784"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "direct-5",
+      "domain": "9223372036854774784.0, getLongValue() first.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Both should yield 9223372036854774784.",
+      "basis": "2⁶³ − 1024 is the greatest binary64 value below the overflow boundary.",
+      "falsifier": "Any change to the predicted integer, exception or preceding decimal equality.",
+      "control": "near-limit",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "9223372036854774784"
+        },
+        "fix": {
+          "return": "9223372036854774784"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json",
+          "observed": {
+            "return": "9223372036854774784"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json",
+          "observed": {
+            "return": "9223372036854774784"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q6",
+      "domain": "9007199254740993.0, getDecimalValue() then getLongValue(). The flag compares the decimal to the literal.",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "After an exact decimal read the parent gives 9007199254740993 and the merge gives 9007199254740992.",
+      "basis": "2⁵³ + 1 is an exact long but lies halfway between consecutive doubles.",
+      "falsifier": "Any change to the predicted integer, exception or preceding decimal equality.",
+      "control": "q4",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "return": "true,9007199254740993"
+        },
+        "fix": {
+          "return": "true,9007199254740992"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json",
+          "observed": {
+            "return": "true,9007199254740993"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json",
+          "observed": {
+            "return": "true,9007199254740992"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "direct-6",
+      "domain": "9007199254740993.0, getLongValue() first.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Expect direct access to yield 9007199254740992 on both sides, against 9007199254740993 from the exact decimal.",
+      "basis": "2⁵³ + 1 is an exact long but lies halfway between consecutive doubles.",
+      "falsifier": "Any change to the predicted integer, exception or preceding decimal equality.",
+      "control": "q4",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "9007199254740992"
+        },
+        "fix": {
+          "return": "9007199254740992"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json",
+          "observed": {
+            "return": "9007199254740992"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json",
+          "observed": {
+            "return": "9007199254740992"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q7",
+      "domain": "9223372036854775808.0, getDecimalValue() then getLongValue(). The flag compares the decimal to the literal.",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "After an exact decimal read the parent gives overflow and the merge gives 9223372036854775807.",
+      "basis": "2⁶³ exceeds Long.MAX_VALUE by one and rounds to the same double as that limit.",
+      "falsifier": "Any change to the predicted integer, exception or preceding decimal equality.",
+      "control": "near-limit",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "return": "true,overflow"
+        },
+        "fix": {
+          "return": "true,9223372036854775807"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json",
+          "observed": {
+            "return": "true,overflow"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json",
+          "observed": {
+            "return": "true,9223372036854775807"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "direct-7",
+      "domain": "9223372036854775808.0, getLongValue() first.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Expect direct access to yield 9223372036854775807 on both sides, against overflow from the exact decimal.",
+      "basis": "2⁶³ exceeds Long.MAX_VALUE by one and rounds to the same double as that limit.",
+      "falsifier": "Any change to the predicted integer, exception or preceding decimal equality.",
+      "control": "near-limit",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "9223372036854775807"
+        },
+        "fix": {
+          "return": "9223372036854775807"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json",
+          "observed": {
+            "return": "9223372036854775807"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json",
+          "observed": {
+            "return": "9223372036854775807"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 11
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "q1",
+      "q2",
+      "q3",
+      "q4",
+      "direct-4",
+      "near-limit",
+      "direct-5",
+      "q6",
+      "direct-6",
+      "q7",
+      "direct-7"
+    ],
+    "blocked": {},
+    "prepared": {
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "dd447998c3559577b06f3398507f5745c6acc4d6a50de7576b7ed357bccf3d29",
+        "jobReceiptSha256": "b3cf267b7d3685fc10c8c3faa70fe7b8ea51d4c0eb3224b0004a79119498ec0f",
+        "revisions": {
+          "parent": "fe1625a9d56849b459501488c484343e767ac2ab",
+          "fix": "dfd3a5f6f09810759836313530d3fcf2d36e0789"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "The evidence covers the registered inputs and environments.",
+  "findings": [
+    {
+      "id": "RC-f640fc9808",
+      "kind": "remaining-defect",
+      "shape": "changed",
+      "claim": "q6",
+      "role": "Remaining defect",
+      "statement": "After an exact decimal read the parent gives 9007199254740993 and the merge gives 9007199254740992.",
+      "domain": "9007199254740993.0, getDecimalValue() then getLongValue(). The flag compares the decimal to the literal.",
+      "observed": {
+        "parent": {
+          "return": "true,9007199254740993"
+        },
+        "fix": {
+          "return": "true,9007199254740992"
+        }
+      },
+      "standing": {
+        "parent": "held",
+        "fix": "held"
+      },
+      "conclusions": {
+        "parent": "matched",
+        "fix": "matched"
+      },
+      "evidence": {
+        "parent": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json",
+        "fix": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json"
+      },
+      "observedSha256": "d7181fb02bcbc23efcf0a67cadbb282cc7ac6f8bcb8967c44041f1dc24002a90",
+      "expected": {
+        "parent": {
+          "return": "true,9007199254740993"
+        },
+        "fix": {
+          "return": "true,9007199254740992"
+        }
+      }
+    },
+    {
+      "id": "RC-ec0cc6d6f6",
+      "kind": "remaining-defect",
+      "shape": "changed",
+      "claim": "q7",
+      "role": "Remaining defect",
+      "statement": "After an exact decimal read the parent gives overflow and the merge gives 9223372036854775807.",
+      "domain": "9223372036854775808.0, getDecimalValue() then getLongValue(). The flag compares the decimal to the literal.",
+      "observed": {
+        "parent": {
+          "return": "true,overflow"
+        },
+        "fix": {
+          "return": "true,9223372036854775807"
+        }
+      },
+      "standing": {
+        "parent": "held",
+        "fix": "held"
+      },
+      "conclusions": {
+        "parent": "matched",
+        "fix": "matched"
+      },
+      "evidence": {
+        "parent": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json",
+        "fix": "runs/20261213-174422-pr-jackson-core-1818-review-85129236/observations.json"
+      },
+      "observedSha256": "11c0dc381cee149d79e94384d9b34dd3b5e7aa19c17fdcdbc67f84ae56e5023b",
+      "expected": {
+        "parent": {
+          "return": "true,overflow"
+        },
+        "fix": {
+          "return": "true,9223372036854775807"
+        }
+      }
+    }
+  ]
+}
