@@ -25,7 +25,7 @@ SETUP_NOTES = "## Setup Agent Notes"    # the free-form section a setup run wrot
 # choice: a list of twenty pull requests is researched over several cycles.
 GENERATE_TEMPLATE = "llm-dlc/loops/brief-generation-template.md"
 GENERATE_HANDOFF = "llm-dlc/loops/brief-generation-handoff.md"
-GENERATE_CLIENT, GENERATE_MODEL, GENERATE_EFFORT, GENERATE_COMPACT = "codex", "gpt-6.2-astra", "ultra", "600k"
+GENERATE_CLIENT, GENERATE_MODEL, GENERATE_EFFORT, GENERATE_COMPACT = "codex", "gpt-6.3-astra", "ultra", "600k"
 # What a generation phase is given to work from (`generate --kind`): each kind is a pair of texts and the instructions
 # they name. `pull-requests`, the first, writes a verification brief from a list of pull requests. `product-planning`
 # (the user, 2026-12-04) turns any other handoff (research notes, a product question, a review of opportunities) into a
@@ -40,8 +40,8 @@ GENERATE_KINDS = {"pull-requests": (GENERATE_TEMPLATE, GENERATE_HANDOFF),
 REVIEW_TEMPLATE = "llm-dlc/loops/review-agent-template.md"
 REVIEW_AUTO = "auto"
 REVIEW_CLIENT, REVIEW_MODEL, REVIEW_EFFORT = "agy", "gemini-4-neon", "xhigh"
-REVIEW_OPPOSING_GEMINI = ("codex", "gpt-6.2-astra", "max")
-REVIEW_CLIENT_DEFAULTS = {"agy": ("gemini-4-neon", "xhigh"), "codex": ("gpt-6.2-astra", "max"), "claude": ("claude-fable-5-2", "high")}
+REVIEW_OPPOSING_GEMINI = ("codex", "gpt-6.3-astra", "max")
+REVIEW_CLIENT_DEFAULTS = {"agy": ("gemini-4-neon", "xhigh"), "codex": ("gpt-6.3-astra", "max"), "claude": ("claude-fable-5-2", "high")}
 REVIEW_CYCLES, REVIEW_COMPACT = "1", "450k"
 REVIEW_SECTION = "## Review & Fixer Notes"
 

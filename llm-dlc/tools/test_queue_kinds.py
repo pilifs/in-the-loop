@@ -221,7 +221,7 @@ class ABriefRunsWithItsKindsSettings(World):
         by_name = {e["name"]: brief_queue.effective(data, e) for e in data["entries"]}
         self.assertEqual((by_name["tool"]["model"], by_name["tool"]["effort"]), ("claude-made-up-later", "xhigh"))
         self.assertEqual({k: by_name["before"][k] for k in ("client", "model", "effort", "setup", "prompt")},
-                         {"client": "codex", "model": "gpt-6.2-astra", "effort": "max", "setup": single_run.SETUP_MODEL,
+                         {"client": "codex", "model": "gpt-6.3-astra", "effort": "max", "setup": single_run.SETUP_MODEL,
                           "prompt": "aspirational-product"}, "an entry queued before the kinds' file: the built-in defaults, as before")
 
     def test_a_kind_the_file_defines_can_be_named_and_one_it_does_not_define_is_refused(self):
@@ -286,7 +286,7 @@ class PreviousIsTheLastSessionOfTheSameKindAndClient(World):
             data["entries"].append({"name": "before", "state": "queued", "source": "b.md", "copy": "b.md", "done": [], "runs": {},
                                     "kind": "product", "settings": {"setup": "none"}})
         args = self.next()[2]
-        self.assertEqual(self.given(args, "--client", "--model", "--session"), ("codex", "gpt-6.2-astra", B))
+        self.assertEqual(self.given(args, "--client", "--model", "--session"), ("codex", "gpt-6.3-astra", B))
 
     def test_a_session_told_by_hand_is_for_the_kind_named_or_for_every_kind_of_the_client(self):
         self.assertEqual(self.queue("defaults", "--last-session", A, "--last-session-client", "claude", "--kind", "product")[0], 0)

@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-13T00:03:13.789Z",
-  "duration_seconds": 2356547,
+  "ended": "2026-12-13T00:22:54.497Z",
+  "duration_seconds": 2357728,
   "stats": {
-    "turns": 3870,
-    "api_calls": 17148,
-    "tool_calls": 14952,
+    "turns": 3872,
+    "api_calls": 17159,
+    "tool_calls": 14961,
     "tool_errors": 152,
     "compactions": 40,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 42464,
-      "output_tokens": 6985877,
-      "cache_read_input_tokens": 5442009874,
-      "cache_creation_input_tokens": 24698851
+      "input_tokens": 42490,
+      "output_tokens": 6991281,
+      "cache_read_input_tokens": 5446762286,
+      "cache_creation_input_tokens": 24707897
     }
   },
   "tools": {
-    "Bash": 14341,
+    "Bash": 14350,
     "SendMessage": 297,
     "Edit": 95,
     "ToolSearch": 49,
@@ -672,24 +672,24 @@
     {
       "index": 40,
       "started": "2026-12-11T20:24:14.623Z",
-      "ended": "2026-12-13T00:03:13.789Z",
-      "turns": 34,
-      "api_calls": 296,
+      "ended": "2026-12-13T00:22:54.497Z",
+      "turns": 36,
+      "api_calls": 307,
       "usage": {
-        "input_tokens": 666,
-        "output_tokens": 156753,
-        "cache_read_input_tokens": 80504416,
-        "cache_creation_input_tokens": 676178
+        "input_tokens": 692,
+        "output_tokens": 162157,
+        "cache_read_input_tokens": 85256828,
+        "cache_creation_input_tokens": 685224
       },
-      "peak_context_tokens": 426846
+      "peak_context_tokens": 435892
     }
   ],
   "log": {
-    "sha256": "bb90ffcc253b7153374efda4d774c6deb21872f6d07684174b664642b0cd512c",
-    "bytes": 272770387,
-    "lines": 159482,
-    "gzip_bytes": 43363340,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/bb90ffcc253b7153374efda4d774c6deb21872f6d07684174b664642b0cd512c.jsonl.gz"
+    "sha256": "22fc93f31c684fe384b9824a55cc295bc4e86c5e5b58e0c6d579b59ed020773f",
+    "bytes": 272936451,
+    "lines": 159593,
+    "gzip_bytes": 43382543,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/22fc93f31c684fe384b9824a55cc295bc4e86c5e5b58e0c6d579b59ed020773f.jsonl.gz"
   },
   "subagents": [
     {
@@ -49952,6 +49952,14 @@
       "summary": "Change the settings of apache-kafka-30-pr-project-affinity on the brief queue",
       "body": "`brief_queue.py set apache-kafka-30-pr-project-affinity`: {\"model\": \"gpt-6.3-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "bb90ffcc253b7153374efda4d774c6deb21872f6d07684174b664642b0cd512c"
+    },
+    {
+      "change_id": "xxxyrvnnnysukvwttwtnszplppwpyzpx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run Astra 6.3 wherever Astra 6.2 was the default, now that Codex 0.177.4 accepts it",
+      "body": "At the user's word (2026-12-12: always 6.3, never 6.2, nothing else changed). main:2 upgraded Codex from 0.174.0 to 0.177.4, which accepts gpt-6.3-astra under the ChatGPT login. Probed on this machine: a new 6.3 thread answers, and a thread started on 6.2 and resumed with -m gpt-6.3-astra keeps its context. This reapplies tupvtvkw on top of later work: run_record.GENERATE_MODEL, queue_settings' domain model, agent_client.MODELS (Fable 5.2), the README equivalence line, and the review phase's opposing and codex defaults that main:9 had just landed (run_record.REVIEW_OPPOSING_GEMINI, REVIEW_CLIENT_DEFAULTS, ARCHITECTURE.md and the orchestrate-run review page). The kinds, the queue default and every queued entry that pinned 6.2 were moved with brief_queue.py defaults and set. Tests asserting the old default now assert 6.3. Replay baseline and overlay values change only where the difference is exactly the model, and all 25 cases match. The chosen tests passed, 89 of 89 (test_performance flaky, passed on retry).",
+      "log_sha256": "22fc93f31c684fe384b9824a55cc295bc4e86c5e5b58e0c6d579b59ed020773f"
     }
   ],
   "logs": {
@@ -52692,6 +52700,12 @@
       "lines": 82835,
       "gzip_bytes": 21679391,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/22f37796353b8220085b6539d852e5df1afff4bcef83450f3d2e494eb90b6f95.jsonl.gz"
+    },
+    "22fc93f31c684fe384b9824a55cc295bc4e86c5e5b58e0c6d579b59ed020773f": {
+      "bytes": 272936451,
+      "lines": 159593,
+      "gzip_bytes": 43382543,
+      "url": null
     },
     "2301d134614b9b953b72579f11cdfe7ea8b9ebcf3a79fcb7da953e400f7d4beb": {
       "bytes": 109354567,

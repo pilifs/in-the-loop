@@ -456,7 +456,7 @@ cycle, the watcher's verdict, the conductor's questions, the verification queue,
   `result`), so the progress display, the compaction watch, a cycle's report and the cost accounting have one
   reader. Claude Code's turns are started as they always were.
 - **Models are resolved once, at launch.** A brief keeps its model's name. The operator's equivalences give what
-  Codex runs for it: Fable 5.2 is Astra 6.2 (`gpt-6.2-astra`), Opus 5.5 is Sol 6.2 (`gpt-6.2-sol`); a Codex model
+  Codex runs for it: Fable 5.2 is Astra 6.3 (`gpt-6.3-astra`, since 2026-12-12; Astra 6.2 until then), Opus 5.5 is Sol 6.2 (`gpt-6.2-sol`); a Codex model
   named outright is taken as it is. A model with no equivalent (Sonnet 5.5, Fable 5.1) is refused before a turn
   is spent, by the preflight and by the loop, which is how an unmapped role shows up. The effort is always passed
   on: the machine's own Codex default may be another.

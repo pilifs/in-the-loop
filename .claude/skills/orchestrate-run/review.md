@@ -22,7 +22,7 @@ between `domain-start` and `domain-land` whenever `review` is not `none`.
   - For **Codex or Claude Code** domain sessions -> Antigravity **Gemini 4 Neon** at `xhigh` effort
     (`reviewClient=agy`, `review=gemini-4-neon`, `reviewEffort=xhigh`).
   - For **Gemini (`agy`)** domain sessions -> **Codex Astra 6.2** at `max` effort
-    (`reviewClient=codex`, `review=gpt-6.2-astra`, `reviewEffort=max`).
+    (`reviewClient=codex`, `review=gpt-6.3-astra`, `reviewEffort=max`).
   - `reviewSession=previous` (reuses the reviewer's own persistent session per client across consecutive product briefs,
     kept apart from domain and generation sessions; compacted before a brief when at or over `reviewCompactAt=450k`
     under `reviewHandover=compact`).

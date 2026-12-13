@@ -89,8 +89,9 @@ except ImportError:
     agy_client = None
 
 CLIENTS = ("claude", "codex", "agy")
-# The operator's equivalences (2026-11-18): what Codex runs for a role a brief names by its Claude model.
-MODELS = {"claude-fable-5-2": "gpt-6.2-astra", "claude-opus-5-5": "gpt-6.2-sol"}
+# The operator's equivalences (2026-11-18; Astra 6.3 for Fable since 2026-12-12, the user): what Codex runs for a role
+# a brief names by its Claude model.
+MODELS = {"claude-fable-5-2": "gpt-6.3-astra", "claude-opus-5-5": "gpt-6.2-sol"}
 # Antigravity (agy) model equivalences for roles named by their Claude model.
 AGY_MODELS = {"claude-fable-5-2": "gemini-4-carbon", "claude-opus-5-5": "gemini-4-neon"}
 EFFORTS = ("low", "medium", "high", "xhigh", "max", "ultra")

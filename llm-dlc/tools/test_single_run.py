@@ -523,7 +523,7 @@ class SingleRunTest(unittest.TestCase):
         # defaults: its compaction runs before any turn could say so.
         (asked,) = [entry for entry in self.codex_logged()[since:] if entry.get("method") == "thread/fork"]
         self.assertEqual((asked["model"], asked["config"]["model_reasoning_effort"], asked["config"]["project_doc_fallback_filenames"]),
-                         ("gpt-6.2-astra", "high", ["CLAUDE.md"]))
+                         ("gpt-6.3-astra", "high", ["CLAUDE.md"]))
         self.assertEqual([step[0] for step in order].count("thread/fork"), 1)
         self.assertNotIn(thread, [step[1] for step in order[1:]], "nothing after the fork names the parent's thread")
         self.assertEqual((self.tmp / "codex" / "compacted").read_text().split()[:len(compacted) + 1], [*compacted, mine["thread"]])
@@ -1126,7 +1126,7 @@ class SingleRunTest(unittest.TestCase):
             started = json.loads(self.tool("generate", "gen", "--input", "notes/prs.md", "--output", "llm-dlc/loops/prs-brief.md",
                                            "--memory", "none", "--no-verification", "--verdict-wait", 30)[1])
             self.assertEqual((started["client"], started["model"], started["effort"], started["compactAt"]),
-                             ("codex", "gpt-6.2-astra", "ultra", "600k"))
+                             ("codex", "gpt-6.3-astra", "ultra", "600k"))
             self.assertEqual(started["generate"], {"input": "notes/prs.md", "output": "llm-dlc/loops/prs-brief.md",
                                                    "record": "llm-dlc/loops/prs-brief-generation.md"})
             self.assertIsNone(started["brief"], "the brief does not exist yet: the texts name the handoff")
@@ -1163,7 +1163,7 @@ class SingleRunTest(unittest.TestCase):
             started = json.loads(self.tool("generate", "plan", "--input", "notes/handoff.md", "--output", "llm-dlc/loops/handoff-brief.md",
                                            "--kind", "product-planning", "--memory", "none", "--no-verification", "--verdict-wait", 30)[1])
             self.assertEqual((started["client"], started["model"], started["effort"], started["compactAt"]),
-                             ("codex", "gpt-6.2-astra", "ultra", "600k"))
+                             ("codex", "gpt-6.3-astra", "ultra", "600k"))
             self.assertEqual(started["generate"], {"input": "notes/handoff.md", "output": "llm-dlc/loops/handoff-brief.md",
                                                    "record": "llm-dlc/loops/handoff-brief-generation.md", "kind": "product-planning"})
             self.wait("plan")

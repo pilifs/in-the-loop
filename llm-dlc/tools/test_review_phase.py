@@ -75,7 +75,7 @@ class ReviewNotesAndSettingsTest(unittest.TestCase):
         gem_prod = {"name": "b3", "settings": {"client": "agy", "model": "gemini-4-neon", "effort": "xhigh"},
                     "kind": "product", queue_settings.SETTINGS_BY: "kind"}
         s_gem, origin_gem = queue_settings.resolved(data, gem_prod)
-        self.assertEqual((s_gem["reviewClient"], s_gem["review"], s_gem["reviewEffort"]), ("codex", "gpt-6.2-astra", "max"))
+        self.assertEqual((s_gem["reviewClient"], s_gem["review"], s_gem["reviewEffort"]), ("codex", "gpt-6.3-astra", "max"))
         self.assertEqual(origin_gem["review"], "opposing family (kind product)")
 
         # Overridable: model-only, client-only, effort-only, or full triple override.
@@ -84,7 +84,7 @@ class ReviewNotesAndSettingsTest(unittest.TestCase):
         s_cli, _ = queue_settings.resolved(data, {**product, "settings": {"reviewClient": "claude"}})
         self.assertEqual((s_cli["reviewClient"], s_cli["review"], s_cli["reviewEffort"]), ("claude", "claude-fable-5-2", "high"))
         s_eff, _ = queue_settings.resolved(data, {**gem_prod, "settings": {**gem_prod["settings"], "reviewEffort": "high"}})
-        self.assertEqual((s_eff["reviewClient"], s_eff["review"], s_eff["reviewEffort"]), ("codex", "gpt-6.2-astra", "high"))
+        self.assertEqual((s_eff["reviewClient"], s_eff["review"], s_eff["reviewEffort"]), ("codex", "gpt-6.3-astra", "high"))
         s_full, _ = queue_settings.resolved(data, {**gem_prod, "settings": {**gem_prod["settings"], "reviewClient": "claude",
                                                                              "review": "claude-fable-5-2", "reviewEffort": "high"}})
         self.assertEqual((s_full["reviewClient"], s_full["review"], s_full["reviewEffort"]), ("claude", "claude-fable-5-2", "high"))
@@ -220,7 +220,7 @@ class SingleRunReviewCommandTest(unittest.TestCase):
             )
         self.assertEqual(rc2, 0)
         ag = captured_gem["args"]
-        self.assertEqual((ag.client, ag.model, ag.effort, ag.cycles), ("codex", "gpt-6.2-astra", "max", 1))
+        self.assertEqual((ag.client, ag.model, ag.effort, ag.cycles), ("codex", "gpt-6.3-astra", "max", 1))
 
     @cost("tool")
     def test_cmd_review_accepts_inline_override_with_brief_and_rejects_without(self):
