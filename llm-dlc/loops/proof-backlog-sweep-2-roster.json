@@ -1,0 +1,2798 @@
+{
+  "campaign": "proof-backlog-sweep-2",
+  "predecessor": "proof-backlog-sweep",
+  "asOf": "2026-12-13",
+  "brief": "llm-dlc/loops/13b-proof-backlog-sweep-2.md",
+  "baseline": {
+    "firstSetupParent": "8146617c14ea81f365756ad6c4012be14a9a0a4c",
+    "firstDomainParent": "4e62a8ce557385f551c632931b4037c8a6bfdd39",
+    "landed13": "532bd7e12783411064204f3c2419e6fe2cf0d641",
+    "start13b": "9718e8b0d26a1567d909c8c25d69f5c493754e07",
+    "phases": [
+      {
+        "phase": "13 setup",
+        "epoch": 37,
+        "time": "2026-12-13T13:17:56Z"
+      },
+      {
+        "phase": "13 domain",
+        "epoch": 37,
+        "time": "2026-12-13T14:20:27Z"
+      },
+      {
+        "phase": "13b domain",
+        "epoch": 39,
+        "familySince": "2026-12-13T19:19:50Z"
+      }
+    ],
+    "lineage": [
+      "llm-dlc/loops/in-the-loop-run-operations-recovery-brief-results.md",
+      "llm-dlc/loops/02-event-driven-commits-results.md",
+      "llm-dlc/loops/03-event-driven-commits-hardening-results.md",
+      "llm-dlc/loops/pr-first-attempt-evidence-brief-results.md",
+      "llm-dlc/loops/05-first-attempt-evidence-hardening-results.md",
+      "llm-dlc/loops/06-merged-pr-discovery-results.md",
+      "llm-dlc/loops/in-the-loop-continuous-merged-pr-verification-brief-results.md",
+      "llm-dlc/loops/in-the-loop-merge-intake-hardening-brief-results.md",
+      "llm-dlc/loops/09-merged-pr-effort-and-live-evaluation-results.md",
+      "llm-dlc/loops/in-the-loop-lean-kernel-check-brief-results.md",
+      "llm-dlc/loops/in-the-loop-lean-live-hardening-5-brief-results.md",
+      "llm-dlc/loops/proof-follow-ups-2-results.md",
+      "llm-dlc/loops/16-durable-brief-records-results.md",
+      "llm-dlc/loops/17-one-session-per-brief-phase-results.md",
+      "llm-dlc/loops/18-jvmcontract-enhancements-results.md"
+    ],
+    "setup": "llm-dlc/loops/13-proof-backlog-sweep.md#setup-record",
+    "runnerCode": {
+      "13": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+      "13b": "5f50a102e1c83f026472f61ea91ef6a7eef2ea93cd15f82d694e5bb0172824d5"
+    },
+    "publisher": {
+      "project_review.py": "37ecdad1c3b54432a1c84bdd8ac54dea1912a900aa4f2023da4d3b8d3c4adacd",
+      "project_evidence.py": "576163f04f2470ad824b71ad0d3fb0411ce8714604cb06231e76ade19d20f7ed",
+      "review_preparation.py": "88f413c902c40c6069f9bdb2b6edc4ad77ef810d11c8e667e04ebea82878371c"
+    },
+    "checker": {
+      "before": "74c45679a521c80ba7a34e261ace0d0e6c11fae7",
+      "executed": "7b750f5c387faba3eb34df8e56e2511973fef59c",
+      "wireVersion": 1,
+      "effective": "JBMC 6.11.0"
+    },
+    "queue": {
+      "mode": "single-parent",
+      "admission": "Family 39 active with no operator hold on these corrections. Earlier family 37 remains held.",
+      "hostCpus": 24,
+      "hostMemoryGiB": 64,
+      "domainSlots": 3,
+      "downloads": 2,
+      "projectShare": 2,
+      "budget": "No additional paid family or case rounds. One correction per failed harness, no unchanged retry."
+    }
+  },
+  "totals": {
+    "assignments": 14,
+    "prs": 13,
+    "examples": 1,
+    "exclusive": {
+      "jvmComparisons": 10,
+      "gradleTaskComparison": 1,
+      "importedPR": 1,
+      "heldPR": 1,
+      "unverifiableExample": 1
+    },
+    "overlapping": {
+      "reuseWithoutNewUpstreamPreparation": 8,
+      "targetedSetup": 4,
+      "fullFreshSetup": 0,
+      "localExample": 1,
+      "held": 1,
+      "priorOwnerOnly": 1,
+      "newPRMeasurements": 11,
+      "newStrictDecisions": 1
+    },
+    "claims": {
+      "finiteJvm": {
+        "questions": 40,
+        "controlsIncluded": 14,
+        "otherQuestions": 26,
+        "matchedBoth": 39,
+        "refutedOnParent": 1,
+        "matchedSides": 79,
+        "measuredSides": 80,
+        "strictProofs": 0
+      },
+      "gradle": {
+        "registered": 3,
+        "tasksPerPin": 2,
+        "trials": 16,
+        "timestampMatched": 1,
+        "missObservedWithOtherChanges": 1,
+        "relocationRefuted": 1
+      },
+      "importedLang": {
+        "intent": 1,
+        "histories": 240,
+        "rejectedMutants": 2,
+        "legacyControl": 1
+      },
+      "hex": {
+        "registered": 1,
+        "unverifiable": 1,
+        "verified": 0
+      },
+      "outsideRosterImportedExamples": 2
+    },
+    "starts": {
+      "setupPhases": 1,
+      "domainPhases": 2,
+      "delegatedPhases": 0,
+      "additionalUpstreamSetups13b": 0
+    },
+    "ledger": {
+      "path": "verification/experiments/proof-backlog-sweep/jobs.json",
+      "sha256": "fa5c7bd6387d5439f0c89d4222ea961ea83194bf2a7fd4a5051ead9c5fed3565"
+    }
+  },
+  "roster": [
+    {
+      "id": "905",
+      "type": "PR",
+      "url": "https://github.com/fasterxml/jackson-dataformats-binary/pull/905",
+      "entry": "pr-jackson-datafor-905-386311116a7c",
+      "comparison": "single-parent landing matches complete PR patch",
+      "revisions": {
+        "parent": "bf62063ba958ab87da720d80b207988b9d054572",
+        "fix": "fc173b57683278d55aadaef7a1e8b8e0ebdf9abc"
+      },
+      "assessment": "backlog-13-v1",
+      "plan": {
+        "path": "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/plan.json",
+        "sha256": "fcdbb930c408df3f5ac9e3d7596713d6cc50ae666e0ed9f9a5d7493c72bcaa14"
+      },
+      "prior": {
+        "report": "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/review.md",
+        "assessment": "original",
+        "jobs": [],
+        "claims": {
+          "wire": {
+            "parent": "open",
+            "fix": "open"
+          },
+          "default": {
+            "parent": "open",
+            "fix": "open"
+          },
+          "producer": {
+            "parent": "open",
+            "fix": "open"
+          }
+        },
+        "entry": "pr-jackson-datafor-905-ad819507ced2",
+        "owner": "pr-jackson-datafor-905-ad819507ced2",
+        "scope": "Only the independent producer had been exercised.",
+        "producer": "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/evidence-notes.md"
+      },
+      "setup": {
+        "decision": "reuse",
+        "handoff": {
+          "path": "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/handoff.json",
+          "sha256": "41d90724bd04e3c77cf0021d226f10640e7a6e3c76d9a1a5a1641f70c9fc411e"
+        },
+        "lock": {
+          "path": "verification/setups/proof-campaign-replays/input-lock.json",
+          "sha256": "5bf39a25c5b1e78fb3d4fa656f930817efb25d3f7cdd795f52362fae53e4f696"
+        },
+        "tasks": [
+          {
+            "task": "landed-tests",
+            "level": "tests-run",
+            "key": "49ab5418b7bdd078fc64ecf1dbefe90c6117cf092f25107ddf1b43854b9fc0a3",
+            "job": "20261204-033040-jackson-dataformats-binary-905-landed-te",
+            "receipt": {
+              "path": "verification/readiness/receipts/49ab5418b7bdd078fc64ecf1dbefe90c6117cf092f25107ddf1b43854b9fc0a3.json",
+              "sha256": "8f3a22bc65eadfd31d0ce6f7de880c0798fce9fd38473bdbf6d4cef97399ce21"
+            }
+          },
+          {
+            "task": "rebuilt-inputs",
+            "level": "builds",
+            "key": "50f09edc537b947d8eeb26086749ca7ff424f7f233381e69ffbaf6d7ddaf5554",
+            "job": "20261203-224500-proof-campaign-repla-jackson-dataformats-c7fb972f",
+            "receipt": {
+              "path": "verification/readiness/receipts/50f09edc537b947d8eeb26086749ca7ff424f7f233381e69ffbaf6d7ddaf5554.json",
+              "sha256": "622e6098f70e35ed65e5694e916d34ea8e84e8b7cf8eddcb26e6bc12f13987aa"
+            }
+          }
+        ],
+        "upstreamTests": {
+          "fix": {
+            "executed": 14,
+            "skipped": 0,
+            "failures": 0,
+            "errors": 0
+          },
+          "parent": {
+            "executed": 0,
+            "skipped": 0,
+            "failures": 0,
+            "errors": 0
+          },
+          "transplant": {
+            "executed": 0,
+            "skipped": 0,
+            "failures": 0,
+            "errors": 0
+          }
+        },
+        "taskSubmissions": 0
+      },
+      "required": {
+        "parent": {
+          "role": "Avro module with the original 11-entry runtime closure on reconstructed inputs",
+          "level": "finite original JVM",
+          "runtimeEntries": 12
+        },
+        "fix": {
+          "role": "Avro module with the original 11-entry runtime closure on reconstructed inputs",
+          "level": "finite original JVM",
+          "runtimeEntries": 12
+        }
+      },
+      "produced": {
+        "measurement": "13",
+        "publication": "13",
+        "publishedCommit": "3d4abb79e9"
+      },
+      "jobs": [
+        "20261213-142400-pr-jackson-datafor-9-review-0773b7eb"
+      ],
+      "review": {
+        "path": "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/review.json",
+        "sha256": "6d3ea8465db77e1a7dca0178a482faf13f635677961b986d6ac724aff1ee13d3"
+      },
+      "evidence": "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/review.md",
+      "runtime": {
+        "jdk": "21.0.13",
+        "releaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
+        "ordered": {
+          "path": "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/runs/20261213-142400-pr-jackson-datafor-9-review-0773b7eb/runtime.json",
+          "sha256": "bdd2533905bd1d34e16c3b5eccedefa8cfc62aae8def405e825e2ef839b86179"
+        },
+        "observations": {
+          "path": "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/runs/20261213-142400-pr-jackson-datafor-9-review-0773b7eb/observations.json",
+          "sha256": "6eabc6413ae2e6410f689483789446644fab3216d92527870f2c5e3067129726"
+        },
+        "workKey": "36c051cdb1f3a55e70a8ed8107b53476deaaac0cbf21d3dd97d994ab24193708"
+      },
+      "firstObservation": "Both defaults return ten values to EOF. Only the landed opt-in reads 7 then 42. Both raw controls return −98.",
+      "disposition": "covered",
+      "grade": "finite original JVM",
+      "nextOwner": "Jackson input provenance owner",
+      "resumeWhen": "Require independent artifact identity to extend beyond the reconstruction.",
+      "statusCommand": "python3 llm-dlc/tools/brief_queue.py report https://github.com/fasterxml/jackson-dataformats-binary/pull/905 --revision fc173b57683278d55aadaef7a1e8b8e0ebdf9abc --assessment backlog-13-v1",
+      "claims": [
+        {
+          "id": "wire",
+          "role": "Intent",
+          "statement": "The opt-in reads exactly 7 then 42 under the alias. The parent lacks the option.",
+          "control": "raw",
+          "parent": {
+            "grade": "matched",
+            "observed": "feature absent"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "1aedafb33a8308fc 2 [7, 42] EOF"
+          }
+        },
+        {
+          "id": "single",
+          "role": "Variation",
+          "statement": "One message yields one aliased value with opt-in.",
+          "control": "raw",
+          "parent": {
+            "grade": "matched",
+            "observed": "feature absent"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "1aedafb33a8308fc 1 [7] EOF"
+          }
+        },
+        {
+          "id": "default",
+          "role": "Challenge",
+          "statement": "Both default readers interpret framing and fingerprint as ordinary integers.",
+          "control": "raw",
+          "parent": {
+            "grade": "matched",
+            "observed": "1aedafb33a8308fc 10 [-98, 574, -3714, -28158938, 7, -98, 574, -3714, -28158938, 42] EOF"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "1aedafb33a8308fc 10 [-98, 574, -3714, -28158938, 7, -98, 574, -3714, -28158938, 42] EOF"
+          }
+        },
+        {
+          "id": "raw",
+          "role": "Control",
+          "statement": "The unframed integer decodes as −98 on both defaults.",
+          "control": "raw",
+          "parent": {
+            "grade": "matched",
+            "observed": "-98"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "-98"
+          }
+        }
+      ],
+      "readinessJobs": []
+    },
+    {
+      "id": "443",
+      "type": "PR",
+      "url": "https://github.com/apache/commons-cli/pull/443",
+      "entry": "pr-commons-cli-443-78b9a04f4e24",
+      "comparison": "merge base to submitted head",
+      "revisions": {
+        "parent": "340b50c30ef3774403518e4210c17bbf61572635",
+        "fix": "b263d66d990f30200ed9e647f7f227d9db784330"
+      },
+      "assessment": "backlog-13-v1",
+      "plan": {
+        "path": "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/assessments/backlog-13-v1/plan.json",
+        "sha256": "eab79753d6010c9d92263d8890152ad18ff668212e842f60e1407a0ae8bea257"
+      },
+      "prior": {
+        "report": "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/review.md",
+        "assessment": "original",
+        "jobs": [
+          "20261130-001320-pr-commons-cli-443-4-review-da6f2e38",
+          "20261130-001320-pr-commons-cli-443-4-review-fa3238f9"
+        ],
+        "claims": {
+          "alignment": {
+            "parent": "matched",
+            "fix": "matched"
+          },
+          "padding": {
+            "parent": "matched",
+            "fix": "matched"
+          },
+          "wide": {
+            "parent": "matched",
+            "fix": "matched"
+          },
+          "version": {
+            "parent": "matched",
+            "fix": "matched"
+          },
+          "all-padding": {
+            "parent": "refuted by original JVM",
+            "fix": "refuted by original JVM"
+          }
+        },
+        "entry": "pr-commons-cli-443-4dde07de0306",
+        "owner": "pr-commons-cli-443-4dde07de0306",
+        "scope": "The old fixed-column prediction was refuted. The first new job lacked the mounted JDK and mirror."
+      },
+      "setup": {
+        "decision": "reuse",
+        "handoff": {
+          "path": "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/assessments/backlog-13-v1/handoff.json",
+          "sha256": "ea9cd82e7bd4720a2a38bdd3116eafac4c5369b639e56475d273acc76695585e"
+        },
+        "lock": {
+          "path": "verification/setups/pr-commons-cli-443-4dde07de0306/input-lock.json",
+          "sha256": "b79718469257f94ae317f14311f973591d6b21b4b94e00964362e1e27a769f44"
+        },
+        "tasks": [
+          {
+            "task": "original-jars",
+            "level": "builds",
+            "key": "ac3ecfb517294e59396f279a488cc0119c525fef4d975c311615b68f332edc6d",
+            "job": "20261130-001320-pr-commons-cli-443-4-pr-443-original-jars-652b3c34",
+            "receipt": {
+              "path": "verification/readiness/receipts/ac3ecfb517294e59396f279a488cc0119c525fef4d975c311615b68f332edc6d.json",
+              "sha256": "5fa243cef4359903a6a81d1bf381f6db4e418917f7b870205b9880a817770ef3"
+            }
+          }
+        ],
+        "upstreamTests": {},
+        "taskSubmissions": 0
+      },
+      "required": {
+        "parent": {
+          "role": "Original JAR and printHelp at padding 3–8, with the wide control",
+          "level": "finite original JVM",
+          "runtimeEntries": 1
+        },
+        "fix": {
+          "role": "Original JAR and printHelp at padding 3–8, with the wide control",
+          "level": "finite original JVM",
+          "runtimeEntries": 1
+        }
+      },
+      "produced": {
+        "measurement": "13",
+        "publication": "13",
+        "publishedCommit": "9aee6e17ca"
+      },
+      "jobs": [
+        "20261213-142400-pr-commons-cli-443-7-review-c41b2ccc",
+        "20261213-142400-pr-commons-cli-443-7-review-301848f4"
+      ],
+      "review": {
+        "path": "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/assessments/backlog-13-v1/review.json",
+        "sha256": "6197a3d1da65970298d8179a0836b7306649602e4b4997ac8254c537b218f6a6"
+      },
+      "evidence": "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/assessments/backlog-13-v1/review.md",
+      "runtime": {
+        "jdk": "21.0.13",
+        "releaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
+        "ordered": {
+          "path": "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/assessments/backlog-13-v1/runs/20261213-142400-pr-commons-cli-443-7-review-301848f4/runtime.json",
+          "sha256": "af4af0c145b3a64e9b1e5876f7289bbdcb6249916105e3f807b9dbbd147e4e9a"
+        },
+        "observations": {
+          "path": "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/assessments/backlog-13-v1/runs/20261213-142400-pr-commons-cli-443-7-review-301848f4/observations.json",
+          "sha256": "d59b3c3e6d184ef44938b4722566bdef3f02607b7151ae62ee700cdc03ebe3fd"
+        },
+        "workKey": "1cf50ab59f33c038aad1397df7bf335d38a698bad9b4e1a4d04b6d1110380cac"
+      },
+      "firstObservation": "All Since and 1.0 offsets align. The submitted head follows max(7,p+2)+p. The old prediction was a claim error (VF-093).",
+      "disposition": "covered",
+      "grade": "finite original JVM",
+      "nextOwner": "VF-092 standard stream model owner",
+      "resumeWhen": "Only a qualified System.out model justifies the separate strict question.",
+      "statusCommand": "python3 llm-dlc/tools/brief_queue.py report https://github.com/apache/commons-cli/pull/443 --revision b263d66d990f30200ed9e647f7f227d9db784330 --assessment backlog-13-v1",
+      "firstBlocker": "The first CLI job could not see the readiness mirror or JDK. Receipt ac3ecfb51729 was mounted on its successor.",
+      "claims": [
+        {
+          "id": "aligned",
+          "role": "Intent",
+          "statement": "Both revisions align the version and header for all six paddings.",
+          "control": "wide",
+          "parent": {
+            "grade": "matched",
+            "observed": "8,8 10,10 12,12 14,14 16,16 18,18 true"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "10,10 11,11 12,12 14,14 16,16 18,18 true"
+          }
+        },
+        {
+          "id": "formula",
+          "role": "Variation",
+          "statement": "The submitted head follows max(7, p + 2) + p throughout. The parent fails this rule below 5.",
+          "control": "wide",
+          "parent": {
+            "grade": "matched",
+            "observed": "8,8 10,10 12,12 14,14 16,16 18,18 false"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "10,10 11,11 12,12 14,14 16,16 18,18 true"
+          }
+        },
+        {
+          "id": "wide",
+          "role": "Control",
+          "statement": "Both wide renderings put both labels at offset 17.",
+          "control": "wide",
+          "parent": {
+            "grade": "matched",
+            "observed": "17,17"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "17,17"
+          }
+        }
+      ],
+      "readinessJobs": []
+    },
+    {
+      "id": "6048",
+      "type": "PR",
+      "url": "https://github.com/fasterxml/jackson-databind/pull/6048",
+      "entry": "pr-jackson-databin-6048-76e2ea748768",
+      "comparison": "first parent of the landed commit",
+      "revisions": {
+        "parent": "93a315d523ce8e065595984bad86e9547658245a",
+        "fix": "f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625"
+      },
+      "assessment": "backlog-13-v1",
+      "plan": {
+        "path": "verification/projects/fasterxml/jackson-databind/6048/93a315d523ce8e065595984bad86e9547658245a-f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625/assessments/backlog-13-v1/plan.json",
+        "sha256": "25630e171e7f0df544fa07efaf864c4902508b98e58b279f6497b91cbc370c3f"
+      },
+      "prior": {
+        "report": "verification/projects/fasterxml/jackson-databind/6048/93a315d523ce8e065595984bad86e9547658245a-f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625/review.md",
+        "assessment": "original",
+        "jobs": [
+          "20261201-142000-java-pr-project-dept-jackson-databind-604-29f9dda5"
+        ],
+        "claims": {
+          "q1": {
+            "parent": "open",
+            "fix": "open"
+          },
+          "q2": {
+            "parent": "open",
+            "fix": "open"
+          },
+          "q3": {
+            "parent": "open",
+            "fix": "open"
+          },
+          "q4": {
+            "parent": "open",
+            "fix": "open"
+          },
+          "q101": {
+            "parent": "matched",
+            "fix": "matched"
+          },
+          "q102": {
+            "parent": "matched",
+            "fix": "matched"
+          },
+          "q103": {
+            "parent": "matched",
+            "fix": "matched"
+          },
+          "q104": {
+            "parent": "matched",
+            "fix": "matched"
+          },
+          "general": {
+            "parent": "open",
+            "fix": "open"
+          }
+        },
+        "entry": "pr-jackson-databin-6048-f67f75b8ca68",
+        "owner": "java-pr-project-depth",
+        "scope": "q1–q4 were open on expired inputs. q101–q104 remain separate source projections.",
+        "withheld": "verification/results/2026/12/01/20261201-102337-resolve-8ea4418a6362-jackson-databind-60/outputs/verification/readiness/receipts/8ea4418a636270ba3f936453476d3fdc09e32adb5863be61c89cd085c593ca8e.json"
+      },
+      "setup": {
+        "decision": "targeted",
+        "handoff": {
+          "path": "verification/projects/fasterxml/jackson-databind/6048/93a315d523ce8e065595984bad86e9547658245a-f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625/assessments/backlog-13-v1/handoff.json",
+          "sha256": "91b946accb6f665ee98708b8d3685e34fe7e53eb3949aa2c35a2b374b7aad8a7"
+        },
+        "lock": {
+          "path": "verification/setups/proof-backlog-sweep/input-lock.json",
+          "sha256": "a054359d01a8dda01ef1a07a21fc03b1a6c16fbe5b58531661197b49d20de23e"
+        },
+        "tasks": [
+          {
+            "task": "landed-tests",
+            "level": "tests-run",
+            "key": "9c393dc08c3dad57fd5504635c4cd83a616643aa2283b2bcc84145fb5715a347",
+            "job": "20261213-134000-proof-backlog-sweep-jackson-databind-604-5ea815c5",
+            "receipt": {
+              "path": "verification/readiness/receipts/9c393dc08c3dad57fd5504635c4cd83a616643aa2283b2bcc84145fb5715a347.json",
+              "sha256": "11f4fa3067e3bb6924a094abc3162dc8f4d3e19879310caea02f2aa247bfe7b4"
+            }
+          },
+          {
+            "task": "rebuilt-inputs",
+            "level": "builds",
+            "key": "48e46e53f6733da47236578347ddc5333d18741403a819759940ac40b78995bb",
+            "job": "20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56",
+            "receipt": {
+              "path": "verification/readiness/receipts/48e46e53f6733da47236578347ddc5333d18741403a819759940ac40b78995bb.json",
+              "sha256": "0c5f67f1082ef4c399e8d77d4a52cb2c5ca24d3ab6b9dd7c08b32c01a9fde7a9"
+            }
+          },
+          {
+            "task": "source-runtime",
+            "level": "builds",
+            "key": "a47bfeee681f5d10a1503e758ea4ee29379308992be72aabd0d86dd7802c28e8",
+            "job": "20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92",
+            "receipt": {
+              "path": "verification/readiness/receipts/a47bfeee681f5d10a1503e758ea4ee29379308992be72aabd0d86dd7802c28e8.json",
+              "sha256": "d4f72006e9d97d2758206aec6d49b5abc8ccc701c5e64eeeeb687f02df7bf0ba"
+            }
+          }
+        ],
+        "upstreamTests": {
+          "fix": {
+            "executed": 15,
+            "skipped": 0,
+            "failures": 0,
+            "errors": 0
+          },
+          "parent": {
+            "executed": 13,
+            "skipped": 0,
+            "failures": 0,
+            "errors": 0
+          },
+          "transplant": {
+            "executed": 15,
+            "skipped": 0,
+            "failures": 1,
+            "errors": 0
+          }
+        },
+        "taskSubmissions": 3,
+        "reconstruction": [
+          {
+            "commit": "1d54604ffceed03f40123f66d14c95c7c44cbea0",
+            "source": "jackson-bom",
+            "for": "jackson-databind-6048",
+            "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+            "branch": "3.1",
+            "branchHead": "38085dfc30af95edeb2160513fb1e141a48def19",
+            "version": "3.1.5-SNAPSHOT",
+            "at": "2026-06-22T01:34:30+00:00",
+            "atCommit": "f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625",
+            "commitTime": "2026-05-29T20:16:00+00:00",
+            "walked": 5
+          },
+          {
+            "commit": "42c673cd7eae25ba8f8e525ae9c7fa51ef1489da",
+            "source": "jackson-core",
+            "for": "jackson-databind-6048",
+            "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+            "branch": "3.1",
+            "branchHead": "eb008e524c41dddd0fc46f95c00a05ec9f9ea37f",
+            "version": "3.1.5-SNAPSHOT",
+            "at": "2026-06-22T01:34:30+00:00",
+            "atCommit": "f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625",
+            "commitTime": "2026-06-03T16:37:32+00:00",
+            "walked": 0
+          }
+        ]
+      },
+      "required": {
+        "parent": {
+          "role": "Original Databind caller on the reconstructed 3.1.5-SNAPSHOT runtime",
+          "level": "finite original JVM",
+          "runtimeEntries": 3
+        },
+        "fix": {
+          "role": "Original Databind caller on the reconstructed 3.1.5-SNAPSHOT runtime",
+          "level": "finite original JVM",
+          "runtimeEntries": 3
+        }
+      },
+      "produced": {
+        "measurement": "13",
+        "publication": "13",
+        "publishedCommit": "9aee6e17ca"
+      },
+      "jobs": [
+        "20261213-142900-backlog-13-source-6048-1e66ee29"
+      ],
+      "review": {
+        "path": "verification/projects/fasterxml/jackson-databind/6048/93a315d523ce8e065595984bad86e9547658245a-f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625/assessments/backlog-13-v1/review.json",
+        "sha256": "e09bbc64064a1f82a34de9770f7569af9271e49b7e56ab6bfb69769df33fa1ec"
+      },
+      "evidence": "verification/projects/fasterxml/jackson-databind/6048/93a315d523ce8e065595984bad86e9547658245a-f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625/assessments/backlog-13-v1/review.md",
+      "runtime": {
+        "jdk": "21.0.13",
+        "releaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
+        "ordered": {
+          "path": "verification/projects/fasterxml/jackson-databind/6048/93a315d523ce8e065595984bad86e9547658245a-f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625/assessments/backlog-13-v1/runs/20261213-142900-backlog-13-source-6048-1e66ee29/runtime.json",
+          "sha256": "8c144646a3f2ab3847734d5632c6fd7f5a04dc60f8067545a74288f92987a205"
+        },
+        "observations": {
+          "path": "verification/projects/fasterxml/jackson-databind/6048/93a315d523ce8e065595984bad86e9547658245a-f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625/assessments/backlog-13-v1/runs/20261213-142900-backlog-13-source-6048-1e66ee29/observations.json",
+          "sha256": "51b2a00e5a19f377591b81c2aa32c5517e73b4487d46558e91cbcdf9518ab715"
+        },
+        "workKey": "1872a88a79f7440b399cc57510da71a7a310ee785176bcc59bea3535e4406b08"
+      },
+      "firstObservation": "Parent deserializes without conversion. Fix invokes the converter after each deserializer call. Reversal and the converter-only control agree with their predictions.",
+      "disposition": "covered",
+      "grade": "finite original JVM",
+      "nextOwner": "Jackson dependency provenance owner",
+      "resumeWhen": "Obtain the historic published SNAPSHOTs or independently equate their contents with the reconstruction.",
+      "statusCommand": "python3 llm-dlc/tools/brief_queue.py report https://github.com/fasterxml/jackson-databind/pull/6048 --revision f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625 --assessment backlog-13-v1",
+      "claims": [
+        {
+          "id": "q1",
+          "role": "Intent",
+          "statement": "Parent [\"AB!\",\"CD!\"] → landed [\"ab!\",\"cd!\"].",
+          "control": "q3",
+          "parent": {
+            "grade": "matched",
+            "observed": "[AB!, CD!]"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "[ab!, cd!]"
+          }
+        },
+        {
+          "id": "q2",
+          "role": "Variation",
+          "statement": "Parent [\"CD!\",\"AB!\"] → landed [\"cd!\",\"ab!\"].",
+          "control": "q3",
+          "parent": {
+            "grade": "matched",
+            "observed": "[CD!, AB!]"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "[cd!, ab!]"
+          }
+        },
+        {
+          "id": "q3",
+          "role": "Control",
+          "statement": "Both return [\"ab\",\"cd\"].",
+          "control": "q3",
+          "parent": {
+            "grade": "matched",
+            "observed": "[ab, cd]"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "[ab, cd]"
+          }
+        },
+        {
+          "id": "q4",
+          "role": "Challenge",
+          "statement": "Parent records [D(ab),D(cd)]. Landed records [D(ab),C(AB!),D(cd),C(CD!)]. Check both the event order and the returned list.",
+          "control": "q3",
+          "parent": {
+            "grade": "matched",
+            "observed": "[AB!, CD!]|[D(ab), D(cd)]"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "[ab!, cd!]|[D(ab), C(AB!), D(cd), C(CD!)]"
+          }
+        }
+      ],
+      "readinessJobs": [
+        "20261213-133125-resolve-48e46e53f673-jackson-databind-60",
+        "20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92",
+        "20261213-134000-proof-backlog-sweep-jackson-databind-604-41d71e56",
+        "20261213-134000-proof-backlog-sweep-jackson-databind-604-5ea815c5",
+        "20261213-135444-resolve-9c393dc08c3d-jackson-databind-60",
+        "20261213-135444-resolve-a47bfeee681f-jackson-databind-60"
+      ]
+    },
+    {
+      "id": "1982",
+      "type": "PR",
+      "url": "https://github.com/ben-manes/caffeine/pull/1982",
+      "entry": "pr-caffeine-1982-a290ffeb5c8d",
+      "comparison": "first parent of the landed commit",
+      "revisions": {
+        "parent": "ca8d5a554f31312008fb69e6f2448dc5787ec575",
+        "fix": "a9454a0486cbd6e4949ff42eb2801e3b759b56fc"
+      },
+      "assessment": "backlog-13-v1",
+      "plan": {
+        "path": "verification/projects/ben-manes/caffeine/1982/ca8d5a554f31312008fb69e6f2448dc5787ec575-a9454a0486cbd6e4949ff42eb2801e3b759b56fc/assessments/backlog-13-v1/plan.json",
+        "sha256": "d6cfca5fdd6c0f0f028911ec8b85175e91b0a30ca163b4a4f610633a710b4489"
+      },
+      "prior": {
+        "report": "verification/projects/ben-manes/caffeine/1982/ca8d5a554f31312008fb69e6f2448dc5787ec575-a9454a0486cbd6e4949ff42eb2801e3b759b56fc/review.md",
+        "assessment": "original",
+        "jobs": [],
+        "claims": {
+          "q1": {
+            "parent": "open",
+            "fix": "open"
+          },
+          "q2": {
+            "parent": "open",
+            "fix": "open"
+          },
+          "q3": {
+            "parent": "open",
+            "fix": "open"
+          },
+          "q4": {
+            "parent": "open",
+            "fix": "open"
+          },
+          "q5": {
+            "parent": "open",
+            "fix": "open"
+          },
+          "general": {
+            "parent": "open",
+            "fix": "open"
+          }
+        },
+        "entry": "pr-caffeine-1982-e3b0adfa842a",
+        "owner": "java-pr-fast-follow",
+        "scope": "Five open rows after the blocked setup.",
+        "withheld": "verification/results/2026/12/03/20261203-075621-resolve-d30bd2ea0545-caffeine-1982-build/outputs/verification/readiness/receipts/d30bd2ea0545dbcbb8125ab429d1d024c429e4518854172ee0270c0c5adc7d8d.json"
+      },
+      "setup": {
+        "decision": "targeted",
+        "handoff": {
+          "path": "verification/projects/ben-manes/caffeine/1982/ca8d5a554f31312008fb69e6f2448dc5787ec575-a9454a0486cbd6e4949ff42eb2801e3b759b56fc/assessments/backlog-13-v1/handoff.json",
+          "sha256": "e699c8a350d5e281d5034b01694604f23223384813b54ea9a338139f506cf649"
+        },
+        "lock": {
+          "path": "verification/setups/proof-backlog-sweep/input-lock.json",
+          "sha256": "a054359d01a8dda01ef1a07a21fc03b1a6c16fbe5b58531661197b49d20de23e"
+        },
+        "tasks": [
+          {
+            "task": "landed-tests",
+            "level": "tests-run",
+            "key": "c2086bdbc925fe48f50cddd2ff8fe4f7cc887311b475a5a69dfc491c97a18d23",
+            "job": "20261213-134000-proof-backlog-sweep-caffeine-1982-landed-1a797b57",
+            "receipt": {
+              "path": "verification/readiness/receipts/c2086bdbc925fe48f50cddd2ff8fe4f7cc887311b475a5a69dfc491c97a18d23.json",
+              "sha256": "0d5bc585d76eb58a057ed168a5b912ea63d9e6565f0b0fc46569185434cd41f3"
+            }
+          }
+        ],
+        "upstreamTests": {
+          "fix": {
+            "executed": 2,
+            "skipped": 0,
+            "failures": 0,
+            "errors": 0
+          },
+          "parent": {
+            "executed": 0,
+            "skipped": 0,
+            "failures": 0,
+            "errors": 0
+          },
+          "transplant": {
+            "executed": 2,
+            "skipped": 0,
+            "failures": 2,
+            "errors": 0
+          }
+        },
+        "taskSubmissions": 1,
+        "moduleSettings": "verification/experiments/proof-backlog-sweep/caffeine-toolchains.json"
+      },
+      "required": {
+        "parent": {
+          "role": "Source simulator with CAMP and GD-Wheel at capacity three billion and the small-weight control",
+          "level": "finite original JVM",
+          "runtimeEntries": 48
+        },
+        "fix": {
+          "role": "Source simulator with CAMP and GD-Wheel at capacity three billion and the small-weight control",
+          "level": "finite original JVM",
+          "runtimeEntries": 48
+        }
+      },
+      "produced": {
+        "measurement": "13",
+        "publication": "13",
+        "publishedCommit": "968458b758"
+      },
+      "jobs": [
+        "20261213-142900-backlog-13-source-1982-44b2ad02"
+      ],
+      "review": {
+        "path": "verification/projects/ben-manes/caffeine/1982/ca8d5a554f31312008fb69e6f2448dc5787ec575-a9454a0486cbd6e4949ff42eb2801e3b759b56fc/assessments/backlog-13-v1/review.json",
+        "sha256": "4013a4d835f3393d9b6cf3629a38efd2ef9437e399993ea3f3cd7b101ed50bfa"
+      },
+      "evidence": "verification/projects/ben-manes/caffeine/1982/ca8d5a554f31312008fb69e6f2448dc5787ec575-a9454a0486cbd6e4949ff42eb2801e3b759b56fc/assessments/backlog-13-v1/review.md",
+      "runtime": {
+        "jdk": "26.0.2.1",
+        "releaseSha256": "39ddb4b13c04c83c39e26106855ca0f8e9ab0d7668e2c81a68d990910edbc82f",
+        "ordered": {
+          "path": "verification/projects/ben-manes/caffeine/1982/ca8d5a554f31312008fb69e6f2448dc5787ec575-a9454a0486cbd6e4949ff42eb2801e3b759b56fc/assessments/backlog-13-v1/runs/20261213-142900-backlog-13-source-1982-44b2ad02/runtime.json",
+          "sha256": "14bae8bc16732628e1805ea133613e663a84e31632db4b5a5c4f34e3ccc592a7"
+        },
+        "observations": {
+          "path": "verification/projects/ben-manes/caffeine/1982/ca8d5a554f31312008fb69e6f2448dc5787ec575-a9454a0486cbd6e4949ff42eb2801e3b759b56fc/assessments/backlog-13-v1/runs/20261213-142900-backlog-13-source-1982-44b2ad02/observations.json",
+          "sha256": "9905d116a0ed18f88b3e05ef01176face040569279fcd6784ab7f01e90b33fbd"
+        },
+        "workKey": "982e8464534fbd531ca77da35a64daec6667fb930189d6a59a4bf38add8a7a78"
+      },
+      "firstObservation": "Both fix policies evict once on the fourth billion-weight key in both orders. CAMP finished() still throws on the heavier hit on both pins.",
+      "disposition": "covered",
+      "grade": "finite original JVM",
+      "nextOwner": "Caffeine simulator owner",
+      "resumeWhen": "A separate registration on the heavier-hit invariant is needed for any further claim.",
+      "statusCommand": "python3 llm-dlc/tools/brief_queue.py report https://github.com/ben-manes/caffeine/pull/1982 --revision a9454a0486cbd6e4949ff42eb2801e3b759b56fc --assessment backlog-13-v1",
+      "claims": [
+        {
+          "id": "q1",
+          "role": "Intent",
+          "statement": "For both policies the parent cumulative counts are `[0,0,0,0]`. On the merge they are `[0,0,0,1]`.",
+          "control": "q3",
+          "parent": {
+            "grade": "matched",
+            "observed": "[0, 0, 0, 0] | [0, 0, 0, 0]"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "[0, 0, 0, 1] | [0, 0, 0, 1]"
+          }
+        },
+        {
+          "id": "q2",
+          "role": "Variation",
+          "statement": "Both policies give `[0,0,0,0]` before and `[0,0,0,1]` after in this encounter order too.",
+          "control": "q3",
+          "parent": {
+            "grade": "matched",
+            "observed": "[0, 0, 0, 0] | [0, 0, 0, 0]"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "[0, 0, 0, 1] | [0, 0, 0, 1]"
+          }
+        },
+        {
+          "id": "q3",
+          "role": "Control",
+          "statement": "Both policies and both revisions yield `[0,0,0,0]`.",
+          "control": "q3",
+          "parent": {
+            "grade": "matched",
+            "observed": "[0, 0, 0, 0] | [0, 0, 0, 0]"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "[0, 0, 0, 0] | [0, 0, 0, 0]"
+          }
+        },
+        {
+          "id": "q4",
+          "role": "Challenge",
+          "statement": "Before, CAMP throws `IllegalStateException` when checking the resident sum and GD-Wheel returns normally despite zero evictions. On the merge both return normally after one eviction.",
+          "control": "q3",
+          "parent": {
+            "grade": "matched",
+            "observed": "[0, 0, 0, 0] java.lang.IllegalStateException | [0, 0, 0, 0] normal"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "[0, 0, 0, 1] normal | [0, 0, 0, 1] normal"
+          }
+        },
+        {
+          "id": "q5",
+          "role": "Remaining defect",
+          "statement": "Both pins are predicted to evict only one older unit entry, leaving resident weight 4, and throw `IllegalStateException` on completion.",
+          "control": "q3",
+          "parent": {
+            "grade": "matched",
+            "observed": "[0, 0, 0, 1] java.lang.IllegalStateException"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "[0, 0, 0, 1] java.lang.IllegalStateException"
+          }
+        }
+      ],
+      "readinessJobs": [
+        "20261213-133125-resolve-c2086bdbc925-caffeine-1982-build",
+        "20261213-134000-proof-backlog-sweep-caffeine-1982-landed-1a797b57"
+      ]
+    },
+    {
+      "id": "1990",
+      "type": "PR",
+      "url": "https://github.com/ben-manes/caffeine/pull/1990",
+      "entry": "pr-caffeine-1990-3d87abc531da",
+      "comparison": "first parent of the landed commit",
+      "revisions": {
+        "parent": "37b9bd971a122eb36f0dcd13c80deb263df1f935",
+        "fix": "b1a39030476a7667bc1b78de687d901686d93618"
+      },
+      "assessment": "backlog-13-v1",
+      "plan": {
+        "path": "verification/projects/ben-manes/caffeine/1990/37b9bd971a122eb36f0dcd13c80deb263df1f935-b1a39030476a7667bc1b78de687d901686d93618/assessments/backlog-13-v1/plan.json",
+        "sha256": "8772a501fecee101d4675700866dff42d07e049a7703224f8572c5f5446a4450"
+      },
+      "prior": {
+        "report": "verification/projects/ben-manes/caffeine/1990/37b9bd971a122eb36f0dcd13c80deb263df1f935-b1a39030476a7667bc1b78de687d901686d93618/review.md",
+        "assessment": "original",
+        "jobs": [],
+        "claims": {
+          "q1": {
+            "parent": "open",
+            "fix": "open"
+          },
+          "q2": {
+            "parent": "open",
+            "fix": "open"
+          },
+          "q3": {
+            "parent": "open",
+            "fix": "open"
+          },
+          "q4": {
+            "parent": "open",
+            "fix": "open"
+          },
+          "general": {
+            "parent": "open",
+            "fix": "open"
+          }
+        },
+        "entry": "pr-caffeine-1990-fd3f52cc2006",
+        "owner": "java-pr-fast-follow",
+        "scope": "Four original source questions were open."
+      },
+      "setup": {
+        "decision": "targeted",
+        "handoff": {
+          "path": "verification/projects/ben-manes/caffeine/1990/37b9bd971a122eb36f0dcd13c80deb263df1f935-b1a39030476a7667bc1b78de687d901686d93618/assessments/backlog-13-v1/handoff.json",
+          "sha256": "f20347baf9e59bd931772afa45d4c3366dc23a895f0bc808692112d94d0633c3"
+        },
+        "lock": {
+          "path": "verification/setups/proof-backlog-sweep/input-lock.json",
+          "sha256": "a054359d01a8dda01ef1a07a21fc03b1a6c16fbe5b58531661197b49d20de23e"
+        },
+        "tasks": [
+          {
+            "task": "landed-tests",
+            "level": "tests-run",
+            "key": "e9283da1c0d2861b231697205c440bff185ef4b216c01538303e39b08e055e48",
+            "job": "20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca",
+            "receipt": {
+              "path": "verification/readiness/receipts/e9283da1c0d2861b231697205c440bff185ef4b216c01538303e39b08e055e48.json",
+              "sha256": "c83cc8b9ad6f11ecee462455fd475a4bbf15fa4603c790e860853bb58f89e4f3"
+            }
+          }
+        ],
+        "upstreamTests": {
+          "fix": {
+            "executed": 1,
+            "skipped": 0,
+            "failures": 0,
+            "errors": 0
+          },
+          "parent": {
+            "executed": 0,
+            "skipped": 0,
+            "failures": 0,
+            "errors": 0
+          },
+          "transplant": {
+            "executed": 1,
+            "skipped": 0,
+            "failures": 1,
+            "errors": 0
+          }
+        },
+        "taskSubmissions": 1,
+        "moduleSettings": "verification/experiments/proof-backlog-sweep/caffeine-toolchains.json"
+      },
+      "required": {
+        "parent": {
+          "role": "Source simulator and one isolated UTF-8 report stream per history",
+          "level": "finite original JVM",
+          "runtimeEntries": 48
+        },
+        "fix": {
+          "role": "Source simulator and one isolated UTF-8 report stream per history",
+          "level": "finite original JVM",
+          "runtimeEntries": 48
+        }
+      },
+      "produced": {
+        "measurement": "13",
+        "publication": "13",
+        "publishedCommit": "968458b758"
+      },
+      "jobs": [
+        "20261213-142900-backlog-13-source-1990-71796128"
+      ],
+      "review": {
+        "path": "verification/projects/ben-manes/caffeine/1990/37b9bd971a122eb36f0dcd13c80deb263df1f935-b1a39030476a7667bc1b78de687d901686d93618/assessments/backlog-13-v1/review.json",
+        "sha256": "2ed8bcdffa1d4807a133d30ccab7b4b59b81e84a5fbc80bb0bd2ef111489e8c2"
+      },
+      "evidence": "verification/projects/ben-manes/caffeine/1990/37b9bd971a122eb36f0dcd13c80deb263df1f935-b1a39030476a7667bc1b78de687d901686d93618/assessments/backlog-13-v1/review.md",
+      "runtime": {
+        "jdk": "26.0.2.1",
+        "releaseSha256": "39ddb4b13c04c83c39e26106855ca0f8e9ab0d7668e2c81a68d990910edbc82f",
+        "ordered": {
+          "path": "verification/projects/ben-manes/caffeine/1990/37b9bd971a122eb36f0dcd13c80deb263df1f935-b1a39030476a7667bc1b78de687d901686d93618/assessments/backlog-13-v1/runs/20261213-142900-backlog-13-source-1990-71796128/runtime.json",
+          "sha256": "5359861711c6a8e6b6584f37a84e4e25d40e1e7f8b9e56feb130a29cd720703b"
+        },
+        "observations": {
+          "path": "verification/projects/ben-manes/caffeine/1990/37b9bd971a122eb36f0dcd13c80deb263df1f935-b1a39030476a7667bc1b78de687d901686d93618/assessments/backlog-13-v1/runs/20261213-142900-backlog-13-source-1990-71796128/observations.json",
+          "sha256": "51409119ca124c7842a8b83c524bd9eba956fbb217dc5f70ca8c882e04c90aef"
+        },
+        "workKey": "5bad63eb7458d17a3ce1bcff575999919ca93d487544f89514adb8c0ac733b54"
+      },
+      "firstObservation": "Only the fix leaves the stream open, delivers the subsequent marker and prints both tables. All eight streams match their individual expected bytes.",
+      "disposition": "covered",
+      "grade": "finite original JVM",
+      "nextOwner": "Caffeine simulator owner",
+      "resumeWhen": "No further measurement for these four sequences.",
+      "statusCommand": "python3 llm-dlc/tools/brief_queue.py report https://github.com/ben-manes/caffeine/pull/1990 --revision b1a39030476a7667bc1b78de687d901686d93618 --assessment backlog-13-v1",
+      "claims": [
+        {
+          "id": "q1",
+          "role": "Intent",
+          "statement": "Before, expect report bytes only, one close and an error on the later write. After, expect the identical report, an additional platform line separator, then [done], zero closes and a clear error flag.",
+          "control": "q3",
+          "parent": {
+            "grade": "matched",
+            "observed": "closes=1 error=true marker=none tables=1 rows=1 LF=false firstBytes=931"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "closes=0 error=false marker=last tables=1 rows=1 LF=false firstBytes=932"
+          }
+        },
+        {
+          "id": "q2",
+          "role": "Variation",
+          "statement": "Both sinks contain [done] followed by the report. Before, the reporter then closes the stream once. After, it adds a line separator and stays open.",
+          "control": "q3",
+          "parent": {
+            "grade": "matched",
+            "observed": "closes=1 error=false marker=first tables=1 rows=1 LF=false firstBytes=937"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "closes=0 error=false marker=first tables=1 rows=1 LF=true firstBytes=938"
+          }
+        },
+        {
+          "id": "q3",
+          "role": "Control",
+          "statement": "Both produce the same headers and test row, in the same column order. Compare those records independently of the final separator.",
+          "control": "q3",
+          "parent": {
+            "grade": "matched",
+            "observed": "closes=1 error=false marker=none tables=1 rows=1 LF=false firstBytes=931"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "closes=0 error=false marker=none tables=1 rows=1 LF=true firstBytes=932"
+          }
+        },
+        {
+          "id": "q4",
+          "role": "Challenge",
+          "statement": "Before, expect just the first report. After, expect two adjacent complete copies in call order and no close.",
+          "control": "q3",
+          "parent": {
+            "grade": "matched",
+            "observed": "closes=1 error=true marker=none tables=1 rows=1 LF=false firstBytes=931"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "closes=0 error=false marker=none tables=2 rows=2 LF=true firstBytes=932"
+          }
+        }
+      ],
+      "readinessJobs": [
+        "20261213-133125-resolve-e9283da1c0d2-caffeine-1990-build",
+        "20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca"
+      ]
+    },
+    {
+      "id": "2028",
+      "type": "PR",
+      "url": "https://github.com/ben-manes/caffeine/pull/2028",
+      "entry": "pr-caffeine-2028-920952b0efe9",
+      "comparison": "first parent of the landed commit",
+      "revisions": {
+        "parent": "6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5",
+        "fix": "b9e876532a618690936c933f593911d0e3a9ce63"
+      },
+      "assessment": "backlog-13-v1",
+      "plan": {
+        "path": "verification/projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/assessments/backlog-13-v1/plan.json",
+        "sha256": "11672b8f02d0df05f64db07c0dd66456023359b14c7f230f5789a333d701c316"
+      },
+      "prior": {
+        "report": "verification/projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/review.md",
+        "assessment": "original",
+        "jobs": [],
+        "claims": {
+          "q1": {
+            "parent": "open",
+            "fix": "open"
+          },
+          "q2": {
+            "parent": "open",
+            "fix": "open"
+          },
+          "q3": {
+            "parent": "open",
+            "fix": "open"
+          },
+          "q4": {
+            "parent": "open",
+            "fix": "open"
+          },
+          "q5": {
+            "parent": "open",
+            "fix": "open"
+          },
+          "general": {
+            "parent": "open",
+            "fix": "open"
+          }
+        },
+        "entry": "pr-caffeine-2028-70200e9a73f9",
+        "owner": "java-pr-fast-follow",
+        "scope": "Five open source questions. Released-parent observations were corroboration only."
+      },
+      "setup": {
+        "decision": "targeted",
+        "handoff": {
+          "path": "verification/projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/assessments/backlog-13-v1/handoff.json",
+          "sha256": "09c0e3bd87ef627d47e37ad33ee01f199fdc922f4e168ed68d9048bf086d093b"
+        },
+        "lock": {
+          "path": "verification/setups/proof-backlog-sweep/input-lock.json",
+          "sha256": "a054359d01a8dda01ef1a07a21fc03b1a6c16fbe5b58531661197b49d20de23e"
+        },
+        "tasks": [
+          {
+            "task": "landed-tests",
+            "level": "tests-run",
+            "key": "8adf16848ece525d46796a92f32f678294a096b47acf1e21a5db693a2ec2096e",
+            "job": "20261213-134000-proof-backlog-sweep-caffeine-2028-landed-36d53bb5",
+            "receipt": {
+              "path": "verification/readiness/receipts/8adf16848ece525d46796a92f32f678294a096b47acf1e21a5db693a2ec2096e.json",
+              "sha256": "92538fe837ab174a9ba160cfbfc1ce112e3da1a117f4dc66f1b5cb80e37b2f4d"
+            }
+          }
+        ],
+        "upstreamTests": {
+          "fix": {
+            "executed": 38,
+            "skipped": 0,
+            "failures": 0,
+            "errors": 0
+          },
+          "parent": {
+            "executed": 37,
+            "skipped": 0,
+            "failures": 0,
+            "errors": 0
+          },
+          "transplant": {
+            "executed": 38,
+            "skipped": 0,
+            "failures": 1,
+            "errors": 0
+          }
+        },
+        "taskSubmissions": 1,
+        "moduleSettings": "verification/experiments/proof-backlog-sweep/caffeine-toolchains.json"
+      },
+      "required": {
+        "parent": {
+          "role": "Source jcache, reference configuration and TypesafeConfigurator.from",
+          "level": "finite original JVM",
+          "runtimeEntries": 12
+        },
+        "fix": {
+          "role": "Source jcache, reference configuration and TypesafeConfigurator.from",
+          "level": "finite original JVM",
+          "runtimeEntries": 12
+        }
+      },
+      "produced": {
+        "measurement": "13",
+        "publication": "13",
+        "publishedCommit": "968458b758"
+      },
+      "jobs": [
+        "20261213-142900-backlog-13-source-2028-d51f13ac"
+      ],
+      "review": {
+        "path": "verification/projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/assessments/backlog-13-v1/review.json",
+        "sha256": "f77c5b2cc6f869118285e87722bf97b457725454ab17e8857cbd8815f63b90ad"
+      },
+      "evidence": "verification/projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/assessments/backlog-13-v1/review.md",
+      "runtime": {
+        "jdk": "26.0.2.1",
+        "releaseSha256": "39ddb4b13c04c83c39e26106855ca0f8e9ab0d7668e2c81a68d990910edbc82f",
+        "ordered": {
+          "path": "verification/projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/assessments/backlog-13-v1/runs/20261213-142900-backlog-13-source-2028-d51f13ac/runtime.json",
+          "sha256": "d4607d6df1622c6affed9717b69d14ef17382dda45bd148902038ed46023bd7c"
+        },
+        "observations": {
+          "path": "verification/projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/assessments/backlog-13-v1/runs/20261213-142900-backlog-13-source-2028-d51f13ac/observations.json",
+          "sha256": "7a8be610c811d7b2f0d596110fdc8cc0f6618821cf3d61326f5cfdc960e8e24d"
+        },
+        "workKey": "8e98a4cf22b3376d34680633a4af6c4388775b5c1fcbdace178f7a67c4f89324"
+      },
+      "firstObservation": "Missing flags become false. Explicit null yields false,true on the fix. Both revisions reject the wrong type.",
+      "disposition": "covered",
+      "grade": "finite original JVM",
+      "nextOwner": "Caffeine JCache maintainers",
+      "resumeWhen": "Determine the intended explicit-null policy before classifying that result as a defect.",
+      "statusCommand": "python3 llm-dlc/tools/brief_queue.py report https://github.com/ben-manes/caffeine/pull/2028 --revision b9e876532a618690936c933f593911d0e3a9ce63 --assessment backlog-13-v1",
+      "claims": [
+        {
+          "id": "q1",
+          "role": "Intent",
+          "statement": "Parent throws CacheException caused by ConfigException.Missing on the old-value setting. Merge returns one listener with flags `(false,false)`.",
+          "control": "q3",
+          "parent": {
+            "grade": "matched",
+            "observed": "javax.cache.CacheException <- com.typesafe.config.ConfigException$Missing String: 2: No configuration setting found for key 'old-value-required'"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "false,false"
+          }
+        },
+        {
+          "id": "q2",
+          "role": "Variation",
+          "statement": "Parent still throws for missing `old-value-required`. Merge yields `(false,true)`.",
+          "control": "q3",
+          "parent": {
+            "grade": "matched",
+            "observed": "javax.cache.CacheException <- com.typesafe.config.ConfigException$Missing String: 2: No configuration setting found for key 'old-value-required'"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "false,true"
+          }
+        },
+        {
+          "id": "q3",
+          "role": "Control",
+          "statement": "Both yield `(true,true)` for the one listener.",
+          "control": "q3",
+          "parent": {
+            "grade": "matched",
+            "observed": "true,true"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "true,true"
+          }
+        },
+        {
+          "id": "q4",
+          "role": "Challenge",
+          "statement": "Both throw CacheException caused by ConfigException.WrongType for the present list.",
+          "control": "q3",
+          "parent": {
+            "grade": "matched",
+            "observed": "javax.cache.CacheException <- com.typesafe.config.ConfigException$WrongType String: 3: synchronous has type LIST rather than BOOLEAN"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "javax.cache.CacheException <- com.typesafe.config.ConfigException$WrongType String: 3: synchronous has type LIST rather than BOOLEAN"
+          }
+        },
+        {
+          "id": "q5",
+          "role": "Remaining defect",
+          "statement": "Parent predicts a CacheException wrapping ConfigException.Null. The merge treats the explicit null like an omission and returns (false,true).",
+          "control": "q3",
+          "parent": {
+            "grade": "matched",
+            "observed": "explicit null | javax.cache.CacheException <- com.typesafe.config.ConfigException$Null String: 3: Configuration key 'old-value-required' is set to null but expected BOOLEAN"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "explicit null | false,true"
+          }
+        }
+      ],
+      "readinessJobs": [
+        "20261213-133125-resolve-8adf16848ece-caffeine-2028-build",
+        "20261213-134000-proof-backlog-sweep-caffeine-2028-landed-36d53bb5"
+      ]
+    },
+    {
+      "id": "1459",
+      "type": "PR",
+      "url": "https://github.com/apache/arrow-java/pull/1459",
+      "entry": "pr-arrow-java-1459-366a8680452d",
+      "comparison": "first parent of single-commit landing",
+      "revisions": {
+        "parent": "1ba29db6142f94329e3db8367b1e3fd4e48b6f30",
+        "fix": "1c571606649af3065d3352a8499d7ab811ac9670"
+      },
+      "assessment": "backlog-13-v1",
+      "plan": {
+        "path": "verification/projects/apache/arrow-java/1459/1ba29db6142f94329e3db8367b1e3fd4e48b6f30-1c571606649af3065d3352a8499d7ab811ac9670/assessments/backlog-13-v1/plan.json",
+        "sha256": "d0999b3e1588fddc8ebc8ee8f722ccc841fd18a762b53d5566a093552db86d82"
+      },
+      "prior": {
+        "report": "verification/projects/apache/arrow-java/1459/1ba29db6142f94329e3db8367b1e3fd4e48b6f30-1c571606649af3065d3352a8499d7ab811ac9670/review.md",
+        "assessment": "original",
+        "jobs": [],
+        "claims": {
+          "allocation": {
+            "parent": "open",
+            "fix": "open"
+          },
+          "handoff": {
+            "parent": "open",
+            "fix": "open"
+          },
+          "success": {
+            "parent": "open",
+            "fix": "open"
+          }
+        },
+        "entry": "pr-arrow-java-1459-3785d51e9992",
+        "owner": "guided-java-pr-calibration-10",
+        "scope": "Earlier observations used other boundaries, including root allocations of 512 and 49,156 bytes."
+      },
+      "setup": {
+        "decision": "reuse",
+        "handoff": {
+          "path": "verification/projects/apache/arrow-java/1459/1ba29db6142f94329e3db8367b1e3fd4e48b6f30-1c571606649af3065d3352a8499d7ab811ac9670/assessments/backlog-13-v1/handoff.json",
+          "sha256": "b84f8a3f0bd84a2fffe500bb815cdc611804f5c101d619fbe21c5fed72705a40"
+        },
+        "lock": {
+          "path": "verification/setups/guided-java-pr-calibration-10/input-lock.json",
+          "sha256": "3188acf6c44bf6c0d630504e7de493bf7ce4822b5da5b8e2fbb728006b1099c0"
+        },
+        "tasks": [
+          {
+            "task": "landed-tests",
+            "level": "tests-run",
+            "key": "d509b39b1f85711ebe20efcb959a8b01878140945f746d435854064cd48bcb22",
+            "job": "20261203-170600-guided-java-pr-calib-arrow-java-1459-land-2de0db3c",
+            "receipt": {
+              "path": "verification/readiness/receipts/d509b39b1f85711ebe20efcb959a8b01878140945f746d435854064cd48bcb22.json",
+              "sha256": "0b141dbd6d3901424dbae09dfbd465f00452f560e3d694bd4ee240a1f01eb6f2"
+            }
+          }
+        ],
+        "upstreamTests": {
+          "fix": {
+            "executed": 5,
+            "skipped": 0,
+            "failures": 0,
+            "errors": 0
+          },
+          "parent": {
+            "executed": 3,
+            "skipped": 0,
+            "failures": 0,
+            "errors": 0
+          },
+          "transplant": {
+            "executed": 5,
+            "skipped": 0,
+            "failures": 2,
+            "errors": 0
+          }
+        },
+        "taskSubmissions": 0,
+        "isolationView": "aeab9f1fdc0d20af014a7f2bd927685b9d38efa476a99ea9cc6f288a95c4061b",
+        "resolution": {
+          "path": "verification/projects/apache/arrow-java/1459/1ba29db6142f94329e3db8367b1e3fd4e48b6f30-1c571606649af3065d3352a8499d7ab811ac9670/assessments/backlog-13-v1/retained.json",
+          "sha256": "af3de94e79189757777562f982f2d177178b29fb6e41cdc4937e0a8c9711d678"
+        }
+      },
+      "required": {
+        "parent": {
+          "role": "Flight SQL JDBC binder and child allocator immediately at rejection, before close",
+          "level": "finite original JVM",
+          "runtimeEntries": 69
+        },
+        "fix": {
+          "role": "Flight SQL JDBC binder and child allocator immediately at rejection, before close",
+          "level": "finite original JVM",
+          "runtimeEntries": 69
+        }
+      },
+      "produced": {
+        "measurement": "13",
+        "publication": "13b"
+      },
+      "jobs": [
+        "20261213-144200-backlog-13-retained-1459-5768b7b7"
+      ],
+      "review": {
+        "path": "verification/projects/apache/arrow-java/1459/1ba29db6142f94329e3db8367b1e3fd4e48b6f30-1c571606649af3065d3352a8499d7ab811ac9670/assessments/backlog-13-v1/review.json",
+        "sha256": "57703cb1b37fe8412af26e21c588a4a8a44a405888acbde86e53fc2138546215"
+      },
+      "evidence": "verification/projects/apache/arrow-java/1459/1ba29db6142f94329e3db8367b1e3fd4e48b6f30-1c571606649af3065d3352a8499d7ab811ac9670/assessments/backlog-13-v1/review.md",
+      "runtime": {
+        "jdk": "21.0.13",
+        "releaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
+        "ordered": {
+          "path": "verification/projects/apache/arrow-java/1459/1ba29db6142f94329e3db8367b1e3fd4e48b6f30-1c571606649af3065d3352a8499d7ab811ac9670/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-1459-5768b7b7/runtime.json",
+          "sha256": "720746a86642043bfd48012132e2692c33cbdeec6c0afd25c27f3ce5dcac96a0"
+        },
+        "observations": {
+          "path": "verification/projects/apache/arrow-java/1459/1ba29db6142f94329e3db8367b1e3fd4e48b6f30-1c571606649af3065d3352a8499d7ab811ac9670/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-1459-5768b7b7/observations.json",
+          "sha256": "8701e2b8f149110503154d62d03597c5cc0e1e1b59f8270cc3c5fcc375a1c89a"
+        },
+        "workKey": "3b7731e020a8137f1a10486b0e76b92c43d7d22f2593437c15cdfcc7ec56999f"
+      },
+      "firstObservation": "Child outstanding at the original exception is 49,156 bytes on parent and zero on fix. The accepting statement saw text and 42 and returned to zero after close.",
+      "disposition": "covered",
+      "grade": "finite original JVM",
+      "nextOwner": "Arrow Java owner",
+      "resumeWhen": "A distinct allocation-failure path needs its own caller.",
+      "statusCommand": "python3 llm-dlc/tools/brief_queue.py report https://github.com/apache/arrow-java/pull/1459 --revision 1c571606649af3065d3352a8499d7ab811ac9670 --assessment backlog-13-v1",
+      "claims": [
+        {
+          "id": "handoff",
+          "role": "Intent",
+          "statement": "The original rejection propagates on both sides. Only the fix releases the offered vectors before the catch.",
+          "control": "success",
+          "parent": {
+            "grade": "matched",
+            "observed": "child=binding parentIsRoot=true distinct=true before=0 atReturnOrThrow=49156 root=49156 closed=false value=java.lang.IllegalStateException:Statement closed:same=true afterStatement=49156 afterCleanup=0"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "child=binding parentIsRoot=true distinct=true before=0 atReturnOrThrow=0 root=0 closed=false value=java.lang.IllegalStateException:Statement closed:same=true afterStatement=0 afterCleanup=0"
+          }
+        },
+        {
+          "id": "success",
+          "role": "Control",
+          "statement": "The accepting statement sees one row containing text and 42 and releases it on close.",
+          "control": "success",
+          "parent": {
+            "grade": "matched",
+            "observed": "child=binding parentIsRoot=true distinct=true before=0 atReturnOrThrow=49156 root=49156 closed=false value=1:text:42 afterStatement=0 afterCleanup=0"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "child=binding parentIsRoot=true distinct=true before=0 atReturnOrThrow=49156 root=49156 closed=false value=1:text:42 afterStatement=0 afterCleanup=0"
+          }
+        }
+      ],
+      "readinessJobs": [
+        "20261213-144918-resolve-aeab9f1fdc0d-open-retained-paire"
+      ]
+    },
+    {
+      "id": "6046",
+      "type": "PR",
+      "url": "https://github.com/junit-team/junit-framework/pull/6046",
+      "entry": "pr-junit-framework-6046-0e72c49458a2",
+      "comparison": "first parent of the landed commit",
+      "revisions": {
+        "parent": "2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08",
+        "fix": "17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94"
+      },
+      "assessment": "backlog-13-v1",
+      "plan": {
+        "path": "verification/projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/assessments/backlog-13-v1/plan.json",
+        "sha256": "1e0bfd1253bc88efecb16790d834c056598d226bc25b30599d21013c9b608fde"
+      },
+      "prior": {
+        "report": "verification/projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/review.md",
+        "assessment": "original",
+        "jobs": [
+          "20261201-074000-java-pr-fast-follow-junit-framework-6046-7dbee9f6",
+          "20261201-074000-java-pr-fast-follow-junit-framework-6046-94646c9f"
+        ],
+        "claims": {
+          "q1": {
+            "parent": "matched",
+            "fix": "matched"
+          },
+          "q2": {
+            "parent": "matched",
+            "fix": "matched"
+          },
+          "q3": {
+            "parent": "matched",
+            "fix": "matched"
+          },
+          "q4": {
+            "parent": "matched",
+            "fix": "matched"
+          },
+          "q5": {
+            "parent": "open",
+            "fix": "open"
+          },
+          "q6": {
+            "parent": "matched",
+            "fix": "matched"
+          },
+          "general": {
+            "parent": "open",
+            "fix": "open"
+          }
+        },
+        "entry": "pr-junit-framework-6046-5a045a6aa2ab",
+        "owner": "java-pr-fast-follow",
+        "scope": "q5 was open. Reusing one request or varying draws could not answer it."
+      },
+      "setup": {
+        "decision": "reuse",
+        "handoff": {
+          "path": "verification/projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/assessments/backlog-13-v1/handoff.json",
+          "sha256": "aaa67739435026e18ef596f289efb5d7e800bff757f5cd961ed5be22d88b5843"
+        },
+        "lock": {
+          "path": "verification/setups/java-pr-fast-follow/input-lock.json",
+          "sha256": "59fe643619c5a1da0f085f55db40942d07dd9322bcfa1fdcd7ab370275514b2f"
+        },
+        "tasks": [
+          {
+            "task": "landed-tests",
+            "level": "tests-run",
+            "key": "ac36aeaed5065ebad8227ccd2abf073fb7799b61b04b338ab484d21615901ff1",
+            "job": "20261201-043000-java-pr-fast-follow-junit-framework-6046-efe25728",
+            "receipt": {
+              "path": "verification/readiness/receipts/ac36aeaed5065ebad8227ccd2abf073fb7799b61b04b338ab484d21615901ff1.json",
+              "sha256": "736a0346efde38c57afea362ad72626f676d13e6998e479cab5ea426945a572b"
+            }
+          },
+          {
+            "task": "caller-runtime",
+            "level": "builds",
+            "key": "1e954b02dc92f2b26f0f6b422e6e38b6bf1aa969ee5151e4d58dda95b19f4c16",
+            "job": "20261201-043000-java-pr-fast-follow-junit-framework-6046-9c8575ec",
+            "receipt": {
+              "path": "verification/readiness/receipts/1e954b02dc92f2b26f0f6b422e6e38b6bf1aa969ee5151e4d58dda95b19f4c16.json",
+              "sha256": "bc7b84fbf0b5ee6f0741ec9f0974ca2ff788bb9b690082c86897e99634198327"
+            }
+          }
+        ],
+        "upstreamTests": {
+          "fix": {
+            "executed": 9,
+            "skipped": 0,
+            "failures": 0,
+            "errors": 0
+          },
+          "parent": {
+            "executed": 8,
+            "skipped": 0,
+            "failures": 0,
+            "errors": 0
+          },
+          "transplant": {
+            "executed": 9,
+            "skipped": 0,
+            "failures": 0,
+            "errors": 0
+          }
+        },
+        "taskSubmissions": 0,
+        "isolationView": "f10f2dba8450d4d1017b5e673aad52e25cbdbf60b5ffeb81ed426ee6507567bb",
+        "resolution": {
+          "path": "verification/projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/assessments/backlog-13-v1/retained.json",
+          "sha256": "0c6f4e7831fe3fed5a7aadabf55eb49f33db0d3863925adf04764276fe564cf6"
+        }
+      },
+      "required": {
+        "parent": {
+          "role": "Original launcher, fresh writable root and two independent requests with one placeholder",
+          "level": "finite original JVM",
+          "runtimeEntries": 4
+        },
+        "fix": {
+          "role": "Original launcher, fresh writable root and two independent requests with one placeholder",
+          "level": "finite original JVM",
+          "runtimeEntries": 4
+        }
+      },
+      "produced": {
+        "measurement": "13",
+        "publication": "13b"
+      },
+      "jobs": [
+        "20261213-144200-backlog-13-retained-6046-a3df75f6"
+      ],
+      "review": {
+        "path": "verification/projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/assessments/backlog-13-v1/review.json",
+        "sha256": "2e5756142b5a8ca60db23a2f2de1e8a4d214a8b4b09e9bc62b9a6a6c05781577"
+      },
+      "evidence": "verification/projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/assessments/backlog-13-v1/review.md",
+      "runtime": {
+        "jdk": "25.0.5",
+        "releaseSha256": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
+        "ordered": {
+          "path": "verification/projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-6046-a3df75f6/runtime.json",
+          "sha256": "0cc03d6f69eedba2f10110397241a202ef8304851147b5fbfd10a1cf4796dad5"
+        },
+        "observations": {
+          "path": "verification/projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-6046-a3df75f6/observations.json",
+          "sha256": "0807729eaaeed41e7552ca9436b32b1e9e2031235ac958e9f4bde9fe1f12ed29"
+        },
+        "workKey": "1aeaf8238f568b9ec2d432f87932a34a26ecbf3a8ef13508e65bd438d0883be5",
+        "memberComparison": "verification/projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-6046-a3df75f6/fresh-builds.json"
+      },
+      "firstObservation": "On both pins two draws of 17 reach the same directory and marker. Draws 17 and 29 isolate them. The literal path takes no draw.",
+      "disposition": "covered",
+      "grade": "finite original JVM",
+      "nextOwner": "JUnit launcher owner",
+      "resumeWhen": "Settled for a forced draw. The case adapter resolves the original runtime descriptor for any new rendering.",
+      "statusCommand": "python3 llm-dlc/tools/brief_queue.py report https://github.com/junit-team/junit-framework/pull/6046 --revision 17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94 --assessment backlog-13-v1",
+      "renderer": "python3 verification/experiments/proof-backlog-sweep/junit_review.py",
+      "claims": [
+        {
+          "id": "q5",
+          "role": "Intent",
+          "statement": "The second request reaches the first marker on both revisions.",
+          "control": "q6",
+          "parent": {
+            "grade": "matched",
+            "observed": "owned-17,owned-17,true,local fixture,drawBytes=8/16"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "owned-17,owned-17,true,local fixture,drawBytes=8/16"
+          }
+        },
+        {
+          "id": "q3",
+          "role": "Control",
+          "statement": "The literal path consumes no fixture draw and exists on both revisions.",
+          "control": "q3",
+          "parent": {
+            "grade": "matched",
+            "observed": "left/right-$literal,true,0"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "left/right-$literal,true,0"
+          }
+        },
+        {
+          "id": "q6",
+          "role": "Control",
+          "statement": "Distinct draws give separate directories and hide the first marker.",
+          "control": "q6",
+          "parent": {
+            "grade": "matched",
+            "observed": "owned-17,owned-29,true,absent,drawBytes=8/16"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "owned-17,owned-29,true,absent,drawBytes=8/16"
+          }
+        }
+      ],
+      "readinessJobs": [
+        "20261213-144918-resolve-f10f2dba8450-open-retained-paire"
+      ]
+    },
+    {
+      "id": "385",
+      "type": "PR",
+      "url": "https://github.com/aeron-io/agrona/pull/385",
+      "entry": "pr-agrona-385-e9e520b83be8",
+      "comparison": "first parent of single-commit landing",
+      "revisions": {
+        "parent": "d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0",
+        "fix": "35faefdf13054e7bf284d6f9982bde51d040c682"
+      },
+      "assessment": "backlog-13-v1",
+      "plan": {
+        "path": "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1/plan.json",
+        "sha256": "2183f60b214b8fe75fae49446468c153a12b813e04ad634c3538e3a0872e76e4"
+      },
+      "prior": {
+        "report": "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/review.md",
+        "assessment": "original",
+        "jobs": [],
+        "claims": {
+          "intent": {
+            "parent": "open",
+            "fix": "open"
+          },
+          "preserve": {
+            "parent": "open",
+            "fix": "open"
+          }
+        },
+        "entry": "pr-agrona-385-6f3bd1219ecd",
+        "owner": "java-pr-proof-transfer-20 P16",
+        "scope": "The guided history covered a successful expanding copy only.",
+        "guided": "verification/experiments/java-pr-proof-transfer-20/reviews/16.md"
+      },
+      "setup": {
+        "decision": "reuse",
+        "handoff": {
+          "path": "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1/handoff.json",
+          "sha256": "c29aca037bd3a912251016849329a7c02b5731cb4c48a129a929f404c9d4c28d"
+        },
+        "lock": {
+          "path": "verification/setups/java-pr-proof-transfer-20/input-lock.json",
+          "sha256": "0d435394314daed8f0127d9f497d433b273eb3080b21b3d4056be919dea5c342"
+        },
+        "tasks": [
+          {
+            "task": "landed-tests",
+            "level": "tests-run",
+            "key": "fd31e2051785c3221de5ccbf685694b313ddc58c2dbf5a287d9d5d1f2295d4fd",
+            "job": "20261204-230517-java-pr-proof-transf-p16-agrona-385-lande-89d4ae87",
+            "receipt": {
+              "path": "verification/readiness/receipts/fd31e2051785c3221de5ccbf685694b313ddc58c2dbf5a287d9d5d1f2295d4fd.json",
+              "sha256": "e1f6f5cc5eed4801a266d94b9946b0766ada965ef2eb737d76a4216d29ef5e9d"
+            }
+          }
+        ],
+        "upstreamTests": {
+          "fix": {
+            "executed": 8,
+            "skipped": 0,
+            "failures": 0,
+            "errors": 0
+          },
+          "parent": {
+            "executed": 6,
+            "skipped": 0,
+            "failures": 0,
+            "errors": 0
+          },
+          "transplant": {
+            "executed": 8,
+            "skipped": 0,
+            "failures": 2,
+            "errors": 0
+          }
+        },
+        "taskSubmissions": 0,
+        "isolationView": "b8dbe120b22fd42246c16a8c6029bd8b9bd9ee16fe906c3f9f78c6f690de5edf",
+        "resolution": {
+          "path": "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1/retained.json",
+          "sha256": "f96133f021e9a4140a767c18cb33a680c0cdd38646e67a4427c0a37ab6fb8aa9"
+        }
+      },
+      "required": {
+        "parent": {
+          "role": "Exact resolution JAR, bounds-checked ExpandableArrayBuffer and four heap source overloads",
+          "level": "finite original JVM",
+          "runtimeEntries": 1
+        },
+        "fix": {
+          "role": "Exact resolution JAR, bounds-checked ExpandableArrayBuffer and four heap source overloads",
+          "level": "finite original JVM",
+          "runtimeEntries": 1
+        }
+      },
+      "produced": {
+        "measurement": "13",
+        "publication": "13b"
+      },
+      "jobs": [
+        "20261213-144200-backlog-13-retained-385-145b861e"
+      ],
+      "review": {
+        "path": "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1/review.json",
+        "sha256": "3684673a1a8f56f78b00185bb2b82439ed0b6543a991c2469b14b7e3249e15f6"
+      },
+      "evidence": "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1/review.md",
+      "runtime": {
+        "jdk": "25.0.5",
+        "releaseSha256": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
+        "ordered": {
+          "path": "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-385-145b861e/runtime.json",
+          "sha256": "0672a35b42d4f801ff37276124cbc3668cdaef986983b79c416f602b57c4c34d"
+        },
+        "observations": {
+          "path": "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-385-145b861e/observations.json",
+          "sha256": "8636ba6792926036ba2c9e0033d7451387833ebb39f1c2a4787ba849b154281a"
+        },
+        "workKey": "3274dd83f8fa3ca01ca156c4c8263d3e0329bac8d0d8aa946134bb1fa20fa7ac",
+        "memberComparison": "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-385-145b861e/fresh-builds.json"
+      },
+      "firstObservation": "Each rejection grows capacity 4 to 6 only on parent. The fix preserves all four bytes and capacity. Sources remain unchanged on rejection. All four positive controls expand and copy.",
+      "disposition": "covered",
+      "grade": "finite original JVM",
+      "nextOwner": "Agrona native deployment owner",
+      "resumeWhen": "Off-heap and JNI overloads were unexercised. Require a separately pinned deployment and corresponding controls.",
+      "statusCommand": "python3 llm-dlc/tools/brief_queue.py report https://github.com/aeron-io/agrona/pull/385 --revision 35faefdf13054e7bf284d6f9982bde51d040c682 --assessment backlog-13-v1",
+      "claims": [
+        {
+          "id": "array-reject",
+          "role": "Intent",
+          "statement": "putBytes(int, byte[], offset, length) rejects the invalid source. The parent expands, while the fix preserves the complete receiver.",
+          "control": "array-copy",
+          "parent": {
+            "grade": "matched",
+            "observed": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [31, 32, 33] -> [31, 32, 33]"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33] -> [31, 32, 33]"
+          }
+        },
+        {
+          "id": "array-copy",
+          "role": "Control",
+          "statement": "putBytes(int, byte[], offset, length) expands and writes three bytes in order on both revisions.",
+          "control": "array-copy",
+          "parent": {
+            "grade": "matched",
+            "observed": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33] -> [31, 32, 33]"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33] -> [31, 32, 33]"
+          }
+        },
+        {
+          "id": "absolute-reject",
+          "role": "Intent",
+          "statement": "putBytes(int, ByteBuffer, offset, length) rejects the invalid source. The parent expands, while the fix preserves the complete receiver.",
+          "control": "absolute-copy",
+          "parent": {
+            "grade": "matched",
+            "observed": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3"
+          }
+        },
+        {
+          "id": "absolute-copy",
+          "role": "Control",
+          "statement": "putBytes(int, ByteBuffer, offset, length) expands and writes three bytes in order on both revisions.",
+          "control": "absolute-copy",
+          "parent": {
+            "grade": "matched",
+            "observed": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3"
+          }
+        },
+        {
+          "id": "relative-reject",
+          "role": "Intent",
+          "statement": "putBytes(int, ByteBuffer, length) rejects the invalid source. The parent expands, while the fix preserves the complete receiver.",
+          "control": "relative-copy",
+          "parent": {
+            "grade": "matched",
+            "observed": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [31, 32, 33]@1/3 -> [31, 32, 33]@1/3"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33]@1/3 -> [31, 32, 33]@1/3"
+          }
+        },
+        {
+          "id": "relative-copy",
+          "role": "Control",
+          "statement": "putBytes(int, ByteBuffer, length) expands and writes three bytes in order on both revisions.",
+          "control": "relative-copy",
+          "parent": {
+            "grade": "matched",
+            "observed": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33]@0/3 -> [31, 32, 33]@3/3"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33]@0/3 -> [31, 32, 33]@3/3"
+          }
+        },
+        {
+          "id": "agrona-reject",
+          "role": "Intent",
+          "statement": "putBytes(int, DirectBuffer, offset, length) rejects the invalid source. The parent expands, while the fix preserves the complete receiver.",
+          "control": "agrona-copy",
+          "parent": {
+            "grade": "matched",
+            "observed": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src 3:[31, 32, 33] -> 3:[31, 32, 33]"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src 3:[31, 32, 33] -> 3:[31, 32, 33]"
+          }
+        },
+        {
+          "id": "agrona-copy",
+          "role": "Control",
+          "statement": "putBytes(int, DirectBuffer, offset, length) expands and writes three bytes in order on both revisions.",
+          "control": "agrona-copy",
+          "parent": {
+            "grade": "matched",
+            "observed": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src 3:[31, 32, 33] -> 3:[31, 32, 33]"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src 3:[31, 32, 33] -> 3:[31, 32, 33]"
+          }
+        }
+      ],
+      "readinessJobs": [
+        "20261213-144918-resolve-b8dbe120b22f-open-retained-paire"
+      ]
+    },
+    {
+      "id": "4440",
+      "type": "PR",
+      "url": "https://github.com/reactor/reactor-core/pull/4440",
+      "entry": "pr-reactor-core-4440-d625e19e6bd7",
+      "comparison": "Transfer-20 first parent only. The submitted aggregate patch remains unresolved.",
+      "revisions": {
+        "parent": "23630dfe55bc874ff4e2f375f04380d228f8ec46",
+        "fix": "4879646289bab14c87c9704fa518b1f1cd55152a"
+      },
+      "assessment": "backlog-13-v1",
+      "plan": {
+        "path": "verification/projects/reactor/reactor-core/4440/23630dfe55bc874ff4e2f375f04380d228f8ec46-4879646289bab14c87c9704fa518b1f1cd55152a/assessments/backlog-13-v1/plan.json",
+        "sha256": "ac57158ff4f4b28955c0962aa36e033d5595f7bee414dc875c40b99fc8179e55"
+      },
+      "prior": {
+        "report": "verification/experiments/java-pr-proof-transfer-20/reviews/18.md",
+        "assessment": "Transfer-20 P18",
+        "jobs": [],
+        "claims": {},
+        "entry": "pr-reactor-core-4440-80bfe18d752b",
+        "owner": "java-pr-proof-transfer-20 P18",
+        "scope": "Balanced complete cycles were known. BAU aggregate patch intake was withdrawn.",
+        "withdrawn": "verification/projects/reactor/reactor-core/4440/unresolved/review.md"
+      },
+      "setup": {
+        "decision": "reuse",
+        "handoff": {
+          "path": "verification/projects/reactor/reactor-core/4440/23630dfe55bc874ff4e2f375f04380d228f8ec46-4879646289bab14c87c9704fa518b1f1cd55152a/assessments/backlog-13-v1/handoff.json",
+          "sha256": "691103945e50b73bc1ec917bef7735a88cf8823dc37442a91d6d7c5b7603b12e"
+        },
+        "lock": {
+          "path": "verification/setups/java-pr-proof-transfer-20/input-lock.json",
+          "sha256": "0d435394314daed8f0127d9f497d433b273eb3080b21b3d4056be919dea5c342"
+        },
+        "tasks": [
+          {
+            "task": "landed-tests",
+            "level": "tests-run",
+            "key": "58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f",
+            "job": "20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974",
+            "receipt": {
+              "path": "verification/readiness/receipts/58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f.json",
+              "sha256": "ed0fec37151cf4dcc1329f6e0a7da08b883d283a97101a79097809c7c45141d3"
+            }
+          }
+        ],
+        "upstreamTests": {
+          "fix": {
+            "executed": 44,
+            "skipped": 0,
+            "failures": 0,
+            "errors": 0
+          },
+          "parent": {
+            "executed": 36,
+            "skipped": 0,
+            "failures": 0,
+            "errors": 0
+          },
+          "transplant": {
+            "executed": 44,
+            "skipped": 0,
+            "failures": 4,
+            "errors": 0
+          }
+        },
+        "taskSubmissions": 0,
+        "isolationView": "397fdf4bfd8978b91de08c644da7d3ca5da6f66f86232e7ea601fc6cf98a38a0",
+        "resolution": {
+          "path": "verification/projects/reactor/reactor-core/4440/23630dfe55bc874ff4e2f375f04380d228f8ec46-4879646289bab14c87c9704fa518b1f1cd55152a/assessments/backlog-13-v1/retained.json",
+          "sha256": "27c1efa6d44ac370f3c1eedcc718f1a4f288935ecb99d3debd33d4953798e0d5"
+        }
+      },
+      "required": {
+        "parent": {
+          "role": "Transfer-20 first parents and one synchronous actor cancelling in onSubscribe, plus two ordinary cycles",
+          "level": "finite original JVM",
+          "runtimeEntries": 3
+        },
+        "fix": {
+          "role": "Transfer-20 first parents and one synchronous actor cancelling in onSubscribe, plus two ordinary cycles",
+          "level": "finite original JVM",
+          "runtimeEntries": 3
+        }
+      },
+      "produced": {
+        "measurement": "13",
+        "publication": "13b"
+      },
+      "jobs": [
+        "20261213-144200-backlog-13-retained-4440-21241692"
+      ],
+      "review": {
+        "path": "verification/projects/reactor/reactor-core/4440/23630dfe55bc874ff4e2f375f04380d228f8ec46-4879646289bab14c87c9704fa518b1f1cd55152a/assessments/backlog-13-v1/review.json",
+        "sha256": "6c05b470a20ba5054d94af0b99189c893566bd6c283ea26424bf268dd32f6f52"
+      },
+      "evidence": "verification/projects/reactor/reactor-core/4440/23630dfe55bc874ff4e2f375f04380d228f8ec46-4879646289bab14c87c9704fa518b1f1cd55152a/assessments/backlog-13-v1/review.md",
+      "runtime": {
+        "jdk": "25.0.5",
+        "releaseSha256": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
+        "ordered": {
+          "path": "verification/projects/reactor/reactor-core/4440/23630dfe55bc874ff4e2f375f04380d228f8ec46-4879646289bab14c87c9704fa518b1f1cd55152a/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-4440-21241692/runtime.json",
+          "sha256": "5fac489a5ece2bb2f81eb523ce14e5f917424c251f4e3747bf417a65ac3f28f9"
+        },
+        "observations": {
+          "path": "verification/projects/reactor/reactor-core/4440/23630dfe55bc874ff4e2f375f04380d228f8ec46-4879646289bab14c87c9704fa518b1f1cd55152a/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-4440-21241692/observations.json",
+          "sha256": "2a36e448f02cc5108e04bf30247e264fe57c990474e548ee995b0a4737a1afa3"
+        },
+        "workKey": "2bdf75ec112722af9340bf57fc3ed2ab5e5f4fd7d59770e25bf802dcb4b0a6e8",
+        "memberComparison": "verification/projects/reactor/reactor-core/4440/23630dfe55bc874ff4e2f375f04380d228f8ec46-4879646289bab14c87c9704fa518b1f1cd55152a/assessments/backlog-13-v1/runs/20261213-144200-backlog-13-retained-4440-21241692/fresh-builds.json"
+      },
+      "firstObservation": "Parent connects after cancellation and never disconnects in the history, refuting the registered balance prediction. Fix skips that connection. Both ordinary controls balance.",
+      "disposition": "refuted",
+      "grade": "finite original JVM",
+      "nextOwner": "Reactor comparison and schedule owners",
+      "resumeWhen": "Discharge aggregate attribution separately. Multiple actors, stress and schedule correspondence require a new method.",
+      "statusCommand": "cat verification/projects/reactor/reactor-core/4440/23630dfe55bc874ff4e2f375f04380d228f8ec46-4879646289bab14c87c9704fa518b1f1cd55152a/assessments/backlog-13-v1/review.md",
+      "claims": [
+        {
+          "id": "early",
+          "role": "Intent",
+          "statement": "The parent reaches upstream and cancels it. The fix avoids that connection. Later ordinary cycles still balance.",
+          "control": "cycles",
+          "parent": {
+            "grade": "unexpected difference",
+            "observed": "cancel returned connect next active disposed active disposed"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "cancel returned next connect active disconnect disposed connect active disconnect disposed"
+          }
+        },
+        {
+          "id": "cycles",
+          "role": "Control",
+          "statement": "Both original deployments connect and disconnect once per complete cycle.",
+          "control": "cycles",
+          "parent": {
+            "grade": "matched",
+            "observed": "connect active disconnect disposed connect active disconnect disposed"
+          },
+          "fix": {
+            "grade": "matched",
+            "observed": "connect active disconnect disposed connect active disconnect disposed"
+          }
+        }
+      ],
+      "readinessJobs": [
+        "20261213-144918-resolve-397fdf4bfd89-open-retained-paire"
+      ]
+    },
+    {
+      "id": "1519",
+      "type": "PR",
+      "url": "https://github.com/apache/commons-lang/pull/1519",
+      "assessment": "Transfer-20 P15 guided + assurance",
+      "comparison": "Transfer-20 first parent only",
+      "revisions": {
+        "parent": "d4cb5926ad85e592c22834f219710d31415e9f87",
+        "fix": "eefe5c88bc54a164380652f8c48c375c0ed2fa31"
+      },
+      "prior": {
+        "owner": "java-pr-proof-transfer-20 P15",
+        "withdrawn": "verification/projects/apache/commons-lang/1519/unresolved/review.md",
+        "receipts": {
+          "guided": {
+            "path": "verification/experiments/java-pr-proof-transfer-20/measurements/guided/15/20261205-020000-java-pr-proof-transf-guided-15-cda8c840/result.json",
+            "job": "20261205-020000-java-pr-proof-transf-guided-15-cda8c840",
+            "receiptSha256": "dc2b59aaf8e5af4b132d3575a4dbe1d06bc1c4bca9aea627030bfb47792bd815",
+            "sha256": "90d6f6b86d617d99ea57c1c51c7ff9f910ecc57cbc2f9eed3de2a9faf4dd9238"
+          },
+          "assurance": {
+            "path": "verification/experiments/java-pr-proof-transfer-20/measurements/assurance/15/20261205-020000-java-pr-proof-transf-assurance-15-bc6263d6/result.json",
+            "job": "20261205-020000-java-pr-proof-transf-assurance-15-bc6263d6",
+            "receiptSha256": "5b5b216dc27d14cf5f0a123bdd411d832c3db8d46df0a9fbbabf32cfe1fbb6a1",
+            "sha256": "561274f707e9a4ca8bb4e7b54e86d50fade6bf62917bec921beac6bba1cc9e90"
+          }
+        },
+        "entry": "pr-commons-lang-1519-2ac4018a1d28"
+      },
+      "required": {
+        "parent": {
+          "role": "Check absent overload and legacy addAll",
+          "level": "builds and JVM"
+        },
+        "fix": {
+          "role": "Ordered concat, fresh storage, source preservation and legacy addAll",
+          "level": "guided JVM and independent conditional rule"
+        }
+      },
+      "setup": {
+        "decision": "reuse",
+        "taskSubmissions": 0,
+        "tasks": [
+          {
+            "job": "20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92",
+            "key": "d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55",
+            "level": "tests-run",
+            "task": "landed-tests",
+            "receipt": {
+              "path": "verification/readiness/receipts/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55.json",
+              "sha256": "6ef6970d6ad9054a3082a44314548ca8490c959fef8a7dd8edaa9e25c19a32c6"
+            }
+          }
+        ],
+        "upstreamTests": {
+          "fix": {
+            "executed": 9,
+            "skipped": 0,
+            "failures": 0,
+            "errors": 0
+          },
+          "parent": {
+            "executed": 0,
+            "skipped": 0,
+            "failures": 0,
+            "errors": 0
+          },
+          "transplant": {
+            "executed": 0,
+            "skipped": 0,
+            "failures": 0,
+            "errors": 0
+          }
+        }
+      },
+      "jobs": [],
+      "produced": {
+        "measurement": "Transfer-20",
+        "confirmation": "13",
+        "disposition": "13b"
+      },
+      "evidence": "verification/experiments/java-pr-proof-transfer-20/reviews/15.md",
+      "bindings": {
+        "path": "verification/experiments/proof-backlog-sweep/confirmed.json",
+        "sha256": "a1cf21b95868d57686291eb44960e10ceb798b75e405cc0a382c88521e5959d0"
+      },
+      "firstObservation": "Parent lacks concat. Fix passed 240 ordered histories. Both legacy controls returned [1,2]. Both assurance mutants were rejected.",
+      "grade": "imported JVM and conditional bytecode rule",
+      "disposition": "already settled",
+      "nextOwner": "Commons Lang intake owner",
+      "resumeWhen": "A new aggregate comparison must reconcile the entire submitted patch. The rule assumes successful allocation, reflective length, checked arithmetic and the native arraycopy contract.",
+      "statusCommand": "python3 jobs/pipeline.py report 20261205-020000-java-pr-proof-transf-guided-15-cda8c840 20261205-020000-java-pr-proof-transf-assurance-15-bc6263d6",
+      "readinessJobs": []
+    },
+    {
+      "id": "39630",
+      "type": "PR",
+      "url": "https://github.com/gradle/gradle/pull/39630",
+      "entry": "pr-gradle-39630-4cab6529071b",
+      "comparison": "first parent of merge with submitted head",
+      "revisions": {
+        "parent": "edc867e695aa0b086c1444f2d3c2cefbe32fccfb",
+        "fix": "bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55"
+      },
+      "assessment": "backlog-13-v1",
+      "plan": {
+        "path": "verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/assessments/backlog-13-v1/plan.json",
+        "sha256": "d3341d2c9135b9c0caf984eff98619675fa84eeeff08a57925a704445ce56370"
+      },
+      "prior": {
+        "report": "verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/review.md",
+        "assessment": "original",
+        "jobs": [],
+        "claims": {
+          "tasks": {
+            "parent": "open",
+            "fix": "open"
+          },
+          "fixture": {
+            "parent": "open",
+            "fix": "open"
+          },
+          "miss": {
+            "parent": "open",
+            "fix": "open"
+          }
+        },
+        "entry": "pr-gradle-39630-937350fe19e3",
+        "owner": "pr-gradle-39630-937350fe19e3",
+        "fixture": "verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/evidence-notes.md",
+        "scope": "Only the smaller fixture previously had cache evidence. Neither original task was qualified."
+      },
+      "setup": {
+        "decision": "reuse",
+        "handoff": {
+          "path": "verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/assessments/backlog-13-v1/handoff.json",
+          "sha256": "c9872576aae97ce1583747b6533235cce4edd65de7abf3a34eb53d7ef7876f44"
+        },
+        "lock": {
+          "path": "verification/setups/proof-campaign-replays/input-lock.json",
+          "sha256": "5bf39a25c5b1e78fb3d4fa656f930817efb25d3f7cdd795f52362fae53e4f696"
+        },
+        "tasks": [
+          {
+            "task": "landed-tests",
+            "level": "builds",
+            "key": "2f1731b20a445d7f80efe1eaf2b92cb2ced7917da12970ee46b817493668e332",
+            "job": "20261203-224500-proof-campaign-repla-gradle-39630-landed-8bb4b9fd",
+            "receipt": {
+              "path": "verification/readiness/receipts/2f1731b20a445d7f80efe1eaf2b92cb2ced7917da12970ee46b817493668e332.json",
+              "sha256": "c663c7c6953c1ea1d16a6eaaf8e2d09fc9d2a38c8a44b3f38c0d2911b61e2bd9"
+            }
+          }
+        ],
+        "upstreamTests": {
+          "fix": {
+            "executed": 0,
+            "skipped": 0,
+            "failures": 0,
+            "errors": 0
+          },
+          "parent": {
+            "executed": 0,
+            "skipped": 0,
+            "failures": 0,
+            "errors": 0
+          },
+          "transplant": {
+            "executed": 0,
+            "skipped": 0,
+            "failures": 0,
+            "errors": 0
+          }
+        },
+        "taskSubmissions": 0
+      },
+      "required": {
+        "parent": {
+          "role": "Both original architecture checks with producer, timestamp-only, changed-class and relocated trials",
+          "level": "builds and task observations"
+        },
+        "fix": {
+          "role": "Both original architecture checks with producer, timestamp-only, changed-class and relocated trials",
+          "level": "builds and task observations"
+        }
+      },
+      "firstBlocker": "Harness fault on both sides. Excluding :base-services:jar left a provider incomplete for :distributions-full:implementationPluginsManifest. No task key or status observed. The later parent cleanup exception was secondary.",
+      "produced": {
+        "firstJobs": "13",
+        "correctedAttempt": "13b",
+        "publication": "13b"
+      },
+      "nextOwner": "Gradle build-cache assessment owner",
+      "jobs": [
+        "20261213-143500-backlog-13-architect-fix-0fd6cfa1",
+        "20261213-143500-backlog-13-architect-parent-90c328df",
+        "20261213-192255-backlog-13b-architec-fix-0fd6cfa1",
+        "20261213-192255-backlog-13b-architec-parent-90c328df"
+      ],
+      "statusCommand": "python3 jobs/pipeline.py report 20261213-143500-backlog-13-architect-fix-0fd6cfa1 20261213-143500-backlog-13-architect-parent-90c328df 20261213-192255-backlog-13b-architec-fix-0fd6cfa1 20261213-192255-backlog-13b-architec-parent-90c328df",
+      "claims": [
+        {
+          "id": "tasks",
+          "grade": "matched",
+          "parent": "Both executed and stored under new keys.",
+          "fix": "Both loaded the producer reports under their original keys.",
+          "statement": "Both actual Gradle architecture tasks hit cache after timestamp-only variation on landed.",
+          "control": "miss"
+        },
+        {
+          "id": "miss",
+          "grade": "observed miss",
+          "parent": "Both executed with new keys.",
+          "fix": "Both executed with new keys.",
+          "limit": "The controlled JAR changed only in Action.class. Other archive and path digests also shifted. Single-member causality remains open.",
+          "statement": "Changing an inspected class forces execution and different bytes, after removing outputs.",
+          "control": "miss"
+        },
+        {
+          "id": "move",
+          "grade": "refuted",
+          "parent": "Both executed with new keys as predicted.",
+          "fix": "Both executed with new keys despite restored input digests.",
+          "statement": "With the original bytes restored, moving the checkout changes the parent key. The landed tasks reuse the earlier output.",
+          "control": "miss"
+        }
+      ],
+      "firstObservation": "After clearing both reports, a timestamp-only change hits on fix and misses on parent. Class trials and relocated builds miss on both.",
+      "grade": "original Gradle task observation",
+      "disposition": "covered with relocation refuted",
+      "resumeWhen": "A separate registration must hold all other archives fixed to isolate the class effect or capture property-level fingerprints to explain relocation. No correction remains.",
+      "evidence": "verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/assessments/backlog-13-v1/evidence-notes.md",
+      "review": {
+        "path": "verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/assessments/backlog-13-v1/cache-review.json",
+        "sha256": "cdabbd095ffba68cb809fc10c8e438bf528346f31dce607ee03d37f98f35efda"
+      },
+      "readinessJobs": []
+    },
+    {
+      "id": "109",
+      "type": "example",
+      "task": "VF-015 step 5, Hex.toDigit on ASCII",
+      "assessment": "backlog-13-hex",
+      "plan": {
+        "path": "verification/experiments/proof-backlog-sweep/hex/registration.json",
+        "sha256": "b74c1d95bf4473ba89489fd166c0dd22c213228e8902b973683ee2b66a901167"
+      },
+      "revisions": {
+        "parent": "87f6aa2818836998528ff4b0d1ea35545a800ee5",
+        "fix": "43a9aa663c1b10b32a7cc6bbc1eccc10bba5f9be"
+      },
+      "prior": {
+        "owner": "VF-015",
+        "receipt": {
+          "path": "verification/results/20261108-024648-vf-015-example-109-revisited-hex-todigit/result.json",
+          "sha256": "b10e3696cd468bdd40165eb8d9ce5bb595a515d624de0d470efbad854fbe2bcd"
+        },
+        "archive": "20261128T133637Z-4837779565af4b87",
+        "grade": "unverifiable",
+        "controls": "Step 3 proved old digit zero at U+0660. Step 4 reported a reproduced U+0667 change at index −1, with locale-dependent formatting on the new side unavailable to the interpreter."
+      },
+      "required": {
+        "parent": {
+          "role": "Original classes with the checked-exception harness",
+          "level": "strict equivalence",
+          "jdk": "25.0.5+8-LTS"
+        },
+        "fix": {
+          "role": "Original classes with the checked-exception harness",
+          "level": "strict equivalence",
+          "jdk": "25.0.5+8-LTS"
+        }
+      },
+      "setup": {
+        "decision": "local example",
+        "taskSubmissions": 0,
+        "firstView": "696adb6c264872553c6a11ccb20a9002736159d9aa83a6b130a3ce85f3bbcdd3",
+        "correctedView": "447acd8c3fcc056a8e2a0d06cea29a7fa968ad6635b584a4b9e22e3d9014510c",
+        "inputs": {
+          "parent": {
+            "revision": "87f6aa2818836998528ff4b0d1ea35545a800ee5",
+            "listingSha256": "69b35bb0ba1d24b206db2b5d5a5aaf1cd725685c956c58fd87c1c235661e6f5f",
+            "hex": "5c81d792abe8cc2c640b730b85cb98ced9f3707609b8b52db3a871a00ba6c311",
+            "count": 135,
+            "sha256": "4abd3f5905849c5e421a446b4b765b24d5321b28591f5df84e9592624e060c40"
+          },
+          "fix": {
+            "revision": "43a9aa663c1b10b32a7cc6bbc1eccc10bba5f9be",
+            "listingSha256": "131becc88e471d005d1e4499ed175fb41644a8170adf0c560718aa630f09d8a6",
+            "hex": "c5195ff3f175da952434f839a095fd547aa372961094ba8a0c7a7c671fc1ebb8",
+            "count": 135,
+            "sha256": "bea28a1f2ab824ef9f9cad01151cd54074df3559a54ba9ff289aea1cc5728ccf"
+          }
+        }
+      },
+      "jobs": [
+        "20261213-144700-backlog-13-hex-ascii-72189fff",
+        "20261213-192542-example-109-strict-ascii-check-from-comp-5df886e28cb4"
+      ],
+      "produced": {
+        "registration": "13",
+        "firstJob": "13",
+        "firstCheckerInvocation": "13b"
+      },
+      "evidence": "verification/experiments/proof-backlog-sweep/hex/runs/20261213-192542-example-109-strict-ascii-check-from-comp-5df886e28cb4/outcome.json",
+      "receipt": "verification/experiments/proof-backlog-sweep/hex/runs/20261213-192542-example-109-strict-ascii-check-from-comp-5df886e28cb4/receipt.json",
+      "outcomeSha256": "1344b3c76c9774329e18f41b8952fdf2bcdd72880acff8b4e6dc38ce9019b292",
+      "firstBlocker": "The partial Git mirror lacked 64 blobs per pin. No checker verdict on that job. The complete local mirror matched both source listings and all three historical class and harness checks.",
+      "firstObservation": "outside the fragment: reads static field java.nio.charset.StandardCharsets.UTF_16, which is not a compile-time constant",
+      "search": {
+        "engine": "jbmc",
+        "checker": "JBMC 6.11.0",
+        "fallback": "outside the fragment: reads static field java.nio.charset.StandardCharsets.UTF_16, which is not a compile-time constant",
+        "unwind": 16,
+        "maxArrayLength": null,
+        "max_array_length": 8,
+        "stage": null,
+        "seconds": 0.829248296
+      },
+      "checkerSha256": "4215fe8a36c0403e3e0c7359e1597c1bc225c876e14d3260db8aa798f39804a8",
+      "libTree": "7b750f5c387faba3eb34df8e56e2511973fef59c",
+      "grade": "unverifiable",
+      "disposition": "open",
+      "blocker": "JBMC proved it, but runs 4 constructs otherwise than the JVM (throwing-initializer at before.org.apache.commons.codec.CharEncoding.<clinit>, throwing-initializer at before.org.apache.commons.codec.binary.Hex.<clinit>, throwing-initializer at org.apache.commons.codec.CharEncoding.<clinit>, throwing-initializer at org.apache.commons.codec.binary.Hex.<clinit>), so the proof is refused under every --gaps mode; --engine native or auto lets the tool's own checker try it",
+      "claim": "Every ASCII char and every signed int index, comparing return or thrown type including declared DecoderException. No initializer assumption.",
+      "nextOwner": "VF-015 native and JBMC qualifier owners",
+      "resumeWhen": "Model charset initialization or prove the exceptional paths unreachable under the same strict premises. Auto allowance spent.",
+      "statusCommand": "python3 jobs/pipeline.py report 20261213-192542-example-109-strict-ascii-check-from-comp-5df886e28cb4",
+      "readinessJobs": [
+        "20261213-144918-resolve-696adb6c2648-read-the-pinned-loc",
+        "20261213-192808-resolve-447acd8c3fcc-read-both-complete"
+      ]
+    },
+    {
+      "id": "13083",
+      "type": "PR",
+      "project": "gRPC Java",
+      "disposition": "held: VF-061 stop 22",
+      "evidence": "verification/findings.md#vf-061-openais-filter-stops-clustered-on-raw-bytecode-lean-work-precautions-for-more-lean-work",
+      "decision": "verification/findings.md#vf-105-grpc-13083s-r8-files-are-taken-by-digests-pinned-on-first-receipt",
+      "produced": {
+        "hold": "13",
+        "carried": "13b"
+      },
+      "jobs": [],
+      "nextOwner": "Operator for a later pass",
+      "resumeWhen": "Only a separate decision on whether and where to resume.",
+      "statusCommand": "rg -n '^### VF-061|stop 22' verification/findings.md",
+      "readinessJobs": []
+    }
+  ],
+  "conditionalAdditions": [],
+  "otherOwners": [
+    {
+      "items": [
+        "354",
+        "359"
+      ],
+      "owner": "Numbered examples",
+      "disposition": "already settled",
+      "condition": "Matched native claims, guards, bounds and result digests. No solver starts.",
+      "evidence": "verification/experiments/proof-backlog-sweep/confirmed.json",
+      "statusCommand": "cat verification/experiments/proof-backlog-sweep/confirmed.json",
+      "receipts": [
+        "examples/354-commons-lang-surrogate-cuts/records/foundation-180s-native/truncate-fix/20261121T232835Z-137e81f9/result.json",
+        "examples/359-eclipse-boolean-list-insertion/records/foundation-180s-native/contents-fix/20261121T232835Z-13364749/result.json"
+      ]
+    },
+    {
+      "items": [
+        "Spring Boot S16 #9558"
+      ],
+      "owner": "Door and released-input setup",
+      "disposition": "withheld",
+      "condition": "Resolve the M4 redirect under effective source policy and verify digests, signatures and changed-source coverage. M3 matched 3/11, M2 0/11.",
+      "evidence": "llm-dlc/loops/in-the-loop-door-online-follow-up-results.md",
+      "request": "verification/setups/s16-online/request.json",
+      "receipts": [
+        "verification/results/2026/11/29/20261129-010000-s16-online-pin-released-s16-579b49a8/result.json"
+      ],
+      "statusCommand": "python3 jobs/pipeline.py report 20261129-010000-s16-online-pin-released-s16-579b49a8"
+    },
+    {
+      "items": [
+        "Spring Petclinic"
+      ],
+      "owner": "Preservation inventory owner",
+      "disposition": "optional inventory",
+      "condition": "Pin both ordered deployments and build bytecode if a new changed-method denominator is commissioned.",
+      "evidence": "llm-dlc/loops/in-the-loop-preservation-and-unexamined-bytecode-brief-results.md",
+      "statusCommand": "cat llm-dlc/loops/in-the-loop-preservation-and-unexamined-bytecode-brief-results.md"
+    },
+    {
+      "items": [
+        "290"
+      ],
+      "owner": "VF-033 preservation owner",
+      "disposition": "deferred",
+      "condition": "New assessment only after a decision to change the question and audit startup premises.",
+      "evidence": "verification/findings.md#vf-033-example-290s-preservation-claim-compares-only-the-count-of-matchers-by-type-and-its-fixed-security-verdict-rests-on-initializers-observed-on-a-jvm",
+      "statusCommand": "cat verification/findings.md"
+    },
+    {
+      "items": [
+        "RxJava #8405",
+        "Commons Pool #452",
+        "JUnit #6261"
+      ],
+      "owner": "14, transfer-10-round-3",
+      "disposition": "owned elsewhere",
+      "condition": "Standalone schedule-cover-2 handoff. Leave the closed parent and stale entry untouched.",
+      "evidence": "llm-dlc/loops/14-transfer-10-round-3-handoff.md",
+      "statusCommand": "cat llm-dlc/loops/14-transfer-10-round-3-handoff.md"
+    },
+    {
+      "items": [
+        "Flink #29386",
+        "Ratis #1617",
+        "Lucene #15590",
+        "Kafka #24425",
+        "Reactor #3707",
+        "Commons Collections #701",
+        "Jackson Core #1769"
+      ],
+      "owner": "VF-061 operator",
+      "disposition": "held",
+      "condition": "No planning, setup or proof start.",
+      "evidence": "verification/findings.md#vf-061-openais-filter-stops-clustered-on-raw-bytecode-lean-work-precautions-for-more-lean-work",
+      "statusCommand": "rg -n '^### VF-061' verification/findings.md"
+    },
+    {
+      "items": [
+        "Streaming qualifier",
+        "Codec XXH32",
+        "lz4-java",
+        "Jackson Core #1818"
+      ],
+      "owner": "proof-follow-ups-2",
+      "disposition": "owned elsewhere",
+      "condition": "Observe the separate campaign and its holds.",
+      "evidence": "llm-dlc/loops/proof-follow-ups-2-results.md",
+      "statusCommand": "cat llm-dlc/loops/proof-follow-ups-2-results.md"
+    },
+    {
+      "items": [
+        "341"
+      ],
+      "owner": "Decoder proof owner",
+      "disposition": "deferred",
+      "condition": "Separate assessment for the decoder proof.",
+      "evidence": "llm-dlc/loops/formal-verification-opportunities-brief-results.md",
+      "statusCommand": "cat llm-dlc/loops/formal-verification-opportunities-brief-results.md"
+    },
+    {
+      "items": [
+        "Pulsar and JUnit recovery"
+      ],
+      "owner": "01–03",
+      "disposition": "already settled",
+      "condition": "Keep the earlier recovery deliveries.",
+      "evidence": "llm-dlc/loops/03-event-driven-commits-hardening-results.md",
+      "statusCommand": "cat llm-dlc/loops/03-event-driven-commits-hardening-results.md"
+    },
+    {
+      "items": [
+        "Spring #37234",
+        "jsoup #2595",
+        "Resilience4j #2510"
+      ],
+      "owner": "04",
+      "disposition": "already settled",
+      "condition": "Preserve first-evidence-v1 reviews and withdrawals.",
+      "evidence": "llm-dlc/loops/pr-first-attempt-evidence-brief-results.md",
+      "statusCommand": "cat llm-dlc/loops/pr-first-attempt-evidence-brief-results.md"
+    },
+    {
+      "items": [
+        "jsoup #2615",
+        "Guava #8850"
+      ],
+      "owner": "05",
+      "disposition": "already settled",
+      "condition": "Preserve hardened reviews and earlier attempts.",
+      "evidence": "llm-dlc/loops/05-first-attempt-evidence-hardening-results.md",
+      "statusCommand": "cat llm-dlc/loops/05-first-attempt-evidence-hardening-results.md"
+    },
+    {
+      "items": [
+        "Parquet #3805",
+        "#3867",
+        "#3870",
+        "#3886",
+        "#3915",
+        "#3950"
+      ],
+      "owner": "Parquet setup owner",
+      "disposition": "conditional",
+      "condition": "Settle Thrift 0.25.0 provisioning and qualify one original runtime. #3870 answered all four questions. Five others retain 21 open original rows.",
+      "evidence": "llm-dlc/loops/java-pr-project-depth-brief-results.md",
+      "statusCommand": "cat llm-dlc/loops/java-pr-project-depth-brief-results.md"
+    },
+    {
+      "items": [
+        "H2 crash order"
+      ],
+      "owner": "Storage model owner",
+      "disposition": "open",
+      "condition": "Requires a crash-order model beyond clean reopen.",
+      "evidence": "llm-dlc/loops/13-proof-backlog-sweep.md",
+      "statusCommand": "cat llm-dlc/loops/13-proof-backlog-sweep.md"
+    },
+    {
+      "items": [
+        "utf8-grid",
+        "xxh32-stream"
+      ],
+      "owner": "Streaming consumer owner",
+      "disposition": "unfulfilled",
+      "condition": "First steps ran zero tests. Later steps did not run. Require an independently registered consumer question and a real test-producing step.",
+      "evidence": "llm-dlc/loops/formal-verification-opportunities-brief-results.md",
+      "receipts": [
+        "verification/results/2026/12/05/20261205-100000-formal-verification-utf8-grid-utf8-grid-ed3aff09/result.json",
+        "verification/results/2026/12/05/20261205-100000-formal-verification-xxh32-stream-xxh32-s-9710f9f8/result.json"
+      ],
+      "statusCommand": "python3 jobs/pipeline.py report 20261205-100000-formal-verification-utf8-grid-utf8-grid-ed3aff09 20261205-100000-formal-verification-xxh32-stream-xxh32-s-9710f9f8"
+    },
+    {
+      "items": [
+        "Commons CLI strict output",
+        "Commons IO #879 strict coverage"
+      ],
+      "owner": "Standard stream and selector owners",
+      "disposition": "open",
+      "condition": "Choose a System.out model for VF-092 or demonstrate reduction of the 5,578-selector target, respectively.",
+      "evidence": "llm-dlc/loops/13-proof-backlog-sweep.md",
+      "statusCommand": "cat llm-dlc/loops/13-proof-backlog-sweep.md"
+    },
+    {
+      "items": [
+        "Resilience4j #2506",
+        "Jackson #1825",
+        "Lucene #16989",
+        "Netty #17610",
+        "Reactor #4440 schedules"
+      ],
+      "owner": "VF-127 concurrency library owner",
+      "disposition": "deferred",
+      "condition": "Preserve the 600-run and 800-run observations. The user stopped the library after round 8. New schedule, memory-order, actor or cutoff evidence required.",
+      "evidence": "verification/findings.md#vf-127-the-concurrency-proof-library-closed-after-round-8-at-the-users-word-its-open-gates-wait-for-the-efficiency-fixes-and-this-is-what-resuming-needs",
+      "statusCommand": "cat verification/findings.md"
+    },
+    {
+      "items": [
+        "147",
+        "148"
+      ],
+      "owner": "Examples revamp",
+      "disposition": "owned elsewhere",
+      "condition": "Revisit in the examples revamp.",
+      "evidence": "verification/findings.md#vf-082-the-examples-router-links-pages-that-examples-147-and-148-do-not-have",
+      "statusCommand": "cat verification/findings.md"
+    },
+    {
+      "items": [
+        "288"
+      ],
+      "owner": "VF-043 preservation owner",
+      "disposition": "deferred",
+      "condition": "Demonstrate a bound-8 improvement or supply a qualified lemma.",
+      "evidence": "verification/findings.md#vf-043-one-value-binding-checks-accept-wrong-binders-in-286-and-288-claims-should-bind-sequences-of-permitted-and-denied-updates",
+      "statusCommand": "cat verification/findings.md"
+    },
+    {
+      "items": [
+        "Spring #23893"
+      ],
+      "owner": "Spring setup owner",
+      "disposition": "withheld",
+      "condition": "Qualify both exact plugins through a permitted source and prove the historical build offline.",
+      "evidence": "llm-dlc/loops/spring-and-java-data-setup.md",
+      "receipts": [
+        "verification/results/2026/11/22/20261122-151858-setup-build-spring-framework-spring-cont/result.json"
+      ],
+      "statusCommand": "python3 jobs/pipeline.py report 20261122-151858-setup-build-spring-framework-spring-cont"
+    },
+    {
+      "items": [
+        "Maven #12744"
+      ],
+      "owner": "Maven maintainers",
+      "disposition": "open",
+      "condition": "Settle maintainer intent for profile serialization.",
+      "evidence": "llm-dlc/loops/pr-consumer-evidence-brief-results.md",
+      "statusCommand": "cat llm-dlc/loops/pr-consumer-evidence-brief-results.md"
+    },
+    {
+      "items": [
+        "BUMP"
+      ],
+      "owner": "Upgrade evaluation owner",
+      "disposition": "already settled",
+      "condition": "Two individually verified layer pairs ran. No third case identified.",
+      "evidence": "llm-dlc/loops/external-upgrade-evaluation-results.md",
+      "statusCommand": "cat llm-dlc/loops/external-upgrade-evaluation-results.md"
+    },
+    {
+      "items": [
+        "Kafka rounds 4–5"
+      ],
+      "owner": "15, Kafka project affinity",
+      "disposition": "held",
+      "condition": "Preserve the one-assisted-attempt decision for each transfer PR and the separate #24425 hold.",
+      "evidence": "llm-dlc/loops/apache-kafka-30-pr-project-affinity-brief.md",
+      "statusCommand": "cat llm-dlc/loops/apache-kafka-30-pr-project-affinity-brief.md"
+    },
+    {
+      "items": [
+        "Cross-project soundness and duplicate work"
+      ],
+      "owner": "VF-055 and 04",
+      "disposition": "owned elsewhere",
+      "condition": "Leave the cross-project audit to VF-055, affected imported verdicts to 04. Keep all original grades, successful successors and frozen Transfer-20 arms.",
+      "evidence": "verification/findings.md#vf-055-the-native-checker-chose-the-declaration-order-interface-default-accepting-a-result-the-jvm-refutes",
+      "statusCommand": "cat verification/findings.md"
+    }
+  ],
+  "stoppingPoint": {
+    "reached13b": true,
+    "closedAllOriginalClaims": false,
+    "remaining": [
+      "VF-061 stop 22 stays held.",
+      "VF-015 still rejects four initializer premises.",
+      "Databind historical SNAPSHOT identity is open.",
+      "Gradle isolated class attribution is open. The relocation prediction was refuted.",
+      "Other scope limits and separately owned work remain as listed."
+    ]
+  }
+}
