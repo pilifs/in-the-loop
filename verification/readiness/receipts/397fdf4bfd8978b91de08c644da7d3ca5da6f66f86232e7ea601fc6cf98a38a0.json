@@ -1,0 +1,237 @@
+{
+  "schema": "itl-readiness-receipt/v1",
+  "key": "397fdf4bfd8978b91de08c644da7d3ca5da6f66f86232e7ea601fc6cf98a38a0",
+  "operation": {
+    "schema": "itl-readiness-operation/v1",
+    "title": "Open retained paired inputs for p18-reactor-4440",
+    "consumer": "p18-reactor-4440-backlog-13",
+    "describes": {
+      "task": "read-backlog-13",
+      "receipts": [
+        "58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f"
+      ],
+      "revisions": {
+        "parent": "23630dfe55bc874ff4e2f375f04380d228f8ec46",
+        "fix": "4879646289bab14c87c9704fa518b1f1cd55152a"
+      }
+    },
+    "level": "readable",
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "Give the isolated caller only the previously verified runtime, offline inventories and JDK. No resolution of project dependencies."
+    },
+    "view": {
+      "env": "RETAINED_VIEW"
+    },
+    "reads": [
+      {
+        "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+        "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+      },
+      {
+        "path": "~/.cache/in-the-loop/readiness/work/58d72512b4ef6068-5224ce10/out-1/artifacts-parent.json",
+        "sha256": "3385cfe29edeb0fa2038922d864d169d36f93a487b62934179657473b31a3f80"
+      },
+      {
+        "path": "~/.cache/in-the-loop/readiness/work/58d72512b4ef6068-5224ce10/out-1/artifacts-fix.json",
+        "sha256": "2e2a41ed8b0e236495d2447c4d75636d4dfdff857f27c5813b5880aac6535692"
+      },
+      {
+        "path": "~/.cache/in-the-loop/readiness/work/58d72512b4ef6068-5224ce10/out-1/artifacts/parent/reactor-core-3.8.10-SNAPSHOT.jar",
+        "sha256": "7462788ecc32df4ce9376951e95dd6d6ed69ce5c88127f2f059f1b2e2ce10d05"
+      },
+      {
+        "path": "~/.cache/in-the-loop/readiness/bundles/58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f/m2/org/reactivestreams/reactive-streams/1.0.4/reactive-streams-1.0.4.jar",
+        "sha256": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28"
+      },
+      {
+        "path": "~/.cache/in-the-loop/readiness/bundles/58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f/m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar",
+        "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
+      },
+      {
+        "path": "~/.cache/in-the-loop/readiness/work/58d72512b4ef6068-5224ce10/out-1/artifacts/fix/reactor-core-3.8.10-SNAPSHOT.jar",
+        "sha256": "eb4e5b968fcba288ae4f81c8452a177e3ab651a66f169cd4f2dfaf23e05f73f9"
+      }
+    ],
+    "task": {
+      "steps": [
+        {
+          "name": "Open the pinned JDK after checking the retained archives",
+          "run": "\"$HOME/.sdkman/candidates/java/25.0.5.0+8-tem/bin/java\" -version"
+        }
+      ]
+    },
+    "repositories": []
+  },
+  "level": "readable",
+  "state": "ready",
+  "stage": null,
+  "outcome": "ready",
+  "why": null,
+  "bundle": {
+    "path": "/home/filip/.cache/in-the-loop/readiness/bundles/397fdf4bfd8978b91de08c644da7d3ca5da6f66f86232e7ea601fc6cf98a38a0",
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "files": []
+  },
+  "offline": {
+    "network": {
+      "mode": "none",
+      "enforced": true,
+      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+      "probe": {
+        "interfaces": [
+          "lo"
+        ],
+        "connect": "OSError: Network is unreachable",
+        "lookup": "gaierror: Temporary failure in name resolution",
+        "processes": 2,
+        "sockets": []
+      },
+      "alone": {
+        "home": "empty, of this run",
+        "tmp": "empty, of this run",
+        "reads": [
+          "/usr/share/base-files",
+          "/home/filip/.cache/in-the-loop/readiness/staging/397fdf4bfd8978b9-4290af54",
+          "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "/home/filip/.cache/in-the-loop/readiness/work/58d72512b4ef6068-5224ce10/out-1/artifacts-parent.json",
+          "/home/filip/.cache/in-the-loop/readiness/work/58d72512b4ef6068-5224ce10/out-1/artifacts-fix.json",
+          "/home/filip/.cache/in-the-loop/readiness/work/58d72512b4ef6068-5224ce10/out-1/artifacts/parent/reactor-core-3.8.10-SNAPSHOT.jar",
+          "/home/filip/.cache/in-the-loop/readiness/bundles/58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f/m2/org/reactivestreams/reactive-streams/1.0.4/reactive-streams-1.0.4.jar",
+          "/home/filip/.cache/in-the-loop/readiness/bundles/58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f/m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar",
+          "/home/filip/.cache/in-the-loop/readiness/work/58d72512b4ef6068-5224ce10/out-1/artifacts/fix/reactor-core-3.8.10-SNAPSHOT.jar"
+        ],
+        "workTree": "the task's own, as each round leaves it for the next"
+      }
+    },
+    "steps": [
+      {
+        "name": "Open the pinned JDK after checking the retained archives",
+        "run": "\"$HOME/.sdkman/candidates/java/25.0.5.0+8-tem/bin/java\" -version",
+        "exitCode": 0,
+        "seconds": 0.1,
+        "logStart": 61,
+        "logEnd": 251
+      }
+    ],
+    "round": 1,
+    "log": "/srv/in-the-loop/proof-data/work/20261213-144918-resolve-397fdf4bfd89-open-retained-paire/20261213-144918-resolve-397fdf4bfd89-open-retained-paire.001.aef1e5/resolution/397fdf4bfd8978b9-b3aadf15/consumer-1.log",
+    "outputs": []
+  },
+  "rounds": [
+    {
+      "n": 1,
+      "fetched": [],
+      "missing": [],
+      "result": "passed",
+      "offlineSeconds": 0.1,
+      "askedNew": 0
+    }
+  ],
+  "fetch": {
+    "files": 0,
+    "bytes": 0,
+    "seconds": 0,
+    "reused": 0,
+    "reusedBytes": 0,
+    "outside": {
+      "files": 0,
+      "bytes": 0
+    },
+    "doorAsked": {
+      "questions": 0,
+      "outside": 0
+    },
+    "unlistedMode": "warn",
+    "unlisted": [],
+    "redirects": [],
+    "downloadWaitSeconds": 0
+  },
+  "base": {
+    "path": "/usr/share/base-files",
+    "without": [],
+    "reconstructed": false,
+    "why": "Give the isolated caller only the previously verified runtime, offline inventories and JDK. No resolution of project dependencies."
+  },
+  "reads": [
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "verified": true,
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "files": 399,
+      "bytes": 316636509
+    },
+    {
+      "path": "~/.cache/in-the-loop/readiness/work/58d72512b4ef6068-5224ce10/out-1/artifacts-parent.json",
+      "verified": true,
+      "sha256": "3385cfe29edeb0fa2038922d864d169d36f93a487b62934179657473b31a3f80",
+      "files": 1,
+      "bytes": 128590
+    },
+    {
+      "path": "~/.cache/in-the-loop/readiness/work/58d72512b4ef6068-5224ce10/out-1/artifacts-fix.json",
+      "verified": true,
+      "sha256": "2e2a41ed8b0e236495d2447c4d75636d4dfdff857f27c5813b5880aac6535692",
+      "files": 1,
+      "bytes": 128587
+    },
+    {
+      "path": "~/.cache/in-the-loop/readiness/work/58d72512b4ef6068-5224ce10/out-1/artifacts/parent/reactor-core-3.8.10-SNAPSHOT.jar",
+      "verified": true,
+      "sha256": "7462788ecc32df4ce9376951e95dd6d6ed69ce5c88127f2f059f1b2e2ce10d05",
+      "files": 1,
+      "bytes": 1938836
+    },
+    {
+      "path": "~/.cache/in-the-loop/readiness/bundles/58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f/m2/org/reactivestreams/reactive-streams/1.0.4/reactive-streams-1.0.4.jar",
+      "verified": true,
+      "sha256": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28",
+      "files": 1,
+      "bytes": 11640
+    },
+    {
+      "path": "~/.cache/in-the-loop/readiness/bundles/58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f/m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar",
+      "verified": true,
+      "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66",
+      "files": 1,
+      "bytes": 3064
+    },
+    {
+      "path": "~/.cache/in-the-loop/readiness/work/58d72512b4ef6068-5224ce10/out-1/artifacts/fix/reactor-core-3.8.10-SNAPSHOT.jar",
+      "verified": true,
+      "sha256": "eb4e5b968fcba288ae4f81c8452a177e3ab651a66f169cd4f2dfaf23e05f73f9",
+      "files": 1,
+      "bytes": 1939218
+    }
+  ],
+  "resolvedBy": {
+    "job": "20261213-144918-resolve-397fdf4bfd89-open-retained-paire",
+    "host": "claude-vm"
+  },
+  "startedAt": "2026-12-13T14:50:52+00:00",
+  "at": "2026-12-13T14:50:53+00:00",
+  "attempts": [],
+  "starts": {
+    "fetchRun": 0,
+    "offline": 1
+  },
+  "resolution": {
+    "rounds": 1,
+    "fetchRuns": 0,
+    "ceiling": 50,
+    "ceilingFrom": "the resolver's backstop",
+    "askedNew": [
+      0
+    ],
+    "stopped": "ran-through",
+    "why": "round 1 ran through with no network and asked for nothing new"
+  },
+  "disk": {
+    "peakBytes": 36864,
+    "endBytes": 36864,
+    "samples": 2,
+    "seconds": 15.0,
+    "of": "the resolution's work folder and what it staged",
+    "bundleBytes": 8192
+  }
+}

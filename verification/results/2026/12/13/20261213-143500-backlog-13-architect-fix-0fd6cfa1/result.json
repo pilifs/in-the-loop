@@ -1,0 +1,469 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261213-143500-backlog-13-architect-fix-0fd6cfa1",
+  "title": "Gradle #39630 fix cache producer and three clean-output trials",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 12m00s, peak 11.0 GiB (estimated 40m00s, 11.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (Measure original tasks) exited 1, expected 0",
+    "step 1 (Measure original tasks) was held back 29m46s by its 4-CPU quota in 12m00s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/13/20261213-143500-backlog-13-architect-fix-0fd6cfa1.json",
+    "sha256": "a7020a0f4fad61f799df800ce949fe16d133696a98fca8e3ecb14babb7940ab6",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261213-143500-backlog-13-architect-fix-0fd6cfa1",
+      "title": "Gradle #39630 fix cache producer and three clean-output trials",
+      "description": "Measure the original checkBinaryCompatibility and checkSinceForNonPublicApi on one pinned checkout with private cache, closed Ivy door and strict verification. Compare a timestamp-only resource change, a class member change and an independent relocation.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "gradle:build-cache"
+        ]
+      },
+      "expected": "Task cache keys, execution and transfer states, declared outputs and inspected member digests on all four trials.",
+      "case": "pr-gradle-39630-4cab6529071b",
+      "batch": {
+        "id": "backlog-13-architecture",
+        "row": "fix",
+        "work": "0fd6cfa17e55d102d22c5c2047a8f00e98d5ee826a549e731f0fa55d3fb57323"
+      },
+      "submitted": {
+        "at": "2026-12-13T14:35:00Z"
+      },
+      "needs": [
+        {
+          "readiness": "2f1731b20a445d7f80efe1eaf2b92cb2ced7917da12970ee46b817493668e332"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "git"
+      ],
+      "resources": {
+        "cpus": 4,
+        "memory": "11G",
+        "disk": "18G",
+        "duration": "40m",
+        "timeout": "80m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Measure original tasks",
+          "phase": "other",
+          "run": "python3 verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/assessments/backlog-13-v1/architecture.py fix"
+        }
+      ],
+      "outputs": [
+        "verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/assessments/backlog-13-v1/runs"
+      ],
+      "format": 4
+    }
+  },
+  "sourceCommit": "286292e14bc7f7829bbb59c4c6232a94f3c7d92d",
+  "runnerRoles": {
+    "source": "286292e14bc7f7829bbb59c4c6232a94f3c7d92d",
+    "requiredLevel": 4,
+    "capabilities": [
+      "door.content",
+      "door.ivy",
+      "door.pins",
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "4b57efdb0d5865802299b3e0ff34524abcb4935b",
+        "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "2f1731b20a445d7f80efe1eaf2b92cb2ced7917da12970ee46b817493668e332",
+          "bundleDigest": "3f3651e3747ee2f7f4594a1c4c211e1af128d96a168e534f01a3f6d00900d687",
+          "resolvedBy": {
+            "job": "20261204-035202-resolve-2f1731b20a44-gradle-39630-build",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "4b57efdb0d5865802299b3e0ff34524abcb4935b",
+        "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-13T14:37:51+00:00",
+  "finishedAt": "2026-12-13T14:50:22+00:00",
+  "wallSeconds": 751.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2967799,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+      "commit": "4b57efdb0d5865802299b3e0ff34524abcb4935b",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 17716740096,
+    "timeoutSeconds": 4800.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 11811160064,
+    "durationSeconds": 2400.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 11763572736,
+    "wallSeconds": 720.5,
+    "cpuSeconds": 2479.7,
+    "memoryOfEstimate": 1.0,
+    "durationOfEstimate": 0.3
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Measure original tasks",
+      "run": "python3 verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/assessments/backlog-13-v1/architecture.py fix",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 4800.0,
+      "cancelled": false,
+      "wallSeconds": 720.462,
+      "cpuSeconds": 2479.707,
+      "cpuThrottledSeconds": 1786.848,
+      "peakMemoryBytes": 11763572736,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-measure-original-tasks.log",
+        "lines": 17,
+        "bytes": 1839,
+        "sha256": "43e468caaa4600d2a0c0afa71a6e2d61a102fdd075d51c4f76375de2f178220f",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "input",
+        "producer",
+        "Traceback (most recent call last):",
+        "  File \"/srv/in-the-loop/proof-data/work/20261213-143500-backlog-13-architect-fix-0fd6cfa1/20261213-143500-backlog-13-architect-fix-0fd6cfa1.001.34f771/work/verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/assessments/backlog",
+        "    run(side, Path(scratch), record, save)",
+        "    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/srv/in-the-loop/proof-data/work/20261213-143500-backlog-13-architect-fix-0fd6cfa1/20261213-143500-backlog-13-architect-fix-0fd6cfa1.001.34f771/work/verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/assessments/backlog",
+        "    folder, row = build(trial, ['-x', ':base-services:jar', '--continue', *(PREFIX + t for t in TASKS)])",
+        "                  ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/srv/in-the-loop/proof-data/work/20261213-143500-backlog-13-architect-fix-0fd6cfa1/20261213-143500-backlog-13-architect-fix-0fd6cfa1.001.34f771/work/verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/assessments/backlog",
+        "    raise ValueError(stage + ' failed ' + (reason or text[-1400:])[:1400])",
+        "ValueError: producer failed ",
+        "Execution failed for task ':distributions-full:implementationPluginsManifest' (registered by plugin 'gradlebuild.distributions').",
+        "> Error while evaluating property 'core' of task ':distributions-full:implementationPluginsManifest'.",
+        "   > Querying the mapped value of provider(java.util.Set) before task ':base-services:jar' has completed is not supported",
+        "",
+        ""
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/assessments/backlog-13-v1/runs/20261213-143500-backlog-13-architect-fix-0fd6cfa1/result.json",
+      "change": "added",
+      "bytes": 2486,
+      "sha256": "93f3bda4b780cfef51bdf8bd65daf169ae05341e1b2819d7ac2ff5eae141e22a",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-13T14:56:21+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/assessments/backlog-13-v1/runs/20261213-143500-backlog-13-architect-fix-0fd6cfa1/result.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "bfb654a9a883763f470e6b784e40a785baa307b928ce92f2c9ff1d74d8bc3b35",
+    "disk": {
+      "resultBytes": 86016,
+      "retainedBytes": 3461582848
+    }
+  },
+  "attempt": {
+    "id": "20261213-143500-backlog-13-architect-fix-0fd6cfa1.001.34f771",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261213-143500-backlog-13-architect-fix-0fd6cfa1/001-34f771",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "2f1731b20a445d7f80efe1eaf2b92cb2ced7917da12970ee46b817493668e332",
+      "view": "/srv/in-the-loop/proof-data/work/20261213-143500-backlog-13-architect-fix-0fd6cfa1/20261213-143500-backlog-13-architect-fix-0fd6cfa1.001.34f771/readiness/2f1731b20a445d7f",
+      "env": "PCR_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261213-143500-backlog-13-architect-fix-0fd6cfa1/20261213-143500-backlog-13-architect-fix-0fd6cfa1.001.34f771/readiness/2f1731b20a445d7f/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261213-143500-backlog-13-architect-fix-0fd6cfa1/20261213-143500-backlog-13-architect-fix-0fd6cfa1.001.34f771/readiness/2f1731b20a445d7f/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261213-143500-backlog-13-architect-fix-0fd6cfa1/20261213-143500-backlog-13-architect-fix-0fd6cfa1.001.34f771/readiness/2f1731b20a445d7f/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "3f3651e3747ee2f7f4594a1c4c211e1af128d96a168e534f01a3f6d00900d687",
+      "receiptAt": "2026-12-04T04:39:02+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/gradle.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+          "verified": true,
+          "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7",
+          "files": 407,
+          "bytes": 205694412
+        },
+        {
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "verified": true,
+          "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "files": 454,
+          "bytes": 332654293
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261204-035202-resolve-2f1731b20a44-gradle-39630-build",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 30.3,
+  "declared": [
+    {
+      "path": "verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/assessments/backlog-13-v1/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-143500-backlog-13-architect-fix-0fd6cfa1.001.34f771"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "Measure original tasks",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 171.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 751.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 30.3,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 720.5,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 2479.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 720.5
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-13T14:36:49+00:00",
+      "seenAt": "2026-12-13T14:37:48+00:00",
+      "admittedAt": "2026-12-13T14:37:51+00:00",
+      "startedAt": "2026-12-13T14:37:51+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 59.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 3.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261213T145022Z-363179e47ccd7fa6",
+      "outputs": "20261213T145022Z-389845a12a853c18",
+      "diff": "20261213T145022Z-411386b2b7b2f457",
+      "workdir": "20261213T145125Z-556017e044d4204e"
+    }
+  },
+  "storage": {
+    "allocation": "20261213-143500-backlog-13-architect-fix-0fd6cfa1.001.34f771",
+    "generation": "7430cb65c29c7a0b363acba1bb3075f4",
+    "access": "ordinary",
+    "review": {
+      "members": 31,
+      "bytes": 177455,
+      "allocation": "f2e78ceccee58d4477131bd623c64da2",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 19327352832,
+    "freeAtStartBytes": 324778012672,
+    "peakBytes": 7337594880,
+    "endBytes": 3461566464,
+    "retainedBytes": 3461566464,
+    "samples": 35,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 7337578496,
+        "bytes": 3461545984,
+        "inodes": 146525
+      }
+    }
+  }
+}

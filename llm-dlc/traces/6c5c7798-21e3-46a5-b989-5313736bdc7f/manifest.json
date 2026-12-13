@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-13T14:53:46.272Z",
-  "duration_seconds": 2409980,
+  "ended": "2026-12-13T14:55:15.824Z",
+  "duration_seconds": 2410069,
   "stats": {
     "turns": 4016,
-    "api_calls": 17720,
-    "tool_calls": 15421,
+    "api_calls": 17722,
+    "tool_calls": 15422,
     "tool_errors": 156,
     "compactions": 42,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 43902,
-      "output_tokens": 7217695,
-      "cache_read_input_tokens": 5613909175,
-      "cache_creation_input_tokens": 25388172
+      "input_tokens": 43906,
+      "output_tokens": 7218649,
+      "cache_read_input_tokens": 5614333094,
+      "cache_creation_input_tokens": 25389679
     }
   },
   "tools": {
-    "Bash": 14803,
+    "Bash": 14804,
     "SendMessage": 298,
     "Edit": 96,
     "ToolSearch": 51,
@@ -701,24 +701,24 @@
     {
       "index": 42,
       "started": "2026-12-13T13:24:56.913Z",
-      "ended": "2026-12-13T14:53:46.272Z",
+      "ended": "2026-12-13T14:55:15.824Z",
       "turns": 18,
-      "api_calls": 82,
+      "api_calls": 84,
       "usage": {
-        "input_tokens": 202,
-        "output_tokens": 38645,
-        "cache_read_input_tokens": 13308422,
-        "cache_creation_input_tokens": 197653
+        "input_tokens": 206,
+        "output_tokens": 39599,
+        "cache_read_input_tokens": 13732341,
+        "cache_creation_input_tokens": 199160
       },
-      "peak_context_tokens": 211387
+      "peak_context_tokens": 212894
     }
   ],
   "log": {
-    "sha256": "37d6a1c81ff3764ed557ab52b5741f2912b7e7ea812fa28ad682325cc3765e58",
-    "bytes": 283761674,
-    "lines": 165591,
-    "gzip_bytes": 45266469,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/37d6a1c81ff3764ed557ab52b5741f2912b7e7ea812fa28ad682325cc3765e58.jsonl.gz"
+    "sha256": "5b11afa0179891c7e573d83bc0afc242bbbc12b78e37756fb5ced004f20d6c5e",
+    "bytes": 283797197,
+    "lines": 165612,
+    "gzip_bytes": 45272453,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/5b11afa0179891c7e573d83bc0afc242bbbc12b78e37756fb5ced004f20d6c5e.jsonl.gz"
   },
   "subagents": [
     {
@@ -50933,6 +50933,14 @@
       "summary": "Accept gRPC's r8 pins as trust-on-first-use and close VF-105",
       "body": "The user decided on 2026-12-13, asked by the brief queue's watcher, to accept the two r8 8.1.44 pins (POM and JAR, first received from Google's r8 releases bucket, which publishes no checksums) as they are, without an independent check or removing the include. Both pins' judgment in jobs/profiles/grpc/grpc-java.json now carries the acceptance, and the profile still passes template.profile_problems. VF-105 is closed with the decision, which lifts gRPC #13083's hold for a later pass.",
       "log_sha256": "37d6a1c81ff3764ed557ab52b5741f2912b7e7ea812fa28ad682325cc3765e58"
+    },
+    {
+      "change_id": "wkmpvnktosnppxkllusztotqwnkvlkpz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 3 job(s)",
+      "body": "Outputs applied for 2 of the 3 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261213-143500-backlog-13-architect-fix-0fd6cfa1: failed: 1 failed step(s) in 12m00s, peak 11.0 GiB (estimated 40m00s, 11.0 GiB); 1 output file(s) changed 20261213-144918-resolve-397fdf4bfd89-open-retained-paire: passed: 1 passed step(s) in 0.6s, peak 44.5 MiB (estimated 20m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261213-144918-resolve-696adb6c2648-read-the-pinned-loc: passed: 1 passed step(s) in 0.4s, peak 30.8 MiB (estimated 20m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the proof-backlog-sweep run, which keeps the queue while the run is under way.",
+      "log_sha256": "5b11afa0179891c7e573d83bc0afc242bbbc12b78e37756fb5ced004f20d6c5e"
     }
   ],
   "logs": {
@@ -58002,6 +58010,12 @@
       "bytes": 265840877,
       "lines": 155765,
       "gzip_bytes": 42187529,
+      "url": null
+    },
+    "5b11afa0179891c7e573d83bc0afc242bbbc12b78e37756fb5ced004f20d6c5e": {
+      "bytes": 283797197,
+      "lines": 165612,
+      "gzip_bytes": 45272453,
       "url": null
     },
     "5b1881f02c4703770b3dcdec0424b34ab4db1e04cdbfcf6c342b617ea9351488": {

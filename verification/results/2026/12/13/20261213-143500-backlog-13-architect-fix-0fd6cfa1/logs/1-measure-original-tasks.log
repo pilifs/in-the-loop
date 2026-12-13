@@ -1,0 +1,17 @@
+input
+producer
+Traceback (most recent call last):
+  File "/srv/in-the-loop/proof-data/work/20261213-143500-backlog-13-architect-fix-0fd6cfa1/20261213-143500-backlog-13-architect-fix-0fd6cfa1.001.34f771/work/verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/assessments/backlog-13-v1/architecture.py", line 195, in <module>
+    run(side, Path(scratch), record, save)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/in-the-loop/proof-data/work/20261213-143500-backlog-13-architect-fix-0fd6cfa1/20261213-143500-backlog-13-architect-fix-0fd6cfa1.001.34f771/work/verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/assessments/backlog-13-v1/architecture.py", line 149, in run
+    folder, row = build(trial, ['-x', ':base-services:jar', '--continue', *(PREFIX + t for t in TASKS)])
+                  ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/in-the-loop/proof-data/work/20261213-143500-backlog-13-architect-fix-0fd6cfa1/20261213-143500-backlog-13-architect-fix-0fd6cfa1.001.34f771/work/verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/assessments/backlog-13-v1/architecture.py", line 125, in build
+    raise ValueError(stage + ' failed ' + (reason or text[-1400:])[:1400])
+ValueError: producer failed 
+Execution failed for task ':distributions-full:implementationPluginsManifest' (registered by plugin 'gradlebuild.distributions').
+> Error while evaluating property 'core' of task ':distributions-full:implementationPluginsManifest'.
+   > Querying the mapped value of provider(java.util.Set) before task ':base-services:jar' has completed is not supported
+
+

@@ -1,0 +1,168 @@
+{
+  "schema": "itl-readiness-receipt/v1",
+  "key": "696adb6c264872553c6a11ccb20a9002736159d9aa83a6b130a3ce85f3bbcdd3",
+  "operation": {
+    "schema": "itl-readiness-operation/v1",
+    "title": "Read the pinned local Codec trees and the JDK 25.0.5 compiler for example 109",
+    "consumer": "backlog-13-hex",
+    "describes": {
+      "task": "read-hex",
+      "revisions": {
+        "parent": "87f6aa2818836998528ff4b0d1ea35545a800ee5",
+        "fix": "43a9aa663c1b10b32a7cc6bbc1eccc10bba5f9be"
+      }
+    },
+    "level": "readable",
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "Use only existing Git objects and the held toolchain."
+    },
+    "view": {
+      "env": "HEX_VIEW"
+    },
+    "reads": [
+      "~/.cache/in-the-loop/git-mirrors/commons-codec.git",
+      {
+        "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+        "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+      }
+    ],
+    "task": {
+      "steps": [
+        {
+          "name": "Confirm the two local objects",
+          "run": "set -eu\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/commons-codec.git\" cat-file -e 87f6aa2818836998528ff4b0d1ea35545a800ee5^{commit}\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/commons-codec.git\" cat-file -e 43a9aa663c1b10b32a7cc6bbc1eccc10bba5f9be^{commit}"
+        }
+      ]
+    },
+    "repositories": []
+  },
+  "level": "readable",
+  "state": "ready",
+  "stage": null,
+  "outcome": "ready",
+  "why": null,
+  "bundle": {
+    "path": "/home/filip/.cache/in-the-loop/readiness/bundles/696adb6c264872553c6a11ccb20a9002736159d9aa83a6b130a3ce85f3bbcdd3",
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "files": []
+  },
+  "offline": {
+    "network": {
+      "mode": "none",
+      "enforced": true,
+      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+      "probe": {
+        "interfaces": [
+          "lo"
+        ],
+        "connect": "OSError: Network is unreachable",
+        "lookup": "gaierror: Temporary failure in name resolution",
+        "processes": 2,
+        "sockets": []
+      },
+      "alone": {
+        "home": "empty, of this run",
+        "tmp": "empty, of this run",
+        "reads": [
+          "/usr/share/base-files",
+          "/home/filip/.cache/in-the-loop/readiness/staging/696adb6c26487255-c9f8a619",
+          "/home/filip/.cache/in-the-loop/git-mirrors/commons-codec.git",
+          "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem"
+        ],
+        "workTree": "the task's own, as each round leaves it for the next"
+      }
+    },
+    "steps": [
+      {
+        "name": "Confirm the two local objects",
+        "run": "set -eu\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/commons-codec.git\" cat-file -e 87f6aa2818836998528ff4b0d1ea35545a800ee5^{commit}\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/commons-codec.git\" cat-file -e 43a9aa663c1b10b32a7cc6bbc1eccc10bba5f9be^{commit}",
+        "exitCode": 0,
+        "seconds": 0.0,
+        "logStart": 34,
+        "logEnd": 34
+      }
+    ],
+    "round": 1,
+    "log": "/srv/in-the-loop/proof-data/work/20261213-144918-resolve-696adb6c2648-read-the-pinned-loc/20261213-144918-resolve-696adb6c2648-read-the-pinned-loc.001.7a548a/resolution/696adb6c26487255-f34405aa/consumer-1.log",
+    "outputs": []
+  },
+  "rounds": [
+    {
+      "n": 1,
+      "fetched": [],
+      "missing": [],
+      "result": "passed",
+      "offlineSeconds": 0.0,
+      "askedNew": 0
+    }
+  ],
+  "fetch": {
+    "files": 0,
+    "bytes": 0,
+    "seconds": 0,
+    "reused": 0,
+    "reusedBytes": 0,
+    "outside": {
+      "files": 0,
+      "bytes": 0
+    },
+    "doorAsked": {
+      "questions": 0,
+      "outside": 0
+    },
+    "unlistedMode": "warn",
+    "unlisted": [],
+    "redirects": [],
+    "downloadWaitSeconds": 0
+  },
+  "base": {
+    "path": "/usr/share/base-files",
+    "without": [],
+    "reconstructed": false,
+    "why": "Use only existing Git objects and the held toolchain."
+  },
+  "reads": [
+    {
+      "path": "~/.cache/in-the-loop/git-mirrors/commons-codec.git",
+      "verified": false
+    },
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "verified": true,
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "files": 399,
+      "bytes": 316636509
+    }
+  ],
+  "resolvedBy": {
+    "job": "20261213-144918-resolve-696adb6c2648-read-the-pinned-loc",
+    "host": "claude-vm"
+  },
+  "startedAt": "2026-12-13T14:50:52+00:00",
+  "at": "2026-12-13T14:50:52+00:00",
+  "attempts": [],
+  "starts": {
+    "fetchRun": 0,
+    "offline": 1
+  },
+  "resolution": {
+    "rounds": 1,
+    "fetchRuns": 0,
+    "ceiling": 50,
+    "ceilingFrom": "the resolver's backstop",
+    "askedNew": [
+      0
+    ],
+    "stopped": "ran-through",
+    "why": "round 1 ran through with no network and asked for nothing new"
+  },
+  "disk": {
+    "peakBytes": 36864,
+    "endBytes": 36864,
+    "samples": 2,
+    "seconds": 15.0,
+    "of": "the resolution's work folder and what it staged",
+    "bundleBytes": 8192
+  }
+}
