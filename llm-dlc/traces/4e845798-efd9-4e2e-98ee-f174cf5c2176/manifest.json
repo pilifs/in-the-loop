@@ -1238,32 +1238,32 @@
     },
     {
       "change_id": "mnsssokywkwvkynzyntomtkqxkkozvyw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b1f898e966da155328bf307d567784f9e5e01690",
+      "immutable": true,
       "summary": "Change the settings of 17-one-session-per-brief-phase on the brief queue",
       "body": "`brief_queue.py set 17-one-session-per-brief-phase`: {\"holdAfter\": \"yes\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "66c7858e8cf89d2e380b50537e95b7447113f3442d56883ecf679b702d8a9917"
     },
     {
       "change_id": "qznpyxkuvuoomrqyywupyxponyqtuukz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "58e6e0815e18b24f4220468c11700132c8c984c1",
+      "immutable": true,
       "summary": "Add non-blocking pre-landing review fixer phase for product briefs",
       "body": "Add a configurable pre-landing fixer / review phase (single_run.py review and brief_queue.py review-start before domain-land) enabled by default for product briefs with opposing-family model selection:\n\n- Opposing-family defaults (review=auto in brief-kinds.json for kind=product): Antigravity Gemini 4 Neon at xhigh effort for Claude Code / Codex domain sessions, or Codex Astra 6.2 at max effort for Gemini domain sessions, with persistent per-client review sessions (sessionHistory.review), handover compaction at 450k (reviewHandover=compact), and a 1-cycle default cap (reviewCycles=1). Every field (reviewClient, review, reviewEffort, reviewSession, reviewCycles, reviewHandover, reviewCompactAt, reviewFirst, reviewContinue) is overridable per kind, per entry, or via CLI flags (including --no-review / review=none to skip); Proof Workflow phases force review=none.\n- Non-blocking pre-landing execution: runs directly in the domain run's unlanded workspace without resetting it (preserving ancestor checks in single_run.py and writer_runs.py), skips intermediate await-round pauses and zero-commit workspaces, and never blocks landing on launch failure, non-zero exit/sign-in, or leftover uncommitted edits (saving any partial diff to uncommitted-from-review.diff and restoring @ before landing).\n- Brief notes & mirroring: fixer updates ## Review & Fixer Notes in the repo brief copy using llm-dlc/loops/review-agent-template.md, lands once with domain commits, and brief_queue.py mirrors the section back to the external source brief if present.\n- Docs & orchestration skill: added .claude/skills/orchestrate-run/review.md and updated SKILL.md, queue.md, and ARCHITECTURE.md.\n\nVerified with:\n- PYTHONPATH=llm-dlc/tools python3 -m unittest test_review_phase (12/12 OK)\n- PYTHONPATH=llm-dlc/tools python3 -m unittest test_single_run test_brief_queue test_writer_runs (116/116 OK)\n- PYTHONPATH=llm-dlc/tools python3 -m unittest test_queue_kinds test_queue_state test_architecture test_retired (50/50 OK)\n- PYTHONPATH=llm-dlc/tools python3 -m unittest test_round_handoff.WhatAReviewOfTheTurnRulesFound.test_a_views_pin_ends_when_its_round_is_abandoned_and_a_staged_round_pins_from_its_parents_own_checkout (1/1 OK)\n- python3 lib/tools/test_costs.py lint (0 problems)\n- python3 lib/tools/test_costs.py run --changed --tier unit (101/101 files, 1,471 tests OK)",
       "log_sha256": "ae6c9d27eb437b792f3a2cee51720f43b65e81b9aa8558b07d0d3c55d0d2b221"
     },
     {
       "change_id": "movkovnzknskuzmxtpswvlyntmpknost",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9522b0fdb93c5323feaed4cb0961b8c6e5f666bd",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261212-231629-rehearse-whole-brief-phase-barriers-and-acd81b25559c: failed: 1 failed step(s) in 0.6s, peak 55.4 MiB (estimated 3m00s, 2.0 GiB); not fulfilled: required output verification/experiments/brief-phases/barriers.json is not there (missing) (and 1 more) Collected by the watcher of the 17-one-session-per-brief-phase run, which keeps the queue while the run is under way.",
       "log_sha256": "04905aa91b180661da96188d0217de68e48db1b636340bc385186c7dfe01f61b"
     },
     {
       "change_id": "ylszuwqxtvynurmtlrqvrysqmsoyxoyr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "fceaf569adb2e71fc35c1943ec032e9613517ab9",
+      "immutable": true,
       "summary": "Replace deprecated unsandboxed() agy permission rules with command()",
       "body": "Antigravity CLI rejects unsandboxed(...) permission rules as invalid, ignores them, and emits a startup warning recommending command(...) instead. Updated llm-dlc/tools/agy_client.py:agy_settings() to emit command(...) allow rules for sync.py (commit, check, sync, allow propose) and jobs/pipeline.py (submit, status, wait) in headless agy sessions, and added assertions in llm-dlc/tools/test_agy.py verifying that writable agy_settings emits those command(...) rules, read-only omits them, and no deprecated unsandboxed(...) rules are emitted. Also updated the host's ~/.gemini/antigravity-cli/settings.json in the same way so interactive agy sessions start without the warning.\n\nVerified with python3 -B llm-dlc/tools/test_agy.py (15/15), python3 -B llm-dlc/tools/test_architecture.py (6/6), python3 lib/tools/test_costs.py lint (agreed), python3 llm-dlc/tools/agent_client.py instructions --client agy (0 problems), and python3 lib/tools/test_costs.py run --changed (85/88 targets, 1,564 tests passed in sandbox; the 3 bwrap/loopback targets jobs/test_view.py, llm-dlc/tools/test_artifacts.py, and verification/test_workflow_replay.py passed outside the sandbox for 88/88 total).",
       "log_sha256": "04905aa91b180661da96188d0217de68e48db1b636340bc385186c7dfe01f61b"

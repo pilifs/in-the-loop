@@ -12,20 +12,20 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-13T00:30:10.537Z",
-  "duration_seconds": 2358164,
+  "ended": "2026-12-13T00:30:41.281Z",
+  "duration_seconds": 2358195,
   "stats": {
     "turns": 3872,
-    "api_calls": 17160,
+    "api_calls": 17161,
     "tool_calls": 14962,
     "tool_errors": 152,
     "compactions": 40,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 42492,
-      "output_tokens": 6991898,
-      "cache_read_input_tokens": 5447198176,
-      "cache_creation_input_tokens": 24709343
+      "input_tokens": 42494,
+      "output_tokens": 6992586,
+      "cache_read_input_tokens": 5447635512,
+      "cache_creation_input_tokens": 24710161
     }
   },
   "tools": {
@@ -672,24 +672,24 @@
     {
       "index": 40,
       "started": "2026-12-11T20:24:14.623Z",
-      "ended": "2026-12-13T00:30:10.537Z",
+      "ended": "2026-12-13T00:30:41.281Z",
       "turns": 36,
-      "api_calls": 308,
+      "api_calls": 309,
       "usage": {
-        "input_tokens": 694,
-        "output_tokens": 162774,
-        "cache_read_input_tokens": 85692718,
-        "cache_creation_input_tokens": 686670
+        "input_tokens": 696,
+        "output_tokens": 163462,
+        "cache_read_input_tokens": 86130054,
+        "cache_creation_input_tokens": 687488
       },
-      "peak_context_tokens": 437338
+      "peak_context_tokens": 438156
     }
   ],
   "log": {
-    "sha256": "9da63d15b988f9cd711f9a4aa3d5efb5b23b7361a8005580e032ee16bc76e2c3",
-    "bytes": 272972928,
-    "lines": 159607,
-    "gzip_bytes": 43391113,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/9da63d15b988f9cd711f9a4aa3d5efb5b23b7361a8005580e032ee16bc76e2c3.jsonl.gz"
+    "sha256": "102bf79d5168f23c6295c5aa1b5561bbfbeb666b997910c87281348be30315db",
+    "bytes": 272991101,
+    "lines": 159616,
+    "gzip_bytes": 43393594,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/102bf79d5168f23c6295c5aa1b5561bbfbeb666b997910c87281348be30315db.jsonl.gz"
   },
   "subagents": [
     {
@@ -49811,152 +49811,152 @@
     },
     {
       "change_id": "mnsssokywkwvkynzyntomtkqxkkozvyw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b1f898e966da155328bf307d567784f9e5e01690",
+      "immutable": true,
       "summary": "Change the settings of 17-one-session-per-brief-phase on the brief queue",
       "body": "`brief_queue.py set 17-one-session-per-brief-phase`: {\"holdAfter\": \"yes\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "55cb0ba73f7918722dd70478b39f684862a3a1a19bb765f4f3410352d9febf98"
     },
     {
       "change_id": "movkovnzknskuzmxtpswvlyntmpknost",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9522b0fdb93c5323feaed4cb0961b8c6e5f666bd",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261212-231629-rehearse-whole-brief-phase-barriers-and-acd81b25559c: failed: 1 failed step(s) in 0.6s, peak 55.4 MiB (estimated 3m00s, 2.0 GiB); not fulfilled: required output verification/experiments/brief-phases/barriers.json is not there (missing) (and 1 more) Collected by the watcher of the 17-one-session-per-brief-phase run, which keeps the queue while the run is under way.",
       "log_sha256": "9cfff3f708d40a89d0c1ad3514cab8d917f513a0ec606529b1cb8dba3bbb615e"
     },
     {
       "change_id": "ylszuwqxtvynurmtlrqvrysqmsoyxoyr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "fceaf569adb2e71fc35c1943ec032e9613517ab9",
+      "immutable": true,
       "summary": "Replace deprecated unsandboxed() agy permission rules with command()",
       "body": "Antigravity CLI rejects unsandboxed(...) permission rules as invalid, ignores them, and emits a startup warning recommending command(...) instead. Updated llm-dlc/tools/agy_client.py:agy_settings() to emit command(...) allow rules for sync.py (commit, check, sync, allow propose) and jobs/pipeline.py (submit, status, wait) in headless agy sessions, and added assertions in llm-dlc/tools/test_agy.py verifying that writable agy_settings emits those command(...) rules, read-only omits them, and no deprecated unsandboxed(...) rules are emitted. Also updated the host's ~/.gemini/antigravity-cli/settings.json in the same way so interactive agy sessions start without the warning.\n\nVerified with python3 -B llm-dlc/tools/test_agy.py (15/15), python3 -B llm-dlc/tools/test_architecture.py (6/6), python3 lib/tools/test_costs.py lint (agreed), python3 llm-dlc/tools/agent_client.py instructions --client agy (0 problems), and python3 lib/tools/test_costs.py run --changed (85/88 targets, 1,564 tests passed in sandbox; the 3 bwrap/loopback targets jobs/test_view.py, llm-dlc/tools/test_artifacts.py, and verification/test_workflow_replay.py passed outside the sandbox for 88/88 total).",
       "log_sha256": "20c3b99ba30269da8e9b12973a66210fcbe956ba93ad3a24de8983f72bd99966"
     },
     {
       "change_id": "svnwpprqurtlvtkxrtvznpzskymrmluu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c9415efe74c6c97a8fbe5cdf434f2697ae2eb946",
+      "immutable": true,
       "summary": "Land main:9's pre-landing review phase for product briefs",
       "body": "Merges qznpyxku (58e6e0815e18) from the product-review-fixer workspace (agy, main:9), at the user's word (2026-12-12). It adds a non-blocking review and fixer phase that runs right before a product brief's domain landing (including entries already running, such as 17, once they finish). Review sessions are kept per client, skipped at intermediate await-round pauses and for zero-commit workspaces, and they never block landing: a failure is logged, noted for the user and the landing goes ahead. It also adds the review settings to the queue (kinds, schema, defaults), its template, and the orchestrate-run review page. The only conflict was 4e845798's trace manifest, regenerated. Of the tests chosen from the merge, 100 of 101 targets passed. The workflow replay differed in one recorded output, the queue defaults of hold-after-visibility, by exactly the nine new review settings. Its format-v1 overlay value was updated and all 25 cases match.",
       "log_sha256": "0d3e4012549d09a6ceba12259d53319d4b07462478213ccbadf7ec555dbcb70d"
     },
     {
       "change_id": "pqnvkstyxpuypzunstuvupmwwrvoprzy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c41bed12e7aa6d632d2f2aec74b1d7c988e2f32f",
+      "immutable": true,
       "summary": "Change the settings of durable-brief-records on the brief queue",
       "body": "`brief_queue.py set durable-brief-records`: {\"holdAfter\": \"yes\", \"session\": \"previous\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "cfaf17abc9ae1e375d614eeb0e47c05a37334ca41e596acd888af7d729136bf4"
     },
     {
       "change_id": "mwxpnkplootppxxptqunromkvtrvtokz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e7aaea996fe9dcc47f3fff5c64a96d44bdaaec4e",
+      "immutable": true,
       "summary": "Change the settings of merged-pr-effort-and-live-evaluation-2 on the brief queue",
       "body": "`brief_queue.py set merged-pr-effort-and-live-evaluation-2`: {\"session\": \"previous\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "155e7f5846ecb7d71c6b2a4909f2af217db89894ba5c6287d35c839c670f67d2"
     },
     {
       "change_id": "luryrtvzxxsqlpyrwlsvowtylswmxrmr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "fbf64565421b78a566860c5b0ab486834042e871",
+      "immutable": true,
       "summary": "Change the settings of the family merged-pr-effort-and-live-evaluation-2",
       "body": "{\"members.domain.session\": \"fresh\"}",
       "log_sha256": "607aa7d8018a9cc32c83188c3821b095c986a490b7aeac3c3a6e0debeaa9354b"
     },
     {
       "change_id": "nzoylzlypzqqymwonrvyspmotzyqyoso",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "dea9b3578ab21f85fbb345c844a4ce6ae66a3da8",
+      "immutable": true,
       "summary": "Change the settings of the kind pull-requests",
       "body": "`brief_queue.py defaults --kind pull-requests` changed what a brief or phase of the kind pull-requests is started with when nothing is given with its entry (llm-dlc/loops/brief-kinds.json): {\"model\": \"gpt-6.3-astra\", \"generate\": \"gpt-6.3-astra\"}; before, {\"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"session\": \"previous\", \"handover\": \"compact\", \"handoverCompactAt\": \"450k\", \"setup\": \"claude-opus-5-5\", \"setupEffort\": \"high\", \"prompt\": \"aspirational\", \"generateClient\": \"codex\", \"generate\": \"gpt-6.2-astra\", \"generateEffort\": \"ultra\", \"generateSession\": \"previous\", \"generateCompactAt\": \"600k\"}. An entry's own settings still stand over its kind's, and the queue's defaults under them.",
       "log_sha256": "786c3d09867049c1bb36023c36d623f689f2fb2a8236b5eda456f50486d88a87"
     },
     {
       "change_id": "rpuzwnzyzwltrnlrqxrvkoqpwvsyruuu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "50413892e994fd9f164bc677bd0352fdc3e9d773",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261212-234248-qualify-whole-brief-handoffs-with-the-pi-2ddf4a5b1c35: failed: 1 failed step(s) in 0.8s, peak 54.1 MiB (estimated 45.0s, 1.0 GiB); not fulfilled: required output verification/experiments/brief-phases/barriers.json is not there (missing) (and 1 more) Collected by the watcher of the 17-one-session-per-brief-phase run, which keeps the queue while the run is under way.",
       "log_sha256": "786c3d09867049c1bb36023c36d623f689f2fb2a8236b5eda456f50486d88a87"
     },
     {
       "change_id": "nymmqkpzlmyqurrqzqoyupywoynvntvk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "219c9a05ca6015ab79c1fb1466f504f424c9c572",
+      "immutable": true,
       "summary": "Change the settings of the kind proof-generate",
       "body": "`brief_queue.py defaults --kind proof-generate` changed what a brief or phase of the kind proof-generate is started with when nothing is given with its entry (llm-dlc/loops/brief-kinds.json): {\"generate\": \"gpt-6.3-astra\"}; before, {\"generateClient\": \"codex\", \"generate\": \"gpt-6.2-astra\", \"generateEffort\": \"ultra\", \"generateCompactAt\": \"600k\"}. An entry's own settings still stand over its kind's, and the queue's defaults under them.",
       "log_sha256": "786c3d09867049c1bb36023c36d623f689f2fb2a8236b5eda456f50486d88a87"
     },
     {
       "change_id": "nlsqxxtkvqzsolqlynmmntpnltvkvsky",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3d3ad7681271d6b23e3bcbf3f09813375b152433",
+      "immutable": true,
       "summary": "Change the settings of the kind proof-domain",
       "body": "`brief_queue.py defaults --kind proof-domain` changed what a brief or phase of the kind proof-domain is started with when nothing is given with its entry (llm-dlc/loops/brief-kinds.json): {\"model\": \"gpt-6.3-astra\"}; before, {\"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"prompt\": \"project\"}. An entry's own settings still stand over its kind's, and the queue's defaults under them.",
       "log_sha256": "52c40deec6f415aa28f6caf7b1c9a9327b3d859d2f776f01ba000ec0e98ba28d"
     },
     {
       "change_id": "nxuktklywswvoqttwmqvmmuwpkvtlmzr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2eab2c3f35b52357cf4a9028e72afa96e36d5eb9",
+      "immutable": true,
       "summary": "Change the settings of 17-one-session-per-brief-phase on the brief queue",
       "body": "`brief_queue.py set 17-one-session-per-brief-phase`: {\"model\": \"gpt-6.3-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "bb90ffcc253b7153374efda4d774c6deb21872f6d07684174b664642b0cd512c"
     },
     {
       "change_id": "ttszxzlyvxvulykkzovpomwsrwwousop",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "5fd4086f5048d2f6e31c2f2e60440bd3d981e4a2",
+      "immutable": true,
       "summary": "Change the settings of durable-brief-records on the brief queue",
       "body": "`brief_queue.py set durable-brief-records`: {\"model\": \"gpt-6.3-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "bb90ffcc253b7153374efda4d774c6deb21872f6d07684174b664642b0cd512c"
     },
     {
       "change_id": "mllownuyuvrwrxozmlylxuvuyskmmppk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0503597ede352a2a3caf76630881283dd6d02d10",
+      "immutable": true,
       "summary": "Change the settings of merged-pr-effort-and-live-evaluation-2 on the brief queue",
       "body": "`brief_queue.py set merged-pr-effort-and-live-evaluation-2`: {\"model\": \"gpt-6.3-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "bb90ffcc253b7153374efda4d774c6deb21872f6d07684174b664642b0cd512c"
     },
     {
       "change_id": "nqtmukspxyxlulqknsskkqrqoztmrrtk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ff154329bff58b8c13516cfc78ac5a8479891ca2",
+      "immutable": true,
       "summary": "Change the settings of in-the-loop-lean-live-hardening-5 on the brief queue",
       "body": "`brief_queue.py set in-the-loop-lean-live-hardening-5`: {\"model\": \"gpt-6.3-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "bb90ffcc253b7153374efda4d774c6deb21872f6d07684174b664642b0cd512c"
     },
     {
       "change_id": "nvrqxppnowtxowqooklszszmxpvpmykl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "5b65c3b4cf99d075afc157ac923688627fb2fe8e",
+      "immutable": true,
       "summary": "Change the settings of proof-follow-ups-brief on the brief queue",
       "body": "`brief_queue.py set proof-follow-ups-brief`: {\"model\": \"gpt-6.3-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "bb90ffcc253b7153374efda4d774c6deb21872f6d07684174b664642b0cd512c"
     },
     {
       "change_id": "qwksyuxlymummwzmntpsmqkwmnmtypzr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "fa3e8c4f6cf06d883e7ef92df379ea3430a377c0",
+      "immutable": true,
       "summary": "Change the settings of proof-backlog-sweep on the brief queue",
       "body": "`brief_queue.py set proof-backlog-sweep`: {\"model\": \"gpt-6.3-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "bb90ffcc253b7153374efda4d774c6deb21872f6d07684174b664642b0cd512c"
     },
     {
       "change_id": "kryksumvrolqrqtlumwvnyxmkuslwplo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "00ad2e774f0fe5073e1852b32fdd1fc9bc2c82b6",
+      "immutable": true,
       "summary": "Change the settings of apache-kafka-30-pr-project-affinity on the brief queue",
       "body": "`brief_queue.py set apache-kafka-30-pr-project-affinity`: {\"model\": \"gpt-6.3-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "bb90ffcc253b7153374efda4d774c6deb21872f6d07684174b664642b0cd512c"
     },
     {
       "change_id": "xxxyrvnnnysukvwttwtnszplppwpyzpx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ca69c946b1873402c9070b1fedc6698c14262baf",
+      "immutable": true,
       "summary": "Run Astra 6.3 wherever Astra 6.2 was the default, now that Codex 0.177.4 accepts it",
       "body": "At the user's word (2026-12-12: always 6.3, never 6.2, nothing else changed). main:2 upgraded Codex from 0.174.0 to 0.177.4, which accepts gpt-6.3-astra under the ChatGPT login. Probed on this machine: a new 6.3 thread answers, and a thread started on 6.2 and resumed with -m gpt-6.3-astra keeps its context. This reapplies tupvtvkw on top of later work: run_record.GENERATE_MODEL, queue_settings' domain model, agent_client.MODELS (Fable 5.2), the README equivalence line, and the review phase's opposing and codex defaults that main:9 had just landed (run_record.REVIEW_OPPOSING_GEMINI, REVIEW_CLIENT_DEFAULTS, ARCHITECTURE.md and the orchestrate-run review page). The kinds, the queue default and every queued entry that pinned 6.2 were moved with brief_queue.py defaults and set. Tests asserting the old default now assert 6.3. Replay baseline and overlay values change only where the difference is exactly the model, and all 25 cases match. The chosen tests passed, 89 of 89 (test_performance flaky, passed on retry).",
       "log_sha256": "22fc93f31c684fe384b9824a55cc295bc4e86c5e5b58e0c6d579b59ed020773f"
@@ -49968,6 +49968,14 @@
       "summary": "Change the settings of durable-brief-records on the brief queue",
       "body": "`brief_queue.py set durable-brief-records`: {\"client\": \"agy\", \"model\": \"gemini-4-neon\", \"effort\": \"xhigh\", \"session\": \"e8f44f09-b8e5-4866-bcdc-de8b1923af95\", \"holdAfter\": \"yes\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "9da63d15b988f9cd711f9a4aa3d5efb5b23b7361a8005580e032ee16bc76e2c3"
+    },
+    {
+      "change_id": "umptpnuvyplnkupxkxlpkptlktnkspmy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of in-the-loop-lean-live-hardening-5 on the brief queue",
+      "body": "`brief_queue.py set in-the-loop-lean-live-hardening-5`: {\"client\": \"agy\", \"model\": \"gemini-4-neon\", \"effort\": \"xhigh\", \"session\": \"e8f44f09-b8e5-4866-bcdc-de8b1923af95\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "102bf79d5168f23c6295c5aa1b5561bbfbeb666b997910c87281348be30315db"
     }
   ],
   "logs": {
@@ -51427,6 +51435,12 @@
       "lines": 85562,
       "gzip_bytes": 22092892,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/1024b77687824cb347ee753dd8ed9474dff12d4999ba2401c8e0e00ba5dd7850.jsonl.gz"
+    },
+    "102bf79d5168f23c6295c5aa1b5561bbfbeb666b997910c87281348be30315db": {
+      "bytes": 272991101,
+      "lines": 159616,
+      "gzip_bytes": 43393594,
+      "url": null
     },
     "102c3abc8e7e96996ce9983cbd1f50de889a4a8aeb177d5ba332691120adffc6": {
       "bytes": 110384322,
