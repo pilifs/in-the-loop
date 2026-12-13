@@ -50735,6 +50735,14 @@
       "summary": "Merge the single-agent run proof-follow-ups-brief into the line",
       "body": "The single-agent run proof-follow-ups-brief (session d338b519-2940-401f-ae58-7a6af38bc9dc) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "7eaee732506e0a5bed9668e2fc293f9ed93fb93438ff8ac74e6a428d66a1c70e"
+    },
+    {
+      "change_id": "zvvrlprstlpwulqwxktuprrwxzmyzvpt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the script inventory up to the landed scripts",
+      "body": "The landing of the workspace foundation-domain-streams left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/experiments/proof-follow-ups/inputs.py, verification/experiments/proof-follow-ups/witness.py, verification/setups/proof-follow-ups-tip/tip.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
+      "log_sha256": "7eaee732506e0a5bed9668e2fc293f9ed93fb93438ff8ac74e6a428d66a1c70e"
     }
   ],
   "logs": {
