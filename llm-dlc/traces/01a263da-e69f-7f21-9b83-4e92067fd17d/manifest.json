@@ -13,27 +13,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-11T06:47:00.510Z",
-  "ended": "2026-12-13T04:22:50.078Z",
-  "duration_seconds": 164150,
+  "ended": "2026-12-13T04:39:21.439Z",
+  "duration_seconds": 165141,
   "stats": {
     "turns": 11,
-    "api_calls": 1372,
-    "tool_calls": 3954,
-    "tool_errors": 100,
+    "api_calls": 1447,
+    "tool_calls": 4143,
+    "tool_errors": 102,
     "compactions": 8,
     "peak_context_tokens": 551049,
     "usage": {
-      "input_tokens": 2585803,
-      "output_tokens": 724205,
-      "cache_read_input_tokens": 324386944,
+      "input_tokens": 2615324,
+      "output_tokens": 747289,
+      "cache_read_input_tokens": 342738688,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2463,
-    "exec": 1281,
-    "apply_patch": 137,
-    "wait": 73
+    "Bash": 2569,
+    "exec": 1356,
+    "apply_patch": 144,
+    "wait": 73,
+    "sleep": 1
   },
   "files_touched": [
     ".claude/skills/orchestrate-run/queue.md",
@@ -42,6 +43,7 @@
     "jobs/pipeline.py",
     "jobs/setup.py",
     "jobs/test_setup.py",
+    "llm-dlc/loops/09-merged-pr-effort-and-live-evaluation-results.md",
     "llm-dlc/loops/17-one-session-per-brief-phase-results.md",
     "llm-dlc/loops/brief-generation-template.md",
     "llm-dlc/loops/in-the-loop-merge-intake-hardening-brief-results.md",
@@ -88,7 +90,9 @@
     "verification/experiments/merge-intake-hardening/register.py",
     "verification/experiments/merge-intake-hardening/replay.py",
     "verification/experiments/merge-intake-hardening/windows.json",
+    "verification/experiments/merged-pr-effort/calibration.py",
     "verification/experiments/merged-pr-effort/cohort.py",
+    "verification/experiments/merged-pr-effort/evaluate.py",
     "verification/experiments/merged-pr-effort/protocol.md",
     "verification/experiments/merged-pr-effort/spend.py",
     "~/.cache/in-the-loop/agent-tmp/d338b519-2940-401f-ae58-7a6af38bc9dc/brief17-results-draft.md",
@@ -219,24 +223,24 @@
     {
       "index": 8,
       "started": "2026-12-13T00:35:40.189Z",
-      "ended": "2026-12-13T04:22:50.078Z",
+      "ended": "2026-12-13T04:39:21.439Z",
       "turns": 2,
-      "api_calls": 97,
+      "api_calls": 172,
       "usage": {
-        "input_tokens": 229643,
-        "output_tokens": 40800,
-        "cache_read_input_tokens": 14313344,
+        "input_tokens": 259164,
+        "output_tokens": 63884,
+        "cache_read_input_tokens": 32665088,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 219850
+      "peak_context_tokens": 264187
     }
   ],
   "log": {
-    "sha256": "ec97feb5e519419cdf6f3c10fb1d4d56b86c4a1866b8c4727fb7a60f16658ced",
-    "bytes": 27599603,
-    "lines": 12259,
-    "gzip_bytes": 5539467,
-    "path": "llm-dlc/traces/01a263da-e69f-7f21-9b83-4e92067fd17d/logs/ec97feb5e519419cdf6f3c10fb1d4d56b86c4a1866b8c4727fb7a60f16658ced.jsonl.gz"
+    "sha256": "95f5263a25aa2ff0f10068ef77ac99718252c2cffc24cb3337c87e3ea505f444",
+    "bytes": 28269733,
+    "lines": 12905,
+    "gzip_bytes": 5637971,
+    "path": "llm-dlc/traces/01a263da-e69f-7f21-9b83-4e92067fd17d/logs/95f5263a25aa2ff0f10068ef77ac99718252c2cffc24cb3337c87e3ea505f444.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -575,6 +579,14 @@
       "summary": "Index earlier disclosures and compare complete effort charges",
       "body": "Bind the sampler to the pre-exposure freeze, join campaign aliases and prior Core records, and rank the audit sample independently of arm output. The comparison charges each execution once and retains unknown turns, failed first outcomes, later allowances and independent audit spend. Synthetic equal first attempts stay at $12 each despite inherited spend and an assisted retry. Omitting the last turn makes savings unavailable. Verified the disclosure and cost readbacks, weighted aggregation, interval boundaries, tier selection, duplicate rejection and audit disjointness. All 467 checks in 18 affected suites passed with zero skips (c86d5d40bbaf47bcb9b9d0872673464e).",
       "log_sha256": "ec97feb5e519419cdf6f3c10fb1d4d56b86c4a1866b8c4727fb7a60f16658ced"
+    },
+    {
+      "change_id": "rotoroupwovyvpmkzsnnpoqsqlkmptsv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reconcile the Core study and record the unmet expansion gate",
+      "body": "The poll and independent searches confirmed zero post-landing merges through 04:30 UTC on December 13. All 33 arrivals since the old frontier preceded the window. Rechecking 14 earlier identities after a metadata update restored continuous coverage of 80 merges. Preserve the shortfall of six matched pairs and five additional audits, the queue cost snapshot and the continuation point. A separate historical replay rated 119 disclosed subjects across the 47 prior merges. Six PRs would move from transfer to routine. Keep v2 at its current scope and Databind in shadow. The ordinary collector replayed all four reads twice with the same 43 new journal events. Independent commands reproduced all four outputs byte for byte. All 353 checks across 15 affected suites passed with zero skips (5fae7494337b4b13bb2dc421732ce289).",
+      "log_sha256": "95f5263a25aa2ff0f10068ef77ac99718252c2cffc24cb3337c87e3ea505f444"
     }
   ],
   "logs": {
@@ -678,6 +690,12 @@
       "bytes": 9968633,
       "lines": 4683,
       "gzip_bytes": 1981547,
+      "url": null
+    },
+    "95f5263a25aa2ff0f10068ef77ac99718252c2cffc24cb3337c87e3ea505f444": {
+      "bytes": 28269733,
+      "lines": 12905,
+      "gzip_bytes": 5637971,
       "url": null
     },
     "97aea266abcd0359af2ad73ea1acb080b51ecdc42150630e6c55f5ca73d2005d": {

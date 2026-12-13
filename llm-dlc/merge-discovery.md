@@ -93,6 +93,14 @@ python3 verification/experiments/merged-pr-effort/cohort.py
 python3 verification/experiments/merged-pr-effort/spend.py
 ```
 
+The historical calibration takes the 47 disclosed Core assessments as they were before generation in brief 07 and rates each recorded subject against the earlier index at that time. The interval replay starts at 07's enrollment and reads the retained update poll and two independent searches offline. It checks the frozen inputs, original comparisons, exposure index, sampling frame, calibration and accounting controls. Run from a checkout with the study's Git history.
+
+```sh
+python3 verification/experiments/merged-pr-effort/calibration.py
+python3 verification/experiments/merged-pr-effort/evaluate.py --sample
+python3 verification/experiments/merged-pr-effort/evaluate.py
+```
+
 ## Change an enrollment's mode
 
 Keep the commissioned Databind enrollment in shadow until a separate operator decision. Once the operator has approved the scope, allocations and reserved evaluation interval, the existing enrollment can change mode. Use the same state directory for every command.
