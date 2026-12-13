@@ -72,6 +72,38 @@ The [comparison manifest](../../verification/experiments/jvmcontract-18/after.ma
 - 341 `20261213-084607-jvmcontract-18-after-341-18c8fd0a`
 - 310 `20261213-084607-jvmcontract-18-after-310-d41f15b2`
 
+## Strict native PR results
+
+The [job manifest](../../verification/experiments/jvmcontract-18/gates.manifest.json) in `ae44545994aa8eb8ea1040ac2c4834e616a8cab2` binds library tree `cf401ff329cd0857a9ef639f997fc0b03e5bdee5`. All eight original JVM readback sets matched on both sides. The checker certified two pairs and one additional parent. Every reported violation, including each false assertion, reproduced independently in the original caller on its pinned JVM. The rows below distinguish the full claim, the sampled positive control and the false control in that order. V means verified, X means a violation reproduced on the JVM and U means unverifiable. A verified positive alone earns no credit. Each row key links to its collected measurement under the integration checkout.
+
+| PR and exact job argument | Parent | Fix | First remaining stop and evidence needed for a later attempt |
+|---|---|---|---|
+| Codec [codec-434](../../verification/experiments/jvmcontract-18/gates/codec-434.json) | X V X | V V X | Qualified at unwind 32. The previous fill divergence is gone. |
+| Jackson [jackson-1772](../../verification/experiments/jvmcontract-18/gates/jackson-1772.json) | X V X | V V X | Qualified through the bounds check. |
+| Collections [collections-731](../../verification/experiments/jvmcontract-18/gates/collections-731.json) | X V X | U U U | Fix stops at Map.keySet in AbstractMultiValuedMap line 747. Establish the actual map constructor, initialized field layout and live-view dispatch. |
+| Codec [codec-455](../../verification/experiments/jvmcontract-18/gates/codec-455.json) | U V U | U V U | QuotedPrintableCodec initializer line 96 pc 38 takes 65 iterations. A justified bound of at least 65 or a bound initializer snapshot would permit a later check. |
+| Jackson [jackson-1698](../../verification/experiments/jvmcontract-18/gates/jackson-1698.json) | U U U | U U U | CharTypes initializer at pc 128 needs 128 iterations. The loop at pc 213 has no inferred bound. Qualify both tables or bind the original startup state before trying again. |
+| JSON-java [json-1078](../../verification/experiments/jvmcontract-18/gates/json-1078.json) | U U U | U U U | Temurin 8u512 now reaches Collection.iterator in AbstractCollection.addAll line 343. Qualify iterator dispatch on the copy constructor's actual receiver. |
+| JSON-java [json-1083](../../verification/experiments/jvmcontract-18/gates/json-1083.json) | U U U | U U U | Same JDK 8 iterator dependency on both versions. |
+| JSON-java [json-1083-fragment](../../verification/experiments/jvmcontract-18/gates/json-1083-fragment.json) | U U U | U U U | ArrayList$Itr.hasNext line 856 calls the JDK 8 synthetic access$000. Validate that accessor against the initialized list on this exact release. |
+
+The exact offline commands in the job environments use the manifest's pinned checker and inputs. Each command runs both sides, the JVM controls, the strict claim, a point assertion matching its JVM readback and a deliberately false assertion. The [adapter](../../verification/experiments/jvmcontract-18/pr_gates.py) substitutes the generated class directory and the ordered paths from [deployments.json](../../verification/experiments/jvmcontract-18/deployments.json) into the checker command. The commands below identify the original attempts. Leave the unqualified cases for a later assessment.
+
+```sh
+python3 verification/experiments/jvmcontract-18/pr_gates.py codec-434
+python3 verification/experiments/jvmcontract-18/pr_gates.py codec-455
+python3 verification/experiments/jvmcontract-18/pr_gates.py jackson-1698
+python3 verification/experiments/jvmcontract-18/pr_gates.py jackson-1772
+python3 verification/experiments/jvmcontract-18/pr_gates.py collections-731
+python3 verification/experiments/jvmcontract-18/pr_gates.py json-1078
+python3 verification/experiments/jvmcontract-18/pr_gates.py json-1083
+python3 verification/experiments/jvmcontract-18/pr_gates.py json-1083-fragment
+```
+
+## Circuit and batch implementation
+
+`2f0257db8e6b92c15d81fa07447ccb311db2bf47` introduced the [batch interface](../../lib/README.md#independent-native-batches) and changed the encoding. Affected run `10d0dfccf25b43399d3b68bf2832bf5d` passed 166 groups with 3,703 clean checks and 24 skips. The 62 process-management checks in test_fork_record passed on the test runner's verified retry after a client cleanup error. The separate Python validator confirmed 96 generated calls and 24 admissions in a small guard fixture.
+
 ## Stopping point
 
-Open. The PR gates, matched measurements, remaining capability and migration work and watcher landing are outstanding. Each unsuccessful proof retains its first stop and the condition for a later attempt.
+Open. Matched measurements, migration work and watcher landing are outstanding. The original failed PR proofs remain closed for this run. Later code changes and unit controls do not upgrade these results.

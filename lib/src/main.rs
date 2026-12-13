@@ -24,6 +24,9 @@ enum Command {
     },
     /// Discover public constructors and static factories, and emit one executable history per compatible producer.
     Construct {
+        /// Place histories in the receiver package for protected and package-private members.
+        #[arg(long)]
+        allow_non_public: bool,
         receiver: String,
         #[arg(long)]
         observer: String,
@@ -512,6 +515,9 @@ struct ContractArgs {
 
 #[derive(Args)]
 struct EquivalenceArgs {
+    /// Check both original method declarations for protected or package access, excluding private methods.
+    #[arg(long)]
+    allow_non_public: bool,
     /// The previous version's classes.
     #[arg(long)]
     before: PathBuf,
@@ -713,6 +719,21 @@ struct EquivalenceArgs {
 
 #[derive(Args)]
 struct ProveArgs {
+    /// End a checked prefix immediately before calls named by Class#method. Requires strict native execution.
+    #[arg(long)]
+    stop_at: Vec<String>,
+    /// Refuse a proof unless the checker can exclude every visit to each cut.
+    #[arg(long)]
+    require_unreached: bool,
+    /// Assume a primitive or void call returns normally without effects, with any result.
+    #[arg(long)]
+    abstract_call: Vec<String>,
+    /// Declare ordinary System.out writes successful and unobservable.
+    #[arg(long)]
+    assume_system_out_sink: bool,
+    /// Admit a protected or package-visible target. Private targets are refused.
+    #[arg(long)]
+    allow_non_public: bool,
     /// Read a jvmcontract-batch/v1 request from FILE or stdin (-).
     #[arg(long, conflicts_with_all = ["selectors_range", "split_range", "properties"])]
     batch_json: Option<PathBuf>,
@@ -985,8 +1006,8 @@ fn run(cli: Cli) -> Result<i32, Error> {
             println!("{}", serde_json::to_string_pretty(&inventory).expect("site inventory"));
             Ok(0)
         }
-        Command::Construct { receiver, observer, output, max_producers, null_collaborators, fresh_observer_inputs, classes } => {
-            let plans = jvmcontract::discovery::construct(&load_classpath(&classes)?, &receiver, &observer, &output, max_producers, null_collaborators, fresh_observer_inputs)?;
+        Command::Construct { allow_non_public, receiver, observer, output, max_producers, null_collaborators, fresh_observer_inputs, classes } => {
+            let plans = jvmcontract::discovery::construct_with_access(&load_classpath(&classes)?, &receiver, &observer, &output, max_producers, null_collaborators, fresh_observer_inputs, allow_non_public)?;
             println!("{}", serde_json::to_string_pretty(&plans).expect("producer inventory"));
             Ok(0)
         }
@@ -1037,6 +1058,14 @@ fn run(cli: Cli) -> Result<i32, Error> {
             options.may_alias = args.may_alias.iter().map(|pair| pair.split_once(',').map(|(a, b)| (a.trim().to_string(), b.trim().to_string())).ok_or_else(|| Error::new(format!("--may-alias {pair}: give two parameters, `a,b`")))).collect::<Result<_, _>>()?;
             options.plan = args.plan.as_deref().map(jvmcontract::construction::load).transpose().map_err(|u| Error::new(u.to_string()))?;
             options.cache = args.cache;
+            if args.allow_non_public {
+                for (base, target) in [(&options.before, options.before_target.as_ref().unwrap_or(&options.target)),
+                                       (&options.after, &options.target)] {
+                    let mut cp = ClassPath::new();
+                    cp.add(base)?;
+                    jvmcontract::discovery::accessible(&cp, target)?;
+                }
+            }
             let outcome = equivalence::run(&options)?;
             if args.json {
                 println!("{}", jvmcontract::proof_wire::equivalence_json(&outcome));
@@ -1068,12 +1097,21 @@ fn run(cli: Cli) -> Result<i32, Error> {
                 (None, target) if target.is_some() || batch.is_some() => vec![property::Declaration { target: target.clone().unwrap_or_default(), assume: args.assume.clone(), assert: args.assert_.clone(), throws: args.throws.clone(), max_array_length: None, unwind: None, decreases: args.decreases.clone(), writes: args.writes.as_deref().map(|w| w.split(',').map(str::trim).filter(|f| !f.is_empty()).map(String::from).collect()) }],
                 (None, _) => return Err(Error::new("give a target `pkg.Class#method`, or --properties FILE")),
             };
+            let scope = jvmcontract::bmc::boundary::Scope::new(&args.stop_at, &args.abstract_call, args.assume_system_out_sink)?.require_unreached(args.require_unreached)?;
+            if scope.active() && (batch.is_some() || args.properties.is_some()) {
+                return Err(Error::new("scoped proving accepts one explicit target"));
+            }
             let mut batch = batch;
             let mut outcomes = Vec::new();
             let mut findings = Vec::new();
             for (i, declaration) in declarations.iter().enumerate() {
                 let mut options = property::Options::new(&args.classes.classes, &declaration.target);
                 options.classpath = args.classes.classpath_entries();
+                options.scope = scope.clone();
+                if args.allow_non_public {
+                    if batch.is_some() { return Err(Error::new("non-public targets require one explicit declaration")); }
+                    jvmcontract::discovery::accessible(&load_classpath(&args.classes)?, &options.target)?;
+                }
                 options.search_startup_witness = args.search_startup_witness;
                 options.assume = declaration.assume.clone();
                 options.assert = declaration.assert.clone();
@@ -1134,7 +1172,11 @@ fn run(cli: Cli) -> Result<i32, Error> {
                 }
             }
             if args.json {
-                println!("{}", jvmcontract::proof_wire::prove_json(&outcomes));
+                if scope.active() {
+                    println!("{}", jvmcontract::proof_wire::scoped_json(&outcomes[0], &scope));
+                } else {
+                    println!("{}", jvmcontract::proof_wire::prove_json(&outcomes));
+                }
             }
             Ok(jvmcontract::proof_wire::exit_code(outcomes.iter().map(|o| o.verdict)))
         }

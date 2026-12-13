@@ -94,7 +94,10 @@ impl Engine<'_> {
         let constructor = special && name == "<init>";
         let image_caller = path.frames.last().is_some_and(|f| self.cp.is_map_image(&f.class));
         let new_map = constructor && class == MAP && owner == MAP
-            && (descriptor == "()V" || (image_caller && descriptor == "(I)V"));
+            && (descriptor == "()V" || (descriptor == "(I)V" && (image_caller ||
+                (self.gap_mode == GapMode::Strict && self.previous.is_none() && self.contracts.is_empty()
+                    && !path.objects[o].given && !path.objects[o].assumed && !path.objects[o].unknown
+                    && matches!(args, [Val::I(n)] if self.b.constant_value(n).is_some())))));
         let new_linked_map = constructor && class == "java/util/LinkedHashMap" && owner == class
             && ((image_caller && descriptor == "(IF)V" && path.frames.last()?.class.name == "java/util/HashSet")
                 || (descriptor == "()V" && self.gap_mode == GapMode::Strict && self.previous.is_none()
@@ -135,5 +138,32 @@ impl Engine<'_> {
         let mut full = vec![Val::R(Some(o))];
         full.extend_from_slice(args);
         Some(self.enter_method(path, owner, cf, method, full))
+    }
+}
+
+#[cfg(test)]
+mod capacity_tests {
+    use super::*;
+    use super::super::tests::{harness, run};
+
+    #[test]
+    fn capacity_map_returns_one_live_key_view() {
+        for (expected, verdict) in [(0, Verdict::Verified), (1, Verdict::Violation)] {
+            let cp = harness("()V", |c, w, fail| {
+                c.op_u16(0xbb, w.pool.class(MAP));
+                c.op(0x59); c.iconst(4);
+                c.op_u16(0xb7, w.pool.method_ref(MAP, "<init>", "(I)V"));
+                c.op(0x59);
+                let keys = w.pool.method_ref(MAP, "keySet", "()Ljava/util/Set;");
+                c.op_u16(0xb6, keys); c.store(Kind::Ref, 0);
+                c.op_u16(0xb6, keys); c.load(Kind::Ref, 0); c.if_acmpne(fail);
+                c.load(Kind::Ref, 0);
+                c.op_u16(0xb9, w.pool.interface_method_ref("java/util/Set", "size", "()I"));
+                c.op(1); c.op(0);
+                c.iconst(expected); c.if_icmp(Cond::Ne, fail);
+            }).with_default_jdk();
+            let outcome = run(&cp);
+            assert_eq!(outcome.verdict, verdict, "{:?}", outcome.problem);
+        }
     }
 }

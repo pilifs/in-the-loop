@@ -97,6 +97,7 @@ pub const PROPERTY_OPTIONS: &[(&str, &str)] = &[
     ("decreases", "how the claim is proved, by induction: refused under the cache, which does not key it"),
     ("lemmas", "what the proof rests on: refused under the cache, which does not key the lemmas"),
     ("summary", "set only by a check that uses the lemma: refused under the cache"),
+    ("scope", "a scoped proof is independent of whole-method claims and cannot be cached"),
     ("observed_initializers", "what the proof rests on, an observation on a JVM: refused under the cache, which does not key it (property::run)"),
     ("observed_runtime", "settings of an observed initializer: its captured state is outside the property-cache key"),
     ("previous", "set only by a regression check made as a property of the pair of versions: refused under the cache"),
@@ -233,6 +234,7 @@ fn json<T: Serialize>(v: &T) -> String {
 /// refuse it itself (no such class or method), so that there is nothing to key; an error when it is uncacheable.
 pub fn property_claim(options: &Options) -> Result<Option<CanonicalClaim>, Unsupported> {
     check_fields(&format!("{options:?}"), PROPERTY_OPTIONS)?;
+    if options.scope.active() { return Err(uncacheable("a scoped proof cannot use the whole-method cache")); }
     if !options.observed_initializers.is_empty() || options.observed_runtime != Default::default() {
         return Err(uncacheable("the proof uses an observed initializer or its process settings, which the property cache does not key"));
     }

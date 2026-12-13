@@ -120,6 +120,7 @@
 pub mod bitwuzla;
 mod arraycopy;
 mod bulk;
+pub mod boundary;
 mod decode;
 mod array_list;
 mod calendar;
@@ -168,6 +169,7 @@ use gaps::{Closing, Closure, Gap, GapKind, GapMode, GapRecord, GapSetting, GapTr
 /// What the engine is allowed.
 #[derive(Debug, Clone)]
 pub struct Options {
+    pub scope: boundary::Scope,
     /// How many times a loop's back edge may be taken on one path.
     pub unwind: u32,
     pub timeout: Duration,
@@ -311,7 +313,7 @@ pub struct EffectWrite {
 
 impl Default for Options {
     fn default() -> Self {
-        Options { unwind: 16, timeout: Duration::from_secs(600), max_paths: 200_000, max_array_length: 8, merge_after: 512, merge_heaps_after: 1024, invariants: true, gaps: GapMode::Strict, contracts: Default::default(), transcript: None, solver: sat::configured, parameters: Parameters::default(), summaries: Default::default(), pure: None, own_induction: false, frame: None, closed_frame: false, effects: Default::default(), stand_ins: Default::default(), observed: Default::default(), models: Default::default(), previous: None, calls_as_one_function: true }
+        Options { scope: Default::default(), unwind: 16, timeout: Duration::from_secs(600), max_paths: 200_000, max_array_length: 8, merge_after: 512, merge_heaps_after: 1024, invariants: true, gaps: GapMode::Strict, contracts: Default::default(), transcript: None, solver: sat::configured, parameters: Parameters::default(), summaries: Default::default(), pure: None, own_induction: false, frame: None, closed_frame: false, effects: Default::default(), stand_ins: Default::default(), observed: Default::default(), models: Default::default(), previous: None, calls_as_one_function: true }
     }
 }
 
@@ -1467,6 +1469,7 @@ const PROBE_CONFLICTS: u64 = 10_000;
 const WITNESS_PATHS: u64 = 64;
 
 struct Engine<'a> {
+    scope: boundary::Scope,
     cp: &'a ClassPath,
     summaries: std::sync::Arc<Vec<Summary>>,
     pure: Option<(String, String, String)>,
@@ -1637,6 +1640,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
     // Emit a gate when an assertion or a solver query first observes it.
     b.defer();
     let mut engine = Engine {
+        scope: options.scope.clone(),
         cp,
         b,
         codes: HashMap::new(),
@@ -2054,7 +2058,7 @@ pub fn run_for_proof(entries: &[std::path::PathBuf], models: bool, class: &str, 
 pub fn run_for_proof_with(entries: &[std::path::PathBuf], models: bool, class: &str, method: &str, unwind: u32, max_array_length: u32, timeout: Duration, gaps: &GapSetting, parameters: &Parameters, summaries: &[Summary], pure: Option<(String, String, String)>, own_induction: bool, frame: Option<(String, String, String)>, closed_frame: bool, effects: &[Effect], work: &std::path::Path) -> Result<crate::jbmc::JbmcResult, Error> {
     let cp = crate::witness::classpath(entries.iter().chain(&gaps.class_dir).map(std::path::PathBuf::as_path))?.with_models(models).with_previous(gaps.previous.clone());
     let paired = gaps.previous.as_ref().filter(|p| p.fresh_states).cloned();
-    let outcome = check(&cp, class, method, &Options { unwind, timeout, max_array_length, gaps: gaps.mode, contracts: gaps.contracts.clone(), observed: gaps.observed.clone(), models: gaps.models.clone(), stand_ins: gaps.stand_ins.clone(), previous: paired, parameters: parameters.clone(), summaries: std::sync::Arc::new(summaries.to_vec()), pure, own_induction, frame, closed_frame, effects: std::sync::Arc::new(effects.to_vec()), ..Options::default() })?;
+    let outcome = check(&cp, class, method, &Options { scope: gaps.scope.clone(), unwind, timeout, max_array_length, gaps: gaps.mode, contracts: gaps.contracts.clone(), observed: gaps.observed.clone(), models: gaps.models.clone(), stand_ins: gaps.stand_ins.clone(), previous: paired, parameters: parameters.clone(), summaries: std::sync::Arc::new(summaries.to_vec()), pure, own_induction, frame, closed_frame, effects: std::sync::Arc::new(effects.to_vec()), ..Options::default() })?;
     let log = work.join("bmc.log");
     let _ = std::fs::write(&log, format!("jvmcontract's own checker on {class}.{method}\n{}\n", outcome.summary()));
     Ok(outcome.into_jbmc_result(log))
@@ -4208,6 +4212,7 @@ impl<'a> Engine<'a> {
             // The class that declares the resolved field is initialized first (JVMS §5.5).
             Insn::GetStatic(index) => {
                 let member = class.pool.member(index).map_err(|e| Stop::Unsupported(e.to_string()))?;
+                if self.output_stream(path, &member) { return Ok(None); }
                 let frame = path.frames.last().expect("a frame");
                 if self.cp.properties_store_fence(&class, &member, frame.code.insns.get(frame.at + 1)) {
                     path.frames.last_mut().expect("a frame").at += 2;
@@ -5387,6 +5392,7 @@ impl<'a> Engine<'a> {
     /// a model's is called, a JDK method the engine models is computed, and any other is a gap or refused. A
     /// lambda's call of the method it stands for comes here too ([`Engine::lambda_call`]).
     fn invoke_static(&mut self, path: &mut Path, caller: &str, member: &crate::classfile::MemberRef) -> Step {
+        if let Some(step) = self.boundary(path, caller, member, None) { return step; }
         if caller == crate::harness::expr::CLAIM_CLASS && member.owner == crate::gap_contracts::INTRINSICS
             && matches!(member.name.as_str(), "anyInt" | "anyLong" | "anyBoolean") {
             self.record_integral_summary(path);
@@ -5841,6 +5847,7 @@ impl<'a> Engine<'a> {
             let top = path.frames.last().expect("a frame");
             return unsupported(format!("a call of {}.{} in {}.{} with fewer values on the stack than it takes", member.owner.replace('/', "."), member.name, top.class.name.replace('/', "."), top.method));
         };
+        if let Some(step) = self.boundary(path, caller, member, Some(receiver_at)) { return step; }
         if let Val::Handle(handle) = path.frames.last().expect("a frame").stack[receiver_at] {
             return match handle {
                 ArrayHandle::ByteView(view) => self.byte_view_access(path, view, member, receiver_at, special),

@@ -117,14 +117,39 @@ pub fn construct(
     null_collaborators: bool,
     fresh_observer_inputs: bool,
 ) -> Result<Value, Error> {
+    construct_with_access(cp, receiver, observer, output, limit, null_collaborators, fresh_observer_inputs, false)
+}
+
+/// Native entry selection has always been independent of Java source-level
+/// visibility. Explicit opt-in also checks that a same-package caller can
+/// name this declaration, and never opens private entry points.
+pub fn accessible(cp: &ClassPath, target: &str) -> Result<(), Error> {
+    let (owner, method) = method(cp, target)?;
+    if method.is_private() || owner.access & flags::PRIVATE != 0 || method.is_constructor()
+        || method.name == "<clinit>" || owner.name.starts_with("java/") {
+        return Err(Error::new(format!("not accessible to a same-package harness: {target}")));
+    }
+    Ok(())
+}
+
+fn package(name: &str) -> &str { name.rsplit_once('/').map_or("", |(p, _)| p) }
+
+#[allow(clippy::too_many_arguments)]
+pub fn construct_with_access(
+    cp: &ClassPath, receiver: &str, observer: &str, output: &Path,
+    limit: usize, null_collaborators: bool, fresh_observer_inputs: bool, allow_non_public: bool,
+) -> Result<Value, Error> {
     let receiver = receiver.replace('.', "/");
     let (host, observe) = method(cp, observer)?;
     let obs = observe
         .parsed_descriptor()
         .map_err(|e| Error::new(e.to_string()))?;
-    if host.access & flags::PUBLIC == 0
-        || !observe.is_public()
-        || !observe.is_static()
+    let local = |owner: &str| allow_non_public && package(owner) == package(&receiver);
+    if allow_non_public && (receiver.starts_with("java/") || receiver.split('/').any(|s| s.is_empty() || s.contains(['.', '\\', ':']))) {
+        return Err(Error::new("invalid generated class package"));
+    }
+    if ((host.access & flags::PUBLIC == 0 || !observe.is_public()) && !local(&host.name))
+        || observe.is_private() || !observe.is_static()
         || obs.params.first() != Some(&Type::Object(receiver.clone()))
         || !obs.params[1..].iter().all(Type::is_primitive)
         || obs.ret != Type::Boolean
@@ -137,11 +162,11 @@ pub fn construct(
         let Some(cf) = cp.application(&name)? else {
             continue;
         };
-        if cf.access & flags::PUBLIC == 0 {
+        if cf.access & flags::PUBLIC == 0 && !local(&cf.name) {
             continue;
         }
         for m in &cf.methods {
-            if !m.is_public() || m.is_synthetic() || m.is_bridge() {
+            if m.is_private() || (!m.is_public() && !local(&cf.name)) || m.is_synthetic() || m.is_bridge() {
                 continue;
             }
             let desc = m
@@ -187,6 +212,9 @@ pub fn construct(
                 .as_bytes()
         )[..16]
     );
+    let name = if allow_non_public && !package(&receiver).is_empty() {
+        format!("{}/{name}", package(&receiver))
+    } else { name };
     if cp.exists(&name) {
         return Err(Error::new("generated class would shadow an input class"));
     }
@@ -269,6 +297,7 @@ pub fn construct(
     std::fs::create_dir_all(output)?;
     let file = output.join(format!("{name}.class"));
     use std::io::Write;
+    std::fs::create_dir_all(file.parent().unwrap())?;
     let mut staged = tempfile::NamedTempFile::new_in(output)?;
     staged.write_all(&bytes)?;
     if let Err(e) = staged.persist_noclobber(&file) {
@@ -283,6 +312,43 @@ pub fn construct(
     Ok(
         json!({"receiver":receiver,"observer":observer,"observerDescriptor":observe.descriptor,"observerBinding":binding(cp,&host.name)?,
               "generatedClass":name,"generatedSha256":crate::digest::sha256_hex(&bytes),"plans":plans,"missed":missing,
-              "maxProducers":limit,"nullCollaborators":null_collaborators,"freshObserverInputs":fresh_observer_inputs,"scope":"one public producer with symbolic primitive arguments on the supplied application classpath; subsequent calls are those of the observer"}),
+              "maxProducers":limit,"nullCollaborators":null_collaborators,"freshObserverInputs":fresh_observer_inputs,"scope":if allow_non_public { "one accessible producer and observer in the receiver package" } else { "one public producer with symbolic primitive arguments on the supplied application classpath; subsequent calls are those of the observer" }}),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn protected_observer_and_package_constructor_stay_in_the_receiver_package() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut w = ClassWriter::new("local/Receiver");
+        w.access &= !flags::PUBLIC;
+        w.default_constructor();
+        w.methods[0].access = 0;
+        for (name, access) in [("visible", flags::PROTECTED), ("hidden", flags::PRIVATE)] {
+            let mut code = CodeBuilder::new();
+            code.max_stack = 1;
+            code.max_locals = 1;
+            code.iconst(1);
+            code.return_(Some(Kind::Int));
+            w.methods.push(MethodWriter { name: name.into(), descriptor: "(Llocal/Receiver;)Z".into(),
+                access: access | flags::STATIC, code: Some(code) });
+        }
+        std::fs::create_dir(dir.path().join("local")).unwrap();
+        std::fs::write(dir.path().join("local/Receiver.class"), w.to_bytes()).unwrap();
+        let mut cp = ClassPath::new();
+        cp.add(dir.path()).unwrap();
+        let observer = "local.Receiver#visible";
+        accessible(&cp, observer).unwrap();
+        assert!(accessible(&cp, "local.Receiver#hidden").is_err());
+        let to = dir.path().join("emitted");
+        assert!(construct(&cp, "local.Receiver", observer, &to, 1, false, false).is_err());
+        let row = construct_with_access(&cp, "local.Receiver", observer, &to, 1, false, false, true).unwrap();
+        let name = row["generatedClass"].as_str().unwrap();
+        assert!(name.starts_with("local/ReceiverHistory"));
+        assert!(to.join(format!("{name}.class")).is_file());
+        assert_eq!(row["plans"][0]["producer"], "local/Receiver#<init>()V");
+    }
 }

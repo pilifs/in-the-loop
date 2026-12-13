@@ -385,6 +385,7 @@ pub struct Closure {
 /// of the class that applies them, which goes on the engine's class path.
 #[derive(Debug, Clone, Default)]
 pub struct GapSetting {
+    pub scope: super::boundary::Scope,
     pub mode: GapMode,
     pub contracts: std::sync::Arc<BTreeMap<Gap, Closure>>,
     pub class_dir: Option<std::path::PathBuf>,
