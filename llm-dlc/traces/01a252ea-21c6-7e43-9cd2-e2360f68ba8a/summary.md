@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Session | `01a252ea-21c6-7e43-9cd2-e2360f68ba8a` (open) |
+| Session | `01a252ea-21c6-7e43-9cd2-e2360f68ba8a` (ended) |
 | When | 2026-12-07 23:50 UTC to 2026-12-07 23:51 UTC (1 min) |
 | Models | `gpt-6.2-astra` |
 | Client | codex 0.174.0 |
@@ -20,7 +20,7 @@ The commits this session made, oldest first, with the message the agent wrote fo
 
 ### Register the Pulsar #25988 eviction ownership brief
 
-change `xwqvprlokvwt` · [log `31e78bec74fd`](https://terminalvalue.net/raw-traces/01a252ea-21c6-7e43-9cd2-e2360f68ba8a/31e78bec74fd5d57d2511f92ea2e60f91db8251feb9efa0a2f0c9dc595da6a03.jsonl.gz)
+[`c950076bf43f`](https://github.com/pilifs/in-the-loop/commit/c950076bf43fea2eaeb65f833b5db456815260cc) · [log `31e78bec74fd`](https://terminalvalue.net/raw-traces/01a252ea-21c6-7e43-9cd2-e2360f68ba8a/31e78bec74fd5d57d2511f92ea2e60f91db8251feb9efa0a2f0c9dc595da6a03.jsonl.gz)
 
 Pin the single-file landing and register ten claims about eviction submissions and completion handles. The brief separates the reversed two-caller race, periodic eviction and threshold changes from the exhaustive schedule and induction obligations.
 

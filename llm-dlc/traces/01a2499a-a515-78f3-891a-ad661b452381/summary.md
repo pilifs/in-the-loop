@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Session | `01a2499a-a515-78f3-891a-ad661b452381` (open) |
+| Session | `01a2499a-a515-78f3-891a-ad661b452381` (ended) |
 | When | 2026-12-06 04:26 UTC to 2026-12-06 04:36 UTC (10 min) |
 | Models | `gpt-6.2-astra` |
 | Client | codex 0.172.0 |
@@ -20,7 +20,7 @@ The commits this session made, oldest first, with the message the agent wrote fo
 
 ### Register the Jackson Core 1825 pool-link verification brief
 
-change `pzrqknnvoums` · [log `9cbcaaff8332`](https://terminalvalue.net/raw-traces/01a2499a-a515-78f3-891a-ad661b452381/9cbcaaff833261dcfb3044563deeba748188b4a898eaf046ce22db1da7cca293.jsonl.gz)
+[`5aa408b34dc1`](https://github.com/pilifs/in-the-loop/commit/5aa408b34dc1e026120783b3ce24a7388e3a4719) · [log `9cbcaaff8332`](https://terminalvalue.net/raw-traces/01a2499a-a515-78f3-891a-ad661b452381/9cbcaaff833261dcfb3044563deeba748188b4a898eaf046ce22db1da7cca293.jsonl.gz)
 
 Freeze the complete landed difference and earlier-work lookup. Register six serial comparisons and a fix-only proof target for the pool-slot exchange, including callback identity, independent storage readback and the linked-null exception change. Validate the plan against both original artifact inventories and exact role requirements. All 149 tests selected for the change passed.
 

@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Session | `01a2508a-5301-7790-af6d-14ff1b3f3ead` (open) |
+| Session | `01a2508a-5301-7790-af6d-14ff1b3f3ead` (ended) |
 | When | 2026-12-07 12:46 UTC to 2026-12-07 12:47 UTC (1 min) |
 | Models | `gpt-6.2-astra` |
 | Client | codex 0.174.0 |
@@ -20,7 +20,7 @@ The commits this session made, oldest first, with the message the agent wrote fo
 
 ### Register repeated pool-link histories for Jackson Core #1825
 
-change `movxyotryqky` · [log `ec97214d410a`](https://terminalvalue.net/raw-traces/01a2508a-5301-7790-af6d-14ff1b3f3ead/ec97214d410aeb2e084cb300927dc855897615fb19fdd5d9bae108c58aca6804.jsonl.gz)
+[`0eed7933a1aa`](https://github.com/pilifs/in-the-loop/commit/0eed7933a1aaba878f7fe22f0cdb8a34858fef7f) · [log `ec97214d410a`](https://terminalvalue.net/raw-traces/01a2508a-5301-7790-af6d-14ff1b3f3ead/ec97214d410aeb2e084cb300927dc855897615fb19fdd5d9bae108c58aca6804.jsonl.gz)
 
 Freeze separate predictions for arbitrary overlap and repeated waves on the repaired recycler. Track each successful installation even when its pool is reused, and distinguish typed callback entry from both public returns. Keep the earlier paired controls and the original limits on three caller histories.
 

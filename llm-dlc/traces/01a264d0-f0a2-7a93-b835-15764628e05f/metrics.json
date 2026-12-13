@@ -1,46 +1,50 @@
 {
   "schema": "llm-trace-metrics/v2",
   "session_id": "01a264d0-f0a2-7a93-b835-15764628e05f",
-  "source": {"log_sha256":"9548c80a7282ae9baf80b6c9ae982144791c3fb3408dc1be16ded892e062e673","log_lines":108,"redaction_policy":11},
+  "source": {"log_sha256":"98793a059284c751d4884e4272822b5177e74b54b7804e1480f671bdbd3d1595","log_lines":185,"redaction_policy":11},
   "pricing_as_of": "2026-11-15",
-  "totals": {"prompts":1,"commands":0,"commits":1,"compactions":0,"subagents":0,"tool_errors":1,"peak_context_tokens":64292,"api_calls":16,"tool_calls":28,"input_tokens":46119,"output_tokens":6175,"thinking_tokens":129,"cache_read_tokens":773504,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.925355,"uncached_usd":6.803984,"unpriced_calls":0},
-  "after_last_commit": {"api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0},
-  "time": {"elapsed_ms":189698,"agent_ms":188785,"model_ms":165758,"tool_ms":24317,"busy_ms":188785,"compaction_ms":0,"paused_ms":0},
+  "totals": {"prompts":2,"commands":0,"commits":1,"compactions":1,"subagents":0,"tool_errors":1,"peak_context_tokens":65797,"api_calls":27,"tool_calls":43,"input_tokens":75255,"output_tokens":7577,"thinking_tokens":129,"cache_read_tokens":1296896,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.423879,"uncached_usd":11.280288,"unpriced_calls":0},
+  "after_last_commit": {"api_calls":11,"tool_calls":15,"input_tokens":29136,"output_tokens":1402,"thinking_tokens":0,"cache_read_tokens":523392,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.498524,"uncached_usd":4.476304,"unpriced_calls":0},
+  "time": {"elapsed_ms":291810,"agent_ms":286919,"model_ms":219307,"tool_ms":86094,"busy_ms":286919,"compaction_ms":0,"paused_ms":0},
   "reported": null,
   "by_model": [
-    {"model":"gpt-6.2-astra","api_calls":16,"tool_calls":28,"input_tokens":46119,"output_tokens":6175,"thinking_tokens":129,"cache_read_tokens":773504,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.925355,"uncached_usd":6.803984,"unpriced_calls":0}
+    {"model":"gpt-6.2-astra","api_calls":27,"tool_calls":43,"input_tokens":75255,"output_tokens":7577,"thinking_tokens":129,"cache_read_tokens":1296896,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.423879,"uncached_usd":11.280288,"unpriced_calls":0}
   ],
   "by_effort": [
-    {"effort":"medium","api_calls":16,"tool_calls":28,"input_tokens":46119,"output_tokens":6175,"thinking_tokens":129,"cache_read_tokens":773504,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.925355,"uncached_usd":6.803984,"unpriced_calls":0}
+    {"effort":"medium","api_calls":27,"tool_calls":43,"input_tokens":75255,"output_tokens":7577,"thinking_tokens":129,"cache_read_tokens":1296896,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.423879,"uncached_usd":11.280288,"unpriced_calls":0}
   ],
   "by_tool": [
-    {"name":"exec","calls":16,"errors":0,"no_result":0,"total_ms":24317,"median_ms":309,"max_ms":13102,"result_chars":108544},
-    {"name":"Bash","calls":12,"errors":1,"no_result":0,"total_ms":13846,"median_ms":1,"max_ms":12933,"result_chars":86123}
+    {"name":"exec","calls":24,"errors":0,"no_result":0,"total_ms":69273,"median_ms":768,"max_ms":13102,"result_chars":140206},
+    {"name":"Bash","calls":19,"errors":1,"no_result":0,"total_ms":88728,"median_ms":1,"max_ms":36262,"result_chars":230108}
   ],
   "by_bash_family": [
-    {"family":"python3","calls":3,"errors":0,"no_result":0,"total_ms":12933,"median_ms":0,"max_ms":12933,"result_chars":2924},
-    {"family":"cat","calls":2,"errors":0,"no_result":0,"total_ms":1,"median_ms":1,"max_ms":1,"result_chars":9216},
+    {"family":"python3","calls":8,"errors":0,"no_result":0,"total_ms":87751,"median_ms":7210,"max_ms":36262,"result_chars":144070},
+    {"family":"cat","calls":3,"errors":0,"no_result":0,"total_ms":1,"median_ms":0,"max_ms":1,"result_chars":11378},
     {"family":"git","calls":2,"errors":0,"no_result":0,"total_ms":2,"median_ms":1,"max_ms":1,"result_chars":25418},
+    {"family":"jj","calls":2,"errors":0,"no_result":0,"total_ms":536,"median_ms":472,"max_ms":472,"result_chars":1657},
     {"family":"other","calls":2,"errors":1,"no_result":0,"total_ms":437,"median_ms":437,"max_ms":437,"result_chars":26380},
     {"family":"cmp","calls":1,"errors":0,"no_result":0,"total_ms":0,"median_ms":0,"max_ms":0,"result_chars":14797},
-    {"family":"jj","calls":1,"errors":0,"no_result":0,"total_ms":472,"median_ms":472,"max_ms":472,"result_chars":980},
     {"family":"shell","calls":1,"errors":0,"no_result":0,"total_ms":1,"median_ms":1,"max_ms":1,"result_chars":6408}
   ],
   "by_cache_cause": [],
   "by_day": [
-    {"date":"2026-12-11","api_calls":16,"tool_calls":28,"input_tokens":46119,"output_tokens":6175,"thinking_tokens":129,"cache_read_tokens":773504,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.925355,"uncached_usd":6.803984,"unpriced_calls":0}
+    {"date":"2026-12-11","api_calls":27,"tool_calls":43,"input_tokens":75255,"output_tokens":7577,"thinking_tokens":129,"cache_read_tokens":1296896,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.423879,"uncached_usd":11.280288,"unpriced_calls":0}
   ],
   "windows": [
-    {"index":0,"started":"2026-12-11T11:15:45.835Z","ended":"2026-12-11T11:18:49.614Z","prompts":1,"peak_context_tokens":64292,"api_calls":16,"tool_calls":28,"input_tokens":46119,"output_tokens":6175,"thinking_tokens":129,"cache_read_tokens":773504,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.925355,"uncached_usd":6.803984,"unpriced_calls":0}
+    {"index":0,"started":"2026-12-11T11:15:45.835Z","ended":"2026-12-11T11:19:37.541Z","prompts":1,"peak_context_tokens":65797,"api_calls":21,"tool_calls":32,"input_tokens":47891,"output_tokens":6655,"thinking_tokens":129,"cache_read_tokens":1096576,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.08796,"uncached_usd":9.421936,"unpriced_calls":0},
+    {"index":1,"started":"2026-12-11T11:19:41.388Z","ended":"2026-12-11T11:20:36.601Z","prompts":1,"peak_context_tokens":40747,"api_calls":6,"tool_calls":11,"input_tokens":27364,"output_tokens":922,"thinking_tokens":0,"cache_read_tokens":200320,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.335919,"uncached_usd":1.858352,"unpriced_calls":0}
   ],
-  "compactions": [],
+  "compactions": [
+    {"ts":"2026-12-11T11:19:37.546Z","line":134,"window":1,"trigger":null,"pre_tokens":65957,"post_tokens":null,"ms":null}
+  ],
   "pauses": [],
   "commits": [
-    {"index":0,"change_id":"xlynxnlttkqqnowvqzoxwrtkxzwsmvqv","summary":"Register the matcher window and attached-test claims for Commons Text #768","log_sha256":"9548c80a7282ae9baf80b6c9ae982144791c3fb3408dc1be16ded892e062e673","log_lines":108,"log_bytes":557918,"log_gzip_bytes":113160,"ts":"2026-12-11T11:18:54.626Z","api_calls":16,"tool_calls":28,"input_tokens":46119,"output_tokens":6175,"thinking_tokens":129,"cache_read_tokens":773504,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.925355,"uncached_usd":6.803984,"unpriced_calls":0,"prompts":1,"agent_ms":188785,"tool_errors":1}
+    {"index":0,"change_id":"xlynxnlttkqqnowvqzoxwrtkxzwsmvqv","summary":"Register the matcher window and attached-test claims for Commons Text #768","log_sha256":"9548c80a7282ae9baf80b6c9ae982144791c3fb3408dc1be16ded892e062e673","log_lines":108,"log_bytes":557918,"log_gzip_bytes":113160,"ts":"2026-12-11T11:18:54.626Z","api_calls":16,"tool_calls":28,"input_tokens":46119,"output_tokens":6175,"thinking_tokens":129,"cache_read_tokens":773504,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.925355,"uncached_usd":6.803984,"unpriced_calls":0,"prompts":1,"agent_ms":231706,"tool_errors":1}
   ],
   "prompts": [
-    {"index":0,"kind":"human","ts":"2026-12-11T11:15:45.835Z","end":"2026-12-11T11:18:54.620Z","line":13,"window":0,"commit":0,"chars":13969,"text":"You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/pr-commons-te…","api_calls":16,"tool_calls":28,"input_tokens":46119,"output_tokens":6175,"thinking_tokens":129,"cache_read_tokens":773504,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.925355,"uncached_usd":6.803984,"unpriced_calls":0,"tool_errors":1,"models":["gpt-6.2-astra"],"agent_ms":188785,"model_ms":165758,"tool_ms":24317,"busy_ms":188785,"peak_context_tokens":64292,"efforts":["medium"],"by_model":[{"model":"gpt-6.2-astra","api_calls":16,"usd":0.925355}]}
+    {"index":0,"kind":"human","ts":"2026-12-11T11:15:45.835Z","end":"2026-12-11T11:19:37.541Z","line":13,"window":0,"commit":0,"chars":13969,"text":"You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/apache/commons-text/768/a6cbba814422a06a0366468b2346f52aaacf8f3d-81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81/pr-commons-te…","api_calls":21,"tool_calls":32,"input_tokens":47891,"output_tokens":6655,"thinking_tokens":129,"cache_read_tokens":1096576,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.08796,"uncached_usd":9.421936,"unpriced_calls":0,"tool_errors":1,"models":["gpt-6.2-astra"],"agent_ms":231706,"model_ms":189400,"tool_ms":54721,"busy_ms":231706,"peak_context_tokens":65797,"efforts":["medium"],"by_model":[{"model":"gpt-6.2-astra","api_calls":21,"usd":1.08796}]},
+    {"index":1,"kind":"human","ts":"2026-12-11T11:19:41.388Z","end":"2026-12-11T11:20:36.601Z","line":148,"window":1,"commit":null,"chars":767,"text":"The feature loop is ending after 1 cycle(s). Summarize the work this run committed, the revisions that `jj log -r 'potuxkwunmwlupnmomspqzzqrnkkoxuk..@-'` lists, for the user, who was not watching and…","api_calls":6,"tool_calls":11,"input_tokens":27364,"output_tokens":922,"thinking_tokens":0,"cache_read_tokens":200320,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.335919,"uncached_usd":1.858352,"unpriced_calls":0,"tool_errors":0,"models":["gpt-6.2-astra"],"agent_ms":55213,"model_ms":29907,"tool_ms":31373,"busy_ms":55213,"peak_context_tokens":40747,"efforts":["medium"],"by_model":[{"model":"gpt-6.2-astra","api_calls":6,"usd":0.335919}]}
   ],
-  "events": {"schema":"llm-trace-metrics-events/v1","calls":16,"tools":28,"bytes":16945,"sha256":"298bf3e55e0bdf65ecc73fac14e2469ca0c588edcd98c422d5ba9c089e951b8e"},
+  "events": {"schema":"llm-trace-metrics-events/v1","calls":27,"tools":43,"bytes":26918,"sha256":"bca74cbdf9b05a67bbd67ae1df51f3163b303b0d1b5200fce15264c2a768ec08"},
   "cache_events": []
 }

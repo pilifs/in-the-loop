@@ -1,49 +1,59 @@
 {
   "schema": "llm-trace-metrics/v2",
   "session_id": "abb3e616-6c8a-4293-ad77-125d5f53045e",
-  "source": {"log_sha256":"d886849f74c49f9b0e27ab6065d7706a1c80e07c1edf13eaae4d662c2e106330","log_lines":224,"redaction_policy":11},
+  "source": {"log_sha256":"e65378c930a9e2f5e4c0077ad3acfb07f5a505fd755ecd704ea1c17dcff2fa2e","log_lines":338,"redaction_policy":11},
   "pricing_as_of": "2026-11-15",
-  "totals": {"prompts":1,"commands":0,"commits":1,"compactions":0,"subagents":0,"tool_errors":0,"peak_context_tokens":112291,"api_calls":18,"tool_calls":20,"input_tokens":36,"output_tokens":8972,"thinking_tokens":2284,"cache_read_tokens":1469070,"cache_write_tokens":98384,"cache_write_5m_tokens":0,"cache_write_1h_tokens":98384,"usd":1.26047,"uncached_usd":6.4494,"unpriced_calls":0},
+  "totals": {"prompts":2,"commands":1,"commits":3,"compactions":1,"subagents":0,"tool_errors":0,"peak_context_tokens":115600,"api_calls":22,"tool_calls":24,"input_tokens":44,"output_tokens":13277,"thinking_tokens":2848,"cache_read_tokens":1762560,"cache_write_tokens":150671,"cache_write_5m_tokens":0,"cache_write_1h_tokens":150671,"usd":1.823597,"uncached_usd":7.91864,"unpriced_calls":0},
   "after_last_commit": {"api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0},
-  "time": {"elapsed_ms":133418,"agent_ms":132302,"model_ms":80032,"tool_ms":45628,"busy_ms":122813,"compaction_ms":0,"paused_ms":0},
-  "reported": null,
+  "time": {"elapsed_ms":323847,"agent_ms":280411,"model_ms":116002,"tool_ms":150792,"busy_ms":261395,"compaction_ms":38117,"paused_ms":0},
+  "reported": {"line":338,"usd":1.95274,"api_ms":154206,"tool_ms":141721,"lines_added":51,"lines_removed":0,"calls_usd":1.823597,"unattributed_usd":0.129143,"models":{"claude-opus-5-5":{"usd":1.95274,"input_tokens":2313,"output_tokens":17998,"cache_read_tokens":1877073,"cache_write_tokens":151220}}},
   "by_model": [
-    {"model":"claude-opus-5-5","api_calls":18,"tool_calls":20,"input_tokens":36,"output_tokens":8972,"thinking_tokens":2284,"cache_read_tokens":1469070,"cache_write_tokens":98384,"cache_write_5m_tokens":0,"cache_write_1h_tokens":98384,"usd":1.26047,"uncached_usd":6.4494,"unpriced_calls":0}
+    {"model":"claude-opus-5-5","api_calls":22,"tool_calls":24,"input_tokens":44,"output_tokens":13277,"thinking_tokens":2848,"cache_read_tokens":1762560,"cache_write_tokens":150671,"cache_write_5m_tokens":0,"cache_write_1h_tokens":150671,"usd":1.823597,"uncached_usd":7.91864,"unpriced_calls":0}
   ],
   "by_effort": [
-    {"effort":"high","api_calls":18,"tool_calls":20,"input_tokens":36,"output_tokens":8972,"thinking_tokens":2284,"cache_read_tokens":1469070,"cache_write_tokens":98384,"cache_write_5m_tokens":0,"cache_write_1h_tokens":98384,"usd":1.26047,"uncached_usd":6.4494,"unpriced_calls":0}
+    {"effort":"high","api_calls":22,"tool_calls":24,"input_tokens":44,"output_tokens":13277,"thinking_tokens":2848,"cache_read_tokens":1762560,"cache_write_tokens":150671,"cache_write_5m_tokens":0,"cache_write_1h_tokens":150671,"usd":1.823597,"uncached_usd":7.91864,"unpriced_calls":0}
   ],
   "by_tool": [
-    {"name":"Bash","calls":19,"errors":0,"no_result":1,"total_ms":44527,"median_ms":497,"max_ms":28227,"result_chars":126215},
+    {"name":"Bash","calls":23,"errors":0,"no_result":0,"total_ms":196038,"median_ms":629,"max_ms":53886,"result_chars":148453},
     {"name":"Write","calls":1,"errors":0,"no_result":0,"total_ms":1379,"median_ms":1379,"max_ms":1379,"result_chars":204}
   ],
   "by_bash_family": [
+    {"family":"python3","calls":7,"errors":0,"no_result":0,"total_ms":171658,"median_ms":28227,"max_ms":53886,"result_chars":33193},
     {"family":"ls","calls":5,"errors":0,"no_result":0,"total_ms":9698,"median_ms":616,"max_ms":7383,"result_chars":31472},
-    {"family":"python3","calls":5,"errors":0,"no_result":1,"total_ms":30699,"median_ms":1159,"max_ms":28227,"result_chars":14273},
     {"family":"cat","calls":3,"errors":0,"no_result":0,"total_ms":2703,"median_ms":497,"max_ms":1746,"result_chars":59039},
     {"family":"grep","calls":3,"errors":0,"no_result":0,"total_ms":482,"median_ms":159,"max_ms":173,"result_chars":5501},
+    {"family":"jj","calls":2,"errors":0,"no_result":0,"total_ms":10552,"median_ms":9675,"max_ms":9675,"result_chars":3318},
     {"family":"sed","calls":2,"errors":0,"no_result":0,"total_ms":316,"median_ms":163,"max_ms":163,"result_chars":14477},
     {"family":"mkdir","calls":1,"errors":0,"no_result":0,"total_ms":629,"median_ms":629,"max_ms":629,"result_chars":1453}
   ],
   "by_cache_cause": [
+    {"cause":"compaction","events":1,"tokens":38878,"write_usd":0.311024,"excess_usd":0.303248,"reread_usd":0},
     {"cause":"session_start","events":1,"tokens":35670,"write_usd":0.28536,"excess_usd":0.278226,"reread_usd":0}
   ],
   "by_day": [
-    {"date":"2026-12-11","api_calls":18,"tool_calls":20,"input_tokens":36,"output_tokens":8972,"thinking_tokens":2284,"cache_read_tokens":1469070,"cache_write_tokens":98384,"cache_write_5m_tokens":0,"cache_write_1h_tokens":98384,"usd":1.26047,"uncached_usd":6.4494,"unpriced_calls":0}
+    {"date":"2026-12-11","api_calls":22,"tool_calls":24,"input_tokens":44,"output_tokens":13277,"thinking_tokens":2848,"cache_read_tokens":1762560,"cache_write_tokens":150671,"cache_write_5m_tokens":0,"cache_write_1h_tokens":150671,"usd":1.823597,"uncached_usd":7.91864,"unpriced_calls":0}
   ],
   "windows": [
-    {"index":0,"started":"2026-12-11T11:50:40.004Z","ended":"2026-12-11T11:52:43.112Z","prompts":1,"peak_context_tokens":112291,"api_calls":18,"tool_calls":20,"input_tokens":36,"output_tokens":8972,"thinking_tokens":2284,"cache_read_tokens":1469070,"cache_write_tokens":98384,"cache_write_5m_tokens":0,"cache_write_1h_tokens":98384,"usd":1.26047,"uncached_usd":6.4494,"unpriced_calls":0}
+    {"index":0,"started":"2026-12-11T11:50:40.004Z","ended":"2026-12-11T11:53:54.311Z","prompts":1,"peak_context_tokens":115600,"api_calls":20,"tool_calls":21,"input_tokens":40,"output_tokens":10852,"thinking_tokens":2752,"cache_read_tokens":1695872,"cache_write_tokens":101693,"cache_write_5m_tokens":0,"cache_write_1h_tokens":101693,"usd":1.369919,"uncached_usd":7.40746,"unpriced_calls":0},
+    {"index":1,"started":"2026-12-11T11:54:43.927Z","ended":"2026-12-11T11:55:53.365Z","prompts":1,"peak_context_tokens":62885,"api_calls":2,"tool_calls":3,"input_tokens":4,"output_tokens":2425,"thinking_tokens":96,"cache_read_tokens":66688,"cache_write_tokens":48978,"cache_write_5m_tokens":0,"cache_write_1h_tokens":48978,"usd":0.453678,"uncached_usd":0.51118,"unpriced_calls":0}
   ],
-  "compactions": [],
+  "compactions": [
+    {"ts":"2026-12-11T11:54:34.962Z","line":259,"window":1,"trigger":"manual","pre_tokens":117773,"post_tokens":11251,"ms":38117}
+  ],
   "pauses": [],
   "commits": [
-    {"index":0,"change_id":"xuroyxmuywtokuoonrlylnuoqrzmoquv","summary":"Set up json-java #1078 (recovered-handoff) on the reused Maven setup","log_sha256":"d886849f74c49f9b0e27ab6065d7706a1c80e07c1edf13eaae4d662c2e106330","log_lines":224,"log_bytes":955930,"log_gzip_bytes":199246,"ts":"2026-12-11T11:52:43.112Z","api_calls":18,"tool_calls":20,"input_tokens":36,"output_tokens":8972,"thinking_tokens":2284,"cache_read_tokens":1469070,"cache_write_tokens":98384,"cache_write_5m_tokens":0,"cache_write_1h_tokens":98384,"usd":1.26047,"uncached_usd":6.4494,"unpriced_calls":0,"prompts":1,"agent_ms":132302,"tool_errors":0}
+    {"index":0,"change_id":"xuroyxmuywtokuoonrlylnuoqrzmoquv","summary":"Set up json-java #1078 (recovered-handoff) on the reused Maven setup","log_sha256":"d886849f74c49f9b0e27ab6065d7706a1c80e07c1edf13eaae4d662c2e106330","log_lines":224,"log_bytes":955930,"log_gzip_bytes":199246,"ts":"2026-12-11T11:52:43.112Z","api_calls":18,"tool_calls":20,"input_tokens":36,"output_tokens":8972,"thinking_tokens":2284,"cache_read_tokens":1469070,"cache_write_tokens":98384,"cache_write_5m_tokens":0,"cache_write_1h_tokens":98384,"usd":1.26047,"uncached_usd":6.4494,"unpriced_calls":0,"prompts":1,"agent_ms":203501,"tool_errors":0},
+    {"index":1,"change_id":"ymkzvrrtuntsttvxrsooxqvqtnnsoksk","summary":"Record the admitted project phase","log_sha256":"e65378c930a9e2f5e4c0077ad3acfb07f5a505fd755ecd704ea1c17dcff2fa2e","log_lines":338,"log_bytes":1492881,"log_gzip_bytes":349461,"ts":"2026-12-11T11:55:53.541Z","api_calls":4,"tool_calls":4,"input_tokens":8,"output_tokens":4305,"thinking_tokens":564,"cache_read_tokens":293490,"cache_write_tokens":52287,"cache_write_5m_tokens":0,"cache_write_1h_tokens":52287,"usd":0.563127,"uncached_usd":1.46924,"unpriced_calls":0,"prompts":1,"agent_ms":76910,"tool_errors":0},
+    {"index":2,"change_id":"pxklmnnpzoyrxtxlpxrvqtqnkrsplmuu","summary":"Queue the resolution of 6 readiness request(s) (verification pending)","log_sha256":"e65378c930a9e2f5e4c0077ad3acfb07f5a505fd755ecd704ea1c17dcff2fa2e","log_lines":338,"log_bytes":1492881,"log_gzip_bytes":349461,"ts":"2026-12-11T11:55:53.541Z","api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0,"prompts":0,"agent_ms":0,"tool_errors":0}
   ],
   "prompts": [
-    {"index":0,"kind":"human","ts":"2026-12-11T11:50:30.810Z","end":"2026-12-11T11:52:43.112Z","line":6,"window":0,"commit":0,"chars":10041,"text":"You are the SETUP AGENT for `verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/assessments/recovered-handoff/pr-json-java-…","api_calls":18,"tool_calls":20,"input_tokens":36,"output_tokens":8972,"thinking_tokens":2284,"cache_read_tokens":1469070,"cache_write_tokens":98384,"cache_write_5m_tokens":0,"cache_write_1h_tokens":98384,"usd":1.26047,"uncached_usd":6.4494,"unpriced_calls":0,"tool_errors":0,"models":["claude-opus-5-5"],"agent_ms":132302,"model_ms":80032,"tool_ms":45628,"busy_ms":122813,"peak_context_tokens":112291,"efforts":["high"],"by_model":[{"model":"claude-opus-5-5","api_calls":18,"usd":1.26047}]}
+    {"index":0,"kind":"human","ts":"2026-12-11T11:50:30.810Z","end":"2026-12-11T11:53:54.311Z","line":6,"window":0,"commit":0,"chars":10041,"text":"You are the SETUP AGENT for `verification/projects/stleary/json-java/1078/4f822e02928307e8388699f43c9579a510baea32-b55c69e65034e0531f643ae5670d645b15a1f721/assessments/recovered-handoff/pr-json-java-…","api_calls":20,"tool_calls":21,"input_tokens":40,"output_tokens":10852,"thinking_tokens":2752,"cache_read_tokens":1695872,"cache_write_tokens":101693,"cache_write_5m_tokens":0,"cache_write_1h_tokens":101693,"usd":1.369919,"uncached_usd":7.40746,"unpriced_calls":0,"tool_errors":0,"models":["claude-opus-5-5"],"agent_ms":203501,"model_ms":96431,"tool_ms":100391,"busy_ms":193975,"peak_context_tokens":115600,"efforts":["high"],"by_model":[{"model":"claude-opus-5-5","api_calls":20,"usd":1.369919}]},
+    {"index":1,"kind":"command","ts":"2026-12-11T11:53:56.844Z","end":"2026-12-11T11:53:56.844Z","line":263,"window":1,"commit":1,"chars":8,"text":"/compact","api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0,"tool_errors":0,"models":[],"agent_ms":0,"model_ms":0,"tool_ms":0,"busy_ms":0,"peak_context_tokens":0,"efforts":[],"by_model":[]},
+    {"index":2,"kind":"human","ts":"2026-12-11T11:54:36.455Z","end":"2026-12-11T11:55:53.365Z","line":284,"window":1,"commit":1,"chars":767,"text":"The feature loop is ending after 1 cycle(s). Summarize the work this run committed, the revisions that `jj log -r 'xqvzlyzwtwlpkryxwrsvosnmuqwovsmw..@-'` lists, for the user, who was not watching and…","api_calls":2,"tool_calls":3,"input_tokens":4,"output_tokens":2425,"thinking_tokens":96,"cache_read_tokens":66688,"cache_write_tokens":48978,"cache_write_5m_tokens":0,"cache_write_1h_tokens":48978,"usd":0.453678,"uncached_usd":0.51118,"unpriced_calls":0,"tool_errors":0,"models":["claude-opus-5-5"],"agent_ms":76910,"model_ms":19571,"tool_ms":50401,"busy_ms":67420,"peak_context_tokens":62885,"efforts":["high"],"by_model":[{"model":"claude-opus-5-5","api_calls":2,"usd":0.453678}]}
   ],
-  "events": {"schema":"llm-trace-metrics-events/v1","calls":18,"tools":20,"bytes":14955,"sha256":"280830a64770237d1e8c54bbab55441a28ec19f0324c7028761fcba1c3ec4e41"},
+  "events": {"schema":"llm-trace-metrics-events/v1","calls":22,"tools":24,"bytes":18116,"sha256":"c27d14279cdb8be71dd945cadc6117cff557e3e8064265363461b4767a99e86d"},
   "cache_events": [
-    {"seq":0,"agent":null,"start":"2026-12-11T11:50:40.004Z","window":0,"prompt":0,"cause":"session_start","also":[],"tokens":35670,"cache_read_tokens":13905,"previous_context_tokens":null,"gap_ms":null,"after_tools":[],"later_calls":0,"write_usd":0.28536,"excess_usd":0.278226,"reread_usd":0}
+    {"seq":0,"agent":null,"start":"2026-12-11T11:50:40.004Z","window":0,"prompt":0,"cause":"session_start","also":[],"tokens":35670,"cache_read_tokens":13905,"previous_context_tokens":null,"gap_ms":null,"after_tools":[],"later_calls":0,"write_usd":0.28536,"excess_usd":0.278226,"reread_usd":0},
+    {"seq":20,"agent":null,"start":"2026-12-11T11:54:43.927Z","window":1,"prompt":2,"cause":"compaction","also":[],"tokens":38878,"cache_read_tokens":13905,"previous_context_tokens":115600,"gap_ms":60709,"after_tools":[],"later_calls":0,"write_usd":0.311024,"excess_usd":0.303248,"reread_usd":0}
   ]
 }

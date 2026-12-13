@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Session | `01a25e3c-c2b9-75e0-a131-8e45471dbb59` (open) |
+| Session | `01a25e3c-c2b9-75e0-a131-8e45471dbb59` (ended) |
 | When | 2026-12-10 04:36 UTC to 2026-12-10 04:36 UTC (0 min) |
 | Models | `gpt-6.2-astra` |
 | Client | codex 0.174.0 |
@@ -20,7 +20,7 @@ The commits this session made, oldest first, with the message the agent wrote fo
 
 ### Register the direct jsoup parser reassessment for PR 2615
 
-change `pvppurnyznyw` · [log `d5d1a78e77c5`](https://terminalvalue.net/raw-traces/01a25e3c-c2b9-75e0-a131-8e45471dbb59/d5d1a78e77c5586e1cd1db6039e89543d4962e05bfe5bbade023ddf1ccc91ae1.jsonl.gz)
+[`313b4820f552`](https://github.com/pilifs/in-the-loop/commit/313b4820f5529de6e3b23a8f56d33b7769faca43) · [log `d5d1a78e77c5`](https://terminalvalue.net/raw-traces/01a25e3c-c2b9-75e0-a131-8e45471dbb59/d5d1a78e77c5586e1cd1db6039e89543d4962e05bfe5bbade023ddf1ccc91ae1.jsonl.gz)
 
 Freeze the landed comparison, routing and earlier-work lookup. Register the original public caller and class bindings for EOF recovery, ordered template-fragment nesting and disjoint form ownership. The first intended job pairs the direct q6 readback with the closed q9 control and a matching-return deployment intervention.
 

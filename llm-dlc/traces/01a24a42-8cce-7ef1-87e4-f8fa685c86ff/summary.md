@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Session | `01a24a42-8cce-7ef1-87e4-f8fa685c86ff` (open) |
+| Session | `01a24a42-8cce-7ef1-87e4-f8fa685c86ff` (ended) |
 | When | 2026-12-06 07:30 UTC to 2026-12-06 07:38 UTC (8 min) |
 | Models | `gpt-6.2-astra` |
 | Client | codex 0.172.0 |
@@ -20,7 +20,7 @@ The commits this session made, oldest first, with the message the agent wrote fo
 
 ### Register the pending pool callback in Jackson Core #1825
 
-change `lwqzmsunzqmo` · [log `13b3fcfc06c1`](https://terminalvalue.net/raw-traces/01a24a42-8cce-7ef1-87e4-f8fa685c86ff/13b3fcfc06c124c959fc902faa328a189a15720e02121e40511dcebaf5fb844c.jsonl.gz)
+[`2091a0d29732`](https://github.com/pilifs/in-the-loop/commit/2091a0d297320dc70ea736c3f75be8c544dc229e) · [log `13b3fcfc06c1`](https://terminalvalue.net/raw-traces/01a24a42-8cce-7ef1-87e4-f8fa685c86ff/13b3fcfc06c124c959fc902faa328a189a15720e02121e40511dcebaf5fb844c.jsonl.gz)
 
 Specify which pool receives a recycler when another actor relinks it between the atomic exchange and callback entry. Register the schedule reversal, same-pool reinstallation, independent owner and storage readbacks, and the observed exception-precedence difference. Bind the abstract protocol and its successor controls separately from the proposed original-Java refinement.
 

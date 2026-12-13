@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Session | `01a2549e-e401-7a70-8ea6-888f1b04a400` (open) |
+| Session | `01a2549e-e401-7a70-8ea6-888f1b04a400` (ended) |
 | When | 2026-12-08 07:54 UTC to 2026-12-08 07:54 UTC (0 min) |
 | Models | `codex-auto-review` |
 | Client | codex 0.174.0 |
@@ -20,7 +20,7 @@ The commits this session made, oldest first, with the message the agent wrote fo
 
 ### Register the Vert.x recycler publication comparison
 
-change `uwsyrvrosumt` · [log `ea9fa36c3ba6`](https://terminalvalue.net/raw-traces/01a2549e-e401-7a70-8ea6-888f1b04a400/ea9fa36c3ba628bfa88aa11896eb73b9e9c71f49b83771aea57c8f55add3c7fd.jsonl.gz)
+[`f51eebaa31c8`](https://github.com/pilifs/in-the-loop/commit/f51eebaa31c8835efcdbb410127320b99c9cec31) · [log `ea9fa36c3ba6`](https://terminalvalue.net/raw-traces/01a2549e-e401-7a70-8ea6-888f1b04a400/ea9fa36c3ba628bfa88aa11896eb73b9e9c71f49b83771aea57c8f55add3c7fd.jsonl.gz)
 
 Pin both Jackson implementations from Vert.x PR 6112. The brief follows the racing acquire and the next public acquire by object identity, reverses the order after publication, and predicts a separate undercount for pools configured with three stripes. The plan registers original-JVM readbacks, exhaustive schedule coverage and the Java memory-model question.
 

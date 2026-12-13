@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Session | `01a24f51-47cc-7d92-ae1a-c3987c6ada13` (open) |
+| Session | `01a24f51-47cc-7d92-ae1a-c3987c6ada13` (ended) |
 | When | 2026-12-07 07:14 UTC to 2026-12-07 07:14 UTC (0 min) |
 | Models | `codex-auto-review` |
 | Client | codex 0.174.0 |
@@ -20,7 +20,7 @@ The commits this session made, oldest first, with the message the agent wrote fo
 
 ### Register Jackson #1825 concurrent releases through typed pool entry
 
-change `slpptpqkwtmo` · [log `4784e746237c`](https://terminalvalue.net/raw-traces/01a24f51-47cc-7d92-ae1a-c3987c6ada13/4784e746237c7e5035f6b9c4f7baf3d70b508560a354dc6754b2ede8417f7c52.jsonl.gz)
+[`4a64681ff135`](https://github.com/pilifs/in-the-loop/commit/4a64681ff13527b97a1810bb2257b7231e22f244) · [log `4784e746237c`](https://terminalvalue.net/raw-traces/01a24f51-47cc-7d92-ae1a-c3987c6ada13/4784e746237c7e5035f6b9c4f7baf3d70b508560a354dc6754b2ede8417f7c52.jsonl.gz)
 
 Pin the four-file comparison and register who can return a single installation when two callers release the same recycler. The brief covers the reversed schedule, the next two deque acquisitions, and separate occupied and empty obligations on the repaired class. It identifies the earlier JVM controls and the loader evidence still needed.
 

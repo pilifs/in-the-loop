@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Session | `01a25089-f5ef-7383-a695-8c1a604aee59` (open) |
+| Session | `01a25089-f5ef-7383-a695-8c1a604aee59` (ended) |
 | When | 2026-12-07 12:51 UTC to 2026-12-07 12:51 UTC (0 min) |
 | Models | `codex-auto-review` |
 | Client | codex 0.174.0 |
@@ -20,7 +20,7 @@ The commits this session made, oldest first, with the message the agent wrote fo
 
 ### Register repeated pool-link histories for Jackson Core #1825
 
-change `movxyotryqky` · [log `a0731bbe4979`](https://terminalvalue.net/raw-traces/01a25089-f5ef-7383-a695-8c1a604aee59/a0731bbe497965cebfb760eedd62282af2b671ed559ee70d28235457ad43c13b.jsonl.gz)
+[`0eed7933a1aa`](https://github.com/pilifs/in-the-loop/commit/0eed7933a1aaba878f7fe22f0cdb8a34858fef7f) · [log `a0731bbe4979`](https://terminalvalue.net/raw-traces/01a25089-f5ef-7383-a695-8c1a604aee59/a0731bbe497965cebfb760eedd62282af2b671ed559ee70d28235457ad43c13b.jsonl.gz)
 
 Freeze separate predictions for arbitrary overlap and repeated waves on the repaired recycler. Track each successful installation even when its pool is reused, and distinguish typed callback entry from both public returns. Keep the earlier paired controls and the original limits on three caller histories.
 

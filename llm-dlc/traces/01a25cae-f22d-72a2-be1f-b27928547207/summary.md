@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Session | `01a25cae-f22d-72a2-be1f-b27928547207` (open) |
+| Session | `01a25cae-f22d-72a2-be1f-b27928547207` (ended) |
 | When | 2026-12-09 21:21 UTC to 2026-12-09 21:27 UTC (5 min) |
 | Models | `gpt-6.2-astra` |
 | Client | codex 0.174.0 |
@@ -20,7 +20,7 @@ The commits this session made, oldest first, with the message the agent wrote fo
 
 ### Register recovery of the first JUnit 6261 store review
 
-change `syxsltnvpusm` · [log `77bfe95acc43`](https://terminalvalue.net/raw-traces/01a25cae-f22d-72a2-be1f-b27928547207/77bfe95acc43e44ba745052c12f0c92fece34a916b2ab0762d67deb7381b036e.jsonl.gz)
+[`a3fecd1e4107`](https://github.com/pilifs/in-the-loop/commit/a3fecd1e410788375b6f77b7aeed2610a0048e94) · [log `77bfe95acc43`](https://terminalvalue.net/raw-traces/01a25cae-f22d-72a2-be1f-b27928547207/77bfe95acc43e44ba745052c12f0c92fece34a916b2ab0762d67deb7381b036e.jsonl.gz)
 
 Bind the successor brief to the original schedule-cover registration and the first passed receipt. The plan preserves the 26 finite caller observations, both open schedule questions on each revision, and the zero-job recovery and independent readback requirements.
 

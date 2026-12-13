@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-metrics/v2",
   "session_id": "01a20324-17e6-78c3-be25-0c0c16fe5fbb",
-  "source": {"log_sha256":"ee12094dbbb7f770801493d389d13d42a55007670c9ffd6f64aa47300b079e47","log_lines":41320,"redaction_policy":9},
+  "source": {"log_sha256":"ae1a0c6aeecb0af877d97621c2edb3a3e15111eb72c6d94c23d897f99f7ca0d8","log_lines":41320,"redaction_policy":11},
   "pricing_as_of": "2026-11-15",
   "totals": {"prompts":27,"commands":0,"commits":245,"compactions":21,"subagents":0,"tool_errors":341,"peak_context_tokens":550375,"api_calls":5437,"tool_calls":12708,"input_tokens":7803069,"output_tokens":2569797,"thinking_tokens":1091401,"cache_read_tokens":1497431040,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1218.893567,"uncached_usd":20365.741616,"unpriced_calls":0},
   "after_last_commit": {"api_calls":18,"tool_calls":80,"input_tokens":110251,"output_tokens":10828,"thinking_tokens":2708,"cache_read_tokens":3677568,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":4.14918,"uncached_usd":55.093744,"unpriced_calls":0},
@@ -14,8 +14,8 @@
     {"effort":"max","api_calls":5437,"tool_calls":12708,"input_tokens":7803069,"output_tokens":2569797,"thinking_tokens":1091401,"cache_read_tokens":1497431040,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1218.893567,"uncached_usd":20365.741616,"unpriced_calls":0}
   ],
   "by_tool": [
-    {"name":"Bash","calls":6959,"errors":334,"no_result":0,"total_ms":63709288,"median_ms":1,"max_ms":733808,"result_chars":23647698},
-    {"name":"exec","calls":5014,"errors":7,"no_result":2,"total_ms":6101140,"median_ms":309,"max_ms":40011,"result_chars":15550005},
+    {"name":"Bash","calls":6959,"errors":334,"no_result":0,"total_ms":63709288,"median_ms":1,"max_ms":733808,"result_chars":23647506},
+    {"name":"exec","calls":5014,"errors":7,"no_result":2,"total_ms":6101140,"median_ms":309,"max_ms":40011,"result_chars":15549809},
     {"name":"apply_patch","calls":442,"errors":0,"no_result":0,"total_ms":28344,"median_ms":44,"max_ms":1040,"result_chars":42588},
     {"name":"wait","calls":159,"errors":0,"no_result":0,"total_ms":1625311,"median_ms":200,"max_ms":51517,"result_chars":77329},
     {"name":"sleep","calls":64,"errors":0,"no_result":0,"total_ms":2976143,"median_ms":50015,"max_ms":60047,"result_chars":2752},
@@ -29,11 +29,11 @@
   ],
   "by_bash_family": [
     {"family":"python3","calls":2186,"errors":114,"no_result":0,"total_ms":55720669,"median_ms":309,"max_ms":529288,"result_chars":4980991},
-    {"family":"rg","calls":1227,"errors":49,"no_result":0,"total_ms":90454,"median_ms":0,"max_ms":16933,"result_chars":4337943},
-    {"family":"sed","calls":855,"errors":24,"no_result":0,"total_ms":88035,"median_ms":0,"max_ms":30844,"result_chars":6403779},
+    {"family":"rg","calls":1227,"errors":49,"no_result":0,"total_ms":90454,"median_ms":0,"max_ms":16933,"result_chars":4337946},
+    {"family":"sed","calls":855,"errors":24,"no_result":0,"total_ms":88035,"median_ms":0,"max_ms":30844,"result_chars":6403612},
     {"family":"jj","calls":719,"errors":25,"no_result":0,"total_ms":492103,"median_ms":1,"max_ms":26342,"result_chars":695220},
     {"family":"cat","calls":680,"errors":25,"no_result":0,"total_ms":662030,"median_ms":0,"max_ms":190365,"result_chars":5018136},
-    {"family":"ls","calls":239,"errors":14,"no_result":0,"total_ms":49412,"median_ms":1,"max_ms":27318,"result_chars":474858},
+    {"family":"ls","calls":239,"errors":14,"no_result":0,"total_ms":49412,"median_ms":1,"max_ms":27318,"result_chars":474844},
     {"family":"tail","calls":196,"errors":2,"no_result":0,"total_ms":16754,"median_ms":0,"max_ms":2623,"result_chars":193019},
     {"family":"systemd-run","calls":177,"errors":41,"no_result":0,"total_ms":2003076,"median_ms":3759,"max_ms":326933,"result_chars":215605},
     {"family":"cargo","calls":97,"errors":13,"no_result":0,"total_ms":2296044,"median_ms":13805,"max_ms":241999,"result_chars":49672},
@@ -60,7 +60,7 @@
     {"family":"sha256sum","calls":6,"errors":0,"no_result":0,"total_ms":1,"median_ms":0,"max_ms":1,"result_chars":17034},
     {"family":"tmux","calls":6,"errors":0,"no_result":0,"total_ms":5,"median_ms":1,"max_ms":2,"result_chars":496},
     {"family":"rustfmt","calls":5,"errors":3,"no_result":0,"total_ms":33,"median_ms":0,"max_ms":32,"result_chars":4401},
-    {"family":"cmp","calls":4,"errors":0,"no_result":0,"total_ms":0,"median_ms":0,"max_ms":0,"result_chars":1450},
+    {"family":"cmp","calls":4,"errors":0,"no_result":0,"total_ms":0,"median_ms":0,"max_ms":0,"result_chars":1436},
     {"family":"java","calls":4,"errors":0,"no_result":0,"total_ms":272,"median_ms":1,"max_ms":269,"result_chars":7426},
     {"family":"apt","calls":3,"errors":1,"no_result":0,"total_ms":2619,"median_ms":859,"max_ms":977,"result_chars":1440},
     {"family":"apt-cache","calls":3,"errors":0,"no_result":0,"total_ms":1,"median_ms":0,"max_ms":1,"result_chars":881},
@@ -418,6 +418,6 @@
     {"index":25,"kind":"human","ts":"2026-11-23T23:33:29.971Z","end":"2026-11-24T00:51:26.256Z","line":39315,"window":20,"commit":232,"chars":436,"text":"Continue to review and implement `~/code/scripts/analysis/receiver-construction-and-property-discovery-brief.md`. The last few runs have gone quite well, so be aspirational with how you approach the…","api_calls":256,"tool_calls":507,"input_tokens":202744,"output_tokens":110195,"thinking_tokens":52219,"cache_read_tokens":90946176,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":80.304268,"uncached_usd":1424.599072,"unpriced_calls":0,"tool_errors":5,"models":["gpt-6.2-astra"],"agent_ms":4676285,"model_ms":3362210,"tool_ms":3347134,"busy_ms":4676285,"peak_context_tokens":434546,"efforts":["max"],"by_model":[{"model":"gpt-6.2-astra","api_calls":256,"usd":80.304268}]},
     {"index":26,"kind":"human","ts":"2026-11-24T00:51:28.400Z","end":"2026-11-24T00:54:08.613Z","line":41192,"window":21,"commit":null,"chars":436,"text":"Continue to review and implement `~/code/scripts/analysis/receiver-construction-and-property-discovery-brief.md`. The last few runs have gone quite well, so be aspirational with how you approach the…","api_calls":11,"tool_calls":72,"input_tokens":106851,"output_tokens":4550,"thinking_tokens":1728,"cache_read_tokens":651904,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.297569,"uncached_usd":6.25204,"unpriced_calls":0,"tool_errors":3,"models":["gpt-6.2-astra"],"agent_ms":160213,"model_ms":156157,"tool_ms":5805,"busy_ms":160213,"peak_context_tokens":119369,"efforts":["max"],"by_model":[{"model":"gpt-6.2-astra","api_calls":11,"usd":1.297569}]}
   ],
-  "events": {"schema":"llm-trace-metrics-events/v1","calls":5437,"tools":12708,"bytes":6760877,"sha256":"41a91fbe4595a3b2d9b77c736b532b8ebd99815aef2be0881610834241f21e24"},
+  "events": {"schema":"llm-trace-metrics-events/v1","calls":5437,"tools":12708,"bytes":6760877,"sha256":"d1e575ea0d1279a8afc094d3e492a49d16459880bb2de095c23a65f8cd085677"},
   "cache_events": []
 }

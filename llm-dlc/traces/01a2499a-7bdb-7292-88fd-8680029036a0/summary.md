@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Session | `01a2499a-7bdb-7292-88fd-8680029036a0` (open) |
+| Session | `01a2499a-7bdb-7292-88fd-8680029036a0` (ended) |
 | When | 2026-12-06 04:36 UTC to 2026-12-06 04:37 UTC (0 min) |
 | Models | `codex-auto-review` |
 | Client | codex 0.172.0 |
@@ -20,7 +20,7 @@ The commits this session made, oldest first, with the message the agent wrote fo
 
 ### Register the Jackson Core 1825 pool-link verification brief
 
-change `pzrqknnvoums` · [log `584fb962c82c`](https://terminalvalue.net/raw-traces/01a2499a-7bdb-7292-88fd-8680029036a0/584fb962c82c4d70f907e5c4a5a12f8d41b7fba069eaca0a4c8b84b18fb7a4bf.jsonl.gz)
+[`5aa408b34dc1`](https://github.com/pilifs/in-the-loop/commit/5aa408b34dc1e026120783b3ce24a7388e3a4719) · [log `584fb962c82c`](https://terminalvalue.net/raw-traces/01a2499a-7bdb-7292-88fd-8680029036a0/584fb962c82c4d70f907e5c4a5a12f8d41b7fba069eaca0a4c8b84b18fb7a4bf.jsonl.gz)
 
 Freeze the complete landed difference and earlier-work lookup. Register six serial comparisons and a fix-only proof target for the pool-slot exchange, including callback identity, independent storage readback and the linked-null exception change. Validate the plan against both original artifact inventories and exact role requirements. All 149 tests selected for the change passed.
 

@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Session | `01a25c53-bf6c-7162-8f48-eb038f9d23c4` (open) |
+| Session | `01a25c53-bf6c-7162-8f48-eb038f9d23c4` (ended) |
 | When | 2026-12-09 19:42 UTC to 2026-12-09 19:47 UTC (5 min) |
 | Models | `gpt-6.2-astra` |
 | Client | codex 0.174.0 |
@@ -20,11 +20,17 @@ The commits this session made, oldest first, with the message the agent wrote fo
 
 ### Register the Pulsar eviction ownership assessment
 
-change `rmktkpkwxslt` · [log `80cd4e53eddf`](https://terminalvalue.net/raw-traces/01a25c53-bf6c-7162-8f48-eb038f9d23c4/80cd4e53eddf77f22725130a9d5a940a668fca411b1b88090f7ad8077bebff6e.jsonl.gz)
+[`f364de6c3b7e`](https://github.com/pilifs/in-the-loop/commit/f364de6c3b7e6ae9ed5073f2b554b520931b7ea0) · [log `80cd4e53eddf`](https://terminalvalue.net/raw-traces/01a25c53-bf6c-7162-8f48-eb038f9d23c4/80cd4e53eddf77f22725130a9d5a940a668fca411b1b88090f7ad8077bebff6e.jsonl.gz)
 
 Freeze the eight finite revision-1 histories for Pulsar #25988 on the original managed-ledger deployments. The brief specifies release order, future ownership and independent executor admissions, and attributes the later cleanup observation to its separate receipt.
 
 Checked the complete diff and routing, the earlier evidence, and all sixteen historical readbacks against the pinned caller registration. The original handoff admitted every planned row. The brief checks passed and the changed-file selector found no applicable tests.
+
+### Record the setup of pr-pulsar-25988-a5e936821734-brief (reused request)
+
+change `xsuvlrmsrqwm` · [log `80cd4e53eddf`](https://terminalvalue.net/raw-traces/01a25c53-bf6c-7162-8f48-eb038f9d23c4/80cd4e53eddf77f22725130a9d5a940a668fca411b1b88090f7ad8077bebff6e.jsonl.gz)
+
+The writer03-eviction-receipt assessment of apache/pulsar#25988 reuses the first assessment's setup request (verification/setups/concurrency-transfer-10/request.json, case t2-pulsar-25988), its input lock and receipt 9552c2c0497a unchanged: the plan's only task, landed-tests, is ready at builds on the pinned Temurin 25.0.5+8-LTS with both sides' managed-ledger archives at the plan's digests and the runtime closure kept. No job was submitted. Verified read-only: setup.py check reports no problems; the handoff the landing will write completes (lock 079be08e..., receipt 9552c2c0...), and the environment admission gate admits all eight claims T2.1-T2.8 with no role or route stopped. The batch's own setup-record files, which record --into also rewrote because the shared case is not read as reused, were restored.
 
 ## Conversation
 

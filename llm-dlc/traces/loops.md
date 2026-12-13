@@ -18,8 +18,8 @@ loop or not.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | moonshot | 6 | 7 | 56 | 53 | 96 | 64 (57 passed, 7 failed) | 2.3 d | 7,291,647 | $855.37 | $16.14 |
 | brief | 33 | 65 | 395 | 390 | 745 | 227 (178 passed, 49 failed) | 4.9 d | 17,191,377 | $1,425.48 | $3.66 |
-| verification | 1 | 62 | 0 | 0 | 242 | 0 | 18 h 17 min | 263,932 | $16.18 | n/a |
-| **all** | 40 | 134 | 451 | 443 | 1083 | 291 (235 passed, 56 failed) | 8.0 d | 24,746,956 | $2,297.03 | $5.19 |
+| verification | 1 | 62 | 0 | 0 | 242 | 0 | 18 h 17 min | 263,932 | $15.88 | n/a |
+| **all** | 40 | 134 | 451 | 443 | 1083 | 291 (235 passed, 56 failed) | 8.0 d | 24,746,956 | $2,296.73 | $5.18 |
 
 The moonshot row includes `examples-by-hand` (3 cycles, $55.22), which a person ran by hand before the script existed. See the note under [Moonshots](#moonshots).
 
@@ -180,7 +180,7 @@ streams for a brief that ran them. The *with its streams* row adds the streams t
 
 ## Verification loop
 
-62 runs from 2026-11-03 to 11-17, on `claude-sonnet-5-5`: 18 h 17 min active, 242 commits, 263,932 tokens written, $16.18 ($0.26 a run). Of the 3116 verification jobs on record, 291 are tied to the loop cycle that submitted them.
+62 runs from 2026-11-03 to 11-17, on `claude-sonnet-5-5`: 18 h 17 min active, 242 commits, 263,932 tokens written, $15.88 ($0.26 a run). Of the 3116 verification jobs on record, 291 are tied to the loop cycle that submitted them.
 
 ## Runs
 

@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Session | `01a24c58-1e87-7eb3-90d2-73c51db35a17` (open) |
+| Session | `01a24c58-1e87-7eb3-90d2-73c51db35a17` (ended) |
 | When | 2026-12-06 17:12 UTC to 2026-12-06 17:17 UTC (4 min) |
 | Models | `gpt-6.2-astra` |
 | Client | codex 0.174.0 |
@@ -20,7 +20,7 @@ The commits this session made, oldest first, with the message the agent wrote fo
 
 ### Register the Jackson recycler's saved installation across a peer link
 
-change `zomymlwstukz` · [log `0fae7ee9187d`](https://terminalvalue.net/raw-traces/01a24c58-1e87-7eb3-90d2-73c51db35a17/0fae7ee9187d0236d962db420d29aa1e7f88f5abd283b4243f001590e0f24514.jsonl.gz)
+[`add5f56e5f76`](https://github.com/pilifs/in-the-loop/commit/add5f56e5f761e39c389149ce26941be636488e3) · [log `0fae7ee9187d`](https://terminalvalue.net/raw-traces/01a24c58-1e87-7eb3-90d2-73c51db35a17/0fae7ee9187d0236d962db420d29aa1e7f88f5abd283b4243f001590e0f24514.jsonl.gz)
 
 Freeze the complete routing and earlier-work lookup for Jackson Core #1825. Reuse the five paired caller observations and register the repaired two-frame question at the point before the release stores its captured pool. The plan covers both orders and both pool identities, with independent controls for an incorrect installation mark and a missing peer step.
 

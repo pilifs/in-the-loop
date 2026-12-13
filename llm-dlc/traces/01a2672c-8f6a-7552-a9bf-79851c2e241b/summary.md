@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Session | `01a2672c-8f6a-7552-a9bf-79851c2e241b` (open) |
+| Session | `01a2672c-8f6a-7552-a9bf-79851c2e241b` (ended) |
 | When | 2026-12-11 22:17 UTC to 2026-12-11 22:18 UTC (1 min) |
 | Models | `codex-auto-review` |
 | Client | codex 0.174.0 |
@@ -20,7 +20,7 @@ The commits this session made, oldest first, with the message the agent wrote fo
 
 ### Register the Jackson empty-builder verification brief
 
-change `oqpmqvwqvxml` · [log `12143e67a281`](https://terminalvalue.net/raw-traces/01a2672c-8f6a-7552-a9bf-79851c2e241b/12143e67a2819abaaf72f56fb3a7811b30337a2a383569d47e75d3f6b109f954.jsonl.gz)
+[`3da08005c744`](https://github.com/pilifs/in-the-loop/commit/3da08005c744aae72386ac65d0398a5b363d7a0e) · [log `12143e67a281`](https://terminalvalue.net/raw-traces/01a2672c-8f6a-7552-a9bf-79851c2e241b/12143e67a2819abaaf72f56fb3a7811b30337a2a383569d47e75d3f6b109f954.jsonl.gz)
 
 Freeze seven caller questions for the first write on an empty builder, including a valid slice with distinct byte markers. Bind the assessment to the original runtime manifest. Plan registration and the case-material check passed, and the changed-file suite passed all 197 tests.
 

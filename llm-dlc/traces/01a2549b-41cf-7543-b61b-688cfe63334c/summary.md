@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Session | `01a2549b-41cf-7543-b61b-688cfe63334c` (open) |
+| Session | `01a2549b-41cf-7543-b61b-688cfe63334c` (ended) |
 | When | 2026-12-08 07:43 UTC to 2026-12-08 07:46 UTC (3 min) |
 | Models | `gpt-6.2-astra` |
 | Client | codex 0.174.0 |
@@ -20,7 +20,7 @@ The commits this session made, oldest first, with the message the agent wrote fo
 
 ### Register the Hadoop 8518 zero-buffer verification brief
 
-change `lvqmpkxrvxwr` · [log `51e9ddf2b6e2`](https://terminalvalue.net/raw-traces/01a2549b-41cf-7543-b61b-688cfe63334c/51e9ddf2b6e2b43499f277318d3a0fc7214da7313b2537f376a7468084827cfd.jsonl.gz)
+[`f9f067e5ce0e`](https://github.com/pilifs/in-the-loop/commit/f9f067e5ce0ee3ecd0d385516d27bac35fd0d334) · [log `51e9ddf2b6e2`](https://terminalvalue.net/raw-traces/01a2549b-41cf-7543-b61b-688cfe63334c/51e9ddf2b6e2b43499f277318d3a0fc7214da7313b2537f376a7468084827cfd.jsonl.gz)
 
 Freeze the complete two-file routing and eight claims for the landed Hadoop comparison. The brief distinguishes the waiting caller’s returned length, the retained cache capacity and the parity visible through the Java encoder. It records the existing setup, the parent transplant result and the limits of the two-caller sequential consistency claim.
 

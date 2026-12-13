@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Session | `01a249a7-5c3e-7cb2-ae8a-d94f03426056` (open) |
+| Session | `01a249a7-5c3e-7cb2-ae8a-d94f03426056` (ended) |
 | When | 2026-12-06 04:40 UTC to 2026-12-06 04:40 UTC |
 | Models | ? |
 | Client | codex 0.172.0 |
@@ -20,7 +20,7 @@ The commits this session made, oldest first, with the message the agent wrote fo
 
 ### Set up jackson-core #1825 pool-link-coverage-2 on the existing setup
 
-change `rtwxppqqslxt` · [log `9645859d9836`](https://terminalvalue.net/raw-traces/01a249a7-5c3e-7cb2-ae8a-d94f03426056/9645859d98362415786c3f6079b22893db68f33eb2d6e0650b5a9f7fb5aeca81.jsonl.gz)
+[`b95d3a7107a9`](https://github.com/pilifs/in-the-loop/commit/b95d3a7107a94f6114b8b7ee2e9ae9696722e596) · [log `9645859d9836`](https://terminalvalue.net/raw-traces/01a249a7-5c3e-7cb2-ae8a-d94f03426056/9645859d98362415786c3f6079b22893db68f33eb2d6e0650b5a9f7fb5aeca81.jsonl.gz)
 
 The brief, plan and comparison of assessment pool-link-coverage-2 name the existing setup request verification/setups/pr-jackson-core-1825-c5af6af50249 (case pr-1825, parent a32eb36d, fix c89e614a). It was kept with its pair and its offline receipts reused: caller-runtime (df090069cb9c, builds) serves the plan's route, compile, observation and checker roles, landed-tests (90334fd130f2, tests-run, 24 tests) its upstream-test role, and rebuilt-inputs (13771c05f14b) is the reconstructed jackson-base 3.3.1-SNAPSHOT parent. No build stage was missing, so no request change, pin or job was made.
 

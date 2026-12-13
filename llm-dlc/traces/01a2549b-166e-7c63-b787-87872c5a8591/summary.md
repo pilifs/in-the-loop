@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Session | `01a2549b-166e-7c63-b787-87872c5a8591` (open) |
+| Session | `01a2549b-166e-7c63-b787-87872c5a8591` (ended) |
 | When | 2026-12-08 07:42 UTC to 2026-12-08 07:51 UTC (8 min) |
 | Models | `gpt-6.2-astra` |
 | Client | codex 0.174.0 |
@@ -20,11 +20,21 @@ The commits this session made, oldest first, with the message the agent wrote fo
 
 ### Register the Hadoop 8518 zero-buffer verification brief
 
-change `lvqmpkxrvxwr` · [log `92479c1a18d1`](https://terminalvalue.net/raw-traces/01a2549b-166e-7c63-b787-87872c5a8591/92479c1a18d18ab94064013711c3dadcd15a9b383415be6d96c80be3e118f4ac.jsonl.gz)
+[`f9f067e5ce0e`](https://github.com/pilifs/in-the-loop/commit/f9f067e5ce0ee3ecd0d385516d27bac35fd0d334) · [log `92479c1a18d1`](https://terminalvalue.net/raw-traces/01a2549b-166e-7c63-b787-87872c5a8591/92479c1a18d18ab94064013711c3dadcd15a9b383415be6d96c80be3e118f4ac.jsonl.gz)
 
 Freeze the complete two-file routing and eight claims for the landed Hadoop comparison. The brief distinguishes the waiting caller’s returned length, the retained cache capacity and the parity visible through the Java encoder. It records the existing setup, the parent transplant result and the limits of the two-caller sequential consistency claim.
 
 Compared the submitted and landed patch digests, validated the plan and its claim IDs, checked the local links and ran the case-material and changed-file checks. No project build or verification job was run during authoring.
+
+### Record that publishing stops on a queued Commons Pool #452 job, with a proposal
+
+change `lsxvuzzkklmz` · [log `92479c1a18d1`](https://terminalvalue.net/raw-traces/01a2549b-166e-7c63-b787-87872c5a8591/92479c1a18d18ab94064013711c3dadcd15a9b383415be6d96c80be3e118f4ac.jsonl.gz)
+
+After the commit that queued job 20261207-222620-pr-commons-pool-452-review-0a76ddb2, the review of Apache Commons Pool #452 could not be rendered again: brief_queue.py project-publish ends in a TypeError, because the queue's view gives a job that is queued and not yet seen by a runner no reason (why: null) and project_pr.public_reason passes that to re.sub. The line's tip has the same code. This is a limitation of a shared tool, not of the case, so nothing shared is changed here.
+
+The case keeps the one-line edit (reason or "") as a proposal under its proposals/ folder, in the proof-line-patch/v1 form with its base commit and the new file by digest, for the integration writer. On a temporary copy of the tool the edit let the publication through; the copy and what it rendered were discarded. The case notes name the first failed operation, and say that review.md is as rendered just before the queueing commit. The fork story is brought to its length and first-attempt.json names the proposal.
+
+Job 20261207-222620-pr-commons-pool-452-review-0a76ddb2 is still pending; the next leg publishes from it. test_costs.py run --changed chose no test for these files.
 
 ## Conversation
 

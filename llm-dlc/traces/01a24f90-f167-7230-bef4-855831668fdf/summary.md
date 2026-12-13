@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Session | `01a24f90-f167-7230-bef4-855831668fdf` (open) |
+| Session | `01a24f90-f167-7230-bef4-855831668fdf` (ended) |
 | When | 2026-12-07 08:13 UTC to 2026-12-07 08:13 UTC |
 | Models | ? |
 | Client | codex 0.174.0 |
@@ -20,7 +20,7 @@ The commits this session made, oldest first, with the message the agent wrote fo
 
 ### Register two-release callback counts and independent caller controls
 
-change `otmupvttkqom` · [log `190e391123ad`](https://terminalvalue.net/raw-traces/01a24f90-f167-7230-bef4-855831668fdf/190e391123add1478bd457d185a26bd25cdc252c7354034f3e1a2528f0ff82bd.jsonl.gz)
+[`c636dee4429b`](https://github.com/pilifs/in-the-loop/commit/c636dee4429bd5509dfd77ae74bde92d19bc1449) · [log `190e391123ad`](https://terminalvalue.net/raw-traces/01a24f90-f167-7230-bef4-855831668fdf/190e391123add1478bd457d185a26bd25cdc252c7354034f3e1a2528f0ff82bd.jsonl.gz)
 
 Preserve all seven Jackson obligations and both exact revisions. Bind the occupied and empty repaired intervals, original collectors, control receipts and defining classes before measurement. Register three narrower public observations at callback entry and on serial deque reuse so the original earlier-cut histories keep their own verdicts. All ten claims passed role admission, 23 input references matched their digests, and all six affected suites passed.
 

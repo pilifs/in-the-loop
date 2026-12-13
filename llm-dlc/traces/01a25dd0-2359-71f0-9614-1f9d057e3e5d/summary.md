@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Session | `01a25dd0-2359-71f0-9614-1f9d057e3e5d` (open) |
+| Session | `01a25dd0-2359-71f0-9614-1f9d057e3e5d` (ended) |
 | When | 2026-12-10 02:37 UTC to 2026-12-10 02:50 UTC (13 min) |
 | Models | `codex-auto-review` |
 | Client | codex 0.174.0 |
@@ -20,7 +20,7 @@ The commits this session made, oldest first, with the message the agent wrote fo
 
 ### Freeze the twelve first-attempt reviews and their canonical publication evidence
 
-change `zmsmwkvwnnps` · [log `be5886752f70`](https://terminalvalue.net/raw-traces/01a25dd0-2359-71f0-9614-1f9d057e3e5d/be5886752f709699c5365c235d319c5b1a20d6c06c2cedc74946d11e508063e0.jsonl.gz)
+[`fdec8b6d0615`](https://github.com/pilifs/in-the-loop/commit/fdec8b6d0615ddeaccf6a9bfc084d53f2ecc6e6d) · [log `be5886752f70`](https://terminalvalue.net/raw-traces/01a25dd0-2359-71f0-9614-1f9d057e3e5d/be5886752f709699c5365c235d319c5b1a20d6c06c2cedc74946d11e508063e0.jsonl.gz)
 
 The ordinary writer accepted one generation for each disclosed comparison. Job 20261210-023014-publish-the-twelve-first-evidence-review delivered every comparison twice. A separate Git read verified all 24 Markdown and JSON outputs, the same settled commit and zero replacement proof jobs. The receipt audit reopens the committed collector, the original case controls and all 44 finite observations. Frozen registrations keep their original collector location after landing and reject an implicit revision.
 

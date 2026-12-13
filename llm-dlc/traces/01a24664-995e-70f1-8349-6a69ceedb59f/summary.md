@@ -20,7 +20,7 @@ The commits this session made, oldest first, with the message the agent wrote fo
 
 ### Freeze the concurrency commissioning baseline (verification pending)
 
-change `rzpumtrrwmsw` · [log `40e0e5646d14`](https://terminalvalue.net/raw-traces/01a24664-995e-70f1-8349-6a69ceedb59f/40e0e5646d14ee52b18af4525f4303098ff5b6cd107a999f9ca80692b358b255.jsonl.gz)
+[`05741e949176`](https://github.com/pilifs/in-the-loop/commit/05741e94917610d78496d0e517463ff4cbcd75de) · [log `40e0e5646d14`](https://terminalvalue.net/raw-traces/01a24664-995e-70f1-8349-6a69ceedb59f/40e0e5646d14ee52b18af4525f4303098ff5b6cd107a999f9ca80692b358b255.jsonl.gz)
 
 Reopen the 14 original ticket, reservation and seat claims and retain two observed false acceptances in the public schedule record reader. The monitor reader published a record missing overlap and the seat reader accepted an empty case list. Every baseline input digest was checked, the two monitor claim oracles reproduced all 12 registered outcomes from the archived packets, and the changed-test selector found no affected suites.
 
@@ -28,7 +28,7 @@ Jobs 20261205-133646-concurrency-library-342-816f325d, 20261205-133646-concurren
 
 ### Read both observations in the named-seat witness (verification pending)
 
-change `znyxovsunttw` · [log `40e0e5646d14`](https://terminalvalue.net/raw-traces/01a24664-995e-70f1-8349-6a69ceedb59f/40e0e5646d14ee52b18af4525f4303098ff5b6cd107a999f9ca80692b358b255.jsonl.gz)
+[`cdff7f32b073`](https://github.com/pilifs/in-the-loop/commit/cdff7f32b07356ec9c5200d7833a3499b825afb1) · [log `40e0e5646d14`](https://terminalvalue.net/raw-traces/01a24664-995e-70f1-8349-6a69ceedb59f/40e0e5646d14ee52b18af4525f4303098ff5b6cd107a999f9ca80692b358b255.jsonl.gz)
 
 The unchanged ticket and map baseline jobs reproduced all twelve claims. The first seat job finished both schedule corpora and a successful original JVM replay, then its reader expected a single result where the registered observations contain the result and the exception. Preserve that failed first job. The archived original has the typed selector 12 and the pair [0, null].
 
@@ -36,7 +36,7 @@ Job 20261205-134424-concurrency-library-344-9a5543a3 repeats the registered seat
 
 ### Check every enabled actor in monitor receipts (verification pending)
 
-change `xsqvkruuypps` · [log `34132177d349`](https://terminalvalue.net/raw-traces/01a24664-995e-70f1-8349-6a69ceedb59f/34132177d3498c663751eb39a9e0f14be7ca1e9293e44c8a9c2389e804de1d84.jsonl.gz)
+[`a5b60abe0f22`](https://github.com/pilifs/in-the-loop/commit/a5b60abe0f22cce361d081679caef1af0a88bfde) · [log `34132177d349`](https://terminalvalue.net/raw-traces/01a24664-995e-70f1-8349-6a69ceedb59f/34132177d3498c663751eb39a9e0f14be7ca1e9293e44c8a9c2389e804de1d84.jsonl.gz)
 
 The numbered ticket and map routes now emit a compressed successor graph. Independent replay reopens the exact original class, JDK and map wrapper, derives enabled actors from each reconstructed state, and checks terminal observations and every witness instruction. The public record reader requires the declared invocation orders and their JVM controls. Seat reduction requires the entire worker, alias and call-count corpus and accounts for justified pruning. Earlier receipts retain their original meaning.
 
@@ -46,7 +46,7 @@ Jobs 20261205-134737-concurrency-library-342-f9532545, 20261205-134737-concurren
 
 ### Stabilize independent schedule replay (verification pending)
 
-change `oyloxzmwppqs` · [log `ac9abd20d4f7`](https://terminalvalue.net/raw-traces/01a24664-995e-70f1-8349-6a69ceedb59f/ac9abd20d4f70900e491d0eaae66d0a305dc4a8cb121ace8222e66bb4a718dd4.jsonl.gz)
+[`305407dbf206`](https://github.com/pilifs/in-the-loop/commit/305407dbf2060afe274faacdee4269e909afaebe) · [log `ac9abd20d4f7`](https://terminalvalue.net/raw-traces/01a24664-995e-70f1-8349-6a69ceedb59f/ac9abd20d4f70900e491d0eaae66d0a305dc4a8cb121ace8222e66bb4a718dd4.jsonl.gz)
 
 Retain the first real graph replay refusals: HotSpot performance-counter output differed between the two disassembler processes, and the live seat producer supplied a tuple to a check of published JSON arrays. The corrected javap and delegate launches disable those counters, the seat producer records the admitted array, and the reader refuses a change from sequential consistency to a Java-wide scope. Missing edges name the original worker phase or bytecode PC. The seven previous job receipts and their exact outputs can be reopened through commission.py --read-results.
 
@@ -54,7 +54,7 @@ Two independent javap launches agreed on a compiled fixture. All 126 affected Py
 
 ### Publish the checked concurrent fixture frontiers
 
-change `zmqnxzxwvktk` · [log `a69824231a0a`](https://terminalvalue.net/raw-traces/01a24664-995e-70f1-8349-6a69ceedb59f/a69824231a0a4624c7bdb1ae576a242726b0be7c9cf2015f41756e77c498d906.jsonl.gz)
+[`08948a331735`](https://github.com/pilifs/in-the-loop/commit/08948a331735e35539110012106df7a3fd1996ff) · [log `a69824231a0a`](https://terminalvalue.net/raw-traces/01a24664-995e-70f1-8349-6a69ceedb59f/a69824231a0a4624c7bdb1ae576a242726b0be7c9cf2015f41756e77c498d906.jsonl.gz)
 
 The original controls and the three corrected jobs reproduce all fourteen registered verdicts. The independent processes reconstructed 2,715 ticket states and 5,578 map states, and checked 14,118 enabled transitions across 21 configurations. Removing a runnable worker from the overlap graph still failed after the archive digest was recomputed. The shared-log reduction retained all 206 outcomes and justified 2,184 skipped transitions. Four failed first attempts and six passed receipts are kept with their exact outputs.
 
@@ -64,7 +64,7 @@ A clean directory with 46 files and no Git metadata regenerated the commissionin
 
 ### Stage the pinned Jackson and Kafka concurrency assessments
 
-change `ttsxtyvyywll` · [log `0aea468c493d`](https://terminalvalue.net/raw-traces/01a24664-995e-70f1-8349-6a69ceedb59f/0aea468c493d41a6eff91623a2ac6552256fe61e616f46187cd4622c5ac58848.jsonl.gz)
+[`129f0a8ba348`](https://github.com/pilifs/in-the-loop/commit/129f0a8ba348dbf325a02db2e3624de5098673a5) · [log `0aea468c493d`](https://terminalvalue.net/raw-traces/01a24664-995e-70f1-8349-6a69ceedb59f/0aea468c493d41a6eff91623a2ac6552256fe61e616f46187cd4622c5ac58848.jsonl.gz)
 
 Round 1 asks whether the merged Jackson recycler's per-link callback permission and Kafka's owner change across listener notification can already be qualified on their exact bytecode. It delegates two new named assessments, takes the already-landed Kafka protocol review as an observation and preserves the original questions. Both fresh workers receive their scoped assets at the same verified library revision. Reactor stays reserved for a later frozen transfer.
 

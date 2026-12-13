@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Session | `01a25010-8e0e-7942-bf01-2e966c5d742e` (open) |
+| Session | `01a25010-8e0e-7942-bf01-2e966c5d742e` (ended) |
 | When | 2026-12-07 10:33 UTC to 2026-12-07 10:33 UTC |
 | Models | ? |
 | Client | codex 0.174.0 |
@@ -20,7 +20,7 @@ The commits this session made, oldest first, with the message the agent wrote fo
 
 ### Register occupied and empty Jackson releases from public entry
 
-change `snsyyyxlxmwl` · [log `171f1d89c147`](https://terminalvalue.net/raw-traces/01a25010-8e0e-7942-bf01-2e966c5d742e/171f1d89c14768a497ecc32ad48baaa549e9e45483b43b38450159221385adc8.jsonl.gz)
+[`1609fc2684c1`](https://github.com/pilifs/in-the-loop/commit/1609fc2684c1818d386cf865a7a11aff73eb16d0) · [log `171f1d89c147`](https://terminalvalue.net/raw-traces/01a25010-8e0e-7942-bf01-2e966c5d742e/171f1d89c14768a497ecc32ad48baaa549e9e45483b43b38450159221385adc8.jsonl.gz)
 
 Freeze the original pair, per-claim JVM controls, exact role toolchains, first attempted histories and predicted endpoint counts. Keep the earlier exception-precedence question under the same wording. The plan revision reader checked its original and successor digests and all six affected test suites passed before measurement.
 

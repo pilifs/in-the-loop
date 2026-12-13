@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Session | `01a2549f-73f4-7793-b63f-ddef0d51c3ab` (open) |
+| Session | `01a2549f-73f4-7793-b63f-ddef0d51c3ab` (ended) |
 | When | 2026-12-08 07:47 UTC to 2026-12-08 07:48 UTC (1 min) |
 | Models | `gpt-6.2-astra` |
 | Client | codex 0.174.0 |
@@ -20,11 +20,21 @@ The commits this session made, oldest first, with the message the agent wrote fo
 
 ### Register the Vert.x recycler publication comparison
 
-change `uwsyrvrosumt` · [log `80b0aa90321b`](https://terminalvalue.net/raw-traces/01a2549f-73f4-7793-b63f-ddef0d51c3ab/80b0aa90321bfd0ae0c907fbde03d228a8be359d7ff9125afb7227001fc7fb2c.jsonl.gz)
+[`f51eebaa31c8`](https://github.com/pilifs/in-the-loop/commit/f51eebaa31c8835efcdbb410127320b99c9cec31) · [log `80b0aa90321b`](https://terminalvalue.net/raw-traces/01a2549f-73f4-7793-b63f-ddef0d51c3ab/80b0aa90321bfd0ae0c907fbde03d228a8be359d7ff9125afb7227001fc7fb2c.jsonl.gz)
 
 Pin both Jackson implementations from Vert.x PR 6112. The brief follows the racing acquire and the next public acquire by object identity, reverses the order after publication, and predicts a separate undercount for pools configured with three stripes. The plan registers original-JVM readbacks, exhaustive schedule coverage and the Java memory-model question.
 
 Checked the complete routing and earlier-work lookup, matched the 11 claims to their controls and falsifiers, and verified class and artifact digests against the existing setup. The plan and case-material checks passed. The changed-file selector found no applicable tests.
+
+### Record that publishing stops on a queued Commons Pool #452 job, with a proposal
+
+change `lsxvuzzkklmz` · [log `80b0aa90321b`](https://terminalvalue.net/raw-traces/01a2549f-73f4-7793-b63f-ddef0d51c3ab/80b0aa90321bfd0ae0c907fbde03d228a8be359d7ff9125afb7227001fc7fb2c.jsonl.gz)
+
+After the commit that queued job 20261207-222620-pr-commons-pool-452-review-0a76ddb2, the review of Apache Commons Pool #452 could not be rendered again: brief_queue.py project-publish ends in a TypeError, because the queue's view gives a job that is queued and not yet seen by a runner no reason (why: null) and project_pr.public_reason passes that to re.sub. The line's tip has the same code. This is a limitation of a shared tool, not of the case, so nothing shared is changed here.
+
+The case keeps the one-line edit (reason or "") as a proposal under its proposals/ folder, in the proof-line-patch/v1 form with its base commit and the new file by digest, for the integration writer. On a temporary copy of the tool the edit let the publication through; the copy and what it rendered were discarded. The case notes name the first failed operation, and say that review.md is as rendered just before the queueing commit. The fork story is brought to its length and first-attempt.json names the proposal.
+
+Job 20261207-222620-pr-commons-pool-452-review-0a76ddb2 is still pending; the next leg publishes from it. test_costs.py run --changed chose no test for these files.
 
 ## Conversation
 

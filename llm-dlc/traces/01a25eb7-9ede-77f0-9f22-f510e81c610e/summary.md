@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Session | `01a25eb7-9ede-77f0-9f22-f510e81c610e` (open) |
+| Session | `01a25eb7-9ede-77f0-9f22-f510e81c610e` (ended) |
 | When | 2026-12-10 06:50 UTC to 2026-12-10 06:52 UTC (1 min) |
 | Models | `gpt-6.2-astra` |
 | Client | codex 0.174.0 |
@@ -20,7 +20,7 @@ The commits this session made, oldest first, with the message the agent wrote fo
 
 ### Register the Commons Codec 434 same-array round-trip assessment
 
-change `ktnotktkyrws` · [log `329c0e920ffa`](https://terminalvalue.net/raw-traces/01a25eb7-9ede-77f0-9f22-f510e81c610e/329c0e920ffaeae7fff9282959214e472189a9004ea94d0a23e448b35b754db8.jsonl.gz)
+[`12ea4ea7586e`](https://github.com/pilifs/in-the-loop/commit/12ea4ea7586e700a3480a1e65e5c4cfa8a97e624) · [log `329c0e920ffa`](https://terminalvalue.net/raw-traces/01a25eb7-9ede-77f0-9f22-f510e81c610e/329c0e920ffaeae7fff9282959214e472189a9004ea94d0a23e448b35b754db8.jsonl.gz)
 
 The earlier assessment passed independently constructed symbols to the decoder. This directed successor follows the actual encoder output on both original JARs, fixes the alphabet and all 256 one-byte predictions, and gives the exact per-input observations a grade separate from the universal predicate and strict checker.
 
