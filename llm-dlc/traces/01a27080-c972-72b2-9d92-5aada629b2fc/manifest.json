@@ -1,0 +1,86 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a27080-c972-72b2-9d92-5aada629b2fc",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Review and implement `~/code/in-the-loop/.git/itl-writer-v1/run-inputs/1afd723e785426057e56e33d7984e3d562652ffce3fe51b9b398e3a64c363a71`. Be aspirational with how you approach the work to maximize qua",
+  "client": {
+    "tool": "codex",
+    "version": "0.177.4"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-13T17:43:38.669Z",
+  "ended": "2026-12-13T17:53:01.848Z",
+  "duration_seconds": 563,
+  "stats": {
+    "turns": 1,
+    "api_calls": 72,
+    "tool_calls": 126,
+    "tool_errors": 5,
+    "compactions": 0,
+    "peak_context_tokens": 159832,
+    "usage": {
+      "input_tokens": 143350,
+      "output_tokens": 14345,
+      "cache_read_input_tokens": 7708544,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 72,
+    "Bash": 54
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-13T17:43:38.669Z",
+      "ended": "2026-12-13T17:53:01.848Z",
+      "turns": 1,
+      "api_calls": 72,
+      "usage": {
+        "input_tokens": 143350,
+        "output_tokens": 14345,
+        "cache_read_input_tokens": 7708544,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 159832
+    }
+  ],
+  "log": {
+    "sha256": "610efe2f2611f1d93e87841ddc58bfcb9ed59c4a7de3d05dce496fc1db24d322",
+    "bytes": 1277309,
+    "lines": 517,
+    "gzip_bytes": null,
+    "cutId": "29978454798b1b60e2ab6d503fc43e4b7281a38755ac57128a23c9e8308b47b6",
+    "generation": 1,
+    "stream": "01a27080-c972-72b2-9d92-5aada629b2fc"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "qunrkwukwpyoswutryulyywxnutyxlwp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register both JVM follow-ups and pin inputs (verification pending)",
+      "body": "Register Jackson #1818 release-confirm-1 and the unmerged lz4-java #181 pair. The dated Jackson tip and the three-way Ant setup already have test evidence. Complete the December tip build from its collected pin and identify the exact pair for the lz4 review inventory. Jobs 20261213-130034-proof-follow-ups-tip-jackson-2x-jackson-t-062fb0c6 and 20261213-174430-pr-lz4-java-181-39dc-pin-8a287c5a. Verified the pin lock and both manifests. All 789 selected tests passed.",
+      "log_sha256": "610efe2f2611f1d93e87841ddc58bfcb9ed59c4a7de3d05dce496fc1db24d322"
+    }
+  ],
+  "logs": {
+    "610efe2f2611f1d93e87841ddc58bfcb9ed59c4a7de3d05dce496fc1db24d322": {
+      "url": null,
+      "bytes": 1277309,
+      "lines": 517,
+      "gzip_bytes": null,
+      "cutId": "29978454798b1b60e2ab6d503fc43e4b7281a38755ac57128a23c9e8308b47b6",
+      "stream": "01a27080-c972-72b2-9d92-5aada629b2fc",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}

@@ -1,0 +1,46 @@
+{
+  "schema": "itl-setup-request/v1",
+  "batch": "pr-lz4-java-181-39dcb2b5bb15",
+  "created": "2026-12-13T17:44:30.123280+00:00",
+  "title": "Fix the implementation of StreamingXXHash32.asChecksum()",
+  "askedBy": "Proof Workflow",
+  "pinNetwork": "none",
+  "sources": [
+    {
+      "name": "lz4-java",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/lz4-java.git",
+      "url": "https://github.com/lz4/lz4-java.git"
+    }
+  ],
+  "cases": [
+    {
+      "case": "pr-181",
+      "source": "lz4-java",
+      "pullRequest": "https://github.com/lz4/lz4-java/pull/181",
+      "comparison": "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/comparison.json",
+      "revisions": {
+        "parent": "a9c1b3a7d51115694ecee0976884f91cf9053d5a",
+        "fix": "d0106013a0e28ad9b8b70216ff8939ffceddc904"
+      },
+      "tasks": [],
+      "jdk": "jdk-21.0.13-9"
+    }
+  ],
+  "keys": "~/.cache/in-the-loop/merged-pr-links-n01-n05/keys",
+  "tools": [
+    {
+      "id": "jdk-21.0.13-9",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    }
+  ],
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "The two original Ant outputs are already sealed. Read only their digest-locked copies and the pinned JDK."
+    },
+    "view": {
+      "env": "LZ4_PR_VIEW"
+    }
+  }
+}

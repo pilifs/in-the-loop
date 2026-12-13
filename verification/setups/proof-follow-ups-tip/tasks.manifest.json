@@ -1,0 +1,62 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "proof-follow-ups-tip",
+  "title": "Jackson 2.x as resolved on 2026-12-13 for the release confirmation",
+  "created": "2026-12-13T13:00:34+00:00",
+  "submitted": {
+    "by": "Domain agent of proof-follow-ups-brief, new upstream tip after the dated setup pin"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "proof-follow-ups-tip"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "jackson-2x-jackson-tip",
+      "override": {
+        "title": "jackson-2x: jackson-tip on the prepared inputs",
+        "case": "jackson-2x",
+        "description": "A task of the setup proof-follow-ups-tip (request verification/setups/proof-follow-ups-tip/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/ef1c570893b954bc4cd6e387b144a4be9a3b6af44ffe56d7d571e76599d76572.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "ef1c570893b954bc4cd6e387b144a4be9a3b6af44ffe56d7d571e76599d76572"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "tip",
+            "run": "mkdir -p verification/setups/proof-follow-ups-tip/out/jackson-2x/jackson-tip && export ITL_READINESS_OUT=\"$PWD/verification/setups/proof-follow-ups-tip/out/jackson-2x/jackson-tip\" && python3 -I verification/setups/proof-follow-ups-tip/build_pinned.py",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "reports": [
+                  "reports/**/TEST-*.xml"
+                ],
+                "min": 20
+              }
+            }
+          }
+        ],
+        "outputs": [
+          "verification/setups/proof-follow-ups-tip/out/jackson-2x/jackson-tip/jackson-tip.json",
+          "verification/setups/proof-follow-ups-tip/out/jackson-2x/jackson-tip/jackson/tip/inventory.json",
+          "verification/setups/proof-follow-ups-tip/out/jackson-2x/jackson-tip/jackson/tip/runtime-classpath.txt"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "40m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    }
+  ]
+}
