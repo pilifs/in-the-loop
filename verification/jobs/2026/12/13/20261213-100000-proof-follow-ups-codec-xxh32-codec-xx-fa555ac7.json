@@ -1,0 +1,59 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7",
+  "title": "codec-xxh32: codec-xxh32 on the prepared inputs",
+  "description": "A task of the setup proof-follow-ups (request verification/setups/proof-follow-ups/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/d84d027353e74dc459e87c7ee18982e26bf4debb198715e02312b607c5b72744.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "proof-follow-ups"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "codec-xxh32",
+  "batch": {
+    "id": "proof-follow-ups",
+    "row": "codec-xxh32-codec-xxh32",
+    "work": "fa555ac752cd950669a7f628632b00afe502b9310b154822c5828157d84eb722"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/proof-follow-ups-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-13T10:00:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "d84d027353e74dc459e87c7ee18982e26bf4debb198715e02312b607c5b72744"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "20m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "both",
+      "run": "mkdir -p verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32 && export ITL_READINESS_OUT=\"$PWD/verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32\" && python3 -I verification/setups/proof-follow-ups/step.py codec-xxh32 both",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "reports": [
+            "reports/**/TEST-*.xml"
+          ],
+          "min": 40
+        }
+      }
+    }
+  ],
+  "outputs": [
+    "verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec-1.13.json",
+    "verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec-1.14.json",
+    "verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec/1.13/inventory.json",
+    "verification/setups/proof-follow-ups/out/codec-xxh32/codec-xxh32/codec/1.14/inventory.json"
+  ]
+}

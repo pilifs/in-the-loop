@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-13T11:16:36.434Z",
-  "ended": "2026-12-13T11:30:08.188Z",
-  "duration_seconds": 812,
+  "ended": "2026-12-13T11:36:42.439Z",
+  "duration_seconds": 1206,
   "stats": {
     "turns": 1,
-    "api_calls": 55,
-    "tool_calls": 58,
+    "api_calls": 68,
+    "tool_calls": 71,
     "tool_errors": 1,
     "compactions": 0,
-    "peak_context_tokens": 256988,
+    "peak_context_tokens": 273389,
     "usage": {
-      "input_tokens": 110,
-      "output_tokens": 86712,
-      "cache_read_input_tokens": 8563662,
-      "cache_creation_input_tokens": 245089
+      "input_tokens": 136,
+      "output_tokens": 95093,
+      "cache_read_input_tokens": 11988022,
+      "cache_creation_input_tokens": 261490
     }
   },
   "tools": {
-    "Bash": 50,
+    "Bash": 63,
     "Write": 5,
     "Read": 3
   },
@@ -44,24 +44,24 @@
     {
       "index": 0,
       "started": "2026-12-13T11:16:36.434Z",
-      "ended": "2026-12-13T11:30:08.188Z",
+      "ended": "2026-12-13T11:36:42.439Z",
       "turns": 1,
-      "api_calls": 55,
+      "api_calls": 68,
       "usage": {
-        "input_tokens": 110,
-        "output_tokens": 86712,
-        "cache_read_input_tokens": 8563662,
-        "cache_creation_input_tokens": 245089
+        "input_tokens": 136,
+        "output_tokens": 95093,
+        "cache_read_input_tokens": 11988022,
+        "cache_creation_input_tokens": 261490
       },
-      "peak_context_tokens": 256988
+      "peak_context_tokens": 273389
     }
   ],
   "log": {
-    "sha256": "cb329d84b7ec3a9bfa5de78d782517f6aafd190e9e5fae81d8d65398fa22dcbe",
-    "bytes": 1776138,
-    "lines": 506,
-    "gzip_bytes": 380489,
-    "path": "llm-dlc/traces/4395f506-dcbb-4a8f-bb92-8f7976f4f175/logs/cb329d84b7ec3a9bfa5de78d782517f6aafd190e9e5fae81d8d65398fa22dcbe.jsonl.gz"
+    "sha256": "6faf487cf984a25a01d2aa67e1598773d5330ff1fddcf3d2cec16468efa4608a",
+    "bytes": 2069274,
+    "lines": 625,
+    "gzip_bytes": 423125,
+    "path": "llm-dlc/traces/4395f506-dcbb-4a8f-bb92-8f7976f4f175/logs/6faf487cf984a25a01d2aa67e1598773d5330ff1fddcf3d2cec16468efa4608a.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -72,9 +72,23 @@
       "summary": "Ask for the proof-follow-ups setup and pin its inputs (verification pending)",
       "body": "The setup request of llm-dlc/loops/proof-follow-ups-brief.md (verification/setups/proof-follow-ups/request.json): Commons Codec 1.13 and 1.14 with the upstream XXHash32 repair for the stripe boundary; lz4-java #181's merge base a9c1b3a7, mask-only revision 0c20de6d and submitted head d0106013, each to be built from source by its own Ant build; Jackson Core 2.22.4, 2.23.0, the newest 2.x release Central names and the dated 2.x tip b144204f. Its steps are one script, step.py, with four small Java helpers (a Codec smoke against example 649's scalar, an lz4 provider recorder, a JUnit runner that writes reports, a Jackson public-parser smoke). The lz4 1.7.1/1.8.0 releases, the matched checker and Jackson #1818's original pair are reused from their December receipts and not asked again. 'setup.py check' passes on the request. The pin job is 20261213-100000-proof-follow-ups-pin-pin-2afa3cbf (batch proof-follow-ups-pin).",
       "log_sha256": "cb329d84b7ec3a9bfa5de78d782517f6aafd190e9e5fae81d8d65398fa22dcbe"
+    },
+    {
+      "change_id": "prwmullytxlrzvkxvzmzvsllmlovkvmn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock the proof-follow-ups inputs and ask for its four tasks (verification pending)",
+      "body": "The pin job 20261213-100000-proof-follow-ups-pin-pin-2afa3cbf passed and the input lock is pinned (17 entries: three Codec, three lz4-java and three Jackson revisions, two Jackson tags, Temurin 21.0.13+9 with the December tree digest, Temurin 8u512, Maven 3.10.0); nothing was fetched from outside. setup.py tasks wrote one readiness operation a task: codec-xxh32 (d84d0273), lz4-pr181 (63fca1b5), jackson-releases (7f3522d8) and jackson-tip (e7ed9bce), all at tests-run, in batch proof-follow-ups (jobs 20261213-100000-proof-follow-ups-*). Ten judgment calls are recorded with their reasons: the reused December receipts (lz4 1.7.1/1.8.0 f6a03a02, matched checker 042cc953, Jackson #1818's pair dd447998), how the lz4 #181 pins are built and which native provider their tests use, the Codec smoke's left-out 16-byte witness, and how the Jackson newest release and tip are chosen.",
+      "log_sha256": "6faf487cf984a25a01d2aa67e1598773d5330ff1fddcf3d2cec16468efa4608a"
     }
   ],
   "logs": {
+    "6faf487cf984a25a01d2aa67e1598773d5330ff1fddcf3d2cec16468efa4608a": {
+      "bytes": 2069274,
+      "lines": 625,
+      "gzip_bytes": 423125,
+      "url": null
+    },
     "cb329d84b7ec3a9bfa5de78d782517f6aafd190e9e5fae81d8d65398fa22dcbe": {
       "bytes": 1776138,
       "lines": 506,
