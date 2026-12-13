@@ -1,0 +1,58 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-081615-resolve-2bf8e5b101a7-threeten-310-source",
+  "title": "Resolve readiness 2bf8e5b101a7: threeten-310: source (readable)",
+  "description": "Makes the operation in verification/readiness/2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261213-075226-jvmcontract-18-three-threeten-310-source-566878ef, 20261213-080924-jvmcontract-18-basel-310-b6e73d70.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261213-075226-jvmcontract-18-three-threeten-310-source-566878ef",
+      "20261213-080924-jvmcontract-18-basel-310-b6e73d70"
+    ],
+    "paths": [
+      "verification/readiness/2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "threeten-310",
+  "submitted": {
+    "at": "2026-12-13T08:16:15+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the 18-jvmcontract-enhancements run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "7d83acaacfd2b832453856d61273cc73055f0f69"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "2G",
+    "duration": "20m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585.json --receipt verification/readiness/receipts/2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
