@@ -1,0 +1,58 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-181226-resolve-b37e72fefcc9-recover-the-ant-bui",
+  "title": "Resolve readiness b37e72fefcc9: Recover the Ant builds of the proposed pair from the verified upstream test run. Check the intermediate and release archives against their receipts.",
+  "description": "Makes the operation in verification/readiness/b37e72fefcc983625549890c1284a6b55a50bf0f72ed92ef84e8819e6c01feee.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261213-174430-pr-lz4-java-181-39dc-pr-181-original-arch-a632526a, 20261213-180534-cross-read-lz4-java-releases-and-pr-181-86c0609e87b1.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "b37e72fefcc983625549890c1284a6b55a50bf0f72ed92ef84e8819e6c01feee"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261213-174430-pr-lz4-java-181-39dc-pr-181-original-arch-a632526a",
+      "20261213-180534-cross-read-lz4-java-releases-and-pr-181-86c0609e87b1"
+    ],
+    "paths": [
+      "verification/readiness/b37e72fefcc983625549890c1284a6b55a50bf0f72ed92ef84e8819e6c01feee.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "pr-181",
+  "submitted": {
+    "at": "2026-12-13T18:12:26+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the proof-follow-ups-2 run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "c1a45c2b2f77bfb9aaf798e253a69b329342667a"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "2m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/b37e72fefcc983625549890c1284a6b55a50bf0f72ed92ef84e8819e6c01feee.json --receipt verification/readiness/receipts/b37e72fefcc983625549890c1284a6b55a50bf0f72ed92ef84e8819e6c01feee.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/b37e72fefcc983625549890c1284a6b55a50bf0f72ed92ef84e8819e6c01feee.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
