@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-13T04:25:44.271Z",
-  "duration_seconds": 2216881,
+  "ended": "2026-12-13T05:02:16.656Z",
+  "duration_seconds": 2219073,
   "stats": {
     "turns": 855,
-    "api_calls": 9577,
-    "tool_calls": 8305,
+    "api_calls": 9581,
+    "tool_calls": 8308,
     "tool_errors": 79,
     "compactions": 34,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 122475,
-      "output_tokens": 6432937,
-      "cache_read_input_tokens": 3068580523,
-      "cache_creation_input_tokens": 18339236
+      "input_tokens": 122485,
+      "output_tokens": 6436031,
+      "cache_read_input_tokens": 3069887205,
+      "cache_creation_input_tokens": 18344684
     }
   },
   "tools": {
-    "Bash": 7490,
+    "Bash": 7493,
     "SendMessage": 282,
     "Edit": 132,
     "Read": 107,
@@ -667,24 +667,24 @@
     {
       "index": 34,
       "started": "2026-12-12T22:28:47.392Z",
-      "ended": "2026-12-13T04:25:44.271Z",
+      "ended": "2026-12-13T05:02:16.656Z",
       "turns": 13,
-      "api_calls": 140,
+      "api_calls": 144,
       "usage": {
-        "input_tokens": 324,
-        "output_tokens": 95082,
-        "cache_read_input_tokens": 31286686,
-        "cache_creation_input_tokens": 308020
+        "input_tokens": 334,
+        "output_tokens": 98176,
+        "cache_read_input_tokens": 32593368,
+        "cache_creation_input_tokens": 313468
       },
-      "peak_context_tokens": 324786
+      "peak_context_tokens": 330234
     }
   ],
   "log": {
-    "sha256": "1dede995d5b1cd82da4c472eb0761d0b225884aa82d4568042f465da313261c4",
-    "bytes": 175042048,
-    "lines": 85367,
-    "gzip_bytes": 30297133,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/1dede995d5b1cd82da4c472eb0761d0b225884aa82d4568042f465da313261c4.jsonl.gz"
+    "sha256": "33b6c2ba472ad3591869001c79404ee046de9d6799b4fc1170159e79eb0fa468",
+    "bytes": 175092675,
+    "lines": 85397,
+    "gzip_bytes": 30305047,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/33b6c2ba472ad3591869001c79404ee046de9d6799b4fc1170159e79eb0fa468.jsonl.gz"
   },
   "subagents": [
     {
@@ -42072,6 +42072,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "fe6d05614cad739dbce3a6f7327e76a8cadb6cb7f768801e45a408d0633d4173"
+    },
+    {
+      "change_id": "omyxruquksynkoxlnrnvkqsokxxzsqtx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for merged-pr-effort-and-live-evaluation-2",
+      "body": "Record the watcher’s progress on the single-agent run merged-pr-effort-and-live-evaluation-2 and its pre-landing review run merged-pr-effort-and-live-evaluation-2-review before landing its work.",
+      "log_sha256": "33b6c2ba472ad3591869001c79404ee046de9d6799b4fc1170159e79eb0fa468"
     }
   ],
   "logs": {
@@ -43118,12 +43126,6 @@
       "gzip_bytes": 25014641,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/1de6aae68e452e461231cded15e85b45682d44539bd3dab5622323b815c71809.jsonl.gz"
     },
-    "1dede995d5b1cd82da4c472eb0761d0b225884aa82d4568042f465da313261c4": {
-      "bytes": 175042048,
-      "lines": 85367,
-      "gzip_bytes": 30297133,
-      "url": null
-    },
     "1e0f35c3df3c2c56557fd84d64d47a58e41b39facb45dcf8a55266a49df11748": {
       "bytes": null,
       "lines": null,
@@ -43884,6 +43886,12 @@
       "lines": 50620,
       "gzip_bytes": 17390015,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/33932b6296ee2397f3ac71d4b2823bb4b8f19d3af8d6e6875f7d655a7b6526d5.jsonl.gz"
+    },
+    "33b6c2ba472ad3591869001c79404ee046de9d6799b4fc1170159e79eb0fa468": {
+      "bytes": 175092675,
+      "lines": 85397,
+      "gzip_bytes": 30305047,
+      "url": null
     },
     "33e419fc24f2b42a6965c08c5512cc1d94eb4c0021fea75ce7a0b3478c403477": {
       "bytes": 46910390,
