@@ -99,24 +99,24 @@
       ],
       "stats": {
         "turns": 0,
-        "api_calls": 15,
-        "tool_calls": 41,
+        "api_calls": 17,
+        "tool_calls": 49,
         "tool_errors": 4,
         "compactions": 0,
-        "peak_context_tokens": 155517,
+        "peak_context_tokens": 210143,
         "usage": {
-          "input_tokens": 155542,
-          "output_tokens": 38874,
-          "cache_read_input_tokens": 924054,
+          "input_tokens": 210172,
+          "output_tokens": 56274,
+          "cache_read_input_tokens": 1263619,
           "cache_creation_input_tokens": 0
         }
       },
       "log": {
-        "sha256": "0fbee2414fb1356b4b97fbcffc07a6e4ef5e764c5edbadc60ad83ff126f8a386",
-        "bytes": 447750,
-        "lines": 57,
-        "gzip_bytes": 117963,
-        "path": "llm-dlc/traces/fd6bbba7-3c5e-4b01-941d-956b8a1d7291/logs/0fbee2414fb1356b4b97fbcffc07a6e4ef5e764c5edbadc60ad83ff126f8a386.jsonl.gz"
+        "sha256": "5ab76b3341dca7c5d2bfbd616338efb3b50e6f38311c94cec6895c713d20a88c",
+        "bytes": 566823,
+        "lines": 67,
+        "gzip_bytes": 149898,
+        "path": "llm-dlc/traces/fd6bbba7-3c5e-4b01-941d-956b8a1d7291/logs/5ab76b3341dca7c5d2bfbd616338efb3b50e6f38311c94cec6895c713d20a88c.jsonl.gz"
       }
     },
     {
@@ -234,24 +234,24 @@
       ],
       "stats": {
         "turns": 0,
-        "api_calls": 28,
-        "tool_calls": 71,
+        "api_calls": 34,
+        "tool_calls": 82,
         "tool_errors": 3,
         "compactions": 0,
-        "peak_context_tokens": 463047,
+        "peak_context_tokens": 497614,
         "usage": {
-          "input_tokens": 463098,
-          "output_tokens": 31530,
-          "cache_read_input_tokens": 5959105,
+          "input_tokens": 500623,
+          "output_tokens": 40886,
+          "cache_read_input_tokens": 8841454,
           "cache_creation_input_tokens": 0
         }
       },
       "log": {
-        "sha256": "6776bbae95b59c96037420a718aa8ce0e95e4255fa54440c8006d1dd454dabf5",
-        "bytes": 1450505,
-        "lines": 100,
-        "gzip_bytes": 420381,
-        "path": "llm-dlc/traces/fd6bbba7-3c5e-4b01-941d-956b8a1d7291/logs/6776bbae95b59c96037420a718aa8ce0e95e4255fa54440c8006d1dd454dabf5.jsonl.gz"
+        "sha256": "1fc21d3ff4d81dcc41336a87a9d6d589a058de8f6452cef036694a923b316124",
+        "bytes": 1546695,
+        "lines": 117,
+        "gzip_bytes": 445241,
+        "path": "llm-dlc/traces/fd6bbba7-3c5e-4b01-941d-956b8a1d7291/logs/1fc21d3ff4d81dcc41336a87a9d6d589a058de8f6452cef036694a923b316124.jsonl.gz"
       }
     },
     {
@@ -288,24 +288,24 @@
       ],
       "stats": {
         "turns": 0,
-        "api_calls": 19,
-        "tool_calls": 76,
+        "api_calls": 22,
+        "tool_calls": 86,
         "tool_errors": 2,
         "compactions": 0,
-        "peak_context_tokens": 439921,
+        "peak_context_tokens": 509127,
         "usage": {
-          "input_tokens": 439954,
-          "output_tokens": 28087,
-          "cache_read_input_tokens": 3199115,
+          "input_tokens": 509166,
+          "output_tokens": 33382,
+          "cache_read_input_tokens": 4600931,
           "cache_creation_input_tokens": 0
         }
       },
       "log": {
-        "sha256": "c8c1c8b18420c27507a12ccaefa2ca031e44507dfe4656f0d0945e6291be4c1b",
-        "bytes": 1310259,
-        "lines": 101,
-        "gzip_bytes": 365803,
-        "path": "llm-dlc/traces/fd6bbba7-3c5e-4b01-941d-956b8a1d7291/logs/c8c1c8b18420c27507a12ccaefa2ca031e44507dfe4656f0d0945e6291be4c1b.jsonl.gz"
+        "sha256": "8af369112c20db04a97a348b7e7752e6dc0c3529981d220faa1509fb503284fc",
+        "bytes": 1438881,
+        "lines": 114,
+        "gzip_bytes": 403477,
+        "path": "llm-dlc/traces/fd6bbba7-3c5e-4b01-941d-956b8a1d7291/logs/8af369112c20db04a97a348b7e7752e6dc0c3529981d220faa1509fb503284fc.jsonl.gz"
       }
     }
   ],
@@ -541,6 +541,14 @@
       "summary": "Hold the brief queue at the user's word",
       "body": "The user, back on 2026-12-13 at about 15:05 UTC, asked to hold the queue after brief 13 (proof-backlog-sweep), which OpenAI's filter had just stopped and which is held by policy with its commits landed. The hold's journal entries were left uncommitted by the hold itself; this commits them.",
       "log_sha256": "c1e1f19bd5e160c0324b5cfb1e1ff824f59265e77d2611af7da95dbc6fd408f2"
+    },
+    {
+      "change_id": "vuqrlotuxprqkrpvoxsyrulymlxuyplx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the advisor's findings update into the line",
+      "body": "Lands tyyqqnvl (ac0c005c5b) from the advisor-notes workspace, made at the user's request: VF-104, VF-105 and VF-121 brought up to date with the user's source decisions of 2026-12-05 and 2026-12-13 (all six of VF-104's sources answered, the r8 pins decided under VF-105, Gradle #39630 ready at builds and reused by brief 13, and today's two grants noted as only in the machine's grants file). It touches verification/findings.md only; the one conflict, in a session's trace manifest, was regenerated from the merged session files.",
+      "log_sha256": "c1e1f19bd5e160c0324b5cfb1e1ff824f59265e77d2611af7da95dbc6fd408f2"
     }
   ],
   "logs": {
@@ -556,16 +564,16 @@
       "gzip_bytes": 736405,
       "url": null
     },
-    "0fbee2414fb1356b4b97fbcffc07a6e4ef5e764c5edbadc60ad83ff126f8a386": {
-      "bytes": 447750,
-      "lines": 57,
-      "gzip_bytes": 117963,
-      "url": null
-    },
     "1abb904c2a98db2fa2b9b0ef3b7314ff446105aa37ae7c2ef20ecc494eec6487": {
       "bytes": 2626257,
       "lines": 450,
       "gzip_bytes": 765607,
+      "url": null
+    },
+    "1fc21d3ff4d81dcc41336a87a9d6d589a058de8f6452cef036694a923b316124": {
+      "bytes": 1546695,
+      "lines": 117,
+      "gzip_bytes": 445241,
       "url": null
     },
     "209ac2c8d2c21f5033ffaaad6481b27659e3688017cffbefa27e3bf76d47ae56": {
@@ -610,16 +618,16 @@
       "gzip_bytes": 223354,
       "url": null
     },
+    "5ab76b3341dca7c5d2bfbd616338efb3b50e6f38311c94cec6895c713d20a88c": {
+      "bytes": 566823,
+      "lines": 67,
+      "gzip_bytes": 149898,
+      "url": null
+    },
     "5b074d32456615f110f2e0bb50afcf5eb6f6ebed49f4beeeaa124668f58a6a20": {
       "bytes": 2221131,
       "lines": 313,
       "gzip_bytes": 645883,
-      "url": null
-    },
-    "6776bbae95b59c96037420a718aa8ce0e95e4255fa54440c8006d1dd454dabf5": {
-      "bytes": 1450505,
-      "lines": 100,
-      "gzip_bytes": 420381,
       "url": null
     },
     "7076e93d69aa4983e5bae0a080bae8e540188ef4046f5d7d42d85d989d47b233": {
@@ -638,6 +646,12 @@
       "bytes": 2565611,
       "lines": 421,
       "gzip_bytes": 751509,
+      "url": null
+    },
+    "8af369112c20db04a97a348b7e7752e6dc0c3529981d220faa1509fb503284fc": {
+      "bytes": 1438881,
+      "lines": 114,
+      "gzip_bytes": 403477,
       "url": null
     },
     "8b1380840e70708d8acf23a3389da2c9aab26ad9dee95f45db7719dbebc2423e": {
@@ -668,12 +682,6 @@
       "bytes": 2182982,
       "lines": 311,
       "gzip_bytes": 632825,
-      "url": null
-    },
-    "c8c1c8b18420c27507a12ccaefa2ca031e44507dfe4656f0d0945e6291be4c1b": {
-      "bytes": 1310259,
-      "lines": 101,
-      "gzip_bytes": 365803,
       "url": null
     },
     "eab9eaa544cb6cdc3a4536311259665fccefb92bc731dd3ad2201047fa6dca30": {
