@@ -1,0 +1,168 @@
+{
+  "readiness": "ef1c570893b954bc4cd6e387b144a4be9a3b6af44ffe56d7d571e76599d76572",
+  "jdkRelease": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
+  "caller": "3e0dc6e8785c61ddf45a00a80d5e5d3cd3bb688ecdbf456812cdcb4e1a2ac64f",
+  "sides": {
+    "dec13": {
+      "commit": "89da16dd1a3eaab702d911b10a949aecac8d78ed",
+      "upstreamTests": {
+        "classes": [
+          "NumberDeferredAccess1814Test",
+          "NumberCoercionTest",
+          "NumberOverflowTest",
+          "NumberBigDecimalOverflow1828Test"
+        ],
+        "tests": 22,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "parents": [
+        "jackson-base-2.16.1.pom",
+        "jackson-base-2.17.1.pom",
+        "jackson-base-2.17.2.pom",
+        "jackson-base-2.24.0-20261211.080413-2.pom",
+        "jackson-base-2.24.0-SNAPSHOT.pom"
+      ],
+      "classpath": [
+        {
+          "name": "jackson-core-2.24.0-SNAPSHOT.jar",
+          "sha256": "e569487044196e2dbadd75fae07f91bbc002d6971a70e83d39af3c5e0eccb6d6"
+        },
+        {
+          "name": "fastdoubleparser-2.0.1.jar",
+          "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+        },
+        {
+          "name": "junit-jupiter-5.14.3.jar",
+          "sha256": "74632e3a463e7ba4317971e8c7471b5503909a812fcaea24d65c679b02d08708"
+        },
+        {
+          "name": "junit-jupiter-params-5.14.3.jar",
+          "sha256": "324c6c7ab5f1128be25a692f394766f76be9578526ad0ae777a1ee6e42334598"
+        },
+        {
+          "name": "junit-jupiter-engine-5.14.3.jar",
+          "sha256": "b6af8b715a9fa53b868428600f4b51d57595f0866f455701fb917285daabd5b2"
+        },
+        {
+          "name": "junit-platform-engine-1.14.3.jar",
+          "sha256": "16bbbf7f5c2f531b97c48b1c6f351d738a41d8809c73b1136457ead77da51019"
+        },
+        {
+          "name": "junit-jupiter-api-5.14.3.jar",
+          "sha256": "a884b46d3cb9daf7adc775538cf2504ff2dcae76d7b9e9a28f9366d15ac2fbed"
+        },
+        {
+          "name": "opentest4j-1.3.0.jar",
+          "sha256": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b"
+        },
+        {
+          "name": "junit-platform-commons-1.14.3.jar",
+          "sha256": "9eb52432baefc7de97dbddf51939456b9c272c6bdcb8fb535e0405c670f96ae8"
+        },
+        {
+          "name": "apiguardian-api-1.1.2.jar",
+          "sha256": "b509448ac506d607319f182537f0b35d71007582ec741832a1f111e5b5b70b38"
+        },
+        {
+          "name": "assertj-core-3.27.7.jar",
+          "sha256": "c4a445426c3c2861666863b842cc4ec7bbb1c4226fefd370b6d2fe83d6c4ff0f"
+        },
+        {
+          "name": "byte-buddy-1.18.3.jar",
+          "sha256": "d78396e3c5bce3f2865c9186647481e5589d34cacc632484715b686108d17c66"
+        }
+      ],
+      "providersFromFirstJar": {
+        "com.fasterxml.jackson.core.JsonFactory": "4fb9961ac8299713b89f7e4799f36a946dbdeef80fa561a5bcedb196ebb1b454",
+        "com.fasterxml.jackson.core.base.ParserBase": "d106e06f5fbdf469ad6f0221c67b76b4c425525a731de42808d08f52f62914b1",
+        "com.fasterxml.jackson.core.json.ReaderBasedJsonParser": "bef3f4feeaaf0e882d299d36a22369fa11d5bc8ac07c92bbc1eb7cd073876fce"
+      },
+      "callerClass": "334a89bc88e176253ff1bb88d64a14714d219891094084841d0c31e60f4bf7a0",
+      "rows": [
+        {
+          "order": "decimal",
+          "text": "9007199254740992.0",
+          "oracle": "9007199254740992",
+          "observed": "true,9007199254740992",
+          "decimalEqualsLiteral": true,
+          "matches": true
+        },
+        {
+          "order": "direct",
+          "text": "9007199254740992.0",
+          "oracle": "9007199254740992",
+          "observed": "9007199254740992",
+          "matches": true
+        },
+        {
+          "order": "decimal",
+          "text": "9007199254740993.0",
+          "oracle": "9007199254740993",
+          "observed": "true,9007199254740992",
+          "decimalEqualsLiteral": true,
+          "matches": false
+        },
+        {
+          "order": "direct",
+          "text": "9007199254740993.0",
+          "oracle": "9007199254740993",
+          "observed": "9007199254740992",
+          "matches": false
+        },
+        {
+          "order": "decimal",
+          "text": "9223372036854774784.0",
+          "oracle": "9223372036854774784",
+          "observed": "true,9223372036854774784",
+          "decimalEqualsLiteral": true,
+          "matches": true
+        },
+        {
+          "order": "direct",
+          "text": "9223372036854774784.0",
+          "oracle": "9223372036854774784",
+          "observed": "9223372036854774784",
+          "matches": true
+        },
+        {
+          "order": "decimal",
+          "text": "9223372036854775808.0",
+          "oracle": "overflow",
+          "observed": "true,9223372036854775807",
+          "decimalEqualsLiteral": true,
+          "matches": false
+        },
+        {
+          "order": "direct",
+          "text": "9223372036854775808.0",
+          "oracle": "overflow",
+          "observed": "9223372036854775807",
+          "matches": false
+        },
+        {
+          "order": "float",
+          "text": "0.1",
+          "oracle": "true,3fb999999999999a",
+          "observed": "true,3fb999999999999a",
+          "matches": true
+        },
+        {
+          "order": "double",
+          "text": "0.1",
+          "oracle": "true,3fb999999999999a",
+          "observed": "true,3fb999999999999a",
+          "matches": true
+        },
+        {
+          "order": "integer",
+          "text": "123456789012345678901234567890",
+          "oracle": "BIG_INTEGER,true,123456789012345678901234567890",
+          "observed": "BIG_INTEGER,true,123456789012345678901234567890",
+          "matches": true
+        }
+      ]
+    }
+  }
+}

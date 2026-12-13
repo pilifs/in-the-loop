@@ -1,0 +1,476 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261213-174422-jackson-1818-release-dec13-b7d5f243",
+  "title": "Jackson #1818 on 2.x 89da16dd",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 44.4s, peak 778.1 MiB (estimated 10m00s, 4.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/13/20261213-174422-jackson-1818-release-dec13-b7d5f243.json",
+    "sha256": "82716ffdb5ea55be8ef77e6b0e8fd65cc5b0f41dd95a920076d4eb209dc41f1c",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261213-174422-jackson-1818-release-dec13-b7d5f243",
+      "title": "Jackson #1818 on 2.x 89da16dd",
+      "description": "Run the registered public parser histories in a fresh JVM per deployment. Compare decimal-first and direct long conversion to exact integral values, record binary precision and check #1814 separately.",
+      "purpose": "test",
+      "labels": {
+        "capability": [
+          "public:jvm"
+        ]
+      },
+      "expected": "Every registered order on each named deployment, including any differences from BigDecimal and the JDK precision controls.",
+      "case": "jackson-decimal-history",
+      "batch": {
+        "id": "jackson-1818-release-confirm-1",
+        "row": "dec13",
+        "work": "b7d5f243fb0187303aba3d62b308997fc2c331c9f87d40f39ffac4bb8777d3ab"
+      },
+      "submitted": {
+        "by": "proof-follow-ups-2",
+        "at": "2026-12-13T17:44:22.781441+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "ef1c570893b954bc4cd6e387b144a4be9a3b6af44ffe56d7d571e76599d76572"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Measure histories",
+          "phase": "test",
+          "run": "python3 -I verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789/assessments/release-confirm-1/confirmation/measure.py dec13"
+        }
+      ],
+      "outputs": [
+        "verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789/assessments/release-confirm-1/confirmation/dec13.json"
+      ]
+    }
+  },
+  "sourceCommit": "b3ef722aed59aae5ade41dac7dd6fdb376c51442",
+  "runnerRoles": {
+    "source": "b3ef722aed59aae5ade41dac7dd6fdb376c51442",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "1f04aae46d64738e2c10b035addb209605714181",
+        "digest": "5f50a102e1c83f026472f61ea91ef6a7eef2ea93cd15f82d694e5bb0172824d5",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "ef1c570893b954bc4cd6e387b144a4be9a3b6af44ffe56d7d571e76599d76572",
+          "bundleDigest": "5a6476a2a08cfc241fb4350fa21d4d060194ce72e57a419852ca626c5d99778d",
+          "resolvedBy": {
+            "job": "20261213-175434-resolve-ef1c570893b9-build-the-resolved",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "1f04aae46d64738e2c10b035addb209605714181",
+        "digest": "5f50a102e1c83f026472f61ea91ef6a7eef2ea93cd15f82d694e5bb0172824d5",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-13T17:59:34+00:00",
+  "finishedAt": "2026-12-13T18:00:55+00:00",
+  "wallSeconds": 81.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1339473,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "5f50a102e1c83f026472f61ea91ef6a7eef2ea93cd15f82d694e5bb0172824d5",
+      "commit": "1f04aae46d64738e2c10b035addb209605714181",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 2400.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 815919104,
+    "wallSeconds": 44.4,
+    "cpuSeconds": 50.1,
+    "memoryOfEstimate": 0.19,
+    "durationOfEstimate": 0.07
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Measure histories",
+      "run": "python3 -I verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789/assessments/release-confirm-1/confirmation/measure.py dec13",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2400.0,
+      "cancelled": false,
+      "wallSeconds": 44.356,
+      "cpuSeconds": 50.095,
+      "cpuThrottledSeconds": 8.846,
+      "peakMemoryBytes": 815919104,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-measure-histories.log",
+        "lines": 106,
+        "bytes": 11745,
+        "sha256": "1bbcc79bf4ece7a26e5d080294bf126430cc0bf0b95a46a12ea1e47e5610fd2d",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  37.496 s",
+        "[INFO] Finished at: 2026-12-13T18:00:50Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "PASS tip-upstream-number-tests-ran: {\"tests\": 22, \"failures\": 0, \"errors\": 0, \"skipped\": 0}",
+        "PASS tip-jar-built: jackson-core-2.24.0-SNAPSHOT.jar",
+        "+ /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B --no-transfer-progress -Dmaven.repo.local=/srv/in-the-loop/proof-data/work/20261213-174422-jackson-1818-release-dec13-b7d5f243/20261213-174422-jackson-1818-release-dec13-b7d5f243.001.bec65d/work/.pfu-work/m2-tip -s /home/filip/.m2/settings.xml",
+        "[INFO] Scanning for projects...",
+        "[WARNING] Ignoring checksum policy 'ignore' contributed by repository apache-snapshots (http://people.apache.org/repo/m2-snapshot-repository) declared by a remote artifact descriptor: it would downgrade the checksum policy 'warn' of the mirror serving it; set aether.remoteRepositoryManager.rawReposi",
+        "[INFO] Inspecting build with total of 1 modules",
+        "[INFO] Installing Central Publishing features",
+        "[INFO] ",
+        "[INFO] --------------< com.fasterxml.jackson.core:jackson-core >---------------",
+        "[INFO] Building Jackson-core 2.24.0-SNAPSHOT",
+        "[INFO]   from pom.xml",
+        "[INFO] --------------------------------[ jar ]---------------------------------",
+        "[INFO] ",
+        "[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ jackson-core ---",
+        "[INFO] Wrote classpath file '/tmp/tmp9t96_z1r/jackson/tip/runtime-classpath.txt'.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  2.917 s",
+        "[INFO] Finished at: 2026-12-13T18:00:54Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "PASS tip-runtime-scope-recorded: 11 runtime dependencies",
+        "+ /home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javac --release 8 -d /srv/in-the-loop/proof-data/work/20261213-174422-jackson-1818-release-dec13-b7d5f243/20261213-174422-jackson-1818-release-dec13-b7d5f243.001.bec65d/work/.pfu-work/jackson-smoke-tip -cp /tmp/tmp9t96_z1r/jackson/tip/jackson",
+        "",
+        "warning: [options] source value 8 is obsolete and will be removed in a future release",
+        "warning: [options] target value 8 is obsolete and will be removed in a future release",
+        "warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.",
+        "3 warnings",
+        "+ /home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java -cp /srv/in-the-loop/proof-data/work/20261213-174422-jackson-1818-release-dec13-b7d5f243/20261213-174422-jackson-1818-release-dec13-b7d5f243.001.bec65d/work/.pfu-work/jackson-smoke-tip:/tmp/tmp9t96_z1r/jackson/tip/jackson-core-2.24.0-SNA",
+        "{\"version\":\"2.24.0-SNAPSHOT\",\"origins\":{\"factory\":{\"class\":\"com.fasterxml.jackson.core.JsonFactory\",\"location\":\"file:/tmp/tmp9t96_z1r/jackson/tip/jackson-core-2.24.0-SNAPSHOT.jar\"},\"parser\":{\"class\":\"com.fasterxml.jackson.core.json.ReaderBasedJsonParser\",\"location\":\"file:/tmp/tmp9t96_z1r/jackson/tip",
+        "PASS tip-smoke-ran: exit 0",
+        "PASS tip-reports-version-2.24.0: 2.24.0-SNAPSHOT",
+        "PASS tip-parser-from-this-jar: file:/tmp/tmp9t96_z1r/jackson/tip/jackson-core-2.24.0-SNAPSHOT.jar",
+        "PASS tip-original-control-q3-recorded: observed BIG_INTEGER,true,123456789012345678901234567890; the original review expected BIG_INTEGER,true,123456789012345678901234567890 on #1818's pair. Recorded, not asserted: a release's answer to this history is an observation for the proof work",
+        "PASS step-completed",
+        "jackson-2x tip: passed"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789/assessments/release-confirm-1/confirmation/dec13.json",
+      "change": "added",
+      "bytes": 5766,
+      "sha256": "449c85e92e49240bf736bd167a52c237e93a3dece8a3147f1c6efad8adef9444",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-13T18:04:58+00:00",
+    "applied": [
+      "verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789/assessments/release-confirm-1/confirmation/dec13.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "dd5706e3d53e736f854f95b2d596346bc8e1d0afdfdbf9f08fe7fc867d680ab7",
+    "disk": {
+      "resultBytes": 49152,
+      "retainedBytes": 3587960832
+    }
+  },
+  "attempt": {
+    "id": "20261213-174422-jackson-1818-release-dec13-b7d5f243.001.bec65d",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261213-174422-jackson-1818-release-dec13-b7d5f243/001-bec65d",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "ef1c570893b954bc4cd6e387b144a4be9a3b6af44ffe56d7d571e76599d76572",
+      "view": "/srv/in-the-loop/proof-data/work/20261213-174422-jackson-1818-release-dec13-b7d5f243/20261213-174422-jackson-1818-release-dec13-b7d5f243.001.bec65d/readiness/ef1c570893b954bc",
+      "env": "PFU_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261213-174422-jackson-1818-release-dec13-b7d5f243/20261213-174422-jackson-1818-release-dec13-b7d5f243.001.bec65d/readiness/ef1c570893b954bc/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261213-174422-jackson-1818-release-dec13-b7d5f243/20261213-174422-jackson-1818-release-dec13-b7d5f243.001.bec65d/readiness/ef1c570893b954bc/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261213-174422-jackson-1818-release-dec13-b7d5f243/20261213-174422-jackson-1818-release-dec13-b7d5f243.001.bec65d/readiness/ef1c570893b954bc/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "5a6476a2a08cfc241fb4350fa21d4d060194ce72e57a419852ca626c5d99778d",
+      "receiptAt": "2026-12-13T17:58:30+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/beyond-jbmc/gnupg/pubring.kbx",
+          "verified": true,
+          "sha256": "7c2ce87bc5adb7bf5f369b22f2af152de9be735957b0dd87eb7db04a04897ff6",
+          "files": 1,
+          "bytes": 38570
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261213-175434-resolve-ef1c570893b9-build-the-resolved",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 35.9,
+  "declared": [
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789/assessments/release-confirm-1/confirmation/dec13.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-174422-jackson-1818-release-dec13-b7d5f243.001.bec65d"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 911.2,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 81.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 35.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 44.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 50.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 44.4
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": null,
+      "seenAt": "2026-12-13T17:58:28+00:00",
+      "admittedAt": "2026-12-13T17:59:34+00:00",
+      "startedAt": "2026-12-13T17:59:34+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 66.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261213-175434-resolve-ef1c570893b9-build-the-resolved for readiness ef1c570893b9 has not finished",
+          "at": "2026-12-13T17:58:33+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261213T180055Z-82600378931b70c7",
+      "outputs": "20261213T180055Z-900556ec1cf3e5dd",
+      "diff": "20261213T180055Z-9652282190fe518a"
+    }
+  },
+  "storage": {
+    "allocation": "20261213-174422-jackson-1818-release-dec13-b7d5f243.001.bec65d",
+    "generation": "6fa2d2ca774504fe8e64717a4f842fbe",
+    "access": "ordinary",
+    "review": {
+      "members": 3697,
+      "bytes": 121513372,
+      "allocation": "dfad83bb35ccf2b5df4447f2663dad11",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 313080496128,
+    "peakBytes": 3587940352,
+    "endBytes": 3587940352,
+    "retainedBytes": 3587940352,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3587919872,
+        "bytes": 3587919872,
+        "inodes": 144833
+      }
+    }
+  }
+}
