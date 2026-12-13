@@ -1,0 +1,249 @@
+{
+  "schema": "itl-setup-record/v1",
+  "batch": "proof-follow-ups",
+  "request": "verification/setups/proof-follow-ups/request.json",
+  "folder": "verification/setups/proof-follow-ups",
+  "askedBy": "the setup agent of llm-dlc/loops/proof-follow-ups-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+  "lock": {
+    "path": "verification/setups/proof-follow-ups/input-lock.json",
+    "state": "pinned",
+    "entries": 17
+  },
+  "resolveFrom": [
+    "file://~/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/"
+  ],
+  "asked": [
+    {
+      "case": "codec-xxh32",
+      "source": "commons-codec",
+      "revisions": {
+        "1.13": "beafa49f88be397f89b78d125d2c7c52b0114006",
+        "1.14": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+        "repair": "33491ff84299cc1a48031fba066e6e69f21e1861"
+      },
+      "task": "codec-xxh32",
+      "level": "tests-run"
+    },
+    {
+      "case": "lz4-pr181",
+      "source": "lz4-java",
+      "revisions": {
+        "base": "a9c1b3a7d51115694ecee0976884f91cf9053d5a",
+        "mask": "0c20de6d7951ca8c756ce1b4ef17ce08fa8ad15a",
+        "head": "d0106013a0e28ad9b8b70216ff8939ffceddc904"
+      },
+      "task": "lz4-pr181",
+      "level": "tests-run"
+    },
+    {
+      "case": "jackson-2x",
+      "source": "jackson-core",
+      "revisions": {
+        "2.22.4": "822b0a05a510871cb4d836fa36142c60f4501b9a",
+        "2.23.0": "c2c637f03b61e2e27c9525c20c3365b7737792ef",
+        "tip": "b144204f3e9055befe003246b4c5722e5f17cc5c"
+      },
+      "task": "jackson-releases",
+      "level": "tests-run"
+    },
+    {
+      "case": "jackson-2x",
+      "source": "jackson-core",
+      "revisions": {
+        "2.22.4": "822b0a05a510871cb4d836fa36142c60f4501b9a",
+        "2.23.0": "c2c637f03b61e2e27c9525c20c3365b7737792ef",
+        "tip": "b144204f3e9055befe003246b4c5722e5f17cc5c"
+      },
+      "task": "jackson-tip",
+      "level": "tests-run"
+    }
+  ],
+  "ready": [],
+  "withheld": [
+    {
+      "case": "codec-xxh32",
+      "task": "codec-xxh32",
+      "level": "tests-run",
+      "key": "d84d027353e74dc459e87c7ee18982e26bf4debb198715e02312b607c5b72744",
+      "operation": "verification/readiness/d84d027353e74dc459e87c7ee18982e26bf4debb198715e02312b607c5b72744.json",
+      "job": {
+        "id": "20261213-100000-proof-follow-ups-codec-xxh32-codec-xx-fa555ac7",
+        "state": "waiting",
+        "status": null
+      },
+      "stage": null,
+      "outcome": null,
+      "why": "waiting: readiness d84d027353e7 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)"
+    },
+    {
+      "case": "lz4-pr181",
+      "task": "lz4-pr181",
+      "level": "tests-run",
+      "key": "63fca1b5a1047c8fa2eb91cb2100df02c6d57727f22172d9faaf2b2ff035db1b",
+      "operation": "verification/readiness/63fca1b5a1047c8fa2eb91cb2100df02c6d57727f22172d9faaf2b2ff035db1b.json",
+      "job": {
+        "id": "20261213-100000-proof-follow-ups-lz4-pr181-lz4-pr181-63da103e",
+        "state": "waiting",
+        "status": null
+      },
+      "stage": null,
+      "outcome": null,
+      "why": "waiting: readiness 63fca1b5a104 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)"
+    },
+    {
+      "case": "jackson-2x",
+      "task": "jackson-releases",
+      "level": "tests-run",
+      "key": "7f3522d8edcb6347ee55066961dfc057ab85e556044f694adf07632d3aea56bc",
+      "operation": "verification/readiness/7f3522d8edcb6347ee55066961dfc057ab85e556044f694adf07632d3aea56bc.json",
+      "job": {
+        "id": "20261213-100000-proof-follow-ups-jackson-2x-jackson-r-b66e0dcf",
+        "state": "waiting",
+        "status": null
+      },
+      "stage": null,
+      "outcome": null,
+      "why": "waiting: readiness 7f3522d8edcb has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)"
+    },
+    {
+      "case": "jackson-2x",
+      "task": "jackson-tip",
+      "level": "tests-run",
+      "key": "e7ed9bceaf192a79c598610e0f9c1cdf6efcaec40d0d2a954772df74780a5a08",
+      "operation": "verification/readiness/e7ed9bceaf192a79c598610e0f9c1cdf6efcaec40d0d2a954772df74780a5a08.json",
+      "job": {
+        "id": "20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343",
+        "state": "waiting",
+        "status": null
+      },
+      "stage": null,
+      "outcome": null,
+      "why": "waiting: readiness e7ed9bceaf19 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)"
+    }
+  ],
+  "judgments": [
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "Reused, not asked again: lz4-java 1.7.1 and 1.8.0 (tags 45639f68, 78eae489) by receipt f6a03a02680d of formal-verification-opportunities task xxh32-stream (tests-run, 31 tests): both published JARs (1.8.0 sha256 d74a3334...), the streaming template and sources at each tag, the XXH32 specification at xxHash e626a72b, the official empty vector through the safe streaming API, and the origin of the factory, generated class, superclasses and utilities",
+      "why": "readiness.py status says it is satisfied (resolved 2026-12-05) and its bundle is on this machine; it is the brief's 'Recover both released JARs ... independent XXH32 spec and factory origins'. Its key includes that batch's name, so this request cannot hold it by identity; a domain agent reads it at verification/readiness/receipts/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab.json",
+      "rely": "may",
+      "at": "2026-12-13T11:36:32+00:00",
+      "n": 1
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "Reused, not asked again, for the brief's transition-checker row: the baseline jvmcontract at 0682e7c7 by receipt 042cc9534a0f (formal-verification-opportunities task matched-checker, builds), with that lock's Lean 4.36.0, Z3 5.3.3, Bitwuzla 0.8.2 and JDK 25.0.5+8; Temurin 21.0.13+9 is pinned in this lock by the same tree digest 254e8d04...",
+      "why": "The brief asks for the locked Temurin 21.0.13+9, the baseline checker, Lean 4.36.0 and the pinned solvers; receipt 042cc9534a0f is satisfied with its bundle on this machine. The new XXH32 transition checker, its relation and its qualification are the domain run's to build through queued jobs, not setup's",
+      "rely": "may",
+      "at": "2026-12-13T11:36:32+00:00",
+      "n": 2
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "Reused, not asked again: Jackson Core #1818's original pair (parent fe1625a9, merge dfd3a5f6) by receipt dd447998c355 of java-pr-fast-follow case jackson-core-1818 (landed-tests, tests-run, 5 tests, JDK 21.0.13+9 tree 254e8d04); this request adds only the released 2.22.4 and 2.23.0, the newest 2.x release and the source-built tip",
+      "why": "The successor assessment (brief_queue.py prove ... --reassess release-confirm-1) reuses the first assessment's request and receipts (comparison setup.created false); readiness.py status says dd447998c355 is satisfied with its bundle here. The releases and the tip are new pins the reused request does not hold, and a later assessment may not land changes to that request's folder",
+      "case": "jackson-2x",
+      "rely": "may",
+      "at": "2026-12-13T11:36:32+00:00",
+      "n": 3
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "Build lz4-java #181's three pins (base a9c1b3a7, mask-only 0c20de6d, head d0106013) with the project's own Ant build, targets jar and compile-tests with -Dskip.jni=true, on Temurin 8u512, with Ant 1.9.15 (the Ant-Version of the 1.8.0 release's manifest) and Ivy 2.5.0 (build.xml's ivy.jar.version) fetched from Central through the door, and Ivy pointed at the door by a settings file passed as -Divy.settings.file",
+      "why": "The repository is archived and the proposal was never released, so its classes exist only as a build of the pins. The build file is not edited and no verification is turned off: the settings file only names where Ivy resolves. JDK 8 is the oldest JDK this machine holds that accepts the build's -source/-target 1.7 (the release was built on Azul 1.7.0_302); the kept JARs are builds of the pins and not the published 1.7.1/1.8.0 bytes, which the brief asks to label separately",
+      "case": "lz4-pr181",
+      "rely": "may",
+      "at": "2026-12-13T11:36:32+00:00",
+      "n": 4
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "The native provider for each pin's tests and provider record is the linux/amd64 liblz4-java.so taken from the released 1.8.0 JAR (sha256 d74a3334..., the f6a03a02 bundle's), laid on the class path ahead of the pin's own pure-Java JAR; the step checks that src/jni, the src/lz4 submodule commit, src/build and src/test are the same trees at 1.8.0 and at all three pins",
+      "why": "The JNI step needs the lz4 C submodule (github.com/lz4/lz4), which no mirror on this machine holds, and XXHash32Test and XXHashFactoryTest call nativeInstance(). The native code the PR could reach is unchanged since 1.8.0, so the release's binary is the provider those sources build; it is still the release's binary and not a build of the pins, and an observation that runs the native provider must say so. Each pin's JAR alone (javaOnly in its record) has no native library",
+      "case": "lz4-pr181",
+      "rely": "may-not",
+      "at": "2026-12-13T11:36:32+00:00",
+      "n": 5
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "Run lz4-java's upstream XXHash32Test, XXHashFactoryTest and LZ4BlockStreamingTest on each pin with JUnit's own runner (verification/setups/proof-follow-ups/java/RunJUnit.java, a report a class) and randomizedtesting's fixed seed 5EED0181, in place of the build's test target",
+      "why": "The brief asks for test receipts of the actual streaming, the exposed view and the default block reader and writer; these three classes are the upstream tests of those paths. The build's own target runs randomizedtesting's Ant task over the whole suite (LZ4Test, frame streams), which the brief does not need; a fixed seed makes the fetch run and the offline run the same histories. The PR changes no test, so every side runs the same test classes",
+      "case": "lz4-pr181",
+      "rely": "may",
+      "at": "2026-12-13T11:36:33+00:00",
+      "n": 6
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "The Codec smoke runs the public XXHash32(int) on the official empty vector and on lengths 15 and 17 (one stripe and one byte) at seeds 0 and -1 with a reset, against example 649's independent Scalar32; it leaves out a total of exactly 16 bytes; and setup writes no port of example 649's Partitions driver",
+      "why": "The 16-byte total is the 1.13 finalizer's predicted witness, which the brief says stays a prediction until the proof work's job runs the caller; porting the driver's subject calls is writing an adapter, which is the domain run's. Setup supplies what that port compiles against: both signed JARs, their class inventories, the scalar source and classes, the release tests run, and a launch that shows the subject loads from the released JAR",
+      "case": "codec-xxh32",
+      "rely": "may",
+      "at": "2026-12-13T11:36:33+00:00",
+      "n": 7
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "The newest applicable 2.x release is read in the jackson-releases task's fetch run from Central's maven-metadata.xml through the door (kept as jackson/maven-metadata.xml) and set up like 2.22.4 and 2.23.0 when it is neither; the 2.x tip is the brief's dated b144204f (2026-11-29), which this machine's mirror holds",
+      "why": "A setup request has no form that brings a branch up to date for a plain pin (only a rebuild input's branch is tracked), and a session may not fetch. If the proof work needs a newer tip, it names that commit mid-proof with setup.py add; the pin job fetches a commit id from github.com/FasterXML, which the machine allows. The record of jackson-newest says whether Central names a release newer than 2.23.0",
+      "case": "jackson-2x",
+      "rely": "may-not",
+      "at": "2026-12-13T11:36:33+00:00",
+      "n": 8
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "Build the tip with this machine's Maven 3.10.0 (the tip's wrapper names 3.9.11) on Temurin 21.0.13+9, resolving jackson-base 2.24.0-SNAPSHOT from Sonatype's Central snapshots through the door, and run NumberDeferredAccess1814Test, NumberCoercionTest, NumberOverflowTest and NumberBigDecimalOverflow1828Test",
+      "why": "Maven 3.10.0 and the same JDK tree built #1818's original pair (java-pr-fast-follow), so the tip and the PR deployments share a toolchain, as the brief asks; the snapshot parent is a pinned unreleased build fetched by its publisher's checksum and its timestamped file name is recorded (parentPoms). The four test classes are the #1818 landed test and the number-getter tests of the histories the brief reads",
+      "case": "jackson-2x",
+      "rely": "may",
+      "at": "2026-12-13T11:36:33+00:00",
+      "n": 9
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "Name https://github.com/lz4/lz4-java.git as the case's source, which no list on this machine allows",
+      "why": "It is the project's own repository and every pin (a9c1b3a7, 0c20de6d, d0106013) is already in this machine's mirror, so the pin job asked nothing of it; formal-verification-opportunities J6 proposed the same folder, and adding it stays the user's",
+      "case": "lz4-pr181",
+      "rely": "may",
+      "at": "2026-12-13T11:36:33+00:00",
+      "n": 10
+    }
+  ],
+  "rely": {
+    "may": [
+      "Reused, not asked again: lz4-java 1.7.1 and 1.8.0 (tags 45639f68, 78eae489) by receipt f6a03a02680d of formal-verification-opportunities task xxh32-stream (tests-run, 31 tests): both published JARs (1.8.0 sha256 d74a3334...), the streaming template and sources at each tag, the XXH32 specification at xxHash e626a72b, the official empty vector through the safe streaming API, and the origin of the factory, generated class, superclasses and utilities (setup agent (Claude Opus 5.5): readiness.py status says it is satisfied (resolved 2026-12-05) and its bundle is on this machine; it is the brief's 'Recover both released JARs ... independent XXH32 spec and factory origins'. Its key includes that batch's name, so this request cannot hold it by identity; a domain agent reads it at verification/readiness/receipts/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab.json)",
+      "Reused, not asked again, for the brief's transition-checker row: the baseline jvmcontract at 0682e7c7 by receipt 042cc9534a0f (formal-verification-opportunities task matched-checker, builds), with that lock's Lean 4.36.0, Z3 5.3.3, Bitwuzla 0.8.2 and JDK 25.0.5+8; Temurin 21.0.13+9 is pinned in this lock by the same tree digest 254e8d04... (setup agent (Claude Opus 5.5): The brief asks for the locked Temurin 21.0.13+9, the baseline checker, Lean 4.36.0 and the pinned solvers; receipt 042cc9534a0f is satisfied with its bundle on this machine. The new XXH32 transition checker, its relation and its qualification are the domain run's to build through queued jobs, not setup's)",
+      "jackson-2x: Reused, not asked again: Jackson Core #1818's original pair (parent fe1625a9, merge dfd3a5f6) by receipt dd447998c355 of java-pr-fast-follow case jackson-core-1818 (landed-tests, tests-run, 5 tests, JDK 21.0.13+9 tree 254e8d04); this request adds only the released 2.22.4 and 2.23.0, the newest 2.x release and the source-built tip (setup agent (Claude Opus 5.5): The successor assessment (brief_queue.py prove ... --reassess release-confirm-1) reuses the first assessment's request and receipts (comparison setup.created false); readiness.py status says dd447998c355 is satisfied with its bundle here. The releases and the tip are new pins the reused request does not hold, and a later assessment may not land changes to that request's folder)",
+      "lz4-pr181: Build lz4-java #181's three pins (base a9c1b3a7, mask-only 0c20de6d, head d0106013) with the project's own Ant build, targets jar and compile-tests with -Dskip.jni=true, on Temurin 8u512, with Ant 1.9.15 (the Ant-Version of the 1.8.0 release's manifest) and Ivy 2.5.0 (build.xml's ivy.jar.version) fetched from Central through the door, and Ivy pointed at the door by a settings file passed as -Divy.settings.file (setup agent (Claude Opus 5.5): The repository is archived and the proposal was never released, so its classes exist only as a build of the pins. The build file is not edited and no verification is turned off: the settings file only names where Ivy resolves. JDK 8 is the oldest JDK this machine holds that accepts the build's -source/-target 1.7 (the release was built on Azul 1.7.0_302); the kept JARs are builds of the pins and not the published 1.7.1/1.8.0 bytes, which the brief asks to label separately)",
+      "lz4-pr181: Run lz4-java's upstream XXHash32Test, XXHashFactoryTest and LZ4BlockStreamingTest on each pin with JUnit's own runner (verification/setups/proof-follow-ups/java/RunJUnit.java, a report a class) and randomizedtesting's fixed seed 5EED0181, in place of the build's test target (setup agent (Claude Opus 5.5): The brief asks for test receipts of the actual streaming, the exposed view and the default block reader and writer; these three classes are the upstream tests of those paths. The build's own target runs randomizedtesting's Ant task over the whole suite (LZ4Test, frame streams), which the brief does not need; a fixed seed makes the fetch run and the offline run the same histories. The PR changes no test, so every side runs the same test classes)",
+      "codec-xxh32: The Codec smoke runs the public XXHash32(int) on the official empty vector and on lengths 15 and 17 (one stripe and one byte) at seeds 0 and -1 with a reset, against example 649's independent Scalar32; it leaves out a total of exactly 16 bytes; and setup writes no port of example 649's Partitions driver (setup agent (Claude Opus 5.5): The 16-byte total is the 1.13 finalizer's predicted witness, which the brief says stays a prediction until the proof work's job runs the caller; porting the driver's subject calls is writing an adapter, which is the domain run's. Setup supplies what that port compiles against: both signed JARs, their class inventories, the scalar source and classes, the release tests run, and a launch that shows the subject loads from the released JAR)",
+      "jackson-2x: Build the tip with this machine's Maven 3.10.0 (the tip's wrapper names 3.9.11) on Temurin 21.0.13+9, resolving jackson-base 2.24.0-SNAPSHOT from Sonatype's Central snapshots through the door, and run NumberDeferredAccess1814Test, NumberCoercionTest, NumberOverflowTest and NumberBigDecimalOverflow1828Test (setup agent (Claude Opus 5.5): Maven 3.10.0 and the same JDK tree built #1818's original pair (java-pr-fast-follow), so the tip and the PR deployments share a toolchain, as the brief asks; the snapshot parent is a pinned unreleased build fetched by its publisher's checksum and its timestamped file name is recorded (parentPoms). The four test classes are the #1818 landed test and the number-getter tests of the histories the brief reads)",
+      "lz4-pr181: Name https://github.com/lz4/lz4-java.git as the case's source, which no list on this machine allows (setup agent (Claude Opus 5.5): It is the project's own repository and every pin (a9c1b3a7, 0c20de6d, d0106013) is already in this machine's mirror, so the pin job asked nothing of it; formal-verification-opportunities J6 proposed the same folder, and adding it stays the user's)"
+    ],
+    "mayNot": [
+      "codec-xxh32 codec-xxh32: no readiness yet (waiting).",
+      "lz4-pr181 lz4-pr181: no readiness yet (waiting).",
+      "jackson-2x jackson-releases: no readiness yet (waiting).",
+      "jackson-2x jackson-tip: no readiness yet (waiting).",
+      "revision `beafa49f88be397f89b78d125d2c7c52b0114006` of commons-codec is pinned by its id alone: unsigned (no signature).",
+      "revision `af7b94750e2178b8437d9812b28e36ac87a455f2` of commons-codec is pinned by its id alone: unsigned (no signature).",
+      "revision `33491ff84299cc1a48031fba066e6e69f21e1861` of commons-codec is pinned by its id alone: unsigned (no signature).",
+      "revision `a9c1b3a7d51115694ecee0976884f91cf9053d5a` of lz4-java is pinned by its id alone: unsigned (no signature).",
+      "revision `0c20de6d7951ca8c756ce1b4ef17ce08fa8ad15a` of lz4-java is pinned by its id alone: signed, key not held: not checked (key `7067AE298F0C655B`).",
+      "revision `d0106013a0e28ad9b8b70216ff8939ffceddc904` of lz4-java is pinned by its id alone: signed, key not held: not checked (key `7067AE298F0C655B`).",
+      "revision `822b0a05a510871cb4d836fa36142c60f4501b9a` of jackson-core is pinned by its id alone: unsigned (no signature).",
+      "revision `822b0a05a510871cb4d836fa36142c60f4501b9a` of jackson-core: its Maven wrapper names `https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.11/apache-maven-3.9.11-bin.zip`, which neither the build nor the lock pins: a task that lets the wrapper run takes whatever it is given (name the distribution as a tool with `wrapperOf`).",
+      "revision `c2c637f03b61e2e27c9525c20c3365b7737792ef` of jackson-core is pinned by its id alone: unsigned (no signature).",
+      "revision `c2c637f03b61e2e27c9525c20c3365b7737792ef` of jackson-core: its Maven wrapper names `https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.11/apache-maven-3.9.11-bin.zip`, which neither the build nor the lock pins: a task that lets the wrapper run takes whatever it is given (name the distribution as a tool with `wrapperOf`).",
+      "revision `b144204f3e9055befe003246b4c5722e5f17cc5c` of jackson-core is pinned by its id alone: unsigned (no signature).",
+      "revision `b144204f3e9055befe003246b4c5722e5f17cc5c` of jackson-core: its Maven wrapper names `https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.11/apache-maven-3.9.11-bin.zip`, which neither the build nor the lock pins: a task that lets the wrapper run takes whatever it is given (name the distribution as a tool with `wrapperOf`).",
+      "tag `jackson-core-2.22.4` of jackson-core is pinned by its id alone: unsigned (no signature).",
+      "tag `jackson-core-2.23.0` of jackson-core is pinned by its id alone: unsigned (no signature).",
+      "lz4-pr181: The native provider for each pin's tests and provider record is the linux/amd64 liblz4-java.so taken from the released 1.8.0 JAR (sha256 d74a3334..., the f6a03a02 bundle's), laid on the class path ahead of the pin's own pure-Java JAR; the step checks that src/jni, the src/lz4 submodule commit, src/build and src/test are the same trees at 1.8.0 and at all three pins (setup agent (Claude Opus 5.5): The JNI step needs the lz4 C submodule (github.com/lz4/lz4), which no mirror on this machine holds, and XXHash32Test and XXHashFactoryTest call nativeInstance(). The native code the PR could reach is unchanged since 1.8.0, so the release's binary is the provider those sources build; it is still the release's binary and not a build of the pins, and an observation that runs the native provider must say so. Each pin's JAR alone (javaOnly in its record) has no native library)",
+      "jackson-2x: The newest applicable 2.x release is read in the jackson-releases task's fetch run from Central's maven-metadata.xml through the door (kept as jackson/maven-metadata.xml) and set up like 2.22.4 and 2.23.0 when it is neither; the 2.x tip is the brief's dated b144204f (2026-11-29), which this machine's mirror holds (setup agent (Claude Opus 5.5): A setup request has no form that brings a branch up to date for a plain pin (only a rebuild input's branch is tracked), and a session may not fetch. If the proof work needs a newer tip, it names that commit mid-proof with setup.py add; the pin job fetches a commit id from github.com/FasterXML, which the machine allows. The record of jackson-newest says whether Central names a release newer than 2.23.0)"
+    ]
+  }
+}
