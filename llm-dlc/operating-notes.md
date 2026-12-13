@@ -325,9 +325,9 @@ The user's decision of 2026-11-28, taken when delayed setup was given sources to
 dependencies are what a repository is for, and how many files a build needs is not what is limited. How many
 requests are open at once is.
 
-- **One queue for the machine.** Every request the pipeline sends to a repository outside the machine waits its
-  turn in one queue ([`jobs/readiness.py`](../jobs/readiness.py), `turn`): a new one begins when the one before
-  it has ended, whichever job, checkout or workspace asks, and however many resolutions run at once. Two
+- **One queue per host across the machine.** Brief 19 allows unrelated repositories to proceed together.
+  Each host serves one request at a time across jobs, checkouts and workers. The shared completion clock
+  in [readiness](../jobs/readiness.py) is held just while reading and updating it. Two
   requests to one host are 0.2 seconds apart (`fetch_gap`). A folder and the machine's own loopback take no
   turn (`fetch_local`).
 - **Outside the list, judgment, a warning and a proposal** (the user, 2026-11-29, replacing "only the sources the
@@ -423,9 +423,9 @@ and on the S batch 41 of 49 first jobs failed for setup reasons (VF-070, VF-072 
   - **Don't set an `argLine` for Byte Buddy's agent, and don't mark a parent side build-only.** The step loads
     the agent at the start of a test JVM whose class path holds it, and makes the parent build-only where it has
     none of the landed test classes or its copies run no test.
-  - **A flag a project's offline build needs goes into its build profile** (`jobs/profiles/OWNER/REPO.json`),
-    with its reason, the revisions it was seen at and the judgment that introduced it, in the commit that uses
-    it. The next setup of the project starts from the profile.
+  - **A setup proposes a reusable build setting in `profile-proposal.json`.** The setup phase keeps
+    `jobs/` unchanged. The product phase reviews the reasons, revisions and judgments and promotes
+    validated proposals to the repository's build profile.
   - **Don't offer a JDK as another version, and don't swap a release for the one a brief names.** `expand` asks
     for a JDK the machine lacks by its release (`jdk-distribution`), pinned by its publisher's checksum. An alias
     needs a judgment call on record (`setup.py judge ... --rely may-not`) that the case names, and the claims

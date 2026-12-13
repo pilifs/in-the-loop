@@ -87,8 +87,9 @@ def register(api, root, source, name, over, *, options=None, where=None, other=N
 
 
 def profiles(settings):
+    import run_record
     return {"generate": {"client": settings["generateClient"], "model": settings["generate"], "effort": settings["generateEffort"]},
-            "setup": {"client": "claude", "model": settings["setup"], "effort": settings["setupEffort"]},
+            "setup": {"client": settings.get("setupClient", run_record.SETUP_CLIENT), "model": settings["setup"], "effort": settings["setupEffort"]},
             "domain": {k: settings[k] for k in ("client", "model", "effort")}}
 
 

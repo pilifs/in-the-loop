@@ -31,8 +31,8 @@ setup made, and each is now a default that is recorded where a domain agent read
   case names. Without one, the JDK is asked for by its release and fetched by its publisher's checksum;
 - a project's own verification, and its build files: you don't turn the first off or edit the second to get past
   a door (2026-12-03). A signature (`.asc`) and a file with a `.sha256` or `.sha512` beside it are staged; a file
-  its repository serves with no checksum at all is pinned in the profile by the digest the withheld receipt
-  states (`unvouched`), with your judgment; an Ivy repository the build names goes in the profile's `ivy`. If a
+  its repository serves with no checksum at all is proposed for the profile by the digest the withheld receipt
+  states (`unvouched`), with your judgment; propose the build's Ivy repositories under `ivy`. If a
   setting does turn verification off or change a file of the pin, the step records it and the review that uses
   the setup says so.
 
@@ -50,26 +50,37 @@ setup made, and each is now a default that is recorded where a domain agent read
      distribution of a revision's Gradle wrapper as a tool (`wrapperOf`), or the record says nothing pins it;
    - **the tasks a plan names:** a Proof Workflow case has a plan (`plan.json` beside the `comparison` its case
      names), and the proof stage looks its tasks up by name: `route.setupTask`, and `environments.ROLE.task` for
-     each role. Each of those names is a task of the request, under that name. `expand` writes them for a case
-     that uses the task template (the template's step on the same spec, with a receipt of its own), leaves a task
-     you wrote under the name as you wrote it, and says which names a case without the template still lacks.
+     each role. `expand` writes an immutable `serves` mapping when the pinned template can supply the same
+     steps for several names. A distinct routing subject or a role needing a different level keeps its own
+     task. The setup record and the handoff check each mapped role against the original receipt.
      A plan may also pin the JDK a role runs on (`environments.ROLE`: `match`, `version`, and optionally `vendor`,
      `treeSha256` or `jdkId`). `expand` reads the pins into the case (`planPins`) each time it runs, and gives the
      template a release that is pinned exactly, so that JDK becomes one of the case's tools: pin again when
      `expand` says the request's tools changed. Don't copy a plan's release into the case's own `jdkExact`: that
      entry is for a release the case names itself, and a plan revised to another release is then refused against
-     it. When `expand` lists a case under `refused` (two releases of one feature version), its other cases are
+     it. Use a distinct `jdkId` for each patch build of the same feature version.
+     When `expand` lists a case under `refused` (conflicting unnamed pins), its other cases are
      written; revise the plan or the case's template and run it again. A case with tasks of its own names the
      pinned JDK among its task's `tools` itself;
    - **a request you reuse:** a later assessment of a comparison names the first assessment's request (its
      comparison record has `setup.created: false`). Use it as it is: `check`, `record` and `judge` read it for
-     your assessment, from your own checkout, and you may not land changes to its folder. `expand` writes nothing
+     your assessment, from your own checkout, and you may not land changes to its folder. The queue
+     writes the setup page without a setup leg when the existing handoff qualifies. New judgments stay
+     in `setup-judgments.json` beside your comparison. `expand` writes nothing
      of your plan into it and prints what your plan pins and names beyond it (`leftAsFiled`); `record --into`
      then says which of those the request's tasks do not meet.
      Three setups of one wave served `caller-runtime` as the template's `landed-tests`, said so in a judgment
      call, landed as complete and were refused by the proof stage (VF-108, 2026-12-04): a name is served by
      another task only through a record the tools read (step 5);
-   - **for a batch,** one case a row: the same fields, in the same file;
+   - **for a batch,** put all cases in one request. In a whole-brief setup submit the generated manifest with
+     `python3 llm-dlc/tools/brief_queue.py batch submit ENTRY setup all FILE`. The command binds each
+     participating position to its own limits and wait set. Use this form in place of both ordinary submit
+     commands below. A shared pin is charged once to each participating allowance. Queue time is excluded.
+   - **for a prior verified deployment,** declare [`reuseReceipts`](../../../jobs/README.md#reusing-a-pinned-build)
+     in the request. Keep the original specs available. The lock checks the digest, both pins, execution level,
+     tool inputs and source job. If all tasks are reused, go straight to the record.
+   - **for a dated branch or release tag,** a plain case may use `refs` with a `tag` or `branch` and zoned `at`
+     for each side. The lock holds the selected commits and signature checks.
    - **where to resolve from** (`resolveFrom`): the repositories to ask, in order, mirrors on this machine first.
      This alone decides whether anything is asked outside the machine. A mirror here needs no permission. An
      outside source is best one the machine allows; an https one outside the list may be named when it is the
@@ -93,10 +104,11 @@ setup made, and each is now a default that is recorded where a domain agent read
      read from the mirror at the pins;
    - the repository's **build profile**, [`jobs/profiles/OWNER/REPO.json`](../../../jobs/profiles/README.md): the
      settings earlier setups found, each with its reason, the revisions it was seen at and the judgment that
-     introduced it. Start from it. When a withheld log teaches you a setting the project needs, add it to the
-     profile with those three things, in the commit that uses it; a setting only this case needs goes in the
-     case's `template` as `set` with `why`. **A setting that made the task ready is the profile's**, not the
-     case's: `setup.py record` flags each case-level setting no profile holds, and a resolution you had to give
+     introduced it. Start from it. Keep `jobs/` unchanged during setup. Try a setting in the case's
+     `template` as `set` with `why`. Propose reusable changes in `profile-proposal.json`, a list of complete
+     profiles beside the request or, for a reused request, beside the assessment's comparison. Include the
+     reason, revisions and judgment. Run `setup.py check` to validate. A product change promotes accepted
+     profiles. Until then, `setup.py record` flags each case-level setting no profile holds, and a resolution you had to give
      more memory than its task states (a profile's `resources`), until the profile has it. A profile also states
      the files a task of the build fetches by itself (`prepared`: Caffeine's `downloadCaffeine`), which the pin
      job pins and the step answers for on loopback, so that the task runs; don't leave such a task out with a
@@ -114,9 +126,14 @@ setup made, and each is now a default that is recorded where a domain agent read
      every list (exit 1 and the way to take it back, when one is not on this machine);
    - each JDK: this machine's when it holds that release, else a tool of the kind `jdk-distribution`
      (`{"vendor": "temurin", "version": "17.0.10+7"}` or `{"feature": 27}`), which the pin job pins by its
-     publisher's checksum and a resolution fetches. A claim that names an exact release says so in the case
-     (`"template": {"task": "landed-tests", "jdkExact": {"17": "17.0.10+7"}}`). `python3 jobs/setup.py hold-jdks
-     REQUEST` then holds a fetched one as a folder, which the next `expand` finds;
+     publisher's checksum. The pin job installs new template distributions by digest and verifies their
+     release and tree. A claim that names an exact release says so in the case
+     (`"template": {"task": "landed-tests", "jdkExact": {"17": "17.0.10+7"}}`). `hold-jdks` remains available for historical requests;
+   - additional evidence uses the template options [listed here](../../../jobs/README.md#reusing-a-pinned-build).
+     For a Commons test JAR use `"attachedClassifiers":["tests"], "classpathScopes":["runtime","test"]`.
+     For integration tests use Maven `failsafe` or Gradle `testTasks`. Use `keepMavenPlugins` with
+     `pluginReports` for compatibility checks, `consumerCheck` for isolated Maven consumers and
+     `inspectConfigurations` for Gradle closures;
    - the task itself, `landed-tests`, whose step is [`jobs/case_task.py`](../../../jobs/case_task.py). It checks
      each pin out the one way that works in the sandbox (fetched by its id from the bare mirror into a repository
      of the step's own, at depth 1: `git clone --shared` fails there), builds, and runs the landed test classes:

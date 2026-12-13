@@ -2230,6 +2230,55 @@ def land_phase(root: Path, data: dict, entry: dict, name: str, finished: bool) -
     return None
 
 
+def reuse_setup(root, data, entry):
+    """Settle a verified reassessment before allocating a session. A failed check leaves the ordinary route open."""
+    if (not entry.get("project") or entry.get("runs", {}).get("setup") or entry.get("wholeBrief")
+            or "setup-start" in entry.get("done", [])):
+        return False
+    import project_evidence
+    setup = project_evidence.job_setup
+    case = root / entry["project"]
+    destination = case / "handoff.json"
+    try:
+        pair = project_evidence.load(case / "comparison.json")
+        named = pair.get("setup") or {}
+        if named.get("created") is not False or pair.get("blocker"):
+            return False
+        if destination.exists() and str(destination.relative_to(root)) in pinned_by_views(root, data):
+            return False
+        prepared = project_evidence.handoff(root, pair, setup.queue_view())
+        tasks = prepared.get("tasks")
+        if (project_evidence.refusal(prepared) or not tasks
+                or any(row.get("jobStatus") != "passed" or not row.get("receiptKey")
+                       or not row.get("jobReceiptSha256") for row in tasks)):
+            return False
+        record = project_evidence.load(project_evidence.within(root, named["record"]))
+        own = named["case"]
+        scoped = setup.filter_record(record, {own}, {r["case"] for r in record["asked"]})
+        if not scoped["ready"]:
+            return False
+        section = setup.render(scoped)
+        page = root / single_run.setup_record(entry["copy"])
+        brief = root / entry["copy"]
+        text = brief.read_text()
+        # Preserve the frozen body and put a durable brief's annotation in the separate setup page.
+        annotate = not durable_brief.is_durable_text(text)
+    except (KeyError, ValueError, OSError, setup.Problem):
+        return False
+    page.parent.mkdir(parents=True, exist_ok=True)
+    project_pr.atomic_text(page, f"# Reused setup for {entry['name']}\n\n{section}")
+    project_evidence.write(destination, prepared)
+    paths = [str(p.relative_to(root)) for p in (page, destination)]
+    if annotate:
+        project_pr.atomic_text(brief, setup.into_page(text, section))
+        paths.append(entry["copy"])
+    log(root, "setup-reused", entry["name"], request=named["request"], record=paths[0], setupTurns=0)
+    commit(root, [LOG, *paths], f"Reuse the verified setup for {entry['name']}"[:72],
+           f"Checked the pinned handoff against the current assessment and recorded {named['request']} without opening a setup session.")
+    queue_state.transition(entry, "reuse-setup", "queue", "verified the reused setup and recorded its handoff", record=paths[0])
+    return True
+
+
 def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool) -> dict | None:
     """Do one step. None means it is done; a dict means stop here (a run started, or one is under way or stopped)."""
     if name == "setup-start" and entry.get("project"):
@@ -2238,6 +2287,9 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
         routing = project_routing.checked(directory, pair)
         if routing and routing["decision"] == "open":
             return {"project": entry["project"], "problem": routing["firstBlocker"]}
+        if (not entry.get("generation") and run_state(root, entry["name"] + "-setup") == "none"
+                and reuse_setup(root, data, entry)):
+            return None
     if name in ("generate-start", "generate-land") and entry.get("recoveredGeneration"):
         return None
     if name in ("generate-start", "setup-start", "domain-start"):
@@ -2281,7 +2333,7 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
                     folder.mkdir(parents=True, exist_ok=True)
                     (folder / f"{entry['name']}-{key}.txt").write_text(s[key] + "\n")
                     own += [flag, str(folder / f"{entry['name']}-{key}.txt")]
-            out = run_tool(root, "setup", run, "--brief", entry["copy"], "--model", s["setup"], "--effort", s["setupEffort"], *common, *own)
+            out = run_tool(root, "setup", run, "--brief", entry["copy"], "--client", s.get("setupClient", single_run.SETUP_CLIENT), "--model", s["setup"], "--effort", s["setupEffort"], *common, *own)
         else:
             first, cont = prompt_files(root, entry, s)
             # `previous` is the last session of the same kind and client for an entry queued under the kinds'
@@ -2350,7 +2402,7 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
             if handed:
                 queue_state.update_entry(entry, handover=handed)
         # Which session works which brief, kept with the queue for both directions (session_record.py; `report`).
-        client = s["generateClient"] if kind == "generate" else single_run.SETUP_CLIENT if kind == "setup" else s["client"]
+        client = s["generateClient"] if kind == "generate" else s.get("setupClient", single_run.SETUP_CLIENT) if kind == "setup" else s["client"]
         session_record.note(data, began or out.get("session"), client=client, kind=ran["kind"], entry=entry["name"], phase=kind,
                             run=run, at=now(), workspace=s.get("workspace"),
                             parent=forked["parent"] if forked else None, forked_at=forked["at"] if forked else None)
@@ -3445,6 +3497,8 @@ def next_steps(root: Path, finished: bool, carried: dict | None = None, *, ackno
             todo = [n for n in steps_of(s) if n not in entry["done"]]
             stop = None
             for name in todo:
+                if name in entry["done"]:
+                    continue
                 if name in START_STEPS and name != "review-start" and (data.get("hold") or families.park_hold(data)):
                     # Held: what had finished is landed, checkpointed and cleared above; nothing new starts. The same
                     # for the active family when it is parked in the middle of its turn.

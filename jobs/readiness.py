@@ -203,9 +203,43 @@ def key(operation: dict) -> str:
         identity["describes"]["project"] = operation["storage"]["project"]
         if identity.get("lock"):
             identity["lock"] = {"entries": sorted(identity["lock"]["entries"])}
+    desc = identity.get("describes") or {}
+    if desc.get("revisionInputs") and desc.get("template") == "jobs/rebuild.py":
+        # The task reads the immutable selection. Exclude the consuming pair, timestamps, and local file names.
+        spec = desc["spec"]["path"]
+        expected = [{"name":"rebuild", "run":f'python3 jobs/rebuild.py {spec} "$ITL_READINESS_OUT"'}]
+        if operation["task"]["steps"] == expected:
+            identity["task"] = {**operation["task"], "steps":["jobs/rebuild.py"]}
+            identity["describes"] = {k:v for k,v in desc.items() if k not in (
+                "project","revisions","case","batch","pullRequest","chosen","spec","inputs","tool")}
+            identity["lock"] = {"entries": sorted(identity["lock"]["entries"])}
+            if desc["recipe"].get("viewEnv") and desc["recipe"]["viewEnv"] == identity.get("view",{}).get("env"):
+                identity["describes"]["recipe"] = {k:v for k,v in desc["recipe"].items() if k != "viewEnv"}
+                identity["view"] = {k:v for k,v in identity["view"].items() if k != "env"}
+            if identity.get("storage"):
+                identity["storage"] = {k:v for k,v in identity["storage"].items() if k != "project"}
     if isinstance(identity.get("base"), dict):      # why a base is laid as it is, is prose: a corrected sentence is not another request
         identity["base"] = {k: v for k, v in identity["base"].items() if k != "why"}
     return hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
+
+
+def verified_test_inputs(operation, prior):
+    """Reuse a verified offline observation only if the new failure names also describe that observation."""
+    if not prior or prior.get("state") != "ready" or operation.get("level") != "tests-run":
+        return False
+    previous = prior.get("operation") or {}
+    promise = operation["task"].get("tests") or {}
+    evidence_row = (prior.get("offline") or {}).get("evidence") or {}
+    if ("byStep" in promise or "failing" not in evidence_row or prior.get("key") != key(previous)
+            or not prior.get("rounds") or prior["rounds"][-1].get("result") != "passed"
+            or not (prior.get("bundle") or {}).get("digest")):
+        return False
+
+    def inputs(op):
+        task = op.get("task", {})
+        return key({**op, "task": {**task, "tests": {k: v for k, v in task.get("tests", {}).items() if k != "failing"}}})
+
+    return (inputs(previous) == inputs(operation) and not evidence.kept(promise, evidence_row))
 
 
 def problems(operation: dict) -> list[str]:
@@ -1038,8 +1072,9 @@ def authorise(url: str, allow: list[str], local_ok: bool = True, local: list | N
         raise Withheld("fetch", "unauthorized-source", f"{url} is not under a source this runner may fetch from ({', '.join(allow) or 'none'}), "
                                                        f"and {why}", asked=url)
     if note:
-        seen = NOTICED["unlisted"].setdefault(folder_of(url), {"folder": folder_of(url), "first": shown(url), "requests": 0})
-        seen["requests"] += 1
+        with _NOTICE_LOCK:
+            seen = NOTICED["unlisted"].setdefault(folder_of(url), {"folder": folder_of(url), "first": shown(url), "requests": 0})
+            seen["requests"] += 1
     return "unlisted"
 
 
@@ -1128,16 +1163,26 @@ class _EveryHop(HTTPRedirectHandler):
         if not self.from_local and (not outside(newurl) or _internal(newurl)):
             raise Withheld("fetch", "unauthorized-source", f"{req.full_url} is outside this machine and sends the request on to {newurl}, "
                                                            "which is this machine or its own network: never followed", asked=newurl)
-        if mode == "warn" and not self.from_local and outside(newurl) and urlsplit(newurl).scheme == "https":
+        origin, target = urlsplit(req.full_url), urlsplit(newurl)
+        cdn = (origin.scheme == target.scheme == "https" and target.port in (None, 443)
+               and any(under_source(req.full_url, s) for s in self.allow)
+               and (origin.hostname, target.hostname) in {
+                   ("github.com", "release-assets.githubusercontent.com"), ("github.com", "objects.githubusercontent.com"),
+                   ("services.gradle.org", "downloads.gradle.org"), ("repo1.maven.org", "repo.maven.apache.org")})
+        if (mode == "warn" or cdn) and not self.from_local and outside(newurl) and target.scheme == "https" and target.username is None:
             authorise(newurl, [newurl.split("?")[0].rsplit("/", 1)[0] + "/"], local_ok=False)      # the path checks alone
         else:
             authorise(newurl, self.allow, local_ok=self.from_local, mode=mode)
         NOTICED["redirects"].append({"from": shown(req.full_url), "to": shown(newurl), "code": code})
+        if getattr(self, "turns", None) is not None and origin.hostname != target.hostname:
+            # A redirect changes the host that owns the socket. Never hold two host locks.
+            self.turns.close()
+            self.turns.enter_context(turn(newurl))
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
 # How this machine asks a repository outside it (llm-dlc/operating-notes.md, "Fetches of a build's inputs go through
-# one queue"; the user, 2026-11-28). One request at a time for the whole machine, whichever job, checkout or store
+# one queue"; updated by brief 19). One request at a time per host, whichever job, checkout or store
 # it is made for: a new one begins as the one before it ends, so that the number of files a build needs decides
 # how long fetching takes and never how many connections are open. `gap`: seconds between two requests to one
 # host. `warnFiles`, `warnBytes`: above either, a resolution says so and goes on. `local`: the hosts that are this
@@ -1171,6 +1216,7 @@ def fetch_rule() -> dict:
 # What this process fetched from outside its allowed folders, and the redirects its sources sent it on: read into
 # the receipt of the resolution that asked (`_resolve` starts each one afresh). Each unlisted source by the folder
 # that would allow it (`folder_of`), with the first address asked under it and how often.
+_NOTICE_LOCK = threading.Lock()
 NOTICED = {"unlisted": {}, "redirects": []}
 
 
@@ -1216,24 +1262,33 @@ def turn(url: str):
         return
     path, host = fetch_queue(), urlsplit(url).hostname or ""
     path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "a+") as held:
+    host_lock = path.with_name(f"{path.name}.{hashlib.sha256(host.encode()).hexdigest()}")
+
+    def clock(finish=False):
+        # Keep the existing shared clock readable by older runners. Its lock never spans network I/O.
+        with open(path, "a+") as held:
+            fcntl.flock(held, fcntl.LOCK_EX)
+            held.seek(0)
+            try:
+                last = json.loads(held.read() or "{}")
+            except ValueError:
+                last = {}
+            if finish:
+                last[host] = time.time()
+                held.seek(0)
+                held.truncate()
+                held.write(json.dumps(last))
+            return float(last.get(host) or 0)
+
+    with open(host_lock, "a") as held:
         fcntl.flock(held, fcntl.LOCK_EX)
-        held.seek(0)
-        try:
-            last = json.loads(held.read() or "{}")
-        except ValueError:
-            last = {}
-        wait = float(last.get(host) or 0) + fetch_rule()["gap"] - time.time()
+        wait = clock() + fetch_rule()["gap"] - time.time()
         if 0 < wait <= 60:
             time.sleep(wait)
         try:
             yield
         finally:
-            last[host] = time.time()
-            held.seek(0)
-            held.truncate()
-            held.write(json.dumps(last))
-            held.flush()
+            clock(True)
 
 
 @contextlib.contextmanager
@@ -1270,6 +1325,7 @@ def _retry_after(headers) -> float:
 
 
 _DOWNLOAD_LOCK = threading.Lock()
+_ACTIVE_DOWNLOADS = {}
 
 
 @contextlib.contextmanager
@@ -1278,10 +1334,22 @@ def download_capacity(url):
     if not state or not outside(url):
         yield
         return
-    with _DOWNLOAD_LOCK, assembly_capacity.on_miss(state, os.environ["VERIFY_JOB_ID"], os.environ["ITL_DOWNLOAD_CLAIM"]) as waited:
-        with fetch_slot([url]) as slot:
-            NOTICED["downloadWaitSeconds"] = NOTICED.get("downloadWaitSeconds", 0.0) + waited + (slot or {}).get("waitedSeconds", 0)
-            yield
+    claim = state, os.environ["VERIFY_JOB_ID"], os.environ["ITL_DOWNLOAD_CLAIM"]
+    with _DOWNLOAD_LOCK:
+        if claim not in _ACTIVE_DOWNLOADS:
+            with contextlib.ExitStack() as stack:
+                waited = stack.enter_context(assembly_capacity.on_miss(*claim))
+                slot = stack.enter_context(fetch_slot([url]))
+                NOTICED["downloadWaitSeconds"] = NOTICED.get("downloadWaitSeconds", 0.0) + waited + (slot or {}).get("waitedSeconds", 0)
+                _ACTIVE_DOWNLOADS[claim] = [stack.pop_all(), 0]
+        _ACTIVE_DOWNLOADS[claim][1] += 1
+    try:
+        yield
+    finally:
+        with _DOWNLOAD_LOCK:
+            _ACTIVE_DOWNLOADS[claim][1] -= 1
+            if not _ACTIVE_DOWNLOADS[claim][1]:
+                _ACTIVE_DOWNLOADS.pop(claim)[0].close()
 
 
 def download(url: str, dest: Path, allow: list[str], timeout: float = 120, ends: list | None = None) -> int:
@@ -1296,8 +1364,11 @@ def download(url: str, dest: Path, allow: list[str], timeout: float = 120, ends:
     try:
         for attempt in (1, 2):
             try:
-                with download_capacity(url), turn(url):
-                    with build_opener(ProxyHandler({}), _EveryHop(allow, from_local=not outside(url))).open(url, timeout=timeout) as response, open(tmp, "wb") as out:
+                with download_capacity(url), contextlib.ExitStack() as turns:
+                    turns.enter_context(turn(url))
+                    hops = _EveryHop(allow, from_local=not outside(url))
+                    hops.turns = turns
+                    with build_opener(ProxyHandler({}), hops).open(url, timeout=timeout) as response, open(tmp, "wb") as out:
                         shutil.copyfileobj(response, out)
                         said, got = str(response.headers.get("Content-Length") or "").strip(), out.tell()
                         if ends is not None:
@@ -1414,6 +1485,18 @@ def vouched_beside(dest: Path, verified_by: str | None) -> None:
         dest.with_name(f"{dest.name}.{m.group(1)}").write_text(digest(dest, m.group(1)) + "\n")
 
 
+def checksum(text, kind):
+    """GNU, digest-only and BSD/OpenSSL sidecars, with the expected algorithm and length."""
+    value = text.strip()
+    if match := re.fullmatch(r"(?i)(sha-?\d+)\s*\(.+\)\s*=\s*([a-f0-9]+)", value):
+        if match[1].lower().replace("-", "") != kind:
+            return None
+        value = match[2]
+    else:
+        value = (value.split() or [""])[0]
+    return value.lower() if re.fullmatch("[A-Fa-f0-9]{%d}" % (2 * hashlib.new(kind).digest_size), value) else None
+
+
 def fetch_file(url: str, staging: Path, rel: str, allow: list[str], store: Store | None = None, aside: Path | None = None, changing: bool = False,
                pin: dict | None = None) -> dict:
     """A repository's file into staging, and the record of it. Something vouches for every staged file:
@@ -1481,7 +1564,7 @@ def fetch_file(url: str, staging: Path, rel: str, allow: list[str], store: Store
                     if e.outcome == "absent":
                         continue
                     raise
-                expected = (vouching[kind].read_text(errors="replace").split() or [""])[0].lower()
+                expected = checksum(vouching[kind].read_text(errors="replace"), kind)
                 if digest(arrived, kind) != expected:
                     raise Withheld("fetch", "digest-mismatch", f"{url} is not what the repository's own .{kind} says")
                 by, beside = f"the repository's {kind}", kind
@@ -1652,8 +1735,29 @@ if (door) {
             throw new GradleException('The buildSrc repository init script differs from the readiness view')
         }
     }
+    def viaIvy = { value ->
+        value.toString().replaceFirst('^(https?)://', door + '.itl-ivy/$1/')
+    }
     def through = { repositories ->
         repositories.all { repository ->
+            if (repository instanceof org.gradle.api.artifacts.repositories.MavenArtifactRepository) {
+                def extra = repository.artifactUrls
+                if (extra) {
+                    repository.setArtifactUrls(extra.collect { url -> url.scheme == 'file' ? url : new URI(door) }.unique())
+                }
+            }
+            if (repository instanceof org.gradle.api.artifacts.repositories.IvyArtifactRepository) {
+                // Rewrite absolute patternLayout entries without interpreting their [tokens].
+                ['artifactPatterns', 'ivyPatterns'].each { property ->
+                    if (repository.hasProperty(property)) {
+                        def patterns = repository[property]
+                        def mapped = patterns.collect { viaIvy(it) }
+                        if (mapped != patterns.toList()) {
+                            repository[property] = mapped as Set
+                        }
+                    }
+                }
+            }
             if (repository instanceof org.gradle.api.artifacts.repositories.MavenArtifactRepository
                     && repository.url != null && repository.url.scheme != 'file' && repository.url.toString() != door) {
                 repository.url = new URI(door)
@@ -1752,6 +1856,13 @@ MAVEN_SETTINGS = '''<?xml version="1.0" encoding="UTF-8"?>
       <url>{door}</url>
     </mirror>
   </mirrors>
+  <servers><server>
+    <id>itl-readiness-door</id>
+    <configuration>
+      <connectTimeout>1800000</connectTimeout><requestTimeout>1800000</requestTimeout>
+      <httpConfiguration><all><connectionTimeout>1800000</connectionTimeout><readTimeout>1800000</readTimeout></all></httpConfiguration>
+    </configuration>
+  </server></servers>
 </settings>
 '''
 
@@ -1970,6 +2081,8 @@ def run_consumer(operation: dict, view: Path, out: Path, cwd: Path, log: Path, b
     env = {**sandbox.clean(os.environ, Path("/tmp")), **(operation["task"].get("env") or {}),
            (operation.get("view") or {}).get("env", "ITL_READINESS_VIEW"): str(view), "ITL_READINESS_VIEW": str(view),
            "ITL_READINESS_OUT": str(out), "ITL_READINESS_SCRATCH": str(scratch), "ITL_READINESS_KEY": key(operation), **equip(view, operation, fetched)}
+    if box:
+        sandbox.search_tool(box, env)
     timeout = float(operation["task"].get("timeout") or 3600)
     behind = None       # how a command is started behind this run's door: (the command, what Popen takes) -> its exit code
     if spec:
@@ -2025,6 +2138,16 @@ def consumer_failure(step: dict, text: str) -> Withheld:
     label = f"step {step.get('name') or step['run'][:60]} exited {step['exitCode']} offline"
     def reason(outcome, detail):
         return Withheld("consumer", outcome, f"{label}: {detail[:600]}")
+    if step["exitCode"] in (-9, 137):
+        return reason("out-of-memory", "killed (check the memory limit and peak usage)")
+    if step["exitCode"] == 124:
+        return reason("timeout", "the task exceeded its time limit")
+    for outcome in ("zero-tests", "zero-changed-classes", "missing-jar", "missing-classpath"):
+        if line := next((line for line in lines if line.startswith(f"case_task: {outcome} ")), None):
+            return reason(outcome, line)
+    if line := next((line for line in lines if re.search(r"(?i)(?:cannot find matching toolchain|no toolchain found|"
+                       r"failed to execute goal .*maven-toolchains-plugin|no matching toolchains? found for type)", line)), None):
+        return reason("toolchain-missing", line)
     missing = re.search(r"(?:No matching toolchains? found|Cannot find a Java installation)[^\n]*(?:\n[^\n]*){0,2}?"
                         r"languageVersion\s*[=:]\s*(\d+)", log, re.I)
     if missing:
@@ -2084,6 +2207,8 @@ def check_outputs(operation: dict, out: Path, cwd: Path) -> tuple[list[dict], li
                 # caller's class path is made from (jobs/classpath.py), so that nobody lists its jars by hand.
                 if isinstance(inventory, dict) and isinstance(inventory.get("runtime"), dict):
                     row["runtime"] = inventory["runtime"]
+                if isinstance(inventory, dict) and isinstance(inventory.get("scopes"), dict):
+                    row["scopes"] = inventory["scopes"]
                 # (With each entry's own digest where the inventory lists them: two builds that are not bound are then
                 # told apart by the entries that differ, by name. The first replay of JUnit #5852 could only say that
                 # 223 entries on each side gave two digests.)
@@ -2117,6 +2242,49 @@ def check_outputs(operation: dict, out: Path, cwd: Path) -> tuple[list[dict], li
 GRADLE_LOOKUPS = "caches/modules-2/metadata-*"
 
 
+def keep_gradle_cache(scratch, offline, operation, staging, summary):
+    """Reuse only the local build-logic cache and the exact published distribution, never a project output."""
+    if (summary["unverifiable"] or summary["refused"] or not scratch.is_dir()
+            or (operation.get("describes") or {}).get("template") != "jobs/case_task.py"):
+        return []
+    import zipfile
+    saved = []
+    distributions = {}
+    for pin in operation.get("pinned", []):
+        name = Path(pin["path"]).name
+        if match := re.fullmatch(r"gradle-(.+)-(bin|all)\.zip", name):
+            distributions[f"gradle-dist-{match[1]}-{match[2]}"] = staging / pin["path"]
+    for folder in sorted(scratch.iterdir()):
+        packed = distributions.get(folder.name)
+        logic = folder.name.startswith("itl-build-logic-")
+        if not (packed or logic) or not folder.is_dir() or folder.is_symlink():
+            continue
+        target = offline / folder.name
+        if target.exists() or any(p.is_symlink() for p in folder.rglob("*")):
+            continue
+        if packed:
+            # Even a fetch run that had access to the unpacked tools cannot change their bytes.
+            with zipfile.ZipFile(packed) as dist:
+                entries = {info.filename:info for info in dist.infolist() if not info.is_dir()}
+                if {p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file()} != entries.keys():
+                    continue
+                if any(hashlib.sha256(dist.read(info)).hexdigest() != digest(folder / name) for name,info in entries.items()):
+                    continue
+        if logic:
+            # Gradle locks its cache directory, but consumes the entries without overwriting them.
+            for path in folder.rglob("*"):
+                if path.is_file() and not re.fullmatch("[0-9a-f]{32,64}", path.name):
+                    path.unlink()
+                elif path.is_file():
+                    path.chmod(0o444)
+        sha, count, size = read_digest(folder)
+        if count:
+            offline.mkdir(exist_ok=True)
+            folder.rename(target)
+            saved.append({"path":target.name,"sha256":sha,"files":count,"bytes":size})
+    return saved
+
+
 def forget_misses(scratch: Path, depth: int = 3) -> list[dict]:
     """Make the build tools' homes a task keeps in its scratch folder forget what they looked for and did not find,
     and say what was cleared: for each Gradle user home there (a folder with `caches/modules-2`, at most `depth`
@@ -2133,6 +2301,19 @@ def forget_misses(scratch: Path, depth: int = 3) -> list[dict]:
     cleared = []
     if not scratch.is_dir():
         return cleared
+    # Maven caches negative results next to the artifact, at arbitrary depth.
+    removed, total = [], 0
+    for directory, folders, files in os.walk(scratch, followlinks=False):
+        folders[:] = [name for name in folders if not name.startswith(("gradle-home-", "gradle-dist-", "itl-build-logic-"))]
+        for name in files:
+            if name.endswith(".lastUpdated") or name == "resolver-status.properties":
+                path = Path(directory) / name
+                if not path.is_symlink():
+                    total += path.stat().st_size
+                    path.unlink()
+                    removed.append(path.relative_to(scratch).as_posix())
+    if removed:
+        cleared.append({"tool":"maven", "home":".", "cleared":sorted(removed), "bytes":total})
     level = [scratch]
     for _ in range(depth + 1):
         deeper = []
@@ -2204,6 +2385,22 @@ def resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[st
         return _resolve(operation, store, cwd, work, allow, by)
 
 
+def collect_misses(missed, upstream):
+    """One answer per missing path, preserving all decisions. A bad digest halts immediately."""
+    faults = []
+    for path in dict.fromkeys(missed):
+        result = upstream(path)
+        status = result["status"]
+        if status == "digest-mismatch":
+            raise Withheld("fetch", status, result["why"])
+        if status in ("unverifiable", "unauthorized-source", "unnamed-repository"):
+            address = result.get("source") or result.get("asked")
+            faults.append({"path":path, "outcome":status, "why":without_queries(result["why"]),
+                           **({"url":shown(address)} if address else {}),
+                           **({"asked":shown(address)} if address and status != "unverifiable" else {})})
+    return faults
+
+
 def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[str], by: dict | None) -> dict:
     k = key(operation)
     NOTICED.clear()
@@ -2258,6 +2455,8 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
     content = (spec or {}).get("content") or {}                                      # what a repository says it holds
     owned = [h for h in (held_of(Path("/nowhere"), operation, host=True) if spec else []) if h.get("owns")]
 
+    unverified_urls = {}
+
     def upstream(path: str) -> dict:
         """What the operation's repositories have for a path a door was asked for: from the first that has it,
         against that repository's own checksum, into staging. The answer is in a door's words (jobs/door.py).
@@ -2301,6 +2500,7 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                     unavailable = unavailable or e
                     continue
                 if e.outcome == "unverifiable" and e.kept:
+                    unverified_urls[path] = without_queries(url)
                     return {"status": "unverifiable", "file": str(e.kept), "source": url, "why": e.why}
                 return {"status": e.outcome, "why": e.why, "asked": e.asked or url}
             asked.append({"url": url, "outcome": "reused" if got.get("reused") else "fetched", "bytes": got["bytes"], "seconds": got["seconds"]})
@@ -2392,10 +2592,13 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
             finally:
                 # The fetch run is over: the door asks nobody from here on, whoever still held a connection to it.
                 the_door.end()
-                sandbox.discard(work / f"scratch-{tag}")      # the tool's own cache of what it fetched: an offline run gets none of it
-                sandbox.discard(out)
-                sandbox.discard(over)
-            said = the_door.summary()
+                said = the_door.summary()
+                try:
+                    warm = keep_gradle_cache(work / f"scratch-{tag}", work / "scratch", operation, staging, said)
+                finally:
+                    sandbox.discard(work / f"scratch-{tag}")
+                    sandbox.discard(out)
+                    sandbox.discard(over)
             new = brought[had:]
             staged.extend(new)
             taken = len(brought)
@@ -2405,6 +2608,8 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                       # Each path asked of each repository: counted, and listed where it left the machine.
                       "upstream": asks(since),
                       "fetched": [*pinned, *new]}
+            if warm:
+                record["retainedCaches"] = warm
             fault = next((r for r in said["refused"] if r["outcome"] in ("unauthorized-source", "digest-mismatch", "unnamed-repository")), None)
             if fault:      # not something the task lacks: a source the machine may not ask or the operation does not name, or a file that is not what its repository says
                 receipt.setdefault("fetchRun", record)
@@ -2493,7 +2698,8 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                     # The level is shown, not said: a task that ran through and left no sign of a test is a build.
                     promise = operation["task"].get("tests") or {}
                     shown = evidence.scoped_tests(promise, steps) if "byStep" in promise else evidence.tests(promise, out, log)
-                    receipt["offline"]["evidence"] = {x: shown[x] for x in ("source", "reports", "runs", "executed", "failed", "errors", "skipped", "suites", "promised", "unmet", "why", "population", "steps") if x in shown}
+                    receipt["offline"]["evidence"] = {x: shown[x] for x in ("source", "reports", "runs", "executed", "failed", "errors", "skipped", "suites", "promised", "unmet", "why", "population", "steps",
+                                                                                           "failing", "erroring", "unreadable") if x in shown}
                     if shown["unmet"]:
                         raise Withheld("level", "tests-not-shown" if shown["executed"] < shown["promised"]["min"] else "tests-not-as-declared",
                                        "the task ran through, and at the level tests-run that is not enough: " + "; ".join(shown["unmet"]))
@@ -2506,11 +2712,11 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                 phase[0] = f"before round {n + 1}"
                 before = len(asked)
                 try:
-                    for path in missed:
-                        said = upstream(path)
-                        if said["status"] in ("unauthorized-source", "digest-mismatch", "unverifiable", "unnamed-repository"):
-                            raise Withheld("fetch", said["status"], said["why"],
-                                           asked=said.get("asked") if said["status"] in ("unauthorized-source", "unnamed-repository") else None)
+                    faults = collect_misses(missed, upstream)
+                    if faults:
+                        entry["misses"] = faults
+                        first = faults[0]
+                        raise Withheld("fetch", first["outcome"], first["why"], asked=first.get("asked"))
                 finally:
                     entry["upstream"] = asks(before)      # what this round's misses were asked of the repositories, as the fetch run's are counted
                 carried, taken = brought[taken:], len(brought)
@@ -2607,7 +2813,8 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
     # A profile that is to vouch for such files pins each by that digest, and one withheld resolution then names
     # them all (the POM of gRPC's r8 and its JAR), not the first alone.
     aside = work / "unverified" / under
-    unvouched = [{"path": p.relative_to(aside).as_posix(), "bytes": p.stat().st_size, "sha256": digest(p)} for p in sorted(aside.rglob("*")) if p.is_file()] \
+    unvouched = [{"path": p.relative_to(aside).as_posix(), "url":unverified_urls.get(p.relative_to(aside).as_posix()),
+                  "bytes": p.stat().st_size, "sha256": digest(p)} for p in sorted(aside.rglob("*")) if p.is_file()] \
         if aside.is_dir() else []
     if unvouched:
         receipt["unvouched"] = unvouched[:200]

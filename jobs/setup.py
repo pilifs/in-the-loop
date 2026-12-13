@@ -144,6 +144,7 @@ import batch  # noqa: E402
 import readiness  # noqa: E402
 import template  # noqa: E402
 import storage
+from jdk import matches_release, normalize_jdk_release, parse_jdk_release
 
 REQUEST = "itl-setup-request/v1"
 PINS = "itl-input-pins/v1"
@@ -200,6 +201,14 @@ def load(path) -> dict:
             raise Problem(f"invalid project source: {exc}") from exc
     request = for_this_assessment(request, path)
     wrong = problems(request)
+    proposal = judgment_path(request).with_name("profile-proposal.json") if not wrong else None
+    if proposal and proposal.is_file():
+        profiles = json.loads(proposal.read_text())
+        if not isinstance(profiles, list) or not profiles or not all(isinstance(p, dict) for p in profiles):
+            wrong.append("profile-proposal.json needs a list of build profiles")
+        else:
+            for profile in profiles:
+                wrong.extend(template.profile_problems(profile))
     if wrong:
         raise Problem(f"{path}: not a setup request:\n  " + "\n  ".join(wrong))
     return request
@@ -302,6 +311,13 @@ def problems(request) -> list[str]:
     if not isinstance(folder, str) or (folder and not (SAFE_FOLDER.fullmatch(folder.rstrip("/")) and not folder.startswith(RESERVED))):
         found.append("`folder` is a folder of the setup's own under verification/ (letters, digits, dots, hyphens; default verification/setups/BATCH), "
                      "and none of the pipeline's (" + ", ".join(RESERVED) + ")")
+    references = request.get("reuseReceipts", [])
+    if not isinstance(references, list) or not all(isinstance(r,dict) and all(isinstance(r.get(k),str) and r[k]
+            for k in ("case","task","role","repo","jdk","commit","toolDigest","key","sha256")) and SHA.fullmatch(r["commit"])
+            and all(hexadecimal(r[k],"sha256") for k in ("toolDigest","key","sha256")) for r in references):
+        found.append("reuseReceipts needs case, task, role, repo, commit, jdk, toolDigest, receipt key and sha256")
+    elif len({(r["case"], r["task"]) for r in references}) != len(references):
+        found.append("reuseReceipts can name each case and task only once")
     sources = request.get("sources")
     names = [s.get("name") for s in sources] if isinstance(sources, list) and all(isinstance(s, dict) for s in sources) else None
     if not names or not all(isinstance(n, str) and re.fullmatch(r"[A-Za-z0-9._-]+", n) for n in names) or len(set(names)) != len(names):
@@ -327,7 +343,8 @@ def problems(request) -> list[str]:
         if tool["kind"] in TREES and not str(tool.get("path") or "").startswith(("/", "~/")):
             found.append(f"tool {tool['id']}: a {tool['kind']} is a folder on the runner, named by `path`")
         named = tool["kind"] == "jdk-distribution" and tool.get("vendor") == "temurin" and \
-            (re.fullmatch(r"\d+(\.\d+)*\+\d+", str(tool.get("version") or "")) or type(tool.get("feature")) is int)
+            (re.fullmatch(r"(?:\d+(?:\.\d+)*\+\d+|1\.8\.0_\d+(?:-b\d+)?)", normalize_jdk_release(tool.get("version")))
+             or (not tool.get("version") and type(tool.get("feature")) is int))
         if tool["kind"] in FILES and not (tool.get("url") or tool.get("wrapperOf") or named):
             found.append(f"tool {tool['id']}: a {tool['kind']} has a `url`, or is the distribution of the wrapper of a revision (`wrapperOf`)"
                          + ("; a JDK may be named by its release instead: {\"vendor\": \"temurin\", \"version\": \"17.0.10+7\"} or {\"feature\": 27}"
@@ -380,7 +397,13 @@ def problems(request) -> list[str]:
                         found.append(f"case {name}: setup revisions or URL differ from {comparison}")
                 except (OSError, ValueError, KeyError, TypeError):
                     found.append(f"case {name}: missing or invalid immutable comparison {comparison}")
-        if revisions is None and not case.get("pullRequest"):
+        refs = case.get("refs")
+        if refs is not None:
+            if (revisions or not isinstance(refs, dict) or not refs or not all(
+                    isinstance(ref, dict) and ((set(ref) == {"tag"} and valid_ref(ref["tag"])) or
+                    (set(ref) == {"branch", "at"} and valid_ref(ref["branch"]) and zoned(ref["at"]))) for ref in refs.values())):
+                found.append(f"case {name}: refs must name a tag or a branch and a zoned cutoff for each side, without revisions")
+        if revisions is None and not refs and not case.get("pullRequest"):
             found.append(f"case {name}: its `revisions` (each a full commit id), or the `pullRequest` that names them")
         elif revisions is not None and not (isinstance(revisions, dict) and revisions and all(isinstance(v, str) and SHA.fullmatch(v) for v in revisions.values())):
             found.append(f"case {name}: `revisions` gives each side its full commit id ({{\"fix\": ..., \"parent\": ...}})")
@@ -428,8 +451,9 @@ def problems(request) -> list[str]:
             fits = isinstance(rebuild, list) and rebuild and all(
                 isinstance(r, dict) and r.get("source") in names and r.get("source") != case.get("source") and isinstance(r.get("branch"), str)
                 and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/-]*", r["branch"]) and isinstance(r.get("version"), str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]*", r["version"])
-                and isinstance(r.get("why"), str) and r["why"].strip() and set(r) <= {"source", "branch", "version", "provides", "flags", "why"}
-                and all(isinstance(v, list) and all(isinstance(x, str) for x in v) for k, v in r.items() if k in ("provides", "flags")) for r in rebuild)
+                and isinstance(r.get("why"), str) and r["why"].strip() and set(r) <= {"source", "branch", "version", "provides", "flags", "why", "tool", "base", "keepMavenPlugins"}
+                and r.get("tool","maven") in ("maven","gradle") and ("base" not in r or inside(r["base"]))
+                and all(isinstance(v, list) and all(isinstance(x, str) for x in v) for k, v in r.items() if k in ("provides", "flags", "keepMavenPlugins")) for r in rebuild)
             if not fits or len({r.get("source") for r in rebuild if isinstance(r, dict)}) != len(rebuild):
                 found.append(f"case {name}: `rebuild` lists the unreleased inputs to rebuild, in order, each once: {{\"source\": another source of the request, "
                              "\"branch\": the branch its history is read on, \"version\": the version the case asks for, \"why\", and optionally "
@@ -440,6 +464,18 @@ def problems(request) -> list[str]:
         if not (isinstance(proposal, dict) and proposal.get("dead") and proposal.get("standIn") and proposal.get("evidence")):
             found.append("a proposed replacement is {\"dead\": the repository that is gone, \"standIn\", \"evidence\"}: a person adds it, with `pipeline.py sources replace`")
     return found
+
+
+def valid_ref(value):
+    return (isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9_][\w./+-]*", value)
+            and ".." not in value and all(p and not p.startswith(".") and not p.endswith((".lock",".")) for p in value.split("/")))
+
+
+def zoned(value):
+    try:
+        return dt.datetime.fromisoformat(value).tzinfo is not None
+    except (TypeError, ValueError):
+        return False
 
 
 def inside(path) -> bool:
@@ -746,11 +782,25 @@ def jdk_release(tool: dict, scratch: Path, allow) -> dict:
     if tool.get("version"):
         # A release as its `release` file states it may end in `-LTS` (21.0.13+9-LTS, what a plan pins and the gate
         # compares). The publisher names the same release without it, in its tag and in its file.
-        version = tool["version"].removesuffix("-LTS")
+        version = normalize_jdk_release(tool["version"])
+        if update := re.fullmatch(r"1\.8\.0_(\d+)", version):
+            # An update without a build number must never silently select a different update.
+            prefix = f"jdk8u{update[1]}-b"
+            index = f"https://api.github.com/repos/adoptium/temurin8-binaries/git/matching-refs/tags/{prefix}"
+            tags = scratch / "jdk8-tags.json"
+            try:
+                readiness.download(index, tags, allow)
+                builds = [int(m[1]) for row in json.loads(tags.read_bytes())
+                          if (m := re.fullmatch(f"refs/tags/{prefix}([0-9]+)", row["ref"]))]
+                version += f"-b{max(builds):02d}"
+            except (readiness.Withheld, OSError, KeyError, TypeError, ValueError) as exc:
+                return {"problem": f"cannot resolve JDK 8 update {update[1]} at {index}. Specify its -bNN build ({exc})", "feature": 8}
         if eight := re.fullmatch(r"(?:1\.8\.0_|8u)(\d+)-b(\d+)", version):
             return {**out, "version": f"1.8.0_{eight.group(1)}-b{eight.group(2)}", "feature": 8,
                     "url": TEMURIN_8.format(update=eight.group(1), build=eight.group(2)), "resolvedBy": "the publisher's naming of its releases"}
-        feature = int(re.match(r"\d+", version).group(0))
+        feature = parse_jdk_release(version)
+        if not feature:
+            return {"problem": f"invalid JDK release {version}"}
         return {**out, "version": version, "feature": feature,
                 "url": TEMURIN.format(feature=feature, quoted=quote(version, safe=""), flat=version.replace("+", "_")), "resolvedBy": "the publisher's naming of its releases"}
     if not tool.get("latest"):
@@ -790,6 +840,43 @@ def complete(mirror: Path, commit: str) -> int | None:
     asked = subprocess.run(["git", "-C", str(mirror), "rev-list", "--objects", "--missing=print", f"{commit}^{{tree}}"], capture_output=True, text=True,
                            env={**os.environ, "GIT_NO_LAZY_FETCH": "1"})
     return sum(1 for line in asked.stdout.splitlines() if line.startswith("?")) if asked.returncode == 0 else None
+
+
+def install_distribution(entry, scratch, allow):
+    """Publish a verified distribution in the pin job. Capture the same tree a local JDK would contribute."""
+    store = entry_store()
+    root = Path(os.environ.get("ITL_JDK_STORE") or JDK_STORE).expanduser() / "by-digest"
+    if store.router and not os.environ.get("ITL_JDK_STORE"):
+        store.router.verify()
+        root = store.router.confined(f"inputs/{storage.name(store.access)}/jdks")
+    root.mkdir(parents=True, exist_ok=True)
+    kind = "sha512" if entry.get("sha512") else "sha256"
+    pin = {"url":entry["url"], kind:entry[kind], "path":"jdk.tar.gz"}
+    readiness.fetch_pinned(pin, scratch, allow, store)
+    with tempfile.TemporaryDirectory(dir=root, prefix=".jdk-") as directory:
+        with tarfile.open(scratch / pin["path"]) as packed:
+            packed.extractall(directory, filter="data")
+        top = list(Path(directory).iterdir())
+        home = top[0] if len(top) == 1 and top[0].is_dir() else Path(directory)
+        if not (home / "bin/java").is_file() or not (home / "bin/javac").is_file() or not (home / "release").is_file():
+            raise Problem("archive lacks the JDK launcher, compiler or release")
+        release = dict(re.findall(r'^([A-Z_]+)="?([^"\n]*)"?$', (home / "release").read_text(errors="strict"), re.M))
+        actual = release.get("JAVA_RUNTIME_VERSION") or release.get("JAVA_VERSION")
+        if (not actual or (entry.get("version") and not matches_release(actual, entry["version"]))
+                or entry.get("feature", parse_jdk_release(actual)) != parse_jdk_release(actual)):
+            raise Problem(f"pinned JDK archive contains another release ({actual})")
+        digest, count, size = readiness.read_digest(home)
+        destination = root / digest
+        if not destination.exists():
+            try:
+                home.rename(destination)
+            except FileExistsError:
+                pass  # a concurrent pin installed it
+        if destination.is_symlink() or readiness.read_digest(destination)[0] != digest:
+            raise Problem("installed JDK differs from the verified archive")
+        return {"id": entry["id"], "kind":"jdk", "path":portable(str(destination)),
+                "release":{k:release[k] for k in ("JAVA_VERSION","JAVA_RUNTIME_VERSION","IMPLEMENTOR") if k in release},
+                "tree":{"sha256":digest,"files":count,"bytes":size}, "distribution":entry}
 
 
 def pin_tool(tool: dict, request: dict, scratch: Path, problems_: list[str], allow, local) -> dict:
@@ -909,6 +996,11 @@ def pin_tool(tool: dict, request: dict, scratch: Path, problems_: list[str], all
         problems_.append(f"tool {tool['id']}: the file at {tool['path']} is not the {kind} it is pinned by")
     if tool.get("as"):
         entry["as"] = tool["as"]
+    if tool.get("autoInstall") and entry["kind"] == "jdk-distribution":
+        try:
+            return install_distribution(entry, scratch, allow)
+        except (OSError, ValueError, tarfile.TarError, Problem, readiness.Withheld, storage.Held) as exc:
+            problems_.append(f"tool {tool['id']}: failed to install verified JDK: {exc}")
     if tool.get("tree"):
         tree = Path(tool["tree"]).expanduser()
         if tree.is_dir():
@@ -973,7 +1065,7 @@ def track(source: dict, branch: str, problems_: list[str], allow, local) -> str 
     return at.stdout.decode().strip() if at.returncode == 0 else None
 
 
-def chosen_revision(mirror: Path, branch: str, at: int, version: str, limit: int = 500) -> dict | None:
+def chosen_revision(mirror: Path, branch: str, at: int, version: str, limit: int = 500, tool="maven", base="") -> dict | None:
     """The revision of an unreleased input to rebuild, by the one rule (jobs/template.py, REBUILD_RULE): the last
     commit on the branch at or before `at` (seconds, a committer's time) whose root POM states `version`. `walked`
     says how many commits at or before that time were passed over because they state another version (a release
@@ -982,9 +1074,14 @@ def chosen_revision(mirror: Path, branch: str, at: int, version: str, limit: int
     listed = git(mirror, "rev-list", f"--before={at}", "-n", str(limit), f"refs/heads/{branch}", check=False)
     if listed.returncode != 0:
         return None
+    prefix = base + "/" if base else ""
     for walked, commit in enumerate(listed.stdout.decode().split()):
-        pom = git(mirror, "show", f"{commit}:pom.xml", check=False)
-        if pom.returncode == 0 and rebuild.stated_version(pom.stdout.decode(errors="replace")) == version:
+        if tool == "gradle":
+            stated = rebuild.gradle_version([template.show(mirror, commit, prefix+f) or "" for f in rebuild.GRADLE_FILES])
+        else:
+            pom = git(mirror, "show", f"{commit}:{prefix}pom.xml", check=False)
+            stated = rebuild.stated_version(pom.stdout.decode(errors="replace")) if pom.returncode == 0 else None
+        if stated == version:
             when = int(git(mirror, "show", "-s", "--format=%ct", commit).stdout.decode().strip())
             return {"commit": commit, "commitTime": iso_of(when), "walked": walked}
     return None
@@ -995,7 +1092,7 @@ def inputs_digest(request: dict) -> str:
     released candidates. A request that changes in one of them is pinned again, by another job; one that gains a
     task is not."""
     # (`rebuild` only where a case has one: a key every case gained would make every lock on file one of other inputs.)
-    cases = [{**{k: case.get(k) for k in ("case", "source", "revisions", "pullRequest", "released")}, **({"rebuild": case["rebuild"]} if case.get("rebuild") else {})}
+    cases = [{**{k: case.get(k) for k in ("case", "source", "revisions", "pullRequest", "released")}, **{k:case[k] for k in ("refs", "rebuild") if case.get(k)}}
              for case in request["cases"]]
     return sha256(json.dumps({"sources": request["sources"], "keys": request.get("keys"), "tools": request.get("tools") or [], "cases": cases},
                              sort_keys=True).encode())
@@ -1046,7 +1143,12 @@ def pin(request: dict, scratch: Path, allow=None, local=None) -> dict:
                          "shallow clone), so no offline step can check it out: name a full mirror for the source (a `mirror` that is not there yet "
                          "is cloned whole by the pin job from the source's `url`)")
         for build in ("gradle", "maven"):
-            wrapper = wrapper_of(mirror, commit, build)
+            bases = {(template.options_of(c) or {}).get("base", "") for c in request["cases"]
+                     if c["case"] in {row["case"] for row in cases}}
+            bases.update((t.get("wrapperOf") or {}).get("base", "") for t in request.get("tools", [])
+                         if (t.get("wrapperOf") or {}).get("revision") == commit)
+            base = next((b for b in sorted(bases) if b and wrapper_of(mirror, commit, build, b)), "")
+            wrapper = wrapper_of(mirror, commit, build, base)
             if not wrapper:
                 continue
             tools = request.get("tools") or []
@@ -1061,8 +1163,8 @@ def pin(request: dict, scratch: Path, allow=None, local=None) -> dict:
                 if tool["kind"] != build + "-distribution":
                     continue
                 of = tool.get("wrapperOf") or {}
-                if of.get("source") == source["name"] and not of.get("base"):
-                    named = wrapper_of(mirror, of["revision"], build)
+                if of.get("source") == source["name"] and of.get("base", "") == base:
+                    named = wrapper_of(mirror, of["revision"], build, base)
                 else:
                     named = {k: tool[k] for k in ("url", "sha256") if k in tool}
                 if named and named.get("url") == wrapper["url"] and (not wrapper.get("sha256") or
@@ -1085,8 +1187,39 @@ def pin(request: dict, scratch: Path, allow=None, local=None) -> dict:
         mirror = storage.host_path(source["mirror"])
         if not (mirror / "HEAD").is_file():
             continue
+        # Plain release tags and dated tips share the usual commit, tree and signature checks.
+        tags = list(source.get("tags") or [])
+        for case in request["cases"]:
+            if case["source"] != source["name"]:
+                continue
+            for side, spec in (case.get("refs") or {}).items():
+                if tag := spec.get("tag"):
+                    tags.append(tag)
+                    ref = f"refs/tags/{tag}"
+                    if git(mirror, "cat-file", "-e", ref, check=False).returncode and source.get("url"):
+                        url = source["url"]
+                        address = url if "://" in url else Path(url).expanduser().resolve().as_uri()
+                        try:
+                            if readiness.authorise(address, allow, local=local) == "unlisted":
+                                entries[-1]["unlisted"] = {"folder":readiness.folder_of(address), "first":address}
+                            with mirror_update(source, mirror):
+                                git(mirror, "-c", "http.followRedirects=false", "fetch", "--quiet", url, f"{ref}:{ref}", check=False)
+                        except readiness.Withheld as exc:
+                            found.append(f"cannot fetch {ref}: {exc.why}")
+                    fetched = git(mirror, "rev-parse", "--verify", f"{ref}^{{commit}}", check=False)
+                else:
+                    head = track(source, spec["branch"], found, allow, local)
+                    if not head:
+                        found.append(f"branch {spec['branch']} is unavailable")
+                        continue
+                    fetched = git(mirror, "rev-list", "--first-parent", "-1", "--before="+spec["at"], head, check=False)
+                commit = fetched.stdout.decode().strip()
+                if fetched.returncode or not SHA.fullmatch(commit):
+                    found.append(f"no commit matches {spec} for {case['case']} {side}")
+                    continue
+                commits.setdefault(commit, []).append({"case":case["case"],"as":side,"from":tag or head, "selector":spec})
         # A case that gives a pull request and no revisions: the mirror's own refs of it, where it has them.
-        for case in (c for c in request["cases"] if c["source"] == source["name"] and not c.get("revisions")):
+        for case in (c for c in request["cases"] if c["source"] == source["name"] and not c.get("revisions") and not c.get("refs")):
             number = pull_number(case.get("pullRequest"))
             head = git(mirror, "rev-parse", "--verify", "--quiet", f"refs/pull/{number}/head^{{commit}}", check=False) if number else None
             if head is None or head.returncode != 0:
@@ -1095,7 +1228,7 @@ def pin(request: dict, scratch: Path, allow=None, local=None) -> dict:
             commits.setdefault(head.stdout.decode().strip(), []).append({"case": case["case"], "as": "head", "from": f"refs/pull/{number}/head"})
         for commit, cases in commits.items():
             revision(source, mirror, commit, cases)
-        for tag in source.get("tags") or []:
+        for tag in dict.fromkeys(tags):
             entry = {"id": f"tag:{source['name']}@{tag}", "kind": "tag", "source": source["name"], "tag": tag}
             entries.append(entry)
             kind = git(mirror, "cat-file", "-t", f"refs/tags/{tag}", check=False)
@@ -1127,7 +1260,8 @@ def pin(request: dict, scratch: Path, allow=None, local=None) -> dict:
                 continue
             when = int(at.stdout.decode().strip())
             head = track(source, row["branch"], found, allow, local)
-            choice = chosen_revision(mirror, row["branch"], when, row["version"])
+            build = row.get("tool","maven")
+            choice = chosen_revision(mirror, row["branch"], when, row["version"], tool=build, base=row.get("base",""))
             if choice is None:
                 found.append(f"case {case['case']}: no commit of {row['source']} on {row['branch']} at or before {iso_of(when)} (the commit time of the "
                              f"case's fix) states the version {row['version']} in its root POM"
@@ -1139,6 +1273,25 @@ def pin(request: dict, scratch: Path, allow=None, local=None) -> dict:
                 entry = revision(source, mirror, choice["commit"], [names_it])
             else:
                 entry["cases"].append(names_it)
+            wrapper = wrapper_of(mirror, choice["commit"], build, row.get("base",""))
+            if wrapper:
+                filename = wrapper["url"].rsplit("/",1)[-1]
+                prefix = "apache-maven-" if build == "maven" else "gradle-"
+                matched = re.fullmatch(re.escape(prefix)+r"([\w.+-]+)-(?:bin|all)\.(?:zip|tar\.gz)",filename)
+                if not matched:
+                    found.append(f"unsupported {build} wrapper distribution {filename}")
+                else:
+                    name = f"rebuild-{build}-{sha256(wrapper['url'].encode())[:16]}"
+                    tool = {"id":name,"kind":build+"-distribution","version":matched[1],"as":"downloads/"+filename,
+                            "wrapperOf":{"source":row["source"],"revision":choice["commit"],
+                                         **({"base":row["base"]} if row.get("base") else {})}}
+                    if not any(e["id"] == "tool:"+name for e in entries):
+                        entries.append(pin_tool(tool, request, scratch, found, allow, local))
+                    entry["wrapper" if build == "gradle" else "mavenWrapper"] = {
+                        "distributionUrl":wrapper["url"], "buildPins":"sha256" in wrapper,"pinnedAs":"tool:"+name}
+                    entry["buildTool"] = name
+            elif build == "gradle":
+                found.append(f"no Gradle wrapper at the chosen commit of {row['source']}")
             entry.setdefault("chosen", []).append({"for": case["case"], "rule": template.REBUILD_RULE, "branch": row["branch"], "branchHead": head,
                                                    "version": row["version"], "at": iso_of(when), "atCommit": fix,
                                                    "commitTime": choice["commitTime"], "walked": choice["walked"]})
@@ -1375,10 +1528,16 @@ def pin_manifest(request: dict, request_path: str) -> dict:
         except (storage.Held, OSError):
             return False
 
-    online = request.get("pinNetwork") == "fetch" or any(not present(s) for s in request["sources"])
+    online = (request.get("pinNetwork") == "fetch" or any(not present(s) for s in request["sources"])
+              or any(t.get("autoInstall") for t in request.get("tools", []))
+              or any(c.get("refs") or c.get("rebuild") for c in request["cases"]))
     # What the request asks to have pinned is part of each job's work, by its digest: a request whose inputs changed
     # (a revision put right, a tool added, another candidate) is pinned again by another job, and one that only
     # gained a task is not. A job whose request has changed under it since says so and pins nothing.
+    # December calibration: median 274 MiB / 16 s, with long tails on cold clones and large batches.
+    heavy = len(request["cases"]) > 4 or any(not present(s) for s in request["sources"])
+    defaults = ({"cpus":1,"memory":"2G","memoryLimit":"5G","duration":"5m","timeout":"45m"} if heavy else
+                {"cpus":1,"memory":"512M","memoryLimit":"1G","duration":"2m" if online else "1m"})
     asked, where = f"--inputs {inputs_digest(request)}", shlex.quote(request_path)
     rows = [{"row": "pin", "override": {
         "title": f"Pin the inputs of the setup {name}",
@@ -1391,7 +1550,7 @@ def pin_manifest(request: dict, request_path: str) -> dict:
         "environment": {"network": "fetch" if online else "none"},
         "steps": [{"name": "pin", "phase": "fetch" if online else "prepare",
                    "run": f"python3 jobs/setup.py pin {where} --run --out {shlex.quote(folder + '/pins.json')} {asked}"}],
-        "outputs": [f"{folder}/pins.json"], "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)"}}]
+        "outputs": [f"{folder}/pins.json", f"{folder}/pin-snapshots/{inputs_digest(request)}"], "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)"}}]
     for case in request["cases"]:
         if case.get("released"):
             rows.append({"row": f"released-{case['case']}", "override": {
@@ -1410,7 +1569,7 @@ def pin_manifest(request: dict, request_path: str) -> dict:
     return {"schema": batch.MANIFEST_SCHEMA, "batch": f"{name}-pin", "title": f"Pin the inputs of the setup {name}", "created": request["created"],
             "submitted": {"by": request.get("askedBy") or "a setup request"},
             "template": {"purpose": "resolve", "labels": {"setup": [name]}, "requires": ["git"],
-                         "resources": request.get("pinResources") or {"cpus": 1, "memory": "1G", "duration": "5m"}},
+                         "resources": request.get("pinResources") or defaults},
             "rows": rows}
 
 
@@ -1471,7 +1630,8 @@ def entry_store() -> "readiness.Store":
             named = runner.load_config()["runner"]["readiness_dir"]
         except Exception:  # noqa: BLE001  (a checkout with no runner settings has the default store)
             named = "~/.cache/in-the-loop/readiness"
-    return readiness.Store(Path(named))
+    return readiness.Store(Path(named), storage.configured() if not os.environ.get("ITL_READINESS_STORE") else None,
+                           storage.worker_access(batch.assembly_records.worker(ROOT)))
 
 
 def _apply_unified_diff(base: bytes, diff_lines: list[bytes], start: int) -> bytes | None:
@@ -1603,6 +1763,14 @@ def output_of(job: dict | None, path: str, *, historical=False) -> tuple[bytes |
     folders = result_folders(job["id"]) if job else []
     elsewhere = result.get("where") == "other-head"
     commit = result.get("commit") if elsewhere else "HEAD"
+    if historical and path.endswith("/pins.json"):
+        # The original collector digest remains authoritative even when a snapshot is present.
+        for snapshot in (ROOT / path).parent.glob("pin-snapshots/*/pins-" + job["id"] + ".json"):
+            for folder in folders:
+                record_file = ROOT / folder / "result.json"
+                if record_file.is_file():
+                    raw = record_file.read_bytes()
+                    return as_written(job["id"],path,snapshot.read_bytes(),raw,historical=True), json.loads(raw)["status"]
     located = recorded_result(commit, folders) if elsewhere or (historical and result.get("where") == "collected") else None
     if elsewhere and located is None:
         return None, None
@@ -1610,6 +1778,12 @@ def output_of(job: dict | None, path: str, *, historical=False) -> tuple[bytes |
         folder, said = located
         result_path = f"{folder}/result.json"
         status = json.loads(said).get("status")
+        if historical and path.endswith("/pins.json"):
+            name = next((row["path"] for row in json.loads(said).get("outputs", [])
+                         if row.get("path","").startswith(str(Path(path).parent) + "/pin-snapshots/")
+                         and row["path"].endswith(f"/pins-{job['id']}.json")), None)
+            if name and (raw := shown(commit,name)):
+                return as_written(job["id"],path,raw,said,historical=True),status
         data = shown(commit, f"{folder}/outputs/{path}")
         if data is not None:
             return as_written(job["id"], path, data, said, historical=historical), status
@@ -1697,6 +1871,34 @@ def output_of(job: dict | None, path: str, *, historical=False) -> tuple[bytes |
     return None, result.get("status")
 
 
+def settled_job(job, view):
+    """Use the result belonging to this job, even when collection took place on the default line."""
+    if not job:
+        return job
+    result = job.get("result") or {}
+    if result.get("where") == "other-head" and result.get("commit"):
+        found = recorded_result(result["commit"], result_folders(job["id"]))
+        if found:
+            doc = json.loads(found[1])
+            if doc.get("id") == job["id"] and doc.get("status"):
+                return {**job, "state":"collected", "result":{**result, "status":doc["status"]}}
+    if result.get("status"):
+        return job
+    if job.get("state") in ("queued","running","missing","finished"):
+        other = ((view.get("runner") or {}).get("elsewhere") or {}).get("root")
+        roots = [ROOT, *([Path(other)] if other else [])]
+        for root in roots:
+            candidate = root / "verification/.state/results" / job["id"] / "result.json"
+            if not candidate.is_file():
+                continue
+            doc = json.loads(candidate.read_bytes())
+            if (doc.get("id") or doc.get("job")) != job["id"] or not doc.get("status"):
+                continue
+            return {**job,"state":"finished","result":{"where":"staged-elsewhere" if root != ROOT else "staged",
+                    "root":str(root),"status":doc["status"]}}
+    return job
+
+
 def batch_rows(name: str, view: dict) -> dict:
     """Each row of a batch with its job as the queue's view has it, or {} when the batch was never submitted here."""
     document = batch.read_map(ROOT, name)
@@ -1782,7 +1984,7 @@ def source_history(request, view, current, current_raw):
         pins = json.loads(raw)
         if pins.get("batch") != request["batch"]:
             continue
-        observations = {row["folder"]:row["first"] for row in pins.get("unlisted", [])}
+        observations = {row["folder"]:row["first"] for row in pins.get("unlisted", []) if not row.get("earlierPin")}
         for entry in pins.get("entries", []):
             if entry.get("unlisted"):
                 seen = entry["unlisted"]
@@ -1810,7 +2012,7 @@ def compose_lock(request: dict, request_path: str, view: dict) -> dict:
     folder, rows = folder_of(request), batch_rows(f"{request['batch']}-pin", view)
     if not rows:
         raise Problem(f"the batch {request['batch']}-pin has no map here: write its manifest (`setup.py pin`) and submit it first")
-    raw, status = output_of(rows.get("pin"), f"{folder}/pins.json")
+    raw, status = output_of(settled_job(rows.get("pin"), view), f"{folder}/pins.json")
     if raw is None:
         job = rows.get("pin") or {}
         raise Problem(f"the pin job {job.get('id')} has written no {folder}/pins.json yet (it is {job.get('state')}"
@@ -1842,10 +2044,13 @@ def compose_lock(request: dict, request_path: str, view: dict) -> dict:
                           "judgment: take the candidate out of the request, or have the artifact put right, and pin again"
                           for c in document["candidates"] if c.get("state") in BLOCKS]
         sources.append(said)
-    return {"schema": LOCK, "batch": request["batch"], "state": "blocked" if problems_ else pins["state"],
+    assembled = {"schema": LOCK, "batch": request["batch"], "state": "blocked" if problems_ else pins["state"],
             "request": {"path": request_path, "inputs": asked},
             "pinnedAt": pins.get("pinnedAt"), "from": sources, "keys": pins.get("keys"), "entries": entries, "problems": problems_,
             **({"sourceHistory":history} if history else {})}
+    if request.get("reuseReceipts") and assembled["state"] == "pinned":
+        assembled["reuseReceipts"] = [verified_reuse(request, assembled, ref) for ref in request["reuseReceipts"]]
+    return assembled
 
 
 def lock_problems(lock) -> list[str]:
@@ -1915,8 +2120,18 @@ def operation_of(request: dict, case: dict, task: dict, lock: dict) -> dict:
                 return
         reads.append({"path": path, "sha256": digest} if digest else path)
 
-    read(source["mirror"], None)        # a mirror gains refs, so it is declared and not held to a digest: the revisions are, by their ids
-    for tool in tools_of(case, task):
+    cached_build = task["name"] == template.REBUILD and (task.get("describes") or {}).get("recipe")
+    if cached_build:
+        used = []
+    else:
+        read(source["mirror"], None)
+    required = tools_of(case,task)
+    if cached_build:
+        required = list(task["tools"])
+        for entry in rebuild_choices(case, lock).values():
+            if entry.get("buildTool"):
+                required.append(entry["buildTool"])
+    for tool in dict.fromkeys(required):
         entry = by_id.get(f"tool:{tool}")
         if entry is None:
             raise Problem(f"case {case['case']}: the lock has no entry tool:{tool}: pin again after adding it to the request")
@@ -1950,6 +2165,11 @@ def operation_of(request: dict, case: dict, task: dict, lock: dict) -> dict:
             rebuilt = {"chosen": [{"source": row["source"], "commit": chosen[row["source"]]["commit"],
                                    **{k: v for k, v in rebuild_how(chosen[row["source"]], case["case"]).items() if k in ("commitTime", "at", "atCommit", "branch", "walked")}}
                                   for row in case["rebuild"]]}
+            if cached_build:
+                rebuilt["revisionInputs"] = [
+                    {"repo":source_of(request, row["source"]).get("url") or row["source"],
+                     "commit":chosen[row["source"]]["commit"], "version":row["version"],
+                     "coordinates":sorted(row.get("provides") or [])} for row in case["rebuild"]]
         else:
             # Every other task of the case reads the tree that task's resolution kept: one of its `reads`, by its
             # digest, and at its door a tree that answers alone for the folders it has. Until that resolution is
@@ -2022,16 +2242,20 @@ def rebuilt_tree(request: dict, case: dict, lock: dict) -> dict:
     if task is None:
         raise Problem(f"case {case['case']}: it names inputs to rebuild and has no task {template.REBUILD}: write it (`setup.py expand`, or a task of that "
                       f"name whose step is {template.REBUILD_SCRIPT})")
-    key = readiness.key(operation_of(request, case, task, lock))
+    bound = next((r for r in lock.get("reuseReceipts", []) if (r["case"],r["task"]) == (case["case"],template.REBUILD)), None)
+    key = bound["key"] if bound else readiness.key(operation_of(request, case, task, lock))
     receipt = receipt_of(key, None, {"jobs": []})
     tree = next((row.get("tree") for row in ((receipt or {}).get("offline") or {}).get("outputs") or [] if isinstance(row.get("tree"), dict)), None)
     if not receipt or receipt.get("state") != "ready" or not (tree or {}).get("kept"):
         state = "not resolved yet" if not receipt else f"withheld at the {receipt.get('stage')} stage ({receipt.get('outcome')}): {str(receipt.get('why'))[:300]}" \
             if receipt.get("state") != "ready" else "ready, and its receipt names no kept tree"
         raise Waiting(f"its rebuilt inputs are not ready: the task {template.REBUILD} (operation {key[:12]}) is {state}")
-    if not Path(tree["kept"]).expanduser().is_dir():
+    if not storage.host_path(tree["kept"]).is_dir():
         raise Waiting(f"its rebuilt inputs are not on this machine: the receipt {key[:12]} names the tree {tree['sha256'][:12]} at {tree['kept']}, which is "
                       f"not there. Resolve the task {template.REBUILD} here again")
+    if bound or task.get("describes", {}).get("recipe"):
+        if shows_ready(receipt, key, task["level"]) or readiness.read_digest(storage.host_path(tree["kept"]))[0] != tree["sha256"]:
+            raise Waiting(f"the offline receipt or retained tree for {key[:12]} no longer verifies")
     return {"key": key, "sha256": tree["sha256"], "kept": tree["kept"], "files": tree.get("files")}
 
 
@@ -2133,6 +2357,116 @@ def routing_stop(routes, case, task):
     return None
 
 
+def tool_digest(operation):
+    """Tool and executable identity independent of the asking batch and human-readable title."""
+    data = {k:operation.get(k) for k in ("reads","pinned")}
+    data["tools"] = sorted(k for k in operation["lock"]["entries"] if k.startswith("tool:"))
+    data["template"] = operation["describes"].get("templateSha256")
+    return sha256(json.dumps(data, sort_keys=True).encode())
+
+
+def equivalent_operation(operation):
+    """Only the template's own generated file names may vary between batches."""
+    desc = operation["describes"]
+    opaque = {k:v for k,v in desc.items() if k not in ("batch", "case")}
+    lock = {"entries":operation["lock"]["entries"]}
+    task = operation["task"]
+    if desc.get("template") in (template.SCRIPT, template.REBUILD_SCRIPT) and "spec" in desc:
+        spec = desc["spec"]
+        if not inside(spec["path"]):
+            raise Problem("the referenced template spec must be inside the checkout")
+        data = json.loads((ROOT / spec["path"]).read_bytes())
+        if sha256(json.dumps(data, sort_keys=True).encode()) != spec["sha256"]:
+            raise Problem("receipt spec no longer matches its digest")
+        script = desc["template"]
+        if script == template.REBUILD_SCRIPT:
+            # A historical rebuild also listed the dependent pair. Its own chosen commits remain mandatory.
+            if task["steps"] != [{"name":"rebuild", "run":f'python3 jobs/rebuild.py {spec["path"]} "$ITL_READINESS_OUT"'}]:
+                raise Problem("the receipt uses a different rebuild command")
+            opaque["chosen"] = [(c["source"],c["commit"]) for c in desc["chosen"]]
+            opaque["inputs"] = [{k:v for k,v in i.items() if k != "why"} for i in desc["inputs"]]
+            for k in ("revisions","pullRequest"):
+                opaque.pop(k, None)
+            lock["entries"] = [entry for entry in lock["entries"] if not entry.startswith("revision:")
+                               or any(entry == f"revision:{s}@{c}" for s,c in opaque["chosen"])]
+            data.pop("lock", None)
+        if data.get("viewEnv") and data["viewEnv"] == operation.get("view", {}).get("env"):
+            data.pop("viewEnv")
+            operation = {**operation, "view": {k:v for k,v in operation["view"].items() if k != "env"}}
+        opaque["spec"] = {k:v for k,v in data.items() if k != "case"}
+        task = {**task, "steps":[{**s,"run":s["run"].replace(f'python3 {script} {spec["path"]} ',
+                                                          f'python3 {script} <spec> ')} for s in task["steps"]]}
+    return readiness.key({**operation,"describes":opaque,"task":task,"lock":lock})
+
+
+def verified_reuse(request, lock, ref):
+    key, name, task = ref["key"], ref["case"], ref["task"]
+    case = next((c for c in request["cases"] if c["case"] == name), None)
+    target = next((t for t in (case or {}).get("tasks",[]) if t["name"] == task), None)
+    if not target:
+        raise Problem(f"receipt {key[:12]} names no task {name}/{task}")
+    operation = operation_of(request, case, target, lock)
+    receipt_path = ROOT / readiness.FOLDER / "receipts" / f"{key}.json"
+    if not receipt_path.is_file() or sha256(receipt_path.read_bytes()) != ref["sha256"]:
+        raise Problem(f"{name}/{task}: missing or changed receipt {key}")
+    receipt = receipt_of(key, None, {"jobs":[]}) or {}
+    prior = receipt.get("operation") or {}
+    if (receipt.get("state") != "ready" or shows_ready(receipt, key, target["level"])
+            or readiness.key(prior) != key or equivalent_operation(prior) != equivalent_operation(operation)):
+        raise Problem(f"{name}/{task}: the original offline operation or its level differs")
+    desc = prior["describes"]
+    if task == template.REBUILD:
+        chosen = {f"rebuild:{r['source']}":r["commit"] for r in desc["chosen"]}
+        if ref["role"] not in chosen:
+            raise Problem("name the rebuilt repository as rebuild:SOURCE")
+        repo = source_of(request,ref["role"].split(":",1)[1]).get("url")
+        commit = chosen[ref["role"]]
+    else:
+        repo = desc["project"]
+        commit = desc["revisions"].get(ref["role"])
+    if (repo != ref["repo"] or commit != ref["commit"]
+            or desc.get("jdk") != ref["jdk"] or tool_digest(prior) != ref["toolDigest"]):
+        raise Problem(f"{name}/{task}: receipt repository, commit, role or tool identity differs")
+    path = Path(prior["lock"]["file"])
+    if not inside(str(path)) or path.name != "input-lock.json":
+        raise Problem("the original receipt names an invalid lock")
+    if task == template.REBUILD:
+        origin = json.loads((ROOT / path).read_bytes())
+        for item in desc["chosen"]:
+            snapshot = next((e for e in origin["entries"] if e["id"] == "source:" + item["source"]), {})
+            if not snapshot.get("url") or snapshot["url"] != source_of(request, item["source"]).get("url"):
+                raise Problem("the rebuilt repository identity differs")
+    record = json.loads((ROOT / path.parent / "setup-record.json").read_bytes())
+    row = next((r for r in record["ready"] if r["case"] == desc["case"] and r["task"] == task and r.get("key") == key), None)
+    if not row or not (row.get("job") or {}).get("id") or row.get("bundle") != receipt["bundle"]["digest"]:
+        raise Problem(f"{name}/{task}: no matching original job and bundle")
+    if task == template.REBUILD:
+        try:
+            rebuilt_tree(request, case, {**lock, "reuseReceipts":[ref]})
+        except Waiting as exc:
+            raise Problem(f"the referenced rebuilt tree cannot be used: {exc}") from exc
+    return {**ref, "job":row["job"]["id"], "folder":str(path.parent), "sourceCase":desc["case"], "bundle":row["bundle"]}
+
+
+def prior_test_operation(request, case, task, operation):
+    """Keep the original bundle when only a test failure declaration changes and the evidence still qualifies."""
+    path = ROOT / folder_of(request) / "tasks.manifest.json"
+    if not path.is_file():
+        return operation
+    row = f"{case['case']}-{task['name']}"
+    manifest = json.loads(path.read_bytes())
+    for line in manifest.get("rows", []):
+        if line.get("row") != row:
+            continue
+        for need in line["override"].get("needs", []):
+            key = need.get("readiness")
+            if key and key != readiness.key(operation) and hexadecimal(key, "sha256"):
+                prior = receipt_of(key, None, {"jobs": []})
+                if prior and prior.get("key") == key and readiness.verified_test_inputs(operation, prior):
+                    return prior["operation"]
+    return operation
+
+
 def planned(request: dict, lock: dict) -> list[dict]:
     """Every task of every case, with its operation and that operation's key."""
     out = []
@@ -2145,7 +2479,19 @@ def planned(request: dict, lock: dict) -> list[dict]:
                 operation = operation_of(request, case, task, lock)
             except Waiting:
                 continue        # asked for once the task that makes what it reads is ready (`waiting_tasks` says which, and why)
-            out.append({"case": case["case"], "task": task["name"], "row": f"{case['case']}-{task['name']}", "level": task["level"],
+            if (task.get("tests") or {}).get("failing"):
+                operation = prior_test_operation(request, case, task, operation)
+            retained = {}
+            ref = next((r for r in lock.get("reuseReceipts", []) if (r["case"],r["task"]) == (case["case"],task["name"])), None)
+            if ref:
+                retained = {"reused": ref}
+                operation = receipt_of(ref["key"], None, {"jobs":[]})["operation"]
+            if task["name"] == template.REBUILD and task.get("describes", {}).get("recipe"):
+                try:
+                    retained = {"verifiedTree":rebuilt_tree(request, case, lock)}
+                except Waiting:
+                    pass
+            out.append({**retained, "case": case["case"], "task": task["name"], "row": f"{case['case']}-{task['name']}", "level": task["level"],
                         "operation": operation, "key": readiness.key(operation), "spec": task})
     return out
 
@@ -2155,7 +2501,14 @@ def tasks_manifest(request: dict, request_path: str, plan: list[dict]) -> dict:
     ready, and then runs the task's own steps on the prepared inputs with no network. It is the case's first job on
     what was set up, and at the level `tests-run` it is held to evidence of tests that ran."""
     folder, rows = folder_of(request), []
+    producing = set()
     for item in plan:
+        if item.get("verifiedTree") or item.get("reused"):
+            continue
+        if item["task"] == template.REBUILD:
+            if item["key"] in producing:
+                continue
+            producing.add(item["key"])
         task, operation = item["spec"], item["operation"]
         out = f"{folder}/out/{item['case']}/{item['task']}"
         consumer = task.get("consumer") or {}
@@ -2166,11 +2519,14 @@ def tasks_manifest(request: dict, request_path: str, plan: list[dict]) -> dict:
             scoped = (tests or {}).get("byStep")
             # Older multi-step tasks promised one task total. Their last step sees the collected reports.
             promise = scoped.get(name) if scoped is not None else tests
-            if tests and tests.get("aggregate") and n != len(task["steps"]):
+            if scoped is None and n != len(task["steps"]):
                 promise = None
-            if promise and (scoped is not None or tests.get("aggregate")):
+            if promise:
                 promise = dict(promise)
-                promise["reports"] = [f"{out}/{pattern}" for pattern in promise["reports"]]
+                if scoped is None and len(task["steps"]) > 1:
+                    promise["aggregate"] = True
+                if promise.get("reports"):
+                    promise["reports"] = [f"{out}/{pattern}" for pattern in promise["reports"]]
             steps.append({"name":name, "run":f'mkdir -p {out} && export ITL_READINESS_OUT="$PWD/{out}" && {s["run"]}',
                           "phase":"test" if promise else "build", **({"promises":{"tests":promise}} if promise else {}),
                           **({"expectExit":s["expectExit"]} if "expectExit" in s else {})})
@@ -2345,7 +2701,7 @@ def rebuilt_manifest(request, case, lock, tree):
         source = source_of(request, spec["source"])
         inputs.append({"repository": storage.project_id(source["url"]), "commit": chosen[spec["source"]]["commit"],
                        "substitutesFor": [f"{gav}:{spec['version']}" for gav in spec["provides"]],
-                       "recipe": {"tool": "maven", "phase": "install", "skipTests": True,
+                       "recipe": {"tool": spec.get("tool","maven"), "phase": "publishToMavenLocal" if spec.get("tool") == "gradle" else "install", "skipTests": True,
                                   "flags": spec.get("flags", []), "script": "jobs/rebuild.py",
                                   "scriptSha256": readiness.digest(HERE / "rebuild.py")}})
     return {"schema": "proof-rebuilt-input/v1", "access": "ordinary", "kind": "rebuilt-input",
@@ -2388,6 +2744,19 @@ def unprofiled(request: dict, view: dict | None = None, lock: dict | None = None
         except template.Problem:
             profile = {"settings": []}
         lacking = template.holds(profile, options.get("set") or {})
+        for name in ("base","tool","jdk","tests"):
+            if options.get(name) and options[name] != profile.get("defaultTests" if name == "tests" else name):
+                lacking.append(f"{name}: {options[name]}")
+        known = set(profile.get("repositories",[])) | set(request.get("resolveFrom",[]))
+        for url in case.get("operation",{}).get("repositories",[]):
+            if url not in known:
+                lacking.append(f"repositories: {url}")
+        for row in case.get("rebuild",[]):
+            source = source_of(request,row["source"])
+            repo = template.repository_of(source.get("url"))
+            if repo and not any(r["repository"] == "github.com/"+repo and set(row.get("provides",[])) <= set(r["provides"])
+                                for r in profile.get("inputRepositories",[])):
+                lacking.append(f"inputRepositories: {repo}")
         if lacking:
             rows.append({"case": case["case"], "repository": repository, "profile": where, "kind": "setting", "lacking": lacking,
                          **({"why": one_line(options["why"])} if options.get("why") else {}), "revisions": sorted((case.get("revisions") or {}).values())})
@@ -2435,7 +2804,7 @@ def receipt_of(key: str, entry: dict | None, view: dict) -> dict | None:
 
     jobs = {job["id"]: job for job in view["jobs"]}
     for resolver in reversed((entry or {}).get("resolvers") or []):
-        raw, _ = output_of(jobs.get(resolver), f"{readiness.FOLDER}/receipts/{key}.json")
+        raw, _ = output_of(settled_job(jobs.get(resolver), view), f"{readiness.FOLDER}/receipts/{key}.json")
         if raw is not None:
             return opened(json.loads(raw))
     here = ROOT / readiness.FOLDER / "receipts" / f"{key}.json"
@@ -2559,10 +2928,10 @@ def plan_pins(plan: dict | None) -> list[dict]:
     for role, need in environments.items():
         if not isinstance(need, dict) or need.get("setup") or need.get("match") not in ("exact", "compatible"):
             continue
-        feature = re.match(r"(?:1\.)?(\d+)", need["version"]) if isinstance(need.get("version"), str) else None
+        feature = parse_jdk_release(need.get("version"))
         if not feature:
             continue
-        rows.append({"role": role, "task": need.get("task"), "match": need["match"], "version": need["version"], "feature": int(feature.group(1)),
+        rows.append({"role": role, "task": need.get("task"), "match": need["match"], "version": need["version"], "feature": feature,
                      **{k: need[k] for k in ("vendor", "treeSha256", "jdkId") if need.get(k)}})
     return rows
 
@@ -2582,18 +2951,32 @@ def for_template(case: dict) -> dict:
     template's (`jdkExact`), beside those the case names itself. The template then makes that JDK one of the
     case's tools, the lock pins its tree, and every task of the case holds it, so the handoff a setup's landing
     writes can select it for the role (llm-dlc/tools/project_evidence.py). Raises where two exact pins, or a pin
-    and the case's own `jdkExact`, name two releases of one feature version: a case holds one. Which of the two
-    it is decides who can settle it, so the refusal says it."""
+    and the case's own `jdkExact`, name different releases without a distinct jdkId for each."""
     said = case.get("template")
-    pins = [pin for pin in case.get("planPins") or [] if isinstance(pin, dict) and pin.get("match") == "exact"]
+    pins = [pin for pin in case.get("planPins") or [] if isinstance(pin, dict) and pin.get("match") in ("exact", "compatible")]
     if said is None or not pins:
         return case
     options = {"task": said} if isinstance(said, str) else dict(said)
     own = {str(k): v for k, v in (options.get("jdkExact") or {}).items()}
     exact, by = dict(own), {}
-    plain = lambda version: str(version).removesuffix("-LTS")          # noqa: E731  (as jobs/template.py compares a release)
+    named = {}
+    features = set()
+    plain = normalize_jdk_release
     for pin in pins:
         feature = str(pin["feature"])
+        if pin.get("jdkId"):
+            ident = pin["jdkId"].removeprefix("tool:")
+            if pin["role"] == "compile":
+                options["buildJdkId"] = ident
+            value = {"feature": pin["feature"], **({"version": pin["version"]} if pin["match"] == "exact" else {}),
+                     **{k:pin[k] for k in ("vendor", "treeSha256") if pin.get(k)}}
+            if ident in named and named[ident] != value:
+                raise Problem(f"case {case['case']}: {ident} identifies conflicting JDKs")
+            named[ident] = value
+            continue
+        if pin["match"] == "compatible":
+            features.add(pin["feature"])
+            continue
         if feature in exact and plain(exact[feature]) != plain(pin["version"]):
             other = (f"its plan pins the role `{by[feature]}` to {exact[feature]}: the plan names two releases of JDK {feature}, and one case holds one. "
                      "Revise the plan (`project_plan.py revise`) so that the roles agree" if feature in by else
@@ -2602,7 +2985,13 @@ def for_template(case: dict) -> dict:
             raise Problem(f"case {case['case']}: its plan pins the role `{pin['role']}` to JDK {pin['version']} (exact), and {other}")
         if feature not in exact:
             exact[feature], by[feature] = pin["version"], pin["role"]
-    return {**case, "template": {**options, "jdkExact": exact}} if exact != own else case
+    if named:
+        options["jdkById"] = named
+    if features:
+        options["jdkFeatures"] = sorted(features)
+    if exact != own:
+        options["jdkExact"] = exact
+    return {**case, "template": options} if named or features or exact != own else case
 
 
 def release_falls_short(need: dict, entry: dict) -> str | None:
@@ -2610,8 +2999,7 @@ def release_falls_short(need: dict, entry: dict) -> str | None:
     proof stage's gate makes (project_environment.qualify), in the gate's own words."""
     release = entry.get("release") or {}
     actual = release.get("JAVA_RUNTIME_VERSION", release.get("JAVA_VERSION")) or ""
-    feature = actual.removeprefix("1.").split(".")[0].split("+")[0].split("-")[0]
-    met = actual == need["version"] if need["match"] == "exact" else feature == need["version"]
+    met = matches_release(actual, need["version"], need["match"])
     if not met or need.get("vendor", release.get("IMPLEMENTOR")) != release.get("IMPLEMENTOR"):
         return f"needs {need['version']} ({need['match']}), prepared {actual} from {release.get('IMPLEMENTOR')}"
     if need.get("treeSha256") and need["treeSha256"] != (entry.get("tree") or {}).get("sha256"):
@@ -2628,7 +3016,7 @@ def runtime_stops(plan: dict, case: dict, lock: dict, ready: dict, serves) -> li
     that a setup learns of a mismatch from `record`, while its agent is at work, and not from the gate. The JDK a
     role runs on is:
     - for the observation and the checker, the launcher's: the JDK the launcher's `jdkId` names, else the one its
-      exact pin selects among the JDKs its task holds (the build's own first), else the build's. A `jdkId` of
+      release or feature selects among the JDKs its task holds (the build's own first), else the build's. A `jdkId` of
       theirs that names another JDK is refused by the handoff, in the words used here;
     - for the compiler and the upstream tests, the JDK the role's own `jdkId` names (the handoff reads such a role
       by a handoff of its own), else the build's.
@@ -2665,10 +3053,10 @@ def runtime_stops(plan: dict, case: dict, lock: dict, ready: dict, serves) -> li
     launcher = launcher if isinstance(launcher, dict) else {}
     launching = "observation" if environments.get("observation") else "checker"
     selected = launcher.get("jdkId")
-    if not selected and launcher.get("match") == "exact" and isinstance(launcher.get("version"), str) and served(launcher.get("task")) in ready:
+    if not selected and launcher.get("match") in ("exact", "compatible") and isinstance(launcher.get("version"), str) and served(launcher.get("task")) in ready:
         # As project_environment.exact_task_jdk resolves it: the trees of the release among those the task holds.
         fits = sorted(ident for ident, entry in jdks.items() if ident in holds(launcher.get("task"))
-                      and not release_falls_short({**launcher, "match": "exact"}, entry))
+                      and not release_falls_short(launcher, entry))
         if build_id not in fits and len(fits) > 1:
             return [*stops, {"role": launching, "task": served(launcher.get("task")), "needs": needs(pins.get(launching) or launcher),
                              "why": f"{launcher.get('task')}: multiple pinned JDKs match {launcher['version']}: {', '.join(fits)}. Select a jdkId or treeSha256."}]
@@ -2933,6 +3321,14 @@ def record(request: dict, request_path: str, lock: dict | None, view: dict, judg
             entry = requests.get(item["key"])
             receipt = receipt_of(item["key"], entry, view)
             consumer = consumers.get(item["row"]) or {}
+            if ref := item.get("reused"):
+                consumer = next((j for j in view["jobs"] if j["id"] == ref["job"]), {"id":ref["job"],"state":"reused"})
+                receipt = receipt_of(ref["key"], None, {"jobs":[]})
+            if item.get("verifiedTree") and not consumer:
+                job_id = ((receipt or {}).get("resolvedBy") or {}).get("job")
+                if job_id:
+                    consumer = next((j for j in view["jobs"] if j["id"] == job_id), {"id":job_id,"state":"offline tree verified"})
+            consumer = settled_job(consumer,view)
             where = {"case": item["case"], "task": item["task"], "level": item["level"], "key": item["key"],
                      "operation": f"{readiness.FOLDER}/{item['key']}.json",
                      **({"job": {"id": consumer["id"], "state": consumer.get("state"), "status": (consumer.get("result") or {}).get("status")}} if consumer.get("id") else {})}
@@ -2953,7 +3349,10 @@ def record(request: dict, request_path: str, lock: dict | None, view: dict, judg
                               **({"replaced": receipt["replaced"]} if receipt.get("replaced") else {}), **({"warnings": receipt["warnings"]} if receipt.get("warnings") else {})})
                 may.append(f"{item['case']} {item['task']}: ready at `{item['level']}` by receipt `{item['key'][:12]}`: the task ran through with no network on the base "
                            "and the bundle the receipt names" + (f", and {tests} test(s) executed" if tests is not None else "") + ".")
-                decided = template_decisions(item, consumer, folder, receipt)
+                if ref:
+                    ready[-1]["reuseReceipt"] = ref
+                    may.append(f"{item['case']} {item['task']} reuses {ref['job']} from {ref['folder']} by digest {ref['sha256']}.")
+                decided = template_decisions({**item,"case":ref["sourceCase"]} if ref else item, consumer, ref["folder"] if ref else folder, receipt)
                 if decided:
                     ready[-1]["template"] = decided["said"]
                     may += [f"{item['case']} {item['task']}: {line}" for line in decided["may"]]
@@ -3231,8 +3630,7 @@ def render(document: dict) -> str:
     # What readied a task and is in no build profile: said with the calls, since each is one somebody made for a
     # case and owes the repository's profile.
     owed = [f"{r['case']}: " + ("its own setting" if r["kind"] == "setting" else "its resolution's memory") + f" is in no build profile ({'; '.join(r['lacking'])})"
-            + (f": {r['why']}" if r.get("why") else "") + f". Put it into `{r['profile']}` with its reason, the revisions it was seen at and the judgment call, in "
-            "the same commit as this record: the next setup of the project starts from the profile, not from this case." for r in document.get("unprofiled") or []]
+            + (f": {r['why']}" if r.get("why") else "") + f". Propose the change to `{r['profile']}` in `profile-proposal.json` with its reason, revisions and judgment." for r in document.get("unprofiled") or []]
     judged = lines(calls) + ("\n\n**Not yet in a build profile:**\n\n" + lines(owed) if owed else "")
     bodies = {"asked": lines(asked), "ready": lines(ready), "withheld": lines(withheld), "judgments": judged, "rely": rely}
     scoped = f" (scoped to {', '.join(f'`{c}`' for c in document['scopedTo'])})" if document.get("scopedTo") else ""
@@ -3280,6 +3678,17 @@ def same_inputs(request: dict, args) -> None:
         raise Problem(f"the request's inputs are not the ones this job was written for ({args.inputs[:12]}): write the pin's manifest again and submit it")
 
 
+def retain_sources(pins, previous):
+    """A no-fetch pin does not withdraw a proposal. Only this run's own observations enter source_history."""
+    if pins.get("batch") != previous.get("batch"):
+        return
+    seen = {x["folder"] for x in pins.get("unlisted", [])}
+    for row in previous.get("unlisted") or []:
+        if row["folder"] not in seen:
+            pins.setdefault("unlisted", []).append({**row, "earlierPin": row.get("earlierPin") or previous.get("job") or previous["pinnedAt"]})
+            seen.add(row["folder"])
+
+
 def cmd_pin(args) -> int:
     request = load(args.request)
     if args.run:
@@ -3289,7 +3698,12 @@ def cmd_pin(args) -> int:
         same_inputs(request, args)
         with tempfile.TemporaryDirectory(prefix="setup-pin-") as scratch:
             document = pin(request, Path(scratch))
+        if Path(args.out).is_file():
+            retain_sources(document, json.loads(Path(args.out).read_text()))
         write_json(Path(args.out), document)
+        if (job := document.get("job")) and re.fullmatch("[a-z0-9-]+",job):
+            snapshot = Path(args.out).parent / "pin-snapshots" / document["inputs"] / f"pins-{job}.json"
+            write_json(snapshot, document)
         print(f"{document['state']}: {len(document['entries'])} entries" + "".join(f"\n  blocked: {p}" for p in document["problems"]))
         return 0 if document["state"] == "pinned" else 1
     target = ROOT / folder_of(request) / "pin.manifest.json"
@@ -3340,7 +3754,12 @@ def cmd_tasks(args) -> int:
         if not target.exists():                       # the same key is the same request: the first file stays
             write_json(target, item["operation"])
     target = ROOT / folder_of(request) / "tasks.manifest.json"
-    write_json(target, tasks_manifest(request, rel(args.request), plan))
+    manifest = tasks_manifest(request, rel(args.request), plan)
+    if not manifest["rows"]:
+        print(json.dumps({"batch":request["batch"], "reused":[i["key"] for i in plan], "waiting":waiting,
+                          "next":[f"python3 jobs/setup.py record {rel(args.request)}"]}, indent=1))
+        return 0
+    write_json(target, manifest)
     print(json.dumps({"manifest": rel(target), "batch": request["batch"],
                       "tasks": [{"row": i["row"], "level": i["level"], "key": i["key"], "operation": f"{readiness.FOLDER}/{i['key']}.json"} for i in plan],
                       **({"waiting": waiting, "then": f"python3 jobs/setup.py tasks {rel(args.request)}   (again, once the rebuilt inputs are ready: it then writes the tasks that read them)"}
@@ -3379,6 +3798,30 @@ def repository_map(request):
     return rows
 
 
+def auto_mapping(folder, case, task, roles, plan, made):
+    """Map only a generated operation with the same declared scope. Admission still checks actual receipts."""
+    import immutable
+    built = made["task"]
+    if not built.get("describes", {}).get("templateSha256"):
+        return None
+    for role in roles:
+        needs = role_needs(plan, role)
+        if readiness.LEVELS.index(built["level"]) < readiness.LEVELS.index(needs["level"]):
+            return None
+        if needs["runtime"] and not made["spec"].get("runtime"):
+            return None
+    mapping = {"planTask":task,"task":template.TASK,"by":"setup.py expand",
+               "why":"The same template steps and pin pair supply these roles. The handoff checks their evidence."}
+    old = next((m for m in case.get("serves",[]) if m["planTask"] == task), None)
+    if old and not mapping_unrecorded(folder,case["case"],old):
+        return old
+    mapping["at"] = now()
+    raw = immutable.encoded({"schema":MAPPING,"case":case["case"],**mapping,"roles":roles,"previous":old})
+    mapping["event"] = immutable.digest(raw)
+    immutable.publish(folder / "task-mappings" / (mapping["event"]+".json"),raw)
+    return mapping
+
+
 def _expand(args) -> int:
     """Write, for each case that uses the task template, what `jobs/template.py` works out for it: the tools it
     needs (added to the request's), the case's JDK, tools, door and repositories, its `landed-tests` task, and its
@@ -3404,6 +3847,12 @@ def _expand(args) -> int:
             filed.append({"case": case["case"], "readFor": later[case["case"]]["for"], "requestNames": later[case["case"]]["filed"],
                           "planPins": said_pins(plan_pins(mine)),
                           "planTasksItLacks": [{"task": name, "roles": roles} for name, roles in (plan_tasks(mine) if mine else {}).items() if name not in have]})
+            cases.append(case)
+            continue
+        elif later:
+            # The rest of this shared batch belongs to the original assessment too.
+            cases.append(case)
+            continue
         else:
             # What the case's plan pins of its roles' runtimes is an input of the setup: the case carries it
             # (with_plan_pins), and the template is given each exact release as one of its own (for_template).
@@ -3444,24 +3893,36 @@ def _expand(args) -> int:
         # Every task the case's plan names is a task of its own (VF-108): the template's step under that name, unless
         # the case has its own task of the name (left as written) or a mapping for it (`setup.py map`).
         copies = []
+        serves = [m for m in case.get("serves",[]) if m.get("by") != "setup.py expand"]
         for name, roles in (plan_tasks(plan) if plan else {}).items():
             own = before.get(name)
-            if name == template.TASK or name in {t["name"] for t in made.get("tasks") or []} or any(m.get("planTask") == name for m in case.get("serves") or []):
+            if name == template.TASK or name in {t["name"] for t in made.get("tasks") or []} or any(m.get("planTask") == name for m in serves):
                 continue
             if own and not (own.get("describes") or {}).get("fromPlan"):
                 plan_kept.append({"case": case["case"], "task": name, "roles": roles, "as": "the case's own task of that name"})
                 continue
+            if not (own or {}).get("routingSubject"):
+                mapping = auto_mapping(ROOT / folder,case,name,roles,plan,made)
+                if mapping:
+                    serves.append(mapping)
+                    plan_kept.append({"case":case["case"],"task":name,"roles":roles,"as":template.TASK})
+                    continue
             copies.append(plan_task(made["task"], name, roles, plan, case["case"], own))
             plan_written.append({"case": case["case"], "task": name, "roles": roles, "level": copies[-1]["level"]})
         ours = {template.TASK, *(t["name"] for t in made.get("tasks") or []), *(t["name"] for t in copies)}
-        others = [t for t in case.get("tasks") or [] if t.get("name") not in ours]
-        cases.append({**case, **made["case"], "tasks": [made["task"], *(made.get("tasks") or []), *copies, *others]})
+        others = [t for t in case.get("tasks") or [] if t.get("name") not in ours and not t.get("describes",{}).get("fromPlan")]
+        base = {**case, **made["case"]}
+        if serves or case.get("serves"):
+            base["serves"] = serves
+        if "tools" in made["case"]:
+            base["tools"] = list(dict.fromkeys([*made["case"]["tools"], *case.get("tools",[])]))
+        cases.append({**base, "tasks": [made["task"], *(made.get("tasks") or []), *copies, *others]})
         for spec_path, document in {made["specPath"]: made["spec"], **(made.get("specs") or {})}.items():
             spec = ROOT / spec_path
             if not spec.is_file() or json.loads(spec.read_text()) != document:
                 write_json(spec, document)
                 wrote.append(spec_path)
-    changed = {**request, "tools": list(tools.values()), "cases": cases}
+    changed = request if later else {**request, "tools": list(tools.values()), "cases": cases}
     wrong = problems(changed)
     if wrong:
         raise Problem("expanded, the request is not one:\n  " + "\n  ".join(wrong))
@@ -3479,7 +3940,7 @@ def _expand(args) -> int:
                       # A case the template could not be asked for (two releases of one feature version): left as it was.
                       **({"refused": refused} if refused else {}),
                       "cases": [{"case": c["case"], "jdk": c.get("jdk"), "tools": c.get("tools"),
-                                 "profile": next((t["describes"]["profile"] for t in c.get("tasks") or [] if t.get("name") == template.TASK), None)}
+                                 "profile": next(((t.get("describes") or {}).get("profile") for t in c.get("tasks") or [] if t.get("name") == template.TASK), None)}
                                 for c in cases if c.get("template")],
                       "next": [f"python3 jobs/setup.py pin {rel(path)}   (the request's tools changed: pin again)" if added else f"python3 jobs/setup.py tasks {rel(path)}"]
                               + ([f"python3 jobs/setup.py expand {rel(path)}   (again, once the pin job has brought the pins {len(waiting)} case(s) wait for)"] if waiting else [])},
@@ -3510,7 +3971,11 @@ def cmd_hold_jdks(args) -> int:
         lock = json.loads((ROOT / folder_of(request) / "input-lock.json").read_text())
     except (OSError, ValueError):
         raise Problem(f"compose the input lock first (python3 jobs/setup.py lock {rel(args.request)}): the JDKs to hold are the ones it pins")
-    store = readiness.Store(os.environ.get("ITL_READINESS_STORE") or runner.load_config()["runner"]["readiness_dir"])
+    store = entry_store()
+    router = storage.configured()
+    if router and not os.environ.get("ITL_READINESS_STORE"):
+        router.verify()
+        store = readiness.Store(router.confined(f"inputs/{storage.name(store.access)}/readiness"), router, store.access)
     root = Path(os.environ.get("ITL_JDK_STORE") or JDK_STORE).expanduser()
     rows, wrong = [], 0
     for entry in lock["entries"]:
@@ -3546,7 +4011,7 @@ def cmd_hold_jdks(args) -> int:
                 shutil.rmtree(into, ignore_errors=True)
         release = dict(re.findall(r'^([A-Z_]+)="?([^"\n]*)"?$', (home / "release").read_text(errors="replace"), re.M))
         is_ = release.get("JAVA_RUNTIME_VERSION") or release.get("JAVA_VERSION") or ""
-        if entry.get("version") and is_.removesuffix("-LTS") != entry["version"].removesuffix("-LTS"):
+        if entry.get("version") and not matches_release(is_, entry["version"]):
             row["state"], wrong = f"refused: what is held at {home} is {is_}, not the {entry['version']} the lock names", wrong + 1
             if fresh:
                 shutil.rmtree(home, ignore_errors=True)      # nothing under that name that is not that release
@@ -3743,11 +4208,20 @@ def _staged(args) -> int:
     return 0
 
 
+def judgment_path(request):
+    member = next(iter(reused(request).values()), None)
+    if member:
+        return (ROOT / member["for"]).parent / "setup-judgments.json"
+    return ROOT / folder_of(request) / "judgments.json"
+
+
 def read_judgments(request: dict) -> list[dict]:
-    try:
-        return list(json.loads((ROOT / folder_of(request) / "judgments.json").read_text()))
-    except (OSError, ValueError):
-        return []
+    shared = ROOT / folder_of(request) / "judgments.json"
+    calls = []
+    for path in dict.fromkeys([shared, judgment_path(request)]):
+        if path.is_file():
+            calls.extend(json.loads(path.read_text()))
+    return calls
 
 
 def cmd_judge(args) -> int:
@@ -3756,8 +4230,9 @@ def cmd_judge(args) -> int:
 
 def _judge(args) -> int:
     request = load(args.request)
-    target = ROOT / folder_of(request) / "judgments.json"
+    target = judgment_path(request)
     calls = read_judgments(request)
+    own = json.loads(target.read_text()) if target.is_file() else []
     import immutable
     fields = {"by": one_line(args.by), "what": one_line(args.what), "why": one_line(args.why),
               **({"case": args.case} if args.case else {}), **({"rely": args.rely} if args.rely else {}),
@@ -3781,7 +4256,7 @@ def _judge(args) -> int:
     # Until 2026-12-06 it was read with the request's own loader, which refused it as "not a setup request".
     call = json.loads(event.read_text()) if event.is_file() else {**fields, "at": now()}
     immutable.publish(event, immutable.encoded(call))
-    write_json(target, [*calls, call])
+    write_json(target, [*own, call])
     print(json.dumps({"judgments": rel(target), "number": f"J{len(calls) + 1}", "recorded": call}, indent=1))
     return 0
 

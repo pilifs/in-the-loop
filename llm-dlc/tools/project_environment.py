@@ -9,23 +9,24 @@ ROLES = ("compile", "upstream-test", "observation", "checker")
 
 
 def exact_task_jdk(requirement, build_id, entries, held):
-    """Resolve an exact launcher among the installed JDK trees of this task."""
-    if requirement.get("match") != "exact":
+    """Resolve a launcher among the installed JDK trees of this task, preferring the build's JDK."""
+    if requirement.get("match") not in ("exact", "compatible"):
         return None
     candidates = []
     for jdk in entries:
-        ident = jdk["id"]
-        if jdk["kind"] != "jdk" or ident not in held or requirement.get("jdkId", ident) != ident:
+        ident = jdk.get("id")
+        if jdk.get("kind") != "jdk" or not ident or ident not in held or requirement.get("jdkId", ident) != ident:
             continue
-        release = jdk["release"]
-        if (release.get("JAVA_RUNTIME_VERSION", release.get("JAVA_VERSION")) == requirement["version"]
+        release = jdk.get("release") or {}
+        tree = (jdk.get("tree") or {}).get("sha256")
+        if (tree and job_setup.matches_release(release.get("JAVA_RUNTIME_VERSION") or release.get("JAVA_VERSION"), requirement.get("version"), requirement["match"])
                 and requirement.get("vendor", release.get("IMPLEMENTOR")) == release.get("IMPLEMENTOR")
-                and requirement.get("treeSha256", jdk["tree"]["sha256"]) == jdk["tree"]["sha256"]):
+                and requirement.get("treeSha256", tree) == tree):
             candidates.append(ident)
     if build_id in candidates:
         return build_id
     if len(candidates) > 1:
-        raise project_pr.Problem(f"{requirement['task']}: multiple pinned JDKs match {requirement['version']}: "
+        raise project_pr.Problem(f"{requirement.get('task', 'launcher')}: multiple pinned JDKs match {requirement['version']}: "
                                  f"{', '.join(sorted(candidates))}. Select a jdkId or treeSha256.")
     return next(iter(candidates), None)
 
@@ -43,21 +44,24 @@ def qualify(root, pair, plan, handoff, *, runtime=None):
             raise project_pr.Problem(f"{role}: the task belongs to a different original deployment")
         if required.get("setup") and required["setup"] != prepared.get("setup"):
             raise project_pr.Problem(f"{role}: the selected readiness source differs")
-        selected = prepared.get("buildJdk", prepared["jdk"]) if role in ("compile", "upstream-test") else prepared["jdk"]
+        selected = (prepared.get("buildJdk") if role in ("compile", "upstream-test") else None) or prepared.get("jdk")
+        if not isinstance(selected, dict) or not selected.get("id") or not selected.get("treeSha256"):
+            raise project_pr.Problem(f"{role}: setup must name the selected JDK and its tree digest")
         path = within(root, prepared["lock"])
         if digest(path.read_bytes()) != prepared["lockSha256"]:
             raise project_pr.Problem("the input lock changed after setup")
         lock = load(path)
-        jdk = next((x for x in lock["entries"] if x["id"] == selected["id"] and x["kind"] == "jdk"), {})
+        jdk = next((x for x in lock.get("entries", []) if x.get("id") == selected["id"] and x.get("kind") == "jdk"), {})
         if jdk.get("tree", {}).get("sha256") != selected["treeSha256"] or jdk.get("path") != selected.get("path"):
             raise project_pr.Problem(f"{role}: the selected JDK differs from its pinned tree")
-        release = jdk["release"]
-        actual = release.get("JAVA_RUNTIME_VERSION", release["JAVA_VERSION"])
+        release = jdk.get("release") or {}
+        actual = release.get("JAVA_RUNTIME_VERSION") or release.get("JAVA_VERSION")
+        if not actual:
+            raise project_pr.Problem(f"{role}: the input lock lacks release information for {selected['id']}")
         mode, wanted = required.get("match"), required.get("version")
         if mode not in ("exact", "compatible") or not isinstance(wanted, str) or not wanted:
             raise project_pr.Problem(f"{role}: declare an exact build or compatible feature release")
-        feature = actual.removeprefix("1.").split(".")[0].split("+")[0].split("-")[0]
-        ok = actual == wanted if mode == "exact" else feature == wanted
+        ok = job_setup.matches_release(actual, wanted, mode)
         if not ok or required.get("vendor", release.get("IMPLEMENTOR")) != release.get("IMPLEMENTOR"):
             raise project_pr.Problem(f"{role}: needs {wanted} ({mode}), prepared {actual} from {release.get('IMPLEMENTOR')}")
         if required.get("treeSha256", selected["treeSha256"]) != selected["treeSha256"]:

@@ -250,7 +250,7 @@ would online, and the machine decides what it reaches:
   listening socket is made inside and handed out), so the task reaches the door and nothing else, which a probe
   inside shows (`fetchRun.network.door`). What the door asks upstream goes by the fetcher's rules: a mirror on
   the machine with no permission, outside the allowed sources and (under `fetch_unlisted = "warn"`) any https
-  one, warned and proposed, every redirect checked, one request at a time for the machine. Each file is verified against its repository's own SHA-1, kept in the pool and staged:
+  one, warned and proposed, every redirect checked, one request at a time per host. Each file is verified against its repository's own SHA-1, kept in the pool and staged:
   it arrives beside the staging folder and is moved in once verified, so staging holds verified files alone at
   every moment. The run's own writes, its tool's cache and its exit code are thrown away, its work tree
   included: the task reads the tree as it is, and what it writes there goes to a folder that is discarded (an
@@ -498,12 +498,9 @@ to a host outside, allowed or not, since a source outside is asked by its own ad
 takes its turn and is counted (name it among the operation's `repositories`). A local mirror may send on to
 another address of the machine, and an outside source to another allowed one.
 
-**Every request to a repository outside the machine takes its turn in one queue**
-([`operating-notes.md`](../llm-dlc/operating-notes.md#fetches-of-a-builds-inputs-go-through-one-queue); the
-user's decision of 2026-11-28). The queue is one file for the machine
-(`~/.cache/in-the-loop/fetch-queue.lock`, found by the user's own home and not `$HOME`), so however many
-resolutions run at once, in whichever checkout, one request is open at a time and a new one begins as the one
-before it ends. Two requests to one host are `fetch_gap` seconds apart (0.2). A folder (`file://`) and the hosts
+**External repository requests take turns per host** across the machine. The shared
+[queue](../llm-dlc/operating-notes.md#fetches-of-a-builds-inputs-go-through-one-queue) records the last
+completion by host. Each host has its own lock. Other hosts and staged reads can proceed concurrently. Two requests to one host are `fetch_gap` seconds apart (0.2). A folder (`file://`) and the hosts
 in `fetch_local` (the machine's loopback) take no turn. A repository that answers 429 or 503 is asked once
 more, after its `Retry-After` (two minutes at most), and a second refusal ends the resolution as
 `repository-unavailable`. A receipt says what left the machine (`fetch.outside`: files and bytes, not counting
@@ -562,6 +559,56 @@ The first real request is S48's
 by [`readiness_gate.py`](../verification/merged-pr-links/s01-s50/maven-war/readiness_gate.py) beside it.
 
 ## Setup as a tool
+
+### One setup across a whole brief
+
+Use `python3 llm-dlc/tools/brief_queue.py batch submit ENTRY setup all FILE` for the pin and task
+manifests of the shared request. The command checks per-position source and resource limits, registers
+the same manifest digest at each position and records only that position's job IDs. The frozen generation
+includes profile repositories, Ivy URLs and input repositories. These limits confer no source grants.
+The clock counts the union of actual job execution intervals. `setupClient` selects the setup provider.
+
+A new pin writes `pin-snapshots/INPUTS/pins-JOB.json`. Historical recovery checks its original collector
+digest first. Older outputs fall back to their Git history. Pin estimates use 512 MiB and one to two
+minutes for ordinary cases, with larger estimates and limits for cold or large batches. An input rebuild
+defaults to two GiB and five minutes. Override these with `pinResources` and `rebuildResources`.
+
+### Reusing a pinned build
+
+An optional `reuseReceipts` array in the request binds one earlier task per row. Each row has `case`, `task`,
+`key`, `sha256` of the original receipt file, `repo` (the source URL), `role` (`parent`, `fix` or
+`rebuild:SOURCE`), `commit`, `jdk` and `toolDigest` (`setup.tool_digest(operation)`). The source record must
+identify the original job and bundle. Both pins and the task’s executable inputs have to match. A changed
+template or scope needs its own resolution. The lock and record carry the original job. A manifest omits
+these rows. If every row is reused, run `record` directly. The dispatcher rechecks the lock at handoff.
+
+A plain pin can replace `revisions` with `"refs":{"release":{"tag":"v1"},"old":{"branch":"main","at":"2026-01-01T00:00:00Z"}}`.
+The job records the resolved commits and checks tag and commit signatures. The template uses immutable
+`fix` and `parent` commit IDs. An exact runtime can name its own `jdkId` alongside another patch of the same
+feature. A missing JDK is installed by the pin job from the checksum-verified archive, with its release and
+tree bound to the lock. Historical requests can still use `hold-jdks`.
+
+Template options include `attachedClassifiers`, `classpathScopes` (runtime, compile, test), `effectivePom`,
+`activeProfiles`, `keepMavenPlugins`, `pluginReports` (workspace-relative globs), `failsafe`, `testTasks`,
+and `consumerCheck` (true or an object with `coordinates` and optional `exclusions`). Each Maven consumer
+has its own installation repository and a generated POM. Gradle `inspectConfigurations` takes configuration
+names and detached closures such as `{"name":"probe","dependencies":["g:a:1"]}`. Request `runtime: true`
+to also keep the default scope. Use `classpath.py write --scope test --classifier tests` for the test closure.
+
+
+
+A resolution runs on the newest active asking commit carrying the operation. To reproduce a specific tree use
+`resolve KEY --again --source REV`. A resolution resubmission preserves its source unless the submitter uses
+`--refresh-source` or supplies another `--revision`. In an isolated step the runner makes its installed
+`jj` and `rg` available in `/run/itl-tools`. Its own checkout stays outside the view. A step reading a Git
+alternate must list the alternate’s objects directory under `reads` or use an independent mirror. A step that
+needs jj metadata must declare the workspace and store it reads explicitly. The exported source alone has no
+working-copy metadata. Avoid taking a snapshot in a read-only store by using `jj --ignore-working-copy`.
+
+Unscoped test promises cover all the task’s steps. Only the final step checks the reports written since job
+start under its output folder. Use `byStep` for distinct named populations. A task allowing parent failures
+still executes the parent. Its fix must supply the required passing tests.
+
 
 | Setup capability | Evidence and boundary |
 | --- | --- |
@@ -675,8 +722,8 @@ edited. Its entries:
   sent on to the release's page, and the tag in that address is the release (`.../releases/tag/jdk-26.0.1%2B8`), so
   nothing is asked of a source the machine does not already allow. An early-access build, or another version's
   release, is a problem of the pin and never taken. A pin that cannot learn a tool's address writes an entry that
-  says why (`unresolved`), and the lock is blocked with that reason. A resolution fetches it into the task's view,
-  and the step that unpacks it checks its `release` file against the release the lock names. `hold-jdks` unpacks a
+  says why (`unresolved`), and the lock is blocked with that reason. The pin job installs new template JDKs by digest.
+  For historical requests a resolution fetches the archive into the task view. `hold-jdks` unpacks a
   fetched one under `~/.cache/in-the-loop/jdks/`, where the next `expand` finds it as one of the machine's JDKs,
   so that a later stage reads it as it reads any JDK: a folder pinned by its tree, with its `release`;
 - **a released input,** with its coordinates, its digests and the evidence that matched it.
@@ -705,7 +752,7 @@ and a `make_request.py` of its own and found the same things out from withheld l
 - **the repository's build profile,** [`profiles/OWNER/REPO.json`](profiles/README.md): the settings earlier
   setups found (Lucene's `.gradle/tmp` in the tree, Log4j 2's `-Dxml.skip=true` and the `java9` modules `-am`
   leaves out), each with its reason, the revisions it was seen at and the judgment that introduced it. The next
-  setup of the project starts from it and adds to it;
+  setup of the project starts from it and can propose changes;
 - **this machine's JDKs,** each by what its `release` file states. A JDK the build or a claim names is the
   machine's when the machine holds that release, and is otherwise asked for as a `jdk-distribution`. No JDK is
   offered to a build as another version, unless the case names the alias with a judgment call on record that says
@@ -772,8 +819,8 @@ ready and what may be relied on:
   not ready. A module counts as changed, for the jars kept and the scopes recorded, when the landing changed a
   production class of it **or a resource its jar packs** (`src/main/resources/`): Tika #3543 changed tika-core by
   its MIME registry alone, and the first replay of it kept neither that jar nor its scope;
-- **the step's own code is part of the operation** (`describes.templateSha256`, the digest of `case_task.py` when
-  `expand` wrote the case). A step that has learned to keep more is another operation and is resolved again; a
+- **the step's own code is part of the operation** (`describes.templateSha256`, the digest of executable syntax reachable in
+  the selected mode and of the archive and release helpers). A step that has learned to keep more is another operation and is resolved again; a
   request that is not expanded again keeps its operations and their receipts;
 - **a Gradle project's name,** where the build does not name its projects as their folders (`gradleProject` in a
   profile's setting: Micronaut Core's standardized names make the project of the folder `X` `:micronaut-X`), and
@@ -820,7 +867,9 @@ that names a `module` needs no `runtime.json` for its class path at all
 ([`project_worker.py`](../llm-dlc/tools/project_worker.py), `scoped`). A receipt whose task kept no closure says
 what to ask for.
 
-**A setting that made a task ready goes into the profile, in the commit of the record that shows it.** A
+**A setup proposes profile changes.** Keep a list of complete proposed profiles in
+`profile-proposal.json` beside the request, or beside a reassessment’s comparison when reusing a request.
+`setup.py check` validates them. A subsequent product change reviews and promotes them in `jobs/profiles/`. A
 case may carry a setting of its own (`set` with `why`), and that is where a setup first tries one. Once it has
 made the task ready it is a fact about the repository: `setup.py record` flags every case-level setting that no
 profile holds, and a resolution that was given more memory than its task states, in the record (`unprofiled`, and
@@ -851,7 +900,7 @@ version, a nightly distribution) and no repository serves it for long:
   The lock records the choice as a revision of the case (`as`: `rebuild:SOURCE`, with `chosen`: the rule, the
   branch and where it stood, the time, and how many commits that state another version were passed over), with
   its tree and its signature like any pin. `expand` writes the task `rebuilt-inputs`
-  ([`rebuild.py`](rebuild.py)): each input built with `mvn install` behind the task's door, and what the builds
+  ([`rebuild.py`](rebuild.py)): each input built with `mvn install` or Gradle `publishToMavenLocal` behind its door, and what the builds
   installed, and nothing they downloaded, left as one tree in Maven's layout with an inventory of it
   (`rebuilt.json`). A resolution that ends ready keeps the tree by its digest in the runner's store
   (`produced/DIGEST`, an output declared `{"path", "tree": true}`), and its receipt says where. `setup.py tasks`
@@ -868,9 +917,7 @@ version, a nightly distribution) and no repository serves it for long:
 
 Either way the input is a **reconstruction** or a pinned unreleased build, not a release, and it is said where
 the evidence is used: the operation's `describes.rebuilt`, the setup record's row (`conditions`, and under what
-may not be relied on), the handoff, and the review itself (below). What this route does not do yet: a Gradle
-project as the input (the step rebuilds Maven projects), and two trees for one case where the parent's side
-names another version than the fix's.
+may not be relied on), the handoff, and the review itself (below). A single case still shares one reconstructed tree between its two pins.
 
 **What a review says of its setup.** A setup that turned a project's own verification off, changed files of the
 pin before the build, or built against a reconstruction says so in the review that uses it, not in its record
@@ -934,11 +981,9 @@ written, and holds each row's receipt to the role. A name is:
 | `missing` | no task of that name and no mapping | the setup is not complete |
 | `insufficient` | mapped to a task that is not ready or whose receipt falls short; a name a revision gave the plan whose receipt falls short; or ready with no record of what it built | the setup is not complete |
 
-`expand` writes each name as a task of its own for a case that uses the task template: the template's step on
-the same spec, at the level the roles need (`builds`, or `tests-run` for a role that runs tests where the
-template has tests), marked `describes.fromPlan`. It leaves a task the case wrote itself under the name as it
-is, writes none for a name the setup mapped, and for a case without the template says which names nothing
-serves (`planTasks.notWritten`). What a role needs of the task that serves it is read from the receipt, never
+The planner records an immutable `serves` mapping for roles that can use the same template operation.
+It preserves separate routing subjects and explicit tasks. Earlier copies carry `describes.fromPlan`.
+An unserved name is listed in `planTasks.notWritten`. What a role needs of the task that serves it is read from the receipt, never
 from the setup's word (`setup.falls_short`): the role's level at least; for `upstream-test`, tests that
 executed; for `observation`, `checker` and the route of an executable plan, an inventory of what each side built
 (`artifacts-SIDE.json`). That much is asked of every task, under the plan's own name too: `expand` writes a
@@ -963,10 +1008,8 @@ one release, as its `release` file states it; `compatible`: a feature version), 
 that uses the task template, the template is given each release that is pinned exactly as one of its own, beside
 any the case names itself (`jdkExact`, which stays as the case wrote it): the JDK is then a tool of the case, the
 lock pins its tree and every task of the case holds it. A release this machine does not hold is asked for as its
-publisher names it, without the `-LTS` a `release` file ends in; the plan's own words stay in `planPins`. Two
-releases of one feature version in one case are refused for that case alone, with whose the other one is (the
-case's own `jdkExact`, or another role of the same plan): `expand` writes the request's other cases, says the
-refused one under `refused`, and exits 1.
+publisher names it, without the `-LTS` a `release` file ends in; the plan's own words stay in `planPins`. Give different patch releases of one feature distinct `jdkId` values. Conflicting unnamed
+pins stop only that case. Compatible pins contribute the required feature to the tool list.
 
 `record` then holds each pin against the JDK the role will run on, read as the handoff and the gate read it
 (`setup.runtime_stops`):

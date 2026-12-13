@@ -169,6 +169,56 @@ NESTED = ["m2/g/nested-tool/2.0/nested-tool-2.0.jar", "m2/g/nested-tool/2.0/nest
 
 
 class Paths(unittest.TestCase):
+    def test_local_hits_and_another_path_progress_while_a_download_is_blocked(self):
+        from concurrent.futures import ThreadPoolExecutor
+        started, release = threading.Event(), threading.Event()
+        calls = []
+        def get(path):
+            calls.append(path)
+            if path == "slow":
+                started.set()
+                release.wait(2)
+            return {"status":"absent"}
+        with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(max_workers=4) as pool:
+            (Path(tmp) / "local").write_text("hit")
+            proxy = door.Door([Path(tmp)], upstream=get)
+            pending = pool.submit(proxy.find, "slow")
+            try:
+                self.assertTrue(started.wait(.5))
+                duplicate = pool.submit(proxy.find, "slow")
+                self.assertEqual(pool.submit(proxy.find, "local").result(.5)["status"], 200)
+                self.assertEqual(pool.submit(proxy.find, "other").result(.5)["status"], 404)
+                self.assertFalse(pending.done())
+            finally:
+                release.set()
+            self.assertEqual(duplicate.result(), pending.result())
+            self.assertEqual(calls, ["slow","other"])
+
+    def test_only_verified_gradle_cache_entries_survive_the_fetch(self):
+        import zipfile
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source, offline = root / "fetch", root / "offline"
+            dist = source / "gradle-dist-7-bin"
+            (dist / "gradle-7/bin").mkdir(parents=True)
+            (dist / "gradle-7/bin/gradle").write_text("launcher")
+            with zipfile.ZipFile(root/"gradle-7-bin.zip","w") as f:
+                f.writestr("gradle-7/bin/gradle","launcher")
+            logic = source/"itl-build-logic-case-fix"
+            logic.mkdir()
+            (logic/("a"*32)).write_text("compiled")
+            (logic/"state.lock").touch()
+            (source/"outputs").mkdir()
+            operation = {"describes":{"template":"jobs/case_task.py"},"pinned":[{"path":"gradle-7-bin.zip"}]}
+            summary = {"refused":[],"unverifiable":[]}
+            self.assertFalse(readiness.keep_gradle_cache(source, offline, operation, root, {**summary,"unverifiable":["x"]}))
+            saved = readiness.keep_gradle_cache(source,offline,operation,root,summary)
+            self.assertEqual([s["files"] for s in saved],[1,1])
+            self.assertFalse((offline/"outputs").exists())
+            self.assertFalse((offline / logic.name / "state.lock").exists())
+            self.assertEqual((offline / logic.name / ("a"*32)).stat().st_mode & 0o222, 0)
+
+
     def test_a_request_is_a_path_of_a_repository_or_it_is_refused(self):
         self.assertEqual(door.clean("/g/a/1.0/a-1.0.pom?x=1"), "g/a/1.0/a-1.0.pom")
         self.assertEqual(door.clean("/g/a%20b/1.0/a.pom"), "g/a b/1.0/a.pom")
@@ -608,6 +658,29 @@ class BehindADoor(fixture.NestedBuild):
         self.assertEqual([(r["missing"], r["result"], r["door"]["paths"]) for r in receipt["rounds"]],
                          [(["g:stage-one:1.0"], "failed", 0), (["g:nested-tool:2.0"], "failed", 0), ([], "passed", 0)])
         self.assertEqual({f["phase"] for r in receipt["rounds"] for f in r["fetched"]}, {"before round 2", "before round 3"})
+
+    @cost("tool")
+    def test_one_offline_round_identifies_all_three_missing_vouchers(self):
+        paths = [f"g/lib/{n}/lib-{n}.pom" for n in range(3)]
+        for path in paths:
+            self.publish(path, path.encode(), checksum=False)
+        script = """import urllib.request, urllib.error, os
+missing = []
+for path in %r:
+    try:
+        urllib.request.urlopen(os.environ['ITL_READINESS_DOOR']+path, timeout=3).read()
+    except urllib.error.HTTPError:
+        missing.append(path)
+raise SystemExit(bool(missing))
+"""
+        (self.cwd / "three.py").write_text(script % paths)
+        operation = self.operation(door={},pinned=[],outputs=[],task={"steps":[{"name":"three", "run":"python3 three.py"}]})
+        receipt = self.resolve(operation)
+        self.assertEqual(receipt["outcome"], "unverifiable", receipt.get("why"))
+        self.assertEqual(len(receipt["rounds"]),1)
+        self.assertEqual([r["url"] for r in receipt["unvouched"]], [self.url+p for p in paths])
+        self.assertEqual([r["path"] for r in receipt["rounds"][0]["misses"]], paths)
+        self.nothing_published(receipt)
 
     def test_a_file_nothing_vouches_for_reaches_the_tool_in_the_fetch_run_and_is_never_published(self):
         self.publish("g/unsigned/1.0/unsigned-1.0.pom", b"<project>with no checksum beside it</project>\n", checksum=False)

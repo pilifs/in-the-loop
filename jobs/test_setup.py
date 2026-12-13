@@ -206,6 +206,22 @@ class TheRequestAndTheRecord(unittest.TestCase):
         released = {"id": "released:S16:g:a:1", "kind": "released-input", "case": "S16", "coordinates": "g:a:1"}
         self.assertTrue(any("'evidence' is a required property" in line for line in setup.lock_problems(lock(entries=[released]))))
 
+    def test_staged_and_collected_outputs_follow_the_job_across_workspaces(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            runner = {"runner": {"elsewhere": {"root": tmp}}}
+            stale = {"state": "queued", "id": "20261213-test"}
+            result = Path(tmp) / "verification/.state/results" / stale["id"] / "result.json"
+            result.parent.mkdir(parents=True)
+            result.write_text(json.dumps({"id": "another", "status": "passed"}))
+            self.assertEqual(setup.settled_job(stale, runner), stale)
+            result.write_text(json.dumps({"id": stale["id"], "status": "failed"}))
+            job = setup.settled_job(stale, runner)
+            self.assertEqual((job["state"],job["result"]["where"],job["result"]["status"]), ("finished","staged-elsewhere","failed"))
+            saved = {**stale, "state":"recorded-elsewhere", "result":{"where":"other-head","commit":"a"*40}}
+            with unittest.mock.patch.object(setup, "shown", return_value=result.read_bytes()):
+                job = setup.settled_job(saved, runner)
+                self.assertEqual((job["state"],job["result"]["status"],job["result"]["commit"]), ("collected","failed","a"*40))
+
     def test_a_tasks_job_needs_its_readiness_runs_with_no_network_and_promises_its_tests(self):
         asked = request()
         with unittest.mock.patch.object(setup, "ROOT", Path("/nowhere")):
@@ -215,7 +231,9 @@ class TheRequestAndTheRecord(unittest.TestCase):
         job = row["override"]
         self.assertEqual((manifest["batch"], manifest["created"], row["row"], job["purpose"], job["needs"], job["environment"]),
                          ("made-up", asked["created"], "S48-landed-tests", "test", [{"readiness": plan[0]["key"]}], {"network": "none"}))
-        self.assertEqual([s["promises"] for s in job["steps"]], [{"tests": {"reports": ["**/TEST-*.xml"], "min": 1}}] * 2)
+        self.assertNotIn("promises", job["steps"][0])
+        self.assertEqual(job["steps"][1]["promises"], {"tests": {"reports": ["verification/setups/made-up/out/S48/landed-tests/**/TEST-*.xml"],
+                                                               "aggregate": True, "min": 1}})
         self.assertEqual(job["outputs"], ["verification/setups/made-up/out/S48/landed-tests/tests.json"])
         self.assertIn('export ITL_READINESS_OUT="$PWD/verification/setups/made-up/out/S48/landed-tests" && bash task.sh fix', job["steps"][0]["run"])
 
@@ -760,6 +778,16 @@ class WhatThePinJobFinds(Fixture):
 
     @cost("tool")
     def test_a_pull_request_names_its_revision_where_the_mirror_has_its_ref_and_nowhere_else(self):
+        asked = self.request()
+        known = self.git("rev-parse", "main", cwd=self.mirror).strip()
+        self.git("tag", "release-one", known, cwd=self.mirror)
+        asked["cases"][0].pop("revisions",None)
+        asked["cases"][0]["refs"] = {"fix":{"tag":"release-one"},"parent":{"branch":"main","at":"2099-01-01T00:00:00Z"}}
+        self.assertEqual(setup.problems(asked),[])
+        pinned = self.pin(asked)
+        self.assertEqual(pinned["problems"],[])
+        entry = next(e for e in pinned["entries"] if e.get("commit") == known and e["kind"] == "revision")
+        self.assertEqual({s["as"] for s in entry["cases"]},{"fix","parent"})
         self.git("update-ref", "refs/pull/7/head", self.fix, cwd=self.mirror)
         asked = self.request()
         asked["cases"][0].pop("revisions")
@@ -1153,6 +1181,9 @@ class ASetupThroughThePipeline(Fixture):
         out = self.run_queue("the pin job of the setup")
         pin_job, = json.loads((self.repo.dir / "verification/batches/made-up-pin.json").read_text())["rows"].values()
         self.assertIn(f"{pin_job['current']}: passed", out)
+        pinned = self.repo.dir/"verification/.state/results"/pin_job["current"]/"outputs/verification/setups/made-up"
+        snapshot, = (pinned/"pin-snapshots").glob("*/pins-*.json")
+        self.assertEqual(snapshot.read_bytes(), (pinned/"pins.json").read_bytes())
         self.assertTrue(any(p.endswith("tool-3.tar.gz.sha256") for p in Quiet.seen))        # the job asked for the publisher's checksum; no command did
         # The lock, composed from what the job wrote (its result is not collected yet: it is read where it is).
         with self.fetching_nothing():
@@ -1253,8 +1284,14 @@ class ASetupThroughThePipeline(Fixture):
         self.assertIn("is pinned by its id alone: unsigned", page["rely"])
         # Mid-proof: the domain agent's work on the same case reaches a task the setup never ran. It says the case,
         # the task and what it is missing; that is one more operation of the same request, and one more job that waits.
-        again = '{"name": "read-twice", "level": "builds", "steps": [{"name": "read", "run": "bash build.sh && cp \\"$ITL_READINESS_OUT/built.txt\\" \\"$ITL_READINESS_OUT/twice.txt\\""}], ' \
-                '"outputs": [{"path": "twice.txt"}], "describes": {"harness": "the second reading"}}'
+        # One unscoped promise spans the two steps. Each writes one test to the task's own output folder.
+        first = 'bash build.sh && cp "$ITL_READINESS_OUT/built.txt" "$ITL_READINESS_OUT/twice.txt"'
+        def report(side):
+            return f"""echo '<testsuite name="{side}"><testcase classname="Example" name="{side}"/></testsuite>' > "$ITL_READINESS_OUT/TEST-{side}.xml" """
+        again = json.dumps({"name":"read-twice","level":"tests-run",
+                            "steps":[{"name":"read","run":first+" && "+report("fix")},{"name":"repeat","run":report("parent")}],
+                            "tests":{"min":2,"reports":["TEST-*.xml"]},"outputs":[{"path":"twice.txt"}],
+                            "describes":{"harness":"the second reading"}})
         with self.fetching_nothing():
             self.setup("add", "request.json", "--case", "S48", "--task", again, "--missing", "the harness's second reading, which the setup never ran",
                        "--by", "the domain agent of the made-up run")
@@ -1281,7 +1318,8 @@ class ASetupThroughThePipeline(Fixture):
         with self.fetching_nothing():
             self.setup("record", "request.json", "--into", "SETUP.md")
         page = setup.sections((self.repo.dir / "SETUP.md").read_text())
-        self.assertIn("S48: read-twice at `builds`", page["asked"])
+        self.assertIn("S48: read-twice at `tests-run`", page["asked"])
+        self.assertEqual(self.store.receipt(more["tasks"][1]["key"])["offline"]["evidence"]["executed"],2)
         self.assertIn("Asked by the domain agent of the made-up run, for want of: the harness's second reading, which the setup never ran", page["asked"])
         self.assertEqual(len(json.loads((self.repo.dir / "verification/setups/made-up/setup-record.json").read_text())["ready"]), 2)
         self.assertEqual((self.repo.dir / "SETUP.md").read_text().count("## Setup record"), 1)

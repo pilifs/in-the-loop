@@ -8,6 +8,12 @@ writes a case from the task template, and [`../case_task.py`](../case_task.py) a
 | Key | What it says |
 |---|---|
 | `tool`, `jdk` | the build tool, and the feature version of the JDK it runs on, where the pin's own tree does not say |
+| `base`, `defaultTests` | Build subdirectory and test selectors used when a change has no landed test. |
+| `buildOnlyTasks`, `testTasks`, `failsafe` | Gradle tasks for build-only or test execution and Maven integration tests. |
+| `keepMavenPlugins`, `pluginReports` | Maven checks that must run and their output globs. |
+| `attachedClassifiers`, `classpathScopes`, `inspectConfigurations` | Additional attached JARs, Maven scopes and named or detached Gradle configurations. |
+| `jdkRules` | Ordered rules with a `when` object and `jdk`. A case’s explicit JDK wins. Conditions can use `pomMatches`, `gradleMatches`, `branchMatches` and `jdkFeature`. Supply `branch` when branch selection matters. |
+| `rebuildResources` | CPU, memory and duration overrides for a reconstruction. |
 | `layout` | where the project's sources are when they are not under `src/main/java` and `src/test/java`: `main` and `test`, each an expression over a changed file's path with two groups (the module's folder, the class's path), optionally `names` (an expression a test class's simple name matches, where the project's are not named as Surefire's defaults take them: a Spock `*Spec`), and the `reason` |
 | `toolchains` | JDK feature versions the build selects beside the ones the template reads from the pin (a Maven `jdkToolchain` or toolchains plugin, Gradle's daemon JVM criteria, and the toolchain the build's own logic names in the build script of `buildSrc` or of a build the settings include) |
 | `repositories` | repositories the project's own build resolves from, asked after the request's `resolveFrom` |
@@ -34,8 +40,10 @@ pin, are recorded by the step as facts of the build that ran, and the review tha
 a door staged no signature, and gRPC's deleted a line of `settings.gradle`, because r8's repository serves no
 checksum: `ivy`, `pins` and the door's staging of signatures answer those, and both settings are gone.
 
-To add one: put the setting in with its reason and where you saw it, in the same commit as the setup record that
-shows the withheld receipt it answers. `python3 jobs/setup.py expand REQUEST` refuses a profile that states no reason.
+Setup phases leave `jobs/` unchanged. Save a JSON list of complete candidate profiles as `profile-proposal.json`
+beside a new request or beside the reassessment’s comparison for a reused request. Include reasons, revisions
+and judgments. `setup.py check` checks the proposal with `template.profile_problems`. The product phase reviews
+the evidence and promotes accepted profiles here. `python3 jobs/setup.py expand REQUEST` refuses a profile that states no reason.
 A setting that turns out wrong is taken out with a commit that says why, like any other change.
 
 **A setting that made a task ready belongs here, not in the case.** A case's own `set` is where a setup first tries

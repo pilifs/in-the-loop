@@ -1271,6 +1271,14 @@ def disk_free(runner):
     return least
 
 
+def readiness_roots(runner, access="ordinary"):
+    """Routed operations and historical jobs can coexist on the same runner."""
+    yield Path(runner["readiness_dir"]).expanduser()
+    if router := storage.Router.from_runner(runner):
+        router.verify()
+        yield router.confined(f"inputs/{storage.name(access)}/readiness")
+
+
 def job_disk_folders(runner, job, attempt_folder):
     """The folders whose size is a job's disk use while it runs: its attempt's (the export its steps run in, the
     logs, the views laid for it), and for a resolution job what its resolver writes in the readiness store for the
@@ -1278,10 +1286,14 @@ def job_disk_folders(runner, job, attempt_folder):
     knows before the resolver makes it, so they are looked for at each sample)."""
     folders = [Path(attempt_folder)]
     if workload_name(job) == "resolution":
-        store = Path(runner["readiness_dir"])
-        for key in (job.get("labels") or {}).get("readiness") or []:
-            for part in ("work", "staging"):
-                folders += sorted((store / part).glob(f"{str(key)[:16]}-*"))
+        access = storage.worker_access(batch.assembly_records.identity(job))
+        stores = list(readiness_roots(runner, access))
+        if runner.get("data_root"):
+            stores.append(Path(runner["data_root"]).expanduser())
+        for store in stores:
+            for key in (job.get("labels") or {}).get("readiness") or []:
+                for part in ("work", "staging"):
+                    folders += sorted((store / part).glob(f"{str(key)[:16]}-*"))
     return folders
 
 
@@ -2270,6 +2282,17 @@ class Runner:
                          "reads": reads,
                          "resolvedBy": receipt.get("resolvedBy"),
                          **({"downloadWaitSeconds": receipt["fetch"]["downloadWaitSeconds"]} if "downloadWaitSeconds" in (receipt.get("fetch") or {}) else {})})
+            if operation["describes"].get("revisionInputs"):
+                tree = next((row.get("tree") for row in receipt["offline"]["outputs"] if row.get("tree")), None)
+                if not tree or not tree.get("kept"):
+                    raise storage.Held("resolution did not retain the rebuilt inputs")
+                path = storage.host_path(tree["kept"])
+                if router:
+                    router.declared_read(tree["kept"], access, digest=tree["sha256"])
+                if readiness.read_digest(path)[0] != tree["sha256"]:
+                    raise storage.Held("rebuilt tree differs from the offline receipt")
+                entry.setdefault("readonly", []).append(str(path))
+                laid[-1]["tools"].update(ITL_REBUILT_TREE=str(path), ITL_REBUILT_DIGEST=tree["sha256"])
             at = readiness.door_of(operation)
             if at:
                 # The operation's task was proved behind a door, closed: this job's steps get the same one, at the
@@ -3122,7 +3145,8 @@ def sources_not_allowed(config, key, operation):
     allow, local = config["runner"]["fetch_allow"], config["runner"]["fetch_local"]     # the settings' own word for "this machine"
     mode = readiness.unlisted_mode(operation) if (operation or {}).get("fetch", {}).get("unlisted") else config["runner"]["fetch_unlisted"]
     lacking = readiness.not_allowed(operation, allow, local, config["runner"].get("fetch_replace") or {}, mode=mode) if operation else []
-    receipt = readiness.Store(config["runner"]["readiness_dir"]).receipt(key) or {}
+    access = ((operation or {}).get("storage") or {}).get("access", "ordinary")
+    receipt = readiness.Store(config["runner"]["readiness_dir"], storage.Router.from_runner(config["runner"]), access).receipt(key) or {}
     if receipt.get("outcome") == "unauthorized-source" and receipt.get("asked") and receipt["asked"] not in [a["url"] for a in lacking]:
         try:
             readiness.authorise(receipt["asked"], allow, local=local, mode=mode)
@@ -3138,10 +3162,10 @@ def proposed_sources(config=None):
     and the first address. A person answers with `sources allow FOLDER`; until then each stays proposed."""
     config = config or load_config(None)
     allow, local = config["runner"]["fetch_allow"], config["runner"]["fetch_local"]
-    folder = Path(config["runner"]["readiness_dir"]).expanduser() / "receipts"
+    files = [path for store in readiness_roots(config["runner"]) for path in sorted((store / "receipts").glob("*.json"))]
     found = {}
     # A resolution's receipts in the machine's store, and a pin job's pins in the checkout (a mirror it cloned).
-    for path in [*(sorted(folder.glob("*.json")) if folder.is_dir() else []), *sorted((ROOT / "verification/setups").glob("*/pins.json"))]:
+    for path in [*files, *sorted((ROOT / "verification/setups").glob("*/pins.json"))]:
         try:
             receipt = json.loads(path.read_text())
         except (OSError, ValueError):
@@ -3291,7 +3315,14 @@ def cmd_resolve(args):
         # The job that asks may have been committed in another workspace, and its operation with it: it is then read
         # at that job's commit (a row's `source`) or at the queue's head, and written here, so that the commit which
         # admits the resolution job carries what it resolves.
-        asking = [j.get("source") for j in view["jobs"] if j["id"] in request["wantedBy"] and isinstance(j.get("source"), str)]
+        consumers = [j for j in reversed(view["jobs"]) if j["id"] in request["wantedBy"]
+                     and not j.get("supersededBy") and j["state"] != "superseded"]
+        forced = getattr(args, "source", None)
+        asking = [resolve(forced)] if forced else list(dict.fromkeys(
+            j["source"] for j in consumers if isinstance(j.get("source"), str)))
+        if not consumers and not forced:
+            skipped.append({"key": key, "why": "no active consumer requests this operation"})
+            continue
         operation = request_operation(key, [*asking, *view["snapshot"]["queueHeads"]])
         if operation is None:
             skipped.append({"key": key, "why": f"{path.relative_to(ROOT)} cannot be read here, nor at the commit of a job that asks: "
@@ -3330,7 +3361,11 @@ def cmd_resolve(args):
                 continue
             if isinstance(candidate, dict) and readiness.key(candidate) == key:
                 source = revision
+                operation = candidate
                 break
+        if asking and not source:
+            skipped.append({"key": key, "why": "the selected source does not contain this operation"})
+            continue
         job = ordered({
             "schema": JOB_SCHEMA_V2, "id": new_id(f"resolve {key[:12]} {operation.get('title') or ''}", at), "title": title,
             **({"source": {"revision": source}} if source else {}),
@@ -3347,7 +3382,8 @@ def cmd_resolve(args):
             "steps": [{"name": "resolve", "phase": "resolve",
                        "run": f"python3 jobs/readiness.py resolve {readiness.FOLDER}/{key}.json --receipt {readiness.FOLDER}/receipts/{key}.json"}],
             "outputs": [{"path": f"{readiness.FOLDER}/receipts/{key}.json", "required": False, "consumer": "the record of the resolution"}]})
-        for requesting in request["wantedBy"]:
+        for consumer in consumers:
+            requesting = consumer["id"]
             request_path = layout.find_job(ROOT, requesting)
             original = json.loads(request_path.read_bytes()) if request_path and request_path.is_file() else {}
             if not original and source:
@@ -3358,6 +3394,7 @@ def cmd_resolve(args):
                 job["labels"]["proof-operation"] = [key]
                 job["priority"] = 20 if scope["producer"].endswith("-brief") else 10
                 break
+        stamp_format(job)
         wrong = validate(job, "job.schema.json")
         if wrong:
             skipped.append({"key": key, "why": "the resolution job would not be valid: " + "; ".join(wrong[:3])})
@@ -5783,7 +5820,8 @@ def cmd_resubmit(args):
     job["id"] = new_id(job["title"], at)
     job["supersedes"] = args.id
     job["submitted"] = submitted_by(args, at, job.get("submitted"))
-    job.pop("source" if is_v2(job) else "revision", None)
+    if workload_name(job) != "resolution" or getattr(args, "refresh_source", False):
+        job.pop("source" if is_v2(job) else "revision", None)
     if args.revision and is_v2(job):
         job["source"] = {"revision": args.revision}
     elif args.revision:
@@ -5933,6 +5971,7 @@ def main(argv=None):
 
     p = sub.add_parser("resolve", help="write a resolution job for each readiness request nothing answers (the watcher admits it by committing)")
     p.add_argument("keys", nargs="*", help="only these keys (or their first characters)")
+    p.add_argument("--source", metavar="REV", help="use this commit if it contains the exact operation")
     p.add_argument("--again", action="store_true", help="with keys: resolve them once more, whatever their receipt says")
     p.add_argument("--state-dir")
     p.add_argument("--rev")
@@ -6079,7 +6118,9 @@ def main(argv=None):
 
     p = sub.add_parser("resubmit", help="a new job from an old one, with other resources")
     p.add_argument("id")
-    p.add_argument("--revision")
+    source = p.add_mutually_exclusive_group()
+    source.add_argument("--revision")
+    source.add_argument("--refresh-source", action="store_true", help="release a resolution's source pin and use the new submission commit")
     p.add_argument("--drop", action="append", metavar="FIELD", help="take a word out of the new job, by its path (resources.disk): one the runner at "
                    "work does not know; repeatable. What the job is (its steps, its outputs, its needs) cannot be dropped")
     resources(p)

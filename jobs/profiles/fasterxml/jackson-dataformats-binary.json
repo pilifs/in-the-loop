@@ -1,0 +1,28 @@
+{
+  "schema": "itl-build-profile/v1",
+  "repository": "fasterxml/jackson-dataformats-binary",
+  "settings": [],
+  "tool": "maven",
+  "jdk": 21,
+  "inputRepositories": [
+    {
+      "repository": "github.com/fasterxml/jackson-bom",
+      "provides": [
+        "tools.jackson:jackson-bom",
+        "tools.jackson:jackson-base"
+      ],
+      "evidence": "Jackson Core #1772 rebuilt-inputs, 204a5f43292d"
+    },
+    {
+      "repository": "github.com/fasterxml/jackson-core",
+      "provides": [
+        "tools.jackson.core:jackson-core"
+      ],
+      "evidence": "proof-backlog-sweep, Jackson Databind #6048 input lock"
+    }
+  ],
+  "repositories": [
+    "https://central.sonatype.com/repository/maven-snapshots/"
+  ],
+  "note": "Binary #905 needs the Avro module and its matching Jackson dependencies. Rebuild expired snapshots at the chosen repository revisions."
+}

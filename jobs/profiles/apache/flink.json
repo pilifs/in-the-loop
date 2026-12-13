@@ -1,0 +1,23 @@
+{
+  "schema": "itl-build-profile/v1",
+  "repository": "apache/flink",
+  "settings": [],
+  "tool": "maven",
+  "jdk": 21,
+  "repositories": [
+    "https://maven.repository.redhat.com/ga/"
+  ],
+  "content": [
+    {
+      "repository": "https://maven.repository.redhat.com/ga/",
+      "groups": [
+        "org.codehaus.jackson:jackson-mapper-asl"
+      ],
+      "reason": "Both pinned Flink root POMs name Red Hat GA for jackson-mapper-asl 1.9.14.jdk17-redhat-00001.",
+      "seenAt": [
+        "f63fac7fed3ca011ee0c58958695a0af7697f832"
+      ],
+      "judgment": "vf128-wrapper-readiness judgment on Flink's Jackson mapper"
+    }
+  ]
+}

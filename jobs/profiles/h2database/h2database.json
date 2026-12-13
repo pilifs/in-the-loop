@@ -9,5 +9,15 @@
     "duration": "90m"
   },
   "timeout": 7200,
-  "settings": []
+  "settings": [],
+  "base": "h2",
+  "defaultTests": [
+    "org.h2.test.TestAllJunit"
+  ],
+  "layout": {
+    "main": "^(?:(.*)/)?src/main/(?:java/)?(.+)\\.java$",
+    "test": "^(?:(.*)/)?src/test/(?:java/)?(.+)\\.java$",
+    "names": "^TestAllJunit$",
+    "reason": "Only TestAllJunit is an executable Surefire test. Changes to TestBase classes need the default suite."
+  }
 }

@@ -4,6 +4,36 @@ Given a Java change, what should a caller see on the new revision, and what must
 
 Setup tool selection belongs to [the task template](jobs/template.py). The pin job reads wrapper URLs and checksums at the declared revisions, and the case step launches the pinned tool for each side. [Readiness](jobs/readiness.py) classifies the failing step’s build diagnostic and preserves dedicated fetch outcomes.
 
+[Resolution](jobs/pipeline.py) selects the newest active consumer that carries the operation and preserves
+that source on resubmission. [Setup](jobs/setup.py) scopes aggregate promises to the final step, carries
+unanswered pin proposals forward and validates `profile-proposal.json` for product review. Setup phases
+write proposals within their case or setup folder. Only product work changes shared build profiles.
+[Release matching](jobs/jdk.py) is shared by the planner, task and project gates. The queue checks a reused
+handoff before launching setup. A passing handoff writes the member’s setup page and advances through a
+`reuse-setup` event without a session. A refusal retains the ordinary setup path. The narrowed view includes
+the original batch maps and the routing index by digest. Reassessment judgments stay beside the comparison.
+[Setup commands and sandbox inputs](jobs/README.md#setup-as-a-tool)
+
+[Receipt reuse](jobs/setup.py) is explicit. A request names the source receipt, repository, role, commit,
+JDK and tool digest. Lock composition and the handoff reopen the original operation and its job. A rebuild
+shares a resolution only for the same input revisions, recipe, tools and access. The consumer checks the
+retained tree. The pin job can resolve dated branches and release tags, and installs a verified JDK distribution
+under its tree digest. [The template](jobs/template.py) fingerprints the selected build mode. Its
+[worker](jobs/case_task.py) records the requested classifiers and class paths. [Classpath selection](jobs/classpath.py)
+can choose a named scope and attached artifacts.
+
+The [door](jobs/door.py) coalesces concurrent reads of the same file. The [resolver](jobs/readiness.py)
+serializes external requests per host across workspaces, records all refused paths seen in a round and
+retains the original source URL for every file needing a digest. It can carry verified Gradle distributions
+and isolated build-logic cache entries across the fetch boundary. Project outputs still require a closed-door run.
+
+A [whole-brief setup](llm-dlc/tools/batch_commands.py) can submit one shared request with
+`brief_queue.py batch submit ENTRY setup all FILE`. Each position retains its own source allowance,
+job identities and elapsed execution intervals. Generation includes the sources of the pinned build
+profile. `setupClient` selects the setup provider. Handoff checks are scoped to each case and its role
+inputs. The setup planner records equivalent task names as checked mappings. The original pin output
+remains available by job ID and digest. [Setup contract](jobs/README.md#one-setup-across-a-whole-brief)
+
 ## The path the project is built around
 
 ```mermaid

@@ -40,12 +40,12 @@ The queue handover lock arbitrates an import against an internal start. Redelive
 
 ## Set up and prove
 
-Read the accepted generation and the original instructions for every assigned position. Through the setup skill, prepare the normal pin and task manifests for each case. Use the case's authorized sources and limits. Submit each prepared manifest with the case position so the runner can attribute it to this phase, including when several jobs overlap. A redelivered manifest returns the same job IDs. Record independent observations and preservation controls on their original pins. Publish each result through the ordinary project publisher.
+Read the accepted generation and the original instructions for every assigned position. Use the setup skill to prepare one request for the participating cases. Submit its pin and task manifests with `setup all`. The runner assigns each task to its case and the shared pin to every participating position. A request dedicated to one position may still use its number. The generation includes each project's profile sources, subject to the normal source rules. Set `setupClient` alongside `setup` and `setupEffort` to choose the setup phase's client, model and effort together. A redelivered manifest returns the same job IDs. Record independent observations and preservation controls on their original pins. Publish each result through the ordinary project publisher.
 
 ```sh
 python3 "$q" batch inspect "$directory" --position 2
-python3 "$q" batch submit library-batch setup 2 path/to/pin.manifest.json
-python3 "$q" batch submit library-batch setup 2 path/to/tasks.manifest.json
+python3 "$q" batch submit library-batch setup all path/to/pin.manifest.json
+python3 "$q" batch submit library-batch setup all path/to/tasks.manifest.json
 python3 "$q" project-setup "$url" --revision "$fix"
 python3 "$q" batch row library-batch setup 2 ready.json --after "$last_row_seal"
 python3 "$q" batch submit library-batch domain 2 path/to/job.manifest.json
@@ -59,7 +59,7 @@ The setup row has `state: ready` and a `handoff` reference. The domain row has `
 
 When every required row is accounted for, independent ready cases receive the complete setup handoff including its withheld rows. Set `"allReady": true` in the commission to block domain when any position is withheld. A wholly reused or withheld roster can finish with zero domain starts. The operator can deliver a materially changed input to an unfinished cleanly stopped phase with `python3 "$q" batch resume library-batch setup --input corrected-request.json --reason "The pinned build now includes the required module"`. The watcher checks the allowance and hold again. A provider-policy stop follows its existing operator procedure.
 
-The runner checks each admitted setup manifest against its saved request and the position's original source, time and spend allowance. If a stopped setup reaches its time limit, the watcher records the retired job IDs and the reason to reopen the position. An outstanding job can wake only the phase that still needs it.
+The runner checks each admitted setup manifest against its saved request and the position's original source, time and spend allowance. The execution allowance starts when a job starts. Queued gaps consume no time and concurrent intervals count once per position. If a stopped setup reaches its time limit, the watcher records the retired job IDs and the reason to reopen the position. An outstanding job can wake only the phase that still needs it.
 
 ## Enable ordinary admission
 

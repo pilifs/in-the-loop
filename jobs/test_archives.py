@@ -70,6 +70,10 @@ class TwoBuildsOfOneRevision(unittest.TestCase):
             out.writestr("g/A.class", b"one")
             out.writestr("g/A.class", b"another")
         self.assertIn("holds g/A.class twice", archives.identity(twice)["unreadable"])
+        with zipfile.ZipFile(twice, "w") as out, self.assertWarns(UserWarning):
+            out.writestr("META-INF/LICENSE", b"one")
+            out.writestr("META-INF/LICENSE", b"one")
+        self.assertEqual(len(archives.members(twice)),1)
         self.assertTrue(archives.is_archive("x/Y.JAR") and archives.is_archive(Path("a.zip")) and not archives.is_archive("a.pom"))
 
     def inventory(self, name, folder, with_entries=True, **renamed):

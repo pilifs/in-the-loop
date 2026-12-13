@@ -53,7 +53,14 @@ class OnFile(unittest.TestCase):
     def test_every_build_profile_on_file_is_one_and_each_setting_says_why_where_and_by_which_judgment(self):
         """VF-097 item 11: the settings three setups found in withheld logs lived in each setup's make_request.py."""
         files = sorted(template.PROFILES.glob("*/*.json"))
-        self.assertGreaterEqual(len(files), 10)
+        self.assertGreaterEqual(len(files), 37)
+        for bad in ({"jdk":"8"},{"base":"../bad"},{"testTasks":["/bad"]},{"attachedClassifiers":True},
+                    {"classpathScopes":["unknown"]},{"inputRepositories":[{"repository":"invalid"}]},
+                    {"inputRepositories": None}, {"jdkRules": 21}, {"jdkRules":[{"when":{}, "jdk":1}]},
+                    {"jdkRules":[{"when":{"pomMatches":"("},"jdk":8}]}):
+            self.assertTrue(template.profile_problems({"schema":template.PROFILE,"repository":"a/b",**bad}))
+        self.assertTrue(template.matches_build({"pomMatches":"artifact","gradleMatches":"plugins","branchMatches":"^3","jdkFeature":17},
+                         lambda n:"artifact" if n=="pom.xml" else "plugins","3.2.x",17))
         for path in files:
             repository = f"{path.parent.name}/{path.stem}"
             profile = template.profile_of(repository)       # raises on a profile that is not one
@@ -341,7 +348,10 @@ class ACaseOfTheTemplate(test_setup.Fixture):
         self.assertEqual(task["describes"]["spec"], {"path": f"{FOLDER}/cases/S48.json", "sha256": hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()})
         # The step's own code is part of what the operation describes: a step that changed is resolved again, and does
         # not meet the receipt of the step before (Tika #3543's replay, 2026-12-03).
-        self.assertEqual(task["describes"]["templateSha256"], hashlib.sha256((HERE / "case_task.py").read_bytes()).hexdigest())
+        self.assertEqual(task["describes"]["templateSha256"], template.behavior_digest("maven"))
+        allowed = self.asked(self.maven_fix, self.maven_parent, {"task": "landed-tests", "parentFailures": "allowed"})
+        protected = template.expanded(allowed, allowed["cases"][0], FOLDER, profiles=self.profiles)
+        self.assertEqual(protected["task"]["tests"]["reports"], ["reports/fix/**/TEST-*.xml"])
         self.assertEqual((task["level"], task["describes"]["profile"]), ("tests-run", {"repository": "made-up/app", "settings": ["skip-x"]}))
         # Each side's inventory of archives is an output whose receipt records every archive at both levels.
         self.assertEqual(task["outputs"], [{"path": "tests-fix.json"}, {"path": "artifacts-fix.json", "archives": True},
@@ -356,7 +366,7 @@ class ACaseOfTheTemplate(test_setup.Fixture):
                                                                    "why": "the brief's claims are about JDK 21.0.2+13", "tests": ["app:g.ATest"]})
         made = template.expanded(exact, exact["cases"][0], FOLDER, [], self.profiles)
         self.assertEqual((made["tools"][0], made["spec"]["jdk"], made["spec"]["tests"]),
-                         ({"id": "jdk-temurin-21.0.2-13", "kind": "jdk-distribution", "vendor": "temurin", "feature": 21, "version": "21.0.2+13", "as": "downloads/jdk-temurin-21.0.2-13.tar.gz"},
+                         ({"id": "jdk-temurin-21.0.2-13", "kind": "jdk-distribution", "vendor": "temurin", "feature": 21, "version": "21.0.2+13", "as": "downloads/jdk-temurin-21.0.2-13.tar.gz", "autoInstall": True},
                           "jdk-temurin-21.0.2-13", ["app:g.ATest"]))
         self.assertEqual(made["spec"]["settings"][-1], {"id": "this-case", "set": {"mavenFlags": ["-Dsurefire.toolchain.version=21"]}, "reason": "the brief's claims are about JDK 21.0.2+13"})
 
@@ -503,8 +513,8 @@ class ACaseOfTheTemplate(test_setup.Fixture):
             self.assertEqual(document["unprofiled"], flagged)
             page = setup.render(document)
             self.assertIn("**Not yet in a build profile:**", page)
-            self.assertIn("S48: its own setting is in no build profile (gradleFlags: -x :buildSrc:test): buildSrc's own tests fail offline. Put it into "
-                          "`jobs/profiles/made-up/app.json` with its reason, the revisions it was seen at and the judgment call, in the same commit as this record", page)
+            self.assertIn("S48: its own setting is in no build profile (gradleFlags: -x :buildSrc:test): buildSrc's own tests fail offline. Propose the change to "
+                          "`jobs/profiles/made-up/app.json` in `profile-proposal.json` with its reason, revisions and judgment", page)
             # Once the profile holds it, nothing is flagged and the page has no such part.
             profile = json.loads((self.profiles / "made-up/app.json").read_text())
             profile["settings"].append({"id": "skip-buildsrc-tests", "set": {"gradleFlags": ["-x", ":buildSrc:test"]}, "reason": "they fail offline",

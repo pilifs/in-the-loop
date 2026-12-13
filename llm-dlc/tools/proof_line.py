@@ -1228,6 +1228,10 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
         kind = row["stage"]
         scope = marker(entry, root, kind)
         run = scope["producer"]
+        if (kind == "setup" and not row.get("resume") and hasattr(api, "reuse_setup")
+                and api.run_state(root, run) == "none" and api.reuse_setup(root, data, entry)):
+            report["steps"].append(entry["name"] + " reused setup")
+            continue
         if why := budget.reserve(run, kind, policy):
             report["blocked"][entry["name"]] = why
             skipped.add((row["name"], row["due"]))
@@ -1486,7 +1490,11 @@ class HostBudget:
             raise ValueError(f"the view of the job queue does not hold the line of {run}'s workspace ({head[:12]}): its jobs "
                              f"cannot be told from none")
         mine = [j for j in cached[1].get("jobs") or [] if (j.get("labels") or {}).get("proof-producer") == [run]]
-        return jobs_of(mine, since, self.OUTSTANDING)
+        result = jobs_of(mine, since, self.OUTSTANDING)
+        running = {row["id"]:row["attempts"] for row in mine if row.get("attempts") and not row.get("supersededBy")}
+        if running:
+            result["attempts"] = running
+        return result
 
     def workspace_head(self, run):
         """The commit the run's workspace stands on, where its jobs are committed; None when the run names no

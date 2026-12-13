@@ -546,7 +546,7 @@ class AStep(unittest.TestCase):
         self.assertEqual((ran.returncode, record["tests"], record["buildExit"]), (0, 4, 0), ran.stdout + ran.stderr)
         args = call["args"]
         self.assertEqual((call["launcher"], call["home"], call["homeSeenBefore"]),
-                         (str(self.scratch / "gradle-dist-9.9.9/gradle-9.9.9/bin/gradle"), str(self.scratch / "gradle-home-app-1-fix"), False))
+                         (str(self.scratch / "gradle-dist-9.9.9-bin/gradle-9.9.9/bin/gradle"), str(self.scratch / "gradle-home-app-1-fix"), False))
         self.assertNotIn("--offline", args)
         self.assertEqual(args[args.index("-I") + 1], str(init))
         self.assertTrue(args[len(args) - 1 - args[::-1].index("-I") + 1].endswith("/preload.init.gradle"))      # the agent preload, for each test task

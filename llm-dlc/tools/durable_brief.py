@@ -79,7 +79,8 @@ SETTING_PATHS: dict[str, tuple[str, ...]] = {
     "generateCompactAt": ("settings", "phases", "generate", "compactAt"),
     "generateKind": ("settings", "phases", "generate", "kind"),
     "generatedBrief": ("settings", "phases", "generate", "generatedBrief"),
-    # Setup phase (4)
+    # Setup phase (5)
+    "setupClient": ("settings", "phases", "setup", "client"),
     "setup": ("settings", "phases", "setup", "model"),
     "setupEffort": ("settings", "phases", "setup", "effort"),
     "setupFirst": ("prompts", "setup", "inlineFirst"),
@@ -409,6 +410,7 @@ def extract_flat_settings(definition: dict) -> dict[str, str]:
 
     setup = phases.get("setup") or {}
     out["setup"] = "none" if not setup.get("enabled") else str(setup.get("model") or queue_settings.DEFAULTS["setup"])
+    out["setupClient"] = str(setup.get("client") or queue_settings.DEFAULTS["setupClient"])
     out["setupEffort"] = str(setup.get("effort") or queue_settings.DEFAULTS["setupEffort"])
 
     dom = phases.get("domain") or {}
@@ -588,7 +590,7 @@ def validate_definition(definition: dict, *, root: Path | None = None, check_pla
                     raise Problem(f"settings.phases.generate: {exc}") from None
             if phases["setup"].get("enabled") and flat["setup"] != "none":
                 try:
-                    agent_client.plan(run_record.SETUP_CLIENT, flat["setup"], flat["setupEffort"])
+                    agent_client.plan(flat["setupClient"], flat["setup"], flat["setupEffort"])
                 except agent_client.Problem as exc:
                     raise Problem(f"settings.phases.setup: {exc}") from None
             if phases["review"].get("enabled") and flat["review"] != "none":
@@ -876,7 +878,7 @@ def build_runtime_rules(flat: dict[str, str], *, members: dict | None = None) ->
             },
             "setup": {
                 "enabled": flat.get("setup", "none") != "none",
-                "session": {"rule": "new", "value": "new", "bindingPoint": "phase-start", "scope": {"client": run_record.SETUP_CLIENT}},
+                "session": {"rule": "new", "value": "new", "bindingPoint": "phase-start", "scope": {"client": flat.get("setupClient", run_record.SETUP_CLIENT)}},
             },
             "domain": {
                 "enabled": True,
@@ -1052,7 +1054,7 @@ def build(
                 },
                 "setup": {
                     "enabled": flat["setup"] != "none",
-                    "client": run_record.SETUP_CLIENT,
+                    "client": flat["setupClient"],
                     "model": flat["setup"],
                     "effort": flat["setupEffort"],
                 },
@@ -1535,7 +1537,7 @@ def _apply_settings_updates(definition: dict, updates: dict[str, str], *, origin
     })
     phases["setup"].update({
         "enabled": flat["setup"] != "none",
-        "client": run_record.SETUP_CLIENT,
+        "client": flat["setupClient"],
         "model": flat["setup"],
         "effort": flat["setupEffort"],
     })

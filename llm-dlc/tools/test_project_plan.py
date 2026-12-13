@@ -617,6 +617,8 @@ class ASetupLanding(Checkout):
         self.assertIn("did not verify", self.gate(result)["roleStops"]["observation"])
         inputs = [jdk["id"] for jdk in jdks]
         self.assertIsNone(project_environment.exact_task_jdk(request, JDK["id"], jdks, inputs[:1]))
+        compatible = {**request, "match":"compatible", "version":"25"}
+        self.assertEqual(project_environment.exact_task_jdk(compatible, JDK["id"], jdks, inputs), other["id"])
         self.assertIsNone(project_environment.exact_task_jdk({**request, "vendor": "another vendor"}, JDK["id"], jdks, inputs))
         twin = {**other, "id": "tool:other-25", "tree": {"sha256": "9" * 64}}
         with self.assertRaisesRegex(project_pr.Problem, "multiple pinned JDKs"):

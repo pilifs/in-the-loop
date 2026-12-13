@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-205300-setup-19-reuse-pin-pin-c8bec735",
+  "title": "Pin the inputs of the setup setup-19-reuse",
+  "description": "The pin job of the setup request verification/setups/setup-19-reuse/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. It reads what this machine holds and has no network.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "setup-19-reuse"
+    ]
+  },
+  "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+  "case": "pin",
+  "batch": {
+    "id": "setup-19-reuse-pin",
+    "row": "pin",
+    "work": "c8bec7358ca63489a28aeb3c265d3cf944f2735ff659cd47f6be042f247adc00"
+  },
+  "submitted": {
+    "by": "Brief 19",
+    "at": "2026-12-13T20:53:00Z"
+  },
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "5m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "pin",
+      "phase": "prepare",
+      "run": "python3 jobs/setup.py pin verification/setups/setup-19-reuse/request.json --run --out verification/setups/setup-19-reuse/pins.json --inputs 8430747da42ca028aa43c6b2f8075a075406f52c6d4ddc26fd27533e28011e92"
+    }
+  ],
+  "outputs": [
+    "verification/setups/setup-19-reuse/pins.json"
+  ]
+}

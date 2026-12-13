@@ -79,6 +79,8 @@ class InProcess(unittest.TestCase):
         self.assertIsNone(rebuild.stated_version(nested))
         own = "<project><parent><version>1</version></parent><artifactId>a</artifactId><version>2-SNAPSHOT</version></project>"
         self.assertEqual(rebuild.stated_version(own), "2-SNAPSHOT")
+        self.assertEqual(rebuild.stated_version("<project><version>$"+"{revision}</version><properties><revision>2-SNAPSHOT</revision></properties></project>"),"2-SNAPSHOT")
+        self.assertEqual(rebuild.gradle_version(["version=4.0-SNAPSHOT"]),"4.0-SNAPSHOT")
 
     def test_a_profile_pins_a_file_its_repository_serves_with_no_checksum_and_names_an_ivy_repository_each_with_its_reason(self):
         said = {"reason": "the build names it, and its repository serves no checksum", "seenAt": ["a" * 40], "judgment": "J1 of a made-up setup"}
@@ -251,9 +253,9 @@ class OnMadeUpRepositories(test_setup.Fixture):
         task = made["tasks"][0]
         self.assertEqual((task["name"], task["level"], task["outputs"]), (template.REBUILD, "builds", [{"path": "rebuilt.json"}, {"path": "rebuilt", "tree": True}]))
         self.assertEqual(task["steps"][0]["run"], f'python3 jobs/rebuild.py {FOLDER}/cases/S48.rebuild.json "$ITL_READINESS_OUT"')
-        self.assertEqual(task["describes"]["templateSha256"], hashlib.sha256((HERE / "rebuild.py").read_bytes()).hexdigest())
+        self.assertEqual(task["describes"]["templateSha256"], template.behavior_digest(template.REBUILD))
         # Its own job writes the inventory alone: the tree it builds is not a file of the checkout.
-        self.assertEqual((task["consumer"]["outputs"], "REBUILT_TREE_TO=/tmp/rebuilt" in task["consumer"]["steps"][0]["run"]), ([f"{FOLDER}/out/S48/{template.REBUILD}/rebuilt.json"], True))
+        self.assertEqual((task["consumer"]["outputs"], "jobs/rebuild.py --verify" in task["consumer"]["steps"][0]["run"]), ([f"{FOLDER}/out/S48/{template.REBUILD}/rebuilt.json"], True))
         spec = made["specs"][f"{FOLDER}/cases/S48.rebuild.json"]
         self.assertEqual((spec["schema"], spec["lock"], spec["inputs"]), ("itl-rebuild/v1", f"{FOLDER}/input-lock.json", [
             {"source": "input", "mirror": str(self.input_mirror), "version": "3.4.0-SNAPSHOT", "branch": "3.x", "provides": ["g:base"]}]))
@@ -265,7 +267,18 @@ class OnMadeUpRepositories(test_setup.Fixture):
         rebuilds = setup.operation_of(asked, asked["cases"][0], by_name[template.REBUILD], lock)
         self.assertIn(f"revision:input@{self.second}", rebuilds["lock"]["entries"])
         self.assertIn(str(self.input_mirror), rebuilds["reads"])
-        self.assertEqual((rebuilds["door"], rebuilds["describes"]["chosen"][0]["commit"]), ({"tools": ["maven"]}, self.second))
+        sibling = json.loads(json.dumps(rebuilds))
+        sibling["describes"].update(batch="sibling", case="another", revisions={"fix":"a"*40})
+        sibling["lock"]["file"] = "verification/setups/sibling/input-lock.json"
+        self.assertEqual(readiness.key(rebuilds),readiness.key(sibling))
+        sibling["describes"]["revisionInputs"][0]["commit"] = "b"*40
+        self.assertNotEqual(readiness.key(rebuilds),readiness.key(sibling))
+        rebuild.check_selection(spec, lock, rebuilds["describes"])
+        with self.assertRaisesRegex(rebuild.Stop, "selection changed"):
+            rebuild.check_selection(spec, lock, sibling["describes"])
+        with self.assertRaisesRegex(rebuild.Stop, "recipe changed"):
+            rebuild.check_selection({**spec,"jdk":"another"}, lock, rebuilds["describes"])
+        self.assertEqual((rebuilds["door"], rebuilds["describes"]["chosen"][0]["commit"]), (asked["cases"][0]["operation"]["door"], self.second))
         # Until that task is ready there is no tree to name: the case's other task is not asked for, and says why.
         with self.assertRaises(setup.Waiting) as waits:
             setup.operation_of(asked, asked["cases"][0], by_name["landed-tests"], lock)
@@ -280,7 +293,8 @@ class OnMadeUpRepositories(test_setup.Fixture):
         digest = readiness.read_digest(tree)[0]
         receipt = self.dir / readiness.FOLDER / "receipts" / f"{readiness.key(rebuilds)}.json"
         receipt.parent.mkdir(parents=True)
-        receipt.write_text(json.dumps({"schema": readiness.RECEIPT, "key": readiness.key(rebuilds), "state": "ready",
+        receipt.write_text(json.dumps({"schema": readiness.RECEIPT, "key": readiness.key(rebuilds), "state": "ready", "level":"builds",
+                                       "rounds":[{"result":"passed"}], "bundle":{"digest":"a"*64},
                                        "offline": {"outputs": [{"path": "rebuilt.json", "sha256": "1" * 64},
                                                                {"path": "rebuilt", "sha256": None, "tree": {"sha256": digest, "files": 1, "bytes": 10, "kept": str(tree)}}]}}))
         reads = setup.operation_of(asked, asked["cases"][0], by_name["landed-tests"], lock)
@@ -292,6 +306,8 @@ class OnMadeUpRepositories(test_setup.Fixture):
         self.assertIn("a reconstruction", said["is"])
         self.assertEqual([i["task"] for i in setup.planned(asked, lock)], ["landed-tests", template.REBUILD])
         self.assertEqual(setup.waiting_tasks(asked, lock), [])
+        manifest = setup.tasks_manifest(asked, "request.json", setup.planned(asked,lock))
+        self.assertEqual([r["row"] for r in manifest["rows"]],["S48-landed-tests"])
         # A tree that is not on this machine is not read as an empty one.
         receipt.write_text(receipt.read_text().replace(str(tree), str(self.dir / "gone")))
         with self.assertRaises(setup.Waiting) as gone:
@@ -341,6 +357,44 @@ class OnMadeUpRepositories(test_setup.Fixture):
         code, printed = run(self.dir / "out-4")
         self.assertEqual(code, 2)
         self.assertIn("names no revision of input chosen for this case's rebuild", printed)
+
+    @cost("tool")
+    def test_gradle_rebuild_publishes_from_the_pinned_wrapper_to_its_private_repository(self):
+        import zipfile
+        asked, made = self.expanded(self.asked())
+        lock = self.lock_of(asked)
+        spec = made["specs"][f"{FOLDER}/cases/S48.rebuild.json"]
+        spec["inputs"][0]["tool"] = "gradle"
+        entry = rebuild.chosen(lock, spec["case"], "input")
+        entry["buildTool"] = "wrapper"
+        lock["entries"].append({"id":"tool:wrapper", "as":"gradle-8.0-all.zip","version":"8.0"})
+        spec["lock"] = str(self.dir/"lock.json")
+        Path(spec["lock"]).write_text(json.dumps(lock))
+        view, work, out = self.dir/"view", self.dir/"wrk", self.dir/"output"
+        for p in (view,work,out):
+            p.mkdir()
+        with zipfile.ZipFile(view/"gradle-8.0-all.zip","w") as packed:
+            packed.writestr("gradle-8.0/bin/gradle","stand-in")
+        def checkout(mirror, commit, tree):
+            self.assertEqual(commit, self.second)
+            tree.mkdir(parents=True)
+            (tree/"gradle.properties").write_text("version=3.4.0-SNAPSHOT")
+        def publish(cmd, cwd, env):
+            self.assertEqual(cmd[-1],"publishToMavenLocal")
+            self.assertEqual(cmd[0].read_text(), "stand-in")
+            self.assertIn("prepared.init.gradle",cmd)
+            self.assertNotIn("--offline",cmd)
+            local = next(Path(s.split("=",1)[1]) for s in map(str,cmd) if s.startswith("-Dmaven.repo.local="))
+            target = local / "g/base/3.4.0-SNAPSHOT"
+            target.mkdir(parents=True)
+            (target/"base-3.4.0-SNAPSHOT.jar").write_bytes(b"sample")
+            (target/"maven-metadata-local.xml").write_text("local")
+            return subprocess.CompletedProcess(cmd,0)
+        with unittest.mock.patch.dict(os.environ, {"ITL_READINESS_DOOR":"local","ITL_READINESS_GRADLE_INIT":"prepared.init.gradle"}), \
+                unittest.mock.patch.object(case_task, "checkout", side_effect=checkout), \
+                unittest.mock.patch.object(case_task, "run", side_effect=publish), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(rebuild.rebuilt(spec, out, view, work, work), 0)
+        self.assertEqual((out/"rebuilt/g/base/3.4.0-SNAPSHOT/base-3.4.0-SNAPSHOT.jar").read_bytes(), b"sample")
 
     @cost("tool")
     def test_what_a_preparation_changed_in_the_pins_own_files_is_told_from_what_it_only_created(self):

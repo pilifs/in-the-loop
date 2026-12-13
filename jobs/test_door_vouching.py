@@ -148,6 +148,8 @@ class WhatADoorIsToldAndSays(unittest.TestCase):
             # The index of a snapshot's builds, which a rebuilt one does not have: not here, and no repository is asked
             # (one that still serves some build of that version would hand the tool another input).
             self.assertEqual((the_door.find("g/rebuilt/1.0-SNAPSHOT/maven-metadata.xml")["status"], asked), (404, []))
+            the_door.find("g/rebuilt/maven-metadata.xml")
+            self.assertEqual(asked.pop(), "g/rebuilt/maven-metadata.xml")
             the_door.find("g/other/1.0/other-1.0.pom")
             self.assertEqual(asked, ["g/other/1.0/other-1.0.pom"])      # a folder the tree does not have is the repositories' to answer
 
@@ -209,7 +211,7 @@ class Vouched(fixture.NestedBuild):
         self.assertIn(hashlib.sha256(pom).hexdigest(), unpinned["why"])
         self.assertIn("door.pins", unpinned["why"])
         # Every such file of the resolution is in its receipt with its digest, so one withheld resolution is enough to pin them all.
-        self.assertEqual(unpinned["unvouched"], [{"path": "com/x/r8/8.1/r8-8.1.pom", "bytes": len(pom), "sha256": hashlib.sha256(pom).hexdigest()}])
+        self.assertEqual(unpinned["unvouched"], [{"path": "com/x/r8/8.1/r8-8.1.pom", "url": self.url + "com/x/r8/8.1/r8-8.1.pom", "bytes": len(pom), "sha256": hashlib.sha256(pom).hexdigest()}])
         pinned = self.also("com/x/r8/8.1/r8-8.1.pom", pins=[{"path": "com/x/r8/8.1/r8-8.1.pom", "sha256": hashlib.sha256(pom).hexdigest()}])
         self.assertEqual(pinned["state"], "ready", pinned.get("why"))
         self.assertEqual(self.staged(pinned, "com/x/r8/8.1/r8-8.1.pom")["verifiedBy"], "the operation's sha256")

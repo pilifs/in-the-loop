@@ -282,6 +282,16 @@ class ARequest(MadeUp):
         self.assertEqual(tasks["landed-tests"]["routingSubject"], "subject-2")
         self.assertEqual(said["planTasks"]["kept"], [{"case": "pr-7", "task": "package-compatibility", "roles": ["compile"], "as": "the case's own task of that name"}])
 
+    def test_a_pinned_template_serves_duplicate_plan_tasks_once(self):
+        self.template["describes"]["templateSha256"] = "a"*64
+        self.write_plan(plan())
+        self.expand()
+        self.assertEqual([t["name"] for t in self.case()["tasks"]],["landed-tests"])
+        mapped, = self.case()["serves"]
+        self.assertEqual((mapped["planTask"],mapped["task"]),("caller-runtime","landed-tests"))
+        self.assertIsNone(setup.mapping_unrecorded(self.request.parent,"pr-7",mapped))
+        self.assertFalse(self.expand()["changed"])
+
     def test_a_case_with_tasks_of_its_own_is_told_which_of_the_plans_tasks_it_lacks(self):
         document = json.loads(self.request.read_text())
         document["cases"][0].pop("template")
@@ -434,7 +444,7 @@ class WhatAPlanPins(MadeUp):
         self.assertEqual(code, 0)
         # The template is given the release, so it makes that JDK a tool of the case (jobs/template.py, `jdkExact`).
         # The request carries the pins and nothing else of them: its template is the case's own, as it was written.
-        self.assertEqual(given[0]["template"], {"task": "landed-tests", "runtime": True, "jdkExact": {"21": "21.0.13+9-LTS"}})
+        self.assertEqual(given[0]["template"], {"task": "landed-tests", "runtime": True, "jdkExact": {"21": "21.0.13+9-LTS"}, "jdkFeatures": [8]})
         case = self.case()
         self.assertEqual(case["template"], {"task": "landed-tests", "runtime": True})
         self.assertEqual([(p["role"], p["match"], p["version"]) for p in case["planPins"]],
@@ -492,7 +502,7 @@ class WhatAPlanPins(MadeUp):
         self.assertEqual({p["version"] for p in self.case()["planPins"]}, {"21.0.14+7-LTS"})
         self.write_plan(plan())                                   # the plan as it was made up at first: a feature version, no release
         code, said, _, given = self.expand_given()
-        self.assertEqual((code, given[0]["template"]), (0, {"task": "landed-tests", "runtime": True}))
+        self.assertEqual((code, given[0]["template"]), (0, {"task": "landed-tests", "runtime": True, "jdkFeatures": [21]}))
         self.assertEqual(self.case()["template"], {"task": "landed-tests", "runtime": True})
 
     def test_a_case_whose_plan_names_two_releases_is_refused_alone_and_the_requests_other_cases_are_expanded(self):
@@ -822,7 +832,7 @@ class ARequestALaterAssessmentReuses(MadeUp):
         said = json.loads(out)
         self.assertEqual((code, said["changed"]), (0, False))
         self.assertEqual(json.loads(self.request.read_text()), document, "the request on file is as its own setup wrote it")
-        self.assertNotIn("jdkExact", given[0]["template"], "the template is given the pins the request holds, not the later plan's")
+        self.assertEqual(given, [], "a reassessment must never expand the original template")
         left, = said["leftAsFiled"]
         self.assertEqual((left["case"], left["readFor"], left["requestNames"]), ("pr-7", SECOND + "/comparison.json", CASE + "/comparison.json"))
         self.assertEqual([(p["role"], p["version"]) for p in left["planPins"]], [("observation", "21.0.13+9-LTS"), ("checker", "21.0.13+9-LTS")])
