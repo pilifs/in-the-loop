@@ -1,0 +1,188 @@
+case=caffeine-2028 step=fix revision=b9e876532a618690936c933f593911d0e3a9ce63 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-11.0.33-10=11.0.33+10, jdk-25.0.5-8-LTS=25.0.5+8-LTS, jdk-26.0.2.1-1=26.0.2.1+1; the build runs on jdk-26.0.2.1-1
+main modules: jcache; landed test classes at this pin: com.github.benmanes.caffeine.jcache.configuration.TypesafeConfigurationTest
+profile setting error-prone-off-without-its-download: not applied (the step is given the prepared file caffeine-release-for-error-prone, and this is its alternative)
+prepared file caffeine-release-for-error-prone (1f916d052a3f, 1090905 bytes): answered on loopback for https://repo1.maven.org/maven2/com/github/ben-manes/caffeine/caffeine/3.3.1/caffeine-3.3.1.jar
+build: /tmp/project-proof-8w1sl4vf/build/.build-caffeine-2028-fix-cfelbcet/gradle-dist-9.8.2/gradle-9.8.2/bin/gradle -I /srv/in-the-loop/proof-data/work/20261213-142900-backlog-13-source-2028-d51f13ac/20261213-142900-backlog-13-source-2028-d51f13ac.001.7d99a5/readiness/8adf16848ece525d/itl-readiness.init.gradle -I /tmp/project-proof-8w1sl4vf/build/.build-caffeine-2028-fix-cfelbcet/preload.init.gradle -I /tmp/project-proof-8w1sl4vf/build/.build-caffeine-2028-fix-cfelbcet/runtime.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/11.0.33.0+10-tem,/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem,/home/filip/.cache/in-the-loop/jdks/jdk-temurin-26 -Dmaven.repo.local=/tmp/project-proof-8w1sl4vf/build/.build-caffeine-2028-fix-cfelbcet/mavenlocal-empty --continue :jcache:test --tests com.github.benmanes.caffeine.jcache.configuration.TypesafeConfigurationTest :jcache:jar :jcache:itlRuntimeClasspath
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-8w1sl4vf/build/.build-caffeine-2028-fix-cfelbcet/itl-prepared/itl-prepared.jar=/tmp/project-proof-8w1sl4vf/build/.build-caffeine-2028-fix-cfelbcet/prepared.map
+
+Welcome to Gradle 9.8.2!
+
+Here are the highlights of this release:
+ - Java 27 support
+ - Maven mirror settings reuse
+ - Linked problem locations in build output
+
+For more details see https://docs.gradle.org/9.8.2/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+Configuration on demand is an incubating feature.
+> Task :plugins:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :plugins:generateExternalPluginSpecBuilders
+> Task :plugins:extractPrecompiledScriptPluginPlugins
+> Task :plugins:generateScriptPluginAdapters
+> Task :plugins:pluginDescriptors
+> Task :plugins:processResources
+> Task :plugins:compilePluginsBlocks
+> Task :plugins:generatePrecompiledScriptPluginAccessors
+> Task :plugins:compileKotlin
+> Task :plugins:compileJava NO-SOURCE
+> Task :plugins:classes
+> Task :plugins:jar
+> Task :jcache:downloadCaffeine
+> Task :caffeine:downloadCaffeine
+> Task :jcache:processResources
+> Task :jcache:compileTestResourcesJava NO-SOURCE
+> Task :jcache:processTestResourcesResources
+> Task :jcache:testResourcesClasses
+> Task :jcache:testResourcesJar
+> Task :jcache:processTestResources
+
+> Task :caffeine:compileJavaPoetJava
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-8w1sl4vf/build/.build-caffeine-2028-fix-cfelbcet/itl-prepared/itl-prepared.jar=/tmp/project-proof-8w1sl4vf/build/.build-caffeine-2028-fix-cfelbcet/prepared.map
+
+> Task :caffeine:processJavaPoetResources
+> Task :caffeine:javaPoetClasses
+
+> Task :caffeine:generateLocalCaches
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-8w1sl4vf/build/.build-caffeine-2028-fix-cfelbcet/itl-prepared/itl-prepared.jar=/tmp/project-proof-8w1sl4vf/build/.build-caffeine-2028-fix-cfelbcet/prepared.map
+
+> Task :caffeine:generateNodes
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-8w1sl4vf/build/.build-caffeine-2028-fix-cfelbcet/itl-prepared/itl-prepared.jar=/tmp/project-proof-8w1sl4vf/build/.build-caffeine-2028-fix-cfelbcet/prepared.map
+
+> Task :caffeine:compileJava
+> Task :caffeine:processResources NO-SOURCE
+> Task :caffeine:classes
+
+> Task :jcache:compileJava
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-8w1sl4vf/build/.build-caffeine-2028-fix-cfelbcet/itl-prepared/itl-prepared.jar=/tmp/project-proof-8w1sl4vf/build/.build-caffeine-2028-fix-cfelbcet/prepared.map
+
+> Task :jcache:classes
+> Task :caffeine:compileCodeGenJava
+> Task :caffeine:processCodeGenResources NO-SOURCE
+> Task :caffeine:codeGenClasses
+> Task :caffeine:jar
+> Task :jcache:compileTestJava
+> Task :jcache:jar
+> Task :jcache:testClasses
+
+> Task :jcache:test
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-8w1sl4vf/build/.build-caffeine-2028-fix-cfelbcet/itl-prepared/itl-prepared.jar=/tmp/project-proof-8w1sl4vf/build/.build-caffeine-2028-fix-cfelbcet/prepared.map
+
+> Task :jcache:itlRuntimeClasspath
+
+[Incubating] Problems report is available at: file:///tmp/project-proof-8w1sl4vf/build/.build-caffeine-2028-fix-cfelbcet/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 3m 9s
+27 actionable tasks: 27 executed
+build-exit=0
+prepared file caffeine-release-for-error-prone: the build asked for https://repo1.maven.org/maven2/com/github/ben-manes/caffeine/caffeine/3.3.1/caffeine-3.3.1.jar 2 time(s), and was answered with the pinned file
+{"buildExit": 0, "case": "caffeine-2028", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.17.7.jar", "sha256": "a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff"}], "asked": true, "jvms": 1}, "buildOn": "jdk-26.0.2.1-1", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-11.0.33-10": {"feature": 11, "implementor": "Eclipse Adoptium", "version": "11.0.33+10"}, "jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}, "jdk-26.0.2.1-1": {"feature": 26, "implementor": "Eclipse Adoptium", "version": "26.0.2.1+1"}}, "prepared": [{"bytes": 1090905, "from": "https://repo.maven.apache.org/maven2/com/github/ben-manes/caffeine/caffeine/3.3.1/caffeine-3.3.1.jar", "id": "caffeine-release-for-error-prone", "opens": "https://repo1.maven.org/maven2/com/github/ben-manes/caffeine/caffeine/3.3.1/caffeine-3.3.1.jar", "served": 2, "sha256": "1f916d052a3f8c0c10951f343f043f176ff2d3c2f9e380e15f0be673c5e67c48"}], "profile": [{"applied": false, "id": "error-prone-off-without-its-download", "why": "the step is given the prepared file caffeine-release-for-error-prone, and this is its alternative"}], "runtime": {"jcache": {"entries": 11, "siblings": ["caffeine-3.3.2-SNAPSHOT.jar"]}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["com.github.benmanes.caffeine.jcache.configuration.TypesafeConfigurationTest"], "reports": 1, "revision": "b9e876532a618690936c933f593911d0e3a9ce63", "skipped": 0, "step": "fix", "tests": 38}
+binding control on jcache-3.3.2-SNAPSHOT.jar: packed again it is bound at the level of its entries; with com/github/benmanes/caffeine/jcache/configuration/TypesafeConfigurator$Configurator.class changed it is not bound
+3 jar(s) kept; changed classes found: 2
+case=caffeine-2028 step=parent revision=6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-11.0.33-10=11.0.33+10, jdk-25.0.5-8-LTS=25.0.5+8-LTS, jdk-26.0.2.1-1=26.0.2.1+1; the build runs on jdk-26.0.2.1-1
+main modules: jcache; landed test classes at this pin: com.github.benmanes.caffeine.jcache.configuration.TypesafeConfigurationTest
+profile setting error-prone-off-without-its-download: not applied (the step is given the prepared file caffeine-release-for-error-prone, and this is its alternative)
+prepared file caffeine-release-for-error-prone (1f916d052a3f, 1090905 bytes): answered on loopback for https://repo1.maven.org/maven2/com/github/ben-manes/caffeine/caffeine/3.3.1/caffeine-3.3.1.jar
+build: /tmp/project-proof-8w1sl4vf/build/.build-caffeine-2028-parent-ujjv7wpo/gradle-dist-9.8.2/gradle-9.8.2/bin/gradle -I /srv/in-the-loop/proof-data/work/20261213-142900-backlog-13-source-2028-d51f13ac/20261213-142900-backlog-13-source-2028-d51f13ac.001.7d99a5/readiness/8adf16848ece525d/itl-readiness.init.gradle -I /tmp/project-proof-8w1sl4vf/build/.build-caffeine-2028-parent-ujjv7wpo/preload.init.gradle -I /tmp/project-proof-8w1sl4vf/build/.build-caffeine-2028-parent-ujjv7wpo/runtime.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/11.0.33.0+10-tem,/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem,/home/filip/.cache/in-the-loop/jdks/jdk-temurin-26 -Dmaven.repo.local=/tmp/project-proof-8w1sl4vf/build/.build-caffeine-2028-parent-ujjv7wpo/mavenlocal-empty --continue :jcache:test --tests com.github.benmanes.caffeine.jcache.configuration.TypesafeConfigurationTest :jcache:jar :jcache:itlRuntimeClasspath
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-8w1sl4vf/build/.build-caffeine-2028-parent-ujjv7wpo/itl-prepared/itl-prepared.jar=/tmp/project-proof-8w1sl4vf/build/.build-caffeine-2028-parent-ujjv7wpo/prepared.map
+
+Welcome to Gradle 9.8.2!
+
+Here are the highlights of this release:
+ - Java 27 support
+ - Maven mirror settings reuse
+ - Linked problem locations in build output
+
+For more details see https://docs.gradle.org/9.8.2/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+Configuration on demand is an incubating feature.
+> Task :plugins:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :plugins:generateExternalPluginSpecBuilders
+> Task :plugins:extractPrecompiledScriptPluginPlugins
+> Task :plugins:generateScriptPluginAdapters
+> Task :plugins:pluginDescriptors
+> Task :plugins:processResources
+> Task :plugins:compilePluginsBlocks
+> Task :plugins:generatePrecompiledScriptPluginAccessors
+> Task :plugins:compileKotlin
+> Task :plugins:compileJava NO-SOURCE
+> Task :plugins:classes
+> Task :plugins:jar
+> Task :caffeine:downloadCaffeine
+> Task :jcache:downloadCaffeine
+> Task :jcache:processResources
+> Task :jcache:compileTestResourcesJava NO-SOURCE
+> Task :jcache:processTestResourcesResources
+> Task :jcache:testResourcesClasses
+> Task :jcache:testResourcesJar
+> Task :jcache:processTestResources
+
+> Task :caffeine:compileJavaPoetJava
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-8w1sl4vf/build/.build-caffeine-2028-parent-ujjv7wpo/itl-prepared/itl-prepared.jar=/tmp/project-proof-8w1sl4vf/build/.build-caffeine-2028-parent-ujjv7wpo/prepared.map
+
+> Task :caffeine:processJavaPoetResources
+> Task :caffeine:javaPoetClasses
+
+> Task :caffeine:generateLocalCaches
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-8w1sl4vf/build/.build-caffeine-2028-parent-ujjv7wpo/itl-prepared/itl-prepared.jar=/tmp/project-proof-8w1sl4vf/build/.build-caffeine-2028-parent-ujjv7wpo/prepared.map
+
+> Task :caffeine:generateNodes
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-8w1sl4vf/build/.build-caffeine-2028-parent-ujjv7wpo/itl-prepared/itl-prepared.jar=/tmp/project-proof-8w1sl4vf/build/.build-caffeine-2028-parent-ujjv7wpo/prepared.map
+
+> Task :caffeine:compileJava
+> Task :caffeine:processResources NO-SOURCE
+> Task :caffeine:classes
+
+> Task :jcache:compileJava
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-8w1sl4vf/build/.build-caffeine-2028-parent-ujjv7wpo/itl-prepared/itl-prepared.jar=/tmp/project-proof-8w1sl4vf/build/.build-caffeine-2028-parent-ujjv7wpo/prepared.map
+
+> Task :jcache:classes
+> Task :caffeine:compileCodeGenJava
+> Task :caffeine:processCodeGenResources NO-SOURCE
+> Task :caffeine:codeGenClasses
+> Task :caffeine:jar
+> Task :jcache:compileTestJava
+> Task :jcache:jar
+> Task :jcache:testClasses
+
+> Task :jcache:test
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-8w1sl4vf/build/.build-caffeine-2028-parent-ujjv7wpo/itl-prepared/itl-prepared.jar=/tmp/project-proof-8w1sl4vf/build/.build-caffeine-2028-parent-ujjv7wpo/prepared.map
+
+> Task :jcache:itlRuntimeClasspath
+
+[Incubating] Problems report is available at: file:///tmp/project-proof-8w1sl4vf/build/.build-caffeine-2028-parent-ujjv7wpo/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 3m 9s
+27 actionable tasks: 27 executed
+build-exit=0
+prepared file caffeine-release-for-error-prone: the build asked for https://repo1.maven.org/maven2/com/github/ben-manes/caffeine/caffeine/3.3.1/caffeine-3.3.1.jar 2 time(s), and was answered with the pinned file
+{"buildExit": 0, "case": "caffeine-2028", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.17.7.jar", "sha256": "a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff"}], "asked": true, "jvms": 1}, "buildOn": "jdk-26.0.2.1-1", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-11.0.33-10": {"feature": 11, "implementor": "Eclipse Adoptium", "version": "11.0.33+10"}, "jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}, "jdk-26.0.2.1-1": {"feature": 26, "implementor": "Eclipse Adoptium", "version": "26.0.2.1+1"}}, "parentSide": {"mode": "tests", "ran": 37}, "prepared": [{"bytes": 1090905, "from": "https://repo.maven.apache.org/maven2/com/github/ben-manes/caffeine/caffeine/3.3.1/caffeine-3.3.1.jar", "id": "caffeine-release-for-error-prone", "opens": "https://repo1.maven.org/maven2/com/github/ben-manes/caffeine/caffeine/3.3.1/caffeine-3.3.1.jar", "served": 2, "sha256": "1f916d052a3f8c0c10951f343f043f176ff2d3c2f9e380e15f0be673c5e67c48"}], "profile": [{"applied": false, "id": "error-prone-off-without-its-download", "why": "the step is given the prepared file caffeine-release-for-error-prone, and this is its alternative"}], "runtime": {"jcache": {"entries": 11, "siblings": ["caffeine-3.3.2-SNAPSHOT.jar"]}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["com.github.benmanes.caffeine.jcache.configuration.TypesafeConfigurationTest"], "reports": 1, "revision": "6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5", "skipped": 0, "step": "parent", "tests": 37}
+binding control on jcache-3.3.2-SNAPSHOT.jar: packed again it is bound at the level of its entries; with com/github/benmanes/caffeine/jcache/configuration/TypesafeConfigurator$Configurator.class changed it is not bound
+3 jar(s) kept; changed classes found: 2
+pins parent q1 {'return': "javax.cache.CacheException <- com.typesafe.config.ConfigException$Missing String: 2: No configuration setting found for key 'old-value-required'"}
+pins parent q2 {'return': "javax.cache.CacheException <- com.typesafe.config.ConfigException$Missing String: 2: No configuration setting found for key 'old-value-required'"}
+pins parent q3 {'return': 'true,true'}
+pins parent q4 {'return': 'javax.cache.CacheException <- com.typesafe.config.ConfigException$WrongType String: 3: synchronous has type LIST rather than BOOLEAN'}
+pins parent q5 {'return': "explicit null | javax.cache.CacheException <- com.typesafe.config.ConfigException$Null String: 3: Configuration key 'old-value-required' is set to null but expected BOOLEAN"}
+pins fix q1 {'return': 'false,false'}
+pins fix q2 {'return': 'false,true'}
+pins fix q3 {'return': 'true,true'}
+pins fix q4 {'return': 'javax.cache.CacheException <- com.typesafe.config.ConfigException$WrongType String: 3: synchronous has type LIST rather than BOOLEAN'}
+pins fix q5 {'return': 'explicit null | false,true'}

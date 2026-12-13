@@ -1,0 +1,171 @@
+case=caffeine-1990 step=fix revision=b1a39030476a7667bc1b78de687d901686d93618 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-11.0.33-10=11.0.33+10, jdk-25.0.5-8-LTS=25.0.5+8-LTS, jdk-26.0.2.1-1=26.0.2.1+1; the build runs on jdk-26.0.2.1-1
+main modules: simulator; landed test classes at this pin: com.github.benmanes.caffeine.cache.simulator.report.TextReporterTest
+profile setting error-prone-off-without-its-download: not applied (the step is given the prepared file caffeine-release-for-error-prone, and this is its alternative)
+prepared file caffeine-release-for-error-prone (9d9d2cfd681f, 1029147 bytes): answered on loopback for https://repo1.maven.org/maven2/com/github/ben-manes/caffeine/caffeine/3.2.4/caffeine-3.2.4.jar
+build: /tmp/project-proof-wxn6kj7b/build/.build-caffeine-1990-fix-nm2jeool/gradle-dist-9.6.1/gradle-9.6.1/bin/gradle -I /srv/in-the-loop/proof-data/work/20261213-142900-backlog-13-source-1990-71796128/20261213-142900-backlog-13-source-1990-71796128.001.49da3d/readiness/e9283da1c0d2861b/itl-readiness.init.gradle -I /tmp/project-proof-wxn6kj7b/build/.build-caffeine-1990-fix-nm2jeool/preload.init.gradle -I /tmp/project-proof-wxn6kj7b/build/.build-caffeine-1990-fix-nm2jeool/runtime.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/11.0.33.0+10-tem,/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem,/home/filip/.cache/in-the-loop/jdks/jdk-temurin-26 -Dmaven.repo.local=/tmp/project-proof-wxn6kj7b/build/.build-caffeine-1990-fix-nm2jeool/mavenlocal-empty --continue :simulator:test --tests com.github.benmanes.caffeine.cache.simulator.report.TextReporterTest :simulator:jar :simulator:itlRuntimeClasspath
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-wxn6kj7b/build/.build-caffeine-1990-fix-nm2jeool/itl-prepared/itl-prepared.jar=/tmp/project-proof-wxn6kj7b/build/.build-caffeine-1990-fix-nm2jeool/prepared.map
+
+Welcome to Gradle 9.6.1!
+
+Here are the highlights of this release:
+ - Improved Configuration Cache hit rates
+ - Additional CLI rendering options
+ - Important project hierarchy lookup deprecations
+
+For more details see https://docs.gradle.org/9.6.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+Configuration on demand is an incubating feature.
+> Task :plugins:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :plugins:generateExternalPluginSpecBuilders
+> Task :plugins:extractPrecompiledScriptPluginPlugins
+> Task :plugins:generateScriptPluginAdapters
+> Task :plugins:pluginDescriptors
+> Task :plugins:processResources
+> Task :plugins:compilePluginsBlocks
+> Task :plugins:generatePrecompiledScriptPluginAccessors
+> Task :plugins:compileKotlin
+> Task :plugins:compileJava NO-SOURCE
+> Task :plugins:classes
+> Task :plugins:jar
+> Task :caffeine:downloadCaffeine
+> Task :simulator:downloadCaffeine
+> Task :simulator:processResources
+> Task :simulator:processTestResources NO-SOURCE
+
+> Task :caffeine:compileJavaPoetJava
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-wxn6kj7b/build/.build-caffeine-1990-fix-nm2jeool/itl-prepared/itl-prepared.jar=/tmp/project-proof-wxn6kj7b/build/.build-caffeine-1990-fix-nm2jeool/prepared.map
+
+> Task :caffeine:processJavaPoetResources
+> Task :caffeine:javaPoetClasses
+
+> Task :caffeine:generateLocalCaches
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-wxn6kj7b/build/.build-caffeine-1990-fix-nm2jeool/itl-prepared/itl-prepared.jar=/tmp/project-proof-wxn6kj7b/build/.build-caffeine-1990-fix-nm2jeool/prepared.map
+
+> Task :caffeine:generateNodes
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-wxn6kj7b/build/.build-caffeine-1990-fix-nm2jeool/itl-prepared/itl-prepared.jar=/tmp/project-proof-wxn6kj7b/build/.build-caffeine-1990-fix-nm2jeool/prepared.map
+
+> Task :caffeine:compileJava
+> Task :caffeine:processResources NO-SOURCE
+> Task :caffeine:classes
+
+> Task :simulator:compileJava
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-wxn6kj7b/build/.build-caffeine-1990-fix-nm2jeool/itl-prepared/itl-prepared.jar=/tmp/project-proof-wxn6kj7b/build/.build-caffeine-1990-fix-nm2jeool/prepared.map
+
+> Task :caffeine:compileCodeGenJava
+> Task :simulator:classes
+> Task :caffeine:processCodeGenResources NO-SOURCE
+> Task :caffeine:codeGenClasses
+> Task :caffeine:jar
+> Task :simulator:compileTestJava
+> Task :simulator:jar
+> Task :simulator:testClasses
+
+> Task :simulator:test
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-wxn6kj7b/build/.build-caffeine-1990-fix-nm2jeool/itl-prepared/itl-prepared.jar=/tmp/project-proof-wxn6kj7b/build/.build-caffeine-1990-fix-nm2jeool/prepared.map
+
+> Task :simulator:itlRuntimeClasspath
+
+[Incubating] Problems report is available at: file:///tmp/project-proof-wxn6kj7b/build/.build-caffeine-1990-fix-nm2jeool/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.6.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 3m 2s
+24 actionable tasks: 24 executed
+build-exit=0
+prepared file caffeine-release-for-error-prone: the build asked for https://repo1.maven.org/maven2/com/github/ben-manes/caffeine/caffeine/3.2.4/caffeine-3.2.4.jar 2 time(s), and was answered with the pinned file
+{"buildExit": 0, "case": "caffeine-1990", "decisions": {"agentPreload": {"agents": [], "asked": true, "jvms": 0}, "buildOn": "jdk-26.0.2.1-1", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-11.0.33-10": {"feature": 11, "implementor": "Eclipse Adoptium", "version": "11.0.33+10"}, "jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}, "jdk-26.0.2.1-1": {"feature": 26, "implementor": "Eclipse Adoptium", "version": "26.0.2.1+1"}}, "prepared": [{"bytes": 1029147, "from": "https://repo.maven.apache.org/maven2/com/github/ben-manes/caffeine/caffeine/3.2.4/caffeine-3.2.4.jar", "id": "caffeine-release-for-error-prone", "opens": "https://repo1.maven.org/maven2/com/github/ben-manes/caffeine/caffeine/3.2.4/caffeine-3.2.4.jar", "served": 2, "sha256": "9d9d2cfd681fd9272ded3d27c9930db12f89f732345975aa113ebc223bbf1224"}], "profile": [{"applied": false, "id": "error-prone-off-without-its-download", "why": "the step is given the prepared file caffeine-release-for-error-prone, and this is its alternative"}], "runtime": {"simulator": {"entries": 47, "siblings": ["caffeine-3.2.5-SNAPSHOT.jar"]}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["com.github.benmanes.caffeine.cache.simulator.report.TextReporterTest"], "reports": 1, "revision": "b1a39030476a7667bc1b78de687d901686d93618", "skipped": 0, "step": "fix", "tests": 1}
+binding control on simulator-3.2.5-SNAPSHOT.jar: packed again it is bound at the level of its entries; with com/github/benmanes/caffeine/cache/simulator/report/TextReporter$1.class changed it is not bound
+2 jar(s) kept; changed classes found: 2
+case=caffeine-1990 step=parent revision=37b9bd971a122eb36f0dcd13c80deb263df1f935 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-11.0.33-10=11.0.33+10, jdk-25.0.5-8-LTS=25.0.5+8-LTS, jdk-26.0.2.1-1=26.0.2.1+1; the build runs on jdk-26.0.2.1-1
+main modules: simulator; landed test classes at this pin: ; not at this pin: com.github.benmanes.caffeine.cache.simulator.report.TextReporterTest
+profile setting error-prone-off-without-its-download: not applied (the step is given the prepared file caffeine-release-for-error-prone, and this is its alternative)
+prepared file caffeine-release-for-error-prone (9d9d2cfd681f, 1029147 bytes): answered on loopback for https://repo1.maven.org/maven2/com/github/ben-manes/caffeine/caffeine/3.2.4/caffeine-3.2.4.jar
+build: /tmp/project-proof-wxn6kj7b/build/.build-caffeine-1990-parent-zz7yxncf/gradle-dist-9.6.1/gradle-9.6.1/bin/gradle -I /srv/in-the-loop/proof-data/work/20261213-142900-backlog-13-source-1990-71796128/20261213-142900-backlog-13-source-1990-71796128.001.49da3d/readiness/e9283da1c0d2861b/itl-readiness.init.gradle -I /tmp/project-proof-wxn6kj7b/build/.build-caffeine-1990-parent-zz7yxncf/runtime.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/11.0.33.0+10-tem,/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem,/home/filip/.cache/in-the-loop/jdks/jdk-temurin-26 -Dmaven.repo.local=/tmp/project-proof-wxn6kj7b/build/.build-caffeine-1990-parent-zz7yxncf/mavenlocal-empty --continue :simulator:jar :simulator:itlRuntimeClasspath
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-wxn6kj7b/build/.build-caffeine-1990-parent-zz7yxncf/itl-prepared/itl-prepared.jar=/tmp/project-proof-wxn6kj7b/build/.build-caffeine-1990-parent-zz7yxncf/prepared.map
+
+Welcome to Gradle 9.6.1!
+
+Here are the highlights of this release:
+ - Improved Configuration Cache hit rates
+ - Additional CLI rendering options
+ - Important project hierarchy lookup deprecations
+
+For more details see https://docs.gradle.org/9.6.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+Configuration on demand is an incubating feature.
+> Task :plugins:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :plugins:generateExternalPluginSpecBuilders
+> Task :plugins:extractPrecompiledScriptPluginPlugins
+> Task :plugins:generateScriptPluginAdapters
+> Task :plugins:pluginDescriptors
+> Task :plugins:processResources
+> Task :plugins:compilePluginsBlocks
+> Task :plugins:generatePrecompiledScriptPluginAccessors
+> Task :plugins:compileKotlin
+> Task :plugins:compileJava NO-SOURCE
+> Task :plugins:classes
+> Task :plugins:jar
+> Task :simulator:downloadCaffeine
+> Task :caffeine:downloadCaffeine
+> Task :simulator:processResources
+
+> Task :caffeine:compileJavaPoetJava
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-wxn6kj7b/build/.build-caffeine-1990-parent-zz7yxncf/itl-prepared/itl-prepared.jar=/tmp/project-proof-wxn6kj7b/build/.build-caffeine-1990-parent-zz7yxncf/prepared.map
+
+> Task :caffeine:processJavaPoetResources
+> Task :caffeine:javaPoetClasses
+
+> Task :caffeine:generateLocalCaches
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-wxn6kj7b/build/.build-caffeine-1990-parent-zz7yxncf/itl-prepared/itl-prepared.jar=/tmp/project-proof-wxn6kj7b/build/.build-caffeine-1990-parent-zz7yxncf/prepared.map
+
+> Task :caffeine:generateNodes
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-wxn6kj7b/build/.build-caffeine-1990-parent-zz7yxncf/itl-prepared/itl-prepared.jar=/tmp/project-proof-wxn6kj7b/build/.build-caffeine-1990-parent-zz7yxncf/prepared.map
+
+> Task :caffeine:compileJava
+> Task :caffeine:processResources NO-SOURCE
+> Task :caffeine:classes
+
+> Task :simulator:compileJava
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-wxn6kj7b/build/.build-caffeine-1990-parent-zz7yxncf/itl-prepared/itl-prepared.jar=/tmp/project-proof-wxn6kj7b/build/.build-caffeine-1990-parent-zz7yxncf/prepared.map
+
+> Task :caffeine:compileCodeGenJava
+> Task :simulator:classes
+> Task :caffeine:processCodeGenResources NO-SOURCE
+> Task :caffeine:codeGenClasses
+> Task :caffeine:jar
+> Task :simulator:jar
+> Task :simulator:itlRuntimeClasspath
+
+[Incubating] Problems report is available at: file:///tmp/project-proof-wxn6kj7b/build/.build-caffeine-1990-parent-zz7yxncf/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.6.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 3m
+22 actionable tasks: 22 executed
+build-exit=0
+prepared file caffeine-release-for-error-prone: the build asked for https://repo1.maven.org/maven2/com/github/ben-manes/caffeine/caffeine/3.2.4/caffeine-3.2.4.jar 2 time(s), and was answered with the pinned file
+{"buildExit": 0, "case": "caffeine-1990", "decisions": {"agentPreload": {"agents": [], "asked": false, "jvms": 0}, "buildOn": "jdk-26.0.2.1-1", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-11.0.33-10": {"feature": 11, "implementor": "Eclipse Adoptium", "version": "11.0.33+10"}, "jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}, "jdk-26.0.2.1-1": {"feature": 26, "implementor": "Eclipse Adoptium", "version": "26.0.2.1+1"}}, "notAtThisPin": ["com.github.benmanes.caffeine.cache.simulator.report.TextReporterTest"], "parentSide": {"mode": "build-only", "said": "the parent holds none of the landed test classes", "why": "absent"}, "prepared": [{"bytes": 1029147, "from": "https://repo.maven.apache.org/maven2/com/github/ben-manes/caffeine/caffeine/3.2.4/caffeine-3.2.4.jar", "id": "caffeine-release-for-error-prone", "opens": "https://repo1.maven.org/maven2/com/github/ben-manes/caffeine/caffeine/3.2.4/caffeine-3.2.4.jar", "served": 2, "sha256": "9d9d2cfd681fd9272ded3d27c9930db12f89f732345975aa113ebc223bbf1224"}], "profile": [{"applied": false, "id": "error-prone-off-without-its-download", "why": "the step is given the prepared file caffeine-release-for-error-prone, and this is its alternative"}], "runtime": {"simulator": {"entries": 47, "siblings": ["caffeine-3.2.5-SNAPSHOT.jar"]}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": [], "reports": 0, "revision": "37b9bd971a122eb36f0dcd13c80deb263df1f935", "skipped": 0, "step": "parent", "tests": 0}
+binding control on simulator-3.2.5-SNAPSHOT.jar: packed again it is bound at the level of its entries; with com/github/benmanes/caffeine/cache/simulator/report/TextReporter.class changed it is not bound
+2 jar(s) kept; changed classes found: 1
+pins parent q1 {'return': 'closes=1 error=true marker=none tables=1 rows=1 LF=false firstBytes=931 bytes=4pWU4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWXCuKVkSBQb2xpY3kg4pSCIEhpdCBSYXRlIOKUgiBNaXNzIFJhdGUg4pSCIEhpdHMg4pSCIE1pc3NlcyDilIIgUmVxdWVzdHMg4pSCIEV2aWN0aW9ucyDilIIgVGltZSAgIOKVkQrilaDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilaMK4pWRIHRlc3QgICDilIIgIDUwLjAwICUg4pSCICAgNTAuMDAgJSDilIIgICAgMSDilIIgICAgICAxIOKUgiAgICAgICAgMiDilIIgICAgICAgICAwIOKUgiAwLjAgbnMg4pWRCuKVmuKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVnQ=='}
+pins parent q2 {'return': 'closes=1 error=false marker=first tables=1 rows=1 LF=false firstBytes=937 bytes=W2RvbmVd4pWU4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWXCuKVkSBQb2xpY3kg4pSCIEhpdCBSYXRlIOKUgiBNaXNzIFJhdGUg4pSCIEhpdHMg4pSCIE1pc3NlcyDilIIgUmVxdWVzdHMg4pSCIEV2aWN0aW9ucyDilIIgVGltZSAgIOKVkQrilaDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilaMK4pWRIHRlc3QgICDilIIgIDUwLjAwICUg4pSCICAgNTAuMDAgJSDilIIgICAgMSDilIIgICAgICAxIOKUgiAgICAgICAgMiDilIIgICAgICAgICAwIOKUgiAwLjAgbnMg4pWRCuKVmuKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVnQ=='}
+pins parent q3 {'return': 'closes=1 error=false marker=none tables=1 rows=1 LF=false firstBytes=931 bytes=4pWU4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWXCuKVkSBQb2xpY3kg4pSCIEhpdCBSYXRlIOKUgiBNaXNzIFJhdGUg4pSCIEhpdHMg4pSCIE1pc3NlcyDilIIgUmVxdWVzdHMg4pSCIEV2aWN0aW9ucyDilIIgVGltZSAgIOKVkQrilaDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilaMK4pWRIHRlc3QgICDilIIgIDUwLjAwICUg4pSCICAgNTAuMDAgJSDilIIgICAgMSDilIIgICAgICAxIOKUgiAgICAgICAgMiDilIIgICAgICAgICAwIOKUgiAwLjAgbnMg4pWRCuKVmuKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVnQ=='}
+pins parent q4 {'return': 'closes=1 error=true marker=none tables=1 rows=1 LF=false firstBytes=931 bytes=4pWU4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWXCuKVkSBQb2xpY3kg4pSCIEhpdCBSYXRlIOKUgiBNaXNzIFJhdGUg4pSCIEhpdHMg4pSCIE1pc3NlcyDilIIgUmVxdWVzdHMg4pSCIEV2aWN0aW9ucyDilIIgVGltZSAgIOKVkQrilaDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilaMK4pWRIHRlc3QgICDilIIgIDUwLjAwICUg4pSCICAgNTAuMDAgJSDilIIgICAgMSDilIIgICAgICAxIOKUgiAgICAgICAgMiDilIIgICAgICAgICAwIOKUgiAwLjAgbnMg4pWRCuKVmuKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVnQ=='}
+pins fix q1 {'return': 'closes=0 error=false marker=last tables=1 rows=1 LF=false firstBytes=932 bytes=4pWU4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWXCuKVkSBQb2xpY3kg4pSCIEhpdCBSYXRlIOKUgiBNaXNzIFJhdGUg4pSCIEhpdHMg4pSCIE1pc3NlcyDilIIgUmVxdWVzdHMg4pSCIEV2aWN0aW9ucyDilIIgVGltZSAgIOKVkQrilaDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilaMK4pWRIHRlc3QgICDilIIgIDUwLjAwICUg4pSCICAgNTAuMDAgJSDilIIgICAgMSDilIIgICAgICAxIOKUgiAgICAgICAgMiDilIIgICAgICAgICAwIOKUgiAwLjAgbnMg4pWRCuKVmuKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVnQpbZG9uZV0='}
+pins fix q2 {'return': 'closes=0 error=false marker=first tables=1 rows=1 LF=true firstBytes=938 bytes=W2RvbmVd4pWU4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWXCuKVkSBQb2xpY3kg4pSCIEhpdCBSYXRlIOKUgiBNaXNzIFJhdGUg4pSCIEhpdHMg4pSCIE1pc3NlcyDilIIgUmVxdWVzdHMg4pSCIEV2aWN0aW9ucyDilIIgVGltZSAgIOKVkQrilaDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilaMK4pWRIHRlc3QgICDilIIgIDUwLjAwICUg4pSCICAgNTAuMDAgJSDilIIgICAgMSDilIIgICAgICAxIOKUgiAgICAgICAgMiDilIIgICAgICAgICAwIOKUgiAwLjAgbnMg4pWRCuKVmuKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVnQo='}
+pins fix q3 {'return': 'closes=0 error=false marker=none tables=1 rows=1 LF=true firstBytes=932 bytes=4pWU4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWXCuKVkSBQb2xpY3kg4pSCIEhpdCBSYXRlIOKUgiBNaXNzIFJhdGUg4pSCIEhpdHMg4pSCIE1pc3NlcyDilIIgUmVxdWVzdHMg4pSCIEV2aWN0aW9ucyDilIIgVGltZSAgIOKVkQrilaDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilaMK4pWRIHRlc3QgICDilIIgIDUwLjAwICUg4pSCICAgNTAuMDAgJSDilIIgICAgMSDilIIgICAgICAxIOKUgiAgICAgICAgMiDilIIgICAgICAgICAwIOKUgiAwLjAgbnMg4pWRCuKVmuKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVnQo='}
+pins fix q4 {'return': 'closes=0 error=false marker=none tables=2 rows=2 LF=true firstBytes=932 bytes=4pWU4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWk4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWXCuKVkSBQb2xpY3kg4pSCIEhpdCBSYXRlIOKUgiBNaXNzIFJhdGUg4pSCIEhpdHMg4pSCIE1pc3NlcyDilIIgUmVxdWVzdHMg4pSCIEV2aWN0aW9ucyDilIIgVGltZSAgIOKVkQrilaDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilarilZDilZDilZDilZDilZDilZDilZDilZDilaMK4pWRIHRlc3QgICDilIIgIDUwLjAwICUg4pSCICAgNTAuMDAgJSDilIIgICAgMSDilIIgICAgICAxIOKUgiAgICAgICAgMiDilIIgICAgICAgICAwIOKUgiAwLjAgbnMg4pWRCuKVmuKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVp+KVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVnQrilZTilZDilZDilZDilZDilZDilZDilZDilZDilaTilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilaTilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilaTilZDilZDilZDilZDilZDilZDilaTilZDilZDilZDilZDilZDilZDilZDilZDilaTilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilaTilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilZDilaTilZDilZDilZDilZDilZDilZDilZDilZDilZcK4pWRIFBvbGljeSDilIIgSGl0IFJhdGUg4pSCIE1pc3MgUmF0ZSDilIIgSGl0cyDilIIgTWlzc2VzIOKUgiBSZXF1ZXN0cyDilIIgRXZpY3Rpb25zIOKUgiBUaW1lICAg4pWRCuKVoOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVquKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVquKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVquKVkOKVkOKVkOKVkOKVkOKVkOKVquKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVquKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVquKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVquKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVkOKVowrilZEgdGVzdCAgIOKUgiAgNTAuMDAgJSDilIIgICA1MC4wMCAlIOKUgiAgICAxIOKUgiAgICAgIDEg4pSCICAgICAgICAyIOKUgiAgICAgICAgIDAg4pSCIDAuMCBucyDilZEK4pWa4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWn4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWn4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWn4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWn4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWn4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWn4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWn4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWQ4pWdCg=='}

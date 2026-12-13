@@ -1,0 +1,509 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261213-142900-backlog-13-source-2028-d51f13ac",
+  "title": "Review https://github.com/ben-manes/caffeine/pull/2028 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 6m30s, peak 6.6 GiB (estimated 18m00s, 7.0 GiB); 3 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/13/20261213-142900-backlog-13-source-2028-d51f13ac.json",
+    "sha256": "17d896670c031878dd8924ac0ecf94349718f317190fe0fcc7d9e10cfb1c86c4",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261213-142900-backlog-13-source-2028-d51f13ac",
+      "title": "Review https://github.com/ben-manes/caffeine/pull/2028 on the pinned landed change",
+      "description": "Configuring a JCache listener should allow either boolean flag to be omitted while honoring each supplied value.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm"
+        ]
+      },
+      "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+      "case": "pr-caffeine-2028-920952b0efe9",
+      "batch": {
+        "id": "backlog-13-source",
+        "row": "2028",
+        "work": "d51f13ac42fb019ae2699ac1a84801dbee11133667abb51dbd9c4b784427a539"
+      },
+      "submitted": {
+        "at": "2026-12-13T14:29:00Z"
+      },
+      "needs": [
+        {
+          "readiness": "8adf16848ece525d46796a92f32f678294a096b47acf1e21a5db693a2ec2096e"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 4,
+        "memory": "7G",
+        "duration": "18m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check registered project claims",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/assessments/backlog-13-v1 f6c4d1ffb6ac907e1a529484bfa5fa29727242522c9fdf61596f4afde6830abe",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/assessments/backlog-13-v1/runs"
+      ],
+      "projectWork": {
+        "directory": "verification/projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/assessments/backlog-13-v1",
+        "key": "f6c4d1ffb6ac907e1a529484bfa5fa29727242522c9fdf61596f4afde6830abe",
+        "inputs": {
+          "verification/projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/assessments/backlog-13-v1/comparison.json": "fef919fc2ad7028513b951e735d1cde74c0ac941e0014762bbc926fa3ff182fa",
+          "verification/projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/assessments/backlog-13-v1/plan.json": "11672b8f02d0df05f64db07c0dd66456023359b14c7f230f5789a333d701c316",
+          "verification/projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/assessments/backlog-13-v1/handoff.json": "09c0e3bd87ef627d47e37ad33ee01f199fdc922f4e168ed68d9048bf086d093b",
+          "llm-dlc/tools/project_worker.py": "38e4b5b4fd14f30c2be266b5d40af0ab4fb752ba6cc440f650641c58b1d475f2",
+          "llm-dlc/tools/project_evidence.py": "576163f04f2470ad824b71ad0d3fb0411ce8714604cb06231e76ade19d20f7ed",
+          "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+          "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+          "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+          "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+          "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+          "llm-dlc/tools/project_environment.py": "88e56a6a58c7401b65067c7be04ba8423ff159bb996f56c06bb940c35019d1d9",
+          "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+          "verification/projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/assessments/backlog-13-v1/public/comparison.json": "0a9ada0598ea7412e4d0c159dea45e1aaad49287cf168c7feeb63be82e842ad5",
+          "verification/projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/assessments/backlog-13-v1/public/runtime.json": "d4607d6df1622c6affed9717b69d14ef17382dda45bd148902038ed46023bd7c",
+          "verification/projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/assessments/backlog-13-v1/public/caller/PublicCaller.java": "8b517f6debd29eba9622740d2f8902b1e461a570a701683e36e29153fdac5baf"
+        }
+      },
+      "format": 6
+    }
+  },
+  "sourceCommit": "79959274b662b596141a2e489317514f04141f6a",
+  "runnerRoles": {
+    "source": "79959274b662b596141a2e489317514f04141f6a",
+    "requiredLevel": 6,
+    "capabilities": [
+      "projectWork"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "4b57efdb0d5865802299b3e0ff34524abcb4935b",
+        "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "8adf16848ece525d46796a92f32f678294a096b47acf1e21a5db693a2ec2096e",
+          "bundleDigest": "7de1e8c8c7175d4507543b2a4c2ad069932cf55f2d93acbfaea44cd53e0831c7",
+          "resolvedBy": {
+            "job": "20261213-133125-resolve-8adf16848ece-caffeine-2028-build",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "4b57efdb0d5865802299b3e0ff34524abcb4935b",
+        "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-13T14:33:12+00:00",
+  "finishedAt": "2026-12-13T14:40:09+00:00",
+  "wallSeconds": 417.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2967799,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+      "commit": "4b57efdb0d5865802299b3e0ff34524abcb4935b",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 11274289152,
+    "timeoutSeconds": 4320.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 7516192768,
+    "durationSeconds": 1080.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 7033360384,
+    "wallSeconds": 390.6,
+    "cpuSeconds": 1085.1,
+    "memoryOfEstimate": 0.94,
+    "durationOfEstimate": 0.36
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/assessments/backlog-13-v1 f6c4d1ffb6ac907e1a529484bfa5fa29727242522c9fdf61596f4afde6830abe",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 4320.0,
+      "cancelled": false,
+      "wallSeconds": 390.6,
+      "cpuSeconds": 1085.052,
+      "cpuThrottledSeconds": 180.256,
+      "peakMemoryBytes": 7033360384,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-registered-project-claim.log",
+        "lines": 188,
+        "bytes": 17227,
+        "sha256": "e9e218257e0ee2046f31dc3c62ea543c0c53e79d7a9e7113b6361006cc55fa06",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "",
+        "> Task :jcache:classes",
+        "> Task :caffeine:compileCodeGenJava",
+        "> Task :caffeine:processCodeGenResources NO-SOURCE",
+        "> Task :caffeine:codeGenClasses",
+        "> Task :caffeine:jar",
+        "> Task :jcache:compileTestJava",
+        "> Task :jcache:jar",
+        "> Task :jcache:testClasses",
+        "",
+        "> Task :jcache:test",
+        "NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-8w1sl4vf/build/.build-caffeine-2028-parent-ujjv7wpo/itl-prepared/itl-prepared.jar=/tmp/project-proof-8w1sl4vf/build/.build-caffeine-2028-parent-ujjv7wpo/prepared.map",
+        "",
+        "> Task :jcache:itlRuntimeClasspath",
+        "",
+        "[Incubating] Problems report is available at: file:///tmp/project-proof-8w1sl4vf/build/.build-caffeine-2028-parent-ujjv7wpo/tree/build/reports/problems/problems-report.html",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 3m 9s",
+        "27 actionable tasks: 27 executed",
+        "build-exit=0",
+        "prepared file caffeine-release-for-error-prone: the build asked for https://repo1.maven.org/maven2/com/github/ben-manes/caffeine/caffeine/3.3.1/caffeine-3.3.1.jar 2 time(s), and was answered with the pinned file",
+        "{\"buildExit\": 0, \"case\": \"caffeine-2028\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.17.7.jar\", \"sha256\": \"a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-26.0.2.1-1\", \"checkout\": \"each pin fetched by its id f",
+        "binding control on jcache-3.3.2-SNAPSHOT.jar: packed again it is bound at the level of its entries; with com/github/benmanes/caffeine/jcache/configuration/TypesafeConfigurator$Configurator.class changed it is not bound",
+        "3 jar(s) kept; changed classes found: 2",
+        "pins parent q1 {'return': \"javax.cache.CacheException <- com.typesafe.config.ConfigException$Missing String: 2: No configuration setting found for key 'old-value-required'\"}",
+        "pins parent q2 {'return': \"javax.cache.CacheException <- com.typesafe.config.ConfigException$Missing String: 2: No configuration setting found for key 'old-value-required'\"}",
+        "pins parent q3 {'return': 'true,true'}",
+        "pins parent q4 {'return': 'javax.cache.CacheException <- com.typesafe.config.ConfigException$WrongType String: 3: synchronous has type LIST rather than BOOLEAN'}",
+        "pins parent q5 {'return': \"explicit null | javax.cache.CacheException <- com.typesafe.config.ConfigException$Null String: 3: Configuration key 'old-value-required' is set to null but expected BOOLEAN\"}",
+        "pins fix q1 {'return': 'false,false'}",
+        "pins fix q2 {'return': 'false,true'}",
+        "pins fix q3 {'return': 'true,true'}",
+        "pins fix q4 {'return': 'javax.cache.CacheException <- com.typesafe.config.ConfigException$WrongType String: 3: synchronous has type LIST rather than BOOLEAN'}",
+        "pins fix q5 {'return': 'explicit null | false,true'}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/assessments/backlog-13-v1/runs/20261213-142900-backlog-13-source-2028-d51f13ac/execution.json",
+      "change": "added",
+      "bytes": 9774,
+      "sha256": "c2df2868a55db9a39a3972a640f84d444b031e03dff7f3e6111453242c6481ff",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/assessments/backlog-13-v1/runs/20261213-142900-backlog-13-source-2028-d51f13ac/observations.json",
+      "change": "added",
+      "bytes": 3272,
+      "sha256": "7a8be610c811d7b2f0d596110fdc8cc0f6618821cf3d61326f5cfdc960e8e24d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/assessments/backlog-13-v1/runs/20261213-142900-backlog-13-source-2028-d51f13ac/runtime.json",
+      "change": "added",
+      "bytes": 3310,
+      "sha256": "d4607d6df1622c6affed9717b69d14ef17382dda45bd148902038ed46023bd7c",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-13T14:44:50+00:00",
+    "applied": [
+      "verification/projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/assessments/backlog-13-v1/runs/20261213-142900-backlog-13-source-2028-d51f13ac/execution.json",
+      "verification/projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/assessments/backlog-13-v1/runs/20261213-142900-backlog-13-source-2028-d51f13ac/observations.json",
+      "verification/projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/assessments/backlog-13-v1/runs/20261213-142900-backlog-13-source-2028-d51f13ac/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "68d741a5835dae0f200163f39a3ec4027ebed9bcd8dbde1067319a05d4961a21",
+    "disk": {
+      "resultBytes": 73728,
+      "retainedBytes": 3439013888
+    }
+  },
+  "attempt": {
+    "id": "20261213-142900-backlog-13-source-2028-d51f13ac.001.7d99a5",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261213-142900-backlog-13-source-2028-d51f13ac/001-7d99a5",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "8adf16848ece525d46796a92f32f678294a096b47acf1e21a5db693a2ec2096e",
+      "view": "/srv/in-the-loop/proof-data/work/20261213-142900-backlog-13-source-2028-d51f13ac/20261213-142900-backlog-13-source-2028-d51f13ac.001.7d99a5/readiness/8adf16848ece525d",
+      "env": "PBS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261213-142900-backlog-13-source-2028-d51f13ac/20261213-142900-backlog-13-source-2028-d51f13ac.001.7d99a5/readiness/8adf16848ece525d/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261213-142900-backlog-13-source-2028-d51f13ac/20261213-142900-backlog-13-source-2028-d51f13ac.001.7d99a5/readiness/8adf16848ece525d/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261213-142900-backlog-13-source-2028-d51f13ac/20261213-142900-backlog-13-source-2028-d51f13ac.001.7d99a5/readiness/8adf16848ece525d/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "7de1e8c8c7175d4507543b2a4c2ad069932cf55f2d93acbfaea44cd53e0831c7",
+      "receiptAt": "2026-12-13T13:46:44+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/caffeine.git",
+          "verified": false
+        },
+        {
+          "path": "~/.cache/in-the-loop/jdks/jdk-temurin-26",
+          "verified": true,
+          "sha256": "738221399e48c0a3fa0d2791a385613d805dabc007f777175512eb7c097cd499",
+          "files": 392,
+          "bytes": 323099146
+        },
+        {
+          "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+          "verified": true,
+          "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42",
+          "files": 488,
+          "bytes": 325799546
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261213-133125-resolve-8adf16848ece-caffeine-2028-build",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 25.8,
+  "declared": [
+    {
+      "path": "verification/projects/ben-manes/caffeine/2028/6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5-b9e876532a618690936c933f593911d0e3a9ce63/assessments/backlog-13-v1/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 3
+      },
+      "producer": "20261213-142900-backlog-13-source-2028-d51f13ac.001.7d99a5"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 252.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 417.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 25.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 390.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1085.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 390.6
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-13T14:30:14+00:00",
+      "seenAt": "2026-12-13T14:33:10+00:00",
+      "admittedAt": "2026-12-13T14:33:12+00:00",
+      "startedAt": "2026-12-13T14:33:12+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 176.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261213T144009Z-89401577172223fd",
+      "outputs": "20261213T144009Z-977994cbe5873672",
+      "diff": "20261213T144010Z-0295527a6ca3743d"
+    }
+  },
+  "storage": {
+    "allocation": "20261213-142900-backlog-13-source-2028-d51f13ac.001.7d99a5",
+    "generation": "f052f73ebe9d4cf242d9d35fdcf87ac4",
+    "access": "ordinary",
+    "review": {
+      "members": 76,
+      "bytes": 2219022,
+      "allocation": "581677eae913a3d657e5dadc58e9f2a9",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 324766867456,
+    "peakBytes": 5343035392,
+    "endBytes": 3438989312,
+    "retainedBytes": 3438989312,
+    "samples": 17,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 5343014912,
+        "bytes": 3438968832,
+        "inodes": 140531
+      }
+    }
+  }
+}

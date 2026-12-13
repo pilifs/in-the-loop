@@ -1,0 +1,100 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "0a9ada0598ea7412e4d0c159dea45e1aaad49287cf168c7feeb63be82e842ad5",
+  "runtimeSha256": "d4607d6df1622c6affed9717b69d14ef17382dda45bd148902038ed46023bd7c",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "8b517f6debd29eba9622740d2f8902b1e461a570a701683e36e29153fdac5baf"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$Audit.class": "9ce267e51bec51bd52fab569ac465069a3f559412f055e9f7a73d3e113fdf387",
+        "PublicCaller.class": "ee0af5faefdd8d4e96121c32cb6c78e650fa8014a7a8d88d7494d8423c7ea8f7",
+        "UpgradeObservation.class": "c3459a7b31cf44afda9fa9ca532eb11d4fe2f8bcbca5d420e548a2e8294bc73d"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "javax.cache.CacheException <- com.typesafe.config.ConfigException$Missing String: 2: No configuration setting found for key 'old-value-required'"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "javax.cache.CacheException <- com.typesafe.config.ConfigException$Missing String: 2: No configuration setting found for key 'old-value-required'"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "true,true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "javax.cache.CacheException <- com.typesafe.config.ConfigException$WrongType String: 3: synchronous has type LIST rather than BOOLEAN"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q5",
+          "outcome": {
+            "return": "explicit null | javax.cache.CacheException <- com.typesafe.config.ConfigException$Null String: 3: Configuration key 'old-value-required' is set to null but expected BOOLEAN"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "false,false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "false,true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "true,true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "javax.cache.CacheException <- com.typesafe.config.ConfigException$WrongType String: 3: synchronous has type LIST rather than BOOLEAN"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q5",
+          "outcome": {
+            "return": "explicit null | false,true"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
