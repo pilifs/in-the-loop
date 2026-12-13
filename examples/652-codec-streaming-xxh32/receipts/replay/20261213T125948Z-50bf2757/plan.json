@@ -1,0 +1,228 @@
+{
+  "plan": {
+    "example": "652",
+    "task": "replay",
+    "kind": "replay",
+    "relation": "calibration",
+    "target": "org.apache.commons.codec.digest.XXHash32#getValue()J",
+    "revisions": [
+      "v1-13",
+      "v1-14"
+    ],
+    "claim": {
+      "task": "replay",
+      "kind": "replay",
+      "relation": "calibration",
+      "target": "org.apache.commons.codec.digest.XXHash32#getValue()J",
+      "file": null,
+      "sha256": null,
+      "property": null,
+      "claimKind": null,
+      "statement": null,
+      "assume": null,
+      "assert": null,
+      "throws": [],
+      "nullable": [],
+      "mayAlias": [],
+      "observations": [],
+      "assumptions": [],
+      "allowedChange": null,
+      "bounds": {},
+      "explicitBounds": {},
+      "defaultBounds": [],
+      "models": [],
+      "plan": null,
+      "contracts": null,
+      "gaps": null,
+      "parent": null,
+      "controls": [
+        {
+          "id": "driver",
+          "kind": "driver",
+          "path": "replay/streams/ReleaseReplay.java",
+          "sha256": "e0a116afaca47f40dc2a8911ba3cbffb2577a78136d2566f2b78a8d316ab014e"
+        },
+        {
+          "id": "finite-oracle",
+          "kind": "oracle",
+          "path": "controls/replay.py",
+          "sha256": "4119489b5f4209d5f3621df4e105dde13e89018e8e2001a5aa8dee53da6b84b4"
+        }
+      ],
+      "key": "ebc10ff81723032a"
+    },
+    "prerequisites": [],
+    "artifacts": [
+      {
+        "revision": "v1-13",
+        "route": "published-artifact",
+        "repository": "https://github.com/apache/commons-codec",
+        "commit": "beafa49f88be397f89b78d125d2c7c52b0114006",
+        "published": [
+          {
+            "coordinates": "commons-codec:commons-codec:1.13",
+            "sha256": "61f7a3079e92b9fdd605238d0295af5fd11ac411a0a0af48deace1f6c5ffa072"
+          }
+        ],
+        "coordinates": "commons-codec:commons-codec:1.13",
+        "sha256": "61f7a3079e92b9fdd605238d0295af5fd11ac411a0a0af48deace1f6c5ffa072",
+        "controlVmFlags": [
+          "-XX:-UsePerfData"
+        ],
+        "adapters": [
+          "adapter/streams/Partitions.java"
+        ],
+        "jdks": [
+          "21"
+        ]
+      },
+      {
+        "revision": "v1-14",
+        "route": "published-artifact",
+        "repository": "https://github.com/apache/commons-codec",
+        "commit": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+        "published": [
+          {
+            "coordinates": "commons-codec:commons-codec:1.14",
+            "sha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9"
+          }
+        ],
+        "coordinates": "commons-codec:commons-codec:1.14",
+        "sha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
+        "controlVmFlags": [
+          "-XX:-UsePerfData"
+        ],
+        "adapters": [
+          "adapter/streams/Partitions.java"
+        ],
+        "jdks": [
+          "21"
+        ]
+      }
+    ],
+    "tools": {
+      "required": [
+        "java",
+        "javac",
+        "python3"
+      ],
+      "optional": []
+    },
+    "engine": null,
+    "gaps": null,
+    "expected": null,
+    "outputs": {
+      "receipts": "receipts/replay"
+    },
+    "folder": "/home/filip/code/in-the-loop-foundation-domain-streams/examples/652-codec-streaming-xxh32",
+    "network": true
+  },
+  "inputs": {
+    "example": "652",
+    "task": "replay",
+    "kind": "replay",
+    "relation": "calibration",
+    "target": "org.apache.commons.codec.digest.XXHash32#getValue()J",
+    "revisions": [
+      "v1-13",
+      "v1-14"
+    ],
+    "claim": {
+      "task": "replay",
+      "kind": "replay",
+      "relation": "calibration",
+      "target": "org.apache.commons.codec.digest.XXHash32#getValue()J",
+      "file": null,
+      "sha256": null,
+      "property": null,
+      "claimKind": null,
+      "statement": null,
+      "assume": null,
+      "assert": null,
+      "throws": [],
+      "nullable": [],
+      "mayAlias": [],
+      "observations": [],
+      "assumptions": [],
+      "allowedChange": null,
+      "bounds": {},
+      "explicitBounds": {},
+      "defaultBounds": [],
+      "models": [],
+      "plan": null,
+      "contracts": null,
+      "gaps": null,
+      "parent": null,
+      "controls": [
+        {
+          "id": "driver",
+          "kind": "driver",
+          "path": "replay/streams/ReleaseReplay.java",
+          "sha256": "e0a116afaca47f40dc2a8911ba3cbffb2577a78136d2566f2b78a8d316ab014e"
+        },
+        {
+          "id": "finite-oracle",
+          "kind": "oracle",
+          "path": "controls/replay.py",
+          "sha256": "4119489b5f4209d5f3621df4e105dde13e89018e8e2001a5aa8dee53da6b84b4"
+        }
+      ],
+      "key": "ebc10ff81723032a"
+    },
+    "artifacts": [
+      {
+        "revision": "v1-13",
+        "route": "published-artifact",
+        "repository": "https://github.com/apache/commons-codec",
+        "commit": "beafa49f88be397f89b78d125d2c7c52b0114006",
+        "published": [
+          {
+            "coordinates": "commons-codec:commons-codec:1.13",
+            "sha256": "61f7a3079e92b9fdd605238d0295af5fd11ac411a0a0af48deace1f6c5ffa072"
+          }
+        ],
+        "coordinates": "commons-codec:commons-codec:1.13",
+        "sha256": "61f7a3079e92b9fdd605238d0295af5fd11ac411a0a0af48deace1f6c5ffa072",
+        "controlVmFlags": [
+          "-XX:-UsePerfData"
+        ],
+        "adapters": [
+          "adapter/streams/Partitions.java"
+        ],
+        "jdks": [
+          "21"
+        ]
+      },
+      {
+        "revision": "v1-14",
+        "route": "published-artifact",
+        "repository": "https://github.com/apache/commons-codec",
+        "commit": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+        "published": [
+          {
+            "coordinates": "commons-codec:commons-codec:1.14",
+            "sha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9"
+          }
+        ],
+        "coordinates": "commons-codec:commons-codec:1.14",
+        "sha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
+        "controlVmFlags": [
+          "-XX:-UsePerfData"
+        ],
+        "adapters": [
+          "adapter/streams/Partitions.java"
+        ],
+        "jdks": [
+          "21"
+        ]
+      }
+    ],
+    "adapters": [
+      {
+        "path": "adapter/streams/Partitions.java",
+        "sha256": "af7cab7c7e37e81c2f882aa5c932b99ce12b0815f713bcabf7d67a5accaaacf0"
+      }
+    ]
+  },
+  "key": "8939101864a98d5d4c2c5b69a3f9c312c3e417bbe757815fe46885027465a1bb"
+}

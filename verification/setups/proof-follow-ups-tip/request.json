@@ -1,0 +1,110 @@
+{
+  "schema": "itl-setup-request/v1",
+  "batch": "proof-follow-ups-tip",
+  "created": "2026-12-13T13:00:34+00:00",
+  "title": "Jackson 2.x as resolved on 2026-12-13 for the release confirmation",
+  "askedBy": "Domain agent of proof-follow-ups-brief, new upstream tip after the dated setup pin",
+  "sources": [
+    {
+      "name": "jackson-core",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
+      "url": "https://github.com/FasterXML/jackson-core.git"
+    }
+  ],
+  "keys": "~/.cache/in-the-loop/merged-pr-links-n01-n05/keys",
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/"
+  ],
+  "pinNetwork": "fetch",
+  "pinResources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "60m"
+  },
+  "tools": [
+    {
+      "id": "jdk-21.0.13-9",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    },
+    {
+      "id": "maven-3.10.0",
+      "kind": "tree",
+      "path": "~/.sdkman/candidates/maven/3.10.0"
+    }
+  ],
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign: each pin's tree comes from its bare mirror by its commit id, every Maven and Ivy artifact through the door (this machine's S-batch mirror first, then Central; Sonatype's snapshots for the Jackson tip's parent), and each JDK and tool tree is read at its path against the lock's digest."
+    },
+    "view": {
+      "env": "PFU_VIEW"
+    },
+    "describes": {
+      "platform": "linux-x86_64"
+    }
+  },
+  "cases": [
+    {
+      "case": "jackson-2x",
+      "source": "jackson-core",
+      "revisions": {
+        "tip": "89da16dd1a3eaab702d911b10a949aecac8d78ed"
+      },
+      "jdk": "jdk-21.0.13-9",
+      "tools": [
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://central.sonatype.com/repository/maven-snapshots/"
+        ],
+        "reads": [
+          {
+            "path": "~/.cache/in-the-loop/beyond-jbmc/gnupg/pubring.kbx",
+            "sha256": "7c2ce87bc5adb7bf5f369b22f2af152de9be735957b0dd87eb7db04a04897ff6"
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "name": "jackson-tip",
+          "level": "tests-run",
+          "timeout": 3600,
+          "title": "Build the resolved Jackson Core 2.x tip 89da16dd1a3eaab702d911b10a949aecac8d78ed on the same JDK and Maven, then check number getters and keep the runtime scope.",
+          "steps": [
+            {
+              "name": "tip",
+              "run": "python3 -I verification/setups/proof-follow-ups-tip/tip.py"
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 20
+          },
+          "outputs": [
+            "jackson-tip.json",
+            "jackson/tip/inventory.json",
+            "jackson/tip/runtime-classpath.txt"
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "40m"
+          }
+        }
+      ]
+    }
+  ]
+}

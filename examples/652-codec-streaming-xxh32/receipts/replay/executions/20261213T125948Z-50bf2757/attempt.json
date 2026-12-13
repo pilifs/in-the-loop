@@ -1,0 +1,164 @@
+{
+  "schema": "target-execution/v1",
+  "id": "20261213T125948Z-50bf2757",
+  "task": "replay",
+  "claimKey": "ebc10ff81723032a",
+  "revisions": [
+    "v1-13",
+    "v1-14"
+  ],
+  "startedAt": "2026-12-13T12:59:48.330738+00:00",
+  "retryOf": null,
+  "retryBinding": null,
+  "budget": {
+    "checkerSeconds": 600
+  },
+  "strategy": {
+    "engine": null,
+    "gaps": null
+  },
+  "host": {
+    "machine": "x86_64",
+    "kernel": "7.0.0-43-generic",
+    "node": "claude-vm"
+  },
+  "job": null,
+  "sourceCommit": null,
+  "cache": "fresh verifier work directory",
+  "stages": [
+    {
+      "stage": "planned",
+      "elapsedSeconds": 0.0
+    },
+    {
+      "stage": "revision-prepared",
+      "elapsedSeconds": 1.3355
+    },
+    {
+      "stage": "artifacts-ready",
+      "elapsedSeconds": 2.5681
+    },
+    {
+      "stage": "controls-returned",
+      "elapsedSeconds": 3.1078
+    },
+    {
+      "stage": "receipt-published",
+      "elapsedSeconds": 3.2225
+    }
+  ],
+  "status": "completed",
+  "lastCompletedStage": "receipt-published",
+  "bindings": {
+    "v1-13": {
+      "revision": "beafa49f88be397f89b78d125d2c7c52b0114006",
+      "target": {
+        "class": "org.apache.commons.codec.digest.XXHash32",
+        "method": "getValue",
+        "descriptor": "()J",
+        "loadedFrom": "lib/commons-codec/commons-codec-1.13.jar",
+        "classSha256": "57a25de239e3012f80cb068041df8abcf0c1e7efff6483fa6b0082f127f9ae42",
+        "adapterCalls": [
+          "org.apache.commons.codec.digest.XXHash32#<init>(I)V",
+          "org.apache.commons.codec.digest.XXHash32#getValue()J",
+          "org.apache.commons.codec.digest.XXHash32#reset()V",
+          "org.apache.commons.codec.digest.XXHash32#update([BII)V"
+        ],
+        "adapterCallsTarget": true
+      },
+      "jdk": {
+        "feature": "21",
+        "version": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+        "home": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "release": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        }
+      },
+      "classpath": [
+        {
+          "path": "driver.jar",
+          "sha256": "5f3ca4f0922d0fb6cc31c8184e8f79104bb90e1dec15d8279a0bd7e13ad90f1c",
+          "role": "driver",
+          "coordinates": null,
+          "origin": "built from replay"
+        },
+        {
+          "path": "adapter-v1-13.jar",
+          "sha256": "d4ee885170fc14db86a0980433bd00b6bca63e49f8191f468aaaf9f18229102c",
+          "role": "adapter",
+          "coordinates": null,
+          "origin": "built from adapter"
+        },
+        {
+          "path": "lib/commons-codec/commons-codec-1.13.jar",
+          "sha256": "61f7a3079e92b9fdd605238d0295af5fd11ac411a0a0af48deace1f6c5ffa072",
+          "role": "original",
+          "coordinates": "commons-codec:commons-codec:1.13",
+          "origin": "https://repo.maven.apache.org/maven2/commons-codec/commons-codec/1.13/commons-codec-1.13.jar"
+        }
+      ]
+    },
+    "v1-14": {
+      "revision": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+      "target": {
+        "class": "org.apache.commons.codec.digest.XXHash32",
+        "method": "getValue",
+        "descriptor": "()J",
+        "loadedFrom": "lib/commons-codec/commons-codec-1.14.jar",
+        "classSha256": "13e2ef9cff5dc00bc4e6a57a4b5af36839122a6dfbaca40100be8ecba00dabcc",
+        "adapterCalls": [
+          "org.apache.commons.codec.digest.XXHash32#<init>(I)V",
+          "org.apache.commons.codec.digest.XXHash32#getValue()J",
+          "org.apache.commons.codec.digest.XXHash32#reset()V",
+          "org.apache.commons.codec.digest.XXHash32#update([BII)V"
+        ],
+        "adapterCallsTarget": true
+      },
+      "jdk": {
+        "feature": "21",
+        "version": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+        "home": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "release": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        }
+      },
+      "classpath": [
+        {
+          "path": "driver.jar",
+          "sha256": "5f3ca4f0922d0fb6cc31c8184e8f79104bb90e1dec15d8279a0bd7e13ad90f1c",
+          "role": "driver",
+          "coordinates": null,
+          "origin": "built from replay"
+        },
+        {
+          "path": "adapter-v1-14.jar",
+          "sha256": "d4ee885170fc14db86a0980433bd00b6bca63e49f8191f468aaaf9f18229102c",
+          "role": "adapter",
+          "coordinates": null,
+          "origin": "built from adapter"
+        },
+        {
+          "path": "lib/commons-codec/commons-codec-1.14.jar",
+          "sha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
+          "role": "original",
+          "coordinates": "commons-codec:commons-codec:1.14",
+          "origin": "https://repo.maven.apache.org/maven2/commons-codec/commons-codec/1.14/commons-codec-1.14.jar"
+        }
+      ]
+    }
+  },
+  "bindingId": "c68634f6fcc19b749e55e21c54b790645e8265c39cf3544eb294eeca8e122897",
+  "receipt": "receipts/replay/20261213T125948Z-50bf2757/result.json",
+  "preparedClaim": "892489c5f6bc48f3",
+  "firstBlocker": null,
+  "missing": [],
+  "endedAt": "2026-12-13T12:59:51.553365+00:00"
+}
