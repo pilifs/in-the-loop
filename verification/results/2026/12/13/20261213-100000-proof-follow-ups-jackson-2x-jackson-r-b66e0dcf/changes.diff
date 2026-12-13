@@ -1,0 +1,96 @@
+--- /dev/null
++++ b/verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson-2.22.4.json
+@@ -0,0 +1,93 @@
++{
++  "part": "jackson-2.22.4",
++  "checks": [
++    {
++      "name": "jar-2.22.4-signature-not-failed",
++      "passed": true,
++      "detail": "{\"state\": \"verified\", \"mark\": \"GOODSIG\", \"key\": \"3D12CA2AC19F3181\", \"who\": \"Tatu Saloranta (cowtowncoder) <tatu.saloranta@iki.fi>\", \"fingerprint\": \"28118C070CB22A0175A2E8D43D12CA2AC19F3181\"}"
++    },
++    {
++      "name": "sources-2.22.4-signature-not-failed",
++      "passed": true,
++      "detail": "{\"state\": \"verified\", \"mark\": \"GOODSIG\", \"key\": \"3D12CA2AC19F3181\", \"who\": \"Tatu Saloranta (cowtowncoder) <tatu.saloranta@iki.fi>\", \"fingerprint\": \"28118C070CB22A0175A2E8D43D12CA2AC19F3181\"}"
++    },
++    {
++      "name": "2.22.4-jar-has-parserbase",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "sources-2.22.4-parserbase-equals-tag-commit",
++      "passed": true,
++      "detail": "exact: released 8cc65c2102f74d26897c19d08713ed331c807c8e7df656b8265df75e373758ba (0 CRLF), pin 8cc65c2102f74d26897c19d08713ed331c807c8e7df656b8265df75e373758ba"
++    },
++    {
++      "name": "release-2.22.4-smoke-ran",
++      "passed": false,
++      "detail": "exit 1"
++    },
++    {
++      "name": "release-2.22.4-reports-version-2.22.4",
++      "passed": false,
++      "detail": "None"
++    },
++    {
++      "name": "release-2.22.4-parser-from-this-jar",
++      "passed": false,
++      "detail": ""
++    },
++    {
++      "name": "release-2.22.4-original-control-q3-readback",
++      "passed": false,
++      "detail": "None (the original review's expected BIG_INTEGER,true,123456789012345678901234567890)"
++    }
++  ],
++  "release": "2.22.4",
++  "commit": "822b0a05a510871cb4d836fa36142c60f4501b9a",
++  "jar": {
++    "file": "jackson/2.22.4/jackson-core-2.22.4.jar",
++    "sha256": "2d30c375cddea9657a1e1ef97547a2694b663b355facb4de53a097782b312d1a",
++    "entries": 230,
++    "inventory": "jackson/2.22.4/inventory.json"
++  },
++  "sources": {
++    "file": "jackson/2.22.4/jackson-core-2.22.4-sources.jar",
++    "sha256": "470b0c061f786de32a48391a716656e14f73a7439466ca4ad17c1f4607982761"
++  },
++  "signatures": {
++    "jar": {
++      "state": "verified",
++      "mark": "GOODSIG",
++      "key": "3D12CA2AC19F3181",
++      "who": "Tatu Saloranta (cowtowncoder) <tatu.saloranta@iki.fi>",
++      "fingerprint": "28118C070CB22A0175A2E8D43D12CA2AC19F3181"
++    },
++    "sources": {
++      "state": "verified",
++      "mark": "GOODSIG",
++      "key": "3D12CA2AC19F3181",
++      "who": "Tatu Saloranta (cowtowncoder) <tatu.saloranta@iki.fi>",
++      "fingerprint": "28118C070CB22A0175A2E8D43D12CA2AC19F3181"
++    }
++  },
++  "selectedClasses": {
++    "com/fasterxml/jackson/core/base/ParserBase.class": "98c1c3f35e6ea630ed3401c02402bb8bb73b7b1337cf8e504e29c91c1cf2c23e",
++    "com/fasterxml/jackson/core/io/NumberInput.class": "7ee0e7053457dfd3307401f2505139a814cac41105c60a25983b1be6cc9057b7",
++    "com/fasterxml/jackson/core/json/ReaderBasedJsonParser.class": "d983cb453daf6196626bcb16a7d96ae6370851377436d1c24271aa39513864be"
++  },
++  "observed": {
++    "smoke": {
++      "source": "verification/setups/proof-follow-ups/java/JacksonSmoke.java",
++      "sha256": "619308317c8acf2c2f1301907ab8b47c45bb145bf74cafb64b1d10c15de775d0",
++      "javac": "21.0.13+9-LTS",
++      "release": 8,
++      "classes": {
++        "JacksonSmoke.class": "77716566819a559953ecfff3ad504bc38a06d13aaa2ca39035ec8613000f889d"
++      }
++    },
++    "orderedClasspath": [
++      "smoke classes (JacksonSmoke)",
++      "jackson-core-2.22.4.jar"
++    ]
++  }
++}

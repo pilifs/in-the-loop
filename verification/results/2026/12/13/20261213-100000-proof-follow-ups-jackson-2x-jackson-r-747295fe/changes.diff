@@ -1,0 +1,723 @@
+--- /dev/null
++++ b/verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson-2.22.4.json
+@@ -0,0 +1,163 @@
++{
++  "part": "jackson-2.22.4",
++  "checks": [
++    {
++      "name": "jar-2.22.4-signature-not-failed",
++      "passed": true,
++      "detail": "{\"state\": \"verified\", \"mark\": \"GOODSIG\", \"key\": \"3D12CA2AC19F3181\", \"who\": \"Tatu Saloranta (cowtowncoder) <tatu.saloranta@iki.fi>\", \"fingerprint\": \"28118C070CB22A0175A2E8D43D12CA2AC19F3181\"}"
++    },
++    {
++      "name": "sources-2.22.4-signature-not-failed",
++      "passed": true,
++      "detail": "{\"state\": \"verified\", \"mark\": \"GOODSIG\", \"key\": \"3D12CA2AC19F3181\", \"who\": \"Tatu Saloranta (cowtowncoder) <tatu.saloranta@iki.fi>\", \"fingerprint\": \"28118C070CB22A0175A2E8D43D12CA2AC19F3181\"}"
++    },
++    {
++      "name": "2.22.4-jar-has-parserbase",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "sources-2.22.4-parserbase-equals-tag-commit",
++      "passed": true,
++      "detail": "exact: released 8cc65c2102f74d26897c19d08713ed331c807c8e7df656b8265df75e373758ba (0 CRLF), pin 8cc65c2102f74d26897c19d08713ed331c807c8e7df656b8265df75e373758ba"
++    },
++    {
++      "name": "release-2.22.4-smoke-ran",
++      "passed": true,
++      "detail": "exit 0"
++    },
++    {
++      "name": "release-2.22.4-reports-version-2.22.4",
++      "passed": true,
++      "detail": "2.22.4"
++    },
++    {
++      "name": "release-2.22.4-parser-from-this-jar",
++      "passed": true,
++      "detail": "file:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe.001.82ebf8/work/verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson/2.22.4/jackson-core-2.22.4.jar"
++    },
++    {
++      "name": "release-2.22.4-original-control-q3-recorded",
++      "passed": true,
++      "detail": "observed {'at': 'getBigIntegerValue', 'exception': 'java.lang.IllegalStateException', 'message': 'cannot get BigInteger from current parser state'}; the original review expected BIG_INTEGER,true,123456789012345678901234567890 on #1818's pair. Recorded, not asserted: a release's answer to this history is an observation for the proof work"
++    }
++  ],
++  "release": "2.22.4",
++  "commit": "822b0a05a510871cb4d836fa36142c60f4501b9a",
++  "jar": {
++    "file": "jackson/2.22.4/jackson-core-2.22.4.jar",
++    "sha256": "2d30c375cddea9657a1e1ef97547a2694b663b355facb4de53a097782b312d1a",
++    "entries": 230,
++    "inventory": "jackson/2.22.4/inventory.json"
++  },
++  "sources": {
++    "file": "jackson/2.22.4/jackson-core-2.22.4-sources.jar",
++    "sha256": "470b0c061f786de32a48391a716656e14f73a7439466ca4ad17c1f4607982761"
++  },
++  "signatures": {
++    "jar": {
++      "state": "verified",
++      "mark": "GOODSIG",
++      "key": "3D12CA2AC19F3181",
++      "who": "Tatu Saloranta (cowtowncoder) <tatu.saloranta@iki.fi>",
++      "fingerprint": "28118C070CB22A0175A2E8D43D12CA2AC19F3181"
++    },
++    "sources": {
++      "state": "verified",
++      "mark": "GOODSIG",
++      "key": "3D12CA2AC19F3181",
++      "who": "Tatu Saloranta (cowtowncoder) <tatu.saloranta@iki.fi>",
++      "fingerprint": "28118C070CB22A0175A2E8D43D12CA2AC19F3181"
++    }
++  },
++  "selectedClasses": {
++    "com/fasterxml/jackson/core/base/ParserBase.class": "98c1c3f35e6ea630ed3401c02402bb8bb73b7b1337cf8e504e29c91c1cf2c23e",
++    "com/fasterxml/jackson/core/io/NumberInput.class": "7ee0e7053457dfd3307401f2505139a814cac41105c60a25983b1be6cc9057b7",
++    "com/fasterxml/jackson/core/json/ReaderBasedJsonParser.class": "d983cb453daf6196626bcb16a7d96ae6370851377436d1c24271aa39513864be"
++  },
++  "observed": {
++    "version": "2.22.4",
++    "origins": {
++      "factory": {
++        "class": "com.fasterxml.jackson.core.JsonFactory",
++        "location": "file:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe.001.82ebf8/work/verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson/2.22.4/jackson-core-2.22.4.jar"
++      },
++      "parser": {
++        "class": "com.fasterxml.jackson.core.json.ReaderBasedJsonParser",
++        "location": "file:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe.001.82ebf8/work/verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson/2.22.4/jackson-core-2.22.4.jar"
++      },
++      "parserBase": {
++        "class": "com.fasterxml.jackson.core.base.ParserBase",
++        "location": "file:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe.001.82ebf8/work/verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson/2.22.4/jackson-core-2.22.4.jar"
++      }
++    },
++    "features": {
++      "factory": {
++        "INTERN_FIELD_NAMES": true,
++        "CANONICALIZE_FIELD_NAMES": true,
++        "FAIL_ON_SYMBOL_HASH_OVERFLOW": true,
++        "USE_THREAD_LOCAL_FOR_BUFFER_RECYCLING": true,
++        "CHARSET_DETECTION": true
++      },
++      "parser": {
++        "AUTO_CLOSE_SOURCE": true,
++        "ALLOW_COMMENTS": false,
++        "ALLOW_YAML_COMMENTS": false,
++        "ALLOW_UNQUOTED_FIELD_NAMES": false,
++        "ALLOW_SINGLE_QUOTES": false,
++        "ALLOW_UNQUOTED_CONTROL_CHARS": false,
++        "ALLOW_RS_CONTROL_CHAR": false,
++        "ALLOW_BACKSLASH_ESCAPING_ANY_CHARACTER": false,
++        "ALLOW_NUMERIC_LEADING_ZEROS": false,
++        "ALLOW_LEADING_PLUS_SIGN_FOR_NUMBERS": false,
++        "ALLOW_LEADING_DECIMAL_POINT_FOR_NUMBERS": false,
++        "ALLOW_TRAILING_DECIMAL_POINT_FOR_NUMBERS": false,
++        "ALLOW_NON_NUMERIC_NUMBERS": false,
++        "ALLOW_MISSING_VALUES": false,
++        "ALLOW_TRAILING_COMMA": false,
++        "STRICT_DUPLICATE_DETECTION": false,
++        "IGNORE_UNDEFINED": false,
++        "INCLUDE_SOURCE_IN_LOCATION": false,
++        "USE_FAST_DOUBLE_PARSER": false,
++        "USE_FAST_BIG_NUMBER_PARSER": false,
++        "CLEAR_CURRENT_TOKEN_ON_CLOSE": true
++      },
++      "streamRead": {
++        "AUTO_CLOSE_SOURCE": true,
++        "IGNORE_UNDEFINED": false,
++        "STRICT_DUPLICATE_DETECTION": false,
++        "CLEAR_CURRENT_TOKEN_ON_CLOSE": true,
++        "INCLUDE_SOURCE_IN_LOCATION": false,
++        "USE_FAST_BIG_NUMBER_PARSER": false,
++        "USE_FAST_DOUBLE_PARSER": false
++      }
++    },
++    "control": {
++      "input": "123456789012345678901234567890",
++      "history": "getNumberType(), getDoubleValue(), getBigIntegerValue()",
++      "token": "VALUE_NUMBER_INT",
++      "numberType": "BIG_INTEGER",
++      "doubleBits": "45f8ee90ff6c373e",
++      "doubleIsJdkApproximation": true,
++      "threw": {
++        "at": "getBigIntegerValue",
++        "exception": "java.lang.IllegalStateException",
++        "message": "cannot get BigInteger from current parser state"
++      }
++    },
++    "java": "21.0.13+9-LTS",
++    "smoke": {
++      "source": "verification/setups/proof-follow-ups/java/JacksonSmoke.java",
++      "sha256": "b6de6a8fea7252c71f39af944bc35302b37b0d2a023e95db5026a59f1f134e51",
++      "javac": "21.0.13+9-LTS",
++      "release": 8,
++      "classes": {
++        "JacksonSmoke.class": "031368b102c33786a4553d791166d910c2fea44c5987f61946734d4b4538fdc8"
++      }
++    },
++    "orderedClasspath": [
++      "smoke classes (JacksonSmoke)",
++      "jackson-core-2.22.4.jar"
++    ]
++  }
++}
+--- /dev/null
++++ b/verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson-2.23.0.json
+@@ -0,0 +1,160 @@
++{
++  "part": "jackson-2.23.0",
++  "checks": [
++    {
++      "name": "jar-2.23.0-signature-not-failed",
++      "passed": true,
++      "detail": "{\"state\": \"verified\", \"mark\": \"GOODSIG\", \"key\": \"3D12CA2AC19F3181\", \"who\": \"Tatu Saloranta (cowtowncoder) <tatu.saloranta@iki.fi>\", \"fingerprint\": \"28118C070CB22A0175A2E8D43D12CA2AC19F3181\"}"
++    },
++    {
++      "name": "sources-2.23.0-signature-not-failed",
++      "passed": true,
++      "detail": "{\"state\": \"verified\", \"mark\": \"GOODSIG\", \"key\": \"3D12CA2AC19F3181\", \"who\": \"Tatu Saloranta (cowtowncoder) <tatu.saloranta@iki.fi>\", \"fingerprint\": \"28118C070CB22A0175A2E8D43D12CA2AC19F3181\"}"
++    },
++    {
++      "name": "2.23.0-jar-has-parserbase",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "sources-2.23.0-parserbase-equals-tag-commit",
++      "passed": true,
++      "detail": "exact: released fd0e3328fcdfd9508094dfa6aefbd7b3705bde72ff5f1414f6ebba7b4a7a9b51 (0 CRLF), pin fd0e3328fcdfd9508094dfa6aefbd7b3705bde72ff5f1414f6ebba7b4a7a9b51"
++    },
++    {
++      "name": "release-2.23.0-smoke-ran",
++      "passed": true,
++      "detail": "exit 0"
++    },
++    {
++      "name": "release-2.23.0-reports-version-2.23.0",
++      "passed": true,
++      "detail": "2.23.0"
++    },
++    {
++      "name": "release-2.23.0-parser-from-this-jar",
++      "passed": true,
++      "detail": "file:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe.001.82ebf8/work/verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson/2.23.0/jackson-core-2.23.0.jar"
++    },
++    {
++      "name": "release-2.23.0-original-control-q3-recorded",
++      "passed": true,
++      "detail": "observed BIG_INTEGER,true,123456789012345678901234567890; the original review expected BIG_INTEGER,true,123456789012345678901234567890 on #1818's pair. Recorded, not asserted: a release's answer to this history is an observation for the proof work"
++    }
++  ],
++  "release": "2.23.0",
++  "commit": "c2c637f03b61e2e27c9525c20c3365b7737792ef",
++  "jar": {
++    "file": "jackson/2.23.0/jackson-core-2.23.0.jar",
++    "sha256": "449798beb4c4ec26de9cc25b39ca2198036883fb905ca968cbef7136d19a25d9",
++    "entries": 230,
++    "inventory": "jackson/2.23.0/inventory.json"
++  },
++  "sources": {
++    "file": "jackson/2.23.0/jackson-core-2.23.0-sources.jar",
++    "sha256": "eaf7d94abf63f638d76ce74bbf301b779b29c45e59a84b8a1413bf49f2081260"
++  },
++  "signatures": {
++    "jar": {
++      "state": "verified",
++      "mark": "GOODSIG",
++      "key": "3D12CA2AC19F3181",
++      "who": "Tatu Saloranta (cowtowncoder) <tatu.saloranta@iki.fi>",
++      "fingerprint": "28118C070CB22A0175A2E8D43D12CA2AC19F3181"
++    },
++    "sources": {
++      "state": "verified",
++      "mark": "GOODSIG",
++      "key": "3D12CA2AC19F3181",
++      "who": "Tatu Saloranta (cowtowncoder) <tatu.saloranta@iki.fi>",
++      "fingerprint": "28118C070CB22A0175A2E8D43D12CA2AC19F3181"
++    }
++  },
++  "selectedClasses": {
++    "com/fasterxml/jackson/core/base/ParserBase.class": "835852d551b779db58f41dc7d8ada10c61dbb97b42b15059aef94a75dc55a45a",
++    "com/fasterxml/jackson/core/io/NumberInput.class": "d136b0fd756657b466d1c81f462c3a3cd50bfada27259eec43972edeab14f979",
++    "com/fasterxml/jackson/core/json/ReaderBasedJsonParser.class": "c4002b2728433c3b57a409dbbec773635404461372b84a5006d61b04ae932a5d"
++  },
++  "observed": {
++    "version": "2.23.0",
++    "origins": {
++      "factory": {
++        "class": "com.fasterxml.jackson.core.JsonFactory",
++        "location": "file:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe.001.82ebf8/work/verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson/2.23.0/jackson-core-2.23.0.jar"
++      },
++      "parser": {
++        "class": "com.fasterxml.jackson.core.json.ReaderBasedJsonParser",
++        "location": "file:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe.001.82ebf8/work/verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson/2.23.0/jackson-core-2.23.0.jar"
++      },
++      "parserBase": {
++        "class": "com.fasterxml.jackson.core.base.ParserBase",
++        "location": "file:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe.001.82ebf8/work/verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson/2.23.0/jackson-core-2.23.0.jar"
++      }
++    },
++    "features": {
++      "factory": {
++        "INTERN_FIELD_NAMES": true,
++        "CANONICALIZE_FIELD_NAMES": true,
++        "FAIL_ON_SYMBOL_HASH_OVERFLOW": true,
++        "USE_THREAD_LOCAL_FOR_BUFFER_RECYCLING": true,
++        "CHARSET_DETECTION": true
++      },
++      "parser": {
++        "AUTO_CLOSE_SOURCE": true,
++        "ALLOW_COMMENTS": false,
++        "ALLOW_YAML_COMMENTS": false,
++        "ALLOW_UNQUOTED_FIELD_NAMES": false,
++        "ALLOW_SINGLE_QUOTES": false,
++        "ALLOW_UNQUOTED_CONTROL_CHARS": false,
++        "ALLOW_RS_CONTROL_CHAR": false,
++        "ALLOW_BACKSLASH_ESCAPING_ANY_CHARACTER": false,
++        "ALLOW_NUMERIC_LEADING_ZEROS": false,
++        "ALLOW_LEADING_PLUS_SIGN_FOR_NUMBERS": false,
++        "ALLOW_LEADING_DECIMAL_POINT_FOR_NUMBERS": false,
++        "ALLOW_TRAILING_DECIMAL_POINT_FOR_NUMBERS": false,
++        "ALLOW_NON_NUMERIC_NUMBERS": false,
++        "ALLOW_MISSING_VALUES": false,
++        "ALLOW_TRAILING_COMMA": false,
++        "STRICT_DUPLICATE_DETECTION": false,
++        "IGNORE_UNDEFINED": false,
++        "INCLUDE_SOURCE_IN_LOCATION": false,
++        "USE_FAST_DOUBLE_PARSER": false,
++        "USE_FAST_BIG_NUMBER_PARSER": false,
++        "CLEAR_CURRENT_TOKEN_ON_CLOSE": true
++      },
++      "streamRead": {
++        "AUTO_CLOSE_SOURCE": true,
++        "IGNORE_UNDEFINED": false,
++        "STRICT_DUPLICATE_DETECTION": false,
++        "CLEAR_CURRENT_TOKEN_ON_CLOSE": true,
++        "INCLUDE_SOURCE_IN_LOCATION": false,
++        "USE_FAST_BIG_NUMBER_PARSER": false,
++        "USE_FAST_DOUBLE_PARSER": false
++      }
++    },
++    "control": {
++      "input": "123456789012345678901234567890",
++      "history": "getNumberType(), getDoubleValue(), getBigIntegerValue()",
++      "token": "VALUE_NUMBER_INT",
++      "numberType": "BIG_INTEGER",
++      "doubleBits": "45f8ee90ff6c373e",
++      "doubleIsJdkApproximation": true,
++      "bigInteger": "123456789012345678901234567890",
++      "readback": "BIG_INTEGER,true,123456789012345678901234567890"
++    },
++    "java": "21.0.13+9-LTS",
++    "smoke": {
++      "source": "verification/setups/proof-follow-ups/java/JacksonSmoke.java",
++      "sha256": "b6de6a8fea7252c71f39af944bc35302b37b0d2a023e95db5026a59f1f134e51",
++      "javac": "21.0.13+9-LTS",
++      "release": 8,
++      "classes": {
++        "JacksonSmoke.class": "031368b102c33786a4553d791166d910c2fea44c5987f61946734d4b4538fdc8"
++      }
++    },
++    "orderedClasspath": [
++      "smoke classes (JacksonSmoke)",
++      "jackson-core-2.23.0.jar"
++    ]
++  }
++}
+--- /dev/null
++++ b/verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson-newest.json
+@@ -0,0 +1,174 @@
++{
++  "part": "jackson-newest",
++  "checks": [
++    {
++      "name": "metadata-names-a-2x-release",
++      "passed": true,
++      "detail": "202 versions, newest final 2.x 2.23.1"
++    },
++    {
++      "name": "jar-2.23.1-signature-not-failed",
++      "passed": true,
++      "detail": "{\"state\": \"verified\", \"mark\": \"GOODSIG\", \"key\": \"3D12CA2AC19F3181\", \"who\": \"Tatu Saloranta (cowtowncoder) <tatu.saloranta@iki.fi>\", \"fingerprint\": \"28118C070CB22A0175A2E8D43D12CA2AC19F3181\"}"
++    },
++    {
++      "name": "sources-2.23.1-signature-not-failed",
++      "passed": true,
++      "detail": "{\"state\": \"verified\", \"mark\": \"GOODSIG\", \"key\": \"3D12CA2AC19F3181\", \"who\": \"Tatu Saloranta (cowtowncoder) <tatu.saloranta@iki.fi>\", \"fingerprint\": \"28118C070CB22A0175A2E8D43D12CA2AC19F3181\"}"
++    },
++    {
++      "name": "2.23.1-jar-has-parserbase",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "release-2.23.1-smoke-ran",
++      "passed": true,
++      "detail": "exit 0"
++    },
++    {
++      "name": "release-2.23.1-reports-version-2.23.1",
++      "passed": true,
++      "detail": "2.23.1"
++    },
++    {
++      "name": "release-2.23.1-parser-from-this-jar",
++      "passed": true,
++      "detail": "file:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe.001.82ebf8/work/verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson/2.23.1/jackson-core-2.23.1.jar"
++    },
++    {
++      "name": "release-2.23.1-original-control-q3-recorded",
++      "passed": true,
++      "detail": "observed BIG_INTEGER,true,123456789012345678901234567890; the original review expected BIG_INTEGER,true,123456789012345678901234567890 on #1818's pair. Recorded, not asserted: a release's answer to this history is an observation for the proof work"
++    }
++  ],
++  "metadata": {
++    "file": "jackson/maven-metadata.xml",
++    "sha256": "c5a71db131a35ec248d467127d7a70459bf691c5531c3c18d9253482b913d410",
++    "release": "2.23.1",
++    "latest": "2.23.1",
++    "lastUpdated": "20261213032741"
++  },
++  "newest2x": "2.23.1",
++  "named": [
++    "2.22.4",
++    "2.23.0"
++  ],
++  "newerThanNamed": true,
++  "newestTagCommit": "not in this machine's mirror (refs/tags/jackson-core-2.23.1): the release is set up from Central alone",
++  "release": "2.23.1",
++  "commit": null,
++  "jar": {
++    "file": "jackson/2.23.1/jackson-core-2.23.1.jar",
++    "sha256": "1c12e69c46a89eef0d503b7e34bf9c9571e7e1d1b01e700b64bfea6f09c9b0c2",
++    "entries": 230,
++    "inventory": "jackson/2.23.1/inventory.json"
++  },
++  "sources": {
++    "file": "jackson/2.23.1/jackson-core-2.23.1-sources.jar",
++    "sha256": "fa4e5123c85cc94911c09ecfe99a8c900cbe104c58cb293e38bfb6c731f1a561"
++  },
++  "signatures": {
++    "jar": {
++      "state": "verified",
++      "mark": "GOODSIG",
++      "key": "3D12CA2AC19F3181",
++      "who": "Tatu Saloranta (cowtowncoder) <tatu.saloranta@iki.fi>",
++      "fingerprint": "28118C070CB22A0175A2E8D43D12CA2AC19F3181"
++    },
++    "sources": {
++      "state": "verified",
++      "mark": "GOODSIG",
++      "key": "3D12CA2AC19F3181",
++      "who": "Tatu Saloranta (cowtowncoder) <tatu.saloranta@iki.fi>",
++      "fingerprint": "28118C070CB22A0175A2E8D43D12CA2AC19F3181"
++    }
++  },
++  "selectedClasses": {
++    "com/fasterxml/jackson/core/base/ParserBase.class": "835852d551b779db58f41dc7d8ada10c61dbb97b42b15059aef94a75dc55a45a",
++    "com/fasterxml/jackson/core/io/NumberInput.class": "325d332c791052365c268dbbafae89cd5c3a8f228f72d8d9a963fb96b322f9d4",
++    "com/fasterxml/jackson/core/json/ReaderBasedJsonParser.class": "c4002b2728433c3b57a409dbbec773635404461372b84a5006d61b04ae932a5d"
++  },
++  "observed": {
++    "version": "2.23.1",
++    "origins": {
++      "factory": {
++        "class": "com.fasterxml.jackson.core.JsonFactory",
++        "location": "file:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe.001.82ebf8/work/verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson/2.23.1/jackson-core-2.23.1.jar"
++      },
++      "parser": {
++        "class": "com.fasterxml.jackson.core.json.ReaderBasedJsonParser",
++        "location": "file:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe.001.82ebf8/work/verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson/2.23.1/jackson-core-2.23.1.jar"
++      },
++      "parserBase": {
++        "class": "com.fasterxml.jackson.core.base.ParserBase",
++        "location": "file:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe.001.82ebf8/work/verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson/2.23.1/jackson-core-2.23.1.jar"
++      }
++    },
++    "features": {
++      "factory": {
++        "INTERN_FIELD_NAMES": true,
++        "CANONICALIZE_FIELD_NAMES": true,
++        "FAIL_ON_SYMBOL_HASH_OVERFLOW": true,
++        "USE_THREAD_LOCAL_FOR_BUFFER_RECYCLING": true,
++        "CHARSET_DETECTION": true
++      },
++      "parser": {
++        "AUTO_CLOSE_SOURCE": true,
++        "ALLOW_COMMENTS": false,
++        "ALLOW_YAML_COMMENTS": false,
++        "ALLOW_UNQUOTED_FIELD_NAMES": false,
++        "ALLOW_SINGLE_QUOTES": false,
++        "ALLOW_UNQUOTED_CONTROL_CHARS": false,
++        "ALLOW_RS_CONTROL_CHAR": false,
++        "ALLOW_BACKSLASH_ESCAPING_ANY_CHARACTER": false,
++        "ALLOW_NUMERIC_LEADING_ZEROS": false,
++        "ALLOW_LEADING_PLUS_SIGN_FOR_NUMBERS": false,
++        "ALLOW_LEADING_DECIMAL_POINT_FOR_NUMBERS": false,
++        "ALLOW_TRAILING_DECIMAL_POINT_FOR_NUMBERS": false,
++        "ALLOW_NON_NUMERIC_NUMBERS": false,
++        "ALLOW_MISSING_VALUES": false,
++        "ALLOW_TRAILING_COMMA": false,
++        "STRICT_DUPLICATE_DETECTION": false,
++        "IGNORE_UNDEFINED": false,
++        "INCLUDE_SOURCE_IN_LOCATION": false,
++        "USE_FAST_DOUBLE_PARSER": false,
++        "USE_FAST_BIG_NUMBER_PARSER": false,
++        "CLEAR_CURRENT_TOKEN_ON_CLOSE": true
++      },
++      "streamRead": {
++        "AUTO_CLOSE_SOURCE": true,
++        "IGNORE_UNDEFINED": false,
++        "STRICT_DUPLICATE_DETECTION": false,
++        "CLEAR_CURRENT_TOKEN_ON_CLOSE": true,
++        "INCLUDE_SOURCE_IN_LOCATION": false,
++        "USE_FAST_BIG_NUMBER_PARSER": false,
++        "USE_FAST_DOUBLE_PARSER": false
++      }
++    },
++    "control": {
++      "input": "123456789012345678901234567890",
++      "history": "getNumberType(), getDoubleValue(), getBigIntegerValue()",
++      "token": "VALUE_NUMBER_INT",
++      "numberType": "BIG_INTEGER",
++      "doubleBits": "45f8ee90ff6c373e",
++      "doubleIsJdkApproximation": true,
++      "bigInteger": "123456789012345678901234567890",
++      "readback": "BIG_INTEGER,true,123456789012345678901234567890"
++    },
++    "java": "21.0.13+9-LTS",
++    "smoke": {
++      "source": "verification/setups/proof-follow-ups/java/JacksonSmoke.java",
++      "sha256": "b6de6a8fea7252c71f39af944bc35302b37b0d2a023e95db5026a59f1f134e51",
++      "javac": "21.0.13+9-LTS",
++      "release": 8,
++      "classes": {
++        "JacksonSmoke.class": "031368b102c33786a4553d791166d910c2fea44c5987f61946734d4b4538fdc8"
++      }
++    },
++    "orderedClasspath": [
++      "smoke classes (JacksonSmoke)",
++      "jackson-core-2.23.1.jar"
++    ]
++  }
++}
+--- /dev/null
++++ b/verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson/maven-metadata.xml
+@@ -0,0 +1,214 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<metadata>
++  <groupId>com.fasterxml.jackson.core</groupId>
++  <artifactId>jackson-core</artifactId>
++  <versioning>
++    <latest>2.23.1</latest>
++    <release>2.23.1</release>
++    <versions>
++      <version>2.0.0-RC1</version>
++      <version>2.0.0-RC2</version>
++      <version>2.0.0-RC3</version>
++      <version>2.0.0</version>
++      <version>2.0.1</version>
++      <version>2.0.2</version>
++      <version>2.0.4</version>
++      <version>2.0.5</version>
++      <version>2.0.6</version>
++      <version>2.1.0</version>
++      <version>2.1.1</version>
++      <version>2.1.2</version>
++      <version>2.1.3</version>
++      <version>2.1.4</version>
++      <version>2.1.5</version>
++      <version>2.2.0-rc1</version>
++      <version>2.2.0</version>
++      <version>2.2.1</version>
++      <version>2.2.2</version>
++      <version>2.2.3</version>
++      <version>2.2.4</version>
++      <version>2.3.0-rc1</version>
++      <version>2.3.0</version>
++      <version>2.3.1</version>
++      <version>2.3.2</version>
++      <version>2.3.3</version>
++      <version>2.3.4</version>
++      <version>2.3.5</version>
++      <version>2.4.0-rc1</version>
++      <version>2.4.0-rc2</version>
++      <version>2.4.0-rc3</version>
++      <version>2.4.0</version>
++      <version>2.4.1.1</version>
++      <version>2.4.1</version>
++      <version>2.4.2</version>
++      <version>2.4.3</version>
++      <version>2.4.4</version>
++      <version>2.4.5</version>
++      <version>2.4.6</version>
++      <version>2.5.0-rc1</version>
++      <version>2.5.0</version>
++      <version>2.5.1</version>
++      <version>2.5.2</version>
++      <version>2.5.3</version>
++      <version>2.5.4</version>
++      <version>2.5.5</version>
++      <version>2.6.0-rc1</version>
++      <version>2.6.0-rc2</version>
++      <version>2.6.0-rc3</version>
++      <version>2.6.0-rc4</version>
++      <version>2.6.0</version>
++      <version>2.6.1</version>
++      <version>2.6.2</version>
++      <version>2.6.3</version>
++      <version>2.6.4</version>
++      <version>2.6.5</version>
++      <version>2.6.6</version>
++      <version>2.6.7</version>
++      <version>2.7.0-rc1</version>
++      <version>2.7.0-rc2</version>
++      <version>2.7.0-rc3</version>
++      <version>2.7.0</version>
++      <version>2.7.1</version>
++      <version>2.7.2</version>
++      <version>2.7.3</version>
++      <version>2.7.4</version>
++      <version>2.7.5</version>
++      <version>2.7.6</version>
++      <version>2.7.7</version>
++      <version>2.7.8</version>
++      <version>2.7.9</version>
++      <version>2.8.0.rc1</version>
++      <version>2.8.0.rc2</version>
++      <version>2.8.0</version>
++      <version>2.8.1</version>
++      <version>2.8.2</version>
++      <version>2.8.3</version>
++      <version>2.8.4</version>
++      <version>2.8.5</version>
++      <version>2.8.6</version>
++      <version>2.8.7</version>
++      <version>2.8.8</version>
++      <version>2.8.9</version>
++      <version>2.8.10</version>
++      <version>2.8.11</version>
++      <version>2.9.0</version>
++      <version>2.9.0.pr1</version>
++      <version>2.9.0.pr2</version>
++      <version>2.9.0.pr3</version>
++      <version>2.9.0.pr4</version>
++      <version>2.9.1</version>
++      <version>2.9.2</version>
++      <version>2.9.3</version>
++      <version>2.9.4</version>
++      <version>2.9.5</version>
++      <version>2.9.6</version>
++      <version>2.9.7</version>
++      <version>2.9.8</version>
++      <version>2.9.9</version>
++      <version>2.9.10</version>
++      <version>2.10.0</version>
++      <version>2.10.0.pr1</version>
++      <version>2.10.0.pr2</version>
++      <version>2.10.0.pr3</version>
++      <version>2.10.1</version>
++      <version>2.10.2</version>
++      <version>2.10.3</version>
++      <version>2.10.4</version>
++      <version>2.10.5</version>
++      <version>2.11.0.rc1</version>
++      <version>2.11.0</version>
++      <version>2.11.1</version>
++      <version>2.11.2</version>
++      <version>2.11.3</version>
++      <version>2.11.4</version>
++      <version>2.12.0-rc1</version>
++      <version>2.12.0-rc2</version>
++      <version>2.12.0</version>
++      <version>2.12.1</version>
++      <version>2.12.2</version>
++      <version>2.12.3</version>
++      <version>2.12.4</version>
++      <version>2.12.5</version>
++      <version>2.12.6</version>
++      <version>2.12.7</version>
++      <version>2.13.0-rc1</version>
++      <version>2.13.0-rc2</version>
++      <version>2.13.0</version>
++      <version>2.13.1</version>
++      <version>2.13.2</version>
++      <version>2.13.3</version>
++      <version>2.13.4</version>
++      <version>2.13.5</version>
++      <version>2.14.0-rc1</version>
++      <version>2.14.0-rc2</version>
++      <version>2.14.0-rc3</version>
++      <version>2.14.0</version>
++      <version>2.14.1</version>
++      <version>2.14.2</version>
++      <version>2.14.3</version>
++      <version>2.15.0-rc1</version>
++      <version>2.15.0-rc2</version>
++      <version>2.15.0-rc3</version>
++      <version>2.15.0</version>
++      <version>2.15.1</version>
++      <version>2.15.2</version>
++      <version>2.15.3</version>
++      <version>2.15.4</version>
++      <version>2.16.0-rc1</version>
++      <version>2.16.0</version>
++      <version>2.16.1</version>
++      <version>2.16.2</version>
++      <version>2.17.0-rc1</version>
++      <version>2.17.0</version>
++      <version>2.17.1</version>
++      <version>2.17.2</version>
++      <version>2.17.3</version>
++      <version>2.18.0-rc1</version>
++      <version>2.18.0</version>
++      <version>2.18.1</version>
++      <version>2.18.2</version>
++      <version>2.18.3</version>
++      <version>2.18.4.1</version>
++      <version>2.18.4</version>
++      <version>2.18.5</version>
++      <version>2.18.6</version>
++      <version>2.18.7</version>
++      <version>2.18.8</version>
++      <version>2.18.9</version>
++      <version>2.18.10</version>
++      <version>2.18.11</version>
++      <version>2.18.12</version>
++      <version>2.18.13</version>
++      <version>2.19.0-rc1</version>
++      <version>2.19.0-rc2</version>
++      <version>2.19.0</version>
++      <version>2.19.1</version>
++      <version>2.19.2</version>
++      <version>2.19.3</version>
++      <version>2.19.4</version>
++      <version>2.20.0-rc1</version>
++      <version>2.20.0</version>
++      <version>2.20.1</version>
++      <version>2.20.2</version>
++      <version>2.21.0</version>
++      <version>2.21.1</version>
++      <version>2.21.2</version>
++      <version>2.21.3</version>
++      <version>2.21.4</version>
++      <version>2.21.5</version>
++      <version>2.21.6</version>
++      <version>2.21.7</version>
++      <version>2.21.8</version>
++      <version>2.21.9</version>
++      <version>2.21.10</version>
++      <version>2.22.0</version>
++      <version>2.22.1</version>
++      <version>2.22.2</version>
++      <version>2.22.3</version>
++      <version>2.22.4</version>
++      <version>2.23.0</version>
++      <version>2.23.1</version>
++    </versions>
++    <lastUpdated>20261213032741</lastUpdated>
++  </versioning>
++</metadata>

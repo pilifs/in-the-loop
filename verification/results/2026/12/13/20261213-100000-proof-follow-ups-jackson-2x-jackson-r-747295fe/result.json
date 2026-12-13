@@ -1,0 +1,563 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe",
+  "title": "jackson-2x: jackson-releases on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 32.4s, peak 218.7 MiB (estimated 20m00s, 3.0 GiB); 4 output file(s) changed",
+  "attention": [
+    "step 1 (releases) was held back 22.5s by its 2-CPU quota in 32.4s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/13/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe.json",
+    "sha256": "4502098780f29c468774878ca3a679e0f8db6dcfbf958a8ecc0742373fa10f7e",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe",
+      "title": "jackson-2x: jackson-releases on the prepared inputs",
+      "description": "A task of the setup proof-follow-ups (request verification/setups/proof-follow-ups/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/7f3522d8edcb6347ee55066961dfc057ab85e556044f694adf07632d3aea56bc.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "proof-follow-ups"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "jackson-2x",
+      "batch": {
+        "id": "proof-follow-ups",
+        "row": "jackson-2x-jackson-releases",
+        "work": "747295fe8f860908e84816d2dda04b69cefd75b0601bf5139f18f398dfd35c79"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/proof-follow-ups-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-13T10:00:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "7f3522d8edcb6347ee55066961dfc057ab85e556044f694adf07632d3aea56bc"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "3G",
+        "duration": "20m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "releases",
+          "run": "mkdir -p verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases && export ITL_READINESS_OUT=\"$PWD/verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases\" && python3 -I verification/setups/proof-follow-ups/step.py jackson-2x releases",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "reports": [
+                "verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/reports/**/TEST-*.xml"
+              ],
+              "min": 15
+            }
+          }
+        }
+      ],
+      "outputs": [
+        "verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson-2.22.4.json",
+        "verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson-2.23.0.json",
+        "verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson-newest.json",
+        "verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson/maven-metadata.xml"
+      ],
+      "supersedes": "20261213-114931-jackson-2x-jackson-releases-on-the-prepa"
+    }
+  },
+  "sourceCommit": "112964c6943b19a9db7575e7241488dc937abd50",
+  "runnerRoles": {
+    "source": "112964c6943b19a9db7575e7241488dc937abd50",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "033d185aced1faf5034ca0e23ae6b23b26169dd9",
+        "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "7f3522d8edcb6347ee55066961dfc057ab85e556044f694adf07632d3aea56bc",
+          "bundleDigest": "ed8f603665f8a286f84cecdb3512d9945ece5de7cfd911e70c0ed04b321bf2ff",
+          "resolvedBy": {
+            "job": "20261213-120022-resolve-readiness-7f3522d8edcb-jackson-r",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "033d185aced1faf5034ca0e23ae6b23b26169dd9",
+        "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-13T12:03:30+00:00",
+  "finishedAt": "2026-12-13T12:04:24+00:00",
+  "wallSeconds": 54.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1757252,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+      "commit": "033d185aced1faf5034ca0e23ae6b23b26169dd9",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 4800.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 1200.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 229330944,
+    "wallSeconds": 32.4,
+    "cpuSeconds": 57.3,
+    "memoryOfEstimate": 0.07,
+    "durationOfEstimate": 0.03
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "releases",
+      "run": "mkdir -p verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases && export ITL_READINESS_OUT=\"$PWD/verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases\" && python3 -I verification/setups/proof-follow-ups/step.py jackson-2x releases",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 4800.0,
+      "cancelled": false,
+      "wallSeconds": 32.428,
+      "cpuSeconds": 57.262,
+      "cpuThrottledSeconds": 22.494,
+      "peakMemoryBytes": 229330944,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-releases.log",
+        "lines": 231,
+        "bytes": 35215,
+        "sha256": "18cf99a18b4265e034d3de8cd486de75e628f690b875f60435cc96f9e2c75ca2",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] --- dependency:3.8.1:copy (default-cli) @ standalone-pom ---",
+        "[INFO] Configured Artifact: com.fasterxml.jackson.core:jackson-core:2.23.1:jar.asc",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  1.017 s",
+        "[INFO] Finished at: 2026-12-13T12:04:21Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "+ /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B --no-transfer-progress -Dmaven.repo.local=/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe.001.82ebf8/work/.pfu-work/m2 -s /home/fili",
+        "[INFO] Scanning for projects...",
+        "[INFO] ",
+        "[INFO] ------------------< org.apache.maven:standalone-pom >-------------------",
+        "[INFO] Building Maven Stub Project (No POM) 1",
+        "[INFO] --------------------------------[ pom ]---------------------------------",
+        "[INFO] ",
+        "[INFO] --- dependency:3.8.1:copy (default-cli) @ standalone-pom ---",
+        "[INFO] Configured Artifact: com.fasterxml.jackson.core:jackson-core:sources:2.23.1:jar.asc",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  1.084 s",
+        "[INFO] Finished at: 2026-12-13T12:04:23Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "PASS jar-2.23.1-signature-not-failed: {\"state\": \"verified\", \"mark\": \"GOODSIG\", \"key\": \"3D12CA2AC19F3181\", \"who\": \"Tatu Saloranta (cowtowncoder) <tatu.saloranta@iki.fi>\", \"fingerprint\": \"28118C070CB22A0175A2E8D43D12CA2AC19F3181\"}",
+        "PASS sources-2.23.1-signature-not-failed: {\"state\": \"verified\", \"mark\": \"GOODSIG\", \"key\": \"3D12CA2AC19F3181\", \"who\": \"Tatu Saloranta (cowtowncoder) <tatu.saloranta@iki.fi>\", \"fingerprint\": \"28118C070CB22A0175A2E8D43D12CA2AC19F3181\"}",
+        "PASS 2.23.1-jar-has-parserbase",
+        "+ /home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javac --release 8 -d /srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe.001.82ebf8/work/.pfu-work/jackson-smoke-release-2.23.1 -cp /sr",
+        "",
+        "warning: [options] source value 8 is obsolete and will be removed in a future release",
+        "warning: [options] target value 8 is obsolete and will be removed in a future release",
+        "warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.",
+        "3 warnings",
+        "+ /home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java -cp /srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe.001.82ebf8/work/.pfu-work/jackson-smoke-release-2.23.1:/srv/in-the-loop/pr",
+        "{\"version\":\"2.23.1\",\"origins\":{\"factory\":{\"class\":\"com.fasterxml.jackson.core.JsonFactory\",\"location\":\"file:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe.001.82ebf8/work/verification/setu",
+        "PASS release-2.23.1-smoke-ran: exit 0",
+        "PASS release-2.23.1-reports-version-2.23.1: 2.23.1",
+        "PASS release-2.23.1-parser-from-this-jar: file:/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe.001.82ebf8/work/verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson/2",
+        "PASS release-2.23.1-original-control-q3-recorded: observed BIG_INTEGER,true,123456789012345678901234567890; the original review expected BIG_INTEGER,true,123456789012345678901234567890 on #1818's pair. Recorded, not asserted: a release's answer to this history is an observation for the proof work",
+        "PASS step-completed",
+        "jackson-2x releases: passed"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 4,
+          "suites": [
+            "setup.jackson-2.22.4",
+            "setup.jackson-2.23.0",
+            "setup.jackson-2x-releases",
+            "setup.jackson-newest"
+          ],
+          "executed": 25,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 15
+          },
+          "unmet": []
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson-2.22.4.json",
+      "change": "added",
+      "bytes": 7290,
+      "sha256": "9aae3ecea124cd7c07c0f3eedea2ff607d1fbf2f3322b30d62ada8572cbab7c6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson-2.23.0.json",
+      "change": "added",
+      "bytes": 7135,
+      "sha256": "290d163013d057a71f549494a08ec615b77fc06fa38040414aab3b9818dce735",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson-newest.json",
+      "change": "added",
+      "bytes": 7411,
+      "sha256": "4ed913b983e8f36cbfe1b30933cf533ab62f51297ab0601270a47a5aecbe3dff",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson/maven-metadata.xml",
+      "change": "added",
+      "bytes": 6860,
+      "sha256": "c5a71db131a35ec248d467127d7a70459bf691c5531c3c18d9253482b913d410",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-13T12:08:16+00:00",
+    "applied": [
+      "verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson-2.22.4.json",
+      "verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson-2.23.0.json",
+      "verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson-newest.json",
+      "verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson/maven-metadata.xml"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "9b157ecdb71d11dac4636e85dea57e50527695f9b5c9ba3ecc40d105eca536ac",
+    "disk": {
+      "resultBytes": 102400,
+      "retainedBytes": 3418808320
+    }
+  },
+  "attempt": {
+    "id": "20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe.001.82ebf8",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe/001-82ebf8",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "7f3522d8edcb6347ee55066961dfc057ab85e556044f694adf07632d3aea56bc",
+      "view": "/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe.001.82ebf8/readiness/7f3522d8edcb6347",
+      "env": "PFU_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe.001.82ebf8/readiness/7f3522d8edcb6347/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe.001.82ebf8/readiness/7f3522d8edcb6347/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe/20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe.001.82ebf8/readiness/7f3522d8edcb6347/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "ed8f603665f8a286f84cecdb3512d9945ece5de7cfd911e70c0ed04b321bf2ff",
+      "receiptAt": "2026-12-13T12:02:55+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/beyond-jbmc/gnupg/pubring.kbx",
+          "verified": true,
+          "sha256": "7c2ce87bc5adb7bf5f369b22f2af152de9be735957b0dd87eb7db04a04897ff6",
+          "files": 1,
+          "bytes": 38570
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261213-120022-resolve-readiness-7f3522d8edcb-jackson-r",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 21.2,
+  "declared": [
+    {
+      "path": "verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson-2.22.4.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe.001.82ebf8"
+    },
+    {
+      "path": "verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson-2.23.0.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe.001.82ebf8"
+    },
+    {
+      "path": "verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson-newest.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe.001.82ebf8"
+    },
+    {
+      "path": "verification/setups/proof-follow-ups/out/jackson-2x/jackson-releases/jackson/maven-metadata.xml",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe.001.82ebf8"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 7410.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 54.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 21.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 32.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 57.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 32.4
+    },
+    "queue": {
+      "writtenAt": "2026-12-13T11:59:49+00:00",
+      "announcedAt": "2026-12-13T12:00:17+00:00",
+      "seenAt": "2026-12-13T12:01:22+00:00",
+      "admittedAt": "2026-12-13T12:03:30+00:00",
+      "startedAt": "2026-12-13T12:03:30+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 28.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 65.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 128.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 221.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261213-120022-resolve-readiness-7f3522d8edcb-jackson-r for readiness 7f3522d8edcb has not finished",
+          "at": "2026-12-13T12:01:25+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261213T120424Z-3608672f567c8a7f",
+      "outputs": "20261213T120424Z-3904794b16eef39f",
+      "diff": "20261213T120424Z-41447350704ce2b5"
+    }
+  },
+  "storage": {
+    "allocation": "20261213-100000-proof-follow-ups-jackson-2x-jackson-r-747295fe.001.82ebf8",
+    "generation": "87106767c48a90c0297618b8b6530503",
+    "access": "ordinary",
+    "review": {
+      "members": 641,
+      "bytes": 24392874,
+      "allocation": "6d4a9e302a9ed40eac0a7fa0bef842dc",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 328760496128,
+    "peakBytes": 3418783744,
+    "endBytes": 3418783744,
+    "retainedBytes": 3418783744,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3418763264,
+        "bytes": 3418763264,
+        "inodes": 135412
+      }
+    }
+  }
+}
