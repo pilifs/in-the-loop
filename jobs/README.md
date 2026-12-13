@@ -563,6 +563,30 @@ by [`readiness_gate.py`](../verification/merged-pr-links/s01-s50/maven-war/readi
 
 ## Setup as a tool
 
+### Reusing a pinned build
+
+An optional `reuseReceipts` array in the request binds one earlier task per row. Each row has `case`, `task`,
+`key`, `sha256` of the original receipt file, `repo` (the source URL), `role` (`parent`, `fix` or
+`rebuild:SOURCE`), `commit`, `jdk` and `toolDigest` (`setup.tool_digest(operation)`). The source record must
+identify the original job and bundle. Both pins and the task’s executable inputs have to match. A changed
+template or scope needs its own resolution. The lock and record carry the original job. A manifest omits
+these rows. If every row is reused, run `record` directly. The dispatcher rechecks the lock at handoff.
+
+A plain pin can replace `revisions` with `"refs":{"release":{"tag":"v1"},"old":{"branch":"main","at":"2026-01-01T00:00:00Z"}}`.
+The job records the resolved commits and checks tag and commit signatures. The template uses immutable
+`fix` and `parent` commit IDs. An exact runtime can name its own `jdkId` alongside another patch of the same
+feature. A missing JDK is installed by the pin job from the checksum-verified archive, with its release and
+tree bound to the lock. Historical requests can still use `hold-jdks`.
+
+Template options include `attachedClassifiers`, `classpathScopes` (runtime, compile, test), `effectivePom`,
+`activeProfiles`, `keepMavenPlugins`, `pluginReports` (workspace-relative globs), `failsafe`, `testTasks`,
+and `consumerCheck` (true or an object with `coordinates` and optional `exclusions`). Each Maven consumer
+has its own installation repository and a generated POM. Gradle `inspectConfigurations` takes configuration
+names and detached closures such as `{"name":"probe","dependencies":["g:a:1"]}`. Request `runtime: true`
+to also keep the default scope. Use `classpath.py write --scope test --classifier tests` for the test closure.
+
+
+
 A resolution runs on the newest active asking commit carrying the operation. To reproduce a specific tree use
 `resolve KEY --again --source REV`. A resolution resubmission preserves its source unless the submitter uses
 `--refresh-source` or supplies another `--revision`. In an isolated step the runner makes its installed

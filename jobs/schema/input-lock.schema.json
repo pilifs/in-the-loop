@@ -21,6 +21,10 @@
                        "candidates": {"description": "Each candidate release with its state (`matched`, `partial`, `no-match`, `unreadable`, `no-jar`, `signature-failed`) and how many of the files it holds.", "type": "array",
                                       "items": {"type": "object", "required": ["coordinates", "matched", "of"]}}}}},
     "problems": {"description": "What blocks the pin, each in a sentence: a revision the mirror lacks, a signature that fails to verify, a tool nothing pins, digests that disagree.", "type": "array", "items": {"type": "string"}},
+    "reuseReceipts": {"type":"array", "items":{"type":"object",
+      "required":["case","task","repo","commit","role","jdk","toolDigest","key","sha256","job","folder","sourceCase","bundle"],
+      "properties":{"commit":{"$ref":"#/$defs/commit"}, "toolDigest":{"$ref":"#/$defs/sha256"},
+                    "key":{"$ref":"#/$defs/sha256"}, "sha256":{"$ref":"#/$defs/sha256"}, "bundle":{"$ref":"#/$defs/sha256"}}}},
     "entries": {"type": "array", "items": {"$ref": "#/$defs/entry"}}
   },
   "$defs": {

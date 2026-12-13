@@ -341,7 +341,7 @@ class ACaseOfTheTemplate(test_setup.Fixture):
         self.assertEqual(task["describes"]["spec"], {"path": f"{FOLDER}/cases/S48.json", "sha256": hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()})
         # The step's own code is part of what the operation describes: a step that changed is resolved again, and does
         # not meet the receipt of the step before (Tika #3543's replay, 2026-12-03).
-        self.assertEqual(task["describes"]["templateSha256"], hashlib.sha256((HERE / "case_task.py").read_bytes()).hexdigest())
+        self.assertEqual(task["describes"]["templateSha256"], template.behavior_digest("maven"))
         allowed = self.asked(self.maven_fix, self.maven_parent, {"task": "landed-tests", "parentFailures": "allowed"})
         protected = template.expanded(allowed, allowed["cases"][0], FOLDER, profiles=self.profiles)
         self.assertEqual(protected["task"]["tests"]["reports"], ["reports/fix/**/TEST-*.xml"])
@@ -359,7 +359,7 @@ class ACaseOfTheTemplate(test_setup.Fixture):
                                                                    "why": "the brief's claims are about JDK 21.0.2+13", "tests": ["app:g.ATest"]})
         made = template.expanded(exact, exact["cases"][0], FOLDER, [], self.profiles)
         self.assertEqual((made["tools"][0], made["spec"]["jdk"], made["spec"]["tests"]),
-                         ({"id": "jdk-temurin-21.0.2-13", "kind": "jdk-distribution", "vendor": "temurin", "feature": 21, "version": "21.0.2+13", "as": "downloads/jdk-temurin-21.0.2-13.tar.gz"},
+                         ({"id": "jdk-temurin-21.0.2-13", "kind": "jdk-distribution", "vendor": "temurin", "feature": 21, "version": "21.0.2+13", "as": "downloads/jdk-temurin-21.0.2-13.tar.gz", "autoInstall": True},
                           "jdk-temurin-21.0.2-13", ["app:g.ATest"]))
         self.assertEqual(made["spec"]["settings"][-1], {"id": "this-case", "set": {"mavenFlags": ["-Dsurefire.toolchain.version=21"]}, "reason": "the brief's claims are about JDK 21.0.2+13"})
 

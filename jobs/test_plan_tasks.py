@@ -434,7 +434,7 @@ class WhatAPlanPins(MadeUp):
         self.assertEqual(code, 0)
         # The template is given the release, so it makes that JDK a tool of the case (jobs/template.py, `jdkExact`).
         # The request carries the pins and nothing else of them: its template is the case's own, as it was written.
-        self.assertEqual(given[0]["template"], {"task": "landed-tests", "runtime": True, "jdkExact": {"21": "21.0.13+9-LTS"}})
+        self.assertEqual(given[0]["template"], {"task": "landed-tests", "runtime": True, "jdkExact": {"21": "21.0.13+9-LTS"}, "jdkFeatures": [8]})
         case = self.case()
         self.assertEqual(case["template"], {"task": "landed-tests", "runtime": True})
         self.assertEqual([(p["role"], p["match"], p["version"]) for p in case["planPins"]],
@@ -492,7 +492,7 @@ class WhatAPlanPins(MadeUp):
         self.assertEqual({p["version"] for p in self.case()["planPins"]}, {"21.0.14+7-LTS"})
         self.write_plan(plan())                                   # the plan as it was made up at first: a feature version, no release
         code, said, _, given = self.expand_given()
-        self.assertEqual((code, given[0]["template"]), (0, {"task": "landed-tests", "runtime": True}))
+        self.assertEqual((code, given[0]["template"]), (0, {"task": "landed-tests", "runtime": True, "jdkFeatures": [21]}))
         self.assertEqual(self.case()["template"], {"task": "landed-tests", "runtime": True})
 
     def test_a_case_whose_plan_names_two_releases_is_refused_alone_and_the_requests_other_cases_are_expanded(self):

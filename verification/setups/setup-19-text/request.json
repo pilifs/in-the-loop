@@ -33,7 +33,125 @@
           "test"
         ],
         "effectivePom": true
-      }
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "pr-770: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/setup-19-text/cases/pr-770.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/setup-19-text/cases/pr-770.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            },
+            {
+              "path": "effective-pom-fix.xml"
+            },
+            {
+              "path": "effective-pom-parent.xml"
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "1834549ff0cd5cc2a50f67ad5ba4ef893473b47d31478459512c8dc0e7147e96",
+            "spec": {
+              "path": "verification/setups/setup-19-text/cases/pr-770.json",
+              "sha256": "ecbb2a67edc3fe1168be6837afcae65c7089b716f6dbf45a481e8c2dc70f93b6"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "apache/commons-text",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/setup-19-text/cases/pr-770.json fix verification/setups/setup-19-text/out/pr-770/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/setup-19-text/out/pr-770/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/setup-19-text/cases/pr-770.json parent verification/setups/setup-19-text/out/pr-770/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/setup-19-text/cases/pr-770.json transplant verification/setups/setup-19-text/out/pr-770/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/setup-19-text/out/pr-770/landed-tests/tests-fix.json",
+              "verification/setups/setup-19-text/out/pr-770/landed-tests/artifacts-fix.json",
+              "verification/setups/setup-19-text/out/pr-770/landed-tests/tests-parent.json",
+              "verification/setups/setup-19-text/out/pr-770/landed-tests/artifacts-parent.json",
+              "verification/setups/setup-19-text/out/pr-770/landed-tests/effective-pom-fix.xml",
+              "verification/setups/setup-19-text/out/pr-770/landed-tests/effective-pom-parent.xml",
+              "verification/setups/setup-19-text/out/pr-770/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
     }
   ],
   "routingIndex": {

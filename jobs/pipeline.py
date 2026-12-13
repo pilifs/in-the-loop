@@ -2282,6 +2282,17 @@ class Runner:
                          "reads": reads,
                          "resolvedBy": receipt.get("resolvedBy"),
                          **({"downloadWaitSeconds": receipt["fetch"]["downloadWaitSeconds"]} if "downloadWaitSeconds" in (receipt.get("fetch") or {}) else {})})
+            if operation["describes"].get("revisionInputs"):
+                tree = next((row.get("tree") for row in receipt["offline"]["outputs"] if row.get("tree")), None)
+                if not tree or not tree.get("kept"):
+                    raise storage.Held("resolution did not retain the rebuilt inputs")
+                path = storage.host_path(tree["kept"])
+                if router:
+                    router.declared_read(tree["kept"], access, digest=tree["sha256"])
+                if readiness.read_digest(path)[0] != tree["sha256"]:
+                    raise storage.Held("rebuilt tree differs from the offline receipt")
+                entry.setdefault("readonly", []).append(str(path))
+                laid[-1]["tools"].update(ITL_REBUILT_TREE=str(path), ITL_REBUILT_DIGEST=tree["sha256"])
             at = readiness.door_of(operation)
             if at:
                 # The operation's task was proved behind a door, closed: this job's steps get the same one, at the

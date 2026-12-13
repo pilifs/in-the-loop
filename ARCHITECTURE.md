@@ -14,6 +14,14 @@ handoff before launching setup. A passing handoff writes the member’s setup pa
 the original batch maps and the routing index by digest. Reassessment judgments stay beside the comparison.
 [Setup commands and sandbox inputs](jobs/README.md#setup-as-a-tool)
 
+[Receipt reuse](jobs/setup.py) is explicit. A request names the source receipt, repository, role, commit,
+JDK and tool digest. Lock composition and the handoff reopen the original operation and its job. A rebuild
+shares a resolution only for the same input revisions, recipe, tools and access. The consumer checks the
+retained tree. The pin job can resolve dated branches and release tags, and installs a verified JDK distribution
+under its tree digest. [The template](jobs/template.py) fingerprints the selected build mode. Its
+[worker](jobs/case_task.py) records the requested classifiers and class paths. [Classpath selection](jobs/classpath.py)
+can choose a named scope and attached artifacts.
+
 ## The path the project is built around
 
 ```mermaid

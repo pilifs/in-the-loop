@@ -147,6 +147,124 @@ class Hardening(unittest.TestCase):
         tests["min"] = 3
         self.assertNotEqual(setup.planned(asked, lock())[0]["key"], previous["key"])
 
+    def test_cross_batch_receipt_is_bound_to_both_pins_and_tool_digests(self):
+        asked = request()
+        old, = setup.planned(asked, lock())
+        op, key = old["operation"], old["key"]
+        receipt = {"schema":readiness.RECEIPT, "operation":op,"key":key,"state":"ready","level":"tests-run",
+                   "bundle":{"digest":"d"*64},"rounds":[{"result":"passed"}]}
+        path = self.root / readiness.FOLDER / "receipts" / (key+".json")
+        setup.write_json(path, receipt)
+        ready = {"case":"S48","task":"landed-tests","key":key,"job":{"id":"original"},"bundle":"d"*64}
+        setup.write_json(self.root / setup.folder_of(asked) / "setup-record.json", {"ready":[ready]})
+        ref = {"case":"S48","task":"landed-tests","key":key,"sha256":setup.sha256(path.read_bytes()), "repo":op["describes"]["project"],
+               "commit":"f"*40,"role":"fix","jdk":"jdk-25","toolDigest":setup.tool_digest(op)}
+        asked.update(batch="another", reuseReceipts=[ref])
+        verified = setup.verified_reuse(asked,lock(),ref)
+        self.assertEqual(verified["job"],"original")
+        plan = setup.planned(asked,lock(reuseReceipts=[verified]))
+        self.assertEqual(setup.tasks_manifest(asked,"request.json",plan)["rows"],[])
+        for name in ("role","commit","repo","jdk","toolDigest","sha256"):
+            self.assertRaises(setup.Problem, setup.verified_reuse, asked, lock(), {**ref,name:"0"*64})
+        asked["cases"][0]["tasks"][0]["steps"][1]["run"] += " changed"
+        self.assertRaises(setup.Problem, setup.verified_reuse, asked, lock(), ref)
+
+    def test_scoped_digest_tracks_only_the_selected_executable_branch(self):
+        path = self.root / "task.py"
+        code = ("def main():\n    if tool == 'maven':\n        return maven()\n    else:\n        return gradle()\n"
+                "def maven():\n    return 1\n\ndef gradle():\n    return 2\n")
+        path.write_text(code)
+        before = {mode:setup.template.behavior_digest(mode,path) for mode in ("maven","gradle")}
+        path.write_text("# unrelated\n"+code.replace("return 2","return 3"))
+        self.assertEqual(before["maven"], setup.template.behavior_digest("maven", path))
+        self.assertNotEqual(before["gradle"], setup.template.behavior_digest("gradle", path))
+        self.assertTrue(setup.template.exact_sources_task({"case":"c"},"f","x")["describes"]["templateSha256"])
+
+    def test_opt_in_build_modes_and_detached_configurations(self):
+        self.assertNotIn("-Djapicmp.skip=true", case_task.maven_skips({"keepMavenPlugins":["japicmp"]}))
+        self.assertIn("-Drevapi.skip=true", case_task.maven_skips({"keepMavenPlugins":["japicmp"]}))
+        self.assertIn("-Dit.test=ExampleIT,ExampleIT$*", case_task.maven_tests({"failsafe":True}, [(".", "ExampleIT")]))
+        gradle = case_task.gradle_inspection(["testRuntimeClasspath", {"name":"probe", "dependencies":["g:a:1"]}])
+        self.assertIn("detachedConfiguration",gradle)
+        self.assertIn("testRuntimeClasspath",gradle)
+        self.assertIn("itlInspect1",gradle)
+        self.assertEqual(case_task.gradle_tests(lambda _:":app", [("app","T")], ["integrationTest"]),
+                         [":app:integrationTest","--tests","T"])
+        self.assertNotIn("getModule()",case_task.prepared_source(True))
+        self.assertNotIn("ProcessHandle.",case_task.prepared_source(True))
+        self.assertIn("1.8</version><vendor>Other Vendor",case_task.toolchains_xml({"jdk":Path("home")},{"jdk":{"feature":8,"implementor":"Other Vendor"}},[]))
+        self.assertIsNone(case_task.binding_control({"jars":[{"members":{"only/":""}, "changedClasses":{}}]},self.root,self.root))
+        import zipfile
+        archive = self.root / "test.zip"
+        with zipfile.ZipFile(archive,"w") as z:
+            z.writestr("gradle-7/../outside","")
+        self.assertRaises(case_task.Stop,case_task.extract_gradle,archive,self.root,"7")
+
+    def test_install_and_probe_consumer_use_a_side_specific_repository(self):
+        work = self.root
+        local = work / "m2-fix"
+        artifact = local / "g/a/1-SNAPSHOT/a-1-SNAPSHOT.jar"
+        artifact.parent.mkdir(parents=True)
+        artifact.write_bytes(b"fixture")
+        artifact.with_suffix(".pom").write_text("<project/>")
+        seen = []
+        def command(args, cwd, env):
+            seen.append(args)
+            self.assertIn("<artifactId>a</artifactId>",(cwd / "pom.xml").read_text())
+            (cwd / "tree.txt").write_text("g:a:1-SNAPSHOT")
+            (cwd / "classpath.txt").write_text(str(artifact))
+            return argparse.Namespace(returncode=0)
+        with patch.object(case_task,"run",side_effect=command):
+            case_task.maven_consumer({"consumerCheck":{"coordinates":["g:a:1-SNAPSHOT"]}}, work, work, work, "fix",
+                {"ITL_READINESS_M2":str(work / "cache")}, ["mvn",f"-Dmaven.repo.local={local}"],local)
+        self.assertTrue(all(f"-Dmaven.repo.local={local}" in a for a in seen))
+        self.assertEqual(json.loads((work / "consumer-fix.json").read_bytes())["entries"][0]["sha256"],setup.sha256(b"fixture"))
+
+    def test_parent_and_imported_bom_supply_the_module_version(self):
+        def pom(folder, body):
+            folder.mkdir(parents=True,exist_ok=True)
+            (folder / "pom.xml").write_text("<project>"+body+"</project>")
+        gav = "<groupId>g</groupId><artifactId>root</artifactId><version>1</version>"
+        bom = "<groupId>g</groupId><artifactId>bom</artifactId><version>1</version>"
+        dep = "<groupId>g</groupId><artifactId>lib</artifactId>"
+        def management(spec):
+            return f"<dependencyManagement><dependencies><dependency>{spec}</dependency></dependencies></dependencyManagement>"
+        pom(self.root, gav+management(bom+"<type>pom</type><scope>import</scope>"))
+        repo = self.root / "cache"
+        path = repo / "g/bom/1/bom-1.pom"
+        path.parent.mkdir(parents=True)
+        path.write_text("<project>"+bom+management(dep+"<version>7</version>")+"</project>")
+        pom(self.root/"app", "<parent>"+gav+"</parent><artifactId>app</artifactId><dependencies><dependency>"+dep+"</dependency></dependencies>")
+        model = case_task.pom_of(self.root/"app/pom.xml",self.root,[repo])
+        self.assertEqual((model["version"],model["dependencies"][0]["version"]),("1","7"))
+
+    def test_multi_release_and_compatible_plan_pins(self):
+        pins = {"compile":{"jdkId":"tool:build","match":"exact","version":"17.0.1+1"},
+                "observation":{"jdkId":"tool:run","match":"exact","version":"17.0.2+3"},
+                "checker":{"match":"compatible","version":"21"}}
+        case = setup.with_plan_pins({"case":"a","template":"landed-tests"},{"environments":pins})
+        opts = setup.for_template(case)["template"]
+        self.assertEqual(set(opts["jdkById"]),{"build","run"})
+        self.assertEqual(opts["jdkFeatures"],[21])
+
+    def test_promotion_requires_archive_digest_release_and_tree(self):
+        import tarfile
+        home = self.root / "distribution"
+        (home / "bin").mkdir(parents=True)
+        for binary in ("java","javac"):
+            (home / "bin" / binary).touch()
+        (home / "release").write_text('JAVA_VERSION="17.0.1"\nJAVA_RUNTIME_VERSION="17.0.1+2-LTS"\n')
+        archive = self.root / "pinned.tar.gz"
+        with tarfile.open(archive,"w:gz") as target:
+            target.add(home,"jdk")
+        entry = {"kind":"jdk-distribution","id":"tool:compile","url":archive.as_uri(),"sha256":readiness.digest(archive),
+                 "version":"17.0.1+2","feature":17}
+        with patch.dict(os.environ, ITL_READINESS_STORE=str(self.root/"store"),ITL_JDK_STORE=str(self.root/"jdks")):
+            result = setup.install_distribution(entry, self.root / "request", [])
+            self.assertEqual((result["kind"],result["tree"]["sha256"]),("jdk",readiness.read_digest(home)[0]))
+            self.assertRaises(setup.Problem,setup.install_distribution,{**entry,"feature":8},self.root/"request",[])
+            self.assertRaises(readiness.Withheld,setup.install_distribution,{**entry,"sha256":"a"*64},self.root/"request",[])
+
     def test_existing_flat_mirror_and_forge_case(self):
         base = self.root / ".cache/in-the-loop/git-mirrors"
         pair = {"url":"https://github.com/fasterxml/jackson-core/pull/7", "repository":"FasterXML/jackson-core",

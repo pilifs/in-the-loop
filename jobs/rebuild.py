@@ -151,11 +151,26 @@ def rebuilt(spec: dict, out: Path, view: Path | None, scratch: Path, work: Path)
     return 0
 
 
+def verify_tree(out):
+    tree = Path(os.environ["ITL_REBUILT_TREE"])
+    digest, count, size = readiness.read_digest(tree)
+    if digest != os.environ["ITL_REBUILT_DIGEST"] or not count:
+        raise Stop("the retained rebuild differs from its offline receipt")
+    entries = [{"path":p.relative_to(tree).as_posix(), "sha256":readiness.digest(p), "bytes":p.stat().st_size}
+               for p in sorted(tree.rglob("*")) if p.is_file()]
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "rebuilt.json").write_text(json.dumps({"schema": INVENTORY, "verified":True, "files":entries,
+                                        "tree":{"sha256":digest,"files":count,"bytes":size}}, indent=1) + "\n")
+    return 0
+
+
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if len(argv) != 2:
         print(__doc__.split("\n\n")[1], file=sys.stderr)
         return 2
+    if argv[0] == "--verify":
+        return verify_tree(Path(argv[1]))
     spec = json.loads(Path(argv[0]).read_bytes())
     if spec.get("schema") != SPEC:
         print(f"{argv[0]} is not a rebuild's spec ({SPEC})", file=sys.stderr)

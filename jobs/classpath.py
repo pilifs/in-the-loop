@@ -83,12 +83,18 @@ def receipt_at(named: str) -> dict:
     return receipt
 
 
-def scope_of(receipt: dict, side: str, module: str) -> tuple[dict, dict]:
+def scope_of(receipt: dict, side: str, module: str, scope_name="runtime") -> tuple[dict, dict]:
     """A module's resolved runtime scope at one side, and that side's archives by name, as the receipt records them."""
     row = next((o for o in (receipt.get("offline") or {}).get("outputs") or [] if str(o.get("path", "")).endswith(f"artifacts-{side}.json")), None)
     if row is None:
         raise Problem(f"the receipt {receipt['key'][:12]} records no inventory of the {side} (artifacts-{side}.json)")
-    scopes = row.get("runtime")
+    scopes = row.get("runtime") if scope_name == "runtime" else (row.get("scopes") or {}).get(scope_name)
+    if scope_name != "runtime" and not scopes:
+        # Older collectors preserve extensions nested in a module's runtime record.
+        scopes = {name:runtime["scopes"][scope_name] for name,runtime in (row.get("runtime") or {}).items()
+                  if scope_name in runtime.get("scopes", {})}
+    if scope_name != "runtime" and (not scopes or module not in scopes):
+        raise Problem(f"no {scope_name} classpath of {module} at {side}")
     if not isinstance(scopes, dict):
         raise Problem(f"the receipt {receipt['key'][:12]} records no runtime scope at the {side}: its task was not asked to keep one. Say \"runtime\": true "
                       "in the case's template options and ask for the task again (`setup.py expand`, `tasks`), or write the class path as before, by hand")
@@ -103,7 +109,7 @@ def matches(row: dict, what: str) -> bool:
     return what in (row.get("project"), row.get("jar"), row.get("file"), row.get("coordinates"), ":".join(str(row.get("coordinates") or "").split(":")[:2]))
 
 
-def written(receipt: dict, module, sides=SIDES, without=(), replace=(), extra=()) -> dict:
+def written(receipt: dict, module, sides=SIDES, without=(), replace=(), extra=(), scope_name="runtime", classifiers=()) -> dict:
     """The class path document of one module from one receipt, or of several in the order given: each module's own
     jar and resolved scope after the ones before it, an entry already there not repeated. `without`: [(what, why)];
     `replace`: [(what, bundle path, why)]; `extra`: [(bundle path, why)].
@@ -129,10 +135,16 @@ def written(receipt: dict, module, sides=SIDES, without=(), replace=(), extra=()
     for side in sides:
         rows, used, entries = [], set(), []
         for module in modules:
-            scope, kept = scope_of(receipt, side, module)
+            scope, kept = scope_of(receipt, side, module, scope_name)
+            requested = []
+            for classifier in classifiers:
+                jars = (scope.get("attached") or {}).get(classifier)
+                if not jars:
+                    raise Problem(f"no attached {classifier} classifier for {module} at {side}")
+                requested.extend(jars)
             # (A receipt of before 2026-12-03's fix may list, as a module's own, a jar it packs beside itself: Tika's
             # tika-core had its test jar with dependencies there.)
-            for name in archives.main_jars(scope.get("own") or []):
+            for name in [*archives.main_jars(scope.get("own") or []), *requested]:
                 if name not in kept:
                     raise Problem(f"the receipt's inventory of the {side} does not hold {module}'s own jar {name}")
                 rows.append({"kind": "own", "file": f"{side}/{name}", "sha256": kept[name]["sha256"], **({"module": module} if len(modules) > 1 else {}),
@@ -191,7 +203,9 @@ def written(receipt: dict, module, sides=SIDES, without=(), replace=(), extra=()
                 raise Problem(f"{row['file']} is not the same bytes at both sides: a name of a class path has one digest")
     return {"schema": SCHEMA, "receipt": receipt["key"], "bundle": (receipt.get("bundle") or {}).get("digest"), "module": modules[0],
             **({"modules": modules} if len(modules) > 1 else {}),
-            "from": ("the receipt's resolved runtime scope" if len(modules) == 1 else f"the receipt's resolved runtime scopes of {len(modules)} modules, in the order given")
+            **({"scope": scope_name} if scope_name != "runtime" else {}),
+            **({"classifiers": list(classifiers)} if classifiers else {}),
+            "from": (f"the receipt's resolved {scope_name} scope" if len(modules) == 1 else f"the receipt's resolved {scope_name} scopes of {len(modules)} modules, in the order given")
                     + ("" if not exceptions else f", with {len(exceptions)} declared exception(s)"),
             "exceptions": exceptions, "sides": out, "classpath": names, "sha256": digests}
 
@@ -260,6 +274,8 @@ def main(argv=None) -> int:
     w.add_argument("receipt")
     w.add_argument("--module", required=True, action="append", help="repeatable: each module's own jar and scope, in the order given")
     w.add_argument("--side", action="append", choices=SIDES)
+    w.add_argument("--scope", default="runtime", help="Maven scope or Gradle configuration captured by the receipt")
+    w.add_argument("--classifier", action="append", default=[], help="include this attached classifier (repeatable)")
     for flag in ("--without", "--replace", "--extra"):
         w.add_argument(flag, action=_Exception)
     w.add_argument("--why", action=_Why)
@@ -286,7 +302,8 @@ def main(argv=None) -> int:
                     swaps.append((*what.split("=", 1), why))
             document = written(receipt_at(args.receipt), args.module, tuple(args.side or SIDES),
                                without=[(what, why) for how, what, why in asked if how == "without"], replace=swaps,
-                               extra=[(what, why) for how, what, why in asked if how == "extra"])
+                               extra=[(what, why) for how, what, why in asked if how == "extra"],
+                               scope_name=args.scope, classifiers=args.classifier)
             text = json.dumps(document, indent=1, sort_keys=True) + "\n"
             if args.out:
                 Path(args.out).parent.mkdir(parents=True, exist_ok=True)

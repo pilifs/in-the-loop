@@ -762,6 +762,16 @@ class WhatThePinJobFinds(Fixture):
 
     @cost("tool")
     def test_a_pull_request_names_its_revision_where_the_mirror_has_its_ref_and_nowhere_else(self):
+        asked = self.request()
+        known = self.git("rev-parse", "main", cwd=self.mirror).strip()
+        self.git("tag", "release-one", known, cwd=self.mirror)
+        asked["cases"][0].pop("revisions",None)
+        asked["cases"][0]["refs"] = {"fix":{"tag":"release-one"},"parent":{"branch":"main","at":"2099-01-01T00:00:00Z"}}
+        self.assertEqual(setup.problems(asked),[])
+        pinned = self.pin(asked)
+        self.assertEqual(pinned["problems"],[])
+        entry = next(e for e in pinned["entries"] if e.get("commit") == known and e["kind"] == "revision")
+        self.assertEqual({s["as"] for s in entry["cases"]},{"fix","parent"})
         self.git("update-ref", "refs/pull/7/head", self.fix, cwd=self.mirror)
         asked = self.request()
         asked["cases"][0].pop("revisions")

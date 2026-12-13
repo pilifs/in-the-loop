@@ -253,7 +253,7 @@ class OnMadeUpRepositories(test_setup.Fixture):
         self.assertEqual(task["steps"][0]["run"], f'python3 jobs/rebuild.py {FOLDER}/cases/S48.rebuild.json "$ITL_READINESS_OUT"')
         self.assertEqual(task["describes"]["templateSha256"], hashlib.sha256((HERE / "rebuild.py").read_bytes()).hexdigest())
         # Its own job writes the inventory alone: the tree it builds is not a file of the checkout.
-        self.assertEqual((task["consumer"]["outputs"], "REBUILT_TREE_TO=/tmp/rebuilt" in task["consumer"]["steps"][0]["run"]), ([f"{FOLDER}/out/S48/{template.REBUILD}/rebuilt.json"], True))
+        self.assertEqual((task["consumer"]["outputs"], "jobs/rebuild.py --verify" in task["consumer"]["steps"][0]["run"]), ([f"{FOLDER}/out/S48/{template.REBUILD}/rebuilt.json"], True))
         spec = made["specs"][f"{FOLDER}/cases/S48.rebuild.json"]
         self.assertEqual((spec["schema"], spec["lock"], spec["inputs"]), ("itl-rebuild/v1", f"{FOLDER}/input-lock.json", [
             {"source": "input", "mirror": str(self.input_mirror), "version": "3.4.0-SNAPSHOT", "branch": "3.x", "provides": ["g:base"]}]))
@@ -265,6 +265,12 @@ class OnMadeUpRepositories(test_setup.Fixture):
         rebuilds = setup.operation_of(asked, asked["cases"][0], by_name[template.REBUILD], lock)
         self.assertIn(f"revision:input@{self.second}", rebuilds["lock"]["entries"])
         self.assertIn(str(self.input_mirror), rebuilds["reads"])
+        sibling = json.loads(json.dumps(rebuilds))
+        sibling["describes"].update(batch="sibling", case="another", revisions={"fix":"a"*40})
+        sibling["lock"]["file"] = "verification/setups/sibling/input-lock.json"
+        self.assertEqual(readiness.key(rebuilds),readiness.key(sibling))
+        sibling["describes"]["revisionInputs"][0]["commit"] = "b"*40
+        self.assertNotEqual(readiness.key(rebuilds),readiness.key(sibling))
         self.assertEqual((rebuilds["door"], rebuilds["describes"]["chosen"][0]["commit"]), ({"tools": ["maven"]}, self.second))
         # Until that task is ready there is no tree to name: the case's other task is not asked for, and says why.
         with self.assertRaises(setup.Waiting) as waits:
@@ -280,7 +286,8 @@ class OnMadeUpRepositories(test_setup.Fixture):
         digest = readiness.read_digest(tree)[0]
         receipt = self.dir / readiness.FOLDER / "receipts" / f"{readiness.key(rebuilds)}.json"
         receipt.parent.mkdir(parents=True)
-        receipt.write_text(json.dumps({"schema": readiness.RECEIPT, "key": readiness.key(rebuilds), "state": "ready",
+        receipt.write_text(json.dumps({"schema": readiness.RECEIPT, "key": readiness.key(rebuilds), "state": "ready", "level":"builds",
+                                       "rounds":[{"result":"passed"}], "bundle":{"digest":"a"*64},
                                        "offline": {"outputs": [{"path": "rebuilt.json", "sha256": "1" * 64},
                                                                {"path": "rebuilt", "sha256": None, "tree": {"sha256": digest, "files": 1, "bytes": 10, "kept": str(tree)}}]}}))
         reads = setup.operation_of(asked, asked["cases"][0], by_name["landed-tests"], lock)
@@ -292,6 +299,8 @@ class OnMadeUpRepositories(test_setup.Fixture):
         self.assertIn("a reconstruction", said["is"])
         self.assertEqual([i["task"] for i in setup.planned(asked, lock)], ["landed-tests", template.REBUILD])
         self.assertEqual(setup.waiting_tasks(asked, lock), [])
+        manifest = setup.tasks_manifest(asked, "request.json", setup.planned(asked,lock))
+        self.assertEqual([r["row"] for r in manifest["rows"]],["S48-landed-tests"])
         # A tree that is not on this machine is not read as an empty one.
         receipt.write_text(receipt.read_text().replace(str(tree), str(self.dir / "gone")))
         with self.assertRaises(setup.Waiting) as gone:

@@ -75,6 +75,7 @@ import tempfile
 import threading
 import xml.etree.ElementTree as ET
 import zipfile
+from xml.sax.saxutils import escape
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -682,6 +683,25 @@ def maven_home(spec: dict, side: str, view: Path | None, scratch: Path, work: Pa
     return destination
 
 
+def installed_jdk(entry):
+    """A promoted distribution is an ordinary declared read, checked by the runner against its tree."""
+    key = os.environ.get("ITL_READINESS_KEY")
+    if not key or not re.fullmatch(r"[0-9a-f]{64}", key):
+        return None
+    path = Path("verification/readiness") / f"{key}.json"
+    if not path.is_file():
+        return None
+    operation = json.loads(path.read_bytes())
+    lock = operation.get("lock", {})
+    if "tool:" + entry["id"] not in lock.get("entries", []):
+        return None
+    for tool in json.loads(Path(lock["file"]).read_bytes())["entries"]:
+        if (tool["id"] == "tool:" + entry["id"] and tool.get("distribution")
+                and {"path": tool["path"], "sha256": tool["tree"]["sha256"]} in operation["reads"]):
+            return Path(tool["path"]).expanduser()
+    return None
+
+
 def jdk_home(entry: dict, view: Path | None, scratch: Path) -> Path:
     """Where a JDK of the spec is: a folder of the machine, or an archive of the view (a pinned input, held to its
     digest by the resolution that staged it), unpacked once into the scratch folder. Either is checked to be the
@@ -692,6 +712,8 @@ def jdk_home(entry: dict, view: Path | None, scratch: Path) -> Path:
         if view is None:
             raise Stop(f"the JDK {entry.get('id')} is an archive of the view, and the step has no view")
         archive = view / entry["archive"]
+        if not archive.is_file() and (installed := installed_jdk(entry)):
+            return jdk_home({**entry, "path": str(installed)}, view, scratch)
         if not archive.is_file():
             raise Stop(f"the JDK {entry.get('id')} is not pinned at {entry['archive']} in the view ({view})")
         into = scratch / "jdks" / re.sub(r"[^A-Za-z0-9._+-]", "_", Path(entry["archive"]).name)
@@ -699,7 +721,7 @@ def jdk_home(entry: dict, view: Path | None, scratch: Path) -> Path:
             shutil.rmtree(into, ignore_errors=True)
             into.mkdir(parents=True)
             with tarfile.open(archive) as packed:
-                packed.extractall(into, filter="tar")
+                packed.extractall(into, filter="data")
         home = into if (into / "release").is_file() else next((p.parent for p in sorted(into.glob("*/release"))), into)
     if not (home / "bin/java").is_file():
         raise Stop(f"the JDK {entry.get('id')} is not at {home}")
@@ -716,9 +738,16 @@ def toolchains_xml(homes: dict[str, Path], releases: dict[str, dict], aliases: l
     spec carries with its judgment; nothing else puts a JDK under a number that is not its own (VF-097 item 13: a
     setup's file offered Temurin 25 as the 27 Guava's build selects)."""
     rows = [(str(releases[i]["feature"]), homes[i]) for i in homes]
+    rows.extend(("1.8", homes[i]) for i in homes if releases[i]["feature"] == 8)
+    vendors = {homes[i]: releases[i].get("implementor") or releases[i].get("vendor") for i in homes}
+    def vendor(home):
+        value = vendors.get(home)
+        if value == "Eclipse Adoptium":
+            value = "temurin"
+        return f"<vendor>{escape(value)}</vendor>" if value else ""
     rows += [(str(a["offeredAs"]), homes[a["jdk"]]) for a in aliases if a.get("jdk") in homes]
-    body = "".join(f"<toolchain><type>jdk</type><provides><version>{version}</version><vendor>temurin</vendor></provides>"
-                   f"<configuration><jdkHome>{home}</jdkHome></configuration></toolchain>\n" for version, home in rows)
+    body = "".join(f"<toolchain><type>jdk</type><provides><version>{version}</version>{vendor(home)}</provides>"
+                   f"<configuration><jdkHome>{escape(str(home))}</jdkHome></configuration></toolchain>\n" for version, home in rows)
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<toolchains>\n{body}</toolchains>\n'
 
 
@@ -764,16 +793,34 @@ def preloads(log: Path) -> dict:
 
 # ------------------------------------------------------------------------------------------------- prepared files
 
+def agent_option(env, java_home, option):
+    name = "JAVA_TOOL_OPTIONS" if release_of(java_home)["feature"] == 8 else "JDK_JAVA_OPTIONS"
+    env[name] = f"{env.get(name, '')} {option}".strip()
+
+
+def prepared_source(legacy):
+    if not legacy:
+        return PREPARED
+    # JDK 8 predates both modules and the service-provider interface for URL handlers.
+    text = PREPARED.replace("import java.net.spi.URLStreamHandlerProvider;", "import java.net.URLStreamHandlerFactory;")
+    text = text.replace("extends URLStreamHandlerProvider", "implements URLStreamHandlerFactory")
+    text = text[:text.index("                Module base")] + text[text.index("                builtin ="):]
+    return text.replace("served = read;", "served = read; URL.setURLStreamHandlerFactory(new ItlPrepared());").replace(
+        "ProcessHandle.current().pid()", "java.lang.management.ManagementFactory.getRuntimeMXBean().getName()")
+
+
 def prepared_agent(java_home: Path, scratch: Path) -> Path | None:
     """The agent that answers a build's own download of a prepared file, compiled once into the scratch folder."""
-    folder = scratch / "itl-prepared"
+    legacy = release_of(java_home)["feature"] == 8
+    folder = scratch / ("itl-prepared-8" if legacy else "itl-prepared")
     jar = folder / "itl-prepared.jar"
     if jar.is_file():
         return jar
     shutil.rmtree(folder, ignore_errors=True)
     (folder / "classes/META-INF/services").mkdir(parents=True)
-    (folder / "ItlPrepared.java").write_text(PREPARED)
-    (folder / "classes/META-INF/services/java.net.spi.URLStreamHandlerProvider").write_text("ItlPrepared\n")
+    (folder / "ItlPrepared.java").write_text(prepared_source(legacy))
+    if not legacy:
+        (folder / "classes/META-INF/services/java.net.spi.URLStreamHandlerProvider").write_text("ItlPrepared\n")
     (folder / "manifest.txt").write_text("Premain-Class: ItlPrepared\n")
     for release in (["--release", "11"], ["--release", "17"], []):
         done = run([java_home / "bin/javac", *release, "-nowarn", "-d", folder / "classes", folder / "ItlPrepared.java"], capture_output=True)
@@ -849,7 +896,7 @@ def lay_prepared(rows: list[dict], view: Path | None, root: Path, java_home: Pat
     log = work / "prepared.log"
     (work / "prepared.map").write_text(f"log\t{log}\n" + "".join(f"{address}\thttp://127.0.0.1:{server.server_address[1]}/{n}/{path.name}\n"
                                                                     for n, (address, path) in enumerate(files)))
-    env["JDK_JAVA_OPTIONS"] = f"{env.get('JDK_JAVA_OPTIONS', '')} -javaagent:{agent}={work / 'prepared.map'}".strip()
+    agent_option(env, java_home, f"-javaagent:{agent}={work / 'prepared.map'}")
     return said, server, asked
 
 
@@ -896,6 +943,18 @@ def maven_runtime(listed: Path, root: Path, repositories: list[Path]) -> list[tu
 
 def gradle_runtime(listed: Path) -> list[tuple[str, str, Path]]:
     return [(kind, name, Path(path)) for kind, name, path in (line.split("\t") for line in listed.read_text().splitlines() if line.count("\t") == 2)]
+
+
+def extract_gradle(archive, destination, version):
+    with zipfile.ZipFile(archive) as packed:
+        for member in packed.infolist():
+            path = Path(member.filename)
+            if (path.parts[:1] != ("gradle-" + version,) or ".." in path.parts or "\\" in member.filename
+                    or member.external_attr >> 28 == 10):
+                raise Stop("invalid member in the Gradle distribution")
+        if f"gradle-{version}/bin/gradle" not in packed.namelist():
+            raise Stop(f"the archive has no Gradle {version} launcher")
+        packed.extractall(destination)
 
 
 def gradle_cache_flags(version: str) -> list[str]:
@@ -979,7 +1038,9 @@ def binding_control(kept: dict, keep: Path, work: Path) -> dict | None:
     row = next((j for j in kept["jars"] if j["changedClasses"]), None) or next((j for j in kept["jars"] if j.get("members")), None)
     if row is None:
         return None
-    victim = next(iter(row["changedClasses"]), None) or next(name for name in sorted(row["members"]) if not name.endswith("/"))
+    victim = next(iter(row["changedClasses"]), None) or next((name for name in sorted(row["members"]) if not name.endswith("/")), None)
+    if victim is None:
+        return None
     folder = work / "binding-control"
     folder.mkdir(exist_ok=True)
     with zipfile.ZipFile(keep / row["name"]) as source:
@@ -1061,14 +1122,139 @@ def step_of(spec: dict, step: str, out: Path) -> int:
         shutil.rmtree(work, ignore_errors=True)
 
 
+DEPENDENCY_PLUGIN = "org.apache.maven.plugins:maven-dependency-plugin:3.8.1"
+HELP_PLUGIN = "org.apache.maven.plugins:maven-help-plugin:3.5.1"
+
+
+def maven_skips(spec):
+    keep = set(spec.get("keepMavenPlugins", []))
+    if keep - set(MAVEN_SKIPS):
+        raise Stop(f"unknown Maven plugin skip {sorted(keep - set(MAVEN_SKIPS))}")
+    return [f"-D{name}.skip=true" for name in MAVEN_SKIPS if name not in keep]
+
+
+def maven_tests(spec, chosen):
+    key = "it.test" if spec.get("failsafe") else "test"
+    if not chosen:
+        return ["-DskipTests"]
+    return [f"-D{key}={','.join(f'{c},{c}$*' for _, c in chosen)}",
+            "-Dsurefire.failIfNoSpecifiedTests=false", *(["-Dfailsafe.failIfNoSpecifiedTests=false"] if key == "it.test" else [])]
+
+
+def maven_consumer(spec, root, work, out, side, env, common, local):
+    """Install and inspect one pin without another pin's mutable SNAPSHOT repository."""
+    check = spec["consumerCheck"]
+    args = {} if check is True else check
+    if not args.get("coordinates"):
+        pom = pom_of(root / "pom.xml")
+        coordinates = [":".join(pom[k] for k in ("groupId", "artifactId", "version"))]
+    else:
+        coordinates = args["coordinates"]
+    probe = work / "consumer"
+    probe.mkdir()
+    project = ET.Element("project")
+    def gav(node, value):
+        pieces = value.split(":")
+        if len(pieces) != 3 or any(not re.fullmatch(r"[\w.+-]+", p) for p in pieces):
+            raise Stop(f"invalid consumer coordinates {value}")
+        for tag, part in zip(("groupId", "artifactId", "version"), pieces):
+            ET.SubElement(node, tag).text = part
+        return pieces
+
+    ET.SubElement(project, "modelVersion").text = "4.0.0"
+    gav(project, "itl:consumer:1")
+    dependencies = ET.SubElement(project, "dependencies")
+    for name in coordinates:
+        dep = ET.SubElement(dependencies, "dependency")
+        group, artifact, version = gav(dep, name)
+        if not (local / group.replace(".", "/") / artifact / version / f"{artifact}-{version}.pom").is_file():
+            raise Stop(f"the build did not install {name} in the {side} repository")
+        if args.get("exclusions"):
+            exclude = ET.SubElement(dep, "exclusions")
+            for blocked in args["exclusions"]:
+                entry = ET.SubElement(exclude, "exclusion")
+                group, artifact = blocked.split(":")
+                ET.SubElement(entry, "groupId").text = group
+                ET.SubElement(entry, "artifactId").text = artifact
+    ET.ElementTree(project).write(probe / "pom.xml", encoding="utf-8")
+    cp = probe / "classpath.txt"
+    for goal, more in [(f"{DEPENDENCY_PLUGIN}:tree", [f"-DoutputFile={probe / 'tree.txt'}"]),
+                       (f"{DEPENDENCY_PLUGIN}:build-classpath", ["-DincludeScope=runtime", f"-Dmdep.outputFile={cp}"])]:
+        if run([*common, "-nsu", goal, *more], cwd=probe, env=env).returncode:
+            raise Stop(f"consumer {side} failed {goal}")
+    entries = runtime_rows(maven_runtime(cp, probe, [local, Path(env["ITL_READINESS_M2"])]), probe)
+    if not entries or any(r.get("unpacked") for r in entries):
+        raise Stop(f"consumer {side} did not resolve a complete classpath")
+    document = {"side": side, "coordinates": coordinates, "entries": entries, "tree": (probe / "tree.txt").read_text().splitlines(),
+                "pom": (probe / "pom.xml").read_text()}
+    (out / f"consumer-{side}.json").write_text(json.dumps(document, indent=2)+"\n")
+
+
+def maven_observations(spec, root, work, out, side, env, common, selection):
+    # Separate invocations keep includeScope and the plugin's output property local to each query.
+    for scope in spec.get("classpathScopes") or []:
+        if scope == "runtime":
+            continue
+        args = [*common, *selection, f"{DEPENDENCY_PLUGIN}:build-classpath", f"-DincludeScope={scope}",
+                f"-Dmdep.outputFile=target/itl-{scope}-classpath.txt"]
+        if run(args, cwd=root, env=env).returncode:
+            raise Stop(f"could not resolve the {scope} classpath of {side}")
+    for flag, goal, ext in [("effectivePom","effective-pom","xml"), ("activeProfiles","active-profiles","txt")]:
+        if spec.get(flag):
+            target = out / f"{goal}-{side}.{ext}"
+            if run([*common, f"{HELP_PLUGIN}:{goal}", f"-Doutput={target}"], cwd=root, env=env).returncode or not target.is_file():
+                raise Stop(f"no {goal} report for {side}")
+    if spec.get("pluginReports"):
+        reports = []
+        for pattern in spec["pluginReports"]:
+            files = [p for p in sorted(root.glob(pattern)) if p.is_file() and p.resolve().is_relative_to(root.resolve())]
+            if not files:
+                raise Stop(f"missing plugin report {pattern} at {side}")
+            for path in files:
+                target = out / "plugins" / side / path.relative_to(root)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(path, target)
+                reports.append({"path": target.relative_to(out).as_posix(), "sha256": hashlib.sha256(target.read_bytes()).hexdigest()})
+        (out / f"plugin-reports-{side}.json").write_text(json.dumps(reports, indent=2)+"\n")
+    if spec.get("consumerCheck"):
+        maven_consumer(spec, root, work, out, side, env, common, work / f"m2-{side}")
+
+
+def gradle_inspection(configurations):
+    """Generate one lazy resolver per declared closure, including detached dependencies."""
+    scripts = []
+    for index, config in enumerate(configurations):
+        name = config if isinstance(config, str) else config["name"]
+        if isinstance(config, str):
+            scope = f"project.configurations.getByName({json.dumps(config)})"
+        else:
+            coords = json.dumps(config["dependencies"]).replace("$", "\\$")
+            scope = ("project.configurations.detachedConfiguration(*" + coords + ".collect { project.dependencies.create(it) })\n"
+                     "            scope.attributes { attribute(Usage.USAGE_ATTRIBUTE, project.objects.named(Usage, Usage.JAVA_RUNTIME)) }")
+        scripts.append(GRADLE_RUNTIME.replace("itlRuntimeClasspath", f"itlInspect{index}").replace(
+            "project.configurations.getByName('runtimeClasspath')", scope).replace("ITL_RUNTIME_OUT", f"ITL_SCOPE_{index}"))
+    return "import org.gradle.api.attributes.Usage\n" + "\n".join(scripts)
+
+
+def gradle_tests(project, chosen, tasks):
+    args = []
+    for module in sorted({m for m, _ in chosen}):
+        for task in tasks or ["test"]:
+            args.append(task if task.startswith(":") else f"{project(module)}:{task}")
+            for m, name in sorted(chosen):
+                if m == module:
+                    args += ["--tests", name]
+    return args
+
+
 def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
     case, tool = spec["case"], spec["tool"]
     tree = work / "tree"
     checkout(mirror, revision, tree)
     base = (spec.get("base") or "").strip("/")
     inside = (lambda f: f[len(base) + 1:] if base and f.startswith(base + "/") else (None if base else f))
-    changed = [g for f in git(mirror, "diff", "--no-renames", "--name-only", spec["revisions"]["parent"], spec["revisions"]["fix"]).split() if (g := inside(f))]
-    at_fix = {g for f in git(mirror, "ls-tree", "-r", "--name-only", spec["revisions"]["fix"]).split() if (g := inside(f))}
+    changed = [g for f in git(mirror, "diff", "--no-renames", "--name-only", spec["revisions"]["parent"], spec["revisions"]["fix"]).splitlines() if (g := inside(f))]
+    at_fix = {g for f in git(mirror, "ls-tree", "-r", "--name-only", spec["revisions"]["fix"]).splitlines() if (g := inside(f))}
     root = tree / base if base else tree
     prepared = [p for p in spec.get("prepared") or [] if side in (p.get("sides") or [])]
     values, profile = settled(spec.get("settings") or [], root, {p["id"] for p in prepared})
@@ -1095,6 +1281,8 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
             explicit_tests=bool(spec.get("tests")),
         )
     jar_modules = spec.get("jarModules") or main_modules
+    if not jar_modules and any(spec.get(k) for k in ("attachedClassifiers", "classpathScopes", "inspectConfigurations")):
+        jar_modules = sorted({m for m, _ in chosen}) or ["."]
     test_modules = sorted({m for m, _ in chosen})
     allow_failures = step == "transplant" or (step == "parent" and spec.get("parentFailures") == "allowed")
     # The JDKs, each by its release, and the one the build tool runs on.
@@ -1129,6 +1317,9 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
     runtime_of = (lambda module: wants_runtime is True or spec["runtime"] is True or module in spec["runtime"]) if wants_runtime else (lambda module: False)
     wanted = bool(chosen) and values.get("agentPreload", "auto") != "off"
     door = os.environ.get("ITL_READINESS_DOOR")
+    inspect = step != "transplant"
+    scopes = {}
+    classifiers = set(spec.get("attachedClassifiers", []))
     if tool == "maven":
         maven = maven_home(spec, side, view, scratch, work)
         chains = work / "toolchains.xml"
@@ -1141,17 +1332,19 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
             home_chains.parent.mkdir(parents=True, exist_ok=True)
             home_chains.write_text(chains.read_text())
         if wanted and (agent := preload_agent(java_home, scratch)):
-            env["JDK_JAVA_OPTIONS"] = f"{env.get('JDK_JAVA_OPTIONS', '')} -javaagent:{agent}={preload_log}".strip()
+            agent_option(env, java_home, f"-javaagent:{agent}={preload_log}")
         named = None
         modules = maven_pl_modules(jar_modules, test_modules, values.get("alsoModules") or [])
-        selection = [f"-Dtest={','.join(f'{c},{c}$*' for _, c in chosen)}", "-Dsurefire.failIfNoSpecifiedTests=false"] if chosen else ["-DskipTests"]
-        # (The plugin reads its scope from `includeScope` and its file from `mdep.outputFile`: with `mdep.includeScope`,
-        # as this said until 2026-12-03, every scope was listed, the tests' included.)
-        classpath = [] if step == "transplant" else ["dependency:build-classpath", "-DincludeScope=runtime", "-Dmdep.outputFile=target/itl-runtime-classpath.txt"]
-        cmd = [maven / "bin/mvn", "-B", "-e", "--no-transfer-progress", *([] if door else ["-o"]),
-               *(["-Dmaven.test.failure.ignore=true"] if allow_failures else []), *(["-pl", ",".join(modules), "-am"] if modules else []),
-               "--global-toolchains", chains, "--toolchains", chains, *(f"-D{name}.skip=true" for name in MAVEN_SKIPS),
-               *(values.get("mavenFlags") or []), *selection, "package", *classpath]
+        selection = maven_tests(spec, chosen)
+        module_flags = ["-pl", ",".join(modules), "-am"] if modules else []
+        local = work / f"m2-{side}"
+        local_flags = [f"-Dmaven.repo.local={local}", f"-Dmaven.repo.local.tail={env['ITL_READINESS_M2']}"] if inspect and spec.get("consumerCheck") else []
+        common = [maven / "bin/mvn", "-B", "-e", "--no-transfer-progress", *([] if door else ["-o"]),
+                  "--global-toolchains", chains, "--toolchains", chains, *local_flags]
+        goal = "install" if local_flags else "verify" if spec.get("failsafe") else "package"
+        cp = ["dependency:build-classpath", "-DincludeScope=runtime", "-Dmdep.outputFile=target/itl-runtime-classpath.txt"] if inspect else []
+        flags = [*module_flags, *maven_skips(spec), *(values.get("mavenFlags") or [])]
+        cmd = [*common, *(["-Dmaven.test.failure.ignore=true"] if allow_failures else []), *flags, *selection, goal, *cp]
         env["MAVEN_OPTS"] = env.get("MAVEN_OPTS") or "-Xmx2g"
         jar_dir = "target"
     else:
@@ -1163,11 +1356,10 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
         packed = (view / f"downloads/gradle-{version}-{kind}.zip") if view else None
         if packed is None or not packed.is_file():
             raise Stop(f"Gradle {version} is not pinned at downloads/gradle-{version}-{kind}.zip in the view ({view})")
-        dist = scratch / f"gradle-dist-{version}"
+        dist = scratch / f"gradle-dist-{version}-{kind}"
         if not (dist / f"gradle-{version}/bin/gradle").is_file():
-            unpacking = work / f"gradle-dist-{version}"       # whole or not at all: a run that is stopped leaves no half of it
-            with zipfile.ZipFile(packed) as z:
-                z.extractall(unpacking)
+            unpacking = work / f"gradle-dist-{version}-{kind}"
+            extract_gradle(packed, unpacking, version)
             for tool_file in (unpacking / f"gradle-{version}/bin").iterdir():
                 tool_file.chmod(0o755)
             if unpacking != dist:
@@ -1193,15 +1385,19 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
             (work / "runtime.init.gradle").write_text(GRADLE_RUNTIME)
             inits.append(str(work / "runtime.init.gradle"))
             env["ITL_RUNTIME_OUT"] = str(work / "runtime")
-        tasks, previous = [], None
-        for module, name in sorted(chosen):
-            path = project(module)
-            if path != previous:
-                tasks.append(f"{path}:test")
-                previous = path
-            tasks += ["--tests", name]
-        if step != "transplant":
+        tasks = gradle_tests(project, chosen, spec.get("testTasks"))
+        if inspect and (configurations := spec.get("inspectConfigurations")):
+            init = work / "inspect.gradle"
+            init.write_text(gradle_inspection(configurations))
+            inits.append(str(init))
+            for index, conf in enumerate(configurations):
+                env[f"ITL_SCOPE_{index}"] = str(work / f"scope-{index}")
+                tasks.extend(project(m) + f":itlInspect{index}" for m in jar_modules)
+        if inspect and not chosen and spec.get("buildOnlyTasks"):
+            tasks.extend(spec["buildOnlyTasks"])
+        elif step != "transplant":
             tasks += [project(m) + ":jar" for m in jar_modules]
+        if step != "transplant":
             tasks += [project(m) + ":itlRuntimeClasspath" for m in jar_modules if runtime_of(m)]
         cmd = [dist / f"gradle-{version}/bin/gradle", *([] if door else ["--offline"]), *(a for init in inits for a in ("-I", init)),
                "--no-daemon", "--console=plain", "--max-workers=4", "--no-build-cache", "-Dorg.gradle.caching=false", *gradle_cache_flags(version), "--no-scan",
@@ -1215,6 +1411,8 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
     sys.stdout.flush()
     try:
         code = run(cmd, cwd=root, env=env).returncode
+        if tool == "maven" and inspect and not code:
+            maven_observations(spec, root, work, out, side, env, common, flags)
     finally:
         if serving is not None:
             serving.shutdown()
@@ -1227,7 +1425,9 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
     reports = out / "reports" / step
     shutil.rmtree(reports, ignore_errors=True)
     reports.mkdir(parents=True)
-    for pattern in ("**/target/surefire-reports/TEST-*.xml", "**/build/test-results/test/TEST-*.xml"):
+    patterns = (["**/target/failsafe-reports/TEST-*.xml" if spec.get("failsafe") else "**/target/surefire-reports/TEST-*.xml"]
+                if tool == "maven" else [f"**/build/test-results/{t.split(':')[-1]}/TEST-*.xml" for t in spec.get("testTasks") or ["test"]])
+    for pattern in patterns:
         for report in root.glob(pattern):
             into = reports / report.parent.relative_to(root).as_posix().replace("/", "_")
             into.mkdir(parents=True, exist_ok=True)
@@ -1240,10 +1440,19 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
         shutil.rmtree(keep, ignore_errors=True)
         keep.mkdir(parents=True)
         for module in jar_modules:
-            own = []
+            own, attached = [], {}
             for jar in sorted((root / module / jar_dir).glob("*.jar")):
-                if not jar.name.endswith(("-sources.jar", "-javadoc.jar", "-tests.jar", "-test.jar", "-test-fixtures.jar")) and not jar.name.startswith("original-"):
-                    shutil.copy(jar, keep)
+                if jar.name.startswith("original-"):
+                    continue
+                classifier = next((c for c in sorted(classifiers) if jar.name.endswith("-" + c + ".jar")), None)
+                if not classifier and jar.name.endswith(("-sources.jar", "-javadoc.jar", "-tests.jar", "-test.jar", "-test-fixtures.jar")):
+                    continue
+                if (keep / jar.name).exists() and (keep / jar.name).read_bytes() != jar.read_bytes():
+                    raise Stop(f"ambiguous module artifact {jar.name}")
+                shutil.copy(jar, keep)
+                if classifier:
+                    attached.setdefault(classifier, []).append(jar.name)
+                else:
                     own.append(jar.name)
             listed = root / module / "target/itl-runtime-classpath.txt"
             if tool == "maven" and listed.is_file():
@@ -1263,6 +1472,36 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
                     # (`own`: the module's own jar, which a caller's class path starts with: the one the build made
                     # for it, and not a jar of test resources it packs beside it.)
                     runtime[module] = {"own": archives.main_jars(own), "entries": runtime_rows(lines, keep)}
+            if tool == "maven":
+                repositories = [Path(p) for p in (os.environ.get("ITL_READINESS_M2"), str(Path.home() / ".m2/repository"), local) if p]
+                for scope in spec.get("classpathScopes", []):
+                    cp = root / module / f"target/itl-{scope}-classpath.txt"
+                    if not cp.is_file():
+                        if code:
+                            continue
+                        raise Stop(f"missing {scope} classpath of {module}")
+                    entries = runtime_rows(maven_runtime(cp, root, repositories), keep)
+                    scopes.setdefault(scope, {})[module] = {"own": archives.main_jars(own), "entries": entries}
+                    if scope == "runtime":
+                        runtime[module] = scopes[scope][module]
+            else:
+                for index, conf in enumerate(spec.get("inspectConfigurations", [])):
+                    cp = work / f"scope-{index}" / ((project(module).replace(":", "_") or "_") + ".txt")
+                    if not cp.is_file():
+                        if code:
+                            continue
+                        raise Stop(f"missing configuration {conf} of {module}")
+                    scope = conf if isinstance(conf, str) else conf["name"]
+                    scopes.setdefault(scope, {})[module] = {"own": archives.main_jars(own), "entries": runtime_rows(gradle_runtime(cp), keep)}
+            if module in runtime and scopes:
+                runtime[module] = {**runtime[module], "scopes": {k:v[module] for k,v in scopes.items() if module in v and k != "runtime"}}
+            if classifiers:
+                if missing := classifiers - attached.keys():
+                    if not code:
+                        raise Stop(f"missing attached classifiers for {module}: {sorted(missing)}")
+                for inventory_scope in [runtime, *scopes.values()]:
+                    if module in inventory_scope:
+                        inventory_scope[module]["attached"] = attached
     parent = parent_side(step, files, chosen, ran)
     record = {"case": case, "step": step, "revision": revision, "buildExit": code, "landedClasses": [c for _, c in chosen], **counts, "failing": failing,
               "decisions": {"checkout": CHECKOUT, "jdks": releases, "buildOn": spec["jdk"], "profile": profile,
@@ -1287,8 +1526,10 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
     kept = None
     if keep is not None:
         kept = inventory(case, step, revision, keep, main_classes, f"{tool} on {releases[spec['jdk']]['version']}")
-        if wants_runtime:
+        if wants_runtime or runtime:
             kept["runtime"] = runtime
+        if scopes:
+            kept["scopes"] = scopes
         control = binding_control(kept, keep, work)
         if control:
             kept["bindingControl"] = control
@@ -1315,14 +1556,37 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
 
 # ------------------------------------------------------------------------------------------------- exact sources
 
-def pom_of(path: Path) -> dict:
+def pom_of(path: Path, root_dir=None, repositories=(), seen=frozenset()) -> dict:
     """What a POM says of its own module, read without its parent: its coordinates (a module that names none takes
     its parent's group and version, as Maven does), its properties, and its dependencies that are not for tests."""
+    path = path.resolve()
+    root_dir = (root_dir or path.parent).resolve()
+    if path in seen:
+        raise Stop(f"cyclic Maven parent or BOM {path.name}")
+    seen = seen | {path}
     root = ET.parse(path).getroot()
     ns = root.tag[: root.tag.index("}") + 1] if root.tag.startswith("{") else ""
     text = lambda node, name: (node.findtext(ns + name) or "").strip() if node is not None else ""      # noqa: E731
     parent = root.find(ns + "parent")
-    properties = {p.tag[len(ns):]: (p.text or "").strip() for p in root.findall(ns + "properties/*")}
+    def inherited(group, artifact, version, relative=None):
+        choices = []
+        if relative:
+            choices.append((root_dir, path.parent / relative))
+        for repo in repositories:
+            choices.append((repo.resolve(), repo / group.replace(".", "/") / artifact / version / f"{artifact}-{version}.pom"))
+        for base, candidate in choices:
+            candidate = candidate.resolve()
+            if candidate != path and candidate.is_relative_to(base) and candidate.is_file():
+                model = pom_of(candidate, root_dir, repositories, seen)
+                if (model["groupId"],model["artifactId"]) == (group,artifact) and (model["version"] == version or "$" in version):
+                    return model
+        return {}
+
+    ancestor = {}
+    if parent is not None:
+        ancestor = inherited(text(parent,"groupId"), text(parent,"artifactId"), text(parent,"version"),
+                             parent.findtext(ns+"relativePath", "../pom.xml"))
+    properties = {**ancestor.get("properties", {}), **{p.tag[len(ns):]: (p.text or "").strip() for p in root.findall(ns + "properties/*")}}
     coordinates = {"groupId": text(root, "groupId") or text(parent, "groupId"), "artifactId": text(root, "artifactId"),
                    "version": text(root, "version") or text(parent, "version")}
     properties.update({"project.version": coordinates["version"], "project.groupId": coordinates["groupId"], "project.artifactId": coordinates["artifactId"]})
@@ -1332,14 +1596,28 @@ def pom_of(path: Path) -> dict:
             value = re.sub(r"\$\{([^}]+)\}", lambda m: properties.get(m.group(1), m.group(0)), value)
         return value
 
-    dependencies = []
+    managed = dict(ancestor.get("managed", {}))
+    coordinates = {k:filled(v) for k,v in coordinates.items()}
+    direct = {}
+    for d in root.findall(f"{ns}dependencyManagement/{ns}dependencies/*"):
+        group, artifact, version = (filled(text(d, k)) for k in ("groupId","artifactId","version"))
+        if text(d, "scope") == "import" and text(d, "type") == "pom":
+            bom = inherited(group,artifact,version)
+            for key, value in bom.get("managed", {}).items():
+                managed.setdefault(key, value)
+        else:
+            direct[(group,artifact)] = version
+    managed.update(direct)
+    dependencies = list(ancestor.get("dependencies", []))
     for d in root.findall(ns + "dependencies/*"):
         if text(d, "scope") in ("test", "system") or text(d, "optional") == "true":
             continue
-        dependencies.append({"groupId": filled(text(d, "groupId")), "artifactId": text(d, "artifactId"), "version": filled(text(d, "version")),
-                             "scope": text(d, "scope") or "compile"})
+        group, artifact = filled(text(d, "groupId")), filled(text(d, "artifactId"))
+        dependencies = [dep for dep in dependencies if (dep["groupId"],dep["artifactId"]) != (group,artifact)]
+        dependencies.append({"groupId":group, "artifactId":artifact, "version":filled(text(d,"version") or managed.get((group,artifact),"")),
+                             "scope":text(d,"scope") or "compile"})
     return {**coordinates, "parent": {k: text(parent, k) for k in ("groupId", "artifactId", "version")} if parent is not None else None,
-            "properties": properties, "dependencies": dependencies}
+            "properties": properties, "dependencies": dependencies, "managed": managed}
 
 
 def from_sources(spec, step, revision, mirror, view, scratch, work, out, root, changed, values, profile) -> int:
@@ -1354,14 +1632,25 @@ def from_sources(spec, step, revision, mirror, view, scratch, work, out, root, c
     homes = {j["id"]: jdk_home(j, view, scratch) for j in spec["jdks"]}
     java_home = homes[spec["jdk"]]
     main_modules, main_classes = modules_of(changed)
-    if len(main_modules) != 1:
-        raise Stop(f"an exact-sources build is of one module, and the landing changed production code in {len(main_modules)}: {' '.join(main_modules)}")
+    if not main_modules:
+        raise Stop("no changed production module for exact sources")
+    repositories = [Path(p) for p in (os.environ.get("ITL_READINESS_M2"),) if p]
+    if view:
+        repositories += [view / "m2"]
     module = root / main_modules[0]
-    pom = pom_of(module / "pom.xml")
+    models = {m:pom_of(root / m / "pom.xml", root, repositories) for m in main_modules}
+    pom = models[main_modules[0]]
     release = values.get("javacRelease") or next((pom["properties"][k] for k in ("maven.compiler.release", "javac.target.version", "maven.compiler.target")
                                                   if re.fullmatch(r"\d+", pom["properties"].get(k, ""))), None)
-    stated = [d for d in pom["dependencies"] if d["version"] and "${" not in d["version"] and not d["version"].endswith("-SNAPSHOT")]
-    unstated = [f"{d['groupId']}:{d['artifactId']}:{d['version'] or '(no version)'}" for d in pom["dependencies"] if d not in stated]
+    internal = {(p["groupId"],p["artifactId"],p["version"]) for p in models.values()}
+    dependencies = [d for model in models.values() for d in model["dependencies"]
+                    if (d["groupId"],d["artifactId"],d["version"]) not in internal]
+    versions = {}
+    for dep in dependencies:
+        if dep["version"] and versions.setdefault((dep["groupId"], dep["artifactId"]), dep["version"]) != dep["version"]:
+            raise Stop("changed modules require incompatible dependency versions")
+    stated = [d for d in dependencies if d["version"] and "${" not in d["version"] and not d["version"].endswith("-SNAPSHOT")]
+    unstated = [f"{d['groupId']}:{d['artifactId']}:{d['version'] or '(no version)'}" for d in dependencies if d not in stated]
     stated += [dict(zip(("groupId", "artifactId", "version"), c.split(":")), scope="compile") for c in values.get("sourceDependencies") or []]
     jars = work / "dependencies"
     jars.mkdir()
@@ -1378,14 +1667,15 @@ def from_sources(spec, step, revision, mirror, view, scratch, work, out, root, c
                     "org.apache.maven.plugins:maven-dependency-plugin:3.9.0:copy-dependencies", f"-DoutputDirectory={jars}", "-DincludeScope=runtime"], cwd=work / "resolve", env=env)
         if done.returncode:
             return 1
-    sources = [p for p in sorted((module / "src/main/java").rglob("*.java")) if p.name != "module-info.java"]
+    sources = [p for m in main_modules for p in sorted((root / m / "src/main/java").rglob("*.java")) if p.name != "module-info.java"]
     generated = work / "generated"
     template = values.get("sourceTemplate")
     made = []
     if template:
-        for raw in sorted((module / "src/main/java").rglob("*" + template["suffix"])):
-            relative = raw.relative_to(module / "src/main/java")
-            tokens = {"package": relative.parent.as_posix().replace("/", "."), "version": pom["version"], "groupId": pom["groupId"], "artifactId": pom["artifactId"]}
+        raw_files = [(m, p) for m in main_modules for p in sorted((root / m / "src/main/java").rglob("*" + template["suffix"]))]
+        for name, raw in raw_files:
+            relative = raw.relative_to(root / name / "src/main/java")
+            tokens = {"package": relative.parent.as_posix().replace("/", "."), **models[name]}
             text = raw.read_text()
             for token, value in template["tokens"].items():
                 text = text.replace(token, value.format(**tokens))
@@ -1397,14 +1687,21 @@ def from_sources(spec, step, revision, mirror, view, scratch, work, out, root, c
     classes = work / "classes"
     classes.mkdir()
     (work / "sources.txt").write_text("\n".join(str(p) for p in [*sources, *made]) + "\n")
-    cmd = [java_home / "bin/javac", *(["--release", str(release)] if release else []), "-proc:none", "-g", "-parameters", "-nowarn", "-encoding", "UTF-8",
+    flags = ["--release", str(release)] if release else []
+    if release and release_of(java_home)["feature"] == 8:
+        flags = ["-source", str(release), "-target", str(release)]
+    cmd = [java_home / "bin/javac", *flags, "-proc:none", "-g", "-parameters", "-nowarn", "-encoding", "UTF-8",
            "-d", classes, *(["-cp", os.pathsep.join(str(j) for j in sorted(jars.glob("*.jar")))] if any(jars.glob("*.jar")) else []), f"@{work / 'sources.txt'}"]
     print("javac: " + " ".join(str(c) for c in cmd)[:2000])
     sys.stdout.flush()
     code = run(cmd, cwd=module).returncode
     print(f"build-exit={code}")
-    if (module / "src/main/resources").is_dir():
-        shutil.copytree(module / "src/main/resources", classes, dirs_exist_ok=True)
+    for name in main_modules:
+        resources = root / name / "src/main/resources"
+        if resources.is_dir():
+            if any((classes / p.relative_to(resources)).exists() for p in resources.rglob("*") if p.is_file()):
+                raise Stop("changed modules contain conflicting resources")
+            shutil.copytree(resources, classes, dirs_exist_ok=True)
     side = "fix" if step == "source-fix" else "parent"
     keep = Path(os.environ.get("CASE_JARS_TO") or out / "artifacts") / side
     shutil.rmtree(keep, ignore_errors=True)
@@ -1418,9 +1715,9 @@ def from_sources(spec, step, revision, mirror, view, scratch, work, out, root, c
             shutil.copy(dependency, keep)
     kept = inventory(case, side, revision, keep, main_classes, f"javac of {release_of(java_home)['version']}" + (f", --release {release}" if release else ""))
     kept["exactSources"] = {
-        "module": main_modules[0], "coordinates": {k: pom[k] for k in ("groupId", "artifactId", "version")}, "sources": len(sources),
+        "module": main_modules[0], "modules": main_modules, "coordinates": {k: pom[k] for k in ("groupId", "artifactId", "version")}, "sources": len(sources),
         "generated": [p.relative_to(generated).as_posix() for p in made], "dependencies": [f"{d['groupId']}:{d['artifactId']}:{d['version']}" for d in stated],
-        "conditions": ["the project's own build did not run: its parent POM is not read, and no plugin of it ran (no shading or relocation, no annotation "
+        "conditions": ["the project's own build did not run: only available parent POMs and BOMs were read, and no project plugin ran (no shading or relocation, no annotation "
                        "processing, no generated source but the version template)",
                        *([f"not on the class path, because the module's own POM states no version for them: {', '.join(unstated)}"] if unstated else []),
                        "the archive is this step's own packing of the compiled classes and the module's resources, not the artifact the project publishes"]}

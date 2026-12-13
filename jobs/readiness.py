@@ -203,6 +203,21 @@ def key(operation: dict) -> str:
         identity["describes"]["project"] = operation["storage"]["project"]
         if identity.get("lock"):
             identity["lock"] = {"entries": sorted(identity["lock"]["entries"])}
+    desc = identity.get("describes") or {}
+    if desc.get("revisionInputs") and desc.get("template") == "jobs/rebuild.py":
+        # The task reads the immutable selection. Exclude the consuming pair, timestamps, and local file names.
+        spec = desc["spec"]["path"]
+        expected = [{"name":"rebuild", "run":f'python3 jobs/rebuild.py {spec} "$ITL_READINESS_OUT"'}]
+        if operation["task"]["steps"] == expected:
+            identity["task"] = {**operation["task"], "steps":["jobs/rebuild.py"]}
+            identity["describes"] = {k:v for k,v in desc.items() if k not in (
+                "project","revisions","case","batch","pullRequest","chosen","spec","inputs","tool")}
+            identity["lock"] = {"entries": sorted(identity["lock"]["entries"])}
+            if desc["recipe"].get("viewEnv") and desc["recipe"]["viewEnv"] == identity.get("view",{}).get("env"):
+                identity["describes"]["recipe"] = {k:v for k,v in desc["recipe"].items() if k != "viewEnv"}
+                identity["view"] = {k:v for k,v in identity["view"].items() if k != "env"}
+            if identity.get("storage"):
+                identity["storage"] = {k:v for k,v in identity["storage"].items() if k != "project"}
     if isinstance(identity.get("base"), dict):      # why a base is laid as it is, is prose: a corrected sentence is not another request
         identity["base"] = {k: v for k, v in identity["base"].items() if k != "why"}
     return hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
@@ -2105,6 +2120,8 @@ def check_outputs(operation: dict, out: Path, cwd: Path) -> tuple[list[dict], li
                 # caller's class path is made from (jobs/classpath.py), so that nobody lists its jars by hand.
                 if isinstance(inventory, dict) and isinstance(inventory.get("runtime"), dict):
                     row["runtime"] = inventory["runtime"]
+                if isinstance(inventory, dict) and isinstance(inventory.get("scopes"), dict):
+                    row["scopes"] = inventory["scopes"]
                 # (With each entry's own digest where the inventory lists them: two builds that are not bound are then
                 # told apart by the entries that differ, by name. The first replay of JUnit #5852 could only say that
                 # 223 entries on each side gave two digests.)
