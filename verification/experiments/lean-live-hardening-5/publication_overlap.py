@@ -146,7 +146,13 @@ def verify(scope: Path) -> dict:
     refs = load(HERE / "collectors.json")
     cases = [case(H4_CASE), case(H3_CASE)]
     blobs = {}
-    host_git = Path(os.environ["VERIFY_RUNNER_ROOT"])
+    host_git = Path(os.environ.get("VERIFY_RUNNER_ROOT") or ROOT)
+    attempts_root = Path(os.environ.get("ITL_ATTEMPTS_ROOT") or (host_git / "verification/.state/attempts"))
+    source_commit = os.environ.get("VERIFY_SOURCE_COMMIT") or subprocess.check_output(
+        ["git", "-C", str(host_git), "rev-parse", "--verify", "HEAD^{commit}"], text=True
+    ).strip()
+    os.environ.setdefault("VERIFY_RUNNER_ROOT", str(host_git))
+    os.environ.setdefault("VERIFY_SOURCE_COMMIT", source_commit)
 
     def host_blob(rel: str, commit: str) -> bytes:
         return subprocess.check_output(["git", "-C", str(host_git), "show", f"{commit}:{rel}"])
@@ -190,8 +196,7 @@ def verify(scope: Path) -> dict:
         return [sys.executable, str(Path(__file__).relative_to(ROOT)), "--step", mode, name]
 
     def state() -> dict:
-        host = Path(os.environ["VERIFY_RUNNER_ROOT"]) / "verification/.state/attempts"
-        attempts = {ref["job"]: sorted(load(p)["id"] for p in (host / ref["job"]).glob("*/attempt.json")) for ref in refs.values()}
+        attempts = {ref["job"]: sorted(load(p)["id"] for p in (attempts_root / ref["job"]).glob("*/attempt.json")) for ref in refs.values()}
         require(all(ref["attempt"] in attempts[ref["job"]] for ref in refs.values()), "host attempt census is incomplete")
         return {
             "trees": {p: command(["git", "rev-parse", LINE + ":" + p]) for p in ("verification/jobs", "verification/results")},
@@ -202,9 +207,10 @@ def verify(scope: Path) -> dict:
     out_file.parent.mkdir(parents=True, exist_ok=True)
     progress = {
         "schema": "lean-h3-h4-overlap-progress/v1",
-        "job": os.environ["VERIFY_JOB_ID"],
-        "attempt": os.environ["VERIFY_ATTEMPT_ID"],
-        "source": os.environ["VERIFY_SOURCE_COMMIT"],
+        "job": os.environ.get("VERIFY_JOB_ID") or "host-staging-writer-overlap-replay",
+        "attempt": os.environ.get("VERIFY_ATTEMPT_ID") or "host-rehearsal-1",
+        "source": source_commit,
+        "executionMode": "runner-job" if os.environ.get("VERIFY_JOB_ID") else "host-isolated-canonical-staging-writer",
         "pairedCases": {"interruptedAndRecovered": H4_CASE, "overlappingPeer": H3_CASE},
         "observations": {},
     }

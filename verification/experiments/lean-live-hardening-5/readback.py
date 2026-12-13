@@ -21,7 +21,7 @@ DEFAULT_CASES = {
     "h2-threeten-divisor-86399",
     "h3-lucene-wire-records",
     "h3-lucene-frame-induction",
-    "h3-lucene-broken-import",
+    "h3-lucene-broken-import-control",
     "h4-codec-seed-113-114",
     "h4-codec-seed-114-115",
     "h4-codec-seed-substituted-wrapper",

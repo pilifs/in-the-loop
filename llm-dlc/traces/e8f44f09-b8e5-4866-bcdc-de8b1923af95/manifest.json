@@ -12,30 +12,30 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-13T02:30:50Z",
-  "ended": "2026-12-13T06:43:15Z",
-  "duration_seconds": 15145,
+  "ended": "2026-12-13T06:58:37Z",
+  "duration_seconds": 16067,
   "stats": {
-    "turns": 9,
-    "api_calls": 303,
-    "tool_calls": 465,
-    "tool_errors": 15,
-    "compactions": 2,
-    "peak_context_tokens": 509917,
+    "turns": 11,
+    "api_calls": 365,
+    "tool_calls": 556,
+    "tool_errors": 18,
+    "compactions": 3,
+    "peak_context_tokens": 510504,
     "usage": {
-      "input_tokens": 2521647,
-      "output_tokens": 421918,
-      "cache_read_input_tokens": 81821145,
+      "input_tokens": 2786584,
+      "output_tokens": 460237,
+      "cache_read_input_tokens": 94437675,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 158,
-    "Bash": 140,
-    "manage_task": 52,
-    "Edit": 45,
-    "Write": 43,
-    "schedule": 13,
-    "update_steps": 10,
+    "Read": 200,
+    "Bash": 170,
+    "manage_task": 64,
+    "Edit": 47,
+    "Write": 45,
+    "schedule": 14,
+    "update_steps": 12,
     "Agent": 4
   },
   "files_touched": [
@@ -79,6 +79,8 @@
     "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/h4-codec-seed-substituted-wrapper/plan.json",
     "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/h4-codec-seed-113-114/comparison.json",
     "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/h4-codec-seed-113-114/plan.json",
+    "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-broken-import-control/comparison.json",
+    "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-broken-import-control/plan.json",
     "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-broken-import/comparison.json",
     "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-broken-import/plan.json",
     "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-frame-induction/comparison.json",
@@ -128,24 +130,38 @@
     {
       "index": 2,
       "started": "2026-12-13T05:19:52Z",
-      "ended": "2026-12-13T06:43:15Z",
-      "turns": 6,
-      "api_calls": 178,
+      "ended": "2026-12-13T06:51:47Z",
+      "turns": 8,
+      "api_calls": 194,
       "usage": {
-        "input_tokens": 1210287,
-        "output_tokens": 178728,
-        "cache_read_input_tokens": 45071263,
+        "input_tokens": 1263532,
+        "output_tokens": 188528,
+        "cache_read_input_tokens": 52864575,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 470842
+      "peak_context_tokens": 510504
+    },
+    {
+      "index": 3,
+      "started": "2026-12-13T06:51:47Z",
+      "ended": "2026-12-13T06:58:37Z",
+      "turns": 0,
+      "api_calls": 46,
+      "usage": {
+        "input_tokens": 211692,
+        "output_tokens": 28519,
+        "cache_read_input_tokens": 4823218,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 171080
     }
   ],
   "log": {
-    "sha256": "29e748e5890f89936a67cb4f26b756cec00da9bd31fa33576ad3130358cba440",
-    "bytes": 3954665,
-    "lines": 828,
-    "gzip_bytes": 1048562,
-    "path": "llm-dlc/traces/e8f44f09-b8e5-4866-bcdc-de8b1923af95/logs/29e748e5890f89936a67cb4f26b756cec00da9bd31fa33576ad3130358cba440.jsonl.gz"
+    "sha256": "af7656d41c0151e35ab4b3bdcacb782eb947db7ed504c1a32b7c5db0ff8cc34b",
+    "bytes": 4502509,
+    "lines": 992,
+    "gzip_bytes": 1196449,
+    "path": "llm-dlc/traces/e8f44f09-b8e5-4866-bcdc-de8b1923af95/logs/af7656d41c0151e35ab4b3bdcacb782eb947db7ed504c1a32b7c5db0ff8cc34b.jsonl.gz"
   },
   "subagents": [
     {
@@ -313,6 +329,14 @@
       "summary": "Publish H4b/H4c, retain H1 controls, and resubmit H3 broken-import and H3/H4 overlap (verification pending)",
       "body": "Publishes h4-codec-seed-114-115 (4/4 checked, kernelExecutions=0, Codec 1.14 unsigned delegation and 1.15 signed wrapper verified, Java loop open) and h4-codec-seed-substituted-wrapper (4/4 checked, kernelExecutions=0, substituted 1.14-for-1.15 wrapper explicitly refused) from collector 5fa068034a85; retains SHA-verified records/h1-controls.json (J11/J12 tests.min replay, Java minima, missing Lean artifact/declaration gates, Dec 5 bridges open/open/established, and Brief-10 reverse-arrival-order & idempotent redelivery); rebuilds wire-records-broken-import.lean-recipe.json directly from wire-records.lean-recipe.json with control.imports=[MissingWireImport] and submits superseding job 323854b9; updates publication_overlap.py to read verified collector blobs from VERIFY_RUNNER_ROOT at collectorCommit 191d38a6475c and resubmits h3-h4-writer-overlap. Verified with jobs/lean.py show (H4b/H4c), test_script_inventory.py (8/8), test_costs.py lint, and retired.py check.",
       "log_sha256": "29e748e5890f89936a67cb4f26b756cec00da9bd31fa33576ad3130358cba440"
+    },
+    {
+      "change_id": "yuxtvwoxztnxqwrkuoqzrqsyvwpouvmt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record H3/H4 staging-writer overlap replay and submit clean H3 broken-import control (verification pending)",
+      "body": "Retain verification/experiments/lean-live-hardening-5/records/h3-h4-writer-overlap.json from the isolated canonical staging-writer replay on the proof host (H4 Seed128 interrupted at 06:57:28.667 after durable model receipt 00b4e4877f3a before LINE update, H3 FrameInduction landed independently at 06:57:30.707 advancing LINE to 1628b0123c75, H4 resumed after lease expiry at 06:57:34.835 publishing one effect 559cb60c1b8c to 7bd9f4b576bb, duplicate redelivery at 06:57:35.464 returned the identical command/event/effect/revision with zero new proof jobs or executions, Check.lean digests 855ab18cc25c vs b6f9eccadf35 distinct, H5 plan_at refused xxh32, and staging second-workspace readback verified both reviews). Note the vm-1 storage.Router sandbox.alone isolation hides host .git from worker jobs, which prevented writer_replay.py from resolving sourceCommit alternates inside a sandboxed step. Also submit clean immutable-plan control h3-lucene-broken-import-control (20261213-070000-h3-lucene-broken-imp-first-895b3b95) because h3-lucene-broken-import's earlier harness-typo generations (da56c875, 89ba9352) prevent single-plan batch history validation in project_lean.py despite 323854b9 passing with control.status=missing import at collector c0b9233dab45. Verified script_inventory (8/8), test_costs.py lint, and retired.py check.",
+      "log_sha256": "af7656d41c0151e35ab4b3bdcacb782eb947db7ed504c1a32b7c5db0ff8cc34b"
     }
   ],
   "logs": {
@@ -350,6 +374,12 @@
       "bytes": 612536,
       "lines": 101,
       "gzip_bytes": 169063,
+      "url": null
+    },
+    "af7656d41c0151e35ab4b3bdcacb782eb947db7ed504c1a32b7c5db0ff8cc34b": {
+      "bytes": 4502509,
+      "lines": 992,
+      "gzip_bytes": 1196449,
       "url": null
     },
     "c728356aca1f806755c03308df335263f6bed151c4097564d30e295d27967467": {
