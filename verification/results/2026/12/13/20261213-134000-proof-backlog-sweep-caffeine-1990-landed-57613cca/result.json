@@ -1,0 +1,803 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca",
+  "title": "caffeine-1990: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 8m11s, peak 6.2 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed",
+  "attention": [
+    "step 1 (fix) was held back 1m49s by its 4-CPU quota in 2m46s: it would run faster with more CPUs (a JVM needs 2)",
+    "step 2 (parent) was held back 1m46s by its 4-CPU quota in 2m41s: it would run faster with more CPUs (a JVM needs 2)",
+    "step 3 (transplant) was held back 1m56s by its 4-CPU quota in 2m43s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/13/20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca.json",
+    "sha256": "fe1f1f6f0bec32c71b4c374bde5a71e86079914151baf2a77cb75bb3d8d203c5",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca",
+      "title": "caffeine-1990: landed-tests on the prepared inputs",
+      "description": "A task of the setup proof-backlog-sweep (request verification/setups/proof-backlog-sweep/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/e9283da1c0d2861b231697205c440bff185ef4b216c01538303e39b08e055e48.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "proof-backlog-sweep"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "caffeine-1990",
+      "batch": {
+        "id": "proof-backlog-sweep",
+        "row": "caffeine-1990-landed-tests",
+        "work": "57613cca84b96277f8ef4c69bd576e550025ae7abae542bad696bf5bec649b83"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/13-proof-backlog-sweep.md (Claude Opus 5.5)",
+        "at": "2026-12-13T13:40:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "e9283da1c0d2861b231697205c440bff185ef4b216c01538303e39b08e055e48"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/caffeine-1990.json fix verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/caffeine-1990.json parent verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/caffeine-1990.json transplant verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests/tests-fix.json",
+        "verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests/artifacts-fix.json",
+        "verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests/tests-parent.json",
+        "verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests/artifacts-parent.json",
+        "verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "2573d537b019c7eca91417df2fbbfba8c391e79e",
+  "runnerRoles": {
+    "source": "2573d537b019c7eca91417df2fbbfba8c391e79e",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "0540fcc91ab4a2719e132fea4f959915da701ca2",
+        "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "e9283da1c0d2861b231697205c440bff185ef4b216c01538303e39b08e055e48",
+          "bundleDigest": "99d4d69910b0e790d8d5cb2416bc513f64acf132c5eba878372ed9ecbb5ed703",
+          "resolvedBy": {
+            "job": "20261213-133125-resolve-e9283da1c0d2-caffeine-1990-build",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "0540fcc91ab4a2719e132fea4f959915da701ca2",
+        "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-13T14:01:39+00:00",
+  "finishedAt": "2026-12-13T14:10:09+00:00",
+  "wallSeconds": 510.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2494685,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+      "commit": "0540fcc91ab4a2719e132fea4f959915da701ca2",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 6647902208,
+    "wallSeconds": 491.5,
+    "cpuSeconds": 1363.0,
+    "memoryOfEstimate": 1.03,
+    "durationOfEstimate": 0.14
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/caffeine-1990.json fix verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 166.466,
+      "cpuSeconds": 466.911,
+      "cpuThrottledSeconds": 109.276,
+      "peakMemoryBytes": 6647902208,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 85,
+        "bytes": 11544,
+        "sha256": "78a1b7bff1ddc5d4ae503ead09bec0c990248bf57270d68a1b095f7478472a68",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "",
+        "> Task :caffeine:generateNodes",
+        "NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca/20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca.001.c61347/work/verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests/.bu",
+        "",
+        "> Task :caffeine:compileJava",
+        "> Task :caffeine:processResources NO-SOURCE",
+        "> Task :caffeine:classes",
+        "",
+        "> Task :simulator:compileJava",
+        "NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca/20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca.001.c61347/work/verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests/.bu",
+        "",
+        "> Task :caffeine:compileCodeGenJava",
+        "> Task :caffeine:processCodeGenResources NO-SOURCE",
+        "> Task :caffeine:codeGenClasses",
+        "> Task :simulator:classes",
+        "> Task :caffeine:jar",
+        "> Task :simulator:compileTestJava",
+        "> Task :simulator:jar",
+        "> Task :simulator:testClasses",
+        "",
+        "> Task :simulator:test",
+        "NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca/20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca.001.c61347/work/verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests/.bu",
+        "",
+        "> Task :simulator:itlRuntimeClasspath",
+        "",
+        "[Incubating] Problems report is available at: file:///srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca/20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca.001.c61347/work/verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-t",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.6.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 2m 42s",
+        "24 actionable tasks: 24 executed",
+        "build-exit=0",
+        "prepared file caffeine-release-for-error-prone: the build asked for https://repo1.maven.org/maven2/com/github/ben-manes/caffeine/caffeine/3.2.4/caffeine-3.2.4.jar 2 time(s), and was answered with the pinned file",
+        "{\"buildExit\": 0, \"case\": \"caffeine-1990\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-26.0.2.1-1\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"gradleHome\": \"the step's own,",
+        "binding control on simulator-3.2.5-SNAPSHOT.jar: packed again it is bound at the level of its entries; with com/github/benmanes/caffeine/cache/simulator/report/TextReporter$1.class changed it is not bound",
+        "2 jar(s) kept; changed classes found: 2"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "com.github.benmanes.caffeine.cache.simulator.report.TextReporterTest"
+          ],
+          "executed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/caffeine-1990.json parent verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 161.826,
+      "cpuSeconds": 439.984,
+      "cpuThrottledSeconds": 106.208,
+      "peakMemoryBytes": 6401400832,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 78,
+        "bytes": 10545,
+        "sha256": "07ff57ed5e0c7c5eb2a48ce309a38140078af00ac265f03049428474f9e3ff6e",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "",
+        "> Task :caffeine:processJavaPoetResources",
+        "> Task :caffeine:javaPoetClasses",
+        "",
+        "> Task :caffeine:generateLocalCaches",
+        "NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca/20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca.001.c61347/work/verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests/.bu",
+        "",
+        "> Task :caffeine:generateNodes",
+        "NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca/20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca.001.c61347/work/verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests/.bu",
+        "",
+        "> Task :caffeine:compileJava",
+        "> Task :caffeine:processResources NO-SOURCE",
+        "> Task :caffeine:classes",
+        "",
+        "> Task :simulator:compileJava",
+        "NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca/20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca.001.c61347/work/verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests/.bu",
+        "",
+        "> Task :simulator:classes",
+        "> Task :caffeine:compileCodeGenJava",
+        "> Task :caffeine:processCodeGenResources NO-SOURCE",
+        "> Task :caffeine:codeGenClasses",
+        "> Task :caffeine:jar",
+        "> Task :simulator:jar",
+        "> Task :simulator:itlRuntimeClasspath",
+        "",
+        "[Incubating] Problems report is available at: file:///srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca/20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca.001.c61347/work/verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-t",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.6.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 2m 37s",
+        "22 actionable tasks: 22 executed",
+        "build-exit=0",
+        "prepared file caffeine-release-for-error-prone: the build asked for https://repo1.maven.org/maven2/com/github/ben-manes/caffeine/caffeine/3.2.4/caffeine-3.2.4.jar 2 time(s), and was answered with the pinned file",
+        "{\"buildExit\": 0, \"case\": \"caffeine-1990\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": false, \"jvms\": 0}, \"buildOn\": \"jdk-26.0.2.1-1\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"gradleHome\": \"the step's own",
+        "binding control on simulator-3.2.5-SNAPSHOT.jar: packed again it is bound at the level of its entries; with com/github/benmanes/caffeine/cache/simulator/report/TextReporter.class changed it is not bound",
+        "2 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/caffeine-1990.json transplant verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 163.18,
+      "cpuSeconds": 456.151,
+      "cpuThrottledSeconds": 116.575,
+      "peakMemoryBytes": 6447652864,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 95,
+        "bytes": 11948,
+        "sha256": "615b5251a29ca3c982080babc1d15e87c99e6e35400144138b10973342881d76",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca/20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca.001.c61347/work/verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests/.bu",
+        "",
+        "> Task :simulator:classes",
+        "> Task :caffeine:compileCodeGenJava",
+        "> Task :caffeine:processCodeGenResources NO-SOURCE",
+        "> Task :caffeine:codeGenClasses",
+        "> Task :caffeine:jar",
+        "> Task :simulator:compileTestJava",
+        "> Task :simulator:testClasses",
+        "",
+        "> Task :simulator:test",
+        "NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca/20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca.001.c61347/work/verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests/.bu",
+        "",
+        "TextReporterTest > print_console_keepsSystemOutOpen() FAILED",
+        "    expected to be false",
+        "        at app//com.github.benmanes.caffeine.cache.simulator.report.TextReporterTest.print_console_keepsSystemOutOpen(TextReporterTest.java:51)",
+        "",
+        "1 test completed, 1 failed",
+        "",
+        "> Task :simulator:test FAILED",
+        "",
+        "[Incubating] Problems report is available at: file:///srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca/20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca.001.c61347/work/verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-t",
+        "",
+        "FAILURE: Build failed with an exception.",
+        "",
+        "* What went wrong:",
+        "Execution failed for task ':simulator:test'.",
+        "> There were failing tests. See the report at: file:///srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca/20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca.001.c61347/work/verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.6.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD FAILED in 2m 38s",
+        "22 actionable tasks: 22 executed",
+        "build-exit=1",
+        "prepared file caffeine-release-for-error-prone: the build asked for https://repo1.maven.org/maven2/com/github/ben-manes/caffeine/caffeine/3.2.4/caffeine-3.2.4.jar 2 time(s), and was answered with the pinned file",
+        "{\"buildExit\": 1, \"case\": \"caffeine-1990\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-26.0.2.1-1\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"gradleHome\": \"the step's own,"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 1531,
+      "sha256": "40c2fde79a49e34ea2ec7820158b876fb036eb9b6bd13fc21aefeb82ceed1a2e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 179163,
+      "sha256": "7a19f0637650fc4be9c842502f4c656f7d5b1a609157b45eda10fc21dea97e9d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 1670,
+      "sha256": "b4066e37a2b6b89454f3447602942ad7367f60e561352f690292aa01f57ae1b8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 178866,
+      "sha256": "6253738827adb520aa43372607a23556e346446258b3d34256fba19dddc69f8c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 1575,
+      "sha256": "c6fbda271d1d4262ee74f7855d3b32adcd4695013171f3c7f4acdf423351479f",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-13T14:10:54+00:00",
+    "applied": [
+      "verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests/tests-fix.json",
+      "verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests/artifacts-fix.json",
+      "verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests/tests-parent.json",
+      "verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests/artifacts-parent.json",
+      "verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "82e5f9b10a86f038b2965bf27447f664bb5d24231fbb62781ebcb1a8ef57a909",
+    "disk": {
+      "resultBytes": 450560,
+      "retainedBytes": 3423330304
+    }
+  },
+  "attempt": {
+    "id": "20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca.001.c61347",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca/001-c61347",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "e9283da1c0d2861b231697205c440bff185ef4b216c01538303e39b08e055e48",
+      "view": "/srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca/20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca.001.c61347/readiness/e9283da1c0d2861b",
+      "env": "PBS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca/20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca.001.c61347/readiness/e9283da1c0d2861b/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca/20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca.001.c61347/readiness/e9283da1c0d2861b/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca/20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca.001.c61347/readiness/e9283da1c0d2861b/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "99d4d69910b0e790d8d5cb2416bc513f64acf132c5eba878372ed9ecbb5ed703",
+      "receiptAt": "2026-12-13T14:00:08+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/caffeine.git",
+          "verified": false
+        },
+        {
+          "path": "~/.cache/in-the-loop/jdks/jdk-temurin-26",
+          "verified": true,
+          "sha256": "738221399e48c0a3fa0d2791a385613d805dabc007f777175512eb7c097cd499",
+          "files": 392,
+          "bytes": 323099146
+        },
+        {
+          "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+          "verified": true,
+          "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42",
+          "files": 488,
+          "bytes": 325799546
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261213-133125-resolve-e9283da1c0d2-caffeine-1990-build",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 17.9,
+  "declared": [
+    {
+      "path": "verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca.001.c61347"
+    },
+    {
+      "path": "verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca.001.c61347"
+    },
+    {
+      "path": "verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca.001.c61347"
+    },
+    {
+      "path": "verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca.001.c61347"
+    },
+    {
+      "path": "verification/setups/proof-backlog-sweep/out/caffeine-1990/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca.001.c61347"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1299.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 510.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 17.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 491.5,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 1363.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 491.5
+    },
+    "queue": {
+      "writtenAt": "2026-12-13T13:27:12+00:00",
+      "announcedAt": "2026-12-13T13:27:31+00:00",
+      "seenAt": "2026-12-13T13:33:53+00:00",
+      "admittedAt": "2026-12-13T14:01:39+00:00",
+      "startedAt": "2026-12-13T14:01:39+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 19.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 382.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 1666.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 2067.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261213-133125-resolve-e9283da1c0d2-caffeine-1990-build for readiness e9283da1c0d2 has not finished",
+          "at": "2026-12-13T13:33:56+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261213T141009Z-3679147eea290839",
+      "outputs": "20261213T141009Z-431176377602c923",
+      "diff": "20261213T141009Z-48564208853a7d86"
+    }
+  },
+  "storage": {
+    "allocation": "20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca.001.c61347",
+    "generation": "a1f8db86c0598228109c031053a064ed",
+    "access": "ordinary",
+    "review": {
+      "members": 36,
+      "bytes": 403820,
+      "allocation": "118df68e976dd83b345be17b3f1e021a",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 325808209920,
+    "peakBytes": 5503721472,
+    "endBytes": 3423297536,
+    "retainedBytes": 3423297536,
+    "samples": 32,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 5503700992,
+        "bytes": 3423277056,
+        "inodes": 140249
+      }
+    }
+  }
+}

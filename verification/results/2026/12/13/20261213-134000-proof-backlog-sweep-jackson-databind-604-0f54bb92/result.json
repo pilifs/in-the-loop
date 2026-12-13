@@ -1,0 +1,643 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92",
+  "title": "jackson-databind-6048: source-runtime on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 2m51s, peak 1.3 GiB (estimated 30m00s, 4.0 GiB); 4 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/13/20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92.json",
+    "sha256": "595ca0dd08b8681117846547a2293f89324f263d33dfe36d657b02a30869e124",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92",
+      "title": "jackson-databind-6048: source-runtime on the prepared inputs",
+      "description": "A task of the setup proof-backlog-sweep (request verification/setups/proof-backlog-sweep/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/a47bfeee681f5d10a1503e758ea4ee29379308992be72aabd0d86dd7802c28e8.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "proof-backlog-sweep"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "jackson-databind-6048",
+      "batch": {
+        "id": "proof-backlog-sweep",
+        "row": "jackson-databind-6048-source-runtime",
+        "work": "0f54bb928e8499be5d7ef44e867539d761b132d2af3274285e297c6d629c7e15"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/13-proof-backlog-sweep.md (Claude Opus 5.5)",
+        "at": "2026-12-13T13:40:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "a47bfeee681f5d10a1503e758ea4ee29379308992be72aabd0d86dd7802c28e8"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "mkdir -p verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime\" && python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/jackson-databind-6048.json fix \"$ITL_READINESS_OUT\"",
+          "phase": "build"
+        },
+        {
+          "name": "parent",
+          "run": "mkdir -p verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime\" && python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/jackson-databind-6048.json parent \"$ITL_READINESS_OUT\"",
+          "phase": "build"
+        }
+      ],
+      "outputs": [
+        "verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime/tests-fix.json",
+        "verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime/artifacts-fix.json",
+        "verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime/tests-parent.json",
+        "verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime/artifacts-parent.json"
+      ],
+      "format": 4
+    }
+  },
+  "sourceCommit": "9a471cffd3e5b6b3590ee1245e527fe6d6845cf9",
+  "runnerRoles": {
+    "source": "9a471cffd3e5b6b3590ee1245e527fe6d6845cf9",
+    "requiredLevel": 4,
+    "capabilities": [
+      "door.held.read"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "0540fcc91ab4a2719e132fea4f959915da701ca2",
+        "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "a47bfeee681f5d10a1503e758ea4ee29379308992be72aabd0d86dd7802c28e8",
+          "bundleDigest": "54af920a73f99c4ba45454cde456a2780efb6cfb3d28f7978af7b8b6adadfddc",
+          "resolvedBy": {
+            "job": "20261213-135444-resolve-a47bfeee681f-jackson-databind-60",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "0540fcc91ab4a2719e132fea4f959915da701ca2",
+        "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-13T14:06:25+00:00",
+  "finishedAt": "2026-12-13T14:09:35+00:00",
+  "wallSeconds": 190.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2494685,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+      "commit": "0540fcc91ab4a2719e132fea4f959915da701ca2",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1348059136,
+    "wallSeconds": 171.9,
+    "cpuSeconds": 118.3,
+    "memoryOfEstimate": 0.31,
+    "durationOfEstimate": 0.1
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "mkdir -p verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime\" && python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/jackson-databind-6048.json fix \"$ITL_READINESS_OUT\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 85.807,
+      "cpuSeconds": 58.085,
+      "cpuThrottledSeconds": 7.794,
+      "peakMemoryBytes": 1322938368,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 125,
+        "bytes": 23606,
+        "sha256": "c78fa85afc928a7786734ce979be966a6c1d88a0e8772bb6c749fe8c0a035d77",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[INFO] --- surefire:3.5.5:test (default-test) @ jackson-databind ---",
+        "[INFO] Surefire report directory: /srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92/20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92.001.a2a9fc/work/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime/.bui",
+        "[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider",
+        "[INFO] ",
+        "[INFO] -------------------------------------------------------",
+        "[INFO]  T E S T S",
+        "[INFO] -------------------------------------------------------",
+        "NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92/20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92.001.a2a9fc/work/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-r",
+        "[INFO] Running tools.jackson.databind.convert.ConvertingDeserializerTest",
+        "[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.242 s -- in tools.jackson.databind.convert.ConvertingDeserializerTest",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:jar (default-jar) @ jackson-databind ---",
+        "[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92/20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92.001.a2a9fc/work/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime/.build-jackson-da",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.1:makeBom (default) @ jackson-databind ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- site:4.0.0-M16:attach-descriptor (attach-descriptor) @ jackson-databind ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- gradle-module-metadata:1.2:gmm (default) @ jackson-databind ---",
+        "[INFO] ",
+        "[INFO] --- dependency:3.10.0:build-classpath (default-cli) @ jackson-databind ---",
+        "[INFO] Wrote classpath file '/srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92/20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92.001.a2a9fc/work/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime/.build-ja",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:23 min",
+        "[INFO] Finished at: 2026-12-13T14:08:08Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"jackson-databind-6048\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.18.4.jar\", \"sha256\": \"f22dd13a5a501fa84948d9332e9624794dbb3532f843a30d2faaeba5e5078953\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched ",
+        "binding control on jackson-databind-3.1.5-SNAPSHOT.jar: packed again it is bound at the level of its entries; with tools/jackson/databind/deser/jdk/StringCollectionDeserializer.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "mkdir -p verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime\" && python3 jobs/case_task.py verification/setups/proof-backlog-sweep/cases/jackson-databind-6048.json parent \"$ITL_READINESS_OUT\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 86.062,
+      "cpuSeconds": 60.231,
+      "cpuThrottledSeconds": 7.606,
+      "peakMemoryBytes": 1348059136,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 125,
+        "bytes": 23776,
+        "sha256": "fff2d73be8d3551e25b249ddbf96015ffbf1caf17632c9f2f4710dd24308e1a7",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[INFO] --- surefire:3.5.5:test (default-test) @ jackson-databind ---",
+        "[INFO] Surefire report directory: /srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92/20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92.001.a2a9fc/work/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime/.bui",
+        "[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider",
+        "[INFO] ",
+        "[INFO] -------------------------------------------------------",
+        "[INFO]  T E S T S",
+        "[INFO] -------------------------------------------------------",
+        "NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92/20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92.001.a2a9fc/work/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-r",
+        "[INFO] Running tools.jackson.databind.convert.ConvertingDeserializerTest",
+        "[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.243 s -- in tools.jackson.databind.convert.ConvertingDeserializerTest",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:jar (default-jar) @ jackson-databind ---",
+        "[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92/20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92.001.a2a9fc/work/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime/.build-jackson-da",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.1:makeBom (default) @ jackson-databind ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- site:4.0.0-M16:attach-descriptor (attach-descriptor) @ jackson-databind ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- gradle-module-metadata:1.2:gmm (default) @ jackson-databind ---",
+        "[INFO] ",
+        "[INFO] --- dependency:3.10.0:build-classpath (default-cli) @ jackson-databind ---",
+        "[INFO] Wrote classpath file '/srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92/20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92.001.a2a9fc/work/verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime/.build-ja",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:23 min",
+        "[INFO] Finished at: 2026-12-13T14:09:34Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"jackson-databind-6048\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.18.4.jar\", \"sha256\": \"f22dd13a5a501fa84948d9332e9624794dbb3532f843a30d2faaeba5e5078953\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched ",
+        "binding control on jackson-databind-3.1.5-SNAPSHOT.jar: packed again it is bound at the level of its entries; with tools/jackson/databind/deser/jdk/StringCollectionDeserializer.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime/tests-fix.json",
+      "change": "added",
+      "bytes": 860,
+      "sha256": "5d58d776094b1e5cd59994c191de234f17ed4f49b2b39d15b27ab53f6c286aaa",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime/artifacts-fix.json",
+      "change": "added",
+      "bytes": 130822,
+      "sha256": "ade679cdb906ef5592899f1a6a2794d2a3ada7b9052e2f43146c821756de67ae",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime/tests-parent.json",
+      "change": "added",
+      "bytes": 907,
+      "sha256": "ae22569695a63d8196bd1a2836709e6e872ceed50f67137c81f907f1b08f01d8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime/artifacts-parent.json",
+      "change": "added",
+      "bytes": 130825,
+      "sha256": "569228774cbed308f63dc4634df9950c5337165514549dbeb6a408c15abcc117",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-13T14:10:55+00:00",
+    "applied": [
+      "verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime/tests-fix.json",
+      "verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime/artifacts-fix.json",
+      "verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime/tests-parent.json",
+      "verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime/artifacts-parent.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "4b27c2e1531926af594f79d9e0fc4155498091478f9fbc05fee41f3b470f2811",
+    "disk": {
+      "resultBytes": 352256,
+      "retainedBytes": 3424210944
+    }
+  },
+  "attempt": {
+    "id": "20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92.001.a2a9fc",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92/001-a2a9fc",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "a47bfeee681f5d10a1503e758ea4ee29379308992be72aabd0d86dd7802c28e8",
+      "view": "/srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92/20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92.001.a2a9fc/readiness/a47bfeee681f5d10",
+      "env": "PBS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92/20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92.001.a2a9fc/readiness/a47bfeee681f5d10/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92/20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92.001.a2a9fc/readiness/a47bfeee681f5d10/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92/20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92.001.a2a9fc/readiness/a47bfeee681f5d10/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "54af920a73f99c4ba45454cde456a2780efb6cfb3d28f7978af7b8b6adadfddc",
+      "receiptAt": "2026-12-13T14:05:09+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/jackson-databind.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        },
+        {
+          "path": "/home/filip/.cache/in-the-loop/readiness/produced/72b6a93a166eb56e11ae72021aba2ae2aff8689c1a5c9830491b25ceb8748df6",
+          "verified": true,
+          "sha256": "72b6a93a166eb56e11ae72021aba2ae2aff8689c1a5c9830491b25ceb8748df6",
+          "files": 5,
+          "bytes": 647713
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261213-135444-resolve-a47bfeee681f-jackson-databind-60",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 16.8,
+  "declared": [
+    {
+      "path": "verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92.001.a2a9fc"
+    },
+    {
+      "path": "verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92.001.a2a9fc"
+    },
+    {
+      "path": "verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92.001.a2a9fc"
+    },
+    {
+      "path": "verification/setups/proof-backlog-sweep/out/jackson-databind-6048/source-runtime/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92.001.a2a9fc"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1585.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 190.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 16.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 171.9,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 118.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "build": 171.9
+    },
+    "queue": {
+      "writtenAt": "2026-12-13T13:49:11+00:00",
+      "announcedAt": "2026-12-13T13:49:33+00:00",
+      "seenAt": "2026-12-13T13:50:09+00:00",
+      "admittedAt": "2026-12-13T14:06:25+00:00",
+      "startedAt": "2026-12-13T14:06:25+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": 22.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 36.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 976.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 1034.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "readiness a47bfeee681f has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)",
+          "at": "2026-12-13T13:50:12+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261213T140935Z-280371151d4645da",
+      "outputs": "20261213T140935Z-32910973e0991aae",
+      "diff": "20261213T140935Z-369347f782f59040"
+    }
+  },
+  "storage": {
+    "allocation": "20261213-134000-proof-backlog-sweep-jackson-databind-604-0f54bb92.001.a2a9fc",
+    "generation": "a0ade31ed34990e8d9e6d20fd434b3b8",
+    "access": "ordinary",
+    "review": {
+      "members": 39,
+      "bytes": 4208966,
+      "allocation": "468db11b9b8864e17b0fc541244fe78c",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 325516447744,
+    "peakBytes": 3593854976,
+    "endBytes": 3424182272,
+    "retainedBytes": 3424182272,
+    "samples": 14,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 28672,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3593834496,
+        "bytes": 3424161792,
+        "inodes": 139580
+      }
+    }
+  }
+}
