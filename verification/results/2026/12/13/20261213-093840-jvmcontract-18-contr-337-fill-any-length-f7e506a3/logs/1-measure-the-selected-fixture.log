@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "/srv/in-the-loop/proof-data/work/20261213-093840-jvmcontract-18-contr-337-fill-any-length-f7e506a3/20261213-093840-jvmcontract-18-contr-337-fill-any-length-f7e506a3.001.a556ca/work/verification/experiments/jvmcontract-18/controls.py", line 132, in <module>
+    main(sys.argv[1])
+    ~~~~^^^^^^^^^^^^^
+  File "/srv/in-the-loop/proof-data/work/20261213-093840-jvmcontract-18-contr-337-fill-any-length-f7e506a3/20261213-093840-jvmcontract-18-contr-337-fill-any-length-f7e506a3.001.a556ca/work/verification/experiments/jvmcontract-18/controls.py", line 123, in main
+    if case in ("before","after") else induction(case))
+                                       ~~~~~~~~~^^^^^^
+  File "/srv/in-the-loop/proof-data/work/20261213-093840-jvmcontract-18-contr-337-fill-any-length-f7e506a3/20261213-093840-jvmcontract-18-contr-337-fill-any-length-f7e506a3.001.a556ca/work/verification/experiments/jvmcontract-18/controls.py", line 109, in induction
+    repeated = array_induction_native.run(folder,target,spec,60,compare=True,measurement=evidence)
+  File "/srv/in-the-loop/proof-data/work/20261213-093840-jvmcontract-18-contr-337-fill-any-length-f7e506a3/20261213-093840-jvmcontract-18-contr-337-fill-any-length-f7e506a3.001.a556ca/work/examples/tools/targets/array_induction_native.py", line 54, in run
+    if source_key == old.get("sourceKey") and equivalent(record,old):
+                                              ~~~~~~~~~~^^^^^^^^^^^^
+  File "/srv/in-the-loop/proof-data/work/20261213-093840-jvmcontract-18-contr-337-fill-any-length-f7e506a3/20261213-093840-jvmcontract-18-contr-337-fill-any-length-f7e506a3.001.a556ca/work/examples/tools/targets/array_induction_native.py", line 77, in equivalent
+    return (all(record[k]==old[k] for k in fields) and answers(record)==answers(old) and hashes(record)==hashes(old)
+            ^^^
+  File "/srv/in-the-loop/proof-data/work/20261213-093840-jvmcontract-18-contr-337-fill-any-length-f7e506a3/20261213-093840-jvmcontract-18-contr-337-fill-any-length-f7e506a3.001.a556ca/work/examples/tools/targets/array_induction_native.py", line 77, in <genexpr>
+    return (all(record[k]==old[k] for k in fields) and answers(record)==answers(old) and hashes(record)==hashes(old)
+                           ~~~^^^
+KeyError: 'indexBits'
