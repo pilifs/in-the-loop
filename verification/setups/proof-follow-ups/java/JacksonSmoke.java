@@ -25,18 +25,10 @@ public final class JacksonSmoke {
     public static void main(String[] args) throws Exception {
         StringBuilder out = new StringBuilder("{");
         JsonFactory f = new JsonFactory();
-        String control = "123456789012345678901234567890";
-        try (JsonParser p = f.createParser(control)) {
-            String token = String.valueOf(p.nextToken());
-            String type = String.valueOf(p.getNumberType());
-            double d = p.getDoubleValue();
-            String big = String.valueOf(p.getBigIntegerValue());
-            boolean doubleIsJdk = Double.doubleToRawLongBits(d) == Double.doubleToRawLongBits(new java.math.BigInteger(control).doubleValue());
-            out.append("\"control\":{\"input\":").append(quote(control)).append(",\"token\":").append(quote(token))
-               .append(",\"numberType\":").append(quote(type)).append(",\"doubleBits\":").append(quote(Long.toHexString(Double.doubleToRawLongBits(d))))
-               .append(",\"doubleIsJdkApproximation\":").append(doubleIsJdk).append(",\"bigInteger\":").append(quote(big))
-               .append(",\"readback\":").append(quote(type + "," + doubleIsJdk + "," + big)).append("}");
-            out.append(",\"version\":").append(quote(String.valueOf(p.version())));
+        // The parser's identity, from a parser of its own: version, class origins, default features.
+        try (JsonParser p = f.createParser("0")) {
+            p.nextToken();
+            out.append("\"version\":").append(quote(String.valueOf(p.version())));
             out.append(",\"origins\":{\"factory\":").append(origin(JsonFactory.class)).append(",\"parser\":").append(origin(p.getClass()))
                .append(",\"parserBase\":").append(origin(Class.forName("com.fasterxml.jackson.core.base.ParserBase"))).append("}");
             out.append(",\"features\":{\"factory\":{");
@@ -59,6 +51,30 @@ public final class JacksonSmoke {
             }
             out.append("}}");
         }
+        // The original review's control history on a fresh parser, recorded as it comes: a value, or the exception
+        // a getter throws. Setup asserts nothing about it.
+        String control = "123456789012345678901234567890";
+        StringBuilder seen = new StringBuilder();
+        String step = "nextToken";
+        try (JsonParser p = f.createParser(control)) {
+            seen.append("\"token\":").append(quote(String.valueOf(p.nextToken())));
+            step = "getNumberType";
+            String type = String.valueOf(p.getNumberType());
+            seen.append(",\"numberType\":").append(quote(type));
+            step = "getDoubleValue";
+            double d = p.getDoubleValue();
+            boolean doubleIsJdk = Double.doubleToRawLongBits(d) == Double.doubleToRawLongBits(new java.math.BigInteger(control).doubleValue());
+            seen.append(",\"doubleBits\":").append(quote(Long.toHexString(Double.doubleToRawLongBits(d))))
+                .append(",\"doubleIsJdkApproximation\":").append(doubleIsJdk);
+            step = "getBigIntegerValue";
+            String big = String.valueOf(p.getBigIntegerValue());
+            seen.append(",\"bigInteger\":").append(quote(big)).append(",\"readback\":").append(quote(type + "," + doubleIsJdk + "," + big));
+        } catch (Exception e) {
+            seen.append(seen.length() == 0 ? "" : ",").append("\"threw\":{\"at\":").append(quote(step)).append(",\"exception\":")
+                .append(quote(e.getClass().getName())).append(",\"message\":").append(quote(String.valueOf(e.getMessage()))).append("}");
+        }
+        out.append(",\"control\":{\"input\":").append(quote(control))
+           .append(",\"history\":\"getNumberType(), getDoubleValue(), getBigIntegerValue()\",").append(seen).append("}");
         out.append(",\"java\":").append(quote(System.getProperty("java.runtime.version"))).append("}");
         System.out.println(out);
     }

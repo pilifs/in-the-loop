@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-13T11:16:36.434Z",
-  "ended": "2026-12-13T11:38:53.646Z",
-  "duration_seconds": 1337,
+  "ended": "2026-12-13T11:49:00.693Z",
+  "duration_seconds": 1944,
   "stats": {
-    "turns": 1,
-    "api_calls": 73,
-    "tool_calls": 76,
+    "turns": 2,
+    "api_calls": 89,
+    "tool_calls": 91,
     "tool_errors": 1,
     "compactions": 0,
-    "peak_context_tokens": 279809,
+    "peak_context_tokens": 297300,
     "usage": {
-      "input_tokens": 146,
-      "output_tokens": 98659,
-      "cache_read_input_tokens": 13364935,
-      "cache_creation_input_tokens": 267910
+      "input_tokens": 180,
+      "output_tokens": 107208,
+      "cache_read_input_tokens": 17945033,
+      "cache_creation_input_tokens": 285401
     }
   },
   "tools": {
-    "Bash": 67,
+    "Bash": 82,
     "Write": 6,
     "Read": 3
   },
@@ -45,24 +45,24 @@
     {
       "index": 0,
       "started": "2026-12-13T11:16:36.434Z",
-      "ended": "2026-12-13T11:38:53.646Z",
-      "turns": 1,
-      "api_calls": 73,
+      "ended": "2026-12-13T11:49:00.693Z",
+      "turns": 2,
+      "api_calls": 89,
       "usage": {
-        "input_tokens": 146,
-        "output_tokens": 98659,
-        "cache_read_input_tokens": 13364935,
-        "cache_creation_input_tokens": 267910
+        "input_tokens": 180,
+        "output_tokens": 107208,
+        "cache_read_input_tokens": 17945033,
+        "cache_creation_input_tokens": 285401
       },
-      "peak_context_tokens": 279809
+      "peak_context_tokens": 297300
     }
   ],
   "log": {
-    "sha256": "32a1dd33778d7b54bf9fad373963e959721e1e19b202daa13c71e76a16548f65",
-    "bytes": 2212984,
-    "lines": 665,
-    "gzip_bytes": 440091,
-    "path": "llm-dlc/traces/4395f506-dcbb-4a8f-bb92-8f7976f4f175/logs/32a1dd33778d7b54bf9fad373963e959721e1e19b202daa13c71e76a16548f65.jsonl.gz"
+    "sha256": "6d1e2361e18af9646a1eac86c5ae7ce1699b50570af8ab482c251f1eaf12f610",
+    "bytes": 2432242,
+    "lines": 788,
+    "gzip_bytes": 465502,
+    "path": "llm-dlc/traces/4395f506-dcbb-4a8f-bb92-8f7976f4f175/logs/6d1e2361e18af9646a1eac86c5ae7ce1699b50570af8ab482c251f1eaf12f610.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -89,6 +89,14 @@
       "summary": "Write the proof-follow-ups setup page and its interim record (verification pending)",
       "body": "llm-dlc/loops/proof-follow-ups-brief-setup.md says, row by row of the brief's setup table, what is reused (lz4 1.7.1/1.8.0 receipt f6a03a02, the matched checker 042cc953, Jackson #1818's pair dd447998, each reopened with readiness.py status and its bundle on this machine) and what is new (codec-xxh32, lz4-pr181, jackson-releases, jackson-tip), and what was decided. Its Setup record section is written by setup.py record: the four new tasks wait for resolutions, which whoever keeps the queue admits (batch proof-follow-ups); nothing new is ready yet.",
       "log_sha256": "32a1dd33778d7b54bf9fad373963e959721e1e19b202daa13c71e76a16548f65"
+    },
+    {
+      "change_id": "rqkxrzslsuyszxwqyvuknpnmsklqxrqx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the Jackson control readback as observed, and give lz4's compile-tests its class path",
+      "body": "Two of the proof-follow-ups setup's four resolutions were withheld at the consumer stage. jackson-releases (7f3522d8edcb): on the released jackson-core 2.22.4 (signatures GOODSIG by Tatu Saloranta, ParserBase.java the tag commit's byte for byte) the original Jackson #1818 control history, getNumberType(), getDoubleValue(), then getBigIntegerValue() on 123456789012345678901234567890, threw IllegalStateException 'cannot get BigInteger from current parser state' at ParserBase.getBigIntegerValue, which the smoke asserted could not happen. That is the #1814 history and an observation for the proof work, so the smoke now records the identity of the parser from a parser of its own and the control's value or exception without asserting it. lz4-pr181 (63fca1b5a104): build.xml's compile-tests target reads ${prop.compile.tests.classpath}, which only its test target sets, so Ant stopped on the base side; the step now passes -Dprop.compile.tests.classpath=compile.tests.classpath on the command line, which edits no build file. The step compiles (py_compile) and the smoke compiles against a jackson-core JAR this machine holds.",
+      "log_sha256": "6d1e2361e18af9646a1eac86c5ae7ce1699b50570af8ab482c251f1eaf12f610"
     }
   ],
   "logs": {
@@ -96,6 +104,12 @@
       "bytes": 2212984,
       "lines": 665,
       "gzip_bytes": 440091,
+      "url": null
+    },
+    "6d1e2361e18af9646a1eac86c5ae7ce1699b50570af8ab482c251f1eaf12f610": {
+      "bytes": 2432242,
+      "lines": 788,
+      "gzip_bytes": 465502,
       "url": null
     },
     "6faf487cf984a25a01d2aa67e1598773d5330ff1fddcf3d2cec16468efa4608a": {
