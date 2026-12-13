@@ -1,0 +1,75 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "h1-h2-controls",
+  "title": "H1 & H2 offline hardening controls (J11/J12 tests.min, Lean gates, arrival order, relocated ThreeTen no-elan-on-PATH)",
+  "created": "2026-12-13T05:38:00+00:00",
+  "submitted": {
+    "by": "Brief 11 parent (agy gemini-4-neon)"
+  },
+  "template": {
+    "purpose": "verify",
+    "workload": "generic",
+    "case": "h1-h2-controls",
+    "environment": {
+      "network": "none"
+    },
+    "labels": {
+      "hardening": [
+        "h1-h2-controls"
+      ]
+    },
+    "resources": {
+      "cpus": 1,
+      "memory": "2G",
+      "memoryLimit": "4G",
+      "duration": "3m",
+      "timeout": "10m"
+    }
+  },
+  "rows": [
+    {
+      "row": "h1-controls",
+      "override": {
+        "title": "H1 · Replay J11/J12 tests.min rules, Java minima, Lean failure gates, and reverse-order collection",
+        "description": "Replay old tests.min=40 vs J12 per-step promises on private copies of real Dec 5 setup logs, confirm J11/J12 source commits, confirm missing Lean artifact and missing declaration fail their gates, and verify reverse-arrival-order collection and duplicate redelivery on Brief-10-format receipts.",
+        "needs": [
+          {
+            "readiness": "aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5"
+          }
+        ],
+        "steps": [
+          {
+            "name": "Run H1 private-copy setup, gate, and arrival-order controls",
+            "phase": "proof",
+            "run": "python3 verification/experiments/lean-live-hardening-5/h1_h2_controls.py h1 verification/experiments/lean-live-hardening-5/out/h1-controls.json"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/lean-live-hardening-5/out/h1-controls.json"
+        ]
+      }
+    },
+    {
+      "row": "h2-relocated-env",
+      "override": {
+        "title": "H2 · Replay ThreeTen floorMod86400 from alternate checkout with private HOME, relocated ITL_LEAN_ROOT, and no elan on PATH",
+        "description": "Verify ThreeTen floorMod86400 model stability and 2/2 Java side qualifications from an alternate checkout copy with empty private HOME, ITL_LEAN_ROOT outside HOME, stripped PATH with zero elan/lean binaries, and zero host installs or updates.",
+        "needs": [
+          {
+            "readiness": "c558abe5f88f816240fa9f6c3fd3b9f22842f0b2203952fb083b7d0e54448dbf"
+          }
+        ],
+        "steps": [
+          {
+            "name": "Run H2 alternate-checkout and no-elan-on-PATH replay",
+            "phase": "proof",
+            "run": "python3 verification/experiments/lean-live-hardening-5/h1_h2_controls.py h2 verification/experiments/lean-live-hardening-5/out/h2-relocated-env.json"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/lean-live-hardening-5/out/h2-relocated-env.json"
+        ]
+      }
+    }
+  ]
+}

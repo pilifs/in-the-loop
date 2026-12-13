@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-053800-lean-live-hardening-pin-afa2ad19",
+  "title": "Pin the inputs of the setup lean-live-hardening-inputs",
+  "description": "The pin job of the setup request verification/setups/lean-live-hardening-inputs/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. It reads what this machine holds and has no network.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "lean-live-hardening-inputs"
+    ]
+  },
+  "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+  "case": "pin",
+  "batch": {
+    "id": "lean-live-hardening-inputs-pin",
+    "row": "pin",
+    "work": "afa2ad19f20332ffc12e03bfb334030a5c4334dd82b69e3a0980cc66b9e6e060"
+  },
+  "submitted": {
+    "by": "Brief 11 (in-the-loop-lean-live-hardening-5) mid-run /run-setup for H3 Lucene 8.11/9.0 and H4 Codec 1.13/1.14/1.15 Lean-equipped readiness",
+    "at": "2026-12-13T05:38:00+00:00"
+  },
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "5m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "pin",
+      "phase": "prepare",
+      "run": "python3 jobs/setup.py pin verification/setups/lean-live-hardening-inputs/request.json --run --out verification/setups/lean-live-hardening-inputs/pins.json --inputs 88966f6cb3d8908c5a73f50857faba3cb6433e9a3e09a6e781cd9f654f049525"
+    }
+  ],
+  "outputs": [
+    "verification/setups/lean-live-hardening-inputs/pins.json"
+  ]
+}
