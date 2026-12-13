@@ -1,0 +1,512 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261213-070000-h3-lucene-broken-imp-first-895b3b95",
+  "title": "H3 negative control · distinguish broken import (missing import) from rejected false identity",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 6.0s, peak 178.1 MiB (estimated 3m00s, 2.0 GiB); 12 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/13/20261213-070000-h3-lucene-broken-imp-first-895b3b95.json",
+    "sha256": "088653dd15cf584f64f6d3f4a2c422c07f3d6c935bbb76247c3b81f0aaac293e",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261213-070000-h3-lucene-broken-imp-first-895b3b95",
+      "title": "H3 negative control · distinguish broken import (missing import) from rejected false identity",
+      "description": "Negative control: inject an unrelated missing import into WireRecords Control.lean and confirm the job reports missing import rather than false proposition rejected. Validate each named proposition, its dependencies, the negative control and both original Java bindings.",
+      "purpose": "verify",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "source:provenance"
+        ],
+        "proof-case": [
+          "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-broken-import-control"
+        ]
+      },
+      "case": "h3-lucene-broken-import-control",
+      "batch": {
+        "id": "h3-lucene-broken-import-control",
+        "row": "first",
+        "work": "895b3b9586a52abe48e5053d51ec0bf06eb801a3c34a95e69578ceab2ba2d6ed"
+      },
+      "submitted": {
+        "at": "2026-12-13T07:00:00Z"
+      },
+      "needs": [
+        {
+          "readiness": "6ccc761fc2f1db639e1bebccd4a76aae0230719b4789723cbf354fdc4dad1e64"
+        }
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "2G",
+        "memoryLimit": "4G",
+        "duration": "3m",
+        "timeout": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check the registered model and original deployments",
+          "phase": "proof",
+          "run": "python3 jobs/lean.py worker verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-broken-import-control/plan.json b1ce00c079f0f213277b3dd12bf543758351733b289001ce4aa940663604e21a first"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-broken-import-control/runs"
+      ]
+    }
+  },
+  "sourceCommit": "c2654ca0166b730a7f1db5e81624c2c537839acd",
+  "runnerRoles": {
+    "source": "c2654ca0166b730a7f1db5e81624c2c537839acd",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "c0b9233dab4515bc99cc3855db5b4015bc4883dd",
+        "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "6ccc761fc2f1db639e1bebccd4a76aae0230719b4789723cbf354fdc4dad1e64",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261213-060549-resolve-6ccc761fc2f1-lucene-wire-inputs",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "c0b9233dab4515bc99cc3855db5b4015bc4883dd",
+        "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-13T07:00:47+00:00",
+  "finishedAt": "2026-12-13T07:01:11+00:00",
+  "wallSeconds": 24.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3755261,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+      "commit": "c0b9233dab4515bc99cc3855db5b4015bc4883dd",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 4294967296,
+    "timeoutSeconds": 600.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 186712064,
+    "wallSeconds": 6.0,
+    "cpuSeconds": 5.9,
+    "memoryOfEstimate": 0.09,
+    "durationOfEstimate": 0.03
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check the registered model and original deployments",
+      "run": "python3 jobs/lean.py worker verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-broken-import-control/plan.json b1ce00c079f0f213277b3dd12bf543758351733b289001ce4aa940663604e21a first",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 600.0,
+      "cancelled": false,
+      "wallSeconds": 6.013,
+      "cpuSeconds": 5.9,
+      "cpuThrottledSeconds": 0.014,
+      "peakMemoryBytes": 186712064,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-the-registered-model-and.log",
+        "lines": 9,
+        "bytes": 120,
+        "sha256": "dddd9cf105085d6b59d6cb62ff223c6801de9625468dd4bd3e2ba9ff006b194f",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "{",
+        "  \"run\": \"completed\",",
+        "  \"checked\": 0,",
+        "  \"declarations\": 5,",
+        "  \"sides\": {",
+        "    \"parent\": \"open\",",
+        "    \"fix\": \"open\"",
+        "  }",
+        "}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-broken-import-control/runs/20261213-070000-h3-lucene-broken-imp-first-895b3b95/WireRecords.lean",
+      "change": "added",
+      "bytes": 2616,
+      "sha256": "4a907d4740a65ac5b75aa3ba9b2e6e73386ffc345e2b00fa257b210ff83432b9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-broken-import-control/runs/20261213-070000-h3-lucene-broken-imp-first-895b3b95/applications.json",
+      "change": "added",
+      "bytes": 6537,
+      "sha256": "e631db44da323c2249eaa877bddf457e9c031890852ab7b21fc0a5c17500b575",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-broken-import-control/runs/20261213-070000-h3-lucene-broken-imp-first-895b3b95/compile-WireRecords.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-broken-import-control/runs/20261213-070000-h3-lucene-broken-imp-first-895b3b95/compile-WireRecords.stdout",
+      "change": "added",
+      "bytes": 479,
+      "sha256": "b1430e6dab09963f0dc0e5dfbfd03c7076abc196557aa3e3896a718f00f5ac3f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-broken-import-control/runs/20261213-070000-h3-lucene-broken-imp-first-895b3b95/control.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-broken-import-control/runs/20261213-070000-h3-lucene-broken-imp-first-895b3b95/control.stdout",
+      "change": "added",
+      "bytes": 255,
+      "sha256": "c91ebaaf70ea2b2d2dea94a9fb0f87e1614d0204aa4dc1531423419b1228ce40",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-broken-import-control/runs/20261213-070000-h3-lucene-broken-imp-first-895b3b95/inspect-WireRecords.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-broken-import-control/runs/20261213-070000-h3-lucene-broken-imp-first-895b3b95/inspect-WireRecords.stdout",
+      "change": "added",
+      "bytes": 684,
+      "sha256": "0170ce18e00820cffd7033ccfdd3301e1989a9aed0cae072f246e1e3b1fa28a1",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-broken-import-control/runs/20261213-070000-h3-lucene-broken-imp-first-895b3b95/inspector.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-broken-import-control/runs/20261213-070000-h3-lucene-broken-imp-first-895b3b95/inspector.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-broken-import-control/runs/20261213-070000-h3-lucene-broken-imp-first-895b3b95/model.json",
+      "change": "added",
+      "bytes": 8329,
+      "sha256": "974df12fdd2cad3e9c41eda210b2289619cf5840e9cf356c6ecd15553fcf3fcc",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-broken-import-control/runs/20261213-070000-h3-lucene-broken-imp-first-895b3b95/query-WireRecords.lean",
+      "change": "added",
+      "bytes": 1154,
+      "sha256": "95200e5a37277f1fcb7eb284bc92d4de6fda9e831f640d0ee34106306e8748b2",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-13T07:02:14+00:00",
+    "applied": [
+      "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-broken-import-control/runs/20261213-070000-h3-lucene-broken-imp-first-895b3b95/WireRecords.lean",
+      "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-broken-import-control/runs/20261213-070000-h3-lucene-broken-imp-first-895b3b95/applications.json",
+      "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-broken-import-control/runs/20261213-070000-h3-lucene-broken-imp-first-895b3b95/compile-WireRecords.stderr",
+      "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-broken-import-control/runs/20261213-070000-h3-lucene-broken-imp-first-895b3b95/compile-WireRecords.stdout",
+      "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-broken-import-control/runs/20261213-070000-h3-lucene-broken-imp-first-895b3b95/control.stderr",
+      "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-broken-import-control/runs/20261213-070000-h3-lucene-broken-imp-first-895b3b95/control.stdout",
+      "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-broken-import-control/runs/20261213-070000-h3-lucene-broken-imp-first-895b3b95/inspect-WireRecords.stderr",
+      "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-broken-import-control/runs/20261213-070000-h3-lucene-broken-imp-first-895b3b95/inspect-WireRecords.stdout",
+      "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-broken-import-control/runs/20261213-070000-h3-lucene-broken-imp-first-895b3b95/inspector.stderr",
+      "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-broken-import-control/runs/20261213-070000-h3-lucene-broken-imp-first-895b3b95/inspector.stdout",
+      "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-broken-import-control/runs/20261213-070000-h3-lucene-broken-imp-first-895b3b95/model.json",
+      "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-broken-import-control/runs/20261213-070000-h3-lucene-broken-imp-first-895b3b95/query-WireRecords.lean"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "865a5d0f8e59e81ac2e504bd887af60b1bf37b083d5045e57d93f808b9e84f10",
+    "disk": {
+      "resultBytes": 61440,
+      "retainedBytes": 3378999296
+    }
+  },
+  "attempt": {
+    "id": "20261213-070000-h3-lucene-broken-imp-first-895b3b95.001.fe3f33",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261213-070000-h3-lucene-broken-imp-first-895b3b95/001-fe3f33",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "6ccc761fc2f1db639e1bebccd4a76aae0230719b4789723cbf354fdc4dad1e64",
+      "view": "/srv/in-the-loop/proof-data/work/20261213-070000-h3-lucene-broken-imp-first-895b3b95/20261213-070000-h3-lucene-broken-imp-first-895b3b95.001.fe3f33/readiness/6ccc761fc2f1db63",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261213-070000-h3-lucene-broken-imp-first-895b3b95/20261213-070000-h3-lucene-broken-imp-first-895b3b95.001.fe3f33/readiness/6ccc761fc2f1db63/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261213-070000-h3-lucene-broken-imp-first-895b3b95/20261213-070000-h3-lucene-broken-imp-first-895b3b95.001.fe3f33/readiness/6ccc761fc2f1db63/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261213-070000-h3-lucene-broken-imp-first-895b3b95/20261213-070000-h3-lucene-broken-imp-first-895b3b95.001.fe3f33/readiness/6ccc761fc2f1db63/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-13T06:07:55+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/beyond-jbmc/releases/lucene-core-8.11.0/lib/lucene-core-8.11.0.jar",
+          "verified": true,
+          "sha256": "5069436519426486f74a84a77763895ec9ace807929dc931ab36760893cb8267",
+          "files": 1,
+          "bytes": 3611399
+        },
+        {
+          "path": "~/.cache/in-the-loop/beyond-jbmc/releases/lucene-core-9.0.0/lib/lucene-core-9.0.0.jar",
+          "verified": true,
+          "sha256": "f03aa0afc676ac80d111189c235974e6f4c628182e511aeb7e58b01db577c91a",
+          "files": 1,
+          "bytes": 3452680
+        },
+        {
+          "path": "~/code/in-the-loop/.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.elan/toolchains/leanprover--lean4---v4.36.0",
+          "verified": true,
+          "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0",
+          "files": 18261,
+          "bytes": 3216410722
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261213-060549-resolve-6ccc761fc2f1-lucene-wire-inputs",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "preparationSeconds": 17.4,
+  "declared": [
+    {
+      "path": "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-broken-import-control/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 12
+      },
+      "producer": "20261213-070000-h3-lucene-broken-imp-first-895b3b95.001.fe3f33"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 47.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 24.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 17.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 6.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 5.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 6.0
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-13T06:59:07+00:00",
+      "seenAt": "2026-12-13T07:00:46+00:00",
+      "admittedAt": "2026-12-13T07:00:47+00:00",
+      "startedAt": "2026-12-13T07:00:47+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 99.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261213T070111Z-2200392699b73c81",
+      "outputs": "20261213T070111Z-2568672aefcf3926",
+      "diff": "20261213T070111Z-2884960db270b2f5"
+    }
+  },
+  "storage": {
+    "allocation": "20261213-070000-h3-lucene-broken-imp-first-895b3b95.001.fe3f33",
+    "generation": "1a33445df0714f909955c6faa4186d5c",
+    "access": "ordinary",
+    "review": {
+      "members": 61,
+      "bytes": 1443395,
+      "allocation": "1c36eb51735558c6c4eaf2e6e22f29fa",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 334677647360,
+    "peakBytes": 3378978816,
+    "endBytes": 3378978816,
+    "retainedBytes": 3378978816,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3378958336,
+        "bytes": 3378958336,
+        "inodes": 132308
+      }
+    }
+  }
+}

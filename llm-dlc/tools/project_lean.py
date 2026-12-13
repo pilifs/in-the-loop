@@ -74,9 +74,9 @@ def validate_attempt(root, pair, plan, reader):
                 and model["modelId"] == json.loads(prior_bytes)["modelId"]
                 and model["declarations"] == json.loads(prior_bytes)["declarations"], "retained model differs from its original collection")
     for module in recipe["modules"]:
-        query = "query-" + module["name"] + ".lean"
-        if prefix + query in reader.outputs:
-            take(query)
+        for filename in (module["name"] + ".lean", "query-" + module["name"] + ".lean"):
+            if prefix + filename in reader.outputs:
+                take(filename)
     for log in model["logs"].values():
         for stream in ("stdout", "stderr"):
             ref = log[stream]

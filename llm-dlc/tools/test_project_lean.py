@@ -353,3 +353,72 @@ class LeanReview(unittest.TestCase):
         with_path = copy.deepcopy(base)
         with_path["binding"]["jarPath"] = "/tmp/other/commons-codec-1.15.jar"
         self.assertEqual(application_key(base), application_key(with_path))
+
+    def test_validate_attempt_retains_module_source_when_control_has_missing_import(self):
+        import hashlib
+        import lean_kernel as kernel
+        from project_evidence import load
+        case_dir, = ROOT.glob("verification/projects/apache/lucene/releases/*/assessments/h3-lucene-broken-import-control")
+        pair = load(case_dir / "comparison.json")
+        plan = load(case_dir / "plan.json")
+        reg = plan["route"]["lean"]
+        recipe = load(ROOT / reg["recipe"])
+        job = "20261213-070000-h3-lucene-broken-imp-first-895b3b95"
+        rel_case = case_dir.relative_to(ROOT)
+        prefix = str(rel_case / "runs" / job) + "/"
+        pin = load(ROOT / "lib/lean/toolchain.json")
+        tool, = [e for e in load(ROOT / pin["lock"])["entries"] if e["id"] == pin["id"]]
+        policy = load(ROOT / "lib/lean/foundational-v1.json")
+        inputs = kernel.ident_inputs(recipe, {"id": pin["id"], "version": pin["version"], "tree": tool["tree"],
+                                              "executableSha256": pin["executableSha256"]})
+        inputs.update(validatorSha256=kernel.sha(ROOT / "lib/python/lean_kernel.py"),
+                      inspectorSha256=kernel.sha(ROOT / "lib/lean/Inspect.lean"), policy=policy)
+        model_id = kernel.key(inputs)
+        empty_sha = hashlib.sha256(b"").hexdigest()
+        wire_bytes = (ROOT / recipe["modules"][0]["source"]).read_bytes()
+        ctrl_out = b"Control.lean:1:0: error: unknown module prefix 'MissingWireImport'\n"
+        model = {
+            "schema": "lean-model-attempt/v1", "recipe": recipe["id"], "run": "completed",
+            "declarations": [{**d, "status": "unresolved proof", "dependencies": {"propext": "foundational"},
+                              "diagnosis": "negative control failed on missing import, not falsification; see control.stdout"}
+                             for d in recipe["declarations"]],
+            "control": {**recipe["control"], "status": "missing import"},
+            "logs": {"control": {"exit": 1, "stdout": {"file": "control.stdout", "sha256": hashlib.sha256(ctrl_out).hexdigest()},
+                                 "stderr": {"file": "control.stderr", "sha256": empty_sha}}},
+            "job": job, "attempt": job + ".001.test00", "registrationSha256": kernel.key(recipe),
+            "firstBlocker": "negative control failed on missing import, not falsification; see control.stdout",
+            "inputs": inputs, "modelId": model_id,
+        }
+        model_bytes = json.dumps(model).encode()
+        work_files = ["jobs/lean.py", "lib/python/lean_kernel.py", "lib/python/lean_application.py",
+                      "lib/lean/Inspect.lean", "lib/lean/toolchain.json", "lib/lean/foundational-v1.json"]
+        work = kernel.key([kernel.sha(case_dir / "plan.json"), *(kernel.sha(ROOT / p) for p in work_files)])
+        from lean_application import application_key
+        sides = {}
+        for name, side in reg["sides"].items():
+            doc = {"schema": "lean-java-application/v2", "modelId": model_id, "side": name,
+                   "revision": side["revision"], "claim": side["claim"], "domain": side["domain"],
+                   "correspondence": recipe["application"], "binderSha256": kernel.sha(ROOT / "lib/python/lean_application.py"),
+                   "binding": {k: v for k, v in side.items() if k != "prepared"}, "status": "open",
+                   "firstBlocker": model["firstBlocker"], "evidence": {"bindingVerified": True}}
+            doc["applicationId"] = application_key(doc)
+            sides[name] = doc
+        apps_bytes = json.dumps({"schema": "lean-application-attempt/v1", "planSha256": kernel.sha(case_dir / "plan.json"),
+                                 "work": work, "job": job, "attempt": job + ".001.test00",
+                                 "modelSha256": hashlib.sha256(model_bytes).hexdigest(), "sides": sides}).encode()
+        blobs = {
+            prefix + "model.json": model_bytes, prefix + "applications.json": apps_bytes,
+            prefix + "WireRecords.lean": wire_bytes, prefix + "query-WireRecords.lean": b"-- q\n",
+            prefix + "control.stdout": ctrl_out, prefix + "control.stderr": b"",
+        }
+        reader = SimpleNamespace(
+            receipt={"id": job, "status": "passed", "fulfillment": {"state": "fulfilled"},
+                     "sourceCommit": "0" * 40, "attempt": {"id": job + ".001.test00"},
+                     "job": {"spec": {"case": pair["entry"]}}, "steps": [{"network": {"enforced": True}}]},
+            outputs=set(blobs),
+            output=lambda p: blobs[p],
+        )
+        with patch.object(project_lean, "source_blob", side_effect=lambda r, rev, p: (ROOT / p).read_bytes()):
+            _, _, retained = project_lean.validate_attempt(ROOT, pair, plan, reader)
+        self.assertIn("WireRecords.lean", retained)
+        self.assertEqual(retained["WireRecords.lean"], wire_bytes)

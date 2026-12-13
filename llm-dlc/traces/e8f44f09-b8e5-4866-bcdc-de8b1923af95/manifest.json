@@ -12,30 +12,30 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-13T02:30:50Z",
-  "ended": "2026-12-13T06:58:37Z",
-  "duration_seconds": 16067,
+  "ended": "2026-12-13T07:18:27Z",
+  "duration_seconds": 17257,
   "stats": {
-    "turns": 11,
-    "api_calls": 365,
-    "tool_calls": 556,
-    "tool_errors": 18,
+    "turns": 13,
+    "api_calls": 436,
+    "tool_calls": 646,
+    "tool_errors": 21,
     "compactions": 3,
     "peak_context_tokens": 510504,
     "usage": {
-      "input_tokens": 2786584,
-      "output_tokens": 460237,
-      "cache_read_input_tokens": 94437675,
+      "input_tokens": 3043601,
+      "output_tokens": 498082,
+      "cache_read_input_tokens": 113088878,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 200,
-    "Bash": 170,
-    "manage_task": 64,
-    "Edit": 47,
+    "Read": 229,
+    "Bash": 200,
+    "manage_task": 90,
+    "Edit": 50,
     "Write": 45,
     "schedule": 14,
-    "update_steps": 12,
+    "update_steps": 14,
     "Agent": 4
   },
   "files_touched": [
@@ -54,6 +54,7 @@
     "llm-dlc/tools/brief_queue.py",
     "llm-dlc/tools/brief_records.py",
     "llm-dlc/tools/durable_brief.py",
+    "llm-dlc/tools/project_lean.py",
     "llm-dlc/tools/proof_line.py",
     "llm-dlc/tools/queue.schema.json",
     "llm-dlc/tools/queue_settings.py",
@@ -144,24 +145,24 @@
     {
       "index": 3,
       "started": "2026-12-13T06:51:47Z",
-      "ended": "2026-12-13T06:58:37Z",
-      "turns": 0,
-      "api_calls": 46,
+      "ended": "2026-12-13T07:18:27Z",
+      "turns": 2,
+      "api_calls": 117,
       "usage": {
-        "input_tokens": 211692,
-        "output_tokens": 28519,
-        "cache_read_input_tokens": 4823218,
+        "input_tokens": 468709,
+        "output_tokens": 66364,
+        "cache_read_input_tokens": 23474421,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 171080
+      "peak_context_tokens": 338296
     }
   ],
   "log": {
-    "sha256": "af7656d41c0151e35ab4b3bdcacb782eb947db7ed504c1a32b7c5db0ff8cc34b",
-    "bytes": 4502509,
-    "lines": 992,
-    "gzip_bytes": 1196449,
-    "path": "llm-dlc/traces/e8f44f09-b8e5-4866-bcdc-de8b1923af95/logs/af7656d41c0151e35ab4b3bdcacb782eb947db7ed504c1a32b7c5db0ff8cc34b.jsonl.gz"
+    "sha256": "9e6275eb9637f8ae95194d982f543f827a2d158dfc1b4bb09bb7c504de66e9df",
+    "bytes": 4931186,
+    "lines": 1164,
+    "gzip_bytes": 1287984,
+    "path": "llm-dlc/traces/e8f44f09-b8e5-4866-bcdc-de8b1923af95/logs/9e6275eb9637f8ae95194d982f543f827a2d158dfc1b4bb09bb7c504de66e9df.jsonl.gz"
   },
   "subagents": [
     {
@@ -337,6 +338,14 @@
       "summary": "Record H3/H4 staging-writer overlap replay and submit clean H3 broken-import control (verification pending)",
       "body": "Retain verification/experiments/lean-live-hardening-5/records/h3-h4-writer-overlap.json from the isolated canonical staging-writer replay on the proof host (H4 Seed128 interrupted at 06:57:28.667 after durable model receipt 00b4e4877f3a before LINE update, H3 FrameInduction landed independently at 06:57:30.707 advancing LINE to 1628b0123c75, H4 resumed after lease expiry at 06:57:34.835 publishing one effect 559cb60c1b8c to 7bd9f4b576bb, duplicate redelivery at 06:57:35.464 returned the identical command/event/effect/revision with zero new proof jobs or executions, Check.lean digests 855ab18cc25c vs b6f9eccadf35 distinct, H5 plan_at refused xxh32, and staging second-workspace readback verified both reviews). Note the vm-1 storage.Router sandbox.alone isolation hides host .git from worker jobs, which prevented writer_replay.py from resolving sourceCommit alternates inside a sandboxed step. Also submit clean immutable-plan control h3-lucene-broken-import-control (20261213-070000-h3-lucene-broken-imp-first-895b3b95) because h3-lucene-broken-import's earlier harness-typo generations (da56c875, 89ba9352) prevent single-plan batch history validation in project_lean.py despite 323854b9 passing with control.status=missing import at collector c0b9233dab45. Verified script_inventory (8/8), test_costs.py lint, and retired.py check.",
       "log_sha256": "af7656d41c0151e35ab4b3bdcacb782eb947db7ed504c1a32b7c5db0ff8cc34b"
+    },
+    {
+      "change_id": "lpzrowtvztlknqxtxtzzlszlrspypott",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Retain compiled module sources on non-falsified controls and publish H3 broken-import control",
+      "body": "Fix a Brief-10 reopen defect uncovered live by Brief 11's H3 broken-import control (20261213-070000-h3-lucene-broken-imp-first-895b3b95.001.fe3f33 at collector 3b97ab42ec2d): project_lean.py:validate_attempt previously retained <module>.lean only when control.status == 'false proposition rejected', so project_lean.py:reopen (jobs/lean.py show) failed with 'recover WireRecords.lean' when reopening a published assessment whose control stopped on 'missing import'. Retain every module's <module>.lean alongside query-<module>.lean whenever present in collector outputs, add regression test test_validate_attempt_retains_module_source_when_control_has_missing_import in llm-dlc/tools/test_project_lean.py, update lib/tests/costs.json, and publish h3-lucene-broken-import-control (control.status=missing import, 0/5 checked, both Java sides open). Verified with test_costs.py run --changed (run 0c1be9791bf64c008ce6a5504c75551d: 119/119 passed, 2,318 executed, 0 failed, 0 skipped), test_costs.py lint, retired.py check, and jobs/lean.py show across all 11 published Brief 11 assessments.",
+      "log_sha256": "9e6275eb9637f8ae95194d982f543f827a2d158dfc1b4bb09bb7c504de66e9df"
     }
   ],
   "logs": {
@@ -374,6 +383,12 @@
       "bytes": 612536,
       "lines": 101,
       "gzip_bytes": 169063,
+      "url": null
+    },
+    "9e6275eb9637f8ae95194d982f543f827a2d158dfc1b4bb09bb7c504de66e9df": {
+      "bytes": 4931186,
+      "lines": 1164,
+      "gzip_bytes": 1287984,
       "url": null
     },
     "af7656d41c0151e35ab4b3bdcacb782eb947db7ed504c1a32b7c5db0ff8cc34b": {
