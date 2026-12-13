@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-13T11:16:36.434Z",
-  "ended": "2026-12-13T11:59:57.594Z",
-  "duration_seconds": 2601,
+  "ended": "2026-12-13T12:00:30.114Z",
+  "duration_seconds": 2634,
   "stats": {
     "turns": 3,
-    "api_calls": 107,
-    "tool_calls": 108,
+    "api_calls": 108,
+    "tool_calls": 109,
     "tool_errors": 1,
     "compactions": 0,
-    "peak_context_tokens": 317956,
+    "peak_context_tokens": 319052,
     "usage": {
-      "input_tokens": 218,
-      "output_tokens": 116989,
-      "cache_read_input_tokens": 23450111,
-      "cache_creation_input_tokens": 306057
+      "input_tokens": 220,
+      "output_tokens": 117764,
+      "cache_read_input_tokens": 23768065,
+      "cache_creation_input_tokens": 307153
     }
   },
   "tools": {
-    "Bash": 99,
+    "Bash": 100,
     "Write": 6,
     "Read": 3
   },
@@ -45,24 +45,24 @@
     {
       "index": 0,
       "started": "2026-12-13T11:16:36.434Z",
-      "ended": "2026-12-13T11:59:57.594Z",
+      "ended": "2026-12-13T12:00:30.114Z",
       "turns": 3,
-      "api_calls": 107,
+      "api_calls": 108,
       "usage": {
-        "input_tokens": 218,
-        "output_tokens": 116989,
-        "cache_read_input_tokens": 23450111,
-        "cache_creation_input_tokens": 306057
+        "input_tokens": 220,
+        "output_tokens": 117764,
+        "cache_read_input_tokens": 23768065,
+        "cache_creation_input_tokens": 307153
       },
-      "peak_context_tokens": 317956
+      "peak_context_tokens": 319052
     }
   ],
   "log": {
-    "sha256": "e6f3fe1c1f420f7f4755b64a3367afef9d473e48f2104d8a10b4c4b228a25633",
-    "bytes": 2742076,
-    "lines": 960,
-    "gzip_bytes": 502834,
-    "path": "llm-dlc/traces/4395f506-dcbb-4a8f-bb92-8f7976f4f175/logs/e6f3fe1c1f420f7f4755b64a3367afef9d473e48f2104d8a10b4c4b228a25633.jsonl.gz"
+    "sha256": "6f214b1588e5f81b392ce6d7da1f2162b3bd27e57662e6172665e0dd6ce9a057",
+    "bytes": 2767233,
+    "lines": 970,
+    "gzip_bytes": 505904,
+    "path": "llm-dlc/traces/4395f506-dcbb-4a8f-bb92-8f7976f4f175/logs/6f214b1588e5f81b392ce6d7da1f2162b3bd27e57662e6172665e0dd6ce9a057.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -121,6 +121,14 @@
       "summary": "Hold the proof-follow-ups task jobs to their own reports (verification pending)",
       "body": "codec-xxh32, lz4-pr181 and jackson-releases now each have a consumer whose test promise reads the reports under the step's output folder (J13): the codec-xxh32 task job had passed every check and was failed as unfulfilled because its promise looked for reports at the work tree's root and fell back to the Maven log's 8 tests. The readiness keys are unchanged (d84d0273, 63fca1b5, 7f3522d8); setup.py tasks wrote three new task jobs that supersede the earlier rows (20261213-100000-proof-follow-ups-codec-xx-26a6d3f7, -jackson-r-747295fe, -lz4-pr181-6cf71050). Correction to the previous commit's paragraph: its resolution jobs are 20261213-115211-resolve-7f3522d8edcb-jackson-releases-ja and 20261213-115211-resolve-63fca1b5a104-lz4-pr181-lz4-java (the ids it named were the dry run's), and both ran the old step, at 6c2b45fc, the revision of the first job that asked.",
       "log_sha256": "e6f3fe1c1f420f7f4755b64a3367afef9d473e48f2104d8a10b4c4b228a25633"
+    },
+    {
+      "change_id": "lqmqoytqumntrrvqkrvntlnlxurnsnpx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Resolve the lz4-pr181 and jackson-releases readiness at the fixed step (verification pending)",
+      "body": "The two resolution jobs are resubmitted at 112964c6, which holds the step fixes: 20261213-120022-resolve-readiness-63fca1b5a104-lz4-pr181 and 20261213-120022-resolve-readiness-7f3522d8edcb-jackson-r (J14). The earlier pair ran at 6c2b45fc, the revision of the first job that asked, and failed as the first resolutions had.",
+      "log_sha256": "6f214b1588e5f81b392ce6d7da1f2162b3bd27e57662e6172665e0dd6ce9a057"
     }
   ],
   "logs": {
@@ -146,6 +154,12 @@
       "bytes": 2432242,
       "lines": 788,
       "gzip_bytes": 465502,
+      "url": null
+    },
+    "6f214b1588e5f81b392ce6d7da1f2162b3bd27e57662e6172665e0dd6ce9a057": {
+      "bytes": 2767233,
+      "lines": 970,
+      "gzip_bytes": 505904,
       "url": null
     },
     "6faf487cf984a25a01d2aa67e1598773d5330ff1fddcf3d2cec16468efa4608a": {

@@ -1,0 +1,59 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-120022-resolve-readiness-7f3522d8edcb-jackson-r",
+  "title": "Resolve readiness 7f3522d8edcb: jackson-releases: jackson-core 2.22.4 and 2.23.0 from Central through the door with their signatures checked against the retained keyring, ParserBase.java of each sourc",
+  "description": "Makes the operation in verification/readiness/7f3522d8edcb6347ee55066961dfc057ab85e556044f694adf07632d3aea56bc.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261213-100000-proof-follow-ups-jackson-2x-jackson-r-b66e0dcf, 20261213-114931-jackson-2x-jackson-releases-on-the-prepa.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "7f3522d8edcb6347ee55066961dfc057ab85e556044f694adf07632d3aea56bc"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261213-100000-proof-follow-ups-jackson-2x-jackson-r-b66e0dcf",
+      "20261213-114931-jackson-2x-jackson-releases-on-the-prepa"
+    ],
+    "paths": [
+      "verification/readiness/7f3522d8edcb6347ee55066961dfc057ab85e556044f694adf07632d3aea56bc.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "jackson-2x",
+  "submitted": {
+    "at": "2026-12-13T12:00:22+00:00",
+    "session": "4395f506-dcbb-4a8f-bb92-8f7976f4f175",
+    "by": "setup agent of proof-follow-ups (Claude Opus 5.5)",
+    "run": "single-proof-follow-ups-brief-setup"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "20m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/7f3522d8edcb6347ee55066961dfc057ab85e556044f694adf07632d3aea56bc.json --receipt verification/readiness/receipts/7f3522d8edcb6347ee55066961dfc057ab85e556044f694adf07632d3aea56bc.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/7f3522d8edcb6347ee55066961dfc057ab85e556044f694adf07632d3aea56bc.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ],
+  "supersedes": "20261213-115211-resolve-7f3522d8edcb-jackson-releases-ja",
+  "source": {
+    "revision": "112964c6943b19a9db7575e7241488dc937abd50"
+  }
+}
