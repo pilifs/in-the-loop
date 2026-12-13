@@ -4674,7 +4674,7 @@
    "owner": "experiments",
    "jobs": 1,
    "lastJob": "20261213-144700-backlog-13-hex-ascii-72189fff",
-   "lastJobStatus": null,
+   "lastJobStatus": "failed",
    "lastWorkedAt": null,
    "replayCheck": {
     "kind": "none",
@@ -4696,11 +4696,12 @@
    "owner": "experiments",
    "jobs": 4,
    "lastJob": "20261213-144200-backlog-13-retained-6046-a3df75f6",
-   "lastJobStatus": null,
-   "lastWorkedAt": null,
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "bd039cc7b8c499dad1387ce898563e52b0e88d35",
    "replayCheck": {
-    "kind": "none",
-    "by": null
+    "kind": "job",
+    "by": "20261213-144200-backlog-13-retained-6046-a3df75f6",
+    "at": "bd039cc7b8c499dad1387ce898563e52b0e88d35"
    },
    "tests": [],
    "code": [],
@@ -5328,6 +5329,7 @@
     "llm-dlc/tools/sync.py",
     "llm-dlc/tools/sync_commands/check.py",
     "llm-dlc/tools/vm_inventory.py",
+    "llm-dlc/tools/writer_projections.py",
     "verification/capture.py",
     "verification/experiments/pr-first-attempt-evidence/writer_replay.py",
     "verification/experiments/redact-by-default/replay.py",
@@ -6422,10 +6424,10 @@
     "llm-dlc/loops/05-first-attempt-evidence-hardening.md",
     "llm-dlc/loops/13-proof-backlog-sweep-setup.md",
     "llm-dlc/loops/13-proof-backlog-sweep.md",
-    "llm-dlc/loops/application-core.md",
-    "llm-dlc/loops/build-orchestration-review.md"
+    "llm-dlc/loops/19-setup-hardening.md",
+    "llm-dlc/loops/application-core.md"
    ],
-   "recordsCount": 46
+   "recordsCount": 47
   },
   {
    "script": "verification/preservation/campaign.py",
@@ -7896,6 +7898,32 @@
    "recordsCount": 0
   },
   {
+   "script": "verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789/assessments/release-confirm-1/confirmation/measure.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "projects",
+   "jobs": 3,
+   "lastJob": "20261213-174422-jackson-1818-release-releases-9c186367",
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "b3ef722aed59aae5ade41dac7dd6fdb376c51442",
+   "replayCheck": {
+    "kind": "job",
+    "by": "20261213-174422-jackson-1818-release-releases-9c186367",
+    "at": "b3ef722aed59aae5ade41dac7dd6fdb376c51442"
+   },
+   "tests": [],
+   "code": [
+    "lib/benchmark/jbmc-fast-follow/results.py",
+    "llm-dlc/tools/sync.py"
+   ],
+   "pages": [
+    "verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789/assessments/release-confirm-1/confirmation/jobs.manifest.json"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
    "script": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle/public/adapter/qualify_serial_reborrow.py",
    "class": "supported campaign replay",
    "why": "other code or a live page names it, beside the jobs that ran it",
@@ -8480,7 +8508,7 @@
    "owner": "projects",
    "jobs": 2,
    "lastJob": "20261213-143500-backlog-13-architect-parent-90c328df",
-   "lastJobStatus": null,
+   "lastJobStatus": "failed",
    "lastWorkedAt": null,
    "replayCheck": {
     "kind": "none",
@@ -9719,6 +9747,35 @@
    "recordsCount": 1
   },
   {
+   "script": "verification/setups/proof-follow-ups-tip/build_pinned.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "setups",
+   "jobs": 1,
+   "lastJob": "20261213-130034-proof-follow-ups-tip-jackson-2x-jackson-t-062fb0c6",
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "cdf8211b7f2c44c6244e89e381b3554c74c49cba",
+   "replayCheck": {
+    "kind": "job",
+    "by": "20261213-130034-proof-follow-ups-tip-jackson-2x-jackson-t-062fb0c6",
+    "at": "cdf8211b7f2c44c6244e89e381b3554c74c49cba"
+   },
+   "tests": [],
+   "code": [
+    "verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789/assessments/release-confirm-1/confirmation/measure.py"
+   ],
+   "pages": [
+    "verification/readiness/ef1c570893b954bc4cd6e387b144a4be9a3b6af44ffe56d7d571e76599d76572.json",
+    "verification/readiness/receipts/ef1c570893b954bc4cd6e387b144a4be9a3b6af44ffe56d7d571e76599d76572.json",
+    "verification/setups/proof-follow-ups-tip/request.json",
+    "verification/setups/proof-follow-ups-tip/task-additions/2e352c76e4d9085616de09e6b04f671d9b949a6b4a1d7daf79560009b8e1c241.json",
+    "verification/setups/proof-follow-ups-tip/tasks.manifest.json"
+   ],
+   "pagesCount": 5,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
    "script": "verification/setups/proof-follow-ups-tip/tip.py",
    "class": "supported campaign replay",
    "why": "other code or a live page names it",
@@ -9734,7 +9791,7 @@
    "tests": [],
    "code": [],
    "pages": [
-    "verification/setups/proof-follow-ups-tip/request.json"
+    "verification/setups/proof-follow-ups-tip/task-additions/2e352c76e4d9085616de09e6b04f671d9b949a6b4a1d7daf79560009b8e1c241.json"
    ],
    "pagesCount": 1,
    "records": [],
@@ -9756,6 +9813,8 @@
    },
    "tests": [],
    "code": [
+    "verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789/assessments/release-confirm-1/confirmation/measure.py",
+    "verification/setups/proof-follow-ups-tip/build_pinned.py",
     "verification/setups/proof-follow-ups-tip/tip.py"
    ],
    "pages": [
@@ -10475,12 +10534,12 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 387,
+  "of": 389,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 10,
-   "supported campaign replay": 253,
+   "supported campaign replay": 255,
    "historical-only tool": 89,
    "orphan candidate": 32
   }
