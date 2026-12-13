@@ -1,0 +1,86 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from its bare mirror by its commit id, every Maven and Ivy artifact through the door (this machine's S-batch mirror first, then Central; Sonatype's snapshots for the Jackson tip's parent), and each JDK and tool tree is read at its path against the lock's digest."
+  },
+  "view": {
+    "env": "PFU_VIEW"
+  },
+  "door": {
+    "tools": [
+      "maven"
+    ]
+  },
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://central.sonatype.com/repository/maven-snapshots/"
+  ],
+  "schema": "itl-readiness-operation/v1",
+  "title": "jackson-tip: the dated 2.x tip b144204f built from source with Maven 3.10.0 on JDK 21.0.13 through the door (its jackson-base 2.24.0-SNAPSHOT parent from Sonatype's snapshots), NumberDeferredAccess1814Test, NumberCoercionTest, NumberOverflowTest and NumberBigDecimalOverflow1828Test run, the JAR and its runtime scope kept, and the same public-parser smoke",
+  "consumer": "jackson-2x",
+  "describes": {
+    "batch": "proof-follow-ups",
+    "case": "jackson-2x",
+    "project": "https://github.com/FasterXML/jackson-core.git",
+    "revisions": {
+      "2.22.4": "822b0a05a510871cb4d836fa36142c60f4501b9a",
+      "2.23.0": "c2c637f03b61e2e27c9525c20c3365b7737792ef",
+      "tip": "b144204f3e9055befe003246b4c5722e5f17cc5c"
+    },
+    "task": "jackson-tip",
+    "jdk": "jdk-21.0.13-9",
+    "platform": "linux-x86_64"
+  },
+  "level": "tests-run",
+  "reads": [
+    {
+      "path": "~/.cache/in-the-loop/beyond-jbmc/gnupg/pubring.kbx",
+      "sha256": "7c2ce87bc5adb7bf5f369b22f2af152de9be735957b0dd87eb7db04a04897ff6"
+    },
+    "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/proof-follow-ups/input-lock.json",
+    "entries": [
+      "revision:jackson-core@822b0a05a510871cb4d836fa36142c60f4501b9a",
+      "revision:jackson-core@b144204f3e9055befe003246b4c5722e5f17cc5c",
+      "revision:jackson-core@c2c637f03b61e2e27c9525c20c3365b7737792ef",
+      "tool:jdk-21.0.13-9",
+      "tool:maven-3.10.0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "tip",
+        "run": "python3 -I verification/setups/proof-follow-ups/step.py jackson-2x tip"
+      }
+    ],
+    "timeout": 3600,
+    "tests": {
+      "reports": [
+        "reports/**/TEST-*.xml"
+      ],
+      "min": 20
+    }
+  },
+  "outputs": [
+    "jackson-tip.json",
+    "jackson/tip/inventory.json",
+    "jackson/tip/runtime-classpath.txt"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "40m"
+  }
+}

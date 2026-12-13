@@ -1,0 +1,95 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from its bare mirror by its commit id, every Maven and Ivy artifact through the door (this machine's S-batch mirror first, then Central; Sonatype's snapshots for the Jackson tip's parent), and each JDK and tool tree is read at its path against the lock's digest."
+  },
+  "view": {
+    "env": "PFU_VIEW"
+  },
+  "door": {
+    "tools": [
+      "maven"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "lz4-pr181: lz4-java #181's merge base, mask-only revision and submitted head, each built by its own Ant build (Ant 1.9.15 and Ivy 2.5.0 from Central through the door, -Dskip.jni=true, JDK 8) with its generated Java sources and runtime JAR kept; XXHash32Test, XXHashFactoryTest and LZ4BlockStreamingTest run on each side with the 1.8.0 release's JNI library as native provider; the providers each build selects recorded on JDK 21.0.13; the classes that differ between sides held to the changed files",
+  "consumer": "lz4-pr181",
+  "describes": {
+    "batch": "proof-follow-ups",
+    "case": "lz4-pr181",
+    "project": "https://github.com/lz4/lz4-java.git",
+    "revisions": {
+      "base": "a9c1b3a7d51115694ecee0976884f91cf9053d5a",
+      "mask": "0c20de6d7951ca8c756ce1b4ef17ce08fa8ad15a",
+      "head": "d0106013a0e28ad9b8b70216ff8939ffceddc904"
+    },
+    "task": "lz4-pr181",
+    "jdk": "jdk-8.0.512-9",
+    "platform": "linux-x86_64"
+  },
+  "level": "tests-run",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/lz4-java.git",
+    {
+      "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+      "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/proof-follow-ups/input-lock.json",
+    "entries": [
+      "revision:lz4-java@0c20de6d7951ca8c756ce1b4ef17ce08fa8ad15a",
+      "revision:lz4-java@a9c1b3a7d51115694ecee0976884f91cf9053d5a",
+      "revision:lz4-java@d0106013a0e28ad9b8b70216ff8939ffceddc904",
+      "tool:jdk-21.0.13-9",
+      "tool:jdk-8.0.512-9",
+      "tool:maven-3.10.0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "all",
+        "run": "python3 -I verification/setups/proof-follow-ups/step.py lz4-pr181 all"
+      }
+    ],
+    "timeout": 3600,
+    "tests": {
+      "reports": [
+        "reports/**/TEST-*.xml"
+      ],
+      "min": 60
+    }
+  },
+  "outputs": [
+    "lz4-toolkit.json",
+    "lz4-base.json",
+    "lz4-mask.json",
+    "lz4-head.json",
+    "lz4-compare.json",
+    "lz4/base/lz4-java-base.jar",
+    "lz4/mask/lz4-java-mask.jar",
+    "lz4/head/lz4-java-head.jar",
+    "lz4/base/generated-sources.tar",
+    "lz4/mask/generated-sources.tar",
+    "lz4/head/generated-sources.tar",
+    "lz4/natives/net/jpountz/util/linux/amd64/liblz4-java.so"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "45m"
+  }
+}

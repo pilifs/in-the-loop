@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-113914-resolve-e7ed9bceaf19-jackson-tip-the-dat",
+  "title": "Resolve readiness e7ed9bceaf19: jackson-tip: the dated 2.x tip b144204f built from source with Maven 3.10.0 on JDK 21.0.13 through the door (its jackson-base 2.24.0-SNAPSHOT parent from Sonatype's sna",
+  "description": "Makes the operation in verification/readiness/e7ed9bceaf192a79c598610e0f9c1cdf6efcaec40d0d2a954772df74780a5a08.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "e7ed9bceaf192a79c598610e0f9c1cdf6efcaec40d0d2a954772df74780a5a08"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261213-100000-proof-follow-ups-jackson-2x-jackson-t-c18ac343"
+    ],
+    "paths": [
+      "verification/readiness/e7ed9bceaf192a79c598610e0f9c1cdf6efcaec40d0d2a954772df74780a5a08.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "jackson-2x",
+  "submitted": {
+    "at": "2026-12-13T11:39:14+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the proof-follow-ups-brief-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "6c2b45fce06fb2156b59a8b6b8ce42b236d2ed14"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "40m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/e7ed9bceaf192a79c598610e0f9c1cdf6efcaec40d0d2a954772df74780a5a08.json --receipt verification/readiness/receipts/e7ed9bceaf192a79c598610e0f9c1cdf6efcaec40d0d2a954772df74780a5a08.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/e7ed9bceaf192a79c598610e0f9c1cdf6efcaec40d0d2a954772df74780a5a08.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from its bare mirror by its commit id, every Maven and Ivy artifact through the door (this machine's S-batch mirror first, then Central; Sonatype's snapshots for the Jackson tip's parent), and each JDK and tool tree is read at its path against the lock's digest."
+  },
+  "view": {
+    "env": "PFU_VIEW"
+  },
+  "door": {
+    "tools": [
+      "maven"
+    ]
+  },
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://central.sonatype.com/repository/maven-snapshots/"
+  ],
+  "schema": "itl-readiness-operation/v1",
+  "title": "jackson-releases: jackson-core 2.22.4 and 2.23.0 from Central through the door with their signatures checked against the retained keyring, ParserBase.java of each sources JAR against its tag commit, each JAR's class inventory, and a fresh public parser on JDK 21.0.13 recording its version, class origins, default features and the original #1818 control (q3) readback; the newest 2.x release Central's metadata names now, set up the same way when it is neither",
+  "consumer": "jackson-2x",
+  "describes": {
+    "batch": "proof-follow-ups",
+    "case": "jackson-2x",
+    "project": "https://github.com/FasterXML/jackson-core.git",
+    "revisions": {
+      "2.22.4": "822b0a05a510871cb4d836fa36142c60f4501b9a",
+      "2.23.0": "c2c637f03b61e2e27c9525c20c3365b7737792ef",
+      "tip": "b144204f3e9055befe003246b4c5722e5f17cc5c"
+    },
+    "task": "jackson-releases",
+    "jdk": "jdk-21.0.13-9",
+    "platform": "linux-x86_64"
+  },
+  "level": "tests-run",
+  "reads": [
+    {
+      "path": "~/.cache/in-the-loop/beyond-jbmc/gnupg/pubring.kbx",
+      "sha256": "7c2ce87bc5adb7bf5f369b22f2af152de9be735957b0dd87eb7db04a04897ff6"
+    },
+    "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/proof-follow-ups/input-lock.json",
+    "entries": [
+      "revision:jackson-core@822b0a05a510871cb4d836fa36142c60f4501b9a",
+      "revision:jackson-core@b144204f3e9055befe003246b4c5722e5f17cc5c",
+      "revision:jackson-core@c2c637f03b61e2e27c9525c20c3365b7737792ef",
+      "tool:jdk-21.0.13-9",
+      "tool:maven-3.10.0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "releases",
+        "run": "python3 -I verification/setups/proof-follow-ups/step.py jackson-2x releases"
+      }
+    ],
+    "timeout": 2400,
+    "tests": {
+      "reports": [
+        "reports/**/TEST-*.xml"
+      ],
+      "min": 15
+    }
+  },
+  "outputs": [
+    "jackson-2.22.4.json",
+    "jackson-2.23.0.json",
+    "jackson-newest.json",
+    "jackson/maven-metadata.xml"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "20m"
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from its bare mirror by its commit id, every Maven and Ivy artifact through the door (this machine's S-batch mirror first, then Central; Sonatype's snapshots for the Jackson tip's parent), and each JDK and tool tree is read at its path against the lock's digest."
+  },
+  "view": {
+    "env": "PFU_VIEW"
+  },
+  "door": {
+    "tools": [
+      "maven"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "codec-xxh32: both signed Commons Codec JARs (1.13 and 1.14) through the door, held to the digests and signatures the beyond-JBMC setup checked; XXHash32.java of each sources JAR against its pin; each JAR's class inventory; each release's own XXHash32Test on its JAR; example 649's scalar and a smoke of the public XXHash32(int) on the official empty vector, lengths 15 and 17 at seeds 0 and -1 and a reset, on JDK 21.0.13 (the 16-byte witness left to the proof work)",
+  "consumer": "codec-xxh32",
+  "describes": {
+    "batch": "proof-follow-ups",
+    "case": "codec-xxh32",
+    "project": "https://github.com/apache/commons-codec.git",
+    "revisions": {
+      "1.13": "beafa49f88be397f89b78d125d2c7c52b0114006",
+      "1.14": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+      "repair": "33491ff84299cc1a48031fba066e6e69f21e1861"
+    },
+    "task": "codec-xxh32",
+    "jdk": "jdk-21.0.13-9",
+    "platform": "linux-x86_64"
+  },
+  "level": "tests-run",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/"
+  ],
+  "reads": [
+    {
+      "path": "~/.cache/in-the-loop/beyond-jbmc/gnupg/pubring.kbx",
+      "sha256": "7c2ce87bc5adb7bf5f369b22f2af152de9be735957b0dd87eb7db04a04897ff6"
+    },
+    {
+      "path": "~/.cache/in-the-loop/beyond-jbmc/keys/central/commons-codec",
+      "sha256": "ad5c34cf0ccf9e4d7ca6a6f3a7684159459b7f346000c82275255dfb126b625c"
+    },
+    "~/.cache/in-the-loop/git-mirrors/commons-codec-full.git",
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/proof-follow-ups/input-lock.json",
+    "entries": [
+      "revision:commons-codec@33491ff84299cc1a48031fba066e6e69f21e1861",
+      "revision:commons-codec@af7b94750e2178b8437d9812b28e36ac87a455f2",
+      "revision:commons-codec@beafa49f88be397f89b78d125d2c7c52b0114006",
+      "tool:jdk-21.0.13-9",
+      "tool:maven-3.10.0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "both",
+        "run": "python3 -I verification/setups/proof-follow-ups/step.py codec-xxh32 both"
+      }
+    ],
+    "timeout": 2400,
+    "tests": {
+      "reports": [
+        "reports/**/TEST-*.xml"
+      ],
+      "min": 40
+    }
+  },
+  "outputs": [
+    "codec-1.13.json",
+    "codec-1.14.json",
+    "codec/1.13/inventory.json",
+    "codec/1.14/inventory.json"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "20m"
+  }
+}
