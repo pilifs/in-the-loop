@@ -12,31 +12,31 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-11T14:25:20Z",
-  "ended": "2026-12-13T00:13:13Z",
-  "duration_seconds": 121673,
+  "ended": "2026-12-13T00:16:46Z",
+  "duration_seconds": 121886,
   "stats": {
     "turns": 4,
-    "api_calls": 127,
-    "tool_calls": 230,
+    "api_calls": 131,
+    "tool_calls": 234,
     "tool_errors": 20,
     "compactions": 1,
     "peak_context_tokens": 508263,
     "usage": {
-      "input_tokens": 1225000,
-      "output_tokens": 190392,
-      "cache_read_input_tokens": 36459109,
+      "input_tokens": 1239799,
+      "output_tokens": 191578,
+      "cache_read_input_tokens": 37783274,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 110,
-    "Read": 80,
+    "Bash": 112,
+    "Read": 81,
     "update_steps": 15,
     "Edit": 12,
     "Agent": 4,
     "Write": 4,
     "AskUserQuestion": 3,
-    "manage_task": 2
+    "manage_task": 3
   },
   "files_touched": [
     "llm-dlc/loops/18-jvmcontract-enhancements.md",
@@ -72,24 +72,24 @@
     {
       "index": 1,
       "started": "2026-12-11T15:06:07Z",
-      "ended": "2026-12-13T00:13:13Z",
+      "ended": "2026-12-13T00:16:46Z",
       "turns": 1,
-      "api_calls": 51,
+      "api_calls": 55,
       "usage": {
-        "input_tokens": 671325,
-        "output_tokens": 52532,
-        "cache_read_input_tokens": 9666897,
+        "input_tokens": 686124,
+        "output_tokens": 53718,
+        "cache_read_input_tokens": 10991062,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 330351
+      "peak_context_tokens": 339001
     }
   ],
   "log": {
-    "sha256": "29a78dc47c1c73ca099051ba8fdc6a6ca95214d08b0ed5f69c1842b1c20fd520",
-    "bytes": 2485875,
-    "lines": 377,
-    "gzip_bytes": 732138,
-    "path": "llm-dlc/traces/fd6bbba7-3c5e-4b01-941d-956b8a1d7291/logs/29a78dc47c1c73ca099051ba8fdc6a6ca95214d08b0ed5f69c1842b1c20fd520.jsonl.gz"
+    "sha256": "0d69caa725c0d64743729976e81228012984ee1a556a850224561df72bc1d81b",
+    "bytes": 2504729,
+    "lines": 387,
+    "gzip_bytes": 736405,
+    "path": "llm-dlc/traces/fd6bbba7-3c5e-4b01-941d-956b8a1d7291/logs/0d69caa725c0d64743729976e81228012984ee1a556a850224561df72bc1d81b.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -196,9 +196,23 @@
       "summary": "Queue the brief 18-jvmcontract-enhancements",
       "body": "The brief ~/code/in-the-loop/llm-dlc/loops/18-jvmcontract-enhancements.md is copied unchanged to llm-dlc/loops/18-jvmcontract-enhancements.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after pr-reactor-core-4440-80bfe18d752b, with its own settings {\"kind\": \"product\", \"generate\": \"none\", \"setup\": \"none\", \"client\": \"codex\", \"model\": \"gpt-6.3-astra\", \"effort\": \"max\", \"session\": \"previous\", \"proofMode\": \"single-parent\"}.",
       "log_sha256": "29a78dc47c1c73ca099051ba8fdc6a6ca95214d08b0ed5f69c1842b1c20fd520"
+    },
+    {
+      "change_id": "ukoslkyrntorvoqszyqvysrzvqqllqnt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Park the family 18-jvmcontract-enhancements",
+      "body": "`brief_queue.py families park`: the family 18-jvmcontract-enhancements is given no turn until the queue entry pr-reactor-core-4440-80bfe18d752b is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: User queue order (2026-12-13): place brief 18 at the end of the parked chain after bau and before apache-kafka-30-pr-project-affinity (preserving the 2026-12-11 queue order, N136).",
+      "log_sha256": "0d69caa725c0d64743729976e81228012984ee1a556a850224561df72bc1d81b"
     }
   ],
   "logs": {
+    "0d69caa725c0d64743729976e81228012984ee1a556a850224561df72bc1d81b": {
+      "bytes": 2504729,
+      "lines": 387,
+      "gzip_bytes": 736405,
+      "url": null
+    },
     "209ac2c8d2c21f5033ffaaad6481b27659e3688017cffbefa27e3bf76d47ae56": {
       "bytes": 2365099,
       "lines": 332,
