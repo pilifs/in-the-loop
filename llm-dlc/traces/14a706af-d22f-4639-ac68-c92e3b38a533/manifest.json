@@ -16,20 +16,20 @@
   "duration_seconds": 4774,
   "stats": {
     "turns": 4,
-    "api_calls": 120,
-    "tool_calls": 227,
+    "api_calls": 121,
+    "tool_calls": 229,
     "tool_errors": 14,
     "compactions": 1,
     "peak_context_tokens": 498204,
     "usage": {
-      "input_tokens": 795543,
-      "output_tokens": 170369,
-      "cache_read_input_tokens": 24518527,
+      "input_tokens": 800928,
+      "output_tokens": 170955,
+      "cache_read_input_tokens": 24731766,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 99,
+    "Bash": 100,
     "Read": 69,
     "Edit": 32,
     "update_steps": 10,
@@ -37,7 +37,8 @@
     "Agent": 4,
     "AskUserQuestion": 3,
     "Write": 1,
-    "manage_subagents": 1
+    "manage_subagents": 1,
+    "schedule": 1
   },
   "files_touched": [
     "~/.gemini/antigravity-cli/brain/14a706af-d22f-4639-ac68-c92e3b38a533/upcoming-briefs-review.md",
@@ -84,22 +85,22 @@
       "started": "2026-12-12T23:28:10Z",
       "ended": "2026-12-13T00:08:35Z",
       "turns": 2,
-      "api_calls": 57,
+      "api_calls": 58,
       "usage": {
-        "input_tokens": 267706,
-        "output_tokens": 44925,
-        "cache_read_input_tokens": 6627121,
+        "input_tokens": 273091,
+        "output_tokens": 45511,
+        "cache_read_input_tokens": 6840360,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 213241
+      "peak_context_tokens": 218624
     }
   ],
   "log": {
-    "sha256": "d6a3ec0853baa9a70f32d0f4ef201b884e0a70f0317e25897abb223dc3af4fc0",
-    "bytes": 1788585,
-    "lines": 369,
-    "gzip_bytes": 499434,
-    "path": "llm-dlc/traces/14a706af-d22f-4639-ac68-c92e3b38a533/logs/d6a3ec0853baa9a70f32d0f4ef201b884e0a70f0317e25897abb223dc3af4fc0.jsonl.gz"
+    "sha256": "64f3b00c8b9dcc4c90bf173cc8bc0e0dee0fa78d406c0e78804516655d897acc",
+    "bytes": 1790176,
+    "lines": 370,
+    "gzip_bytes": 499913,
+    "path": "llm-dlc/traces/14a706af-d22f-4639-ac68-c92e3b38a533/logs/64f3b00c8b9dcc4c90bf173cc8bc0e0dee0fa78d406c0e78804516655d897acc.jsonl.gz"
   },
   "subagents": [
     {
@@ -347,6 +348,14 @@
       "summary": "Change the settings of proof-backlog-sweep on the brief queue",
       "body": "`brief_queue.py set proof-backlog-sweep`: {\"model\": \"gpt-6.3-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "d6a3ec0853baa9a70f32d0f4ef201b884e0a70f0317e25897abb223dc3af4fc0"
+    },
+    {
+      "change_id": "kryksumvrolqrqtlumwvnyxmkuslwplo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of apache-kafka-30-pr-project-affinity on the brief queue",
+      "body": "`brief_queue.py set apache-kafka-30-pr-project-affinity`: {\"model\": \"gpt-6.3-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "64f3b00c8b9dcc4c90bf173cc8bc0e0dee0fa78d406c0e78804516655d897acc"
     }
   ],
   "logs": {
@@ -396,6 +405,12 @@
       "bytes": 1567193,
       "lines": 309,
       "gzip_bytes": 441608,
+      "url": null
+    },
+    "64f3b00c8b9dcc4c90bf173cc8bc0e0dee0fa78d406c0e78804516655d897acc": {
+      "bytes": 1790176,
+      "lines": 370,
+      "gzip_bytes": 499913,
       "url": null
     },
     "6dc9dc2ef0cdac65c25dcdebaaf436b144baf28b8201c10bb907b4a8939cf64f": {

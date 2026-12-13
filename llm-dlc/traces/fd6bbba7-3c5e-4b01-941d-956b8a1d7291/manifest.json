@@ -12,24 +12,24 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-11T14:25:20Z",
-  "ended": "2026-12-13T00:03:18Z",
-  "duration_seconds": 121078,
+  "ended": "2026-12-13T00:09:38Z",
+  "duration_seconds": 121458,
   "stats": {
     "turns": 4,
-    "api_calls": 109,
-    "tool_calls": 204,
+    "api_calls": 111,
+    "tool_calls": 212,
     "tool_errors": 18,
     "compactions": 1,
     "peak_context_tokens": 508263,
     "usage": {
-      "input_tokens": 1153907,
-      "output_tokens": 168714,
-      "cache_read_input_tokens": 30959155,
+      "input_tokens": 1169801,
+      "output_tokens": 170321,
+      "cache_read_input_tokens": 31518442,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 89,
+    "Bash": 97,
     "Read": 77,
     "update_steps": 14,
     "Edit": 12,
@@ -71,24 +71,24 @@
     {
       "index": 1,
       "started": "2026-12-11T15:06:07Z",
-      "ended": "2026-12-13T00:03:18Z",
+      "ended": "2026-12-13T00:09:38Z",
       "turns": 1,
-      "api_calls": 33,
+      "api_calls": 35,
       "usage": {
-        "input_tokens": 600232,
-        "output_tokens": 30854,
-        "cache_read_input_tokens": 4166943,
+        "input_tokens": 616126,
+        "output_tokens": 32461,
+        "cache_read_input_tokens": 4726230,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 275978
+      "peak_context_tokens": 291868
     }
   ],
   "log": {
-    "sha256": "209ac2c8d2c21f5033ffaaad6481b27659e3688017cffbefa27e3bf76d47ae56",
-    "bytes": 2365099,
-    "lines": 332,
-    "gzip_bytes": 695803,
-    "path": "llm-dlc/traces/fd6bbba7-3c5e-4b01-941d-956b8a1d7291/logs/209ac2c8d2c21f5033ffaaad6481b27659e3688017cffbefa27e3bf76d47ae56.jsonl.gz"
+    "sha256": "eab9eaa544cb6cdc3a4536311259665fccefb92bc731dd3ad2201047fa6dca30",
+    "bytes": 2398368,
+    "lines": 343,
+    "gzip_bytes": 703252,
+    "path": "llm-dlc/traces/fd6bbba7-3c5e-4b01-941d-956b8a1d7291/logs/eab9eaa544cb6cdc3a4536311259665fccefb92bc731dd3ad2201047fa6dca30.jsonl.gz"
   },
   "subagents": [
     {
@@ -288,6 +288,14 @@
       "summary": "Change the settings of durable-brief-records on the brief queue",
       "body": "`brief_queue.py set durable-brief-records`: {\"model\": \"gpt-6.3-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "209ac2c8d2c21f5033ffaaad6481b27659e3688017cffbefa27e3bf76d47ae56"
+    },
+    {
+      "change_id": "kryksumvrolqrqtlumwvnyxmkuslwplo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of apache-kafka-30-pr-project-affinity on the brief queue",
+      "body": "`brief_queue.py set apache-kafka-30-pr-project-affinity`: {\"model\": \"gpt-6.3-astra\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "eab9eaa544cb6cdc3a4536311259665fccefb92bc731dd3ad2201047fa6dca30"
     }
   ],
   "logs": {
@@ -325,6 +333,12 @@
       "bytes": 2182982,
       "lines": 311,
       "gzip_bytes": 632825,
+      "url": null
+    },
+    "eab9eaa544cb6cdc3a4536311259665fccefb92bc731dd3ad2201047fa6dca30": {
+      "bytes": 2398368,
+      "lines": 343,
+      "gzip_bytes": 703252,
       "url": null
     },
     "ebebaf7962f44dd7151d671071e0a2b285a2bd042b65373c1128c133a2732f3b": {
