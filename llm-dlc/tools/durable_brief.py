@@ -198,6 +198,8 @@ ALLOWED_DEFINITION_KEYS = frozenset((
 ))
 
 ALLOWED_SETTINGS_KEYS = frozenset(("phases", "execution", "origins", "launchArgs", "requestedEnvelope", "defaultsSnapshot"))
+LAUNCH_ARG_KEYS = frozenset(("fork", "compactAt", "compactFirst", "startRevision", "verdictWait",
+                             "verification", "summaryInterval", "changePlan"))
 ALLOWED_EXECUTION_KEYS = frozenset(("kind", "workspace", "memory", "cycles", "holdAfter", "aimsToUnblock", "placement"))
 ALLOWED_PHASE_KEYS = {
     "generate": frozenset(("enabled", "client", "model", "effort", "session", "compactAt", "kind", "generatedBrief", "recordPath")),
@@ -491,6 +493,12 @@ def validate_definition(definition: dict, *, root: Path | None = None, check_pla
     unknown_settings = sorted(set(settings) - ALLOWED_SETTINGS_KEYS)
     if unknown_settings:
         raise Problem(f"settings: unknown field(s) {', '.join(unknown_settings)}")
+    for name, fields, allowed in (("settings.launchArgs", settings.get("launchArgs", {}), LAUNCH_ARG_KEYS),
+                                  ("wholeBrief", definition.get("wholeBrief", {}), WHOLE_BRIEF_FIELDS)):
+        if not isinstance(fields, dict):
+            raise Problem(f"{name}: must be an object")
+        if unknown := sorted(set(fields) - set(allowed)):
+            raise Problem(f"{name}: unknown setting(s) {', '.join(unknown)}")
 
     phases = settings.get("phases")
     if not isinstance(phases, dict):
@@ -509,6 +517,14 @@ def validate_definition(definition: dict, *, root: Path | None = None, check_pla
             raise Problem(f"settings.phases.{phase_name}: unknown setting(s) {', '.join(bad)}")
         if type(pdoc.get("enabled")) is not bool:
             raise Problem(f"settings.phases.{phase_name}.enabled: must be true or false")
+        if record_kind == "runnable":
+            required = allowed - {"recordPath", "raw"}
+            if missing := sorted(required - set(pdoc)):
+                raise Problem(f"settings.phases.{phase_name}: missing setting(s) {', '.join(missing)}")
+            if phase_name == "domain" and not pdoc["enabled"]:
+                raise Problem("settings.phases.domain.enabled: a runnable brief requires a domain phase")
+            if phase_name != "domain" and pdoc["enabled"] != (pdoc["model"] != "none"):
+                raise Problem(f"settings.phases.{phase_name}.enabled: inconsistent with model")
 
     execution = settings.get("execution")
     if not isinstance(execution, dict):
@@ -516,6 +532,8 @@ def validate_definition(definition: dict, *, root: Path | None = None, check_pla
     bad_exec = sorted(set(execution) - ALLOWED_EXECUTION_KEYS)
     if bad_exec:
         raise Problem(f"settings.execution: unknown setting(s) {', '.join(bad_exec)}")
+    if record_kind == "runnable" and (missing := sorted(ALLOWED_EXECUTION_KEYS - {"placement"} - set(execution))):
+        raise Problem(f"settings.execution: missing setting(s) {', '.join(missing)}")
 
     prompts = definition.get("prompts") or {}
     if not isinstance(prompts, dict):
@@ -706,6 +724,18 @@ def parse(text: str, *, strict: bool = True, root: Path | None = None, check_pla
         "definitionSha256": computed,
         "raw": text,
     }
+
+
+def read_admitted(path: Path, digest: str) -> dict:
+    """Recheck the definition at the point of use. Delivery changes do not affect this comparison."""
+    try:
+        doc = parse(path.read_text(), strict=True)
+    except OSError as exc:
+        raise Problem(f"cannot read admitted brief {path}: {exc}") from None
+    if doc.get("definitionSha256") != digest or doc["header"]["recordKind"] != "runnable":
+        raise ConflictError(f"{path} differs from the admitted durable brief {digest}",
+                            expected=digest, actual=doc.get("definitionSha256"))
+    return doc
 
 
 def empty_delivery(brief_id: str, def_sha: str) -> dict:
@@ -1526,7 +1556,7 @@ def _apply_settings_updates(definition: dict, updates: dict[str, str], *, origin
         if fk in clean_updates:
             rev_raw[rk] = clean_updates[fk]
     rev_enabled = flat["review"] != "none"
-    if rev_enabled:
+    if rev_enabled and clean_updates.keys() & {"review", "reviewClient", "reviewEffort", "client", "model"}:
         rc, rm, reff = run_record.resolve_review(
             rev_raw.get("client", flat["reviewClient"]),
             rev_raw.get("model", flat["review"]),
@@ -1535,7 +1565,7 @@ def _apply_settings_updates(definition: dict, updates: dict[str, str], *, origin
             flat["model"],
         )
     else:
-        rc, rm, reff = flat["reviewClient"], "none", flat["reviewEffort"]
+        rc, rm, reff = flat["reviewClient"], flat["review"], flat["reviewEffort"]
     phases["review"].update({
         "enabled": rev_enabled,
         "client": rc,
@@ -1565,7 +1595,7 @@ def _apply_settings_updates(definition: dict, updates: dict[str, str], *, origin
         "reviewCycles": int(flat["reviewCycles"]) if str(flat["reviewCycles"]).isdigit() else flat["reviewCycles"],
     }
 
-    # Preserve existing embedded template texts unless prompt template name changed or inline text changed
+    # Rebinding or changing an unrelated setting must not adopt the receiving checkout's templates.
     prompts = copy.deepcopy(new_def.get("prompts") or {})
     rebuilt = build_prompts(root, flat, embed_templates=embed_templates)
     for phase_name in ("domain", "setup", "generate", "review"):
@@ -1574,16 +1604,25 @@ def _apply_settings_updates(definition: dict, updates: dict[str, str], *, origin
             continue
         prev_p = prompts.get(phase_name) or {}
         nxt_p = rebuilt[phase_name]
-        # Keep prior embedded template body if template file isn't available locally and templateName didn't change
-        if (not nxt_p.get("first") and prev_p.get("first")
-                and prev_p.get("templateName") == nxt_p.get("templateName")
-                and not nxt_p.get("firstInline")):
-            nxt_p["first"] = prev_p["first"]
-            nxt_p["templateSha256"] = nxt_p.get("templateSha256") or prev_p.get("templateSha256")
-        if (not nxt_p.get("continue") and prev_p.get("continue")
-                and prev_p.get("templateName") == nxt_p.get("templateName")
-                and not nxt_p.get("continueInline")):
-            nxt_p["continue"] = prev_p["continue"]
+        if prev_p and all(prev_p.get(k) == nxt_p.get(k) for k in ("templatePath", "inlineFirst", "inlineContinue")):
+            continue
+        if prev_p.get("templatePath") == nxt_p.get("templatePath"):
+            # Only clearing an override needs a fresh template section. Keep the other
+            # section byte-for-byte, even if the local template changed in the meantime.
+            restored = False
+            for key in ("first", "continue"):
+                if nxt_p.get(key + "Inline"):
+                    continue
+                if prev_p.get(key + "Inline"):
+                    if not nxt_p.get(key):
+                        raise Problem(f"prompts.{phase_name}.{key}: cannot restore missing template")
+                    restored = True
+                else:
+                    nxt_p[key] = prev_p.get(key, "")
+            if not restored:
+                nxt_p["templateSha256"] = prev_p.get("templateSha256")
+            if "handoffSha256" in prev_p:
+                nxt_p["handoffSha256"] = prev_p["handoffSha256"]
         prompts[phase_name] = nxt_p
     new_def["prompts"] = prompts
     new_def["runtimeRules"] = build_runtime_rules(flat, members=new_def.get("members"))

@@ -12,19 +12,19 @@
     "codex-auto-review"
   ],
   "started": "2026-12-13T03:34:13.453Z",
-  "ended": "2026-12-13T03:38:23.184Z",
-  "duration_seconds": 250,
+  "ended": "2026-12-13T03:43:40.424Z",
+  "duration_seconds": 567,
   "stats": {
-    "turns": 1,
-    "api_calls": 3,
+    "turns": 2,
+    "api_calls": 6,
     "tool_calls": 0,
     "tool_errors": 0,
     "compactions": 0,
-    "peak_context_tokens": 28938,
+    "peak_context_tokens": 41241,
     "usage": {
-      "input_tokens": 23359,
-      "output_tokens": 304,
-      "cache_read_input_tokens": 40960,
+      "input_tokens": 36082,
+      "output_tokens": 571,
+      "cache_read_input_tokens": 149504,
       "cache_creation_input_tokens": 0
     }
   },
@@ -34,24 +34,24 @@
     {
       "index": 0,
       "started": "2026-12-13T03:34:13.453Z",
-      "ended": "2026-12-13T03:38:23.184Z",
-      "turns": 1,
-      "api_calls": 3,
+      "ended": "2026-12-13T03:43:40.424Z",
+      "turns": 2,
+      "api_calls": 6,
       "usage": {
-        "input_tokens": 23359,
-        "output_tokens": 304,
-        "cache_read_input_tokens": 40960,
+        "input_tokens": 36082,
+        "output_tokens": 571,
+        "cache_read_input_tokens": 149504,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 28938
+      "peak_context_tokens": 41241
     }
   ],
   "log": {
-    "sha256": "454ddf35c7962e7a6670c6e663784bcd65375cab4ccccbb102f73ef3e0050275",
-    "bytes": 243215,
-    "lines": 40,
-    "gzip_bytes": 47104,
-    "path": "llm-dlc/traces/01a26d76-d917-7522-8a1e-61d2dada7395/logs/454ddf35c7962e7a6670c6e663784bcd65375cab4ccccbb102f73ef3e0050275.jsonl.gz"
+    "sha256": "54e3b1b1bc54a3d7c42e543665cd86bd9c40202c0b46ba25e1ec94fdea7df43d",
+    "bytes": 359236,
+    "lines": 72,
+    "gzip_bytes": 64169,
+    "path": "llm-dlc/traces/01a26d76-d917-7522-8a1e-61d2dada7395/logs/54e3b1b1bc54a3d7c42e543665cd86bd9c40202c0b46ba25e1ec94fdea7df43d.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -62,6 +62,14 @@
       "summary": "Protect durable brief history and verify shared evidence",
       "body": "Use the worker-view index and publication checks for sealed notes, withhold old session IDs across amendments and prose, and retain only explicitly approved evidence links. Preserve the source digest across repeated exports and report evidence digest mismatches during import preview. All 17 durable brief tests and test_costs.py lint passed. Both retained records round-tripped through repeated sharing.",
       "log_sha256": "454ddf35c7962e7a6670c6e663784bcd65375cab4ccccbb102f73ef3e0050275"
+    },
+    {
+      "change_id": "wxnqutzsyprqzqlpptzlvzknlxrmxmyn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Use the admitted definition and prompts for durable brief phases",
+      "body": "Check the queued digest before using embedded phase prompts, keep template changes out of unrelated amendments, and read the original document when inspecting a historical durable file. Validate missing settings and unknown launch and whole-brief fields. Check the actual launch parsers against the inventory and correct the digest description. The durable brief, single-run and architecture suites passed (18, 50 and 6 tests), as did test_costs.py lint.",
+      "log_sha256": "54e3b1b1bc54a3d7c42e543665cd86bd9c40202c0b46ba25e1ec94fdea7df43d"
     }
   ],
   "logs": {
@@ -69,6 +77,12 @@
       "bytes": 243215,
       "lines": 40,
       "gzip_bytes": 47104,
+      "url": null
+    },
+    "54e3b1b1bc54a3d7c42e543665cd86bd9c40202c0b46ba25e1ec94fdea7df43d": {
+      "bytes": 359236,
+      "lines": 72,
+      "gzip_bytes": 64169,
       "url": null
     }
   },

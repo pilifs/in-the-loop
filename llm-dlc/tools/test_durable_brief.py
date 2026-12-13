@@ -147,34 +147,11 @@ class CompletenessContract(unittest.TestCase):
         self.assertEqual(got, custom)
 
     def test_every_single_run_launch_flag_member_field_and_whole_brief_field_is_represented(self):
-        # Introspect live single_run CLI launch subparsers (start, setup, generate, review)
-        ap = single_run.build_parser() if hasattr(single_run, "build_parser") else None
-        if ap is None:
-            # Parse single_run.main's argparse structure via inspecting parser helper or AST
-            import ast
-            tree = ast.parse((TOOLS / "single_run.py").read_text())
-            dests = set()
-            for node in ast.walk(tree):
-                if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "add_argument":
-                    if node.args and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str):
-                        arg = node.args[0].value
-                        if arg.startswith("--"):
-                            dest = next(
-                                (kw.value.value for kw in node.keywords if kw.arg == "dest" and isinstance(kw.value, ast.Constant)),
-                                arg.lstrip("-").replace("-", "_"),
-                            )
-                            dests.add(dest)
-            # Every launch-relevant option in single_run.py must be in LAUNCH_FLAG_REPRESENTATION
-            launch_subset = {
-                "prompt", "prompt_file", "continue", "continue_file", "brief", "workspace",
-                "start_revision", "leg_id", "queue_leg", "session", "fork", "client", "model",
-                "effort", "memory", "compact_at", "compact_first", "cycles", "queue_record",
-                "verdict_wait", "no_verification", "verification", "summary_interval",
-                "change_plan", "record", "input", "output", "kind", "base", "head", "domain_run",
-            }
-            self.assertTrue(launch_subset <= dests, f"Missing expected flags in single_run.py: {launch_subset - dests}")
-            missing_launch = launch_subset - set(durable_brief.LAUNCH_FLAG_REPRESENTATION)
-            self.assertEqual(missing_launch, set(), f"Unrepresented launch flags: {missing_launch}")
+        parser = single_run.build_parser()
+        commands = next(action.choices for action in parser._actions if isinstance(action, argparse._SubParsersAction))
+        launch_parsers = [parser, *(commands[phase] for phase in ("start", "setup", "generate", "review"))]
+        launch_flags = {action.dest for p in launch_parsers for action in p._actions if action.dest != "help"}
+        self.assertEqual(launch_flags, set(durable_brief.LAUNCH_FLAG_REPRESENTATION))
 
         # Member phase fields from rounds.PHASE_FIELDS
         expected_member_pairs = {(p, f) for p, fields in rounds.PHASE_FIELDS.items() for f in fields}
@@ -227,10 +204,23 @@ class FormatDigestAndValidation(unittest.TestCase):
         tampered_def["settings"]["phases"]["domain"]["effrot"] = "max"
         with self.assertRaisesRegex(durable_brief.Problem, r"settings\.phases\.domain.*effrot"):
             durable_brief.validate_definition(tampered_def)
+        for field, invalid in (("settings.launchArgs", "verdictWiat"), ("wholeBrief", "postions")):
+            bad = copy.deepcopy(doc["definition"])
+            durable_brief._get_nested(bad, tuple(field.split(".")))[invalid] = 1
+            with self.assertRaisesRegex(durable_brief.Problem, field + ".*" + invalid):
+                durable_brief.validate_definition(bad)
+        incomplete = copy.deepcopy(doc["definition"])
+        del incomplete["settings"]["phases"]["domain"]["model"]
+        with self.assertRaisesRegex(durable_brief.Problem, "domain.*model"):
+            durable_brief.validate_definition(incomplete)
 
         # Misspelled setting in legacy frontmatter
         with self.assertRaisesRegex(queue_settings.Problem, "unknown setting.*modle"):
             durable_brief.parse("---\nqueue.modle: gpt-6.3-astra\n---\n# Legacy\n", strict=True)
+
+        with mock.patch.object(brief_records, "_git_show", return_value=doc["raw"]):
+            snapshot = brief_records.reconstruct(REPO, "old-name.md", queue_root=REPO, at_git_rev="old")
+            self.assertEqual(snapshot["raw"], doc["raw"])
 
         # Tampered body claiming same immutable revision digest
         tampered_body = doc["raw"].replace("All unit and integration tests pass.", "Changed without amending.")
@@ -345,6 +335,7 @@ class QueueAndWatcherIntegration(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
+        self.enterContext(mock.patch.object(Path, "home", return_value=self.root / "home"))
         (self.root / "llm-dlc" / "loops").mkdir(parents=True)
         (self.root / "llm-dlc" / "loop-summaries").mkdir(parents=True)
         # Copy real kinds file and prompt templates so resolution works realistically
@@ -354,6 +345,8 @@ class QueueAndWatcherIntegration(unittest.TestCase):
             "llm-dlc/loops/domain-prompt-aspirational-product.md",
             "llm-dlc/loops/setup-agent-template.md",
             "llm-dlc/loops/review-agent-template.md",
+            run_record.GENERATE_TEMPLATE,
+            run_record.GENERATE_HANDOFF,
         ):
             src = REPO / rel
             dst = self.root / rel
@@ -434,6 +427,9 @@ class QueueAndWatcherIntegration(unittest.TestCase):
         # Explicit adopt-defaults previews diff with zero changes, then adopts with reason
         copy_file = self.root / stored_entry["copy"]
         loaded = durable_brief.parse(copy_file.read_text(), strict=True, root=self.root)
+        rebound = durable_brief.amend(loaded, expected=1, actor="tester", reason="Move workspace",
+                                      settings_updates={"workspace": "other"}, root=self.root)
+        self.assertEqual(rebound["definition"]["prompts"], loaded["definition"]["prompts"])
         _, preview = durable_brief.adopt_defaults(loaded, queue_data=qdata, root=self.root, actor="tester", preview=True)
         self.assertTrue(preview["hasChanges"])
         self.assertTrue(any(c["field"] == "model" and c["after"] == "claude-opus-5-5" for c in preview["settingChanges"]))
@@ -445,6 +441,7 @@ class QueueAndWatcherIntegration(unittest.TestCase):
         self.assertEqual(adopted["header"]["revision"], 2)
         self.assertEqual(adopted["header"]["predecessor"], doc["definitionSha256"])
         self.assertEqual(adopted["delivery"]["changelog"][-1]["kind"], "defaults-adoption")
+        self.assertEqual(adopted["definition"]["prompts"]["domain"]["continue"], "CHANGED CONTINUE {brief}")
 
         # Shareable-result record refused from direct dispatch
         shareable = durable_brief.to_shareable(doc, root=self.root)
@@ -452,6 +449,38 @@ class QueueAndWatcherIntegration(unittest.TestCase):
         sh_path.write_text(shareable["raw"])
         with self.assertRaisesRegex(queue_settings.Problem, "shareable-result"):
             brief_queue.add(self.root, sh_path)
+
+    def test_queued_phase_texts_survive_template_drift_and_require_the_admitted_revision(self):
+        doc = _sample_doc(root=self.root, flat_settings={"setup": run_record.SETUP_MODEL,
+                                                        "generate": run_record.GENERATE_MODEL})
+        path = self.root / "admitted.md"
+        path.write_text(doc["raw"])
+        for phase in ("setup", "generate", "review"):
+            prompts = doc["definition"]["prompts"][phase]
+            (self.root / prompts["templatePath"]).write_text("## First text\nchanged\n## Continue message\nchanged\n")
+            files = ["--input", str(path), "--output", "out.md"] if phase == "generate" else ["--brief", str(path)]
+            argv = [phase, f"test-{phase}", *files, "--queue-record", json.dumps({
+                "phase": phase, "definitionSha256": doc["definitionSha256"], "briefRevision": 1,
+            })]
+            with self.subTest(phase=phase), mock.patch.object(single_run, "cmd_start", return_value=0) as start, \
+                    mock.patch.object(single_run, "review_range", return_value=("base", "head", "changes")):
+                self.assertEqual(single_run.main(argv, root=self.root), 0)
+                args = start.call_args.args[1]
+                for field, key in (("prompt", "first"), ("continue", "continue")):
+                    self.assertIn(prompts[key].split("{")[0], getattr(args, field))
+                    self.assertIn("admitted.md", getattr(args, field))
+
+        domain = _sample_doc(root=self.root, flat_settings={"first": "Read {brief}", "continue": "Resume {brief}"})
+        path.write_text(domain["raw"])
+        with mock.patch.object(brief_queue, "commit"):
+            entry = brief_queue.add(self.root, path)
+        data = queue_state.read(self.root)
+        path.write_text(durable_brief.amend(domain, expected=1, actor="editor", reason="New scope",
+                                             body="# A different task")["raw"])
+        with mock.patch.object(brief_queue, "onto_line"), mock.patch.object(brief_queue, "run_tool") as start:
+            with self.assertRaisesRegex(durable_brief.ConflictError, "admitted"):
+                brief_queue.step(self.root, data, entry, queue_settings.effective(data, entry), "domain-start", False)
+            start.assert_not_called()
 
     def test_generated_brief_handoff_h1_validation_setup_notes_and_idempotent_landing(self):
         # Set up a parent PR-list entry whose generator wrote a durable-brief/v1 child
@@ -687,6 +716,8 @@ class QueueAndWatcherIntegration(unittest.TestCase):
         f1 = self.root / "cli-demo.md"
         durable_brief.write_atomic(f1, doc["raw"])
         f2 = self.root / "cli-demo-v2.md"
+        first = self.root / "custom.txt"
+        first.write_text("  Read {brief}\n    Check the evidence.\n\n")
         sh = self.root / "cli-demo-shared.md"
         ev = self.root / "ev.json"
         ev.write_text(json.dumps({
@@ -697,13 +728,15 @@ class QueueAndWatcherIntegration(unittest.TestCase):
         }))
         with mock.patch("sys.stdout"):
             self.assertEqual(brief_records.main(["inspect", str(f1), "--json"], root=self.root), 0)
-            self.assertEqual(brief_records.main(["amend", str(f1), "--set", "effort=high", "--reason", "CLI amend", "-o", str(f2), "--json"], root=self.root), 0)
+            self.assertEqual(brief_records.main(["amend", str(f1), "--set", "effort=high", "--prompt-first", str(first),
+                                                "--reason", "CLI amend", "-o", str(f2), "--json"], root=self.root), 0)
             self.assertEqual(brief_records.main(["diff", str(f1), str(f2), "--json"], root=self.root), 0)
             self.assertEqual(brief_records.main(["rebind", str(f2), "--session", "new", "--reason", "Rebind for clean host", "--json"], root=self.root), 0)
             self.assertEqual(brief_records.main(["portability", str(f2), "--json"], root=self.root), 0)
             self.assertEqual(brief_records.main(["deliver", str(f2), "--event", str(ev), "--json"], root=self.root), 0)
             self.assertEqual(brief_records.main(["export", str(f2), "--shareable", "-o", str(sh), "--json"], root=self.root), 0)
         d2 = durable_brief.parse(f2.read_text(), strict=True, root=self.root)
+        self.assertEqual(durable_brief.extract_flat_settings(d2["definition"])["first"], first.read_text())
         self.assertEqual(d2["header"]["revision"], 3)  # rev1 -> amend(rev2) -> rebind(rev3)
         self.assertEqual(d2["delivery"]["results"]["status"], "completed")
         dsh = durable_brief.parse(sh.read_text(), strict=True)

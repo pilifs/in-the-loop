@@ -701,9 +701,9 @@ def reconstruct(
     else:
         raw_text = target_path.read_text()
 
-    parsed = durable_brief.parse(raw_text, strict=False, root=root)
-    if parsed["kind"] == "durable" and not at_git_rev:
-        # Already durable: optionally enrich delivery with latest live runs if entry exists
+    parsed = durable_brief.parse(raw_text, strict=durable_brief.is_durable_text(raw_text), root=root)
+    if parsed["kind"] == "durable":
+        # A historical durable file already contains the definition and delivery for that revision.
         return parsed
 
     body = parsed["body"]
@@ -725,6 +725,7 @@ def reconstruct(
         }
     else:
         sim_own = {k: v for k, v in fm.items() if k != "family"}
+        queue_settings.checked(sim_own, source=str(target_path))
         sim_kind = sim_own.get("kind")
         if sim_kind in (None, "auto"):
             sim_kind = "pull-requests" if "https://github.com/" in body and "/pull/" in body else "product"
@@ -1259,9 +1260,9 @@ def _load_or_reconstruct(root: Path, target: str, *, queue_root: Path | None = N
                          include_git_history: bool = True, git_rev: str | None = None) -> dict:
     p = Path(target).expanduser()
     if not git_rev and p.is_file():
-        parsed = durable_brief.parse(p.read_text(), strict=False, root=root)
-        if parsed["kind"] == "durable":
-            return parsed
+        raw = p.read_text()
+        if durable_brief.is_durable_text(raw):
+            return durable_brief.parse(raw, strict=True, root=root)
     return reconstruct(root, target, queue_root=queue_root, include_git_history=include_git_history, at_git_rev=git_rev)
 
 
@@ -1416,9 +1417,9 @@ def execute(root: Path, args: argparse.Namespace) -> dict:
         new_body = args.body_file.expanduser().read_text() if args.body_file else None
         prompt_upd = {}
         if args.prompt_first:
-            prompt_upd.setdefault("domain", {})["inlineFirst"] = args.prompt_first.expanduser().read_text().strip()
+            prompt_upd.setdefault("domain", {})["inlineFirst"] = args.prompt_first.expanduser().read_text()
         if args.prompt_continue:
-            prompt_upd.setdefault("domain", {})["inlineContinue"] = args.prompt_continue.expanduser().read_text().strip()
+            prompt_upd.setdefault("domain", {})["inlineContinue"] = args.prompt_continue.expanduser().read_text()
         reconcile = None
         if args.reconcile_base:
             rpath = args.reconcile_base.expanduser()

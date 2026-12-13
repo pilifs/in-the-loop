@@ -795,7 +795,11 @@ def make_entry(root: Path, data: dict, source: Path, name: str | None = None, wh
         pinned_flat = durable_brief.extract_flat_settings(durable_doc["definition"])
         cli_over = {k: v for k, v in (over or {}).items() if k != "family"}
         cli_family = (over or {}).get("family")
-        if cli_over and any(pinned_flat.get(k) != v for k, v in cli_over.items()):
+        pinned_family = db_ident.get("family")
+        if isinstance(pinned_family, dict):
+            pinned_family = pinned_family.get("key")
+        if (any(pinned_flat.get(k) != v for k, v in cli_over.items())
+                or (cli_family and cli_family != pinned_family)):
             durable_doc = durable_brief.amend(
                 durable_doc,
                 expected=db_sha,
@@ -809,8 +813,7 @@ def make_entry(root: Path, data: dict, source: Path, name: str | None = None, wh
             text = durable_doc["raw"]
             pinned_flat = durable_brief.extract_flat_settings(durable_doc["definition"])
         over = dict(pinned_flat)
-        fam_info = durable_doc["definition"]["identity"].get("family")
-        family = cli_family or (fam_info["key"] if isinstance(fam_info, dict) else fam_info)
+        family = cli_family or pinned_family
         if name is None:
             name = durable_doc["definition"]["identity"].get("queueName") or db_id
         body_text = durable_doc["body"]
@@ -920,7 +923,7 @@ def queued(root: Path, entry: dict, where: str | None = None, other: str | None 
         **({"generatedBy": entry["generatedBy"]} if entry.get("generatedBy") else {}),
         **({"generatorRun": entry["generatorRun"]} if entry.get("generatorRun") else {}),
         **({"family": entry["family"]} if entry.get("family") else {}),
-        **({"kind": entry.get("kind"), SETTINGS_BY: "kind", **({"auto": entry["auto"]} if entry.get("auto") else {})}
+        **({"kind": entry.get("kind"), SETTINGS_BY: entry[SETTINGS_BY], **({"auto": entry["auto"]} if entry.get("auto") else {})}
            if entry.get(SETTINGS_BY) else {}))
     if entry.get("brief") and planned(entry):
         commit(root, [entry["copy"], LOG], f"Queue a brief to be planned from a handoff: {entry['name']}",
@@ -1555,22 +1558,25 @@ def inline_text(text: str, brief: str, record: str = "") -> str:
 
 def prompt_files(root: Path, entry: dict, s: dict) -> tuple[Path, Path]:
     from writer_workspace import configured
+    if entry.get("durableBrief"):
+        # A queued copy can advance independently of the author's original file.
+        entry = {**entry, "source": entry["copy"]}
     if authority := configured(root):
         import writer_runs
         approved=writer_runs.brief_at(authority,root,entry,entry.get("generation") or 0)
         if approved:
             entry={**entry,"source":str(writer_runs.brief_file(authority,approved))}
     template = root / PROMPT_TEMPLATE.format(s["prompt"])
-    first = inline_text(s["first"], entry["source"]) if s.get("first") else None
-    cont = inline_text(s["continue"], entry["source"]) if s.get("continue") else None
-    if (first is None or cont is None) and entry.get("durableBrief") and entry.get("copy"):
-        copy_path = root / entry["copy"]
-        if copy_path.is_file() and durable_brief.is_durable_text(copy_path.read_text()):
-            dom_p = (durable_brief.parse(copy_path.read_text(), strict=True).get("definition", {}).get("prompts") or {}).get("domain") or {}
-            if first is None and dom_p.get("first"):
-                first = inline_text(dom_p["first"], entry["source"])
-            if cont is None and dom_p.get("continue"):
-                cont = inline_text(dom_p["continue"], entry["source"])
+    if durable := entry.get("durableBrief"):
+        admitted = durable_brief.read_admitted(root / entry["copy"], durable["definitionSha256"])
+        dom_p = admitted["definition"].get("prompts", {}).get("domain", {})
+        if not dom_p.get("first") or not dom_p.get("continue"):
+            raise Problem("prompts.domain: the admitted brief is missing its first or continue text")
+        first = inline_text(dom_p["first"], entry["source"])
+        cont = inline_text(dom_p["continue"], entry["source"])
+    else:
+        first = inline_text(s["first"], entry["source"]) if s.get("first") else None
+        cont = inline_text(s["continue"], entry["source"]) if s.get("continue") else None
     if first is None or cont is None:  # the template gives what the entry does not give itself
         try:
             texts = single_run.setup_texts(template.read_text(), entry["source"], "")
@@ -4626,9 +4632,9 @@ def cli_set(root: Path, args: argparse.Namespace):
             if key in over and not over[key]:
                 queue_state.settings_of(e).pop(key)
         durable_updated_copy = None
-        if e.get("durableBrief") and (over or over_family is not None) and e.get("copy") and (root / e["copy"]).is_file():
+        if e.get("durableBrief") and (over or over_family is not None):
             copy_file = root / e["copy"]
-            cur_doc = durable_brief.parse(copy_file.read_text(), strict=True, root=root)
+            cur_doc = durable_brief.read_admitted(copy_file, e["durableBrief"]["definitionSha256"])
             amend_updates = {**over, **({"family": over_family["key"]} if isinstance(over_family, dict) and over_family.get("key") else {})}
             expected_pred = getattr(args, "expected", None) or cur_doc["definitionSha256"]
             amend_reason = getattr(args, "reason", None) or f"Updated settings via `brief_queue.py set {args.name}`"
@@ -4643,7 +4649,8 @@ def cli_set(root: Path, args: argparse.Namespace):
                 root=root,
             )
             durable_brief.write_atomic(copy_file, amended_doc["raw"])
-            queue_state.update_entry(e, durableBrief=durable_brief.queue_metadata(amended_doc, copy_path=e["copy"]))
+            metadata = durable_brief.queue_metadata(amended_doc, copy_path=e["copy"])
+            queue_state.update_entry(e, durableBrief=metadata, settings=dict(metadata["pinnedSettings"]))
             from writer_workspace import configured
             if (authority := configured(root)) and not any(st.endswith("-start") for st in e.get("done") or []):
                 import writer_runs

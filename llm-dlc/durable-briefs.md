@@ -11,7 +11,7 @@ Each `durable-brief/v1` file has four parts in order:
 3. **Immutable definition block** (`<!-- durable-brief:definition:start -->` … `<!-- durable-brief:definition:end -->`) — canonical JSON covering `identity`, `settings` (all four phases `generate`, `setup`, `domain`, `review`, `execution`, `origins`, `defaultsSnapshot`, `launchArgs`, `requestedEnvelope`), embedded `prompts`, `runtimeRules`, `members`, `wholeBrief`, `dependencies`, and `withheld` labels.
 4. **Delivery and results ledger** (`<!-- durable-brief:delivery:start -->` … `<!-- durable-brief:delivery:end -->`, schema `durable-brief-delivery/v1`) — human-readable summary tables plus machine-readable `runtimeBindings`, `changelog`, `runs`, `results`, `annotations`, and `appliedEvents`.
 
-`definitionSha256` is the SHA-256 of canonical JSON over `[normalized_body, canonical_definition_payload]`. It explicitly excludes its own frontmatter field and the entire delivery/results block. Recording launches, runtime bindings, result summaries, or delayed publication events updates only the delivery block and leaves `definitionSha256` unchanged.
+To reproduce `definitionSha256`, hash the concatenation of `durable-brief/v1\n`, the normalized body, `\n\0`, the definition as compact sorted-key JSON, and a final `\n`. Text uses UTF-8, with non-ASCII characters preserved. [The normalizer](tools/durable_brief.py) converts line endings to LF, strips surrounding newlines and trailing spaces or tabs on each line, and ends a nonempty body with one LF. The frontmatter and the entire delivery block are outside this digest. Recording a launch or result leaves it unchanged.
 
 ## Operator commands
 
