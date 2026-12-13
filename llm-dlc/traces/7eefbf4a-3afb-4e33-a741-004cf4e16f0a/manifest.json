@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "You are the pre-landing FIXER / REVIEW AGENT for `llm-dlc/loops/17-one-session-per-brief-phase.md`. You are reviewing the unlanded commits `7f4dfc380940..d5e434f31b09` produced by `17-one-session-per-",
   "client": {
@@ -12,30 +12,34 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-13T00:42:21Z",
-  "ended": "2026-12-13T05:02:52Z",
-  "duration_seconds": 15631,
+  "ended": "2026-12-13T11:08:13Z",
+  "duration_seconds": 37552,
   "stats": {
-    "turns": 8,
-    "api_calls": 219,
-    "tool_calls": 317,
-    "tool_errors": 19,
+    "turns": 9,
+    "api_calls": 272,
+    "tool_calls": 398,
+    "tool_errors": 20,
     "compactions": 1,
     "peak_context_tokens": 510136,
     "usage": {
-      "input_tokens": 1561142,
-      "output_tokens": 198955,
-      "cache_read_input_tokens": 55366286,
+      "input_tokens": 2101037,
+      "output_tokens": 260025,
+      "cache_read_input_tokens": 76281260,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 140,
-    "Read": 105,
-    "manage_task": 54,
-    "Edit": 17,
+    "Bash": 180,
+    "Read": 139,
+    "manage_task": 55,
+    "Edit": 23,
     "Write": 1
   },
   "files_touched": [
+    "examples/tools/targets/jvm_inspect.py",
+    "examples/tools/targets/native_selectors.py",
+    "examples/tools/targets/test_proof_output.py",
+    "lib/src/bmc/boundary.rs",
     "lib/tests/costs.json",
     "llm-dlc/loops/09-merged-pr-effort-and-live-evaluation.md",
     "llm-dlc/loops/17-one-session-per-brief-phase.md",
@@ -70,24 +74,24 @@
     {
       "index": 1,
       "started": "2026-12-13T04:49:01Z",
-      "ended": "2026-12-13T05:02:52Z",
-      "turns": 1,
-      "api_calls": 74,
+      "ended": "2026-12-13T11:08:13Z",
+      "turns": 2,
+      "api_calls": 127,
       "usage": {
-        "input_tokens": 476496,
-        "output_tokens": 53587,
-        "cache_read_input_tokens": 11383202,
+        "input_tokens": 1016391,
+        "output_tokens": 114657,
+        "cache_read_input_tokens": 32298176,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 221139
+      "peak_context_tokens": 508339
     }
   ],
   "log": {
-    "sha256": "bb3dbf2e33cd4fb659cb8f08c5214247068ffea3ffe7311e67a7713094395da1",
-    "bytes": 2055547,
-    "lines": 574,
-    "gzip_bytes": 546029,
-    "path": "llm-dlc/traces/7eefbf4a-3afb-4e33-a741-004cf4e16f0a/logs/bb3dbf2e33cd4fb659cb8f08c5214247068ffea3ffe7311e67a7713094395da1.jsonl.gz"
+    "sha256": "908bd5e56ffa719a09e8b5cc23ceacf730f6dbc66a60158980b170aaac565085",
+    "bytes": 2823077,
+    "lines": 715,
+    "gzip_bytes": 759699,
+    "path": "llm-dlc/traces/7eefbf4a-3afb-4e33-a741-004cf4e16f0a/logs/908bd5e56ffa719a09e8b5cc23ceacf730f6dbc66a60158980b170aaac565085.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -106,6 +110,14 @@
       "summary": "Record pre-landing review and fixer notes for brief 09",
       "body": "Add Review & Fixer Notes to llm-dlc/loops/09-merged-pr-effort-and-live-evaluation.md summarizing the history-pinning and cohort-sampling fixes in txvoxqsm (937733ba489c), verification results, and non-blocking continuation follow-ups. Re-verified that all five brief 09 replay commands and test_merged_pr_effort.py pass after updating this pinned brief file.",
       "log_sha256": "03d381966985fed954aca6976ef3a535698a55328965ad8ba12499a5064ec5ad"
+    },
+    {
+      "change_id": "tpzvrxnpqvsumtkzqqxxknmwuqqmskom",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check null receivers before --stop-at cuts and fix adapter edge cases",
+      "body": "In lib/src/bmc/boundary.rs, --stop-at previously returned End::Returned before checking receiver_at on instance invocations, which could silently hide a NullPointerException thrown before reaching the cut target (or falsely record a symbolic visit under --require-unreached). Validate null/unbound receivers before both cuts and abstract calls, and add a regression test. In examples/tools/targets/jvm_inspect.py, match exact L<type>; descriptor entries in type_references() with re.findall instead of substring matching (matching runtime_jar.py and class_inspect.rs). In examples/tools/targets/native_selectors.py, safely parse and clamp VERIFY_CPUS into 1..=64 for --batch-jobs so empty, fractional (<1), or >64 values do not crash or exceed batch.rs worker limits. Add unit tests in examples/tools/targets/test_proof_output.py and refresh lib/tests/costs.json. Verified with cargo test --lib (348/348), cargo test --test archive_tools --test induction --test inspect_diff --test lrat_wire --test scoped (6/6), test_proof_output.py (14/14), test_array_induction_native.py (1/1), test_upgrade_review.py (10/10), test_recipes.py (11/11), test_costs.py lint, test_script_inventory.py (8/8), test_architecture.py (6/6), and retired.py check.",
+      "log_sha256": "908bd5e56ffa719a09e8b5cc23ceacf730f6dbc66a60158980b170aaac565085"
     }
   ],
   "logs": {
@@ -115,10 +127,10 @@
       "gzip_bytes": 534040,
       "url": null
     },
-    "bb3dbf2e33cd4fb659cb8f08c5214247068ffea3ffe7311e67a7713094395da1": {
-      "bytes": 2055547,
-      "lines": 574,
-      "gzip_bytes": 546029,
+    "908bd5e56ffa719a09e8b5cc23ceacf730f6dbc66a60158980b170aaac565085": {
+      "bytes": 2823077,
+      "lines": 715,
+      "gzip_bytes": 759699,
       "url": null
     },
     "ef20de3f4fabaca33b847d749e95028d5fdb8cc9082d326d8c761c5eb8757194": {

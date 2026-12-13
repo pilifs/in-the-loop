@@ -126,20 +126,21 @@ impl Engine<'_> {
             }
         }
         let key = format!("{}#{}", member.owner, member.name);
-        if self.scope.cuts.contains(&key) {
+        let is_cut = self.scope.cuts.contains(&key);
+        if !is_cut && !self.scope.abstracts.contains(&key) { return None; }
+        if let Some(slot) = receiver_at {
+            match path.frames.last()?.stack.get(slot)? {
+                Val::R(None) => return Some(self.throw_class_only(path, "java/lang/NullPointerException")),
+                Val::R(Some(_)) => {}
+                _ => return Some(unsupported("boundary call has an unbound receiver")),
+            }
+        }
+        if is_cut {
             self.scope.visit(format!("{key}{}", member.descriptor));
             if self.scope.require_unreached {
                 return Some(unsupported(format!("cannot exclude a path to {key}{}", member.descriptor)));
             }
             return Some(Ok(Some(End::Returned)));
-        }
-        if !self.scope.abstracts.contains(&key) { return None; }
-        if let Some(slot) = receiver_at {
-            match path.frames.last()?.stack.get(slot)? {
-                Val::R(None) => return Some(self.throw_class_only(path, "java/lang/NullPointerException")),
-                Val::R(Some(_)) => {}
-                _ => return Some(unsupported("abstract call has an unbound receiver")),
-            }
         }
         let desc = match MethodDescriptor::parse(&member.descriptor) {
             Ok(desc) => desc,
@@ -194,6 +195,65 @@ mod tests {
             assert_eq!(outcome.verdict, verdict, "{:?}", outcome.problem);
         }
         assert!(scope.record()["symbolicVisits"]["foreign/Library#read()I"].as_u64().unwrap() >= 1);
+    }
+
+    #[test]
+    fn cut_on_null_receiver_throws_npe_without_visiting_cut() {
+        let key = ["foreign.Box#read".into()];
+        let cp = harness("(I)V", |c, w, fail| {
+            let box_cls = w.pool.class("foreign/Box");
+            let init = w.pool.method_ref("foreign/Box", "<init>", "()V");
+            let read = w.pool.method_ref("foreign/Box", "read", "()I");
+            let npe = w.pool.class("java/lang/NullPointerException");
+            let (start, end, caught, call) = (c.label(), c.label(), c.label(), c.label());
+            // When arg0 == 0, receiver is null; otherwise a freshly allocated foreign/Box.
+            c.op(0x01); c.store(Kind::Ref, 1);
+            c.load(Kind::Int, 0); c.if_zero(Cond::Eq, call);
+            c.op_u16(0xbb, box_cls); c.op(0x59); c.op_u16(0xb7, init); c.store(Kind::Ref, 1);
+            c.bind(call);
+            c.bind(start);
+            c.load(Kind::Ref, 1);
+            c.op_u16(0xb6, read);
+            c.op(0x57);
+            c.bind(end);
+            c.return_(None);
+            c.bind(caught);
+            c.op(0x57);
+            c.goto(fail);
+            c.handler(start, end, caught, Some(npe));
+        });
+        // Add an empty foreign/Box class with a default constructor so allocation succeeds.
+        let mut box_w = crate::classfile::writer::ClassWriter::new("foreign/Box");
+        box_w.default_constructor();
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(dir.path().join("foreign")).unwrap();
+        std::fs::write(dir.path().join("foreign/Box.class"), box_w.to_bytes()).unwrap();
+        let mut cp = cp;
+        cp.add(dir.path()).unwrap();
+
+        let scope = Scope::new(&key, &[], false).unwrap();
+        let outcome = scoped(&cp, &scope);
+        assert_eq!(outcome.verdict, Verdict::Violation, "{:?}", outcome.problem);
+
+        // When receiver is unconditionally null, --require-unreached must still raise NPE (no visit).
+        let null_only = harness("()V", |c, w, fail| {
+            let read = w.pool.method_ref("foreign/Box", "read", "()I");
+            let npe = w.pool.class("java/lang/NullPointerException");
+            let (start, end, caught) = (c.label(), c.label(), c.label());
+            c.bind(start);
+            c.op(0x01);
+            c.op_u16(0xb6, read);
+            c.op(0x57);
+            c.bind(end);
+            c.goto(fail);
+            c.bind(caught);
+            c.op(0x57);
+            c.handler(start, end, caught, Some(npe));
+        });
+        let strict = Scope::new(&key, &[], false).unwrap().require_unreached(true).unwrap();
+        let outcome = scoped(&null_only, &strict);
+        assert_eq!(outcome.verdict, Verdict::Verified, "{:?}", outcome.problem);
+        assert!(strict.record()["symbolicVisits"].as_object().unwrap().is_empty());
     }
 
     #[test]

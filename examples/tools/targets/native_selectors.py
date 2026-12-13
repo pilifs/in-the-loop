@@ -647,6 +647,14 @@ def evidence(folder, plan, roots=None):
     return sorted(accepted, key=lambda record: Path(record["record"]).parents[2].name)
 
 
+def _default_batch_jobs():
+    raw = (os.environ.get("VERIFY_CPUS") or "").strip()
+    try:
+        return max(1, min(64, int(float(raw)))) if raw else 1
+    except ValueError:
+        return 1
+
+
 def main(argv):
     import build
 
@@ -656,7 +664,7 @@ def main(argv):
     parser.add_argument("--checker-seconds", type=int, default=90)
     parser.add_argument("--first", type=int, help="check this selector first when the full guard admits it")
     parser.add_argument("--max-cases", type=int, default=finite_check.LIMIT)
-    parser.add_argument("--batch-jobs", type=int, default=int(os.environ.get("VERIFY_CPUS", "1").split(".")[0]))
+    parser.add_argument("--batch-jobs", type=int, default=_default_batch_jobs())
     a = parser.parse_args(argv)
     (folder,) = build.EXAMPLES.glob(a.example + "-*")
     example = build.load_example(folder)

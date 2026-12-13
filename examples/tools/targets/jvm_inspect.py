@@ -5,6 +5,7 @@ import json
 import mmap
 import os
 from pathlib import Path
+import re
 import subprocess
 
 from targets import runtime_jar as legacy
@@ -202,7 +203,7 @@ def type_references(data, target):
     if not row:
         return legacy.type_references(data, target)
     def names(kind, sep):
-        return sorted(m["name"]+sep+m["descriptor"] for m in row[kind] if "L"+target+";" in m["descriptor"])
+        return sorted(m["name"]+sep+m["descriptor"] for m in row[kind] if target in re.findall(r"L([^;]+);", m["descriptor"]))
     return dict(kinds=row["typeReferences"].get(target, []), methods=names("methods",""), fields=names("fields",":"))
 
 
