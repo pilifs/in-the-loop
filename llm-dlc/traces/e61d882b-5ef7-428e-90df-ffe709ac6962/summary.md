@@ -34505,6 +34505,12 @@ change `sqtxlxzzqson` · [log `696d8af17e67`](https://terminalvalue.net/raw-trac
 
 Jobs: 20261213-182722-resolve-a45c53fec010-recover-the-ant-bui. Each makes ready, once, what the jobs that wait for it asked for: a45c53fec010 for 20261213-174430-pr-lz4-java-181-39dc-pr-181-original-arch-536fec21, 20261213-181124-proof-follow-ups-2-r-lz4-71fdb3af, 20261213-181923-cross-read-lz4-java-releases-and-pr-181-2c418aabf3ba. Admitted by the watcher of the proof-follow-ups-2 run, which keeps the queue while the run is under way.
 
+### Record verification results for 4 job(s)
+
+change `oostmulloozz` · [log `696d8af17e67`](https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/696d8af17e67caf92056bb3015a206888c49a5425f9428c4da7995fcabbe880e.jsonl.gz)
+
+Outputs applied for 4 of the 4 job(s). 20261213-174430-pr-lz4-java-181-39dc-pr-181-original-arch-536fec21: passed: 1 passed step(s) in 0.2s, peak 13.9 MiB (estimated 2m00s, 1.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261213-181124-proof-follow-ups-2-r-lz4-71fdb3af: passed: 1 passed step(s) in 0.8s, peak 54.5 MiB (estimated 1m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261213-181923-cross-read-lz4-java-releases-and-pr-181-2c418aabf3ba: passed: 1 passed step(s) in 5.0s, peak 82.6 MiB (estimated 3m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261213-182722-resolve-a45c53fec010-recover-the-ant-bui: passed: 1 passed step(s) in 0.6s, peak 37.1 MiB (estimated 2m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the proof-follow-ups-2 run, which keeps the queue while the run is under way.
+
 ## Conversation
 
 Each prompt with the final reply to it, shortened where long. The [log](https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/696d8af17e67caf92056bb3015a206888c49a5425f9428c4da7995fcabbe880e.jsonl.gz) has every step in between: reasoning, tool calls and their results.
