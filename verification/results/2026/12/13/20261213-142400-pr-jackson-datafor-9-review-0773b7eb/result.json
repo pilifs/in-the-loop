@@ -1,0 +1,516 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261213-142400-pr-jackson-datafor-9-review-0773b7eb",
+  "title": "Review https://github.com/fasterxml/jackson-dataformats-binary/pull/905 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 45.7s, peak 869.4 MiB (estimated 10m00s, 6.0 GiB); 3 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/13/20261213-142400-pr-jackson-datafor-9-review-0773b7eb.json",
+    "sha256": "f36ae2ff24e87367e386656bf681b74d686de54f4e46b8964e517f46a6ce52dc",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261213-142400-pr-jackson-datafor-9-review-0773b7eb",
+      "title": "Review https://github.com/fasterxml/jackson-dataformats-binary/pull/905 on the pinned landed change",
+      "description": "Read independent Apache Avro messages through both Jackson defaults and the new opt-in",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm"
+        ]
+      },
+      "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+      "case": "pr-jackson-datafor-905-386311116a7c",
+      "batch": {
+        "id": "pr-jackson-datafor-905-386311116a7c-proof",
+        "row": "review",
+        "work": "0773b7ebb31a1a4b0f669d23ecbab9d4dfaa780d10d986cba5f2d7a73c41ec99"
+      },
+      "submitted": {
+        "at": "2026-12-13T14:24:00Z"
+      },
+      "needs": [
+        {
+          "readiness": "49ab5418b7bdd078fc64ecf1dbefe90c6117cf092f25107ddf1b43854b9fc0a3"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 3,
+        "memory": "6G",
+        "duration": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check registered project claims",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1 71a68e4079a74931eaa6651672d358124a17636f01f032e874421a718085c6c1",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/runs"
+      ],
+      "projectWork": {
+        "directory": "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1",
+        "key": "71a68e4079a74931eaa6651672d358124a17636f01f032e874421a718085c6c1",
+        "inputs": {
+          "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/comparison.json": "bfa7e377660551bb04cdea700e15a8d0237eb2419bfe212c0c5e755d58080907",
+          "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/plan.json": "fcdbb930c408df3f5ac9e3d7596713d6cc50ae666e0ed9f9a5d7493c72bcaa14",
+          "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/handoff.json": "41d90724bd04e3c77cf0021d226f10640e7a6e3c76d9a1a5a1641f70c9fc411e",
+          "llm-dlc/tools/project_worker.py": "38e4b5b4fd14f30c2be266b5d40af0ab4fb752ba6cc440f650641c58b1d475f2",
+          "llm-dlc/tools/project_evidence.py": "576163f04f2470ad824b71ad0d3fb0411ce8714604cb06231e76ade19d20f7ed",
+          "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+          "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+          "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+          "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+          "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+          "llm-dlc/tools/project_environment.py": "88e56a6a58c7401b65067c7be04ba8423ff159bb996f56c06bb940c35019d1d9",
+          "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+          "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/public/comparison.json": "ba12e57c3739453d01b91e21a57d0f329d61ca0cebb6bca83c839c9da54d06be",
+          "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/public/runtime.json": "bdd2533905bd1d34e16c3b5eccedefa8cfc62aae8def405e825e2ef839b86179",
+          "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/public/caller/PublicCaller.java": "1619d91f21a152f43e4edcbce6a9b8f575a611c207072c87b06d9f8f3c276f86",
+          "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/public/fixtures/concatenated.avro": "acdb5caeb9c7da0fd5607e0cc5147a50e31984b11f49b84c2a44888456bcb28f",
+          "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/public/fixtures/reader.avsc": "67195b5ba29e13471ae44ffba3d15eca59c69d7acc5fb4bf0a01c3d32ec190ed",
+          "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/public/fixtures/record-42.avro": "1e7845d6b46fe272e3bfb84e2c0539ae2bff378092e297f8729474567be83cf5",
+          "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/public/fixtures/record-7.avro": "c11f922f900df4b61e3fe073a625ad5ed510142f74e415f0dbf1f2208d828edc",
+          "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/public/fixtures/unframed.avro": "bf34cb6ab90549727dd22d6f2e9ad50b825872a8931c1a36854b54bd1d40d336",
+          "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/public/fixtures/writer.avsc": "78f842df0730dd1a4f705659ccc3a5acb956a6224c7859b5670298badd45fa91"
+        }
+      },
+      "format": 6
+    }
+  },
+  "sourceCommit": "b410c6f94002fa5483b4394ec5225a618d0e47c1",
+  "runnerRoles": {
+    "source": "b410c6f94002fa5483b4394ec5225a618d0e47c1",
+    "requiredLevel": 6,
+    "capabilities": [
+      "door.held.read",
+      "projectWork"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "785528091947f8888ad51a994a252e3aba841585",
+        "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "49ab5418b7bdd078fc64ecf1dbefe90c6117cf092f25107ddf1b43854b9fc0a3",
+          "bundleDigest": "eb5eec29e8edc7cd22a4c62e9c82a4c7e9fd1e7e5376ab72995c48c84bb49f16",
+          "resolvedBy": {
+            "job": "20261204-000632-resolve-49ab5418b7bd-jackson-dataformats",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "785528091947f8888ad51a994a252e3aba841585",
+        "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-13T14:28:27+00:00",
+  "finishedAt": "2026-12-13T14:29:32+00:00",
+  "wallSeconds": 65.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2931503,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+      "commit": "785528091947f8888ad51a994a252e3aba841585",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 2400.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 911679488,
+    "wallSeconds": 45.7,
+    "cpuSeconds": 56.7,
+    "memoryOfEstimate": 0.14,
+    "durationOfEstimate": 0.08
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1 71a68e4079a74931eaa6651672d358124a17636f01f032e874421a718085c6c1",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2400.0,
+      "cancelled": false,
+      "wallSeconds": 45.747,
+      "cpuSeconds": 56.739,
+      "cpuThrottledSeconds": 0.747,
+      "peakMemoryBytes": 911679488,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-registered-project-claim.log",
+        "lines": 271,
+        "bytes": 23742,
+        "sha256": "09286706267dfc989e840e51cd0d45f01ff000a94ab3a37efa44abac924b039e",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[INFO] --- surefire:3.6.1:test (default-test) @ jackson-dataformat-avro ---",
+        "[INFO] Tests are skipped.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ jackson-dataformat-avro ---",
+        "[INFO] Building jar: /tmp/project-proof-ipc3wwk7/build/.build-jackson-dataformats-binary-905-parent-xjw5b70z/tree/avro/target/jackson-dataformat-avro-3.4.0-SNAPSHOT.jar",
+        "[INFO] ",
+        "[INFO] --- site:4.0.0-M16:attach-descriptor (attach-descriptor) @ jackson-dataformat-avro ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.3:makeBom (default) @ jackson-dataformat-avro ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- gradle-module-metadata:1.2:gmm (default) @ jackson-dataformat-avro ---",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ jackson-dataformat-avro ---",
+        "[INFO] Wrote classpath file '/tmp/project-proof-ipc3wwk7/build/.build-jackson-dataformats-binary-905-parent-xjw5b70z/tree/avro/target/itl-runtime-classpath.txt'.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Jackson dataformats: Binary 3.4.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Jackson dataformats: Binary ........................ SUCCESS [  0.664 s]",
+        "[INFO] Jackson dataformat: Avro ........................... SUCCESS [  3.829 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  5.149 s",
+        "[INFO] Finished at: 2026-12-13T14:29:28Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"jackson-dataformats-binary-905\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": false, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {",
+        "binding control on jackson-dataformat-avro-3.4.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with tools/jackson/dataformat/avro/AvroReadFeature.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 6",
+        "pins parent wire {'return': 'feature absent'}",
+        "pins parent single {'return': 'feature absent'}",
+        "pins parent default {'return': '1aedafb33a8308fc 10 [-98, 574, -3714, -28158938, 7, -98, 574, -3714, -28158938, 42] EOF'}",
+        "pins parent raw {'return': '-98'}",
+        "pins fix wire {'return': '1aedafb33a8308fc 2 [7, 42] EOF'}",
+        "pins fix single {'return': '1aedafb33a8308fc 1 [7] EOF'}",
+        "pins fix default {'return': '1aedafb33a8308fc 10 [-98, 574, -3714, -28158938, 7, -98, 574, -3714, -28158938, 42] EOF'}",
+        "pins fix raw {'return': '-98'}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/runs/20261213-142400-pr-jackson-datafor-9-review-0773b7eb/execution.json",
+      "change": "added",
+      "bytes": 9036,
+      "sha256": "81dc5173c3fcb03853b1cc3c8d0eed4a5affdd11214eb9b259882da976099d2b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/runs/20261213-142400-pr-jackson-datafor-9-review-0773b7eb/observations.json",
+      "change": "added",
+      "bytes": 2927,
+      "sha256": "6eabc6413ae2e6410f689483789446644fab3216d92527870f2c5e3067129726",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/runs/20261213-142400-pr-jackson-datafor-9-review-0773b7eb/runtime.json",
+      "change": "added",
+      "bytes": 3170,
+      "sha256": "bdd2533905bd1d34e16c3b5eccedefa8cfc62aae8def405e825e2ef839b86179",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-13T14:30:59+00:00",
+    "applied": [
+      "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/runs/20261213-142400-pr-jackson-datafor-9-review-0773b7eb/execution.json",
+      "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/runs/20261213-142400-pr-jackson-datafor-9-review-0773b7eb/observations.json",
+      "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/runs/20261213-142400-pr-jackson-datafor-9-review-0773b7eb/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "3c3c3ea39f593eae10960b1fdbb6c1dbe2bdf23a939bcca2e2416c79575235d2",
+    "disk": {
+      "resultBytes": 73728,
+      "retainedBytes": 3433975808
+    }
+  },
+  "attempt": {
+    "id": "20261213-142400-pr-jackson-datafor-9-review-0773b7eb.001.822c40",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261213-142400-pr-jackson-datafor-9-review-0773b7eb/001-822c40",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "49ab5418b7bdd078fc64ecf1dbefe90c6117cf092f25107ddf1b43854b9fc0a3",
+      "view": "/srv/in-the-loop/proof-data/work/20261213-142400-pr-jackson-datafor-9-review-0773b7eb/20261213-142400-pr-jackson-datafor-9-review-0773b7eb.001.822c40/readiness/49ab5418b7bdd078",
+      "env": "PCR_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261213-142400-pr-jackson-datafor-9-review-0773b7eb/20261213-142400-pr-jackson-datafor-9-review-0773b7eb.001.822c40/readiness/49ab5418b7bdd078/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261213-142400-pr-jackson-datafor-9-review-0773b7eb/20261213-142400-pr-jackson-datafor-9-review-0773b7eb.001.822c40/readiness/49ab5418b7bdd078/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261213-142400-pr-jackson-datafor-9-review-0773b7eb/20261213-142400-pr-jackson-datafor-9-review-0773b7eb.001.822c40/readiness/49ab5418b7bdd078/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "eb5eec29e8edc7cd22a4c62e9c82a4c7e9fd1e7e5376ab72995c48c84bb49f16",
+      "receiptAt": "2026-12-04T00:09:09+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/jackson-dataformats-binary.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        },
+        {
+          "path": "/home/filip/.cache/in-the-loop/readiness/produced/6766416eebf07d246358e2fe4c32de2ab30f0d956c4b0e64ddffc42e28572625",
+          "verified": true,
+          "sha256": "6766416eebf07d246358e2fe4c32de2ab30f0d956c4b0e64ddffc42e28572625",
+          "files": 12,
+          "bytes": 2857081
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261204-000632-resolve-49ab5418b7bd-jackson-dataformats",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 18.9,
+  "declared": [
+    {
+      "path": "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 3
+      },
+      "producer": "20261213-142400-pr-jackson-datafor-9-review-0773b7eb.001.822c40"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 267.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 65.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 18.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 45.7,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 56.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 45.7
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-13T14:27:20+00:00",
+      "seenAt": "2026-12-13T14:28:25+00:00",
+      "admittedAt": "2026-12-13T14:28:27+00:00",
+      "startedAt": "2026-12-13T14:28:27+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 65.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261213T142932Z-022407b657950d91",
+      "outputs": "20261213T142932Z-05866112054a2b32",
+      "diff": "20261213T142932Z-090357e75298b872"
+    }
+  },
+  "storage": {
+    "allocation": "20261213-142400-pr-jackson-datafor-9-review-0773b7eb.001.822c40",
+    "generation": "c10687e8b22369f41128f885b61f2174",
+    "access": "ordinary",
+    "review": {
+      "members": 76,
+      "bytes": 2218249,
+      "allocation": "35100c14eb027692d480ec0f9ec5bb21",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 324959055872,
+    "peakBytes": 3659206656,
+    "endBytes": 3433951232,
+    "retainedBytes": 3433951232,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 24576,
+        "bytes": 24576,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3659182080,
+        "bytes": 3433926656,
+        "inodes": 139730
+      }
+    }
+  }
+}

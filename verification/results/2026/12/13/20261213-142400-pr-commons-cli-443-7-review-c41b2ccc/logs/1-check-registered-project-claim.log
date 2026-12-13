@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/srv/in-the-loop/proof-data/work/20261213-142400-pr-commons-cli-443-7-review-c41b2ccc/20261213-142400-pr-commons-cli-443-7-review-c41b2ccc.001.75f20e/work/llm-dlc/tools/project_worker.py", line 436, in <module>
+    main(location)
+    ~~~~^^^^^^^^^^
+  File "/srv/in-the-loop/proof-data/work/20261213-142400-pr-commons-cli-443-7-review-c41b2ccc/20261213-142400-pr-commons-cli-443-7-review-c41b2ccc.001.75f20e/work/llm-dlc/tools/project_worker.py", line 422, in main
+    worker(plan, handoff, task, asset, out, Path(tmp), result)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/in-the-loop/proof-data/work/20261213-142400-pr-commons-cli-443-7-review-c41b2ccc/20261213-142400-pr-commons-cli-443-7-review-c41b2ccc.001.75f20e/work/llm-dlc/tools/project_worker.py", line 161, in run_public
+    kept, jars, changes = rebuilt(handoff, task, work, plan["route"].get("attestFreshBuild", manifests == {"parent", "fix"}))
+                          ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/in-the-loop/proof-data/work/20261213-142400-pr-commons-cli-443-7-review-c41b2ccc/20261213-142400-pr-commons-cli-443-7-review-c41b2ccc.001.75f20e/work/llm-dlc/tools/project_worker.py", line 65, in rebuilt
+    check_reads(operation)
+    ~~~~~~~~~~~^^^^^^^^^^^
+  File "/srv/in-the-loop/proof-data/work/20261213-142400-pr-commons-cli-443-7-review-c41b2ccc/20261213-142400-pr-commons-cli-443-7-review-c41b2ccc.001.75f20e/work/jobs/readiness.py", line 385, in check_reads
+    raise Withheld("base", "absent", f"what the operation says its task reads is not on this runner: {', '.join(str(Path(p).expanduser()) for p in gone)}")
+readiness.Withheld: what the operation says its task reads is not on this runner: /run/itl-home/.cache/in-the-loop/git-mirrors/commons-cli.git, /run/itl-home/.sdkman/candidates/java/21.0.13.0+9-tem

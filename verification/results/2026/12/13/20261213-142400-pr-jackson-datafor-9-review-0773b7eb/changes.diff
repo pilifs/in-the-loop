@@ -1,0 +1,409 @@
+--- /dev/null
++++ b/verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/runs/20261213-142400-pr-jackson-datafor-9-review-0773b7eb/execution.json
+@@ -0,0 +1,254 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/fasterxml/jackson-dataformats-binary/pull/905",
++  "revisions": {
++    "parent": "bf62063ba958ab87da720d80b207988b9d054572",
++    "fix": "fc173b57683278d55aadaef7a1e8b8e0ebdf9abc"
++  },
++  "job": "20261213-142400-pr-jackson-datafor-9-review-0773b7eb",
++  "planSha256": "fcdbb930c408df3f5ac9e3d7596713d6cc50ae666e0ed9f9a5d7493c72bcaa14",
++  "handoffSha256": "41d90724bd04e3c77cf0021d226f10640e7a6e3c76d9a1a5a1641f70c9fc411e",
++  "rows": [
++    {
++      "claim": "wire",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "feature absent"
++      }
++    },
++    {
++      "claim": "single",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "feature absent"
++      }
++    },
++    {
++      "claim": "default",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "1aedafb33a8308fc 10 [-98, 574, -3714, -28158938, 7, -98, 574, -3714, -28158938, 42] EOF"
++      }
++    },
++    {
++      "claim": "raw",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "-98"
++      }
++    },
++    {
++      "claim": "wire",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "1aedafb33a8308fc 2 [7, 42] EOF"
++      }
++    },
++    {
++      "claim": "single",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "1aedafb33a8308fc 1 [7] EOF"
++      }
++    },
++    {
++      "claim": "default",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "1aedafb33a8308fc 10 [-98, 574, -3714, -28158938, 7, -98, 574, -3714, -28158938, 42] EOF"
++      }
++    },
++    {
++      "claim": "raw",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "-98"
++      }
++    }
++  ],
++  "roleAdmission": {
++    "eligible": [
++      "wire",
++      "single",
++      "default",
++      "raw"
++    ],
++    "blocked": {},
++    "prepared": {
++      "compile": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++        },
++        "resolved": {
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++        },
++        "receiptKey": "49ab5418b7bdd078fc64ecf1dbefe90c6117cf092f25107ddf1b43854b9fc0a3",
++        "jobReceiptSha256": "52db3a0ff90e9f0e5084af565fee15f61a46baf4b4effcd77852312c5ea60f85",
++        "revisions": {
++          "parent": "bf62063ba958ab87da720d80b207988b9d054572",
++          "fix": "fc173b57683278d55aadaef7a1e8b8e0ebdf9abc"
++        }
++      },
++      "observation": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++        },
++        "resolved": {
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++        },
++        "receiptKey": "49ab5418b7bdd078fc64ecf1dbefe90c6117cf092f25107ddf1b43854b9fc0a3",
++        "jobReceiptSha256": "52db3a0ff90e9f0e5084af565fee15f61a46baf4b4effcd77852312c5ea60f85",
++        "revisions": {
++          "parent": "bf62063ba958ab87da720d80b207988b9d054572",
++          "fix": "fc173b57683278d55aadaef7a1e8b8e0ebdf9abc"
++        }
++      }
++    },
++    "roleStops": {}
++  },
++  "measurement": {
++    "schema": "project-measurement/v1",
++    "key": "36c051cdb1f3a55e70a8ed8107b53476deaaac0cbf21d3dd97d994ab24193708",
++    "fields": {
++      "plan": "06b69bc9b84a3c1c975c2d1403f74ce50d1c5f6cb45c213df245c2494df8afaa",
++      "handoff": "5f8d7e10232632f9fc0bb7d6e3ca5bb2e8abf72704fae137730a5ec2113ba3d0",
++      "jdk": "f642a1d96f0205454e4a3b7e54d29c411cafba122776421056f082b22b9e27ee",
++      "orderedClasspaths": "3a263eedd4f5f90f187d765bbe2b42941882f86d08f2664111a9d520cee02510",
++      "caller": "9c651b05231224443a69cd0dc1c55badb117cd2424a59573a1fad1d08c7abfef",
++      "inputs": "6bc547bfddb6d4494d34c5e47f47e8f5786f237d27b2d2a303b72577656d21b0",
++      "runtime": "6677cc936275ea5d9ce1d391bd7d1370caeb4b2c8ef8cb1696fbeb42d750db74",
++      "classOrigins": "9488f2e68a48bca71c8542fe60783f27c5def269549ae8e243c260972f90a881",
++      "measurement": "34aaf848ed16e8d1a521414852e5d3bcfb62b2d3fd658fde5a5627e4995dbb10"
++    },
++    "records": {
++      "observations.json": "6eabc6413ae2e6410f689483789446644fab3216d92527870f2c5e3067129726",
++      "runtime.json": "bdd2533905bd1d34e16c3b5eccedefa8cfc62aae8def405e825e2ef839b86179"
++    }
++  },
++  "classpath": {
++    "pins": {
++      "fix": [
++        {
++          "file": "fix/jackson-dataformat-avro-3.4.0-SNAPSHOT.jar",
++          "sha256": "6e93bff6e20162c89849211ecefd083586e6e945e9b085412c2edbac0cbb2eda"
++        },
++        {
++          "file": "dependencies/jackson-annotations-2.24-SNAPSHOT.jar",
++          "sha256": "a4a1601357fee912f2e2991d615d6b17ea959d00816d22cc370ff53353148c9b"
++        },
++        {
++          "file": "dependencies/jackson-core-3.4.0-SNAPSHOT.jar",
++          "sha256": "3edd6817dbaeb674b7fdce990c57e8d29efa8b109242201a60d575d1f3a772a1"
++        },
++        {
++          "file": "dependencies/jackson-databind-3.4.0-SNAPSHOT.jar",
++          "sha256": "2f96c8f8bf458dab6551525f3f26dcac6d7b2f1ce12f046f8179a4161390e2e2"
++        },
++        {
++          "file": "dependencies/avro-1.12.2.jar",
++          "sha256": "6522e2a146b859ad158bb024dcc3b0bc826680794a2523b0881dafcbd59ce2df"
++        },
++        {
++          "file": "dependencies/jackson-core-2.22.1.jar",
++          "sha256": "941ff029bcdb93e83d209ce516c1a7fb8bbac07d0a2fa122f5bf194b2cd7b4f4"
++        },
++        {
++          "file": "dependencies/jackson-databind-2.22.1.jar",
++          "sha256": "7dcd7e53bec1f56c7ad278bd1ca0840bebcc595d61ce44d6a8439abb75b965b2"
++        },
++        {
++          "file": "dependencies/commons-compress-1.28.0.jar",
++          "sha256": "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca"
++        },
++        {
++          "file": "dependencies/commons-codec-1.19.0.jar",
++          "sha256": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f"
++        },
++        {
++          "file": "dependencies/commons-io-2.20.0.jar",
++          "sha256": "df90bba0fe3cb586b7f164e78fe8f8f4da3f2dd5c27fa645f888100ccc25dd72"
++        },
++        {
++          "file": "dependencies/commons-lang3-3.18.0.jar",
++          "sha256": "4eeeae8d20c078abb64b015ec158add383ac581571cddc45c68f0c9ae0230720"
++        },
++        {
++          "file": "dependencies/slf4j-api-2.0.18.jar",
++          "sha256": "44508fd1576500688c790b190acdd16fec4f8c79a3e0b900afd70503cf055f55"
++        }
++      ],
++      "parent": [
++        {
++          "file": "parent/jackson-dataformat-avro-3.4.0-SNAPSHOT.jar",
++          "sha256": "0dd18f4522d1b6f59ccee67397569d566d9219b82fa8b891eafc655024144adc"
++        },
++        {
++          "file": "dependencies/jackson-annotations-2.24-SNAPSHOT.jar",
++          "sha256": "a4a1601357fee912f2e2991d615d6b17ea959d00816d22cc370ff53353148c9b"
++        },
++        {
++          "file": "dependencies/jackson-core-3.4.0-SNAPSHOT.jar",
++          "sha256": "3edd6817dbaeb674b7fdce990c57e8d29efa8b109242201a60d575d1f3a772a1"
++        },
++        {
++          "file": "dependencies/jackson-databind-3.4.0-SNAPSHOT.jar",
++          "sha256": "2f96c8f8bf458dab6551525f3f26dcac6d7b2f1ce12f046f8179a4161390e2e2"
++        },
++        {
++          "file": "dependencies/avro-1.12.2.jar",
++          "sha256": "6522e2a146b859ad158bb024dcc3b0bc826680794a2523b0881dafcbd59ce2df"
++        },
++        {
++          "file": "dependencies/jackson-core-2.22.1.jar",
++          "sha256": "941ff029bcdb93e83d209ce516c1a7fb8bbac07d0a2fa122f5bf194b2cd7b4f4"
++        },
++        {
++          "file": "dependencies/jackson-databind-2.22.1.jar",
++          "sha256": "7dcd7e53bec1f56c7ad278bd1ca0840bebcc595d61ce44d6a8439abb75b965b2"
++        },
++        {
++          "file": "dependencies/commons-compress-1.28.0.jar",
++          "sha256": "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca"
++        },
++        {
++          "file": "dependencies/commons-codec-1.19.0.jar",
++          "sha256": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f"
++        },
++        {
++          "file": "dependencies/commons-io-2.20.0.jar",
++          "sha256": "df90bba0fe3cb586b7f164e78fe8f8f4da3f2dd5c27fa645f888100ccc25dd72"
++        },
++        {
++          "file": "dependencies/commons-lang3-3.18.0.jar",
++          "sha256": "4eeeae8d20c078abb64b015ec158add383ac581571cddc45c68f0c9ae0230720"
++        },
++        {
++          "file": "dependencies/slf4j-api-2.0.18.jar",
++          "sha256": "44508fd1576500688c790b190acdd16fec4f8c79a3e0b900afd70503cf055f55"
++        }
++      ]
++    }
++  },
++  "observations": "observations.json",
++  "jdk": "21.0.13"
++}
+--- /dev/null
++++ b/verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/runs/20261213-142400-pr-jackson-datafor-9-review-0773b7eb/observations.json
+@@ -0,0 +1,89 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "ba12e57c3739453d01b91e21a57d0f329d61ca0cebb6bca83c839c9da54d06be",
++  "runtimeSha256": "bdd2533905bd1d34e16c3b5eccedefa8cfc62aae8def405e825e2ef839b86179",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "1619d91f21a152f43e4edcbce6a9b8f575a611c207072c87b06d9f8f3c276f86",
++    "fixtures/concatenated.avro": "acdb5caeb9c7da0fd5607e0cc5147a50e31984b11f49b84c2a44888456bcb28f",
++    "fixtures/reader.avsc": "67195b5ba29e13471ae44ffba3d15eca59c69d7acc5fb4bf0a01c3d32ec190ed",
++    "fixtures/record-42.avro": "1e7845d6b46fe272e3bfb84e2c0539ae2bff378092e297f8729474567be83cf5",
++    "fixtures/record-7.avro": "c11f922f900df4b61e3fe073a625ad5ed510142f74e415f0dbf1f2208d828edc",
++    "fixtures/unframed.avro": "bf34cb6ab90549727dd22d6f2e9ad50b825872a8931c1a36854b54bd1d40d336",
++    "fixtures/writer.avsc": "78f842df0730dd1a4f705659ccc3a5acb956a6224c7859b5670298badd45fa91"
++  },
++  "deployments": {
++    "pins": {
++      "callerClasses": {
++        "PublicCaller.class": "3c23797fc14717507d6fcfaaa5de23bfcfbac409016768e15e0b119e23f107f6",
++        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "wire",
++          "outcome": {
++            "return": "feature absent"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "single",
++          "outcome": {
++            "return": "feature absent"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "default",
++          "outcome": {
++            "return": "1aedafb33a8308fc 10 [-98, 574, -3714, -28158938, 7, -98, 574, -3714, -28158938, 42] EOF"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "raw",
++          "outcome": {
++            "return": "-98"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "wire",
++          "outcome": {
++            "return": "1aedafb33a8308fc 2 [7, 42] EOF"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "single",
++          "outcome": {
++            "return": "1aedafb33a8308fc 1 [7] EOF"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "default",
++          "outcome": {
++            "return": "1aedafb33a8308fc 10 [-98, 574, -3714, -28158938, 7, -98, 574, -3714, -28158938, 42] EOF"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "raw",
++          "outcome": {
++            "return": "-98"
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/assessments/backlog-13-v1/runs/20261213-142400-pr-jackson-datafor-9-review-0773b7eb/runtime.json
+@@ -0,0 +1,57 @@
++{
++  "cache": "prepared",
++  "jdk": "21.0.13.0+9-tem",
++  "jdkReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
++  "sha256": {
++    "fix/jackson-dataformat-avro-3.4.0-SNAPSHOT.jar": "6e93bff6e20162c89849211ecefd083586e6e945e9b085412c2edbac0cbb2eda",
++    "dependencies/jackson-annotations-2.24-SNAPSHOT.jar": "a4a1601357fee912f2e2991d615d6b17ea959d00816d22cc370ff53353148c9b",
++    "dependencies/jackson-core-3.4.0-SNAPSHOT.jar": "3edd6817dbaeb674b7fdce990c57e8d29efa8b109242201a60d575d1f3a772a1",
++    "dependencies/jackson-databind-3.4.0-SNAPSHOT.jar": "2f96c8f8bf458dab6551525f3f26dcac6d7b2f1ce12f046f8179a4161390e2e2",
++    "dependencies/avro-1.12.2.jar": "6522e2a146b859ad158bb024dcc3b0bc826680794a2523b0881dafcbd59ce2df",
++    "dependencies/jackson-core-2.22.1.jar": "941ff029bcdb93e83d209ce516c1a7fb8bbac07d0a2fa122f5bf194b2cd7b4f4",
++    "dependencies/jackson-databind-2.22.1.jar": "7dcd7e53bec1f56c7ad278bd1ca0840bebcc595d61ce44d6a8439abb75b965b2",
++    "dependencies/commons-compress-1.28.0.jar": "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca",
++    "dependencies/commons-codec-1.19.0.jar": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f",
++    "dependencies/commons-io-2.20.0.jar": "df90bba0fe3cb586b7f164e78fe8f8f4da3f2dd5c27fa645f888100ccc25dd72",
++    "dependencies/commons-lang3-3.18.0.jar": "4eeeae8d20c078abb64b015ec158add383ac581571cddc45c68f0c9ae0230720",
++    "dependencies/slf4j-api-2.0.18.jar": "44508fd1576500688c790b190acdd16fec4f8c79a3e0b900afd70503cf055f55",
++    "parent/jackson-dataformat-avro-3.4.0-SNAPSHOT.jar": "0dd18f4522d1b6f59ccee67397569d566d9219b82fa8b891eafc655024144adc"
++  },
++  "deployments": {
++    "pins": {
++      "classpath": {
++        "fix": [
++          "fix/jackson-dataformat-avro-3.4.0-SNAPSHOT.jar",
++          "dependencies/jackson-annotations-2.24-SNAPSHOT.jar",
++          "dependencies/jackson-core-3.4.0-SNAPSHOT.jar",
++          "dependencies/jackson-databind-3.4.0-SNAPSHOT.jar",
++          "dependencies/avro-1.12.2.jar",
++          "dependencies/jackson-core-2.22.1.jar",
++          "dependencies/jackson-databind-2.22.1.jar",
++          "dependencies/commons-compress-1.28.0.jar",
++          "dependencies/commons-codec-1.19.0.jar",
++          "dependencies/commons-io-2.20.0.jar",
++          "dependencies/commons-lang3-3.18.0.jar",
++          "dependencies/slf4j-api-2.0.18.jar"
++        ],
++        "parent": [
++          "parent/jackson-dataformat-avro-3.4.0-SNAPSHOT.jar",
++          "dependencies/jackson-annotations-2.24-SNAPSHOT.jar",
++          "dependencies/jackson-core-3.4.0-SNAPSHOT.jar",
++          "dependencies/jackson-databind-3.4.0-SNAPSHOT.jar",
++          "dependencies/avro-1.12.2.jar",
++          "dependencies/jackson-core-2.22.1.jar",
++          "dependencies/jackson-databind-2.22.1.jar",
++          "dependencies/commons-compress-1.28.0.jar",
++          "dependencies/commons-codec-1.19.0.jar",
++          "dependencies/commons-io-2.20.0.jar",
++          "dependencies/commons-lang3-3.18.0.jar",
++          "dependencies/slf4j-api-2.0.18.jar"
++        ]
++      },
++      "providers": {
++        "tools.jackson.dataformat.avro.AvroMapper": 0
++      }
++    }
++  }
++}
