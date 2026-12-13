@@ -13,6 +13,14 @@
     "entry": 31
    }
   },
+  "RC-211eda77b2": {
+   "at": "2026-12-13",
+   "by": "proof-follow-ups-2",
+   "classification": "regression",
+   "evidence": "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/evidence-notes.md",
+   "observedSha256": "325a4b95b69f3f6df393533d70d70ee95dd49805988b79f7a559f801185cecac",
+   "why": "One compatibility defect in the unmerged proposal only. The default reader and the explicit-decompressor overload expect ba2acfb9 for byte 00 but the default writer preserves 0a2acfb9. The boolean reader accepts the same bytes. One close suffices. The two J17 histories reproduce with one byte per stream, equally on JNI and Java-only loaders. Both published controls and the base round-trip. Kept as a VF-065 candidate because the head never shipped."
+  },
   "RC-2459a9c1ba": {
    "register": {
     "finding": "VF-065",
@@ -77,6 +85,14 @@
     "entry": 30
    }
   },
+  "RC-c9f9c9e734": {
+   "at": "2026-12-13",
+   "by": "proof-follow-ups-2",
+   "classification": "regression",
+   "evidence": "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/evidence-notes.md",
+   "observedSha256": "325a4b95b69f3f6df393533d70d70ee95dd49805988b79f7a559f801185cecac",
+   "why": "One compatibility defect in the unmerged proposal only. The default reader and the explicit-decompressor overload expect ba2acfb9 for byte 00 but the default writer preserves 0a2acfb9. The boolean reader accepts the same bytes. One close suffices. The two J17 histories reproduce with one byte per stream, equally on JNI and Java-only loaders. Both published controls and the base round-trip. Kept as a VF-065 candidate because the head never shipped."
+  },
   "RC-cb2cb5ff15": {
    "classification": "artefact",
    "why": "All three claims of the first assessment, the control among them, threw RuntimeException on both revisions. The later assessment processor-path-1 registers that failure as a missing-dependency control (the processor path without org.jspecify's annotations: RuntimeException caused by NoClassDefFoundError) and observes it on both revisions, while with the path complete the same histories return their values. The failure was the deployment's, not the change's. The first run kept no cause chain, so this rests on the later assessment reproducing it.",
@@ -84,6 +100,22 @@
    "at": "2026-12-04",
    "observedSha256": "c7a80e8d2af4301c4561a3db646cf62e473db2cd0ca87be505f36d2f5c9ce16d",
    "evidence": "verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/assessments/processor-path-1/review.md"
+  },
+  "RC-dbd43d3cf7": {
+   "at": "2026-12-13",
+   "by": "proof-follow-ups-2",
+   "classification": "regression",
+   "evidence": "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/evidence-notes.md",
+   "observedSha256": "325a4b95b69f3f6df393533d70d70ee95dd49805988b79f7a559f801185cecac",
+   "why": "One compatibility defect in the unmerged proposal only. The default reader and the explicit-decompressor overload expect ba2acfb9 for byte 00 but the default writer preserves 0a2acfb9. The boolean reader accepts the same bytes. One close suffices. The two J17 histories reproduce with one byte per stream, equally on JNI and Java-only loaders. Both published controls and the base round-trip. Kept as a VF-065 candidate because the head never shipped."
+  },
+  "RC-e6be72bb89": {
+   "at": "2026-12-13",
+   "by": "proof-follow-ups-2",
+   "classification": "regression",
+   "evidence": "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/evidence-notes.md",
+   "observedSha256": "325a4b95b69f3f6df393533d70d70ee95dd49805988b79f7a559f801185cecac",
+   "why": "One compatibility defect in the unmerged proposal only. The default reader and the explicit-decompressor overload expect ba2acfb9 for byte 00 but the default writer preserves 0a2acfb9. The boolean reader accepts the same bytes. One close suffices. The two J17 histories reproduce with one byte per stream, equally on JNI and Java-only loaders. Both published controls and the base round-trip. Kept as a VF-065 candidate because the head never shipped."
   },
   "RC-ec0cc6d6f6": {
    "at": "2026-12-13",

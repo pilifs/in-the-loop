@@ -6,7 +6,7 @@ A candidate is something a review found beyond the pull request's own question: 
 
 To record what a candidate is: `python3 llm-dlc/tools/review_candidates.py classify ID --as KIND --why TEXT [--evidence LINK] [--entry N]`, where KIND is one of `regression` (a regression introduced by the change), `left-in-place` (a defect the pull request left in place), `artefact` (a harness or fixture artefact), `intended` (intended behaviour), `question` (a question for the maintainers), and `--entry N` names the entry of VF-065 that holds it. An entry of VF-065 that cites a candidate's id is recognised without the command.
 
-**137 candidates** from 75 reviews of 68 pull requests: 34 regression candidate(s) on a merged revision, 86 more to classify, 4 classified, 9 in the register, 4 registered prediction(s) that nothing observed.
+**137 candidates** from 75 reviews of 68 pull requests: 34 regression candidate(s) on a merged revision, 82 more to classify, 8 classified, 9 in the register, 4 registered prediction(s) that nothing observed.
 
 ## Regression candidates on a merged revision
 
@@ -397,24 +397,8 @@ Nobody has decided what these are.
   Parent `fc5636b379e5` was not observed. Merge `7e3ab5252ed3` returned `second-call=IllegalStateException future=none available=0,0 owners-after-W1-returns=none events=F,P,P | queued[W1=pending available=0 events=] onComplete->threw(IllegalStateException,the listener's own)[W1=pending available=1 events=F] seco…`.
   [Review](projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/review.md#remaining-defect--x415) · [Evidence](projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/async-entry-on-parent.json) · [Evidence](projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/observations.json)
 
-### Changed by a submitted revision that has not landed (5)
+### Changed by a submitted revision that has not landed (1)
 
-- <a id="rc-211eda77b2"></a>**`RC-211eda77b2`** · [lz4/lz4-java #181](https://github.com/lz4/lz4-java/pull/181) · `round-trip` (Remaining defect) · registered as a defect; the two revisions differ
-  The submitted default reader rejects the valid output of its own default writer after one close.
-  Parent `a9c1b3a7d511` returned `0a2acfb9,equal:1`. Submitted revision `d0106013a0e2` returned `0a2acfb9,Stream is corrupted@261`.
-  [Review](projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/review.md#remaining-defect--round-trip) · [Evidence](projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/runs/20261213-174430-pr-lz4-java-181-39dc-review-282253d0/observations.json)
-- <a id="rc-dbd43d3cf7"></a>**`RC-dbd43d3cf7`** · [lz4/lz4-java #181](https://github.com/lz4/lz4-java/pull/181) · `double-close` (Remaining defect) · registered as a defect; the two revisions differ
-  The same valid block fails after closing the writer twice.
-  Parent `a9c1b3a7d511` returned `0a2acfb9,equal:1`. Submitted revision `d0106013a0e2` returned `0a2acfb9,Stream is corrupted@261`.
-  [Review](projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/review.md#remaining-defect--double-close) · [Evidence](projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/runs/20261213-174430-pr-lz4-java-181-39dc-review-282253d0/observations.json)
-- <a id="rc-e6be72bb89"></a>**`RC-e6be72bb89`** · [lz4/lz4-java #181](https://github.com/lz4/lz4-java/pull/181) · `concatenated` (Remaining defect) · registered as a defect; the two revisions differ
-  The default reader should return the first byte and EOF. It rejects the first stream before reaching the second.
-  Parent `a9c1b3a7d511` returned `0a2acfb9,equal:1`. Submitted revision `d0106013a0e2` returned `0a2acfb9,Stream is corrupted@261`.
-  [Review](projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/review.md#remaining-defect--concatenated) · [Evidence](projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/runs/20261213-174430-pr-lz4-java-181-39dc-review-282253d0/observations.json)
-- <a id="rc-c9f9c9e734"></a>**`RC-c9f9c9e734`** · [lz4/lz4-java #181](https://github.com/lz4/lz4-java/pull/181) · `decompressor` (Remaining defect) · registered as a defect; the two revisions differ
-  The overload taking a safe decompressor makes the same checksum rejection.
-  Parent `a9c1b3a7d511` returned `0a2acfb9,equal:1`. Submitted revision `d0106013a0e2` returned `0a2acfb9,Stream is corrupted@261`.
-  [Review](projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/review.md#remaining-defect--decompressor) · [Evidence](projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/runs/20261213-174430-pr-lz4-java-181-39dc-review-282253d0/observations.json)
 - <a id="rc-f9513f7408"></a>**`RC-f9513f7408`** · [https://github.com/pilifs/in-the-loop/tree/0682e7c7e6f84df7062848ae2a5fbc3cfcd5f04f/examples/341-utf8-chunk-boundaries](https://github.com/pilifs/in-the-loop/tree/0682e7c7e6f84df7062848ae2a5fbc3cfcd5f04f/examples/341-utf8-chunk-boundaries) · `units-separate` (Remaining defect) · registered as a defect; the two revisions differ
   The stream sibling keeps 00e9; separate yields fffdfffd at code 3, EOF true on both.
   Parent `0682e7c7e6f8` gave `00e9`. Submitted revision `0682e7c7e6f8` gave `fffdfffd`.
@@ -496,6 +480,29 @@ Nobody has decided what these are.
 ## Classified
 
 Somebody has decided what these are, and none is in the register.
+
+### A regression introduced by the change (4)
+
+- <a id="rc-211eda77b2"></a>**`RC-211eda77b2`** · [lz4/lz4-java #181](https://github.com/lz4/lz4-java/pull/181) · `round-trip` (Remaining defect) · registered as a defect; the two revisions differ
+  The submitted default reader rejects the valid output of its own default writer after one close.
+  Parent `a9c1b3a7d511` returned `0a2acfb9,equal:1`. Submitted revision `d0106013a0e2` returned `0a2acfb9,Stream is corrupted@261`.
+  [Review](projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/review.md#remaining-defect--round-trip) · [Evidence](projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/runs/20261213-174430-pr-lz4-java-181-39dc-review-282253d0/observations.json)
+  Classified **a regression introduced by the change** by proof-follow-ups-2, 2026-12-13: One compatibility defect in the unmerged proposal only. The default reader and the explicit-decompressor overload expect ba2acfb9 for byte 00 but the default writer preserves 0a2acfb9. The boolean reader accepts the same bytes. One close suffices. The two J17 histories reproduce with one byte per stream, equally on JNI and Java-only loaders. Both published controls and the base round-trip. Kept as a VF-065 candidate because the head never shipped. [Evidence](projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/evidence-notes.md)
+- <a id="rc-dbd43d3cf7"></a>**`RC-dbd43d3cf7`** · [lz4/lz4-java #181](https://github.com/lz4/lz4-java/pull/181) · `double-close` (Remaining defect) · registered as a defect; the two revisions differ
+  The same valid block fails after closing the writer twice.
+  Parent `a9c1b3a7d511` returned `0a2acfb9,equal:1`. Submitted revision `d0106013a0e2` returned `0a2acfb9,Stream is corrupted@261`.
+  [Review](projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/review.md#remaining-defect--double-close) · [Evidence](projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/runs/20261213-174430-pr-lz4-java-181-39dc-review-282253d0/observations.json)
+  Classified **a regression introduced by the change** by proof-follow-ups-2, 2026-12-13: One compatibility defect in the unmerged proposal only. The default reader and the explicit-decompressor overload expect ba2acfb9 for byte 00 but the default writer preserves 0a2acfb9. The boolean reader accepts the same bytes. One close suffices. The two J17 histories reproduce with one byte per stream, equally on JNI and Java-only loaders. Both published controls and the base round-trip. Kept as a VF-065 candidate because the head never shipped. [Evidence](projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/evidence-notes.md)
+- <a id="rc-e6be72bb89"></a>**`RC-e6be72bb89`** · [lz4/lz4-java #181](https://github.com/lz4/lz4-java/pull/181) · `concatenated` (Remaining defect) · registered as a defect; the two revisions differ
+  The default reader should return the first byte and EOF. It rejects the first stream before reaching the second.
+  Parent `a9c1b3a7d511` returned `0a2acfb9,equal:1`. Submitted revision `d0106013a0e2` returned `0a2acfb9,Stream is corrupted@261`.
+  [Review](projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/review.md#remaining-defect--concatenated) · [Evidence](projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/runs/20261213-174430-pr-lz4-java-181-39dc-review-282253d0/observations.json)
+  Classified **a regression introduced by the change** by proof-follow-ups-2, 2026-12-13: One compatibility defect in the unmerged proposal only. The default reader and the explicit-decompressor overload expect ba2acfb9 for byte 00 but the default writer preserves 0a2acfb9. The boolean reader accepts the same bytes. One close suffices. The two J17 histories reproduce with one byte per stream, equally on JNI and Java-only loaders. Both published controls and the base round-trip. Kept as a VF-065 candidate because the head never shipped. [Evidence](projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/evidence-notes.md)
+- <a id="rc-c9f9c9e734"></a>**`RC-c9f9c9e734`** · [lz4/lz4-java #181](https://github.com/lz4/lz4-java/pull/181) · `decompressor` (Remaining defect) · registered as a defect; the two revisions differ
+  The overload taking a safe decompressor makes the same checksum rejection.
+  Parent `a9c1b3a7d511` returned `0a2acfb9,equal:1`. Submitted revision `d0106013a0e2` returned `0a2acfb9,Stream is corrupted@261`.
+  [Review](projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/review.md#remaining-defect--decompressor) · [Evidence](projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/runs/20261213-174430-pr-lz4-java-181-39dc-review-282253d0/observations.json)
+  Classified **a regression introduced by the change** by proof-follow-ups-2, 2026-12-13: One compatibility defect in the unmerged proposal only. The default reader and the explicit-decompressor overload expect ba2acfb9 for byte 00 but the default writer preserves 0a2acfb9. The boolean reader accepts the same bytes. One close suffices. The two J17 histories reproduce with one byte per stream, equally on JNI and Java-only loaders. Both published controls and the base round-trip. Kept as a VF-065 candidate because the head never shipped. [Evidence](projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/evidence-notes.md)
 
 ### A defect the pull request left in place (1)
 
