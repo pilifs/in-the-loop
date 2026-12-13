@@ -1348,7 +1348,27 @@ Streams that remember a failure and rethrow the same instance make the first cas
   - **What happened.** Brief 13's domain phase opened a new Codex Astra 6.3 session, `2ab7c9c1`, at max effort, because `session=previous` resolved past the flagged `d338b519`. The provider's filter stopped it at 14:57:23 UTC with the same message (`error_during_execution`, 179 steps, 36.9 min, $32.04).
   - **Its lead-up.** The turn had published Caffeine (14 predictions matched, report bytes compared), Commons Lang's 240 histories, Avro, CLI and Databind results, and confirmed examples 354 and 359, in eight commits. Minutes before the stop, the user's VF-105 decision lifted gRPC #13083's hold. The agent took the case up: it verified the r8 pins against the retained receipt and began registering a bounded check of channel shutdown (actual termination measured apart from listener closure and registry membership). It stopped a few commands later. No Lean was involved. So a fresh session with no history was stopped on Java concurrency and network-shutdown work, which fits the "defect-triggering schedules" wording noted above better than the Lean pattern.
   - **What was done.** The entry is held with `--policy provider-filter-stop`, neither retried nor rerouted, and `2ab7c9c1` is flagged. Its eight commits are landed (`single_run.py land`). The user then held the queue on their return.
-- **Closes when**: a later Lean or bytecode-level Codex run has followed these precautions and the outcome, stopped or not, is recorded here, or the user decides how such work is routed (for example to Claude Code runs).
+- **Update 2026-12-13, the user's reading: the risk sits with the project as well as the content.**
+  - **The user's words:** "It is very likely that certain projects, especially with deep system-level semantics, will get [stopped] continually as there is major risk in uncovering issues with them. I believe Kafka fits into this as well."
+  - **The record supports it.** Since 2026-12-06, six of the eleven stops came on infrastructure or system-level projects:
+    - Kafka #24425 (callback ownership), on 12-06;
+    - Reactor Core #3707 (atomic transfer), on 12-06;
+    - Flink #29386, Ratis #1617 and Lucene #15590, three brief generations within 3 minutes on 12-08;
+    - gRPC #13083 (channel shutdown, stop 22), on 12-13.
+
+    In the same period, fresh sessions completed library cases without a stop: Commons Text #768 and JSON-java #1078 and #1083 on 12-11, and Caffeine, Avro, CLI and Databind on 12-13, in the session later stopped on gRPC. Of the other five stops:
+    - two came in session `abaf5e8b` after its long history (turns 08 and 09);
+    - one was Lean over checksum bytecode (Codec XXH32, stop 21);
+    - two were library cases with ownership or traversal wording (Jackson Core #1769, Commons Collections #701).
+  - **What it implies.** The VF-061 precautions on naming and raw material, and the fresh-session rule, act on the content and the session. They do not reach this. The same work on a distributed or system-level project carries a stop risk of its own.
+    - **Kafka.** Turn 15, `apache-kafka-30-pr-project-affinity`, is 30 Kafka PRs on Codex. It is the largest single exposure in the queue.
+    - **Other cases.** Any later case on Netty, Flink, Ratis, Lucene, gRPC or a similar project carries the same risk.
+  - **The user deferred the routing question (2026-12-13):** Kafka is unlikely to run in the short term, so it stays parked and no option below is taken yet. The 11-27 rule that a stopped case is never rerouted stands. The options, for when a system-level brief comes up:
+    1. **Route in advance.** Decide before a brief starts, as with transfer-10 on 2026-12-06, that a brief or case on a system-level project runs on Claude (Fable 5.2 xhigh for proofs).
+    2. **Hold.** Keep system-level projects out of Codex briefs until the trigger is understood. Kafka stays parked.
+    3. **Accept the stops.** Run as planned and set each stopped case aside.
+  - **Gap.** Neither the queue nor a brief records a project's risk class. A brief author or the queue cannot warn before a paid start. A per-project tally of stops (with attempts, for a rate) is the cheapest first step.
+- **Closes when**: a later Lean or bytecode-level Codex run has followed these precautions and its outcome, stopped or not, is recorded here; and the user has decided how system-level projects are routed (in advance, held, or as planned), with that decision recorded here and applied before turn 15 (Kafka) or any other system-level brief starts.
 
 ### VF-060: a job can be exported from a conflicted revision and run on jj's conflict layout
 
