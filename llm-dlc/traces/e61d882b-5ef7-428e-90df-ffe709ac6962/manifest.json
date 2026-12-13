@@ -42337,6 +42337,14 @@
       "summary": "Queue the brief proof-follow-ups-2",
       "body": "The brief ~/code/scripts/analysis/12b-proof-follow-ups-2.md is copied unchanged to llm-dlc/loops/12b-proof-follow-ups-2.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after proof-backlog-sweep, with its own settings {\"kind\": \"product\", \"client\": \"codex\", \"model\": \"gpt-6.3-astra\", \"effort\": \"max\", \"session\": \"new\", \"proofMode\": \"single-parent\", \"prompt\": \"aspirational-product\", \"setup\": \"none\", \"generate\": \"none\"}.",
       "log_sha256": "2822962b30ff09261e22bda0fab77d6f83e980c7f98ac56d10092d4dd491380d"
+    },
+    {
+      "change_id": "ukzkyqouzlxqnvsppzntzzvuorlkrrvx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Park the family proof-follow-ups-2",
+      "body": "`brief_queue.py families park`: the family proof-follow-ups-2 is given no turn until the queue entry proof-backlog-sweep is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: Brief 12b, queued at the user's word relayed by the advisor session (2026-12-13 ~14:10Z: 'Ask the watcher to place it next in the queue. No need to wait for my approval'). 'Next' read as the next family after the active one (13, proof-backlog-sweep, in setup), without interrupting 13 and ahead of Kafka. A new non-PR-link brief takes no free turn (the user's admission rule, 2026-12-09), so it starts once 13 lands.",
+      "log_sha256": "2822962b30ff09261e22bda0fab77d6f83e980c7f98ac56d10092d4dd491380d"
     }
   ],
   "logs": {
