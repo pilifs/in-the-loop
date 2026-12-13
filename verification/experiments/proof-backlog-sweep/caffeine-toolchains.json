@@ -1,0 +1,266 @@
+{
+  "lock": "verification/setups/proof-backlog-sweep/input-lock.json",
+  "lockSha256": "a054359d01a8dda01ef1a07a21fc03b1a6c16fbe5b58531661197b49d20de23e",
+  "offered": {
+    "tool:jdk-11.0.33-10": {
+      "version": "11.0.33+10",
+      "treeSha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42"
+    },
+    "tool:jdk-25.0.5-8-LTS": {
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tool:jdk-26.0.2.1-1": {
+      "version": "26.0.2.1+1",
+      "treeSha256": "738221399e48c0a3fa0d2791a385613d805dabc007f777175512eb7c097cd499"
+    }
+  },
+  "cases": {
+    "1982": {
+      "module": "simulator",
+      "gradle": "9.6.0",
+      "distributionSha256": "bbaeb2fef8710818cf0e261201dab964c572f92b942812df0c3620d62a529a01",
+      "downloadCaffeine": "3.2.4",
+      "downloadSha256": "9d9d2cfd681fd9272ded3d27c9930db12f89f732345975aa113ebc223bbf1224",
+      "setupJob": "20261213-134000-proof-backlog-sweep-caffeine-1982-landed-1a797b57",
+      "receipt": "c2086bdbc925fe48f50cddd2ff8fe4f7cc887311b475a5a69dfc491c97a18d23",
+      "callerJob": "20261213-142900-backlog-13-source-1982-44b2ad02",
+      "callerJdk": "26.0.2.1+1",
+      "releaseFileSha256": "39ddb4b13c04c83c39e26106855ca0f8e9ab0d7668e2c81a68d990910edbc82f",
+      "sides": {
+        "parent": {
+          "revision": "ca8d5a554f31312008fb69e6f2448dc5787ec575",
+          "buildOn": "26.0.2.1+1",
+          "settings": {
+            "buildLogic": 25,
+            "compiler": 26,
+            "release": 26,
+            "testLauncher": 26
+          },
+          "testsExecuted": 0,
+          "archives": [
+            {
+              "name": "parent/simulator-3.2.5-SNAPSHOT.jar",
+              "sha256": "ae9f10ceb9a8cd4da76d6a792edecb754a72cb8a0961cbc482234d7b15caec81",
+              "baseClasses": 394,
+              "major": 70
+            },
+            {
+              "name": "parent/caffeine-3.2.5-SNAPSHOT.jar",
+              "sha256": "d4989152a596125db16a526dacb3ef8b462cd478693a6c76ca4d37c0e1f2369d",
+              "baseClasses": 723,
+              "major": 55
+            }
+          ],
+          "sourceBlobs": {
+            "gradle/gradle-daemon-jvm.properties": "5e9bc38dfb3d32c4c7ced30bb3f65ba6564cb656",
+            "gradle/plugins/build.gradle.kts": "4664a6a5c3dccd63fd741914a534d6bd18ecfcb1",
+            "gradle/plugins/src/main/kotlin/ProjectExtensions.kt": "77239a79165f63da8017397858c66c3b7977e384",
+            "gradle/plugins/src/main/kotlin/lifecycle/java-library.caffeine.gradle.kts": "1c8d9b422c0629f85bd8aacfb69a94c3eb6d3d20",
+            "gradle/plugins/src/main/kotlin/lifecycle/testing.caffeine.gradle.kts": "d90440f0ad34482fb4dd9b7eb52e64a5d253e50d",
+            "simulator/build.gradle.kts": "6c8d3c764807a8b5b09b7bbd186ce1ae05df6d38",
+            "gradle/wrapper/gradle-wrapper.properties": "8093cbbda2ee1a27a56fc0c9df1048383951d89c"
+          }
+        },
+        "fix": {
+          "revision": "a9454a0486cbd6e4949ff42eb2801e3b759b56fc",
+          "buildOn": "26.0.2.1+1",
+          "settings": {
+            "buildLogic": 25,
+            "compiler": 26,
+            "release": 26,
+            "testLauncher": 26
+          },
+          "testsExecuted": 2,
+          "archives": [
+            {
+              "name": "fix/simulator-3.2.5-SNAPSHOT.jar",
+              "sha256": "d49badf374cfefc33b10d6dc3e86c51cad85e3af2eb301ad8a320a8a265d36cc",
+              "baseClasses": 394,
+              "major": 70
+            },
+            {
+              "name": "fix/caffeine-3.2.5-SNAPSHOT.jar",
+              "sha256": "d4989152a596125db16a526dacb3ef8b462cd478693a6c76ca4d37c0e1f2369d",
+              "baseClasses": 723,
+              "major": 55
+            }
+          ],
+          "sourceBlobs": {
+            "gradle/gradle-daemon-jvm.properties": "5e9bc38dfb3d32c4c7ced30bb3f65ba6564cb656",
+            "gradle/plugins/build.gradle.kts": "4664a6a5c3dccd63fd741914a534d6bd18ecfcb1",
+            "gradle/plugins/src/main/kotlin/ProjectExtensions.kt": "77239a79165f63da8017397858c66c3b7977e384",
+            "gradle/plugins/src/main/kotlin/lifecycle/java-library.caffeine.gradle.kts": "1c8d9b422c0629f85bd8aacfb69a94c3eb6d3d20",
+            "gradle/plugins/src/main/kotlin/lifecycle/testing.caffeine.gradle.kts": "d90440f0ad34482fb4dd9b7eb52e64a5d253e50d",
+            "simulator/build.gradle.kts": "6c8d3c764807a8b5b09b7bbd186ce1ae05df6d38",
+            "gradle/wrapper/gradle-wrapper.properties": "8093cbbda2ee1a27a56fc0c9df1048383951d89c"
+          }
+        }
+      }
+    },
+    "1990": {
+      "module": "simulator",
+      "gradle": "9.6.1",
+      "distributionSha256": "9c0f7faeeb306cb14e4279a3e084ca6b596894089a0638e68a07c945a32c9e14",
+      "downloadCaffeine": "3.2.4",
+      "downloadSha256": "9d9d2cfd681fd9272ded3d27c9930db12f89f732345975aa113ebc223bbf1224",
+      "setupJob": "20261213-134000-proof-backlog-sweep-caffeine-1990-landed-57613cca",
+      "receipt": "e9283da1c0d2861b231697205c440bff185ef4b216c01538303e39b08e055e48",
+      "callerJob": "20261213-142900-backlog-13-source-1990-71796128",
+      "callerJdk": "26.0.2.1+1",
+      "releaseFileSha256": "39ddb4b13c04c83c39e26106855ca0f8e9ab0d7668e2c81a68d990910edbc82f",
+      "sides": {
+        "parent": {
+          "revision": "37b9bd971a122eb36f0dcd13c80deb263df1f935",
+          "buildOn": "26.0.2.1+1",
+          "settings": {
+            "buildLogic": 25,
+            "compiler": 26,
+            "release": 26,
+            "testLauncher": 26
+          },
+          "testsExecuted": 0,
+          "archives": [
+            {
+              "name": "parent/simulator-3.2.5-SNAPSHOT.jar",
+              "sha256": "91b109e173add4c799db31f6b630b563b3ce3796cdb4b26c141b1eef3c8438fe",
+              "baseClasses": 394,
+              "major": 70
+            },
+            {
+              "name": "parent/caffeine-3.2.5-SNAPSHOT.jar",
+              "sha256": "c865bd2aacb8d3d3bd3b30fc545f8748dddb0e9a5598c0a100d8e1ac42763e65",
+              "baseClasses": 723,
+              "major": 55
+            }
+          ],
+          "sourceBlobs": {
+            "gradle/gradle-daemon-jvm.properties": "5e9bc38dfb3d32c4c7ced30bb3f65ba6564cb656",
+            "gradle/plugins/build.gradle.kts": "9fe9e44635f95feacce94d158216355f6ff72c5e",
+            "gradle/plugins/src/main/kotlin/ProjectExtensions.kt": "b7a10d4bff840686860ddf538df90ad0630fbcaf",
+            "gradle/plugins/src/main/kotlin/lifecycle/java-library.caffeine.gradle.kts": "8f547a0ed8d25dea4bd1135dcd811408780f58b2",
+            "gradle/plugins/src/main/kotlin/lifecycle/testing.caffeine.gradle.kts": "6220a2939e3d39d079b6dbb183cbe62cf99d6703",
+            "simulator/build.gradle.kts": "6c8d3c764807a8b5b09b7bbd186ce1ae05df6d38",
+            "gradle/wrapper/gradle-wrapper.properties": "f9a8f81cff6887d94acb376802582856918fa2ed"
+          }
+        },
+        "fix": {
+          "revision": "b1a39030476a7667bc1b78de687d901686d93618",
+          "buildOn": "26.0.2.1+1",
+          "settings": {
+            "buildLogic": 25,
+            "compiler": 26,
+            "release": 26,
+            "testLauncher": 26
+          },
+          "testsExecuted": 1,
+          "archives": [
+            {
+              "name": "fix/simulator-3.2.5-SNAPSHOT.jar",
+              "sha256": "91eed1aa7fc1409fa1c2e64d45cbd477ea90a5b87ba4abed348e93e5490f8ab6",
+              "baseClasses": 395,
+              "major": 70
+            },
+            {
+              "name": "fix/caffeine-3.2.5-SNAPSHOT.jar",
+              "sha256": "c865bd2aacb8d3d3bd3b30fc545f8748dddb0e9a5598c0a100d8e1ac42763e65",
+              "baseClasses": 723,
+              "major": 55
+            }
+          ],
+          "sourceBlobs": {
+            "gradle/gradle-daemon-jvm.properties": "5e9bc38dfb3d32c4c7ced30bb3f65ba6564cb656",
+            "gradle/plugins/build.gradle.kts": "9fe9e44635f95feacce94d158216355f6ff72c5e",
+            "gradle/plugins/src/main/kotlin/ProjectExtensions.kt": "b7a10d4bff840686860ddf538df90ad0630fbcaf",
+            "gradle/plugins/src/main/kotlin/lifecycle/java-library.caffeine.gradle.kts": "8f547a0ed8d25dea4bd1135dcd811408780f58b2",
+            "gradle/plugins/src/main/kotlin/lifecycle/testing.caffeine.gradle.kts": "6220a2939e3d39d079b6dbb183cbe62cf99d6703",
+            "simulator/build.gradle.kts": "6c8d3c764807a8b5b09b7bbd186ce1ae05df6d38",
+            "gradle/wrapper/gradle-wrapper.properties": "f9a8f81cff6887d94acb376802582856918fa2ed"
+          }
+        }
+      }
+    },
+    "2028": {
+      "module": "jcache",
+      "gradle": "9.8.2",
+      "distributionSha256": "21bd5da2de49b642904077f38c0efdc7778e92b3ed0889392dca61b97e389607",
+      "downloadCaffeine": "3.3.1",
+      "downloadSha256": "1f916d052a3f8c0c10951f343f043f176ff2d3c2f9e380e15f0be673c5e67c48",
+      "setupJob": "20261213-134000-proof-backlog-sweep-caffeine-2028-landed-36d53bb5",
+      "receipt": "8adf16848ece525d46796a92f32f678294a096b47acf1e21a5db693a2ec2096e",
+      "callerJob": "20261213-142900-backlog-13-source-2028-d51f13ac",
+      "callerJdk": "26.0.2.1+1",
+      "releaseFileSha256": "39ddb4b13c04c83c39e26106855ca0f8e9ab0d7668e2c81a68d990910edbc82f",
+      "sides": {
+        "parent": {
+          "revision": "6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5",
+          "buildOn": "26.0.2.1+1",
+          "settings": {
+            "buildLogic": 25,
+            "compiler": 26,
+            "release": 11,
+            "testLauncher": 11
+          },
+          "testsExecuted": 37,
+          "archives": [
+            {
+              "name": "parent/jcache-3.3.2-SNAPSHOT.jar",
+              "sha256": "733312278b7dc6ed289a0e20b893226dd537a646b52086bb64b37713d07b746e",
+              "baseClasses": 55,
+              "major": 55
+            },
+            {
+              "name": "parent/caffeine-3.3.2-SNAPSHOT.jar",
+              "sha256": "525cf84588362fb8e53c3401de3534c11c8f670607f1fd7077f8e54fa4ca9055",
+              "baseClasses": 803,
+              "major": 55
+            }
+          ],
+          "sourceBlobs": {
+            "gradle/gradle-daemon-jvm.properties": "5e9bc38dfb3d32c4c7ced30bb3f65ba6564cb656",
+            "gradle/plugins/build.gradle.kts": "09a46d9da720bde912d0f12d0f8d4c63ffbf26e5",
+            "gradle/plugins/src/main/kotlin/ProjectExtensions.kt": "283c1b5128fe6353507e61454e7d4aa88e35243d",
+            "gradle/plugins/src/main/kotlin/lifecycle/java-library.caffeine.gradle.kts": "45892c14705b95599e151849d7eebfc068672aad",
+            "gradle/plugins/src/main/kotlin/lifecycle/testing.caffeine.gradle.kts": "aa66a461668eb9e9ddc7cda41866fa8cf251c724",
+            "jcache/build.gradle.kts": "e2768f285d97b5a368ad403f0c8d46b097fdc693",
+            "gradle/wrapper/gradle-wrapper.properties": "ee90df226332a352305eee5cfbb0c0a60ed64a92"
+          }
+        },
+        "fix": {
+          "revision": "b9e876532a618690936c933f593911d0e3a9ce63",
+          "buildOn": "26.0.2.1+1",
+          "settings": {
+            "buildLogic": 25,
+            "compiler": 26,
+            "release": 11,
+            "testLauncher": 11
+          },
+          "testsExecuted": 38,
+          "archives": [
+            {
+              "name": "fix/jcache-3.3.2-SNAPSHOT.jar",
+              "sha256": "231801502703f4ba899ab8da284e502f55299abaded7146bac20b3b7ac5feac4",
+              "baseClasses": 55,
+              "major": 55
+            },
+            {
+              "name": "fix/caffeine-3.3.2-SNAPSHOT.jar",
+              "sha256": "525cf84588362fb8e53c3401de3534c11c8f670607f1fd7077f8e54fa4ca9055",
+              "baseClasses": 803,
+              "major": 55
+            }
+          ],
+          "sourceBlobs": {
+            "gradle/gradle-daemon-jvm.properties": "5e9bc38dfb3d32c4c7ced30bb3f65ba6564cb656",
+            "gradle/plugins/build.gradle.kts": "09a46d9da720bde912d0f12d0f8d4c63ffbf26e5",
+            "gradle/plugins/src/main/kotlin/ProjectExtensions.kt": "283c1b5128fe6353507e61454e7d4aa88e35243d",
+            "gradle/plugins/src/main/kotlin/lifecycle/java-library.caffeine.gradle.kts": "45892c14705b95599e151849d7eebfc068672aad",
+            "gradle/plugins/src/main/kotlin/lifecycle/testing.caffeine.gradle.kts": "aa66a461668eb9e9ddc7cda41866fa8cf251c724",
+            "jcache/build.gradle.kts": "e2768f285d97b5a368ad403f0c8d46b097fdc693",
+            "gradle/wrapper/gradle-wrapper.properties": "ee90df226332a352305eee5cfbb0c0a60ed64a92"
+          }
+        }
+      }
+    }
+  }
+}

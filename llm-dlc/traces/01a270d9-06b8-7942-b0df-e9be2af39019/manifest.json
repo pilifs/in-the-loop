@@ -1,0 +1,229 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a270d9-06b8-7942-b0df-e9be2af39019",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Review and implement `~/code/in-the-loop/.git/itl-writer-v1/run-inputs/3080c73ea69f4e7c5dd37fb6b99a1c32fa1370a976de3f75214d5c94a37ca554`. Be aspirational with how you approach the work to maximize qua",
+  "client": {
+    "tool": "codex",
+    "version": "0.177.4"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-13T19:20:01.524Z",
+  "ended": "2026-12-13T20:03:56.017Z",
+  "duration_seconds": 2634,
+  "stats": {
+    "turns": 1,
+    "api_calls": 237,
+    "tool_calls": 442,
+    "tool_errors": 10,
+    "compactions": 0,
+    "peak_context_tokens": 334112,
+    "usage": {
+      "input_tokens": 268906,
+      "output_tokens": 76912,
+      "cache_read_input_tokens": 51264768,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 237,
+    "Bash": 198,
+    "apply_patch": 7
+  },
+  "files_touched": [
+    "verification/experiments/proof-backlog-sweep/confirm.py",
+    "verification/experiments/proof-backlog-sweep/hex/step5.py",
+    "verification/findings.md",
+    "verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/assessments/backlog-13-v1/architecture.py",
+    "verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/assessments/backlog-13-v1/observe.gradle"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-13T19:20:01.524Z",
+      "ended": "2026-12-13T20:03:56.017Z",
+      "turns": 1,
+      "api_calls": 237,
+      "usage": {
+        "input_tokens": 268906,
+        "output_tokens": 76912,
+        "cache_read_input_tokens": 51264768,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 334112
+    }
+  ],
+  "log": {
+    "sha256": "3c314edebe3290628b736652a5efbf409d6e63e5907964e7fca17330ce85d9bd",
+    "bytes": 2852375,
+    "lines": 1837,
+    "gzip_bytes": null,
+    "cutId": "2531012014c58a9e8e16a04a3d1649422084f99920514c7e3b1f89724fd6d720",
+    "generation": 1,
+    "stream": "01a270d9-06b8-7942-b0df-e9be2af39019"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "mukpkpvklsqnxwuxqkttstwqllqvnnym",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep Gradle’s cache input producer in graph (verification pending)",
+      "body": "Both original jobs stopped before the architecture tasks because excluding the JAR task left a provider incomplete. Install each checked variant inside the producer and verify the file again at each consumer. Jobs 20261213-192255-backlog-13b-architec-parent-90c328df and 20261213-192255-backlog-13b-architec-fix-0fd6cfa1 are the single linked correction. Checked four synthetic archive deltas, eight status readbacks and all 172 selected tests.",
+      "log_sha256": "079cbea7500eb7b30776bc40f06addc5e737bc4b5e9df4af56526dc88446e718"
+    },
+    {
+      "change_id": "llukluxotukvyuznkxyxuusutrnvtusz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind Hex ASCII step 5 to complete local trees (verification pending)",
+      "body": "Job 20261213-144700-backlog-13-hex-ascii-72189fff stopped before the checker because the partial mirror lacked 64 Java blobs on each pin. Both 92-entry listings match the local full mirror, which has every object. The linked correction 20261213-192542-example-109-strict-ascii-check-from-comp-5df886e28cb4 verifies both archives offline and keeps the original strict registration. Checked the historical receipt digest, Python syntax and changed-test selection, which chose no tests.",
+      "log_sha256": "928c27bd9beccde724fba982eed7069a27758501bab4b172799742476c9f83a6"
+    },
+    {
+      "change_id": "yruzwpqwouzyquurqwxuqqlkpnmwkuor",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish Arrow, Agrona and Reactor on the retained deployments",
+      "body": "Reopened the three collector receipts with the project publisher and checked all 24 side observations. The parent kept 49,156 bytes on the Arrow child and grew all four Agrona heap receivers after rejection. Reactor’s parent failed the registered disconnect prediction on one actor. Filled the missing submitted head from Transfer-20 and reproduced both manifest digest differences by substituting the build minute. Checked review links and all 10 selected tests.",
+      "log_sha256": "0f6d8d1856858ce61dd9238c8b06484924975a6b3eda540949e5205e090c3665"
+    },
+    {
+      "change_id": "mplyuqyoplvwlmwmwksuoouyxxwwzkxw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish JUnit’s collision control from the original receipt",
+      "body": "The frozen #6046 plan supplied a runtime key where the renderer needs a descriptor. Resolve it from the same pair’s qualified runtime record, check it against the resolution job, then use the project collector and renderer on the unchanged registration. Six original JVM readings matched. Checked all links, a byte-identical second rendering and 188 selected tests. No JVM measurement was repeated.",
+      "log_sha256": "cf9d6412b0a78391fc2ead15a5ba419ad13f0326b3a341e02fe6b1a63eef2f17"
+    },
+    {
+      "change_id": "qrrmpooxttypntsppmwvlrnwzxzqupko",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Separate Caffeine’s effective module JDKs from the offered set",
+      "body": "Checked the compiler, module release and test launcher settings at all six source pins. Verified every base class in the first two JARs per executed classpath against the registered archive digests. Both simulator pairs emit Java 26 classes, while JCache and the sibling library target 11. Recorded upstream and transplant counts separately. Changed-test selection found no tests.",
+      "log_sha256": "ab3498d61f4f1c5e1db0ae6ed28fa42befd45e37c8fc4c263844c771a16279c8"
+    },
+    {
+      "change_id": "sumokpwmsozsxsktquxlnvypoyuwsrvr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refresh the script inventory for the JUnit receipt adapter",
+      "body": "The case-local renderer for JUnit #6046 now has a supported campaign replay entry. Regenerated both script indexes, inspected its record and ran all eight inventory tests. The complete changed selection passed 1,065 tests across 56 files.",
+      "log_sha256": "a4aa7b1c0cdfb811ebb20db1b234de7dd65e7ef6ea3459929042c5c92b7789a1"
+    },
+    {
+      "change_id": "qpnnpltxnxxklvzkttlpmzxslwxumlyx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the strict Hex initializer refusal under auto",
+      "body": "Example 109 now reaches step 5 with the same historical harness and relocated class hashes. The native route stopped at StandardCharsets.UTF_16. JBMC 6.11.0 checked the properties but strict qualification rejected four initializer premises. Verified the collected result and the three historical digests, then ran the 1,065 selected tests. Leave VF-015 open until a relevant model or reachability change lands.",
+      "log_sha256": "064c92103541285790cf00a8cfd21e958fafdf7d82db90c1905d98af8c0c825c"
+    },
+    {
+      "change_id": "wqksonqkmunvmoklrxvqrqqznnzupnkx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Report Gradle cache hits and the refuted relocation prediction",
+      "body": "Publish the original task keys and states for both pins of Gradle #39630. The fix loaded both producer reports after a timestamp change. Both pins missed after moving the checkout. The class control missed too, with changes elsewhere in the archive fingerprints. Verified the four job receipts, cleared outputs, member deltas, all 16 task events and restored report digests. All 1,065 selected tests passed.",
+      "log_sha256": "0d72c95c5fe77ebf6d03e03bc3d40abe9f4eb8717683c5b3aad8e3d4fdc7e1d6"
+    },
+    {
+      "change_id": "pwwxzulqyqoktnkvuvnqltxkpoqkwnkm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reconcile 14 backlog assignments and their 36 collected jobs",
+      "body": "Publish the results of briefs 13 and 13b with a read-only audit, all earlier grades, costs, controls, source limits and handoffs. The audit checked 80 original JVM readings, 16 Gradle task events, the strict refusal and the imported receipts. All six synthetic changes were rejected, 95 links checked and 1,065 tests passed on the settled tree. Keep gRPC Java #13083 held under VF-061 stop 22.",
+      "log_sha256": "3c314edebe3290628b736652a5efbf409d6e63e5907964e7fca17330ce85d9bd"
+    }
+  ],
+  "logs": {
+    "079cbea7500eb7b30776bc40f06addc5e737bc4b5e9df4af56526dc88446e718": {
+      "url": null,
+      "bytes": 661978,
+      "lines": 191,
+      "gzip_bytes": null,
+      "cutId": "85da4096bac80a99d2b2408471504f9e3a6b5f8a7b5d5199c8aab71c21c1acaa",
+      "stream": "01a270d9-06b8-7942-b0df-e9be2af39019",
+      "generation": 1
+    },
+    "928c27bd9beccde724fba982eed7069a27758501bab4b172799742476c9f83a6": {
+      "url": null,
+      "bytes": 831665,
+      "lines": 324,
+      "gzip_bytes": null,
+      "cutId": "a034312c3e328e29b1449511cb44020d7cfb81b9259b2ee1e0f6513e2206e5c3",
+      "stream": "01a270d9-06b8-7942-b0df-e9be2af39019",
+      "generation": 1
+    },
+    "0f6d8d1856858ce61dd9238c8b06484924975a6b3eda540949e5205e090c3665": {
+      "url": null,
+      "bytes": 1374501,
+      "lines": 556,
+      "gzip_bytes": null,
+      "cutId": "44fadba41eecc7398f79a062326be12f0a7b1b58e833cd18a2b485bb2de1f6a7",
+      "stream": "01a270d9-06b8-7942-b0df-e9be2af39019",
+      "generation": 1
+    },
+    "cf9d6412b0a78391fc2ead15a5ba419ad13f0326b3a341e02fe6b1a63eef2f17": {
+      "url": null,
+      "bytes": 1555563,
+      "lines": 705,
+      "gzip_bytes": null,
+      "cutId": "afa755a49bc01fe1adef4dbd70afcec3e30b6da32c17d021fa376686e76dcb41",
+      "stream": "01a270d9-06b8-7942-b0df-e9be2af39019",
+      "generation": 1
+    },
+    "ab3498d61f4f1c5e1db0ae6ed28fa42befd45e37c8fc4c263844c771a16279c8": {
+      "url": null,
+      "bytes": 1714879,
+      "lines": 848,
+      "gzip_bytes": null,
+      "cutId": "38be2913551d2d78308b8a817ba296b0fd8e9a338c22bc16d3065ef76e0121d3",
+      "stream": "01a270d9-06b8-7942-b0df-e9be2af39019",
+      "generation": 1
+    },
+    "a4aa7b1c0cdfb811ebb20db1b234de7dd65e7ef6ea3459929042c5c92b7789a1": {
+      "url": null,
+      "bytes": 2821291,
+      "lines": 1765,
+      "gzip_bytes": null,
+      "cutId": "5d511b252b952a987f79c6dcd616e7ba1d594c6b9a5db842e6b0f5e31b90bb51",
+      "stream": "01a270d9-06b8-7942-b0df-e9be2af39019",
+      "generation": 1
+    },
+    "064c92103541285790cf00a8cfd21e958fafdf7d82db90c1905d98af8c0c825c": {
+      "url": null,
+      "bytes": 2827160,
+      "lines": 1780,
+      "gzip_bytes": null,
+      "cutId": "43c7529f6e2919f59ff9f11284913711c0e8e8e932bc210633993de610feb308",
+      "stream": "01a270d9-06b8-7942-b0df-e9be2af39019",
+      "generation": 1
+    },
+    "0d72c95c5fe77ebf6d03e03bc3d40abe9f4eb8717683c5b3aad8e3d4fdc7e1d6": {
+      "url": null,
+      "bytes": 2832954,
+      "lines": 1793,
+      "gzip_bytes": null,
+      "cutId": "6aa84b2468467c568117f942990fec8d4c4f34bd31ba759fed56572565cab3af",
+      "stream": "01a270d9-06b8-7942-b0df-e9be2af39019",
+      "generation": 1
+    },
+    "3c314edebe3290628b736652a5efbf409d6e63e5907964e7fca17330ce85d9bd": {
+      "url": null,
+      "bytes": 2852375,
+      "lines": 1837,
+      "gzip_bytes": null,
+      "cutId": "2531012014c58a9e8e16a04a3d1649422084f99920514c7e3b1f89724fd6d720",
+      "stream": "01a270d9-06b8-7942-b0df-e9be2af39019",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}

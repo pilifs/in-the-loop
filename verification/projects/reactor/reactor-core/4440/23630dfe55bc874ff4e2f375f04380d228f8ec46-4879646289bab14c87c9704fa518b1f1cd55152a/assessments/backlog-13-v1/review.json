@@ -1,0 +1,484 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/reactor/reactor-core/pull/4440",
+  "kind": "landed",
+  "summary": "Cancel synchronously inside onSubscribe before refCount(1) can connect",
+  "revisions": {
+    "parent": "23630dfe55bc874ff4e2f375f04380d228f8ec46",
+    "fix": "4879646289bab14c87c9704fa518b1f1cd55152a"
+  },
+  "compare": "https://github.com/reactor/reactor-core/compare/23630dfe55bc874ff4e2f375f04380d228f8ec46...4879646289bab14c87c9704fa518b1f1cd55152a",
+  "submittedHead": "7daaa8ede3d3f4d4a4456935c45f5ac76058da81",
+  "targetTip": "23630dfe55bc874ff4e2f375f04380d228f8ec46",
+  "previousReport": "verification/experiments/java-pr-proof-transfer-20/reviews/18.md",
+  "state": "reported",
+  "claims": [
+    {
+      "id": "early",
+      "role": "Intent",
+      "statement": "The parent reaches upstream and cancels it. The fix avoids that connection. Later ordinary cycles still balance.",
+      "domain": "One cancel inside hookOnSubscribe, then two ordinary subscriptions closed after subscribe returns.",
+      "basis": "A subscriber that cancels before connection leaves no active demand. Record actual upstream subscribe and cancel callbacks separately.",
+      "falsifier": "Both connect, neither connects, callbacks are unbalanced, or either later cycle fails.",
+      "control": "cycles",
+      "expected": {
+        "parent": {
+          "return": "cancel returned connect disconnect next connect active disconnect disposed connect active disconnect disposed"
+        },
+        "fix": {
+          "return": "cancel returned next connect active disconnect disposed connect active disconnect disposed"
+        }
+      },
+      "deployment": "pins",
+      "subjectId": "subject-af0190bfc1b8",
+      "observerChallenge": {
+        "alternative": "Both connect, neither connects, callbacks are unbalanced, or either later cycle fails.",
+        "observation": "One cancel inside hookOnSubscribe, then two ordinary subscriptions closed after subscribe returns.",
+        "independentControl": "Both original deployments connect and disconnect once per complete cycle."
+      },
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "fa369cb481578dc6a305e0d84a48dff34cff260f8e73f07b3f5b7e3977d6b350",
+          "reactor.core.publisher.FluxRefCount": "d8294cc152720cea64098f77aef5e04b7b591187670b01f95eb008399050be04",
+          "reactor.core.publisher.FluxPublish": "bf4f2adf25631412b7cfd50be27895f1ca35dbbe0433a8c68cbed272e25d2ac2"
+        },
+        "parent": {
+          "PublicCaller": "fa369cb481578dc6a305e0d84a48dff34cff260f8e73f07b3f5b7e3977d6b350",
+          "reactor.core.publisher.FluxRefCount": "5099ce44a9acca94d5cfcd1f33bda6340ceef6775816645af22e68ed6b1cf356",
+          "reactor.core.publisher.FluxPublish": "bf4f2adf25631412b7cfd50be27895f1ca35dbbe0433a8c68cbed272e25d2ac2"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "early",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "unexpected difference",
+          "observation": {
+            "return": "cancel returned connect next active disposed active disposed"
+          },
+          "receipt": "runs/20261213-144200-backlog-13-retained-4440-21241692/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "early",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "cancel returned next connect active disconnect disposed connect active disconnect disposed"
+          },
+          "receipt": "runs/20261213-144200-backlog-13-retained-4440-21241692/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "cycles",
+      "role": "Control",
+      "statement": "Both original deployments connect and disconnect once per complete cycle.",
+      "domain": "Two sequential subscription and disposal cycles.",
+      "basis": "Each disposal follows one live connection, as in the original P18 control.",
+      "falsifier": "A missing or extra connection or disconnection.",
+      "control": "cycles",
+      "expected": {
+        "parent": {
+          "return": "connect active disconnect disposed connect active disconnect disposed"
+        },
+        "fix": {
+          "return": "connect active disconnect disposed connect active disconnect disposed"
+        }
+      },
+      "deployment": "pins",
+      "subjectId": "subject-af0190bfc1b8",
+      "observerChallenge": {
+        "alternative": "A missing or extra connection or disconnection.",
+        "observation": "Two sequential subscription and disposal cycles.",
+        "independentControl": "Both original deployments connect and disconnect once per complete cycle."
+      },
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "fa369cb481578dc6a305e0d84a48dff34cff260f8e73f07b3f5b7e3977d6b350",
+          "reactor.core.publisher.FluxRefCount": "d8294cc152720cea64098f77aef5e04b7b591187670b01f95eb008399050be04",
+          "reactor.core.publisher.FluxPublish": "bf4f2adf25631412b7cfd50be27895f1ca35dbbe0433a8c68cbed272e25d2ac2"
+        },
+        "parent": {
+          "PublicCaller": "fa369cb481578dc6a305e0d84a48dff34cff260f8e73f07b3f5b7e3977d6b350",
+          "reactor.core.publisher.FluxRefCount": "5099ce44a9acca94d5cfcd1f33bda6340ceef6775816645af22e68ed6b1cf356",
+          "reactor.core.publisher.FluxPublish": "bf4f2adf25631412b7cfd50be27895f1ca35dbbe0433a8c68cbed272e25d2ac2"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "cycles",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "connect active disconnect disposed connect active disconnect disposed"
+          },
+          "receipt": "runs/20261213-144200-backlog-13-retained-4440-21241692/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "cycles",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "connect active disconnect disposed connect active disconnect disposed"
+          },
+          "receipt": "runs/20261213-144200-backlog-13-retained-4440-21241692/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261213-144200-backlog-13-retained-4440-21241692",
+      "state": "collected",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "bd039cc7b8c499dad1387ce898563e52b0e88d35",
+      "finishedAt": "2026-12-13T14:54:21+00:00",
+      "receiptSha256": "cf86dc220ce3ac9ca59ea046f36c2442dd048e365119035ff9a6af2d6325940c",
+      "specification": "../../../../../../../jobs/2026/12/13/20261213-144200-backlog-13-retained-4440-21241692.json",
+      "wallSeconds": 3.4,
+      "evidence": "runs/20261213-144200-backlog-13-retained-4440-21241692/execution.json"
+    }
+  ],
+  "freshBuilds": [
+    "runs/20261213-144200-backlog-13-retained-4440-21241692/fresh-builds.json"
+  ],
+  "jarComparisons": {
+    "runs/20261213-144200-backlog-13-retained-4440-21241692/fresh-builds.json": [
+      "fix reactor-core-3.8.10-SNAPSHOT.jar: changed META-INF/MANIFEST.MF",
+      "parent reactor-core-3.8.10-SNAPSHOT.jar: changed META-INF/MANIFEST.MF"
+    ]
+  },
+  "setup": {
+    "lock": "verification/setups/java-pr-proof-transfer-20/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f.json",
+        "job": "20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "cycles"
+    ],
+    "unexpectedDifferences": [
+      "early"
+    ],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 4
+    },
+    "timeToFirstUsefulSeconds": 1821.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "Transfer-20 P18 observed two complete cycles. A single actor now cancels during subscription and then repeats those cycles.",
+  "planSha256": "ac57158ff4f4b28955c0962aa36e033d5595f7bee414dc875c40b99fc8179e55",
+  "assessment": "backlog-13-v1",
+  "previousAssessment": "../../../../../../../experiments/java-pr-proof-transfer-20/reviews/18.md",
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "94a9288659280a316184234a0ec5cbcbd49fdd20ea634eea08e187f1a589eaad"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/reactor/reactor-core/pull/4440",
+    "revisions": {
+      "parent": "23630dfe55bc874ff4e2f375f04380d228f8ec46",
+      "fix": "4879646289bab14c87c9704fa518b1f1cd55152a"
+    },
+    "trees": {
+      "parent": "ce87ba62473cf4526eaa420f25c658620bc13065",
+      "fix": "cfcb4dfa892274f6a054f1ab002cb4c52a40ec32"
+    },
+    "changedFiles": 5,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "fix",
+            "path": "reactor-core/src/jcstress/java/reactor/core/publisher/FluxRefCountStressTest.java",
+            "blob": "36159307f65fc00a4f3672a5ecf7dcdd402ce474",
+            "mode": "100644",
+            "change": "A"
+          },
+          {
+            "side": "parent",
+            "path": "reactor-core/src/main/java/reactor/core/publisher/FluxRefCount.java",
+            "blob": "64084aec672150de7d454d1158731396012fefa1",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "reactor-core/src/main/java/reactor/core/publisher/FluxRefCount.java",
+            "blob": "1ec283fa03f82e2d92239f712069d33eebd66698",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "reactor-core/src/main/java/reactor/core/publisher/FluxRefCountGrace.java",
+            "blob": "347a39ee5b3d5e4eda6f9a0d8f255a7926f3bd1e",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "reactor-core/src/main/java/reactor/core/publisher/FluxRefCountGrace.java",
+            "blob": "4a71b7eb2a7fe27d34ca7946a937854aeeda6392",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "reactor-core/src/test/java/reactor/core/publisher/FluxRefCountGraceTest.java",
+            "blob": "a40c17780b6cf5509713442b0f5e1ac8298fba4a",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "reactor-core/src/test/java/reactor/core/publisher/FluxRefCountGraceTest.java",
+            "blob": "c57e0282fcc9ce2afc496c54abe3a487ca9073a3",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "reactor-core/src/test/java/reactor/core/publisher/FluxRefCountTest.java",
+            "blob": "484195f18b2f45754e6e90a6cc11cebf8c6051f7",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "reactor-core/src/test/java/reactor/core/publisher/FluxRefCountTest.java",
+            "blob": "cdd5b2df96d8f8419754308c256716d36c8254a0",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "early",
+      "domain": "One cancel inside hookOnSubscribe, then two ordinary subscriptions closed after subscribe returns.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "The parent reaches upstream and cancels it. The fix avoids that connection. Later ordinary cycles still balance.",
+      "basis": "A subscriber that cancels before connection leaves no active demand. Record actual upstream subscribe and cancel callbacks separately.",
+      "falsifier": "Both connect, neither connects, callbacks are unbalanced, or either later cycle fails.",
+      "control": "cycles",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "cancel returned connect disconnect next connect active disconnect disposed connect active disconnect disposed"
+        },
+        "fix": {
+          "return": "cancel returned next connect active disconnect disposed connect active disconnect disposed"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "unexpected difference",
+          "receipt": "runs/20261213-144200-backlog-13-retained-4440-21241692/observations.json",
+          "observed": {
+            "return": "cancel returned connect next active disposed active disposed"
+          },
+          "finiteVerdict": "refuted"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-144200-backlog-13-retained-4440-21241692/observations.json",
+          "observed": {
+            "return": "cancel returned next connect active disconnect disposed connect active disconnect disposed"
+          },
+          "finiteVerdict": "established"
+        }
+      },
+      "verdict": "refuted",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "cycles",
+      "domain": "Two sequential subscription and disposal cycles.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both original deployments connect and disconnect once per complete cycle.",
+      "basis": "Each disposal follows one live connection, as in the original P18 control.",
+      "falsifier": "A missing or extra connection or disconnection.",
+      "control": "cycles",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "connect active disconnect disposed connect active disconnect disposed"
+        },
+        "fix": {
+          "return": "connect active disconnect disposed connect active disconnect disposed"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-144200-backlog-13-retained-4440-21241692/observations.json",
+          "observed": {
+            "return": "connect active disconnect disposed connect active disconnect disposed"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261213-144200-backlog-13-retained-4440-21241692/observations.json",
+          "observed": {
+            "return": "connect active disconnect disposed connect active disconnect disposed"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "refuted",
+  "evidenceClasses": {
+    "finite original JVM": 2
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "early",
+      "cycles"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f",
+        "jobReceiptSha256": "b7ff0702f9778d8fa6564193f43b36d7965da5501fb0deb4bda8a728f9e84727",
+        "revisions": {
+          "parent": "23630dfe55bc874ff4e2f375f04380d228f8ec46",
+          "fix": "4879646289bab14c87c9704fa518b1f1cd55152a"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f",
+        "jobReceiptSha256": "b7ff0702f9778d8fa6564193f43b36d7965da5501fb0deb4bda8a728f9e84727",
+        "revisions": {
+          "parent": "23630dfe55bc874ff4e2f375f04380d228f8ec46",
+          "fix": "4879646289bab14c87c9704fa518b1f1cd55152a"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "First-parent pins only. The unresolved aggregate patch, multiple actors, stress and all schedules remain open.",
+  "findings": []
+}

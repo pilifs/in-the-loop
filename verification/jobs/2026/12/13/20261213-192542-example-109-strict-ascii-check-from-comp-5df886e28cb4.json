@@ -1,0 +1,63 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-192542-example-109-strict-ascii-check-from-comp-5df886e28cb4",
+  "title": "Example 109 strict ASCII check from complete local trees",
+  "description": "The first job stopped at git archive before compiling or invoking the checker. Open every source blob offline from the full mirror, check both tree identities against the original pins, and run the registered auto step 5 once with unchanged bounds, checked exceptions and strict premises.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:equivalence",
+      "B9"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261213-144700-backlog-13-hex-ascii-72189fff",
+      "20261108-024648-vf-015-example-109-revisited-hex-todigit"
+    ],
+    "examples": [
+      "109"
+    ]
+  },
+  "expected": "Require a structured strict verdict. A refused premise ends this attempt.",
+  "case": "backlog-13-hex",
+  "submitted": {
+    "at": "2026-12-13T19:25:42+00:00",
+    "session": "01a270d9-06b8-7942-b0df-e9be2af39019",
+    "run": "single-proof-backlog-sweep-2"
+  },
+  "needs": [
+    {
+      "readiness": "447acd8c3fcc056a8e2a0d06cea29a7fa968ad6635b584a4b9e22e3d9014510c"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "git",
+    "jbmc",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "2G",
+    "duration": "3m",
+    "timeout": "13m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the checked exceptions on ASCII",
+      "run": "python3 verification/experiments/proof-backlog-sweep/hex/step5.py",
+      "cwd": ".",
+      "phase": "proof"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-backlog-sweep/hex/runs"
+  ]
+}

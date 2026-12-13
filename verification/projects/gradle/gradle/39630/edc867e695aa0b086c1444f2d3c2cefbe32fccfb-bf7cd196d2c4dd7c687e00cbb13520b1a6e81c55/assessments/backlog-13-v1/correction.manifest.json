@@ -1,0 +1,68 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "backlog-13b-architecture",
+  "created": "2026-12-13T19:22:55Z",
+  "title": "Gradle #39630 with the archive producer in the task graph",
+  "template": {
+    "title": "Gradle #39630 {row} cache producer and three clean-output trials",
+    "description": "One correction to {first}. Keep :base-services:jar in the graph so the distribution manifest can read its completed provider. Install the controlled variant inside that producer. Measure the original checkBinaryCompatibility and checkSinceForNonPublicApi on one pinned checkout with private cache, closed Ivy door and strict verification. Compare a timestamp-only resource change, a class member change and an independent relocation.",
+    "purpose": "test",
+    "workload": "generic",
+    "case": "pr-gradle-39630-4cab6529071b",
+    "labels": {
+      "capability": [
+        "gradle:build-cache"
+      ]
+    },
+    "requires": [
+      "java",
+      "javac",
+      "git"
+    ],
+    "environment": {
+      "network": "none"
+    },
+    "resources": {
+      "cpus": 4,
+      "memory": "13G",
+      "disk": "18G",
+      "duration": "40m",
+      "timeout": "80m"
+    },
+    "needs": [
+      {
+        "readiness": "2f1731b20a445d7f80efe1eaf2b92cb2ced7917da12970ee46b817493668e332"
+      }
+    ],
+    "steps": [
+      {
+        "name": "Measure original tasks",
+        "phase": "other",
+        "run": "python3 verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/assessments/backlog-13-v1/architecture.py {row}"
+      }
+    ],
+    "outputs": [
+      "verification/projects/gradle/gradle/39630/edc867e695aa0b086c1444f2d3c2cefbe32fccfb-bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55/assessments/backlog-13-v1/runs"
+    ],
+    "expected": "Task cache keys, execution and transfer states, declared outputs and inspected member digests on all four trials.",
+    "links": {
+      "jobs": [
+        "{first}"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "parent",
+      "vars": {
+        "first": "20261213-143500-backlog-13-architect-parent-90c328df"
+      }
+    },
+    {
+      "row": "fix",
+      "vars": {
+        "first": "20261213-143500-backlog-13-architect-fix-0fd6cfa1"
+      }
+    }
+  ]
+}

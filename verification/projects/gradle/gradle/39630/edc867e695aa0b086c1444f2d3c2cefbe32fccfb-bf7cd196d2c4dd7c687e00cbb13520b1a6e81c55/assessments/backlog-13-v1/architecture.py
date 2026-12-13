@@ -102,10 +102,11 @@ def run(side, work, record, save):
            '--no-daemon', '--console=plain', '--max-workers=4', '--no-configuration-cache',
            '--no-scan', '--info', '--build-cache', '--dependency-verification=strict',
            '-Dorg.gradle.isolated-projects=false', '-Pkotlin.compiler.execution.strategy=in-process',
+           '-PbuildTimestamp=20261213000000+0000',
            '-Porg.gradle.java.installations.auto-detect=false', '-Porg.gradle.java.installations.auto-download=false',
            '-Porg.gradle.java.installations.paths=' + ','.join(jdks), '-Dmaven.repo.local=' + str(work / 'empty')]
 
-    def build(stage, args):
+    def build(stage, args, **evidence):
         folder = work / ('capture-' + stage)
         folder.mkdir()
         log = folder / 'gradle.log'
@@ -114,11 +115,15 @@ def run(side, work, record, save):
             proc = subprocess.run([*cmd, *args], cwd=tree, env=dict(env, OBSERVATIONS=str(folder)),
                                   stdout=f, stderr=subprocess.STDOUT)
         text = log.read_text(errors='replace')
-        row = dict(stage=stage, exit=proc.returncode, logSha256=sha(log), tasks={})
+        row = dict(stage=stage, exit=proc.returncode, logSha256=sha(log), tasks={}, **evidence)
         record['steps'].append(row)
         for task in TASKS:
             if stage != 'input':
-                row['tasks'][task] = task_status(text, task)
+                entry = row['tasks'][task] = task_status(text, task)
+                outcome = folder / (task + '.status')
+                if outcome.is_file():
+                    entry['console'] = entry['status']
+                    entry['status'] = outcome.read_text().strip()
         save()
         if proc.returncode:
             reason = text.partition('* What went wrong:')[2].partition('* Try:')[0]
@@ -140,18 +145,20 @@ def run(side, work, record, save):
                 (tree / path).rename(work / f'removed-{trial}-{i}')
         require(all(not (tree / path).exists() for path in clear), 'output left in place')
         jar = tree / rel
-        members = prepare(original, jar, trial)
+        variant = work / (trial + '.jar')
+        members = prepare(original, variant, trial)
         if trial == 'producer':
             baseline = members
         changed = {k: v for k, v in members.items() if baseline.get(k) != v}
         require(set(changed) == {'timestamp': {RECEIPT}, 'class': {MEMBER}}.get(trial, set()), 'unexpected delta')
-        expected = sha(jar)
-        folder, row = build(trial, ['-x', ':base-services:jar', '--continue', *(PREFIX + t for t in TASKS)])
-        require(sha(jar) == expected, 'the build replaced the controlled input')
-        row.update(location=tree.name, jar=str(rel), jarSha256=expected, changed=changed,
+        expected = sha(variant)
+        env.update(CONTROLLED_ARCHIVE=str(variant), EXPECTED_PATH=str(jar))
+        folder, row = build(trial, ['--continue', *(PREFIX + t for t in TASKS)],
+                   location=tree.name, jar=str(rel), jarSha256=expected, changed=changed,
                    cleared=sorted(map(str, clear)), receiptMember=members[RECEIPT], classMember=members[MEMBER],
                    otherMembers=hashlib.sha256(json.dumps({k: v for k, v in members.items()
                        if k not in (RECEIPT, MEMBER)}, sort_keys=True).encode()).hexdigest())
+        require(sha(jar) == expected, 'the build replaced the controlled input')
         clear = set()
         hashes = {}
         for task in TASKS:
@@ -175,6 +182,7 @@ def run(side, work, record, save):
                                    restSha256=hashlib.sha256(json.dumps(others).encode()).hexdigest())
             paths = [p.relative_to(tree) for p in groups['output']]
             require(paths and all('build' in p.parts and '..' not in p.parts for p in paths), 'unknown output root')
+            entry['declared'] = sorted(map(str, paths))
             clear.update(paths)
             entry['outputs'] = {str(Path(p).relative_to(tree)): v for p, v in outputs(groups['output']).items()}
         save()
@@ -191,7 +199,9 @@ if __name__ == '__main__':
         out.write_text(json.dumps(record, indent=2) + '\n')
 
     try:
-        with tempfile.TemporaryDirectory() as scratch:
+        # The isolated job owns its temporary directory. A single-use daemon
+        # can still be closing its cache while Python removes the directory.
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as scratch:
             run(side, Path(scratch), record, save)
     except Exception as exc:
         record['blocker'] = str(exc)[:1800]
