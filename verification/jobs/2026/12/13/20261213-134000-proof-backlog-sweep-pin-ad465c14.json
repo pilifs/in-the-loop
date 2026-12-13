@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261213-134000-proof-backlog-sweep-pin-ad465c14",
+  "title": "Pin the inputs of the setup proof-backlog-sweep",
+  "description": "The pin job of the setup request verification/setups/proof-backlog-sweep/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "proof-backlog-sweep"
+    ]
+  },
+  "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+  "case": "pin",
+  "batch": {
+    "id": "proof-backlog-sweep-pin",
+    "row": "pin",
+    "work": "ad465c145e5a59cf0e72699fa067cee23673d547d2660ffeca299f762e0bb513"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/13-proof-backlog-sweep.md (Claude Opus 5.5)",
+    "at": "2026-12-13T13:40:00+00:00"
+  },
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "pin",
+      "phase": "fetch",
+      "run": "python3 jobs/setup.py pin verification/setups/proof-backlog-sweep/request.json --run --out verification/setups/proof-backlog-sweep/pins.json --inputs fc47497a0edb2ee9eba5ac72ee4aa02a1af34bb546f288cff58dcfb2f22b7827"
+    }
+  ],
+  "outputs": [
+    "verification/setups/proof-backlog-sweep/pins.json"
+  ]
+}

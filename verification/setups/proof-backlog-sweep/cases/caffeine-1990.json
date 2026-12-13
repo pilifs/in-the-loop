@@ -1,0 +1,72 @@
+{
+  "schema": "itl-case-task/v1",
+  "case": "caffeine-1990",
+  "repository": "ben-manes/caffeine",
+  "mirror": "~/.cache/in-the-loop/git-mirrors/caffeine.git",
+  "revisions": {
+    "fix": "b1a39030476a7667bc1b78de687d901686d93618",
+    "parent": "37b9bd971a122eb36f0dcd13c80deb263df1f935"
+  },
+  "tool": "gradle",
+  "jdk": "jdk-26.0.2.1-1",
+  "jdks": [
+    {
+      "id": "jdk-11.0.33-10",
+      "feature": 11,
+      "version": "11.0.33+10",
+      "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem"
+    },
+    {
+      "id": "jdk-25.0.5-8-LTS",
+      "feature": 25,
+      "version": "25.0.5+8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem"
+    },
+    {
+      "id": "jdk-26.0.2.1-1",
+      "feature": 26,
+      "version": "26.0.2.1+1",
+      "path": "~/.cache/in-the-loop/jdks/jdk-temurin-26"
+    }
+  ],
+  "settings": [
+    {
+      "id": "error-prone-off-without-its-download",
+      "set": {
+        "gradleFlags": [
+          "-Plint=false",
+          "-x",
+          "downloadCaffeine"
+        ]
+      },
+      "when": {
+        "withoutPrepared": [
+          "caffeine-release-for-error-prone"
+        ]
+      },
+      "reason": "The alternative to answering downloadCaffeine: the project's own switch lint=false (ProjectExtensions.kt, isLintEnabled) turns Error Prone off, the one user of the downloaded jar, and -x leaves the download out. Error Prone checks code and writes nothing into the classes, so the classes built and the tests run are the same; no Error Prone or NullAway result may be cited from such a build. Applied only to a case that says it goes without the prepared file.",
+      "seenAt": [
+        "e3fad04bc635340ffc00b328449e88a0c6bdaa4b",
+        "b26eb4a6d9453cd8075ca64e2d5ac69fbc268503"
+      ],
+      "judgment": "verification-intake-fast-follow-10 J14, J18 (Caffeine #2010 ready so, receipt 24eb54c71d47)"
+    }
+  ],
+  "viewEnv": "PBS_VIEW",
+  "prepared": [
+    {
+      "id": "caffeine-release-for-error-prone",
+      "tool": "prepared-caffeine-release-for-error-prone-3.2.4",
+      "opens": "https://repo1.maven.org/maven2/com/github/ben-manes/caffeine/caffeine/3.2.4/caffeine-3.2.4.jar",
+      "from": "https://repo.maven.apache.org/maven2/com/github/ben-manes/caffeine/caffeine/3.2.4/caffeine-3.2.4.jar",
+      "path": "downloads/prepared/caffeine-release-for-error-prone/3.2.4/caffeine-3.2.4.jar",
+      "sides": [
+        "fix",
+        "parent"
+      ],
+      "version": "3.2.4",
+      "serve": true
+    }
+  ],
+  "runtime": true
+}

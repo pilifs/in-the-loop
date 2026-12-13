@@ -1,0 +1,81 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "d4a6b1d3-b3ab-428d-91c4-635117075e32",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `llm-dlc/loops/13-proof-backlog-sweep.md`. Your role is strictly limited to setup, and you do it through the `/run-setup` skill (`.claude/skills/run-setup/SKILL.md`, whose ",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.341"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-13T13:17:57.748Z",
+  "ended": "2026-12-13T13:22:47.226Z",
+  "duration_seconds": 289,
+  "stats": {
+    "turns": 1,
+    "api_calls": 49,
+    "tool_calls": 50,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 170516,
+    "usage": {
+      "input_tokens": 98,
+      "output_tokens": 24945,
+      "cache_read_input_tokens": 5801884,
+      "cache_creation_input_tokens": 158617
+    }
+  },
+  "tools": {
+    "Bash": 48,
+    "Read": 2
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-13T13:17:57.748Z",
+      "ended": "2026-12-13T13:22:47.226Z",
+      "turns": 1,
+      "api_calls": 49,
+      "usage": {
+        "input_tokens": 98,
+        "output_tokens": 24945,
+        "cache_read_input_tokens": 5801884,
+        "cache_creation_input_tokens": 158617
+      },
+      "peak_context_tokens": 170516
+    }
+  ],
+  "log": {
+    "sha256": "2b312c21fef0ba73e59f608ad53dba89232236f857c3821b743e49c94e4cd2d3",
+    "bytes": 1513465,
+    "lines": 461,
+    "gzip_bytes": 345511,
+    "path": "llm-dlc/traces/d4a6b1d3-b3ab-428d-91c4-635117075e32/logs/2b312c21fef0ba73e59f608ad53dba89232236f857c3821b743e49c94e4cd2d3.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "vxqqmvovtonwtyrswvprrwwyyolvkuon",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Request brief 13's setup and pin its inputs (verification pending)",
+      "body": "Brief 13 (proof backlog sweep) gets one setup request, verification/setups/proof-backlog-sweep/request.json, for the parts of its roster that no qualifying receipt covers: Caffeine #1982, #1990 and #2028 on their exact source pins (landed-tests with the runtime closure, the profile's prepared downloadCaffeine jar served on loopback, Temurin 26.0.2.1+1 held tree, JDK 25 and 11), and Jackson Databind #6048 on a reconstructed jackson-base and jackson-core 3.1.5-SNAPSHOT closure rebuilt from jackson-bom and jackson-core branch 3.1. The pin job is 20261213-134000-proof-backlog-sweep-pin-ad465c14 (batch proof-backlog-sweep-pin). Request checked with setup.py check and expanded; nothing fetched or built inline.",
+      "log_sha256": "2b312c21fef0ba73e59f608ad53dba89232236f857c3821b743e49c94e4cd2d3"
+    }
+  ],
+  "logs": {
+    "2b312c21fef0ba73e59f608ad53dba89232236f857c3821b743e49c94e4cd2d3": {
+      "bytes": 1513465,
+      "lines": 461,
+      "gzip_bytes": 345511,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}
