@@ -1,0 +1,16 @@
+// Record the original tasks' resolved files without adding task actions or inputs.
+gradle.taskGraph.beforeTask { t ->
+    if (t.path in [':architecture-test:checkBinaryCompatibility', ':architecture-test:checkSinceForNonPublicApi']) {
+        def target = new File(System.getenv('OBSERVATIONS'), t.name)
+        target.withWriter('UTF-8') { writer ->
+            [archive: t.newArchives.files, path: t.newClasspath.files, output: t.outputs.files.files].each { role, files ->
+                files.each { f -> writer.println(role + '\t' + f.absolutePath) }
+            }
+        }
+    }
+}
+gradle.taskGraph.afterTask { t, state ->
+    if (t.path == ':base-services:jar' && !state.failure) {
+        new File(System.getenv('OBSERVATIONS'), 'input').text = t.archiveFile.get().asFile.absolutePath
+    }
+}
