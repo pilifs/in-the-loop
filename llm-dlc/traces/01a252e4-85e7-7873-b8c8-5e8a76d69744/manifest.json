@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "See brief below to address a major bottleneck in our process. Let's implement now in a new workspace so we can merge soon and unblock work. Ask questions to clarify if needed.\n\n# Fixing fresh-workspac",
   "client": {
@@ -13,25 +13,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-07T23:44:58.683Z",
-  "ended": "2026-12-13T01:15:23.346Z",
-  "duration_seconds": 437425,
+  "ended": "2026-12-13T15:44:09.972Z",
+  "duration_seconds": 489551,
   "stats": {
-    "turns": 37,
-    "api_calls": 960,
-    "tool_calls": 2126,
+    "turns": 38,
+    "api_calls": 982,
+    "tool_calls": 2223,
     "tool_errors": 49,
     "compactions": 3,
     "peak_context_tokens": 549777,
     "usage": {
-      "input_tokens": 3355508,
-      "output_tokens": 446964,
-      "cache_read_input_tokens": 275791360,
+      "input_tokens": 3665133,
+      "output_tokens": 458396,
+      "cache_read_input_tokens": 282148480,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1187,
-    "exec": 898,
+    "Bash": 1263,
+    "exec": 919,
     "wait": 19,
     "apply_patch": 18,
     "request_user_input_async": 2,
@@ -95,24 +95,26 @@
     {
       "index": 3,
       "started": "2026-12-11T13:17:05.213Z",
-      "ended": "2026-12-13T01:15:23.346Z",
-      "turns": 7,
-      "api_calls": 154,
+      "ended": "2026-12-13T15:44:09.972Z",
+      "turns": 8,
+      "api_calls": 176,
       "usage": {
-        "input_tokens": 414827,
-        "output_tokens": 49379,
-        "cache_read_input_tokens": 29195008,
+        "input_tokens": 724452,
+        "output_tokens": 60811,
+        "cache_read_input_tokens": 35552128,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 276659
+      "peak_context_tokens": 321685
     }
   ],
   "log": {
-    "sha256": "c4ab31b3fae7919ca44e4560ff8a02eacb11f96ac8090161259d4ea560e1e473",
-    "bytes": 18731895,
-    "lines": 7919,
-    "gzip_bytes": 3598618,
-    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/c4ab31b3fae7919ca44e4560ff8a02eacb11f96ac8090161259d4ea560e1e473.jsonl.gz"
+    "sha256": "a8bd31920f34bd9d720f2c731fc4b310914f24d9ceb25c91512ae0af72c11dc3",
+    "bytes": 14535976,
+    "lines": 8147,
+    "gzip_bytes": null,
+    "cutId": "714109615cac9821a3cf75c471c4fee82f7c1205bacc8de4413dbd9d04e57dcb",
+    "generation": 1,
+    "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744"
   },
   "subagents": [],
   "commits": [
@@ -1875,6 +1877,14 @@
       "summary": "Prepare a fresh writer ledger before reinstalling after rollback",
       "body": "A pre-admission rollback preserved the old journal cursor and cancelled launch. The next initialization installed its refs before discovering that the cursor belonged to a different journal, leaving every checkout routed to a paused writer. Stage the complete baseline and current brief approvals before publishing the refs. Preserve settled ledgers in private retired directories and refuse to retire a ledger with outstanding work.\n\nExtended the rollback rehearsal through a changed brief, interrupted import, failed ref transaction, retry and activation. A second disposable rehearsal exercised two rollbacks, a worker commit and repeated landing. Test inventory lint passed and test_costs.py run --changed passed all 1,636 tests across 87 suites with zero skips.",
       "log_sha256": "df6cf1a61017c25bad9ec371a0f8df94b32c0df566b8d02c76015290fd24a24b"
+    },
+    {
+      "change_id": "lystmyxlzlxpoxotowumqkvskpxvwypm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the brief proof-backlog-sweep-2",
+      "body": "The brief ~/code/scripts/analysis/13b-proof-backlog-sweep-2.md is copied unchanged to llm-dlc/loops/13b-proof-backlog-sweep-2.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after proof-follow-ups-2, with its own settings {\"kind\": \"product\", \"client\": \"codex\", \"model\": \"gpt-6.3-astra\", \"effort\": \"max\", \"session\": \"new\", \"proofMode\": \"single-parent\", \"prompt\": \"aspirational-product\", \"setup\": \"none\", \"generate\": \"none\"}.",
+      "log_sha256": "a8bd31920f34bd9d720f2c731fc4b310914f24d9ceb25c91512ae0af72c11dc3"
     }
   ],
   "logs": {
@@ -2561,6 +2571,15 @@
       "lines": 1978,
       "gzip_bytes": 695911,
       "url": "https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/fc522e7e9ff5a6591a744339247a7acd0fa5b3255219d9db45149eb1cb6826d2.jsonl.gz"
+    },
+    "a8bd31920f34bd9d720f2c731fc4b310914f24d9ceb25c91512ae0af72c11dc3": {
+      "url": null,
+      "bytes": 14535976,
+      "lines": 8147,
+      "gzip_bytes": null,
+      "cutId": "714109615cac9821a3cf75c471c4fee82f7c1205bacc8de4413dbd9d04e57dcb",
+      "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
+      "generation": 1
     }
   },
   "redaction_policy": 11,
