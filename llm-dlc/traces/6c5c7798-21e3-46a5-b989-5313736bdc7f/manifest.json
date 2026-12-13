@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-13T02:29:20.406Z",
-  "duration_seconds": 2365314,
+  "ended": "2026-12-13T02:30:39.423Z",
+  "duration_seconds": 2365393,
   "stats": {
     "turns": 3890,
-    "api_calls": 17252,
-    "tool_calls": 15043,
+    "api_calls": 17254,
+    "tool_calls": 15045,
     "tool_errors": 154,
     "compactions": 41,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 42712,
-      "output_tokens": 7041612,
-      "cache_read_input_tokens": 5470782695,
-      "cache_creation_input_tokens": 24914696
+      "input_tokens": 42716,
+      "output_tokens": 7042422,
+      "cache_read_input_tokens": 5471165361,
+      "cache_creation_input_tokens": 24916315
     }
   },
   "tools": {
-    "Bash": 14429,
+    "Bash": 14431,
     "SendMessage": 297,
     "Edit": 95,
     "ToolSearch": 50,
@@ -687,24 +687,24 @@
     {
       "index": 41,
       "started": "2026-12-13T01:24:36.067Z",
-      "ended": "2026-12-13T02:29:20.406Z",
+      "ended": "2026-12-13T02:30:39.423Z",
       "turns": 8,
-      "api_calls": 62,
+      "api_calls": 64,
       "usage": {
-        "input_tokens": 142,
-        "output_tokens": 31782,
-        "cache_read_input_tokens": 10020741,
-        "cache_creation_input_tokens": 177109
+        "input_tokens": 146,
+        "output_tokens": 32592,
+        "cache_read_input_tokens": 10403407,
+        "cache_creation_input_tokens": 178728
       },
-      "peak_context_tokens": 190874
+      "peak_context_tokens": 192493
     }
   ],
   "log": {
-    "sha256": "f33cafabeb6c86c805ef69dd8ee2cf7486bfe27a7e91de144eb6f697a2df66d3",
-    "bytes": 276192752,
-    "lines": 160761,
-    "gzip_bytes": 44096257,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/f33cafabeb6c86c805ef69dd8ee2cf7486bfe27a7e91de144eb6f697a2df66d3.jsonl.gz"
+    "sha256": "2934698ac8265d38ca8992877d6de31fa575121603b019701beab6bdc5d2895f",
+    "bytes": 276240424,
+    "lines": 160783,
+    "gzip_bytes": 44105294,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/2934698ac8265d38ca8992877d6de31fa575121603b019701beab6bdc5d2895f.jsonl.gz"
   },
   "subagents": [
     {
@@ -50098,11 +50098,19 @@
     },
     {
       "change_id": "oowvtvtkkuvtlpmxrqxxsmnlqnpyyqsy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "da9e9dfdec26e5f1eb35a311f162a3a452254d87",
+      "immutable": true,
       "summary": "Land main:13's fix for agy runs in the queue: headless agy unconstrained, no permission hangs",
       "body": "Merges oxuxurtp (1bdf9c0b, workspace agy-headless-unconstrained, main:13 on agy Neon) at the user's word, before brief 16 starts on agy. Brief 17's agy reviewer had twice failed to commit its verified fixes: its terminal sandbox mounted the checkout and .jj read-only and refused sync.py commit. With this change agy's 'auto' sandbox mode runs headless sessions unconstrained (--dangerously-skip-permissions, no terminal sandbox, always-proceed), as Claude Code runs on this VM, while PreToolUse hooks and permissions.deny still block denied commands. The ACP server now answers a server-initiated permission request with a rejection at once instead of hanging for 15 minutes. Errored and cancelled tool steps and permission denials now surface in loop.log, and an empty turn after a denial is marked as an error. The only conflict was session 0f6aa998's trace manifest, regenerated. Tests chosen from the merge: clean pass, 119 of 119 targets, 2,303 tests, under an 8G cap.",
       "log_sha256": "f33cafabeb6c86c805ef69dd8ee2cf7486bfe27a7e91de144eb6f697a2df66d3"
+    },
+    {
+      "change_id": "kpspqozlztmmvyooxrwltnkzxnnrnrqy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "2934698ac8265d38ca8992877d6de31fa575121603b019701beab6bdc5d2895f"
     }
   ],
   "logs": {
@@ -53293,6 +53301,12 @@
       "lines": null,
       "gzip_bytes": null,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/291543cf3e1a50647aa8f2cbbe4be0af8a865ee880979d18bc737ccf39486ec8.jsonl.gz"
+    },
+    "2934698ac8265d38ca8992877d6de31fa575121603b019701beab6bdc5d2895f": {
+      "bytes": 276240424,
+      "lines": 160783,
+      "gzip_bytes": 44105294,
+      "url": null
     },
     "29424f0557eb94a4dfdeff9dd027514d88f5d1bf476635ac0012cb125b8779d2": {
       "bytes": 239908901,

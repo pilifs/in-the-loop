@@ -42027,10 +42027,18 @@
     },
     {
       "change_id": "oowvtvtkkuvtlpmxrqxxsmnlqnpyyqsy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "da9e9dfdec26e5f1eb35a311f162a3a452254d87",
+      "immutable": true,
       "summary": "Land main:13's fix for agy runs in the queue: headless agy unconstrained, no permission hangs",
       "body": "Merges oxuxurtp (1bdf9c0b, workspace agy-headless-unconstrained, main:13 on agy Neon) at the user's word, before brief 16 starts on agy. Brief 17's agy reviewer had twice failed to commit its verified fixes: its terminal sandbox mounted the checkout and .jj read-only and refused sync.py commit. With this change agy's 'auto' sandbox mode runs headless sessions unconstrained (--dangerously-skip-permissions, no terminal sandbox, always-proceed), as Claude Code runs on this VM, while PreToolUse hooks and permissions.deny still block denied commands. The ACP server now answers a server-initiated permission request with a rejection at once instead of hanging for 15 minutes. Errored and cancelled tool steps and permission denials now surface in loop.log, and an empty turn after a denial is marked as an error. The only conflict was session 0f6aa998's trace manifest, regenerated. Tests chosen from the merge: clean pass, 119 of 119 targets, 2,303 tests, under an 8G cap.",
+      "log_sha256": "7bf04f556eb760f288b730d5a0fbe93ae4f74e46dd226801f2903d649cd2cc86"
+    },
+    {
+      "change_id": "kpspqozlztmmvyooxrwltnkzxnnrnrqy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "7bf04f556eb760f288b730d5a0fbe93ae4f74e46dd226801f2903d649cd2cc86"
     }
   ],
