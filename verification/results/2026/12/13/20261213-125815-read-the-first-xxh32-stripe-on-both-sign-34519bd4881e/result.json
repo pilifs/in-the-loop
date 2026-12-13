@@ -1,0 +1,498 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261213-125815-read-the-first-xxh32-stripe-on-both-sign-34519bd4881e",
+  "title": "Read the first XXH32 stripe on both signed Codec releases",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 2.8s, peak 86.7 MiB (estimated 30.0s, 1.0 GiB); 6 output file(s) changed",
+  "attention": [
+    "step 1 (python3 verification/experiments/proof-follow-ups/witness.py) was held back 2.5s by its 1-CPU quota in 2.8s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/13/20261213-125815-read-the-first-xxh32-stripe-on-both-sign-34519bd4881e.json",
+    "sha256": "249f34d1daeb7c7911587b1eab57d3cadda21866b760b977fd5a3cab3c6822e6",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261213-125815-read-the-first-xxh32-stripe-on-both-sign-34519bd4881e",
+      "title": "Read the first XXH32 stripe on both signed Codec releases",
+      "description": "Run the same compiled public caller on 1.13 and 1.14 at 15, 16, 15+1 and 17 bytes with both seeds. Compare the scalar to the separately loaded lz4-java 1.8.0 JavaSafe one-shot and retain exact witnesses and caller bytes.",
+      "purpose": "verify",
+      "labels": {
+        "capability": [
+          "source:provenance"
+        ]
+      },
+      "case": "proof-follow-ups",
+      "submitted": {
+        "at": "2026-12-13T12:58:15+00:00",
+        "session": "01a263da-e69f-7f21-9b83-4e92067fd17d",
+        "run": "single-proof-follow-ups-brief"
+      },
+      "needs": [
+        {
+          "readiness": "dc3926ea3d90cd8043fccb1f577ca493adb3960b3eb7ccbd54436b40c680acb3"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 1.0,
+        "memory": "1G",
+        "duration": "30s",
+        "memoryLimit": "4G",
+        "timeout": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "python3 verification/experiments/proof-follow-ups/witness.py",
+          "run": "python3 verification/experiments/proof-follow-ups/witness.py verification/experiments/proof-follow-ups/stripe",
+          "cwd": ".",
+          "phase": "test"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/proof-follow-ups/stripe",
+        "verification/experiments/proof-follow-ups/stripe/witness.json"
+      ]
+    }
+  },
+  "sourceCommit": "e6f6587239b1e84e0d237a592104dda271040d3a",
+  "runnerRoles": {
+    "source": "e6f6587239b1e84e0d237a592104dda271040d3a",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "6afeb02426ba5e152345507c01aa1be1c5fc2e62",
+        "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "dc3926ea3d90cd8043fccb1f577ca493adb3960b3eb7ccbd54436b40c680acb3",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261213-130619-resolve-dc3926ea3d90-open-prepared-bound",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "6afeb02426ba5e152345507c01aa1be1c5fc2e62",
+        "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-13T13:10:55+00:00",
+  "finishedAt": "2026-12-13T13:11:13+00:00",
+  "wallSeconds": 18.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2333346,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+      "commit": "6afeb02426ba5e152345507c01aa1be1c5fc2e62",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 4294967296,
+    "timeoutSeconds": 600.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 1073741824,
+    "durationSeconds": 30.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 90935296,
+    "wallSeconds": 2.8,
+    "cpuSeconds": 2.8,
+    "memoryOfEstimate": 0.08,
+    "durationOfEstimate": 0.09
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "python3 verification/experiments/proof-follow-ups/witness.py",
+      "run": "python3 verification/experiments/proof-follow-ups/witness.py verification/experiments/proof-follow-ups/stripe",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 600.0,
+      "cancelled": false,
+      "wallSeconds": 2.809,
+      "cpuSeconds": 2.774,
+      "cpuThrottledSeconds": 2.481,
+      "peakMemoryBytes": 90935296,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-python3-verification-experimen.log",
+        "lines": 16,
+        "bytes": 852,
+        "sha256": "f78d8933648688ab09e0a2782bf65d615b16b5aca5632765ad5e4e07f179b178",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "commons-codec-1.13.jar 32768 16 f4379fd5 7e130e81 -3",
+        "commons-codec-1.13.jar 49152 15+1 f4379fd5 7e130e81 -3",
+        "commons-codec-1.13.jar 16384 15 d42dac75 d42dac75 1",
+        "commons-codec-1.13.jar 65536 17 7b6fd715 7b6fd715 1",
+        "commons-codec-1.13.jar 163840 16 322bf7a6 fc279a71 -3",
+        "commons-codec-1.13.jar 180224 15+1 322bf7a6 fc279a71 -3",
+        "commons-codec-1.13.jar 147456 15 c495c081 c495c081 1",
+        "commons-codec-1.13.jar 196608 17 26f2248f 26f2248f 1",
+        "commons-codec-1.14.jar 32768 16 f4379fd5 f4379fd5 1",
+        "commons-codec-1.14.jar 49152 15+1 f4379fd5 f4379fd5 1",
+        "commons-codec-1.14.jar 16384 15 d42dac75 d42dac75 1",
+        "commons-codec-1.14.jar 65536 17 7b6fd715 7b6fd715 1",
+        "commons-codec-1.14.jar 163840 16 322bf7a6 322bf7a6 1",
+        "commons-codec-1.14.jar 180224 15+1 322bf7a6 322bf7a6 1",
+        "commons-codec-1.14.jar 147456 15 c495c081 c495c081 1",
+        "commons-codec-1.14.jar 196608 17 26f2248f 26f2248f 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/proof-follow-ups/stripe/caller/streams/Partitions.class",
+      "change": "added",
+      "bytes": 1392,
+      "sha256": "cb0fa3ae94caa3c0ef3066bc3e0a0df11a599a0aa1f089ecef48b6f9c8dbc2b4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-follow-ups/stripe/caller/streams/ReleaseReplay.class",
+      "change": "added",
+      "bytes": 4678,
+      "sha256": "543d5eb322960b89643881d191d9263f305fc1f3ee4cd974b95e363005248430",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-follow-ups/stripe/caller/streams/Scalar32.class",
+      "change": "added",
+      "bytes": 1083,
+      "sha256": "9c774b5024d723111b4ed4eb04dda36e249a82ad4ad378cd0cf70b1e1e636f1a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-follow-ups/stripe/independent/OneShot.class",
+      "change": "added",
+      "bytes": 2080,
+      "sha256": "c78aadc5d52a2100dff0ba8a2464231d4c9436f4ee6de0177a4890578e06eda9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-follow-ups/stripe/witness.json",
+      "change": "added",
+      "bytes": 6162,
+      "sha256": "8746bccaa42a76d23802500a1bf89d7c4d6a4691f8155a9fdd1c87681f9f4078",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-follow-ups/stripe/witness.json",
+      "change": "added",
+      "bytes": 6162,
+      "sha256": "8746bccaa42a76d23802500a1bf89d7c4d6a4691f8155a9fdd1c87681f9f4078",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-13T13:19:50+00:00",
+    "applied": [
+      "verification/experiments/proof-follow-ups/stripe/caller/streams/Partitions.class",
+      "verification/experiments/proof-follow-ups/stripe/caller/streams/ReleaseReplay.class",
+      "verification/experiments/proof-follow-ups/stripe/caller/streams/Scalar32.class",
+      "verification/experiments/proof-follow-ups/stripe/independent/OneShot.class",
+      "verification/experiments/proof-follow-ups/stripe/witness.json",
+      "verification/experiments/proof-follow-ups/stripe/witness.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "7b137b18c49551e76b7228dc7c756bdc85f323dcc71808d794cba0e363751940",
+    "disk": {
+      "resultBytes": 49152,
+      "retainedBytes": 3393986560
+    }
+  },
+  "attempt": {
+    "id": "20261213-125815-read-the-first-xxh32-stripe-on-both-sign-34519bd4881e.001.695a18",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261213-125815-read-the-first-xxh32-stripe-on-both-sign-34519bd4881e/001-695a18",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "dc3926ea3d90cd8043fccb1f577ca493adb3960b3eb7ccbd54436b40c680acb3",
+      "view": "/srv/in-the-loop/proof-data/work/20261213-125815-read-the-first-xxh32-stripe-on-both-sign-34519bd4881e/20261213-125815-read-the-first-xxh32-stripe-on-both-sign-34519bd4881e.001.695a18/readiness/dc3926ea3d90cd80",
+      "env": "STREAM_INPUTS",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261213-125815-read-the-first-xxh32-stripe-on-both-sign-34519bd4881e/20261213-125815-read-the-first-xxh32-stripe-on-both-sign-34519bd4881e.001.695a18/readiness/dc3926ea3d90cd80/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261213-125815-read-the-first-xxh32-stripe-on-both-sign-34519bd4881e/20261213-125815-read-the-first-xxh32-stripe-on-both-sign-34519bd4881e.001.695a18/readiness/dc3926ea3d90cd80/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261213-125815-read-the-first-xxh32-stripe-on-both-sign-34519bd4881e/20261213-125815-read-the-first-xxh32-stripe-on-both-sign-34519bd4881e.001.695a18/readiness/dc3926ea3d90cd80/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-13T13:10:16+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/bundles/d84d027353e74dc459e87c7ee18982e26bf4debb198715e02312b607c5b72744/m2/commons-codec/commons-codec/1.13/commons-codec-1.13.jar",
+          "verified": true,
+          "sha256": "61f7a3079e92b9fdd605238d0295af5fd11ac411a0a0af48deace1f6c5ffa072",
+          "files": 1,
+          "bytes": 344339
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/bundles/d84d027353e74dc459e87c7ee18982e26bf4debb198715e02312b607c5b72744/m2/commons-codec/commons-codec/1.14/commons-codec-1.14.jar",
+          "verified": true,
+          "sha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
+          "files": 1,
+          "bytes": 347669
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.7.1/lz4-java-1.7.1.jar",
+          "verified": true,
+          "sha256": "f1167a45d4b8002053670ef6991ca66d1bab9dcc03e4ef00183674d2f3fb9cac",
+          "files": 1,
+          "bytes": 649950
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
+          "verified": true,
+          "sha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef",
+          "files": 1,
+          "bytes": 682804
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/f6a03a02680dffaf-d1e1aea8/out-1/spec/xxhash_spec.md",
+          "verified": true,
+          "sha256": "61c47af338b2feefcc7621700ef6b941bcf9b1dd33899c503f68cb797e7ef333",
+          "files": 1,
+          "bytes": 35240
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261213-130619-resolve-dc3926ea3d90-open-prepared-bound",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "preparationSeconds": 14.4,
+  "declared": [
+    {
+      "path": "verification/experiments/proof-follow-ups/stripe",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 5
+      },
+      "producer": "20261213-125815-read-the-first-xxh32-stripe-on-both-sign-34519bd4881e.001.695a18"
+    },
+    {
+      "path": "verification/experiments/proof-follow-ups/stripe/witness.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-125815-read-the-first-xxh32-stripe-on-both-sign-34519bd4881e.001.695a18"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 760.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 18.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 14.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 2.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 2.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 2.8
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-13T13:05:00+00:00",
+      "seenAt": "2026-12-13T13:10:00+00:00",
+      "admittedAt": "2026-12-13T13:10:55+00:00",
+      "startedAt": "2026-12-13T13:10:55+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 300.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 55.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261213-130619-resolve-dc3926ea3d90-open-prepared-bound for readiness dc3926ea3d90 has not finished",
+          "at": "2026-12-13T13:10:03+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261213T131113Z-1656247e3f90437c",
+      "outputs": "20261213T131113Z-201543e3c1e36a40",
+      "diff": "20261213T131113Z-239730b6423adfa5"
+    }
+  },
+  "storage": {
+    "allocation": "20261213-125815-read-the-first-xxh32-stripe-on-both-sign-34519bd4881e.001.695a18",
+    "generation": "51bd7e3b2795273a28b9cc3aa15f39a2",
+    "access": "ordinary",
+    "review": {
+      "members": 34,
+      "bytes": 23398,
+      "allocation": "f2cc3b551447cb24351703192376f349",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 327319162880,
+    "peakBytes": 3393974272,
+    "endBytes": 3393966080,
+    "retainedBytes": 3393966080,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3393957888,
+        "bytes": 3393945600,
+        "inodes": 133387
+      }
+    }
+  }
+}
