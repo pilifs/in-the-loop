@@ -2187,6 +2187,14 @@ def portability_check(doc: dict, root: Path, *, queue_data: dict | None = None) 
                 "detail": f"evidence path {p} not found in this checkout",
                 "rebindHint": "check out the result revision containing this evidence",
             })
+        elif not sha_ok:
+            missing.append({
+                "kind": "evidence-link-digest",
+                "phase": "results",
+                "target": p,
+                "detail": f"evidence path {p} differs from pinned SHA-256 {link['sha256']}",
+                "rebindHint": "restore the evidence at the recorded result revision",
+            })
 
     # Show how this checkout's ambient defaults differ (proving pinned settings were retained!)
     local_diff = []
@@ -2230,26 +2238,47 @@ def _collect_embargoed_terms(root: Path | None, brief_id: str, extra_embargoed: 
     terms: list[str] = [t for t in (extra_embargoed or []) if t]
     if root is None:
         return terms
-    # Read worker_view sealed.json for unsealed embargoed evaluator notes
-    sealed_index = root / "llm-dlc" / "loops" / "rounds" / brief_id / "sealed.json"
-    if sealed_index.is_file():
+    import worker_view
+    # Only the public index and a verified publication can say which notes have been released.
+    if worker_view.PARENT.fullmatch(brief_id):
         try:
-            sdoc = json.loads(sealed_index.read_text())
-            for item in sdoc.get("sealed") or []:
-                if not item.get("published"):
-                    for field in ("name", "sha256", "path"):
-                        val = item.get(field)
-                        if isinstance(val, str) and len(val) >= 6:
-                            terms.append(val)
-        except (OSError, ValueError):
-            pass
+            notes = worker_view.sealed_index(root, brief_id)["notes"]
+        except worker_view.Problem as exc:
+            raise Problem(str(exc)) from None
+        for name, note in notes.items():
+            if (not worker_view.NAME.fullmatch(name) or not isinstance(note, dict)
+                    or not HEX64.fullmatch(str(note.get("sha256")))):
+                raise Problem(f"invalid sealed note in {worker_view.ROUNDS}/{brief_id}/sealed.json")
+            if worker_view.published(root, brief_id, name, note["sha256"]) is None:
+                terms.extend((name, note["sha256"]))
     return list(dict.fromkeys(terms))
 
 
+def _session_ids(value):
+    """Collect IDs from session fields, including old values in a definition diff.
+
+    Other UUIDs, such as the pilot's filesystem identity, are evidence.
+    """
+    if isinstance(value, list):
+        for item in value:
+            yield from _session_ids(item)
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            field = str(value.get("field", key)) if key in ("before", "after") else key
+            if "session" in field.lower() or field in ("actor", "forkOf", "threadOrConversationId"):
+                yield from SESSION_UUID_RE.findall(json.dumps(item))
+            elif isinstance(item, (dict, list)):
+                yield from _session_ids(item)
+
+
 def _scrub_value(value, *, embargoed: list[str], withheld: list[dict], field_path: str,
-                 withhold_host_paths: bool = True, withhold_traces: bool = True):
+                 sessions: set[str], withhold_host_paths: bool = True, withhold_traces: bool = True):
     if isinstance(value, str):
         updated = value
+        if sessions and sessions.intersection(SESSION_UUID_RE.findall(updated)):
+            updated = SESSION_UUID_RE.sub(lambda m: "[WITHHELD:host-session]" if m[0] in sessions else m[0], updated)
+            withheld.append({"field": field_path, "label": "withheld:executable-only",
+                             "reason": "reference to a host session withheld from shareable copy"})
         for term in embargoed:
             if term and term in updated:
                 updated = updated.replace(term, "[WITHHELD:embargoed-evaluator]")
@@ -2274,11 +2303,11 @@ def _scrub_value(value, *, embargoed: list[str], withheld: list[dict], field_pat
             })
         return updated
     if isinstance(value, list):
-        return [_scrub_value(v, embargoed=embargoed, withheld=withheld, field_path=f"{field_path}[{i}]",
+        return [_scrub_value(v, embargoed=embargoed, sessions=sessions, withheld=withheld, field_path=f"{field_path}[{i}]",
                              withhold_host_paths=withhold_host_paths, withhold_traces=withhold_traces)
                 for i, v in enumerate(value)]
     if isinstance(value, dict):
-        return {k: _scrub_value(v, embargoed=embargoed, withheld=withheld, field_path=f"{field_path}.{k}",
+        return {k: _scrub_value(v, embargoed=embargoed, sessions=sessions, withheld=withheld, field_path=f"{field_path}.{k}",
                                 withhold_host_paths=withhold_host_paths, withhold_traces=withhold_traces)
                 for k, v in value.items()}
     return value
@@ -2302,6 +2331,10 @@ def to_shareable(
     out = copy.deepcopy(doc)
     source_sha = doc["definitionSha256"]
     source_rev = doc["header"]["revision"]
+    if doc["header"]["recordKind"] == "shareable-result":
+        lineage = doc["definition"]["identity"]["lineage"]
+        source_sha = lineage.get("sourceDefinitionSha256", source_sha)
+        source_rev = lineage.get("sourceRevision", source_rev)
     brief_id = doc["header"]["briefId"]
     embargoed = _collect_embargoed_terms(root, brief_id, embargoed_terms)
     withheld: list[dict] = list(out["definition"].get("withheld") or [])
@@ -2384,26 +2417,7 @@ def to_shareable(
             if run_row.get("session") not in (None, "previous", "new", "fresh", "none"):
                 run_row["session"] = "[WITHHELD:host-session]"
 
-    # Scrub body, dependencies, runtimeBindings, delivery changelog (including historical before/after values!), runs, results, annotations
-    out["body"] = _scrub_value(
-        out["body"], embargoed=embargoed, withheld=withheld, field_path="body",
-        withhold_host_paths=withhold_host_paths, withhold_traces=withhold_traces,
-    )
-    out["definition"]["dependencies"] = _scrub_value(
-        out["definition"].get("dependencies") or {}, embargoed=embargoed, withheld=withheld, field_path="definition.dependencies",
-        withhold_host_paths=withhold_host_paths, withhold_traces=withhold_traces,
-    )
-    out["delivery"]["runtimeBindings"] = _scrub_value(
-        out["delivery"].get("runtimeBindings") or [], embargoed=embargoed, withheld=withheld, field_path="delivery.runtimeBindings",
-        withhold_host_paths=withhold_host_paths, withhold_traces=withhold_traces,
-    )
-    out["delivery"]["changelog"] = _scrub_value(
-        out["delivery"].get("changelog") or [], embargoed=embargoed, withheld=withheld, field_path="delivery.changelog",
-        withhold_host_paths=withhold_host_paths, withhold_traces=withhold_traces,
-    )
-    for ch in out["delivery"]["changelog"]:
-        if withhold_sessions and isinstance(ch.get("actor"), str) and SESSION_UUID_RE.search(ch["actor"]):
-            ch["actor"] = SESSION_UUID_RE.sub("[WITHHELD:host-session]", ch["actor"])
+    for ch in out["delivery"].get("changelog") or []:
         for change in ch.get("changes") or []:
             fld = str(change.get("field") or "")
             if withhold_prompts and (fld.startswith("prompts.") or fld in ("first", "continue", "setupFirst", "setupContinue", "reviewFirst", "reviewContinue")):
@@ -2416,10 +2430,11 @@ def to_shareable(
                     "label": "withheld:private-prompt",
                     "reason": "historical prompt value withheld from shareable copy",
                 })
-            if withhold_sessions and fld in ("session", "generateSession", "reviewSession"):
+            if withhold_sessions and (fld in ("session", "generateSession", "reviewSession")
+                                      or fld.endswith((".session", ".session.value"))):
                 changed_s = False
                 for side in ("before", "after"):
-                    if change.get(side) not in (None, "", "previous", "new", "fresh", "none"):
+                    if change.get(side) not in (None, "", "previous", "new", "fresh", "none", "parent-fork"):
                         change[side] = "[WITHHELD:host-session]"
                         changed_s = True
                 if changed_s:
@@ -2428,24 +2443,17 @@ def to_shareable(
                         "label": "withheld:executable-only",
                         "reason": "historical host session ID withheld from shareable copy",
                     })
-    out["delivery"]["runs"] = _scrub_value(
-        out["delivery"].get("runs") or [], embargoed=embargoed, withheld=withheld, field_path="delivery.runs",
-        withhold_host_paths=withhold_host_paths, withhold_traces=withhold_traces,
-    )
-    out["delivery"]["annotations"] = _scrub_value(
-        out["delivery"].get("annotations") or [], embargoed=embargoed, withheld=withheld, field_path="delivery.annotations",
-        withhold_host_paths=withhold_host_paths, withhold_traces=withhold_traces,
-    )
-
     # Preserve approved evidence links only
     results = out["delivery"].get("results") or {}
     approved_links = []
-    for link in results.get("evidenceLinks") or []:
-        if link.get("approved", True) and not HOME_PATH_RE.search(str(link.get("path") or "")):
+    for i, link in enumerate(results.get("evidenceLinks") or []):
+        path = str(link.get("path") or "")
+        if (link.get("approved") is True and not HOME_PATH_RE.search(path)
+                and not LOCAL_TRACE_RE.search(path) and not any(term in path for term in embargoed)):
             approved_links.append(link)
         else:
             withheld.append({
-                "field": f"delivery.results.evidenceLinks.{link.get('label') or link.get('path')}",
+                "field": f"delivery.results.evidenceLinks[{i}]",
                 "label": "withheld:unapproved-evidence-link",
                 "reason": "unapproved or host-local evidence link withheld from shareable copy",
             })
@@ -2453,10 +2461,14 @@ def to_shareable(
     results["publicationState"] = "shareable-copy"
     results["sourceDefinitionSha256"] = source_sha
     results["sourceRevision"] = source_rev
-    out["delivery"]["results"] = _scrub_value(
-        results, embargoed=embargoed, withheld=withheld, field_path="delivery.results",
-        withhold_host_paths=withhold_host_paths, withhold_traces=withhold_traces,
-    )
+    out["delivery"]["results"] = results
+
+    sessions = set(_session_ids([doc["definition"], doc["delivery"]])) if withhold_sessions else set()
+    for section in ("body", "definition", "delivery"):
+        out[section] = _scrub_value(
+            out[section], embargoed=embargoed, sessions=sessions, withheld=withheld, field_path=section,
+            withhold_host_paths=withhold_host_paths, withhold_traces=withhold_traces,
+        )
 
     # Deduplicate withheld labels deterministically
     dedup = []

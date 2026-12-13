@@ -58,7 +58,8 @@ Host authority stays with the receiving machine: machine capacity, source grants
 `brief export FILE --shareable --output OUT.md` produces a `recordKind: shareable-result` copy that preserves `sourceDefinitionSha256`, `sourceRevision`, result grades, caveats, outer-job receipts, and approved evidence links while enforcing worker-view and publication boundaries:
 
 - Withholds executable prompt texts (`prompts.*`, including historical prompt diffs in `delivery.changelog`), fixed host session IDs (across `settings`, `runtimeRules`, `runtimeBindings`, `runs`, and historical changelog rows), author home paths (`/home/...`, `/Users/...`, `~/...`), local trace/session-binding paths (`agent-sessions/...`, `.claude/projects/...`), and unapproved evidence links.
-- Reads unsealed `llm-dlc/loops/rounds/<brief>/sealed.json` entries (plus any `--embargo TERM`) and scrubs embargoed evaluator material across the body, dependencies, delivery records, and older changelog values.
+- Checks the worker-view index at `llm-dlc/loops/rounds/<brief>/sealed.json` against published notes. It masks unpublished note names and digests, plus any `--embargo TERM`, throughout the body, definition and delivery history. Review free text for sensitive material that these terms do not identify.
+- Includes only evidence links marked `"approved": true`. A missing file or a SHA-256 mismatch makes `import-preview` report the copy as nonportable. Re-exporting a shared copy preserves its original source revision and digest.
 - Records every redaction explicitly in `definition.withheld` and in the rendered **Withheld Fields** section. `brief_queue.py add` refuses to dispatch a `shareable-result` copy.
 
 ## Legacy compatibility and canonical writer custody

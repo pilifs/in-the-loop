@@ -1,0 +1,86 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a26d76-d8fc-7552-9a77-685c63367850",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the pre-landing FIXER / REVIEW AGENT for `llm-dlc/loops/16-durable-brief-records.md`. You are reviewing the unlanded commits `da9e9dfdec26..9e9c8e8f1214` produced by `durable-brief-records` in",
+  "client": {
+    "tool": "codex",
+    "version": "0.177.4"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-13T03:33:55.716Z",
+  "ended": "2026-12-13T03:38:36.742Z",
+  "duration_seconds": 281,
+  "stats": {
+    "turns": 1,
+    "api_calls": 38,
+    "tool_calls": 72,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 178979,
+    "usage": {
+      "input_tokens": 164710,
+      "output_tokens": 8501,
+      "cache_read_input_tokens": 4488448,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 38,
+    "Bash": 31,
+    "apply_patch": 3
+  },
+  "files_touched": [
+    "llm-dlc/durable-briefs.md",
+    "llm-dlc/tools/durable_brief.py",
+    "llm-dlc/tools/test_durable_brief.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-13T03:33:55.716Z",
+      "ended": "2026-12-13T03:38:36.742Z",
+      "turns": 1,
+      "api_calls": 38,
+      "usage": {
+        "input_tokens": 164710,
+        "output_tokens": 8501,
+        "cache_read_input_tokens": 4488448,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 178979
+    }
+  ],
+  "log": {
+    "sha256": "96059e1bcc14f7fdde2776d0aa4363dedf15de1f0efacfe287ce84a3ade91f2d",
+    "bytes": 1765532,
+    "lines": 282,
+    "gzip_bytes": 403539,
+    "path": "llm-dlc/traces/01a26d76-d8fc-7552-9a77-685c63367850/logs/96059e1bcc14f7fdde2776d0aa4363dedf15de1f0efacfe287ce84a3ade91f2d.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "zxollkrwuzoolpvzyolkktkvzlrtqtzw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Protect durable brief history and verify shared evidence",
+      "body": "Use the worker-view index and publication checks for sealed notes, withhold old session IDs across amendments and prose, and retain only explicitly approved evidence links. Preserve the source digest across repeated exports and report evidence digest mismatches during import preview. All 17 durable brief tests and test_costs.py lint passed. Both retained records round-tripped through repeated sharing.",
+      "log_sha256": "96059e1bcc14f7fdde2776d0aa4363dedf15de1f0efacfe287ce84a3ade91f2d"
+    }
+  ],
+  "logs": {
+    "96059e1bcc14f7fdde2776d0aa4363dedf15de1f0efacfe287ce84a3ade91f2d": {
+      "bytes": 1765532,
+      "lines": 282,
+      "gzip_bytes": 403539,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}

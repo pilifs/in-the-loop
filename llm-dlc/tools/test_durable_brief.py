@@ -520,7 +520,7 @@ class QueueAndWatcherIntegration(unittest.TestCase):
         self.assertEqual(amended["delivery"]["changelog"][-1]["kind"], "setup-handoff")
 
     def test_portability_rebind_and_shareable_privacy_embargo_scrubbing(self):
-        secret_note = "EMBARGOED-ROUND4-HINT-TOKEN"
+        secret_note = "round4-hint.md"
         private_prompt = "Private reviewer prompt mentioning {brief} and /home/secretuser/private.txt\n"
         doc = _sample_doc(
             root=self.root,
@@ -542,13 +542,15 @@ class QueueAndWatcherIntegration(unittest.TestCase):
             reason=f"Removed {secret_note} from prompt",
             kind="prompt-change",
             settings_updates={"first": "Updated prompt for {brief} still mentioning /home/alice/path.\n"},
+            member_updates={"views": [{"name": secret_note, "description": "see ~/private/view"}]},
             root=self.root,
         )
         # Simulate worker_view sealed.json holding an unsealed embargoed round
         sealed_dir = self.root / "llm-dlc/loops/rounds/privacy-case"
         sealed_dir.mkdir(parents=True)
         (sealed_dir / "sealed.json").write_text(json.dumps({
-            "sealed": [{"name": secret_note, "sha256": "a" * 64, "until": "4", "published": False}]
+            "schema": "round-sealed/v1", "parent": "privacy-case",
+            "notes": {secret_note: {"sha256": "a" * 64, "until": "4"}},
         }))
 
         # Clean-checkout portability preview reports missing fixed agy session with ZERO side effects
@@ -571,6 +573,17 @@ class QueueAndWatcherIntegration(unittest.TestCase):
         self.assertTrue(port_bound["phases"]["domain"]["bindingFile"].endswith("11111111-2222-3333-4444-555555555555.json"))
 
         # Shareable export scrubs embargoed term, host paths, local traces, AND historical changelog values!
+        doc2 = durable_brief.amend(
+            doc2, expected=2, actor="operator", reason="Move off 11111111-2222-3333-4444-555555555555",
+            settings_updates={"session": "new"}, kind="rebinding",
+        )
+        doc2, _ = durable_brief.deliver_event(doc2, {
+            "eventId": "evidence", "kind": "result-recorded", "payload": {"evidenceLinks": [
+                {"path": "unapproved.md", "approved": False},
+                {"path": "undecided.md"},
+                {"path": "report.md", "approved": True, "sha256": "b" * 64},
+            ]},
+        })
         shared = durable_brief.to_shareable(doc2, root=self.root)
         self.assertEqual(shared["header"]["recordKind"], "shareable-result")
         self.assertEqual(shared["delivery"]["results"]["sourceDefinitionSha256"], doc2["definitionSha256"])
@@ -579,6 +592,10 @@ class QueueAndWatcherIntegration(unittest.TestCase):
         self.assertNotIn("/home/alice/", shared["raw"])
         self.assertNotIn("/home/secretuser/", shared["raw"])
         self.assertNotIn("11111111-2222-3333-4444-555555555555", shared["raw"])
+        self.assertNotIn("~/private/view", shared["raw"])
+        self.assertNotIn("unapproved.md", shared["raw"])
+        self.assertNotIn("undecided.md", shared["raw"])
+        self.assertNotIn("Private reviewer prompt", shared["raw"])
         labels = {w["label"] for w in shared["definition"]["withheld"]}
         self.assertIn("withheld:embargoed-evaluator", labels)
         self.assertIn("withheld:private-prompt", labels)
@@ -586,6 +603,11 @@ class QueueAndWatcherIntegration(unittest.TestCase):
         # Reparsing shareable copy succeeds cleanly
         reparsed = durable_brief.parse(shared["raw"], strict=True)
         self.assertEqual(reparsed["header"]["recordKind"], "shareable-result")
+        self.assertEqual(durable_brief.to_shareable(reparsed, root=self.root)["raw"], shared["raw"])
+        (self.root / "report.md").write_text("different evidence")
+        port = durable_brief.portability_check(reparsed, self.root)
+        self.assertFalse(port["portable"])
+        self.assertEqual([p["kind"] for p in port["missingPrerequisites"]], ["evidence-link-digest"])
 
     def test_ordinary_watcher_dispatch_smoke_and_cli_set_amendment(self):
         doc = _sample_doc(
