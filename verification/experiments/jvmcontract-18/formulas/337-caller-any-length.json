@@ -1,0 +1,67 @@
+{
+  "schema": "jvmcontract-array-formula-comparison/v1",
+  "case": "337-caller-any-length",
+  "job": "20261213-101514-jvmcontract-18-formu-337-caller-any-lengt-9ef3144d",
+  "libTree": "b97b397d7941242a8a52029b9b96175045560a16",
+  "freshVerdict": false,
+  "status": "generated",
+  "certificateSha256": "84c2bc9cfe602bcde8564670bbfc72807ec962c815156665687d9d89cc36eff7",
+  "classes": {
+    "fill/Range": "65a3dcaa8e00b184403c745907a3e1778500beec33b30ad26b3ecd29ba933742",
+    "java/util/Arrays": "4a41d89cb79284298b95303a66b3738955d22694f9b34016d87241d9ae8193ab"
+  },
+  "obligations": [
+    {
+      "expected": "sat",
+      "name": "nonempty input domain"
+    },
+    {
+      "expected": "sat",
+      "name": "maximal signed length admitted"
+    },
+    {
+      "expected": "unsat",
+      "name": "unreachable new at 64 in java/util/Arrays#rangeCheck(III)V"
+    },
+    {
+      "expected": "unsat",
+      "name": "unreachable new at 50 in java/util/Arrays#rangeCheck(III)V"
+    },
+    {
+      "expected": "unsat",
+      "name": "unreachable new at 5 in java/util/Arrays#rangeCheck(III)V"
+    },
+    {
+      "expected": "unsat",
+      "name": "entry establishes invariant"
+    },
+    {
+      "expected": "unsat",
+      "name": "safe array access at 20"
+    },
+    {
+      "expected": "unsat",
+      "name": "return with exactly the range written"
+    },
+    {
+      "expected": "unsat",
+      "name": "iteration preserves invariant"
+    },
+    {
+      "expected": "unsat",
+      "name": "nonnegative strictly decreasing Java-int variant"
+    },
+    {
+      "expected": "unsat",
+      "name": "caller establishes the helper precondition"
+    },
+    {
+      "expected": "unsat",
+      "name": "caller read follows from the proved frame"
+    }
+  ],
+  "solver": null,
+  "matched": [
+    "records/array-induction/caller-any-length/2bf9f7a7d6d4481dc137/result.json"
+  ]
+}

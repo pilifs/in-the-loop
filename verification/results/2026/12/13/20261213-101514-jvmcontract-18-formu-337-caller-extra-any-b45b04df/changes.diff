@@ -1,0 +1,78 @@
+--- /dev/null
++++ b/verification/experiments/jvmcontract-18/formulas/337-caller-extra-any-length.json
+@@ -0,0 +1,75 @@
++{
++  "schema": "jvmcontract-array-formula-comparison/v1",
++  "case": "337-caller-extra-any-length",
++  "job": "20261213-101514-jvmcontract-18-formu-337-caller-extra-any-b45b04df",
++  "libTree": "b97b397d7941242a8a52029b9b96175045560a16",
++  "freshVerdict": false,
++  "status": "generated",
++  "certificateSha256": "d99835a0d93b55cf99cadb7030385b1095da11771618649f7b771404ba6f572d",
++  "classes": {
++    "fill/Range": "b180ea7555fe22eb7c84af1a6812cd86ee76650f967d12c7f9ec5060224b3ebe",
++    "java/util/Arrays": "4a41d89cb79284298b95303a66b3738955d22694f9b34016d87241d9ae8193ab"
++  },
++  "obligations": [
++    {
++      "expected": "sat",
++      "name": "nonempty input domain"
++    },
++    {
++      "expected": "sat",
++      "name": "maximal signed length admitted"
++    },
++    {
++      "expected": "unsat",
++      "name": "unreachable new at 64 in java/util/Arrays#rangeCheck(III)V"
++    },
++    {
++      "expected": "unsat",
++      "name": "unreachable new at 50 in java/util/Arrays#rangeCheck(III)V"
++    },
++    {
++      "expected": "unsat",
++      "name": "unreachable new at 5 in java/util/Arrays#rangeCheck(III)V"
++    },
++    {
++      "expected": "unsat",
++      "name": "entry establishes invariant"
++    },
++    {
++      "expected": "unsat",
++      "name": "safe array access at 20"
++    },
++    {
++      "expected": "unsat",
++      "name": "return with exactly the range written"
++    },
++    {
++      "expected": "unsat",
++      "name": "iteration preserves invariant"
++    },
++    {
++      "expected": "unsat",
++      "name": "nonnegative strictly decreasing Java-int variant"
++    },
++    {
++      "expected": "unsat",
++      "name": "caller establishes the helper precondition"
++    },
++    {
++      "expected": "unsat",
++      "name": "caller read follows from the proved frame"
++    },
++    {
++      "expected": "unsat",
++      "name": "caller establishes the helper precondition"
++    },
++    {
++      "expected": "unsat",
++      "name": "caller read follows from the proved frame"
++    }
++  ],
++  "solver": null,
++  "matched": [
++    "records/array-induction/caller-extra-any-length/98d5d5ae53cf2d12ce0c/result.json"
++  ]
++}
