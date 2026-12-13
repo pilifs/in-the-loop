@@ -12,24 +12,24 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-12T22:49:01Z",
-  "ended": "2026-12-12T23:59:58Z",
-  "duration_seconds": 4257,
+  "ended": "2026-12-13T00:01:05Z",
+  "duration_seconds": 4324,
   "stats": {
     "turns": 3,
-    "api_calls": 113,
-    "tool_calls": 208,
+    "api_calls": 115,
+    "tool_calls": 210,
     "tool_errors": 14,
     "compactions": 1,
     "peak_context_tokens": 498204,
     "usage": {
-      "input_tokens": 756928,
-      "output_tokens": 154226,
-      "cache_read_input_tokens": 23202091,
+      "input_tokens": 761383,
+      "output_tokens": 159715,
+      "cache_read_input_tokens": 23561694,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 95,
+    "Bash": 97,
     "Read": 62,
     "Edit": 25,
     "update_steps": 9,
@@ -82,24 +82,24 @@
     {
       "index": 1,
       "started": "2026-12-12T23:28:10Z",
-      "ended": "2026-12-12T23:59:58Z",
+      "ended": "2026-12-13T00:01:05Z",
       "turns": 1,
-      "api_calls": 50,
+      "api_calls": 52,
       "usage": {
-        "input_tokens": 229091,
-        "output_tokens": 28782,
-        "cache_read_input_tokens": 5310685,
+        "input_tokens": 233546,
+        "output_tokens": 34271,
+        "cache_read_input_tokens": 5670288,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 178734
+      "peak_context_tokens": 183185
     }
   ],
   "log": {
-    "sha256": "b7986b984a2d4f70d72103503eba44169b7e2272cfc6321995aa5b4d380b1d32",
-    "bytes": 1679422,
-    "lines": 341,
-    "gzip_bytes": 468998,
-    "path": "llm-dlc/traces/14a706af-d22f-4639-ac68-c92e3b38a533/logs/b7986b984a2d4f70d72103503eba44169b7e2272cfc6321995aa5b4d380b1d32.jsonl.gz"
+    "sha256": "092a2c092e828fff6ef3e7dc60379a06a2373404f775d37c3d5310a61a9b9866",
+    "bytes": 1701659,
+    "lines": 346,
+    "gzip_bytes": 473418,
+    "path": "llm-dlc/traces/14a706af-d22f-4639-ac68-c92e3b38a533/logs/092a2c092e828fff6ef3e7dc60379a06a2373404f775d37c3d5310a61a9b9866.jsonl.gz"
   },
   "subagents": [
     {
@@ -291,9 +291,23 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261212-234248-qualify-whole-brief-handoffs-with-the-pi-2ddf4a5b1c35: failed: 1 failed step(s) in 0.8s, peak 54.1 MiB (estimated 45.0s, 1.0 GiB); not fulfilled: required output verification/experiments/brief-phases/barriers.json is not there (missing) (and 1 more) Collected by the watcher of the 17-one-session-per-brief-phase run, which keeps the queue while the run is under way.",
       "log_sha256": "b7986b984a2d4f70d72103503eba44169b7e2272cfc6321995aa5b4d380b1d32"
+    },
+    {
+      "change_id": "nymmqkpzlmyqurrqzqoyupywoynvntvk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of the kind proof-generate",
+      "body": "`brief_queue.py defaults --kind proof-generate` changed what a brief or phase of the kind proof-generate is started with when nothing is given with its entry (llm-dlc/loops/brief-kinds.json): {\"generate\": \"gpt-6.3-astra\"}; before, {\"generateClient\": \"codex\", \"generate\": \"gpt-6.2-astra\", \"generateEffort\": \"ultra\", \"generateCompactAt\": \"600k\"}. An entry's own settings still stand over its kind's, and the queue's defaults under them.",
+      "log_sha256": "092a2c092e828fff6ef3e7dc60379a06a2373404f775d37c3d5310a61a9b9866"
     }
   ],
   "logs": {
+    "092a2c092e828fff6ef3e7dc60379a06a2373404f775d37c3d5310a61a9b9866": {
+      "bytes": 1701659,
+      "lines": 346,
+      "gzip_bytes": 473418,
+      "url": null
+    },
     "203686dd3f999d6e575a27d49af0c423e887d754f519165f87f8ce3004f59883": {
       "bytes": 1579273,
       "lines": 314,
