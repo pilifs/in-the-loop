@@ -131,5 +131,13 @@
     "case": "lz4-pr181",
     "rely": "may",
     "at": "2026-12-13T12:18:05+00:00"
+  },
+  {
+    "by": "setup agent (Claude Opus 5.5)",
+    "what": "The lz4-pr181 task declares the two head failures of J17 in its own tests (tests.failing), so its readiness operation is now c197432e29be (it was 63fca1b5a104); the step, the steps' command and the job's promise are as in J17",
+    "why": "Resolution 20261213-121829-resolve-readiness-63fca1b5a104-lz4-pr181 ran the step through on every side, and readiness withheld it at the level stage (tests-not-as-declared): at tests-run, a failed test the task does not declare is not enough. The two failures are the ones J17 records, and naming them is how a task says a test is expected to fail (any other failure, or either of these passing, is still not ready). A changed tests declaration is another operation, so it is resolved under the new key",
+    "case": "lz4-pr181",
+    "rely": "may",
+    "at": "2026-12-13T12:26:59+00:00"
   }
 ]

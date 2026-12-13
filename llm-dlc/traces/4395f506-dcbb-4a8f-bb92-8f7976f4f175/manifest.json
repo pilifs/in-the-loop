@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-13T11:16:36.434Z",
-  "ended": "2026-12-13T12:18:34.986Z",
-  "duration_seconds": 3719,
+  "ended": "2026-12-13T12:26:59.132Z",
+  "duration_seconds": 4223,
   "stats": {
-    "turns": 5,
-    "api_calls": 134,
-    "tool_calls": 134,
+    "turns": 6,
+    "api_calls": 139,
+    "tool_calls": 138,
     "tool_errors": 2,
     "compactions": 0,
-    "peak_context_tokens": 351401,
+    "peak_context_tokens": 355464,
     "usage": {
-      "input_tokens": 276,
-      "output_tokens": 134804,
-      "cache_read_input_tokens": 32443745,
-      "cache_creation_input_tokens": 339502
+      "input_tokens": 288,
+      "output_tokens": 136863,
+      "cache_read_input_tokens": 34207912,
+      "cache_creation_input_tokens": 343565
     }
   },
   "tools": {
-    "Bash": 125,
+    "Bash": 129,
     "Write": 6,
     "Read": 3
   },
@@ -45,24 +45,24 @@
     {
       "index": 0,
       "started": "2026-12-13T11:16:36.434Z",
-      "ended": "2026-12-13T12:18:34.986Z",
-      "turns": 5,
-      "api_calls": 134,
+      "ended": "2026-12-13T12:26:59.132Z",
+      "turns": 6,
+      "api_calls": 139,
       "usage": {
-        "input_tokens": 276,
-        "output_tokens": 134804,
-        "cache_read_input_tokens": 32443745,
-        "cache_creation_input_tokens": 339502
+        "input_tokens": 288,
+        "output_tokens": 136863,
+        "cache_read_input_tokens": 34207912,
+        "cache_creation_input_tokens": 343565
       },
-      "peak_context_tokens": 351401
+      "peak_context_tokens": 355464
     }
   ],
   "log": {
-    "sha256": "93242b67297a63bf38480e368c3f2f4f4c44de836e0e0f8043ed7cbaaa254acd",
-    "bytes": 3180286,
-    "lines": 1192,
-    "gzip_bytes": 556855,
-    "path": "llm-dlc/traces/4395f506-dcbb-4a8f-bb92-8f7976f4f175/logs/93242b67297a63bf38480e368c3f2f4f4c44de836e0e0f8043ed7cbaaa254acd.jsonl.gz"
+    "sha256": "b4290040354000c8a0214a75361a702d7d1c761722e1abd48cba31a805aa6931",
+    "bytes": 3264598,
+    "lines": 1235,
+    "gzip_bytes": 568720,
+    "path": "llm-dlc/traces/4395f506-dcbb-4a8f-bb92-8f7976f4f175/logs/b4290040354000c8a0214a75361a702d7d1c761722e1abd48cba31a805aa6931.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -161,6 +161,14 @@
       "summary": "Resolve lz4-pr181 at the step that records its head's failures (verification pending)",
       "body": "Resolution job 20261213-121829-resolve-readiness-63fca1b5a104-lz4-pr181 runs readiness 63fca1b5a104 at 5b9fb573, which holds the step that holds each side's failing upstream tests to the first-observed set (J17).",
       "log_sha256": "93242b67297a63bf38480e368c3f2f4f4c44de836e0e0f8043ed7cbaaa254acd"
+    },
+    {
+      "change_id": "pmsrsnztuvvrmmkqnuuopwsvloszxrxk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Declare lz4 #181's two head failures on the lz4-pr181 task (verification pending)",
+      "body": "Readiness 63fca1b5a104 was withheld at the level stage (tests-not-as-declared) after the step passed on every side: the task's own tests did not name the two LZ4BlockStreamingTest failures at the head that J17 records. The task now names them under tests.failing, which makes its readiness operation c197432e29be; setup.py tasks wrote the operation and a new task job for the row (J18).",
+      "log_sha256": "b4290040354000c8a0214a75361a702d7d1c761722e1abd48cba31a805aa6931"
     }
   ],
   "logs": {
@@ -222,6 +230,12 @@
       "bytes": 3180286,
       "lines": 1192,
       "gzip_bytes": 556855,
+      "url": null
+    },
+    "b4290040354000c8a0214a75361a702d7d1c761722e1abd48cba31a805aa6931": {
+      "bytes": 3264598,
+      "lines": 1235,
+      "gzip_bytes": 568720,
       "url": null
     },
     "cb329d84b7ec3a9bfa5de78d782517f6aafd190e9e5fae81d8d65398fa22dcbe": {
