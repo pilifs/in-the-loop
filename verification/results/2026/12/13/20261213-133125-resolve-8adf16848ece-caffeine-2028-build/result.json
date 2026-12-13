@@ -1,0 +1,453 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261213-133125-resolve-8adf16848ece-caffeine-2028-build",
+  "title": "Resolve readiness 8adf16848ece: caffeine-2028: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 12m33s, peak 9.0 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) was held back 7m51s by its 4-CPU quota in 12m33s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/13/20261213-133125-resolve-8adf16848ece-caffeine-2028-build.json",
+    "sha256": "32e3414b70a7a999c3e2ed08cbb7b92cba7e053a71c1f0121f09556f9f610b47",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261213-133125-resolve-8adf16848ece-caffeine-2028-build",
+      "title": "Resolve readiness 8adf16848ece: caffeine-2028: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "description": "Makes the operation in verification/readiness/8adf16848ece525d46796a92f32f678294a096b47acf1e21a5db693a2ec2096e.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261213-134000-proof-backlog-sweep-caffeine-2028-landed-36d53bb5.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "8adf16848ece525d46796a92f32f678294a096b47acf1e21a5db693a2ec2096e"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261213-134000-proof-backlog-sweep-caffeine-2028-landed-36d53bb5"
+        ],
+        "paths": [
+          "verification/readiness/8adf16848ece525d46796a92f32f678294a096b47acf1e21a5db693a2ec2096e.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "caffeine-2028",
+      "submitted": {
+        "at": "2026-12-13T13:31:25+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the proof-backlog-sweep-setup run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "2573d537b019c7eca91417df2fbbfba8c391e79e"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/8adf16848ece525d46796a92f32f678294a096b47acf1e21a5db693a2ec2096e.json --receipt verification/readiness/receipts/8adf16848ece525d46796a92f32f678294a096b47acf1e21a5db693a2ec2096e.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/8adf16848ece525d46796a92f32f678294a096b47acf1e21a5db693a2ec2096e.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "2573d537b019c7eca91417df2fbbfba8c391e79e",
+  "runnerRoles": {
+    "source": "2573d537b019c7eca91417df2fbbfba8c391e79e",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "0540fcc91ab4a2719e132fea4f959915da701ca2",
+        "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+        "formatLevel": 7
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "0540fcc91ab4a2719e132fea4f959915da701ca2",
+        "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-13T13:33:53+00:00",
+  "finishedAt": "2026-12-13T13:46:44+00:00",
+  "wallSeconds": 771.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2494685,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "8bccbb689dc69d57aaedd6334aa5de57b43590e80d6d38da53dc3547e1874e52",
+      "commit": "0540fcc91ab4a2719e132fea4f959915da701ca2",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 9663746048,
+    "wallSeconds": 753.5,
+    "cpuSeconds": 1897.6,
+    "memoryOfEstimate": 1.5,
+    "durationOfEstimate": 0.21
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/8adf16848ece525d46796a92f32f678294a096b47acf1e21a5db693a2ec2096e.json --receipt verification/readiness/receipts/8adf16848ece525d46796a92f32f678294a096b47acf1e21a5db693a2ec2096e.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 753.528,
+      "cpuSeconds": 1897.561,
+      "cpuThrottledSeconds": 471.316,
+      "peakMemoryBytes": 9663746048,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 1108,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 151,
+        "sha256": "da2d90b27d5320e085c51cf457657b1a6159f96a5ae18731f81527002fef602f",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness 8adf16848ece: ready after 1 fetch run(s) and 1 round(s), 1055 file(s) fetched; round 1 ran through with no network and asked for nothing new"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/8adf16848ece525d46796a92f32f678294a096b47acf1e21a5db693a2ec2096e.json",
+      "change": "added",
+      "bytes": 1635526,
+      "sha256": "92538fe837ab174a9ba160cfbfc1ce112e3da1a117f4dc66f1b5cb80e37b2f4d",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-13T13:49:57+00:00",
+    "applied": [
+      "verification/readiness/receipts/8adf16848ece525d46796a92f32f678294a096b47acf1e21a5db693a2ec2096e.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "6edff5952945707cf8d6f4cf7613768825d194cdfc38386a31de44d74aac4081",
+    "disk": {
+      "resultBytes": 36864,
+      "retainedBytes": 6583717888
+    }
+  },
+  "attempt": {
+    "id": "20261213-133125-resolve-8adf16848ece-caffeine-2028-build.001.7cc7a1",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261213-133125-resolve-8adf16848ece-caffeine-2028-build/001-7cc7a1",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 17.0,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/8adf16848ece525d46796a92f32f678294a096b47acf1e21a5db693a2ec2096e.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-133125-resolve-8adf16848ece-caffeine-2028-build.001.7cc7a1"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 148.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 771.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 17.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 753.5,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1897.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 753.5
+    },
+    "queue": {
+      "writtenAt": "2026-12-13T13:31:25+00:00",
+      "announcedAt": "2026-12-13T13:31:58+00:00",
+      "seenAt": "2026-12-13T13:33:53+00:00",
+      "admittedAt": "2026-12-13T13:33:53+00:00",
+      "startedAt": "2026-12-13T13:33:53+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 33.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 115.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 148.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "verdict": "ready",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "8adf16848ece525d46796a92f32f678294a096b47acf1e21a5db693a2ec2096e",
+        "verdict": "ready",
+        "stage": null,
+        "outcome": "ready",
+        "why": null,
+        "level": "tests-run",
+        "rounds": 1,
+        "fetch": {
+          "files": 1055,
+          "bytes": 516883067,
+          "seconds": 31.358,
+          "reused": 999,
+          "reusedBytes": 509773170,
+          "outside": {
+            "files": 56,
+            "bytes": 7109897
+          },
+          "doorAsked": {
+            "questions": 1904,
+            "outside": 827
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": [
+            {
+              "from": "https://plugins.gradle.org/m2/com/gradleup/nmcp/aggregation/com.gradleup.nmcp.aggregation.gradle.plugin/1.6.2/com.gradleup.nmcp.aggregation.gradle.plugin-1.6.2.jar",
+              "to": "https://repo.maven.apache.org/maven2/com/gradleup/nmcp/aggregation/com.gradleup.nmcp.aggregation.gradle.plugin/1.6.2/com.gradleup.nmcp.aggregation.gradle.plugin-1.6.2.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/dev/sigstore/sigstore-gradle-sign-plugin/2.3.0/sigstore-gradle-sign-plugin-2.3.0.pom",
+              "to": "https://plugins-artifacts.gradle.org/dev.sigstore/sigstore-gradle-sign-plugin/2.3.0/ab48c49b2dfa1e49c1e91730a0e2569971db7b90851466b8e8fe477f1aefc2de/sigstore-gradle-sign-plugin-2.3.0.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/dev/sigstore/sigstore-gradle-sign-plugin/2.3.0/sigstore-gradle-sign-plugin-2.3.0.module",
+              "to": "https://plugins-artifacts.gradle.org/dev.sigstore/sigstore-gradle-sign-plugin/2.3.0/d727c04495b063594b55807eb10130a02d58517cae2bbc828a7bf5ac3242ea6d/sigstore-gradle-sign-plugin-2.3.0.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/github/spotbugs/snom/spotbugs-gradle-plugin/6.5.13/spotbugs-gradle-plugin-6.5.13.pom",
+              "to": "https://plugins-artifacts.gradle.org/com.github.spotbugs.snom/spotbugs-gradle-plugin/6.5.13/8ecb4f5f18e69b0c862bbe030179f578c936f332b27f2a49a2858ee409cc3607/spotbugs-gradle-plugin-6.5.13.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/github/spotbugs/snom/spotbugs-gradle-plugin/6.5.13/spotbugs-gradle-plugin-6.5.13.module",
+              "to": "https://plugins-artifacts.gradle.org/com.github.spotbugs.snom/spotbugs-gradle-plugin/6.5.13/7313a7cfc9a96190245c861e38389c959d18c823d623ea2e9b68717941d10f74/spotbugs-gradle-plugin-6.5.13.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/github/nbaztec/coveralls-jacoco-gradle-plugin/1.2.20/coveralls-jacoco-gradle-plugin-1.2.20.module",
+              "to": "https://repo.maven.apache.org/maven2/com/github/nbaztec/coveralls-jacoco-gradle-plugin/1.2.20/coveralls-jacoco-gradle-plugin-1.2.20.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/dev/sigstore/sigstore-gradle-sign-base-plugin/2.3.0/sigstore-gradle-sign-base-plugin-2.3.0.pom",
+              "to": "https://plugins-artifacts.gradle.org/dev.sigstore/sigstore-gradle-sign-base-plugin/2.3.0/0a5345fea28acaff44e8af2cadd3cffd79374920c7bdc7419f3f5f53f322f60e/sigstore-gradle-sign-base-plugin-2.3.0.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/dev/sigstore/sigstore-gradle-sign-base-plugin/2.3.0/sigstore-gradle-sign-base-plugin-2.3.0.module",
+              "to": "https://plugins-artifacts.gradle.org/dev.sigstore/sigstore-gradle-sign-base-plugin/2.3.0/14e3093aed1910fe2186d5d18c71fd045079010c4835860736545a572b4336cd/sigstore-gradle-sign-base-plugin-2.3.0.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/gradleup/nmcp/com.gradleup.nmcp.gradle.plugin/1.6.2/com.gradleup.nmcp.gradle.plugin-1.6.2.jar",
+              "to": "https://repo.maven.apache.org/maven2/com/gradleup/nmcp/com.gradleup.nmcp.gradle.plugin/1.6.2/com.gradleup.nmcp.gradle.plugin-1.6.2.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/sourceforge/pmd/pmd/7.28.0/pmd-7.28.0.jar",
+              "to": "https://repo.maven.apache.org/maven2/net/sourceforge/pmd/pmd/7.28.0/pmd-7.28.0.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/github/spotbugs/snom/spotbugs-gradle-plugin/6.5.13/spotbugs-gradle-plugin-6.5.13.jar",
+              "to": "https://plugins-artifacts.gradle.org/com.github.spotbugs.snom/spotbugs-gradle-plugin/6.5.13/80c39fb8108bc4717d744b1a1f08f1eb60a808765b9f54b88498518704e8f92b/spotbugs-gradle-plugin-6.5.13.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/dev/sigstore/sigstore-gradle-sign-plugin/2.3.0/sigstore-gradle-sign-plugin-2.3.0.jar",
+              "to": "https://plugins-artifacts.gradle.org/dev.sigstore/sigstore-gradle-sign-plugin/2.3.0/8cda151e6281adb1593a2e9eecdac05563022c4980754e302d6da6ba8cd1b2aa/sigstore-gradle-sign-plugin-2.3.0.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/dev/sigstore/sigstore-gradle-sign-base-plugin/2.3.0/sigstore-gradle-sign-base-plugin-2.3.0.jar",
+              "to": "https://plugins-artifacts.gradle.org/dev.sigstore/sigstore-gradle-sign-base-plugin/2.3.0/b341ec3cbd3b932456b0382110a825260b3e722a2b5bf957b18d4b93f506c9aa/sigstore-gradle-sign-base-plugin-2.3.0.jar",
+              "code": 303
+            }
+          ],
+          "downloadWaitSeconds": 0
+        },
+        "reused": false,
+        "bundleDigest": "7de1e8c8c7175d4507543b2a4c2ad069932cf55f2d93acbfaea44cd53e0831c7",
+        "downloadWaitSeconds": 0,
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261213T134644Z-5243777fa56b0de5",
+      "outputs": "20261213T134644Z-560158f16517c06d",
+      "diff": "20261213T134644Z-57588512a624782c"
+    }
+  },
+  "storage": {
+    "allocation": "20261213-133125-resolve-8adf16848ece-caffeine-2028-build.001.7cc7a1",
+    "generation": "c9690714e12b9a4b89a867915f82756a",
+    "access": "ordinary",
+    "review": {
+      "members": 30,
+      "bytes": 1675192,
+      "allocation": "c47d4daa2aaf7a8d01b0ca88ae0b3ed8",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 326307143680,
+    "peakBytes": 7359963136,
+    "endBytes": 6583693312,
+    "retainedBytes": 6583697408,
+    "samples": 46,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt",
+      "readiness-store"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 7359946752,
+        "bytes": 6583672832,
+        "inodes": 183733
+      }
+    }
+  }
+}
