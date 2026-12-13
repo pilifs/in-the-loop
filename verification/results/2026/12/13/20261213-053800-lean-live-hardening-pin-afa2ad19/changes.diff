@@ -1,0 +1,125 @@
+--- /dev/null
++++ b/verification/setups/lean-live-hardening-inputs/pins.json
+@@ -0,0 +1,122 @@
++{
++  "schema": "itl-input-pins/v1",
++  "batch": "lean-live-hardening-inputs",
++  "state": "pinned",
++  "pinnedAt": "2026-12-13T05:45:45+00:00",
++  "sourceHistoryVersion": 1,
++  "job": "20261213-053800-lean-live-hardening-pin-afa2ad19",
++  "inputs": "88966f6cb3d8908c5a73f50857faba3cb6433e9a3e09a6e781cd9f654f049525",
++  "keys": "~/.cache/in-the-loop/merged-pr-links-n01-n05/keys",
++  "entries": [
++    {
++      "id": "source:in-the-loop",
++      "kind": "git-mirror",
++      "name": "in-the-loop",
++      "mirror": "~/code/in-the-loop/.git",
++      "url": "https://github.com/pilifs/in-the-loop.git",
++      "how": "held"
++    },
++    {
++      "id": "revision:in-the-loop@c7f85a2b867b8c0d642c5dd4c99cff53c546e90c",
++      "kind": "revision",
++      "source": "in-the-loop",
++      "commit": "c7f85a2b867b8c0d642c5dd4c99cff53c546e90c",
++      "cases": [
++        {
++          "case": "lucene-wire-inputs",
++          "as": "baseline"
++        }
++      ],
++      "inMirror": true,
++      "tree": "4390c09d0f85f23b84f8c16c1300fbeb8f65e042",
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "source:commons-codec",
++      "kind": "git-mirror",
++      "name": "commons-codec",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-codec-full.git",
++      "url": "https://github.com/apache/commons-codec.git",
++      "how": "held"
++    },
++    {
++      "id": "revision:commons-codec@beafa49f88be397f89b78d125d2c7c52b0114006",
++      "kind": "revision",
++      "source": "commons-codec",
++      "commit": "beafa49f88be397f89b78d125d2c7c52b0114006",
++      "cases": [
++        {
++          "case": "codec-seed-inputs",
++          "as": "1.13"
++        }
++      ],
++      "inMirror": true,
++      "tree": "1e6c285443635b987e2bc4f79ecafe2e507661ab",
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "revision:commons-codec@af7b94750e2178b8437d9812b28e36ac87a455f2",
++      "kind": "revision",
++      "source": "commons-codec",
++      "commit": "af7b94750e2178b8437d9812b28e36ac87a455f2",
++      "cases": [
++        {
++          "case": "codec-seed-inputs",
++          "as": "1.14"
++        }
++      ],
++      "inMirror": true,
++      "tree": "b74f97093472b2826798aef5f61629f321c0da0d",
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "revision:commons-codec@c89d2af770f05457fbefa5fb4713c888bf177fb2",
++      "kind": "revision",
++      "source": "commons-codec",
++      "commit": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
++      "cases": [
++        {
++          "case": "codec-seed-inputs",
++          "as": "1.15"
++        }
++      ],
++      "inMirror": true,
++      "tree": "af87e29671f44bd4683d41655adb0fe7c3d35bf9",
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "tool:lean-4.36.0",
++      "kind": "tree",
++      "path": "~/.elan/toolchains/leanprover--lean4---v4.36.0",
++      "tree": {
++        "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0",
++        "files": 18261,
++        "bytes": 3216410722
++      }
++    },
++    {
++      "id": "tool:jdk-21.0.13-9",
++      "kind": "jdk",
++      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "tree": {
++        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++        "files": 454,
++        "bytes": 361757417
++      },
++      "release": {
++        "JAVA_VERSION": "21.0.13",
++        "IMPLEMENTOR": "Eclipse Adoptium",
++        "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS"
++      }
++    }
++  ],
++  "problems": []
++}

@@ -1,0 +1,430 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261213-053800-h5-lz4-jvm-replay-lz4-1-7-1-e10930ec",
+  "title": "H5 · Fresh original-JVM XXH32 readback on lz4-java 1.7.1",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1.8s, peak 103.2 MiB (estimated 2m00s, 2.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (Replay registered XXH32 histories on lz4-java 1.7.1) was held back 1.0s by its 1-CPU quota in 1.8s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/13/20261213-053800-h5-lz4-jvm-replay-lz4-1-7-1-e10930ec.json",
+    "sha256": "8e83c6fa38070b2b8bf19ebf3de16e33dc6b0346ed3875a735eb65678dfa992f",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261213-053800-h5-lz4-jvm-replay-lz4-1-7-1-e10930ec",
+      "title": "H5 · Fresh original-JVM XXH32 readback on lz4-java 1.7.1",
+      "description": "Compile examples/649-lz4-streaming-xxh32 against the pinned lz4-java 1.7.1 JAR on locked JDK 21 and replay 2,048 registered histories across seeds 0 and -1 while retaining the 262,144-history historical receipt and cold ClassLoader.loadClass boundary.",
+      "purpose": "verify",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "original-jvm"
+        ],
+        "hardening": [
+          "h5-lz4-xxh32"
+        ]
+      },
+      "case": "h5-lz4-jvm-replay",
+      "batch": {
+        "id": "h5-lz4-jvm-replay",
+        "row": "lz4-1-7-1",
+        "work": "e10930ecab51b0c564f7c24e00a489c1372e5697379ee8a2c584b0a4e8238110"
+      },
+      "submitted": {
+        "by": "Brief 11 parent (agy gemini-4-neon)",
+        "at": "2026-12-13T05:38:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab"
+        }
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "2G",
+        "memoryLimit": "4G",
+        "duration": "2m",
+        "timeout": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Replay registered XXH32 histories on lz4-java 1.7.1",
+          "phase": "proof",
+          "run": "python3 verification/experiments/lean-live-hardening-5/h5_jvm_replay.py 1.7.1 verification/experiments/lean-live-hardening-5/out/h5-jvm-1.7.1.json"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/lean-live-hardening-5/out/h5-jvm-1.7.1.json"
+      ]
+    }
+  },
+  "sourceCommit": "7b107c5ce5237f9a9e2903efffc10b0b9e6b33b8",
+  "runnerRoles": {
+    "source": "7b107c5ce5237f9a9e2903efffc10b0b9e6b33b8",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "3405377b9824916d6239ee8895c943a68f472933",
+        "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab",
+          "bundleDigest": "6014f8dc61852aa9647ede8ed90fb829d2713f748f80bb5a502b6b21c60027c5",
+          "resolvedBy": {
+            "job": "20261205-054839-resolve-f6a03a02680d-xxh32-stream-both-p",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "3405377b9824916d6239ee8895c943a68f472933",
+        "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-13T05:44:54+00:00",
+  "finishedAt": "2026-12-13T05:45:42+00:00",
+  "wallSeconds": 48.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3250847,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+      "commit": "3405377b9824916d6239ee8895c943a68f472933",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 4294967296,
+    "timeoutSeconds": 600.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 120.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 108212224,
+    "wallSeconds": 1.8,
+    "cpuSeconds": 1.6,
+    "memoryOfEstimate": 0.05,
+    "durationOfEstimate": 0.02
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Replay registered XXH32 histories on lz4-java 1.7.1",
+      "run": "python3 verification/experiments/lean-live-hardening-5/h5_jvm_replay.py 1.7.1 verification/experiments/lean-live-hardening-5/out/h5-jvm-1.7.1.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 600.0,
+      "cancelled": false,
+      "wallSeconds": 1.815,
+      "cpuSeconds": 1.608,
+      "cpuThrottledSeconds": 1.016,
+      "peakMemoryBytes": 108212224,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-replay-registered-xxh32-histor.log",
+        "lines": 1,
+        "bytes": 125,
+        "sha256": "5a41bd1c2a5312e520c96a64ac889a7f8b7fa496ddad9ca02b4ddacaee35b159",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "{\"release\": \"1.7.1\", \"receiver\": \"net.jpountz.xxhash.StreamingXXHash32JavaSafe\", \"totalHistories\": 2048, \"totalFailures\": 0}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/lean-live-hardening-5/out/h5-jvm-1.7.1.json",
+      "change": "added",
+      "bytes": 2449,
+      "sha256": "39e309b7d9c0b19980bf863bce3fd4d8abd35cb5ebdd56b3bc0be49f2430800b",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-13T05:54:51+00:00",
+    "applied": [
+      "verification/experiments/lean-live-hardening-5/out/h5-jvm-1.7.1.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "38a6a893f33d3adba13745f7a63f247df4bd63cfed39d275fdfd93e252f1db12",
+    "disk": {
+      "resultBytes": 32768,
+      "retainedBytes": 3381968896
+    }
+  },
+  "attempt": {
+    "id": "20261213-053800-h5-lz4-jvm-replay-lz4-1-7-1-e10930ec.001.bcaecc",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261213-053800-h5-lz4-jvm-replay-lz4-1-7-1-e10930ec/001-bcaecc",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab",
+      "view": "/srv/in-the-loop/proof-data/work/20261213-053800-h5-lz4-jvm-replay-lz4-1-7-1-e10930ec/20261213-053800-h5-lz4-jvm-replay-lz4-1-7-1-e10930ec.001.bcaecc/readiness/f6a03a02680dffaf",
+      "env": "FVO_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261213-053800-h5-lz4-jvm-replay-lz4-1-7-1-e10930ec/20261213-053800-h5-lz4-jvm-replay-lz4-1-7-1-e10930ec.001.bcaecc/readiness/f6a03a02680dffaf/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261213-053800-h5-lz4-jvm-replay-lz4-1-7-1-e10930ec/20261213-053800-h5-lz4-jvm-replay-lz4-1-7-1-e10930ec.001.bcaecc/readiness/f6a03a02680dffaf/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261213-053800-h5-lz4-jvm-replay-lz4-1-7-1-e10930ec/20261213-053800-h5-lz4-jvm-replay-lz4-1-7-1-e10930ec.001.bcaecc/readiness/f6a03a02680dffaf/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "6014f8dc61852aa9647ede8ed90fb829d2713f748f80bb5a502b6b21c60027c5",
+      "receiptAt": "2026-12-05T05:55:39+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/xxHash.git",
+          "verified": false
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/lz4-java.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261205-054839-resolve-f6a03a02680d-xxh32-stream-both-p",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 45.5,
+  "declared": [
+    {
+      "path": "verification/experiments/lean-live-hardening-5/out/h5-jvm-1.7.1.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-053800-h5-lz4-jvm-replay-lz4-1-7-1-e10930ec.001.bcaecc"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 414.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 48.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 45.5,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 1.8
+    },
+    "queue": {
+      "writtenAt": "2026-12-13T05:41:39+00:00",
+      "announcedAt": "2026-12-13T05:43:00+00:00",
+      "seenAt": "2026-12-13T05:44:52+00:00",
+      "admittedAt": "2026-12-13T05:44:54+00:00",
+      "startedAt": "2026-12-13T05:44:54+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 81.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 112.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 195.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261213T054542Z-280103e31276d812",
+      "outputs": "20261213T054542Z-337696d5bca5d665",
+      "diff": "20261213T054542Z-414466e55a3c680e"
+    }
+  },
+  "storage": {
+    "allocation": "20261213-053800-h5-lz4-jvm-replay-lz4-1-7-1-e10930ec.001.bcaecc",
+    "generation": "38ff42f41183a82bdeaab57037a09b07",
+    "access": "ordinary",
+    "review": {
+      "members": 50,
+      "bytes": 1425832,
+      "allocation": "8e0e9d73112f3a659a78051925d2fb3e",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 335390498816,
+    "peakBytes": 3381952512,
+    "endBytes": 3381952512,
+    "retainedBytes": 3381952512,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3381932032,
+        "bytes": 3381932032,
+        "inodes": 133146
+      }
+    }
+  }
+}

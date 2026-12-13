@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-13T05:05:10.768Z",
-  "duration_seconds": 2374664,
+  "ended": "2026-12-13T05:49:31.301Z",
+  "duration_seconds": 2377325,
   "stats": {
-    "turns": 3900,
-    "api_calls": 17301,
-    "tool_calls": 15090,
+    "turns": 3905,
+    "api_calls": 17325,
+    "tool_calls": 15112,
     "tool_errors": 155,
     "compactions": 41,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 42830,
-      "output_tokens": 7062811,
-      "cache_read_input_tokens": 5481171419,
-      "cache_creation_input_tokens": 24957322
+      "input_tokens": 42888,
+      "output_tokens": 7071667,
+      "cache_read_input_tokens": 5487008996,
+      "cache_creation_input_tokens": 24979113
     }
   },
   "tools": {
-    "Bash": 14476,
+    "Bash": 14498,
     "SendMessage": 297,
     "Edit": 95,
     "ToolSearch": 50,
@@ -687,24 +687,24 @@
     {
       "index": 41,
       "started": "2026-12-13T01:24:36.067Z",
-      "ended": "2026-12-13T05:05:10.768Z",
-      "turns": 18,
-      "api_calls": 111,
+      "ended": "2026-12-13T05:49:31.301Z",
+      "turns": 23,
+      "api_calls": 135,
       "usage": {
-        "input_tokens": 260,
-        "output_tokens": 52981,
-        "cache_read_input_tokens": 20409465,
-        "cache_creation_input_tokens": 219735
+        "input_tokens": 318,
+        "output_tokens": 61837,
+        "cache_read_input_tokens": 26247042,
+        "cache_creation_input_tokens": 241526
       },
-      "peak_context_tokens": 233578
+      "peak_context_tokens": 255369
     }
   ],
   "log": {
-    "sha256": "7770e6066575ef590ce3b002df0ff7b4a8c583d272f73b98dd292b516d3019bd",
-    "bytes": 276953090,
-    "lines": 161274,
-    "gzip_bytes": 44204388,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/7770e6066575ef590ce3b002df0ff7b4a8c583d272f73b98dd292b516d3019bd.jsonl.gz"
+    "sha256": "96dfa9fdf5b0386a35dc2b08b05c4980cf471a0f9b3de912737a7a5dccd3cc7e",
+    "bytes": 277298409,
+    "lines": 161514,
+    "gzip_bytes": 44253342,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/96dfa9fdf5b0386a35dc2b08b05c4980cf471a0f9b3de912737a7a5dccd3cc7e.jsonl.gz"
   },
   "subagents": [
     {
@@ -50183,6 +50183,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "7770e6066575ef590ce3b002df0ff7b4a8c583d272f73b98dd292b516d3019bd"
+    },
+    {
+      "change_id": "qlonswynksyrkmnyskzynpwputvpmrmv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 7 job(s)",
+      "body": "Outputs applied for 5 of the 7 job(s); 2 declared or produced none. 20261213-053800-h1-codec-stream-first-e5b1d58c: passed: 1 passed step(s) in 10.1s, peak 209.4 MiB (estimated 3m00s, 2.0 GiB); 18 output file(s) changed Applied 18 output(s). 20261213-053800-h1-h2-controls-h1-controls-10e48ecf: failed: 1 failed step(s) in 12.2s, peak 210.0 MiB (estimated 3m00s, 2.0 GiB); not fulfilled: required output verification/experiments/lean-live-hardening-5/out/h1-controls.json is not there (missing) 20261213-053800-h1-h2-controls-h2-relocated-env-79dd4012: failed: 1 failed step(s) in 8.9s, peak 202.1 MiB (estimated 3m00s, 2.0 GiB); not fulfilled: required output verification/experiments/lean-live-hardening-5/out/h2-relocated-env.json is not there (missing) 20261213-053800-h2-threeten-relocate-first-5175e0ff: passed: 1 passed step(s) in 5.8s, peak 195.6 MiB (estimated 3m00s, 2.0 GiB); 12 output file(s) changed Applied 12 output(s). 20261213-053800-h5-lz4-jvm-replay-lz4-1-7-1-e10930ec: passed: 1 passed step(s) in 1.8s, peak 103.2 MiB (estimated 2m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261213-053800-h5-lz4-jvm-replay-lz4-1-8-0-b5e52db9: passed: 1 passed step(s) in 1.6s, peak 107.0 MiB (estimated 2m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261213-053800-lean-live-hardening-pin-afa2ad19: passed: 1 passed step(s) in 9.3s, peak 1.1 GiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-lean-live-hardening-5 run, which keeps the queue while the run is under way.",
+      "log_sha256": "96dfa9fdf5b0386a35dc2b08b05c4980cf471a0f9b3de912737a7a5dccd3cc7e"
     }
   ],
   "logs": {
@@ -61477,6 +61485,12 @@
       "lines": null,
       "gzip_bytes": null,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/96d492114fa35d38b308cac6115a41b6b9b4375c6dbf0e68cc8bc056ca9da21a.jsonl.gz"
+    },
+    "96dfa9fdf5b0386a35dc2b08b05c4980cf471a0f9b3de912737a7a5dccd3cc7e": {
+      "bytes": 277298409,
+      "lines": 161514,
+      "gzip_bytes": 44253342,
+      "url": null
     },
     "9753774624d8db6f8d33e50ac48381ad6373db819bb04ed641b9980095e336de": {
       "bytes": 146246814,

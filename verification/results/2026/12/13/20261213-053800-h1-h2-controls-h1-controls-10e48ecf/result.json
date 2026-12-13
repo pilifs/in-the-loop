@@ -1,0 +1,458 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261213-053800-h1-h2-controls-h1-controls-10e48ecf",
+  "title": "H1 · Replay J11/J12 tests.min rules, Java minima, Lean failure gates, and reverse-order collection",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 12.2s, peak 210.0 MiB (estimated 3m00s, 2.0 GiB); not fulfilled: required output verification/experiments/lean-live-hardening-5/out/h1-controls.json is not there (missing)",
+  "attention": [
+    "declared output verification/experiments/lean-live-hardening-5/out/h1-controls.json was not produced",
+    "step 1 (Run H1 private-copy setup, gate, and arrival-order controls) exited 1, expected 0",
+    "required output verification/experiments/lean-live-hardening-5/out/h1-controls.json is not there (missing): the job is not fulfilled without it"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/13/20261213-053800-h1-h2-controls-h1-controls-10e48ecf.json",
+    "sha256": "334d3d8627a367f2ed2e1860590ca35a0738e5e3b62da23409ebb16c3abe3680",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261213-053800-h1-h2-controls-h1-controls-10e48ecf",
+      "title": "H1 · Replay J11/J12 tests.min rules, Java minima, Lean failure gates, and reverse-order collection",
+      "description": "Replay old tests.min=40 vs J12 per-step promises on private copies of real Dec 5 setup logs, confirm J11/J12 source commits, confirm missing Lean artifact and missing declaration fail their gates, and verify reverse-arrival-order collection and duplicate redelivery on Brief-10-format receipts.",
+      "purpose": "verify",
+      "workload": "generic",
+      "labels": {
+        "hardening": [
+          "h1-h2-controls"
+        ]
+      },
+      "case": "h1-h2-controls",
+      "batch": {
+        "id": "h1-h2-controls",
+        "row": "h1-controls",
+        "work": "10e48ecf837d116934de8efb3ade49e1bcdf004f99f1af690b4b0793d9c59f58"
+      },
+      "submitted": {
+        "by": "Brief 11 parent (agy gemini-4-neon)",
+        "at": "2026-12-13T05:38:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5"
+        }
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "2G",
+        "memoryLimit": "4G",
+        "duration": "3m",
+        "timeout": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Run H1 private-copy setup, gate, and arrival-order controls",
+          "phase": "proof",
+          "run": "python3 verification/experiments/lean-live-hardening-5/h1_h2_controls.py h1 verification/experiments/lean-live-hardening-5/out/h1-controls.json"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/lean-live-hardening-5/out/h1-controls.json"
+      ]
+    }
+  },
+  "sourceCommit": "7b107c5ce5237f9a9e2903efffc10b0b9e6b33b8",
+  "runnerRoles": {
+    "source": "7b107c5ce5237f9a9e2903efffc10b0b9e6b33b8",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "3405377b9824916d6239ee8895c943a68f472933",
+        "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5",
+          "bundleDigest": "dc9b76f31fbb1f1f74473b2174e1bf1122c4dc1216f8bf15b149a2f6206f0431",
+          "resolvedBy": {
+            "job": "20261205-061634-resolve-aa0973f61cbb-codec-stream-both-s",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "3405377b9824916d6239ee8895c943a68f472933",
+        "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-13T05:44:54+00:00",
+  "finishedAt": "2026-12-13T05:46:34+00:00",
+  "wallSeconds": 100.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3250847,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+      "commit": "3405377b9824916d6239ee8895c943a68f472933",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 4294967296,
+    "timeoutSeconds": 600.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 220237824,
+    "wallSeconds": 12.2,
+    "cpuSeconds": 12.1,
+    "memoryOfEstimate": 0.1,
+    "durationOfEstimate": 0.07
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Run H1 private-copy setup, gate, and arrival-order controls",
+      "run": "python3 verification/experiments/lean-live-hardening-5/h1_h2_controls.py h1 verification/experiments/lean-live-hardening-5/out/h1-controls.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 600.0,
+      "cancelled": false,
+      "wallSeconds": 12.234,
+      "cpuSeconds": 12.118,
+      "cpuThrottledSeconds": 0.052,
+      "peakMemoryBytes": 220237824,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-h1-private-copy-setup-gate.log",
+        "lines": 9,
+        "bytes": 1097,
+        "sha256": "437c0580c6fba02fd130b6c5a7d835d61bb7aa6ac25ca9e564f0a83017298ece",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "Traceback (most recent call last):",
+        "  File \"/srv/in-the-loop/proof-data/work/20261213-053800-h1-h2-controls-h1-controls-10e48ecf/20261213-053800-h1-h2-controls-h1-controls-10e48ecf.001.00fc95/work/verification/experiments/lean-live-hardening-5/h1_h2_controls.py\", line 413, in <module>",
+        "    main()",
+        "    ~~~~^^",
+        "  File \"/srv/in-the-loop/proof-data/work/20261213-053800-h1-h2-controls-h1-controls-10e48ecf/20261213-053800-h1-h2-controls-h1-controls-10e48ecf.001.00fc95/work/verification/experiments/lean-live-hardening-5/h1_h2_controls.py\", line 403, in main",
+        "    res = run_h1_controls(out_arg)",
+        "  File \"/srv/in-the-loop/proof-data/work/20261213-053800-h1-h2-controls-h1-controls-10e48ecf/20261213-053800-h1-h2-controls-h1-controls-10e48ecf.001.00fc95/work/verification/experiments/lean-live-hardening-5/h1_h2_controls.py\", line 175, in run_h1_controls",
+        "    raise ValueError(f\"missing declaration gate failed to stop: {lean_gates['missingDeclaration']}\")",
+        "ValueError: missing declaration gate failed to stop: {'run': 'completed', 'firstBlocker': 'ReleasedStream.rot13: additional dependency', 'checked': 5}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [],
+  "collected": {
+    "at": "2026-12-13T05:54:48+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [],
+    "why": "not applied: the job failed",
+    "staged": "2138e736abeef457241fc9e4599cd5fd5c2f5bb8faec7741c9763c47b0ef72dd",
+    "disk": {
+      "resultBytes": 28672,
+      "retainedBytes": 3383959552
+    }
+  },
+  "attempt": {
+    "id": "20261213-053800-h1-h2-controls-h1-controls-10e48ecf.001.00fc95",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261213-053800-h1-h2-controls-h1-controls-10e48ecf/001-00fc95",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5",
+      "view": "/srv/in-the-loop/proof-data/work/20261213-053800-h1-h2-controls-h1-controls-10e48ecf/20261213-053800-h1-h2-controls-h1-controls-10e48ecf.001.00fc95/readiness/aa0973f61cbb2fb0",
+      "env": "FVO_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261213-053800-h1-h2-controls-h1-controls-10e48ecf/20261213-053800-h1-h2-controls-h1-controls-10e48ecf.001.00fc95/readiness/aa0973f61cbb2fb0/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261213-053800-h1-h2-controls-h1-controls-10e48ecf/20261213-053800-h1-h2-controls-h1-controls-10e48ecf.001.00fc95/readiness/aa0973f61cbb2fb0/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261213-053800-h1-h2-controls-h1-controls-10e48ecf/20261213-053800-h1-h2-controls-h1-controls-10e48ecf.001.00fc95/readiness/aa0973f61cbb2fb0/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "dc9b76f31fbb1f1f74473b2174e1bf1122c4dc1216f8bf15b149a2f6206f0431",
+      "receiptAt": "2026-12-05T06:18:39+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/beyond-jbmc/gnupg/pubring.kbx",
+          "verified": true,
+          "sha256": "7c2ce87bc5adb7bf5f369b22f2af152de9be735957b0dd87eb7db04a04897ff6",
+          "files": 1,
+          "bytes": 38570
+        },
+        {
+          "path": "~/.cache/in-the-loop/beyond-jbmc/keys/central/commons-codec",
+          "verified": true,
+          "sha256": "ad5c34cf0ccf9e4d7ca6a6f3a7684159459b7f346000c82275255dfb126b625c",
+          "files": 12,
+          "bytes": 3874
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-codec-full.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        },
+        {
+          "path": "~/.elan/toolchains/leanprover--lean4---v4.36.0",
+          "verified": true,
+          "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0",
+          "files": 18261,
+          "bytes": 3216410722
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261205-061634-resolve-aa0973f61cbb-codec-stream-both-s",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 87.9,
+  "declared": [
+    {
+      "path": "verification/experiments/lean-live-hardening-5/out/h1-controls.json",
+      "required": true,
+      "state": "missing",
+      "files": {},
+      "producer": "20261213-053800-h1-h2-controls-h1-controls-10e48ecf.001.00fc95"
+    }
+  ],
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "Run H1 private-copy setup, gate, and arrival-order controls",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      },
+      {
+        "kind": "output",
+        "path": "verification/experiments/lean-live-hardening-5/out/h1-controls.json",
+        "state": "missing",
+        "why": "required output verification/experiments/lean-live-hardening-5/out/h1-controls.json is not there (missing)"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 414.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 100.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 87.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 12.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 12.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 12.2
+    },
+    "queue": {
+      "writtenAt": "2026-12-13T05:41:40+00:00",
+      "announcedAt": "2026-12-13T05:43:00+00:00",
+      "seenAt": "2026-12-13T05:44:52+00:00",
+      "admittedAt": "2026-12-13T05:44:54+00:00",
+      "startedAt": "2026-12-13T05:44:54+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 80.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 112.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 194.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261213T054635Z-02718381ec3ad1f8",
+      "outputs": "20261213T054635Z-092623ee26e46dce",
+      "workdir": "20261213T054933Z-479708564248931d"
+    }
+  },
+  "storage": {
+    "allocation": "20261213-053800-h1-h2-controls-h1-controls-10e48ecf.001.00fc95",
+    "generation": "aa8f28ffd2d10a1fd58a35e2e11ff78e",
+    "access": "ordinary",
+    "review": {
+      "members": 48,
+      "bytes": 1397605,
+      "allocation": "118b3c527df1e9b58dd0496720ad9c24",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 335390547968,
+    "peakBytes": 3383943168,
+    "endBytes": 3383943168,
+    "retainedBytes": 3383943168,
+    "samples": 7,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3383922688,
+        "bytes": 3383922688,
+        "inodes": 133637
+      }
+    }
+  }
+}
