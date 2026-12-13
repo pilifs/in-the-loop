@@ -1,0 +1,460 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261213-090847-jvmcontract-18-archi-xtable-ec54ce82",
+  "title": "Check xtable archive bytes and every member in both orders",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1m03s, peak 1.4 GiB (estimated 3m00s, 7.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/13/20261213-090847-jvmcontract-18-archi-xtable-ec54ce82.json",
+    "sha256": "d26212823bb805763273a09926a25a70174c30d62b56b09cc433da0c2bfc1e7e",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261213-090847-jvmcontract-18-archi-xtable-ec54ce82",
+      "title": "Check xtable archive bytes and every member in both orders",
+      "description": "Measure two fresh processes per implementation in opposite orders on the same 582,962-entry XTable bundle. Require identical archive bytes, count and canonical entries digest against the setup receipt.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:archive-id"
+        ]
+      },
+      "case": "jvmcontract-18",
+      "batch": {
+        "id": "jvmcontract-18-archive",
+        "row": "xtable",
+        "work": "ec54ce822f9d710ba81d03ad1ed6e02345a3b86b3330bfcbd86e2e5c61224a32"
+      },
+      "submitted": {
+        "at": "2026-12-13T09:08:47+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "9060dc703afa1394829af222d3ae296f9fc58fceb53e9a841da770c0dccbbe3f"
+        }
+      ],
+      "requires": [
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 8,
+        "memory": "7G",
+        "duration": "3m",
+        "timeout": "12m",
+        "disk": "2G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "canonical digest agreement and throughput",
+          "phase": "other",
+          "run": "python3 verification/experiments/jvmcontract-18/archive_bench.py"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/jvmcontract-18/archive.json"
+      ]
+    }
+  },
+  "sourceCommit": "802a9e555557fca614b4aa41f8f3292de850c9fb",
+  "runnerRoles": {
+    "source": "802a9e555557fca614b4aa41f8f3292de850c9fb",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "d8ff7e8891d02c2b396d49dbdc1d50d5c2b8cf40",
+        "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "9060dc703afa1394829af222d3ae296f9fc58fceb53e9a841da770c0dccbbe3f",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261213-092121-resolve-9060dc703afa-read-the-original-x",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "d8ff7e8891d02c2b396d49dbdc1d50d5c2b8cf40",
+        "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-13T09:26:29+00:00",
+  "finishedAt": "2026-12-13T09:31:43+00:00",
+  "wallSeconds": 314.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2636443,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+      "commit": "d8ff7e8891d02c2b396d49dbdc1d50d5c2b8cf40",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 8.0,
+    "memoryLimitBytes": 11274289152,
+    "timeoutSeconds": 720.0
+  },
+  "estimate": {
+    "cpus": 8.0,
+    "memoryBytes": 7516192768,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1484328960,
+    "wallSeconds": 63.4,
+    "cpuSeconds": 108.4,
+    "memoryOfEstimate": 0.2,
+    "durationOfEstimate": 0.35
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 0,
+      "name": "build jvmcontract",
+      "run": "/home/filip/.local/bin/cargo build --release --manifest-path lib/Cargo.toml",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 3600,
+      "cancelled": false,
+      "wallSeconds": 232.088,
+      "cpuSeconds": 100.912,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 1538863104,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/0-build-jvmcontract.log",
+        "lines": 2,
+        "bytes": 256,
+        "sha256": "afbfcec07ef53c4c0ddf0b1a160ab10c4ca256fb52c3187ea281040af2d46deb",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "   Compiling jvmcontract v0.1.0 (/srv/in-the-loop/proof-data/work/20261213-090847-jvmcontract-18-archi-xtable-ec54ce82/20261213-090847-jvmcontract-18-archi-xtable-ec54ce82.001.a376f9/work/lib)",
+        "    Finished `release` profile [optimized] target(s) in 3m 52s"
+      ]
+    },
+    {
+      "index": 1,
+      "name": "canonical digest agreement and throughput",
+      "run": "python3 verification/experiments/jvmcontract-18/archive_bench.py",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 720.0,
+      "cancelled": false,
+      "wallSeconds": 63.412,
+      "cpuSeconds": 108.415,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 1484328960,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-canonical-digest-agreement-and.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/jvmcontract-18/archive.json",
+      "change": "added",
+      "bytes": 945,
+      "sha256": "ff0b68da7fcc45aa2d146b6baa072288b883b301755ba103d467328d8edf9647",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-13T09:33:24+00:00",
+    "applied": [
+      "verification/experiments/jvmcontract-18/archive.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "8691645d124e987ff7931d1e1e293c0983e242bc9f5e80c4ed99faf48c8c4529",
+    "disk": {
+      "resultBytes": 32768,
+      "retainedBytes": 3380056064
+    }
+  },
+  "attempt": {
+    "id": "20261213-090847-jvmcontract-18-archi-xtable-ec54ce82.001.a376f9",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261213-090847-jvmcontract-18-archi-xtable-ec54ce82/001-a376f9",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "9060dc703afa1394829af222d3ae296f9fc58fceb53e9a841da770c0dccbbe3f",
+      "view": "/srv/in-the-loop/proof-data/work/20261213-090847-jvmcontract-18-archi-xtable-ec54ce82/20261213-090847-jvmcontract-18-archi-xtable-ec54ce82.001.a376f9/readiness/9060dc703afa1394",
+      "env": "JVM_GATE_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261213-090847-jvmcontract-18-archi-xtable-ec54ce82/20261213-090847-jvmcontract-18-archi-xtable-ec54ce82.001.a376f9/readiness/9060dc703afa1394/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261213-090847-jvmcontract-18-archi-xtable-ec54ce82/20261213-090847-jvmcontract-18-archi-xtable-ec54ce82.001.a376f9/readiness/9060dc703afa1394/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261213-090847-jvmcontract-18-archi-xtable-ec54ce82/20261213-090847-jvmcontract-18-archi-xtable-ec54ce82.001.a376f9/readiness/9060dc703afa1394/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-13T09:25:50+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/9620d4ce5e56631f-f36c0368/out-1/artifacts/fix/xtable-utilities_2.12-0.5.0-SNAPSHOT-bundled.jar",
+          "verified": true,
+          "sha256": "d2b5c81644fdb1db18871cb41350cb94f47e1d048656992ad69e5cec87972299",
+          "files": 1,
+          "bytes": 1097358426
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261213-092121-resolve-9060dc703afa-read-the-original-x",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "29c9580f29d196f4343f75966720bd37d2577711",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/29c9580f29d196f4343f75966720bd37d2577711/jvmcontract",
+    "built": true
+  },
+  "preparationSeconds": 249.8,
+  "declared": [
+    {
+      "path": "verification/experiments/jvmcontract-18/archive.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-090847-jvmcontract-18-archi-xtable-ec54ce82.001.a376f9"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 1,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1062.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 314.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 249.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 63.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 108.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 63.4
+    },
+    "queue": {
+      "writtenAt": "2026-12-13T09:08:58+00:00",
+      "announcedAt": "2026-12-13T09:17:19+00:00",
+      "seenAt": "2026-12-13T09:25:31+00:00",
+      "admittedAt": "2026-12-13T09:26:29+00:00",
+      "startedAt": "2026-12-13T09:26:29+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 501.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 492.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 58.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 1051.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261213-092121-resolve-9060dc703afa-read-the-original-x for readiness 9060dc703afa has not finished",
+          "at": "2026-12-13T09:25:34+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261213T093143Z-2033011ef5478c73",
+      "outputs": "20261213T093143Z-256234d295d3760f",
+      "diff": "20261213T093143Z-308820b6dd789b25"
+    }
+  },
+  "storage": {
+    "allocation": "20261213-090847-jvmcontract-18-archi-xtable-ec54ce82.001.a376f9",
+    "generation": "ecd78e9ab7cb21be41991bb8fe249381",
+    "access": "ordinary",
+    "review": {
+      "members": 30,
+      "bytes": 40603,
+      "allocation": "1b537383876273ed9adf447d5fc99b96",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 332108849152,
+    "peakBytes": 3380088832,
+    "endBytes": 3380039680,
+    "retainedBytes": 3380039680,
+    "samples": 22,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3380072448,
+        "bytes": 3380019200,
+        "inodes": 132582
+      }
+    }
+  }
+}
