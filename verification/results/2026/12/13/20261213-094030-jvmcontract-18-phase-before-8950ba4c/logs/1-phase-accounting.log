@@ -1,0 +1,19 @@
+7a4f93f3d13218a74dce0c8d8b85af4b341ac3ac: git-fetch failed (exit 128): /usr/bin/git -c core.hooksPath=/dev/null -c transfer.fsckObjects=true -c core.autocrlf=false -c advice.detachedHead=false -c init.defaultBranch=checkout -c protocol.allow=never -c protocol.https.allow=always -C /tmp/upstream-jar-a913gi_n/checkout fetch --no-tags --no-recurse-submodules --depth=2 https://github.com/apache/commons-csv 7a4f93f3d13218a74dce0c8d8b85af4b341ac3ac
+fatal: unable to access 'https://github.com/apache/commons-csv/': Could not resolve host: github.com
+$ /usr/bin/git -c core.hooksPath=/dev/null -c transfer.fsckObjects=true -c core.autocrlf=false -c advice.detachedHead=false -c init.defaultBranch=checkout -c protocol.allow=never -c protocol.https.allow=always init -q /tmp/upstream-jar-a913gi_n/checkout
+
+exit 0 after 0.003s
+$ /usr/bin/git -c core.hooksPath=/dev/null -c transfer.fsckObjects=true -c core.autocrlf=false -c advice.detachedHead=false -c init.defaultBranch=checkout -c protocol.allow=never -c protocol.https.allow=always -C /tmp/upstream-jar-a913gi_n/checkout fetch --no-tags --no-recurse-submodules --depth=2 https://github.com/apache/commons-csv 7a4f93f3d13218a74dce0c8d8b85af4b341ac3ac
+fatal: unable to access 'https://github.com/apache/commons-csv/': Could not resolve host: github.com
+
+exit 128 after 0.011s
+Traceback (most recent call last):
+  File "/srv/in-the-loop/proof-data/work/20261213-094030-jvmcontract-18-phase-before-8950ba4c/20261213-094030-jvmcontract-18-phase-before-8950ba4c.001.19a99c/work/verification/experiments/jvmcontract-18/selector_phases.py", line 85, in <module>
+    main(sys.argv[1])
+    ~~~~^^^^^^^^^^^^^
+  File "/srv/in-the-loop/proof-data/work/20261213-094030-jvmcontract-18-phase-before-8950ba4c/20261213-094030-jvmcontract-18-phase-before-8950ba4c.001.19a99c/work/verification/experiments/jvmcontract-18/selector_phases.py", line 74, in main
+    result["measurements"].extend(profiles(slot,Path(tmp),str(checker)))
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/in-the-loop/proof-data/work/20261213-094030-jvmcontract-18-phase-before-8950ba4c/20261213-094030-jvmcontract-18-phase-before-8950ba4c.001.19a99c/work/verification/experiments/jvmcontract-18/selector_phases.py", line 22, in profiles
+    raise ValueError("registered fixture was not prepared")
+ValueError: registered fixture was not prepared
