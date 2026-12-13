@@ -1,0 +1,83 @@
+{
+  "schema": "jvmcontract-measure/v1",
+  "case": "359",
+  "job": "20261213-075628-jvmcontract-18-basel-359-cd999807",
+  "commit": "1586421e619b35b5a4885b386c1d210340e05029",
+  "tree": "cd805408db234130961a2767dd555a3c7a784371",
+  "checker": "4ad9cf01f402d96579f8c736bc5d76b25701c3e629460d6e9f4807cda1c5a44e",
+  "receipt": "examples/359-eclipse-boolean-list-insertion/records/foundation-180s-native/contents-fix/20261121T232835Z-13364749/records/execution.json",
+  "receiptSha256": "99832d079b9610d8c55fbe4058dca4b8939e7179951d3bbd23175ff8ef131688",
+  "jdk": "21.0.13.0+9-tem",
+  "argv": [
+    "prove",
+    "organic.InsertBits#contents(int)",
+    "--classes",
+    "prepare/fix/adapter-fix.jar",
+    "--classpath",
+    "prepare/fix/built/eclipse-collections-12.0.0-SNAPSHOT.jar",
+    "--classpath",
+    "prepare/fix/lib/org/eclipse/collections/eclipse-collections-api/12.0.0-SNAPSHOT/eclipse-collections-api-12.0.0-SNAPSHOT.jar",
+    "--assume",
+    "code >= 0 && code < 2865",
+    "--assert",
+    "result == 1",
+    "--engine",
+    "native",
+    "--gaps",
+    "strict",
+    "--unwind",
+    "96",
+    "--max-array-length",
+    "64",
+    "--timeout",
+    "180",
+    "--work",
+    "verifier/work",
+    "--report",
+    "verifier/report",
+    "--json"
+  ],
+  "measurements": [
+    {
+      "verdict": "verified",
+      "target": "organic.InsertBits#contents(int)",
+      "problem": null,
+      "complete": true,
+      "vacuity": "non-vacuous",
+      "replay": null,
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "code >= 0 && code < 2865",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        }
+      ],
+      "driver": {
+        "seconds": 105.039,
+        "setup": 0.002,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 104.975,
+        "replay": 0.0,
+        "jvm": 0.0,
+        "other": 0.062
+      },
+      "runs": 2,
+      "symbolic": 2.319,
+      "encoding": 3.778,
+      "solving": 98.874,
+      "wall": 105.095,
+      "exit": 0,
+      "sha256": "061bc98089ad7aef051a58bf8d85ed2cd19cbf8be9f6b519a03c6c2a8eac4e1a",
+      "cpuSeconds": 105.0729,
+      "peakRssBytes": 619200512,
+      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+    }
+  ]
+}

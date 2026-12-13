@@ -1,0 +1,83 @@
+{
+  "schema": "jvmcontract-measure/v1",
+  "case": "346",
+  "job": "20261213-075628-jvmcontract-18-basel-346-05228c21",
+  "commit": "1586421e619b35b5a4885b386c1d210340e05029",
+  "tree": "cd805408db234130961a2767dd555a3c7a784371",
+  "checker": "4ad9cf01f402d96579f8c736bc5d76b25701c3e629460d6e9f4807cda1c5a44e",
+  "receipt": "examples/346-guava-long-array-holdout/receipts/frame-64-last/20261120T222239Z-af91ad3f/records/execution.json",
+  "receiptSha256": "65cb00641b7b7938f239465aa30142c602b5fd1618ae59d0716e156b3ea47bef",
+  "jdk": "21.0.13.0+9-tem",
+  "argv": [
+    "prove",
+    "com.google.common.primitives.Longs#indexOf(long[], long)",
+    "--classes",
+    "prepare/mutant/mutant/guava-33.4.8-jre.jar",
+    "--classpath",
+    "prepare/mutant/lib/com.google.errorprone/error_prone_annotations-2.36.0.jar",
+    "--classpath",
+    "prepare/mutant/lib/org.jspecify/jspecify-1.0.0.jar",
+    "--assume",
+    "true",
+    "--assert",
+    "(\\forall int i; 0 <= i && i < array.length; array[i] == \\old(array[i]))",
+    "--engine",
+    "native",
+    "--gaps",
+    "strict",
+    "--unwind",
+    "66",
+    "--max-array-length",
+    "64",
+    "--timeout",
+    "120",
+    "--work",
+    "verifier/work",
+    "--report",
+    "verifier/report",
+    "--json"
+  ],
+  "measurements": [
+    {
+      "verdict": "unverifiable",
+      "target": "com.google.common.primitives.Longs#indexOf(long[], long)",
+      "problem": "the engine did not finish within the time limit",
+      "complete": false,
+      "vacuity": null,
+      "replay": null,
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "true",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        }
+      ],
+      "driver": {
+        "seconds": 120.091,
+        "setup": 0.001,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 120.0,
+        "replay": 0.0,
+        "jvm": 0.0,
+        "other": 0.089
+      },
+      "runs": 1,
+      "symbolic": 2.78,
+      "encoding": 2.119,
+      "solving": 115.101,
+      "wall": 120.177,
+      "exit": 1,
+      "sha256": "bd8228121527d01638224550be6041557f74ffd9c984aaa21e5fe8588529c53c",
+      "cpuSeconds": 120.0992,
+      "peakRssBytes": 1216536576,
+      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+    }
+  ]
+}

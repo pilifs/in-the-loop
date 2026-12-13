@@ -1,0 +1,402 @@
+--- /dev/null
++++ b/verification/experiments/jvmcontract-18/before/341.json
+@@ -0,0 +1,399 @@
++{
++  "schema": "jvmcontract-measure/v1",
++  "case": "341",
++  "job": "20261213-075628-jvmcontract-18-basel-341-12f8288a",
++  "commit": "1586421e619b35b5a4885b386c1d210340e05029",
++  "tree": "cd805408db234130961a2767dd555a3c7a784371",
++  "checker": "4ad9cf01f402d96579f8c736bc5d76b25701c3e629460d6e9f4807cda1c5a44e",
++  "guard": "code >= 0 && code < 5578",
++  "slice": [
++    0,
++    8
++  ],
++  "measurements": [
++    {
++      "verdict": "verified",
++      "target": "chunks.Inputs#units(int)",
++      "problem": null,
++      "complete": true,
++      "vacuity": "non-vacuous",
++      "replay": null,
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "code >= 0 && code < 5578 && code >= 0 && code < 1",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        },
++        {
++          "kind": "library",
++          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access",
++          "basis": "engine"
++        }
++      ],
++      "driver": {
++        "seconds": 0.189,
++        "setup": 0.003,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.172,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.014
++      },
++      "runs": 2,
++      "symbolic": 0.148,
++      "encoding": 0.009,
++      "solving": 0.011,
++      "wall": 0.205,
++      "exit": 0,
++      "sha256": "e2f1a0fa4a9ee34735272509c517a9aaa7a2bf7370b72927fc6cc1762a5a950a",
++      "cpuSeconds": 0.1932,
++      "peakRssBytes": 57008128,
++      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++      "lo": 0,
++      "hi": 1
++    },
++    {
++      "verdict": "verified",
++      "target": "chunks.Inputs#units(int)",
++      "problem": null,
++      "complete": true,
++      "vacuity": "non-vacuous",
++      "replay": null,
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "code >= 0 && code < 5578 && code >= 1 && code < 2",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        },
++        {
++          "kind": "library",
++          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access",
++          "basis": "engine"
++        }
++      ],
++      "driver": {
++        "seconds": 0.35,
++        "setup": 0.002,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.331,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.017
++      },
++      "runs": 2,
++      "symbolic": 0.291,
++      "encoding": 0.019,
++      "solving": 0.016,
++      "wall": 0.365,
++      "exit": 0,
++      "sha256": "cc6dc5b1375b2d5d792a7954e677c7f32693a5a995a9ed13b9dab4a6d72f1b5f",
++      "cpuSeconds": 0.3555,
++      "peakRssBytes": 57008128,
++      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++      "lo": 1,
++      "hi": 2
++    },
++    {
++      "verdict": "verified",
++      "target": "chunks.Inputs#units(int)",
++      "problem": null,
++      "complete": true,
++      "vacuity": "non-vacuous",
++      "replay": null,
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "code >= 0 && code < 5578 && code >= 2 && code < 3",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        },
++        {
++          "kind": "library",
++          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access",
++          "basis": "engine"
++        }
++      ],
++      "driver": {
++        "seconds": 0.303,
++        "setup": 0.002,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.286,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.015
++      },
++      "runs": 2,
++      "symbolic": 0.251,
++      "encoding": 0.018,
++      "solving": 0.014,
++      "wall": 0.315,
++      "exit": 0,
++      "sha256": "a2f4d876e99b54df8c62b3415cf951ac1d9544d5c58de56e445a5d913277c7f3",
++      "cpuSeconds": 0.3074,
++      "peakRssBytes": 57008128,
++      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++      "lo": 2,
++      "hi": 3
++    },
++    {
++      "verdict": "verified",
++      "target": "chunks.Inputs#units(int)",
++      "problem": null,
++      "complete": true,
++      "vacuity": "non-vacuous",
++      "replay": null,
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "code >= 0 && code < 5578 && code >= 3 && code < 4",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        },
++        {
++          "kind": "library",
++          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access",
++          "basis": "engine"
++        }
++      ],
++      "driver": {
++        "seconds": 0.374,
++        "setup": 0.002,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.357,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.015
++      },
++      "runs": 2,
++      "symbolic": 0.311,
++      "encoding": 0.025,
++      "solving": 0.016,
++      "wall": 0.389,
++      "exit": 0,
++      "sha256": "161fd54222974883cc83da105da705310935b9bf18bdefb73b21cb1d2dc27386",
++      "cpuSeconds": 0.3785,
++      "peakRssBytes": 57008128,
++      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++      "lo": 3,
++      "hi": 4
++    },
++    {
++      "verdict": "verified",
++      "target": "chunks.Inputs#units(int)",
++      "problem": null,
++      "complete": true,
++      "vacuity": "non-vacuous",
++      "replay": null,
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "code >= 0 && code < 5578 && code >= 4 && code < 5",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        },
++        {
++          "kind": "library",
++          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access",
++          "basis": "engine"
++        }
++      ],
++      "driver": {
++        "seconds": 0.334,
++        "setup": 0.002,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.316,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.016
++      },
++      "runs": 2,
++      "symbolic": 0.271,
++      "encoding": 0.021,
++      "solving": 0.02,
++      "wall": 0.349,
++      "exit": 0,
++      "sha256": "d4cfb9a9e398504259ece8dd8f4860c5e76600f6385124cdcb3b026c24d421fd",
++      "cpuSeconds": 0.3389,
++      "peakRssBytes": 57008128,
++      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++      "lo": 4,
++      "hi": 5
++    },
++    {
++      "verdict": "verified",
++      "target": "chunks.Inputs#units(int)",
++      "problem": null,
++      "complete": true,
++      "vacuity": "non-vacuous",
++      "replay": null,
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "code >= 0 && code < 5578 && code >= 5 && code < 6",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        },
++        {
++          "kind": "library",
++          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access",
++          "basis": "engine"
++        }
++      ],
++      "driver": {
++        "seconds": 0.433,
++        "setup": 0.002,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.413,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.018
++      },
++      "runs": 2,
++      "symbolic": 0.355,
++      "encoding": 0.03,
++      "solving": 0.023,
++      "wall": 0.446,
++      "exit": 0,
++      "sha256": "793fb734f9a898780810faa02948f8432ac2db38dedc383a8ff7a517b1ca3adb",
++      "cpuSeconds": 0.4379,
++      "peakRssBytes": 57008128,
++      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++      "lo": 5,
++      "hi": 6
++    },
++    {
++      "verdict": "verified",
++      "target": "chunks.Inputs#units(int)",
++      "problem": null,
++      "complete": true,
++      "vacuity": "non-vacuous",
++      "replay": null,
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "code >= 0 && code < 5578 && code >= 6 && code < 7",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        },
++        {
++          "kind": "library",
++          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access",
++          "basis": "engine"
++        }
++      ],
++      "driver": {
++        "seconds": 0.356,
++        "setup": 0.002,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.339,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.015
++      },
++      "runs": 2,
++      "symbolic": 0.288,
++      "encoding": 0.026,
++      "solving": 0.019,
++      "wall": 0.365,
++      "exit": 0,
++      "sha256": "7b9aef2ff0dd1782bfff3c3b519f53538f1144bcdb1a5f015924a03a45d0ff0f",
++      "cpuSeconds": 0.3613,
++      "peakRssBytes": 57008128,
++      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++      "lo": 6,
++      "hi": 7
++    },
++    {
++      "verdict": "verified",
++      "target": "chunks.Inputs#units(int)",
++      "problem": null,
++      "complete": true,
++      "vacuity": "non-vacuous",
++      "replay": null,
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "code >= 0 && code < 5578 && code >= 7 && code < 8",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        },
++        {
++          "kind": "library",
++          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access",
++          "basis": "engine"
++        }
++      ],
++      "driver": {
++        "seconds": 0.386,
++        "setup": 0.002,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.371,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.013
++      },
++      "runs": 2,
++      "symbolic": 0.319,
++      "encoding": 0.028,
++      "solving": 0.018,
++      "wall": 0.395,
++      "exit": 0,
++      "sha256": "5aac67cdae35d393a5b015697ded669f706cfd15559dfe015ca077ec7945d8b3",
++      "cpuSeconds": 0.3919,
++      "peakRssBytes": 57008128,
++      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++      "lo": 7,
++      "hi": 8
++    }
++  ]
++}

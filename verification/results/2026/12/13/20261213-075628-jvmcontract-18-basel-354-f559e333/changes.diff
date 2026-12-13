@@ -1,0 +1,94 @@
+--- /dev/null
++++ b/verification/experiments/jvmcontract-18/before/354.json
+@@ -0,0 +1,91 @@
++{
++  "schema": "jvmcontract-measure/v1",
++  "case": "354",
++  "job": "20261213-075628-jvmcontract-18-basel-354-f559e333",
++  "commit": "1586421e619b35b5a4885b386c1d210340e05029",
++  "tree": "cd805408db234130961a2767dd555a3c7a784371",
++  "checker": "4ad9cf01f402d96579f8c736bc5d76b25701c3e629460d6e9f4807cda1c5a44e",
++  "receipt": "examples/354-commons-lang-surrogate-cuts/records/foundation-180s-native/truncate-fix/20261121T232835Z-137e81f9/records/execution.json",
++  "receiptSha256": "df4f2a6f598d6ef6af0915afff20c943d3796b0f643e5a9259ae21c6b799468e",
++  "jdk": "21.0.13.0+9-tem",
++  "argv": [
++    "prove",
++    "organic.SurrogateCuts#truncate(int)",
++    "--classes",
++    "prepare/fix/adapter-fix.jar",
++    "--classpath",
++    "prepare/fix/built/commons-lang3-3.21.0-SNAPSHOT.jar",
++    "--classpath",
++    "prepare/fix/lib/net/bytebuddy/byte-buddy/1.17.5/byte-buddy-1.17.5.jar",
++    "--classpath",
++    "prepare/fix/lib/org/objenesis/objenesis/3.4/objenesis-3.4.jar",
++    "--classpath",
++    "prepare/fix/lib/org/mockito/mockito-inline/4.11.0/mockito-inline-4.11.0.jar",
++    "--classpath",
++    "prepare/fix/lib/org/mockito/mockito-core/4.11.0/mockito-core-4.11.0.jar",
++    "--classpath",
++    "prepare/fix/lib/net/bytebuddy/byte-buddy-agent/1.12.19/byte-buddy-agent-1.12.19.jar",
++    "--assume",
++    "code >= 0 && code < 1515",
++    "--assert",
++    "result == 1",
++    "--engine",
++    "native",
++    "--gaps",
++    "strict",
++    "--unwind",
++    "96",
++    "--max-array-length",
++    "64",
++    "--timeout",
++    "180",
++    "--work",
++    "verifier/work",
++    "--report",
++    "verifier/report",
++    "--json"
++  ],
++  "measurements": [
++    {
++      "verdict": "verified",
++      "target": "organic.SurrogateCuts#truncate(int)",
++      "problem": null,
++      "complete": true,
++      "vacuity": "non-vacuous",
++      "replay": null,
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "code >= 0 && code < 1515",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "driver": {
++        "seconds": 105.808,
++        "setup": 0.002,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 105.464,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.342
++      },
++      "runs": 2,
++      "symbolic": 1.995,
++      "encoding": 5.177,
++      "solving": 98.289,
++      "wall": 105.903,
++      "exit": 0,
++      "sha256": "7ead0906a2a8649c2bde1266f863252a69adf78aeba4567ef1b7a1d7fc8c2fe8",
++      "cpuSeconds": 105.8925,
++      "peakRssBytes": 1119555584,
++      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++    }
++  ]
++}

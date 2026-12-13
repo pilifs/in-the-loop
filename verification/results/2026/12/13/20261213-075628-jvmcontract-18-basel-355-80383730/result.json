@@ -1,0 +1,454 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261213-075628-jvmcontract-18-basel-355-80383730",
+  "title": "Measure 355 before the native checker changes",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 6.9s, peak 428.9 MiB (estimated 5m00s, 5.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/13/20261213-075628-jvmcontract-18-basel-355-80383730.json",
+    "sha256": "ec85e5882744d4110b71a4768da5c9e8de4adbd6dd747b20a1814a87db9b9dd9",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261213-075628-jvmcontract-18-basel-355-80383730",
+      "title": "Measure 355 before the native checker changes",
+      "description": "Check original classpath digests, then measure the frozen strict invocation. Capture driver and solver times, process RSS and verdict for the paired comparison. A stop stays open.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove"
+        ]
+      },
+      "case": "jvmcontract-18",
+      "batch": {
+        "id": "jvmcontract-18-baseline",
+        "row": "355",
+        "work": "803837306c6af55a553171890646ab4979c7279ef65eeea0c9f46f79436c6303"
+      },
+      "submitted": {
+        "at": "2026-12-13T07:56:28+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "c70c6da8c23984a0068d2a1c743ab5fd4c3b36faa3af8ff04d3cf7201df9760b"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "5G",
+        "duration": "5m",
+        "timeout": "30m",
+        "disk": "5G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "time original subject",
+          "phase": "proof",
+          "run": "python3 verification/experiments/jvmcontract-18/measure.py 355 verification/experiments/jvmcontract-18/before/355.json"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/jvmcontract-18/before/355.json"
+      ]
+    }
+  },
+  "sourceCommit": "1586421e619b35b5a4885b386c1d210340e05029",
+  "runnerRoles": {
+    "source": "1586421e619b35b5a4885b386c1d210340e05029",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "264746e3447ccb898002d374ec797746a34930f4",
+        "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "c70c6da8c23984a0068d2a1c743ab5fd4c3b36faa3af8ff04d3cf7201df9760b",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261213-080548-resolve-c70c6da8c239-read-the-original-c",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "264746e3447ccb898002d374ec797746a34930f4",
+        "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-13T08:07:02+00:00",
+  "finishedAt": "2026-12-13T08:11:50+00:00",
+  "wallSeconds": 288.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 575838,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+      "commit": "264746e3447ccb898002d374ec797746a34930f4",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 8053063680,
+    "timeoutSeconds": 1800.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 5368709120,
+    "durationSeconds": 300.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 449732608,
+    "wallSeconds": 6.9,
+    "cpuSeconds": 10.8,
+    "memoryOfEstimate": 0.08,
+    "durationOfEstimate": 0.02
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "time original subject",
+      "run": "python3 verification/experiments/jvmcontract-18/measure.py 355 verification/experiments/jvmcontract-18/before/355.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 1800.0,
+      "cancelled": false,
+      "wallSeconds": 6.854,
+      "cpuSeconds": 10.786,
+      "cpuThrottledSeconds": 1.718,
+      "peakMemoryBytes": 449732608,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-time-original-subject.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/jvmcontract-18/before/355.json",
+      "change": "added",
+      "bytes": 49705,
+      "sha256": "75f9517f66ebd182e6d6c27b8236402b3c4c896f87ab0793ddb2d0938e9d84b4",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-13T08:20:46+00:00",
+    "applied": [
+      "verification/experiments/jvmcontract-18/before/355.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "f7fbbd2bcc9fdc89f18b3015139e694f0598fbbcd837a9ae70dee09ebd9b1c0c",
+    "disk": {
+      "resultBytes": 77824,
+      "retainedBytes": 3380740096
+    }
+  },
+  "attempt": {
+    "id": "20261213-075628-jvmcontract-18-basel-355-80383730.001.cd743d",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261213-075628-jvmcontract-18-basel-355-80383730/001-cd743d",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "c70c6da8c23984a0068d2a1c743ab5fd4c3b36faa3af8ff04d3cf7201df9760b",
+      "view": "/srv/in-the-loop/proof-data/work/20261213-075628-jvmcontract-18-basel-355-80383730/20261213-075628-jvmcontract-18-basel-355-80383730.001.cd743d/readiness/c70c6da8c23984a0",
+      "env": "JVM_TIMING_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261213-075628-jvmcontract-18-basel-355-80383730/20261213-075628-jvmcontract-18-basel-355-80383730.001.cd743d/readiness/c70c6da8c23984a0/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261213-075628-jvmcontract-18-basel-355-80383730/20261213-075628-jvmcontract-18-basel-355-80383730.001.cd743d/readiness/c70c6da8c23984a0/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261213-075628-jvmcontract-18-basel-355-80383730/20261213-075628-jvmcontract-18-basel-355-80383730.001.cd743d/readiness/c70c6da8c23984a0/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-13T08:06:44+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": false
+        },
+        {
+          "path": "~/.cache/in-the-loop/targets/sha256",
+          "verified": false
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/guava.git",
+          "verified": false
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/e8f19222180ef96f-1968504a/out-1/jdk-17.0.10+7",
+          "verified": false
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/e6c51401d3c0914f-334437eb/out-1/artifacts/parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
+          "verified": true,
+          "sha256": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8",
+          "files": 1,
+          "bytes": 3086703
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/e6c51401d3c0914f-334437eb/out-1/artifacts/fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
+          "verified": true,
+          "sha256": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071",
+          "files": 1,
+          "bytes": 3087714
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261213-080548-resolve-c70c6da8c239-read-the-original-c",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "cd805408db234130961a2767dd555a3c7a784371",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/cd805408db234130961a2767dd555a3c7a784371/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 280.9,
+  "declared": [
+    {
+      "path": "verification/experiments/jvmcontract-18/before/355.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-075628-jvmcontract-18-basel-355-80383730.001.cd743d"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 634.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 288.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 280.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 6.9,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 10.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 6.9
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-13T08:04:02+00:00",
+      "seenAt": "2026-12-13T08:05:10+00:00",
+      "admittedAt": "2026-12-13T08:07:02+00:00",
+      "startedAt": "2026-12-13T08:07:02+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 68.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 112.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "readiness c70c6da8c239 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)",
+          "at": "2026-12-13T08:05:13+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261213T081150Z-189680924a49917a",
+      "outputs": "20261213T081150Z-246879e5a63a2e5c",
+      "diff": "20261213T081150Z-302725f4cf8617b8"
+    }
+  },
+  "storage": {
+    "allocation": "20261213-075628-jvmcontract-18-basel-355-80383730.001.cd743d",
+    "generation": "2194f12314948f82716e9412d468b61f",
+    "access": "ordinary",
+    "review": {
+      "members": 56,
+      "bytes": 1000709,
+      "allocation": "6c3b6e657580fe344a7a8833e782ae2c",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 5368709120,
+    "freeAtStartBytes": 334076051456,
+    "peakBytes": 3456651264,
+    "endBytes": 3380723712,
+    "retainedBytes": 3380723712,
+    "samples": 10,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3456634880,
+        "bytes": 3380703232,
+        "inodes": 132539
+      }
+    }
+  }
+}

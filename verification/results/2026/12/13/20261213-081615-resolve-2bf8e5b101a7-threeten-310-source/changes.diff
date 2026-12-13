@@ -1,0 +1,195 @@
+--- /dev/null
++++ b/verification/readiness/receipts/2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585.json
+@@ -0,0 +1,192 @@
++{
++  "schema": "itl-readiness-receipt/v1",
++  "key": "2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585",
++  "operation": {
++    "base": {
++      "path": "/usr/share/base-files",
++      "why": "Read the exact source slice from the pinned mirror."
++    },
++    "schema": "itl-readiness-operation/v1",
++    "title": "threeten-310: source (readable)",
++    "consumer": "threeten-310",
++    "describes": {
++      "batch": "jvmcontract-18-threeten",
++      "case": "threeten-310",
++      "project": "https://github.com/ThreeTen/threetenbp.git",
++      "revisions": {
++        "parent": "fea38bd81e10d35ef8d991a4463733587e3ee7bc",
++        "fix": "f0b2eaf1856b7fb5fdf78de3cedc9781b6619b88"
++      },
++      "task": "source"
++    },
++    "level": "readable",
++    "repositories": [],
++    "reads": [
++      "~/.cache/in-the-loop/git-mirrors/threetenbp.git",
++      {
++        "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++      }
++    ],
++    "lock": {
++      "file": "verification/setups/jvmcontract-18-threeten/input-lock.json",
++      "entries": [
++        "revision:threetenbp@f0b2eaf1856b7fb5fdf78de3cedc9781b6619b88",
++        "revision:threetenbp@fea38bd81e10d35ef8d991a4463733587e3ee7bc",
++        "tool:temurin-21"
++      ]
++    },
++    "task": {
++      "steps": [
++        {
++          "name": "read slice",
++          "run": "git --git-dir=\"$HOME/.cache/in-the-loop/git-mirrors/threetenbp.git\" rev-parse f0b2eaf1856b7fb5fdf78de3cedc9781b6619b88^{tree} > \"$ITL_READINESS_OUT/tree.txt\""
++        }
++      ]
++    },
++    "outputs": [
++      "tree.txt"
++    ]
++  },
++  "level": "readable",
++  "state": "ready",
++  "stage": null,
++  "outcome": "ready",
++  "why": null,
++  "bundle": {
++    "path": "/home/filip/.cache/in-the-loop/readiness/bundles/2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585",
++    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
++    "files": []
++  },
++  "offline": {
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/usr/share/base-files",
++          "/home/filip/.cache/in-the-loop/readiness/staging/2bf8e5b101a78f06-0244c696",
++          "/home/filip/.cache/in-the-loop/git-mirrors/threetenbp.git",
++          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem"
++        ],
++        "workTree": "the task's own, as each round leaves it for the next"
++      }
++    },
++    "steps": [
++      {
++        "name": "read slice",
++        "run": "git --git-dir=\"$HOME/.cache/in-the-loop/git-mirrors/threetenbp.git\" rev-parse f0b2eaf1856b7fb5fdf78de3cedc9781b6619b88^{tree} > \"$ITL_READINESS_OUT/tree.txt\"",
++        "exitCode": 0,
++        "seconds": 0.0,
++        "logStart": 15,
++        "logEnd": 15
++      }
++    ],
++    "round": 1,
++    "log": "/srv/in-the-loop/proof-data/work/20261213-081615-resolve-2bf8e5b101a7-threeten-310-source/20261213-081615-resolve-2bf8e5b101a7-threeten-310-source.001.94fcb5/resolution/2bf8e5b101a78f06-bc8bc067/consumer-1.log",
++    "outputs": [
++      {
++        "path": "tree.txt",
++        "sha256": "c8308af1cbc3cf186fb219b1cf38c22bf6750d3b7553d5fe84b91f9d66d9beae"
++      }
++    ]
++  },
++  "rounds": [
++    {
++      "n": 1,
++      "fetched": [],
++      "missing": [],
++      "result": "passed",
++      "offlineSeconds": 0.1,
++      "askedNew": 0
++    }
++  ],
++  "fetch": {
++    "files": 0,
++    "bytes": 0,
++    "seconds": 0,
++    "reused": 0,
++    "reusedBytes": 0,
++    "outside": {
++      "files": 0,
++      "bytes": 0
++    },
++    "doorAsked": {
++      "questions": 0,
++      "outside": 0
++    },
++    "unlistedMode": "warn",
++    "unlisted": [],
++    "redirects": [],
++    "downloadWaitSeconds": 0
++  },
++  "base": {
++    "path": "/usr/share/base-files",
++    "without": [],
++    "reconstructed": false,
++    "why": "Read the exact source slice from the pinned mirror."
++  },
++  "reads": [
++    {
++      "path": "~/.cache/in-the-loop/git-mirrors/threetenbp.git",
++      "verified": false
++    },
++    {
++      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "verified": true,
++      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++      "files": 454,
++      "bytes": 361757417
++    }
++  ],
++  "resolvedBy": {
++    "job": "20261213-081615-resolve-2bf8e5b101a7-threeten-310-source",
++    "host": "claude-vm"
++  },
++  "startedAt": "2026-12-13T08:19:02+00:00",
++  "at": "2026-12-13T08:19:02+00:00",
++  "attempts": [],
++  "lock": {
++    "file": "verification/setups/jvmcontract-18-threeten/input-lock.json",
++    "entries": [
++      "revision:threetenbp@f0b2eaf1856b7fb5fdf78de3cedc9781b6619b88",
++      "revision:threetenbp@fea38bd81e10d35ef8d991a4463733587e3ee7bc",
++      "tool:temurin-21"
++    ]
++  },
++  "starts": {
++    "fetchRun": 0,
++    "offline": 1
++  },
++  "resolution": {
++    "rounds": 1,
++    "fetchRuns": 0,
++    "ceiling": 50,
++    "ceilingFrom": "the resolver's backstop",
++    "askedNew": [
++      0
++    ],
++    "stopped": "ran-through",
++    "why": "round 1 ran through with no network and asked for nothing new"
++  },
++  "disk": {
++    "peakBytes": 40960,
++    "endBytes": 40960,
++    "samples": 2,
++    "seconds": 15.0,
++    "of": "the resolution's work folder and what it staged",
++    "bundleBytes": 8192
++  }
++}

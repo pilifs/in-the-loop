@@ -1,0 +1,393 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261213-081615-resolve-2bf8e5b101a7-threeten-310-source",
+  "title": "Resolve readiness 2bf8e5b101a7: threeten-310: source (readable)",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 0.6s, peak 37.3 MiB (estimated 20m00s, 2.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/13/20261213-081615-resolve-2bf8e5b101a7-threeten-310-source.json",
+    "sha256": "ac8e7ca80dfdeb9e344423b2644134f867f1d0f339680f779b80ac3e6fa44ffd",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261213-081615-resolve-2bf8e5b101a7-threeten-310-source",
+      "title": "Resolve readiness 2bf8e5b101a7: threeten-310: source (readable)",
+      "description": "Makes the operation in verification/readiness/2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261213-075226-jvmcontract-18-three-threeten-310-source-566878ef, 20261213-080924-jvmcontract-18-basel-310-b6e73d70.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261213-075226-jvmcontract-18-three-threeten-310-source-566878ef",
+          "20261213-080924-jvmcontract-18-basel-310-b6e73d70"
+        ],
+        "paths": [
+          "verification/readiness/2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "threeten-310",
+      "submitted": {
+        "at": "2026-12-13T08:16:15+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the 18-jvmcontract-enhancements run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "7d83acaacfd2b832453856d61273cc73055f0f69"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "2G",
+        "duration": "20m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585.json --receipt verification/readiness/receipts/2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "7d83acaacfd2b832453856d61273cc73055f0f69",
+  "runnerRoles": {
+    "source": "7d83acaacfd2b832453856d61273cc73055f0f69",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "264746e3447ccb898002d374ec797746a34930f4",
+        "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+        "formatLevel": 7
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "264746e3447ccb898002d374ec797746a34930f4",
+        "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-13T08:18:31+00:00",
+  "finishedAt": "2026-12-13T08:19:03+00:00",
+  "wallSeconds": 32.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 575838,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "a88cbb7be318146b79bb42c9b3a78eebc946b68a2afca878c3126114b0941a0b",
+      "commit": "264746e3447ccb898002d374ec797746a34930f4",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 4800.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 1200.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 39145472,
+    "wallSeconds": 0.6,
+    "cpuSeconds": 0.4,
+    "memoryOfEstimate": 0.02,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585.json --receipt verification/readiness/receipts/2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 4800.0,
+      "cancelled": false,
+      "wallSeconds": 0.605,
+      "cpuSeconds": 0.395,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 39145472,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 148,
+        "sha256": "c766bbf8accace795ff1cbde9b998d48014b00c047b8173391bf7434e6970840",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness 2bf8e5b101a7: ready after 0 fetch run(s) and 1 round(s), 0 file(s) fetched; round 1 ran through with no network and asked for nothing new"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585.json",
+      "change": "added",
+      "bytes": 5725,
+      "sha256": "b96a4c7c755220dcbaf39102844df34ed4e0d854835191cb4284cdb6e54577f7",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-13T08:20:50+00:00",
+    "applied": [
+      "verification/readiness/receipts/2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "0058b53078e84e62a8cf5fe6ab1af9763918de2d2a76939fed8afe0afe12bd67",
+    "disk": {
+      "resultBytes": 32768,
+      "retainedBytes": 3379605504
+    }
+  },
+  "attempt": {
+    "id": "20261213-081615-resolve-2bf8e5b101a7-threeten-310-source.001.94fcb5",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261213-081615-resolve-2bf8e5b101a7-threeten-310-source/001-94fcb5",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 31.1,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261213-081615-resolve-2bf8e5b101a7-threeten-310-source.001.94fcb5"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 136.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 32.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 31.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 0.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 0.6
+    },
+    "queue": {
+      "writtenAt": "2026-12-13T08:16:15+00:00",
+      "announcedAt": "2026-12-13T08:17:05+00:00",
+      "seenAt": "2026-12-13T08:17:33+00:00",
+      "admittedAt": "2026-12-13T08:18:31+00:00",
+      "startedAt": "2026-12-13T08:18:31+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": 50.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 28.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 58.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 136.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "deferred",
+          "why": "waiting for shared memory capacity",
+          "at": "2026-12-13T08:17:41+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "verdict": "ready",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585",
+        "verdict": "ready",
+        "stage": null,
+        "outcome": "ready",
+        "why": null,
+        "level": "readable",
+        "rounds": 1,
+        "fetch": {
+          "files": 0,
+          "bytes": 0,
+          "seconds": 0,
+          "reused": 0,
+          "reusedBytes": 0,
+          "outside": {
+            "files": 0,
+            "bytes": 0
+          },
+          "doorAsked": {
+            "questions": 0,
+            "outside": 0
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": [],
+          "downloadWaitSeconds": 0
+        },
+        "reused": false,
+        "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "downloadWaitSeconds": 0,
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261213T081903Z-0531694f091ac95f",
+      "outputs": "20261213T081903Z-100049841a5365cd",
+      "diff": "20261213T081903Z-1386355afd318d81"
+    }
+  },
+  "storage": {
+    "allocation": "20261213-081615-resolve-2bf8e5b101a7-threeten-310-source.001.94fcb5",
+    "generation": "81fb1d69fa341533b62a48f119c0b6ac",
+    "access": "ordinary",
+    "review": {
+      "members": 29,
+      "bytes": 7304,
+      "allocation": "52ce31f18a05748983d470b1bd25e7da",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 333826379776,
+    "peakBytes": 3379593216,
+    "endBytes": 3379593216,
+    "retainedBytes": 3379593216,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt",
+      "readiness-store"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3379572736,
+        "bytes": 3379572736,
+        "inodes": 132525
+      }
+    }
+  }
+}
