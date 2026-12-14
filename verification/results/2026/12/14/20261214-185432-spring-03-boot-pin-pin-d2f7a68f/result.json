@@ -1,0 +1,353 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261214-185432-spring-03-boot-pin-pin-d2f7a68f",
+  "title": "Pin the inputs of the setup spring-03-boot",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1.4s, peak 163.1 MiB (estimated 30m00s, 2.0 GiB); 2 output file(s) changed",
+  "attention": [
+    "1 output(s) changed in the working copy since the job's commit and were not applied (kept under outputs/): rerun the job on the newer commit"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/14/20261214-185432-spring-03-boot-pin-pin-d2f7a68f.json",
+    "sha256": "7b1b58da6cddfd7b5be6cc0a8d03ef42cfd2950baf519dd5a167ff340caf0f2e",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261214-185432-spring-03-boot-pin-pin-d2f7a68f",
+      "title": "Pin the inputs of the setup spring-03-boot",
+      "description": "The pin job of the setup request verification/setups/spring-03-boot/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "spring-03-boot"
+        ]
+      },
+      "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+      "case": "pin",
+      "batch": {
+        "id": "spring-03-boot-pin",
+        "row": "pin",
+        "work": "d2f7a68f0d8ebf485d342fd4046c464db59fcebd47e77ec775955f178f425d90"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/spring-03-boot.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-14T18:54:32+00:00"
+      },
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "2G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "pin",
+          "phase": "fetch",
+          "run": "python3 jobs/setup.py pin verification/setups/spring-03-boot/request.json --run --out verification/setups/spring-03-boot/pins.json --inputs 55223882d7fc36be09198614a28f32691f4fa2959cebafee8a5863e1369cc3fb"
+        }
+      ],
+      "outputs": [
+        "verification/setups/spring-03-boot/pins.json",
+        "verification/setups/spring-03-boot/pin-snapshots/55223882d7fc36be09198614a28f32691f4fa2959cebafee8a5863e1369cc3fb"
+      ],
+      "supersedes": "20261214-185432-spring-03-boot-pin-pin-58260fea"
+    }
+  },
+  "sourceCommit": "2ddec6969001a5d3d2d1a7e94abb30d24dbb1933",
+  "runnerRoles": {
+    "source": "2ddec6969001a5d3d2d1a7e94abb30d24dbb1933",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "1567268832717821301e7143580d0dff90c617cd",
+        "digest": "1cc34a2bf9eea8745b3086a3fbfb1f75897dfaacbc8d158932af4d4b85523732",
+        "formatLevel": 8
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "1567268832717821301e7143580d0dff90c617cd",
+        "digest": "1cc34a2bf9eea8745b3086a3fbfb1f75897dfaacbc8d158932af4d4b85523732",
+        "formatLevel": 8
+      }
+    }
+  },
+  "startedAt": "2026-12-14T18:57:26+00:00",
+  "finishedAt": "2026-12-14T18:57:42+00:00",
+  "wallSeconds": 16.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 544193,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "1cc34a2bf9eea8745b3086a3fbfb1f75897dfaacbc8d158932af4d4b85523732",
+      "commit": "1567268832717821301e7143580d0dff90c617cd",
+      "formatLevel": 8
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 171073536,
+    "wallSeconds": 1.4,
+    "cpuSeconds": 1.3,
+    "memoryOfEstimate": 0.08,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "pin",
+      "run": "python3 jobs/setup.py pin verification/setups/spring-03-boot/request.json --run --out verification/setups/spring-03-boot/pins.json --inputs 55223882d7fc36be09198614a28f32691f4fa2959cebafee8a5863e1369cc3fb",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 1.403,
+      "cpuSeconds": 1.303,
+      "cpuThrottledSeconds": 0.17,
+      "peakMemoryBytes": 171073536,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-pin.log",
+        "lines": 1,
+        "bytes": 19,
+        "sha256": "208568b0b16765b46d7b09780b43ad4b39d984aaaab572bbf212085a1669f63e",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pinned: 23 entries"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "fetch",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/spring-03-boot/pins.json",
+      "change": "added",
+      "bytes": 14729,
+      "sha256": "c6d3f4fb66e1fe97ecb59c165647cb736fc5c240d159992458466b76b87bbc76",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/spring-03-boot/pin-snapshots/55223882d7fc36be09198614a28f32691f4fa2959cebafee8a5863e1369cc3fb/pins-20261214-185432-spring-03-boot-pin-pin-d2f7a68f.json",
+      "change": "added",
+      "bytes": 14729,
+      "sha256": "c6d3f4fb66e1fe97ecb59c165647cb736fc5c240d159992458466b76b87bbc76",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-14T18:58:06+00:00",
+    "applied": [
+      "verification/setups/spring-03-boot/pin-snapshots/55223882d7fc36be09198614a28f32691f4fa2959cebafee8a5863e1369cc3fb/pins-20261214-185432-spring-03-boot-pin-pin-d2f7a68f.json"
+    ],
+    "conflicts": [
+      "verification/setups/spring-03-boot/pins.json"
+    ],
+    "kept": [],
+    "why": null,
+    "staged": "a4e5faa70a72724dde287a266e9d116fa1b1cb85dcdd7d1255119675052d8440",
+    "disk": {
+      "resultBytes": 90112,
+      "retainedBytes": 3586076672
+    }
+  },
+  "attempt": {
+    "id": "20261214-185432-spring-03-boot-pin-pin-d2f7a68f.001.97b0ea",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261214-185432-spring-03-boot-pin-pin-d2f7a68f/001-97b0ea",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 14.6,
+  "declared": [
+    {
+      "path": "verification/setups/spring-03-boot/pins.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261214-185432-spring-03-boot-pin-pin-d2f7a68f.001.97b0ea"
+    },
+    {
+      "path": "verification/setups/spring-03-boot/pin-snapshots/55223882d7fc36be09198614a28f32691f4fa2959cebafee8a5863e1369cc3fb",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261214-185432-spring-03-boot-pin-pin-d2f7a68f.001.97b0ea"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 174.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 16.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 14.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "fetch": 1.4
+    },
+    "queue": {
+      "writtenAt": "2026-12-14T18:56:49+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-14T18:57:24+00:00",
+      "admittedAt": "2026-12-14T18:57:26+00:00",
+      "startedAt": "2026-12-14T18:57:26+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 37.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261214T185742Z-846681bdf862a9a5",
+      "outputs": "20261214T185742Z-8659782f5e9cd047",
+      "diff": "20261214T185742Z-884253621e1218f8"
+    }
+  },
+  "storage": {
+    "allocation": "20261214-185432-spring-03-boot-pin-pin-d2f7a68f.001.97b0ea",
+    "generation": "678a3b4dd0e1664d156522d5487579ad",
+    "access": "ordinary",
+    "review": {
+      "members": 30,
+      "bytes": 31037,
+      "allocation": "20abbe31be3b04464b2daecef028e571",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 274324189184,
+    "peakBytes": 3586064384,
+    "endBytes": 3586064384,
+    "retainedBytes": 3586064384,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3586043904,
+        "bytes": 3586043904,
+        "inodes": 136489
+      }
+    }
+  }
+}
