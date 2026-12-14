@@ -101,13 +101,15 @@ signed and verified against the retained keys. The other 13 are unsigned and are
 **Ready at `tests-run`: J02, J03, J04, J05, J06, J07 and J08.** Each was built on both sides and ran its landed test
 classes offline. The receipts are in the record below.
 
-**Waiting: J01.** Its first Spring Framework rebuild (`f2cc2e3d2e25`) was withheld at the round limit (above). The
-second (`26cd9f4dc863`) came back ready at `builds`, and its job passed. J01's landed tests on it (`b4d514c2ec19`) were
-withheld with zero tests: the earlier `RetryPolicy` compile error was gone, and spring-batch-core stopped on NullAway
-instead (J18, above). J01 now builds on JDK 17. That changes the rebuild's operation (now `c897ec9ed8a3`, differing
-from `26cd9f4dc863` only in the JDK its Gradle runs on), so its job `20261214-210208-spring-04-batch-j01-rebuilt-inputs-2786db5c`
-waits on a third rebuild, and `setup.py tasks` writes J01's landed tests again once that is ready. The rebuilt jars are
-a reconstruction of Spring Framework 7.0.0-SNAPSHOT from its own repository, not what Spring published.
+**Ready: J01, at `tests-run` on a rebuilt Spring Framework.** Its first Spring Framework rebuild
+(`f2cc2e3d2e25`) was withheld at the round limit (above). The second (`26cd9f4dc863`, JDK 25) was ready, but J01's
+landed tests on it (`b4d514c2ec19`) ran none: the earlier `RetryPolicy` compile error was gone, and spring-batch-core
+stopped on NullAway instead (J18, above). On JDK 17 the third rebuild (`c897ec9ed8a3`, job
+`20261214-210208-spring-04-batch-j01-rebuilt-inputs-2786db5c`) was ready at `builds`, and J01's landed tests
+(`344771adb2ff`, job `20261214-210208-spring-04-batch-j01-landed-tests-d74ffcf3`) built both sides and ran 15 tests
+offline. The rebuilt Spring Framework 7.0.0-SNAPSHOT (`830f8467`) is a reconstruction from its own repository, not
+what Spring published: a domain agent may rely on the Spring Batch classes as builds of the pinned revisions, and
+not on the Framework jars being the published snapshot (J10).
 
 **Withheld: J09 and J10.** Their builds cannot be configured. Their released-input match jobs
 (`...-released-j09-cf469892`, `-j10-4b9b72a6`, `-j09-parent-6d2289c2`, `-j10-parent-9c907795`) stopped in under a
@@ -145,6 +147,8 @@ Written by `jobs/setup.py record` from `verification/setups/spring-04-batch/requ
 
 ### What is ready, at which level, by which receipt
 
+- J01: landed-tests at `tests-run`, by receipt `verification/readiness/receipts/344771adb2ffb1b0f5751766c9a5277a94bcadb3243d5550aeaf2baf9eaf3e72.json` (1 fetch run and 1 offline run(s), 15 test(s) executed). Lock entries: `revision:spring-batch@b848638e5798a19d847798891b586908426487b0`, `revision:spring-batch@d6ce9f60c3b89076224ed6ffc016b59bf1547b7e`, `tool:jdk-17.0.21-9`, `tool:jdk-21.0.13-9-LTS`, `tool:jdk-25.0.5-8-LTS`, `tool:maven-wrapper-3.8.6-1225a081bd455be7`. Job `20261214-210208-spring-04-batch-j01-landed-tests-d74ffcf3`: passed.
+- J01: rebuilt-inputs at `builds`, by receipt `verification/readiness/receipts/c897ec9ed8a3d7200d303eec04c1d50b466c89394f23ac2da054adbb8b413430.json` (1 fetch run and 1 offline run(s)). Lock entries: `revision:spring-framework@830f846766e83209d1c5b256cd9621665fa9d003`, `tool:jdk-17.0.21-9`, `tool:jdk-21.0.13-9-LTS`, `tool:jdk-25.0.5-8-LTS`, `tool:rebuild-gradle-0e933a95c4f7bcdb`. Job `20261214-210208-spring-04-batch-j01-rebuilt-inputs-2786db5c`: passed.
 - J02: landed-tests at `tests-run`, by receipt `verification/readiness/receipts/37d89595f00d11568172c73362e6fdfa145c80d355fc7c80afeb0feb0a235db7.json` (1 fetch run and 1 offline run(s), 72 test(s) executed). Lock entries: `revision:spring-batch@2dd83d7342fe29e37147ecde4c389dacbdde906c`, `revision:spring-batch@c91b8ac7b34b9738b2aba93ebe28b4024062545b`, `tool:jdk-21.0.13-9-LTS`, `tool:jdk-25.0.5-8-LTS`, `tool:maven-wrapper-3.9.9-77225ee39ca21e31`. Job `20261214-210208-spring-04-batch-j02-landed-tests-b816702d`: passed.
 - J03: landed-tests at `tests-run`, by receipt `verification/readiness/receipts/f76e462322b34d8f4f1837e1e86a7cc1edc944a564f6f0866994e5fe4bdb7913.json` (1 fetch run and 1 offline run(s), 9 test(s) executed). Lock entries: `revision:spring-batch@5ef9af379755ce6d5ec34945e72f98cc085f3a13`, `revision:spring-batch@899411a7bfc4da01ed8260c7c709c61d1488deac`, `tool:jdk-21.0.13-9-LTS`, `tool:jdk-25.0.5-8-LTS`, `tool:maven-wrapper-3.9.9-77225ee39ca21e31`. Job `20261214-210208-spring-04-batch-j03-landed-tests-7e6cc74f`: passed.
 - J04: landed-tests at `tests-run`, by receipt `verification/readiness/receipts/0ee8f651fa2212bdedd3af047f28c1e2ebbadcbc8bfd13352dfaba9ae4606411.json` (1 fetch run and 1 offline run(s), 51 test(s) executed). Lock entries: `revision:spring-batch@673cfe3013ccc3f73df4b05f894bb5e1ece48f06`, `revision:spring-batch@c329b9fd9b4559ad1bc952119718994933db5817`, `tool:jdk-21.0.13-9-LTS`, `tool:maven-wrapper-3.8.6-1225a081bd455be7`. Job `20261214-210208-spring-04-batch-j04-landed-tests-fc5d378d`: passed.
@@ -155,10 +159,8 @@ Written by `jobs/setup.py record` from `verification/setups/spring-04-batch/requ
 
 ### What was withheld, and why
 
-- J01: rebuilt-inputs at `builds`: waiting: readiness c897ec9ed8a3 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)
 - J09: landed-tests at `tests-run`: withheld at the fetch stage (repository-unavailable): io.spring.gradle:spring-io-plugin:0.0.5.RELEASE: file://~/.cache/in-the-loop/readiness-gates/s-full-mirror/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom: no such file; https://repo.maven.apache.org/maven2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom: HTTP 404; https://plugins.gradle.org/m2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom: HTTP 404; https://repo.spring.io/milestone/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom: HTTP 404; https://repo.spring.io/snapshot/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom: HTTP 404; https://repo.spring.io/plugins-release/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom: HTTP 401; https://repo.spring.io/release/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom: HTTP 401
 - J10: landed-tests at `tests-run`: withheld at the fetch stage (repository-unavailable): io.spring.gradle:spring-io-plugin:0.0.5.RELEASE: file://~/.cache/in-the-loop/readiness-gates/s-full-mirror/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom: no such file; https://repo.maven.apache.org/maven2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom: HTTP 404; https://plugins.gradle.org/m2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom: HTTP 404; https://repo.spring.io/milestone/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom: HTTP 404; https://repo.spring.io/snapshot/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom: HTTP 404; https://repo.spring.io/plugins-release/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom: HTTP 401; https://repo.spring.io/release/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom: HTTP 401
-- J01: landed-tests: its rebuilt inputs are not ready: the task rebuilt-inputs (operation c897ec9ed8a3) is not resolved yet
 - J09: released inputs: withheld at the match stage (not-run): its job has written nothing yet
 - J09-parent-release: released inputs: withheld at the match stage (not-run): its job has written nothing yet
 - J10: released inputs: withheld at the match stage (not-run): its job has written nothing yet
@@ -200,6 +202,17 @@ Written by `jobs/setup.py record` from `verification/setups/spring-04-batch/requ
 
 **May rely on:**
 
+- J01 landed-tests: ready at `tests-run` by receipt `344771adb2ff`: the task ran through with no network on the base and the bundle the receipt names, and 15 test(s) executed.
+- J01 landed-tests: at the fix, the build was offered each JDK as the release it is, checked by the step before anything was built on it: 17.0.21+9, 21.0.13+9-LTS, 25.0.5+8-LTS. None was offered as another version.
+- J01 landed-tests: at the fix, the runtime closure was kept: spring-batch-core: 32 entries, with the sibling jar(s) spring-batch-infrastructure-6.0.0-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 344771adb2ff --module MODULE`), not by hand.
+- J01 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.17.7.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.
+- J01 landed-tests: the job's build of the fix is bound to the build its resolution proved: 0 archive(s) by their bytes, 2 by their entries (the same names with the same contents, whatever their times and order).
+- J01 landed-tests: at the parent, the build was offered each JDK as the release it is, checked by the step before anything was built on it: 17.0.21+9, 21.0.13+9-LTS, 25.0.5+8-LTS. None was offered as another version.
+- J01 landed-tests: at the parent, the runtime closure was kept: spring-batch-core: 32 entries, with the sibling jar(s) spring-batch-infrastructure-6.0.0-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 344771adb2ff --module MODULE`), not by hand.
+- J01 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.17.7.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.
+- J01 landed-tests: the job's build of the parent is bound to the build its resolution proved: 0 archive(s) by their bytes, 2 by their entries (the same names with the same contents, whatever their times and order).
+- J01 rebuilt-inputs: ready at `builds` by receipt `c897ec9ed8a3`: the task ran through with no network on the base and the bundle the receipt names.
+- J01 rebuilt-inputs: its inputs were rebuilt (spring-framework at 830f846766e8, committed 2025-10-28T14:39:02+00:00) and kept as the tree e317de999845 (116 file(s)), which the case's other tasks read at their door.
 - J02 landed-tests: ready at `tests-run` by receipt `37d89595f00d`: the task ran through with no network on the base and the bundle the receipt names, and 72 test(s) executed.
 - J02 landed-tests: at the fix, the runtime closure was kept: spring-batch-core: 32 entries, with the sibling jar(s) spring-batch-infrastructure-6.0.4-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 37d89595f00d --module MODULE`), not by hand.
 - J02 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.17.7.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.
@@ -263,11 +276,10 @@ Written by `jobs/setup.py record` from `verification/setups/spring-04-batch/requ
 
 **May not rely on:**
 
-- J01 rebuilt-inputs: no readiness yet (waiting).
+- J01 landed-tests: an unreleased input is a reconstruction: spring-framework at 830f846766e8 (7.0.0-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree e317de999845. Both sides were built against that one tree. It is not what the project published under that version: a claim that depends on the exact bytes of those inputs rests on the reconstruction, and says so.
 - J07 landed-tests: its parent side is build-only, decided by the task template and not set by hand: the parent holds none of the landed test classes. No test ran at the parent; the transplant step is what runs the fix's tests on the parent's code.
 - J09 landed-tests: no readiness at `tests-run` (withheld at the fetch stage, repository-unavailable).
 - J10 landed-tests: no readiness at `tests-run` (withheld at the fetch stage, repository-unavailable).
-- J01 landed-tests: no readiness yet (its rebuilt inputs are not ready: the task rebuilt-inputs (operation c897ec9ed8a3) is not resolved yet).
 - revision `b848638e5798a19d847798891b586908426487b0` of spring-batch is pinned by its id alone: unsigned (no signature).
 - revision `c91b8ac7b34b9738b2aba93ebe28b4024062545b` of spring-batch is pinned by its id alone: unsigned (no signature).
 - revision `899411a7bfc4da01ed8260c7c709c61d1488deac` of spring-batch is pinned by its id alone: unsigned (no signature).
