@@ -1,0 +1,95 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/52989",
+  "revisions": {
+    "parent": "0274313ccd4ecc8a669bcb0c5c447afa6cb4e51b",
+    "fix": "a5a20ef7269b31a92eac23ff946ac61460006bb1"
+  },
+  "entry": "org.springframework.boot.env.PropertiesPropertySourceLoader",
+  "questions": [
+    {
+      "id": "B03.1",
+      "role": "Intent",
+      "basis": "`java.util.Properties.load` treats escaped whitespace as key data, so the two assignments name distinct keys.",
+      "deployment": "pins",
+      "control": "B03.3",
+      "expected": {
+        "parent": {
+          "return": "sources=1 / plain=second space=null / JDK plain=first space=second / testResourceVisible=false"
+        },
+        "fix": {
+          "return": "sources=1 / plain=first space=second / JDK plain=first space=second / testResourceVisible=false"
+        }
+      },
+      "args": [
+        "escaped"
+      ],
+      "history": "Load the lines in the stated order.",
+      "prediction": "`(second, null)` → `(first, second)`.",
+      "refutation": "Either merged lookup misses its value or returns the other value."
+    },
+    {
+      "id": "B03.2",
+      "role": "Variation",
+      "basis": "A collision depends on the last assignment. Distinct keys do not.",
+      "deployment": "pins",
+      "control": "B03.3",
+      "expected": {
+        "parent": {
+          "return": "sources=1 / plain=first space=null / JDK plain=first space=second / testResourceVisible=false"
+        },
+        "fix": {
+          "return": "sources=1 / plain=first space=second / JDK plain=first space=second / testResourceVisible=false"
+        }
+      },
+      "args": [
+        "reversed"
+      ],
+      "history": "Reverse only the two physical lines.",
+      "prediction": "`(first, null)` → `(first, second)`.",
+      "refutation": "Reversal changes either merged lookup."
+    },
+    {
+      "id": "B03.3",
+      "role": "Control",
+      "basis": "Unescaped separator whitespace ends the key and the last assignment wins.",
+      "deployment": "pins",
+      "control": "B03.3",
+      "expected": {
+        "parent": {
+          "return": "sources=1 / plain=second space=null / JDK plain=second space=null / testResourceVisible=false"
+        },
+        "fix": {
+          "return": "sources=1 / plain=second space=null / JDK plain=second space=null / testResourceVisible=false"
+        }
+      },
+      "args": [
+        "separator"
+      ],
+      "history": "Remove only the backslash from the second line of the original fixture.",
+      "prediction": "Both give `(second, null)`.",
+      "refutation": "The loader treats padding as a second key."
+    },
+    {
+      "id": "B03.4",
+      "role": "Challenge",
+      "basis": "Equivalent escape spellings should yield the same decoded key.",
+      "deployment": "pins",
+      "control": "B03.3",
+      "expected": {
+        "parent": {
+          "return": "sources=1 / plain=second space=null / JDK plain=first space=second / testResourceVisible=false"
+        },
+        "fix": {
+          "return": "sources=1 / plain=first space=second / JDK plain=first space=second / testResourceVisible=false"
+        }
+      },
+      "args": [
+        "unicode"
+      ],
+      "history": "Spell the escaped space as the literal six characters `\\u0020` in the original input. Compare the same two lookups with `Properties.load`.",
+      "prediction": "`(second, null)` → `(first, second)`, with merged results equal to the JDK reader.",
+      "refutation": "The merge handles a backslash-space but collapses its Unicode equivalent."
+    }
+  ]
+}

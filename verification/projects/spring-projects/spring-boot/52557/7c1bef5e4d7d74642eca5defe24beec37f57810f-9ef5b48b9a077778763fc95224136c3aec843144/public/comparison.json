@@ -1,0 +1,95 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/52557",
+  "revisions": {
+    "parent": "7c1bef5e4d7d74642eca5defe24beec37f57810f",
+    "fix": "9ef5b48b9a077778763fc95224136c3aec843144"
+  },
+  "entry": "org.springframework.boot.convert.DurationStyle",
+  "questions": [
+    {
+      "id": "B05.1",
+      "role": "Intent",
+      "basis": "The requested count fits exactly even though multiplying it by 1,000 exceeds `long`.",
+      "deployment": "pins",
+      "control": "B05.3",
+      "expected": {
+        "parent": {
+          "return": "print threw java.lang.ArithmeticException cause=null"
+        },
+        "fix": {
+          "return": "9223372036854775807us"
+        }
+      },
+      "args": [
+        "max"
+      ],
+      "history": "Take `m = Long.MAX_VALUE`.",
+      "prediction": "`ArithmeticException` → `9223372036854775807us`.",
+      "refutation": "The merge throws, wraps around or prints a different unit."
+    },
+    {
+      "id": "B05.2",
+      "role": "Variation",
+      "basis": "The negative endpoint is a valid signed count in its own right.",
+      "deployment": "pins",
+      "control": "B05.3",
+      "expected": {
+        "parent": {
+          "return": "print threw java.lang.ArithmeticException cause=null"
+        },
+        "fix": {
+          "return": "-9223372036854775808us"
+        }
+      },
+      "args": [
+        "min"
+      ],
+      "history": "Change only `m` to `Long.MIN_VALUE`.",
+      "prediction": "`ArithmeticException` → `-9223372036854775808us`.",
+      "refutation": "The merged result clips the endpoint or loses the sign."
+    },
+    {
+      "id": "B05.3",
+      "role": "Control",
+      "basis": "Discarding a fractional microsecond truncates toward zero.",
+      "deployment": "pins",
+      "control": "B05.3",
+      "expected": {
+        "parent": {
+          "return": "-1us"
+        },
+        "fix": {
+          "return": "-1us"
+        }
+      },
+      "args": [
+        "fraction"
+      ],
+      "history": "Print `Duration.ofNanos(-1999)` in the same unit.",
+      "prediction": "Both return `-1us`.",
+      "refutation": "The result is `-2us`, unsigned or fractional."
+    },
+    {
+      "id": "B05.4",
+      "role": "Challenge",
+      "basis": "The final representable bucket spans 1,000 consecutive nanosecond counts. The next whole microsecond is out of range.",
+      "deployment": "pins",
+      "control": "B05.3",
+      "expected": {
+        "parent": {
+          "return": "+999ns print threw java.lang.ArithmeticException cause=null / +1000ns print threw java.lang.ArithmeticException cause=null"
+        },
+        "fix": {
+          "return": "+999ns 9223372036854775807us parsedAsEndpoint=true / +1000ns print threw java.lang.ArithmeticException cause=null"
+        }
+      },
+      "args": [
+        "bucket"
+      ],
+      "history": "Add 999 ns to the positive endpoint, print and parse. Separately add 1,000 ns to that original endpoint and print.",
+      "prediction": "Parent throws in both prints. Merge round-trips the first to exactly `m` microseconds and throws `ArithmeticException` on the second.",
+      "refutation": "The merge rounds up early, silently saturates, or emits text that cannot be parsed back."
+    }
+  ]
+}

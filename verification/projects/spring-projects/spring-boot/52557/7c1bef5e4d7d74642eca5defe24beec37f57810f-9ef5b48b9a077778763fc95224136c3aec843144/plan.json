@@ -1,0 +1,161 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52557",
+  "revisions": {
+    "parent": "7c1bef5e4d7d74642eca5defe24beec37f57810f",
+    "fix": "9ef5b48b9a077778763fc95224136c3aec843144"
+  },
+  "routingSha256": "ea39c2d0dce13faa3cd5d7ae780624ba2738085fe4795100509687fde5df8fa5",
+  "brief": "llm-dlc/loops/spring-03-boot.md",
+  "summary": "Spring Boot #52557 · Microsecond output keeps the full signed range",
+  "entry": "Create a `Duration` with `Duration.of(m, ChronoUnit.MICROS)`. Call `DurationStyle.SIMPLE.print(duration, ChronoUnit.MICROS)` and retain either the exact string or exception class. For readback use `DurationStyle.SIMPLE.parse(text)`.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-boot/52557/7c1bef5e4d7d74642eca5defe24beec37f57810f-9ef5b48b9a077778763fc95224136c3aec843144/public",
+    "module": "core/spring-boot",
+    "provider": "org.springframework.boot.convert.DurationStyle",
+    "setupTask": "landed-tests",
+    "runtimeSha256": "e87db430870b15bff164fbed83ad5d39cff9d730b123ca4184abc1b3ea38ae4a",
+    "attestFreshBuild": false
+  },
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium"
+    }
+  },
+  "verificationBatch": {
+    "name": "spring-03-boot-observations",
+    "row": "b05"
+  },
+  "claims": [
+    {
+      "id": "B05.1",
+      "role": "Intent",
+      "basis": "The requested count fits exactly even though multiplying it by 1,000 exceeds `long`.",
+      "deployment": "pins",
+      "control": "B05.3",
+      "expected": {
+        "parent": {
+          "return": "print threw java.lang.ArithmeticException cause=null"
+        },
+        "fix": {
+          "return": "9223372036854775807us"
+        }
+      },
+      "domain": "Take `m = Long.MAX_VALUE`.",
+      "statement": "`ArithmeticException` → `9223372036854775807us`.",
+      "falsifier": "The merge throws, wraps around or prints a different unit.",
+      "observerChallenge": {
+        "alternative": "The merge throws, wraps around or prints a different unit.",
+        "observation": "Take `m = Long.MAX_VALUE`. `ArithmeticException` → `9223372036854775807us`.",
+        "independentControl": "B05.3 — Discarding a fractional microsecond truncates toward zero."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "B05.2",
+      "role": "Variation",
+      "basis": "The negative endpoint is a valid signed count in its own right.",
+      "deployment": "pins",
+      "control": "B05.3",
+      "expected": {
+        "parent": {
+          "return": "print threw java.lang.ArithmeticException cause=null"
+        },
+        "fix": {
+          "return": "-9223372036854775808us"
+        }
+      },
+      "domain": "Change only `m` to `Long.MIN_VALUE`.",
+      "statement": "`ArithmeticException` → `-9223372036854775808us`.",
+      "falsifier": "The merged result clips the endpoint or loses the sign.",
+      "observerChallenge": {
+        "alternative": "The merged result clips the endpoint or loses the sign.",
+        "observation": "Change only `m` to `Long.MIN_VALUE`. `ArithmeticException` → `-9223372036854775808us`.",
+        "independentControl": "B05.3 — Discarding a fractional microsecond truncates toward zero."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "B05.3",
+      "role": "Control",
+      "basis": "Discarding a fractional microsecond truncates toward zero.",
+      "deployment": "pins",
+      "control": "B05.3",
+      "expected": {
+        "parent": {
+          "return": "-1us"
+        },
+        "fix": {
+          "return": "-1us"
+        }
+      },
+      "domain": "Print `Duration.ofNanos(-1999)` in the same unit.",
+      "statement": "Both return `-1us`.",
+      "falsifier": "The result is `-2us`, unsigned or fractional.",
+      "observerChallenge": {
+        "alternative": "The result is `-2us`, unsigned or fractional.",
+        "observation": "Print `Duration.ofNanos(-1999)` in the same unit. Both return `-1us`.",
+        "independentControl": "Discarding a fractional microsecond truncates toward zero."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "B05.4",
+      "role": "Challenge",
+      "basis": "The final representable bucket spans 1,000 consecutive nanosecond counts. The next whole microsecond is out of range.",
+      "deployment": "pins",
+      "control": "B05.3",
+      "expected": {
+        "parent": {
+          "return": "+999ns print threw java.lang.ArithmeticException cause=null / +1000ns print threw java.lang.ArithmeticException cause=null"
+        },
+        "fix": {
+          "return": "+999ns 9223372036854775807us parsedAsEndpoint=true / +1000ns print threw java.lang.ArithmeticException cause=null"
+        }
+      },
+      "domain": "Add 999 ns to the positive endpoint, print and parse. Separately add 1,000 ns to that original endpoint and print.",
+      "statement": "Parent throws in both prints. Merge round-trips the first to exactly `m` microseconds and throws `ArithmeticException` on the second.",
+      "falsifier": "The merge rounds up early, silently saturates, or emits text that cannot be parsed back.",
+      "observerChallenge": {
+        "alternative": "A saturating or rounding implementation could print the maximum for both neighbors.",
+        "observation": "Compare signed endpoint strings, print and parse the last fractional bucket, and exercise the first out-of-range microsecond separately.",
+        "independentControl": "B05.3 — Discarding a fractional microsecond truncates toward zero."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    }
+  ],
+  "questions": [],
+  "priorWork": "Fresh caller. The shared Spring Boot profile at 3aff3aa005fa supplied the conditional build settings. No earlier verdict was reused."
+}

@@ -1,0 +1,116 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/52992",
+  "revisions": {
+    "parent": "dde2debdb0985a0e62e174c9c949cd356c2f8e24",
+    "fix": "0274313ccd4ecc8a669bcb0c5c447afa6cb4e51b"
+  },
+  "entry": "org.springframework.boot.logging.StandardStackTracePrinter",
+  "questions": [
+    {
+      "id": "B10.1",
+      "role": "Intent",
+      "basis": "The two output lines occupy 5 and 10 characters. No character needs removal.",
+      "deployment": "pins",
+      "control": "B10.3",
+      "expected": {
+        "parent": {
+          "return": "15 chars [head\\n\\tat fra...]"
+        },
+        "fix": {
+          "return": "15 chars [head\\n\\tat frame\\n]"
+        }
+      },
+      "args": [
+        "15"
+      ],
+      "history": "Set `k = 15`, the exact rendered length.",
+      "prediction": "The first 12 characters plus `...` → the full 15 characters including LF.",
+      "refutation": "The merge adds dots or omits the final LF."
+    },
+    {
+      "id": "B10.2",
+      "role": "Variation",
+      "basis": "One character over budget requires the omission marker inside the cap.",
+      "deployment": "pins",
+      "control": "B10.3",
+      "expected": {
+        "parent": {
+          "return": "14 chars [head\\n\\tat fr...]"
+        },
+        "fix": {
+          "return": "14 chars [head\\n\\tat fr...]"
+        }
+      },
+      "args": [
+        "14"
+      ],
+      "history": "Change only the cap to 14.",
+      "prediction": "Both give the first 11 characters plus `...`, total length 14.",
+      "refutation": "Either output exceeds 14, omits the dots or retains the wrong prefix."
+    },
+    {
+      "id": "B10.3",
+      "role": "Control",
+      "basis": "There is even room for a three-character reserve.",
+      "deployment": "pins",
+      "control": "B10.3",
+      "expected": {
+        "parent": {
+          "return": "15 chars [head\\n\\tat frame\\n]"
+        },
+        "fix": {
+          "return": "15 chars [head\\n\\tat frame\\n]"
+        }
+      },
+      "args": [
+        "18"
+      ],
+      "history": "Set the cap to 18.",
+      "prediction": "Both produce the full 15-character string.",
+      "refutation": "Extra dots or a changed frame appear."
+    },
+    {
+      "id": "B10.4",
+      "role": "Challenge",
+      "basis": "A complete first line can conceal an omitted second one. The marker still fits exactly.",
+      "deployment": "pins",
+      "control": "B10.3",
+      "expected": {
+        "parent": {
+          "return": "string=5 chars [head\\n] / builder=5 chars [head\\n]"
+        },
+        "fix": {
+          "return": "string=8 chars [head\\n...] / builder=8 chars [head\\n...]"
+        }
+      },
+      "args": [
+        "8"
+      ],
+      "history": "Set `k = 8`, exactly the first line plus three characters. Also print into a fresh `StringBuilder` with `printStackTrace`.",
+      "prediction": "Parent `head\\n` → merge `head\\n...` through both public entries.",
+      "refutation": "The merged first line survives but missing frames are unmarked, or the two entries differ."
+    },
+    {
+      "id": "B10.5",
+      "role": "Boundary",
+      "basis": "The landed minimum is three characters, as asserted in the regression.",
+      "deployment": "pins",
+      "control": "B10.3",
+      "expected": {
+        "parent": {
+          "return": "0 chars []"
+        },
+        "fix": {
+          "return": "configuration threw java.lang.IllegalArgumentException cause=null"
+        }
+      },
+      "args": [
+        "2"
+      ],
+      "history": "Set `k = 2` and observe construction before printing.",
+      "prediction": "Parent accepts the cap and prints the empty string → merge throws `IllegalArgumentException` at configuration.",
+      "refutation": "The merge silently emits an empty or abbreviated marker."
+    }
+  ]
+}

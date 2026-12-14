@@ -1,0 +1,110 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/52657",
+  "revisions": {
+    "parent": "574496a65b73da4589fee7e42929e213fb85d4f9",
+    "fix": "3b8d0143a891e4d4cd04ae1c6c507155fbb33c08"
+  },
+  "entry": "org.springframework.boot.env.PropertiesPropertySourceLoader",
+  "questions": [
+    {
+      "id": "B04.1",
+      "role": "Intent",
+      "basis": "The separator delimits two nonempty documents. Leading padding precedes the second key.",
+      "deployment": "pins",
+      "control": "B04.3",
+      "expected": {
+        "parent": {
+          "return": "a=a b=null"
+        },
+        "fix": {
+          "return": "a=a b=null / a=null b=b"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.env.PropertiesPropertySourceLoader",
+        "org.springframework.boot.env.OriginTrackedPropertiesLoader",
+        "org.springframework.core.io.ByteArrayResource"
+      ],
+      "args": [
+        "padded"
+      ],
+      "history": "Load the original document pair.",
+      "prediction": "`[{a=a}]` → `[{a=a}, {b=b}]`.",
+      "refutation": "The second source disappears, merges with the first or loses `b`."
+    },
+    {
+      "id": "B04.2",
+      "role": "Variation",
+      "basis": "Only the slot after the separator is exposed to the cursor error.",
+      "deployment": "pins",
+      "control": "B04.3",
+      "expected": {
+        "parent": {
+          "return": "a=null b=b"
+        },
+        "fix": {
+          "return": "a=null b=b / a=a b=null"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.env.PropertiesPropertySourceLoader",
+        "org.springframework.boot.env.OriginTrackedPropertiesLoader",
+        "org.springframework.core.io.ByteArrayResource"
+      ],
+      "args": [
+        "swapped"
+      ],
+      "history": "Reverse which assignment occupies each slot, keeping the separator and indentation fixed.",
+      "prediction": "`[{b=b}]` → `[{b=b}, {a=a}]`.",
+      "refutation": "The merge sorts documents by key or loses the new second assignment."
+    },
+    {
+      "id": "B04.3",
+      "role": "Control",
+      "basis": "An unpadded separator already marks a document boundary.",
+      "deployment": "pins",
+      "control": "B04.3",
+      "expected": {
+        "parent": {
+          "return": "a=a b=null / a=null b=b"
+        },
+        "fix": {
+          "return": "a=a b=null / a=null b=b"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.env.PropertiesPropertySourceLoader",
+        "org.springframework.boot.env.OriginTrackedPropertiesLoader",
+        "org.springframework.core.io.ByteArrayResource"
+      ],
+      "args": [
+        "plain"
+      ],
+      "history": "Drop only the trailing space after `#---`.",
+      "prediction": "Both return `[{a=a}, {b=b}]` in that order.",
+      "refutation": "A source vanishes or contains both keys."
+    },
+    {
+      "id": "B04.4",
+      "role": "Challenge",
+      "basis": "The value starts after the two characters `b=` on physical line three.",
+      "deployment": "pins",
+      "control": "B04.3",
+      "expected": {
+        "parent": {
+          "return": "a=a b=null / a=null b=b / origin=3:9"
+        },
+        "fix": {
+          "return": "a=a b=null / a=null b=b / origin=3:3"
+        }
+      },
+      "args": [
+        "location"
+      ],
+      "history": "Remove indentation only, keeping the separator space. Read `OriginLookup.getOrigin(second, \"b\")` as `TextResourceOrigin` and format `getLocation()`.",
+      "prediction": "Both return both documents in order. The one-based value position changes from `3:9` to `3:3`.",
+      "refutation": "Correct values with stale column 9, missing origin or an incorrect line on the merge."
+    }
+  ]
+}
