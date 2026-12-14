@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-14T21:00:10.017Z",
-  "ended": "2026-12-14T22:03:59.609Z",
-  "duration_seconds": 3830,
+  "ended": "2026-12-14T22:06:49.546Z",
+  "duration_seconds": 4000,
   "stats": {
     "turns": 5,
-    "api_calls": 126,
-    "tool_calls": 125,
+    "api_calls": 138,
+    "tool_calls": 137,
     "tool_errors": 1,
     "compactions": 1,
-    "peak_context_tokens": 185778,
+    "peak_context_tokens": 195721,
     "usage": {
-      "input_tokens": 256,
-      "output_tokens": 75236,
-      "cache_read_input_tokens": 16330969,
-      "cache_creation_input_tokens": 347365
+      "input_tokens": 280,
+      "output_tokens": 79738,
+      "cache_read_input_tokens": 18613408,
+      "cache_creation_input_tokens": 357308
     }
   },
   "tools": {
-    "Bash": 119,
+    "Bash": 131,
     "Read": 3,
     "Agent": 1,
     "TaskStop": 1,
@@ -56,24 +56,24 @@
     {
       "index": 1,
       "started": "2026-12-14T21:20:48.110Z",
-      "ended": "2026-12-14T22:03:59.609Z",
+      "ended": "2026-12-14T22:06:49.546Z",
       "turns": 4,
-      "api_calls": 59,
+      "api_calls": 71,
       "usage": {
-        "input_tokens": 120,
-        "output_tokens": 38656,
-        "cache_read_input_tokens": 7519713,
-        "cache_creation_input_tokens": 173968
+        "input_tokens": 144,
+        "output_tokens": 43158,
+        "cache_read_input_tokens": 9802152,
+        "cache_creation_input_tokens": 183911
       },
-      "peak_context_tokens": 185778
+      "peak_context_tokens": 195721
     }
   ],
   "log": {
-    "sha256": "cfd43df7d6fcadacafceeea961e7fcf289d8615e0258f8d6e9e7b12870f2ee90",
-    "bytes": 878897,
-    "lines": 530,
+    "sha256": "e4c13d0e8c574021957dd3cc3028b90abdbe85ee50dbf9d682e98111e766aa42",
+    "bytes": 927011,
+    "lines": 579,
     "gzip_bytes": null,
-    "cutId": "e0e9b1831dd2b24a28dacf0d87c10ad66afc3b578cfb9c9ddf47a6d2d9482446",
+    "cutId": "817449925cc3899ceb1b1939bff9f9e861cd689478c0b110cd88d04d57d56d98",
     "generation": 1,
     "stream": "a86fee81-faad-435c-86bf-64f05058f441"
   },
@@ -164,6 +164,14 @@
       "summary": "Set spring-04-batch's withheld cases up again: JDK 25, a Spring Framework rebuild for J01, released inputs for J09 and J10 (verification pending)",
       "body": "From the first pass's receipts: J01, J02, J03, J06, J07 and J08 now build on JDK 25, since their root POMs run NullAway in JSpecifyMode, which needs JDK 22+ (judgment J9). J01 also rebuilds Spring Framework 7.0.0-SNAPSHOT from spring-projects/spring-framework at its fix's commit time (task rebuilt-inputs, Gradle publishToMavenLocal), because the last snapshot served lacks an API the fix calls (J10, a reconstruction). J09 and J10, whose Gradle builds need a plugin only repo.spring.io/plugins-release served (now HTTP 401), get released-input candidates of spring-batch-infrastructure 4.2.x/4.3.0 on both sides, under the user's decision of 2026-11-26 (J11, J12). J04's ready receipt is accepted with its later Framework snapshot as a condition (J13).\n\nPin job 20261214-210208-spring-04-batch-pin-pin-ab234cff and released-input jobs ...-released-j09-8294d25f, -j09-parent-b6d34ccf, -j10-259cdca6, -j10-parent-2d8aa400 (batch spring-04-batch-pin).",
       "log_sha256": "cfd43df7d6fcadacafceeea961e7fcf289d8615e0258f8d6e9e7b12870f2ee90"
+    },
+    {
+      "change_id": "sttutvvkvkknurrrkutwkuouzkunlrkw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Rebuild J01's Spring Framework from the full mirror and pin spring-04-batch again (verification pending)",
+      "body": "The pin job 20261214-210208-spring-04-batch-pin-pin-ab234cff was blocked: the request named the shallow mirror git-mirrors/spring-framework.git (231 commits, all of 2026), where no commit of main at or before J01's fix (2025-10-28) states 7.0.0-SNAPSHOT. The source now names the full mirror git-mirrors/spring-projects/spring-framework.git that spring-01-core and the Spring PR setups use; on it main at that time is 830f8467 (7.0.0-SNAPSHOT, Gradle 9.1.0). The pin job brings main up to date there and chooses the revision by its rule.\n\nJobs: verification/jobs/2026/12/14/20261214-210208-spring-04-batch-pin-pin-58372473.json and the four released-input rows of batch spring-04-batch-pin.",
+      "log_sha256": "e4c13d0e8c574021957dd3cc3028b90abdbe85ee50dbf9d682e98111e766aa42"
     }
   ],
   "logs": {
@@ -236,6 +244,15 @@
       "lines": 530,
       "gzip_bytes": null,
       "cutId": "e0e9b1831dd2b24a28dacf0d87c10ad66afc3b578cfb9c9ddf47a6d2d9482446",
+      "stream": "a86fee81-faad-435c-86bf-64f05058f441",
+      "generation": 1
+    },
+    "e4c13d0e8c574021957dd3cc3028b90abdbe85ee50dbf9d682e98111e766aa42": {
+      "url": null,
+      "bytes": 927011,
+      "lines": 579,
+      "gzip_bytes": null,
+      "cutId": "817449925cc3899ceb1b1939bff9f9e861cd689478c0b110cd88d04d57d56d98",
       "stream": "a86fee81-faad-435c-86bf-64f05058f441",
       "generation": 1
     }

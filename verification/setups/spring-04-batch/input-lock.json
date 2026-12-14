@@ -1,18 +1,38 @@
 {
   "schema": "itl-input-lock/v1",
   "batch": "spring-04-batch",
-  "state": "pinned",
+  "state": "blocked",
   "request": {
     "path": "verification/setups/spring-04-batch/request.json",
-    "inputs": "14bf00bdde63844bdb2e115bdb9bbadaa82c88e0b6fc1b7f281bbdf5f2bbf420"
+    "inputs": "186b41b19310f4b5a4a293c2bd6d89b4fdb2a615cb284c73090f28e24a1078eb"
   },
-  "pinnedAt": "2026-12-14T21:11:37+00:00",
+  "pinnedAt": "2026-12-14T22:04:55+00:00",
   "from": [
     {
       "row": "pin",
-      "job": "20261214-210208-spring-04-batch-pin-pin-4d5ee397",
-      "status": "passed",
-      "sha256": "ec74b35fb261f5ec24ac5eb52402226e271db1c3c92812818255c5b01e2f14be"
+      "job": "20261214-210208-spring-04-batch-pin-pin-ab234cff",
+      "status": "failed",
+      "sha256": "aead39ab99dc7b60aae253469e322e48f9c9d3fe4d82cc9530eecf7f524c5d64"
+    },
+    {
+      "row": "released-J09",
+      "job": "20261214-210208-spring-04-batch-pin-released-j09-8294d25f",
+      "status": null
+    },
+    {
+      "row": "released-J09-parent-release",
+      "job": "20261214-210208-spring-04-batch-pin-released-j09-parent-b6d34ccf",
+      "status": null
+    },
+    {
+      "row": "released-J10",
+      "job": "20261214-210208-spring-04-batch-pin-released-j10-259cdca6",
+      "status": null
+    },
+    {
+      "row": "released-J10-parent-release",
+      "job": "20261214-210208-spring-04-batch-pin-released-j10-parent-2d8aa400",
+      "status": null
     }
   ],
   "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
@@ -416,6 +436,10 @@
         {
           "case": "J09",
           "as": "parent"
+        },
+        {
+          "case": "J09-parent-release",
+          "as": "parent"
         }
       ],
       "inMirror": true,
@@ -438,6 +462,10 @@
         {
           "case": "J09",
           "as": "fix"
+        },
+        {
+          "case": "J09-parent-release",
+          "as": "fix"
         }
       ],
       "inMirror": true,
@@ -459,6 +487,10 @@
       "cases": [
         {
           "case": "J10",
+          "as": "parent"
+        },
+        {
+          "case": "J10-parent-release",
           "as": "parent"
         }
       ],
@@ -487,6 +519,10 @@
         {
           "case": "J10",
           "as": "fix"
+        },
+        {
+          "case": "J10-parent-release",
+          "as": "fix"
         }
       ],
       "inMirror": true,
@@ -499,6 +535,14 @@
       "signature": {
         "state": "missing"
       }
+    },
+    {
+      "id": "source:spring-framework",
+      "kind": "git-mirror",
+      "name": "spring-framework",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/spring-framework.git",
+      "url": "https://github.com/spring-projects/spring-framework.git",
+      "how": "held"
     },
     {
       "id": "tool:jdk-21.0.13-9-LTS",
@@ -596,7 +640,39 @@
         "the publisher's checksum at https://services.gradle.org/distributions/gradle-4.10.3-all.zip.sha256"
       ],
       "as": "downloads/gradle-4.10.3-all.zip"
+    },
+    {
+      "id": "tool:jdk-17.0.21-9",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "tree": {
+        "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+        "files": 454,
+        "bytes": 332654293
+      },
+      "release": {
+        "JAVA_VERSION": "17.0.21",
+        "IMPLEMENTOR": "Eclipse Adoptium",
+        "JAVA_RUNTIME_VERSION": "17.0.21+9"
+      }
+    },
+    {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "tree": {
+        "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+        "files": 399,
+        "bytes": 316636509
+      },
+      "release": {
+        "JAVA_VERSION": "25.0.5",
+        "IMPLEMENTOR": "Eclipse Adoptium",
+        "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS"
+      }
     }
   ],
-  "problems": []
+  "problems": [
+    "case J01: no commit of spring-framework on main at or before 2025-10-28T18:07:20+00:00 (the commit time of the case's fix) states the version 7.0.0-SNAPSHOT in its root POM; the branch is at 0f5917c1f227 in the mirror"
+  ]
 }
