@@ -12,50 +12,58 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-13T01:34:33Z",
-  "ended": "2026-12-13T17:13:53Z",
-  "duration_seconds": 56360,
+  "ended": "2026-12-14T00:15:17Z",
+  "duration_seconds": 81644,
   "stats": {
-    "turns": 4,
-    "api_calls": 140,
-    "tool_calls": 273,
-    "tool_errors": 14,
-    "compactions": 1,
-    "peak_context_tokens": 507623,
+    "turns": 6,
+    "api_calls": 233,
+    "tool_calls": 455,
+    "tool_errors": 21,
+    "compactions": 2,
+    "peak_context_tokens": 509710,
     "usage": {
-      "input_tokens": 1278586,
-      "output_tokens": 213005,
-      "cache_read_input_tokens": 32403591,
+      "input_tokens": 2093909,
+      "output_tokens": 323666,
+      "cache_read_input_tokens": 51759177,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 125,
-    "Bash": 103,
-    "Edit": 24,
-    "update_steps": 15,
-    "manage_task": 6
+    "Read": 233,
+    "Bash": 150,
+    "Edit": 38,
+    "update_steps": 26,
+    "manage_task": 8
   },
   "files_touched": [
-    "ARCHITECTURE.md",
-    "jobs/script_inventory.py",
-    "llm-dlc/tools/capture_index.py",
-    "llm-dlc/tools/capture_store.py",
-    "llm-dlc/tools/sync.py",
-    "llm-dlc/tools/test_capture_store.py",
-    "llm-dlc/tools/test_writer_recovery.py",
-    "llm-dlc/tools/trace_publisher.py",
-    "llm-dlc/tools/writer_checks.py",
-    "llm-dlc/tools/writer_commit.py",
-    "llm-dlc/tools/writer_effects.py",
+    "llm-dlc/tools/brief_queue.py",
+    "llm-dlc/tools/single_run.py",
+    "llm-dlc/tools/sync_commands/writer.py",
+    "llm-dlc/tools/test_review_phase.py",
+    "llm-dlc/tools/test_writer_review.py",
     "llm-dlc/tools/writer_projections.py",
-    "llm-dlc/tools/writer_recovery.py",
+    "llm-dlc/tools/writer_runs.py",
     "llm-dlc/tools/writer_workspace.py",
     "~/code/in-the-loop-agy-headless-unconstrained/lib/tests/costs.json",
     "~/code/in-the-loop-agy-headless-unconstrained/llm-dlc/tools/agent_client.py",
     "~/code/in-the-loop-agy-headless-unconstrained/llm-dlc/tools/agy_client.py",
     "~/code/in-the-loop-agy-headless-unconstrained/llm-dlc/tools/agy_standin.py",
     "~/code/in-the-loop-agy-headless-unconstrained/llm-dlc/tools/feature-loop.sh",
-    "~/code/in-the-loop-agy-headless-unconstrained/llm-dlc/tools/test_agy.py"
+    "~/code/in-the-loop-agy-headless-unconstrained/llm-dlc/tools/test_agy.py",
+    "~/code/in-the-loop-writer-throughput/ARCHITECTURE.md",
+    "~/code/in-the-loop-writer-throughput/jobs/script_inventory.py",
+    "~/code/in-the-loop-writer-throughput/llm-dlc/tools/capture_index.py",
+    "~/code/in-the-loop-writer-throughput/llm-dlc/tools/capture_store.py",
+    "~/code/in-the-loop-writer-throughput/llm-dlc/tools/sync.py",
+    "~/code/in-the-loop-writer-throughput/llm-dlc/tools/test_capture_store.py",
+    "~/code/in-the-loop-writer-throughput/llm-dlc/tools/test_writer_recovery.py",
+    "~/code/in-the-loop-writer-throughput/llm-dlc/tools/trace_publisher.py",
+    "~/code/in-the-loop-writer-throughput/llm-dlc/tools/writer_checks.py",
+    "~/code/in-the-loop-writer-throughput/llm-dlc/tools/writer_commit.py",
+    "~/code/in-the-loop-writer-throughput/llm-dlc/tools/writer_effects.py",
+    "~/code/in-the-loop-writer-throughput/llm-dlc/tools/writer_projections.py",
+    "~/code/in-the-loop-writer-throughput/llm-dlc/tools/writer_recovery.py",
+    "~/code/in-the-loop-writer-throughput/llm-dlc/tools/writer_workspace.py"
   ],
   "context_windows": [
     {
@@ -75,24 +83,38 @@
     {
       "index": 1,
       "started": "2026-12-13T16:37:56Z",
-      "ended": "2026-12-13T17:13:53Z",
-      "turns": 1,
-      "api_calls": 60,
+      "ended": "2026-12-13T23:37:32Z",
+      "turns": 2,
+      "api_calls": 84,
       "usage": {
-        "input_tokens": 360519,
-        "output_tokens": 90688,
-        "cache_read_input_tokens": 11788238,
+        "input_tokens": 885552,
+        "output_tokens": 128029,
+        "cache_read_input_tokens": 21426367,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 310505
+      "peak_context_tokens": 509710
+    },
+    {
+      "index": 2,
+      "started": "2026-12-13T23:37:32Z",
+      "ended": "2026-12-14T00:15:17Z",
+      "turns": 1,
+      "api_calls": 69,
+      "usage": {
+        "input_tokens": 290290,
+        "output_tokens": 73320,
+        "cache_read_input_tokens": 9717457,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 226701
     }
   ],
   "log": {
-    "sha256": "d0c47abf3ba6305459c30879edbbc94f41ec5b4975390f5cfdd418c57f75c526",
-    "bytes": 2312412,
-    "lines": 436,
+    "sha256": "cde15bb1c6fa88c4eec16883a4c2a129fbb5ee6fdc11f32a50ee460679e60537",
+    "bytes": 3482489,
+    "lines": 722,
     "gzip_bytes": null,
-    "cutId": "25eb6adff1b6e7e6f721896f0fe5188b280f7f2570fc4e2cbfc31c86c94215f9",
+    "cutId": "dbce2be35105e74357cde52f1e1c530a43da2fad3c355c71af7401f963b851f2",
     "generation": 1,
     "stream": "0f6aa998-4cc0-4b8b-9543-bb4ffd04b185"
   },
@@ -145,6 +167,30 @@
       "summary": "Harden capture index, maintenance ordering, and projection materialization",
       "body": "Address review findings on the writer-throughput branch before landing:\n- Harden CaptureIndex/CaptureStore read-only concurrency and crash safety: share capture.lock on restore(), recover orphaned hot SQLite rollback journals before mode=ro open, pass timeout=30, convert sqlite3 errors to WriterError during restore/admission, back up capture stream index.sqlite via sqlite3.Connection.backup() without sidecars, and run PRAGMA integrity_check on backed-up stream indexes in verify_backup().\n- Eliminate double SHA-256 on SQLite reads, redundant uncommitted readback on fresh inserts, per-row observation/record SQLite round-trips (recursive CTE in expand(), bulk preloads in _capture(), INSERT OR IGNORE in observe()), and unnecessary reparsing/RAM allocation on unchanged sources and return_plain=False hook captures; preserve disk-headroom checks for both packed batches and legacy loose writes; avoid mutating caller dicts or crashing on missing cuts in expand().\n- Avoid hook worker process fan-out by probing the per-session lock before spawning and rechecking pending after unlock, rotate oversized worker.log, and clear .claimed when a transcript disappears.\n- Drain private-transfer/notify/projections before metrics in maintenance(), short-circuit idle maintenance ticks in one ledger query, wake retrying metrics deliveries when private-transfer assembles cuts, and gate metrics on unassembled cuts for affected sessions.\n- Share one TraceReader across measured_manifest() calls in render_traces_readme(), render_sessions(), refresh_metrics(), render_elsewhere(), and metrics_problems(); reuse reader.read() size and respect required=complete in render_elsewhere(); skip withdrawn current logs in render_sessions(); track traces/<sid>/runs/*.md and standing-sessions.json/sync/provider tools in metrics inputs.\n- Materialize pinned inputs for script-inventory and test-costs without full 95k-file checkouts, handle missing findings page and tracked symlinks in finding_outputs(), batch jj sparse set in manifests(), and ignore relative TMPDIR in scratch().\n\nVerified with test_capture_store.py (20/20), test_writer_recovery.py (5/5), test_costs.py lint (0 problems), byte-for-byte parity checks of script_outputs() and test_costs_outputs() against the live tree, and all 121 affected test suites (116/121 in test_costs.py run --changed plus the 5 bwrap-sensitive jobs/ suites 125/125 with TMPDIR under ~/.cache/in-the-loop/).",
       "log_sha256": "d0c47abf3ba6305459c30879edbbc94f41ec5b4975390f5cfdd418c57f75c526"
+    },
+    {
+      "change_id": "tpozvtnlnwlssuulrtuutxuvzsmsuuwy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Harden private review handoff, multi-leg continuation, and metrics filtering",
+      "body": "Fix multi-leg continuation, recovery, state-machine, and projection gaps found in review of zqpxrrqo (VF-131 items 8 and 9):\n\n- Preserve startRevision and pin privateHead across continued legs of private-phase domain/proof runs (writer_runs.py, single_run.py), so reviewed runs can resume leg 2+ with unlanded commits and keep the original domain base for review.\n- Reconcile confirmed-dead launching/launch_unknown reservations to cancelled and dead started legs to completed in writer_runs.stop() under the per-run lock, breaking launch_unknown and SIGKILL/OOM deadlocks; return reason strings from writer_runs.blocked() instead of raising.\n- Harden brief_queue.py pre-landing review checks: check uncommitted files and single-parent head before merged_in/canonical LINE; keep review-start required when watcherLanding is frozen and refuse direct set review=none; honor waivers before queue hold; validate clean single-parent workspace in waive-review; retry launch_review after cancelled; isolate review run names across later generations; catch sqlite3.Error.\n- Reject multi-parent producer working copies in writer_workspace.land().\n- Filter metrics projection result.json materialization via layout.result_id_of() in writer_projections.render().\n- Optimize check_owners() to batch git for-each-ref in chunks of 200, skip redundant private_phase() on the integration checkout in sync_commands/writer.py, and reuse verified empty-binding parent qualifications across review and private continuation legs.\n\nVerified in writer-review-handoff:\n- python3 lib/tools/test_costs.py run --changed (118/123 passed; the 5 jobs/ tests failed only due to /tmp TMPDIR and all 132 tests in those 5 files passed with TMPDIR under ~/.cache/in-the-loop/test-tmp).\n- Re-ran test_review_phase, test_writer_runs, test_writer_review, test_writer_workflows, test_brief_queue after final polish: 91/91 OK.",
+      "log_sha256": "e86bba7a2f348d51d000d3d255197da182766192972a75e2515f39ec996602ff"
+    },
+    {
+      "change_id": "vzkysxqnznxnmszunspwvkkzslxsrqpt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover cancelled reviews and retain both parents’ trace bindings",
+      "body": "A failed controller launch can leave a provisional session on disk. Serialize cancellation with startup, retain the cancelled attempt, and allow a fresh review or watcher waiver. Bind the detached controller to its original reservation. Repair a missing completion pointer from the durable receipt. Require a readable, clean workspace before skipping or waiving a review and keep generated reviewer names within the run limit.\n\nThe integration line advanced during review. Both parents wrote the same session, and a conventional manifest union omitted an existing historical binding. Join changed parent manifests before extending them with a new capture, preserve all bindings for the writer, and declare the full incoming change for admission. Replayed a temporary two-parent repository and a failed launch followed by reconciliation and retry.\n\nRegistered five new tests and verified cost lint. The combined changed suite from 983e4c978d39 passed 2,403 tests across 123 files with no skips, including the five setup suites rerun with disk-backed scratch space.",
+      "log_sha256": "cde15bb1c6fa88c4eec16883a4c2a129fbb5ee6fdc11f32a50ee460679e60537"
+    },
+    {
+      "change_id": "qzvrtopwlvrpzypzlkpmmpzyrroposlr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Prepare the reviewed writer handoff on the current integration line",
+      "body": "Integrate the private review fixes and follow-up optimizations with cda5fb007c70 for watcher admission. The only overlap was a session manifest. Extend the joined parent inventory with the current capture, retaining the historical unreferenced binding and all private commits. The combined source passed 2,403 affected tests and cost lint before this merge.",
+      "log_sha256": "cde15bb1c6fa88c4eec16883a4c2a129fbb5ee6fdc11f32a50ee460679e60537"
     }
   ],
   "logs": {
@@ -184,6 +230,24 @@
       "lines": 436,
       "gzip_bytes": null,
       "cutId": "25eb6adff1b6e7e6f721896f0fe5188b280f7f2570fc4e2cbfc31c86c94215f9",
+      "stream": "0f6aa998-4cc0-4b8b-9543-bb4ffd04b185",
+      "generation": 1
+    },
+    "e86bba7a2f348d51d000d3d255197da182766192972a75e2515f39ec996602ff": {
+      "url": null,
+      "bytes": 3473807,
+      "lines": 717,
+      "gzip_bytes": null,
+      "cutId": "3d7b0be7b7be8d04c158b0b72381b48c9dc255b5f703dc79a88b6c0d6ff2b963",
+      "stream": "0f6aa998-4cc0-4b8b-9543-bb4ffd04b185",
+      "generation": 1
+    },
+    "cde15bb1c6fa88c4eec16883a4c2a129fbb5ee6fdc11f32a50ee460679e60537": {
+      "url": null,
+      "bytes": 3482489,
+      "lines": 722,
+      "gzip_bytes": null,
+      "cutId": "dbce2be35105e74357cde52f1e1c530a43da2fad3c355c71af7401f963b851f2",
       "stream": "0f6aa998-4cc0-4b8b-9543-bb4ffd04b185",
       "generation": 1
     }

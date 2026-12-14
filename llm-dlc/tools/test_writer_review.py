@@ -25,6 +25,64 @@ from cost_tier import cost  # noqa: E402
 
 
 class PublishedReviews(unittest.TestCase):
+    def test_schedule_reads_only_job_receipts_and_rejects_a_mismatched_id(self):
+        root = "verification/results/"
+        folder = root + "2026/12/07/20261207-early/"
+        nested = folder + "outputs/verification/projects/p/runs/job/result.json"
+        paths = [nested, folder + "result.json", root + "flat/result.json", root + "removed/result.json"]
+        event = {"repository": "fixture", "id": "event", "after": "tip", "evidence": {"changedPaths": paths}}
+        host = mock.MagicMock()
+        case = "verification/projects/p"
+
+        def receipt(job):
+            raw = json.dumps({"id": job, "outputs": [{"path": case + "/runs/job/details"}]}).encode()
+            return SimpleNamespace(returncode=0, stdout=raw)
+
+        host.command.side_effect = [receipt("20261207-early"), receipt("flat"), SimpleNamespace(returncode=1)]
+        host.call.return_value = b""
+        result = writer_projections.schedule(host, event)
+        self.assertEqual([r["job"] for r in result["reviews"]], ["20261207-early", "flat"])
+        self.assertEqual(host.command.call_args_list, [mock.call("cat-file", "blob", "tip:" + p) for p in paths[1:]])
+        host.command.side_effect = [receipt("wrong")]
+        with self.assertRaisesRegex(ValueError, "different jobs"):
+            writer_projections.schedule(host, event)
+
+    def test_metrics_render_materializes_only_top_level_result_receipts(self):
+        import writer_commit
+
+        root = "verification/results/"
+        top1 = root + "2026/12/07/20261207-a/result.json"
+        nested = root + "2026/12/07/20261207-a/outputs/sub/result.json"
+        top2 = root + "flat-job/result.json"
+        nested_flat = root + "flat-job/outputs/link/result.json"
+        ls_out = b"\0".join(p.encode() for p in (top1, nested, top2, nested_flat)) + b"\0"
+
+        authority = mock.MagicMock()
+        authority.root = Path("unused")
+        authority.ref.return_value = "a" * 40
+        authority.ancestor.return_value = True
+        authority.call.return_value = ls_out
+        seen_results = []
+
+        @contextlib.contextmanager
+        def fake_prep(*args, **kwargs):
+            yield Path("nonexistent-metrics-folder")
+
+        def fake_materialize(_auth, _before, results, _folder):
+            seen_results.extend(results)
+
+        with (
+            mock.patch.object(writer_projections, "metric_scope", return_value={"sessions": None}),
+            mock.patch.object(writer_projections, "_awaiting_private_transfer", return_value=None),
+            mock.patch.object(writer_commit, "preparation", fake_prep),
+            mock.patch.object(writer_outputs, "materialize", side_effect=fake_materialize),
+        ):
+            out = writer_projections.render(
+                None, authority, {"handler": "metrics", "revision": "a" * 40}
+            )
+        self.assertEqual(out["state"], "not-applicable")
+        self.assertEqual(seen_results, [top1, top2])
+
     @cost("tool")
     def test_receipt_before_registration_waits_and_a_late_assessment_preserves_the_newer_review(self):
         host = Outage(self)
