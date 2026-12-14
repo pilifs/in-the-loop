@@ -1,0 +1,99 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "e5ad1829f79b5cfa86d5522df7e0129008a1cd2ac6c6ff6add2964e40ad097eb",
+  "runtimeSha256": "34752b53092c02f1fc0f8fdedac84b09183e53173ac18fc5520dbdc95c72e3d7",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "6f834647c0f7936a9b4110cd493eeaf2b9be5d85edfae26886aa92ecb8aa19e9"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "e64a02e1a87f34eef4b8d1cddc2d83b24e3a284ac2ac0fa3184631e96b033f09",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "B10.1",
+          "outcome": {
+            "return": "15 chars [head\\n\\tat fra...]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "B10.2",
+          "outcome": {
+            "return": "14 chars [head\\n\\tat fr...]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "B10.3",
+          "outcome": {
+            "return": "15 chars [head\\n\\tat frame\\n]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "B10.4",
+          "outcome": {
+            "return": "string=5 chars [head\\n] / builder=5 chars [head\\n]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "B10.5",
+          "outcome": {
+            "return": "0 chars []"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "B10.1",
+          "outcome": {
+            "return": "15 chars [head\\n\\tat frame\\n]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "B10.2",
+          "outcome": {
+            "return": "14 chars [head\\n\\tat fr...]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "B10.3",
+          "outcome": {
+            "return": "15 chars [head\\n\\tat frame\\n]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "B10.4",
+          "outcome": {
+            "return": "string=8 chars [head\\n...] / builder=8 chars [head\\n...]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "B10.5",
+          "outcome": {
+            "return": "configuration threw java.lang.IllegalArgumentException cause=null"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

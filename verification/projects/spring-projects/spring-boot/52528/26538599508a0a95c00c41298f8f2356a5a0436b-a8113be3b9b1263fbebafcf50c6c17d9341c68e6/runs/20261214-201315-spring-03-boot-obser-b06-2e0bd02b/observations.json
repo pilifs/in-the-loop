@@ -1,0 +1,109 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "ff1398df5b4e02e4dd2f5ac204c9cd820e60c6be03eaabae8495ad27a5b91cc9",
+  "runtimeSha256": "45a3a2d5d2201f5177d16163d2f4d15b273a8916943301088073d9cbe29c16d1",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "ed9913751cfe81562043bec77a6563a059042a81f4bbcc1fcdeac0df974e6a32"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "73d38caee6ce31b3d46c4041635201b1bd08d7fc28fae37776b29bdb24577095",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "B06.1",
+          "outcome": {
+            "return": "keys=[a] / a=String(7)=xu0026y"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "B06.2",
+          "outcome": {
+            "return": "keys=[a] / a=String(3)=xny"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "B06.3",
+          "outcome": {
+            "return": "keys=[a] / a=String(3)=x&y"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "B06.4",
+          "outcome": {
+            "return": "keys=[outer] / outer.keys=[a] / outer.a=String(8)=xu005Cny"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "B06.5",
+          "outcome": {
+            "return": "keys=[au003Ab] / size=1 / a:b=null / au003Ab=String(1)=v"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "B06.1",
+          "outcome": {
+            "return": "keys=[a] / a=String(3)=x&y"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "B06.2",
+          "outcome": {
+            "return": "keys=[a] / a=String(3)=x\\ny"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "B06.3",
+          "outcome": {
+            "return": "keys=[a] / a=String(3)=x&y"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "B06.4",
+          "outcome": {
+            "return": "keys=[outer] / outer.keys=[a] / outer.a=String(4)=x\\\\ny"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "B06.5",
+          "outcome": {
+            "throws": "org.springframework.boot.json.JsonParseException",
+            "causes": [
+              "org.springframework.boot.json.JsonParseException",
+              "java.lang.IllegalStateException"
+            ]
+          },
+          "exceptionContext": {
+            "types": [
+              "org.springframework.boot.json.JsonParseException",
+              "java.lang.IllegalStateException"
+            ]
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
