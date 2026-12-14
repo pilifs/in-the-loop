@@ -1,0 +1,83 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "81fa01cc509074d4909a03ef8d8a339e408d3f39f785575f406b95a0b57cac4f",
+  "runtimeSha256": "a571a601533476668e6b46fd46b7a8ae7398206e82ec0f005cf6c8dc034eb452",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "d1031fbc16dffa1403df45993b0b8d55a96272735ca4e8a9f23366f84060ba27"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "38c86cb8f8966799a0218a9d11abdf28ed3fdf83a38c4f9a6fc782726a0f2d40",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "W10.1",
+          "outcome": {
+            "return": "millis=java.lang.IllegalArgumentException cause=null / instant=java.lang.IllegalArgumentException cause=null / retained=[@1, @-1]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "W10.2",
+          "outcome": {
+            "return": "millis=java.lang.IllegalArgumentException cause=null / instant=java.lang.IllegalArgumentException cause=null / retained=[@-1, @1]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "W10.3",
+          "outcome": {
+            "return": "millis=1000 matched=true / instant=1970-01-01T00:00:01Z matched=true / retained=[Thu, 1 Jan 1970 00:00:01 GMT]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "W10.4",
+          "outcome": {
+            "return": "millis=java.lang.IllegalArgumentException cause=null / instant=java.lang.IllegalArgumentException cause=null / retained=[@, @1]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "W10.1",
+          "outcome": {
+            "return": "millis=1000 matched=true / instant=1970-01-01T00:00:01Z matched=true / retained=[@1, @-1]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "W10.2",
+          "outcome": {
+            "return": "millis=-1000 matched=true / instant=1969-12-31T23:59:59Z matched=true / retained=[@-1, @1]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "W10.3",
+          "outcome": {
+            "return": "millis=1000 matched=true / instant=1970-01-01T00:00:01Z matched=true / retained=[Thu, 1 Jan 1970 00:00:01 GMT]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "W10.4",
+          "outcome": {
+            "return": "millis=java.lang.IllegalArgumentException cause=null / instant=java.lang.IllegalArgumentException cause=null / retained=[@, @1]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
