@@ -847,8 +847,8 @@
       "operation": "verification/readiness/673ab0c97e93df6ddfe6e556d8615019529ac5b0355f8e51b0faeb691cf6bb8a.json",
       "job": {
         "id": "20261214-143000-spring-02-web-w02-caller-runtime-a023ea78",
-        "state": "waiting",
-        "status": null
+        "state": "collected",
+        "status": "passed"
       },
       "receipt": "verification/readiness/receipts/673ab0c97e93df6ddfe6e556d8615019529ac5b0355f8e51b0faeb691cf6bb8a.json",
       "starts": {
@@ -1052,7 +1052,141 @@
       "bundle": "992a9be69bfd5a84a262a46419eacd3515daa69b3bc3c30153a6e64fb7e4c427",
       "template": {
         "profile": [],
-        "fromJob": false
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.18.17.jar",
+                "sha256": "4d72f491b272f461d9476018aada019fa366ddb07a6feece9340bb5b5ab64bdd"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-17.0.21-9": "17.0.21+9",
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS",
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [],
+          "runtime": {
+            "spring-test": {
+              "entries": 116,
+              "siblings": [
+                "spring-aop-7.1.1-SNAPSHOT.jar",
+                "spring-beans-7.1.1-SNAPSHOT.jar",
+                "spring-context-7.1.1-SNAPSHOT.jar",
+                "spring-core-7.1.1-SNAPSHOT.jar",
+                "spring-expression-7.1.1-SNAPSHOT.jar",
+                "spring-jdbc-7.1.1-SNAPSHOT.jar",
+                "spring-orm-7.1.1-SNAPSHOT.jar",
+                "spring-tx-7.1.1-SNAPSHOT.jar",
+                "spring-web-7.1.1-SNAPSHOT.jar",
+                "spring-webflux-7.1.1-SNAPSHOT.jar",
+                "spring-webmvc-7.1.1-SNAPSHOT.jar",
+                "spring-websocket-7.1.1-SNAPSHOT.jar"
+              ]
+            },
+            "spring-web": {
+              "entries": 106,
+              "siblings": [
+                "spring-aop-7.1.1-SNAPSHOT.jar",
+                "spring-beans-7.1.1-SNAPSHOT.jar",
+                "spring-context-7.1.1-SNAPSHOT.jar",
+                "spring-core-7.1.1-SNAPSHOT.jar",
+                "spring-expression-7.1.1-SNAPSHOT.jar",
+                "spring-oxm-7.1.1-SNAPSHOT.jar"
+              ]
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 14,
+            "levels": {
+              "archive": 14,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-web-7.1.1-SNAPSHOT.jar",
+            "entry": "org/springframework/http/server/observation/ServerRequestObservationContext$HeaderGetter.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 5
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.18.17.jar",
+                "sha256": "4d72f491b272f461d9476018aada019fa366ddb07a6feece9340bb5b5ab64bdd"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-17.0.21-9": "17.0.21+9",
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS",
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [],
+          "runtime": {
+            "spring-test": {
+              "entries": 116,
+              "siblings": [
+                "spring-aop-7.1.1-SNAPSHOT.jar",
+                "spring-beans-7.1.1-SNAPSHOT.jar",
+                "spring-context-7.1.1-SNAPSHOT.jar",
+                "spring-core-7.1.1-SNAPSHOT.jar",
+                "spring-expression-7.1.1-SNAPSHOT.jar",
+                "spring-jdbc-7.1.1-SNAPSHOT.jar",
+                "spring-orm-7.1.1-SNAPSHOT.jar",
+                "spring-tx-7.1.1-SNAPSHOT.jar",
+                "spring-web-7.1.1-SNAPSHOT.jar",
+                "spring-webflux-7.1.1-SNAPSHOT.jar",
+                "spring-webmvc-7.1.1-SNAPSHOT.jar",
+                "spring-websocket-7.1.1-SNAPSHOT.jar"
+              ]
+            },
+            "spring-web": {
+              "entries": 106,
+              "siblings": [
+                "spring-aop-7.1.1-SNAPSHOT.jar",
+                "spring-beans-7.1.1-SNAPSHOT.jar",
+                "spring-context-7.1.1-SNAPSHOT.jar",
+                "spring-core-7.1.1-SNAPSHOT.jar",
+                "spring-expression-7.1.1-SNAPSHOT.jar",
+                "spring-oxm-7.1.1-SNAPSHOT.jar"
+              ]
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 14,
+            "levels": {
+              "archive": 14,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-web-7.1.1-SNAPSHOT.jar",
+            "entry": "org/springframework/http/server/observation/ServerRequestObservationContext$HeaderGetter.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
       }
     },
     {
@@ -2463,8 +2597,8 @@
       "operation": "verification/readiness/a1c29dc8efac5f70ce765290245cdcc385fd48bc51503175347ac73f562210ce.json",
       "job": {
         "id": "20261214-143000-spring-02-web-w05-caller-runtime-af8084c6",
-        "state": "waiting",
-        "status": null
+        "state": "collected",
+        "status": "passed"
       },
       "receipt": "verification/readiness/receipts/a1c29dc8efac5f70ce765290245cdcc385fd48bc51503175347ac73f562210ce.json",
       "starts": {
@@ -2568,7 +2702,145 @@
       "bundle": "7f07e55d47bc6b2caa899aa1cacf472e250a7a08cfa9456bdd60a05dac958f6a",
       "template": {
         "profile": [],
-        "fromJob": false
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.18.17.jar",
+                "sha256": "4d72f491b272f461d9476018aada019fa366ddb07a6feece9340bb5b5ab64bdd"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-17.0.21-9": "17.0.21+9",
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS",
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [],
+          "runtime": {
+            "spring-test": {
+              "entries": 116,
+              "siblings": [
+                "spring-aop-7.1.1-SNAPSHOT.jar",
+                "spring-beans-7.1.1-SNAPSHOT.jar",
+                "spring-context-7.1.1-SNAPSHOT.jar",
+                "spring-core-7.1.1-SNAPSHOT.jar",
+                "spring-expression-7.1.1-SNAPSHOT.jar",
+                "spring-jdbc-7.1.1-SNAPSHOT.jar",
+                "spring-orm-7.1.1-SNAPSHOT.jar",
+                "spring-tx-7.1.1-SNAPSHOT.jar",
+                "spring-web-7.1.1-SNAPSHOT.jar",
+                "spring-webflux-7.1.1-SNAPSHOT.jar",
+                "spring-webmvc-7.1.1-SNAPSHOT.jar",
+                "spring-websocket-7.1.1-SNAPSHOT.jar"
+              ]
+            },
+            "spring-webmvc": {
+              "entries": 74,
+              "siblings": [
+                "spring-aop-7.1.1-SNAPSHOT.jar",
+                "spring-beans-7.1.1-SNAPSHOT.jar",
+                "spring-context-7.1.1-SNAPSHOT.jar",
+                "spring-context-support-7.1.1-SNAPSHOT.jar",
+                "spring-core-7.1.1-SNAPSHOT.jar",
+                "spring-expression-7.1.1-SNAPSHOT.jar",
+                "spring-oxm-7.1.1-SNAPSHOT.jar",
+                "spring-web-7.1.1-SNAPSHOT.jar"
+              ]
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 15,
+            "levels": {
+              "archive": 15,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-webmvc-7.1.1-SNAPSHOT.jar",
+            "entry": "org/springframework/web/servlet/function/DefaultEntityResponseBuilder$1.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 6
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.18.17.jar",
+                "sha256": "4d72f491b272f461d9476018aada019fa366ddb07a6feece9340bb5b5ab64bdd"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-17.0.21-9": "17.0.21+9",
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS",
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [],
+          "runtime": {
+            "spring-test": {
+              "entries": 116,
+              "siblings": [
+                "spring-aop-7.1.1-SNAPSHOT.jar",
+                "spring-beans-7.1.1-SNAPSHOT.jar",
+                "spring-context-7.1.1-SNAPSHOT.jar",
+                "spring-core-7.1.1-SNAPSHOT.jar",
+                "spring-expression-7.1.1-SNAPSHOT.jar",
+                "spring-jdbc-7.1.1-SNAPSHOT.jar",
+                "spring-orm-7.1.1-SNAPSHOT.jar",
+                "spring-tx-7.1.1-SNAPSHOT.jar",
+                "spring-web-7.1.1-SNAPSHOT.jar",
+                "spring-webflux-7.1.1-SNAPSHOT.jar",
+                "spring-webmvc-7.1.1-SNAPSHOT.jar",
+                "spring-websocket-7.1.1-SNAPSHOT.jar"
+              ]
+            },
+            "spring-webmvc": {
+              "entries": 74,
+              "siblings": [
+                "spring-aop-7.1.1-SNAPSHOT.jar",
+                "spring-beans-7.1.1-SNAPSHOT.jar",
+                "spring-context-7.1.1-SNAPSHOT.jar",
+                "spring-context-support-7.1.1-SNAPSHOT.jar",
+                "spring-core-7.1.1-SNAPSHOT.jar",
+                "spring-expression-7.1.1-SNAPSHOT.jar",
+                "spring-oxm-7.1.1-SNAPSHOT.jar",
+                "spring-web-7.1.1-SNAPSHOT.jar"
+              ]
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 15,
+            "levels": {
+              "archive": 15,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-webmvc-7.1.1-SNAPSHOT.jar",
+            "entry": "org/springframework/web/servlet/function/DefaultEntityResponseBuilder$1.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
       }
     },
     {
@@ -4282,6 +4554,14 @@
       "W02 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.18.17.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
       "W02 landed-tests: the job's build of the parent is bound to the build its resolution proved: 7 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
       "W02 caller-runtime: ready at `tests-run` by receipt `673ab0c97e93`: the task ran through with no network on the base and the bundle the receipt names, and 11 test(s) executed.",
+      "W02 caller-runtime: at the fix, the build was offered each JDK as the release it is, checked by the step before anything was built on it: 17.0.21+9, 21.0.13+9-LTS, 25.0.5+8-LTS. None was offered as another version.",
+      "W02 caller-runtime: at the fix, the runtime closure was kept: spring-test: 116 entries, with the sibling jar(s) spring-aop-7.1.1-SNAPSHOT.jar, spring-beans-7.1.1-SNAPSHOT.jar, spring-context-7.1.1-SNAPSHOT.jar, spring-core-7.1.1-SNAPSHOT.jar, spring-expression-7.1.1-SNAPSHOT.jar, spring-jdbc-7.1.1-SNAPSHOT.jar, spring-orm-7.1.1-SNAPSHOT.jar, spring-tx-7.1.1-SNAPSHOT.jar, spring-web-7.1.1-SNAPSHOT.jar, spring-webflux-7.1.1-SNAPSHOT.jar, spring-webmvc-7.1.1-SNAPSHOT.jar, spring-websocket-7.1.1-SNAPSHOT.jar; spring-web: 106 entries, with the sibling jar(s) spring-aop-7.1.1-SNAPSHOT.jar, spring-beans-7.1.1-SNAPSHOT.jar, spring-context-7.1.1-SNAPSHOT.jar, spring-core-7.1.1-SNAPSHOT.jar, spring-expression-7.1.1-SNAPSHOT.jar, spring-oxm-7.1.1-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 673ab0c97e93 --module MODULE`), not by hand.",
+      "W02 caller-runtime: at the fix, Byte Buddy's agent (byte-buddy-agent-1.18.17.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "W02 caller-runtime: the job's build of the fix is bound to the build its resolution proved: 14 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "W02 caller-runtime: at the parent, the build was offered each JDK as the release it is, checked by the step before anything was built on it: 17.0.21+9, 21.0.13+9-LTS, 25.0.5+8-LTS. None was offered as another version.",
+      "W02 caller-runtime: at the parent, the runtime closure was kept: spring-test: 116 entries, with the sibling jar(s) spring-aop-7.1.1-SNAPSHOT.jar, spring-beans-7.1.1-SNAPSHOT.jar, spring-context-7.1.1-SNAPSHOT.jar, spring-core-7.1.1-SNAPSHOT.jar, spring-expression-7.1.1-SNAPSHOT.jar, spring-jdbc-7.1.1-SNAPSHOT.jar, spring-orm-7.1.1-SNAPSHOT.jar, spring-tx-7.1.1-SNAPSHOT.jar, spring-web-7.1.1-SNAPSHOT.jar, spring-webflux-7.1.1-SNAPSHOT.jar, spring-webmvc-7.1.1-SNAPSHOT.jar, spring-websocket-7.1.1-SNAPSHOT.jar; spring-web: 106 entries, with the sibling jar(s) spring-aop-7.1.1-SNAPSHOT.jar, spring-beans-7.1.1-SNAPSHOT.jar, spring-context-7.1.1-SNAPSHOT.jar, spring-core-7.1.1-SNAPSHOT.jar, spring-expression-7.1.1-SNAPSHOT.jar, spring-oxm-7.1.1-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 673ab0c97e93 --module MODULE`), not by hand.",
+      "W02 caller-runtime: at the parent, Byte Buddy's agent (byte-buddy-agent-1.18.17.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "W02 caller-runtime: the job's build of the parent is bound to the build its resolution proved: 14 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
       "W03 landed-tests: ready at `tests-run` by receipt `024fe6899ea6`: the task ran through with no network on the base and the bundle the receipt names, and 220 test(s) executed.",
       "W03 landed-tests: at the fix, the build was offered each JDK as the release it is, checked by the step before anything was built on it: 17.0.21+9, 21.0.13+9-LTS, 25.0.5+8-LTS. None was offered as another version.",
       "W03 landed-tests: at the fix, the runtime closure was kept: spring-web: 106 entries, with the sibling jar(s) spring-aop-7.1.1-SNAPSHOT.jar, spring-beans-7.1.1-SNAPSHOT.jar, spring-context-7.1.1-SNAPSHOT.jar, spring-core-7.1.1-SNAPSHOT.jar, spring-expression-7.1.1-SNAPSHOT.jar, spring-oxm-7.1.1-SNAPSHOT.jar; spring-webflux: 109 entries, with the sibling jar(s) spring-aop-7.1.1-SNAPSHOT.jar, spring-beans-7.1.1-SNAPSHOT.jar, spring-context-7.1.1-SNAPSHOT.jar, spring-context-support-7.1.1-SNAPSHOT.jar, spring-core-7.1.1-SNAPSHOT.jar, spring-expression-7.1.1-SNAPSHOT.jar, spring-web-7.1.1-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 024fe6899ea6 --module MODULE`), not by hand.",
@@ -4328,6 +4608,14 @@
       "W05 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.18.17.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
       "W05 landed-tests: the job's build of the parent is bound to the build its resolution proved: 9 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
       "W05 caller-runtime: ready at `tests-run` by receipt `a1c29dc8efac`: the task ran through with no network on the base and the bundle the receipt names, and 15 test(s) executed.",
+      "W05 caller-runtime: at the fix, the build was offered each JDK as the release it is, checked by the step before anything was built on it: 17.0.21+9, 21.0.13+9-LTS, 25.0.5+8-LTS. None was offered as another version.",
+      "W05 caller-runtime: at the fix, the runtime closure was kept: spring-test: 116 entries, with the sibling jar(s) spring-aop-7.1.1-SNAPSHOT.jar, spring-beans-7.1.1-SNAPSHOT.jar, spring-context-7.1.1-SNAPSHOT.jar, spring-core-7.1.1-SNAPSHOT.jar, spring-expression-7.1.1-SNAPSHOT.jar, spring-jdbc-7.1.1-SNAPSHOT.jar, spring-orm-7.1.1-SNAPSHOT.jar, spring-tx-7.1.1-SNAPSHOT.jar, spring-web-7.1.1-SNAPSHOT.jar, spring-webflux-7.1.1-SNAPSHOT.jar, spring-webmvc-7.1.1-SNAPSHOT.jar, spring-websocket-7.1.1-SNAPSHOT.jar; spring-webmvc: 74 entries, with the sibling jar(s) spring-aop-7.1.1-SNAPSHOT.jar, spring-beans-7.1.1-SNAPSHOT.jar, spring-context-7.1.1-SNAPSHOT.jar, spring-context-support-7.1.1-SNAPSHOT.jar, spring-core-7.1.1-SNAPSHOT.jar, spring-expression-7.1.1-SNAPSHOT.jar, spring-oxm-7.1.1-SNAPSHOT.jar, spring-web-7.1.1-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write a1c29dc8efac --module MODULE`), not by hand.",
+      "W05 caller-runtime: at the fix, Byte Buddy's agent (byte-buddy-agent-1.18.17.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "W05 caller-runtime: the job's build of the fix is bound to the build its resolution proved: 15 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "W05 caller-runtime: at the parent, the build was offered each JDK as the release it is, checked by the step before anything was built on it: 17.0.21+9, 21.0.13+9-LTS, 25.0.5+8-LTS. None was offered as another version.",
+      "W05 caller-runtime: at the parent, the runtime closure was kept: spring-test: 116 entries, with the sibling jar(s) spring-aop-7.1.1-SNAPSHOT.jar, spring-beans-7.1.1-SNAPSHOT.jar, spring-context-7.1.1-SNAPSHOT.jar, spring-core-7.1.1-SNAPSHOT.jar, spring-expression-7.1.1-SNAPSHOT.jar, spring-jdbc-7.1.1-SNAPSHOT.jar, spring-orm-7.1.1-SNAPSHOT.jar, spring-tx-7.1.1-SNAPSHOT.jar, spring-web-7.1.1-SNAPSHOT.jar, spring-webflux-7.1.1-SNAPSHOT.jar, spring-webmvc-7.1.1-SNAPSHOT.jar, spring-websocket-7.1.1-SNAPSHOT.jar; spring-webmvc: 74 entries, with the sibling jar(s) spring-aop-7.1.1-SNAPSHOT.jar, spring-beans-7.1.1-SNAPSHOT.jar, spring-context-7.1.1-SNAPSHOT.jar, spring-context-support-7.1.1-SNAPSHOT.jar, spring-core-7.1.1-SNAPSHOT.jar, spring-expression-7.1.1-SNAPSHOT.jar, spring-oxm-7.1.1-SNAPSHOT.jar, spring-web-7.1.1-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write a1c29dc8efac --module MODULE`), not by hand.",
+      "W05 caller-runtime: at the parent, Byte Buddy's agent (byte-buddy-agent-1.18.17.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "W05 caller-runtime: the job's build of the parent is bound to the build its resolution proved: 15 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
       "W06 landed-tests: ready at `tests-run` by receipt `95059475674e`: the task ran through with no network on the base and the bundle the receipt names, and 13 test(s) executed.",
       "W06 landed-tests: at the fix, the build was offered each JDK as the release it is, checked by the step before anything was built on it: 17.0.21+9, 21.0.13+9-LTS, 25.0.5+8-LTS. None was offered as another version.",
       "W06 landed-tests: at the fix, the runtime closure was kept: spring-test: 116 entries, with the sibling jar(s) spring-aop-7.1.1-SNAPSHOT.jar, spring-beans-7.1.1-SNAPSHOT.jar, spring-context-7.1.1-SNAPSHOT.jar, spring-core-7.1.1-SNAPSHOT.jar, spring-expression-7.1.1-SNAPSHOT.jar, spring-jdbc-7.1.1-SNAPSHOT.jar, spring-orm-7.1.1-SNAPSHOT.jar, spring-tx-7.1.1-SNAPSHOT.jar, spring-web-7.1.1-SNAPSHOT.jar, spring-webflux-7.1.1-SNAPSHOT.jar, spring-webmvc-7.1.1-SNAPSHOT.jar, spring-websocket-7.1.1-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 95059475674e --module MODULE`), not by hand.",
