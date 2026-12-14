@@ -1,0 +1,33 @@
+[
+  {
+    "by": "setup agent of spring-03-boot (Claude Opus 5.5)",
+    "what": "No routingIndex and no registered comparisons: the cases carry no comparison or plan, and are set up by the brief's case labels B01-B10",
+    "why": "The brief is a Brief Workflow entry of kind pull-requests (queue journal 2026-12-14T06:07:32Z), identical to the run input f1af7e0d, not a Proof Workflow brief or an imported whole brief of a family: it has no .routing.json sibling, and no file in the repository holds its decision digests (subject-af0190bfc1b8 is a generic runtime subject that other briefs share). Its line about registering missing comparisons applies to an imported whole brief. Registering a comparison freezes a plan with the brief's claims, which is the domain agent's work, so setup prepares the pins and tasks by case label, as spring-01-core and spring-02-web did.",
+    "at": "2026-12-14T18:59:20+00:00"
+  },
+  {
+    "by": "setup agent of spring-03-boot (Claude Opus 5.5)",
+    "what": "Every case uses the task template with the runtime closure of the module its brief caller uses: core/spring-boot (B01-B07, B10), module/spring-boot-web-server (B08), module/spring-boot-actuator (B09)",
+    "why": "The brief asks for the original module on each side with an independently compiled caller, the ordered classpath and artifact digests, and names the module of each case's build link, including the separate web server and actuator modules. Each caller needs only the changed module and its runtime scope (Spring Core, the binding and conversion dependencies, the packaged MIME table in the web-server jar, the actuator's exchange classes), which the closure keeps by coordinates and digest with sibling jars at the same pin. Read a caller's class path with python3 jobs/classpath.py write RECEIPT --module MODULE, never by hand.",
+    "at": "2026-12-14T18:59:20+00:00"
+  },
+  {
+    "by": "setup agent of spring-03-boot (Claude Opus 5.5)",
+    "what": "Every case asks for the level tests-run. B03's landing changed no test class, so its case names the regression class core/spring-boot:org.springframework.boot.env.OriginTrackedPropertiesLoaderTests",
+    "why": "B03 (#52989) changed OriginTrackedPropertiesLoader.java and the test resource test-properties.properties only. The brief names the regression: the changed fixture feeds OriginTrackedPropertiesLoaderTests.compareToJavaProperties, the JDK Properties comparison. The test class is the same blob (cb24fc75) at both pins, so it runs on the landed code and on the parent's with the resource of each side. Each of the other nine landings changed a test class of its module, which the template runs at the fix and, where the parent holds it, at the parent.",
+    "case": "B03",
+    "at": "2026-12-14T18:59:20+00:00"
+  },
+  {
+    "by": "setup agent of spring-03-boot (Claude Opus 5.5)",
+    "what": "Signatures are checked against the keys the S01-S50 Spring Boot setup retained; no key was looked up",
+    "why": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys is the folder a Spring Boot batch's setup retained (GitHub's web-flow key and two committers' keys). The pin job found all 18 distinct revisions unsigned, so each is pinned by its commit id alone; none failed to verify.",
+    "at": "2026-12-14T18:59:20+00:00"
+  },
+  {
+    "by": "setup agent of spring-03-boot (Claude Opus 5.5)",
+    "what": "Dependencies at a -SNAPSHOT version are resolved as repo.spring.io/snapshot serves them now, and recorded by digest. B02, B07 and B08 name Spring Framework 7.0.10-SNAPSHOT and B04 7.0.11-SNAPSHOT on both sides; the other six cases name the released 7.0.10 or 7.0.11",
+    "why": "Every pin is a Spring Boot 4.0.x maintenance snapshot (4.0.9- to 4.0.11-SNAPSHOT) whose own modules are built from the pin. repo.spring.io/snapshot is the profile's repository and allowed. A Framework snapshot it serves today may be a later build than the one the pin was tested against, or may be gone now that 7.0.10 and 7.0.11 are released. Where it is served, both sides of a case share it by digest, and the domain agent should say that the Framework jar was the served snapshot where a claim could depend on it. Where it is not, the task is withheld and the setup's fallback ladder applies.",
+    "at": "2026-12-14T18:59:20+00:00"
+  }
+]
