@@ -34887,6 +34887,24 @@ change `ntqnrrtzqmpn` · [log `45eb4c6a3aa1`](https://terminalvalue.net/raw-trac
 
 Outputs applied for 1 of the 1 job(s). 20261214-185432-spring-03-boot-b04-landed-tests-e708fc90: passed: 3 passed step(s) in 5m27s, peak 5.5 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the spring-03-boot-setup run, which keeps the queue while the run is under way.
 
+### Record the watcher’s decisions and queue log for spring-03-boot-setup
+
+change `zulxkopsmkln` · [log `45eb4c6a3aa1`](https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/45eb4c6a3aa148a0a84bc6f34a5739592b3803cefea17f68cc458779f74d8433.jsonl.gz)
+
+Record the watcher’s progress on the single-agent run spring-03-boot-setup before landing its work.
+
+### Put the setup record of spring-03-boot into its brief
+
+change `slsussklxysk` · [log `45eb4c6a3aa1`](https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/45eb4c6a3aa148a0a84bc6f34a5739592b3803cefea17f68cc458779f74d8433.jsonl.gz)
+
+The setup run spring-03-boot-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into llm-dlc/loops/spring-03-boot.md and ~/code/scripts/analysis/spring-03-boot.md, for the domain agent.
+
+### Record the brief queue's handover
+
+change `wsxsxoknxltp` · [log `45eb4c6a3aa1`](https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/45eb4c6a3aa148a0a84bc6f34a5739592b3803cefea17f68cc458779f74d8433.jsonl.gz)
+
+The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.
+
 ## Conversation
 
 Each prompt with the final reply to it, shortened where long. The [log](https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/45eb4c6a3aa148a0a84bc6f34a5739592b3803cefea17f68cc458779f74d8433.jsonl.gz) has every step in between: reasoning, tool calls and their results.
