@@ -13,25 +13,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-14T16:39:54.636Z",
-  "duration_seconds": 1765744,
+  "ended": "2026-12-14T16:53:05.942Z",
+  "duration_seconds": 1766535,
   "stats": {
     "turns": 100,
-    "api_calls": 14949,
-    "tool_calls": 36209,
+    "api_calls": 14969,
+    "tool_calls": 36262,
     "tool_errors": 764,
     "compactions": 64,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 21970981,
-      "output_tokens": 8555443,
-      "cache_read_input_tokens": 4155989828,
+      "input_tokens": 21981536,
+      "output_tokens": 8557995,
+      "cache_read_input_tokens": 4163485105,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 19615,
-    "exec": 14172,
+    "Bash": 19648,
+    "exec": 14192,
     "apply_patch": 1871,
     "wait": 360,
     "sleep": 127,
@@ -1973,24 +1973,24 @@
     {
       "index": 64,
       "started": "2026-12-14T14:04:53.255Z",
-      "ended": "2026-12-14T16:39:54.636Z",
+      "ended": "2026-12-14T16:53:05.942Z",
       "turns": 2,
-      "api_calls": 208,
+      "api_calls": 228,
       "usage": {
-        "input_tokens": 358790,
-        "output_tokens": 57693,
-        "cache_read_input_tokens": 56929092,
+        "input_tokens": 369345,
+        "output_tokens": 60245,
+        "cache_read_input_tokens": 64424369,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 370193
+      "peak_context_tokens": 380486
     }
   ],
   "log": {
-    "sha256": "ceb1045c78b422c81e4e24d8694c92bf710e649d308c093efa20ca5c4b5a0f00",
-    "bytes": 182061423,
-    "lines": 118636,
+    "sha256": "a32a60f9710c021f67d703436c14bba64b2779fa4f48561fbcdc97002583f2ca",
+    "bytes": 182177703,
+    "lines": 118824,
     "gzip_bytes": null,
-    "cutId": "d044ff4bb7224afb3062c9fe85e852cc70b3bf1b4b2373c67406dfaea9654bc1",
+    "cutId": "6c1a6a709681f3d987c2bcf280c6bdfceb00f3db89c878311aee870939847a30",
     "generation": 1,
     "stream": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4"
   },
@@ -8998,6 +8998,14 @@
       "summary": "Register XML queue consumption and MVC pattern reuse",
       "body": "W07 casts the decoded XML collection at the call site and consumes it in both directions. W09 reads both request attributes, changes the id and route prefix, and covers the string matcher on its own. Both registrations retain the missing mock lookup and pin the replacement scopes before measurement.\n\nVerified the two receipts against the collector, including unchanged original Spring archive hashes and the same JAXB provider bytes. Checked eight registrations, both classpath orders and provider positions. All 205 tests passed across the six affected suites.",
       "log_sha256": "ceb1045c78b422c81e4e24d8694c92bf710e649d308c093efa20ca5c4b5a0f00"
+    },
+    {
+      "change_id": "wooozpvwwwyyrpmryyovxsytlsmxupst",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind JAXB and MVC route callers (verification pending)",
+      "body": "W07 and W09 now have collected setup builds, with 27 and 147 tests respectively. W07 adds only the two missing JAXB provider JARs from the same receipt. W09 runs both path strategies through the pinned handler mapping.\n\nVerified the exact JDKs, both module and dependency orders, eight registered questions, and the classpath positions of the providers. The eight-row manifest reproduced every job identity. All 1,057 tests in the 51 affected suites passed.\n\nThe two new jobs in spring-02-web-observations are 20261214-155830-spring-02-web-observ-w07-d1d67a00 and 20261214-155830-spring-02-web-observ-w09-b2eb203c.",
+      "log_sha256": "a32a60f9710c021f67d703436c14bba64b2779fa4f48561fbcdc97002583f2ca"
     }
   ],
   "logs": {
@@ -12095,6 +12103,15 @@
       "lines": 118636,
       "gzip_bytes": null,
       "cutId": "d044ff4bb7224afb3062c9fe85e852cc70b3bf1b4b2373c67406dfaea9654bc1",
+      "stream": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+      "generation": 1
+    },
+    "a32a60f9710c021f67d703436c14bba64b2779fa4f48561fbcdc97002583f2ca": {
+      "url": null,
+      "bytes": 182177703,
+      "lines": 118824,
+      "gzip_bytes": null,
+      "cutId": "6c1a6a709681f3d987c2bcf280c6bdfceb00f3db89c878311aee870939847a30",
       "stream": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
       "generation": 1
     }

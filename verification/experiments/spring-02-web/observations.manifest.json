@@ -263,6 +263,70 @@
       }
     },
     {
+      "row": "w07",
+      "override": {
+        "title": "Spring Framework #37711 · Consume an XML collection through its requested queue interface",
+        "description": "Run the four W07 histories on the two pinned spring-web deployments with the same Temurin 25 caller. Read the interface and size before casting, then poll through null or remove from opposite ends and check emptiness. Check the unchanged control on both sides.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-spring-framewo-37711-0932b9d55e3d",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "5d39b3b4086282425c2adc1146e17134b8f26af702cb02def86229403804da50"
+          }
+        ],
+        "projectWork": {
+          "directory": "verification/projects/spring-projects/spring-framework/37711/bf18bcd4c977f83084a057ed8c3b31b20af969bd-ef3426f033060917e38d519c43dc47f30c036774",
+          "key": "66a7af736834d27b9c1831153b28f0d20722c81af7e6e25818bd18e07c3514d0",
+          "inputs": {
+            "verification/projects/spring-projects/spring-framework/37711/bf18bcd4c977f83084a057ed8c3b31b20af969bd-ef3426f033060917e38d519c43dc47f30c036774/comparison.json": "c9f01d215d842ad5312a209f338373feddd2cd62ed23e30e37b346491c38c00f",
+            "verification/projects/spring-projects/spring-framework/37711/bf18bcd4c977f83084a057ed8c3b31b20af969bd-ef3426f033060917e38d519c43dc47f30c036774/plan.json": "805e632b619ee309ff6a47f2e5f0648c221b8cccfcaa694d3ac7a6a9f314acbd",
+            "verification/projects/spring-projects/spring-framework/37711/bf18bcd4c977f83084a057ed8c3b31b20af969bd-ef3426f033060917e38d519c43dc47f30c036774/handoff.json": "0c049e355d00eec009c5118a893ce545869997d15d522e85a6519f50e5f1e048",
+            "llm-dlc/tools/project_worker.py": "18a44377be151b637fd19d5eeb1c6c9ac57fc2f64e598090bd1ff5332dab9aeb",
+            "llm-dlc/tools/project_evidence.py": "fd54269d134efb37a093b1eef94adf7cc4ea3f2d816b8178b477c04c49822f9c",
+            "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+            "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+            "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+            "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+            "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+            "llm-dlc/tools/project_environment.py": "44a5754acceab2940f79d0a70c2a139f8423e7d1381945330c07ada2d0e7c85a",
+            "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+            "verification/projects/spring-projects/spring-framework/37711/bf18bcd4c977f83084a057ed8c3b31b20af969bd-ef3426f033060917e38d519c43dc47f30c036774/public/comparison.json": "fa1fd71d9fce1db4ea31696af185ae98378df1bf56360c3b69a378b3fdf55ca9",
+            "verification/projects/spring-projects/spring-framework/37711/bf18bcd4c977f83084a057ed8c3b31b20af969bd-ef3426f033060917e38d519c43dc47f30c036774/public/runtime.json": "f5fef57892253a026dd204fc5d605ddfeacce73c097c2eabc2c8ee0d4bf834e5",
+            "verification/projects/spring-projects/spring-framework/37711/bf18bcd4c977f83084a057ed8c3b31b20af969bd-ef3426f033060917e38d519c43dc47f30c036774/public/caller/PublicCaller.java": "2d17c2b3787648d2d2a03159e5050805864df9822a9e129565ff7ab2f5aa05ad"
+          }
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "9m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-framework/37711/bf18bcd4c977f83084a057ed8c3b31b20af969bd-ef3426f033060917e38d519c43dc47f30c036774 66a7af736834d27b9c1831153b28f0d20722c81af7e6e25818bd18e07c3514d0",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/spring-projects/spring-framework/37711/bf18bcd4c977f83084a057ed8c3b31b20af969bd-ef3426f033060917e38d519c43dc47f30c036774/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    },
+    {
       "row": "w08",
       "override": {
         "title": "Spring Framework #37412 · Clear a reactive JDK request deadline with zero",
@@ -322,6 +386,70 @@
         ],
         "outputs": [
           "verification/projects/spring-projects/spring-framework/37412/11d2c457e7bc32cc3670dbedc6a47503757fdd6f-4397416220525eb7e4dea6e2c4c97f2185bd64f9/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    },
+    {
+      "row": "w09",
+      "override": {
+        "title": "Spring Framework #37272 · Read the parsed MVC route alongside its existing text",
+        "description": "Run the four W09 histories on the two pinned spring-webmvc deployments with the same Temurin 25 caller. Read both route attributes with the HTTP result. Use the actual exposed pattern against a different book and an unrelated route. Check the unchanged control on both sides.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-spring-framewo-37272-443ac65670b0",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "4e228b0d6b71f7a8ac47f8e95a274d3bfca701ee4681d8b5c65c76aee73c4224"
+          }
+        ],
+        "projectWork": {
+          "directory": "verification/projects/spring-projects/spring-framework/37272/12cf9b7d5420eb4f81be56aee5e7ad29727f4ba5-f6e53b76ae80d4cb2ec1eda6c409a9896c89aa29",
+          "key": "a486160a0e534e2bc4d9d5cf031e555395160610d71656c4063ec6efcaebe96c",
+          "inputs": {
+            "verification/projects/spring-projects/spring-framework/37272/12cf9b7d5420eb4f81be56aee5e7ad29727f4ba5-f6e53b76ae80d4cb2ec1eda6c409a9896c89aa29/comparison.json": "f851e07fa8b0d3d21efe36a7afb0ff3121f820daa7e1e6365f1bacbda54a3865",
+            "verification/projects/spring-projects/spring-framework/37272/12cf9b7d5420eb4f81be56aee5e7ad29727f4ba5-f6e53b76ae80d4cb2ec1eda6c409a9896c89aa29/plan.json": "db05f2c98365f718c850d610d479fa8ae510afb8e6ddab6ab4b8372442d2fcc2",
+            "verification/projects/spring-projects/spring-framework/37272/12cf9b7d5420eb4f81be56aee5e7ad29727f4ba5-f6e53b76ae80d4cb2ec1eda6c409a9896c89aa29/handoff.json": "37caad8a706736c303ef36573b38c03d12747d651ed3013711985ed22db248a7",
+            "llm-dlc/tools/project_worker.py": "18a44377be151b637fd19d5eeb1c6c9ac57fc2f64e598090bd1ff5332dab9aeb",
+            "llm-dlc/tools/project_evidence.py": "fd54269d134efb37a093b1eef94adf7cc4ea3f2d816b8178b477c04c49822f9c",
+            "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+            "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+            "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+            "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+            "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+            "llm-dlc/tools/project_environment.py": "44a5754acceab2940f79d0a70c2a139f8423e7d1381945330c07ada2d0e7c85a",
+            "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+            "verification/projects/spring-projects/spring-framework/37272/12cf9b7d5420eb4f81be56aee5e7ad29727f4ba5-f6e53b76ae80d4cb2ec1eda6c409a9896c89aa29/public/comparison.json": "83509d5bf796313ba15dc8783b19d23fb9e90c113c8cf6be91f0ec7979c543f9",
+            "verification/projects/spring-projects/spring-framework/37272/12cf9b7d5420eb4f81be56aee5e7ad29727f4ba5-f6e53b76ae80d4cb2ec1eda6c409a9896c89aa29/public/runtime.json": "c51fdf08ee0d4a68ed02f637c18a82217a761f332c74f635068fc9d51e6119c0",
+            "verification/projects/spring-projects/spring-framework/37272/12cf9b7d5420eb4f81be56aee5e7ad29727f4ba5-f6e53b76ae80d4cb2ec1eda6c409a9896c89aa29/public/caller/PublicCaller.java": "ff1109160cd58b889420a3048fa3927633819d3e7aad3dce13bed5efef323215"
+          }
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "9m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-framework/37272/12cf9b7d5420eb4f81be56aee5e7ad29727f4ba5-f6e53b76ae80d4cb2ec1eda6c409a9896c89aa29 a486160a0e534e2bc4d9d5cf031e555395160610d71656c4063ec6efcaebe96c",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/spring-projects/spring-framework/37272/12cf9b7d5420eb4f81be56aee5e7ad29727f4ba5-f6e53b76ae80d4cb2ec1eda6c409a9896c89aa29/runs"
         ],
         "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
       }
