@@ -1,0 +1,808 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261214-143000-spring-02-web-w02-caller-runtime-a023ea78",
+  "title": "W02: caller-runtime on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 9m20s, peak 6.3 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed",
+  "attention": [
+    "step 1 (fix) was held back 4m48s by its 4-CPU quota in 3m13s: it would run faster with more CPUs (a JVM needs 2)",
+    "step 2 (parent) was held back 4m39s by its 4-CPU quota in 3m08s: it would run faster with more CPUs (a JVM needs 2)",
+    "step 3 (transplant) was held back 2m11s by its 4-CPU quota in 2m58s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/14/20261214-143000-spring-02-web-w02-caller-runtime-a023ea78.json",
+    "sha256": "ebbc5f746a0be98719a9227dd732a7b159dd3307cac2b551d9577f002fe3034c",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261214-143000-spring-02-web-w02-caller-runtime-a023ea78",
+      "title": "W02: caller-runtime on the prepared inputs",
+      "description": "A task of the setup spring-02-web (request verification/setups/spring-02-web/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/673ab0c97e93df6ddfe6e556d8615019529ac5b0355f8e51b0faeb691cf6bb8a.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "spring-02-web"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "W02",
+      "batch": {
+        "id": "spring-02-web",
+        "row": "W02-caller-runtime",
+        "work": "a023ea784e06908501c351828918e9ee00a16e0d7c9a7a2b1e44ce372bd52759"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/spring-02-web.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-14T14:30:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "673ab0c97e93df6ddfe6e556d8615019529ac5b0355f8e51b0faeb691cf6bb8a"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-02-web/caller/cases/W02.json fix verification/setups/spring-02-web/out/W02/caller-runtime",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/spring-02-web/out/W02/caller-runtime/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-02-web/caller/cases/W02.json parent verification/setups/spring-02-web/out/W02/caller-runtime",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-02-web/caller/cases/W02.json transplant verification/setups/spring-02-web/out/W02/caller-runtime",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/spring-02-web/out/W02/caller-runtime/tests-fix.json",
+        "verification/setups/spring-02-web/out/W02/caller-runtime/artifacts-fix.json",
+        "verification/setups/spring-02-web/out/W02/caller-runtime/tests-parent.json",
+        "verification/setups/spring-02-web/out/W02/caller-runtime/artifacts-parent.json",
+        "verification/setups/spring-02-web/out/W02/caller-runtime/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "8a577467a6bc80699255436dddcfc8505c3041c9",
+  "runnerRoles": {
+    "source": "8a577467a6bc80699255436dddcfc8505c3041c9",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "ad655781a3af1e9a0eef0aeca5552cc78ba6a535",
+        "digest": "9511ac77c2589c434078772deb76576ea6da3fe636d36b5b31f3e1bbb3b81ba7",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "673ab0c97e93df6ddfe6e556d8615019529ac5b0355f8e51b0faeb691cf6bb8a",
+          "bundleDigest": "992a9be69bfd5a84a262a46419eacd3515daa69b3bc3c30153a6e64fb7e4c427",
+          "resolvedBy": {
+            "job": "20261214-155723-resolve-673ab0c97e93-w02-builds-the-spri",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "ad655781a3af1e9a0eef0aeca5552cc78ba6a535",
+        "digest": "9511ac77c2589c434078772deb76576ea6da3fe636d36b5b31f3e1bbb3b81ba7",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-14T16:48:58+00:00",
+  "finishedAt": "2026-12-14T16:58:44+00:00",
+  "wallSeconds": 586.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3068884,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "9511ac77c2589c434078772deb76576ea6da3fe636d36b5b31f3e1bbb3b81ba7",
+      "commit": "ad655781a3af1e9a0eef0aeca5552cc78ba6a535",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 6788276224,
+    "wallSeconds": 560.4,
+    "cpuSeconds": 1754.6,
+    "memoryOfEstimate": 1.05,
+    "durationOfEstimate": 0.16
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-02-web/caller/cases/W02.json fix verification/setups/spring-02-web/out/W02/caller-runtime",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 193.761,
+      "cpuSeconds": 622.847,
+      "cpuThrottledSeconds": 288.962,
+      "peakMemoryBytes": 6788276224,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 192,
+        "bytes": 12151,
+        "sha256": "2612fccc18955a4da0cec915e0dc78c4bed5b8e5c6b056a08a7f4f333777b79a",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :spring-web:testFixturesClasses",
+        "> Task :spring-web:testFixturesJar",
+        "> Task :spring-webmvc:compileKotlin",
+        "> Task :spring-orm:compileJava",
+        "> Task :spring-orm:classes",
+        "> Task :spring-orm:jar",
+        "> Task :spring-webflux:compileKotlin",
+        "> Task :spring-webflux:compileJava",
+        "> Task :spring-webflux:classes",
+        "> Task :spring-webflux:jar",
+        "> Task :spring-webmvc:compileJava",
+        "> Task :spring-webmvc:classes",
+        "> Task :spring-webmvc:jar",
+        "> Task :spring-websocket:compileJava",
+        "> Task :spring-websocket:classes",
+        "> Task :spring-websocket:jar",
+        "> Task :spring-web:compileTestKotlin",
+        "> Task :spring-test:itlRuntimeClasspath",
+        "> Task :spring-test:compileKotlin",
+        "> Task :spring-test:compileJava",
+        "> Task :spring-test:classes",
+        "> Task :spring-test:jar",
+        "> Task :spring-web:compileTestJava",
+        "> Task :spring-web:testClasses",
+        "> Task :spring-web:test",
+        "",
+        "[Incubating] Problems report is available at: file:///srv/in-the-loop/proof-data/work/20261214-143000-spring-02-web-w02-caller-runtime-a023ea78/20261214-143000-spring-02-web-w02-caller-runtime-a023ea78.001.74e966/work/verification/setups/spring-02-web/out/W02/caller-runtime/.build-W02-fix-mgojnn6h/t",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 3m 8s",
+        "93 actionable tasks: 93 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"W02\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.18.17.jar\", \"sha256\": \"4d72f491b272f461d9476018aada019fa366ddb07a6feece9340bb5b5ab64bdd\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by its id from the",
+        "binding control on spring-web-7.1.1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/springframework/http/server/observation/ServerRequestObservationContext$HeaderGetter.class changed it is not bound",
+        "14 jar(s) kept; changed classes found: 2"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 2,
+          "suites": [
+            "org.springframework.build.multirelease.MultiReleaseJarPluginTests",
+            "org.springframework.http.server.observation.ServerRequestObservationContextTests"
+          ],
+          "executed": 6,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-02-web/caller/cases/W02.json parent verification/setups/spring-02-web/out/W02/caller-runtime",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 188.161,
+      "cpuSeconds": 605.346,
+      "cpuThrottledSeconds": 279.677,
+      "peakMemoryBytes": 6142160896,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 192,
+        "bytes": 12215,
+        "sha256": "6852d3b6eb794a977e515156fdf7e763398c4a475db477e493a1ffc54db2faa7",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :spring-web:testFixturesClasses",
+        "> Task :spring-web:testFixturesJar",
+        "> Task :spring-webmvc:compileKotlin",
+        "> Task :spring-orm:compileJava",
+        "> Task :spring-orm:classes",
+        "> Task :spring-orm:jar",
+        "> Task :spring-webflux:compileKotlin",
+        "> Task :spring-webflux:compileJava",
+        "> Task :spring-webflux:classes",
+        "> Task :spring-webflux:jar",
+        "> Task :spring-webmvc:compileJava",
+        "> Task :spring-webmvc:classes",
+        "> Task :spring-webmvc:jar",
+        "> Task :spring-websocket:compileJava",
+        "> Task :spring-websocket:classes",
+        "> Task :spring-websocket:jar",
+        "> Task :spring-web:compileTestKotlin",
+        "> Task :spring-test:itlRuntimeClasspath",
+        "> Task :spring-test:compileKotlin",
+        "> Task :spring-web:compileTestJava",
+        "> Task :spring-web:testClasses",
+        "> Task :spring-test:compileJava",
+        "> Task :spring-test:classes",
+        "> Task :spring-test:jar",
+        "> Task :spring-web:test",
+        "",
+        "[Incubating] Problems report is available at: file:///srv/in-the-loop/proof-data/work/20261214-143000-spring-02-web-w02-caller-runtime-a023ea78/20261214-143000-spring-02-web-w02-caller-runtime-a023ea78.001.74e966/work/verification/setups/spring-02-web/out/W02/caller-runtime/.build-W02-parent-bazog2p",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 3m 2s",
+        "93 actionable tasks: 93 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"W02\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.18.17.jar\", \"sha256\": \"4d72f491b272f461d9476018aada019fa366ddb07a6feece9340bb5b5ab64bdd\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by its id from the",
+        "binding control on spring-web-7.1.1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/springframework/http/server/observation/ServerRequestObservationContext$HeaderGetter.class changed it is not bound",
+        "14 jar(s) kept; changed classes found: 2"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-02-web/caller/cases/W02.json transplant verification/setups/spring-02-web/out/W02/caller-runtime",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 178.454,
+      "cpuSeconds": 526.456,
+      "cpuThrottledSeconds": 131.231,
+      "peakMemoryBytes": 5445459968,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 156,
+        "bytes": 9648,
+        "sha256": "d801dc45115c60a2d430accdefe79efc2f85436b8ee99ceffa246fef381e6e4f",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :spring-tx:compileJava",
+        "> Task :spring-tx:classes",
+        "> Task :spring-tx:jar",
+        "> Task :spring-tx:compileTestFixturesKotlin NO-SOURCE",
+        "> Task :spring-messaging:compileKotlin",
+        "> Task :spring-tx:compileTestFixturesJava",
+        "> Task :spring-tx:testFixturesClasses",
+        "> Task :spring-tx:testFixturesJar",
+        "> Task :spring-web:compileKotlin",
+        "> Task :spring-messaging:compileJava",
+        "> Task :spring-messaging:classes",
+        "> Task :spring-messaging:jar",
+        "> Task :spring-messaging:compileTestFixturesKotlin NO-SOURCE",
+        "> Task :spring-messaging:compileTestFixturesJava NO-SOURCE",
+        "> Task :spring-messaging:testFixturesClasses UP-TO-DATE",
+        "> Task :spring-messaging:testFixturesJar",
+        "> Task :spring-web:compileJava",
+        "> Task :spring-web:classes",
+        "> Task :spring-web:jar",
+        "> Task :spring-web:compileTestFixturesKotlin NO-SOURCE",
+        "> Task :spring-web:compileTestFixturesJava",
+        "> Task :spring-web:testFixturesClasses",
+        "> Task :spring-web:testFixturesJar",
+        "> Task :spring-web:compileTestKotlin",
+        "> Task :spring-web:compileTestJava",
+        "> Task :spring-web:testClasses",
+        "> Task :spring-web:test",
+        "",
+        "[Incubating] Problems report is available at: file:///srv/in-the-loop/proof-data/work/20261214-143000-spring-02-web-w02-caller-runtime-a023ea78/20261214-143000-spring-02-web-w02-caller-runtime-a023ea78.001.74e966/work/verification/setups/spring-02-web/out/W02/caller-runtime/.build-W02-transplant-081",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 2m 53s",
+        "68 actionable tasks: 68 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"W02\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.18.17.jar\", \"sha256\": \"4d72f491b272f461d9476018aada019fa366ddb07a6feece9340bb5b5ab64bdd\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by its id from the"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/spring-02-web/out/W02/caller-runtime/tests-fix.json",
+      "change": "added",
+      "bytes": 1751,
+      "sha256": "df70f72a5c3787485fa8211f0cb55d66f6eef01ddd0681abed1ead21bf08b0d8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/spring-02-web/out/W02/caller-runtime/artifacts-fix.json",
+      "change": "added",
+      "bytes": 1164088,
+      "sha256": "d86f80b613fcf59ae78c4002e4796de8f45e925ed9d7dc35da6958047dfd7007",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/spring-02-web/out/W02/caller-runtime/tests-parent.json",
+      "change": "added",
+      "bytes": 1797,
+      "sha256": "342c03086c1b92b2bb4ecb715950bc9c65655ab10284fd272d68a0fc12ba5444",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/spring-02-web/out/W02/caller-runtime/artifacts-parent.json",
+      "change": "added",
+      "bytes": 1164091,
+      "sha256": "f5164fa08c033783b34ffd97d07ae35607e59c881d9c6b0b6893cbc571216823",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/spring-02-web/out/W02/caller-runtime/tests-transplant.json",
+      "change": "added",
+      "bytes": 1038,
+      "sha256": "a78af8cc1556dfd9a78a23de95c3e3352ecdc28c0b6bb81b9a4d66da41db71fe",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-14T17:00:54+00:00",
+    "applied": [
+      "verification/setups/spring-02-web/out/W02/caller-runtime/tests-fix.json",
+      "verification/setups/spring-02-web/out/W02/caller-runtime/artifacts-fix.json",
+      "verification/setups/spring-02-web/out/W02/caller-runtime/tests-parent.json",
+      "verification/setups/spring-02-web/out/W02/caller-runtime/artifacts-parent.json",
+      "verification/setups/spring-02-web/out/W02/caller-runtime/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "784a0f78412aab86c309834e813d02c2e3e5ef383933711b55e395464ed094bd",
+    "changesDiff": {
+      "bytes": 2351761,
+      "kept": "changes.diff.gz",
+      "how": "gzipped"
+    },
+    "disk": {
+      "resultBytes": 819200,
+      "retainedBytes": 3560960000
+    }
+  },
+  "attempt": {
+    "id": "20261214-143000-spring-02-web-w02-caller-runtime-a023ea78.001.74e966",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261214-143000-spring-02-web-w02-caller-runtime-a023ea78/001-74e966",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "673ab0c97e93df6ddfe6e556d8615019529ac5b0355f8e51b0faeb691cf6bb8a",
+      "view": "/srv/in-the-loop/proof-data/work/20261214-143000-spring-02-web-w02-caller-runtime-a023ea78/20261214-143000-spring-02-web-w02-caller-runtime-a023ea78.001.74e966/readiness/673ab0c97e93df6d",
+      "env": "SPRING02_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261214-143000-spring-02-web-w02-caller-runtime-a023ea78/20261214-143000-spring-02-web-w02-caller-runtime-a023ea78.001.74e966/readiness/673ab0c97e93df6d/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261214-143000-spring-02-web-w02-caller-runtime-a023ea78/20261214-143000-spring-02-web-w02-caller-runtime-a023ea78.001.74e966/readiness/673ab0c97e93df6d/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261214-143000-spring-02-web-w02-caller-runtime-a023ea78/20261214-143000-spring-02-web-w02-caller-runtime-a023ea78.001.74e966/readiness/673ab0c97e93df6d/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "992a9be69bfd5a84a262a46419eacd3515daa69b3bc3c30153a6e64fb7e4c427",
+      "receiptAt": "2026-12-14T16:46:44+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/spring-projects/spring-framework.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "verified": true,
+          "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "files": 454,
+          "bytes": 332654293
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261214-155723-resolve-673ab0c97e93-w02-builds-the-spri",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 24.4,
+  "declared": [
+    {
+      "path": "verification/setups/spring-02-web/out/W02/caller-runtime/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261214-143000-spring-02-web-w02-caller-runtime-a023ea78.001.74e966"
+    },
+    {
+      "path": "verification/setups/spring-02-web/out/W02/caller-runtime/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261214-143000-spring-02-web-w02-caller-runtime-a023ea78.001.74e966"
+    },
+    {
+      "path": "verification/setups/spring-02-web/out/W02/caller-runtime/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261214-143000-spring-02-web-w02-caller-runtime-a023ea78.001.74e966"
+    },
+    {
+      "path": "verification/setups/spring-02-web/out/W02/caller-runtime/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261214-143000-spring-02-web-w02-caller-runtime-a023ea78.001.74e966"
+    },
+    {
+      "path": "verification/setups/spring-02-web/out/W02/caller-runtime/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261214-143000-spring-02-web-w02-caller-runtime-a023ea78.001.74e966"
+    }
+  ],
+  "changesDiff": "changes.diff.gz",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 8338.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 586.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 24.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 560.4,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 1754.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 560.5
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": null,
+      "seenAt": "2026-12-14T15:58:03+00:00",
+      "admittedAt": "2026-12-14T16:48:58+00:00",
+      "startedAt": "2026-12-14T16:48:58+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 3055.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261214-155723-resolve-673ab0c97e93-w02-builds-the-spri for readiness 673ab0c97e93 has not finished",
+          "at": "2026-12-14T15:58:07+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261214T165844Z-590850b9126be63c",
+      "outputs": "20261214T165844Z-7506956732f64aad",
+      "diff": "20261214T165844Z-870991733f6986cb"
+    }
+  },
+  "storage": {
+    "allocation": "20261214-143000-spring-02-web-w02-caller-runtime-a023ea78.001.74e966",
+    "generation": "6a2b7e0721276ffc30163748247c081a",
+    "access": "ordinary",
+    "review": {
+      "members": 41,
+      "bytes": 2380781,
+      "allocation": "4be07e7538733d1a1f6be6054101cf6d",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 276087595008,
+    "peakBytes": 5330132992,
+    "endBytes": 3560927232,
+    "retainedBytes": 3560927232,
+    "samples": 27,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 5330112512,
+        "bytes": 3560906752,
+        "inodes": 145448
+      }
+    }
+  }
+}
