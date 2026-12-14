@@ -101,10 +101,14 @@ class Authority:
         )
 
     @contextlib.contextmanager
-    def effect_lock(self, *, exclusive=False):
+    def effect_lock(self, *, exclusive=False, wait=True):
         self.directory.mkdir(parents=True, exist_ok=True, mode=0o700)
         with (self.directory / "effects.lock").open("ab") as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH)
+            mode = fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH
+            try:
+                fcntl.flock(lock, mode if wait else mode | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise WriterError("a writer worker is active. Retry stranded leases once workers are idle") from None
             yield
 
     @contextlib.contextmanager

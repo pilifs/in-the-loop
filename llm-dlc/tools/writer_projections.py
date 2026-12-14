@@ -352,7 +352,7 @@ def render(services, authority, event):
             if files is None:
                 return {"state": "not-applicable", "revision": before}
         elif name == "metrics":
-            with preparation(authority.root, [before], full=False, sparse=sparse) as folder:
+            with preparation(authority.root, [before], full=False, sparse=sparse, abandon=True) as folder:
                 # The loop rollup needs result metadata, never the job outputs.
                 paths = authority.call("ls-tree", "-rz", "--name-only", before, "--", "verification/results")
                 results = [

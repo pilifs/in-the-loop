@@ -13,25 +13,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-14T14:07:13.904Z",
-  "duration_seconds": 1376484,
+  "ended": "2026-12-14T14:12:39.752Z",
+  "duration_seconds": 1376810,
   "stats": {
-    "turns": 90,
-    "api_calls": 4227,
-    "tool_calls": 8514,
+    "turns": 91,
+    "api_calls": 4235,
+    "tool_calls": 8528,
     "tool_errors": 206,
     "compactions": 10,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 10276385,
-      "output_tokens": 1763034,
-      "cache_read_input_tokens": 1258565376,
+      "input_tokens": 10282891,
+      "output_tokens": 1764580,
+      "cache_read_input_tokens": 1260698496,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 4347,
-    "exec": 3930,
+    "Bash": 4353,
+    "exec": 3938,
     "wait": 164,
     "apply_patch": 48,
     "sleep": 10,
@@ -42,8 +42,6 @@
     "spawn_agent": 1
   },
   "files_touched": [
-    "llm-dlc/tools/redaction_rules.py",
-    "llm-dlc/tools/test_performance.py",
     "~/.cache/in-the-loop/advisor/product-notes-2026-12-02.md",
     "~/code/in-the-loop-junit6281-contract/verification/experiments/java-pr-fast-follow/audit.py",
     "~/code/in-the-loop-junit6281-contract/verification/findings.md",
@@ -74,6 +72,8 @@
     "~/code/in-the-loop-workflow-replay/verification/replay/workflow-corpus.json",
     "~/code/in-the-loop-workflow-state/llm-dlc/tools/sync.py",
     "~/code/in-the-loop-workflow-state/llm-dlc/tools/test_performance.py",
+    "~/code/in-the-loop/llm-dlc/tools/redaction_rules.py",
+    "~/code/in-the-loop/llm-dlc/tools/test_performance.py",
     "~/code/scripts/analysis/formal-verification-product-opportunities-2026-12-04.md",
     "~/code/scripts/analysis/in-the-loop-promotion-log-throughput-brief.md",
     "~/code/scripts/analysis/in-the-loop-proof-storage-lifecycle-brief.md",
@@ -224,24 +224,24 @@
     {
       "index": 10,
       "started": "2026-12-14T13:35:47.220Z",
-      "ended": "2026-12-14T14:07:13.904Z",
-      "turns": 0,
-      "api_calls": 200,
+      "ended": "2026-12-14T14:12:39.752Z",
+      "turns": 1,
+      "api_calls": 208,
       "usage": {
-        "input_tokens": 215606,
-        "output_tokens": 58452,
-        "cache_read_input_tokens": 36679552,
+        "input_tokens": 222112,
+        "output_tokens": 59998,
+        "cache_read_input_tokens": 38812672,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 263130
+      "peak_context_tokens": 271023
     }
   ],
   "log": {
-    "sha256": "70214822c93c0f735f403bf748e14b15f791a8b681d1622d79ecbb5decde42e4",
-    "bytes": 47020517,
-    "lines": 31914,
+    "sha256": "8908da68fc413f1fa5d3b5fe4e9f59490c69dd20c96831f68a58870cb03638db",
+    "bytes": 47081610,
+    "lines": 31977,
     "gzip_bytes": null,
-    "cutId": "9c34495bd6666ddf9d0697b98ca326502757cbb876e82b3e0bf9b6103c1e280c",
+    "cutId": "70de1160409c0bc26219f06c874a12e2cf0b01027201623608423c0312ffe922",
     "generation": 1,
     "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec"
   },
@@ -7208,12 +7208,36 @@
       "log_sha256": "e418f8e6b24cd3be2d16bca028356577bc2ccde17f57eecd5d5b10645885e7a9"
     },
     {
+      "change_id": "msqmukmvzvutxqnvnlokswmtmukmynst",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Protect writer submissions, job receipts and live reservations",
+      "body": "Review the unblock changes against interrupted collection and overlapping controllers. Limit manual head cleanup to unpinned empty leaves, retain blocked output, and rebase identical edits directly. Replace a pending command atomically and keep a later leg's capacity when an earlier completion repeats. Renew live deliveries and fence retries against active workers.\n\nHold staged jobs through admission of the exact receipt, including older assembly attempts. Recover an interrupted release and preserve per-path source history when a merge resolves the job file. Brief 21 now distinguishes authored findings from derived files and requires controls for recovery, capture consistency and review ownership.\n\nVerified on the combined private line with the 137 changed Python suites, retries disabled, cost lint and the retirement check. In isolated repositories, exercised stale, blocked and interrupted work, lease expiry, delayed completion, mismatched admission and a full archive. Compared 40 batched job sources to direct Git history.",
+      "log_sha256": "3313729627d728ca000c1acbca2d843776a9fa7e7ef39e6dd8475f3c7b7fff8c"
+    },
+    {
+      "change_id": "zourzyuwvvnotvozymxulwromznzttoo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Prepare the reviewed writer fixes on the current integration line",
+      "body": "Join the writer unblock and its review with the Spring job receipts, metrics and viewer changes through a8353e4546b7. The merge is clean. Both additions to the architecture and test inventory survived, and the other files match their respective parents.\n\nThe 137 writer and pipeline suites passed before the merge. All 27 affected suites for incoming work and seven for the later viewer and metrics updates passed without retries. Checked parent bindings, the test inventory and the retirement register.",
+      "log_sha256": "55596fcfa0785cb2f080b4f9b9e0f9b67040dd83c98ec7cf9d223972d602db8d"
+    },
+    {
       "change_id": "olvkvqmzrmroxvwzwrwuuwyyxotzsrwq",
       "commit_id": null,
       "immutable": false,
       "summary": "Record the watcher’s decisions and queue log for spring-01-core",
       "body": "Record the watcher’s progress on the single-agent run spring-01-core before landing its work.",
       "log_sha256": "70214822c93c0f735f403bf748e14b15f791a8b681d1622d79ecbb5decde42e4"
+    },
+    {
+      "change_id": "xupnmsysonrvtkvtktqmksrsntsxwsqm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refresh the reviewed writer merge on the current integration line",
+      "body": "Preserve the Spring and viewer work through 534f2fb125d8 and the reviewed writer changes. The only conflict was the producer session manifest. The writer combines both parents with cut retention enabled. The merged test inventory passes lint, the manifest union was checked against both parent sets, and the incoming changed-test selection is running.",
+      "log_sha256": "8908da68fc413f1fa5d3b5fe4e9f59490c69dd20c96831f68a58870cb03638db"
     }
   ],
   "logs": {
@@ -7598,6 +7622,15 @@
       "gzip_bytes": 1566046,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/3285ad07bfb2156f5ec49022a7f612a3400493156e97d2846a1e6a5afe9bb5ad.jsonl.gz"
     },
+    "3313729627d728ca000c1acbca2d843776a9fa7e7ef39e6dd8475f3c7b7fff8c": {
+      "bytes": 46885746,
+      "lines": 31660,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "542c30b3c24df4d5813403c5cf2521798628472df85d670131efba8d93f42617",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
     "3383739e14f603db2a47c9941f4d965bbe11ea896ac2b153ece2d4e31d7b8ea3": {
       "bytes": 39159241,
       "lines": 17712,
@@ -7814,6 +7847,15 @@
       "gzip_bytes": 1951711,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/5467ad0cd266a4bce5268650ce78464958eedb05bde70a9dbb5f648814bd7397.jsonl.gz"
     },
+    "55596fcfa0785cb2f080b4f9b9e0f9b67040dd83c98ec7cf9d223972d602db8d": {
+      "bytes": 46996601,
+      "lines": 31874,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a024a24caef12ad0392310902b50d7a9462b65cef095dd9e8342ada16c89998c",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
     "56e8f1a2493df295f637c7e375c7476bc9e713beaf6751bb4280e2164c75d19c": {
       "bytes": 10365006,
       "lines": 5134,
@@ -8029,6 +8071,15 @@
       "lines": 4294,
       "gzip_bytes": 1651579,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/6d7b6763e3ac5402aea98e5995b793cb4f6928efed80421411ba8df66d78b9fe.jsonl.gz"
+    },
+    "70214822c93c0f735f403bf748e14b15f791a8b681d1622d79ecbb5decde42e4": {
+      "bytes": 47020517,
+      "lines": 31914,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "9c34495bd6666ddf9d0697b98ca326502757cbb876e82b3e0bf9b6103c1e280c",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
     },
     "70e13fb66eeb3e037909c2f53c94f8fa4038123142502e76d7edc25eca1bd97b": {
       "bytes": 19677958,
@@ -9173,6 +9224,15 @@
       "gzip_bytes": 9507103,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/e28fa51899b2d84e2bc1d8442b9c0163c5a8da38f147e1ee29342bfb8bedacb7.jsonl.gz"
     },
+    "e418f8e6b24cd3be2d16bca028356577bc2ccde17f57eecd5d5b10645885e7a9": {
+      "bytes": 44193611,
+      "lines": 30219,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "815c4c171491beb575cce3cb84551e0851a578d7bfe85ad668b15e28800868b7",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
     "e41de3e0c2b172b8891f1a7216a6f31e1ca42e437b9803ac2a0a4afa593a096c": {
       "bytes": 52729308,
       "lines": 24782,
@@ -9384,29 +9444,20 @@
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/fe3da14439e1bcc1d77c67ac30ebac5f0b4871c6234596dcc14307204fff5bf6.jsonl.gz"
     },
     "ff6bfd8be86cb00017a9db4f340f57cddc2eec534f38036d7cfaf7248061d775": {
-      "url": null,
       "bytes": 44165834,
       "lines": 30169,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "b71b9f297235b1e689046bbb584f315a4b1f1172d9a4a9fb85f218df88ce01b7",
       "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
       "generation": 1
     },
-    "e418f8e6b24cd3be2d16bca028356577bc2ccde17f57eecd5d5b10645885e7a9": {
+    "8908da68fc413f1fa5d3b5fe4e9f59490c69dd20c96831f68a58870cb03638db": {
       "url": null,
-      "bytes": 44193611,
-      "lines": 30219,
+      "bytes": 47081610,
+      "lines": 31977,
       "gzip_bytes": null,
-      "cutId": "815c4c171491beb575cce3cb84551e0851a578d7bfe85ad668b15e28800868b7",
-      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
-      "generation": 1
-    },
-    "70214822c93c0f735f403bf748e14b15f791a8b681d1622d79ecbb5decde42e4": {
-      "url": null,
-      "bytes": 47020517,
-      "lines": 31914,
-      "gzip_bytes": null,
-      "cutId": "9c34495bd6666ddf9d0697b98ca326502757cbb876e82b3e0bf9b6103c1e280c",
+      "cutId": "70de1160409c0bc26219f06c874a12e2cf0b01027201623608423c0312ffe922",
       "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
       "generation": 1
     }

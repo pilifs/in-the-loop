@@ -342,13 +342,21 @@ verifies its ancestry and fills missing rows while retaining completed receipts 
 An uninitialized checkout can inspect its status before restoring a private backup. [Delivery ledger](llm-dlc/tools/writer_ledger.py)
 
 With a writer baseline installed, `sync.py commit` prepares the selected files beside the working copy in
-an empty sparse jj workspace. An ordinary private phase retains its candidate and its watcher admits that
-phase. The integration workspace follows the admitted SHA. The watcher can report a pending checkout refresh
-separately from an accepted submission. [Commit preparation](llm-dlc/tools/writer_commit.py) · [Watcher landing](llm-dlc/tools/writer_workspace.py)
+an empty sparse jj workspace. Creation takes the integration lock. The writer forgets the workspace
+without snapshotting other edits and discards its own temporary renders and stale merge candidates.
+A blocked candidate remains available for recovery. An ordinary private phase retains its candidate
+and its watcher admits that phase. After admission, including through `writer submit` and `writer resume`,
+the integration checkout rebases matching edits directly. Differing edits leave a pending refresh
+on the receipt. `sync.py writer prune-heads [--dry-run]` only targets unpinned, empty, undescribed
+single-parent heads outside the canonical ancestry, workspaces and named refs.
+[Commit preparation](llm-dlc/tools/writer_commit.py) · [Watcher landing](llm-dlc/tools/writer_workspace.py)
 
 A producer reports `prepared` and pending integrity checks until admission. The canonical receipt records
 the checked range and binding count, or that the candidate was already reachable. The watcher can run
-`sync.py writer serve maintenance` independently to drain local projections, notifications and private transfers.
+`sync.py writer serve maintenance` independently to drain local projections, notifications and private
+transfers. Workers renew leases during long deliveries and release interrupted leases by token. After 20 consecutive non-transient failures the
+worker records a blocked delivery. Operators can retry one delivery and rescue a stranded lease once
+workers are idle. [Delivery worker](llm-dlc/tools/writer_effects.py)
 
 The capture store seals normalized, redacted records under the archive root. A cut names their order, source
 offsets, stream generation, policy and the uncompressed SHA-256. The private-transfer consumer assembles the
@@ -371,7 +379,10 @@ existing atomic main/tag and inventory gate to finish. A verified served digest 
 public rendition. A withdrawal fences subsequent transfers and requires deletion and CDN purge readback.
 An operator can inspect a command, its individual deliveries or the trace at one revision. [Remote effects](llm-dlc/tools/writer_publication.py)
 
-The collector binds a job to its result digest on the admitted ancestry. A result held by another head awaits
+The keeper retains the staged result until the writer line holds the same receipt bytes. A restart
+can finish the release after admission. The pipeline caches result IDs by immutable head and resolves
+write-once job paths together. Paths changed more than once use their own Git history, including merge
+resolutions. A result held by another head awaits
 collection. The review worker retains the registration, plan, original receipts and renderer version. It verifies
 every generated file and installs the complete review through one scoped writer transaction. Its logical submission
 recovers an acknowledgement lost after that transaction. Independent consumers render the candidate register,
@@ -387,7 +398,10 @@ The writer records its owning brief, domain run and generation on each prepared 
 watcher's `domain-land` step admits that work, including when a later submission contains it as an ancestor.
 The review ticket binds the domain's completion receipt, admitted starting revision and exact unlanded
 head. Independent maintenance commits can advance the integration line while the reviewer works.
-Private continuations retain the admitted base and pin their workspace head. A detached controller
+Private continuations keep their admitted base and pin their workspace head, including setup phases with
+unlanded progress. The ledger replaces an unreserved launch with changed inputs and cancels the old command
+in one transaction. A reservation taken during preparation prevents the replacement. Completion releases only
+the selected leg's capacity. An ambiguous spawn retains capacity until reconciled. A detached controller
 identifies its reservation so a delayed process cannot claim a later attempt. The watcher's
 `single_run.py stop RUN` can reconcile a dead controller or cancel an unacknowledged reservation.
 The queue retries a known transient failure once before a launch reservation. An unconfirmed reservation

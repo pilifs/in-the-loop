@@ -146,6 +146,12 @@ class TheQueueOfManyWorkspaces(unittest.TestCase):
         def git(*args, check=True, binary=False):
             if args[0] == "ls-tree":
                 return mock.Mock(stdout="\n".join(files[args[3]]) + "\n", returncode=0)
+            if args[0] == "log" and "--full-history" in args:
+                self.assertTrue(binary)
+                rev = args[-3]
+                looked_up.append((rev, "batch"))
+                return mock.Mock(stdout=("@c0ffee\0Queue it\n\0\0\n" + "\0".join(files[rev]) + "\0").encode(),
+                                 returncode=0)
             if args[0] == "log":
                 looked_up.append((args[3], args[5]))
                 return mock.Mock(stdout="c0ffee\nQueue it\n", returncode=0)
@@ -161,7 +167,7 @@ class TheQueueOfManyWorkspaces(unittest.TestCase):
             jobs = pipeline.queued_jobs(["first", "second"], lambda job_id: True, [])
         self.assertEqual([j["id"] for j, _, _ in jobs], ["20261204-100000-a", "20261204-100001-b", "20261204-100002-c"])
         self.assertEqual([c for c, _ in read], ["first", "first", "second"])              # three reads, not five
-        self.assertEqual([c for c, _ in looked_up], ["first", "first", "second"])         # three git processes, not five
+        self.assertEqual(looked_up, [("first", "batch"), ("second", files["second"][-1])])
         self.assertEqual(read[-1][1], files["second"][-1])
 
 
