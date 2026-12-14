@@ -179,6 +179,7 @@ import io
 import json
 import os
 import re
+import sqlite3
 import subprocess
 import sys
 import time
@@ -520,9 +521,39 @@ def lane(data: dict) -> list[dict]:
     return [e for e in live if e in out]
 
 
+def _watcher_landing_active(root: Path, entry: dict) -> bool:
+    """Whether an entry's active, unlanded domain run froze watcherLanding=True (so review-start stays required)."""
+    domain = (entry.get("runs") or {}).get("domain")
+    if (not domain or entry.get("project") or entry.get("state") not in ("domain", "review")
+            or "domain-land" in entry.get("done", ())):
+        return False
+    if (entry.get("ranWith") or {}).get("domain", {}).get("watcherLanding"):
+        return True
+    try:
+        record = single_run.Run(root, domain).read()
+    except single_run.Problem:
+        return False
+    return bool((record.get("queue") or {}).get("watcherLanding")) and not record.get("landed")
+
+
+def _review_run_name(entry: dict) -> str:
+    if existing := (entry.get("runs") or {}).get("review"):
+        return existing
+    generation = entry.get("generation") or 0
+    if not generation:
+        return f"{entry['name']}-review"
+    suffix = (
+        f"g{generation}"
+        if isinstance(generation, int)
+        else re.sub(r"[^a-z0-9-]+", "-", str(generation).lower()).strip("-")
+    )
+    return f"{entry['name']}-{suffix}-review" if suffix else f"{entry['name']}-review"
+
+
 def due_run(root: Path, data: dict, entry: dict) -> tuple[str | None, str | None]:
     """The run of the phase an entry is in the middle of (started, not landed), and how it stands; (None, None) else."""
-    due = next((n for n in steps_of(effective(data, entry)) if n not in entry["done"]), None)
+    due = next((n for n in steps_of(effective(data, entry), review_required=_watcher_landing_active(root, entry))
+                if n not in entry["done"]), None)
     if not due:
         return None, None
     if due == "review-start":
@@ -2040,14 +2071,15 @@ def launch_review(root, authority, run, *args):
     try:
         return run_tool(root, "review", run, *args)
     except (TimeoutError, BlockingIOError, ConnectionError):
-        if (run_state(root, run) != "none" or review_launch_state(authority, run) not in (None, "recorded", "preparing")):
+        if (run_state(root, run) != "none"
+                or review_launch_state(authority, run) not in (None, "recorded", "preparing", "cancelled")):
             raise
         return run_tool(root, "review", run, *args)
 
 
 def _start_review_step(root: Path, data: dict, entry: dict, s: dict, finished: bool) -> dict | None:
     """Keep a failed launch at review-start. Once started, the review's findings remain advisory."""
-    from writer_workspace import configured
+    from writer_workspace import LINE as WRITER_LINE, configured
 
     domain_run = (entry.get("runs") or {}).get("domain")
     if not domain_run:
@@ -2059,14 +2091,15 @@ def _start_review_step(root: Path, data: dict, entry: dict, s: dict, finished: b
         return {"stopped": domain_run, "next": f"if {domain_run} has finished, `brief_queue.py next --finished`; if it only waits on "
                                                f"its jobs, `single_run.py jobs {domain_run}` and then `single_run.py start {domain_run}`"}
 
-    run = entry["runs"].get("review") or f"{entry['name']}-review"
+    run = _review_run_name(entry)
     authority = configured(root)
 
     def pending(reason, *, reconcile=False):
         note = {"status": "pending", "domain": domain_run, "reason": reason, "at": now()}
         queue_state.update_entry(entry, reviewNote=note)
         log(root, "review-pending", entry["name"], domainRun=domain_run, why=reason)
-        next_step = (f"Reconcile the existing launch for {run} before continuing" if reconcile else
+        next_step = (f"Reconcile the existing launch for {run} (`single_run.py stop {run}` if not running) before continuing"
+                     if reconcile else
                      f"Retry with `brief_queue.py next --finished {domain_run}` or explicitly waive with "
                      f"`brief_queue.py waive-review {domain_run} --reason TEXT`")
         return {"reviewPending": domain_run, "reason": reason, "next": next_step}
@@ -2108,25 +2141,38 @@ def _start_review_step(root: Path, data: dict, entry: dict, s: dict, finished: b
         Path(domain_data["folder"]) if domain_data.get("folder") else None)
     if not workspace or folder is None or not folder.is_dir():
         return pending("domain run has no workspace to review before landing")
-    try:
-        if landing.merged_in(root, workspace):
-            return skip("no unlanded commits in workspace")
-    except (run_common.Problem, OSError):
-        pass
     if dirty := _uncommitted_files(folder):
         shown_files = ", ".join(dirty[:5]) + (f", +{len(dirty) - 5} more" if len(dirty) > 5 else "")
         return pending(f"workspace has uncommitted edits from {domain_run} ({shown_files})")
-
-    # Respect queue hold or family park only once we are actually ready to start a fixer run.
-    if data.get("hold") or families.park_hold(data):
-        return {"_held": True}
+    try:
+        parents = run_common.working_parents(folder)
+    except (run_common.Problem, OSError) as exc:
+        return pending(f"domain workspace could not be read ({recordable(root, str(exc))[:200]})")
+    if len(parents) != 1:
+        return pending(f"domain workspace has {len(parents)} parents; expected a single commit before review")
+    if authority and (tip := authority.ref(WRITER_LINE)):
+        if authority.ancestor(parents[0], tip):
+            return skip("no unlanded commits in workspace")
+    else:
+        try:
+            if landing.merged_in(root, workspace):
+                return skip("no unlanded commits in workspace")
+        except (run_common.Problem, OSError):
+            pass
 
     note = entry.get("reviewNote") or {}
     if note.get("status") == "waived":
         if (note.get("domain") != domain_run or note.get("generation") != (entry.get("generation") or 0)
-                or note.get("head") != run_common.working_parents(folder)):
+                or note.get("head") != parents):
             return pending("review waiver no longer matches the domain work")
         return None
+
+    if s.get("review", "none") == "none":
+        return pending("review was disabled after domain-start; re-enable review or waive with `brief_queue.py waive-review`")
+
+    # Respect queue hold or family park only once we are actually ready to start a fixer run.
+    if data.get("hold") or families.park_hold(data):
+        return {"_held": True}
 
     try:
         base_s, origin = resolved(data, entry)
@@ -2167,8 +2213,9 @@ def _start_review_step(root: Path, data: dict, entry: dict, s: dict, finished: b
                        "--client", rev_s["reviewClient"], "--model", rev_s["review"], "--effort", rev_s["reviewEffort"],
                        *common, *own, *(["--session", session] if session else []), *first_compact)
         if out.get("state") in ("launch_unknown", "cancelled") or run_state(root, run) == "none":
-            return pending("review launch has no confirmed run")
-    except (Problem, OSError, ValueError) as exc:
+            reserved = review_launch_state(authority, run) in ("launching", "launch_unknown", "started", "completed")
+            return pending("review launch has no confirmed run", reconcile=reserved)
+    except (Problem, OSError, ValueError, sqlite3.Error) as exc:
         why = recordable(root, str(exc))[:400]
         reserved = review_launch_state(authority, run) in ("launching", "launch_unknown", "started", "completed")
         return pending(f"review agent could not start ({why})", reconcile=reserved)
@@ -2797,14 +2844,15 @@ def generated_settings(entry: dict) -> dict:
     return own
 
 
-def steps_of(s: dict) -> tuple[str, ...]:
+def steps_of(s: dict, *, review_required: bool = False) -> tuple[str, ...]:
     """A list of pull requests is done once its brief is written, landed, checked and queued (and develop has it);
     a brief has its setup phase, if any, its domain run, and its pre-landing review phase when configured."""
     if s.get("proofMode") == brief_batch.MODE:
         return tuple(f"{stage}-{edge}" for stage in brief_batch.STAGES for edge in ("start", "land"))
     if s["generate"] != "none":
         return STEPS_GENERATE + ("checkpoint",)
-    domain = ("domain-start", "review-start", "domain-land", "checkpoint", "cleanup") if s.get("review", "none") != "none" else STEPS_DOMAIN
+    domain = (("domain-start", "review-start", "domain-land", "checkpoint", "cleanup")
+              if (review_required or s.get("review", "none") != "none") else STEPS_DOMAIN)
     return (STEPS_SETUP if s["setup"] != "none" else ()) + domain
 
 
@@ -3552,7 +3600,7 @@ def next_steps(root: Path, finished: bool, carried: dict | None = None, *, ackno
                     and "domain-land" not in entry["done"] and not entry["runs"].get("review")
                     and (entry.get("reviewNote") or {}).get("status") in ("warning", "waived")):
                 queue_state.transition(entry, "retry-review", "queue", "recheck unstarted review before landing")
-            todo = [n for n in steps_of(s) if n not in entry["done"]]
+            todo = [n for n in steps_of(s, review_required=_watcher_landing_active(root, entry)) if n not in entry["done"]]
             stop = None
             for name in todo:
                 if name in entry["done"]:
@@ -3734,7 +3782,7 @@ def said_moves(root: Path, report: dict) -> None:
 def progress(root: Path, s: dict, entry: dict) -> str:
     """What the queue has done for an entry that has begun, in a line: its runs and the step that is due."""
     runs = ", ".join(f"{kind} run {name} ({run_state(root, name)})" for kind, name in (entry.get("runs") or {}).items())
-    due = next((n for n in steps_of(s) if n not in entry["done"]), None)
+    due = next((n for n in steps_of(s, review_required=_watcher_landing_active(root, entry)) if n not in entry["done"]), None)
     return (f"started: {runs or 'no run yet'}; next step {due or '-'}"
             + (f"; PROBLEM {entry['problem']}" if entry.get("problem") else ""))
 
@@ -3814,7 +3862,7 @@ def describe(root: Path) -> dict:
         # What each phase's run cost by its own turns, each turn once (session_costs.py): never a session's total.
         costs = {k: {"usd": c["usd"], "turns": c["turns"], **({"unknownTurns": c["unknownTurns"]} if c["unknownTurns"] else {})}
                  for k, v in e.get("runs", {}).items() if (c := single_run.session_costs.spent(single_run.Run(root, v).dir))}
-        due = queue_state.next_step(e, steps_of(s))
+        due = queue_state.next_step(e, steps_of(s, review_required=_watcher_landing_active(root, e)))
         rows.append({"name": e["name"], "workflow": workflow_name(e), "state": e["state"], "source": e["source"], "runs": runs, "nextStep": due,
                      **({"briefPhases": batch_queue.state(sys.modules[__name__], root, e)} if e.get("wholeBrief") else {}),
                      **({"jobObservations": e["jobObservations"]} if e.get("jobObservations") else {}),
@@ -4751,6 +4799,8 @@ def cli_set(root: Path, args: argparse.Namespace):
                           f"`client={over['client']}` would have {over['client']} continue it: a session is continued by "
                           f"the client that keeps it. Its model and effort can be changed; another client works it in a "
                           f"new round, on a position that names that client")
+        if over.get("review") == "none" and _watcher_landing_active(root, e):
+            raise Problem("review is pinned by the active domain run; waive it with `brief_queue.py waive-review` instead of setting review=none")
         queue_state.settings_of(e).update(over)
         for (phase_, field_), key_ in rounds.SETTING_KEYS.items():
             # A member's resolved settings are what it starts with (proof_line.admit): a change made here is
@@ -5165,16 +5215,22 @@ def cli_waive_review(root: Path, args: argparse.Namespace):
                 or (entry.get("reviewNote") or {}).get("status") != "pending"
                 or (entry.get("reviewNote") or {}).get("domain") != args.run):
             raise Problem("only a pending, unstarted review may be waived")
-        run = entry["name"] + "-review"
+        run = _review_run_name(entry)
         if (entry["runs"].get("review") or run_state(root, run) != "none" or run_state(root, args.run) != "stopped"
                 or review_launch_state(authority, run) not in (None, "recorded", "preparing", "cancelled")):
             raise Problem("a review with a launch reservation cannot be waived")
         domain = single_run.Run(root, args.run).read()
         folder = run_common.workspaces(root).get(domain.get("workspace"))
-        if not folder or domain.get("landed"):
+        if not folder or not folder.is_dir() or domain.get("landed"):
             raise Problem("a review waiver needs the unlanded domain workspace")
+        if dirty := _uncommitted_files(folder):
+            shown_files = ", ".join(dirty[:5]) + (f", +{len(dirty) - 5} more" if len(dirty) > 5 else "")
+            raise Problem(f"cannot waive review while workspace has uncommitted edits ({shown_files})")
+        parents = run_common.working_parents(folder)
+        if len(parents) != 1:
+            raise Problem(f"cannot waive review for a workspace with {len(parents)} parents; expected a single commit")
         note = {"status": "waived", "domain": args.run, "generation": entry.get("generation") or 0,
-                "head": run_common.working_parents(folder), "by": who(), "at": now(),
+                "head": parents, "by": who(), "at": now(),
                 "reason": recordable(root, args.reason.strip())}
         queue_state.update_entry(entry, reviewNote=note)
         log(root, "review-waived", entry["name"], domainRun=args.run, why=note["reason"], head=note["head"])

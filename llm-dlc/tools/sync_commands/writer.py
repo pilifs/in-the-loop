@@ -34,16 +34,25 @@ def check_owners(authority, expected, candidate, phase=None):
 
     if not authority.ancestor(expected, candidate):
         return
-    for revision in authority.call("rev-list", candidate, "--not", expected).decode().splitlines():
-        pins = authority.call("for-each-ref", "--format=%(objectname)", PREFIX + "candidates/" + revision + "/")
-        for oid in pins.decode().splitlines():
-            owner = authority.read(oid)[0].get("phase")
-            if not owner:
-                continue
-            if "domain" in owner and owner != phase:
-                raise WriterError("this candidate contains reviewed work reserved for its watcher's queue landing")
-            if not phase or ("domain" in phase and "domain" not in owner):
-                raise WriterError("this candidate contains a proof phase that needs its watcher's scoped landing")
+    revisions = authority.call("rev-list", candidate, "--not", expected).decode().splitlines()
+    if not revisions:
+        return
+    oids = []
+    for start in range(0, len(revisions), 200):
+        patterns = [PREFIX + "candidates/" + rev + "/" for rev in revisions[start : start + 200]]
+        oids.extend(authority.call("for-each-ref", "--format=%(objectname)", *patterns).decode().splitlines())
+    seen = set()
+    for oid in oids:
+        if oid in seen:
+            continue
+        seen.add(oid)
+        owner = authority.read(oid)[0].get("phase")
+        if not owner:
+            continue
+        if "domain" in owner and owner != phase:
+            raise WriterError("this candidate contains reviewed work reserved for its watcher's queue landing")
+        if not phase or ("domain" in phase and "domain" not in owner):
+            raise WriterError("this candidate contains a proof phase that needs its watcher's scoped landing")
 
 
 def submit(
@@ -202,9 +211,11 @@ def run(services: Services, argv: list[str]) -> int:
                 services, writer, full_sha(args.base), args.repository, args.binding_index
             )
         elif args.action in ("submit", "resume"):
+            import queue_state
             from writer_workspace import private_phase
 
-            if private_phase(writer.root):
+            integration = queue_state.watcher_root(writer.root).resolve() == writer.root.resolve()
+            if not integration and private_phase(writer.root):
                 raise WriterError("a private phase submits through its watcher's scoped landing")
             if args.action == "submit":
                 result = submit(

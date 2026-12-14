@@ -199,8 +199,11 @@ def land(run, workspace, message, authority):
     folder = run_common.workspaces(root).get(workspace)
     if not folder:
         raise run_common.Problem(f"unknown producer workspace {workspace}")
-    incoming = jj(folder, "log", "--no-graph", "-r", "@-", "-T", "commit_id")
-    source_change = jj(folder, "log", "--no-graph", "-r", "@-", "-T", "change_id")
+    parents = run_common.working_parents(folder)
+    if len(parents) != 1:
+        raise run_common.Problem(f"producer workspace {workspace} has {len(parents)} parents; expected a single commit to land")
+    incoming = parents[0]
+    source_change = jj(folder, "log", "--no-graph", "-r", incoming, "-T", "change_id")
     name = getattr(run, "name", None) or run.dir.name
     generation = (run.read().get("scope") or {}).get("generation") or len(run.read().get("legs") or [])
     submission = f"land/{name}/{generation}/{source_change}"

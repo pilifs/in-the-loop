@@ -132,6 +132,7 @@ import os
 import re
 import shlex
 import signal
+import sqlite3
 import subprocess
 import sys
 import time
@@ -529,8 +530,10 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
             reply = writer_runs.drive(sync.services(),authority,cmd)
             print(json.dumps(reply))
             return 1 if reply.get("state")=="launch_unknown" else 0
-        except (OSError,ValueError) as exc:
-            if (extra or {}).get("review") and isinstance(exc, (TimeoutError, BlockingIOError, ConnectionError)):
+        except (OSError, ValueError, sqlite3.Error) as exc:
+            if (extra or {}).get("review") and isinstance(
+                exc, (TimeoutError, BlockingIOError, ConnectionError, sqlite3.OperationalError)
+            ):
                 print(f"temporary review launch failure: {exc}", file=sys.stderr)
                 return os.EX_TEMPFAIL
             raise Problem(str(exc)) from exc
@@ -554,7 +557,8 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
     workspace_began = time.time()
     is_review = bool((extra or {}).get("review") or data.get("review"))
     selected_parent = ticket[1]["payload"]["parent"] if ticket else None
-    folder, made = ((workspace_folder(run, workspace, None if is_review else selected_parent) if ticket else workspace_folder(run, workspace))
+    private_head = ticket[1]["payload"].get("privateHead") if ticket else None
+    folder, made = ((workspace_folder(run, workspace, None if (is_review or private_head) else selected_parent) if ticket else workspace_folder(run, workspace))
                     if workspace else (run.root, False))
     workspace_seconds = time.time() - workspace_began
     claimed, narrowed, prompt, given = claim_start_scope(run, folder, workspace, data, new, extra, prompt, given)
@@ -565,6 +569,9 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
         if review := ticket[1]["payload"].get("review"):
             import writer_runs
             writer_runs.check_review_workspace(ticket[0], folder, review)
+        elif private_head:
+            if parents != [private_head] or not landing.is_ancestor(run.root, selected_parent, private_head):
+                raise Problem("the private workspace changed since the continuation head was selected")
         elif is_review:
             if not parents or not landing.is_ancestor(run.root, selected_parent, parents[0]):
                 raise Problem("the review workspace does not descend from the authorized parent")
@@ -1545,12 +1552,18 @@ def cmd_cycles(run: Run, line: str) -> int:
 
 def cmd_stop(run: Run, now: bool) -> int:
     from writer_workspace import configured
+    reconciled = None
     if authority := configured(run.root):
         import writer_runs
-        writer_runs.stop(authority,run)
+        reconciled = writer_runs.stop(authority, run)
     loop = run.read().get("loop") or {}
     if not run.running():
-        print(f"the run {run.name} is not under way")
+        if reconciled == "cancelled":
+            print(f"the run {run.name} is not under way (cancelled its unconfirmed launch reservation)")
+        elif reconciled == "completed":
+            print(f"the run {run.name} is not under way (reconciled its ended writer leg)")
+        else:
+            print(f"the run {run.name} is not under way")
         return 0
     # That a stop was asked of this leg stays in the run's own state. The command's file does not: the loop takes it
     # (conductor.py commands deletes `commands.taken` once read) and then ends with status 0, as a run that ended by

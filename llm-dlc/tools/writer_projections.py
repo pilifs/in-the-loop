@@ -355,7 +355,11 @@ def render(services, authority, event):
             with preparation(authority.root, [before], full=False, sparse=sparse) as folder:
                 # The loop rollup needs result metadata, never the job outputs.
                 paths = authority.call("ls-tree", "-rz", "--name-only", before, "--", "verification/results")
-                results = [p.decode() for p in paths.split(b"\0") if p.endswith(b"/result.json")]
+                results = [
+                    path
+                    for raw in paths.split(b"\0")
+                    if raw and (found := layout.result_id_of(path := raw.decode())) and found[1] == "result.json"
+                ]
                 writer_outputs.materialize(authority, before, results, folder)
                 command = ["llm-dlc/tools/sync.py", "release", "render"]
                 if scope["sessions"] is not None:

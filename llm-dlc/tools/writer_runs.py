@@ -273,11 +273,33 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
     )
     aggregate = "run/" + identifier(run.name)
     approved = brief_at(authority, run.root, entry, member_generation) if entry else None
+    workspace = getattr(args, "workspace", None) or record.get("workspace")
     review = None
+    reusable_qual = None
+    private_continue = (
+        queue.get("phase") != "review"
+        and bool(record.get("session"))
+        and not record.get("landed")
+        and bool(record.get("startRevision"))
+        and (
+            bool(workspace and workspace.startswith("proof-line-"))
+            or (
+                queue.get("phase") == "domain"
+                and (
+                    bool(queue.get("watcherLanding"))
+                    or (
+                        bool(entry)
+                        and not entry.get("project")
+                        and queue_state.effective(data, entry).get("review", "none") != "none"
+                    )
+                )
+            )
+        )
+    )
+    private_head = None
     with authority.ledger() as ledger:
         if queue.get("phase") == "review" and queue.get("entry"):
             meta = (extra or {}).get("review") or record.get("review") or {}
-            workspace = args.workspace or record.get("workspace")
             review = review_origin(ledger, run.root, entry, meta.get("domainRun"), workspace,
                                    member_generation, approved)
             if meta.get("base") != review["base"]:
@@ -292,18 +314,63 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
             if not authority.ancestor(review["base"], head) or authority.ancestor(head, authority.ref(LINE)):
                 raise WriterError("review needs unlanded work descended from the domain base")
             review["head"] = head
+            domain_cmd = ledger.command(ledger.selected("run/" + review["domain"])["command"])
+            cand_qual = domain_cmd["payload"].get("qualification")
+            if (
+                isinstance(cand_qual, dict)
+                and cand_qual.get("parent") == review["base"]
+                and cand_qual.get("generation") == member_generation
+                and not cand_qual.get("visitedBindings")
+                and not cand_qual.get("legacyLinks")
+            ):
+                reusable_qual = cand_qual
         active = ledger.selected(aggregate)
         control = ledger.selected("run-control/" + run.name)["generation"]
         selected = ledger.selected("parent/" + run.name)
         pin = ledger.command(selected["command"])["payload"] if selected["command"] else {}
+        parent = (
+            (review and review["base"])
+            or getattr(args, "start_revision", None)
+            or entry.get("selectedParent")
+            or (pin.get("parent") if str(pin.get("memberGeneration")) == str(member_generation) else None)
+            or (record.get("startRevision") if private_continue else None)
+            or authority.ref(LINE)
+        )
+        if private_continue:
+            folder = run_common.workspaces(run.root).get(workspace) if workspace else None
+            if not folder or not folder.is_dir():
+                raise WriterError("continued private workspace is missing")
+            parents = run_common.working_parents(folder)
+            if len(parents) != 1:
+                raise WriterError("continued private workspace must have a single parent")
+            if authority.ancestor(parent, parents[0]):
+                private_head = parents[0]
+            elif not getattr(args, "start_revision", None) and not authority.ancestor(parents[0], parent):
+                raise WriterError("continued private workspace lost its original parent")
         if active["command"]:
             last = ledger.command(active["command"])
+            if (
+                reusable_qual is None
+                and private_continue
+                and last["state"] == "completed"
+                and last["payload"].get("parent") == parent
+                and last["payload"].get("memberGeneration") == member_generation
+            ):
+                cand_qual = last["payload"].get("qualification")
+                if (
+                    isinstance(cand_qual, dict)
+                    and not cand_qual.get("visitedBindings")
+                    and not cand_qual.get("legacyLinks")
+                ):
+                    reusable_qual = cand_qual
             if (
                 getattr(args, "leg_id", None) == last["payload"]["leg"]
                 and last["payload"]["memberGeneration"] == member_generation
             ):
                 if last["payload"].get("review") != review:
                     raise WriterError("leg ID already names a different review selection")
+                if last["payload"].get("privateHead") != private_head:
+                    raise WriterError("leg ID already names a different private continuation head")
                 if getattr(args, "start_revision", None) and args.start_revision != last["payload"]["parent"]:
                     raise WriterError("leg ID already names a different selected parent")
                 return last
@@ -314,19 +381,16 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
             same_selection = (
                 last["payload"]["memberGeneration"] == member_generation
                 and last["payload"].get("review") == review
+                and last["payload"].get("privateHead") == private_head
                 and (not approved or last["payload"].get("brief") == approved)
                 and (not pin or pin["parent"] == last["payload"]["parent"])
             )
             if last["state"] in ("recorded", "preparing") and not getattr(args, "leg_id", None) and same_selection:
                 return last
-    parent = (
-        (review and review["base"])
-        or getattr(args, "start_revision", None)
-        or entry.get("selectedParent")
-        or (pin.get("parent") if str(pin.get("memberGeneration")) == str(member_generation) else None)
-        or authority.ref(LINE)
-    )
-    proof = parent_check(authority, services, parent, member_generation)
+    if reusable_qual is not None and authority.ancestor(parent, authority.ref(LINE)):
+        proof = reusable_qual
+    else:
+        proof = parent_check(authority, services, parent, member_generation)
     values = {k: v for k, v in vars(args).items() if isinstance(v, (str, int, float, bool)) or v is None}
     inputs = {}
     for field in ("prompt_file", "continue_file"):
@@ -356,6 +420,8 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
     default_pin = None if getattr(args, "leg_id", None) else [parent, (approved or {}).get("digest")]
     if review and default_pin is not None:
         default_pin.extend([review, active["generation"]])
+    if private_head and default_pin is not None:
+        default_pin.extend([private_head, active["generation"]])
     logical = key([authority.baseline()["repository"], run.name, member_generation, leg, dep, control, default_pin])
     payload = {
         "run": run.name,
@@ -372,6 +438,7 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
         "runControl": control,
         "phase": queue.get("phase"),
         **({"review": review} if review else {}),
+        **({"privateHead": private_head} if private_head else {}),
     }
     with authority.lock(), authority.ledger() as ledger:
         if current := ledger.command(logical):
@@ -434,8 +501,11 @@ def blocked(authority, ledger, run, command):
         review = payload.get("review")
         if not review:
             return "legacy review ticket needs a new domain selection"
-        origin = review_origin(ledger, run.root, entry, review["domain"], review["workspace"],
-                               payload["memberGeneration"], payload.get("brief"))
+        try:
+            origin = review_origin(ledger, run.root, entry, review["domain"], review["workspace"],
+                                   payload["memberGeneration"], payload.get("brief"))
+        except WriterError as exc:
+            return str(exc)
         if (any(review[k] != v for k, v in origin.items())
                 or (entry.get("runs") or {}).get("review") not in (None, run.name)
                 or authority.ancestor(review["head"], authority.ref(LINE))):
@@ -479,6 +549,12 @@ def reserve(authority, run, command, folder=None):
             if not folder or run_common.workspaces(run.root).get(review["workspace"]) != folder:
                 raise WriterError("review workspace no longer matches the launch ticket")
             check_review_workspace(authority, folder, review)
+        elif private_head := current["payload"].get("privateHead"):
+            if not folder:
+                raise WriterError("private continuation requires its workspace")
+            parents = run_common.working_parents(folder)
+            if parents != [private_head] or not authority.ancestor(current["payload"]["parent"], private_head):
+                raise WriterError("prepared private workspace head changed at launch authorization")
         elif folder is not None:
             parents = run_common.working_parents(folder)
             expected = current["payload"]["parent"]
@@ -573,22 +649,99 @@ def ended(authority, run, identity, code):
     return receipt
 
 
+def _loop_lock_held(run):
+    lock_path = run.dir / "lock"
+    if not lock_path.exists():
+        return False
+    try:
+        with lock_path.open("a") as handle:
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(handle, fcntl.LOCK_UN)
+            return False
+    except OSError:
+        return True
+
+
+def _live_controller_pid(run, cmd):
+    observation = run.read()
+    loop = observation.get("loop") or {}
+    pid = loop.get("pid")
+    if (
+        loop.get("launchIntent") == cmd["id"]
+        and loop.get("processIdentity")
+        and loop["processIdentity"] == process_identity(pid)
+    ):
+        return pid
+    if run.running() and observation.get("launchIntent") == cmd["id"]:
+        return pid
+    return None
+
+
+def _started_leg_alive(run, cmd):
+    observation = run.read()
+    loop = observation.get("loop") or {}
+    if loop.get("launchIntent") == cmd["id"] and loop.get("processIdentity"):
+        return not loop.get("ended") and loop["processIdentity"] == process_identity(loop.get("pid"))
+    if run.running():
+        return True
+    if loop.get("ended"):
+        return False
+    pid = (cmd.get("answer") or {}).get("pid")
+    return bool(isinstance(pid, int) and pid > 0 and run_common.alive(pid))
+
+
 def stop(authority, run):
-    with authority.lock(), authority.ledger() as ledger:
-        current = ledger.selected("run/" + run.name)
-        if not current["command"]:
-            return
-        cmd = ledger.command(current["command"])
-        ledger.issue(
-            authority.baseline()["repository"],
-            key(["cancel", cmd["id"]]),
-            "CancelRunGeneration",
-            "run-control/" + run.name,
-            {"run": run.name, "leg": cmd["id"]},
-            [],
-        )
-        if cmd["state"] in ("recorded", "preparing"):
-            ledger.answer(cmd["id"], "cancelled", {"state": "cancelled", "run": run.name})
+    aggregate = "run/" + identifier(run.name)
+    folder = authority.directory / "run-locks"
+    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+    action = None
+    reconciled = None
+    with (folder / key(aggregate)).open("ab") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        with authority.lock(), authority.ledger() as ledger:
+            current = ledger.selected(aggregate)
+            if not current["command"]:
+                return None
+            cmd = ledger.command(current["command"])
+            ledger.issue(
+                authority.baseline()["repository"],
+                key(["cancel", cmd["id"]]),
+                "CancelRunGeneration",
+                "run-control/" + run.name,
+                {"run": run.name, "leg": cmd["id"]},
+                [],
+            )
+            if cmd["state"] in ("recorded", "preparing"):
+                ledger.answer(cmd["id"], "cancelled", {"state": "cancelled", "run": run.name})
+                reconciled = "cancelled"
+            elif cmd["state"] in ("launching", "launch_unknown"):
+                if pid := _live_controller_pid(run, cmd):
+                    action = ("started", cmd["id"], pid)
+                elif not _loop_lock_held(run) and not run.running():
+                    ledger.answer(
+                        cmd["id"],
+                        "cancelled",
+                        {"state": "cancelled", "run": run.name, "reconciled": "stop"},
+                    )
+                    reconciled = "cancelled"
+            elif cmd["state"] == "started":
+                if not _started_leg_alive(run, cmd) and not _loop_lock_held(run):
+                    loop = run.read().get("loop") or {}
+                    code = (
+                        loop["status"]
+                        if isinstance(loop.get("status"), int)
+                        else loop["exit"]
+                        if isinstance(loop.get("exit"), int)
+                        else 137
+                    )
+                    action = ("ended", cmd["id"], code)
+        if action and action[0] == "started":
+            started(authority, run, action[1], action[2])
+            return "started"
+        if action and action[0] == "ended":
+            ended(authority, run, action[1], action[2])
+            return "completed"
+    return reconciled
 
 
 def select_parent(services, authority, run, generation, parent):
