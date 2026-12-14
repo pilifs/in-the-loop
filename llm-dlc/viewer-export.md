@@ -162,7 +162,10 @@ The inaugural release requires complete coverage. Serve only the records lane un
 separate live acceptance and purge checks pass. Leave text disabled. Use a distinct state
 root, outbox and epoch per destination. Check the stored destinations before starting.
 Pass `--destination dev --retention-seconds 86400` to both serve and reconcile during a
-rehearsal. Freeze a private copy of the chain before collection. A destination behind a
+rehearsal. Freeze a private copy of the chain before collection. The collector latches a
+.recovery-required marker in the affected receipt directory on destination regression. Both
+receipt reconciliation and GC check the marker. Stop both lane processes and independently
+verify the restored receipt and sequence before moving it aside and re-anchoring. A destination behind a
 receipt needs explicit recovery and a fresh audit before reclaiming anything.
 
 | Feature and owner | Key and evidence from the first v2 cut | Retry and recovery |

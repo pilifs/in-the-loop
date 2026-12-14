@@ -86,6 +86,8 @@ def build_status(
             state_root, environment, epoch, readonly=True, repo_root=repo_root
         ) as rs:
             dests = sorted(set(rs.destinations()) | set(cli_dests))
+            issues = list(rs.get_meta_json("coverage_exceptions", {}).values())
+            open_since = min((x["first"] for x in issues if x["status"] != "resolved"), default=None)
             first_seq, final_seq = rs.sequence_bounds()
             c_seq, c_eid = rs.ledger_cursor()
             batches = rs.list_batches(load_segments=False)
@@ -129,9 +131,11 @@ def build_status(
                 "readyDiskBytes": ob.ready_disk_bytes("records"),
                 "coverage": rs.coverage(),
                 "pendingCoverage": rs.get_meta_json("pending_coverage", None),
+                "oldestOpen": open_since,
+                "recoveryRequired": [d for d in dests if
+                                     (ob.receipts_dir(d, "records") / ".recovery-required").exists()],
                 "lastAudit": rs.get_meta("last_audit"),
-                "exceptions": {state: sum(x["status"] == state for x in rs.get_meta_json(
-                    "coverage_exceptions", {}).values()) for state in ("new", "still open", "resolved", "regressed")},
+                "exceptions": {state: sum(x["status"] == state for x in issues) for state in ("new", "still open", "resolved", "regressed")},
                 "recordCounts": rs.record_counts(),
                 "receipts": rs.receipt_summary(dests),
             }

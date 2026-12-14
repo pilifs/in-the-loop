@@ -586,6 +586,9 @@ class RecordsStore(_BaseLaneStore):
             self._set_meta(db, "paused_reason", reason)
 
     def publication_blocked(self) -> bool:
+        decision = self.get_meta_json("coverage_decision", None)
+        if decision and (decision["expires"] <= wire.utc_now_ms() or set(self.destinations()) != {"dev"}):
+            return True
         return bool(self.shadow_mode() or self.paused_reason() or self.get_meta("needs_reanchor") == "1")
 
     def shadow_mode(self) -> bool:
