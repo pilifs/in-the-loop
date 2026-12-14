@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "I'd like you to do some (read-only!) investigation work on my project here so we can better understand a data loss issue that happened. Here's a note from another agent:\n\nThe VF-080 recovery you asked",
   "client": {
@@ -13,25 +13,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-13T01:38:08.647Z",
-  "duration_seconds": 1245139,
+  "ended": "2026-12-14T06:05:58.616Z",
+  "duration_seconds": 1347609,
   "stats": {
-    "turns": 86,
-    "api_calls": 3893,
-    "tool_calls": 7784,
-    "tool_errors": 198,
+    "turns": 88,
+    "api_calls": 3950,
+    "tool_calls": 7936,
+    "tool_errors": 200,
     "compactions": 9,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 9046797,
-      "output_tokens": 1662872,
-      "cache_read_input_tokens": 1160796160,
+      "input_tokens": 9496192,
+      "output_tokens": 1686419,
+      "cache_read_input_tokens": 1185006464,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3946,
-    "exec": 3601,
+    "Bash": 4042,
+    "exec": 3657,
     "wait": 164,
     "apply_patch": 48,
     "sleep": 10,
@@ -210,24 +210,26 @@
     {
       "index": 9,
       "started": "2026-12-08T01:27:57.561Z",
-      "ended": "2026-12-13T01:38:08.647Z",
-      "turns": 8,
-      "api_calls": 446,
+      "ended": "2026-12-14T06:05:58.616Z",
+      "turns": 10,
+      "api_calls": 503,
       "usage": {
-        "input_tokens": 825125,
-        "output_tokens": 103222,
-        "cache_read_input_tokens": 95939840,
+        "input_tokens": 1274520,
+        "output_tokens": 126769,
+        "cache_read_input_tokens": 120150144,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 361473
+      "peak_context_tokens": 465970
     }
   ],
   "log": {
-    "sha256": "b408d7fe3dbd158262aec73900e4e6330086f4c97325161c16c6a7f7586d1fed",
-    "bytes": 59061274,
-    "lines": 29315,
-    "gzip_bytes": 11091212,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/b408d7fe3dbd158262aec73900e4e6330086f4c97325161c16c6a7f7586d1fed.jsonl.gz"
+    "sha256": "38efd95992a1d396e4815083fedd33f359ac30648533a7d5aaa1ff9c1d96efa4",
+    "bytes": 43886516,
+    "lines": 29775,
+    "gzip_bytes": null,
+    "cutId": "ef6e2625deab066851a89f1e06e8682b6a03bb32ce280f6f722b1d61c1139715",
+    "generation": 1,
+    "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec"
   },
   "subagents": [],
   "commits": [
@@ -7062,6 +7064,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "b408d7fe3dbd158262aec73900e4e6330086f4c97325161c16c6a7f7586d1fed"
+    },
+    {
+      "change_id": "mmmuzslvnyxwwmlvomryustpssprsmkt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lift the park of the family bau",
+      "body": "`brief_queue.py families unpark`: the family bau takes its turns again, in the queue's order. Reason: The original proof-backlog-sweep remains a VF-061 stop. Its successors 13b and 13c accounted for all 14 assignments, including the published gRPC review. Remove this obsolete wait for the original entry.",
+      "log_sha256": "38efd95992a1d396e4815083fedd33f359ac30648533a7d5aaa1ff9c1d96efa4"
     }
   ],
   "logs": {
@@ -9140,6 +9150,15 @@
       "lines": 27556,
       "gzip_bytes": 10663819,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/fe3da14439e1bcc1d77c67ac30ebac5f0b4871c6234596dcc14307204fff5bf6.jsonl.gz"
+    },
+    "38efd95992a1d396e4815083fedd33f359ac30648533a7d5aaa1ff9c1d96efa4": {
+      "url": null,
+      "bytes": 43886516,
+      "lines": 29775,
+      "gzip_bytes": null,
+      "cutId": "ef6e2625deab066851a89f1e06e8682b6a03bb32ce280f6f722b1d61c1139715",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
     }
   },
   "redaction_policy": 11,
