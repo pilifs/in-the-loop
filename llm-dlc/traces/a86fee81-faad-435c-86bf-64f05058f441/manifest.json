@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-14T21:00:10.017Z",
-  "ended": "2026-12-14T23:24:02.856Z",
-  "duration_seconds": 8633,
+  "ended": "2026-12-14T23:25:04.547Z",
+  "duration_seconds": 8695,
   "stats": {
     "turns": 19,
-    "api_calls": 289,
-    "tool_calls": 285,
+    "api_calls": 299,
+    "tool_calls": 295,
     "tool_errors": 3,
     "compactions": 3,
     "peak_context_tokens": 248021,
     "usage": {
-      "input_tokens": 602,
-      "output_tokens": 153342,
-      "cache_read_input_tokens": 40379580,
-      "cache_creation_input_tokens": 694383
+      "input_tokens": 622,
+      "output_tokens": 158044,
+      "cache_read_input_tokens": 41964543,
+      "cache_creation_input_tokens": 708160
     }
   },
   "tools": {
-    "Bash": 269,
-    "Read": 7,
+    "Bash": 278,
+    "Read": 8,
     "TaskStop": 2,
     "ToolSearch": 2,
     "Write": 2,
@@ -88,24 +88,24 @@
     {
       "index": 3,
       "started": "2026-12-14T23:03:18.773Z",
-      "ended": "2026-12-14T23:24:02.856Z",
+      "ended": "2026-12-14T23:25:04.547Z",
       "turns": 6,
-      "api_calls": 54,
+      "api_calls": 64,
       "usage": {
-        "input_tokens": 116,
-        "output_tokens": 24961,
-        "cache_read_input_tokens": 6102742,
-        "cache_creation_input_tokens": 137425
+        "input_tokens": 136,
+        "output_tokens": 29663,
+        "cache_read_input_tokens": 7687705,
+        "cache_creation_input_tokens": 151202
       },
-      "peak_context_tokens": 151276
+      "peak_context_tokens": 165053
     }
   ],
   "log": {
-    "sha256": "f903aecee1a77bd968463c3b1a1dca83ccbde12b59e1f0e5e8718f5420b4d287",
-    "bytes": 1826766,
-    "lines": 1285,
+    "sha256": "ae79cc2afb57ff6a31498fd6c25ae117a96ca8d50e174c70e75a0ce8eb40d8b5",
+    "bytes": 1879915,
+    "lines": 1326,
     "gzip_bytes": null,
-    "cutId": "e56830db76b013983435a1597ff9481e7ac7bbfb7b277ad134fb410cb3e59d9e",
+    "cutId": "ba4c76a3dc0b931cbaac3e6d185caa92a63c88c62582e320c64a95993d2ce42e",
     "generation": 1,
     "stream": "a86fee81-faad-435c-86bf-64f05058f441"
   },
@@ -268,6 +268,14 @@
       "summary": "Build spring-04-batch's J01 on JDK 17, its pins' own CI JDK, after NullAway on JDK 25 stopped spring-batch-core (verification pending)",
       "body": "J01's landed-tests (readiness b4d514c2ec19) was withheld with zero tests: on both sides spring-batch-core stopped at MethodInvokerMethodInterceptor.java:71, where NullAway reports that invocation.getArguments(), declared @Nullable Object[] in spring-aop, is passed as Object[]. The Spring Framework rebuild itself worked; the earlier RetryPolicy compile error is gone. J01's pins declare NullAway 0.12.10, which has no JDK check, and their CI builds on Java 17, where javac does not read type-use annotations from class files, so the project's own build never sees that nullness. On JDK 25 it does. J02's pins and later moved to NullAway 0.12.12 and Java 25, which is why they stay on 25. Judgment J18 records the call (rely: may).\n\nJ01's template now says jdk: 17. That also changes the JDK the Spring Framework rebuild's Gradle runs on; Framework compiles through its own toolchain (language 25, release 17) from the JDK 25 the rebuild still lists, so the new rebuild operation c897ec9ed8a3 differs from 26cd9f4dc863 only in that JDK. Job 20261214-210208-spring-04-batch-j01-rebuilt-inputs-2786db5c supersedes -ffb06ed6; J01's landed-tests is written again once it is ready. The nine other rows are unchanged.",
       "log_sha256": "f903aecee1a77bd968463c3b1a1dca83ccbde12b59e1f0e5e8718f5420b4d287"
+    },
+    {
+      "change_id": "nsskvwmryvmntlrltumtpxtqvwmkvsss",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record J01's move to JDK 17 in the spring-04-batch setup page and profile proposal",
+      "body": "The setup page now says why J01 builds on JDK 17 (judgment J18): its pins declare NullAway 0.12.10 and build on Java 17 in their own CI, and on JDK 25 NullAway rejects spring-batch-core's MethodInvokerMethodInterceptor.java:71. J01 waits on a third Spring Framework rebuild (operation c897ec9ed8a3, which differs from the ready 26cd9f4dc863 only in the JDK its Gradle runs on). The proposed Spring Batch build profile gains a first JDK rule, nullaway.version 0.12.0 to 0.12.10 -> JDK 17, ahead of the JSpecifyMode -> 25 rule; checked against the pins' POMs (only J01's two pins match) and by setup.py check. setup.py record --into rewrote the record and its section of the page.",
+      "log_sha256": "ae79cc2afb57ff6a31498fd6c25ae117a96ca8d50e174c70e75a0ce8eb40d8b5"
     }
   ],
   "logs": {
@@ -421,6 +429,15 @@
       "lines": 1285,
       "gzip_bytes": null,
       "cutId": "e56830db76b013983435a1597ff9481e7ac7bbfb7b277ad134fb410cb3e59d9e",
+      "stream": "a86fee81-faad-435c-86bf-64f05058f441",
+      "generation": 1
+    },
+    "ae79cc2afb57ff6a31498fd6c25ae117a96ca8d50e174c70e75a0ce8eb40d8b5": {
+      "url": null,
+      "bytes": 1879915,
+      "lines": 1326,
+      "gzip_bytes": null,
+      "cutId": "ba4c76a3dc0b931cbaac3e6d185caa92a63c88c62582e320c64a95993d2ce42e",
       "stream": "a86fee81-faad-435c-86bf-64f05058f441",
       "generation": 1
     }
