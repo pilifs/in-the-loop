@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-14T21:00:10.017Z",
-  "ended": "2026-12-14T22:02:51.022Z",
-  "duration_seconds": 3761,
+  "ended": "2026-12-14T22:03:59.609Z",
+  "duration_seconds": 3830,
   "stats": {
     "turns": 5,
-    "api_calls": 117,
-    "tool_calls": 116,
+    "api_calls": 126,
+    "tool_calls": 125,
     "tool_errors": 1,
     "compactions": 1,
-    "peak_context_tokens": 185207,
+    "peak_context_tokens": 185778,
     "usage": {
-      "input_tokens": 238,
-      "output_tokens": 69046,
-      "cache_read_input_tokens": 14708594,
-      "cache_creation_input_tokens": 337224
+      "input_tokens": 256,
+      "output_tokens": 75236,
+      "cache_read_input_tokens": 16330969,
+      "cache_creation_input_tokens": 347365
     }
   },
   "tools": {
-    "Bash": 110,
+    "Bash": 119,
     "Read": 3,
     "Agent": 1,
     "TaskStop": 1,
@@ -56,24 +56,24 @@
     {
       "index": 1,
       "started": "2026-12-14T21:20:48.110Z",
-      "ended": "2026-12-14T22:02:51.022Z",
+      "ended": "2026-12-14T22:03:59.609Z",
       "turns": 4,
-      "api_calls": 50,
+      "api_calls": 59,
       "usage": {
-        "input_tokens": 102,
-        "output_tokens": 32466,
-        "cache_read_input_tokens": 5897338,
-        "cache_creation_input_tokens": 163827
+        "input_tokens": 120,
+        "output_tokens": 38656,
+        "cache_read_input_tokens": 7519713,
+        "cache_creation_input_tokens": 173968
       },
-      "peak_context_tokens": 175637
+      "peak_context_tokens": 185778
     }
   ],
   "log": {
-    "sha256": "6ccfd7e7c8897b2fb85ed19e45ae37aae97da927060912313d372595b1f191c0",
-    "bytes": 837080,
-    "lines": 491,
+    "sha256": "cfd43df7d6fcadacafceeea961e7fcf289d8615e0258f8d6e9e7b12870f2ee90",
+    "bytes": 878897,
+    "lines": 530,
     "gzip_bytes": null,
-    "cutId": "f5d57533f52f3410e25748f85b7c84d00c497b5cef474b582fa9cf006814f5e7",
+    "cutId": "e0e9b1831dd2b24a28dacf0d87c10ad66afc3b578cfb9c9ddf47a6d2d9482446",
     "generation": 1,
     "stream": "a86fee81-faad-435c-86bf-64f05058f441"
   },
@@ -156,6 +156,14 @@
       "summary": "Record the first pass of the spring-04-batch setup: 2 ready, 8 withheld",
       "body": "setup.py record wrote the five-section setup record (verification/setups/spring-04-batch/setup-record.json and .md) and the page's Setup record section from the receipts of the ten resolutions. J04 and J05 are ready at tests-run. J02, J03, J06, J07 and J08 were withheld at the consumer stage: their root POMs turn on NullAway's JSpecifyMode, which needs JDK 22 or later, and the template gave them JDK 21. J01 was withheld the same way, but its compile failure is spring-core 7.0.0-SNAPSHOT drift: the last build its snapshot repository serves (2025-11-13) lacks RetryPolicy.Builder.maxAttempts(long), which the fix (2025-10-28) calls. J09 and J10 were withheld at fetch: repo.spring.io/plugins-release answers HTTP 401 for io.spring.gradle:spring-io-plugin:0.0.5.RELEASE, and no other repository serves it.",
       "log_sha256": "6ccfd7e7c8897b2fb85ed19e45ae37aae97da927060912313d372595b1f191c0"
+    },
+    {
+      "change_id": "nzrpsptnusvtvuyllrxzsxkypyqmzzkt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set spring-04-batch's withheld cases up again: JDK 25, a Spring Framework rebuild for J01, released inputs for J09 and J10 (verification pending)",
+      "body": "From the first pass's receipts: J01, J02, J03, J06, J07 and J08 now build on JDK 25, since their root POMs run NullAway in JSpecifyMode, which needs JDK 22+ (judgment J9). J01 also rebuilds Spring Framework 7.0.0-SNAPSHOT from spring-projects/spring-framework at its fix's commit time (task rebuilt-inputs, Gradle publishToMavenLocal), because the last snapshot served lacks an API the fix calls (J10, a reconstruction). J09 and J10, whose Gradle builds need a plugin only repo.spring.io/plugins-release served (now HTTP 401), get released-input candidates of spring-batch-infrastructure 4.2.x/4.3.0 on both sides, under the user's decision of 2026-11-26 (J11, J12). J04's ready receipt is accepted with its later Framework snapshot as a condition (J13).\n\nPin job 20261214-210208-spring-04-batch-pin-pin-ab234cff and released-input jobs ...-released-j09-8294d25f, -j09-parent-b6d34ccf, -j10-259cdca6, -j10-parent-2d8aa400 (batch spring-04-batch-pin).",
+      "log_sha256": "cfd43df7d6fcadacafceeea961e7fcf289d8615e0258f8d6e9e7b12870f2ee90"
     }
   ],
   "logs": {
@@ -219,6 +227,15 @@
       "lines": 491,
       "gzip_bytes": null,
       "cutId": "f5d57533f52f3410e25748f85b7c84d00c497b5cef474b582fa9cf006814f5e7",
+      "stream": "a86fee81-faad-435c-86bf-64f05058f441",
+      "generation": 1
+    },
+    "cfd43df7d6fcadacafceeea961e7fcf289d8615e0258f8d6e9e7b12870f2ee90": {
+      "url": null,
+      "bytes": 878897,
+      "lines": 530,
+      "gzip_bytes": null,
+      "cutId": "e0e9b1831dd2b24a28dacf0d87c10ad66afc3b578cfb9c9ddf47a6d2d9482446",
       "stream": "a86fee81-faad-435c-86bf-64f05058f441",
       "generation": 1
     }

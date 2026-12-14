@@ -15,6 +15,11 @@
       "name": "spring-batch",
       "url": "https://github.com/spring-projects/spring-batch.git",
       "mirror": "~/.cache/in-the-loop/git-mirrors/spring-batch.git"
+    },
+    {
+      "name": "spring-framework",
+      "url": "https://github.com/spring-projects/spring-framework.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/spring-framework.git"
     }
   ],
   "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
@@ -53,7 +58,18 @@
         "task": "landed-tests",
         "runtime": [
           "spring-batch-core"
-        ]
+        ],
+        "jdk": 25,
+        "jdkFeatures": [
+          17,
+          21,
+          25
+        ],
+        "rebuildResources": {
+          "cpus": 4,
+          "memory": "8G",
+          "duration": "60m"
+        }
       },
       "operation": {
         "door": {
@@ -62,9 +78,11 @@
           ]
         }
       },
-      "jdk": "jdk-21.0.13-9-LTS",
+      "jdk": "jdk-25.0.5-8-LTS",
       "tools": [
+        "jdk-17.0.21-9",
         "jdk-21.0.13-9-LTS",
+        "jdk-25.0.5-8-LTS",
         "maven-wrapper-3.8.6-1225a081bd455be7"
       ],
       "tasks": [
@@ -116,9 +134,9 @@
             "templateSha256": "d7ffcd225c905fad84b232b89762cb0d1eb0dbb8a32c64b7ba86119091c9e9d4",
             "spec": {
               "path": "verification/setups/spring-04-batch/cases/J01.json",
-              "sha256": "a7049fd0353bf16fadfbdd8cce1ce68ce5c11fc97bab01cf2606a462ba571fbe"
+              "sha256": "b2bcdbc0dccffba539e4bda2c2162035230ce20d580c7f07fc451752b3824f1d"
             },
-            "build": "maven on JDK 21",
+            "build": "maven on JDK 25",
             "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
             "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
             "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
@@ -163,6 +181,160 @@
               "verification/setups/spring-04-batch/out/J01/landed-tests/tests-transplant.json"
             ]
           }
+        },
+        {
+          "name": "rebuilt-inputs",
+          "level": "builds",
+          "timeout": 3600,
+          "tools": [
+            "jdk-17.0.21-9",
+            "jdk-21.0.13-9-LTS",
+            "jdk-25.0.5-8-LTS"
+          ],
+          "title": "J01: rebuild its unreleased inputs (spring-framework) from their own repositories",
+          "steps": [
+            {
+              "name": "rebuild",
+              "run": "python3 jobs/rebuild.py verification/setups/spring-04-batch/cases/J01.rebuild.json \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "outputs": [
+            {
+              "path": "rebuilt.json"
+            },
+            {
+              "path": "rebuilt",
+              "tree": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "8G",
+            "duration": "60m"
+          },
+          "operation": {
+            "door": {
+              "tools": [
+                "maven",
+                "gradle"
+              ]
+            },
+            "repositories": [
+              "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+              "https://repo.maven.apache.org/maven2/",
+              "https://plugins.gradle.org/m2/",
+              "https://repo.spring.io/milestone/",
+              "https://repo.spring.io/snapshot/",
+              "https://repo.spring.io/plugins-release/",
+              "https://repo.spring.io/release/"
+            ]
+          },
+          "describes": {
+            "template": "jobs/rebuild.py",
+            "templateSha256": "d0efb768f40c74518976a94c53f860d3ac7f53e254f2197df41a06e7837cbb7a",
+            "recipe": {
+              "schema": "itl-rebuild/v1",
+              "jdk": "jdk-25.0.5-8-LTS",
+              "jdks": [
+                {
+                  "id": "jdk-17.0.21-9",
+                  "feature": 17,
+                  "version": "17.0.21+9",
+                  "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem"
+                },
+                {
+                  "id": "jdk-21.0.13-9-LTS",
+                  "feature": 21,
+                  "version": "21.0.13+9-LTS",
+                  "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+                },
+                {
+                  "id": "jdk-25.0.5-8-LTS",
+                  "feature": 25,
+                  "version": "25.0.5+8-LTS",
+                  "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem"
+                }
+              ],
+              "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+              "viewEnv": "SPRING04_VIEW",
+              "inputs": [
+                {
+                  "source": "spring-framework",
+                  "mirror": "~/.cache/in-the-loop/git-mirrors/spring-framework.git",
+                  "version": "7.0.0-SNAPSHOT",
+                  "branch": "main",
+                  "provides": [
+                    "org.springframework:spring-core",
+                    "org.springframework:spring-beans",
+                    "org.springframework:spring-context",
+                    "org.springframework:spring-aop",
+                    "org.springframework:spring-tx",
+                    "org.springframework:spring-jdbc"
+                  ],
+                  "flags": [
+                    "-x",
+                    "javadoc"
+                  ],
+                  "tool": "gradle"
+                }
+              ]
+            },
+            "spec": {
+              "path": "verification/setups/spring-04-batch/cases/J01.rebuild.json",
+              "sha256": "57510adc01a415c58827dcbb8919aba8ee571b886162ea43a16c2f777c3867ca"
+            },
+            "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+            "inputs": [
+              {
+                "source": "spring-framework",
+                "branch": "main",
+                "version": "7.0.0-SNAPSHOT",
+                "provides": [
+                  "org.springframework:spring-core",
+                  "org.springframework:spring-beans",
+                  "org.springframework:spring-context",
+                  "org.springframework:spring-aop",
+                  "org.springframework:spring-tx",
+                  "org.springframework:spring-jdbc"
+                ],
+                "why": "Both J01 pins (b848638e, d6ce9f60; 2025-10-28) name org.springframework:*:7.0.0-SNAPSHOT. The only build the snapshot repository still serves is spring-core-7.0.0-20251113.091409-1122 (the last before the 7.0.0 release), and spring-batch-core does not compile against it: ChunkOrientedStepBuilder.java:404 calls RetryPolicy.Builder.maxAttempts(long), which that build lacks (readiness d10248aa143e, withheld at the consumer stage). Spring Framework's own main branch at the fix's commit time is what the pins were written against."
+              }
+            ],
+            "is": "a reconstruction: what the inputs' own repositories build at the chosen revisions, not what their project published"
+          },
+          "consumer": {
+            "steps": [
+              {
+                "name": "verify-rebuilt",
+                "run": "python3 jobs/rebuild.py --verify verification/setups/spring-04-batch/out/J01/rebuilt-inputs",
+                "phase": "build"
+              }
+            ],
+            "outputs": [
+              "verification/setups/spring-04-batch/out/J01/rebuilt-inputs/rebuilt.json"
+            ]
+          }
+        }
+      ],
+      "rebuild": [
+        {
+          "source": "spring-framework",
+          "branch": "main",
+          "version": "7.0.0-SNAPSHOT",
+          "tool": "gradle",
+          "provides": [
+            "org.springframework:spring-core",
+            "org.springframework:spring-beans",
+            "org.springframework:spring-context",
+            "org.springframework:spring-aop",
+            "org.springframework:spring-tx",
+            "org.springframework:spring-jdbc"
+          ],
+          "flags": [
+            "-x",
+            "javadoc"
+          ],
+          "why": "Both J01 pins (b848638e, d6ce9f60; 2025-10-28) name org.springframework:*:7.0.0-SNAPSHOT. The only build the snapshot repository still serves is spring-core-7.0.0-20251113.091409-1122 (the last before the 7.0.0 release), and spring-batch-core does not compile against it: ChunkOrientedStepBuilder.java:404 calls RetryPolicy.Builder.maxAttempts(long), which that build lacks (readiness d10248aa143e, withheld at the consumer stage). Spring Framework's own main branch at the fix's commit time is what the pins were written against."
         }
       ]
     },
@@ -181,7 +353,8 @@
         ],
         "jarModules": [
           "spring-batch-core"
-        ]
+        ],
+        "jdk": 25
       },
       "operation": {
         "door": {
@@ -190,10 +363,11 @@
           ]
         }
       },
-      "jdk": "jdk-21.0.13-9-LTS",
+      "jdk": "jdk-25.0.5-8-LTS",
       "tools": [
-        "jdk-21.0.13-9-LTS",
-        "maven-wrapper-3.9.9-77225ee39ca21e31"
+        "jdk-25.0.5-8-LTS",
+        "maven-wrapper-3.9.9-77225ee39ca21e31",
+        "jdk-21.0.13-9-LTS"
       ],
       "tasks": [
         {
@@ -244,9 +418,9 @@
             "templateSha256": "d7ffcd225c905fad84b232b89762cb0d1eb0dbb8a32c64b7ba86119091c9e9d4",
             "spec": {
               "path": "verification/setups/spring-04-batch/cases/J02.json",
-              "sha256": "482416d01747acf099ee552ef00d4bbb5ebf71bf53a36ec7e6e4a1ebc4420ae8"
+              "sha256": "3a7a1caa6e59f8ff0fbd9261517e80efa0e7d3c93b981dad697982728b18c807"
             },
-            "build": "maven on JDK 21",
+            "build": "maven on JDK 25",
             "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
             "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
             "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
@@ -306,7 +480,8 @@
         "task": "landed-tests",
         "runtime": [
           "spring-batch-infrastructure"
-        ]
+        ],
+        "jdk": 25
       },
       "operation": {
         "door": {
@@ -315,10 +490,11 @@
           ]
         }
       },
-      "jdk": "jdk-21.0.13-9-LTS",
+      "jdk": "jdk-25.0.5-8-LTS",
       "tools": [
-        "jdk-21.0.13-9-LTS",
-        "maven-wrapper-3.9.9-77225ee39ca21e31"
+        "jdk-25.0.5-8-LTS",
+        "maven-wrapper-3.9.9-77225ee39ca21e31",
+        "jdk-21.0.13-9-LTS"
       ],
       "tasks": [
         {
@@ -369,9 +545,9 @@
             "templateSha256": "d7ffcd225c905fad84b232b89762cb0d1eb0dbb8a32c64b7ba86119091c9e9d4",
             "spec": {
               "path": "verification/setups/spring-04-batch/cases/J03.json",
-              "sha256": "b096efbfa7cc2f973bd9d27170eaa42ccd4d7cb0936a18e91cba337858259aa5"
+              "sha256": "0d03fa1cb99f8f33535df9375d7eb78625a1d88d80203879c227ad261cad5d93"
             },
-            "build": "maven on JDK 21",
+            "build": "maven on JDK 25",
             "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
             "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
             "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
@@ -686,7 +862,8 @@
           "spring-batch-infrastructure:org.springframework.batch.infrastructure.item.json.JsonItemReaderTests",
           "spring-batch-infrastructure:org.springframework.batch.infrastructure.item.json.GsonJsonItemReaderFunctionalTests",
           "spring-batch-infrastructure:org.springframework.batch.infrastructure.item.json.JacksonJsonItemReaderFunctionalTests"
-        ]
+        ],
+        "jdk": 25
       },
       "operation": {
         "door": {
@@ -695,10 +872,11 @@
           ]
         }
       },
-      "jdk": "jdk-21.0.13-9-LTS",
+      "jdk": "jdk-25.0.5-8-LTS",
       "tools": [
-        "jdk-21.0.13-9-LTS",
-        "maven-wrapper-3.9.9-77225ee39ca21e31"
+        "jdk-25.0.5-8-LTS",
+        "maven-wrapper-3.9.9-77225ee39ca21e31",
+        "jdk-21.0.13-9-LTS"
       ],
       "tasks": [
         {
@@ -749,9 +927,9 @@
             "templateSha256": "d7ffcd225c905fad84b232b89762cb0d1eb0dbb8a32c64b7ba86119091c9e9d4",
             "spec": {
               "path": "verification/setups/spring-04-batch/cases/J06.json",
-              "sha256": "20cf747570cf6568516105c823099315e5fc34e6e00a3df034fd0b4bab724933"
+              "sha256": "b7ab71a2852c6303064ea5a432a578b50819c045536a52882243615757a11669"
             },
-            "build": "maven on JDK 21",
+            "build": "maven on JDK 25",
             "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
             "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
             "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
@@ -811,7 +989,8 @@
         "task": "landed-tests",
         "runtime": [
           "spring-batch-infrastructure"
-        ]
+        ],
+        "jdk": 25
       },
       "operation": {
         "door": {
@@ -820,10 +999,11 @@
           ]
         }
       },
-      "jdk": "jdk-21.0.13-9-LTS",
+      "jdk": "jdk-25.0.5-8-LTS",
       "tools": [
-        "jdk-21.0.13-9-LTS",
-        "maven-wrapper-3.9.9-77225ee39ca21e31"
+        "jdk-25.0.5-8-LTS",
+        "maven-wrapper-3.9.9-77225ee39ca21e31",
+        "jdk-21.0.13-9-LTS"
       ],
       "tasks": [
         {
@@ -874,9 +1054,9 @@
             "templateSha256": "d7ffcd225c905fad84b232b89762cb0d1eb0dbb8a32c64b7ba86119091c9e9d4",
             "spec": {
               "path": "verification/setups/spring-04-batch/cases/J07.json",
-              "sha256": "96a7125479c916f597b1b0ca73d03014075e223a03303ed171d150a3519bdab5"
+              "sha256": "1c01c2e4c23ac5f1147f950593c2bdb323f65501997713190b824095329389f0"
             },
-            "build": "maven on JDK 21",
+            "build": "maven on JDK 25",
             "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
             "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
             "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
@@ -936,7 +1116,8 @@
         "task": "landed-tests",
         "runtime": [
           "spring-batch-core"
-        ]
+        ],
+        "jdk": 25
       },
       "operation": {
         "door": {
@@ -945,10 +1126,11 @@
           ]
         }
       },
-      "jdk": "jdk-21.0.13-9-LTS",
+      "jdk": "jdk-25.0.5-8-LTS",
       "tools": [
-        "jdk-21.0.13-9-LTS",
-        "maven-wrapper-3.9.9-77225ee39ca21e31"
+        "jdk-25.0.5-8-LTS",
+        "maven-wrapper-3.9.9-77225ee39ca21e31",
+        "jdk-21.0.13-9-LTS"
       ],
       "tasks": [
         {
@@ -999,9 +1181,9 @@
             "templateSha256": "d7ffcd225c905fad84b232b89762cb0d1eb0dbb8a32c64b7ba86119091c9e9d4",
             "spec": {
               "path": "verification/setups/spring-04-batch/cases/J08.json",
-              "sha256": "094c90a225b81cda56567cb6b1199a9a62b5605bbfe4c97cc2d44a197ec53bd5"
+              "sha256": "0c089069d5c6d6cc7d89c86f8e487d53165f24d7c4c35cf5d8371b63e1036b6b"
             },
-            "build": "maven on JDK 21",
+            "build": "maven on JDK 25",
             "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
             "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
             "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
@@ -1177,7 +1359,33 @@
             ]
           }
         }
-      ]
+      ],
+      "released": {
+        "candidates": [
+          {
+            "coordinates": "org.springframework.batch:spring-batch-infrastructure:4.3.0-M1",
+            "sources": "https://repo.spring.io/milestone/org/springframework/batch/spring-batch-infrastructure/4.3.0-M1/spring-batch-infrastructure-4.3.0-M1-sources.jar",
+            "jar": "https://repo.spring.io/milestone/org/springframework/batch/spring-batch-infrastructure/4.3.0-M1/spring-batch-infrastructure-4.3.0-M1.jar"
+          },
+          {
+            "coordinates": "org.springframework.batch:spring-batch-infrastructure:4.3.0-M2",
+            "sources": "https://repo.spring.io/milestone/org/springframework/batch/spring-batch-infrastructure/4.3.0-M2/spring-batch-infrastructure-4.3.0-M2-sources.jar",
+            "jar": "https://repo.spring.io/milestone/org/springframework/batch/spring-batch-infrastructure/4.3.0-M2/spring-batch-infrastructure-4.3.0-M2.jar"
+          },
+          {
+            "coordinates": "org.springframework.batch:spring-batch-infrastructure:4.2.2.RELEASE",
+            "sources": "https://repo.maven.apache.org/maven2/org/springframework/batch/spring-batch-infrastructure/4.2.2.RELEASE/spring-batch-infrastructure-4.2.2.RELEASE-sources.jar",
+            "jar": "https://repo.maven.apache.org/maven2/org/springframework/batch/spring-batch-infrastructure/4.2.2.RELEASE/spring-batch-infrastructure-4.2.2.RELEASE.jar"
+          },
+          {
+            "coordinates": "org.springframework.batch:spring-batch-infrastructure:4.3.0",
+            "sources": "https://repo.maven.apache.org/maven2/org/springframework/batch/spring-batch-infrastructure/4.3.0/spring-batch-infrastructure-4.3.0-sources.jar",
+            "jar": "https://repo.maven.apache.org/maven2/org/springframework/batch/spring-batch-infrastructure/4.3.0/spring-batch-infrastructure-4.3.0.jar"
+          }
+        ],
+        "revision": "fix",
+        "against": "parent"
+      }
     },
     {
       "case": "J10",
@@ -1304,7 +1512,90 @@
             ]
           }
         }
-      ]
+      ],
+      "released": {
+        "candidates": [
+          {
+            "coordinates": "org.springframework.batch:spring-batch-infrastructure:4.3.0-M1",
+            "sources": "https://repo.spring.io/milestone/org/springframework/batch/spring-batch-infrastructure/4.3.0-M1/spring-batch-infrastructure-4.3.0-M1-sources.jar",
+            "jar": "https://repo.spring.io/milestone/org/springframework/batch/spring-batch-infrastructure/4.3.0-M1/spring-batch-infrastructure-4.3.0-M1.jar"
+          },
+          {
+            "coordinates": "org.springframework.batch:spring-batch-infrastructure:4.2.1.RELEASE",
+            "sources": "https://repo.maven.apache.org/maven2/org/springframework/batch/spring-batch-infrastructure/4.2.1.RELEASE/spring-batch-infrastructure-4.2.1.RELEASE-sources.jar",
+            "jar": "https://repo.maven.apache.org/maven2/org/springframework/batch/spring-batch-infrastructure/4.2.1.RELEASE/spring-batch-infrastructure-4.2.1.RELEASE.jar"
+          },
+          {
+            "coordinates": "org.springframework.batch:spring-batch-infrastructure:4.2.2.RELEASE",
+            "sources": "https://repo.maven.apache.org/maven2/org/springframework/batch/spring-batch-infrastructure/4.2.2.RELEASE/spring-batch-infrastructure-4.2.2.RELEASE-sources.jar",
+            "jar": "https://repo.maven.apache.org/maven2/org/springframework/batch/spring-batch-infrastructure/4.2.2.RELEASE/spring-batch-infrastructure-4.2.2.RELEASE.jar"
+          },
+          {
+            "coordinates": "org.springframework.batch:spring-batch-infrastructure:4.3.0",
+            "sources": "https://repo.maven.apache.org/maven2/org/springframework/batch/spring-batch-infrastructure/4.3.0/spring-batch-infrastructure-4.3.0-sources.jar",
+            "jar": "https://repo.maven.apache.org/maven2/org/springframework/batch/spring-batch-infrastructure/4.3.0/spring-batch-infrastructure-4.3.0.jar"
+          }
+        ],
+        "revision": "fix",
+        "against": "parent"
+      }
+    },
+    {
+      "case": "J09-parent-release",
+      "source": "spring-batch",
+      "pullRequest": "https://github.com/spring-projects/spring-batch/pull/3682",
+      "revisions": {
+        "parent": "0ecc0521908a9892e4e18e09cee20dfd20580871",
+        "fix": "b9fa9c37867829762e61e499c1d16a20b1c9e9c9"
+      },
+      "tasks": [],
+      "released": {
+        "candidates": [
+          {
+            "coordinates": "org.springframework.batch:spring-batch-infrastructure:4.2.1.RELEASE",
+            "sources": "https://repo.maven.apache.org/maven2/org/springframework/batch/spring-batch-infrastructure/4.2.1.RELEASE/spring-batch-infrastructure-4.2.1.RELEASE-sources.jar",
+            "jar": "https://repo.maven.apache.org/maven2/org/springframework/batch/spring-batch-infrastructure/4.2.1.RELEASE/spring-batch-infrastructure-4.2.1.RELEASE.jar"
+          },
+          {
+            "coordinates": "org.springframework.batch:spring-batch-infrastructure:4.2.2.RELEASE",
+            "sources": "https://repo.maven.apache.org/maven2/org/springframework/batch/spring-batch-infrastructure/4.2.2.RELEASE/spring-batch-infrastructure-4.2.2.RELEASE-sources.jar",
+            "jar": "https://repo.maven.apache.org/maven2/org/springframework/batch/spring-batch-infrastructure/4.2.2.RELEASE/spring-batch-infrastructure-4.2.2.RELEASE.jar"
+          },
+          {
+            "coordinates": "org.springframework.batch:spring-batch-infrastructure:4.2.0.RELEASE",
+            "sources": "https://repo.maven.apache.org/maven2/org/springframework/batch/spring-batch-infrastructure/4.2.0.RELEASE/spring-batch-infrastructure-4.2.0.RELEASE-sources.jar",
+            "jar": "https://repo.maven.apache.org/maven2/org/springframework/batch/spring-batch-infrastructure/4.2.0.RELEASE/spring-batch-infrastructure-4.2.0.RELEASE.jar"
+          }
+        ],
+        "revision": "parent",
+        "against": "fix"
+      }
+    },
+    {
+      "case": "J10-parent-release",
+      "source": "spring-batch",
+      "pullRequest": "https://github.com/spring-projects/spring-batch/pull/733",
+      "revisions": {
+        "parent": "5ee6699ce3197878daa2ae0de18fd3b1d5958d4b",
+        "fix": "e5855c7e6bfb70ed7aea359c8a297dd87a4e9b23"
+      },
+      "tasks": [],
+      "released": {
+        "candidates": [
+          {
+            "coordinates": "org.springframework.batch:spring-batch-infrastructure:4.2.0.RELEASE",
+            "sources": "https://repo.maven.apache.org/maven2/org/springframework/batch/spring-batch-infrastructure/4.2.0.RELEASE/spring-batch-infrastructure-4.2.0.RELEASE-sources.jar",
+            "jar": "https://repo.maven.apache.org/maven2/org/springframework/batch/spring-batch-infrastructure/4.2.0.RELEASE/spring-batch-infrastructure-4.2.0.RELEASE.jar"
+          },
+          {
+            "coordinates": "org.springframework.batch:spring-batch-infrastructure:4.2.1.RELEASE",
+            "sources": "https://repo.maven.apache.org/maven2/org/springframework/batch/spring-batch-infrastructure/4.2.1.RELEASE/spring-batch-infrastructure-4.2.1.RELEASE-sources.jar",
+            "jar": "https://repo.maven.apache.org/maven2/org/springframework/batch/spring-batch-infrastructure/4.2.1.RELEASE/spring-batch-infrastructure-4.2.1.RELEASE.jar"
+          }
+        ],
+        "revision": "parent",
+        "against": "fix"
+      }
     }
   ],
   "tools": [
@@ -1360,6 +1651,16 @@
         "revision": "5ee6699ce3197878daa2ae0de18fd3b1d5958d4b"
       },
       "as": "downloads/gradle-4.10.3-all.zip"
+    },
+    {
+      "id": "jdk-17.0.21-9",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem"
+    },
+    {
+      "id": "jdk-25.0.5-8-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem"
     }
   ]
 }

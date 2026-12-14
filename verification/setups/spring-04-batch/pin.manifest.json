@@ -35,14 +35,122 @@
           {
             "name": "pin",
             "phase": "fetch",
-            "run": "python3 jobs/setup.py pin verification/setups/spring-04-batch/request.json --run --out verification/setups/spring-04-batch/pins.json --inputs 14bf00bdde63844bdb2e115bdb9bbadaa82c88e0b6fc1b7f281bbdf5f2bbf420"
+            "run": "python3 jobs/setup.py pin verification/setups/spring-04-batch/request.json --run --out verification/setups/spring-04-batch/pins.json --inputs 186b41b19310f4b5a4a293c2bd6d89b4fdb2a615cb284c73090f28e24a1078eb"
           }
         ],
         "outputs": [
           "verification/setups/spring-04-batch/pins.json",
-          "verification/setups/spring-04-batch/pin-snapshots/14bf00bdde63844bdb2e115bdb9bbadaa82c88e0b6fc1b7f281bbdf5f2bbf420"
+          "verification/setups/spring-04-batch/pin-snapshots/186b41b19310f4b5a4a293c2bd6d89b4fdb2a615cb284c73090f28e24a1078eb"
         ],
         "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)"
+      }
+    },
+    {
+      "row": "released-J09",
+      "override": {
+        "title": "Match released inputs for J09 of the setup spring-04-batch",
+        "case": "J09",
+        "description": "A released-input job of the setup request verification/setups/spring-04-batch/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+        "needs": [
+          {
+            "row": "pin"
+          }
+        ],
+        "environment": {
+          "network": "fetch"
+        },
+        "steps": [
+          {
+            "name": "match",
+            "phase": "prepare",
+            "run": "python3 jobs/setup.py released verification/setups/spring-04-batch/request.json --case J09 --run --out verification/setups/spring-04-batch/released-J09.json --inputs 186b41b19310f4b5a4a293c2bd6d89b4fdb2a615cb284c73090f28e24a1078eb"
+          }
+        ],
+        "outputs": [
+          "verification/setups/spring-04-batch/released-J09.json"
+        ],
+        "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin"
+      }
+    },
+    {
+      "row": "released-J10",
+      "override": {
+        "title": "Match released inputs for J10 of the setup spring-04-batch",
+        "case": "J10",
+        "description": "A released-input job of the setup request verification/setups/spring-04-batch/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+        "needs": [
+          {
+            "row": "pin"
+          }
+        ],
+        "environment": {
+          "network": "fetch"
+        },
+        "steps": [
+          {
+            "name": "match",
+            "phase": "prepare",
+            "run": "python3 jobs/setup.py released verification/setups/spring-04-batch/request.json --case J10 --run --out verification/setups/spring-04-batch/released-J10.json --inputs 186b41b19310f4b5a4a293c2bd6d89b4fdb2a615cb284c73090f28e24a1078eb"
+          }
+        ],
+        "outputs": [
+          "verification/setups/spring-04-batch/released-J10.json"
+        ],
+        "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin"
+      }
+    },
+    {
+      "row": "released-J09-parent-release",
+      "override": {
+        "title": "Match released inputs for J09-parent-release of the setup spring-04-batch",
+        "case": "J09-parent-release",
+        "description": "A released-input job of the setup request verification/setups/spring-04-batch/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+        "needs": [
+          {
+            "row": "pin"
+          }
+        ],
+        "environment": {
+          "network": "fetch"
+        },
+        "steps": [
+          {
+            "name": "match",
+            "phase": "prepare",
+            "run": "python3 jobs/setup.py released verification/setups/spring-04-batch/request.json --case J09-parent-release --run --out verification/setups/spring-04-batch/released-J09-parent-release.json --inputs 186b41b19310f4b5a4a293c2bd6d89b4fdb2a615cb284c73090f28e24a1078eb"
+          }
+        ],
+        "outputs": [
+          "verification/setups/spring-04-batch/released-J09-parent-release.json"
+        ],
+        "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin"
+      }
+    },
+    {
+      "row": "released-J10-parent-release",
+      "override": {
+        "title": "Match released inputs for J10-parent-release of the setup spring-04-batch",
+        "case": "J10-parent-release",
+        "description": "A released-input job of the setup request verification/setups/spring-04-batch/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+        "needs": [
+          {
+            "row": "pin"
+          }
+        ],
+        "environment": {
+          "network": "fetch"
+        },
+        "steps": [
+          {
+            "name": "match",
+            "phase": "prepare",
+            "run": "python3 jobs/setup.py released verification/setups/spring-04-batch/request.json --case J10-parent-release --run --out verification/setups/spring-04-batch/released-J10-parent-release.json --inputs 186b41b19310f4b5a4a293c2bd6d89b4fdb2a615cb284c73090f28e24a1078eb"
+          }
+        ],
+        "outputs": [
+          "verification/setups/spring-04-batch/released-J10-parent-release.json"
+        ],
+        "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin"
       }
     }
   ]
