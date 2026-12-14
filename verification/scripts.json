@@ -4766,6 +4766,34 @@
    "recordsCount": 0
   },
   {
+   "script": "verification/experiments/proof-follow-ups/history_cover.py",
+   "class": "supported campaign replay",
+   "why": "a test names it, and the default test run runs that test",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/experiments/proof-follow-ups/test_stripe_stream.py"
+   },
+   "tests": [
+    "verification/experiments/proof-follow-ups/test_stripe_stream.py"
+   ],
+   "code": [
+    "verification/experiments/proof-follow-ups/stripe_arm.py"
+   ],
+   "pages": [
+    "verification/experiments/proof-follow-ups/stripe.json"
+   ],
+   "pagesCount": 1,
+   "records": [
+    "llm-dlc/loops/proof-follow-ups-3-results.md"
+   ],
+   "recordsCount": 1
+  },
+  {
    "script": "verification/experiments/proof-follow-ups/inputs.py",
    "class": "supported campaign replay",
    "why": "other code or a live page names it",
@@ -4780,12 +4808,259 @@
    },
    "tests": [],
    "code": [
+    "verification/experiments/proof-follow-ups/stripe_arm.py",
     "verification/experiments/proof-follow-ups/witness.py"
    ],
-   "pages": [],
-   "pagesCount": 0,
+   "pages": [
+    "verification/experiments/proof-follow-ups/stripe.json"
+   ],
+   "pagesCount": 1,
    "records": [],
    "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/proof-follow-ups/stream_machine.py",
+   "class": "supported campaign replay",
+   "why": "a test names it, and the default test run runs that test",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/experiments/proof-follow-ups/test_stripe_stream.py"
+   },
+   "tests": [
+    "verification/experiments/proof-follow-ups/test_stripe_stream.py"
+   ],
+   "code": [
+    "verification/experiments/proof-follow-ups/history_cover.py",
+    "verification/experiments/proof-follow-ups/stripe_arm.py",
+    "verification/experiments/proof-follow-ups/stripe_controls.py",
+    "verification/experiments/proof-follow-ups/stripe_lean.py",
+    "verification/experiments/proof-follow-ups/stripe_relation.py",
+    "verification/experiments/proof-follow-ups/warm_premise.py"
+   ],
+   "pages": [
+    "lib/benchmark/stripe-stream/xxh32-stripe-stream.lean-recipe.json",
+    "verification/experiments/proof-follow-ups/stripe.json",
+    "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/model.json",
+    "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/stripe-boundary-lz4-warm/runs/20261214-014000-stripe-boundary-lz4-first-27454a7b/model.json"
+   ],
+   "pagesCount": 4,
+   "records": [
+    "llm-dlc/loops/12c-proof-follow-ups-3.md",
+    "llm-dlc/loops/proof-follow-ups-3-results.md"
+   ],
+   "recordsCount": 2
+  },
+  {
+   "script": "verification/experiments/proof-follow-ups/stripe_arm.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "experiments",
+   "jobs": 14,
+   "lastJob": "20261214-090000-proof-follow-ups-3-s-transition-lz4-1-8-0-148cf4a5",
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "4456ac8085327b6add9ad762624669cf013809e4",
+   "replayCheck": {
+    "kind": "job",
+    "by": "20261214-090000-proof-follow-ups-3-s-transition-lz4-1-8-0-148cf4a5",
+    "at": "4456ac8085327b6add9ad762624669cf013809e4"
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/experiments/proof-follow-ups/stripe.manifest.json"
+   ],
+   "pagesCount": 1,
+   "records": [
+    "llm-dlc/loops/12c-proof-follow-ups-3.md"
+   ],
+   "recordsCount": 1
+  },
+  {
+   "script": "verification/experiments/proof-follow-ups/stripe_controls.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/experiments/proof-follow-ups/stripe_arm.py"
+   ],
+   "pages": [
+    "verification/experiments/proof-follow-ups/stripe.json"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/proof-follow-ups/stripe_lean.py",
+   "class": "supported campaign replay",
+   "why": "a test names it, and the default test run runs that test",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/experiments/proof-follow-ups/test_stripe_stream.py"
+   },
+   "tests": [
+    "verification/experiments/proof-follow-ups/test_stripe_stream.py"
+   ],
+   "code": [
+    "verification/experiments/proof-follow-ups/stripe_arm.py"
+   ],
+   "pages": [
+    "lib/benchmark/stripe-stream/xxh32-stripe-stream.lean-recipe.json",
+    "verification/experiments/proof-follow-ups/stripe.json",
+    "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/model.json",
+    "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/stripe-boundary-lz4-warm/runs/20261214-014000-stripe-boundary-lz4-first-27454a7b/model.json"
+   ],
+   "pagesCount": 4,
+   "records": [
+    "llm-dlc/loops/proof-follow-ups-3-results.md"
+   ],
+   "recordsCount": 1
+  },
+  {
+   "script": "verification/experiments/proof-follow-ups/stripe_plan.py",
+   "class": "historical-only tool",
+   "why": "a run's record names it, and no job, test, code or live page does: it stays for that record's reader",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [
+    "llm-dlc/loops/proof-follow-ups-3-results.md"
+   ],
+   "recordsCount": 1
+  },
+  {
+   "script": "verification/experiments/proof-follow-ups/stripe_relation.py",
+   "class": "supported campaign replay",
+   "why": "a test names it, and the default test run runs that test",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/experiments/proof-follow-ups/test_stripe_stream.py"
+   },
+   "tests": [
+    "verification/experiments/proof-follow-ups/test_stripe_stream.py"
+   ],
+   "code": [
+    "verification/experiments/proof-follow-ups/stripe_arm.py",
+    "verification/experiments/proof-follow-ups/stripe_lean.py"
+   ],
+   "pages": [
+    "lib/benchmark/stripe-stream/xxh32-stripe-stream.lean-recipe.json",
+    "verification/experiments/proof-follow-ups/stripe.json",
+    "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/model.json",
+    "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/stripe-boundary-lz4-warm/runs/20261214-014000-stripe-boundary-lz4-first-27454a7b/model.json"
+   ],
+   "pagesCount": 4,
+   "records": [
+    "llm-dlc/loops/proof-follow-ups-3-results.md"
+   ],
+   "recordsCount": 1
+  },
+  {
+   "script": "verification/experiments/proof-follow-ups/stripe_tables.py",
+   "class": "historical-only tool",
+   "why": "a run's record names it, and no job, test, code or live page does: it stays for that record's reader",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [
+    "llm-dlc/loops/12c-proof-follow-ups-3.md",
+    "llm-dlc/loops/proof-follow-ups-3-results.md"
+   ],
+   "recordsCount": 2
+  },
+  {
+   "script": "verification/experiments/proof-follow-ups/test_stripe_stream.py",
+   "class": "test",
+   "why": "run by the default test run",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/experiments/proof-follow-ups/test_stripe_stream.py"
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "lib/tests/costs.json"
+   ],
+   "pagesCount": 1,
+   "records": [
+    "llm-dlc/loops/12c-proof-follow-ups-3.md"
+   ],
+   "recordsCount": 1
+  },
+  {
+   "script": "verification/experiments/proof-follow-ups/warm_premise.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/experiments/proof-follow-ups/stripe_arm.py"
+   ],
+   "pages": [
+    "verification/experiments/proof-follow-ups/stripe.json"
+   ],
+   "pagesCount": 1,
+   "records": [
+    "llm-dlc/loops/proof-follow-ups-3-results.md"
+   ],
+   "recordsCount": 1
   },
   {
    "script": "verification/experiments/proof-follow-ups/witness.py",
@@ -6457,7 +6732,7 @@
     "llm-dlc/loops/19-setup-hardening.md",
     "llm-dlc/loops/application-core.md"
    ],
-   "recordsCount": 47
+   "recordsCount": 48
   },
   {
    "script": "verification/preservation/campaign.py",
@@ -8414,6 +8689,7 @@
    },
    "tests": [],
    "code": [
+    "verification/experiments/proof-follow-ups/stripe_arm.py",
     "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/public/adapter/check_public_history.py"
    ],
    "pages": [
@@ -10622,13 +10898,13 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 392,
+  "of": 402,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
-   "test": 10,
-   "supported campaign replay": 258,
-   "historical-only tool": 90,
+   "test": 11,
+   "supported campaign replay": 265,
+   "historical-only tool": 92,
    "orphan candidate": 31
   }
  }
