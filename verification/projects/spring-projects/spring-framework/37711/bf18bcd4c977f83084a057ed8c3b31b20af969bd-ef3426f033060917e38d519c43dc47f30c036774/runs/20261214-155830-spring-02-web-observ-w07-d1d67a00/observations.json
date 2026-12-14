@@ -1,0 +1,87 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "fa1fd71d9fce1db4ea31696af185ae98378df1bf56360c3b69a378b3fdf55ca9",
+  "runtimeSha256": "44c1f608f4d433fe3a8b3a9af1177b8c073eee4002cf9bd08fabaa2311cfab31",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "2d17c2b3787648d2d2a03159e5050805864df9822a9e129565ff7ab2f5aa05ad"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$1.class": "b279537783ef596f977cd626db5f1789753a171a92a97529797562e5507c6076",
+        "PublicCaller$2.class": "f077894e6f5b3784c1295e8489773844089d2b5c1100d82fa6fbddfd8b6d2fc2",
+        "PublicCaller$3.class": "708d0d9d14196b47c85701d612ed69b6ff693225abf0d939b9025f1d9d676152",
+        "PublicCaller$Item.class": "42b2b570205508ba9b11714b99c4361a62225ecf0289ea0590dc1c85543392af",
+        "PublicCaller.class": "6ff77a9a6a592115baee444a42d47b88224ee458b8b9a1324b87b9a87f059d4d",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "W07.1",
+          "outcome": {
+            "return": "size=2 set=true queue=false cast=java.lang.ClassCastException cause=null retained=2"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "W07.2",
+          "outcome": {
+            "return": "size=2 set=true queue=false cast=java.lang.ClassCastException cause=null retained=2"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "W07.3",
+          "outcome": {
+            "return": "size=2 set=false list=B,A"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "W07.4",
+          "outcome": {
+            "return": "size=2 set=true deque=false cast=java.lang.ClassCastException cause=null retained=2"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "W07.1",
+          "outcome": {
+            "return": "size=2 set=false queue=true polls=B,A,null empty=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "W07.2",
+          "outcome": {
+            "return": "size=2 set=false queue=true polls=A,B,null empty=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "W07.3",
+          "outcome": {
+            "return": "size=2 set=false list=B,A"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "W07.4",
+          "outcome": {
+            "return": "size=2 set=false deque=true last=A first=B empty=true"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
