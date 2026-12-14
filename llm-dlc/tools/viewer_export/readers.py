@@ -1467,10 +1467,12 @@ def read_queue_bundle(
             runs_out = {str(k): str(v) for k, v in runs_raw.items() if v is not None}
             done_out = [str(x) for x in (e.get("done") or [])]
 
+            mark = e.get("deadLetter")
+            archived = is_dead and isinstance(mark, dict) and bool(mark.get("archive"))
             c_item: dict[str, Any] = {
                 "name": name,
                 "kind": e.get("kind"),
-                "state": str(e.get("state") or "queued"),
+                "state": "archived" if archived else str(e.get("state") or "queued"),
                 "done": done_out,
                 "runs": runs_out,
                 "settings": _flatten_settings(e.get("settings")),
@@ -1479,7 +1481,7 @@ def read_queue_bundle(
                 "family": _family_of(e),
                 "member": mem_out,
                 "brief": e.get("copy") or e.get("brief"),
-                "deadLetter": is_dead,
+                "deadLetter": is_dead and not archived,
                 "flagged": flagged_val,
             }
             if include_dev_only:

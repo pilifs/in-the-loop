@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "I'd like you to do some (read-only!) investigation work on my project here so we can better understand a data loss issue that happened. Here's a note from another agent:\n\nThe VF-080 recovery you asked",
   "client": {
@@ -13,25 +13,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-13T01:38:08.647Z",
-  "duration_seconds": 1245139,
+  "ended": "2026-12-14T06:17:03.273Z",
+  "duration_seconds": 1348273,
   "stats": {
-    "turns": 86,
-    "api_calls": 3893,
-    "tool_calls": 7784,
-    "tool_errors": 198,
+    "turns": 88,
+    "api_calls": 3979,
+    "tool_calls": 7983,
+    "tool_errors": 200,
     "compactions": 9,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 9046797,
-      "output_tokens": 1662872,
-      "cache_read_input_tokens": 1160796160,
+      "input_tokens": 9504271,
+      "output_tokens": 1689531,
+      "cache_read_input_tokens": 1198637568,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3946,
-    "exec": 3601,
+    "Bash": 4060,
+    "exec": 3686,
     "wait": 164,
     "apply_patch": 48,
     "sleep": 10,
@@ -42,8 +42,6 @@
     "spawn_agent": 1
   },
   "files_touched": [
-    "llm-dlc/tools/redaction_rules.py",
-    "llm-dlc/tools/test_performance.py",
     "~/.cache/in-the-loop/advisor/product-notes-2026-12-02.md",
     "~/code/in-the-loop-junit6281-contract/verification/experiments/java-pr-fast-follow/audit.py",
     "~/code/in-the-loop-junit6281-contract/verification/findings.md",
@@ -74,6 +72,8 @@
     "~/code/in-the-loop-workflow-replay/verification/replay/workflow-corpus.json",
     "~/code/in-the-loop-workflow-state/llm-dlc/tools/sync.py",
     "~/code/in-the-loop-workflow-state/llm-dlc/tools/test_performance.py",
+    "~/code/in-the-loop/llm-dlc/tools/redaction_rules.py",
+    "~/code/in-the-loop/llm-dlc/tools/test_performance.py",
     "~/code/scripts/analysis/formal-verification-product-opportunities-2026-12-04.md",
     "~/code/scripts/analysis/in-the-loop-promotion-log-throughput-brief.md",
     "~/code/scripts/analysis/in-the-loop-proof-storage-lifecycle-brief.md",
@@ -210,24 +210,26 @@
     {
       "index": 9,
       "started": "2026-12-08T01:27:57.561Z",
-      "ended": "2026-12-13T01:38:08.647Z",
-      "turns": 8,
-      "api_calls": 446,
+      "ended": "2026-12-14T06:17:03.273Z",
+      "turns": 10,
+      "api_calls": 532,
       "usage": {
-        "input_tokens": 825125,
-        "output_tokens": 103222,
-        "cache_read_input_tokens": 95939840,
+        "input_tokens": 1282599,
+        "output_tokens": 129881,
+        "cache_read_input_tokens": 133781248,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 361473
+      "peak_context_tokens": 473839
     }
   ],
   "log": {
-    "sha256": "b408d7fe3dbd158262aec73900e4e6330086f4c97325161c16c6a7f7586d1fed",
-    "bytes": 59061274,
-    "lines": 29315,
-    "gzip_bytes": 11091212,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/b408d7fe3dbd158262aec73900e4e6330086f4c97325161c16c6a7f7586d1fed.jsonl.gz"
+    "sha256": "7b374d5ceaad33247c8d0b0389788ca8d6476e5db18b5150d6c5253c7fa5ad15",
+    "bytes": 43982753,
+    "lines": 29955,
+    "gzip_bytes": null,
+    "cutId": "3b9f30c77207c408a4a0df813f11d0c753d9b152e2792424cd755b08a018db28",
+    "generation": 1,
+    "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec"
   },
   "subagents": [],
   "commits": [
@@ -7062,6 +7064,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "b408d7fe3dbd158262aec73900e4e6330086f4c97325161c16c6a7f7586d1fed"
+    },
+    {
+      "change_id": "ywlvtwkssooqsupsumlklomuzpwzqowy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Archive terminal dead letters while preserving holds and round seals",
+      "body": "Add a batch archive command and an archived list for a person or watcher. Journal each reason and outcome together with the queue write. Ordinary queue views and viewer exports separate archived cases from actionable blockers. Preserve the original records for policy checks and round history.\n\nAll 125 changed suites passed without retries, with 2411 tests and zero skips. Inventory lint passed. Replaying the 14 dispositions against a local queue copy retained all seven provider holds, all twelve seals and the same history replay differences.",
+      "log_sha256": "7b374d5ceaad33247c8d0b0389788ca8d6476e5db18b5150d6c5253c7fa5ad15"
     }
   ],
   "logs": {
@@ -9140,6 +9150,15 @@
       "lines": 27556,
       "gzip_bytes": 10663819,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/fe3da14439e1bcc1d77c67ac30ebac5f0b4871c6234596dcc14307204fff5bf6.jsonl.gz"
+    },
+    "7b374d5ceaad33247c8d0b0389788ca8d6476e5db18b5150d6c5253c7fa5ad15": {
+      "url": null,
+      "bytes": 43982753,
+      "lines": 29955,
+      "gzip_bytes": null,
+      "cutId": "3b9f30c77207c408a4a0df813f11d0c753d9b152e2792424cd755b08a018db28",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
     }
   },
   "redaction_policy": 11,

@@ -19,7 +19,7 @@ CALIBRATION_ADDS = ('752f96d8994c5468fea8fb8999f72408517e3a84d8d361be97890dbd3e9
 INFORMATION = frozenset(("add-source", "defaults", "notes", "set", "failed", "brief", "held", "move", "handover", "wrote",
                          "delegate", "member", "hold-entry", "hold-batch", "family", "family-asked", "family-settings",
                          "family-parked", "family-unparked", "reassess", "proving-session-ended", "round-problem",
-                         "whole-brief", "batch-preparation"))
+                         "whole-brief", "batch-preparation", "archive-dead-letter"))
 
 
 def replay(rows, snapshot=None, *, root=None):
