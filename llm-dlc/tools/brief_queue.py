@@ -354,6 +354,21 @@ def changed(root: Path, paths: list[str]) -> list[str]:
     return found
 
 
+def check_queue_receipt(authority, receipt, exit_code, diagnostic):
+    """This receipt covers the queue update only. An earlier phase has its own receipt."""
+    accepted = authority.receipt(receipt["submission"]) if receipt.get("submission") else None
+    if not accepted and receipt.get("state") == "stale":
+        before, after = (str(receipt.get(field) or "unknown")[:12] for field in ("expected", "observed"))
+        raise Problem(f"the queue update is still pending because the writer moved from {before} to {after}. "
+                      "Check the separate phase receipt before retrying a landing")
+    if not accepted or accepted["descriptor"] != receipt.get("descriptor"):
+        detail = (json.dumps(receipt, sort_keys=True) if receipt else diagnostic)[-500:]
+        raise Problem("the queue change has no matching canonical acceptance receipt: " + detail)
+    if exit_code:
+        raise Problem(f"the queue change was admitted at {accepted['after'][:12]}, but the commit command "
+                      f"exited {exit_code}. Check the checkout before retrying: {diagnostic[-350:]}")
+
+
 def commit(root: Path, paths: list[str], title: str, body: str) -> None:
     """Commit these files alone, as CLAUDE.md says (`sync.py commit --only`); a failure that left them uncommitted
     stops the step. Files that did not change are left out."""
@@ -392,10 +407,7 @@ def commit(root: Path, paths: list[str], title: str, body: str) -> None:
     held = {said.split(": ", 1)[1].split("; ")[0].split(" (")[0] for said in out.splitlines() if said.startswith("in the commit: ")}
     if authority:
         receipt = next((json.loads(line) for line in reversed(out.splitlines()) if line.startswith('{"')), {})
-        accepted = authority.receipt(receipt["submission"]) if receipt.get("submission") else None
-        if r.returncode or not accepted or accepted["descriptor"] != receipt.get("descriptor"):
-            detail = (json.dumps(receipt, sort_keys=True) if receipt else ("".join(errors) or out))[-500:]
-            raise Problem("the queue change has no matching canonical acceptance receipt: " + detail)
+        check_queue_receipt(authority, receipt, r.returncode, "".join(errors) or out)
     left = [p for p in changed(root, paths) if p not in held]
     if left:
         raise Problem(f"could not commit {', '.join(left)}: {(''.join(errors) or out).strip()[-600:]}")

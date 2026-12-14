@@ -245,6 +245,24 @@ class KeepingTheQueue(test_landing.Fixture):
         self.assertIsNone(queue_keeping.setup_batch(self.run, status))
         self.assertIsNone(queue_keeping.start_runner(self.run, {"jobs": [{"id": self.JOB, "state": "queued", "result": {"status": "passed"}}]}))
 
+        # The old runner has gone since view began. Four completed jobs await
+        # collection, even though that view still says queued or deferred.
+        ids = [self.JOB, self.OTHER, "third", "fourth"]
+        status = {"snapshot": {"stateDir": str(self.state)}, "runner": {"atWork": False},
+                  "jobs": [{"id": job, "state": "queued" if i % 2 else "deferred"} for i, job in enumerate(ids)]}
+        for job in ids:
+            path = self.state / "results" / job / "result.json"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps({"id": job, "status": "passed" if job == self.JOB else "failed"}))
+        with mock.patch.object(queue_keeping, "detached") as spawn:
+            self.assertIsNone(queue_keeping.start_runner(self.run, status))
+            self.assertIsNone(queue_keeping.ensure_runner(self.root, status))
+            spawn.assert_not_called()
+        path.write_text(json.dumps({"id": ids[-1], "status": "cancelled"}))
+        self.assertEqual(queue_keeping.runnable_jobs(status), [ids[-1]])
+        path.write_text(json.dumps({"id": ids[0], "status": "passed"}))
+        self.assertEqual(queue_keeping.runnable_jobs(status), [ids[-1]])
+
     def test_jobs_waiting_with_no_runner_start_one_and_a_job_that_comes_while_it_runs_is_announced_once(self):
         self.waiting(f"{self.JOB} queued", "20260101-000009-too-big unschedulable", "20260101-000010-behind-it blocked")
         thing = queue_keeping.tend(self.run)

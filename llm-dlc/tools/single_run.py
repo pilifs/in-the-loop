@@ -1396,6 +1396,15 @@ def next_thing(run: Run, interval: float) -> dict | None:
     return None
 
 
+def reconcile_capacity(run: Run):
+    """A controller which started on older code can have recorded its end without returning its slot."""
+    if run.read().get("launchIntent") and not run.running():
+        from writer_workspace import configured
+        import writer_runs
+        if authority := configured(run.root):
+            writer_runs.reconcile_finished_capacity(authority, run)
+
+
 def cmd_wait(run: Run, interval: float | None, timeout: float) -> int:
     interval = interval if interval is not None else run.read().get("interval", INTERVAL)
     until, looked = time.monotonic() + timeout, None
@@ -1406,6 +1415,8 @@ def cmd_wait(run: Run, interval: float | None, timeout: float) -> int:
             if keeps_queue(run):
                 thing = queue_keeping.tend(run)
         if thing is not None:
+            if thing["kind"] in ("ended", "not-running"):
+                reconcile_capacity(run)
             if thing["kind"] == "results":
                 thing["note"] = RESULTS_NOTE if thing.get("attention") else "say what came back in a line: every job passed"
             if thing["kind"] == "summary":
@@ -1828,10 +1839,34 @@ def cmd_collect(run: Run) -> int:
     return 0
 
 
+def jobs_next(run: Run, batch, came, flagged) -> str:
+    """Tell the watcher which phase owns unlanded work after a wait."""
+    if flagged and not batch:
+        return RESULTS_NOTE
+    data = run.read()
+    queue = data.get("queue") or {}
+    workspace = data.get("workspace")
+    ready = f"the setup batch {batch['batch']} is settled" if batch else "the queue is clear"
+    if batch or data.get("setup") or queue.get("phase") == "setup":
+        return (f"{ready}. From the integration checkout, run `single_run.py start {run.name}` to resume setup. "
+                "Keep its private commits there until the setup record is complete. "
+                "The setup tools can read collected receipts from the line.")
+    if queue.get("phase") == "review" or data.get("review"):
+        return f"{ready}. Continue the review with `single_run.py review {run.name}`."
+    note = f"{ready}. `single_run.py start {run.name}` continues the run"
+    if came and workspace and not (queue.get("watcherLanding") or workspace.startswith("proof-line-")):
+        from writer_workspace import configured
+        if not configured(run.root):
+            note += (f". Its results are committed on this line, outside {workspace}. "
+                     f"Use `single_run.py land {run.name}` first so start can bring the workspace up to date.")
+    return note
+
+
 def cmd_jobs(run: Run, timeout: float) -> int:
     """Wait for the verification queue to clear of what this machine can run, keeping it meanwhile as `wait` does."""
     if not run.read():
         raise Problem(f"no run {run.name} here ({run.dir})")
+    reconcile_capacity(run)
     until, came = time.monotonic() + timeout, []
     while True:
         thing = queue_keeping.tend(run) if keeps_queue(run) else None
@@ -1847,13 +1882,7 @@ def cmd_jobs(run: Run, timeout: float) -> int:
             return 5
         if left == 0 or (flagged and not batch):
             print(json.dumps({"kind": "jobs", "left": left, "came": came, **({"setupBatch": batch} if batch else {}),
-                              "note": RESULTS_NOTE if flagged and not batch else
-                              (f"the setup batch {batch['batch']} is settled; continue with `single_run.py start {run.name}`" if batch else
-                               f"the queue is clear: `single_run.py start {run.name}` continues the run") + (
-                                  f"; its results are committed on this line, not in the workspace "
-                                  f"{run.read()['workspace']}: `single_run.py land {run.name}` first, so that `start` "
-                                  f"moves the workspace onto the line and the agent sees them"
-                                  if came and not batch and run.read().get("workspace") else "")}, indent=1))
+                              "note": jobs_next(run, batch, came, flagged)}, indent=1))
             return 0
         if time.monotonic() >= until:
             print(json.dumps({"kind": "nothing", "left": left, "came": came, "note": "jobs are still out: wait again"}))

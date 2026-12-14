@@ -421,6 +421,23 @@ class ACaseOfTheTemplate(test_setup.Fixture):
         named = self.asked(self.production_alone, self.gradle_fix, {"task": "landed-tests", "tests": [".:g.ATest"]})
         made = template.expanded(named, named["cases"][0], FOLDER, [], self.profiles)
         self.assertEqual((made["task"]["level"], made["task"]["tests"]["min"], "tests" in made["task"]["describes"]), ("tests-run", 1, False))
+        self.assertNotIn("jarModules", made["spec"])
+        # Spring-01 C09 only changed src/main/java24. Keep its owning JAR even
+        # with explicitly chosen tests, and respect a case's explicit override.
+        self.write("spring-core/src/main/java24/org/example/Factory.java", "class Factory {}")
+        self.write("other/src/test/java24/org/example/FactoryTest.java", "class FactoryTest {}")
+        versioned = self.commit("Gradle multi-release change")
+        self.git("fetch", "-q", str(self.upstream), "main:main", cwd=self.mirror)
+        named = self.asked(versioned, self.production_alone, {"task": "landed-tests", "tests": [".:g.ATest"]})
+        case = named["cases"][0]
+        built = template.expanded(named, case, FOLDER, [], self.profiles)
+        self.assertEqual(built["spec"]["jarModules"], ["spring-core"])
+        self.assertEqual(built["task"]["level"], "tests-run")
+        case["template"]["jarModules"] = ["explicit"]
+        self.assertEqual(template.expanded(named, case, FOLDER, [], self.profiles)["spec"]["jarModules"], ["explicit"])
+        self.assertEqual(template.versioned_jar_modules(["src/main/java9/p/F.java", "m/src/main/java/p/A.java",
+                         "m/src/main/java21/p/A.java", "r/src/main/resources/lookup", "t/src/test/java24/p/T.java"]),
+                         [".", "m", "r"])
         # A tree that is no build the template knows says so, with what to do.
         plain = self.asked(self.fix, self.parent)
         with self.assertRaisesRegex(template.Problem, "has neither a pom.xml nor a Gradle build"):

@@ -380,7 +380,8 @@ public rendition. A withdrawal fences subsequent transfers and requires deletion
 An operator can inspect a command, its individual deliveries or the trace at one revision. [Remote effects](llm-dlc/tools/writer_publication.py)
 
 The keeper retains the staged result until the writer line holds the same receipt bytes. A restart
-can finish the release after admission. The pipeline caches result IDs by immutable head and resolves
+can finish the release after admission. Before starting a runner the watcher checks the jobs still
+listed as runnable against the spool to catch results that arrived during the view. The pipeline caches result IDs by immutable head and resolves
 write-once job paths together. Paths changed more than once use their own Git history, including merge
 resolutions. A result held by another head awaits
 collection. The review worker retains the registration, plan, original receipts and renderer version. It verifies
@@ -401,7 +402,9 @@ head. Independent maintenance commits can advance the integration line while the
 Private continuations keep their admitted base and pin their workspace head, including setup phases with
 unlanded progress. The ledger replaces an unreserved launch with changed inputs and cancels the old command
 in one transaction. A reservation taken during preparation prevents the replacement. Completion releases only
-the selected leg's capacity. An ambiguous spawn retains capacity until reconciled. A detached controller
+the selected leg's capacity. The watcher's `wait` and `jobs` commands can recover a missed release when
+that leg has a matching completion receipt and its controller is gone. An ambiguous spawn retains capacity
+until reconciled. A detached controller
 identifies its reservation so a delayed process cannot claim a later attempt. The watcher's
 `single_run.py stop RUN` can reconcile a dead controller or cancel an unacknowledged reservation.
 The queue retries a known transient failure once before a launch reservation. An unconfirmed reservation

@@ -13,25 +13,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-14T15:04:18.518Z",
-  "duration_seconds": 1379908,
+  "ended": "2026-12-14T15:10:35.786Z",
+  "duration_seconds": 1380286,
   "stats": {
-    "turns": 92,
-    "api_calls": 4364,
-    "tool_calls": 8785,
+    "turns": 93,
+    "api_calls": 4370,
+    "tool_calls": 8795,
     "tool_errors": 210,
     "compactions": 10,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 10376183,
-      "output_tokens": 1804638,
-      "cache_read_input_tokens": 1304014976,
+      "input_tokens": 10379386,
+      "output_tokens": 1805091,
+      "cache_read_input_tokens": 1306378368,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 4483,
-    "exec": 4062,
+    "Bash": 4487,
+    "exec": 4068,
     "wait": 164,
     "apply_patch": 48,
     "sleep": 10,
@@ -42,8 +42,6 @@
     "spawn_agent": 1
   },
   "files_touched": [
-    "llm-dlc/tools/redaction_rules.py",
-    "llm-dlc/tools/test_performance.py",
     "~/.cache/in-the-loop/advisor/product-notes-2026-12-02.md",
     "~/code/in-the-loop-junit6281-contract/verification/experiments/java-pr-fast-follow/audit.py",
     "~/code/in-the-loop-junit6281-contract/verification/findings.md",
@@ -74,6 +72,8 @@
     "~/code/in-the-loop-workflow-replay/verification/replay/workflow-corpus.json",
     "~/code/in-the-loop-workflow-state/llm-dlc/tools/sync.py",
     "~/code/in-the-loop-workflow-state/llm-dlc/tools/test_performance.py",
+    "~/code/in-the-loop/llm-dlc/tools/redaction_rules.py",
+    "~/code/in-the-loop/llm-dlc/tools/test_performance.py",
     "~/code/scripts/analysis/formal-verification-product-opportunities-2026-12-04.md",
     "~/code/scripts/analysis/in-the-loop-promotion-log-throughput-brief.md",
     "~/code/scripts/analysis/in-the-loop-proof-storage-lifecycle-brief.md",
@@ -224,24 +224,24 @@
     {
       "index": 10,
       "started": "2026-12-14T13:35:47.220Z",
-      "ended": "2026-12-14T15:04:18.518Z",
-      "turns": 2,
-      "api_calls": 337,
+      "ended": "2026-12-14T15:10:35.786Z",
+      "turns": 3,
+      "api_calls": 343,
       "usage": {
-        "input_tokens": 315404,
-        "output_tokens": 100056,
-        "cache_read_input_tokens": 82129152,
+        "input_tokens": 318607,
+        "output_tokens": 100509,
+        "cache_read_input_tokens": 84492544,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 392033
+      "peak_context_tokens": 395558
     }
   ],
   "log": {
-    "sha256": "4b4d52abb5e96f60a18186050924f9a4e088876ab50813729a7dd5ccdcfbbd23",
-    "bytes": 48315972,
-    "lines": 32989,
+    "sha256": "23cc08fe52e2294aa10e2275a9becc11a0c00025b16310d5bbda746bca051adb",
+    "bytes": 48342315,
+    "lines": 33032,
     "gzip_bytes": null,
-    "cutId": "83484ed2c17700fde425a806eb54440a302847b878cab67c1c7f5e7072a9623d",
+    "cutId": "0dd0233fa6d33047c15cc46db6f4fb416657e600838dc64a15c80bb5b4aa73cf",
     "generation": 1,
     "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec"
   },
@@ -7248,12 +7248,28 @@
       "log_sha256": "d10da4527fa60b30cc29e782d58310964c53de8314f4f5810f5a598188425820"
     },
     {
+      "change_id": "zlnxzxlkryxmukkrsuvmxvnyolpsuzpq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover stopped setup capacity and clarify writer handoffs",
+      "body": "A setup can end on an older controller with a durable receipt and a missing release. Wait and jobs now recheck the exact selected leg and controller before returning capacity. Direct stopped setups to resume by name, guard both runner starters against newly staged results, and distinguish a stale handover from a failed landing.\n\nInclude modules with versioned Java sources when expanding default Gradle builds. The Spring C09 path replay now selects spring-core. Update the watcher instructions and Brief 21 with the verified Spring cases and the remaining coverage for private results, projections and stale merges.\n\nThe 134 affected Python suites passed without retries, with 2,476 tests and zero skips. Cost lint, retirement checks and the ordinary and input trace checks passed. Verified all five conflicting Spring outputs against their digests in Git and confirmed the tested patch was identical after bringing in the newer line.",
+      "log_sha256": "ea5c22a3283c277f1f841fae4df7e033166ce8c0cb7d6b72c7505f5c9b9864bf"
+    },
+    {
       "change_id": "womqmmvoypruylnkmprzlrlkotrwxspy",
       "commit_id": null,
       "immutable": false,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261214-141953-resolve-794a3c566409-w08-build-the-jars: passed: 1 passed step(s) in 13m11s, peak 7.4 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the spring-02-web-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "4b4d52abb5e96f60a18186050924f9a4e088876ab50813729a7dd5ccdcfbbd23"
+    },
+    {
+      "change_id": "xwmlltzqnrzkzxxkstyxmmwzzsypltrm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refresh the setup recovery handoff after Spring job collection",
+      "body": "Join the tested changes in 43eb4ede with the writer line at 6718c560889a. Only the producer manifest conflicted. Verified the writer union preserves both parents' bindings. The incoming job results and generated pages selected no additional suites.",
+      "log_sha256": "23cc08fe52e2294aa10e2275a9becc11a0c00025b16310d5bbda746bca051adb"
     }
   ],
   "logs": {
@@ -7808,6 +7824,15 @@
       "lines": 2676,
       "gzip_bytes": 950313,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/49a9a13ae61567c47bea4ece81d617a140f9c3945e5e764a59e67fcb1a32df3f.jsonl.gz"
+    },
+    "4b4d52abb5e96f60a18186050924f9a4e088876ab50813729a7dd5ccdcfbbd23": {
+      "bytes": 48315972,
+      "lines": 32989,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "83484ed2c17700fde425a806eb54440a302847b878cab67c1c7f5e7072a9623d",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
     },
     "4f83ab1ce96a320c40ab4aa54801f5ae245d8849d49fb9a9269c6dd47142d6ab": {
       "bytes": 44316746,
@@ -8375,6 +8400,15 @@
       "lines": 24899,
       "gzip_bytes": 10047104,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/88c2b04ef7bc3c65f685d485a278f65e7905d92713789583a1a8cf14112ca6a9.jsonl.gz"
+    },
+    "8908da68fc413f1fa5d3b5fe4e9f59490c69dd20c96831f68a58870cb03638db": {
+      "bytes": 47081610,
+      "lines": 31977,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "70de1160409c0bc26219f06c874a12e2cf0b01027201623608423c0312ffe922",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
     },
     "894609f5a136c8273b550444e6fa24ec050b3a89edbd41fa505bcd5f21939cff": {
       "bytes": 43646297,
@@ -9063,6 +9097,15 @@
       "gzip_bytes": 5409805,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/d0b23e8b8e0bdec387f31a85a7f16bf2940bd6e5fd013f43694d496510d4a31f.jsonl.gz"
     },
+    "d10da4527fa60b30cc29e782d58310964c53de8314f4f5810f5a598188425820": {
+      "bytes": 47151835,
+      "lines": 32093,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "20f798d5b5d0d1b73f242dc0eb2287aafb48f7b3c733253475ce5edf21da12dd",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
     "d16564e76b9b0879ad00d98c93fa2277958eff4b20e6bcc7bb8c26ac360553f4": {
       "bytes": 49194031,
       "lines": 22273,
@@ -9303,6 +9346,15 @@
       "gzip_bytes": 2417482,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/e96fd94b0bb117485b7b09a8f72abc3d00addcac76307e9dbd67bbffa14a4496.jsonl.gz"
     },
+    "ea5c22a3283c277f1f841fae4df7e033166ce8c0cb7d6b72c7505f5c9b9864bf": {
+      "bytes": 48292378,
+      "lines": 32945,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "260a2eb5a81be36dcb7b079d753da0ac78cf51e0b4506bc34f458fd2ef3f65db",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
     "ed873f01a3ba87488c9daf365bc9389348f644d7908d40ab3de63677d9e3836f": {
       "bytes": 44464729,
       "lines": 19662,
@@ -9468,30 +9520,12 @@
       "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
       "generation": 1
     },
-    "8908da68fc413f1fa5d3b5fe4e9f59490c69dd20c96831f68a58870cb03638db": {
+    "23cc08fe52e2294aa10e2275a9becc11a0c00025b16310d5bbda746bca051adb": {
       "url": null,
-      "bytes": 47081610,
-      "lines": 31977,
+      "bytes": 48342315,
+      "lines": 33032,
       "gzip_bytes": null,
-      "cutId": "70de1160409c0bc26219f06c874a12e2cf0b01027201623608423c0312ffe922",
-      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
-      "generation": 1
-    },
-    "d10da4527fa60b30cc29e782d58310964c53de8314f4f5810f5a598188425820": {
-      "url": null,
-      "bytes": 47151835,
-      "lines": 32093,
-      "gzip_bytes": null,
-      "cutId": "20f798d5b5d0d1b73f242dc0eb2287aafb48f7b3c733253475ce5edf21da12dd",
-      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
-      "generation": 1
-    },
-    "4b4d52abb5e96f60a18186050924f9a4e088876ab50813729a7dd5ccdcfbbd23": {
-      "url": null,
-      "bytes": 48315972,
-      "lines": 32989,
-      "gzip_bytes": null,
-      "cutId": "83484ed2c17700fde425a806eb54440a302847b878cab67c1c7f5e7072a9623d",
+      "cutId": "0dd0233fa6d33047c15cc46db6f4fb416657e600838dc64a15c80bb5b4aa73cf",
       "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
       "generation": 1
     }

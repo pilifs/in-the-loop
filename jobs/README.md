@@ -621,6 +621,13 @@ A multi-step test task can name its evidence-producing steps in `tests.byStep`. 
 A member reusing a family request writes `member-setup.json` and `member-setup.md` beside its own comparison. The family lock retains the earlier pin job and source proposal when a re-pin reads the mirror locally. The setup record shows any later human grant and its date separately.
 
 `python3 jobs/setup.py wait REQUEST --phase pin|tasks` waits for this setup's batch in its current cycle (180 seconds by default, adjustable with `--timeout`). It follows resubmissions. The pin check reads the output and its receipt where they were staged or committed. Run `lock` after a successful pin or `record` after the tasks settle. The report lists each row and its reason. A timeout passes the batch to the watcher, whose `single_run.py jobs` can finish when these rows are done or blocked.
+The watcher resumes the stopped setup by name from the integration checkout. The agent keeps its private
+commits and can read a conflicting output through its job receipt and recorded diff before landing.
+
+For Gradle builds with the default source layout, expansion includes modules with changed production
+Java files under versioned folders such as `spring-core/src/main/java24/`. The step keeps their JARs
+alongside the other changed modules. An explicit `jarModules` list takes precedence. Keeping the archive
+does not establish which version of a class the JVM loaded.
 
 A resolution job uses the requesting consumer's immutable source revision when that revision contains
 the operation with its verified key. This also brings the consumer's build script into the resolver's

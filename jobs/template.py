@@ -556,20 +556,39 @@ def gradle_tool(version: str, kind: str, source: str, revision: str) -> dict:
 
 # ------------------------------------------------------------------------------------------------- a case
 
-def landed_classes(mirror: Path, revisions: dict, base: str, layout: dict | None) -> list[str]:
-    """The landed test classes of a case, as the step will find them: the changed test files that exist at the fix,
-    read by the project's layout. From the mirror, by the two commit ids."""
-    import case_task
+def changed_paths(mirror: Path, revisions: dict, base: str) -> list[str]:
+    """Paths relative to this build, as seen by the pinned task."""
     done = subprocess.run(["git", "-C", str(mirror), "diff", "--no-renames", "--name-only", revisions["parent"], revisions["fix"]], capture_output=True, text=True)
     if done.returncode:
         raise Problem(f"the mirror {mirror} cannot compare {revisions['parent']} with {revisions['fix']}: {done.stderr.strip()[-200:]}")
     prefix = base.strip("/") + "/" if base.strip("/") else ""
-    inside = lambda names: [f[len(prefix):] for f in names if f.startswith(prefix)]      # noqa: E731
+    return [f[len(prefix):] for f in done.stdout.splitlines() if f.startswith(prefix)]
+
+
+def landed_classes(mirror: Path, revisions: dict, base: str, layout: dict | None, changed=None) -> list[str]:
+    """The landed test classes of a case, as the step will find them."""
+    import case_task
+    if changed is None:
+        changed = changed_paths(mirror, revisions, base)
+    prefix = base.strip("/") + "/" if base.strip("/") else ""
+    present = {f[len(prefix):] for f in files_at(mirror, revisions["fix"]) if f.startswith(prefix)}
     case_task.use_layout(layout)
     try:
-        return [case_task.test_class(f)[1] for f in case_task.landed(inside(done.stdout.splitlines()), set(inside(files_at(mirror, revisions["fix"]))))]
+        return [case_task.test_class(f)[1] for f in case_task.landed(changed, present)]
     finally:
         case_task.use_layout(None)
+
+
+def versioned_jar_modules(changed: list[str]) -> list[str]:
+    """A versioned source set contributes to the module's JAR. Its classes may
+    reside only under META-INF/versions, so never claim a root class match."""
+    import case_task
+    versioned = {m[1] or "." for path in changed
+                 if (m := re.fullmatch(r"(?:(.+)/)?src/main/java[1-9][0-9]*/.+\.java", path))}
+    if not versioned:
+        return []
+    ordinary, _ = case_task.modules_of(changed, resources=True)
+    return sorted(versioned.union(ordinary))
 
 
 def options_of(case: dict) -> dict | None:
@@ -840,7 +859,13 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
     # A landing that changed no test class, in a case that names none: there is no test to hold the task to, and it
     # is ready at the level `builds`, with the jars of both pins. (A task promised tests it could not have: Guava
     # #8921 changed two production files alone, and its setup named the class to run by hand, as a case still may.)
-    runs_tests = bool(options.get("tests") or landed_classes(mirror, revisions, base, profile.get("layout")))
+    changed = None
+    if tool == "gradle" and not spec.get("jarModules") and not profile.get("layout"):
+        changed = changed_paths(mirror, revisions, base)
+        # Keep the existing build task and its cache key for all unaffected cases.
+        if modules := versioned_jar_modules(changed):
+            spec["jarModules"] = modules
+    runs_tests = bool(options.get("tests") or landed_classes(mirror, revisions, base, profile.get("layout"), changed))
     if not runs_tests and options.get("defaultTests"):
         spec["tests"] = options["defaultTests"]
         runs_tests = True

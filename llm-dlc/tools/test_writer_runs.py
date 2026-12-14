@@ -26,6 +26,7 @@ from test_writer_workflows import Outage
 import writer_effects
 import writer_polls
 import writer_runs
+import writer_workspace
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -193,6 +194,34 @@ class Runs(unittest.TestCase):
             self.assertEqual(
                 subprocess.check_output(["git", "-C", str(root), "rev-parse", LINE], text=True).strip(), host.base
             )
+
+            # A setup can stop with unlanded work, wait through a collector
+            # advance, and launch by its ordinary name without a forced parent.
+            folder = run.folder
+            (folder / "setup-progress.txt").write_text("pinned")
+            writer_workspace.jj(folder, "commit", "-m", "Pin private inputs", snapshot=True)
+            private = run_common.working_parents(folder)[0]
+            collector = root.parent / "collector"
+            host.fixture.jj("workspace", "add", "--colocate", "--name", "collector", "-r", host.base, str(collector))
+            (collector / "collected.txt").write_text("done")
+            writer_workspace.jj(collector, "commit", "-m", "Collect setup jobs", snapshot=True)
+            new_line = run_common.working_parents(collector)[0]
+            received = submit(sync.services(), host.authority, "jobs", host.base, new_line)
+            self.assertEqual(received["state"], "accepted", received)
+            run.update(session="setup-session", setup={"record": "setup.md"}, queue={"phase": "setup"})
+            self.assertTrue(single_run.unfinished_setup(run))
+            advice = single_run.jobs_next(run, None, [{"kind": "results"}], [])
+            self.assertIn("single_run.py start controlled", advice)
+            self.assertNotIn("single_run.py land", advice)
+            with mock.patch.object(run_common, "detached", return_value=12345679) as launch:
+                self.assertEqual(single_run.main(["start", run.name], root=root), 0)
+                launch.assert_called_once()
+            with host.authority.ledger() as ledger:
+                active = ledger.command(ledger.selected("run/" + run.name)["command"])
+                self.assertEqual((active["state"], active["payload"]["privateHead"]), ("started", private))
+            self.assertEqual(run_common.working_parents(folder), [private])
+            self.assertEqual(host.authority.ref(LINE), new_line)
+            writer_runs.ended(host.authority, run, active["id"], 0)
 
     @cost("tool")
     def test_jackson_worker_originates_the_ordinary_poll_and_watcher_only_wakes_once(self):

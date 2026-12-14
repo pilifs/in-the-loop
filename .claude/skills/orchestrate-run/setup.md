@@ -35,8 +35,12 @@ python3 llm-dlc/tools/single_run.py setup NAME-setup --brief FILE [--workspace W
 - **Its jobs are yours to keep moving,** as any run's are. The pin job comes first; then one job a task, each
   waiting for a readiness you admit (`python3 jobs/pipeline.py resolve`, at each look, as
   [`/run-verification`](../run-verification/SKILL.md) says). The setup agent waits briefly for its own batch in the same cycle and reads results across workspaces.
-  After a timeout, `single_run.py jobs NAME-setup` waits for the remaining rows. Continue the agent
-  directly when those rows have results or are blocked. A missing setup record means the run is unfinished.
+  If a cycle ends with only job waits outstanding, answer `stop`. In the integration checkout run
+  `python3 llm-dlc/tools/single_run.py jobs NAME-setup`. Once the rows settle, review any blockers, then
+  use `python3 llm-dlc/tools/single_run.py start NAME-setup` in that same checkout. The writer reopens
+  the private head even if collection advanced the line. A missing setup record means the phase is
+  unfinished. Leave the private commits in place and omit `--leg-id` and `--start-revision` for an
+  ordinary continuation. Check the completion receipt before intervening in a controller reservation.
 - **What waits for the user** is the user's: a source fetched from outside the list and proposed for it, or one a
   task waits for under strict mode (`python3 jobs/pipeline.py sources` lists both), a stand-in the agent proposes for a repository that is gone, a
   signature that fails to verify. Relay it with the command that is theirs to run, and don't answer it yourself.
