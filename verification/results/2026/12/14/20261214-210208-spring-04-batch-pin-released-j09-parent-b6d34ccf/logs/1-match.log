@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "/srv/in-the-loop/proof-data/work/20261214-210208-spring-04-batch-pin-released-j09-parent-b6d34ccf/20261214-210208-spring-04-batch-pin-released-j09-parent-b6d34ccf.001.0ca596/work/jobs/setup.py", line 4405, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/srv/in-the-loop/proof-data/work/20261214-210208-spring-04-batch-pin-released-j09-parent-b6d34ccf/20261214-210208-spring-04-batch-pin-released-j09-parent-b6d34ccf.001.0ca596/work/jobs/setup.py", line 4398, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/srv/in-the-loop/proof-data/work/20261214-210208-spring-04-batch-pin-released-j09-parent-b6d34ccf/20261214-210208-spring-04-batch-pin-released-j09-parent-b6d34ccf.001.0ca596/work/jobs/setup.py", line 3725, in cmd_released
+    document = released(request, args.case, Path(scratch))
+  File "/srv/in-the-loop/proof-data/work/20261214-210208-spring-04-batch-pin-released-j09-parent-b6d34ccf/20261214-210208-spring-04-batch-pin-released-j09-parent-b6d34ccf.001.0ca596/work/jobs/setup.py", line 1410, in released
+    diff = git(mirror, "diff", "--name-only", against, commit).stdout.decode().splitlines()
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/in-the-loop/proof-data/work/20261214-210208-spring-04-batch-pin-released-j09-parent-b6d34ccf/20261214-210208-spring-04-batch-pin-released-j09-parent-b6d34ccf.001.0ca596/work/jobs/setup.py", line 630, in git
+    return subprocess.run(["git", "-C", str(mirror), *args], capture_output=True, check=check)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['git', '-C', '/run/itl-home/.cache/in-the-loop/git-mirrors/spring-batch.git', 'diff', '--name-only', 'b9fa9c37867829762e61e499c1d16a20b1c9e9c9', '0ecc0521908a9892e4e18e09cee20dfd20580871']' returned non-zero exit status 128.
