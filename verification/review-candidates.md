@@ -6,13 +6,13 @@ A candidate is something a review found beyond the pull request's own question: 
 
 To record what a candidate is: `python3 llm-dlc/tools/review_candidates.py classify ID --as KIND --why TEXT [--evidence LINK] [--entry N]`, where KIND is one of `regression` (a regression introduced by the change), `left-in-place` (a defect the pull request left in place), `artefact` (a harness or fixture artefact), `intended` (intended behaviour), `question` (a question for the maintainers), and `--entry N` names the entry of VF-065 that holds it. An entry of VF-065 that cites a candidate's id is recognised without the command.
 
-**137 candidates** from 75 reviews of 68 pull requests: 34 regression candidate(s) on a merged revision, 82 more to classify, 8 classified, 9 in the register, 4 registered prediction(s) that nothing observed.
+**138 candidates** from 76 reviews of 69 pull requests: 35 regression candidate(s) on a merged revision, 82 more to classify, 8 classified, 9 in the register, 4 registered prediction(s) that nothing observed.
 
 ## Regression candidates on a merged revision
 
 The merge changed each of these. One classified a regression is ready to be confirmed and written up for the register; one nobody has classified may be a regression or the change the pull request intended.
 
-### Changed by the merge, not yet classified (34)
+### Changed by the merge, not yet classified (35)
 
 - <a id="rc-754380be4d"></a>**`RC-754380be4d`** · [apache/commons-collections #696](https://github.com/apache/commons-collections/pull/696) · `q5` (Remaining defect) · registered as a defect; the two revisions differ
   Parent iterates both ordered keys and returns "first". Predict the merge returns "second" because copying into LinkedHashMap coalesces these keys.
@@ -146,6 +146,10 @@ The merge changed each of these. One classified a regression is ready to be conf
   Parent should give once=10[AB] base=10[ABB] first=10[ABB] second=10[ABB] firstIsSecond=true. Landed should give once=10[AB] base=10[A] first=10[ABB] second=10[ABB] firstIsSecond=true.
   Parent `158b64c235ec` returned `once=10[AB] base=10[ABB] first=10[ABB] second=10[ABB] firstIsSecond=true`. Merge `cec580d01b3f` returned `once=10[AB] base=10[A] first=10[ABB] second=10[ABB] firstIsSecond=true`.
   [Review](projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/review.md#remaining-defect--q7) · [Evidence](projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/observations.json) · not in the [newest review](projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/assessments/first-evidence-v1/review.md) of this pair of revisions
+- <a id="rc-5a79621490"></a>**`RC-5a79621490`** · [spring-projects/spring-framework #37865](https://github.com/spring-projects/spring-framework/pull/37865) · `C02.5` (Remaining defect) · registered as a defect; the two revisions differ
+  Parent should return true with `[]`. At this landing expect `ConcurrentModificationException` with `[Keep]` on a fail-fast OpenJDK iterator. Desired result is true with `[]` on both.
+  Parent `968d10cb65b8` returned `return=true keys=[] present=false size=0 KEY=null KEEP=null`. Merge `6f5ec3a05eef` returned `throws=java.util.ConcurrentModificationException cause=none keys=[Keep] present=false size=1 KEY=null KEEP=y`.
+  [Review](projects/spring-projects/spring-framework/37865/968d10cb65b8b851b7acfb28886f912749c0a069-6f5ec3a05eefe07b3c7f6f07fb806d3da543dea0/review.md#remaining-defect--c025) · [Evidence](projects/spring-projects/spring-framework/37865/968d10cb65b8b851b7acfb28886f912749c0a069-6f5ec3a05eefe07b3c7f6f07fb806d3da543dea0/runs/20261214-130541-spring-01-core-obser-c02-05face36/observations.json)
 - <a id="rc-80b516ab4a"></a>**`RC-80b516ab4a`** · [vavr-io/vavr #3353](https://github.com/vavr-io/vavr/pull/3353) · `q5` (Remaining defect) · registered as a defect; the two revisions differ
   Predict −1 on both. The parent may probe hasNext but consumes zero items. The merge materializes [7,8] and consumes both in that order.
   Parent `607177756008` returned `-1,0`. Merge `6d4ac13c4485` returned `-1,2`.
