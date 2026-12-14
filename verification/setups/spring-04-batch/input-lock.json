@@ -1,18 +1,18 @@
 {
   "schema": "itl-input-lock/v1",
   "batch": "spring-04-batch",
-  "state": "blocked",
+  "state": "pinned",
   "request": {
     "path": "verification/setups/spring-04-batch/request.json",
-    "inputs": "b3b6bc000d3a9a4cb7dd4591a2ea47e4ed406f4412b2f22f1d3c6afeaa48fec9"
+    "inputs": "14bf00bdde63844bdb2e115bdb9bbadaa82c88e0b6fc1b7f281bbdf5f2bbf420"
   },
-  "pinnedAt": "2026-12-14T21:07:18+00:00",
+  "pinnedAt": "2026-12-14T21:11:37+00:00",
   "from": [
     {
       "row": "pin",
-      "job": "20261214-210208-spring-04-batch-pin-pin-b93ff271",
-      "status": "failed",
-      "sha256": "7c48257f5a07ca7fb046fdfa6c9287ecf3e5d010e48af4bf5cf602145931b07d"
+      "job": "20261214-210208-spring-04-batch-pin-pin-4d5ee397",
+      "status": "passed",
+      "sha256": "ec74b35fb261f5ec24ac5eb52402226e271db1c3c92812818255c5b01e2f14be"
     }
   ],
   "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
@@ -526,11 +526,11 @@
         "buildPins": false
       },
       "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.8.6/apache-maven-3.8.6-bin.zip",
-      "checksumAsked": {
-        "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.8.6/apache-maven-3.8.6-bin.zip.sha256",
-        "outcome": "absent",
-        "why": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.8.6/apache-maven-3.8.6-bin.zip.sha256: HTTP 404"
-      }
+      "sha512": "f92dbd90060c5fd422349f844ea904a0918c9c9392f3277543ce2bfb0aab941950bb4174d9b6e2ea84cd48d2940111b83ffcc2e3acf5a5b2004277105fd22be9",
+      "pinnedBy": [
+        "the request"
+      ],
+      "as": "downloads/maven-wrapper-3.8.6-1225a081bd455be7/apache-maven-3.8.6-bin.zip"
     },
     {
       "id": "tool:maven-wrapper-3.9.9-77225ee39ca21e31",
@@ -598,7 +598,5 @@
       "as": "downloads/gradle-4.10.3-all.zip"
     }
   ],
-  "problems": [
-    "tool maven-wrapper-3.8.6-1225a081bd455be7: nothing pins https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.8.6/apache-maven-3.8.6-bin.zip: the build does not, the request names no digest, and no checksum of it is held or could be asked for"
-  ]
+  "problems": []
 }
