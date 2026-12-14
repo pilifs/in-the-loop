@@ -1,0 +1,95 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-framework/pull/37850",
+  "revisions": {
+    "parent": "9dd7a2b0575f9e918be3f0847b300b58ab2d38a6",
+    "fix": "0a9d70caec4a0fa7fbe67c525b0a46fdf3a41120"
+  },
+  "entry": "org.springframework.http.server.observation.ServerRequestObservationContext",
+  "questions": [
+    {
+      "id": "W02.1",
+      "role": "Intent",
+      "basis": "The request has no supplied values. Looking ahead in an empty enumeration cannot create one.",
+      "deployment": "pins",
+      "control": "W02.3",
+      "expected": {
+        "parent": {
+          "return": "all=[] headers=[] scalar=null first=null"
+        },
+        "fix": {
+          "return": "all=[] headers=[] scalar=null first=null"
+        }
+      },
+      "args": [
+        "1"
+      ],
+      "history": "Add no `X-Trace` header.",
+      "prediction": "Both yield `[]` and a null scalar.",
+      "refutation": "A placeholder value, exception or non-null scalar."
+    },
+    {
+      "id": "W02.2",
+      "role": "Variation",
+      "basis": "A supplied empty value occupies one position and differs from absence.",
+      "deployment": "pins",
+      "control": "W02.3",
+      "expected": {
+        "parent": {
+          "return": "all=[\"\"] headers=[\"\"] scalar=\"\" first=\"\""
+        },
+        "fix": {
+          "return": "all=[\"\"] headers=[\"\"] scalar=\"\" first=\"\""
+        }
+      },
+      "args": [
+        "2"
+      ],
+      "history": "Change only the header value sequence from absent to a single empty string.",
+      "prediction": "Both yield `[\"\"]` and scalar `\"\"`.",
+      "refutation": "The result collapses to zero values or returns null."
+    },
+    {
+      "id": "W02.3",
+      "role": "Control",
+      "basis": "The getter projects this fixture’s enumeration and first-value access.",
+      "deployment": "pins",
+      "control": "W02.3",
+      "expected": {
+        "parent": {
+          "return": "all=[\"A\", \"B\"] headers=[\"A\", \"B\"] scalar=\"A\" first=\"A\" / reversed all=[\"B\", \"A\"] headers=[\"B\", \"A\"] scalar=\"B\" first=\"B\""
+        },
+        "fix": {
+          "return": "all=[\"A\", \"B\"] headers=[\"A\", \"B\"] scalar=\"A\" first=\"A\" / reversed all=[\"B\", \"A\"] headers=[\"B\", \"A\"] scalar=\"B\" first=\"B\""
+        }
+      },
+      "args": [
+        "3"
+      ],
+      "history": "Add `A` then `B` as two values of the same header. Repeat on a fresh request with B then A and read [B,A] and scalar B.",
+      "prediction": "Both yield `[A,B]` and scalar `A`.",
+      "refutation": "A consumed first item, swapped order or joined string."
+    },
+    {
+      "id": "W02.4",
+      "role": "Challenge",
+      "basis": "The earlier collection is a snapshot. A new call reads the current carrier, including repetitions.",
+      "deployment": "pins",
+      "control": "W02.3",
+      "expected": {
+        "parent": {
+          "return": "all=[] headers=[] scalar=null first=null / all=[\"B\", \"A\", \"B\"] headers=[\"B\", \"A\", \"B\"] scalar=\"B\" first=\"B\" / retained=[]"
+        },
+        "fix": {
+          "return": "all=[] headers=[] scalar=null first=null / all=[\"B\", \"A\", \"B\"] headers=[\"B\", \"A\", \"B\"] scalar=\"B\" first=\"B\" / retained=[]"
+        }
+      },
+      "args": [
+        "4"
+      ],
+      "history": "Read the absent header, append `B`, `A`, `B` to the same request, then repeat the lookup on the same context. Reiterate the earlier result.",
+      "prediction": "Both retain `[]` for the first result, then yield `[B,A,B]` and scalar `B` for the new lookup.",
+      "refutation": "An empty result is cached across calls, an old result changes, or a duplicate disappears."
+    }
+  ]
+}
