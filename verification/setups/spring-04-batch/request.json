@@ -23,7 +23,9 @@
     "https://repo.maven.apache.org/maven2/",
     "https://plugins.gradle.org/m2/",
     "https://repo.spring.io/milestone/",
-    "https://repo.spring.io/snapshot/"
+    "https://repo.spring.io/snapshot/",
+    "https://repo.spring.io/plugins-release/",
+    "https://repo.spring.io/release/"
   ],
   "operation": {
     "base": {
@@ -58,15 +60,111 @@
           "tools": [
             "maven"
           ]
-        },
-        "repositories": [
-          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
-          "https://repo.maven.apache.org/maven2/",
-          "https://plugins.gradle.org/m2/",
-          "https://repo.spring.io/milestone/",
-          "https://repo.spring.io/snapshot/"
-        ]
-      }
+        }
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-wrapper-3.8.6-1225a081bd455be7"
+      ],
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "J01: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J01.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J01.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "d7ffcd225c905fad84b232b89762cb0d1eb0dbb8a32c64b7ba86119091c9e9d4",
+            "spec": {
+              "path": "verification/setups/spring-04-batch/cases/J01.json",
+              "sha256": "a7049fd0353bf16fadfbdd8cce1ce68ce5c11fc97bab01cf2606a462ba571fbe"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of spring-batch-core is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "spring-projects/spring-batch",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J01.json fix verification/setups/spring-04-batch/out/J01/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/spring-04-batch/out/J01/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J01.json parent verification/setups/spring-04-batch/out/J01/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J01.json transplant verification/setups/spring-04-batch/out/J01/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/spring-04-batch/out/J01/landed-tests/tests-fix.json",
+              "verification/setups/spring-04-batch/out/J01/landed-tests/artifacts-fix.json",
+              "verification/setups/spring-04-batch/out/J01/landed-tests/tests-parent.json",
+              "verification/setups/spring-04-batch/out/J01/landed-tests/artifacts-parent.json",
+              "verification/setups/spring-04-batch/out/J01/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
     },
     {
       "case": "J02",
@@ -80,6 +178,9 @@
         "task": "landed-tests",
         "runtime": [
           "spring-batch-core"
+        ],
+        "jarModules": [
+          "spring-batch-core"
         ]
       },
       "operation": {
@@ -87,15 +188,111 @@
           "tools": [
             "maven"
           ]
-        },
-        "repositories": [
-          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
-          "https://repo.maven.apache.org/maven2/",
-          "https://plugins.gradle.org/m2/",
-          "https://repo.spring.io/milestone/",
-          "https://repo.spring.io/snapshot/"
-        ]
-      }
+        }
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-wrapper-3.9.9-77225ee39ca21e31"
+      ],
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "J02: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J02.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J02.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "d7ffcd225c905fad84b232b89762cb0d1eb0dbb8a32c64b7ba86119091c9e9d4",
+            "spec": {
+              "path": "verification/setups/spring-04-batch/cases/J02.json",
+              "sha256": "482416d01747acf099ee552ef00d4bbb5ebf71bf53a36ec7e6e4a1ebc4420ae8"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of spring-batch-core is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "spring-projects/spring-batch",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J02.json fix verification/setups/spring-04-batch/out/J02/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/spring-04-batch/out/J02/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J02.json parent verification/setups/spring-04-batch/out/J02/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J02.json transplant verification/setups/spring-04-batch/out/J02/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/spring-04-batch/out/J02/landed-tests/tests-fix.json",
+              "verification/setups/spring-04-batch/out/J02/landed-tests/artifacts-fix.json",
+              "verification/setups/spring-04-batch/out/J02/landed-tests/tests-parent.json",
+              "verification/setups/spring-04-batch/out/J02/landed-tests/artifacts-parent.json",
+              "verification/setups/spring-04-batch/out/J02/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
     },
     {
       "case": "J03",
@@ -116,15 +313,111 @@
           "tools": [
             "maven"
           ]
-        },
-        "repositories": [
-          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
-          "https://repo.maven.apache.org/maven2/",
-          "https://plugins.gradle.org/m2/",
-          "https://repo.spring.io/milestone/",
-          "https://repo.spring.io/snapshot/"
-        ]
-      }
+        }
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-wrapper-3.9.9-77225ee39ca21e31"
+      ],
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "J03: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J03.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J03.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "d7ffcd225c905fad84b232b89762cb0d1eb0dbb8a32c64b7ba86119091c9e9d4",
+            "spec": {
+              "path": "verification/setups/spring-04-batch/cases/J03.json",
+              "sha256": "b096efbfa7cc2f973bd9d27170eaa42ccd4d7cb0936a18e91cba337858259aa5"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of spring-batch-infrastructure is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "spring-projects/spring-batch",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J03.json fix verification/setups/spring-04-batch/out/J03/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/spring-04-batch/out/J03/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J03.json parent verification/setups/spring-04-batch/out/J03/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J03.json transplant verification/setups/spring-04-batch/out/J03/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/spring-04-batch/out/J03/landed-tests/tests-fix.json",
+              "verification/setups/spring-04-batch/out/J03/landed-tests/artifacts-fix.json",
+              "verification/setups/spring-04-batch/out/J03/landed-tests/tests-parent.json",
+              "verification/setups/spring-04-batch/out/J03/landed-tests/artifacts-parent.json",
+              "verification/setups/spring-04-batch/out/J03/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
     },
     {
       "case": "J04",
@@ -145,15 +438,111 @@
           "tools": [
             "maven"
           ]
-        },
-        "repositories": [
-          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
-          "https://repo.maven.apache.org/maven2/",
-          "https://plugins.gradle.org/m2/",
-          "https://repo.spring.io/milestone/",
-          "https://repo.spring.io/snapshot/"
-        ]
-      }
+        }
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-wrapper-3.8.6-1225a081bd455be7"
+      ],
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "J04: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J04.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J04.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "d7ffcd225c905fad84b232b89762cb0d1eb0dbb8a32c64b7ba86119091c9e9d4",
+            "spec": {
+              "path": "verification/setups/spring-04-batch/cases/J04.json",
+              "sha256": "3496b445494964b99b857fa2ca616c42fc2160b5bd9f1eb4e3d4de5c977a307f"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of spring-batch-infrastructure is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "spring-projects/spring-batch",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J04.json fix verification/setups/spring-04-batch/out/J04/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/spring-04-batch/out/J04/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J04.json parent verification/setups/spring-04-batch/out/J04/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J04.json transplant verification/setups/spring-04-batch/out/J04/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/spring-04-batch/out/J04/landed-tests/tests-fix.json",
+              "verification/setups/spring-04-batch/out/J04/landed-tests/artifacts-fix.json",
+              "verification/setups/spring-04-batch/out/J04/landed-tests/tests-parent.json",
+              "verification/setups/spring-04-batch/out/J04/landed-tests/artifacts-parent.json",
+              "verification/setups/spring-04-batch/out/J04/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
     },
     {
       "case": "J05",
@@ -174,15 +563,111 @@
           "tools": [
             "maven"
           ]
-        },
-        "repositories": [
-          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
-          "https://repo.maven.apache.org/maven2/",
-          "https://plugins.gradle.org/m2/",
-          "https://repo.spring.io/milestone/",
-          "https://repo.spring.io/snapshot/"
-        ]
-      }
+        }
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-wrapper-3.8.6-1225a081bd455be7"
+      ],
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "J05: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J05.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J05.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "d7ffcd225c905fad84b232b89762cb0d1eb0dbb8a32c64b7ba86119091c9e9d4",
+            "spec": {
+              "path": "verification/setups/spring-04-batch/cases/J05.json",
+              "sha256": "f025438f5f52f0d5dc2d249d08ff76565732488a3696218ede5991a87d685618"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of spring-batch-infrastructure is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "spring-projects/spring-batch",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J05.json fix verification/setups/spring-04-batch/out/J05/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/spring-04-batch/out/J05/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J05.json parent verification/setups/spring-04-batch/out/J05/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J05.json transplant verification/setups/spring-04-batch/out/J05/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/spring-04-batch/out/J05/landed-tests/tests-fix.json",
+              "verification/setups/spring-04-batch/out/J05/landed-tests/artifacts-fix.json",
+              "verification/setups/spring-04-batch/out/J05/landed-tests/tests-parent.json",
+              "verification/setups/spring-04-batch/out/J05/landed-tests/artifacts-parent.json",
+              "verification/setups/spring-04-batch/out/J05/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
     },
     {
       "case": "J06",
@@ -196,6 +681,11 @@
         "task": "landed-tests",
         "runtime": [
           "spring-batch-infrastructure"
+        ],
+        "tests": [
+          "spring-batch-infrastructure:org.springframework.batch.infrastructure.item.json.JsonItemReaderTests",
+          "spring-batch-infrastructure:org.springframework.batch.infrastructure.item.json.GsonJsonItemReaderFunctionalTests",
+          "spring-batch-infrastructure:org.springframework.batch.infrastructure.item.json.JacksonJsonItemReaderFunctionalTests"
         ]
       },
       "operation": {
@@ -203,15 +693,111 @@
           "tools": [
             "maven"
           ]
-        },
-        "repositories": [
-          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
-          "https://repo.maven.apache.org/maven2/",
-          "https://plugins.gradle.org/m2/",
-          "https://repo.spring.io/milestone/",
-          "https://repo.spring.io/snapshot/"
-        ]
-      }
+        }
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-wrapper-3.9.9-77225ee39ca21e31"
+      ],
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "J06: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J06.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J06.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "d7ffcd225c905fad84b232b89762cb0d1eb0dbb8a32c64b7ba86119091c9e9d4",
+            "spec": {
+              "path": "verification/setups/spring-04-batch/cases/J06.json",
+              "sha256": "20cf747570cf6568516105c823099315e5fc34e6e00a3df034fd0b4bab724933"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of spring-batch-infrastructure is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "spring-projects/spring-batch",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J06.json fix verification/setups/spring-04-batch/out/J06/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/spring-04-batch/out/J06/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J06.json parent verification/setups/spring-04-batch/out/J06/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J06.json transplant verification/setups/spring-04-batch/out/J06/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/spring-04-batch/out/J06/landed-tests/tests-fix.json",
+              "verification/setups/spring-04-batch/out/J06/landed-tests/artifacts-fix.json",
+              "verification/setups/spring-04-batch/out/J06/landed-tests/tests-parent.json",
+              "verification/setups/spring-04-batch/out/J06/landed-tests/artifacts-parent.json",
+              "verification/setups/spring-04-batch/out/J06/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
     },
     {
       "case": "J07",
@@ -232,15 +818,111 @@
           "tools": [
             "maven"
           ]
-        },
-        "repositories": [
-          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
-          "https://repo.maven.apache.org/maven2/",
-          "https://plugins.gradle.org/m2/",
-          "https://repo.spring.io/milestone/",
-          "https://repo.spring.io/snapshot/"
-        ]
-      }
+        }
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-wrapper-3.9.9-77225ee39ca21e31"
+      ],
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "J07: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J07.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J07.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "d7ffcd225c905fad84b232b89762cb0d1eb0dbb8a32c64b7ba86119091c9e9d4",
+            "spec": {
+              "path": "verification/setups/spring-04-batch/cases/J07.json",
+              "sha256": "96a7125479c916f597b1b0ca73d03014075e223a03303ed171d150a3519bdab5"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of spring-batch-infrastructure is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "spring-projects/spring-batch",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J07.json fix verification/setups/spring-04-batch/out/J07/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/spring-04-batch/out/J07/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J07.json parent verification/setups/spring-04-batch/out/J07/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J07.json transplant verification/setups/spring-04-batch/out/J07/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/spring-04-batch/out/J07/landed-tests/tests-fix.json",
+              "verification/setups/spring-04-batch/out/J07/landed-tests/artifacts-fix.json",
+              "verification/setups/spring-04-batch/out/J07/landed-tests/tests-parent.json",
+              "verification/setups/spring-04-batch/out/J07/landed-tests/artifacts-parent.json",
+              "verification/setups/spring-04-batch/out/J07/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
     },
     {
       "case": "J08",
@@ -261,15 +943,111 @@
           "tools": [
             "maven"
           ]
-        },
-        "repositories": [
-          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
-          "https://repo.maven.apache.org/maven2/",
-          "https://plugins.gradle.org/m2/",
-          "https://repo.spring.io/milestone/",
-          "https://repo.spring.io/snapshot/"
-        ]
-      }
+        }
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-wrapper-3.9.9-77225ee39ca21e31"
+      ],
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "J08: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J08.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J08.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "d7ffcd225c905fad84b232b89762cb0d1eb0dbb8a32c64b7ba86119091c9e9d4",
+            "spec": {
+              "path": "verification/setups/spring-04-batch/cases/J08.json",
+              "sha256": "094c90a225b81cda56567cb6b1199a9a62b5605bbfe4c97cc2d44a197ec53bd5"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of spring-batch-core is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "spring-projects/spring-batch",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J08.json fix verification/setups/spring-04-batch/out/J08/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/spring-04-batch/out/J08/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J08.json parent verification/setups/spring-04-batch/out/J08/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J08.json transplant verification/setups/spring-04-batch/out/J08/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/spring-04-batch/out/J08/landed-tests/tests-fix.json",
+              "verification/setups/spring-04-batch/out/J08/landed-tests/artifacts-fix.json",
+              "verification/setups/spring-04-batch/out/J08/landed-tests/tests-parent.json",
+              "verification/setups/spring-04-batch/out/J08/landed-tests/artifacts-parent.json",
+              "verification/setups/spring-04-batch/out/J08/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
     },
     {
       "case": "J09",
@@ -283,6 +1061,10 @@
         "task": "landed-tests",
         "runtime": [
           "spring-batch-infrastructure"
+        ],
+        "jdk": 8,
+        "inspectConfigurations": [
+          "optional"
         ]
       },
       "operation": {
@@ -290,15 +1072,112 @@
           "tools": [
             "gradle"
           ]
-        },
-        "repositories": [
-          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
-          "https://repo.maven.apache.org/maven2/",
-          "https://plugins.gradle.org/m2/",
-          "https://repo.spring.io/milestone/",
-          "https://repo.spring.io/snapshot/"
-        ]
-      }
+        }
+      },
+      "jdk": "jdk-1.8.0_512",
+      "tools": [
+        "jdk-1.8.0_512",
+        "gradle-6.0.1-all"
+      ],
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "J09: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J09.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J09.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "60m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "3ca777485da9dee71f249f2c9322d47a72683aa77fcb7b22d72a535fc429144f",
+            "spec": {
+              "path": "verification/setups/spring-04-batch/cases/J09.json",
+              "sha256": "3914313eb85819c19bc8dcd93d3fd7c2f6892a30a65f16a6970c3cca5d44d85e"
+            },
+            "build": "gradle on JDK 8",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of spring-batch-infrastructure is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "spring-projects/spring-batch",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J09.json fix verification/setups/spring-04-batch/out/J09/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/spring-04-batch/out/J09/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J09.json parent verification/setups/spring-04-batch/out/J09/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J09.json transplant verification/setups/spring-04-batch/out/J09/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/spring-04-batch/out/J09/landed-tests/tests-fix.json",
+              "verification/setups/spring-04-batch/out/J09/landed-tests/artifacts-fix.json",
+              "verification/setups/spring-04-batch/out/J09/landed-tests/tests-parent.json",
+              "verification/setups/spring-04-batch/out/J09/landed-tests/artifacts-parent.json",
+              "verification/setups/spring-04-batch/out/J09/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
     },
     {
       "case": "J10",
@@ -312,22 +1191,174 @@
         "task": "landed-tests",
         "runtime": [
           "spring-batch-infrastructure"
-        ]
+        ],
+        "jdk": 8
       },
       "operation": {
         "door": {
           "tools": [
             "gradle"
           ]
-        },
-        "repositories": [
-          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
-          "https://repo.maven.apache.org/maven2/",
-          "https://plugins.gradle.org/m2/",
-          "https://repo.spring.io/milestone/",
-          "https://repo.spring.io/snapshot/"
-        ]
-      }
+        }
+      },
+      "jdk": "jdk-1.8.0_512",
+      "tools": [
+        "jdk-1.8.0_512",
+        "gradle-4.10.3-all"
+      ],
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "J10: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J10.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J10.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "60m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "3ca777485da9dee71f249f2c9322d47a72683aa77fcb7b22d72a535fc429144f",
+            "spec": {
+              "path": "verification/setups/spring-04-batch/cases/J10.json",
+              "sha256": "6e2af983da36c5c177f888dfc2a3bae1a738e00837b072d4f61be893a5daeb59"
+            },
+            "build": "gradle on JDK 8",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of spring-batch-infrastructure is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "spring-projects/spring-batch",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J10.json fix verification/setups/spring-04-batch/out/J10/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/spring-04-batch/out/J10/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J10.json parent verification/setups/spring-04-batch/out/J10/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J10.json transplant verification/setups/spring-04-batch/out/J10/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/spring-04-batch/out/J10/landed-tests/tests-fix.json",
+              "verification/setups/spring-04-batch/out/J10/landed-tests/artifacts-fix.json",
+              "verification/setups/spring-04-batch/out/J10/landed-tests/tests-parent.json",
+              "verification/setups/spring-04-batch/out/J10/landed-tests/artifacts-parent.json",
+              "verification/setups/spring-04-batch/out/J10/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "id": "jdk-21.0.13-9-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    },
+    {
+      "id": "maven-wrapper-3.8.6-1225a081bd455be7",
+      "kind": "maven-distribution",
+      "version": "3.8.6",
+      "as": "downloads/maven-wrapper-3.8.6-1225a081bd455be7/apache-maven-3.8.6-bin.zip",
+      "wrapperOf": {
+        "source": "spring-batch",
+        "revision": "b848638e5798a19d847798891b586908426487b0"
+      },
+      "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.8.6/apache-maven-3.8.6-bin.zip"
+    },
+    {
+      "id": "maven-wrapper-3.9.9-77225ee39ca21e31",
+      "kind": "maven-distribution",
+      "version": "3.9.9",
+      "as": "downloads/maven-wrapper-3.9.9-77225ee39ca21e31/apache-maven-3.9.9-bin.zip",
+      "wrapperOf": {
+        "source": "spring-batch",
+        "revision": "2dd83d7342fe29e37147ecde4c389dacbdde906c"
+      },
+      "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.zip"
+    },
+    {
+      "id": "jdk-1.8.0_512",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem"
+    },
+    {
+      "id": "gradle-6.0.1-all",
+      "kind": "gradle-distribution",
+      "version": "6.0.1",
+      "wrapperOf": {
+        "source": "spring-batch",
+        "revision": "0ecc0521908a9892e4e18e09cee20dfd20580871"
+      },
+      "as": "downloads/gradle-6.0.1-all.zip"
+    },
+    {
+      "id": "gradle-4.10.3-all",
+      "kind": "gradle-distribution",
+      "version": "4.10.3",
+      "wrapperOf": {
+        "source": "spring-batch",
+        "revision": "5ee6699ce3197878daa2ae0de18fd3b1d5958d4b"
+      },
+      "as": "downloads/gradle-4.10.3-all.zip"
     }
   ]
 }

@@ -1,0 +1,47 @@
+[
+  {
+    "by": "setup agent of spring-04-batch (Claude Opus 5.5)",
+    "what": "No routingIndex and no registered comparisons: the cases carry no comparison or plan, and are set up by the brief's case labels J01-J10",
+    "why": "The brief is a Brief Workflow entry of kind pull-requests, the same bytes as llm-dlc/loops/spring-04-batch.md, not a Proof Workflow brief: it has no .routing.json sibling, and no file in the repository holds its decision digests (its runtime subjects are generic ids that other briefs share). Its line about registering missing comparisons applies to an imported whole brief. Registering a comparison freezes a plan with the brief's claims, which is the domain agent's work, so setup prepares the pins and tasks by case label, as spring-01-core, spring-02-web and spring-03-boot did.",
+    "at": "2026-12-14T21:06:22+00:00"
+  },
+  {
+    "by": "setup agent of spring-04-batch (Claude Opus 5.5)",
+    "what": "Every case uses the task template with the runtime closure of the module its brief caller uses: spring-batch-core (J01, J02, J08) and spring-batch-infrastructure (J03-J07, J09, J10)",
+    "why": "The brief asks for the original module on each side with an independently compiled caller, the ordered classpath and artifact digests. Each case's technical notes name the module. The closure keeps the module's jar, its sibling jars at the same pin (spring-batch-infrastructure beside core for J08's step), and the resolved runtime scope by coordinates and digest. In the Maven builds that scope holds the module's optional dependencies (Gson, Jackson 2 and 3, Jakarta Persistence), which J06 and J07 need. Read a caller's class path with python3 jobs/classpath.py write RECEIPT --module MODULE, never by hand.",
+    "at": "2026-12-14T21:06:23+00:00"
+  },
+  {
+    "by": "setup agent of spring-04-batch (Claude Opus 5.5)",
+    "what": "J02 keeps the jar and closure of spring-batch-core alone (jarModules), not of spring-batch-samples, which its landing also changed",
+    "why": "PR #5367 changed ExitStatus.java and its test in spring-batch-core, and LocalChunkingJobConfiguration.java in spring-batch-samples. The brief says the claims cover the core value object only and leaves the sample as unexamined application behavior, so building the samples module would add databases' and brokers' dependencies that no claim reads.",
+    "case": "J02",
+    "at": "2026-12-14T21:06:23+00:00"
+  },
+  {
+    "by": "setup agent of spring-04-batch (Claude Opus 5.5)",
+    "what": "J06's landing changed no test class, so the case names JsonItemReaderTests, GsonJsonItemReaderFunctionalTests and JacksonJsonItemReaderFunctionalTests of spring-batch-infrastructure, at tests-run",
+    "why": "PR #5282 changed GsonJsonObjectReader.java and JacksonJsonObjectReader.java and added no test, so the template would ask only for builds. The brief names JsonItemReaderTests among its sources and says the existing wrapper tests cover neighbouring resource checks. The two functional classes exercise both changed providers on real JSON input. Running the three on each side shows the module's tests run on the prepared inputs. They are neighbouring evidence, not a regression of the change: none of them opens a resource whose stream fails.",
+    "case": "J06",
+    "at": "2026-12-14T21:06:23+00:00"
+  },
+  {
+    "by": "setup agent of spring-04-batch (Claude Opus 5.5)",
+    "what": "J09 and J10 build with the older root Gradle build on JDK 8 (template jdk 8), with Gradle 6.0.1 and 4.10.3 from each pin's wrapper; their door also asks repo.spring.io/plugins-release and repo.spring.io/release, the repositories their build.gradle names, after the batch's ordinary list",
+    "why": "At both pins of both cases build.gradle sets sourceCompatibility 1.8 and names no toolchain, and the template's default for a Gradle build (JDK 25) cannot run Gradle 4.10.3 or 6.0.1. Temurin 8u512 is on this machine. The buildscript takes propdeps-plugin 0.0.7 and spring-io-plugin 0.0.5.RELEASE from https://repo.spring.io/plugins-release, which is under the allowed https://repo.spring.io/. If that repository no longer serves them anonymously, the resolution will say so (absent), and the case goes down the ladder to released inputs under the user's decision of 2026-11-26. No credentials are looked for.",
+    "at": "2026-12-14T21:06:23+00:00"
+  },
+  {
+    "by": "setup agent of spring-04-batch (Claude Opus 5.5)",
+    "what": "J09 also resolves the propdeps configuration optional of spring-batch-infrastructure (inspectConfigurations), beside its runtime closure",
+    "why": "The brief's J09 caller uses JacksonJsonObjectReader with Jackson Databind 2.10.1, which the 4.x Gradle build declares as optional (propdeps). propdeps adds optional dependencies to the source set's compile class path and not to runtimeClasspath, so the runtime closure alone would leave Jackson out of the caller's class path. The optional configuration is the build's own declaration, by coordinates and digest.",
+    "case": "J09",
+    "at": "2026-12-14T21:06:23+00:00"
+  },
+  {
+    "by": "setup agent of spring-04-batch (Claude Opus 5.5)",
+    "what": "Signatures are checked against the keys the S01-S50 Spring Boot setup retained (Mahmoud Ben Hassine's key and GitHub's web-flow key among them); no key was looked up",
+    "why": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys is the folder a setup retained that holds the Spring Batch lead's key (fmbenhassine.gpg, which verified S24's Spring Batch revision) and web-flow.gpg.",
+    "at": "2026-12-14T21:06:23+00:00"
+  }
+]
