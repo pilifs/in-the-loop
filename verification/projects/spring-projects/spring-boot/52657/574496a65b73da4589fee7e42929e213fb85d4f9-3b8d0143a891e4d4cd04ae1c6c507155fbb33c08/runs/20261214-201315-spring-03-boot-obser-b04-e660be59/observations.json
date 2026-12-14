@@ -1,0 +1,85 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "895e75ac53d4593c534d0cee7508325f1bc6e44a09f4992c176e5b4469fefbab",
+  "runtimeSha256": "734329fcb1e904b06734d2f6b32aec4040937b903621838b8c75614d8b4737aa",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PropertyFixture.java": "34cae065541328cc8c655a1f7a5503294d0a0c815d022fd074b9b6660c021d48",
+    "caller/PublicCaller.java": "0453688f01d6e1641c421a382e75083f07a0fc2293562353c0881058f8f90682"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PropertyFixture.class": "2d56605c115082d3f46869da058761e393656a9b35b4b59cd1adcf04f3be61a3",
+        "PublicCaller.class": "8b361e4dcbc7a975038648fa93c311d50c0ea7964f78515ed611b856c9917e37",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "B04.1",
+          "outcome": {
+            "return": "a=a b=null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "B04.2",
+          "outcome": {
+            "return": "a=null b=b"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "B04.3",
+          "outcome": {
+            "return": "a=a b=null / a=null b=b"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "B04.4",
+          "outcome": {
+            "return": "a=a b=null / a=null b=b / origin=3:9"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "B04.1",
+          "outcome": {
+            "return": "a=a b=null / a=null b=b"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "B04.2",
+          "outcome": {
+            "return": "a=null b=b / a=a b=null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "B04.3",
+          "outcome": {
+            "return": "a=a b=null / a=null b=b"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "B04.4",
+          "outcome": {
+            "return": "a=a b=null / a=null b=b / origin=3:3"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

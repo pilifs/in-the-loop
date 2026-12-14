@@ -1,0 +1,83 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "6bdd1d36efae8f9e8bf68f9e07ad7af1c99f700ce768c2929e413fb640717c2d",
+  "runtimeSha256": "d63fed1ed34f4c1e2513ad500f3ffd7b242286a41aedb336e0016bdd7dc8a9eb",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "85c9d57b8e6ec061956988175a042e5d3f225cb45c593c8d80b6e9b3fc83f046"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "6419dc775a7c7e16e73b1a4a806c056abc6252f481a1a9f51fd5433b2528e2b3",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "B05.1",
+          "outcome": {
+            "return": "print threw java.lang.ArithmeticException cause=null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "B05.2",
+          "outcome": {
+            "return": "print threw java.lang.ArithmeticException cause=null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "B05.3",
+          "outcome": {
+            "return": "-1us"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "B05.4",
+          "outcome": {
+            "return": "+999ns print threw java.lang.ArithmeticException cause=null / +1000ns print threw java.lang.ArithmeticException cause=null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "B05.1",
+          "outcome": {
+            "return": "9223372036854775807us"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "B05.2",
+          "outcome": {
+            "return": "-9223372036854775808us"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "B05.3",
+          "outcome": {
+            "return": "-1us"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "B05.4",
+          "outcome": {
+            "return": "+999ns 9223372036854775807us parsedAsEndpoint=true / +1000ns print threw java.lang.ArithmeticException cause=null"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "c9bbc5a154cd40777c476e441fdce26afa838160b3e4b992ef73c884aeacd8e8",
+  "runtimeSha256": "6e4db6962cb089ab2822aadf4801d874a8e5def5206616d8634bc9fe67f9ed1d",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "b7ba486e4386cda3d5c44a1955b7766c42648b686f26bd42833b8e5773196e04"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "50b15e5c7e97dfa5dcfcd08b42db9317feed87edc091ae3c98a058178f8c2f91",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "B02.1",
+          "outcome": {
+            "return": "valid=true / ofIfValid=1 [foo] / of=1 [foo]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "B02.2",
+          "outcome": {
+            "return": "valid=true / ofIfValid=0 [] / of=0 []"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "B02.3",
+          "outcome": {
+            "return": "valid=true / ofIfValid=2 [foo, index(0)] / of=2 [foo, index(0)]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "B02.4",
+          "outcome": {
+            "return": "append=2 [app, foo] / receiver=app 1 [app]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "B02.1",
+          "outcome": {
+            "return": "valid=false / ofIfValid=null / of=org.springframework.boot.context.properties.source.InvalidConfigurationPropertyNameException name=foo[ invalid=U+005B cause=null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "B02.2",
+          "outcome": {
+            "return": "valid=false / ofIfValid=null / of=org.springframework.boot.context.properties.source.InvalidConfigurationPropertyNameException name=[ invalid=U+005B cause=null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "B02.3",
+          "outcome": {
+            "return": "valid=true / ofIfValid=2 [foo, index(0)] / of=2 [foo, index(0)]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "B02.4",
+          "outcome": {
+            "return": "append=org.springframework.boot.context.properties.source.InvalidConfigurationPropertyNameException name=foo[ invalid=U+005B cause=null / receiver=app 1 [app]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
