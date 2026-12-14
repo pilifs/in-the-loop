@@ -964,6 +964,8 @@ struct Frame {
     in_initializer: bool,
     /// Enclosing loops which consumed a symbolic operand or tested a symbolic guard.
     symbolic_heads: std::collections::BTreeSet<u32>,
+    /// Enclosing initializer loops that actually took a back edge past `--unwind` under the concrete allowance.
+    extended_heads: std::collections::BTreeSet<u32>,
     /// The loops, by head, that the frame is in past the bound, in the state an invariant gives ([`loops`]): a
     /// back edge to one ends the path, and they are forgotten as the counts are.
     summarized: std::collections::BTreeSet<u32>,
@@ -971,7 +973,7 @@ struct Frame {
 
 impl Frame {
     fn new(class: Rc<ClassFile>, method: String, code: Rc<Decoded>, locals: Vec<Option<Val>>) -> Frame {
-        Frame { class, method, code, at: 0, locals, stack: Vec::new(), lambda_return: LambdaReturn::Pass, thread_local_key: None, initializes: None, entered: Vec::new(), back_edges: BTreeMap::new(), in_initializer: false, symbolic_heads: Default::default(), summarized: Default::default() }
+        Frame { class, method, code, at: 0, locals, stack: Vec::new(), lambda_return: LambdaReturn::Pass, thread_local_key: None, initializes: None, entered: Vec::new(), back_edges: BTreeMap::new(), in_initializer: false, symbolic_heads: Default::default(), extended_heads: Default::default(), summarized: Default::default() }
     }
 
     fn pc(&self) -> u32 {
@@ -2900,6 +2902,7 @@ impl<'a> Engine<'a> {
         // most as many iterations later as the counts differed: nothing is cut short, only reported later.
         for (f, g) in into.frames.iter_mut().zip(&other.frames) {
             f.symbolic_heads.extend(&g.symbolic_heads);
+            f.extended_heads.extend(&g.extended_heads);
             f.back_edges.retain(|head, taken| {
                 *taken = (*taken).min(g.back_edges.get(head).copied().unwrap_or(0));
                 *taken > 0
@@ -3732,6 +3735,7 @@ impl<'a> Engine<'a> {
             let from = frame.pc();
             frame.back_edges.retain(|&head, _| head <= target || head > from);
             frame.symbolic_heads.retain(|&head| head <= target || head > from);
+            frame.extended_heads.retain(|&head| head <= target || head > from);
             frame.summarized.retain(|&head| head <= target || head > from);
             // Back at the head of a loop an invariant covers: the head's state stands for this one.
             if frame.summarized.contains(&target) {
@@ -3746,6 +3750,7 @@ impl<'a> Engine<'a> {
                     if *count > loops::INITIALIZER_EDGES {
                         return self.initializer_limit(path, target, from);
                     }
+                    frame.extended_heads.insert(target);
                     frame.at = to;
                     return Ok(None);
                 }

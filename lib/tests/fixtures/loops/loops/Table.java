@@ -128,8 +128,14 @@ public final class Table {
         return new Diagnostic("Bad %s %f", n & 255, n) != null;
     }
 
+    public static int afterLoose(int n) {
+        int seen = 0;
+        for (int i = 0; i < n; i++) seen++;
+        return Known.total + seen;
+    }
+
     public static void main(String[] args) {
-        if (known(0) != 128 || !failed(0) || !name(0) || ordinary(0) != 128) throw new AssertionError();
+        if (known(0) != 128 || !failed(0) || !name(0) || ordinary(0) != 128 || afterLoose(5) != 133) throw new AssertionError();
         if (!reported(Integer.MIN_VALUE) || !reported(Integer.MAX_VALUE)) throw new AssertionError();
         try {
             invalid(0);

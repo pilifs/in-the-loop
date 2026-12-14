@@ -232,6 +232,8 @@ fn only_concrete_initializers_have_the_extra_loop_budget() {
         let o = table(classes, method, "n == 0", post, 3);
         assert_eq!(o.verdict, Verdict::Verified, "{method}: {}", o.output);
     }
+    let after_loose = table(classes, "afterLoose", "n >= 0 && n <= 10", "true", 3);
+    assert_eq!(after_loose.verdict, Verdict::Verified, "afterLoose: {}", after_loose.output);
     let bad = table(classes, "known", "n == 0", "result == 127", 3);
     assert_eq!(bad.verdict, Verdict::Violation, "{}", bad.output);
     for method in ["variable", "late", "ordinary", "longLoop"] {

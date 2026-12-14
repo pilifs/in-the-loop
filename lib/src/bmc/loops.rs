@@ -797,15 +797,17 @@ impl Engine<'_> {
     }
 
     /// Mark *all* active loops, including callers waiting on the current
-    /// helper. If a late iteration first becomes symbolic after the ordinary
-    /// budget, stop before using that operand. There is no valid invariant
-    /// entry state at this instruction, which need not even be in the loop's frame.
+    /// helper. If a late iteration first becomes symbolic after using the
+    /// concrete initializer allowance past the ordinary budget, stop before
+    /// using that operand. Loops already handed to ordinary invariant synthesis
+    /// (such as a concrete initializer reached on a loose path) are not marked
+    /// extended and keep their normal invariant path.
     pub(super) fn symbolic_initializer_step(&mut self, path: &mut Path) -> Result<(), Stop> {
         for frame in path.frames.iter_mut().rev().take_while(|f| f.in_initializer) {
             let pc = frame.pc();
             for &(head, last) in &frame.code.loops {
                 if head <= pc && pc <= last && frame.symbolic_heads.insert(head)
-                    && frame.back_edges.get(&head).is_some_and(|&n| n > self.unwind)
+                    && frame.extended_heads.contains(&head)
                 {
                     self.record_exhaustion(frame, head, true, None);
                     return Err(Stop::Budget(format!(
