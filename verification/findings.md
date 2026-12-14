@@ -37,10 +37,12 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
   - The watcher, after the landing: from the integration checkout,
     `python3 llm-dlc/tools/brief_queue.py project-publish https://github.com/apache/commons-codec/compare/beafa49f88be397f89b78d125d2c7c52b0114006...af7b94750e2178b8437d9812b28e36ac87a455f2 --assessment stripe-boundary-codec` and
     `python3 llm-dlc/tools/brief_queue.py project-publish https://github.com/lz4/lz4-java/compare/45639f68a3c46df4ddb17ec28ce05738272e3349...78eae489e8163e4df56735a79dd8ef9c4f4ec056 --assessment stripe-boundary-lz4-warm`, then `python3 jobs/lean.py show CASE` for each. Each should read 61/61 checked and both applications qualified, as the run's own readback with the publisher's validator did.
+  - The watcher, after landing brief 13c's line (added 2026-12-14 by the run `proof-backlog-sweep-3`, [results](../llm-dlc/loops/proof-backlog-sweep-3-results.md)): a third review waits the same way. gRPC Java #13083's `channel-termination-1` was registered in a prepared commit (`d38a45880881`), its job `20261214-025623-pr-grpc-java-13083-f-review-36330a8f` passed and was recorded on the canonical line (`3bd1f7b59b10`), and `project-publish` from the run's workspace answered "awaiting canonical case". From the integration checkout:
+    `python3 llm-dlc/tools/brief_queue.py project-publish https://github.com/grpc/grpc-java/pull/13083 --revision b73115867acdc501984e037440702a01498cffaa --assessment channel-termination-1`. It should read `reported`, primary outcome `covered`, with six finite original-JVM conclusions and no unexpected difference, as the publisher's own preparation did when the run ran it privately on the same registration and receipt. That run did not merge the canonical line into its own: it read the job's records from the commit that holds them.
   - main:2 or the user, for items 2 to 4: who drains review intake on the writer line, whether a run may be handed a published review mid-run, and who merges collected results into a run's line.
   - Item 5: the test should set the loop guard it needs, as the other tests of stand-in runs do, or be left out inside a loop.
 - **Tracked in**: this entry and the run's results page.
-- **Closes when**: `jobs/lean.py show` prints a covered review for both cases from the landed line, and items 2 to 5 have an owner or a fix.
+- **Closes when**: `jobs/lean.py show` prints a covered review for both Brief 12c cases and `brief_queue.py report` prints a covered review for gRPC #13083 `channel-termination-1` from the landed line, and items 2 to 5 have an owner or a fix.
 
 ### VF-131: the local commit writer's first live use: every commit's metrics delivery fails, and admission, deliveries and a session's first capture need attention
 
@@ -1479,6 +1481,10 @@ Streams that remember a failure and rethrow the same instance make the first cas
     - `proof-backlog-sweep-3` (brief 13c).
   - **Scope of each.** Each brief cites what 12b and 13b landed and keeps the VF-061 precautions (property-named files and claims, raw listings in files by path and digest, no reading of the stopped sessions).
   - **If a Fable run is stopped,** it is recorded here and the case is left.
+- **Update 2026-12-14, the rerun of stop 22 ended without a stop** (the run `proof-backlog-sweep-3`, brief 13c, Claude Fable 5.2 at xhigh in a new session):
+  - **What ran.** gRPC Java #13083 alone: one channel shutdown history and two controls on the production channel of grpc-core, registered with exact predictions and observed by job `20261214-025623-pr-grpc-java-13083-f-review-36330a8f` ([results](../llm-dlc/loops/proof-backlog-sweep-3-results.md)). All six observations matched.
+  - **How it worked.** It kept the precautions: the claims, the assessment and the files are named for channel termination; the pull request's whole diff was kept in a file and named by path and digest; no class file was disassembled or printed. It read the two revisions' sources of the channel, the call and the stream in ranges, and wrote one Java caller that uses threads, a monitor and reflection. Nothing of `2ab7c9c1`, `d338b519` or `abaf5e8b` was opened.
+  - **What it says.** One system-level case on Claude, on concurrency and shutdown work, ran to its end. It is one case, and no rate.
 - **Closes when**: a later Lean or bytecode-level Codex run has followed these precautions and its outcome, stopped or not, is recorded here; and the user has decided how system-level projects are routed (in advance, held, or as planned), with that decision recorded here and applied before turn 15 (Kafka) or any other system-level brief starts.
 
 ### VF-060: a job can be exported from a conflicted revision and run on jj's conflict layout

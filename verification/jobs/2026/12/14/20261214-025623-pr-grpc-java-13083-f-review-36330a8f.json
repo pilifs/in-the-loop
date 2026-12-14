@@ -1,0 +1,73 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261214-025623-pr-grpc-java-13083-f-review-36330a8f",
+  "title": "Review https://github.com/grpc/grpc-java/pull/13083 on the pinned landed change",
+  "description": "Read whether the production channel terminates after shutdown() when a cancel completed while start waited to register its stream",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-grpc-java-13083-f8a974a530d7",
+  "batch": {
+    "id": "pr-grpc-java-13083-f8a974a530d7-proof",
+    "row": "review",
+    "work": "36330a8fa694dc907675fc6be59efcbb1ea9db976f8670a5728bcb33d4375035"
+  },
+  "submitted": {
+    "at": "2026-12-14T02:56:23.711783+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "82e04fb3505e8362cec1422f6ce16deea6903683c651dcf8d02c9eaebdbac50f"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1 16e0147dff2101bceb1d994596bb58a25cc89f67dc4c0a415022494b5efc77fa",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1/runs"
+  ],
+  "projectWork": {
+    "directory": "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1",
+    "key": "16e0147dff2101bceb1d994596bb58a25cc89f67dc4c0a415022494b5efc77fa",
+    "inputs": {
+      "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1/comparison.json": "59c2208b38029e7c8fefabbe373c86ad90d02a4532b22cf9cb1a444f09f0e058",
+      "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1/plan.json": "8f590d1d5eafe4bb3d96bd10a8911509ad636a39dd40491911e1a2e4841fe9e8",
+      "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1/handoff.json": "d63f63f9810022c68aad232d3838f96e1ed1057b49e5cfbb0d69cec5f9cf93fa",
+      "llm-dlc/tools/project_worker.py": "38e4b5b4fd14f30c2be266b5d40af0ab4fb752ba6cc440f650641c58b1d475f2",
+      "llm-dlc/tools/project_evidence.py": "8a10db75353f7fc0272584c3f0f7234c3af0e19eb9961e413d3f0eec16851f11",
+      "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+      "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+      "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+      "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+      "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+      "llm-dlc/tools/project_environment.py": "44a5754acceab2940f79d0a70c2a139f8423e7d1381945330c07ada2d0e7c85a",
+      "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+      "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1/public/comparison.json": "6b02381f0a19b9b69f0ed55005a16e3e086ef5092969b740381fa4e996012e91",
+      "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1/public/runtime.json": "360f094881663efc09e3dc368e0da8cae0e664b37ce4900f748b7d6db0c5cce4",
+      "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1/public/caller/PublicCaller.java": "7a710070a40c3c016fadc95298365a69eb31c78fbe5b2415646221836b58cbab"
+    }
+  },
+  "format": 6
+}

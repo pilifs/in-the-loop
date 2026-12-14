@@ -12,27 +12,27 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-13T00:42:21Z",
-  "ended": "2026-12-14T02:37:45Z",
-  "duration_seconds": 93324,
+  "ended": "2026-12-14T03:46:46Z",
+  "duration_seconds": 97465,
   "stats": {
-    "turns": 11,
-    "api_calls": 341,
-    "tool_calls": 506,
-    "tool_errors": 24,
+    "turns": 13,
+    "api_calls": 380,
+    "tool_calls": 565,
+    "tool_errors": 28,
     "compactions": 2,
     "peak_context_tokens": 510136,
     "usage": {
-      "input_tokens": 2551774,
-      "output_tokens": 316913,
-      "cache_read_input_tokens": 89768889,
+      "input_tokens": 2740315,
+      "output_tokens": 348791,
+      "cache_read_input_tokens": 106185370,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 233,
-    "Read": 177,
-    "manage_task": 67,
-    "Edit": 28,
+    "Bash": 259,
+    "Read": 198,
+    "manage_task": 77,
+    "Edit": 30,
     "Write": 1
   },
   "files_touched": [
@@ -43,6 +43,7 @@
     "lib/tests/costs.json",
     "llm-dlc/loops/09-merged-pr-effort-and-live-evaluation.md",
     "llm-dlc/loops/12c-proof-follow-ups-3.md",
+    "llm-dlc/loops/13c-proof-backlog-sweep-3.md",
     "llm-dlc/loops/17-one-session-per-brief-phase.md",
     "llm-dlc/loops/18-jvmcontract-enhancements.md",
     "llm-dlc/loops/proof-follow-ups-3-results.md",
@@ -59,7 +60,8 @@
     "verification/experiments/merged-pr-effort/cohort.py",
     "verification/experiments/merged-pr-effort/evaluate.py",
     "verification/experiments/merged-pr-effort/test_merged_pr_effort.py",
-    "verification/experiments/proof-follow-ups/test_stripe_stream.py"
+    "verification/experiments/proof-follow-ups/test_stripe_stream.py",
+    "verification/findings.md"
   ],
   "context_windows": [
     {
@@ -93,24 +95,24 @@
     {
       "index": 2,
       "started": "2026-12-13T11:09:01Z",
-      "ended": "2026-12-14T02:37:45Z",
-      "turns": 2,
-      "api_calls": 67,
+      "ended": "2026-12-14T03:46:46Z",
+      "turns": 4,
+      "api_calls": 106,
       "usage": {
-        "input_tokens": 445091,
-        "output_tokens": 53775,
-        "cache_read_input_tokens": 12473561,
+        "input_tokens": 633632,
+        "output_tokens": 85653,
+        "cache_read_input_tokens": 28890042,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 333759
+      "peak_context_tokens": 481120
     }
   ],
   "log": {
-    "sha256": "049d8358937d273a2ac627b3241ad12b8446fc6c821cc29642825a8f474ec5c9",
-    "bytes": 3672144,
-    "lines": 906,
+    "sha256": "d8bacd12a7afb4ed6c083ed729abbf375c462ab87847cb04a2e8f95583539378",
+    "bytes": 4057375,
+    "lines": 1015,
     "gzip_bytes": null,
-    "cutId": "72a0b20232bd7a14fd0d18ae18b30292a9a2abe0e0331fa30530ef327775f447",
+    "cutId": "692f0bc09a5cf5b380462b9c5829e74c04c24ba7a8de62e02a3dc8701ec1da2a",
     "generation": 1,
     "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a"
   },
@@ -163,6 +165,22 @@
       "summary": "Record pre-landing review and fixer notes for brief 12c",
       "body": "Add Review & Fixer Notes to llm-dlc/loops/12c-proof-follow-ups-3.md summarizing the fixes in xvmtwpuu (26f0d7841e39), verification coverage, and non-blocking follow-ups.",
       "log_sha256": "049d8358937d273a2ac627b3241ad12b8446fc6c821cc29642825a8f474ec5c9"
+    },
+    {
+      "change_id": "rkxooolqpwnnoqpyuukrylszkzowxxxv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Include gRPC #13083 channel-termination-1 in VF-132 closing condition",
+      "body": "pvxyyqkq added gRPC Java #13083 assessment channel-termination-1 as a third waiting review under VF-132 Needs; update VF-132 Closes when to require brief_queue.py report to print a covered review for channel-termination-1 alongside Brief 12c's two cases. Verified with retired.py check, finding_numbers.py check, test_finding_numbers.py (9/9), test_architecture.py (6/6), and test_costs.py lint.",
+      "log_sha256": "b12198d0e077ff6ac8aaa57e98d982f9aaed2a260c3057cf33d4ecead0417d15"
+    },
+    {
+      "change_id": "vyowklzytrokzslmwxvzznlttqpnsmyu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record pre-landing review and fixer notes for brief 13c",
+      "body": "Add Review & Fixer Notes to llm-dlc/loops/13c-proof-backlog-sweep-3.md summarizing the VF-132 closing-condition fix in rkxooolq (bddee63b1f12), verification coverage, and non-blocking follow-ups.",
+      "log_sha256": "d8bacd12a7afb4ed6c083ed729abbf375c462ab87847cb04a2e8f95583539378"
     }
   ],
   "logs": {
@@ -211,6 +229,24 @@
       "lines": 906,
       "gzip_bytes": null,
       "cutId": "72a0b20232bd7a14fd0d18ae18b30292a9a2abe0e0331fa30530ef327775f447",
+      "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a",
+      "generation": 1
+    },
+    "b12198d0e077ff6ac8aaa57e98d982f9aaed2a260c3057cf33d4ecead0417d15": {
+      "url": null,
+      "bytes": 4048508,
+      "lines": 1008,
+      "gzip_bytes": null,
+      "cutId": "d80cf5328205f30af9fe4b9b5e94384ffa94692c473ac9e72b3c17bab7f2e57b",
+      "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a",
+      "generation": 1
+    },
+    "d8bacd12a7afb4ed6c083ed729abbf375c462ab87847cb04a2e8f95583539378": {
+      "url": null,
+      "bytes": 4057375,
+      "lines": 1015,
+      "gzip_bytes": null,
+      "cutId": "692f0bc09a5cf5b380462b9c5829e74c04c24ba7a8de62e02a3dc8701ec1da2a",
       "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a",
       "generation": 1
     }
