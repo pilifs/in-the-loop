@@ -358,7 +358,8 @@ def render(services, authority, event):
                 results = [
                     path
                     for raw in paths.split(b"\0")
-                    if raw and (found := layout.result_id_of(path := raw.decode())) and found[1] == "result.json"
+                    if raw.endswith(b"/result.json") and (found := layout.result_id_of(path := raw.decode()))
+                    and found[1] == "result.json"
                 ]
                 writer_outputs.materialize(authority, before, results, folder)
                 command = ["llm-dlc/tools/sync.py", "release", "render"]

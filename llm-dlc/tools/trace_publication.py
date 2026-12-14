@@ -42,7 +42,7 @@ LOG_FACTS = ("bytes", "lines", "gzip_bytes", "url")  # what two manifests may no
 OF_THE_LINE = ("commits", "logs", "status", "redaction_policy")  # what is not derived from the current log alone
 
 
-def union(left, right):
+def union(left, right, *, retain_bindings=False):
     """Two snapshots of one session's manifest, each written by a sync in its own workspace, as one: what the
     merge of their lines should hold. A session's log only grows, and so do the commits that name its snapshots
     and the logs a manifest lists for them, so nothing here is a choice between the sides:
@@ -55,7 +55,8 @@ def union(left, right):
       of either side names, every one withheld or withdrawn, and every one either side records an address for. A
       withdrawal on either side stands. A published snapshot no commit names is still at its address, and this is
       the record of it (a withdrawal looks for it here): until 2026-12-07 it was dropped, 107 of the watcher's in one
-      merge of that day. A snapshot never published and named by nothing is still left out: nothing here stores it.
+      merge of that day. The local writer passes retain_bindings because its admitted inventory is cumulative,
+      including historical entries which no current commit names.
 
     None when the sides really disagree, which a person or the session's own sync settles: they are not one
     session's, they give one log two sizes or two addresses, or they name the same current log and describe it
@@ -109,7 +110,7 @@ def union(left, right):
         keep = {later["log"]["sha256"]} | {s["log"]["sha256"] for s in subagents} | named
         sides = [later.get("logs") or {}, earlier.get("logs") or {}]
         keep |= {sha for logs in sides for sha, info in logs.items()
-                 if isinstance(info, dict) and (info.get("withdrawn") or info.get("withheldOccurrence") or info.get("url"))}
+                 if isinstance(info, dict) and (retain_bindings or info.get("withdrawn") or info.get("withheldOccurrence") or info.get("url"))}
         logs = {}
         for sha in sorted(keep):
             told = [logs_[sha] for logs_ in sides if isinstance(logs_.get(sha), dict)]

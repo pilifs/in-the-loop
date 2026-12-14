@@ -177,6 +177,7 @@ from types import SimpleNamespace
 import fcntl
 import io
 import json
+import hashlib
 import os
 import re
 import sqlite3
@@ -540,14 +541,14 @@ def _review_run_name(entry: dict) -> str:
     if existing := (entry.get("runs") or {}).get("review"):
         return existing
     generation = entry.get("generation") or 0
-    if not generation:
-        return f"{entry['name']}-review"
-    suffix = (
-        f"g{generation}"
-        if isinstance(generation, int)
-        else re.sub(r"[^a-z0-9-]+", "-", str(generation).lower()).strip("-")
-    )
-    return f"{entry['name']}-{suffix}-review" if suffix else f"{entry['name']}-review"
+    name = entry["name"]
+    suffix = f"g{generation}" if isinstance(generation, int) else str(generation)
+    candidate = f"{name}-{suffix}-review" if generation else f"{name}-review"
+    if single_run.NAME.fullmatch(candidate):
+        return candidate
+    # Run names have a 48-character limit. Distinguish even entries with a common long prefix.
+    tag = hashlib.sha256(json.dumps([name, generation]).encode()).hexdigest()[:12]
+    return f"{name[:28]}-{tag}-review"
 
 
 def due_run(root: Path, data: dict, entry: dict) -> tuple[str | None, str | None]:
@@ -1956,6 +1957,20 @@ def run_state(root: Path, name: str) -> str:
     return "running" if run.running() else "stopped"
 
 
+def _review_parents(folder: Path) -> list[str]:
+    """A skip or waiver requires positive evidence of a clean, single-parent workspace."""
+    diff = run_common.jj(folder, "diff", "-r", "@", "--name-only")
+    if diff.returncode:
+        raise Problem("cannot verify the domain workspace is clean")
+    if dirty := diff.stdout.splitlines():
+        shown = ", ".join(dirty[:5]) + (f", +{len(dirty) - 5} more" if len(dirty) > 5 else "")
+        raise Problem(f"domain workspace has uncommitted edits ({shown})")
+    parents = run_common.working_parents(folder)
+    if len(parents) != 1:
+        raise Problem(f"domain workspace has {len(parents)} parents, expected a single commit before review")
+    return parents
+
+
 def _uncommitted_files(folder: Path) -> list[str]:
     """Non-regenerable files modified in FOLDER's working copy (@), or [] if clean or unreadable."""
     proc = run_common.jj(folder, "diff", "-r", "@", "--name-only")
@@ -2141,15 +2156,10 @@ def _start_review_step(root: Path, data: dict, entry: dict, s: dict, finished: b
         Path(domain_data["folder"]) if domain_data.get("folder") else None)
     if not workspace or folder is None or not folder.is_dir():
         return pending("domain run has no workspace to review before landing")
-    if dirty := _uncommitted_files(folder):
-        shown_files = ", ".join(dirty[:5]) + (f", +{len(dirty) - 5} more" if len(dirty) > 5 else "")
-        return pending(f"workspace has uncommitted edits from {domain_run} ({shown_files})")
     try:
-        parents = run_common.working_parents(folder)
-    except (run_common.Problem, OSError) as exc:
-        return pending(f"domain workspace could not be read ({recordable(root, str(exc))[:200]})")
-    if len(parents) != 1:
-        return pending(f"domain workspace has {len(parents)} parents; expected a single commit before review")
+        parents = _review_parents(folder)
+    except (Problem, run_common.Problem, OSError) as exc:
+        return pending(recordable(root, str(exc))[:400])
     if authority and (tip := authority.ref(WRITER_LINE)):
         if authority.ancestor(parents[0], tip):
             return skip("no unlanded commits in workspace")
@@ -5223,12 +5233,10 @@ def cli_waive_review(root: Path, args: argparse.Namespace):
         folder = run_common.workspaces(root).get(domain.get("workspace"))
         if not folder or not folder.is_dir() or domain.get("landed"):
             raise Problem("a review waiver needs the unlanded domain workspace")
-        if dirty := _uncommitted_files(folder):
-            shown_files = ", ".join(dirty[:5]) + (f", +{len(dirty) - 5} more" if len(dirty) > 5 else "")
-            raise Problem(f"cannot waive review while workspace has uncommitted edits ({shown_files})")
-        parents = run_common.working_parents(folder)
-        if len(parents) != 1:
-            raise Problem(f"cannot waive review for a workspace with {len(parents)} parents; expected a single commit")
+        try:
+            parents = _review_parents(folder)
+        except (run_common.Problem, OSError) as exc:
+            raise Problem(recordable(root, str(exc))[:400]) from exc
         note = {"status": "waived", "domain": args.run, "generation": entry.get("generation") or 0,
                 "head": parents, "by": who(), "at": now(),
                 "reason": recordable(root, args.reason.strip())}

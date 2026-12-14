@@ -12,27 +12,27 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-13T01:34:33Z",
-  "ended": "2026-12-14T00:14:26Z",
-  "duration_seconds": 81593,
+  "ended": "2026-12-14T00:15:17Z",
+  "duration_seconds": 81644,
   "stats": {
     "turns": 6,
-    "api_calls": 231,
-    "tool_calls": 453,
+    "api_calls": 233,
+    "tool_calls": 455,
     "tool_errors": 21,
     "compactions": 2,
     "peak_context_tokens": 509710,
     "usage": {
-      "input_tokens": 2089459,
-      "output_tokens": 321336,
-      "cache_read_input_tokens": 51310794,
+      "input_tokens": 2093909,
+      "output_tokens": 323666,
+      "cache_read_input_tokens": 51759177,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
     "Read": 233,
-    "Bash": 149,
+    "Bash": 150,
     "Edit": 38,
-    "update_steps": 25,
+    "update_steps": 26,
     "manage_task": 8
   },
   "files_touched": [
@@ -97,24 +97,24 @@
     {
       "index": 2,
       "started": "2026-12-13T23:37:32Z",
-      "ended": "2026-12-14T00:14:26Z",
+      "ended": "2026-12-14T00:15:17Z",
       "turns": 1,
-      "api_calls": 67,
+      "api_calls": 69,
       "usage": {
-        "input_tokens": 285840,
-        "output_tokens": 70990,
-        "cache_read_input_tokens": 9269074,
+        "input_tokens": 290290,
+        "output_tokens": 73320,
+        "cache_read_input_tokens": 9717457,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 225055
+      "peak_context_tokens": 226701
     }
   ],
   "log": {
-    "sha256": "e86bba7a2f348d51d000d3d255197da182766192972a75e2515f39ec996602ff",
-    "bytes": 3473807,
-    "lines": 717,
+    "sha256": "cde15bb1c6fa88c4eec16883a4c2a129fbb5ee6fdc11f32a50ee460679e60537",
+    "bytes": 3482489,
+    "lines": 722,
     "gzip_bytes": null,
-    "cutId": "3d7b0be7b7be8d04c158b0b72381b48c9dc255b5f703dc79a88b6c0d6ff2b963",
+    "cutId": "dbce2be35105e74357cde52f1e1c530a43da2fad3c355c71af7401f963b851f2",
     "generation": 1,
     "stream": "0f6aa998-4cc0-4b8b-9543-bb4ffd04b185"
   },
@@ -175,6 +175,14 @@
       "summary": "Harden private review handoff, multi-leg continuation, and metrics filtering",
       "body": "Fix multi-leg continuation, recovery, state-machine, and projection gaps found in review of zqpxrrqo (VF-131 items 8 and 9):\n\n- Preserve startRevision and pin privateHead across continued legs of private-phase domain/proof runs (writer_runs.py, single_run.py), so reviewed runs can resume leg 2+ with unlanded commits and keep the original domain base for review.\n- Reconcile confirmed-dead launching/launch_unknown reservations to cancelled and dead started legs to completed in writer_runs.stop() under the per-run lock, breaking launch_unknown and SIGKILL/OOM deadlocks; return reason strings from writer_runs.blocked() instead of raising.\n- Harden brief_queue.py pre-landing review checks: check uncommitted files and single-parent head before merged_in/canonical LINE; keep review-start required when watcherLanding is frozen and refuse direct set review=none; honor waivers before queue hold; validate clean single-parent workspace in waive-review; retry launch_review after cancelled; isolate review run names across later generations; catch sqlite3.Error.\n- Reject multi-parent producer working copies in writer_workspace.land().\n- Filter metrics projection result.json materialization via layout.result_id_of() in writer_projections.render().\n- Optimize check_owners() to batch git for-each-ref in chunks of 200, skip redundant private_phase() on the integration checkout in sync_commands/writer.py, and reuse verified empty-binding parent qualifications across review and private continuation legs.\n\nVerified in writer-review-handoff:\n- python3 lib/tools/test_costs.py run --changed (118/123 passed; the 5 jobs/ tests failed only due to /tmp TMPDIR and all 132 tests in those 5 files passed with TMPDIR under ~/.cache/in-the-loop/test-tmp).\n- Re-ran test_review_phase, test_writer_runs, test_writer_review, test_writer_workflows, test_brief_queue after final polish: 91/91 OK.",
       "log_sha256": "e86bba7a2f348d51d000d3d255197da182766192972a75e2515f39ec996602ff"
+    },
+    {
+      "change_id": "vzkysxqnznxnmszunspwvkkzslxsrqpt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover cancelled reviews and retain both parents’ trace bindings",
+      "body": "A failed controller launch can leave a provisional session on disk. Serialize cancellation with startup, retain the cancelled attempt, and allow a fresh review or watcher waiver. Bind the detached controller to its original reservation. Repair a missing completion pointer from the durable receipt. Require a readable, clean workspace before skipping or waiving a review and keep generated reviewer names within the run limit.\n\nThe integration line advanced during review. Both parents wrote the same session, and a conventional manifest union omitted an existing historical binding. Join changed parent manifests before extending them with a new capture, preserve all bindings for the writer, and declare the full incoming change for admission. Replayed a temporary two-parent repository and a failed launch followed by reconciliation and retry.\n\nRegistered five new tests and verified cost lint. The combined changed suite from 983e4c978d39 passed 2,403 tests across 123 files with no skips, including the five setup suites rerun with disk-backed scratch space.",
+      "log_sha256": "cde15bb1c6fa88c4eec16883a4c2a129fbb5ee6fdc11f32a50ee460679e60537"
     }
   ],
   "logs": {
@@ -223,6 +231,15 @@
       "lines": 717,
       "gzip_bytes": null,
       "cutId": "3d7b0be7b7be8d04c158b0b72381b48c9dc255b5f703dc79a88b6c0d6ff2b963",
+      "stream": "0f6aa998-4cc0-4b8b-9543-bb4ffd04b185",
+      "generation": 1
+    },
+    "cde15bb1c6fa88c4eec16883a4c2a129fbb5ee6fdc11f32a50ee460679e60537": {
+      "url": null,
+      "bytes": 3482489,
+      "lines": 722,
+      "gzip_bytes": null,
+      "cutId": "dbce2be35105e74357cde52f1e1c530a43da2fad3c355c71af7401f963b851f2",
       "stream": "0f6aa998-4cc0-4b8b-9543-bb4ffd04b185",
       "generation": 1
     }

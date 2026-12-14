@@ -697,7 +697,8 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
         with (run.dir / "workspace-timing.jsonl").open("a") as stream:
             stream.write(json.dumps({"leg": len(legs), "began": workspace_began, "created": made,
                                      "workspaceSeconds": workspace_seconds, "launch": time.time()}) + "\n")
-    pid = run_common.detached([sys.executable, str(Path(__file__).resolve()), "--root", str(run.root), "loop", run.name],
+    intent = ["--launch-intent", ticket[1]["id"]] if ticket else []
+    pid = run_common.detached([sys.executable, str(Path(__file__).resolve()), "--root", str(run.root), "loop", run.name, *intent],
                          run.root, run.dir / "loop.log")
     run.update(loop={"pid": pid, "started": legs[-1]["started"], "log": str(run.dir / "loop.log"),
                      **({"launchIntent":ticket[1]["id"], "processIdentity":writer_runs.process_identity(pid)} if ticket else {})})
@@ -846,8 +847,10 @@ def proof_guidance(queued: dict) -> str:
     return ""
 
 
-def cmd_loop(run: Run) -> int:
+def cmd_loop(run: Run, launch_intent=None) -> int:
     identity = run.read().get("launchIntent")
+    if launch_intent and launch_intent != identity:
+        raise Problem("this controller's launch was superseded")
     if identity:
         from writer_workspace import configured
         import writer_runs
@@ -2228,7 +2231,9 @@ def build_parser() -> argparse.ArgumentParser:
     h = named("handoff-summary", "render the current leg’s staged round for the ending loop")
     h.add_argument("leg", type=int)
     h.add_argument("start")
-    sub.add_parser("loop").add_argument("name")  # the detached process of a run: `start` runs it
+    loop = sub.add_parser("loop")  # detached by start
+    loop.add_argument("name")
+    loop.add_argument("--launch-intent", help=argparse.SUPPRESS)
     sub.add_parser("list", help="the runs this checkout knows")
     return ap
 
@@ -2268,7 +2273,7 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
             print(text)
             return 0
         if args.command == "loop":
-            return cmd_loop(run)
+            return cmd_loop(run, args.launch_intent)
         if args.command == "wait":
             return cmd_wait(run, args.interval, args.timeout)
         if args.command == "answer":

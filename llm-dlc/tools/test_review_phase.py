@@ -61,6 +61,9 @@ class ReviewNotesAndSettingsTest(unittest.TestCase):
         self.assertEqual(brief_queue._review_run_name({"name": "prod", "runs": {}, "generation": 2}), "prod-g2-review")
         self.assertEqual(brief_queue._review_run_name({"name": "prod", "runs": {}, "generation": "g3"}), "prod-g3-review")
         self.assertEqual(brief_queue._review_run_name({"name": "prod", "runs": {"review": "custom-rev"}, "generation": 2}), "custom-rev")
+        names = [brief_queue._review_run_name({"name": "a" * 47 + end, "generation": 2}) for end in ("x", "y")]
+        self.assertTrue(all(single_run.NAME.fullmatch(name) for name in names))
+        self.assertNotEqual(*names)
 
     def test_review_notes_extract_append_and_replace_in_place(self):
         brief = "# Product Brief\n\nDo the work.\n\n## Stopping point\n\nDone.\n"
@@ -494,6 +497,10 @@ class SingleRunReviewCommandTest(unittest.TestCase):
         c2, = single_run.run_common.working_parents(self.ws)
         with mock.patch.object(writer_runs.writer_polls, "from_end"):
             writer_runs.ended(auth, domain, cmd2["id"], 0)
+        ended = domain.read()["endedLegReceipt"]
+        domain.update(endedLegReceipt=None)
+        self.assertEqual(writer_runs.stop(auth, domain), "completed")
+        self.assertEqual(domain.read()["endedLegReceipt"], ended)
 
         # Review pins original base..c2 (covering both leg 1 and leg 2) without redundantly re-running parent_check.
         with (mock.patch.object(writer_runs, "parent_check", side_effect=AssertionError("should reuse qualification")),
@@ -513,10 +520,18 @@ class SingleRunReviewCommandTest(unittest.TestCase):
 
         # Reserve -> launch_unknown -> reconciled cleanly via `writer_runs.stop` so review can retry or be waived.
         self.assertTrue(writer_runs.reserve(auth, review, rev_cmd, self.ws))
+        # _start persisted a session but the child never acknowledged this launch.
+        review.update(session="unstarted", launchIntent=rev_cmd_id, legs=[{"started": "fixture"}],
+                      review={"domainRun": domain.name})
         self.assertEqual(writer_runs.drive(None, auth, rev_cmd)["state"], "launch_unknown")
         self.assertEqual(writer_runs.stop(auth, review), "cancelled")
+        self.assertEqual(brief_queue.run_state(self.root, review.name), "none")
+        self.assertEqual(review.read()["legs"][-1]["cancelledLaunch"], rev_cmd_id)
         with auth.ledger() as ledger:
             self.assertEqual(ledger.command(rev_cmd_id)["state"], "cancelled")
+        review.update(launchIntent="next")
+        with self.assertRaisesRegex(single_run.Problem, "superseded"):
+            single_run.cmd_loop(review, rev_cmd_id)
 
     @cost("tool")
     def test_check_owners_batches_for_each_ref_and_land_rejects_multi_parent_workspace(self):

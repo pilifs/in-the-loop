@@ -13,29 +13,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-07T23:44:58.683Z",
-  "ended": "2026-12-13T23:25:37.354Z",
-  "duration_seconds": 517239,
+  "ended": "2026-12-14T00:22:40.280Z",
+  "duration_seconds": 520662,
   "stats": {
-    "turns": 46,
-    "api_calls": 1293,
-    "tool_calls": 2983,
-    "tool_errors": 62,
+    "turns": 47,
+    "api_calls": 1392,
+    "tool_calls": 3176,
+    "tool_errors": 63,
     "compactions": 4,
     "peak_context_tokens": 549777,
     "usage": {
-      "input_tokens": 4502896,
-      "output_tokens": 575602,
-      "cache_read_input_tokens": 380422144,
+      "input_tokens": 4763379,
+      "output_tokens": 608492,
+      "cache_read_input_tokens": 405761664,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1696,
-    "exec": 1220,
-    "apply_patch": 42,
+    "Bash": 1781,
+    "exec": 1317,
+    "apply_patch": 52,
     "wait": 19,
-    "request_user_input_async": 3,
-    "send_message_to_user_async": 3
+    "send_message_to_user_async": 4,
+    "request_user_input_async": 3
   },
   "files_touched": [
     ".claude/skills/orchestrate-run/queue.md",
@@ -46,11 +46,21 @@
     "llm-dlc/tools/single_run.py",
     "llm-dlc/tools/sync_commands/writer.py",
     "llm-dlc/tools/test_review_phase.py",
+    "llm-dlc/tools/test_workspaces.py",
     "llm-dlc/tools/test_writer_review.py",
+    "llm-dlc/tools/trace_publication.py",
     "llm-dlc/tools/writer_commit.py",
     "llm-dlc/tools/writer_projections.py",
     "llm-dlc/tools/writer_runs.py",
     "llm-dlc/tools/writer_workspace.py",
+    "~/.cache/in-the-loop/writer-tmp/review-unit.12tjHgqO/llm-dlc/tools/brief_queue.py",
+    "~/.cache/in-the-loop/writer-tmp/review-unit.12tjHgqO/llm-dlc/tools/single_run.py",
+    "~/.cache/in-the-loop/writer-tmp/review-unit.12tjHgqO/llm-dlc/tools/test_review_phase.py",
+    "~/.cache/in-the-loop/writer-tmp/review-unit.12tjHgqO/llm-dlc/tools/test_workspaces.py",
+    "~/.cache/in-the-loop/writer-tmp/review-unit.12tjHgqO/llm-dlc/tools/trace_publication.py",
+    "~/.cache/in-the-loop/writer-tmp/review-unit.12tjHgqO/llm-dlc/tools/writer_commit.py",
+    "~/.cache/in-the-loop/writer-tmp/review-unit.12tjHgqO/llm-dlc/tools/writer_projections.py",
+    "~/.cache/in-the-loop/writer-tmp/review-unit.12tjHgqO/llm-dlc/tools/writer_runs.py",
     "~/code/in-the-loop-writer-reinstall/ARCHITECTURE.md",
     "~/code/in-the-loop-writer-reinstall/llm-dlc/specification.md",
     "~/code/in-the-loop-writer-reinstall/llm-dlc/tools/commit_writer.py",
@@ -144,24 +154,24 @@
     {
       "index": 4,
       "started": "2026-12-13T23:01:02.574Z",
-      "ended": "2026-12-13T23:25:37.354Z",
-      "turns": 3,
-      "api_calls": 121,
+      "ended": "2026-12-14T00:22:40.280Z",
+      "turns": 4,
+      "api_calls": 220,
       "usage": {
-        "input_tokens": 156084,
-        "output_tokens": 45945,
-        "cache_read_input_tokens": 16085632,
+        "input_tokens": 416567,
+        "output_tokens": 78835,
+        "cache_read_input_tokens": 41425152,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 199582
+      "peak_context_tokens": 291606
     }
   ],
   "log": {
-    "sha256": "a113d38bda27eaf9840b7e46e6f03c4fddf3c559a55dd8bf06fefc5d2d7d0e1b",
-    "bytes": 18632279,
-    "lines": 10736,
+    "sha256": "d2e7b3af784dd71a91e1e8f9618c7d137548f7fd468a153f485c37cc234690c8",
+    "bytes": 19535855,
+    "lines": 11491,
     "gzip_bytes": null,
-    "cutId": "e98068cc2318ae28b302eeacfbc15287d62774301130329a3ef911595bc8ad9c",
+    "cutId": "3da8954b3c382a8b36f583a04228a47f334c66c46d92f7f0e58c6536782609f8",
     "generation": 1,
     "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744"
   },
@@ -1974,6 +1984,14 @@
       "summary": "Keep reviewed work private and pin the handoff to its domain run",
       "body": "VF-131 items 8 and 9. Bind the review ticket to the completed domain leg, its admitted base and its exact private head. Reject a changed workspace or stale launch. Reserve admission of reviewed candidates and their descendants for the queue's domain landing. Retry a transient failure once before reservation, preserve uncertain launches, and let the watcher retry or record a reasoned waiver. A review that runs stays advisory.\n\nRecognize job receipts through the verification layout so nested outputs named result.json cannot stall projection delivery. Update the watcher procedure and architecture. The changed suite passed 2,398 tests across 123 files with no skips. Cost lint passed. A disposable ledger replay of f51990f84949 read nine receipts, ignored the nested output and created no duplicate deliveries on retry. Stand-in controller replays exercised a moving integration tip, a transient failure and an uncertain launch without starting live agents.",
       "log_sha256": "a113d38bda27eaf9840b7e46e6f03c4fddf3c559a55dd8bf06fefc5d2d7d0e1b"
+    },
+    {
+      "change_id": "vzkysxqnznxnmszunspwvkkzslxsrqpt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover cancelled reviews and retain both parents’ trace bindings",
+      "body": "A failed controller launch can leave a provisional session on disk. Serialize cancellation with startup, retain the cancelled attempt, and allow a fresh review or watcher waiver. Bind the detached controller to its original reservation. Repair a missing completion pointer from the durable receipt. Require a readable, clean workspace before skipping or waiving a review and keep generated reviewer names within the run limit.\n\nThe integration line advanced during review. Both parents wrote the same session, and a conventional manifest union omitted an existing historical binding. Join changed parent manifests before extending them with a new capture, preserve all bindings for the writer, and declare the full incoming change for admission. Replayed a temporary two-parent repository and a failed launch followed by reconciliation and retry.\n\nRegistered five new tests and verified cost lint. The combined changed suite from 983e4c978d39 passed 2,403 tests across 123 files with no skips, including the five setup suites rerun with disk-backed scratch space.",
+      "log_sha256": "d2e7b3af784dd71a91e1e8f9618c7d137548f7fd468a153f485c37cc234690c8"
     }
   ],
   "logs": {
@@ -2712,6 +2730,15 @@
       "lines": 10736,
       "gzip_bytes": null,
       "cutId": "e98068cc2318ae28b302eeacfbc15287d62774301130329a3ef911595bc8ad9c",
+      "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
+      "generation": 1
+    },
+    "d2e7b3af784dd71a91e1e8f9618c7d137548f7fd468a153f485c37cc234690c8": {
+      "url": null,
+      "bytes": 19535855,
+      "lines": 11491,
+      "gzip_bytes": null,
+      "cutId": "3da8954b3c382a8b36f583a04228a47f334c66c46d92f7f0e58c6536782609f8",
       "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
       "generation": 1
     }

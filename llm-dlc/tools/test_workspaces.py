@@ -54,6 +54,18 @@ class ManifestUnion(unittest.TestCase):
         # The earlier side's current log, which no commit names, is not listed: nothing here stores it.
         loose = self.manifest(b, "2026-01-01T02:00:00Z", [("k1", a)])
         self.assertEqual(sorted(trace_publication.union(loose, later)["logs"]), [a, c, d, "e" * 64])
+        # The writer must also keep an admitted, unaddressed snapshot even when no live commit names it.
+        import writer_commit
+        historical = "f" * 64
+        loose["logs"][historical] = {"bytes": 10, "lines": 1, "gzip_bytes": 5, "url": None}
+        later["logs"][c].update(cutId="one", stream="s", generation=2)
+        host, checker = mock.Mock(), mock.Mock()
+        host.call.side_effect = [b"base\n", b"llm-dlc/traces/s/manifest.json\0", b"llm-dlc/traces/s/manifest.json\0"]
+        checker.manifest.side_effect = [later, loose]
+        merged = writer_commit.merge_inputs(host, checker, ["line", "private"], {})["s"]
+        self.assertEqual(merged["logs"].keys(), loose["logs"].keys() | later["logs"].keys())
+        self.assertEqual(merged["logs"][historical], loose["logs"][historical])
+        self.assertEqual(merged["logs"][c], later["logs"][c])
         # A change one side saw published is the published entry; a withdrawal on either side stands.
         published = json.loads(json.dumps(earlier))
         published["commits"][0].update(immutable=True, commit_id="f" * 40)

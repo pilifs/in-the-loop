@@ -61,7 +61,41 @@ def preparation(root, parents, *, full=False, sparse=()):
             jj(root, "workspace", "forget", name, snapshot=True)
 
 
-def manifests(services, authority, base, folder, message, change):
+def merge_inputs(authority, checker, parents, active):
+    """Join only manifests changed on both sides. The current capture extends their combined inventory."""
+    import trace_publication
+    from writer_checks import MANIFEST
+
+    if len(parents) == 1:
+        return {}
+    bases = authority.call("merge-base", "--all", "--octopus", *parents).decode().split()
+    if len(bases) != 1:
+        raise WriterError("a private merge needs one common base")
+
+    def changed(revision):
+        paths = authority.call("diff", "--name-only", "--no-renames", "-z", bases[0], revision, "--", "llm-dlc/traces/")
+        return {match[1] for path in paths.decode().split("\0") if (match := MANIFEST.fullmatch(path))}
+
+    sources = {}
+    for parent in parents:
+        for sid in changed(parent):
+            sources.setdefault(sid, []).append(parent)
+    inputs = {}
+    for sid, revisions in sources.items():
+        if len(revisions) == 1 and (sid not in active or revisions[0] == parents[0]):
+            continue
+        merged = checker.manifest(revisions[0], sid)
+        for revision in revisions[1:]:
+            merged = trace_publication.union(merged, checker.manifest(revision, sid), retain_bindings=True)
+            if merged is None:
+                raise WriterError(f"cannot reconcile the parent manifests for {sid}")
+        if not merged.get("log"):
+            raise WriterError(f"missing parent manifest for {sid}")
+        inputs[sid] = merged
+    return inputs
+
+
+def manifests(services, authority, parents, folder, message, change):
     """Only sessions with recent activity in this workspace, plus the identified producer, can add a cut."""
     import sync
     from capture_store import CaptureStore, active_sources
@@ -69,16 +103,23 @@ def manifests(services, authority, base, folder, message, change):
 
     me = services.state.running_session()
     sessions = active_sources(services, authority, me)
-    if not sessions:
+    if not sessions and len(parents) == 1:
         return message, []
     checker = Evidence(authority, services)
+    joined = merge_inputs(authority, checker, parents, sessions)
+    if not sessions and not joined:
+        return message, []
+    base = parents[0]
     redact = services.state.Redactor(at=base)
-    targets = [f"llm-dlc/traces/{sid}/manifest.json" for sid in sorted(sessions)]
+    targets = [f"llm-dlc/traces/{sid}/manifest.json" for sid in sorted(sessions.keys() | joined.keys())]
     for i in range(0, len(targets), 150):
         jj(folder, "sparse", "set", *(arg for target in targets[i : i + 150] for arg in ("--add", target)), snapshot=True)
+    for sid in joined.keys() - sessions.keys():
+        path = folder / f"llm-dlc/traces/{sid}/manifest.json"
+        path.write_text(json.dumps(joined[sid], ensure_ascii=False, indent=2) + "\n")
     store = CaptureStore.producer(authority)
     for sid, source in sorted(sessions.items()):
-        prior = checker.manifest(base, sid)
+        prior = joined.get(sid) or checker.manifest(base, sid)
         _, m, _, _ = sync.sync_session(source, redact, "open", prior=prior, save=False, capture=store.snapshot)
         cut = m["log"]["sha256"]
         if (sid, cut) not in services.repo.session_trailers(message):
@@ -116,8 +157,10 @@ def prepare(services, authority, snapshot, parents, paths, message):
             names = ["root-file:" + json.dumps(p) for p in paths[i : i + 150]]
             jj(folder, "restore", "--from", snapshot, "--into", "@", "--", *names, snapshot=True)
         change = jj(folder, "log", "--no-graph", "-r", "@", "-T", "change_id", snapshot=True)
-        description, traced = manifests(services, authority, parents[0], folder, message, change)
+        description, traced = manifests(services, authority, parents, folder, message, change)
         jj(folder, "describe", "-m", description, snapshot=True)
+        if len(parents) > 1 and jj(folder, "log", "--no-graph", "-r", "@", "-T", "conflict") == "true":
+            raise WriterError("private merge still has unresolved conflicts")
         candidate = jj(folder, "log", "--no-graph", "-r", "@", "-T", "commit_id", snapshot=True)
         # Pin the completed candidate before forgetting the sparse workspace.
         name = "refs/itl/writer/v1/prepared/" + key([candidate, change])
@@ -179,8 +222,10 @@ def commit(services, authority, only, message, explicit=None):
     candidate, change, traced = prepare(services, authority, snapshot, parents[:1] if only else parents, own, message)
     services.operations.note_commit_made(change, services.state.running_session())
     submission = explicit["submission"] if explicit else "commit/" + key([snapshot, own, message])
+    # jj diff on a merge shows resolutions alone. Validate the entire incoming change from parent one.
+    paths = None if len(parents) > 1 and not only else sorted(set(own + traced))
     if integration or explicit:
-        result = submit(services, authority, submission, expected, candidate, paths=sorted(set(own + traced)))
+        result = submit(services, authority, submission, expected, candidate, paths=paths)
         if result["state"] not in ("accepted", "satisfied"):
             print(json.dumps(result, sort_keys=True))
             return 1
@@ -190,7 +235,7 @@ def commit(services, authority, only, message, explicit=None):
             submission,
             parents[0],
             candidate,
-            paths=sorted(set(own + traced)),
+            paths=paths,
             producer=services.state.running_session(),
             policy=check.policy(candidate),
             phase=phase,

@@ -711,19 +711,35 @@ def stop(authority, run):
                 {"run": run.name, "leg": cmd["id"]},
                 [],
             )
-            if cmd["state"] in ("recorded", "preparing"):
-                ledger.answer(cmd["id"], "cancelled", {"state": "cancelled", "run": run.name})
+            # Serialize cancellation with the child recording AgentLegStarted. A delayed child
+            # must either own this leg or see its cancellation before it starts any work.
+            with ledger.transaction():
+                cmd = ledger.command(current["command"])
+                if cmd["state"] in ("launching", "launch_unknown"):
+                    if pid := _live_controller_pid(run, cmd):
+                        action = ("started", cmd["id"], pid)
+                    elif not _loop_lock_held(run) and not run.running():
+                        cmd = ledger.answer(cmd["id"], "cancelled", {
+                            "state": "cancelled", "run": run.name, "reconciled": "stop"})
+                elif cmd["state"] in ("recorded", "preparing"):
+                    cmd = ledger.answer(cmd["id"], "cancelled", {"state": "cancelled", "run": run.name})
+            if cmd["state"] == "cancelled":
+                # _start writes a provisional session before spawning. Preserve the attempt,
+                # but a cancelled first launch must still allow either a fresh review or a waiver.
+                data = run.read()
+                if (cmd["payload"].get("review") and data.get("launchIntent") == cmd["id"]
+                        and data.get("session") and not data.get("endedLegReceipt")):
+                    legs = list(data.get("legs") or [])
+                    if legs:
+                        legs[-1] = {**legs[-1], "cancelledLaunch": cmd["id"], "session": data["session"]}
+                    run.update(session=None, loop=None, legs=legs)
                 reconciled = "cancelled"
-            elif cmd["state"] in ("launching", "launch_unknown"):
-                if pid := _live_controller_pid(run, cmd):
-                    action = ("started", cmd["id"], pid)
-                elif not _loop_lock_held(run) and not run.running():
-                    ledger.answer(
-                        cmd["id"],
-                        "cancelled",
-                        {"state": "cancelled", "run": run.name, "reconciled": "stop"},
-                    )
-                    reconciled = "cancelled"
+            elif cmd["state"] == "completed":
+                # A crash after the ledger transaction can leave watch.json one receipt behind.
+                data = run.read()
+                if data.get("launchIntent") == cmd["id"] and data.get("endedLegReceipt") != cmd["answer"]["id"]:
+                    run.update(endedLegReceipt=cmd["answer"]["id"])
+                    reconciled = "completed"
             elif cmd["state"] == "started":
                 if not _started_leg_alive(run, cmd) and not _loop_lock_held(run):
                     loop = run.read().get("loop") or {}
