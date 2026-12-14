@@ -1,0 +1,333 @@
+{
+  "schema": "itl-setup-request/v1",
+  "batch": "spring-04-batch",
+  "created": "2026-12-14T21:02:08+00:00",
+  "title": "Setup for spring-04-batch: both pins of ten merged Spring Batch pull requests (J01-J10), built with the runtime closure of the module each caller uses (spring-batch-core or spring-batch-infrastructure), Maven for J01-J08 and the older Gradle build for J09-J10, and their landed tests run at the fix and at the parent",
+  "askedBy": "the setup agent of llm-dlc/loops/spring-04-batch.md (Claude Opus 5.5), following the /run-setup skill's steps",
+  "pinNetwork": "fetch",
+  "pinResources": {
+    "cpus": 1,
+    "memory": "2G",
+    "duration": "30m"
+  },
+  "sources": [
+    {
+      "name": "spring-batch",
+      "url": "https://github.com/spring-projects/spring-batch.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/spring-batch.git"
+    }
+  ],
+  "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/"
+  ],
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign, as in spring-02-web and spring-03-boot: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then the allowed Maven Central, Gradle plugin portal and repo.spring.io), and the build tool's distribution as a pinned input in the view."
+    },
+    "view": {
+      "env": "SPRING04_VIEW"
+    },
+    "describes": {
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first"
+    }
+  },
+  "cases": [
+    {
+      "case": "J01",
+      "source": "spring-batch",
+      "pullRequest": "https://github.com/spring-projects/spring-batch/pull/5050",
+      "revisions": {
+        "parent": "b848638e5798a19d847798891b586908426487b0",
+        "fix": "d6ce9f60c3b89076224ed6ffc016b59bf1547b7e"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "spring-batch-core"
+        ]
+      },
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      }
+    },
+    {
+      "case": "J02",
+      "source": "spring-batch",
+      "pullRequest": "https://github.com/spring-projects/spring-batch/pull/5367",
+      "revisions": {
+        "parent": "2dd83d7342fe29e37147ecde4c389dacbdde906c",
+        "fix": "c91b8ac7b34b9738b2aba93ebe28b4024062545b"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "spring-batch-core"
+        ]
+      },
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      }
+    },
+    {
+      "case": "J03",
+      "source": "spring-batch",
+      "pullRequest": "https://github.com/spring-projects/spring-batch/pull/5393",
+      "revisions": {
+        "parent": "899411a7bfc4da01ed8260c7c709c61d1488deac",
+        "fix": "5ef9af379755ce6d5ec34945e72f98cc085f3a13"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "spring-batch-infrastructure"
+        ]
+      },
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      }
+    },
+    {
+      "case": "J04",
+      "source": "spring-batch",
+      "pullRequest": "https://github.com/spring-projects/spring-batch/pull/4885",
+      "revisions": {
+        "parent": "673cfe3013ccc3f73df4b05f894bb5e1ece48f06",
+        "fix": "c329b9fd9b4559ad1bc952119718994933db5817"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "spring-batch-infrastructure"
+        ]
+      },
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      }
+    },
+    {
+      "case": "J05",
+      "source": "spring-batch",
+      "pullRequest": "https://github.com/spring-projects/spring-batch/pull/5046",
+      "revisions": {
+        "parent": "114f0f3148f6e0225b960343029dec5994645838",
+        "fix": "63c970d413508552a9c01cfeb34efa7ae4d20c1d"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "spring-batch-infrastructure"
+        ]
+      },
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      }
+    },
+    {
+      "case": "J06",
+      "source": "spring-batch",
+      "pullRequest": "https://github.com/spring-projects/spring-batch/pull/5282",
+      "revisions": {
+        "parent": "ed3b2a9f55f811ce7b589559150a16626633c44e",
+        "fix": "28b7509e25bc29282a7eafc66efd51f174670457"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "spring-batch-infrastructure"
+        ]
+      },
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      }
+    },
+    {
+      "case": "J07",
+      "source": "spring-batch",
+      "pullRequest": "https://github.com/spring-projects/spring-batch/pull/5540",
+      "revisions": {
+        "parent": "c15bfcea73563f46fa030e1e978c50666b422019",
+        "fix": "2c02bb783ae8461c697ce47c1966a8da01ef2278"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "spring-batch-infrastructure"
+        ]
+      },
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      }
+    },
+    {
+      "case": "J08",
+      "source": "spring-batch",
+      "pullRequest": "https://github.com/spring-projects/spring-batch/pull/5532",
+      "revisions": {
+        "parent": "980f8ccd7a4371108a890c1ee9204cdac7370b2e",
+        "fix": "abb16b8b795846ce2f7661636e23bc3b19e3de98"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "spring-batch-core"
+        ]
+      },
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      }
+    },
+    {
+      "case": "J09",
+      "source": "spring-batch",
+      "pullRequest": "https://github.com/spring-projects/spring-batch/pull/3682",
+      "revisions": {
+        "parent": "0ecc0521908a9892e4e18e09cee20dfd20580871",
+        "fix": "b9fa9c37867829762e61e499c1d16a20b1c9e9c9"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "spring-batch-infrastructure"
+        ]
+      },
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      }
+    },
+    {
+      "case": "J10",
+      "source": "spring-batch",
+      "pullRequest": "https://github.com/spring-projects/spring-batch/pull/733",
+      "revisions": {
+        "parent": "5ee6699ce3197878daa2ae0de18fd3b1d5958d4b",
+        "fix": "e5855c7e6bfb70ed7aea359c8a297dd87a4e9b23"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "spring-batch-infrastructure"
+        ]
+      },
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      }
+    }
+  ]
+}
