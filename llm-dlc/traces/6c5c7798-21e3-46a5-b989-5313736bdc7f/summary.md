@@ -43170,6 +43170,24 @@ change `xmtvqssoxmor` · [log `f1e984fa9abc`](https://terminalvalue.net/raw-trac
 
 Outputs applied for 1 of the 1 job(s). 20261214-221228-resolve-832b640bc6c5-j08-build-the-jars: passed: 1 passed step(s) in 9m11s, peak 3.1 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the spring-04-batch-setup run, which keeps the queue while the run is under way.
 
+### Record verification results for 1 job(s)
+
+change `ronttsqmrrlx` · [log `f1e984fa9abc`](https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/f1e984fa9abc0235df6c8a65cfe3089d78d6b33f5848b17cf7812f37caa1b2b3.jsonl.gz)
+
+Outputs applied for 1 of the 1 job(s). 20261214-210208-spring-04-batch-j07-landed-tests-c9c86cde: passed: 3 passed step(s) in 5m19s, peak 1.6 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the spring-04-batch-setup run, which keeps the queue while the run is under way.
+
+### Record verification results for 1 job(s)
+
+change `tpqvnplrwztq` · [log `f1e984fa9abc`](https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/f1e984fa9abc0235df6c8a65cfe3089d78d6b33f5848b17cf7812f37caa1b2b3.jsonl.gz)
+
+Outputs applied for 1 of the 1 job(s). 20261214-221228-resolve-f76e462322b3-j03-build-the-jars: passed: 1 passed step(s) in 6m06s, peak 2.9 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the spring-04-batch-setup run, which keeps the queue while the run is under way.
+
+### Record verification results for 1 job(s)
+
+change `nntqsprutsqr` · [log `f1e984fa9abc`](https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/f1e984fa9abc0235df6c8a65cfe3089d78d6b33f5848b17cf7812f37caa1b2b3.jsonl.gz)
+
+Outputs applied for 1 of the 1 job(s). 20261214-210208-spring-04-batch-j08-landed-tests-4b234a28: passed: 3 passed step(s) in 6m56s, peak 1.6 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed; signals: memory:out-of-memory×2 Applied 5 output(s). Collected by the watcher of the spring-04-batch-setup run, which keeps the queue while the run is under way.
+
 ## Conversation
 
 Each prompt with the final reply to it, shortened where long. The [log](https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/f1e984fa9abc0235df6c8a65cfe3089d78d6b33f5848b17cf7812f37caa1b2b3.jsonl.gz) has every step in between: reasoning, tool calls and their results.
