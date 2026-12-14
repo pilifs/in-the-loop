@@ -1,0 +1,795 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261214-210208-spring-04-batch-j06-landed-tests-c529f0e3",
+  "title": "J06: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 5m12s, peak 1.8 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/14/20261214-210208-spring-04-batch-j06-landed-tests-c529f0e3.json",
+    "sha256": "dcfd5a51c23503124c1e8a15e49e2b3218421ed36907b3dd3a99c51d2ffe8b82",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261214-210208-spring-04-batch-j06-landed-tests-c529f0e3",
+      "title": "J06: landed-tests on the prepared inputs",
+      "description": "A task of the setup spring-04-batch (request verification/setups/spring-04-batch/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/313ed8806ebf460c3720a1cd5b7950a447d50117afef0037c6e810b50771e371.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "spring-04-batch"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "J06",
+      "batch": {
+        "id": "spring-04-batch",
+        "row": "J06-landed-tests",
+        "work": "c529f0e3fba43a2c8b0b823edcd7f2c6845668ef362eb067fbce466e7c63ddeb"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/spring-04-batch.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-14T21:02:08+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "313ed8806ebf460c3720a1cd5b7950a447d50117afef0037c6e810b50771e371"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J06.json fix verification/setups/spring-04-batch/out/J06/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/spring-04-batch/out/J06/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J06.json parent verification/setups/spring-04-batch/out/J06/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J06.json transplant verification/setups/spring-04-batch/out/J06/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/spring-04-batch/out/J06/landed-tests/tests-fix.json",
+        "verification/setups/spring-04-batch/out/J06/landed-tests/artifacts-fix.json",
+        "verification/setups/spring-04-batch/out/J06/landed-tests/tests-parent.json",
+        "verification/setups/spring-04-batch/out/J06/landed-tests/artifacts-parent.json",
+        "verification/setups/spring-04-batch/out/J06/landed-tests/tests-transplant.json"
+      ],
+      "supersedes": "20261214-210208-spring-04-batch-j06-landed-tests-f545c7b9"
+    }
+  },
+  "sourceCommit": "8bee30ffa886306ee9c76e7b3ff310b2638719a3",
+  "runnerRoles": {
+    "source": "8bee30ffa886306ee9c76e7b3ff310b2638719a3",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "176a09160042f6dab1cdd9a6509640a96c89ac6e",
+        "digest": "1cc34a2bf9eea8745b3086a3fbfb1f75897dfaacbc8d158932af4d4b85523732",
+        "formatLevel": 8
+      },
+      "inputs": [
+        {
+          "key": "313ed8806ebf460c3720a1cd5b7950a447d50117afef0037c6e810b50771e371",
+          "bundleDigest": "951762d592b59be6f4be35f15f9456acae1e59caf5c70e7408cb332b2ae14f09",
+          "resolvedBy": {
+            "job": "20261214-221228-resolve-313ed8806ebf-j06-build-the-jars",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "176a09160042f6dab1cdd9a6509640a96c89ac6e",
+        "digest": "1cc34a2bf9eea8745b3086a3fbfb1f75897dfaacbc8d158932af4d4b85523732",
+        "formatLevel": 8
+      }
+    }
+  },
+  "startedAt": "2026-12-14T22:21:41+00:00",
+  "finishedAt": "2026-12-14T22:27:17+00:00",
+  "wallSeconds": 336.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2496472,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "1cc34a2bf9eea8745b3086a3fbfb1f75897dfaacbc8d158932af4d4b85523732",
+      "commit": "176a09160042f6dab1cdd9a6509640a96c89ac6e",
+      "formatLevel": 8
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1972101120,
+    "wallSeconds": 312.2,
+    "cpuSeconds": 171.9,
+    "memoryOfEstimate": 0.46,
+    "durationOfEstimate": 0.17
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J06.json fix verification/setups/spring-04-batch/out/J06/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 109.153,
+      "cpuSeconds": 61.093,
+      "cpuThrottledSeconds": 8.132,
+      "peakMemoryBytes": 1826516992,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 374,
+        "bytes": 82072,
+        "sha256": "d24b3b7958557fb70ed1f0864dcbc334502cc03a841120cf698b9a2836205e37",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.178 s -- in org.springframework.batch.infrastructure.item.json.JacksonJsonItemReaderFunctionalTests",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:jar (default-jar) @ spring-batch-infrastructure ---",
+        "[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261214-210208-spring-04-batch-j06-landed-tests-c529f0e3/20261214-210208-spring-04-batch-j06-landed-tests-c529f0e3.001.d8c4e4/work/verification/setups/spring-04-batch/out/J06/landed-tests/.build-J06-fix-_mt8hzk2/tree/spring-batch-infrastructure/",
+        "[INFO] ",
+        "[INFO] --- javadoc:3.12.0:jar (generate-javadocs) @ spring-batch-infrastructure ---",
+        "[INFO] Skipping javadoc generation",
+        "[INFO] ",
+        "[INFO] >>> source:3.3.1:jar (generate-sources) > generate-sources @ spring-batch-infrastructure >>>",
+        "[INFO] ",
+        "[INFO] --- spring-javaformat:0.0.47:validate (default) @ spring-batch-infrastructure ---",
+        "[INFO] ",
+        "[INFO] <<< source:3.3.1:jar (generate-sources) < generate-sources @ spring-batch-infrastructure <<<",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- source:3.3.1:jar (generate-sources) @ spring-batch-infrastructure ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.7.0:build-classpath (default-cli) @ spring-batch-infrastructure ---",
+        "[INFO] Wrote classpath file '/srv/in-the-loop/proof-data/work/20261214-210208-spring-04-batch-j06-landed-tests-c529f0e3/20261214-210208-spring-04-batch-j06-landed-tests-c529f0e3.001.d8c4e4/work/verification/setups/spring-04-batch/out/J06/landed-tests/.build-J06-fix-_mt8hzk2/tree/spring-batch-infrast",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Spring Batch 6.0.4-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Spring Batch ....................................... SUCCESS [ 24.795 s]",
+        "[INFO] Spring Batch Infrastructure ........................ SUCCESS [01:15 min]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:46 min",
+        "[INFO] Finished at: 2026-12-14T22:23:53Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"J06\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.17.7.jar\", \"sha256\": \"a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by its id from the ",
+        "binding control on spring-batch-infrastructure-6.0.4-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/springframework/batch/infrastructure/item/json/GsonJsonObjectReader.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 2"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 3,
+          "suites": [
+            "org.springframework.batch.infrastructure.item.json.GsonJsonItemReaderFunctionalTests",
+            "org.springframework.batch.infrastructure.item.json.JacksonJsonItemReaderFunctionalTests",
+            "org.springframework.batch.infrastructure.item.json.JsonItemReaderTests"
+          ],
+          "executed": 14,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J06.json parent verification/setups/spring-04-batch/out/J06/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 107.266,
+      "cpuSeconds": 55.727,
+      "cpuThrottledSeconds": 7.009,
+      "peakMemoryBytes": 1972101120,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 374,
+        "bytes": 82500,
+        "sha256": "e33c5eb16c441fcd694bca6d9c06c2f8582edd879f2214a8df8b7b6a2c593d88",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.142 s -- in org.springframework.batch.infrastructure.item.json.JacksonJsonItemReaderFunctionalTests",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:jar (default-jar) @ spring-batch-infrastructure ---",
+        "[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261214-210208-spring-04-batch-j06-landed-tests-c529f0e3/20261214-210208-spring-04-batch-j06-landed-tests-c529f0e3.001.d8c4e4/work/verification/setups/spring-04-batch/out/J06/landed-tests/.build-J06-parent-gky1p9yv/tree/spring-batch-infrastructu",
+        "[INFO] ",
+        "[INFO] --- javadoc:3.12.0:jar (generate-javadocs) @ spring-batch-infrastructure ---",
+        "[INFO] Skipping javadoc generation",
+        "[INFO] ",
+        "[INFO] >>> source:3.3.1:jar (generate-sources) > generate-sources @ spring-batch-infrastructure >>>",
+        "[INFO] ",
+        "[INFO] --- spring-javaformat:0.0.47:validate (default) @ spring-batch-infrastructure ---",
+        "[INFO] ",
+        "[INFO] <<< source:3.3.1:jar (generate-sources) < generate-sources @ spring-batch-infrastructure <<<",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- source:3.3.1:jar (generate-sources) @ spring-batch-infrastructure ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.7.0:build-classpath (default-cli) @ spring-batch-infrastructure ---",
+        "[INFO] Wrote classpath file '/srv/in-the-loop/proof-data/work/20261214-210208-spring-04-batch-j06-landed-tests-c529f0e3/20261214-210208-spring-04-batch-j06-landed-tests-c529f0e3.001.d8c4e4/work/verification/setups/spring-04-batch/out/J06/landed-tests/.build-J06-parent-gky1p9yv/tree/spring-batch-infr",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Spring Batch 6.0.4-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Spring Batch ....................................... SUCCESS [ 24.715 s]",
+        "[INFO] Spring Batch Infrastructure ........................ SUCCESS [01:12 min]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:44 min",
+        "[INFO] Finished at: 2026-12-14T22:25:41Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"J06\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.17.7.jar\", \"sha256\": \"a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by its id from the ",
+        "binding control on spring-batch-infrastructure-6.0.4-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/springframework/batch/infrastructure/item/json/GsonJsonObjectReader.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 2"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J06.json transplant verification/setups/spring-04-batch/out/J06/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 95.818,
+      "cpuSeconds": 55.053,
+      "cpuThrottledSeconds": 8.215,
+      "peakMemoryBytes": 1777008640,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 365,
+        "bytes": 81689,
+        "sha256": "bfff4bda79633201e4f36083d3f800413855100b90fc875a073ad6e9f77066db",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended",
+        "[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.429 s -- in org.springframework.batch.infrastructure.item.json.JsonItemReaderTests",
+        "[INFO] Running org.springframework.batch.infrastructure.item.json.GsonJsonItemReaderFunctionalTests",
+        "[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.100 s -- in org.springframework.batch.infrastructure.item.json.GsonJsonItemReaderFunctionalTests",
+        "[INFO] Running org.springframework.batch.infrastructure.item.json.JacksonJsonItemReaderFunctionalTests",
+        "[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.135 s -- in org.springframework.batch.infrastructure.item.json.JacksonJsonItemReaderFunctionalTests",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:jar (default-jar) @ spring-batch-infrastructure ---",
+        "[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261214-210208-spring-04-batch-j06-landed-tests-c529f0e3/20261214-210208-spring-04-batch-j06-landed-tests-c529f0e3.001.d8c4e4/work/verification/setups/spring-04-batch/out/J06/landed-tests/.build-J06-transplant-6ma2wn7p/tree/spring-batch-infrastr",
+        "[INFO] ",
+        "[INFO] --- javadoc:3.12.0:jar (generate-javadocs) @ spring-batch-infrastructure ---",
+        "[INFO] Skipping javadoc generation",
+        "[INFO] ",
+        "[INFO] >>> source:3.3.1:jar (generate-sources) > generate-sources @ spring-batch-infrastructure >>>",
+        "[INFO] ",
+        "[INFO] --- spring-javaformat:0.0.47:validate (default) @ spring-batch-infrastructure ---",
+        "[INFO] ",
+        "[INFO] <<< source:3.3.1:jar (generate-sources) < generate-sources @ spring-batch-infrastructure <<<",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- source:3.3.1:jar (generate-sources) @ spring-batch-infrastructure ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Spring Batch 6.0.4-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Spring Batch ....................................... SUCCESS [ 17.077 s]",
+        "[INFO] Spring Batch Infrastructure ........................ SUCCESS [01:14 min]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:33 min",
+        "[INFO] Finished at: 2026-12-14T22:27:17Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"J06\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.17.7.jar\", \"sha256\": \"a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by its id from the "
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/spring-04-batch/out/J06/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 1007,
+      "sha256": "119fd4f7550dd6f4a0527248ed18bcdb5baf1aa712eb9156d5085248ecfbbdba",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/spring-04-batch/out/J06/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 89889,
+      "sha256": "3e42dd4414a4e428b97555bfc33f231c7871dc891755e5fbdec9ffbe9296fbbf",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/spring-04-batch/out/J06/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 1054,
+      "sha256": "2ea2963fb8851e67af4bb3a0e2bf38d438f2f1eb97f47719cd3591c16f41cad6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/spring-04-batch/out/J06/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 89892,
+      "sha256": "4893ba8c7dd07e3ceeb20cd17fd07fa6ec71b27b2618d4e88c91b8ddcef930d7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/spring-04-batch/out/J06/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 958,
+      "sha256": "c17f9863b23e994added8c496b7fd937622934aaee23c99bd9528d04cf5cb4a3",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-14T22:28:16+00:00",
+    "applied": [
+      "verification/setups/spring-04-batch/out/J06/landed-tests/tests-fix.json",
+      "verification/setups/spring-04-batch/out/J06/landed-tests/artifacts-fix.json",
+      "verification/setups/spring-04-batch/out/J06/landed-tests/tests-parent.json",
+      "verification/setups/spring-04-batch/out/J06/landed-tests/artifacts-parent.json",
+      "verification/setups/spring-04-batch/out/J06/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "47e99fe1f3813f32c22aeae1d742052bb7a7980400fa65147852987f5bb20c63",
+    "disk": {
+      "resultBytes": 483328,
+      "retainedBytes": 3652493312
+    }
+  },
+  "attempt": {
+    "id": "20261214-210208-spring-04-batch-j06-landed-tests-c529f0e3.001.d8c4e4",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261214-210208-spring-04-batch-j06-landed-tests-c529f0e3/001-d8c4e4",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "313ed8806ebf460c3720a1cd5b7950a447d50117afef0037c6e810b50771e371",
+      "view": "/srv/in-the-loop/proof-data/work/20261214-210208-spring-04-batch-j06-landed-tests-c529f0e3/20261214-210208-spring-04-batch-j06-landed-tests-c529f0e3.001.d8c4e4/readiness/313ed8806ebf460c",
+      "env": "SPRING04_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261214-210208-spring-04-batch-j06-landed-tests-c529f0e3/20261214-210208-spring-04-batch-j06-landed-tests-c529f0e3.001.d8c4e4/readiness/313ed8806ebf460c/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261214-210208-spring-04-batch-j06-landed-tests-c529f0e3/20261214-210208-spring-04-batch-j06-landed-tests-c529f0e3.001.d8c4e4/readiness/313ed8806ebf460c/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261214-210208-spring-04-batch-j06-landed-tests-c529f0e3/20261214-210208-spring-04-batch-j06-landed-tests-c529f0e3.001.d8c4e4/readiness/313ed8806ebf460c/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "951762d592b59be6f4be35f15f9456acae1e59caf5c70e7408cb332b2ae14f09",
+      "receiptAt": "2026-12-14T22:20:54+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/spring-batch.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261214-221228-resolve-313ed8806ebf-j06-build-the-jars",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 22.5,
+  "declared": [
+    {
+      "path": "verification/setups/spring-04-batch/out/J06/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261214-210208-spring-04-batch-j06-landed-tests-c529f0e3.001.d8c4e4"
+    },
+    {
+      "path": "verification/setups/spring-04-batch/out/J06/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261214-210208-spring-04-batch-j06-landed-tests-c529f0e3.001.d8c4e4"
+    },
+    {
+      "path": "verification/setups/spring-04-batch/out/J06/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261214-210208-spring-04-batch-j06-landed-tests-c529f0e3.001.d8c4e4"
+    },
+    {
+      "path": "verification/setups/spring-04-batch/out/J06/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261214-210208-spring-04-batch-j06-landed-tests-c529f0e3.001.d8c4e4"
+    },
+    {
+      "path": "verification/setups/spring-04-batch/out/J06/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261214-210208-spring-04-batch-j06-landed-tests-c529f0e3.001.d8c4e4"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 4773.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 336.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 22.5,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 312.2,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 171.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 312.3
+    },
+    "queue": {
+      "writtenAt": "2026-12-14T22:11:47+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-14T22:12:25+00:00",
+      "admittedAt": "2026-12-14T22:21:41+00:00",
+      "startedAt": "2026-12-14T22:21:41+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 556.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 594.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "readiness 313ed8806ebf has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)",
+          "at": "2026-12-14T22:12:32+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261214T222717Z-793474e74fde00af",
+      "outputs": "20261214T222717Z-838230250678e6ec",
+      "diff": "20261214T222717Z-878936aa6bfaf335"
+    }
+  },
+  "storage": {
+    "allocation": "20261214-210208-spring-04-batch-j06-landed-tests-c529f0e3.001.d8c4e4",
+    "generation": "04858112377b023122a04d9204cb201b",
+    "access": "ordinary",
+    "review": {
+      "members": 46,
+      "bytes": 739632,
+      "allocation": "0c097d19bae12e643694fd2470105258",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 271548084224,
+    "peakBytes": 4143161344,
+    "endBytes": 3652460544,
+    "retainedBytes": 3652460544,
+    "samples": 18,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4143140864,
+        "bytes": 3652440064,
+        "inodes": 145920
+      }
+    }
+  }
+}
